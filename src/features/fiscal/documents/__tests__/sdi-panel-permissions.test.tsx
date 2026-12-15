@@ -110,6 +110,7 @@ describe('the SDI panel of a document follows the flag and the permissions (E17/
   });
 
   it('allows external declaration without the delegated sending add-on', async () => {
+    read.mockResolvedValue(state({ canDeclare: true, canSubmit: false }));
     renderPanel(document(), { addons: [] });
     expect(await screen.findByTestId('fiscal-document-sdi-declare')).toBeEnabled();
     expect(screen.queryByTestId('fiscal-document-sdi-submit')).not.toBeInTheDocument();

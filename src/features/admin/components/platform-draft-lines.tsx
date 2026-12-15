@@ -19,12 +19,14 @@ interface Props {
   lines: LineValues[];
   errors: string[];
   checkNumbers: boolean;
+  issuerRegime?: 'RF01' | 'RF19';
   onChange: (draft: PlatformDraft, lines: LineValues[]) => void;
 }
 
-export function DraftLines({ view, lines, errors, checkNumbers, onChange }: Props) {
+export function DraftLines({ view, lines, errors, checkNumbers, onChange, issuerRegime }: Props) {
   const { t, i18n } = useTranslation();
   const { draft, currency, taxReviewReason, expectedTotal, fiscalNumber } = view;
+  const flatRate = issuerRegime === 'RF19';
   const { parsed, problems } = draftValues(lines);
   const money = (value: number) => formatMoney(value, currency, i18n.language, t);
   function patch(index: number, patch: Partial<LineValues>) {
@@ -34,7 +36,7 @@ export function DraftLines({ view, lines, errors, checkNumbers, onChange }: Prop
     return (
       <Field key={key} label={t('admin.draft.' + key)} error={checkNumbers ? problems[index][key] : undefined}>
         <Input type="text" inputMode="decimal" autoComplete="off" maxLength={22}
-          className="tabular-nums" value={lines[index][key]} onChange={(event) => {
+          className="tabular-nums" readOnly={flatRate && key === 'vatRate'} value={lines[index][key]} onChange={(event) => {
             const value = event.target.value;
             patch(index, key === 'vatRate' && Number(value.replace(',', '.')) > 0 ? { vatRate: value, nature: '' } : { [key]: value });
           }} />
@@ -87,7 +89,7 @@ export function DraftLines({ view, lines, errors, checkNumbers, onChange }: Prop
             {parsed[i].vatRate === 0 && (
               <Field label={t('admin.draft.nature')} className="sm:col-span-3"
                 error={!row.nature && errors.includes('vat_nature') ? t('admin.draft.errors.vat_nature') : undefined}>
-                <Select value={row.nature} onChange={(event) => patch(i, { nature: event.target.value })}>
+                <Select disabled={flatRate} value={row.nature} onChange={(event) => patch(i, { nature: event.target.value })}>
                   <option value="">{t('admin.draft.select')}</option>
                   {natures.map((value) => <option key={value} value={value}>{value}</option>)}
                 </Select>
@@ -98,14 +100,14 @@ export function DraftLines({ view, lines, errors, checkNumbers, onChange }: Prop
       ))}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button type="button" variant="outline" disabled={lines.length >= 100}
-          onClick={() => onChange(draft, [...lines, { description: '', quantity: '1', unitPrice: '', vatRate: '', nature: '' }])}>
+          onClick={() => onChange(draft, [...lines, { description: '', quantity: '1', unitPrice: '', vatRate: flatRate ? '0' : '', nature: flatRate ? 'N2.2' : '' }])}>
           <Plus aria-hidden="true" className="size-4" /> {t('admin.draft.addLine')}
         </Button>
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+        {!issuerRegime && <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
           <input type="checkbox" className="size-4 shrink-0 accent-primary" checked={draft.stamp > 0}
             onChange={(event) => onChange({ ...draft, stamp: event.target.checked ? 2 : 0 }, lines)} />
           {t('admin.draft.applyStamp')}
-        </label>
+        </label>}
       </div>
     </>
   );

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { fiscalDelegationApi, type SupplierFiscalDocument } from '@/api/fiscal-delegation.api';
 import { PlainSection } from '@/components/shared/calm';
@@ -11,7 +11,10 @@ import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { StatePill } from '@/features/fiscal/documents/document-state-badge';
 import { formatDocumentAmount, sdiStateOf } from '@/features/fiscal/documents/document-model';
-import { supplierDocumentsKey, useFiscalDelegation } from '@/queries/use-fiscal-delegation';
+import { supplierInvoicesApi } from '@/api/supplier-invoices.api';
+import type { SupplierDraftTarget } from './supplier-draft-dialog';
+import { workspaceSdiKey } from '@/queries/use-workspace-sdi';
+import { delegationKey, supplierDocumentsKey } from '@/queries/use-fiscal-delegation';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { CustomerCorrection } from './customer-correction';
@@ -25,17 +28,24 @@ function DocumentState({ doc }: { doc: SupplierFiscalDocument }) {
   return <StatePill state={sdiStateOf({ sdiStatus, sdiErrorCode: doc.errorCode ?? null })} testId="supplier-sdi-state" />;
 }
 
-function DocumentRow({ doc, canRetry, refresh }: { doc: SupplierFiscalDocument; canRetry: boolean; refresh: () => void }) {
+interface Props {
+  canSubmit: boolean;
+  free?: boolean;
+  onEdit?: (target: SupplierDraftTarget) => void;
+}
+
+function DocumentRow({ doc, canSubmit, refresh, free, onEdit }: Props & { doc: SupplierFiscalDocument; refresh: () => void }) {
   const { t, i18n } = useTranslation();
   const [confirm, setConfirm] = useState(false);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const creditable = free && doc.kind === 'invoice' && !doc.creditForId && ['delivered', 'preserved'].includes(doc.status);
   const refused = doc.status === 'rejected' || doc.status === 'blocked';
   const issued = formatRomeDateTime(doc.issuedAt, i18n.language, { dateStyle: 'medium' });
 
   async function act(action: 'retry' | 'download') {
-    if (busy) return;
+    if (busy || (action === 'retry' && (!canSubmit || free))) return;
     setBusy(true);
     setProblem(null);
     try {
@@ -52,41 +62,49 @@ function DocumentRow({ doc, canRetry, refresh }: { doc: SupplierFiscalDocument; 
   }
 
   return (
-    <li className="space-y-3 py-4 text-sm">
+    <li className="space-y-3 py-4 text-sm [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 break-words">
           <h3 className="font-semibold">{t(doc.kind === 'credit' ? 'eInvoice.credit' : 'eInvoice.invoice')} {doc.number}</h3>
+          {doc.customer && <p>{doc.customer}</p>}
           <p>{issued} · {formatDocumentAmount(doc.amountCents / 100, 'EUR', i18n.language)}</p>
         </div>
-        <DocumentState doc={doc} />
+        <div className="flex flex-wrap gap-2">
+          {doc.sandbox && <Badge variant="warning">{t('admin.draft.test')}</Badge>}
+          <DocumentState doc={doc} />
+        </div>
       </div>
-      {doc.status === 'manual' && (
-        <>
-          <p>{t('eInvoice.manualHint')}</p>
-          <Button size="sm" variant="outline" loading={busy} onClick={() => void act('download')}>{t('eInvoice.xml')}</Button>
-        </>
-      )}
+      {doc.status === 'manual' && <p>{t('eInvoice.manualHint')}</p>}
       {doc.status === 'delivered' && <p>{t('eInvoice.awaitingReceipt')}</p>}
       {doc.status === 'preserved' && doc.preservationReceipt && (
         <p className="break-all">{t('eInvoice.receipt', { receipt: doc.preservationReceipt })}</p>
       )}
       {refused && (
+        <Alert variant="warning">
+          {doc.errorCode && <p className="break-words font-medium">{t('eInvoice.reason', { code: doc.errorCode })}</p>}
+          {canSubmit && t('eInvoice.correctHint')}
+        </Alert>
+      )}
+      <div className="flex flex-wrap gap-2 [&_button]:h-auto [&_button]:min-h-11 [&_button]:whitespace-normal">
+        {(doc.canDownloadXml || doc.status === 'manual' || free) &&
+          <Button variant="outline" loading={busy} onClick={() => void act('download')}>{t('eInvoice.xml')}</Button>}
+        {canSubmit && refused && free && doc.canCorrect && onEdit &&
+          <Button onClick={() => onEdit({ correction: doc })}>{t('supplierInvoices.correct')}</Button>}
+        {canSubmit && creditable && onEdit &&
+          <Button variant="outline" onClick={() => onEdit({ credit: doc })}>{t('supplierInvoices.credit')}</Button>}
+        {canSubmit && refused && !free && <>
+          {doc.canCorrectCustomer && doc.requestId && (
+            <Button variant="outline" disabled={busy} onClick={() => setEditing(true)}>{t('eInvoice.correctCustomer')}</Button>
+          )}
+          <Button disabled={busy || editing} onClick={() => setConfirm(true)}>{t('eInvoice.retry')}</Button>
+        </>}
+      </div>
+      {canSubmit && refused && !free && (
         <>
-          <Alert variant="warning">
-            {doc.errorCode && <p className="break-words font-medium">{t('eInvoice.reason', { code: doc.errorCode })}</p>}
-            {t('eInvoice.correctHint')}
-          </Alert>
-          <div className="flex flex-wrap gap-2">
-            {doc.canCorrectCustomer && (
-              <Button variant="outline" size="sm" disabled={busy} onClick={() => setEditing(true)}>{t('eInvoice.correctCustomer')}</Button>
-            )}
-            <Button size="sm" disabled={!canRetry || busy || editing} onClick={() => setConfirm(true)}>{t('eInvoice.retry')}</Button>
-          </div>
-          {!canRetry && <p>{t('eInvoice.retryNeeds')}</p>}
           {editing && doc.canCorrectCustomer && <CustomerCorrection doc={doc} onClose={() => setEditing(false)} />}
           <ConfirmationDialog open={confirm} onOpenChange={setConfirm} title={t('eInvoice.retry')}
             description={t('eInvoice.retryHint', { number: doc.number ?? '' })} confirmLabel={t('eInvoice.retry')}
-            confirmDisabled={!canRetry} isLoading={busy} onConfirm={() => act('retry')} />
+            isLoading={busy} onConfirm={() => act('retry')} />
         </>
       )}
       {problem && <Alert variant="danger">{problem}</Alert>}
@@ -94,20 +112,23 @@ function DocumentRow({ doc, canRetry, refresh }: { doc: SupplierFiscalDocument; 
   );
 }
 
-export function SupplierDocuments({ profileReady }: { profileReady: boolean }) {
+export function SupplierDocuments({ canSubmit, free = false, onEdit }: Props) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
-  const delegation = useFiscalDelegation(true);
+  const client = useQueryClient();
   const query = useQuery({
-    queryKey: [...supplierDocumentsKey, page],
-    queryFn: () => fiscalDelegationApi.documents(page),
+    queryKey: [...supplierDocumentsKey, free ? 'free' : 'services', page],
+    queryFn: () => free ? supplierInvoicesApi.list(page) : fiscalDelegationApi.documents(page),
     refetchOnMount: 'always',
-    refetchInterval: (read) => read.state.data?.items.some(d => ['pending', 'submitted', 'delivered'].includes(d.status)) ? 30_000 : false,
+    refetchInterval: (read) => read.state.data?.items.some(d => ['pending', 'submitted'].includes(d.status)) ? 30_000 : false,
     gcTime: 0,
     retry: false,
   });
-  const refresh = () => { void query.refetch(); };
-  const canRetry = profileReady && delegation.isSuccess && delegation.data.canSubmit;
+  const refresh = () => {
+    void client.invalidateQueries({ queryKey: supplierDocumentsKey });
+    void client.invalidateQueries({ queryKey: workspaceSdiKey(true) });
+    void client.invalidateQueries({ queryKey: delegationKey(true) });
+  };
   const hasNext = query.data?.hasNext;
   return (
     <PlainSection title={t('eInvoice.documents')} actionLabel={t('eInvoice.refresh')} onAction={refresh}>
@@ -116,7 +137,7 @@ export function SupplierDocuments({ profileReady }: { profileReady: boolean }) {
         : query.data.items.length === 0 ? <p className="text-sm">{t('eInvoice.empty')}</p>
         : (
           <ul className="divide-y divide-border" aria-busy={query.isFetching}>
-            {query.data.items.map(doc => <DocumentRow key={doc.id} doc={doc} canRetry={canRetry} refresh={refresh} />)}
+            {query.data.items.map(doc => <DocumentRow key={doc.id} doc={doc} canSubmit={canSubmit} free={free} onEdit={onEdit} refresh={refresh} />)}
           </ul>
         )}
       {(page > 1 || hasNext) && (
@@ -126,5 +147,19 @@ export function SupplierDocuments({ profileReady }: { profileReady: boolean }) {
         </div>
       )}
     </PlainSection>
+  );
+}
+
+export function SupplierXmlArchive() {
+  const { t } = useTranslation();
+  const [history, setHistory] = useState(false);
+  return (
+    <div className="space-y-4">
+      <SupplierDocuments canSubmit={false} />
+      <details className="rounded-xl border bg-card px-4" onToggle={event => setHistory(event.currentTarget.open)}>
+        <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">{t('supplierInvoices.archive')}</summary>
+        {history && <div className="pb-4"><SupplierDocuments canSubmit={false} free /></div>}
+      </details>
+    </div>
   );
 }

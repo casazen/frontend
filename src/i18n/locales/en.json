@@ -1887,6 +1887,56 @@
         "unchanged_correction": "Correct the rejection reason before authorising another submission."
       }
     },
+    "sdiService": {
+      "active": "Enabled",
+      "paused": "Paused",
+      "invalidAmount": "Enter up to €100,000 with two decimal places, or four for the operation cost. Prices must be greater than zero.",
+      "disabled": "Invoicing or channel selection is disabled for this environment. You can save the settings and test the token. Submissions are paused.",
+      "distinctPrices": "Use a different Stripe price for top-ups.",
+      "search": "SdI service for hosts, property managers and suppliers. Openapi, Stripe pricing, usage and mandates.",
+      "description": "Configure SdI submission for CasaZen customers. The platform uses a separate channel under CasaZen invoicing for its own invoices.",
+      "overview": "This month",
+      "activeIssuers": "Active issuers",
+      "used": "Monthly submissions",
+      "estimatedRevenue": "Estimated revenue",
+      "estimatedCost": "Estimated costs",
+      "estimatedMargin": "Estimated margin",
+      "estimates": "Estimates in euros excluding VAT, based on the configured costs and purchases this month.",
+      "issuerMissing": "Complete CasaZen’s issuer profile before testing the service.",
+      "token": "Openapi token for customers",
+      "checked": "Connection verified",
+      "checkFailed": "Connection check failed. Review the token and try again.",
+      "preservation": "I confirm that compliant archiving is handled separately. The submission channel does not provide legal archiving.",
+      "enableTest": "Enable customer simulations",
+      "enableLive": "Enable live customer submissions",
+      "enableHint": "Save to apply your choice. Each issuer needs a subscription and a mandate. XML export remains available when the service is paused.",
+      "retest": "Changing the token pauses submissions. Save and test the connection again.",
+      "pricing": "Pricing and costs",
+      "pricingHint": "Set the monthly fee per VAT number and top-ups valid for the month of purchase. Enter amounts in euros excluding VAT.",
+      "monthlyPrice": "Monthly fee (€)",
+      "monthlyDocuments": "Documents per month",
+      "topUpPrice": "Top-up price (€)",
+      "topUpDocuments": "Documents per top-up",
+      "operationCost": "Cost per operation (€)",
+      "annualCost": "Annual cost per issuer (€)",
+      "stripe": "To sell the module, enter matching Stripe price IDs. Use a recurring monthly price for the subscription and a one-time price for top-ups.",
+      "monthlyPriceId": "Stripe subscription price ID",
+      "topUpPriceId": "Stripe top-up price ID",
+      "invalidPriceId": "Enter price_ followed by the letters and digits of your Stripe price ID.",
+      "invalidDocuments": "Enter an integer between 1 and 100,000.",
+      "liveHint": "Enabling the service allows authorised customers to submit real invoices to SdI.",
+      "issuers": "Customer issuers",
+      "filter": "Workspace or last 4 VAT digits",
+      "revokeFailed": "Unable to revoke authorisation. Try again.",
+      "revoked": "Authorisation revoked.",
+      "loadError": "Unable to load issuers.",
+      "noIssuers": "No issuers registered.",
+      "activated": "VAT ••••{{suffix}} · Activated on {{date}}",
+      "sent": "Monthly submissions · {{used}}",
+      "revokeFor": "Revoke authorisation for {{name}}, VAT number ending in {{suffix}}",
+      "revoke": "Revoke authorisation",
+      "revokeHint": "You will stop submissions for {{name}} and the VAT number ending in {{suffix}}. The subscription stays active and previous submissions remain unchanged."
+    },
     "fiscalSettings": {
       "search": "Issuer, VAT number, numbering, Openapi SdI channel and preservation.",
       "description": "Manage the platform’s tax details and the Openapi channel for CasaZen invoices.",
@@ -5092,25 +5142,25 @@
         "otherText": "This is a state this version does not know: we show it as it is.",
         "pending": {
           "label": "Waiting",
-          "text": "The channel has not enabled the VAT number of this issuer yet. You do not have to do anything: CasaZen takes care of it, and the documents stay «to send»."
+          "text": "Activation of this VAT number is awaiting confirmation."
         },
         "registered": {
           "label": "Enabled",
-          "text": "The channel accepted a submission of this issuer: its VAT number is enabled."
+          "text": "VAT number registered on the channel. Submissions require an active mandate and available quota."
         },
         "unknown": {
           "label": "Not asked yet",
-          "text": "Nothing was sent yet: the VAT number is enabled at the first submission."
+          "text": "Check activation and the mandate for this VAT number in module settings."
         }
       },
       "state": {
         "connected": {
-          "body": "With the paid add-on and confirmed authorization, CasaZen sends invoices to SDI. Otherwise download the XML and manage submission and preservation yourself.",
-          "title": "Connected to the SDI"
+          "body": "To submit from CasaZen, subscribe to the module, confirm the mandate and connect each VAT number. The issuer is responsible for compliant archiving.",
+          "title": "Submission service available"
         },
         "waitingCredentials": {
-          "body": "The connection to the SDI is not active yet: the credentials are missing, and CasaZen puts them in. Until they are there the invoices stay «to send»: you download the XML from the document, upload it by hand to the portal of the tax agency and declare it sent.",
-          "title": "Waiting for the credentials"
+          "body": "Download the XML, submit it through your service or the Italian Revenue Agency’s portal and record the result in CasaZen.",
+          "title": "CasaZen submission is unavailable"
         },
         "ownChannel": {
           "title": "You send with your own service",
@@ -5122,14 +5172,14 @@
         "legend": "Who sends the electronic invoices to the SDI",
         "CasaZen": {
           "title": "CasaZen sends them",
-          "description": "CasaZen sends the invoices to the SDI and tells you when they are delivered or rejected. The service is included in the monthly fee."
+          "description": "The paid service is activated for each VAT number. It requires a subscription, a mandate and available submissions."
         },
         "Own": {
           "title": "I use my own sending service",
           "description": "You download the XML of each invoice, upload it to your service or to the portal of the tax agency, and declare it sent in CasaZen."
         },
         "saved": {
-          "CasaZen": "From now on CasaZen sends your electronic invoices to the SDI.",
+          "CasaZen": "You selected CasaZen. Check the subscription and mandate for each VAT number.",
           "Own": "From now on you send the electronic invoices with your own service."
         },
         "saveError": "The choice of the sending channel could not be saved.",
@@ -18854,6 +18904,7 @@
     "longRentTenants": "Tenants",
     "serviceRequests": "Maintenance",
     "interventions": "Jobs",
+    "supplierInvoices": "Invoices",
     "supplierClients": "Clients",
     "supplierEarnings": "Earnings",
     "supplierSettings": "Responses and payments",
@@ -18963,6 +19014,7 @@
     "policeSender": "Police and ISTAT reporting",
     "octorateConnect": "Channel manager",
     "marketingSettings": "Marketing",
+    "adminSdiService": "Electronic invoicing service",
     "adminFiscalSettings": "CasaZen invoicing",
     "adminIntegrations": "Integrations",
     "ownerSettlement": "Property settlement",
@@ -25057,7 +25109,7 @@
           "When the marketplace supplier accepts, pay with Stripe in CasaZen. For a €200 supplier fee the commission is €20 and you pay €220. The supplier provides evidence after the service. You have one day to report a problem. Funds are released automatically if there is no dispute. Unlink the stay to book outside it.",
           "With your trusted suppliers (the ones you invited yourself) you can also write on WhatsApp: use Message on WhatsApp in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list or in the contacts of their page. With CasaZen marketplace suppliers you communicate only inside CasaZen, so they have no such button. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
           "The automatic cleaning at check-out is created by a routine for the supplier set in the property page, under «Cleaning at check-out»: one of your trusted suppliers or a supplier of the CasaZen marketplace. Whoever cleans is always a supplier: even a member of your staff is registered as a supplier. The supplier works in the currency of the property (the agreed price, payments and commissions are in that currency and nothing is converted) and receives the request, which they must accept: until they accept it, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, who has switched on automatic acceptance and is free in their calendar at that time, the cleaning is accepted right away; a marketplace supplier must always answer. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange».",
-          "In Settings, open Invoicing and save your tax details. To have CasaZen submit your documents to SDI and preserve them, activate the paid module and confirm your mandate. Download the XML for manual invoices and handle submission and preservation yourself. For rejected invoices, correct the details and retry. Check each document for its preservation receipt."
+          "Open Settings › Invoicing and save your tax details. Without the module, download service invoice XML files and manage submission and preservation yourself. To send from CasaZen, buy the module, wait for payment confirmation, then grant authorization and connect your VAT ID. In Invoices, review outcomes and correct rejections. Choose New invoice to invoice a customer without an order. Complete customer and line details, check the preview and confirm submission. Arrange preservation with your provider."
         ]
       },
       "troubleshooting": {
@@ -29977,7 +30029,7 @@
         "name": "Invoicing and taxes",
         "line": "Issue invoices and receipts and prepare tax records.",
         "detail": "Manage booking documents and prepare monthly files for your accountant. You can also enable electronic invoice submission through Italy’s SDI system.",
-        "plan": "Preparation included. SDI and archiving pending validation, {{sdi}} per month per VAT ID for 50 invoices, excluding VAT."
+        "plan": "Preparation included. Optional SDI submission for {{sdi}} per month per VAT ID with 50 documents, excluding VAT."
       },
       "owners": {
         "name": "Owners and statements",
@@ -30698,6 +30750,11 @@
       "availabilityText": "Set your weekly hours and import your iCal calendar to avoid overlaps.",
       "showcaseTitle": "A showcase to share",
       "showcaseText": "A public page with your categories, the comuni where you work, your description and photos.",
+      "billing": "How to invoice your services",
+      "xml": "XML export included",
+      "xmlText": "Download your service invoice XML files in Settings › Invoicing. Use your own provider for submission and preservation.",
+      "optional": "Optional SDI submission",
+      "offer": "With the module active and authorization granted, you can also create standalone invoices and credit notes. {{monthly}} per month per VAT ID including {{documents}} documents. Optional {{documents}}-document top-up for {{refill}}. Prices exclude VAT.",
       "categoriesTitle": "Service categories",
       "categoryCleaning": "Cleaning",
       "categoryMaintenance": "Maintenance",
@@ -30931,8 +30988,8 @@
       },
       "extras": "Optional monthly modules",
       "ai": "Operational AI · 2 million tokens per organisation",
-      "sdi": "SDI and archiving · 50 invoices per VAT ID, pending validation",
-      "exclusions": "Optional top-ups are separate. {{ai}} per million tokens and {{sdi}} per 50 extra invoices. SDI counts sent and received invoices. Activation is pending validation. You can keep your invoicing provider. RLI is charged separately per filing, excluding taxes and stamp duty. You pay your WhatsApp provider directly."
+      "sdi": "Optional SDI submission · 50 documents per VAT ID",
+      "exclusions": "Optional top-ups are separate. {{ai}} per million tokens and {{sdi}} per 50 extra documents. SDI requires activation and authorization. You can keep your invoicing provider. RLI is charged separately per filing, excluding taxes and stamp duty. You pay your WhatsApp provider directly."
     },
     "calc": {
       "link": "Estimate your savings",
@@ -38504,7 +38561,7 @@
     "send": "Open email request",
     "copied": "Summary copied",
     "pendingList": "Reference prices exclude VAT. Activation is by invitation. Send your summary to your CasaZen contact to confirm terms. No charge at this stage.",
-    "sdiPreview": "Estimate SDI and archiving · activation pending validation",
+    "sdiPreview": "Estimate SDI submissions",
     "vatCount": "VAT IDs",
     "aiPacks": "Extra million-token packs",
     "sdiPacks": "Extra packs of 50 invoices",
@@ -38645,19 +38702,58 @@
     "guestStayNoProperty": "Hi {{name}}, I'm writing about your stay from {{from}} to {{to}}.",
     "greeting": "Hi {{name}},"
   },
+  "workspaceSdi": {
+    "cancelled": "Payment cancelled. Check your subscription and remaining submissions here.",
+    "connectHint": "Mandate confirmed. Complete activation to connect this VAT number.",
+    "simulateDocument": "Simulate submission of {{document}}",
+    "simulate": "Simulate submission",
+    "confirmTest": "Simulate submission using test data. This uses one test submission and has no legal effect.",
+    "confirmLive": "Confirm that you checked this document and did not submit it before. This is a live submission and uses one document from your monthly quota.",
+    "send": "Confirm submission to SdI",
+    "own": "You selected an external service. To submit through CasaZen, change the channel in issuer tax settings.",
+    "issuer": "Select issuer",
+    "usage": "Submissions this month",
+    "used": "{{used}} used · {{included}} included + {{extra}} extra",
+    "remaining": "{{remaining}} remaining",
+    "exhausted": "You have used up this month’s submissions. Buy a top-up or download the XML and submit it through your own service.",
+    "unavailable": "Submissions are paused. You can still export XML documents.",
+    "activate": "Activate submission for this VAT number",
+    "activateOwner": "Authorise submission for the owner",
+    "activationHint": "CasaZen shares the business name, VAT number and email with Openapi to connect this issuer. The selected module’s fees apply. The issuer remains responsible for compliant archiving.",
+    "test": "Test environment. Simulations do not submit real invoices to SdI.",
+    "live": "Live environment. Submissions to SdI have legal effect.",
+    "email": "Issuer email",
+    "invalidEmail": "Enter a valid email address.",
+    "ownerConsent": "I confirm the owner has authorised me and I delegate SdI submission for VAT number {{vat}} to CasaZen. I accept the service fees.",
+    "consent": "I authorise activation for VAT number {{vat}} and accept the service fees.",
+    "confirm": "Confirm activation",
+    "revokeHint": "CasaZen will stop submitting invoices for {{name}}, VAT number {{vat}}. The subscription stays active. You can download XML files and submit them through your own service.",
+    "manual": "Download the XML and submit it through your own service. For CasaZen submission, check this issuer’s subscription, mandate and remaining submissions.",
+    "errors": {
+      "unavailable": "Activation was not confirmed. Refresh the status before trying again.",
+      "authorization_required": "Confirm the mandate for this VAT number before continuing.",
+      "profile_incomplete": "Complete and save the issuer’s tax details.",
+      "quota_required": "Check the subscription and remaining submissions for this VAT number.",
+      "issuer_conflict": "This VAT number is already linked to a different profile. Contact support.",
+      "openapi_invalid_issuer": "Check the issuer’s VAT number.",
+      "openapi_issuer_inactive": "The issuer is inactive. Contact support.",
+      "openapi_bad_request": "Review the issuer’s tax details and email address.",
+      "openapi_rate_limited": "Try again in a few minutes."
+    }
+  },
   "eInvoice": {
     "organizationDescription": "Manage invoices and credit notes issued by your organization and check SDI outcomes.",
     "previous": "Previous page",
     "next": "Next page",
     "tab": "Invoicing",
     "title": "Electronic invoicing",
-    "manage": "Manage the add-on and authorization for your invoices",
+    "manage": "Manage subscription and mandates",
     "active": "Paid add-on active",
     "inactive": "Paid add-on inactive",
-    "manual": "Your invoices are generated. Without an active add-on and authorization, download the XML files, submit them to SDI and arrange compliant digital preservation yourself.",
-    "automatic": "You authorized CasaZen to submit invoices to SDI and preserve them digitally. Check the outcome for each document.",
-    "platform": "CasaZen always handles SDI submission and preservation for its own invoices, including commission invoices.",
-    "consent": "I authorize CasaZen to submit invoices to SDI and arrange legally compliant digital preservation on my behalf.",
+    "manual": "Download each invoice’s XML and submit it through your own service or the Italian Revenue Agency’s portal.",
+    "automatic": "CasaZen can submit invoices for authorised issuers with remaining submissions. Check each invoice’s outcome.",
+    "platform": "The issuer handles compliant archiving through an external service. CasaZen fee and commission invoices are managed separately.",
+    "consent": "I authorise CasaZen to submit invoices to SdI on behalf of the specified issuer.",
     "grant": "Confirm authorization",
     "revoke": "Revoke authorization",
     "revokeHint": "You will need to handle SDI submission and preservation of new documents yourself. Revoking authorization leaves the add-on subscription active.",
@@ -38686,7 +38782,7 @@
     "manualHint": "Download the XML and arrange SDI submission and compliant digital preservation.",
     "xml": "Download XML",
     "blocked": "Submission blocked",
-    "awaitingReceipt": "Preservation awaiting confirmation.",
+    "awaitingReceipt": "Preservation has not been documented. Check the receipt with your provider.",
     "preserved": "Preservation confirmed",
     "receipt": "Preservation receipt {{receipt}}",
     "reason": "Error code {{code}}",
@@ -38707,19 +38803,47 @@
     "reject": "Decline quote",
     "payment": "After accepting, pay with Stripe before the supplier can start."
   },
+  "supplierInvoices": {
+    "sameTotal": "Keep the original invoice date and total. Correct the details before resubmitting.",
+    "archive": "Standalone invoice XML archive",
+    "shortOffer": "XML export included. Optional SDI submission at {{price}} per month per VAT ID including {{documents}} documents, excluding VAT.",
+    "setup": "Open Settings › Invoicing after activation",
+    "noCharge": "This opens setup. Purchase and authorization require separate confirmations.",
+    "open": "Open Invoices",
+    "settings": "Invoicing settings",
+    "description": "Track SDI submissions for services and create invoices for customers without a CasaZen order.",
+    "exhausted": "Your document quota is exhausted. Buy a top-up in Settings or wait until the quota renews.",
+    "complete": "To issue and send documents, check the tax profile, authorization and SDI connection in Settings.",
+    "remaining": "{{name}} · {{remaining}} of {{total}} documents available this month.",
+    "services": "CasaZen services",
+    "free": "Standalone invoices",
+    "correct": "Correct document",
+    "credit": "Create credit note",
+    "absorbed": "Stamp duty paid by the issuer",
+    "failure": "Check the tax details, invoice lines and SDI connection before trying again."
+  },
   "fiscalAddon": {
-    "waiting": "Waiting for Stripe confirmation…",
+    "manage": "Manage subscription",
+    "portalError": "Could not open the Stripe portal. Please try again later.",
+    "waiting": "Checking payment with Stripe. Access will update after confirmation.",
     "loading": "Checking the price…",
     "unavailable": "Online activation is unavailable for this account.",
-    "perUnit": "{{price}} per unit per month",
-    "monthly": "{{price}} per month",
-    "included": "Including VAT",
-    "excluded": "Excluding VAT",
+    "monthly": "{{price}} per month per VAT ID · {{documents}} documents included, excluding VAT.",
+    "refill": "Optional top-up of {{documents}} documents for this month at {{price}}, excluding VAT.",
+    "topUp": "Buy a top-up",
+    "sandbox": "Test environment. Simulated submissions have no tax effect.",
+    "oneTime": "Confirm this one-time payment on Stripe.",
     "checkout": "Stripe will ask you to confirm the monthly subscription. Authorise delegation separately.",
-    "charge": "Confirming adds the service to your monthly subscription. Stripe may immediately charge the saved payment method for the remainder of this period. Authorise delegation separately.",
     "confirm": "Confirm purchase",
-    "cancel": "Cancel",
     "buy": "Enable electronic invoicing",
-    "error": "Purchase unconfirmed. Check your subscription before trying again."
+    "error": "Purchase unconfirmed. Check your subscription before trying again.",
+    "reasons": {
+      "issuer_required": "Save issuer details before purchasing the module.",
+      "subscription_required": "An active subscription is required.",
+      "configuration_missing": "The service has not been configured yet.",
+      "payment_pending": "A payment is pending. Refresh the status before trying again.",
+      "price_unavailable": "Price unavailable. Try again later.",
+      "already_subscribed": "You already have a subscription for this VAT ID."
+    }
   }
 }

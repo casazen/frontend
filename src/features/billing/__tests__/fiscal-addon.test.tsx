@@ -6,7 +6,7 @@ import i18n from '@/i18n/config';
 import axios from '@/lib/axios';
 import { allowsExtras } from '@/features/onboarding/commercial-model';
 import { redirectToStripe } from '../billing-utils';
-import { FiscalAddon } from '../components/fiscal-addon';
+import { FiscalAddon, SupplierBillingPortal } from '../components/fiscal-addon';
 
 vi.mock('@/lib/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('../billing-utils', () => ({ redirectToStripe: vi.fn() }));
@@ -23,22 +23,47 @@ describe('Paid electronic invoicing', () => {
     expect(allowsExtras('Starter', 'operations')).toBe(false);
   });
 
-  it('requires explicit supplier purchase and waits for confirmation', async () => {
-    const path = '/supplier/billing/fiscal-addon';
+  it.each([false, true])('requires confirmation of issuer, version and correct checkout type (active=%s)', async active => {
+    const path = active ? '/billing/sdi-module' : '/supplier/billing/sdi-module';
     const onActivated = vi.fn();
-    vi.mocked(axios.get).mockResolvedValue({ data: { offer: { priceMonthly: 9, includesVat: true, perUnit: false, version: 'v1' } } });
+    vi.mocked(axios.get).mockResolvedValue({ data: {
+      active, available: true, sandbox: false, issuerProfileId: 'issuer-1', monthlyPrice: 16.9,
+      topUpPrice: 12.9, monthlyDocuments: 50, topUpDocuments: 50, version: 'v1',
+    } });
     vi.mocked(axios.post).mockResolvedValue({ data: { url: 'https://checkout.stripe.com/example' } });
     render(<QueryClientProvider client={new QueryClient()}><I18nextProvider i18n={i18n}>
-      <FiscalAddon onActivated={onActivated} />
+      <FiscalAddon onActivated={onActivated} supplier={!active} issuerProfileId="issuer-1" />
     </I18nextProvider></QueryClientProvider>);
-    const buy = await screen.findByRole('button', { name: 'Attiva la fatturazione elettronica' });
-    expect(axios.get).toHaveBeenCalledWith(path);
-    expect(screen.getByText(/9,00.*IVA inclusa/)).toBeVisible();
+    const buy = await screen.findByRole('button', { name: i18n.t(active ? 'fiscalAddon.topUp' : 'fiscalAddon.buy') });
+    expect(axios.get).toHaveBeenCalledWith(path, { params: { issuerProfileId: 'issuer-1' } });
+    expect(screen.getByText(/16,90.*IVA esclusa/)).toBeVisible();
+    expect(screen.getByText(/12,90.*IVA esclusa/)).toBeVisible();
     fireEvent.click(buy);
     expect(axios.post).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Conferma acquisto' }));
-    await waitFor(() => expect(axios.post).toHaveBeenCalledWith(path, { version: 'v1' }));
+    await waitFor(() => expect(axios.post).toHaveBeenCalledWith(path + '/checkout', {
+      version: 'v1', issuerProfileId: 'issuer-1', kind: active ? 'topup' : 'subscription',
+    }, undefined));
     await waitFor(() => expect(redirectToStripe).toHaveBeenCalledWith('https://checkout.stripe.com/example'));
     expect(onActivated).not.toHaveBeenCalled();
+  });
+
+  it('opens the supplier billing portal on request without creating a checkout', async () => {
+    vi.mocked(axios.post).mockResolvedValue({ data: { url: 'https://billing.stripe.com/example' } });
+    render(<QueryClientProvider client={new QueryClient()}><SupplierBillingPortal /></QueryClientProvider>);
+    expect(axios.post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Gestisci abbonamento' }));
+    await waitFor(() => expect(axios.post).toHaveBeenCalledWith('/supplier/billing/sdi-module/portal', undefined, undefined));
+    await waitFor(() => expect(redirectToStripe).toHaveBeenCalledWith('https://billing.stripe.com/example'));
+  });
+
+  it('blocks checkout for an unconfigured service', async () => {
+    vi.mocked(axios.get).mockResolvedValue({ data: {
+      active: false, available: false, reason: 'configuration_missing', monthlyPrice: 16.9, topUpPrice: 12.9,
+    } });
+    render(<QueryClientProvider client={new QueryClient()}><FiscalAddon supplier onActivated={vi.fn()} /></QueryClientProvider>);
+    expect(await screen.findByText(i18n.t('fiscalAddon.reasons.configuration_missing'))).toBeVisible();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(axios.post).not.toHaveBeenCalled();
   });
 });

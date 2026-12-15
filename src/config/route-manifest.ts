@@ -73,6 +73,7 @@ export interface RouteManifestEntry {
   requiredPermissions: string[];
   permissionMode?: 'any';
   navKey?: string;
+  navEntitlement?: 'supplierInvoicing';
   navTabKey?: string;
   navLabel?: string;
   navGroup?: NavGroup;
@@ -2018,6 +2019,18 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/admin/admin-fiscal-settings-page')).AdminFiscalSettingsPage }),
   },
   {
+    path: '/app/admin/settings/e-invoicing-service',
+    context: 'admin',
+    requiredPermissions: ['admin.jobs.read'],
+    featureFlag: 'sdiSubmission',
+    navKey: 'nav.adminSdiService',
+    navParent: '/app/admin/settings',
+    navOrder: 16,
+    settingsGroup: 'platform',
+    icon: 'Workflow',
+    component: async () => ({ default: (await import('@/features/admin/admin-sdi-service-page')).AdminSdiServicePage }),
+  },
+  {
     path: '/app/admin/integrations',
     context: 'admin',
     requiredPermissions: ['admin.stats.read'],
@@ -2173,6 +2186,18 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/supplier/clients/supplier-clients-page')).SupplierClientsPage }),
   },
   {
+    path: '/app/supplier/invoices',
+    context: 'supplier',
+    requiredPermissions: [],
+    navEntitlement: 'supplierInvoicing',
+    navKey: 'nav.supplierInvoices',
+    navGroup: 'activity',
+    navPlacement: 'primary',
+    navOrder: 7,
+    icon: 'Receipt',
+    component: async () => ({ default: (await import('@/features/supplier/invoicing/supplier-invoices-page')).SupplierInvoicesPage }),
+  },
+  {
     path: '/app/supplier/help/ical',
     context: 'supplier',
     requiredPermissions: [],
@@ -2200,6 +2225,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
 export type PermissionPredicate = (contextKey: AppContextKey, permission: string) => boolean;
 
 export function isEntryFeatureEnabled(entry: RouteManifestEntry, features?: Partial<FeatureFlags>): boolean {
+  if (entry.navEntitlement && !features?.[entry.navEntitlement]) return false;
   return isFeatureRuleEnabled(features, entry.featureFlag);
 }
 

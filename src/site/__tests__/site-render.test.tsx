@@ -117,10 +117,17 @@ describe('public site render (SEO-VETRINA)', () => {
       for (const name of ["Host Base", "Agency Base"]) expect(text, `${page} ${lng}`).toContain(name);
     }
     expect(render(page)).toContain('€\u00a012');
-    expect(render(page, LEGAL, 'en')).toContain('€14.90');
+    expect(render(page, LEGAL, 'en')).toContain('€16.90');
   });
 
-  it.each(SITE_PAGES.filter((page) => page.id !== 'home' && page.id !== 'aiPms' && page.id !== 'features').map((page) => page.id))('render_%s_showsNoPrices', (page) => {
+  it.each(['it', 'en'] as const)('shows suppliers the XML option and both SDI prices in %s', lng => {
+    const html = render('suppliers', LEGAL, lng);
+    expect(html).toContain('XML');
+    expect(html).toContain(formatEuro(16.9, lng));
+    expect(html).toContain(formatEuro(12.9, lng));
+  });
+
+  it.each(SITE_PAGES.filter((page) => !['home', 'aiPms', 'features', 'suppliers'].includes(page.id)).map((page) => page.id))('render_%s_showsNoPrices', (page) => {
     for (const lng of ['it', 'en'] as const) {
       expect(render(page, LEGAL, lng), `${page} ${lng}`).not.toMatch(/€|\bStarter\b|\bScale\b/);
     }

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SEO_FEATURED_GUIDES, SEO_FEATURED_TAX_PAGES, SEO_HUB_PATH } from '@/features/public-seo/seo-paths';
+import { formatEuro, MODULES as RATES } from '../site-pricing';
 import { homeFaq } from '../site-faq';
 import { sitePageById } from '../site-pages';
 import type { SiteLegal } from '../site-config';
@@ -195,7 +196,7 @@ const CATEGORY_CHIP = [
 ];
 
 export function SuppliersPage({ legal }: { legal: SiteLegal }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <>
       <PageHeader title={t('site.suppliers.title')} intro={t('site.suppliers.subtitle')}>
@@ -215,6 +216,16 @@ export function SuppliersPage({ legal }: { legal: SiteLegal }) {
           />
           <FeatureCard icon={Store} tint="savoia" title={t('site.suppliers.showcaseTitle')} text={t('site.suppliers.showcaseText')} />
         </CardGrid>
+      </Section>
+      <Section title={t('site.suppliers.billing')}>
+        <div className="grid gap-5 md:grid-cols-2">
+          <FeatureCard icon={BookOpen} tint="salvia" title={t('site.suppliers.xml')} text={t('site.suppliers.xmlText')} />
+          <FeatureCard icon={ListChecks} tint="savoia" title={t('site.suppliers.optional')}
+            text={t('site.suppliers.offer', {
+              monthly: formatEuro(RATES.sdi.monthly, i18n.language), refill: formatEuro(RATES.sdi.refill, i18n.language),
+              documents: RATES.sdi.included,
+            })} />
+        </div>
       </Section>
       <Section title={t('site.suppliers.faqTitle')} tone="cream">
         <Faq

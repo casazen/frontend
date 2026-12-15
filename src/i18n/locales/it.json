@@ -1887,6 +1887,56 @@
         "unchanged_correction": "Correggi la causa dello scarto prima di autorizzare il nuovo invio."
       }
     },
+    "sdiService": {
+      "active": "Abilitato",
+      "paused": "Sospeso",
+      "invalidAmount": "Usa un valore fino a 100.000 € e due decimali, oppure quattro per il costo per operazione. I prezzi devono essere maggiori di zero.",
+      "disabled": "La fatturazione elettronica o la scelta del canale è disattivata per questo ambiente. Puoi salvare i dati e controllare il token. Gli invii restano sospesi.",
+      "distinctPrices": "Usa un prezzo Stripe diverso per la ricarica.",
+      "search": "Servizio SdI per host, gestori e fornitori. Openapi, prezzi Stripe, consumi e deleghe.",
+      "description": "Configura l’invio allo SdI per i clienti di CasaZen. Le fatture emesse dalla piattaforma hanno un canale separato in Fatturazione CasaZen.",
+      "overview": "Andamento del mese",
+      "activeIssuers": "Emittenti attivi",
+      "used": "Invii del mese",
+      "estimatedRevenue": "Ricavi stimati",
+      "estimatedCost": "Costi stimati",
+      "estimatedMargin": "Margine stimato",
+      "estimates": "Importi indicativi in euro, IVA esclusa. Le stime dipendono dai costi configurati e dagli acquisti del mese.",
+      "issuerMissing": "Completa prima i dati dell’emittente CasaZen per verificare il servizio.",
+      "token": "Token Openapi per i clienti",
+      "checked": "Connessione verificata",
+      "checkFailed": "Verifica non riuscita. Controlla il token e riprova.",
+      "preservation": "Confermo che la conservazione a norma è gestita esternamente. Il canale di invio non conserva i documenti a norma.",
+      "enableTest": "Abilita simulazioni per i clienti",
+      "enableLive": "Abilita invii reali dei clienti",
+      "enableHint": "Salva per applicare la scelta. Ogni emittente richiede un abbonamento e una delega. Con il servizio sospeso resta disponibile l’esportazione XML.",
+      "retest": "La modifica del token sospende gli invii. Salva e verifica di nuovo la connessione.",
+      "pricing": "Prezzi e costi",
+      "pricingHint": "Definisci il canone mensile per partita IVA e le ricariche valide nel mese di acquisto. Inserisci importi in euro, IVA esclusa.",
+      "monthlyPrice": "Canone mensile (€)",
+      "monthlyDocuments": "Documenti inclusi al mese",
+      "topUpPrice": "Prezzo della ricarica (€)",
+      "topUpDocuments": "Documenti per ricarica",
+      "operationCost": "Costo per operazione (€)",
+      "annualCost": "Costo annuo per emittente (€)",
+      "stripe": "Per vendere il modulo inserisci gli ID prezzo Stripe corrispondenti agli importi. Usa un prezzo ricorrente mensile per il canone e uno una tantum per la ricarica.",
+      "monthlyPriceId": "ID prezzo Stripe del canone",
+      "topUpPriceId": "ID prezzo Stripe della ricarica",
+      "invalidPriceId": "Inserisci price_ seguito dalle lettere e cifre dell’ID prezzo Stripe.",
+      "invalidDocuments": "Inserisci un numero intero da 1 a 100.000.",
+      "liveHint": "Se abiliti il servizio i clienti autorizzati potranno inviare fatture reali allo SdI.",
+      "issuers": "Emittenti dei clienti",
+      "filter": "Workspace o ultime 4 cifre della P. IVA",
+      "revokeFailed": "Impossibile revocare l’autorizzazione. Riprova.",
+      "revoked": "Autorizzazione revocata.",
+      "loadError": "Impossibile caricare gli emittenti.",
+      "noIssuers": "Nessun emittente registrato.",
+      "activated": "P. IVA ••••{{suffix}} · Attivazione del {{date}}",
+      "sent": "Invii del mese · {{used}}",
+      "revokeFor": "Revoca autorizzazione per {{name}}, partita IVA con finale {{suffix}}",
+      "revoke": "Revoca autorizzazione",
+      "revokeHint": "Blocchi gli invii di {{name}} per la partita IVA che termina con {{suffix}}. L’abbonamento rimane attivo e i documenti già inviati restano invariati."
+    },
     "fiscalSettings": {
       "search": "Emittente, partita IVA, numerazione, canale SdI Openapi e conservazione.",
       "description": "Gestisci i dati fiscali della piattaforma e il canale Openapi per le fatture di CasaZen.",
@@ -5092,25 +5142,25 @@
         "otherText": "È uno stato che questa versione non conosce: lo mostriamo com’è.",
         "pending": {
           "label": "In attesa",
-          "text": "Il canale non ha ancora abilitato il numero di partita IVA di questo emittente. Non devi fare niente: ci pensa CasaZen, e i documenti restano «da inviare»."
+          "text": "L’abilitazione della partita IVA è in attesa di conferma."
         },
         "registered": {
           "label": "Abilitato",
-          "text": "Il canale ha accettato un invio di questo emittente: il suo numero di partita IVA è abilitato."
+          "text": "Partita IVA registrata sul canale. Per inviare servono una delega attiva e invii disponibili."
         },
         "unknown": {
           "label": "Non ancora richiesto",
-          "text": "Non è partito ancora nessun invio: il numero di partita IVA si abilita al primo invio."
+          "text": "Verifica l’attivazione e la delega di questa partita IVA nella gestione del modulo."
         }
       },
       "state": {
         "connected": {
-          "body": "Con il modulo a pagamento attivo e la delega confermata, CasaZen invia le fatture allo SDI. Altrimenti scarica l’XML e gestisci invio e conservazione.",
-          "title": "Collegato allo SDI"
+          "body": "Per inviare da CasaZen attiva il modulo, conferma la delega e collega ogni partita IVA. L’emittente provvede alla conservazione a norma.",
+          "title": "Servizio di invio disponibile"
         },
         "waitingCredentials": {
-          "body": "Il collegamento allo SDI non è ancora attivo: mancano le credenziali, che le mette CasaZen. Finché non ci sono le fatture restano «da inviare»: scarichi l’XML dal documento, lo carichi a mano sul portale dell’Agenzia delle Entrate e lo dichiari inviato.",
-          "title": "In attesa delle credenziali"
+          "body": "Scarica l’XML, invialo dal tuo servizio o dal portale dell’Agenzia delle Entrate e registra l’esito in CasaZen.",
+          "title": "Invio da CasaZen non disponibile"
         },
         "ownChannel": {
           "title": "Invii con il tuo servizio",
@@ -5122,14 +5172,14 @@
         "legend": "Chi invia le fatture elettroniche allo SDI",
         "CasaZen": {
           "title": "Le invia CasaZen",
-          "description": "CasaZen trasmette le fatture allo SDI e ti dice quando sono consegnate o scartate. Il servizio è compreso nel canone mensile."
+          "description": "Il servizio a pagamento si attiva per ciascuna partita IVA. Servono un abbonamento, una delega e invii disponibili."
         },
         "Own": {
           "title": "Uso il mio servizio di invio",
           "description": "Scarichi l’XML di ogni fattura, lo carichi sul tuo servizio o sul portale dell’Agenzia delle Entrate e lo dichiari inviato in CasaZen."
         },
         "saved": {
-          "CasaZen": "Da ora CasaZen invia le tue fatture elettroniche allo SDI.",
+          "CasaZen": "Hai scelto CasaZen. Verifica il modulo e la delega per ogni partita IVA.",
           "Own": "Da ora invii le fatture elettroniche con il tuo servizio."
         },
         "saveError": "Impossibile salvare la scelta del canale di invio.",
@@ -18854,6 +18904,7 @@
     "longRentTenants": "Inquilini",
     "serviceRequests": "Interventi",
     "interventions": "Interventi",
+    "supplierInvoices": "Fatture",
     "supplierClients": "Clienti",
     "supplierEarnings": "Incassi",
     "supplierSettings": "Risposte e pagamenti",
@@ -18963,6 +19014,7 @@
     "policeSender": "Invio a Polizia e ISTAT",
     "octorateConnect": "Channel manager",
     "marketingSettings": "Marketing",
+    "adminSdiService": "Servizio fatturazione elettronica",
     "adminFiscalSettings": "Fatturazione CasaZen",
     "adminIntegrations": "Integrazioni",
     "ownerSettlement": "Rendicontazione immobili",
@@ -25057,7 +25109,7 @@
           "Quando il fornitore del marketplace accetta, paga con Stripe in CasaZen. Per un compenso di 200 € la commissione è 20 € e paghi 220 €. Dopo il servizio il fornitore allega il giustificativo richiesto. Hai un giorno per segnalare un problema. In assenza di contestazioni il pagamento viene rilasciato automaticamente. Per prenotare oltre il soggiorno, scollegalo dalla richiesta.",
           "Con i tuoi fornitori di fiducia (quelli che hai invitato tu) puoi scrivere anche su WhatsApp: usa «Scrivi su WhatsApp» nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi o nei contatti della sua scheda. Con i fornitori del marketplace CasaZen si comunica solo dentro CasaZen, quindi per loro il pulsante non c'è. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
           "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-          "In Impostazioni apri Fatturazione e salva i dati fiscali. Per affidare a CasaZen l’invio allo SDI e la conservazione, attiva il modulo a pagamento e conferma la delega. Per le fatture manuali scarica l’XML e provvedi personalmente. Se lo SDI scarta una fattura, correggi i dati e scegli Riprova invio. Verifica che ogni documento abbia un’attestazione di conservazione."
+          "Apri Impostazioni › Fatturazione e salva i dati fiscali. Senza modulo scarica gli XML delle fatture dei servizi e gestisci invio e conservazione. Per inviare da CasaZen acquista il modulo, attendi la conferma del pagamento, poi conferma la delega e collega la partita IVA. In Fatture verifica gli esiti e correggi gli scarti. Con Nuova fattura puoi fatturare anche senza un ordine. Compila cliente e righe, verifica l’anteprima e conferma l’invio. Gestisci la conservazione con il tuo servizio."
         ]
       },
       "troubleshooting": {
@@ -29977,7 +30029,7 @@
         "name": "Fatturazione e fisco",
         "line": "Emetti fatture e ricevute e prepara i dati contabili.",
         "detail": "Gestisci i documenti fiscali delle prenotazioni e prepara il pacchetto mensile per il commercialista. Puoi attivare anche l’invio delle fatture elettroniche al Sistema di Interscambio.",
-        "plan": "Preparazione inclusa. SDI e conservazione in verifica, {{sdi}} al mese per partita IVA con 50 fatture, IVA esclusa."
+        "plan": "Preparazione inclusa. Invio SDI facoltativo a {{sdi}} al mese per partita IVA con 50 documenti, IVA esclusa."
       },
       "owners": {
         "name": "Proprietari e rendiconti",
@@ -30698,6 +30750,11 @@
       "availabilityText": "Indica i tuoi orari settimanali e importa il tuo calendario iCal per evitare sovrapposizioni.",
       "showcaseTitle": "Una vetrina da condividere",
       "showcaseText": "Una pagina pubblica con le tue categorie, i comuni in cui lavori, la descrizione e le foto.",
+      "billing": "Come fatturare i tuoi servizi",
+      "xml": "Export XML incluso",
+      "xmlText": "Scarica gli XML delle fatture dei servizi da Impostazioni › Fatturazione. Puoi usare il tuo canale per invio e conservazione.",
+      "optional": "Invio allo SdI facoltativo",
+      "offer": "Con il modulo attivo e la delega puoi anche creare fatture libere e note di credito. {{monthly}} al mese per partita IVA con {{documents}} documenti. Ricarica facoltativa di altri {{documents}} a {{refill}}. Prezzi IVA esclusa.",
       "categoriesTitle": "Categorie di servizi",
       "categoryCleaning": "Pulizie",
       "categoryMaintenance": "Manutenzione",
@@ -30931,8 +30988,8 @@
       },
       "extras": "Moduli facoltativi al mese",
       "ai": "AI operativa · 2 milioni di token per organizzazione",
-      "sdi": "SDI e conservazione · 50 fatture per partita IVA, in verifica",
-      "exclusions": "Ricariche facoltative fuori dal totale. {{ai}} per 1 milione di token e {{sdi}} per 50 fatture in più. SDI conta fatture emesse e ricevute. Attivazione SDI in verifica. Puoi mantenere il tuo servizio di fatturazione. RLI a parte per pratica, imposte e bollo esclusi. WhatsApp è a carico del cliente."
+      "sdi": "Invio SDI facoltativo · 50 documenti per partita IVA",
+      "exclusions": "Ricariche facoltative fuori dal totale. {{ai}} per 1 milione di token e {{sdi}} per 50 documenti in più. Il servizio SDI richiede attivazione e delega. Puoi mantenere il tuo servizio di fatturazione. RLI a parte per pratica, imposte e bollo esclusi. WhatsApp è a carico del cliente."
     },
     "calc": {
       "link": "Calcola quanto risparmi",
@@ -38504,7 +38561,7 @@
     "send": "Apri la richiesta via email",
     "copied": "Riepilogo copiato",
     "pendingList": "Listino indicativo, IVA esclusa. L’attivazione è su invito. Invia il riepilogo al referente CasaZen per confermare le condizioni. Nessun addebito in questa fase.",
-    "sdiPreview": "Simula SDI e conservazione · attivazione in verifica",
+    "sdiPreview": "Simula invio SDI",
     "vatCount": "Partite IVA",
     "aiPacks": "Ricariche da 1 milione di token",
     "sdiPacks": "Blocchi da 50 fatture aggiuntive",
@@ -38645,19 +38702,58 @@
     "guestStayNoProperty": "Ciao {{name}}, ti scrivo per il tuo soggiorno dal {{from}} al {{to}}.",
     "greeting": "Ciao {{name}},"
   },
+  "workspaceSdi": {
+    "cancelled": "Pagamento annullato. Verifica qui lo stato dell’abbonamento e gli invii disponibili.",
+    "connectHint": "La delega è confermata. Completa l’attivazione per collegare questa partita IVA.",
+    "simulateDocument": "Simula l’invio di {{document}}",
+    "simulate": "Simula invio",
+    "confirmTest": "Simula la trasmissione con dati di prova. L’operazione utilizza un invio di test e non ha valore fiscale.",
+    "confirmLive": "Conferma di aver verificato il documento e di non averlo già trasmesso. L’invio è reale e utilizza un documento della quota mensile.",
+    "send": "Conferma invio allo SdI",
+    "own": "Hai scelto un servizio esterno. Per affidare gli invii a CasaZen cambia il canale nella procedura dei dati fiscali dell’emittente.",
+    "issuer": "Seleziona l’emittente",
+    "usage": "Invii di questo mese",
+    "used": "{{used}} utilizzati · {{included}} inclusi + {{extra}} extra",
+    "remaining": "{{remaining}} disponibili",
+    "exhausted": "Hai esaurito gli invii del mese. Acquista una ricarica o scarica l’XML e invialo con il tuo servizio.",
+    "unavailable": "Il servizio di invio è sospeso. Puoi continuare a esportare i documenti XML.",
+    "activate": "Attiva invio per questa partita IVA",
+    "activateOwner": "Autorizza l’invio per il proprietario",
+    "activationHint": "Per collegare questo emittente, CasaZen comunica a Openapi la denominazione, la partita IVA e l’email. Si applicano i costi del modulo selezionato. La conservazione a norma resta a carico dell’emittente.",
+    "test": "Ambiente di prova. Le simulazioni non inviano fatture reali allo SdI.",
+    "live": "Ambiente reale. Gli invii allo SdI hanno valore fiscale.",
+    "email": "Email dell’emittente",
+    "invalidEmail": "Inserisci un indirizzo email valido.",
+    "ownerConsent": "Confermo di avere l’autorizzazione del proprietario e delego CasaZen a trasmettere le fatture della partita IVA {{vat}} allo SdI. Accetto i costi del servizio.",
+    "consent": "Autorizzo l’attivazione per la partita IVA {{vat}} e accetto i costi del servizio.",
+    "confirm": "Conferma attivazione",
+    "revokeHint": "CasaZen non invierà più le fatture di {{name}} per la partita IVA {{vat}}. L’abbonamento rimane attivo. Potrai scaricare e inviare gli XML dal tuo servizio.",
+    "manual": "Scarica l’XML e invialo con il tuo servizio. Per l’invio da CasaZen verifica abbonamento, delega e invii disponibili per questo emittente.",
+    "errors": {
+      "unavailable": "Attivazione non confermata. Aggiorna lo stato prima di riprovare.",
+      "authorization_required": "Conferma la delega per questa partita IVA prima di procedere.",
+      "profile_incomplete": "Completa e salva i dati fiscali dell’emittente.",
+      "quota_required": "Verifica l’abbonamento e il numero di invii disponibili per questa partita IVA.",
+      "issuer_conflict": "La partita IVA risulta già associata a un altro profilo. Contatta l’assistenza.",
+      "openapi_invalid_issuer": "Verifica la partita IVA dell’emittente.",
+      "openapi_issuer_inactive": "L’emittente non è abilitato. Contatta l’assistenza.",
+      "openapi_bad_request": "Controlla i dati fiscali e l’email dell’emittente.",
+      "openapi_rate_limited": "Riprova tra qualche minuto."
+    }
+  },
   "eInvoice": {
     "organizationDescription": "Gestisci i documenti emessi dalla tua organizzazione, le note di credito e gli esiti SDI.",
     "previous": "Pagina precedente",
     "next": "Pagina successiva",
     "tab": "Fatturazione",
     "title": "Fatturazione elettronica",
-    "manage": "Gestisci il modulo e la delega per le tue fatture",
+    "manage": "Gestisci abbonamento e deleghe",
     "active": "Modulo a pagamento attivo",
     "inactive": "Modulo a pagamento non attivo",
-    "manual": "Le tue fatture vengono generate. Senza modulo attivo e delega, devi scaricare gli XML, inviarli allo SDI e curarne la conservazione a norma.",
-    "automatic": "Hai autorizzato CasaZen a inviare le tue fatture allo SDI e a conservarle a norma. Controlla l’esito di ogni documento.",
-    "platform": "CasaZen gestisce sempre l’invio allo SDI e la conservazione delle proprie fatture, comprese quelle per le commissioni.",
-    "consent": "Delego CasaZen a trasmettere le fatture allo SDI e a curarne la conservazione digitale a norma per mio conto.",
+    "manual": "Puoi scaricare l’XML di ogni fattura e inviarlo con il tuo servizio o dal portale dell’Agenzia delle Entrate.",
+    "automatic": "L’invio da CasaZen è disponibile per gli emittenti autorizzati con invii residui. Verifica gli esiti di ogni fattura.",
+    "platform": "L’emittente provvede alla conservazione a norma con un servizio esterno. Le fatture dei canoni e delle commissioni di CasaZen sono gestite separatamente.",
+    "consent": "Delego CasaZen a trasmettere le mie fatture allo SdI per conto dell’emittente indicato.",
     "grant": "Conferma delega",
     "revoke": "Revoca delega",
     "revokeHint": "Dovrai gestire personalmente l’invio allo SDI e la conservazione dei nuovi documenti. La revoca lascia attivo l’abbonamento al modulo.",
@@ -38686,7 +38782,7 @@
     "manualHint": "Scarica l’XML e provvedi all’invio allo SDI e alla conservazione a norma.",
     "xml": "Scarica XML",
     "blocked": "Invio bloccato",
-    "awaitingReceipt": "Conservazione in attesa di conferma.",
+    "awaitingReceipt": "Conservazione non documentata. Verifica la ricevuta con il tuo servizio.",
     "preserved": "Conservazione confermata",
     "receipt": "Ricevuta di conservazione {{receipt}}",
     "reason": "Codice errore {{code}}",
@@ -38707,19 +38803,47 @@
     "reject": "Rifiuta preventivo",
     "payment": "Dopo l’accettazione, paga con Stripe per consentire al fornitore di iniziare."
   },
+  "supplierInvoices": {
+    "sameTotal": "Mantieni data e totale della fattura originale. Correggi i dati prima del nuovo invio.",
+    "archive": "Archivio XML delle fatture libere",
+    "shortOffer": "Export XML incluso. Invio allo SdI facoltativo a {{price}} al mese per partita IVA, {{documents}} documenti inclusi, IVA esclusa.",
+    "setup": "Apri Impostazioni › Fatturazione dopo l’attivazione",
+    "noCharge": "Questa scelta apre la configurazione. Acquisto e delega richiedono due conferme separate.",
+    "open": "Apri Fatture",
+    "settings": "Impostazioni fatturazione",
+    "description": "Segui gli invii allo SdI per i servizi e crea fatture anche per i clienti senza un ordine CasaZen.",
+    "exhausted": "Hai esaurito i documenti disponibili. Acquista una ricarica in Impostazioni o attendi il rinnovo della quota.",
+    "complete": "Per emettere e inviare documenti, controlla il profilo fiscale, la delega e il collegamento allo SdI in Impostazioni.",
+    "remaining": "{{name}} · {{remaining}} documenti disponibili su {{total}} nel mese in corso.",
+    "services": "Servizi CasaZen",
+    "free": "Fatture libere",
+    "correct": "Correggi documento",
+    "credit": "Crea nota di credito",
+    "absorbed": "Bollo a carico dell’emittente",
+    "failure": "Controlla i dati fiscali, le righe e il collegamento allo SdI prima di riprovare."
+  },
   "fiscalAddon": {
-    "waiting": "Attendi la conferma di Stripe…",
+    "manage": "Gestisci abbonamento",
+    "portalError": "Non è stato possibile aprire il portale Stripe. Riprova più tardi.",
+    "waiting": "Verifica del pagamento con Stripe in corso. L’accesso si aggiorna dopo la conferma.",
     "loading": "Verifica del prezzo…",
     "unavailable": "L’attivazione online non è disponibile per questo account.",
-    "perUnit": "{{price}} al mese per unità",
-    "monthly": "{{price}} al mese",
-    "included": "IVA inclusa",
-    "excluded": "IVA esclusa",
+    "monthly": "{{price}} al mese per partita IVA · {{documents}} documenti inclusi, IVA esclusa.",
+    "refill": "Ricarica facoltativa di {{documents}} documenti per il mese in corso a {{price}}, IVA esclusa.",
+    "topUp": "Acquista una ricarica",
+    "sandbox": "Ambiente di prova. Gli invii simulati non hanno effetti fiscali.",
+    "oneTime": "Conferma il pagamento singolo su Stripe.",
     "checkout": "Stripe ti chiederà di confermare l’abbonamento mensile. La delega va autorizzata separatamente.",
-    "charge": "Confermando aggiungi il servizio al tuo abbonamento mensile. Stripe può addebitare subito la quota del periodo residuo sul metodo di pagamento salvato. La delega va autorizzata separatamente.",
     "confirm": "Conferma acquisto",
-    "cancel": "Annulla",
     "buy": "Attiva la fatturazione elettronica",
-    "error": "Acquisto non confermato. Controlla l’abbonamento prima di riprovare."
+    "error": "Acquisto non confermato. Controlla l’abbonamento prima di riprovare.",
+    "reasons": {
+      "issuer_required": "Salva i dati fiscali dell’emittente prima di acquistare il modulo.",
+      "subscription_required": "Per procedere è necessario un abbonamento attivo.",
+      "configuration_missing": "Il servizio non è ancora configurato.",
+      "payment_pending": "Hai un pagamento in attesa di conferma. Aggiorna lo stato prima di riprovare.",
+      "price_unavailable": "Prezzo non disponibile. Riprova più tardi.",
+      "already_subscribed": "Hai già un abbonamento per questa partita IVA."
+    }
   }
 }

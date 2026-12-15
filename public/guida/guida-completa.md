@@ -7298,7 +7298,7 @@ In Portale ospiti → Fornitori di fiducia, cerca per nome del servizio o del fo
 
 ## Area Fornitori, richieste, agenda, servizi e incassi
 
-Sezione: Fornitori e marketplace · Si trova in: Area Fornitori (Dashboard, Richieste, Disponibilità, Servizi e prezzi, Clienti, Impostazioni, Profilo) · Per: Fornitore
+Sezione: Fornitori e marketplace · Si trova in: Area Fornitori (Dashboard, Richieste, Disponibilità, Servizi e prezzi, Clienti, Fatture, Impostazioni, Profilo) · Per: Fornitore
 
 ### In breve
 
@@ -7401,6 +7401,13 @@ Il modo di pagamento di una richiesta è uno solo e lo vedi nella richiesta, all
 - «Online, con CasaZen» (su attivazione): il cliente paga con la carta dentro CasaZen. CasaZen trattiene il pagamento: quando segni il lavoro come completato, il cliente ha un po' di tempo per dire che va tutto bene o per segnalare un problema; poi il pagamento viene rilasciato a te, al netto della commissione. Per impostazione predefinita il rilascio avviene un'ora dopo, se il cliente non dice nulla. Se un trasferimento non riesce, CasaZen riprova.
 - «Fuori da CasaZen»: il cliente ti paga come vi siete accordati e segna lui la richiesta come pagata, oppure la segni tu con «Ho incassato fuori da CasaZen».
 Gli stati del pagamento online che leggi nella richiesta: «Richiesto al cliente», «Importo bloccato sulla carta del cliente», «Pagato dal cliente: CasaZen trattiene i fondi…», «Pagamento rilasciato», «In elaborazione», «Rimborsato» o «Rimborsato in parte», «In contestazione», «Il trasferimento non è ancora riuscito: CasaZen riprova», «In verifica da CasaZen».
+
+#### Le tue fatture
+
+Alla fine dell’attivazione puoi scegliere di aprire Impostazioni › Fatturazione. La scelta apre la configurazione senza acquisti. Salva i dati fiscali dell’emittente italiano e verifica la partita IVA. Senza il modulo puoi scaricare l’XML delle fatture dei servizi e gestire l’invio allo SdI e la conservazione con il tuo servizio.
+Per inviare da CasaZen, controlla il canone mensile per partita IVA e la quota di documenti, scegli Attiva la fatturazione elettronica e completa il pagamento su Stripe. Attendi la conferma in CasaZen. Conferma la delega e collega la partita IVA. In questa stessa pagina puoi controllare i consumi, acquistare una ricarica o revocare la delega. La revoca lascia attivo l’abbonamento. Per gestirlo apri Gestisci abbonamento e prosegui su Stripe.
+Con il modulo attivo trovi Fatture nel menu. In Servizi CasaZen segui i documenti degli ordini. In Fatture libere puoi fatturare anche senza un ordine. Premi Nuova fattura, inserisci cliente, indirizzo e recapito, poi data e righe. Verifica imponibile, IVA, bollo e totale nell’anteprima. Conferma l’invio solo dopo aver verificato il documento. Le simulazioni in ambiente di prova non hanno valore fiscale.
+Controlla gli esiti e correggi gli eventuali scarti. Per una fattura libera consegnata puoi scegliere Crea nota di credito. Gestisci la conservazione a norma con il tuo servizio. La consegna allo SdI da sola non attesta la conservazione.
 
 #### La commissione
 
@@ -9931,8 +9938,14 @@ Il listino 3.1 riporta canoni mensili IVA esclusa. L’attivazione è su invito.
 Piano: Host Base; Canone: 12 € per il primo immobile, 4 € per ogni altro; Cosa comprende: Calendario, iCal, Channel Manager, Booking Engine, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali
 Piano: Agency Base; Canone: 14 € per appartamento attivo; Cosa comprende: Funzioni Base, gestione del team, portale proprietari e rendicontazione multi-immobile
 Modulo facoltativo: AI operativa; Canone e quota mensile: 9 € per organizzazione con 2 milioni di token; Ricarica: 3 € per 1 milione di token
-Modulo facoltativo: SDI e conservazione; Canone e quota mensile: 14,90 € per partita IVA con 50 fatture emesse e ricevute; Ricarica: 8,90 € per 50 fatture
-Quando finisce il credito AI puoi continuare a usare il Base. L’attivazione dello SDI è in verifica. Puoi usare il tuo servizio di fatturazione. Gli invii volontari oltre quota richiedono una ricarica. Ricezione ed esiti dei documenti già presi in carico proseguono. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
+Modulo facoltativo: Fatturazione elettronica tramite SdI; Canone e quota mensile: 16,90 € per partita IVA con 50 documenti; Ricarica: 12,90 € per altri 50 documenti
+Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo servizio di fatturazione ed esportare l’XML. Gli invii tramite CasaZen richiedono il modulo attivo, la delega e il collegamento dell’emittente. Per inviare oltre la quota mensile occorre una ricarica. Gli esiti delle pratiche prese in carico restano consultabili. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
+Come attivare il servizio per una partita IVA
+1. In Impostazioni completa il profilo fiscale italiano dell’emittente. Se gestisci più proprietari, seleziona il profilo autorizzato per il documento. Ogni partita IVA ha il proprio abbonamento e la propria delega.
+2. Verifica il prezzo e la quantità di documenti nella schermata di acquisto. L’attivazione richiede la conferma del pagamento da parte di Stripe. Se il servizio non è ancora disponibile, puoi continuare con il tuo gestionale.
+3. Conferma la delega e collega l’emittente. Controlla partita IVA ed email prima di confermare. Per gli Host e le agenzie seleziona il canale CasaZen per gli invii delegati.
+4. Controlla il saldo del mese prima di trasmettere. Le ricariche valgono per la partita IVA selezionata e per il mese di acquisto, secondo il calendario italiano. Se l’esito di un invio è incerto, verifica la pratica prima di riprovare.
+5. Se revochi la delega, gli invii si fermano. Gestisci separatamente l’abbonamento. Verifica con il tuo conservatore il deposito dei file e delle ricevute ufficiali.
 Per i contratti già attivi
 - Se superi il limite di immobili, conservi quelli già inseriti. Per aggiungerne altri devi rientrare nel limite o cambiare piano.
 - Per controllare posti e immobili già usati, apri «Fatturazione e piano». Se una funzione è bloccata, segui «Gestisci piano e moduli» oppure chiedi all'amministratore. Un piano con «Prezzo in definizione» non è ancora acquistabile.
@@ -10227,4 +10240,8 @@ Non devi accendere niente: quando un ospite prenota dal tuo sito e paga online (
 - Cruscotto, Da fare, notifiche e assistente: campanella, Da fare e assistente.
 - Immobili: aggiungere e attivare gli immobili.
 - Agenzie e proprietari, dati finanziari e portale del proprietario: proprietari, rendiconti e chiusura mensile.
+
+#### Come configura il servizio il super admin
+
+In Impostazioni › Fatturazione CasaZen si configura l’identità fiscale della piattaforma. In Impostazioni › Servizio fatturazione elettronica si gestiscono il token dedicato ai workspace, la verifica di Openapi, gli importi, i due prezzi Stripe, le quote e i costi stimati. Il token resta sul server. L’attivazione del servizio richiede una verifica riuscita. In dev si usano solo la sandbox e dati di prova. Per gli invii reali occorre verificare il contratto di intermediazione e attivare un servizio esterno di conservazione.
 
