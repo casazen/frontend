@@ -171,6 +171,10 @@ Se nome e indirizzo del sito sono ancora provvisori vedi «Scegli il nome e l'in
 ### Pagine di Amministrazione che non sono per gli utenti
 La **Console staff** è riservata ai super amministratori di CasaZen. Da qui gestiscono gli utenti della piattaforma, i workspace e la fatturazione di CasaZen, compresi gli invii al Sistema di Interscambio. La guida dedicata è disponibile nella console.
 
+In **Impostazioni › Integrazioni**, apri una voce di **Funzioni attive** per leggerne la descrizione. Selezionala di nuovo per richiuderla. Il pannello mostra lo stato dell’ambiente e non lo modifica.
+
+Se un servizio segnala **Da completare** o **Non funziona**, scegli **Come risolvere**. CasaZen ricontrolla il servizio e, se il problema persiste, chiede all’IA istruzioni mirate. Il controllo automatico della pagina non genera richieste IA. Valuta i passaggi suggeriti, applica le modifiche necessarie e scegli **Verifica di nuovo**. Se manca il servizio IA, puoi configurarlo in **Impostazioni**.
+
 Se amministri un’agenzia con il piano Agency e la funzione è attiva, trovi le attività interne in **Persone → Attività** nell’area di amministrazione del tuo workspace.
 
 ## Come fare
@@ -358,10 +362,17 @@ L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le c
 ### Come emette una fattura il super admin CasaZen?
 1. In **Console staff › Impostazioni › Fatturazione CasaZen** verifica l’emittente, la serie e il canale Openapi. Controlla se stai operando in ambiente di prova o in produzione.
 2. In **Fatturazione e SdI** apri un incasso o scegli **Nuova fattura**. Se una fattura è già stata emessa con un altro gestionale, apri la pratica e scegli **Registra emissione esterna** prima di creare la bozza.
-3. Completa i dati del cliente, verifica righe e IVA e controlla l’anteprima. Puoi salvare la bozza anche con gli invii sospesi. Il riferimento Stripe è separato dal numero fiscale.
+3. Completa i dati del cliente, compreso il suo codice destinatario o la PEC quando necessario. Il codice di ricezione delle fatture di CasaZen non serve per emettere la fattura. Verifica righe e IVA e controlla l’anteprima. Puoi salvare la bozza anche con gli invii sospesi. Il riferimento Stripe è separato dal numero fiscale.
 4. Conferma la singola versione. In ambiente di prova la simulazione non ha valore fiscale. In produzione, prima di riprovare un invio con esito incerto, cerca il documento su Openapi.
 5. In **Registro e chiusure** consulta le versioni XML e gli esiti, oppure elabora un mese di commissioni. Per uno scarto correggi il documento prima di approvarlo di nuovo. In caso di mancata consegna avvisa il cliente ed evita un secondo invio. Per un documento già emesso, quando necessario, crea una nota di credito collegata.
-6. **Scarica esito** salva il resoconto di Openapi. Per documentare una conservazione esterna già eseguita, verifica la ricevuta del conservatore e registrane il riferimento.
+6. **Scarica esito** salva il resoconto di Openapi.
+
+### Come conservo una fattura emessa da CasaZen?
+In **Impostazioni › Fatturazione CasaZen** scegli Openapi per la conservazione, salva e verifica il servizio. Il token di CasaZen deve avere anche i permessi per la conservazione dell’API SDI. Se il servizio non è ancora attivo per la partita IVA, controlla il canone, il rinnovo e il costo delle operazioni prima di confermare l’attivazione. Cambiare l’opzione in CasaZen non disdice il servizio presso Openapi.
+
+Dal dettaglio di una fattura emessa conferma il deposito dell’XML originale. Questa operazione non invia nuovamente la fattura allo SdI. Aggiorna lo stato fino alla conferma della conservazione e verifica il riferimento e la data della ricevuta. Se l’esito è incerto, verifica il deposito esistente su Openapi prima di procedere. Le simulazioni in sandbox non hanno valore fiscale.
+
+Puoi anche continuare a usare un altro conservatore. Per documentare una conservazione esterna già eseguita, verifica la ricevuta del conservatore e registrane il riferimento.
 
 ### Ho più immobili di quelli del piano. Cosa succede?
 Restano tutti, ma non puoi aggiungerne altri finché non rientri nel limite o cambi piano.

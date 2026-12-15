@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Archive, Download, FileMinus2, FilePenLine, RefreshCw, RotateCw } from 'lucide-react';
+import { Download, FileMinus2, FilePenLine, RefreshCw, RotateCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { PlatformInvoice } from '@/api/admin-billing.api';
 import type { PlatformBill } from '@/api/platform-fiscal.api';
@@ -8,17 +8,16 @@ import { PlatformIssuanceApi as api } from '@/api/platform-issuance.api';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { getProblemMessage, isTransientRequestError } from '@/lib/api-errors';
 import { saveBlobAs } from '@/lib/file-download';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { canPrepare } from '../lib/platform-invoice';
 import { PlatformDraftDialog } from './platform-draft-dialog';
+import { PlatformInvoiceStorage } from './platform-invoice-storage';
 
 const timelineDate = { dateStyle: 'medium', timeStyle: 'short' } as const;
 
-type Task = 'refresh' | 'retry' | 'preserve';
+type Task = 'refresh' | 'retry';
 
 function OutcomeDownload({ id }: { id: string }) {
   const { t } = useTranslation();
@@ -41,8 +40,7 @@ function OutcomeDownload({ id }: { id: string }) {
 export function PlatformIssuanceActions({ invoice }: { invoice: PlatformBill | PlatformInvoice }) {
   const { t, i18n } = useTranslation();
   const cache = useQueryClient();
-  const [dialog, setDialog] = useState<'edit' | 'credit' | 'retry' | 'preserve' | null>(null);
-  const [reference, setReference] = useState('');
+  const [dialog, setDialog] = useState<'edit' | 'credit' | 'retry' | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const { id, dispatchState, approvedSandbox, hasReceipt, sdiPreservedAt, sdiPreservationReceipt } = invoice;
   const status = 'sdiStatus' in invoice ? invoice.sdiStatus : invoice.status;
@@ -51,12 +49,11 @@ export function PlatformIssuanceActions({ invoice }: { invoice: PlatformBill | P
   const submitted = status === 'submitted';
   const delivered = status === 'delivered';
   const canRetry = !canPrepare(invoice) && approvedSandbox != null && status === 'failed' && dispatchState === 'failed';
-  const canPreserve = delivered && approvedSandbox === false && !sdiPreservationReceipt;
+  const issued = delivered && (dispatchState === 'delivered' || dispatchState === 'non_delivery');
   const action = useMutation({
     gcTime: 0,
     retry: false,
-    mutationFn: (task: Task) => task === 'preserve' ? api.recordPreservation(id, reference.trim())
-      : task === 'retry' ? api.retry(id) : api.refresh(id),
+    mutationFn: (task: Task) => task === 'retry' ? api.retry(id) : api.refresh(id),
     onSettled: async () => {
       await Promise.all([
         cache.invalidateQueries({ queryKey: ['platform-fiscal'] }),
@@ -71,10 +68,8 @@ export function PlatformIssuanceActions({ invoice }: { invoice: PlatformBill | P
       {blocked ? t('admin.billing.unknownResult') : getProblemMessage(action.error, t) ?? t('platformFiscal.actionError')}
     </Alert>
   );
-  const preserving = dialog === 'preserve';
   const close = () => {
     setDialog(null);
-    setReference('');
     setConfirmed(false);
   };
 
@@ -115,16 +110,13 @@ export function PlatformIssuanceActions({ invoice }: { invoice: PlatformBill | P
             <FileMinus2 className="size-4" aria-hidden />{t('admin.billing.outcome.credit')}
           </Button>
         )}
-        {canPreserve && (
-          <Button variant="outline" onClick={() => { action.reset(); setDialog('preserve'); }}>
-            <Archive className="size-4" aria-hidden />{t('admin.billing.outcome.preserve')}
-          </Button>
-        )}
       </div>
-      {delivered && sdiPreservationReceipt && sdiPreservedAt && (
+      {delivered && !approvedSandbox && sdiPreservationReceipt && sdiPreservedAt ? (
         <Alert variant="success" title={t('admin.billing.outcome.preserved')}>
           {sdiPreservationReceipt} · {formatRomeDateTime(sdiPreservedAt, i18n.language, timelineDate)}
         </Alert>
+      ) : issued && (
+        <PlatformInvoiceStorage key={id} id={id} number={number || id} approvedSandbox={approvedSandbox} />
       )}
       {!dialog && failure}
       {action.isSuccess && (
@@ -133,25 +125,20 @@ export function PlatformIssuanceActions({ invoice }: { invoice: PlatformBill | P
       {(dialog === 'edit' || dialog === 'credit') && (
         <PlatformDraftDialog {...(dialog === 'credit' ? { creditForId: id } : { invoiceId: id })} onClose={close} />
       )}
-      {(preserving || dialog === 'retry') && (
+      {dialog === 'retry' && (
         <ConfirmationDialog
           open
-          title={t(preserving ? 'admin.billing.outcome.preserve' : approvedSandbox ? 'admin.billing.outcome.retryTest' : 'admin.billing.retry')}
-          description={t(preserving ? 'admin.billing.outcome.preserveHint' : approvedSandbox ? 'admin.billing.outcome.retryTestHint' : 'admin.billing.outcome.retryHint', { number })}
-          confirmLabel={t(preserving ? 'admin.billing.outcome.preserve' : approvedSandbox ? 'admin.billing.outcome.retryTest' : 'admin.billing.confirmSend')}
+          title={t(approvedSandbox ? 'admin.billing.outcome.retryTest' : 'admin.billing.retry')}
+          description={t(approvedSandbox ? 'admin.billing.outcome.retryTestHint' : 'admin.billing.outcome.retryHint', { number })}
+          confirmLabel={t(approvedSandbox ? 'admin.billing.outcome.retryTest' : 'admin.billing.confirmSend')}
           onOpenChange={open => { if (!open && !action.isPending) close(); }}
-          onConfirm={() => action.mutateAsync(preserving ? 'preserve' : 'retry')}
+          onConfirm={() => action.mutateAsync('retry')}
           isLoading={action.isPending}
-          confirmDisabled={blocked || !confirmed || (preserving ? !reference.trim() || !canPreserve : !canRetry)}
+          confirmDisabled={blocked || !confirmed || !canRetry}
         >
-          {preserving && (
-            <Field label={t('admin.billing.outcome.reference')}>
-              <Input value={reference} onChange={event => { setReference(event.target.value); setConfirmed(false); }} maxLength={200} required />
-            </Field>
-          )}
           <label className="flex min-h-11 cursor-pointer items-start gap-2 text-sm">
             <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />
-            {t(preserving ? 'admin.billing.outcome.preserveCheck' : 'admin.billing.outcome.retryCheck')}
+            {t('admin.billing.outcome.retryCheck')}
           </label>
           {failure}
         </ConfirmationDialog>
@@ -170,7 +157,7 @@ export function InvoiceTimeline({ events }: { events: NonNullable<PlatformInvoic
         {events.map(({ action, at }, index) => (
           <li key={index} className="relative flex flex-wrap items-center justify-between gap-x-3">
             <span className="absolute -left-[1.3rem] top-1.5 size-2 rounded-full bg-primary" aria-hidden />
-            {t(`admin.billing.events.${action}`, { defaultValue: action })}
+            {t([`admin.billing.events.${action}`, `admin.billing.outcome.storage.events.${action}`], { defaultValue: action })}
             <time dateTime={at} className="tabular-nums text-muted-foreground">
               {formatRomeDateTime(at, i18n.language, timelineDate)}
             </time>

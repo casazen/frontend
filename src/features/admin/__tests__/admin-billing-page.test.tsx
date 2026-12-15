@@ -38,6 +38,9 @@ function setup(row = invoice, configured = true, search = '', automation = false
       settings: { enabled: configured }, sandbox: true, issuerReady: configured, channelReady: configured, hasToken: configured,
     };
     if (url === base + '/sdi-config') return { configured, providerName: configured ? 'Test SdI' : null };
+    if (url === '/admin/platform-issuance/' + row.id + '/storage') return {
+      state: row.approvedSandbox ? 'ready' : 'external', sandbox: row.approvedSandbox,
+    };
     if (url === base) return { items: [row], totalCount: 45, page: 1, pageSize: 20 };
     if (url === '/admin/platform-fiscal/' + row.id) return {
       invoice: {
