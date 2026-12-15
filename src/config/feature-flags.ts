@@ -61,7 +61,19 @@ export type FeatureFlagKey =
   | 'paymentRecovery'
   | 'ownerMandateRepresentation'
   | 'ownerSettlementRules'
-  | 'checkInSoftOptIn';
+  | 'checkInSoftOptIn'
+  | 'staffConsole'
+  | 'aiTokenCredit'
+  | 'guestGuideMedia'
+  | 'octorateBillingSync'
+  | 'octorateTestScenarios'
+  | 'octorateWebhookHmac'
+  | 'octorateWebhookSubscriptions'
+  | 'publicExactPosition'
+  | 'sdiSendMetering'
+  | 'seoSignupCta'
+  | 'supplierRequestAutoCancel'
+  | 'ticinoNotificationAlerts';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean> & { supplierInvoicing?: boolean };
 
@@ -384,6 +396,18 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * groups and the guest page say so. Off, the check-in has the single consent box and every address waits for the double opt-in, as before.
    */
   checkInSoftOptIn: false,
+  staffConsole: false,
+  aiTokenCredit: false,
+  guestGuideMedia: false,
+  octorateBillingSync: false,
+  octorateTestScenarios: false,
+  octorateWebhookHmac: false,
+  octorateWebhookSubscriptions: false,
+  publicExactPosition: false,
+  sdiSendMetering: false,
+  seoSignupCta: false,
+  supplierRequestAutoCancel: false,
+  ticinoNotificationAlerts: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

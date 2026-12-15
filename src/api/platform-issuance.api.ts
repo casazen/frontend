@@ -25,6 +25,9 @@ export interface PlatformSetup {
   hasToken: boolean
   issuerReady: boolean
   channelReady: boolean
+  preservationReady: boolean
+  storagePaidUntil: string | null
+  storageCheck: string | null
   problems: string[]
 }
 
@@ -102,6 +105,10 @@ export const PlatformIssuanceApi = {
   testConnection: () => ApiClient.post<PlatformConnection>(base + '/settings/test', undefined, { timeout }),
   activate: (payload: { email: string; version: string; confirm: boolean }) =>
     ApiClient.post<PlatformConnection>(base + '/settings/activate', payload, { timeout }),
+  testStorage: (payload: { version: string }) =>
+    ApiClient.post<PlatformConnection>(base + '/settings/storage/test', payload, { timeout }),
+  activateStorage: (payload: { email: string; version: string; confirm: true }) =>
+    ApiClient.post<PlatformConnection>(base + '/settings/storage/activate', payload, { timeout }),
   draft: (params: { id?: string; creditForId?: string; orgId?: string }) =>
     ApiClient.get<PlatformDraftView>(base + '/draft', params),
   preview: (draft: PlatformDraft) => ApiClient.post<PlatformDraftView>(base + '/preview', draft),
