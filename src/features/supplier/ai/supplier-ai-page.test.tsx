@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
 import i18n from '@/i18n/config';
 import { redirectToStripe } from '@/features/billing/billing-utils';
-import { SupplierAiWorkspace } from './supplier-ai-page';
+import { SupplierAiPage, SupplierAiWorkspace } from './supplier-ai-page';
 
 vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('@/features/billing/billing-utils', () => ({ redirectToStripe: vi.fn() }));
@@ -23,6 +23,23 @@ describe('Supplier AI drafts', () => {
   beforeEach(async () => {
     vi.resetAllMocks();
     await i18n.changeLanguage('it');
+  });
+
+  it('redirects direct links without an AI plan before requesting drafts or credits', async () => {
+    vi.mocked(ApiClient.get).mockResolvedValue({ ai: false });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/app/supplier/ai']}>
+          <Routes>
+            <Route path="/app/supplier/ai" element={<SupplierAiPage />} />
+            <Route path="/app/supplier/settings" element={<div data-testid="settings" />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByTestId('settings')).toBeInTheDocument();
+    expect(ApiClient.get).toHaveBeenCalledExactlyOnceWith('/supplier/plan');
+    expect(ApiClient.post).not.toHaveBeenCalled();
   });
 
   it('only enables copying after review, including after edits', async () => {

@@ -1,3 +1,4 @@
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, ChevronDown, Home, Newspaper, Pencil, Plus, Sparkles, Undo2 } from 'lucide-react';
@@ -51,6 +52,7 @@ interface VoiceStepProps {
 }
 
 export function VoiceStep({ voice, fromAi, canUndo, help, onHelp, proposing, error, onVoice, onPreset, onPropose, onUndo }: VoiceStepProps) {
+  const { aiAccess } = useFeatureFlags();
   const { t } = useTranslation();
   const websiteProblem = help.website.trim() !== '' && !isPublicHttpsUrl(help.website);
   const canPropose = (help.examples.trim() !== '' || help.website.trim() !== '') && !websiteProblem;
@@ -79,7 +81,7 @@ export function VoiceStep({ voice, fromAi, canUndo, help, onHelp, proposing, err
         </ChoiceGroup>
       </div>
 
-      <section aria-labelledby="voice-ai-title" className="space-y-3 rounded-2xl bg-primary-soft/60 p-4 ring-1 ring-inset ring-border">
+      {aiAccess !== false && <section aria-labelledby="voice-ai-title" className="space-y-3 rounded-2xl bg-primary-soft/60 p-4 ring-1 ring-inset ring-border">
         <div className="flex items-center gap-2">
           <Sparkles aria-hidden="true" className="size-5 text-primary-text" />
           <h4 id="voice-ai-title" className="font-semibold">
@@ -112,13 +114,13 @@ export function VoiceStep({ voice, fromAi, canUndo, help, onHelp, proposing, err
           <Sparkles aria-hidden="true" className="size-4" />
           {proposing ? t(`${base}.voice.ai.working`) : t(`${base}.voice.ai.submit`)}
         </Button>
-      </section>
+      </section>}
 
       <section className="space-y-2">
         <Field label={t(`${base}.voice.label`)} hint={voice.trim() === '' ? t(`${base}.voice.emptyHint`) : t(`${base}.voice.hint`)}>
           <Textarea rows={6} maxLength={8000} value={voice} disabled={proposing} onChange={(event) => onVoice(event.target.value)} data-testid="voice-text" />
         </Field>
-        {fromAi ? (
+        {aiAccess !== false && fromAi ? (
           <Alert variant="info" icon={Sparkles}>
             {t(`${base}.voice.ai.notice`)}
           </Alert>

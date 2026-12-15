@@ -44,14 +44,15 @@ function documents(tab = '') {
   </MemoryRouter></QueryClientProvider>);
 }
 
-async function mount(supplier = true, insideDocuments = false) {
+async function mount(supplier = true, insideDocuments = false, expectPanel = true) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   // Start with a known issuer, as when returning to the panel after the profile was saved.
   if (supplier) client.setQueryData(['supplier', 'invoicing', 'profile'], profile);
   render(<QueryClientProvider client={client}><MemoryRouter>
     {supplier ? <SupplierInvoicingPanel /> : <FiscalDelegationPanel insideDocuments={insideDocuments} />}
   </MemoryRouter></QueryClientProvider>);
-  await screen.findByTestId('fiscal-delegation', {}, { timeout: 8000 });
+  if (expectPanel) await screen.findByTestId('fiscal-delegation', {}, { timeout: 8000 });
+  else await waitFor(() => expect(api.read).toHaveBeenCalled());
 }
 
 describe('supplier and host electronic invoicing', () => {
@@ -69,20 +70,24 @@ describe('supplier and host electronic invoicing', () => {
   });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-  it('opens the workspace plan to purchase host modules from the manual documents page', async () => {
+  it('hides the SDI panel on the manual documents page without a subscription', async () => {
     vi.mocked(api.read).mockResolvedValue(inactive);
     vi.mocked(WorkspaceSdiApi.status).mockResolvedValue(status(false, false));
-    await mount(false, true);
-    expect(screen.getByRole('link', { name: i18n.t('commercial.managePlan') })).toHaveAttribute('href', '/app/account/billing');
+    await mount(false, true, false);
+    await waitFor(() => expect(screen.queryByTestId('fiscal-delegation')).toBeNull());
+    expect(screen.queryByRole('link', { name: i18n.t('commercial.managePlan') })).toBeNull();
     expect(screen.queryByTestId('addon')).not.toBeInTheDocument();
   });
 
-  it('offers the addon and a manual XML without enabling submission', async () => {
+  it('offers manual XML without SDI controls for an unsubscribed supplier', async () => {
     vi.mocked(api.read).mockResolvedValue(inactive);
     vi.mocked(WorkspaceSdiApi.status).mockResolvedValue(status(false, false));
     vi.mocked(api.documents).mockResolvedValue({ hasNext: false, items: [doc, { ...doc, id: 'd2', status: 'blocked' }] });
-    await mount();
-    expect(await screen.findByTestId('addon')).toBeInTheDocument();
+    await mount(true, false, false);
+    await screen.findByText('Scarica XML');
+    expect(screen.queryByTestId('addon')).toBeNull();
+    expect(screen.queryByTestId('fiscal-delegation')).toBeNull();
+    expect(WorkspaceSdiApi.status).not.toHaveBeenCalled();
     expect(screen.queryByTestId('portal')).toBeNull();
     expect(screen.queryByTestId('fiscal-consent')).toBeNull();
     const download = await screen.findByText('Scarica XML');

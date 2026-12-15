@@ -52,6 +52,7 @@ function DelegationControls({ supplier, issuer, state, available, sandbox, profi
   }
   function refreshAfterPurchase() {
     refresh();
+    void client.invalidateQueries({ queryKey: ['me'] });
     void client.invalidateQueries({ queryKey: delegationKey(supplier) });
   }
 
@@ -115,9 +116,10 @@ function DelegationControls({ supplier, issuer, state, available, sandbox, profi
 
 export function FiscalDelegationPanel({ supplier = false, profileReady = true, insideDocuments = false }: { supplier?: boolean; profileReady?: boolean; insideDocuments?: boolean }) {
   const { t } = useTranslation();
+  const client = useQueryClient();
   const query = useFiscalDelegation(supplier);
   const service = useWorkspaceSdi(supplier);
-  const { flags } = useFeatureFlags();
+  const { flags, sdiAccess } = useFeatureFlags();
   const checkChannel = !supplier && flags.sdiChannelChoice && service.data?.available === true;
   const channel = useSdiChannel(checkChannel);
   const ownChannel = checkChannel && channel.data?.channel === 'Own';
@@ -140,8 +142,9 @@ export function FiscalDelegationPanel({ supplier = false, profileReady = true, i
   const status = service.isError ? undefined : service.data;
   const issuers = status?.issuers ?? [];
   const issuer = issuers.find(item => item.profileId === selectedId) ?? issuers.find(item => !item.owner) ?? issuers[0];
-  const subscribed = insideDocuments && status ? issuers.some(item => item.included > 0)
-    : issuer ? issuer.included > 0 : state.addonActive;
+  const subscribed = (supplier || sdiAccess !== false) && (insideDocuments && status ? issuers.some(item => item.included > 0)
+    : issuer ? issuer.included > 0 : state.addonActive);
+  if (insideDocuments && !subscribed) return null;
   const ready = (item: WorkspaceSdiIssuer) => item.active && item.delegated && item.included > 0 && item.remaining > 0 && (item.owner || state.canSubmit);
   const canSend = managedChannel && status?.available && profileReady && (insideDocuments ? issuers.some(ready) : issuer && ready(issuer));
 
@@ -157,24 +160,32 @@ export function FiscalDelegationPanel({ supplier = false, profileReady = true, i
             </select>
           </Field>
         ) : <p className="break-words font-semibold">{issuer.name} · {issuer.vat}</p>)}
-        <Alert variant={canSend && !status?.sandbox ? 'success' : 'info'} title={t(subscribed ? 'eInvoice.active' : 'eInvoice.inactive')}>
-          {t(canSend ? status?.sandbox ? 'workspaceSdi.test' : 'eInvoice.automatic' : 'eInvoice.manual')}
-        </Alert>
-        {ownChannel && <p>{t('workspaceSdi.own')}</p>}
-        {checkChannel && channel.isError && <ErrorState title={t('billingWizard.sdi.channel.loadError')} onRetry={() => void channel.refetch()} />}
-        {!supplier && (
-          <div className="flex flex-wrap gap-3">
-            <Button asChild className="h-auto min-h-11 whitespace-normal" variant="outline"><Link to={BILLING_SETUP_PATH}>{t('eInvoice.profile')}</Link></Button>
-            {insideDocuments
-              ? <Button asChild className="h-auto min-h-11 whitespace-normal" variant="outline"><Link to={subscribed ? ACCOUNT_BILLING_PATH + '?section=sdi' : ACCOUNT_BILLING_PATH}>{t(subscribed ? 'eInvoice.manage' : 'commercial.managePlan')}</Link></Button>
-              : <Button asChild className="min-h-11" variant="outline"><Link to={FISCAL_DOCUMENTS_PATH}>{t('eInvoice.documents')}</Link></Button>}
-          </div>
-        )}
+        {subscribed && <>
+          <Alert variant={canSend && !status?.sandbox ? 'success' : 'info'} title={t('eInvoice.active')}>
+            {t(canSend ? status?.sandbox ? 'workspaceSdi.test' : 'eInvoice.automatic' : 'eInvoice.manual')}
+          </Alert>
+          {ownChannel && <p>{t('workspaceSdi.own')}</p>}
+          {checkChannel && channel.isError && <ErrorState title={t('billingWizard.sdi.channel.loadError')} onRetry={() => void channel.refetch()} />}
+          {!supplier && (
+            <div className="flex flex-wrap gap-3">
+              <Button asChild className="h-auto min-h-11 whitespace-normal" variant="outline"><Link to={BILLING_SETUP_PATH}>{t('eInvoice.profile')}</Link></Button>
+              {insideDocuments
+                ? <Button asChild className="h-auto min-h-11 whitespace-normal" variant="outline"><Link to={ACCOUNT_BILLING_PATH + '?section=sdi'}>{t('eInvoice.manage')}</Link></Button>
+                : <Button asChild className="min-h-11" variant="outline"><Link to={FISCAL_DOCUMENTS_PATH}>{t('eInvoice.documents')}</Link></Button>}
+            </div>
+          )}
+        </>}
         {service.isPending ? <SkeletonLine lines={2} label={t('workspaceSdi.issuer')} />
           : !status ? <ErrorState title={t('eInvoice.loadError')} onRetry={() => void service.refetch()} />
-          : !insideDocuments && <DelegationControls key={JSON.stringify([issuer?.profileId, issuer?.vat, status.sandbox, profileReady])}
+          : !subscribed && !insideDocuments && !supplier ? (
+            issuer ? <FiscalAddon key={issuer.profileId} issuerProfileId={issuer.profileId} supplier={false} onActivated={() => {
+              void client.invalidateQueries({ queryKey: ['me'] });
+              void client.invalidateQueries({ queryKey: workspaceSdiKey(false) });
+              void client.invalidateQueries({ queryKey: delegationKey(false) });
+            }} /> : <Button asChild variant="outline"><Link to={BILLING_SETUP_PATH}>{t('eInvoice.profile')}</Link></Button>
+          ) : !insideDocuments && <DelegationControls key={JSON.stringify([issuer?.profileId, issuer?.vat, status.sandbox, profileReady])}
             supplier={supplier} issuer={issuer} state={state} available={status.available} sandbox={status.sandbox} profileReady={profileReady} />}
-        <p className="text-muted-foreground">{t('eInvoice.platform')}</p>
+        {subscribed && <p className="text-muted-foreground">{t('eInvoice.platform')}</p>}
       </div>
     </PlainSection>
   );
@@ -182,8 +193,8 @@ export function FiscalDelegationPanel({ supplier = false, profileReady = true, i
 
 export function HostFiscalDelegation() {
   const { contexts } = useWorkspace();
-  const { flags } = useFeatureFlags();
-  if (!flags.fiscalDocumentIssuance || !flags.sdiSubmission) return null;
+  const { flags, offerSdi } = useFeatureFlags();
+  if (!flags.fiscalDocumentIssuance || (!flags.sdiSubmission && !offerSdi)) return null;
   if (!contexts.some(ctx => ctx.contextKey === 'short-rent' && ctx.permissions.includes('payment.read'))) return null;
   return <FiscalDelegationPanel />;
 }

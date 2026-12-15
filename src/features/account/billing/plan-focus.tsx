@@ -64,6 +64,7 @@ interface PlanFocusProps {
   usage: PlanUsage;
   openAccess: boolean;
   pricesPending: boolean;
+  plansLabel?: string;
   onOpenPlans: () => void;
   portal: PortalHandle;
 }
@@ -74,7 +75,7 @@ interface PlanFocusProps {
  * while a payment is not settled (and then the button leads to the payment, not to the plans). The open access and the prices that
  * are not defined yet are a sentence in it, one at a time, never a second colored box.
  */
-export function PlanFocus({ subscription, tier, usage, openAccess, pricesPending, onOpenPlans, portal }: PlanFocusProps) {
+export function PlanFocus({ subscription, tier, usage, openAccess, pricesPending, plansLabel, onOpenPlans, portal }: PlanFocusProps) {
   const { t, i18n } = useTranslation();
   const { status } = subscription;
 
@@ -93,7 +94,7 @@ export function PlanFocus({ subscription, tier, usage, openAccess, pricesPending
   const primary: CalmAction =
     primaryKind === 'fixPayment'
       ? { label: t('billing.portal.completePayment'), onClick: portal.open, loading: portal.pending, testId: 'account-billing-primary' }
-      : { label: t(PRIMARY_LABEL[primaryKind]), onClick: onOpenPlans, testId: 'account-billing-primary' };
+      : { label: plansLabel ?? t(PRIMARY_LABEL[primaryKind]), onClick: onOpenPlans, testId: 'account-billing-primary' };
 
   const charge = nextChargeAt(subscription);
   const chargeText = charge

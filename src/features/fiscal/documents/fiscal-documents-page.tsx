@@ -137,7 +137,7 @@ function OtherRegisters() {
 function FiscalDocumentsList({ bookingId, administration }: { bookingId?: string; administration?: React.ReactNode }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
-  const { flags } = useFeatureFlags();
+  const { flags, sdiAccess } = useFeatureFlags();
   const canRead = hasPermission('short-rent', 'payment.read');
   const canSeeSetting = canRead && hasPermission('short-rent', 'property.read');
   const canChangeIssuer = hasPermission('short-rent', 'property.write');
@@ -325,7 +325,7 @@ function FiscalDocumentsList({ bookingId, administration }: { bookingId?: string
             </p>
 
             {/* With the sending to the SDI on, the panel of each document says what to do with the file (with no channel connected: upload it by hand and declare it), so this older note is not drawn. */}
-            {read === 'ok' && !sdiSubmissionOn && sdiNoteVisibleFor(context.data, rows) ? (
+            {read === 'ok' && sdiAccess !== false && !sdiSubmissionOn && sdiNoteVisibleFor(context.data, rows) ? (
               <p className="text-sm text-foreground/70" data-testid="fiscal-documents-sdi-note">
                 {t('fiscalDocuments.list.note.sdiNotAvailable')}
               </p>

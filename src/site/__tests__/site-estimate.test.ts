@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { baseCost, estimate, quote } from '../site-estimate';
 
-describe('Commercial list 3.3', () => {
-  it.each([1, 3, 4, 10, 25, 49, 50, 51, 149, 150, 260, 399, 400, 100000])('has no legacy bands at %i units', n => {
+describe('Commercial list 3.6', () => {
+  it.each([1, 2, 3, 4, 10, 25, 49, 50, 51, 149, 150, 260, 399, 400, 100000])('has no legacy bands at %i units', n => {
     expect(baseCost('agency', n)).toBe(n * 14);
     expect(baseCost('host', n)).toBe(12 + (n - 1) * 4);
     expect(estimate(n)?.value).toBe(n * 36);

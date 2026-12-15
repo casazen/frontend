@@ -22,7 +22,7 @@ import { CustomerPlatformInvoices } from '@/features/platform-fiscal/platform-fi
 import { BillingDataSection } from './billing-data-section';
 import { AddonUsageSection } from './addon-usage-section';
 import { CheckoutReturnNote } from './checkout-return-note';
-import { PlanCompare } from './plan-compare';
+import { CurrentOffer } from './current-offer';
 import { BasePlan } from './base-plan';
 import { PlanFocus } from './plan-focus';
 import { WorkspaceAddons } from './workspace-addons';
@@ -101,6 +101,7 @@ function AccountBillingBody() {
               usage={usage}
               openAccess={openAccess}
               pricesPending={pricesPending}
+              plansLabel={reactivate ? t('commercial.resumePayment') : t('site.pricing.title')}
               onOpenPlans={reactivate ? () => navigate('/onboarding?mode=reactivate') : openPlans}
               portal={portal}
             />}
@@ -127,26 +128,17 @@ function AccountBillingBody() {
                 )}
               </div>
             </PlainSection>
-            {signup && <AddonUsageSection returnPath={toBillingReturnPath(pathname)} />}
-            {commercialProfile?.workspaceSubscriptionActive && <WorkspaceAddons
+            {(signup || base31) && <AddonUsageSection returnPath={toBillingReturnPath(pathname)} />}
+            {base31 && commercialProfile?.workspaceSubscriptionActive && <WorkspaceAddons
               key={commercialProfile.org?.id}
               subscription={subscription}
               rentalType={commercialProfile.rentalType ?? (signup ? signupRentalType(signup) : 'Both')}
-              pricesIncludeVat={!base31 && plansQuery.data?.find(plan => plan.tier === tier)?.pricesIncludeVat === true}
+              pricesIncludeVat={false}
             />}
           </div>
 
           <div className="min-w-0 border-b border-border">
-            {!base31 && !reactivate && commercialProfile?.previousOfferEligible !== false && <PlanCompare
-              detailsRef={compareRef}
-              plansQuery={plansQuery}
-              subscription={subscription}
-              tier={tier}
-              usage={usage}
-              portal={portal}
-              onAlreadySubscribed={() => void subscriptionQuery.refetch()}
-              showModulesNote={!!signup}
-            />}
+            {!base31 && !reactivate && <CurrentOffer detailsRef={compareRef} />}
             {commercialProfile?.workspaceSubscriptionActive && <HostFiscalDelegation />}
             <BillingDataSection subscription={subscription} reveal={new URLSearchParams(search).get('section') === 'billing'} />
             <SubscriptionStates status={subscription.status} />

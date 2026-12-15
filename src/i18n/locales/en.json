@@ -25267,7 +25267,7 @@
         "keywords": "login organisation agency pilot",
         "steps": [
           "To set up your business, choose Host Base for properties you own or Agency Base for those you manage for others. Select short-term rentals, long-term rentals or both. Enter the number of properties and, for Agency, the agency name.",
-          "Review your estimate. You can add operational AI per organisation and SDI with archiving per VAT number. You can buy top-ups once the relevant module is active.",
+          "Review your estimate. You can add operational AI per organisation and SDI with archiving per VAT number. AI and SDI controls appear only after you activate the corresponding module. You can prepare documents and export XML on the Base plan.",
           "When the selected services and prices are available, review the documents, confirm your consents and pay through Stripe. Your plan starts once payment is confirmed. If you see “Prepare activation request”, send the summary to your CasaZen contact. Sending a request incurs no charge.",
           "Only authorised accounts see “I have an invitation under earlier terms”. On this path you can choose “Pause setup” while selecting or reviewing your plan. Your choices remain in this tab for 24 hours. If you reload the page, confirm the documents again.",
           "To join a team, open the invitation with the email address that received it. You use the organisation’s plan. When you see “Legal documents updated”, read the new versions and confirm your consents. Your role, assigned properties and plan stay the same.",

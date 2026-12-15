@@ -49,11 +49,11 @@ export function PricesStep({ form, propertyId }: PricesStepProps) {
   const { register, formState } = form;
   const property = useProperty(propertyId);
   const currency = property.data?.currency ?? 'EUR';
-  const { flags } = useFeatureFlags();
+  const { flags, aiAccess } = useFeatureFlags();
 
   return (
     <>
-      {revenue && <AiPriceCard form={form} propertyId={propertyId} currency={currency} />}
+      {aiAccess !== false && revenue && <AiPriceCard form={form} propertyId={propertyId} currency={currency} />}
 
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
         <Field label={t('priceEstimate.rateLabel', { currency })} hint={t('propertyWizard.prices.rate.hint')} error={formState.errors.nightlyRate}>

@@ -1,3 +1,4 @@
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useMemo, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -499,7 +500,9 @@ interface AiBriefProps {
 }
 
 function AiBrief({ id, title, label, placeholder, examples, value, onChange, onSubmit, submitLabel, pending, error, submitTestId }: AiBriefProps) {
+  const { aiAccess } = useFeatureFlags();
   const { t } = useTranslation();
+  if (aiAccess === false) return null;
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-3 rounded-2xl bg-primary-soft/60 p-4 ring-1 ring-inset ring-border">
       <div className="flex items-center gap-2">

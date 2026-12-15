@@ -1,3 +1,4 @@
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useEffect, useMemo, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -91,6 +92,7 @@ interface ChannelStepProps {
  * picked, with the reason said.
  */
 export function ChannelStep({ channel, explicit, onChannel }: ChannelStepProps) {
+  const { aiAccess } = useFeatureFlags();
   const { t } = useTranslation();
   const { control } = useFormContext<RequestValues>();
   const propertyId = useWatch({ control, name: 'propertyId' });
@@ -158,7 +160,7 @@ export function ChannelStep({ channel, explicit, onChannel }: ChannelStepProps) 
         </Alert>
       ) : null}
 
-      <RequestAssistCard onUse={onChannel} />
+      {aiAccess !== false && <RequestAssistCard onUse={onChannel} />}
     </div>
   );
 }
@@ -243,6 +245,7 @@ export function CleaningBrief() {
 }
 
 export function ProposalsStep({ onChannel, goTo }: { onChannel: ChangeChannel; goTo: (stepId: string) => void }) {
+  const { aiAccess } = useFeatureFlags();
   const { t, i18n } = useTranslation();
   const { control, setValue, formState } = useFormContext<RequestValues>();
   const [propertyId, category, chosen] = useWatch({ control, name: ['propertyId', 'category', 'supplierOrgId'] });
@@ -277,7 +280,7 @@ export function ProposalsStep({ onChannel, goTo }: { onChannel: ChangeChannel; g
   if (items.length === 0) {
     return (
       <div className="space-y-4" data-testid="request-no-suppliers">
-        <AssistChoiceLine goTo={goTo} />
+        {aiAccess !== false && <AssistChoiceLine goTo={goTo} />}
         <Alert variant="info">{t('marketplace.noNetwork')}</Alert>
         {partners.length > 0 ? (
           <>
@@ -300,7 +303,7 @@ export function ProposalsStep({ onChannel, goTo }: { onChannel: ChangeChannel; g
 
   return (
     <div className="flex flex-col gap-3">
-      <AssistChoiceLine goTo={goTo} />
+      {aiAccess !== false && <AssistChoiceLine goTo={goTo} />}
       {notAvailable ? (
         <Alert variant="warning" data-testid="request-supplier-unavailable">
           {t('requestWizard.who.supplierUnavailable')}
@@ -343,6 +346,7 @@ export function ProposalsStep({ onChannel, goTo }: { onChannel: ChangeChannel; g
 }
 
 export function PartnersStep({ goTo }: { goTo: (stepId: string) => void }) {
+  const { aiAccess } = useFeatureFlags();
   const { t } = useTranslation();
   const { control } = useFormContext<RequestValues>();
   const category = useWatch({ control, name: 'category' });
@@ -351,7 +355,7 @@ export function PartnersStep({ goTo }: { goTo: (stepId: string) => void }) {
 
   return (
     <div className="space-y-4" data-testid="request-partners">
-      <AssistChoiceLine goTo={goTo} />
+      {aiAccess !== false && <AssistChoiceLine goTo={goTo} />}
       <Alert variant="info">{t('requestWizard.partners.how')}</Alert>
       {partners.length > 0 ? (
         <ul role="list" className="grid list-none gap-3 sm:grid-cols-2">

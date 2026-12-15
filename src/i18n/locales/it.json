@@ -25267,7 +25267,7 @@
         "keywords": "accesso organizzazione agenzia pilota",
         "steps": [
           "Per creare la tua attività scegli Host Base per gli immobili di proprietà o Agency Base per quelli gestiti per conto di altri. Indica se gestisci affitti brevi, lunghi o entrambi, il numero di immobili e, per Agency, il nome dell’agenzia.",
-          "Controlla il riepilogo. Puoi aggiungere l’AI operativa per organizzazione e lo SDI con conservazione per partita IVA. Acquista le ricariche solo dopo l’attivazione del relativo modulo.",
+          "Controlla il riepilogo. Puoi aggiungere l’AI operativa per organizzazione e lo SDI con conservazione per partita IVA. I comandi AI e SDI compaiono solo dopo l’attivazione del rispettivo modulo. Con il Base puoi preparare i documenti ed esportare l’XML.",
           "Quando i servizi scelti e i prezzi sono disponibili, leggi i documenti, conferma i consensi e paga su Stripe. Il piano si attiva dopo la conferma del pagamento. Se vedi «Prepara la richiesta di attivazione», invia il riepilogo al referente CasaZen. La richiesta non comporta addebiti.",
           "Solo gli account autorizzati vedono «Ho un invito con le condizioni precedenti». In questo percorso puoi usare «Metti in pausa» nella scelta del piano o nel riepilogo. Le scelte restano in questa scheda per 24 ore. Se ricarichi la pagina devi confermare di nuovo i documenti.",
           "Per entrare nel team, apri l’invito con l’indirizzo a cui è arrivato. Usi il piano dell’organizzazione. Quando vedi «Documenti legali aggiornati», leggi le nuove versioni e conferma i consensi. Il tuo ruolo, gli immobili assegnati e il piano restano invariati.",
