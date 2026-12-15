@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { sdiModuleApi } from '@/api/sdi-module.api';
+import { sdiModuleApi, type SdiModule, type SupplierSdiPlan } from '@/api/sdi-module.api';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
@@ -13,6 +13,8 @@ interface Props {
   issuerProfileId?: string | null;
   onActivated: () => void;
 }
+
+const supplierPlans: readonly SupplierSdiPlan[] = ['business', 'pro'];
 
 export function FiscalAddon({ onActivated, supplier = false, issuerProfileId }: Props) {
   const { t, i18n } = useTranslation();
@@ -29,14 +31,28 @@ export function FiscalAddon({ onActivated, supplier = false, issuerProfileId }: 
   });
   const offer = query.data;
   const kind = offer?.active ? 'topup' : 'subscription';
-  const orderId = JSON.stringify([offer?.issuerProfileId, kind, offer?.version, offer?.monthlyPrice, offer?.topUpPrice]);
+  const choosingPlan = supplier && kind === 'subscription';
+  const options = choosingPlan ? supplierPlans.flatMap(code => {
+    const plan = offer?.plans?.find(item => item.code === code);
+    return plan && Number.isFinite(plan.monthlyPrice) && plan.monthlyPrice > 0
+      && Number.isSafeInteger(plan.monthlyDocuments) && plan.monthlyDocuments > 0 ? [plan] : [];
+  }) : [];
+  const orderId = (plan?: SupplierSdiPlan) => JSON.stringify([
+    supplier, offer?.issuerProfileId, kind, offer?.version, offer?.sandbox, offer?.monthlyPrice, offer?.monthlyDocuments,
+    offer?.topUpPrice, offer?.topUpDocuments, plan, options.find(item => item.code === plan),
+  ]);
+  const selected = options.find(item => item.available && confirm === orderId(item.code));
   const canBuy = !!(offer?.available && offer.version && offer.issuerProfileId && !query.isError && !waiting
     && (!issuerProfileId || issuerProfileId === offer.issuerProfileId));
+  const confirmed = canBuy && (choosingPlan ? !!selected : confirm === orderId());
   const activation = useMutation({
     retry: false,
     mutationFn: async () => {
-      if (!offer?.issuerProfileId || !canBuy || confirm !== orderId) throw new Error();
-      const { url } = await sdiModuleApi.checkout(supplier, { issuerProfileId: offer.issuerProfileId, version: offer.version, kind });
+      if (!offer?.issuerProfileId || !confirmed) throw new Error();
+      const { url } = await sdiModuleApi.checkout(supplier, {
+        issuerProfileId: offer.issuerProfileId, version: offer.version, kind,
+        ...(selected ? { plan: selected.code } : {}),
+      });
       redirectToStripe(url);
     },
     onSettled: () => setConfirm(undefined),
@@ -60,21 +76,48 @@ export function FiscalAddon({ onActivated, supplier = false, issuerProfileId }: 
   if (!offer || query.isError) return <Alert variant="warning" action={
     <Button variant="outline" type="button" onClick={() => void query.refetch()}>{t('eInvoice.refresh')}</Button>
   }>{t('fiscalAddon.unavailable')}</Alert>;
-  const monthly = t('fiscalAddon.monthly', { price: formatEuro(offer.monthlyPrice, i18n.language), documents: offer.monthlyDocuments });
+  const monthly = (plan: Pick<SdiModule, 'monthlyPrice' | 'monthlyDocuments'>) =>
+    t('fiscalAddon.monthly', { price: formatEuro(plan.monthlyPrice, i18n.language), documents: plan.monthlyDocuments });
+  const activePlan = supplier && offer.active && supplierPlans.find(code => code === offer.activePlan);
+  const planLabel = (plan: SupplierSdiPlan) => t('fiscalAddon.plan.' + plan);
+  const chooseLabel = (plan: SupplierSdiPlan) => t('fiscalAddon.choosePlan', { plan: planLabel(plan) });
   const refill = t('fiscalAddon.refill', { price: formatEuro(offer.topUpPrice, i18n.language), documents: offer.topUpDocuments });
-  const action = t(offer.active ? 'fiscalAddon.topUp' : 'fiscalAddon.buy');
+  const action = selected ? chooseLabel(selected.code) : t(offer.active ? 'fiscalAddon.topUp' : 'fiscalAddon.buy');
+  const unavailable = !canBuy || (choosingPlan && !options.some(item => item.available));
   return (
     <div className="space-y-3 rounded-xl border bg-card p-4 text-sm">
-      <p className="font-semibold">{monthly}</p>
-      <p>{refill}</p>
       {offer.sandbox && <Alert>{t('fiscalAddon.sandbox')}</Alert>}
-      {waiting ? <p role="status">{t('fiscalAddon.waiting')}</p> : canBuy ? (
-        <Button type="button" className="h-auto min-h-11 whitespace-normal" onClick={() => setConfirm(orderId)}>{action}</Button>
-      ) : <p>{t('fiscalAddon.reasons.' + offer.reason, { defaultValue: t('fiscalAddon.unavailable') })}</p>}
+      {choosingPlan ? (
+        <>
+          <p>{t('fiscalAddon.supplierPlans')}</p>
+          <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
+            {options.map(plan => (
+              <section key={plan.code} className="flex flex-col gap-2 rounded-xl border p-3" aria-label={planLabel(plan.code)}>
+                <h3 className="font-semibold">{planLabel(plan.code)}</h3>
+                <p className="grow">{monthly(plan)}</p>
+                {canBuy && plan.available ? (
+                  <Button type="button" className="h-auto min-h-11 whitespace-normal" onClick={() => setConfirm(orderId(plan.code))}>
+                    {chooseLabel(plan.code)}
+                  </Button>
+                ) : canBuy && !unavailable && <p className="text-muted-foreground">{t('fiscalAddon.planUnavailable')}</p>}
+              </section>
+            ))}
+          </div>
+        </>
+      ) : supplier && offer.active && !activePlan ? <p>{t('fiscalAddon.legacy')}</p> : (
+        <>
+          {activePlan && <p>{t('fiscalAddon.currentPlan', { plan: planLabel(activePlan) })}</p>}
+          <p className="font-semibold">{monthly(offer)}</p>
+        </>
+      )}
+      <p>{refill}</p>
+      {waiting ? <p role="status">{t('fiscalAddon.waiting')}</p> : unavailable
+        ? <p>{t('fiscalAddon.reasons.' + offer.reason, { defaultValue: t('fiscalAddon.unavailable') })}</p>
+        : !choosingPlan && <Button type="button" className="h-auto min-h-11 whitespace-normal" onClick={() => setConfirm(orderId())}>{action}</Button>}
       {activation.isError && <p role="alert" className="text-destructive">{t('fiscalAddon.error')}</p>}
-      <ConfirmationDialog open={canBuy && confirm === orderId} onOpenChange={open => { if (!open) setConfirm(undefined); }}
-        title={action} description={offer.active ? refill + ' ' + t('fiscalAddon.oneTime') : monthly + ' ' + t('fiscalAddon.checkout')}
-        confirmLabel={t('fiscalAddon.confirm')} isLoading={activation.isPending} confirmDisabled={!canBuy}
+      <ConfirmationDialog open={confirmed} onOpenChange={open => { if (!open) setConfirm(undefined); }}
+        title={action} description={offer.active ? refill + ' ' + t('fiscalAddon.oneTime') : monthly(selected ?? offer) + ' ' + t('fiscalAddon.checkout')}
+        confirmLabel={t('fiscalAddon.confirm')} isLoading={activation.isPending} confirmDisabled={!confirmed}
         onConfirm={() => activation.mutateAsync()} />
     </div>
   );

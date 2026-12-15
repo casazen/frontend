@@ -119,7 +119,9 @@ Gli stati del pagamento online che leggi nella richiesta: «Richiesto al cliente
 
 Alla fine dell’attivazione puoi scegliere di aprire **Impostazioni › Fatturazione**. La scelta apre la configurazione senza acquisti. Salva i dati fiscali dell’emittente italiano e verifica la partita IVA. Senza il modulo puoi scaricare l’XML delle fatture dei servizi e gestire l’invio allo SdI e la conservazione con il tuo servizio.
 
-Per inviare da CasaZen, controlla il canone mensile per partita IVA e la quota di documenti, scegli **Attiva la fatturazione elettronica** e completa il pagamento su Stripe. Attendi la conferma in CasaZen. Conferma la delega e collega la partita IVA. In questa stessa pagina puoi controllare i consumi, acquistare una ricarica o revocare la delega. La revoca lascia attivo l’abbonamento. Per gestirlo apri **Gestisci abbonamento** e prosegui su Stripe.
+Con **Free e Smart** puoi esportare gli XML disponibili. Per inviare da CasaZen scegli **Business** con 20 documenti al mese a 12,90 € oppure **Pro** con 50 documenti al mese a 18,90 €. Il canone del piano comprende una partita IVA. I prezzi sono IVA esclusa. Se ti servono altri 50 documenti, la ricarica da 12,90 € vale fino a fine mese, secondo il calendario italiano.
+
+Quando il servizio è disponibile, controlla il piano e completa il pagamento su Stripe. Attendi la conferma in CasaZen. Conferma la delega e collega la partita IVA. In questa stessa pagina puoi controllare i consumi, acquistare una ricarica o revocare la delega. La revoca lascia attivo l’abbonamento. Per gestirlo apri **Gestisci abbonamento** e prosegui su Stripe.
 
 Con il modulo attivo trovi **Fatture** nel menu. In **Servizi CasaZen** segui i documenti degli ordini. In **Fatture libere** puoi fatturare anche senza un ordine. Premi **Nuova fattura**, inserisci cliente, indirizzo e recapito, poi data e righe. Verifica imponibile, IVA, bollo e totale nell’anteprima. Conferma l’invio solo dopo aver verificato il documento. Le simulazioni in ambiente di prova non hanno valore fiscale.
 

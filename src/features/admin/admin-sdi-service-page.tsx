@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import { Euro, FlaskConical, PlugZap, Save } from 'lucide-react';
+import { Euro, FlaskConical, PlugZap, Save, Store } from 'lucide-react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -21,25 +21,35 @@ import { ServiceIssuers } from './components/service-issuers';
 
 const settingsKey = ['admin', 'workspace-sdi', 'settings'] as const;
 const metrics = ['activeIssuers', 'used', 'estimatedRevenue', 'estimatedCost', 'estimatedMargin'] as const;
-const priceIds = ['monthlyPriceId', 'topUpPriceId'] as const;
+const supplierTiers = [
+  { title: 'business', price: 'supplierBusinessPrice', quota: 'supplierBusinessDocuments', priceId: 'supplierBusinessPriceId' },
+  { title: 'pro', price: 'supplierProPrice', quota: 'supplierProDocuments', priceId: 'supplierProPriceId' },
+] as const;
+const hostAndTopUpIds = ['monthlyPriceId', 'topUpPriceId'] as const;
+const priceIds = [...hostAndTopUpIds, ...supplierTiers.map(tier => tier.priceId)] as const;
 const amounts = ['monthlyPrice', 'monthlyDocuments', 'topUpPrice', 'topUpDocuments', 'operationCost', 'annualCost'] as const;
-type Amount = typeof amounts[number];
+type Amount = typeof amounts[number] | typeof supplierTiers[number]['price' | 'quota'];
 const decimal = (input: string) => Number(input.replace(',', '.'));
 
-function validAmount(key: Amount, value: string) {
+function validAmount(key: Amount, value: string, values: ReturnType<typeof initialValues>) {
+  if (key === 'supplierProDocuments' && decimal(value) <= decimal(values.supplierBusinessDocuments)) return 'admin.sdiService.proQuota';
+  if (key === 'supplierProPrice' && decimal(value) <= decimal(values.supplierBusinessPrice)) return 'admin.sdiService.proPrice';
   if (key.endsWith('Documents')) return /^[1-9]\d{0,5}$/.test(value) && decimal(value) <= 100000 || 'admin.sdiService.invalidDocuments';
   const valid = key === 'operationCost' ? /^\d{1,7}([.,]\d{1,4})?$/.test(value) : /^\d{1,7}([.,]\d{1,2})?$/.test(value);
   return valid && decimal(value) <= 100000 && (key.endsWith('Cost') || decimal(value) > 0) || 'admin.sdiService.invalidAmount';
 }
 
 function initialValues(settings: WorkspaceSdiSettings, locale: string) {
-  const price = (amount: number, precision = 2) => amount.toLocaleString(locale, {
+  const price = (amount: number, precision = 2) => Number.isFinite(amount) ? amount.toLocaleString(locale, {
     minimumFractionDigits: 2, maximumFractionDigits: precision, useGrouping: false,
-  });
+  }) : '';
   return {
     version: settings.version, token: '', clearToken: false,
     preservationExternal: settings.preservationExternal, enabled: settings.enabled,
     monthlyPrice: price(settings.monthlyPrice), monthlyDocuments: String(settings.monthlyDocuments),
+    supplierBusinessPrice: price(settings.supplierBusinessPrice), supplierBusinessDocuments: String(settings.supplierBusinessDocuments ?? ''),
+    supplierProPrice: price(settings.supplierProPrice), supplierProDocuments: String(settings.supplierProDocuments ?? ''),
+    supplierBusinessPriceId: settings.supplierBusinessPriceId ?? '', supplierProPriceId: settings.supplierProPriceId ?? '',
     topUpPrice: price(settings.topUpPrice), topUpDocuments: String(settings.topUpDocuments),
     operationCost: price(settings.operationCost, 4), annualCost: price(settings.annualCost),
     monthlyPriceId: settings.monthlyPriceId ?? '', topUpPriceId: settings.topUpPriceId ?? '',
@@ -109,6 +119,9 @@ function ServiceForm({ settings, refresh }: { settings: WorkspaceSdiSettings; re
         version: values.version, enabled: canEnable && values.enabled,
         preservationExternal: values.preservationExternal,
         monthlyDocuments: decimal(values.monthlyDocuments), monthlyPrice: decimal(values.monthlyPrice),
+        supplierBusinessPrice: decimal(values.supplierBusinessPrice), supplierBusinessDocuments: decimal(values.supplierBusinessDocuments),
+        supplierProPrice: decimal(values.supplierProPrice), supplierProDocuments: decimal(values.supplierProDocuments),
+        supplierBusinessPriceId: values.supplierBusinessPriceId.trim(), supplierProPriceId: values.supplierProPriceId.trim(),
         topUpDocuments: decimal(values.topUpDocuments), topUpPrice: decimal(values.topUpPrice),
         monthlyPriceId: values.monthlyPriceId.trim(), topUpPriceId: values.topUpPriceId.trim(),
         operationCost: decimal(values.operationCost), annualCost: decimal(values.annualCost),
@@ -127,6 +140,21 @@ function ServiceForm({ settings, refresh }: { settings: WorkspaceSdiSettings; re
       setNotice(getHttpStatus(error) === 409 ? 'conflict' : 'saveError');
     }
   });
+
+  const amountField = (key: Amount) => (
+    <Field key={key} label={t(`admin.sdiService.${key}`)} error={errors[key]}>
+      <Input inputMode={key.endsWith('Documents') ? 'numeric' : 'decimal'} {...register(key, { validate: (value, all) => validAmount(key, value, all) })} />
+    </Field>
+  );
+  const idField = (key: typeof priceIds[number]) => (
+    <Field key={key} label={t(`admin.sdiService.${key}`)} error={errors[key]}>
+      <Input maxLength={255} autoComplete="off" spellCheck={false} {...register(key, {
+        pattern: { value: /^price_[a-zA-Z0-9]+$/, message: 'admin.sdiService.invalidPriceId' },
+        validate: (value, all) => !value || !priceIds.slice(0, priceIds.indexOf(key)).some(other => all[other] === value)
+          || 'admin.sdiService.distinctPrices',
+      })} />
+    </Field>
+  );
 
   return (
     <form noValidate onSubmit={event => void save(event)} className="space-y-4">
@@ -170,16 +198,26 @@ function ServiceForm({ settings, refresh }: { settings: WorkspaceSdiSettings; re
         <Card className="min-w-0 space-y-4 p-4 sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-semibold"><Euro aria-hidden="true" className="size-5 text-primary-text" />{t('admin.sdiService.pricing')}</h2>
           <p className="text-sm text-muted-foreground">{t('admin.sdiService.pricingHint')}</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {amounts.map(key => <Field key={key} label={t(`admin.sdiService.${key}`)} error={errors[key]}>
-              <Input inputMode={key.endsWith('Documents') ? 'numeric' : 'decimal'} {...register(key, { validate: value => validAmount(key, value) })} />
-            </Field>)}
-          </div>
+          <p className="text-sm font-semibold">{t('admin.sdiService.hostPlan')}</p>
+          <div className="grid gap-4 sm:grid-cols-2">{amounts.map(amountField)}</div>
           <p className="border-t pt-4 text-sm text-muted-foreground">{t('admin.sdiService.stripe')}</p>
-          {priceIds.map(key => <Field key={key} label={t(`admin.sdiService.${key}`)} error={errors[key]}>
-            <Input maxLength={255} autoComplete="off" spellCheck={false} {...register(key, { pattern: { value: /^price_[a-zA-Z0-9]+$/, message: 'admin.sdiService.invalidPriceId' },
-              validate: (value, all) => !value || key !== 'topUpPriceId' || value !== all.monthlyPriceId || 'admin.sdiService.distinctPrices', })} />
-          </Field>)}
+          {hostAndTopUpIds.map(idField)}
+        </Card>
+        <Card className="min-w-0 space-y-4 p-4 sm:p-6 xl:col-span-2">
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><Store aria-hidden="true" className="size-5 text-primary-text" />{t('admin.sdiService.supplierPlans')}</h2>
+          <p className="text-sm text-muted-foreground">{t('admin.sdiService.supplierHint')}</p>
+          <div className="grid gap-5 lg:grid-cols-2">
+            {supplierTiers.map(tier => (
+              <fieldset key={tier.title} className="min-w-0 space-y-4 rounded-lg border p-4">
+                <legend className="px-2 font-semibold">{t(`fiscalAddon.plan.${tier.title}`)}</legend>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {amountField(tier.price)}
+                  {amountField(tier.quota)}
+                </div>
+                {idField(tier.priceId)}
+              </fieldset>
+            ))}
+          </div>
         </Card>
       </fieldset>
       {notice && (notice !== 'saved' || !isDirty) && (

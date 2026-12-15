@@ -126,6 +126,9 @@ describe('SupplierRegisterPage', () => {
       renderPage('/register');
 
       await screen.findByLabelText(t('supplier.register.email'));
+      fireEvent.click(screen.getByText(t('supplierInvoices.signup')));
+      expect(screen.getByText(/Free.*Smart.*6,90.*Business.*12,90.*Pro.*18,90/)).toBeVisible();
+      expect(registerSupplier).not.toHaveBeenCalled();
       fill(t('supplier.register.email'), ' nuovo@example.com ');
       fill(t('supplier.register.comune'), 'F205');
       fill(t('supplier.register.legalName'), 'Pulizie Rossi');

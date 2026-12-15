@@ -120,11 +120,16 @@ describe('public site render (SEO-VETRINA)', () => {
     expect(render(page, LEGAL, 'en')).toContain('€16.90');
   });
 
-  it.each(['it', 'en'] as const)('shows suppliers the XML option and both SDI prices in %s', lng => {
+  it.each(['it', 'en'] as const)('separates supplier XML plans and monthly SDI quotas in %s', lng => {
     const html = render('suppliers', LEGAL, lng);
-    expect(html).toContain('XML');
-    expect(html).toContain(formatEuro(16.9, lng));
-    expect(html).toContain(formatEuro(12.9, lng));
+    const plans = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('#piani-fornitori li');
+    expect(plans).toHaveLength(4);
+    for (const [index, price] of [0, 6.9, 12.9, 18.9].entries()) {
+      expect(plans[index].textContent).toContain(formatEuro(price, lng));
+      expect(plans[index].textContent).toContain(['Free', 'Smart', 'Business', 'Pro'][index]);
+      expect(plans[index].textContent).toContain(['XML', 'XML', '20', '50'][index]);
+    }
+    expect(html).not.toContain(formatEuro(16.9, lng));
   });
 
   it.each(SITE_PAGES.filter((page) => !['home', 'aiPms', 'features', 'suppliers'].includes(page.id)).map((page) => page.id))('render_%s_showsNoPrices', (page) => {

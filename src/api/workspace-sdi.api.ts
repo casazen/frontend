@@ -13,6 +13,12 @@ export interface WorkspaceSdiSettings {
   topUpDocuments: number;
   topUpPrice: number;
   monthlyPriceId: string;
+  supplierBusinessPrice: number;
+  supplierBusinessDocuments: number;
+  supplierBusinessPriceId: string;
+  supplierProPrice: number;
+  supplierProDocuments: number;
+  supplierProPriceId: string;
   topUpPriceId: string;
   operationCost: number;
   annualCost: number;

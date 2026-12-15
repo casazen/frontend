@@ -173,7 +173,11 @@ describe('SupplierActivationPage: wizard persisted by the server (SU-05, A4-09)'
 
     const choice = await screen.findByRole('checkbox', { name: /Apri Impostazioni/ });
     expect(choice).not.toBeChecked();
-    expect(screen.getByText(/16,90.*12,90/)).toBeVisible();
+    expect(screen.getByText('Free').closest('li')).toHaveTextContent('XML');
+    expect(screen.getByText('Smart').closest('li')).toHaveTextContent(/6,90.*XML/);
+    expect(screen.getByText('Business').closest('li')).toHaveTextContent(/12,90.*20 fatture/);
+    expect(screen.getByText('Pro').closest('li')).toHaveTextContent(/18,90.*50 fatture/);
+    expect(screen.queryByText(/16,90/)).toBeNull();
     if (setup) fireEvent.click(choice);
     fireEvent.click(await screen.findByLabelText(/versione 2026-10-v1/));
     fireEvent.click(screen.getByRole('button', { name: 'Attiva profilo' }));

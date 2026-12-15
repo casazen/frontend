@@ -20,6 +20,8 @@ const config: WorkspaceSdiSettings = {
   version: 'v1', sandbox: true, hasToken: true, enabled: false, preservationExternal: false,
   platformIssuerReady: true, checked: false, monthlyDocuments: 50, topUpDocuments: 50,
   monthlyPrice: 16.9, topUpPrice: 12.9, monthlyPriceId: '', topUpPriceId: '', operationCost: 0.125,
+  supplierBusinessPrice: 12.9, supplierBusinessDocuments: 20, supplierBusinessPriceId: '',
+  supplierProPrice: 18.9, supplierProDocuments: 50, supplierProPriceId: '',
   annualCost: 30, activeIssuers: 1, used: 2, estimatedCost: 2.75, estimatedRevenue: 16.9, estimatedMargin: 14.15,
 };
 
@@ -58,6 +60,34 @@ describe('staff invoicing service', () => {
     expect(input).toHaveValue('');
     expect(JSON.stringify(client.getQueriesData({}))).not.toContain(token);
     expect(client.getMutationCache().getAll()).toHaveLength(0);
+  });
+
+  it('keeps supplier prices, quotas and recurring price IDs independent from the workspace subscription', async () => {
+    renderPage();
+    await screen.findByRole('switch');
+    vi.mocked(api.saveSettings).mockResolvedValue(config);
+    const field = (key: string) => i18n.t('admin.sdiService.' + key);
+    expect(screen.getByLabelText(field('supplierBusinessPrice'))).toHaveValue('12,90');
+    expect(screen.getByLabelText(field('supplierProDocuments'))).toHaveValue('50');
+    change(field('supplierProDocuments'), '20');
+    change(field('supplierProPrice'), '11,90');
+    change(field('supplierBusinessPriceId'), 'price_business');
+    change(field('supplierProPriceId'), 'price_business');
+    save();
+    expect(await screen.findByText(/prezzo Stripe diverso/)).toBeVisible();
+    expect(screen.getByText(field('proQuota'))).toBeVisible();
+    expect(screen.getByText(field('proPrice'))).toBeVisible();
+    expect(api.saveSettings).not.toHaveBeenCalled();
+    change(field('supplierProDocuments'), '50');
+    change(field('supplierProPriceId'), 'price_pro');
+    change(field('supplierProPrice'), '19,90');
+    change(field('supplierBusinessDocuments'), '25');
+    save();
+    await waitFor(() => expect(api.saveSettings).toHaveBeenCalledWith(expect.objectContaining({
+      monthlyPrice: 16.9, monthlyDocuments: 50, monthlyPriceId: '',
+      supplierBusinessPrice: 12.9, supplierBusinessDocuments: 25, supplierBusinessPriceId: 'price_business',
+      supplierProPrice: 19.9, supplierProDocuments: 50, supplierProPriceId: 'price_pro',
+    })));
   });
 
   it('requires a server check, external preservation and explicit activation before live sending', async () => {

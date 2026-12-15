@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { Store, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SupplierPlanSummary } from '@/site/components/supplier-plans';
 import { PublicAccessFrame, type AccessContent } from './public-access-frame';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -362,6 +363,11 @@ function RegistrationForm({
           {message}
         </p>
       )}
+
+      <details className="rounded-xl border bg-muted/40 px-4 text-sm">
+        <summary className="min-h-11 cursor-pointer py-3 font-medium">{t('supplierInvoices.signup')}</summary>
+        <div className="pb-4"><SupplierPlanSummary /></div>
+      </details>
 
       <Button type="submit" className="w-full" size="lg" disabled={submitting}>
         {submitting ? (
