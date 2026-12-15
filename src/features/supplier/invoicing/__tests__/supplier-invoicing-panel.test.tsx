@@ -1,13 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fiscalDelegationApi as api, type SupplierFiscalDocument } from '@/api/fiscal-delegation.api';
 import { FiscalDelegationPanel } from '@/features/fiscal/fiscal-delegation-panel';
 import i18n from '@/i18n/config';
+import { PHONE_QUERY } from '@/hooks/use-media-query';
+import { WorkspaceSdiApi } from '@/api/workspace-sdi.api';
+import { supplierInvoicesApi } from '@/api/supplier-invoices.api';
+import { SupplierInvoicesPage } from '../supplier-invoices-page';
 import { SupplierInvoicingPanel } from '../supplier-invoicing-panel';
 
-vi.mock('@/features/billing/components/fiscal-addon', () => ({ FiscalAddon: () => <div data-testid="addon" /> }));
+vi.mock('@/features/billing/components/fiscal-addon', () => ({ FiscalAddon: () => <div data-testid="addon" />, SupplierBillingPortal: () => <div data-testid="portal" /> }));
 
 const profile = {
   legalName: 'Rossi', vatNumber: '12345678903', fiscalCode: null, addressStreet: 'Via Roma',
@@ -22,6 +26,21 @@ const doc: SupplierFiscalDocument = {
   amountCents: 22000, status: 'manual', issuedAt: '2026-12-01T10:00:00Z',
 };
 
+function status(enabled: boolean, subscribed = true) {
+  return {
+    available: true, sandbox: true, addonActive: subscribed, delegated: enabled, topUpPrice: 12.9, topUpDocuments: 50,
+    issuers: [{ name: profile.legalName, vat: profile.vatNumber, owner: false, profileId: 'issuer',
+      active: enabled, delegated: enabled, remaining: 50, included: subscribed ? 50 : 0, used: 0, extra: 0 }],
+  };
+}
+
+function documents(tab = '') {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/app/supplier/invoices' + tab]}>
+    <SupplierInvoicesPage />
+  </MemoryRouter></QueryClientProvider>);
+}
+
 async function mount(supplier = true, insideDocuments = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   // Start with a known issuer, as when returning to the panel after the profile was saved.
@@ -29,12 +48,14 @@ async function mount(supplier = true, insideDocuments = false) {
   render(<QueryClientProvider client={client}><MemoryRouter>
     {supplier ? <SupplierInvoicingPanel /> : <FiscalDelegationPanel insideDocuments={insideDocuments} />}
   </MemoryRouter></QueryClientProvider>);
-  await screen.findByText(/Modulo a pagamento (non )?attivo/, {}, { timeout: 8000 });
+  await screen.findByTestId('fiscal-delegation', {}, { timeout: 8000 });
 }
 
 describe('supplier and host electronic invoicing', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('it');
+    vi.spyOn(WorkspaceSdiApi, 'status').mockResolvedValue(status(false));
+    vi.spyOn(supplierInvoicesApi, 'list').mockResolvedValue({ items: [], hasNext: false });
     vi.spyOn(api, 'profile').mockResolvedValue(profile);
     vi.spyOn(api, 'saveProfile').mockImplementation(async data => data);
     vi.spyOn(api, 'read').mockResolvedValue(active);
@@ -43,10 +64,11 @@ describe('supplier and host electronic invoicing', () => {
     vi.spyOn(api, 'retry').mockResolvedValue(undefined);
     vi.spyOn(api, 'downloadXml').mockResolvedValue(undefined);
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
   it('opens the workspace plan to purchase host modules from the manual documents page', async () => {
     vi.mocked(api.read).mockResolvedValue(inactive);
+    vi.mocked(WorkspaceSdiApi.status).mockResolvedValue(status(false, false));
     await mount(false, true);
     expect(screen.getByRole('link', { name: i18n.t('commercial.managePlan') })).toHaveAttribute('href', '/app/account/billing');
     expect(screen.queryByTestId('addon')).not.toBeInTheDocument();
@@ -54,13 +76,16 @@ describe('supplier and host electronic invoicing', () => {
 
   it('offers the addon and a manual XML without enabling submission', async () => {
     vi.mocked(api.read).mockResolvedValue(inactive);
+    vi.mocked(WorkspaceSdiApi.status).mockResolvedValue(status(false, false));
     vi.mocked(api.documents).mockResolvedValue({ hasNext: false, items: [doc, { ...doc, id: 'd2', status: 'blocked' }] });
     await mount();
     expect(await screen.findByTestId('addon')).toBeInTheDocument();
+    expect(screen.queryByTestId('portal')).toBeNull();
     expect(screen.queryByTestId('fiscal-consent')).toBeNull();
-    fireEvent.click(await screen.findByText('Scarica XML'));
+    const download = await screen.findByText('Scarica XML');
+    await act(async () => { fireEvent.click(download); });
     expect(api.downloadXml).toHaveBeenCalledWith('d1');
-    expect(screen.getByRole('button', { name: 'Riprova invio' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Riprova invio' })).toBeNull();
     expect(api.retry).not.toHaveBeenCalled();
   });
 
@@ -81,7 +106,7 @@ describe('supplier and host electronic invoicing', () => {
   it('follows server pagination even if the current payments have no documents', async () => {
     vi.mocked(api.documents).mockResolvedValueOnce({ items: [], hasNext: true })
       .mockResolvedValue({ items: [doc], hasNext: false });
-    await mount();
+    documents();
     fireEvent.click(await screen.findByText('Pagina successiva'));
     expect(await screen.findByText('Scarica XML')).toBeInTheDocument();
     expect(api.documents).toHaveBeenLastCalledWith(2);
@@ -93,8 +118,9 @@ describe('supplier and host electronic invoicing', () => {
     await screen.findByTestId('fiscal-consent');
     fireEvent.change(screen.getByTestId('billing-legal-name'), { target: { value: 'Rossi SRL' } });
     expect(screen.queryByTestId('fiscal-consent')).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: /bollo virtuale/ }));
     fireEvent.click(screen.getByText('Salva dati fiscali'));
-    await waitFor(() => expect(api.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ legalName: 'Rossi SRL' })));
+    await waitFor(() => expect(api.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ legalName: 'Rossi SRL', virtualStampConfirmed: true })));
     expect(await screen.findByTestId('fiscal-consent')).not.toBeChecked();
     expect(api.save).not.toHaveBeenCalled();
   });
@@ -106,15 +132,93 @@ describe('supplier and host electronic invoicing', () => {
       { ...doc, id: 'd2', status: 'delivered' },
       { ...doc, id: 'd3', status: 'preserved', preservationReceipt: 'P-123' },
     ] });
-    await mount();
+    vi.mocked(WorkspaceSdiApi.status).mockResolvedValue(status(true));
+    documents();
     expect(await screen.findByText('Codice errore 00404')).toBeInTheDocument();
-    expect(screen.getByText('Correggi dati cliente')).toBeInTheDocument();
-    expect(screen.getByText('Conservazione in attesa di conferma.')).toBeInTheDocument();
+    expect(await screen.findByText('Correggi dati cliente')).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('eInvoice.awaitingReceipt'))).toBeInTheDocument();
     expect(screen.getByText('Ricevuta di conservazione P-123')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Riprova invio'));
     expect(api.retry).not.toHaveBeenCalled();
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Riprova invio' }));
     await waitFor(() => expect(api.retry).toHaveBeenCalledWith('d1'));
     expect(screen.getByText('Codice errore 00404')).toBeInTheDocument();
+  });
+
+  it('disallows paid operations from direct URLs without a subscription', async () => {
+    vi.mocked(api.read).mockResolvedValue(inactive);
+    vi.mocked(api.documents).mockResolvedValue({ hasNext: false, items: [doc, {
+      ...doc, id: 'd2', status: 'rejected', canCorrectCustomer: true,
+    }] });
+    vi.mocked(supplierInvoicesApi.list).mockResolvedValue({ hasNext: false, items: [
+      { ...doc, id: 'expired', requestId: null, status: 'delivered', customer: 'Archivio' },
+    ] });
+    documents('?tab=libere&checkout=success');
+    const download = await screen.findByText('Scarica XML');
+    await act(async () => { fireEvent.click(download); });
+    expect(api.downloadXml).toHaveBeenCalledWith('d1');
+    expect(api.profile).not.toHaveBeenCalled();
+    expect(supplierInvoicesApi.list).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText(i18n.t('supplierInvoices.archive')));
+    const archived = within((await screen.findByText('Archivio')).closest('li')!).getByRole('button', { name: 'Scarica XML' });
+    await act(async () => { fireEvent.click(archived); });
+    expect(api.downloadXml).toHaveBeenLastCalledWith('expired');
+    expect(screen.queryByText('Crea nota di credito')).toBeNull();
+    expect(screen.queryByText('Nuova fattura')).toBeNull();
+    expect(screen.queryByText('Riprova invio')).toBeNull();
+    expect(screen.queryByText('Correggi dati cliente')).toBeNull();
+  });
+
+  it('allows archive access but blocks new invoices without a mandate', async () => {
+    documents('?tab=libere');
+    expect(await screen.findByText(i18n.t('supplierInvoices.complete'))).toBeVisible();
+    expect(screen.queryByText('Nuova fattura')).toBeNull();
+    expect(supplierInvoicesApi.list).toHaveBeenCalledWith(1);
+  });
+
+  it('switches registers on phones and opens an empty standalone invoice only with a valid mandate', async () => {
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      matches: media === PHONE_QUERY, media, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    vi.mocked(api.read).mockResolvedValue(delegated);
+    vi.mocked(WorkspaceSdiApi.status).mockResolvedValue(status(true));
+    const preview = vi.spyOn(supplierInvoicesApi, 'preview');
+    documents();
+    fireEvent.change(await screen.findByRole('combobox', { name: i18n.t('eInvoice.documents') }), { target: { value: 'libere' } });
+    await waitFor(() => expect(supplierInvoicesApi.list).toHaveBeenCalledWith(1));
+    fireEvent.click(await screen.findByRole('button', { name: i18n.t('admin.draft.new') }));
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Continua' }));
+    expect(dialog.getByText(i18n.t('admin.draft.errors.buyer_incomplete'))).toBeVisible();
+    expect(preview).not.toHaveBeenCalled();
+  });
+
+  it('requires a server preview and explicit approval of the exact standalone document', async () => {
+    vi.mocked(api.read).mockResolvedValue(delegated);
+    vi.mocked(WorkspaceSdiApi.status).mockResolvedValue(status(true));
+    vi.mocked(supplierInvoicesApi.list).mockResolvedValue({ hasNext: false, items: [
+      { ...doc, requestId: null, status: 'rejected', canCorrect: true },
+    ] });
+    vi.spyOn(supplierInvoicesApi, 'draft').mockResolvedValue({
+      id: 'd1', date: '2026-01-01', creditForId: null, recipient: {
+        name: 'Cliente', vat: '12345678903', fiscalCode: '', street: 'Via Lago', city: 'Milano', postal: '20100',
+        province: 'MI', civic: '2', country: 'IT', code: '0000000', pec: '',
+      },
+      lines: [{ description: 'Consulenza', quantity: 1, unitPrice: 100, vatRate: 22, nature: '' }],
+    });
+    vi.spyOn(supplierInvoicesApi, 'preview').mockResolvedValue({
+      previewHash: 'checked', sandbox: true, xml: '<Fattura/>', net: 100, vat: 22, stamp: 0, total: 122,
+    });
+    vi.spyOn(supplierInvoicesApi, 'issue').mockResolvedValue(undefined);
+    documents('?tab=libere');
+    fireEvent.click(await screen.findByText('Correggi documento'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Continua' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Anteprima' }));
+    const submit = await screen.findByRole('button', { name: 'Simula invio' });
+    expect(submit).toBeDisabled();
+    expect(supplierInvoicesApi.issue).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Ho verificato la bozza/ }));
+    fireEvent.click(submit);
+    await waitFor(() => expect(supplierInvoicesApi.issue).toHaveBeenCalledWith(vi.mocked(supplierInvoicesApi.preview).mock.calls[0][0], 'checked'));
   });
 });

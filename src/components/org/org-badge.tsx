@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { getArea } from '@/config/areas';
 import type { AppContextKey } from '@/config/route-manifest';
-import { Link } from 'react-router-dom';
+import { Link, useMatch } from 'react-router-dom';
 import { useCurrentUser } from '@/queries/use-users';
 import { usePlanPagePath } from '@/hooks/use-billing-context';
 import { PlanBadge } from './plan-badge';
@@ -12,6 +12,7 @@ export function OrgBadge({ area }: { area?: AppContextKey }) {
   const { t } = useTranslation();
   const { org, isLoading } = useCurrentUser();
   const planPath = usePlanPagePath();
+  const supplier = useMatch('/app/supplier/*');
 
   const areaLabel = area ? (
     <span data-testid="header-area" className="block truncate text-sm font-semibold leading-tight text-foreground">
@@ -19,6 +20,17 @@ export function OrgBadge({ area }: { area?: AppContextKey }) {
     </span>
   ) : null;
   const badgeClass = area ? 'flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-md px-1' : BADGE_CLASS;
+
+  // The same login can also own a rental workspace. Its name, plan and billing page belong to that workspace.
+  if (supplier || area === 'supplier') {
+    if (areaLabel) return <div className={badgeClass} data-testid="org-badge">{areaLabel}</div>;
+    return (
+      <Link to="/app/supplier/settings?tab=fatturazione" data-testid="org-badge"
+        className={`${badgeClass} min-h-11 text-sm font-medium hover:bg-muted/60`}>
+        {t('eInvoice.tab')}
+      </Link>
+    );
+  }
 
   if (isLoading || !org) return areaLabel ? <div className={badgeClass}>{areaLabel}</div> : null;
 

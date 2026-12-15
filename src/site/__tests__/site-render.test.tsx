@@ -120,7 +120,19 @@ describe('public site render (SEO-VETRINA)', () => {
     expect(render(page, LEGAL, 'en')).toContain('€16.90');
   });
 
-  it.each(SITE_PAGES.filter((page) => page.id !== 'home' && page.id !== 'aiPms' && page.id !== 'features').map((page) => page.id))('render_%s_showsNoPrices', (page) => {
+  it.each(['it', 'en'] as const)('separates supplier XML plans and monthly SDI quotas in %s', lng => {
+    const html = render('suppliers', LEGAL, lng);
+    const plans = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('#piani-fornitori li');
+    expect(plans).toHaveLength(4);
+    for (const [index, price] of [0, 6.9, 12.9, 18.9].entries()) {
+      expect(plans[index].textContent).toContain(formatEuro(price, lng));
+      expect(plans[index].textContent).toContain(['Free', 'Smart', 'Business', 'Pro'][index]);
+      expect(plans[index].textContent).toContain(['XML', 'XML', '20', '50'][index]);
+    }
+    expect(html).not.toContain(formatEuro(16.9, lng));
+  });
+
+  it.each(SITE_PAGES.filter((page) => !['home', 'aiPms', 'features', 'suppliers'].includes(page.id)).map((page) => page.id))('render_%s_showsNoPrices', (page) => {
     for (const lng of ['it', 'en'] as const) {
       expect(render(page, LEGAL, lng), `${page} ${lng}`).not.toMatch(/€|\bStarter\b|\bScale\b/);
     }

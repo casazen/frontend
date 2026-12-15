@@ -36,6 +36,7 @@ export interface UserDetail extends UserSummary {
   commercialEnabledAddons?: string[];
   previousOfferEligible?: boolean;
   base31Purchasable?: string[];
+  separateSdi?: boolean;
   commercialSignup?: import('@/features/onboarding/commercial-model').CommercialSelection | null;
   phoneNumber?: string;
   updatedAt: string;

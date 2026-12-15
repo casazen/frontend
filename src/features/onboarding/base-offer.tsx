@@ -21,10 +21,11 @@ function Quantity({ label, value, change, min = 0 }: {
   </label>;
 }
 
-export function BaseOffer({ plan, back, available, confirm, busy, error, attempt }: {
+export function BaseOffer({ plan, back, available, separateSdi, confirm, busy, error, attempt }: {
   plan: SitePlanId;
   back: () => void;
   available?: string[];
+  separateSdi?: boolean;
   confirm: (selection: CommercialSelection, consents: OnboardingConsentsPayload) => void;
   busy: boolean;
   error: string | null;
@@ -91,7 +92,8 @@ export function BaseOffer({ plan, back, available, confirm, busy, error, attempt
         <h2 className="font-semibold">{t('site.pricing.extras')}</h2>
         <label className="flex gap-3 text-sm"><input type="checkbox" checked={ai} onChange={e => setAi(e.target.checked)} />{t('site.pricing.ai')} · {euro(MODULES.ai.monthly)}</label>
         {ai && <Quantity label={t('commercial.aiPacks') + ' · ' + euro(MODULES.ai.refill)} value={packs} change={setPacks} />}
-        <label className="flex gap-3 text-sm"><input type="checkbox" checked={sdi} onChange={e => setSdi(e.target.checked)} />{t('site.pricing.sdi')} · {euro(MODULES.sdi.monthly)}</label>
+        {separateSdi && !sdi ? <p className="text-sm text-muted-foreground">{t('commercial.sdiByIssuer')}</p> :
+          <label className="flex gap-3 text-sm"><input type="checkbox" checked={sdi} onChange={e => setSdi(e.target.checked)} />{t('site.pricing.sdi')} · {euro(MODULES.sdi.monthly)}</label>}
         {sdi && <>
           <Quantity label={t('commercial.vatCount')} min={1} value={vat} change={setVat} />
           <Quantity label={t('commercial.sdiPacks') + ' · ' + euro(MODULES.sdi.refill)} value={blocks} change={setBlocks} />
