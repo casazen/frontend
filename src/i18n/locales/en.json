@@ -23024,6 +23024,36 @@
     }
   },
   "ownerMandate": {
+    "scope": {
+      "cleaning": "Cleaning charges",
+      "actualCost": "Actual cost. The flat fee applies to in-house staff when no cost is available.",
+      "until": "Last valid day",
+      "untilHint": "Leave blank until the next version or the end of ownership. After expiry the channel rules and general mandate apply where available.",
+      "untilError": "The end date must be within the ownership period and on or after the start date.",
+      "label": "Mandate scope",
+      "general": "General owner mandate",
+      "fallback": "The general mandate covers shares without a specific mandate. An active channel rule takes priority over the general commission.",
+      "priority": "The signed mandate overrides the channel management fee only for this share. The portal fee split stays unchanged.",
+      "unavailable": "This share is no longer available. Select another scope.",
+      "other": "There are specific mandates. View individual shares in Settings → Mandates and representation.",
+      "empty": "This share has no specific mandate. Channel rules and general terms apply where available.",
+      "ended": "This ownership period has ended. Its history remains available.",
+      "review": "{{property}} · {{share}}% share. Check all terms of the specific mandate. They replace general terms only for the selected share.",
+      "document": "Attach the signed mandate PDF or enter its HTTPS address.",
+      "outside": "Choose a start date within the ownership period."
+    },
+    "clause": {
+      "owner": "Owner",
+      "choose": "Select an owner",
+      "empty": "Add an owner to configure the first mandate.",
+      "settings": "Mandates and representation",
+      "suggested": "PDF page {{page}} · “{{excerpt}}”. Check the suggestion against the signed agreement.",
+      "confirm": "I checked the clause and confirm the suggested representation.",
+      "missing": "No explicit clause found. Check the agreement.",
+      "ambiguous": "The clause is ambiguous. Check the wording before choosing.",
+      "conflict": "The PDF contains conflicting clauses. Check which one applies.",
+      "unavailable": "Incomplete reading. Check the agreement manually."
+    },
     "representation": {
       "label": "Representation",
       "unknown": "To verify",
@@ -25073,7 +25103,7 @@
           "Press «Save»: the whole setup of the property is saved. «Hide setups of past periods» only hides the rows that have already ended, which stay saved. Invalid fields are shown before saving.",
           "On the same page, «Fixed revenue» lists the charges to the owner of the property. A monthly fixed revenue with «VAT %» is charged including VAT, and a charge counts in the owner's account only after «Approve».",
           "In Month-end close › Companies and numbering you find the organization and can add other companies with their data, the logo (PNG or JPEG up to 1 MB), the format of the invoice number and, for each year, the next slip and the next invoice, to go on with the numbering of the software used before. A number already used cannot be used again.",
-          "If you see the Representation field, check the signed agreement and select With representation or Without representation for the new version. If unsure, leave To verify selected. This choice does not change invoices or withholding.",
+          "In Settings → Mandates and representation, choose the owner and either the general mandate or a property share. For a share, attach the signed PDF or provide its HTTPS link. Review all terms and dates. The specific management fee overrides the channel rule only for this share. The portal fee split stays unchanged. After expiry the channel rule applies again, followed by the general mandate if no rule applies. When a PDF suggestion appears, check the quoted words on the indicated page and confirm the suggestion or change the selection. If you see the Representation field, check the signed agreement and select With representation or Without representation for the new version. If unsure, leave To verify selected. This choice does not change invoices or withholding.",
           "On the owner's page (Owners › owner › Mandate) choose «Company that issues the slip» and «Company that issues the invoice»; «Organization» is the starting choice.",
           "When you record a payment to the owner, the slip takes the next number of its company. In the list of the payments of the statement you find «Slip no.» and «Download slip» (PDF in the language of the app). Downloading the slip does not make the transfer.",
           "In the owner's tax rule, with the withholding, you can choose to round the withholding for each stay, as in the slip.",

@@ -1,3 +1,4 @@
+import type { MandateOwnership } from '@/types/owner-accounting.types';
 import { ApiClient } from './client';
 import { acceptsRefusal } from './accept-refusal';
 import { fileApi, type DownloadedFile } from './file.api';
@@ -74,6 +75,8 @@ export const ownerAccountingApi = {
   listOwners: () => ApiClient.get<PropertyOwnerSummary[]>('/owners'),
 
   getOnboardingReadiness: () => orNull(ApiClient.get<OwnerOnboardingReadiness>('/onboarding/owners/readiness')),
+
+  listMandateOwnerships: (ownerId: string) => ApiClient.get<MandateOwnership[]>(`/owners/${ownerId}/mandates/ownerships`),
 
   listMandates: (ownerId: string) => ApiClient.get<OwnerMandate[]>(`/owners/${ownerId}/mandates`),
 
