@@ -13,6 +13,14 @@ export interface PlatformInvoice {
   orgId: string;
   orgName: string;
   automationKind: string | null;
+  hasDraft?: boolean;
+  creditForId?: string | null;
+  dispatchState?: string | null;
+  approvedSandbox?: boolean | null;
+  hasReceipt?: boolean;
+  sdiPreservationReceipt?: string | null;
+  sdiPreservedAt?: string | null;
+  events?: { action: string; at: string }[];
   fiscalNumber: string | null;
   fiscalDate: string | null;
   commissionAmount: number | null;

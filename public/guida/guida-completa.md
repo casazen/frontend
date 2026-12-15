@@ -10196,7 +10196,16 @@ Non è previsto: il passaggio della titolarità non fa ancora parte di CasaZen.
 #### Dove scarico le fatture dell'abbonamento?
 
 In Account › Fatturazione e piano, i titolari e gli amministratori trovano le fatture di abbonamento emesse da CasaZen per la propria organizzazione. Le fatture delle commissioni si trovano in Fornitore › Impostazioni › Incassi. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SdI. Per i documenti di pagamento Stripe, seleziona Apri il portale di pagamento sicuro.
-L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le commissioni, CasaZen raggruppa i movimenti del mese chiuso per fornitore e valuta, tenendo conto dei rimborsi. Lo staff segue entrambi i percorsi in Amministrazione › Fatture CasaZen. Da Scarti SdI prende in carico il documento, verifica il codice di scarto e corregge il recapito, la partita IVA o il codice fiscale prima del nuovo invio. Nello storico restano le versioni dell’XML e gli esiti. Le fatture del tuo gestionale per ospiti e proprietari restano nell’area documenti fiscali e nella chiusura proprietari.
+L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le commissioni, CasaZen raggruppa i movimenti del mese chiuso per fornitore e valuta, tenendo conto dei rimborsi. Le fatture del tuo gestionale per ospiti e proprietari restano nell’area documenti fiscali e nella chiusura proprietari.
+
+#### Come emette una fattura il super admin CasaZen?
+
+1. In Console staff › Impostazioni › Fatturazione CasaZen verifica l’emittente, la serie e il canale Openapi. Controlla se stai operando in ambiente di prova o in produzione.
+2. In Fatturazione e SdI apri un incasso o scegli Nuova fattura. Se una fattura è già stata emessa con un altro gestionale, apri la pratica e scegli Registra emissione esterna prima di creare la bozza.
+3. Completa i dati del cliente, verifica righe e IVA e controlla l’anteprima. Puoi salvare la bozza anche con gli invii sospesi. Il riferimento Stripe è separato dal numero fiscale.
+4. Conferma la singola versione. In ambiente di prova la simulazione non ha valore fiscale. In produzione, prima di riprovare un invio con esito incerto, cerca il documento su Openapi.
+5. In Registro e chiusure consulta le versioni XML e gli esiti, oppure elabora un mese di commissioni. Per uno scarto correggi il documento prima di approvarlo di nuovo. In caso di mancata consegna avvisa il cliente ed evita un secondo invio. Per un documento già emesso, quando necessario, crea una nota di credito collegata.
+6. Scarica esito salva il resoconto di Openapi. Per documentare una conservazione esterna già eseguita, verifica la ricevuta del conservatore e registrane il riferimento.
 
 #### Ho più immobili di quelli del piano. Cosa succede?
 

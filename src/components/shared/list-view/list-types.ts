@@ -234,7 +234,7 @@ export interface ListDefinition<Row> {
   defaultSort?: string;
   views?: readonly ListPresetView[];
 
-  primaryAction?: (row: Row) => ListRowAction | null | undefined;
+  primaryAction?: (row: Row, openDetail?: () => void) => ListRowAction | null | undefined;
   menu?: (row: Row) => readonly ListMenuEntry[];
   bulk?: readonly ListBulkEntry<Row>[];
 
