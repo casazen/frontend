@@ -67,7 +67,7 @@ export function SupplierCalendarSyncPage() {
   const hasIcal = syncStatus?.calendarSyncType === 'ICalFeed' && syncStatus?.icalFeedUrl;
   const syncing = syncStatus?.lastSyncStatus === 'Syncing';
   const synced = syncStatus?.lastSyncStatus === 'Success';
-  const hasError = !syncing && !!syncStatus?.calendarSyncError;
+  const hasError = !syncing && (syncStatus?.lastSyncStatus === 'Failure' || !!syncStatus?.calendarSyncError);
 
   const openIcalDialog = () => {
     setIcalUrl(syncStatus?.icalFeedUrl ?? '');
@@ -113,7 +113,7 @@ export function SupplierCalendarSyncPage() {
 
       {hasIcal ? (
         <Alert
-          variant="success"
+          variant={hasError ? 'warning' : synced ? 'success' : 'info'}
           action={
             <>
               <Button size="sm" variant="outline" disabled={syncing || syncNowMutation.isPending} onClick={() => void handleSyncNow()}>
@@ -191,7 +191,7 @@ export function SupplierCalendarSyncPage() {
         </Alert>
       )}
 
-      <CalendarExport enabled={!!syncStatus?.exportEnabled} />
+      {syncStatus && <CalendarExport status={syncStatus} refresh={() => void refetch()} />}
       <Dialog open={showIcalDialog} onOpenChange={setShowIcalDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>

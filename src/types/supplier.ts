@@ -250,6 +250,7 @@ type SupplierCalendarSyncState = 'None' | 'Syncing' | 'Success' | 'Failure';
 
 export interface CalendarSyncStatus {
   exportEnabled?: boolean;
+  exportReadAt?: string | null;
   calendarSyncType: string;
   icalFeedUrl?: string | null;
   calendarLastSyncAt?: string | null;

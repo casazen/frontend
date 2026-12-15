@@ -69,6 +69,16 @@ describe('SupplierCalendarSyncPage (SU-15)', () => {
     queryClient?.clear();
   });
 
+  it('distinguishes an active subscription from its first read', async () => {
+    vi.mocked(fetchCalendarSyncStatus)
+      .mockResolvedValueOnce({ ...synced, exportEnabled: true })
+      .mockResolvedValue({ ...synced, exportEnabled: true, exportReadAt: '2026-09-25T10:00:00Z' });
+    renderPage();
+    expect(await screen.findByText('Esportazione in attesa della prima lettura del link')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Verifica ultima lettura' }));
+    expect(await screen.findByText(/Ultima lettura del link/)).toHaveTextContent('12:00');
+  });
+
   it('render_SyncQueued_ShowsInProgressNeverSyncedAndPollsUntilTheJobHasRun', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.mocked(fetchCalendarSyncStatus).mockResolvedValueOnce(syncing).mockResolvedValue(synced);
