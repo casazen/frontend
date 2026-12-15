@@ -20,9 +20,13 @@ export type SupplierFiscalProfile = Record<
 
 export interface SupplierFiscalDocument {
   id: string;
-  requestId: string;
-  canCorrectCustomer: boolean;
+  requestId: string | null;
+  canCorrect?: boolean;
   canDownloadXml?: boolean;
+  sandbox?: boolean;
+  customer?: string | null;
+  creditForId?: string | null;
+  canCorrectCustomer: boolean;
   number?: string | null;
   kind: 'invoice' | 'credit';
   amountCents: number;

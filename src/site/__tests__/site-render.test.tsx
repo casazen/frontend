@@ -120,7 +120,20 @@ describe('public site render (SEO-VETRINA)', () => {
     expect(render(page, LEGAL, 'en')).toContain('€16.90');
   });
 
-  it.each(SITE_PAGES.filter((page) => page.id !== 'home' && page.id !== 'aiPms' && page.id !== 'features' && page.id !== 'suppliers').map((page) => page.id))('render_%s_showsNoPrices', (page) => {
+  it.each(['it', 'en'] as const)('separates supplier XML plans and monthly SDI quotas in %s', lng => {
+    const html = render('suppliers', LEGAL, lng);
+    const plans = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('#piani-fornitori li');
+    expect(plans).toHaveLength(4);
+    for (const [index, price] of [0, 6.9, 12.9, 18.9].entries()) {
+      expect(plans[index].textContent).toContain(formatEuro(price, lng));
+      if (index > 0) expect(plans[index].textContent).toContain(formatEuro(price + 9, lng));
+      expect(plans[index].textContent).toContain(['Free', 'Smart', 'Business', 'Pro'][index]);
+      expect(plans[index].textContent).toContain(['XML', 'XML', '20', '50'][index]);
+    }
+    expect(html).not.toContain(formatEuro(16.9, lng));
+  });
+
+  it.each(SITE_PAGES.filter((page) => !['home', 'aiPms', 'features', 'suppliers'].includes(page.id)).map((page) => page.id))('render_%s_showsNoPrices', (page) => {
     for (const lng of ['it', 'en'] as const) {
       expect(render(page, LEGAL, lng), `${page} ${lng}`).not.toMatch(/€|\bStarter\b|\bScale\b/);
     }
@@ -259,12 +272,6 @@ describe('public site render (SEO-VETRINA)', () => {
     const html = render('suppliers');
     expect(html).toContain('Richiedi un invito');
     expect(html).not.toContain('Registrati come fornitore');
-    expect(html).toContain('Piani per fornitori');
-    for (const lng of ['it', 'en'] as const) {
-      const text = new DOMParser().parseFromString(render('suppliers', LEGAL, lng), 'text/html').body.textContent;
-      for (const price of [0, 6.9, 12.9, 18.9, 15.9, 21.9, 27.9]) expect(text).toContain(formatEuro(price, lng));
-      expect(text).not.toMatch(/\bStarter\b|\bScale\b/);
-    }
   });
 
   it.each(['home', 'aiPms'] as const)('hydrate_%s_withEnglishStored_switchesLanguageOnlyAfterHydration', async (page) => {

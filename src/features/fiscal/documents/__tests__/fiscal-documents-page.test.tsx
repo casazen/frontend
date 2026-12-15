@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
 import { AccountInvoicesPage } from '@/features/account/account-invoices-page';
+import { WorkspaceSdiApi } from '@/api/workspace-sdi.api';
 import { fiscalDelegationApi } from '@/api/fiscal-delegation.api';
 import * as api from '@/api/fiscal-documents.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
@@ -19,7 +20,7 @@ import { document, importedDocument } from './document-fixtures';
 
 const env = vi.hoisted(() => ({ permissions: new Set<string>(), flags: {} as Record<string, boolean> }));
 
-vi.mock('@/features/billing/components/sdi-quota', () => ({ SdiQuotaPanel: () => null }));
+vi.mock('@/api/workspace-sdi.api', () => ({ WorkspaceSdiApi: { status: vi.fn() } }));
 vi.mock('@/api/fiscal-delegation.api', () => ({ fiscalDelegationApi: { read: vi.fn() } }));
 vi.mock('@/api/fiscal-documents.api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/api/fiscal-documents.api')>();
@@ -631,10 +632,17 @@ describe('Account invoice administration', () => {
   it('shows the organization list and its own mandate together', async () => {
     env.permissions.add('org.billing.manage');
     env.flags.fiscalDocumentIssuance = true;
+    env.flags.sdiSubmission = true;
     vi.mocked(fiscalDelegationApi.read).mockResolvedValue({ addonActive: true, delegated: true, canSubmit: true });
+    vi.mocked(WorkspaceSdiApi.status).mockResolvedValue({
+      available: true, sandbox: false, addonActive: true, delegated: true, topUpPrice: 12, topUpDocuments: 50,
+      issuers: [{ name: 'Test', vat: '12345678903', owner: false, profileId: 'issuer',
+        active: true, delegated: true, remaining: 50, included: 50, used: 0, extra: 0 }],
+    });
     renderAccount();
     expect(await tableRows()).toHaveLength(1);
-    expect(await screen.findByTestId('fiscal-delegation')).toHaveTextContent(i18n.t('eInvoice.automatic'));
+    expect(await screen.findByText(i18n.t('eInvoice.automatic'))).toBeVisible();
+    expect(screen.queryByRole('button', { name: i18n.t('eInvoice.revoke') })).toBeNull();
     expect(fiscalDelegationApi.read).toHaveBeenCalledWith(false);
     expect(screen.queryByText(i18n.t('platformFiscal.title'))).not.toBeInTheDocument();
   });

@@ -131,6 +131,7 @@ describe('route-manifest main menu (UI-04a)', () => {
       '/app/supplier/showcase',
       '/app/supplier/clients',
     ]);
+    expect(paths(getPrimaryNavEntries('supplier', allowAll, { supplierInvoicing: true }))).toContain('/app/supplier/invoices');
     expect(paths(getSecondaryNavEntries('supplier', allowAll))).toEqual([
       '/app/supplier/help/ical',
     ]);
@@ -442,6 +443,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     '/app/admin/settings': [
       '/app/admin/integrations',
       '/app/admin/settings/invoicing',
+      '/app/admin/settings/e-invoicing-service',
       '/app/admin/demo',
       '/app/admin/ai',
       '/app/admin/compliance/tax-rates',
@@ -507,6 +509,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     routines: true,
     siteEmbed: true,
     platformFiscalAutomation: true,
+    sdiSubmission: true,
     sdiChannelChoice: true,
     octorateConnector: true,
     ownerSettlementRules: true,
@@ -686,6 +689,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       routines: true,
       siteEmbed: true,
       platformFiscalAutomation: true,
+      sdiSubmission: true,
       sdiChannelChoice: true,
       octorateConnector: true,
       ownerSettlementRules: true,
@@ -1004,9 +1008,10 @@ describe('route-manifest nav helpers', () => {
     expect(claimants).toEqual(['/app/admin/cin']);
   });
 
-  it('offers platform invoicing configuration only in staff settings with the fiscal feature and permission', () => {
-    const path = '/app/admin/settings/invoicing';
-    const flags = { platformFiscalAutomation: true };
+  it.each([
+    ['/app/admin/settings/invoicing', { platformFiscalAutomation: true }],
+    ['/app/admin/settings/e-invoicing-service', { sdiSubmission: true }],
+  ] as const)('offers %s only in staff settings with its feature and permission', (path, flags) => {
     expect(paths(getNavChildren('/app/admin/settings', allowAll, flags))).toContain(path);
     expect(paths(getNavChildren('/app/admin/settings', without('admin.jobs.read'), flags))).not.toContain(path);
     expect(paths(getNavChildren('/app/admin/settings', allowAll, {}))).not.toContain(path);

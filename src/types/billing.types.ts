@@ -83,21 +83,9 @@ export interface SdiSendsUsage {
   excess: number;
 }
 
-export interface SdiQuota extends SdiSendsUsage {
-  received: number;
-  topUpCredits: number;
-  remaining: number;
-  topUpCents: number;
-  topUpSize: number;
-  includesVat: boolean;
-  canTopUp: boolean;
-  active: boolean;
-  priceMonthly: number;
-}
-
 export interface AddonUsage {
   ai: AiCreditUsage | null;
-  sdi: SdiSendsUsage | SdiQuota | null;
+  sdi: SdiSendsUsage | null;
 }
 
 export type OrgAddonState = 'active' | 'available' | 'unavailable';

@@ -63,7 +63,7 @@ export type FeatureFlagKey =
   | 'ownerSettlementRules'
   | 'checkInSoftOptIn';
 
-export type FeatureFlags = Record<FeatureFlagKey, boolean>;
+export type FeatureFlags = Record<FeatureFlagKey, boolean> & { supplierInvoicing?: boolean };
 
 /** Used while the flags load and when they cannot be read: every flag off (fail closed). */
 export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {

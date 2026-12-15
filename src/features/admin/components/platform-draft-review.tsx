@@ -11,13 +11,14 @@ interface Props {
   view: PlatformDraftView;
   onEdit: (step: number) => void;
   confirmed: boolean;
+  supplierIssuer?: string;
   onConfirm: (value: boolean) => void;
 }
 
 const settingsErrors = ['issuer_incomplete', 'channel_unavailable', 'commission_tax_review'];
 const recipientErrors = ['buyer_incomplete', 'buyer_vat', 'buyer_fiscal_code', 'buyer_address', 'recipient_code', 'recipient_pec', 'duplicate_check'];
 
-export function DraftReview({ view, onEdit, confirmed, onConfirm }: Props) {
+export function DraftReview({ view, onEdit, confirmed, onConfirm, supplierIssuer }: Props) {
   const { t, i18n } = useTranslation();
   const { draft, previewXml, errors, canIssue, previewHash, sandbox, fiscalNumber } = view;
   const { recipient } = draft;
@@ -61,7 +62,7 @@ export function DraftReview({ view, onEdit, confirmed, onConfirm }: Props) {
         <div className="grid gap-3 border-y py-4 sm:grid-cols-2">
           <div>
             <p className="mb-1 text-xs text-foreground/70">{t('admin.draft.issuer')}</p>
-            <p className="font-semibold">{issuer?.querySelector('Denominazione')?.textContent || t('admin.draft.issuerName')}</p>
+            <p className="font-semibold">{issuer?.querySelector('Denominazione')?.textContent || supplierIssuer || t('admin.draft.issuerName')}</p>
             <p>{issuer?.querySelector('IdFiscaleIVA IdCodice')?.textContent}</p>
             <p>{issuerAddress}</p>
           </div>
@@ -86,7 +87,7 @@ export function DraftReview({ view, onEdit, confirmed, onConfirm }: Props) {
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 border-t pt-4 tabular-nums sm:ml-auto sm:max-w-80">
           <dt>{t('admin.billing.net')}</dt><dd className="text-right">{money(view.net)}</dd>
           <dt>{t('admin.billing.vat')}</dt><dd className="text-right">{money(view.vat)}</dd>
-          {draft.stamp > 0 && <><dt>{t(stampIncluded ? 'admin.draft.stamp' : 'admin.draft.stampAbsorbed')}</dt><dd className="text-right">{money(draft.stamp)}</dd></>}
+          {draft.stamp > 0 && <><dt>{t(stampIncluded ? 'admin.draft.stamp' : supplierIssuer ? 'supplierInvoices.absorbed' : 'admin.draft.stampAbsorbed')}</dt><dd className="text-right">{money(draft.stamp)}</dd></>}
           <dt className="pt-2 text-lg font-semibold">{t('admin.billing.total')}</dt><dd className="pt-2 text-right text-lg font-semibold">{money(view.total)}</dd>
         </dl>
       </article>

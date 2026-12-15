@@ -29,6 +29,7 @@ export function SettingsIndex() {
   const propertySettings = shell?.contextKey === 'short-rent' && hasPermission('short-rent', 'property.read') && canOpen('/app/short-rent/properties');
   const propertyOptions = propertySettings ? propertySettingsOptions(t, query, hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create')) : [];
   const descriptions = new Map([
+    ['/app/admin/settings/e-invoicing-service', t('admin.sdiService.search')],
     ['/app/admin/settings/invoicing', t('admin.fiscalSettings.search')],
   ]);
   const visible = groupSettingsEntries(entries, query, t, undefined, descriptions);

@@ -1,4 +1,3 @@
-import { SupplierPlans } from './supplier-plans';
 import {
   ArrowRight,
   BookOpen,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SEO_FEATURED_GUIDES, SEO_FEATURED_TAX_PAGES, SEO_HUB_PATH } from '@/features/public-seo/seo-paths';
+import { SupplierPlans } from './supplier-plans';
 import { homeFaq } from '../site-faq';
 import { sitePageById } from '../site-pages';
 import type { SiteLegal } from '../site-config';
@@ -217,7 +217,10 @@ export function SuppliersPage({ legal }: { legal: SiteLegal }) {
           <FeatureCard icon={Store} tint="savoia" title={t('site.suppliers.showcaseTitle')} text={t('site.suppliers.showcaseText')} />
         </CardGrid>
       </Section>
-      <Section title={t('site.suppliers.plans.title')}><SupplierPlans /></Section>
+      <Section id="piani-fornitori" title={t('site.suppliers.billing')} intro={t('site.suppliers.terms')}>
+        <SupplierPlans publicSite />
+        <p className="mt-5 max-w-prose text-sm leading-relaxed text-ink-600">{t('site.suppliers.offer')}</p>
+      </Section>
       <Section title={t('site.suppliers.faqTitle')} tone="cream">
         <Faq
           items={range(4).map((n) => ({

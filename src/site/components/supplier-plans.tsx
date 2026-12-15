@@ -1,25 +1,38 @@
 import { useTranslation } from 'react-i18next';
-import { MODULES, formatEuro } from '../site-pricing';
-import { SUPPLIER_PLANS, monthlySupplierPrice } from '../supplier-pricing';
+import { formatEuro, SUPPLIER_PLANS, MODULES } from '../site-pricing';
 
-export function SupplierPlans() {
+export function SupplierPlans({ publicSite = false }: { publicSite?: boolean }) {
   const { t, i18n } = useTranslation();
-  const money = (value: number) => formatEuro(value, i18n.language);
+  const Heading = publicSite ? 'h3' : 'h4';
   return (
-    <div className="space-y-5">
-      <p>{t('site.suppliers.plans.vat')}</p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {SUPPLIER_PLANS.map(plan => (
-          <article key={plan.id} className="space-y-3 rounded-2xl border border-current/15 bg-white p-5">
-            <h3 className="text-xl font-semibold">{plan.id}</h3>
-            <p className="text-lg font-semibold tabular-nums">{t('site.suppliers.plans.monthly', { price: money(monthlySupplierPrice(plan, false)) })}</p>
-            {plan.id !== 'Free' && <p className="text-sm">{t('site.suppliers.plans.withAI', { price: money(monthlySupplierPrice(plan, true)) })}</p>}
-            <p className="text-sm leading-relaxed">{t(`site.suppliers.plans.${plan.id}`)}</p>
-          </article>
-        ))}
-      </div>
-      <p className="text-sm leading-relaxed">{t('site.suppliers.plans.terms')}</p>
-      <p className="text-sm leading-relaxed">{t('site.suppliers.plans.usage', { ai: money(MODULES.ai.monthly), refill: money(MODULES.ai.refill), sdi: money(MODULES.sdi.refill) })}</p>
+    <div className="space-y-4">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {SUPPLIER_PLANS.map(plan => (
+        <li key={plan.id} className={publicSite
+          ? 'space-y-3 rounded-[var(--cz-radius-panel)] border border-ink-700/15 bg-white p-5 text-ink-800'
+          : 'space-y-2 rounded-xl border bg-background p-4'}>
+          <Heading className="text-base font-semibold">{t('site.suppliers.plans.' + plan.id)}</Heading>
+          <p className="text-xl font-semibold tabular-nums">{formatEuro(plan.monthly, i18n.language)}</p>
+          <p className="text-sm leading-relaxed">{plan.invoices
+            ? t('site.suppliers.quota', { invoices: plan.invoices }) : t('site.suppliers.xml')}</p>
+          <p className="text-sm leading-relaxed">{t('site.suppliers.planDetails.' + plan.id[0].toUpperCase() + plan.id.slice(1))}</p>
+          {plan.id !== 'free' && <p className="text-sm font-semibold">{t('site.suppliers.planDetails.withAI', { price: formatEuro(plan.monthly + MODULES.ai.monthly, i18n.language) })}</p>}
+        </li>
+      ))}
+    </ul>
+    <p className="text-sm leading-relaxed">{t('site.suppliers.planDetails.terms')}</p>
+    <p className="text-sm leading-relaxed">{t('site.suppliers.planDetails.usage', { ai: formatEuro(MODULES.ai.monthly, i18n.language), refill: formatEuro(MODULES.ai.refill, i18n.language), sdi: formatEuro(MODULES.sdi.refill, i18n.language) })}</p>
     </div>
+  );
+}
+
+export function SupplierPlanSummary() {
+  const { t, i18n } = useTranslation();
+  const [, smart, business, pro] = SUPPLIER_PLANS;
+  return (
+    <span className="block text-sm leading-relaxed">{t('supplierInvoices.shortOffer', {
+      smart: formatEuro(smart.monthly, i18n.language), business: formatEuro(business.monthly, i18n.language),
+      pro: formatEuro(pro.monthly, i18n.language), businessQuota: business.invoices, proQuota: pro.invoices,
+    })}</span>
   );
 }

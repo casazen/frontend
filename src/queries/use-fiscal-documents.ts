@@ -481,6 +481,7 @@ export function useSubmitDocumentSdi() {
     gcTime: 0,
     onSuccess: (result, { documentId, scope }) => {
       queryClient.setQueryData([...FISCAL_DOCUMENTS_KEY, 'sdi', scope, documentId], result.state);
+      void queryClient.invalidateQueries({ queryKey: ['workspace-sdi', false] });
     },
     onSettled: () => afterWrite(queryClient),
   });

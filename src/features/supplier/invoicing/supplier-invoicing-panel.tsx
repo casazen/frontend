@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { fiscalDelegationApi, type SupplierFiscalProfile } from '@/api/fiscal-delegation.api';
@@ -14,15 +14,18 @@ import { Input } from '@/components/ui/input';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { issuerStepSchema } from '@/features/fiscal/billing-wizard/billing-wizard-schema';
 import { IssuerIdentityFields } from '@/features/fiscal/billing-wizard/steps/issuer-step';
-import { delegationKey } from '@/queries/use-fiscal-delegation';
+import { Link } from 'react-router-dom';
+import { workspaceSdiKey } from '@/queries/use-workspace-sdi';
+import { PAGE_COLUMNS } from '@/components/layout/page-columns';
+import { delegationKey, supplierProfileKey, useFiscalDelegation } from '@/queries/use-fiscal-delegation';
+import { useSupplierPlan } from '@/queries/supplier/use-plan';
+import { SupplierBillingPortal } from '@/features/billing/components/fiscal-addon';
 import { FiscalDelegationPanel } from '@/features/fiscal/fiscal-delegation-panel';
 import { compactIdentifier, PARTITA_IVA } from '@/features/fiscal/tax-profile-changes';
 import { getProblemMessage } from '@/lib/api-errors';
 import { isValidFiscalCode, normalizeFiscalCode } from '@/lib/fiscal-code';
-import { SupplierDeadlines } from './supplier-deadlines';
-import { SupplierDocuments } from './supplier-documents';
+import { SupplierXmlArchive } from './supplier-documents';
 
-const profileKey = ['supplier', 'invoicing', 'profile'] as const;
 type Values = Record<Exclude<keyof SupplierFiscalProfile, 'virtualStampConfirmed'>, string> & { virtualStampConfirmed: boolean };
 
 function formValues(profile: SupplierFiscalProfile): Values {
@@ -41,14 +44,13 @@ function InvoicingForm({ profile }: { profile: SupplierFiscalProfile }) {
   const [problem, setProblem] = useState<string | null>(null);
   const form = useForm<Values>({ defaultValues: formValues(profile) });
   const { register, formState: { errors, isSubmitting, isDirty } } = form;
-  const regime = useWatch({ control: form.control, name: 'fatturaPaRegimeCode' });
   const ready = !isDirty && !isSubmitting && profile.countryCode === 'IT' && !!profile.vatNumber && ['RF01', 'RF19'].includes(profile.fatturaPaRegimeCode ?? '')
     && issuerStepSchema.safeParse(formValues(profile)).success;
 
   const save = form.handleSubmit(async (values) => {
     setProblem(null);
     const input = {
-      ...values, virtualStampConfirmed: values.fatturaPaRegimeCode.toUpperCase() === 'RF19' && values.virtualStampConfirmed,
+      ...values,
       legalName: values.legalName.trim(), vatNumber: compactIdentifier(values.vatNumber).replace(/^IT/i, ''),
       fiscalCode: normalizeFiscalCode(values.fiscalCode), addressStreet: values.addressStreet.trim(), addressCivic: values.addressCivic.trim(),
       city: values.city.trim(), province: values.province.trim().toUpperCase(), postalCode: values.postalCode.trim(),
@@ -69,9 +71,11 @@ function InvoicingForm({ profile }: { profile: SupplierFiscalProfile }) {
     if (!valid) return;
     try {
       const updated = await fiscalDelegationApi.saveProfile(input);
-      client.setQueryData(profileKey, updated);
+      client.setQueryData(supplierProfileKey, updated);
       form.reset(formValues(updated));
       void client.invalidateQueries({ queryKey: delegationKey(true) });
+      void client.invalidateQueries({ queryKey: workspaceSdiKey(true) });
+      void client.invalidateQueries({ queryKey: ['billing', 'sdi-module', true] });
       toast.success(t('eInvoice.saved'));
     } catch (error) {
       setProblem(getProblemMessage(error, t) ?? t('eInvoice.saveError'));
@@ -79,7 +83,7 @@ function InvoicingForm({ profile }: { profile: SupplierFiscalProfile }) {
   });
 
   return (
-    <div className="space-y-8">
+    <div className={PAGE_COLUMNS}>
       <PlainSection title={t('eInvoice.profile')}>
         <FormProvider {...form}>
           <form onSubmit={save} autoComplete="off">
@@ -103,10 +107,8 @@ function InvoicingForm({ profile }: { profile: SupplierFiscalProfile }) {
                   <Input {...register('issuerPec')} type="email" />
                 </Field>
               </div>
-              {regime.toUpperCase() === 'RF19' && (
-                <ChoiceCard type="checkbox" {...register('virtualStampConfirmed')}
-                  title={t('billingWizard.italy.virtualStamp.title')} description={t('eInvoice.stamp')} />
-              )}
+              <ChoiceCard type="checkbox" {...register('virtualStampConfirmed')}
+                title={t('billingWizard.italy.virtualStamp.title')} description={t('eInvoice.stamp')} />
               {problem && <Alert variant="danger">{problem}</Alert>}
               <Button type="submit" loading={isSubmitting}>{t('eInvoice.save')}</Button>
             </fieldset>
@@ -115,16 +117,29 @@ function InvoicingForm({ profile }: { profile: SupplierFiscalProfile }) {
       </PlainSection>
       {/** A changed VAT number identifies a new issuer and requires fresh, unchecked consent. */}
       <FiscalDelegationPanel key={profile.vatNumber} supplier profileReady={ready} />
-      <SupplierDocuments profileReady={ready} />
-      <SupplierDeadlines />
     </div>
   );
 }
 
 export function SupplierInvoicingPanel() {
   const { t } = useTranslation();
-  const profile = useQuery({ queryKey: profileKey, queryFn: fiscalDelegationApi.profile, gcTime: 0, retry: false });
-  if (profile.isPending) return <SkeletonLine lines={5} label={t('eInvoice.profile')} />;
-  if (profile.isError || !profile.data) return <ErrorState title={t('eInvoice.loadError')} error={profile.error} onRetry={() => void profile.refetch()} />;
-  return <InvoicingForm profile={profile.data} />;
+  const delegation = useFiscalDelegation(true);
+  const plan = useSupplierPlan();
+  const profile = useQuery({ queryKey: supplierProfileKey, queryFn: fiscalDelegationApi.profile, gcTime: 0, retry: false });
+  const active = delegation.isSuccess && delegation.isFetchedAfterMount && delegation.data.addonActive;
+  return (
+    <div className="space-y-6">
+      {active ? (
+        <div className="flex flex-wrap gap-3">
+          <Button asChild className="min-h-11"><Link to="/app/supplier/invoices">{t('supplierInvoices.open')}</Link></Button>
+          {plan.data?.business ? (
+            <Button asChild variant="outline"><Link to="/app/supplier/settings?tab=piano">{t('supplierPlan.current')} · {plan.data.plan}</Link></Button>
+          ) : plan.isSuccess && <SupplierBillingPortal />}
+        </div>
+      ) : delegation.isFetchedAfterMount && <SupplierXmlArchive />}
+      {profile.isPending ? <SkeletonLine lines={5} label={t('eInvoice.profile')} />
+        : profile.isError || !profile.data ? <ErrorState title={t('eInvoice.loadError')} error={profile.error} onRetry={() => void profile.refetch()} />
+        : <InvoicingForm profile={profile.data} />}
+    </div>
+  );
 }

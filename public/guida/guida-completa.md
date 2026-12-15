@@ -7298,13 +7298,30 @@ In Portale ospiti → Fornitori di fiducia, cerca per nome del servizio o del fo
 
 ## Area Fornitori, richieste, agenda, servizi e incassi
 
-Sezione: Fornitori e marketplace · Si trova in: Area Fornitori (Dashboard, Richieste, Disponibilità, Servizi e prezzi, Clienti, Impostazioni, Profilo) · Per: Fornitore
+Sezione: Fornitori e marketplace · Si trova in: Area Fornitori (Dashboard, Richieste, Disponibilità, Servizi e prezzi, Clienti, Fatture, Assistente AI, Impostazioni, Profilo) · Per: Fornitore
 
 ### In breve
 
 L'area Fornitori è lo spazio di chi offre servizi alle case dei gestori: pulizie, idraulico, elettricista, manutenzione e altro. Qui attivi il tuo profilo, scegli quando lavori, scrivi i tuoi servizi con i prezzi e rispondi alle richieste che arrivano dai gestori (e, dove è attivo, dai clienti della tua vetrina).
-Il giro tipico è: ti registri (con un invito oppure, dove è aperta, da solo: Registrarsi come fornitore senza invito), attivi il profilo (cinque passi), imposti orari e servizi e, se vuoi, pubblichi la vetrina. Solo così i gestori della tua zona possono scegliere con te un orario libero: l'ordine completo è in Ricevere il primo lavoro. Ogni richiesta ha un tempo per la risposta: tu accetti, rifiuti o mandi un preventivo. A lavoro finito segni «Completato» e, dove i pagamenti online sono attivi, ti fai pagare dentro CasaZen.
+Il giro tipico è: ti registri (con un invito oppure, dove è aperta, da solo: Registrarsi come fornitore senza invito), attivi il profilo (cinque passi), imposti orari e servizi e, se vuoi, pubblichi la vetrina. Solo così i gestori della tua zona possono scegliere con te un orario libero: l'ordine completo è in Ricevere il primo lavoro. Ogni richiesta ha un tempo per la risposta: tu accetti, rifiuti o mandi un preventivo. Per gli ordini del marketplace il cliente autorizza il pagamento prima dell’accettazione. A lavoro finito documenti il servizio e premi «Segna come completato».
 Da telefono: l'area Fornitori si usa anche dal browser del telefono. L'app «CasaZen» per telefono (in arrivo) copre richieste, lavori, foto, pagamento e orari; il resto resta sul sito (App mobile CasaZen).
+
+### Piani, sito e widget
+
+Apri Impostazioni › Piano per confrontare i piani e gestire l’abbonamento. I prezzi mensili sono IVA esclusa.
+- Free è gratuito. Personalizza il profilo e la galleria, pubblica i servizi e condividi il link della vetrina. I clienti possono chiederti un preventivo e acquistare il servizio concordato.
+- Smart costa 6,90 € e aggiunge il sito autonomo con SEO e la prenotazione di una fascia oraria anche dal tuo sito.
+- Business costa 12,90 € e comprende 20 documenti mensili, lo scadenziario, i solleciti e il report per il commercialista.
+- Pro costa 18,90 € e porta a 50 i documenti totali del mese.
+
+#### Pubblicare il sito e integrare il calendario
+
+1. Pubblica la vetrina e imposta servizi e disponibilità. Da Smart, apri Impostazioni › Sito e widget.
+2. Per il sito autonomo seleziona Pubblica il sito autonomo e salva. Apri il link per verificare testi, fotografie, stile e servizi della vetrina. Acquisto e rinnovo del dominio personale restano a tuo carico.
+3. Per inserire il calendario nel tuo sito, scrivi fino a 10 domini autorizzati, uno per riga. Indica solo il nome, ad esempio esempio.it e www.esempio.it su righe separate. Le pagine devono usare HTTPS.
+4. Premi Salva impostazioni, poi Copia codice. Incolla il codice HTML nella pagina del sito e conserva il link che apre la pagina del fornitore se il browser blocca il widget.
+5. Verifica anche da telefono. Il cliente sceglie servizio e fascia disponibile, poi prosegue su CasaZen per completare la prenotazione, confermare l’email e gestire il pagamento. Sito e widget usano la stessa agenda.
+Per disattivare il widget svuota l’elenco dei domini e salva. Se torni a Free, il profilo e il catalogo restano disponibili. Puoi continuare a ricevere richieste dirette e a gestire le pratiche aperte.
 
 ### Assistente AI
 
@@ -7326,14 +7343,14 @@ Funzionalità: Preventivo; Cosa fa: Mandi le voci e il totale; il cliente approv
 Funzionalità: Accettare come riserva; Cosa fa: Dici che prenderesti il lavoro se il primo fornitore non risponde; Dove si trova: Richiesta › «Accetta come riserva»; Chi può usarla: fornitore; Disponibilità: Su attivazione; Come si usa: Accettare come riserva
 Funzionalità: Accettazione automatica; Cosa fa: Le richieste dei clienti abituali si accettano da sole; Dove si trova: Impostazioni › Risposte; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Accettare in automatico i clienti abituali
 Funzionalità: Agenda e disponibilità; Cosa fa: Lavori, impegni, ferie e giorni chiusi, a giorno, settimana o mese; Dove si trova: Disponibilità; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Impostare gli orari di lavoro
-Funzionalità: Calendario iCal; Cosa fa: Collega il tuo calendario: i tuoi impegni chiudono le ore; Dove si trova: Impostazioni › Calendario; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Collegare il calendario iCal
+Funzionalità: Calendario iCal; Cosa fa: Collega il tuo calendario: gli impegni occupano posti nelle fasce interessate; Dove si trova: Impostazioni › Calendario; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Collegare il calendario iCal
 Funzionalità: Guida iCal; Cosa fa: Come trovare il link iCal su Airbnb, Booking.com, Google, Apple, Outlook; Dove si trova: Guida iCal; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Collegare il calendario iCal
 Funzionalità: Servizi e prezzi; Cosa fa: Il tuo listino: nome, prezzo, durata, giorni e foto; Dove si trova: Servizi e prezzi; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Creare un servizio
 Funzionalità: Clienti; Cosa fa: Chi ti ha chiesto un lavoro, con lo storico; Dove si trova: Clienti; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Consultare i clienti
 Funzionalità: Incassi; Cosa fa: Lordo, commissione e netto di ogni lavoro pagato online; Dove si trova: Impostazioni › Incassi; Chi può usarla: fornitore; Disponibilità: Su attivazione; Come si usa: Controllare gli incassi
 Funzionalità: Conto per i pagamenti; Cosa fa: Colleghi il conto Stripe su cui ricevere i pagamenti; Dove si trova: Impostazioni › Pagamenti; Chi può usarla: fornitore; Disponibilità: Su attivazione; Come si usa: Collegare il conto per i pagamenti
 Funzionalità: Ricordare un pagamento; Cosa fa: Mandi al cliente un nuovo link di pagamento; Dove si trova: Richiesta › «Ricorda il pagamento»; Chi può usarla: fornitore; Disponibilità: Su attivazione; Come si usa: Farsi pagare un lavoro
-Funzionalità: Incasso fuori da CasaZen; Cosa fa: Registri un pagamento ricevuto in altro modo; Dove si trova: Richiesta › «Ho incassato fuori da CasaZen»; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Farsi pagare un lavoro
+Funzionalità: Incasso fuori da CasaZen; Cosa fa: Solo per incarichi di fiducia con pagamento manuale; Dove si trova: Richiesta › «Ho incassato fuori da CasaZen»; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Farsi pagare un lavoro
 Funzionalità: Profilo; Cosa fa: Dati dell'attività, presentazione, zona, orari e foto; Dove si trova: Profilo; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Aggiornare il profilo
 Funzionalità: Vetrina; Cosa fa: La tua pagina pubblica; Dove si trova: Vetrina; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Vedi La vetrina del fornitore, pagina pubblica, prenotazioni e richieste su misura
 
@@ -7364,7 +7381,7 @@ Stato: Richiesto («Da rispondere»); Cosa fai tu: Accetti, rifiuti o mandi un p
 Stato: In attesa del cliente; Cosa fai tu: Hai proposto un altro orario o inviato un preventivo: aspetti la risposta
 Stato: Preso in carico («Programmate»); Cosa fai tu: Fai il lavoro all'orario indicato
 Stato: In corso; Cosa fai tu: Stai lavorando: quando finisci, segni «Completato»
-Stato: Completato («Da incassare»); Cosa fai tu: Aspetti il pagamento
+Stato: Completato («Da incassare»); Cosa fai tu: Il cliente può segnalare un problema prima del rilascio del pagamento online
 Stato: Pagato; Cosa fai tu: Fine: non devi fare altro
 Stato: Rifiutato / Annullato («Archivio»); Cosa fai tu: Chiusa: se avevi un orario in agenda, torna libero
 In ogni richiesta il riquadro «Adesso» ti dice cosa fare e a chi tocca («Tocca a te»/«Il cliente»).
@@ -7372,7 +7389,7 @@ In ogni richiesta il riquadro «Adesso» ti dice cosa fare e a chi tocca («Tocc
 #### Il preventivo
 
 Per i servizi «Su preventivo» (o quando vuoi proporre un altro prezzo o un altro orario) puoi mandare un preventivo: delle voci con importo (da € 0,01 a € 100.000, totale massimo € 100.000), una nota e, se vuoi, un altro orario. Il cliente vede le voci e il totale e li approva o rifiuta; solo se li approva il lavoro è accettato a quel prezzo. L'orario proposto non è riservato finché il cliente non accetta. Finché il cliente non risponde puoi modificare o ritirare il preventivo (il cliente, se ritiri, non riceve nessun messaggio e la richiesta torna «da rispondere»). Se il cliente non risponde, il preventivo scade («Il cliente non ha risposto al preventivo in tempo»).
-Importo finale: se a lavoro finito chiedi più del 20 % sopra il totale del preventivo (impostazione predefinita), il cliente deve prima confermare l'importo e poi può pagare.
+Per un ordine del marketplace concorda il totale prima dell’accettazione. Se cambia il prezzo, invia un preventivo e attendi l’autorizzazione del cliente su Stripe.
 
 #### Fornitore di riserva
 
@@ -7395,7 +7412,7 @@ CasaZen controlla i lavori dei prossimi 30 giorni e ti segnala quelli con un ora
 
 #### Il calendario iCal
 
-Se colleghi il tuo calendario (Google, Apple, Outlook, Airbnb, Booking.com), i tuoi impegni chiudono automaticamente quelle ore. CasaZen aggiorna il calendario ogni 15 minuti: una modifica fatta sul calendario esterno si vede entro 15 minuti. Gli eventi segnati «Disponibile» nel tuo calendario aspettano una tua risposta: finché non decidi, quei giorni risultano occupati.
+CasaZen importa gli impegni dal calendario collegato ogni 15 minuti. Un impegno occupato riduce i posti disponibili nelle ore interessate. Per gli eventi segnati «Disponibile» controlla le richieste di conferma. Puoi anche abbonarti al calendario di CasaZen da Google Calendar, Outlook o Apple Calendar. La frequenza di aggiornamento in questa direzione dipende dal servizio esterno.
 
 #### La valuta in cui lavori
 
@@ -7403,15 +7420,24 @@ Nel Profilo scegli la valuta in cui lavori: euro (EUR) o franco svizzero (CHF). 
 
 #### Come ti paga CasaZen
 
-Il modo di pagamento di una richiesta è uno solo e lo vedi nella richiesta, alla voce «Come si paga»:
-- «Online, con CasaZen» (su attivazione): il cliente paga con la carta dentro CasaZen. CasaZen trattiene il pagamento: quando segni il lavoro come completato, il cliente ha un po' di tempo per dire che va tutto bene o per segnalare un problema; poi il pagamento viene rilasciato a te, al netto della commissione. Per impostazione predefinita il rilascio avviene un'ora dopo, se il cliente non dice nulla. Se un trasferimento non riesce, CasaZen riprova.
-- «Fuori da CasaZen»: il cliente ti paga come vi siete accordati e segna lui la richiesta come pagata, oppure la segni tu con «Ho incassato fuori da CasaZen».
+Apri la richiesta e controlla la voce «Come si paga».
+- Ordini del marketplace. Il cliente autorizza il totale su Stripe. All’accettazione viene addebitato l’importo. CasaZen trattiene i fondi fino alla fine del periodo per le contestazioni. Se nessuno segnala problemi, il compenso viene trasferito automaticamente al fornitore. In caso di contestazione il trasferimento resta sospeso fino alla decisione, che può prevedere un rimborso totale o parziale.
+- Incarichi di fiducia con pagamento manuale. Solo quando la richiesta prevede questa modalità puoi registrare un pagamento ricevuto fuori da CasaZen. Gli ordini del marketplace non consentono di passare all’incasso manuale.
 Gli stati del pagamento online che leggi nella richiesta: «Richiesto al cliente», «Importo bloccato sulla carta del cliente», «Pagato dal cliente: CasaZen trattiene i fondi…», «Pagamento rilasciato», «In elaborazione», «Rimborsato» o «Rimborsato in parte», «In contestazione», «Il trasferimento non è ancora riuscito: CasaZen riprova», «In verifica da CasaZen».
+
+#### Le tue fatture
+
+Alla fine dell’attivazione puoi scegliere di aprire Impostazioni › Fatturazione. La scelta apre la configurazione senza acquisti. Salva i dati fiscali dell’emittente italiano e verifica la partita IVA. Senza il modulo puoi scaricare l’XML delle fatture dei servizi e gestire l’invio allo SdI e la conservazione con il tuo servizio.
+Con Free e Smart puoi esportare gli XML disponibili. Per inviare da CasaZen scegli Business con 20 documenti al mese a 12,90 € oppure Pro con 50 documenti al mese a 18,90 €. Il canone del piano comprende una partita IVA. I prezzi sono IVA esclusa. Se ti servono altri 50 documenti, la ricarica da 12,90 € vale fino a fine mese, secondo il calendario italiano.
+Quando il servizio è disponibile, controlla il piano e completa il pagamento su Stripe. Attendi la conferma in CasaZen. Conferma la delega e collega la partita IVA. In questa stessa pagina puoi controllare i consumi, acquistare una ricarica o revocare la delega. La revoca lascia attivo l’abbonamento. Per gestirlo apri Gestisci abbonamento e prosegui su Stripe.
+Con il modulo attivo trovi Fatture nel menu. In Servizi CasaZen segui i documenti degli ordini. In Fatture libere puoi fatturare anche senza un ordine. Premi Nuova fattura, inserisci cliente, indirizzo e recapito, poi data e righe. Verifica imponibile, IVA, bollo e totale nell’anteprima. Conferma l’invio solo dopo aver verificato il documento. Le simulazioni in ambiente di prova non hanno valore fiscale.
+Controlla gli esiti e correggi gli eventuali scarti. Per una fattura libera consegnata puoi scegliere Crea nota di credito. Gestisci la conservazione a norma con il tuo servizio. La consegna allo SdI da sola non attesta la conservazione.
+Con Business e Pro, in Fatture › Scadenziario pagamenti seleziona il mese per controllare le scadenze. Per un pagamento scaduto premi Invia sollecito e conferma. Con Scarica CSV per il commercialista ottieni il report del mese selezionato.
 
 #### La commissione
 
 Quando è attiva la fatturazione elettronica di CasaZen, in Impostazioni › Pagamenti puoi completare indirizzo e recapito SdI. Ragione sociale e partita IVA vengono dal profilo del fornitore. In Impostazioni › Incassi trovi l’XML delle commissioni emesse da CasaZen dopo la chiusura del mese, per valuta. Se sei anche gestore, gli abbonamenti dell’organizzazione sono in Account › Fatturazione e piano. I documenti che rilasci agli ospiti vanno caricati nel singolo ordine.
-Dove i pagamenti online sono attivi, in Incassi leggi la regola che vale per te, in una di queste forme: «Sui pagamenti online CasaZen trattiene il N %», «Fino al [giorno] CasaZen non trattiene commissione sui pagamenti online» (periodo gratuito) oppure «Sui pagamenti online CasaZen non trattiene commissione». Ogni lavoro mostra Lordo, Commissione e Netto. Nella richiesta leggi «Netto € … dopo la commissione». Sugli incassi registrati fuori da CasaZen la commissione non c'è («CasaZen non trattiene nessuna commissione su questo incasso»).
+Per i clienti acquisiti direttamente dal profilo, dal sito o dal widget la commissione CasaZen è 0%, anche con Free. Sul marketplace CasaZen aggiunge il 10% al compenso concordato. Per un servizio da 200 €, il cliente paga 220 €. Al fornitore spettano 200 € e a CasaZen 20 €. Il beneficiario sostiene separatamente i costi di pagamento. Il fornitore fattura la vendita al cliente, al gestore o all’host che ha acquistato il servizio. CasaZen fattura al fornitore solo la propria commissione.
 
 #### Segnalazioni dei clienti
 
@@ -7489,7 +7515,7 @@ Se manca qualcosa, nel riepilogo «Prima di attivare» leggi cosa: la ragione so
    - «Accetta»: il lavoro è tuo; ora vedi indirizzo e contatti. Se il servizio è su preventivo, «Accetta senza preventivo» lo prende senza voci;
    - «Rifiuta»: scrivi il motivo (massimo 500 caratteri): il cliente lo legge e può scegliere un altro fornitore;
    - «Invia un preventivo» (vedi sotto).
-5. Dopo il lavoro premi «Segna come completato»: il cliente vede che hai finito e inizia il pagamento.
+5. Dopo la fine prevista del lavoro, inserisci un resoconto di almeno 10 lettere o cifre oppure, quando previsto, una foto. Premi «Segna come completato». Il cliente può verificare il lavoro e segnalare un problema.
 6. Per annullare un lavoro già accettato usa «Annulla il lavoro» e scrivi il motivo: il cliente è avvisato e il tuo orario torna libero.
 Per accettare più richieste insieme, nella scheda «Da rispondere» spunta le righe e premi «Accetta le selezionate»: le accetti così come sono, con il giorno e l'ora indicati. Le richieste che non si possono accettare (per esempio perché si sovrappongono a un lavoro già accettato) restano «da rispondere» e CasaZen te lo dice, con il motivo. Le richieste come riserva e quelle che vanno risposte con un'offerta non entrano nella scelta multipla.
 Dopo un rifiuto la richiesta è chiusa («Hai rifiutato la richiesta»); dopo un'accettazione puoi solo annullare il lavoro.
@@ -7519,7 +7545,7 @@ Dopo un rifiuto la richiesta è chiusa («Hai rifiutato la richiesta»); dopo un
 
 1. Apri Disponibilità. Se non hai ancora orari compare «Orari di lavoro non impostati» con «Imposta orari».
 2. Premi «Imposta orari» (o «Modifica gli orari»). Per ogni giorno scegli l'«Inizio» e la «Fine». Con «Aggiungi una fascia» aggiungi una seconda fascia (per la pausa pranzo); il massimo è tre al giorno. Per un giorno di riposo lascia vuoto («Riposo»).
-3. In ogni fascia l'inizio deve venire prima della fine e due fasce non si possono sovrapporre.
+3. In ogni fascia l'inizio deve venire prima della fine e due fasce non si possono sovrapporre. Imposta da 1 a 10 posti contemporanei per fascia. Per un elettricista può bastare un posto, per un’escursione puoi indicare più pacchetti. Ogni prenotazione occupa un posto e la fascia si chiude quando i posti sono esauriti.
 4. Premi «Salva orari». Compare «Orari di lavoro aggiornati».
 
 #### Chiudere o riaprire un giorno
@@ -7536,7 +7562,7 @@ Dopo un rifiuto la richiesta è chiusa («Hai rifiutato la richiesta»); dopo un
 4. Per aggiornare subito premi «Sincronizza ora»; di norma si aggiorna da solo ogni 15 minuti. Con «Modifica» cambi il link. Se la sincronizzazione fallisce vedi «Errore durante la sincronizzazione» con il motivo.
 5. Gli eventi segnati «Disponibile» ricompaiono come «Da confermare»: per ognuno scegli «Sono disponibile» (i giorni tornano prenotabili) oppure «Segna occupato». La scelta vale per tutte le date di un evento ricorrente.
 6. Per scollegarlo premi «Scollega» e conferma «Scollegare il calendario?»: i giorni e le ore che il calendario aveva chiuso si riaprono ai clienti; i tuoi blocchi e i giorni chiusi a mano restano.
-Il link iCal è un dato riservato: trattalo come una password.
+Per vedere gli interventi di CasaZen nell’agenda esterna, attiva l’esportazione iCal, copia il link privato e aggiungilo come abbonamento tramite URL nell’app del calendario. Prima di accettare una prenotazione ravvicinata verifica entrambe le agende. Conserva il link come una password.
 
 #### Creare un servizio
 
@@ -7581,10 +7607,9 @@ Su attivazione.
 
 #### Farsi pagare un lavoro
 
-1. Dopo il lavoro premi «Segna come completato»: il cliente vede che hai finito.
-2. Pagamento online: aspetti; ti avvisiamo quando il cliente paga. Se è in ritardo la richiesta è segnata («In ritardo») e puoi premere «Ricorda il pagamento»: il cliente riceve un'e-mail con un nuovo link. Puoi mandarne uno al giorno.
-3. Pagamento fuori da CasaZen: se il cliente ti ha pagato in altro modo, premi «Ho incassato fuori da CasaZen», scrivi il motivo (per esempio «bonifico» o «contanti») e conferma «Registra l'incasso».
-4. Per un lavoro che doveva essere pagato online, il motivo è obbligatorio («spiega perché il cliente non ha pagato in CasaZen»).
+1. Apri la richiesta e verifica il metodo e lo stato del pagamento. Per gli ordini del marketplace attendi l’autorizzazione del cliente su Stripe prima di accettare.
+2. Terminato il servizio, documenta il lavoro e segna la richiesta come completata. Segui il trasferimento nella sezione Incassi. Se il cliente apre una segnalazione, rispondi nella richiesta.
+3. Solo per un incarico di fiducia con pagamento manuale, dopo aver ricevuto il denaro premi «Ho incassato fuori da CasaZen» e conferma «Registra l’incasso».
 L'incasso registrato fuori non si può annullare: il cliente riceve un avviso e il lavoro risulta pagato; CasaZen non trattiene commissione.
 
 #### Rispondere a una segnalazione
@@ -7615,20 +7640,20 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 
 #### Flusso: dalla richiesta al pagamento
 
-1. Il gestore invia la richiesta: ti arriva un avviso.
-2. Tu: accetti (o mandi un preventivo, o rifiuti con il motivo).
-3. CasaZen: ti mostra indirizzo e contatti, e mette il lavoro in agenda.
-4. Tu: fai il lavoro e premi «Segna come completato».
-5. Il gestore: conferma l'importo se è oltre il 20 % del preventivo, poi paga con la carta dentro CasaZen oppure segna di aver pagato.
-6. CasaZen: con il pagamento online trattiene la somma e la rilascia a te al netto della commissione; la vedi in Incassi.
+1. Il gestore invia la richiesta sul marketplace e autorizza il totale su Stripe.
+2. Accetti il lavoro al prezzo indicato oppure invii un preventivo. Puoi anche rifiutare indicando il motivo.
+3. All’accettazione Stripe addebita il totale. CasaZen mostra indirizzo e contatti e inserisce il lavoro in agenda.
+4. Dopo la fine dell’intervento aggiungi il giustificativo richiesto e premi «Segna come completato».
+5. Durante il periodo di contestazione il gestore può segnalare un problema.
+6. Se non ci sono contestazioni, CasaZen trasferisce automaticamente il compenso. Puoi verificarlo in Incassi.
 7. La richiesta passa a «Pagato».
 
 #### Flusso: richiesta su preventivo
 
 1. Arriva una richiesta per un servizio «Su preventivo».
 2. Tu: premi «Invia un preventivo» con le voci e, se serve, un altro orario.
-3. Il cliente: approva o rifiuta. Se approva, il lavoro è accettato a quel prezzo e a quell'ora.
-4. Tu: fai il lavoro e segni «Completato»; se l'importo finale è oltre il 20 % del preventivo, il cliente deve confermarlo prima di pagare.
+3. Il cliente può rifiutare. Sul marketplace, per accettare autorizza prima il totale su Stripe, poi conferma il preventivo.
+4. Esegui il lavoro al prezzo e all’orario accettati. Dopo la fine prevista, aggiungi il resoconto o la prova richiesta e segna il servizio come completato.
 
 ### Regole e limiti
 
@@ -7639,7 +7664,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 - Una riserva non ha penalità se il primo fornitore accetta.
 - Accettazione automatica: dal quarto lavoro con lo stesso gestore, solo per servizi con prezzo e orario libero; per le pulizie al check-out dei gestori che ti hanno tra i fornitori di fiducia dell'immobile, al prezzo concordato e con l'orario libero nella tua agenda.
 - Preventivo: importi da € 0,01 a € 100.000 (totale massimo € 100.000); il cliente deve approvarlo.
-- Importo finale oltre il 20 % del preventivo: conferma del cliente.
+- Ordini del marketplace. Per modificare il prezzo invia un preventivo prima dell’accettazione.
 - Servizio: nome fino a 60 caratteri, riga fino a 200, descrizione fino a 2000; supplementi fino a 10; il numero massimo di servizi è limitato (se lo raggiungi, elimina un servizio).
 - Orari: fino a tre fasce al giorno, ora di Roma.
 - iCal: aggiornamento ogni 15 minuti.
@@ -7668,7 +7693,7 @@ Lo vedi solo dopo che accetti la richiesta.
 
 #### Quanto trattiene CasaZen?
 
-In Incassi leggi la regola che vale per te (percentuale, periodo gratuito o nessuna commissione). Sui lavori pagati fuori da CasaZen non trattiene nulla.
+La commissione è dello 0% per i clienti diretti. Sul marketplace equivale al 10% del compenso concordato e viene aggiunta al prezzo del servizio. Trovi il dettaglio in Incassi.
 
 #### Posso cambiare l'e-mail del mio account?
 
@@ -7680,7 +7705,7 @@ Hai tre strade, spiegate in Registrarsi come fornitore senza invito: la registra
 
 #### Iscriversi come fornitore costa?
 
-Registrarsi e attivare il profilo non ha nessun passo a pagamento nell'app. Quanto trattiene CasaZen sui pagamenti fatti online dentro CasaZen lo leggi in Impostazioni › Incassi (su attivazione, dopo aver collegato il conto); sui lavori pagati fuori da CasaZen non trattiene nulla.
+Registrazione e attivazione del profilo sono gratuite. In Impostazioni › Piano puoi scegliere se passare a un piano a pagamento.
 
 #### Cos'è «Verificato» e come lo ottengo?
 
@@ -9937,8 +9962,14 @@ Il listino 3.1 riporta canoni mensili IVA esclusa. L’attivazione è su invito.
 Piano: Host Base; Canone: 12 € per il primo immobile, 4 € per ogni altro; Cosa comprende: Calendario, iCal, Channel Manager, Booking Engine, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali
 Piano: Agency Base; Canone: 14 € per appartamento attivo; Cosa comprende: Funzioni Base, gestione del team, portale proprietari e rendicontazione multi-immobile
 Modulo facoltativo: AI operativa; Canone e quota mensile: 9 € per organizzazione con 2 milioni di token; Ricarica: 3 € per 1 milione di token
-Modulo facoltativo: SDI e conservazione; Canone e quota mensile: 14,90 € per partita IVA con 50 fatture emesse e ricevute; Ricarica: 8,90 € per 50 fatture
-Quando finisce il credito AI puoi continuare a usare il Base. L’attivazione dello SDI è in verifica. Puoi usare il tuo servizio di fatturazione. Gli invii volontari oltre quota richiedono una ricarica. Ricezione ed esiti dei documenti già presi in carico proseguono. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
+Modulo facoltativo: Fatturazione elettronica tramite SdI; Canone e quota mensile: 16,90 € per partita IVA con 50 documenti; Ricarica: 12,90 € per altri 50 documenti
+Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo servizio di fatturazione ed esportare l’XML. Gli invii tramite CasaZen richiedono il modulo attivo, la delega e il collegamento dell’emittente. Per inviare oltre la quota mensile occorre una ricarica. Gli esiti delle pratiche prese in carico restano consultabili. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
+Come attivare il servizio per una partita IVA
+1. In Impostazioni completa il profilo fiscale italiano dell’emittente. Se gestisci più proprietari, seleziona il profilo autorizzato per il documento. Ogni partita IVA ha il proprio abbonamento e la propria delega.
+2. Verifica il prezzo e la quantità di documenti nella schermata di acquisto. L’attivazione richiede la conferma del pagamento da parte di Stripe. Se il servizio non è ancora disponibile, puoi continuare con il tuo gestionale.
+3. Conferma la delega e collega l’emittente. Controlla partita IVA ed email prima di confermare. Per gli Host e le agenzie seleziona il canale CasaZen per gli invii delegati.
+4. Controlla il saldo del mese prima di trasmettere. Le ricariche valgono per la partita IVA selezionata e per il mese di acquisto, secondo il calendario italiano. Se l’esito di un invio è incerto, verifica la pratica prima di riprovare.
+5. Se revochi la delega, gli invii si fermano. Gestisci separatamente l’abbonamento. Verifica con il tuo conservatore il deposito dei file e delle ricevute ufficiali.
 Per i contratti già attivi
 - Se superi il limite di immobili, conservi quelli già inseriti. Per aggiungerne altri devi rientrare nel limite o cambiare piano.
 - Per controllare posti e immobili già usati, apri «Fatturazione e piano». Se una funzione è bloccata, segui «Gestisci piano e moduli» oppure chiedi all'amministratore. Un piano con «Prezzo in definizione» non è ancora acquistabile.
@@ -10233,4 +10264,8 @@ Non devi accendere niente: quando un ospite prenota dal tuo sito e paga online (
 - Cruscotto, Da fare, notifiche e assistente: campanella, Da fare e assistente.
 - Immobili: aggiungere e attivare gli immobili.
 - Agenzie e proprietari, dati finanziari e portale del proprietario: proprietari, rendiconti e chiusura mensile.
+
+#### Come configura il servizio il super admin
+
+In Impostazioni › Fatturazione CasaZen si configura l’identità fiscale della piattaforma. In Impostazioni › Servizio fatturazione elettronica si gestiscono il token dedicato ai workspace, la verifica di Openapi, gli importi, i prezzi Stripe mensili per Host e gestori, Business e Pro fornitori, il prezzo della ricarica, le quote e i costi stimati. Il token resta sul server. L’attivazione del servizio richiede una verifica riuscita. In dev si usano solo la sandbox e dati di prova. Per gli invii reali occorre verificare il contratto di intermediazione e attivare un servizio esterno di conservazione.
 

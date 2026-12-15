@@ -1,5 +1,4 @@
 import { supplierPlanMessages } from './supplier-plan-messages';
-import { sdiQuotaMessages } from './sdi-quota-messages';
 import serviceCatalogEs from './locales/service-catalog.es.json';
 import serviceCatalogFr from './locales/service-catalog.fr.json';
 import serviceCatalogDe from './locales/service-catalog.de.json';
@@ -43,7 +42,6 @@ export const APP_RESOURCES = {
   de: { catalog: serviceCatalogDe },
   it: { catalog: it.serviceCatalog, translation: {
     ...onboardingAccessIt,
-    sdiQuota: sdiQuotaMessages.it,
     supplierPlan: supplierPlanMessages.it,
     ask: askMessages.it,
     ...it,
@@ -72,7 +70,6 @@ export const APP_RESOURCES = {
   } },
   en: { catalog: en.serviceCatalog, translation: {
     ...onboardingAccessEn,
-    sdiQuota: sdiQuotaMessages.en,
     supplierPlan: supplierPlanMessages.en,
     ask: askMessages.en,
     ...en,
