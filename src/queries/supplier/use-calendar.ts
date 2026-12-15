@@ -85,6 +85,7 @@ export function useCalendarSyncStatus(watchBackgroundSync = false) {
   const queryClient = useQueryClient();
   return useQuery({
     queryKey: CALENDAR_SYNC_KEY,
+    refetchOnMount: 'always',
     queryFn: async () => {
       const previous = queryClient.getQueryData<CalendarSyncStatus>(CALENDAR_SYNC_KEY);
       const next = await fetchCalendarSyncStatus();
@@ -100,7 +101,7 @@ export function useCalendarSyncStatus(watchBackgroundSync = false) {
     },
     // While the agenda is visible, detect scheduled imports even when nobody clicked “Sync now”.
     refetchInterval: (query) => supplierSyncRefetchInterval(query)
-      || (watchBackgroundSync && query.state.data?.calendarSyncType === 'ICalFeed' ? 60_000 : false),
+      || ((query.state.data?.exportEnabled || (watchBackgroundSync && query.state.data?.calendarSyncType === 'ICalFeed')) ? 60_000 : false),
   });
 }
 
@@ -148,7 +149,8 @@ export function useSyncSupplierCalendarNow() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: syncSupplierCalendarNow,
-    onSuccess: (status) => {
+    onSuccess: async (status) => {
+      await queryClient.cancelQueries({ queryKey: CALENDAR_SYNC_KEY });
       queryClient.setQueryData(CALENDAR_SYNC_KEY, status);
     },
   });

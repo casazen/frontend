@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
-import { NavChildLinks } from '@/components/layout/nav-child-links';
+import { AgendaCalendarSync } from './components/agenda-calendar-sync';
 import { FocusBlock } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
@@ -114,8 +114,9 @@ export function SupplierAvailabilityPage() {
         title={t('supplier.agenda.title')}
         description={t('supplier.agenda.description')}
         crumbs="auto"
-        action={<NavChildLinks parentPath="/app/supplier/availability" />}
       />
+
+      <AgendaCalendarSync query={syncQuery} />
 
       {notice}
 

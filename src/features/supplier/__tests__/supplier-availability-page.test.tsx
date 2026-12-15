@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
-import { useCalendarSyncStatus, useDecideFreeEvent, usePendingFreeEvents, useSupplierAgendaCalendar, useSupplierConflicts, useSupplierHours, useUpdateSupplierAvailability } from '@/queries/supplier/use-calendar';
+import { useCalendarSyncStatus, useSyncSupplierCalendarNow, useDecideFreeEvent, usePendingFreeEvents, useSupplierAgendaCalendar, useSupplierConflicts, useSupplierHours, useUpdateSupplierAvailability } from '@/queries/supplier/use-calendar';
 import { LATE_EVENING_UTC, NOON_UTC, freezeClock, withBrowserTimeZone } from '@/test/clock';
 import type { SupplierAgendaCalendar } from '@/types/supplier';
 import { SupplierAvailabilityPage } from '../supplier-availability-page';
@@ -10,6 +10,7 @@ import { SupplierAvailabilityPage } from '../supplier-availability-page';
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/queries/supplier/use-calendar', () => ({
   useCalendarSyncStatus: vi.fn(),
+  useSyncSupplierCalendarNow: vi.fn(),
   useDecideFreeEvent: vi.fn(),
   usePendingFreeEvents: vi.fn(),
   useSupplierAgendaCalendar: vi.fn(),
@@ -19,6 +20,7 @@ vi.mock('@/queries/supplier/use-calendar', () => ({
 }));
 
 const mutateAsync = vi.fn();
+const startSync = vi.fn();
 
 function mockFreeEvents(pendingCount = 0, items: unknown[] = [], extra: Record<string, unknown> = {}) {
   vi.mocked(usePendingFreeEvents).mockReturnValue({
@@ -90,6 +92,10 @@ describe('SupplierAvailabilityPage today (QA-CLOCK-FE)', () => {
     await i18n.changeLanguage('it');
     mutateAsync.mockResolvedValue({ updated: 1 });
     mockFreeEvents();
+    vi.mocked(useSyncSupplierCalendarNow).mockReturnValue({
+      mutateAsync: startSync,
+      isPending: false,
+    } as unknown as ReturnType<typeof useSyncSupplierCalendarNow>);
     vi.mocked(useSupplierConflicts).mockReturnValue({
       data: { from: '2026-09-24', to: '2026-10-24', timeZone: 'Europe/Rome', items: [], total: 0, truncated: false, limit: 200 },
       isLoading: false,
@@ -104,6 +110,54 @@ describe('SupplierAvailabilityPage today (QA-CLOCK-FE)', () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+  });
+
+  it('shows the last import in Rome time and starts a manual sync without exposing the feed', () => {
+    mockAgenda(emptyAgenda('2026-09-25', '2026-09-25'));
+    vi.mocked(useCalendarSyncStatus).mockReturnValue({
+      data: { calendarSyncType: 'ICalFeed', lastSyncStatus: 'Success', calendarLastSyncAt: '2026-09-25T08:00:00Z', icalFeedUrl: 'https://private.test/feed' },
+    } as ReturnType<typeof useCalendarSyncStatus>);
+    renderPage('?vista=giorno&data=2026-09-25');
+    expect(screen.getByText('Importazione completata')).toHaveTextContent('10:00');
+    expect(screen.queryByText(/private.test/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sincronizza ora' }));
+    expect(startSync).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['None', 'None', 'Importazione non configurata'],
+    ['ICalFeed', 'None', 'In attesa della prima sincronizzazione'],
+    ['ICalFeed', 'Syncing', 'Sincronizzazione in corso…'],
+    ['ICalFeed', 'Failure', 'Errore durante la sincronizzazione'],
+  ])('shows %s / %s without claiming success', (calendarSyncType, lastSyncStatus, label) => {
+    mockAgenda(emptyAgenda('2026-09-25', '2026-09-25'));
+    vi.mocked(useCalendarSyncStatus).mockReturnValue({
+      data: { calendarSyncType, lastSyncStatus, calendarLastSyncAt: '2026-09-25T08:00:00Z' },
+    } as ReturnType<typeof useCalendarSyncStatus>);
+    renderPage('?vista=giorno&data=2026-09-25');
+    expect(screen.getByText(label)).toBeVisible();
+    expect(screen.queryByText('Importazione completata')).toBeNull();
+    const button = screen.queryByRole('button', { name: 'Sincronizza ora' });
+    if (calendarSyncType === 'None') {
+      expect(button).toBeNull();
+      expect(screen.getByRole('link', { name: 'Collega calendario' })).toHaveAttribute('href', '/app/supplier/calendar');
+    } else if (lastSyncStatus === 'Syncing') {
+      expect(button).toBeDisabled();
+    } else {
+      expect(button).toBeEnabled();
+    }
+  });
+
+  it('offers a retry instead of showing cached success after a failed status check', () => {
+    mockAgenda(emptyAgenda('2026-09-25', '2026-09-25'));
+    const refetch = vi.fn();
+    vi.mocked(useCalendarSyncStatus).mockReturnValue({
+      isError: true, refetch, data: { calendarSyncType: 'ICalFeed', lastSyncStatus: 'Success' },
+    } as unknown as ReturnType<typeof useCalendarSyncStatus>);
+    renderPage('?vista=giorno&data=2026-09-25');
+    expect(screen.queryByText('Importazione completata')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('supplier.retry') }));
+    expect(refetch).toHaveBeenCalledOnce();
   });
 
   it('SupplierAvailabilityPage_At2330UtcOf24September_StartsFromTodayInRome', async () => {

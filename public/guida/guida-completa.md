@@ -7566,6 +7566,7 @@ Dopo un rifiuto la richiesta è chiusa («Hai rifiutato la richiesta»); dopo un
 5. Gli eventi segnati «Disponibile» ricompaiono come «Da confermare»: per ognuno scegli «Sono disponibile» (i giorni tornano prenotabili) oppure «Segna occupato». La scelta vale per tutte le date di un evento ricorrente.
 6. Per scollegarlo premi «Scollega» e conferma «Scollegare il calendario?»: i giorni e le ore che il calendario aveva chiuso si riaprono ai clienti; i tuoi blocchi e i giorni chiusi a mano restano.
 Per vedere gli interventi di CasaZen nell’agenda esterna, attiva l’esportazione iCal, copia il link privato e aggiungilo come abbonamento tramite URL nell’app del calendario. Prima di accettare una prenotazione ravvicinata verifica entrambe le agende. Conserva il link come una password.
+In Disponibilità controlla l’esito dell’importazione e l’ultima lettura del link di esportazione. Il link comprende interventi aperti, assenze e blocchi manuali, senza nomi né note. «Sincronizza ora» aggiorna gli impegni in entrata. L’app esterna sceglie quando leggere il link. Per confermare che abbia applicato le modifiche, verifica gli eventi nell’app.
 
 #### Creare un servizio
 

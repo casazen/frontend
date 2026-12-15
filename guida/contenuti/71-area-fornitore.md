@@ -287,6 +287,8 @@ Dopo un **rifiuto** la richiesta è chiusa («Hai rifiutato la richiesta»); dop
 
 Per vedere gli interventi di CasaZen nell’agenda esterna, attiva l’esportazione iCal, copia il link privato e aggiungilo come abbonamento tramite URL nell’app del calendario. Prima di accettare una prenotazione ravvicinata verifica entrambe le agende. Conserva il link come una password.
 
+In **Disponibilità** controlla l’esito dell’importazione e l’ultima lettura del link di esportazione. Il link comprende interventi aperti, assenze e blocchi manuali, senza nomi né note. «Sincronizza ora» aggiorna gli impegni in entrata. L’app esterna sceglie quando leggere il link. Per confermare che abbia applicato le modifiche, verifica gli eventi nell’app.
+
 ### Creare un servizio
 1. Apri **Servizi e prezzi** e premi «Aggiungi un servizio» (se non ne hai: «Crea il tuo primo servizio»). Ti guidiamo in quattro passi e la bozza si salva a ogni passo.
 2. **«Cosa offri?»**: nome (massimo 60 caratteri, per esempio «Pulizia cambio ospiti»), categoria, una riga che lo spiega (massimo 200 caratteri) e descrizione (massimo 2000). Puoi aggiungere «Cosa è incluso» e «Cosa non è incluso» (una voce per riga).
