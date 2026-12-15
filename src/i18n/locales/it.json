@@ -1926,7 +1926,7 @@
       "invalidDocuments": "Inserisci un numero intero da 1 a 100.000.",
       "liveHint": "Se abiliti il servizio i clienti autorizzati potranno inviare fatture reali allo SdI.",
       "issuers": "Emittenti dei clienti",
-      "filter": "Workspace o ultime 4 cifre della P. IVA",
+      "filter": "Workspace o ultime 4 cifre IVA",
       "revokeFailed": "Impossibile revocare l’autorizzazione. Riprova.",
       "revoked": "Autorizzazione revocata.",
       "loadError": "Impossibile caricare gli emittenti.",

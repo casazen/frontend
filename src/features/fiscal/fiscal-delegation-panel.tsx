@@ -11,6 +11,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ChoiceCard } from '@/components/ui/choice-card';
 import { Field } from '@/components/ui/field';
+import { Progress } from '@/components/ui/progress';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { ACCOUNT_BILLING_PATH } from '@/lib/billing-routes';
 import { FiscalAddon } from '@/features/billing/components/fiscal-addon';
@@ -85,7 +86,8 @@ function DelegationControls({ supplier, issuer, state, available, sandbox, profi
               <span>{t('workspaceSdi.used', { used: issuer.used, included: issuer.included, extra: issuer.extra })}</span>
               <strong>{t('workspaceSdi.remaining', { remaining: issuer.remaining })}</strong>
             </div>
-            <progress className="h-2 w-full accent-primary" aria-label={t('workspaceSdi.usage')} max={issuer.included + issuer.extra} value={issuer.used} />
+            <Progress label={t('workspaceSdi.usage')} value={100 * issuer.used / (issuer.included + issuer.extra)}
+              valueText={t('workspaceSdi.remaining', { remaining: issuer.remaining })} />
             {issuer.remaining <= 0 && <p className="text-sm text-muted-foreground">{t('workspaceSdi.exhausted')}</p>}
           </section>
         )}
@@ -94,12 +96,11 @@ function DelegationControls({ supplier, issuer, state, available, sandbox, profi
             onChange={event => setConsent(event.target.checked)} title={t('eInvoice.consent')} data-testid="fiscal-consent" />
           <Button type="button" className="min-h-11" disabled={!consent || busy} loading={busy} onClick={() => void save(true)}>{t('eInvoice.grant')}</Button>
         </>}
+        {activationReady && delegated && <p className="text-muted-foreground">{t('workspaceSdi.connectHint')}</p>}
         {activationReady && <IssuerActivation issuer={issuer} supplier={supplier} sandbox={sandbox} onChanged={refreshAfterPurchase} />}
         {!available && <Alert variant="warning">{t('workspaceSdi.unavailable')}</Alert>}
         {available && <FiscalAddon supplier={supplier} issuerProfileId={issuer.profileId} onActivated={refreshAfterPurchase} />}
       </>}
-      {issuer && delegated && !issuer.active && available && subscribed && profileReady &&
-        <p className="text-muted-foreground">{t('workspaceSdi.connectHint')}</p>}
       {date && <p>{t(state.delegated ? 'eInvoice.granted' : 'eInvoice.revoked', {
         date: formatRomeDateTime(date, i18n.language, { dateStyle: 'medium', timeStyle: 'short' }),
       })}</p>}
