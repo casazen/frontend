@@ -14,7 +14,11 @@ export type UserRole =
 
 export type RentalType = 'ShortTerm' | 'LongTerm' | 'Both';
 
+export const DIRECTORY_ROLES = ['Supplier', 'Agency', 'Host', 'WorkspaceAdmin', 'SuperAdmin', 'WorkspaceOwner'] as const;
+export type DirectoryRole = typeof DIRECTORY_ROLES[number];
+
 export interface UserSummary {
+  directoryRoles?: DirectoryRole[];
   id: string;
   email: string;
   firstName: string;

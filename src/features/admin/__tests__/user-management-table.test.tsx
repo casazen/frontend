@@ -77,6 +77,13 @@ describe('UserManagementTable deactivation and reactivation (PL-03)', () => {
     await i18n.changeLanguage('it');
   });
 
+  it('shows workspace access separately from platform roles', async () => {
+    await renderTable([{ ...active, role: 'None', directoryRoles: ['Agency', 'WorkspaceAdmin', 'Supplier'] }]);
+    const table = within(screen.getByRole('table'));
+    for (const label of ['Agency', 'Admin', 'Fornitore']) expect(table.getByText(label)).toBeVisible();
+    expect(table.queryByText('Da attivare')).toBeNull();
+  });
+
   it('filters the server directory by workspace and role and carries the correct workspace link', async () => {
     await renderTable([{ ...active, orgId: 'org-1', orgName: 'Casa Test' }], undefined, '?orgId=org-1&f_role=Admin&f_isActive=false');
     expect(UsersApi.getUsers).toHaveBeenCalledWith(expect.objectContaining({ orgId: 'org-1', role: 'Admin', isActive: false }));

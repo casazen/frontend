@@ -10,9 +10,11 @@ describe('normalizeUserSummary', () => {
       FirstName: 'Mario',
       LastName: 'Rossi',
       Role: 'PropertyOwner',
+      DirectoryRoles: ['Agency', 'WorkspaceOwner'],
       IsActive: true,
     });
 
+    expect(user.directoryRoles).toEqual(['Agency', 'WorkspaceOwner']);
     expect(user.id).toBe('auth0|1');
     expect(user.email).toBe('mario@example.com');
     expect(user.firstName).toBe('Mario');

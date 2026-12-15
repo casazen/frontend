@@ -45,7 +45,7 @@ export function AdminWorkspacesPage() {
           <span className="block [overflow-wrap:anywhere]">
             <span className="font-semibold">{row.name}</span>
             {!row.isActive && <span className="ml-2 text-xs text-danger-foreground">{t('admin.workspaces.inactive')}</span>}
-            <span className="block text-sm font-normal text-foreground/70">{row.contactEmail || row.slug}</span>
+            <span className="block text-sm font-normal text-foreground/70">{t(`admin.users.directory.${row.orgType === 'Supplier' ? 'Supplier' : row.isAgency ? 'Agency' : 'Host'}`)} · {row.contactEmail || row.slug}</span>
           </span>
         ),
       },
@@ -60,7 +60,17 @@ export function AdminWorkspacesPage() {
       },
       {
         id: 'subscriptionStatus', label: t('admin.workspaces.subscription'), default: true, cardStatus: true,
-        render: (row) => <StatusBadge kind="subscription" status={SUBSCRIPTION_CODES[row.subscriptionStatus]} />,
+        render: (row) => (
+          <span className="flex flex-col items-start gap-1">
+            <StatusBadge kind="subscription" status={SUBSCRIPTION_CODES[row.subscriptionStatus]} />
+            {row.subscriptionStatus === 'Active' && !row.isActive && (
+              <span className="text-xs font-medium text-danger-foreground">{t('admin.workspaces.checkActivation')}</span>
+            )}
+            {row.subscriptionStatus === 'Active' && row.activeMembers === 0 && row.orgType !== 'Supplier' && (
+              <span className="text-xs font-medium text-danger-foreground">{t('admin.workspaces.noMembers')}</span>
+            )}
+          </span>
+        ),
       },
       {
         id: 'activeMembers', label: t('admin.workspaces.members'), default: true, align: 'end', priority: 3,

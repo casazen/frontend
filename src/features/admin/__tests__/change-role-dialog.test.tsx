@@ -56,13 +56,13 @@ describe('ChangeRoleDialog multi-role editor (A1-17)', () => {
       expect(screen.getByRole('checkbox', { name: i18n.t('roles.LongTermLandlord') })).toBeChecked();
     });
     expect(screen.getByRole('checkbox', { name: i18n.t('roles.Supplier') })).not.toBeChecked();
-    expect(screen.getByRole('checkbox', { name: i18n.t('roles.Admin') })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: i18n.t('admin.users.directory.SuperAdmin') })).not.toBeChecked();
   });
 
   it('warns about the full staff access granted by the Admin role before saving', async () => {
     vi.mocked(UsersApi.getRoles).mockResolvedValue(rolesResponse());
     renderDialog();
-    fireEvent.click(await screen.findByRole('checkbox', { name: i18n.t('roles.Admin') }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: i18n.t('admin.users.directory.SuperAdmin') }));
     expect(screen.getByText(i18n.t('admin.users.grantAdmin'))).toBeVisible();
     expect(UsersApi.updateRoles).not.toHaveBeenCalled();
   });
