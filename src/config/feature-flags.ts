@@ -77,7 +77,7 @@ export type FeatureFlagKey =
   | 'supplierRequestAutoCancel'
   | 'ticinoNotificationAlerts';
 
-export type FeatureFlags = Record<FeatureFlagKey, boolean> & { supplierInvoicing?: boolean };
+export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
 /** Used while the flags load and when they cannot be read: every flag off (fail closed). */
 export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {

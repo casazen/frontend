@@ -50,3 +50,39 @@ test('supplier can export XML without a subscription and only a verified grant o
   await expect(page.getByRole('dialog').last()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test('paid supplier request opens only its invoice on desktop and mobile', async ({ page }) => {
+  await setDemoProfile(page, 'supplier');
+  await pinE2eLocale(page);
+  await page.addInitScript(() => localStorage.setItem('casazen_cookie_consent', 'rejected'));
+  await mockSupplierConsoleApi(page, { active: true });
+  const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  const base = '**/api/supplier';
+  await page.route(base + '/inbox/' + id, route => route.fulfill({ json: {
+    id, status: 'Pagato', category: 'cleaning', urgency: 'Normal', rentalContext: 'ShortRent',
+    propertyId: 'p1', propertyName: 'Casa Lago', city: 'Roma', postalCode: '00184', history: [],
+    createdAt: '2026-11-20T09:00:00Z', updatedAt: '2026-11-25T09:00:00Z', scheduledFor: '2026-11-25',
+    price: { amountCents: 20000, basis: 'estimated', currency: 'EUR' }, paymentMode: 'Online',
+    payment: { status: 'Released', amountCents: 22000, commissionCents: 2000, netCents: 20000 },
+  } }));
+  await page.route(base + '/fiscal/delegation', route => route.fulfill({
+    json: { addonActive: false, delegated: false, canSubmit: false },
+  }));
+  await page.route(base + '/invoicing/documents**', route => route.fulfill({
+    json: new URL(route.request().url()).searchParams.get('requestId') === id ? [
+      { id: 'one', requestId: id, kind: 'invoice', number: 'TEST-FT-01', status: 'manual', amountCents: 22000, issuedAt: '2026-11-25T10:00:00Z' },
+    ] : [],
+  }));
+  await page.goto(demoUrl('/app/supplier/inbox/' + id, 'supplier'));
+  const sidebar = page.getByRole('complementary').first();
+  await expect(sidebar.getByRole('link', { name: 'Fatture', exact: true })).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: 'Impostazioni', exact: true })).toBeVisible();
+  await expect(page.getByText(/TEST-FT-01/)).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(page.getByRole('button', { name: 'Scarica XML' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  const settings = page.getByRole('link', { name: 'Impostazioni fatturazione' });
+  await settings.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/supplier\/settings\?tab=fatturazione/);
+});
