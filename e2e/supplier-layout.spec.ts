@@ -94,7 +94,12 @@ test.describe('Supplier layout standardization', () => {
       ]);
       await expect(sidebar.getByRole('link', { name: /Calendario|Calendar/i })).toHaveCount(0);
       await expect(sidebar.getByRole('link', { name: /Profilo|Profile/i })).toHaveCount(0);
-      await expect(sidebar.getByRole('link', { name: /^(Impostazioni|Settings)$/i })).toHaveCount(0);
+      const settings = sidebar.getByRole('link', { name: /^(Impostazioni|Settings)$/i });
+      const invoices = sidebar.getByRole('link', { name: /^(Fatture|Invoices)$/i });
+      await expect(settings).toBeVisible();
+      await expect(settings).toHaveAttribute('href', '/app/supplier/settings');
+      await expect(invoices).toBeVisible();
+      await expect(invoices).toHaveAttribute('href', '/app/supplier/invoices');
     });
 
     test('sidebar is headed by the supplier area', async ({ page }) => {
@@ -181,7 +186,12 @@ test.describe('Supplier layout standardization', () => {
       await moreOfTheBar(page).click();
       const sheet = page.getByRole('dialog');
       await expect(sheet).toBeVisible();
-      await expect(sheet.getByRole('link', { name: /^(Impostazioni|Settings)$/i })).toHaveCount(0);
+      const settings = sheet.getByRole('link', { name: /^(Impostazioni|Settings)$/i });
+      const invoices = sheet.getByRole('link', { name: /^(Fatture|Invoices)$/i });
+      await expect(settings).toBeVisible();
+      await expect(settings).toHaveAttribute('href', '/app/supplier/settings');
+      await expect(invoices).toBeVisible();
+      await expect(invoices).toHaveAttribute('href', '/app/supplier/invoices');
       await expect(sheet.getByRole('link', { name: /Vetrina|Showcase/i })).toBeVisible();
     });
 
