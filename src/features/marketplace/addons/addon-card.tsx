@@ -13,18 +13,27 @@ interface AddonCardProps {
   mayBuy: boolean;
   disabled?: boolean;
   goToPlan?: boolean;
+  base31?: boolean;
   pricesIncludeVat?: boolean;
   planPath: string | null;
   onChoose: (addon: OrgAddon) => void;
 }
 
-export function AddonCard({ addon, mayBuy, planPath, disabled, goToPlan, pricesIncludeVat, onChoose }: AddonCardProps) {
+export function AddonCard({ addon, mayBuy, planPath, disabled, goToPlan, base31, pricesIncludeVat, onChoose }: AddonCardProps) {
   const { t, i18n } = useTranslation();
   const name = t(`commercial.addons.${addon.code}.title`);
   const money = (amount: number) => formatMoney(amount, addon.currency, i18n.language);
   const testId = `marketplace-addon-${addon.code}`;
   const active = addon.state === 'active';
   const available = addon.state === 'available';
+  const vatBased = base31 && addon.code === 'sdi';
+  const description = base31 && ['ai', 'sdi', 'channels'].includes(addon.code)
+    ? t(`commercial.baseModuleInfo.${addon.code}`, { count: addon.includedMonthlySends ?? 0 })
+    : t(`commercial.addons.${addon.code}.text`, { count: addon.includedMonthlySends ?? 0 });
+  const monthlyPrice = (amount: number) => {
+    if (base31) return t(vatBased ? 'commercial.pricePerVat' : 'commercial.pricePerOrg', { price: money(amount) });
+    return goToPlan ? money(amount) + t('commercial.perRoomMonth') : t('marketplace.addons.price.month', { amount: money(amount) });
+  };
 
   const reason = addon.reason
     ? t(`marketplace.addons.reason.${reasonKey(addon.reason)}`, { names: addon.requires.map((code) => t(`commercial.addons.${code}.title`)).join(', ') })
@@ -41,13 +50,13 @@ export function AddonCard({ addon, mayBuy, planPath, disabled, goToPlan, pricesI
             <h3 className="break-words font-medium">{name}</h3>
             <MarketplaceStatusBadge status={active ? 'Active' : 'NotActive'} data-testid={`${testId}-status`} />
           </div>
-          <p className="text-sm text-foreground/70">{t(`commercial.addons.${addon.code}.text`, { count: addon.includedMonthlySends ?? 0 })}</p>
+          <p className="text-sm text-foreground/70">{description}</p>
           <div className="text-sm" data-testid={`${testId}-price`}>
             {addon.includedInPlan ? (
               <p className="font-medium">{t('marketplace.addons.price.included')}</p>
             ) : addon.priceMonthly !== null || addon.pricePerPropertyMonthly !== null ? (
               <>
-                {addon.priceMonthly !== null ? <p className="font-medium">{goToPlan ? money(addon.priceMonthly) + t('commercial.perRoomMonth') : t('marketplace.addons.price.month', { amount: money(addon.priceMonthly) })}</p> : null}
+                {addon.priceMonthly !== null ? <p className="font-medium">{monthlyPrice(addon.priceMonthly)}</p> : null}
                 {addon.pricePerPropertyMonthly !== null ? (
                   <p className={addon.priceMonthly === null ? 'font-medium' : undefined}>
                     {t('marketplace.addons.price.perProperty', { amount: money(addon.pricePerPropertyMonthly) })}
@@ -59,7 +68,7 @@ export function AddonCard({ addon, mayBuy, planPath, disabled, goToPlan, pricesI
               <p className="text-foreground/70">{t('marketplace.card.costUnknown')}</p>
             )}
           </div>
-          <p className="text-sm text-foreground/70">{t('marketplace.addons.scope')}</p>
+          {!vatBased && <p className="text-sm text-foreground/70">{t('marketplace.addons.scope')}</p>}
           {reason ? (
             <p className="text-sm text-foreground/70" data-testid={`${testId}-reason`}>
               {reason}
@@ -78,7 +87,7 @@ export function AddonCard({ addon, mayBuy, planPath, disabled, goToPlan, pricesI
             {t(addon.includedInPlan ? 'marketplace.addons.action.turnOn' : 'marketplace.addons.action.add')}
           </Button>
         ) : null}
-        {(addon.state === 'unavailable' || (available && goToPlan && mayBuy)) && planPath && addon.reason !== 'not_offered' ? (
+        {mayBuy && (addon.state === 'unavailable' || (available && goToPlan) || (active && vatBased)) && planPath && addon.reason !== 'not_offered' ? (
           <Button asChild variant="outline" size="sm">
             <Link to={planPath} aria-label={t('marketplace.addons.action.goToPlanAria', { name })} data-testid={`${testId}-plan`}>
               {t('marketplace.addons.action.goToPlan')}

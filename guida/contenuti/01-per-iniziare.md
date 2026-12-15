@@ -30,7 +30,7 @@ Per usarlo crei un account (o accetti un invito), scegli come lo userai, conferm
 | Accesso | Ti fa entrare con il tuo indirizzo email | Indirizzo di CasaZen seguito da /login, oppure pulsante «Accedi» dove c'è | gestore, amministratore, fornitore | Disponibile | Accedere a CasaZen |
 | Invito a un team | Ti fa entrare nell'organizzazione di un'altra persona, con il ruolo che ti ha dato | Link ricevuto per email › «Accetta e entra» | gestore, amministratore | Disponibile | Entrare in un team con un invito |
 | Invito di un amico host | Ti fa registrare dopo il consiglio di un altro host; non assegna ruoli | Link ricevuto per email › «Crea il tuo account» | gestore | Disponibile | Registrarti dopo l'invito di un amico |
-| Configurazione guidata | Profilo, area, piano e pagamento in cinque passaggi (i documenti si confermano prima di pagare) | Dopo la registrazione, pagina «Come vuoi usare CasaZen?» | gestore, amministratore | Disponibile | Creare il tuo account e la tua attività |
+| Configurazione guidata | Scegli profilo, area e piano. Confermi i documenti prima di pagare oppure prepari una richiesta di attivazione | Dopo la registrazione, pagina «Come vuoi usare CasaZen?» | gestore, amministratore | Disponibile | Creare il tuo account e la tua attività |
 | «Metti in pausa» | Salva le scelte per riprenderle dopo | Passaggi «Piano e funzionalità» e «Riepilogo» | gestore, amministratore | Disponibile | Mettere in pausa la configurazione |
 | Benvenuto al primo accesso | Ti propone il percorso di avvio, una sola volta | Home di Affitti brevi | amministratore | Disponibile | Seguire la checklist di avvio |
 | Checklist «Attiva il tuo sito di prenotazione» | Elenca i passi per essere operativo | Home, riquadro «Il prossimo passo» | amministratore, gestore | Disponibile | Seguire la checklist di avvio |
@@ -75,15 +75,18 @@ Sul sito pubblico CasaZen si presenta così: «CasaZen è in fase di avvio: per 
 ### La configurazione guidata (nuova attività)
 1. Scegli **Agency** se gestisci appartamenti di altri proprietari o **Host** se affitti immobili tuoi. Per pulizie e manutenzioni scegli **Fornitore di servizi** per aprire la registrazione dedicata.
 2. Indica l’area di attività e il numero di immobili. Per Agency inserisci anche il nome dell’agenzia. Host Base costa 12 € per il primo immobile e 4 € per ogni altro. Agency Base costa 14 € per appartamento attivo. I canoni sono mensili, IVA esclusa.
-3. Controlla le funzioni incluse. Puoi stimare l’AI operativa per organizzazione e simulare SDI e conservazione per partita IVA. Le ricariche sono facoltative. Trovi i dettagli in [[account-team-piano#piano-limiti-e-moduli]].
-4. Scegli **Prepara la richiesta di attivazione**. Copia il riepilogo per il referente CasaZen oppure apri la richiesta via email se disponibile. L’invio è a tua cura. La simulazione non attiva un abbonamento. La vendita e l’attivazione dello SDI richiedono la verifica dei servizi.
+3. Controlla le funzioni incluse e scegli gli eventuali extra. L’AI operativa si applica all’organizzazione, lo SDI con conservazione a ciascuna partita IVA. Puoi acquistare le ricariche solo dopo l’attivazione del relativo modulo. Trovi i dettagli in [[account-team-piano#piano-limiti-e-moduli]].
+4. Se sono disponibili i servizi scelti e i relativi prezzi, verifica il riepilogo, leggi i documenti, conferma i consensi e completa il pagamento su Stripe. Dopo la conferma, il piano e i moduli acquistati sono disponibili nell’organizzazione secondo i permessi di ciascuno.
+5. Se il pagamento online per la tua scelta è ancora indisponibile, scegli **Prepara la richiesta di attivazione**. Copia il riepilogo per il referente CasaZen oppure apri la richiesta via email, se disponibile. Devi inviarla tu. La richiesta non comporta addebiti e lascia l’abbonamento in attesa di attivazione.
 
-**Inviti alle condizioni precedenti.** Se hai già ricevuto un’offerta con il vecchio listino, scegli **Ho un invito con le condizioni precedenti**. Segui il riepilogo dell’offerta, leggi i documenti e conferma i consensi prima di passare al pagamento. Per gli abbonamenti esistenti valgono le condizioni sottoscritte.
+**Inviti alle condizioni precedenti.** Solo gli account autorizzati vedono **Ho un invito con le condizioni precedenti**. Se hai ricevuto l’offerta, accedi con l’indirizzo invitato, controlla il riepilogo e conferma i documenti prima del pagamento. Per gli abbonamenti esistenti valgono le condizioni sottoscritte.
 
 ### La configurazione per chi ha già un account
-Se hai già un'organizzazione (per esempio sei stato invitato) non rivedi la procedura di acquisto. Puoi comunque:
-- cambiare il tipo di operatore da **Profilo › Modifica tipo** («Affitti brevi», «Locazioni di lungo periodo», «Entrambi»). Il piano non cambia da qui;
-- rileggere e accettare i documenti legali quando vengono aggiornati: al primo accesso dopo l'aggiornamento vedi «Documenti legali aggiornati». Finché non accetti, le funzioni per gli host restano ferme.
+Se entri in un team su invito, usi il piano dell’organizzazione. L’amministratore ti assegna aree, ruolo e immobili. **Host Base comprende due posti**, uno per il titolare e uno per un collaboratore. Un invito in attesa occupa il posto fino all’accettazione, alla revoca o alla scadenza.
+
+Quando compare **Documenti legali aggiornati**, leggi le nuove versioni e conferma i consensi per tornare al lavoro. Vale anche per i membri invitati, senza dover scegliere un tipo di locazione o acquistare un piano. Ruolo, immobili assegnati e abbonamento restano invariati.
+
+Se sei il titolare puoi cambiare il tipo di operatore da **Profilo › Modifica tipo**. Scegli «Affitti brevi», «Locazioni di lungo periodo» o «Entrambi». Il piano resta invariato. Se riattivi l’abbonamento, entri nell’area che hai scelto più di recente. Se hai anche un profilo fornitore collegato, puoi usarlo mentre l’attivazione Host è in sospeso.
 
 ### Primo accesso: il benvenuto
 Solo l'**amministratore dell'organizzazione**, la prima volta che arriva sulla Home di Affitti brevi con la configurazione ancora da completare, vede la finestra «Ciao [nome], iniziamo insieme». Compare una sola volta per persona su questo dispositivo. Ha tre pulsanti:
@@ -94,12 +97,14 @@ Solo l'**amministratore dell'organizzazione**, la prima volta che arriva sulla H
 ### I passi per essere operativo
 La Guida mostra uno di due percorsi, secondo la tua organizzazione.
 
-**Checklist «Attiva il tuo sito di prenotazione».** Sette passi, in ordine: «Account e consensi», «Nome e indirizzo dell'organizzazione», «Primo immobile», «CIN degli immobili», «Pagamenti con Stripe», «Sito pubblicato e prenotabile», «Prima prenotazione diretta». Se hai scelto un piano senza le prenotazioni dirette, i passi sui pagamenti e sul sito non compaiono.
+**Checklist «Attiva il tuo sito di prenotazione».** I primi passi sono «Account e consensi», «Nome e indirizzo dell’organizzazione», «Primo immobile» e «CIN degli immobili». Solo con le prenotazioni dirette attive compaiono anche «Pagamenti con Stripe», «Sito pubblicato e prenotabile» e «Prima prenotazione diretta».
 
 **Percorso «Inizia con CasaZen» (su attivazione).** Sei passi: «Collega i canali», «Controlla gli annunci», «Prezzi e calendario», «Check-in online e adempimenti», «Fatturazione», «Messaggi e AI». Dietro i passi c'è un piano in parti. Per ogni parte vedi lo stato: **Da fare**, **Fatto**, **Rimandato**, **In attesa** (un'altra parte viene prima) o **Non disponibile**.
 
 Le parti del piano sono: «Collega Octorate», «I tuoi immobili», «I tuoi canali», «Controlla gli annunci», «Prezzi e regole», «Adempimenti», «Identificazione e accesso», «Fatturazione», «Messaggi e AI», «Servizi collegati», «Notifica degli ospiti (Svizzera)» e, per ultima, «Riepilogo e attivazione». Quelle che non servono alla tua situazione non compaiono. Per i canali e Octorate vedi [[canali-octorate]].
 
+- **Mittente.** Con gli adempimenti attivi, l’amministratore sceglie chi invia i dati degli ospiti.
+- **Fatturazione.** La preparazione dei documenti fiscali è inclusa nel Base. Dove disponibile, la procedura guidata ti aiuta a impostare i dati dell’emittente. Per inviare tramite SDI occorre attivare il relativo servizio.
 - **Prossimo passo.** In alto vedi una carta con il perché e due pulsanti: «Continua» e «Più tardi». Con «Più tardi» il passo finisce in **Da fare** e lo ritrovi lì.
 - **Salva ed esci.** Esci dal piano in qualsiasi momento: quello che resta lo trovi in Da fare.
 - **Rimandare una parte.** Scegli quando vuoi il promemoria: «Stasera alle 20:00», «Domani alle 09:00» oppure «Tra una settimana, alle 09:00». Serve l'amministratore dell'organizzazione.
@@ -215,21 +220,20 @@ Il pulsante **Guida** (in alto a destra; su schermi stretti è l'icona della bus
 4. Se non vedi «Richiedi un invito», chiedi a un host che usa già CasaZen di invitarti da **Impostazioni › Consiglia CasaZen** (vedi «Registrarti dopo l'invito di un amico»), oppure scrivi alla persona che ti ha presentato CasaZen.
 
 ### Creare il tuo account e la tua attività
-**Ti serve:** un invito (o la pagina «Registrati su CasaZen», se il sito te la offre), un indirizzo e-mail che controlli, una carta per il pagamento su Stripe e, se ce l'hai, la Partita IVA.
+Tieni a portata di mano l’invito o la pagina «Registrati su CasaZen» e un indirizzo email che controlli. Per il pagamento online ti serviranno una carta e i dati di fatturazione.
 
-> **Suggerimento:** prima di cominciare tieni pronti: l'e-mail con cui entrerai e una password; il Paese di fatturazione e la Partita IVA, se ce l'hai; per un'agenzia, il nome e il numero di camere previste; per la prima casa, nome, indirizzo con civico, comune, numero di ospiti, camere, letti e bagni. Il CIN (il codice nazionale della casa) non serve per iscriverti ma senza di lui non puoi attivare la casa: se non ce l'hai, chiedilo subito (vedi «Il primo giorno»).
+> **Suggerimento.** Per un’agenzia prepara il nome e il numero di appartamenti. Per la prima casa servono nome, indirizzo con civico, comune, numero di ospiti, camere, letti e bagni. Per attivare una casa in affitto breve in Italia ti servirà il CIN. Se devi richiederlo, vedi «Il primo giorno».
 
 1. Apri il link del tuo invito oppure la pagina di registrazione («Registrati su CasaZen»): ti dice «Ti stiamo portando alla registrazione…» e ti porta alla pagina di accesso sicura. Se la procedura si ferma, premi «Continua la registrazione».
 2. Scegli la voce per registrarti, inserisci email e password e conferma.
 3. Apri la email di conferma che ti arriva e premi il link. Vedi «Email confermata».
 4. Premi «Accedi». Appare «Come vuoi usare CasaZen?».
 5. Scegli la carta del tuo profilo: «Agency · Agenzia o property manager» oppure «Host · Immobili di proprietà». Se offri servizi, scegli «Fornitore di servizi» (vedi [[area-fornitore]]).
-6. In «Quali affitti vuoi gestire?» scegli l'area. Per un'agenzia scrivi anche il nome e le camere previste.
-7. Scegli il piano e gli eventuali extra, poi premi «Vai al riepilogo».
-8. Controlla il riepilogo e premi «Continua al pagamento» (agenzia: «Continua all'attivazione»).
-9. Leggi e spunta i documenti obbligatori, poi continua.
-10. Inserisci Paese e, se ce l'hai, Partita IVA. Premi «Vai al pagamento sicuro» e completa su Stripe.
-11. Tornato su CasaZen premi «Entra e inizia la configurazione».
+6. Scegli affitti brevi, lunghi o entrambi e indica il numero di immobili. Se hai scelto Agency aggiungi il nome dell’agenzia.
+7. Scegli gli eventuali extra e controlla i costi nel riepilogo.
+8. Se vedi **Prepara la richiesta di attivazione**, invia il riepilogo a CasaZen e attendi la risposta. Se puoi procedere al pagamento, leggi e conferma i documenti obbligatori.
+9. Inserisci il Paese di fatturazione e la partita IVA, se ce l’hai. Completa il pagamento su Stripe.
+10. Dopo la conferma torna su CasaZen e premi «Entra e inizia la configurazione».
 
 Se qualcosa non va, il messaggio resta in alto: «Le tue scelte restano qui: riprova». Se i documenti legali sono cambiati mentre li leggevi, rileggili e accettali di nuovo.
 
@@ -265,7 +269,7 @@ L'invito vale 7 giorni. Se è scaduto, usato, annullato o non valido, te lo dice
 Se non riesce a collegare l'invito, puoi premere «Continua senza invito»: il tuo account funziona comunque.
 
 ### Mettere in pausa la configurazione
-1. Nei passaggi «Piano e funzionalità» o «Riepilogo» premi «Metti in pausa».
+1. Se segui un’offerta precedente, nei passaggi «Piano e funzionalità» o «Riepilogo» premi «Metti in pausa».
 2. Vedi «Configurazione in pausa». Le scelte restano **in questa scheda del browser per 24 ore**.
 3. Per riprendere premi «Riprendi la configurazione», oppure riapri la pagina: riparti dal passaggio salvato e vedi «Abbiamo recuperato le scelte salvate in questa scheda».
 
@@ -338,7 +342,7 @@ Le preferenze si salvano **su questo dispositivo**, per il tuo profilo e per l'a
 
 ### Flusso: dalla registrazione al primo giorno di lavoro (gestore di affitti brevi)
 1. **Tu:** crei l'account e scegli profilo, area Affitti brevi e piano (vedi «Creare il tuo account e la tua attività»).
-2. **Tu:** confermi i documenti e paghi su Stripe.
+2. **Attivazione.** Confermi i documenti e paghi su Stripe. Se il pagamento online è indisponibile, invii la richiesta al referente CasaZen e attendi la conferma di attivazione.
 3. **CasaZen:** crea la tua organizzazione e ti porta sulla Home di Affitti brevi; se non hai immobili ti apre «Aggiungi il tuo primo immobile» (con il percorso guidato, se attivo, apre «Inizia con CasaZen»).
 4. **Tu:** completi l'immobile ([[immobili]]) e segui la checklist di avvio del Cruscotto.
 5. **Tu:** colleghi i calendari e imposti prezzi ([[canali-octorate]], [[prezzi-tariffe]]).
@@ -414,7 +418,7 @@ Non c'è un numero: si scrive. In alto premi **Guida**: nel pannello, in fondo, 
 Leggi «Il primo giorno» in questa pagina oppure [[inizia-qui]]: account, prima casa, CIN, calendari, prezzi, attivazione, sito, team. Il pulsante **Guida** in alto a destra ti dice sempre il prossimo passo.
 
 ### Devo pagare per usare CasaZen? Quanto costa?
-I piani (Starter, Pro, Scale, Agency) e i prezzi li vedi prima di pagare, al passaggio «Piano e funzionalità», e poi in **Amministrazione › Fatturazione**. Si paga con carta su Stripe. Se in «Fatturazione e piano» leggi «Accesso aperto», l'app dice che per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo, ma che i pagamenti non cambiano. Vedi «Quanto paghi e quando».
+Prima di pagare, controlla il canone di Host Base o Agency Base e i moduli facoltativi nel riepilogo. Dopo l’attivazione consulta **Amministrazione › Fatturazione**. Se hai un’offerta precedente valgono le condizioni del tuo abbonamento. Vedi [[account-team-piano#piano-limiti-e-moduli]].
 
 ### Non ho un invito: come faccio a registrarmi?
 Premi «Richiedi un invito» sul sito pubblico di CasaZen, oppure chiedi a un host che usa già CasaZen di invitarti. Passi in «Ottenere un invito a CasaZen».
@@ -445,7 +449,7 @@ Il titolare è uno solo (chi ha creato l'organizzazione), non si può togliere n
 - **Su attivazione**: funzione non accesa di partenza: la accende CasaZen, oppure serve un modulo del piano. Se non la vedi non è un errore. Vedi «Cosa significa «Su attivazione»?».
 - **In arrivo**: funzione che non c'è ancora; non si può chiedere né attivare.
 - **Modulo**: funzione extra del piano (per esempio «CRM e Marketing»); lo stato dei moduli sta in Amministrazione › Fatturazione.
-- **Piano**: l'abbonamento (Starter, Pro, Scale, Agency) che stabilisce quante case e persone puoi avere e quali funzioni usi.
+- **Piano** indica l’abbonamento dell’organizzazione, con le funzioni incluse e i posti disponibili.
 - **Accesso aperto**: avviso in «Fatturazione e piano» con cui l'app dice che per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo; i pagamenti non cambiano.
 - **Stripe**: il servizio di pagamento con carta usato da CasaZen; i dati della carta restano a Stripe.
 - **CIN**: codice nazionale che identifica ogni casa in affitto breve in Italia; va esposto fuori dalla casa e scritto negli annunci. Lo chiedi sul portale del Ministero del Turismo (BDSR).

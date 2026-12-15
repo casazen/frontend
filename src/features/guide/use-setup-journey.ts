@@ -82,7 +82,8 @@ export function useSetupJourney(options: { enabled?: boolean } = {}): { journey:
     }
 
     if (status.isPending) return { journey: null, pending: useChecklist };
-    const checklist = normalizeSteps(status.data).filter(step => !['payments', 'sitePublished'].includes(step.key) || hasCommercialModule(commercial, 'direct-booking'));
+    const directBooking = hasCommercialModule(commercial, 'direct-booking');
+    const checklist = normalizeSteps(status.data).filter(step => directBooking || !['payments', 'sitePublished', 'firstBooking'].includes(step.key));
     const nextStep = nextActionableStep(checklist);
     if (checklist.length === 0 || !nextStep) return { journey: null, pending: false };
 

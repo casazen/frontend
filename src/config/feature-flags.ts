@@ -63,6 +63,7 @@ export type FeatureFlagKey =
   | 'ownerSettlementRules'
   | 'checkInSoftOptIn'
   | 'staffConsole'
+  | 'base31Checkout'
   | 'aiTokenCredit'
   | 'guestGuideMedia'
   | 'octorateBillingSync'
@@ -70,6 +71,7 @@ export type FeatureFlagKey =
   | 'octorateWebhookHmac'
   | 'octorateWebhookSubscriptions'
   | 'publicExactPosition'
+  | 'sdiQuota31'
   | 'sdiSendMetering'
   | 'seoSignupCta'
   | 'supplierRequestAutoCancel'
@@ -397,6 +399,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   checkInSoftOptIn: false,
   staffConsole: false,
+  base31Checkout: false,
   aiTokenCredit: false,
   guestGuideMedia: false,
   octorateBillingSync: false,
@@ -404,6 +407,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   octorateWebhookHmac: false,
   octorateWebhookSubscriptions: false,
   publicExactPosition: false,
+  sdiQuota31: false,
   sdiSendMetering: false,
   seoSignupCta: false,
   supplierRequestAutoCancel: false,

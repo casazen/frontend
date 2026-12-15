@@ -29,7 +29,7 @@ Qui gestisci chi lavora con te, cosa può fare, quanto paghi e come ti avvisa Ca
 | Confronto e calcolatore | Mostra canoni, moduli e risparmio potenziale per il numero di appartamenti | Sito CasaZen › Prezzi | tutti | Disponibile | Confrontare i piani e stimare il risparmio |
 | Piano e limiti | Piano scelto, immobili e posti usati, confronto piani | Amministrazione › Fatturazione | amministratore | Disponibile | Cambiare piano |
 | Moduli e aree attive | Funzioni extra e aree di gestione del piano | Amministrazione › Fatturazione | amministratore | Disponibile | Piano, limiti e moduli |
-| Utilizzo dei moduli | Credito AI del mese con ricarica, invii allo SDI del mese | Amministrazione › Fatturazione | amministratore | Su attivazione | Piano, limiti e moduli |
+| Utilizzo dei moduli | Credito AI e consumi SDI del mese, ricariche disponibili | Amministrazione › Fatturazione e piano | amministratore | Su attivazione | Piano, limiti e moduli |
 | Fatturazione dell'abbonamento | Metodo di pagamento, dati e fatture dell'abbonamento | Amministrazione › Fatturazione | amministratore | Disponibile | Aggiornare pagamento e dati di fatturazione |
 | «Consiglia CasaZen» | Invita altri host con un link | Impostazioni › Consiglia CasaZen | gestore, amministratore | Disponibile | Consigliare CasaZen a un altro host |
 | Profilo | Dati del tuo account e tipo di operatore | Menu profilo › Profilo | tutti | Disponibile | Cambiare il tipo di operatore |
@@ -41,7 +41,7 @@ Qui gestisci chi lavora con te, cosa può fare, quanto paghi e come ti avvisa Ca
 ### Dove trovi le cose
 - **Amministrazione** è l'area di chi gestisce l'account: voci «Home», «Persone», «Immobili», «Fatturazione» e «Impostazioni» (le ultime due sono fisse in fondo al menu). La vedono titolare e amministratori; a un altro ruolo compaiono solo le voci che può aprire.
 - **Impostazioni** di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi sono l'unico posto dove si configura l'area e le vedono solo il titolare e gli amministratori: raccolgono, divise per argomento, «Organizzazione», «Consiglia CasaZen», «Fornitori fidati», le pagine del sito («Aspetto sito», «Dominio pubblico», «Incorpora nel tuo sito», «Documenti sito»), «Stripe Connect», «Piano», «Fatturazione», il fisco e gli adempimenti («Profilo fiscale», «Fatturazione elettronica», «Invio a Polizia e ISTAT», «Identificazione»), i canali («Canali e calendari», «OTA», «Channel manager», «Integrazione»), l'operatività («Flusso delle prenotazioni», «Routine AI», «Portale ospiti») e la comunicazione («WhatsApp», «AI», «Marketing»); le voci su attivazione compaiono solo se attive; quelle del sito e dei pagamenti sono spiegate in [[sito-prenotazione]] e [[incassi]]. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Fatturazione e piano» di Amministrazione.
-- **Posti e titolare.** Anche tu, titolare, occupi un posto del piano (con Starter i posti sono 2: tu e un'altra persona). Ogni persona attiva e ogni invito in attesa ne occupa uno. Di base puoi mandare al massimo 10 e-mail di invito ogni 24 ore (anche i «Reinvia» contano) e reinviare lo stesso invito una volta all'ora.
+- **Posti e titolare.** Con Host Base i posti sono 2, uno per il titolare e uno per un’altra persona. Ogni invito in attesa riserva un posto. Di norma puoi reinviare lo stesso invito una volta all’ora.
 - **Profilo**: apri il menu in alto a destra (le tue iniziali) e scegli «Profilo».
 - Chi non è amministratore che apre una pagina riservata legge «Riservato all'amministratore dell'organizzazione» e a chi rivolgersi. Non vede errori né dati.
 
@@ -83,20 +83,22 @@ Le **aree** e gli **immobili** assegnati a ogni persona restringono ancora di pi
 Non ci sono ancora ruoli personalizzati, permessi diversi per ogni immobile e passaggio della titolarità: oggi si lavora con questi cinque ruoli.
 
 ### Posti
-Il piano ha un numero di **posti** (le persone). Occupano un posto le persone attive e gli inviti in attesa, **anche il Contabile**. Chi è disattivato non occupa posti. Un invito occupa il posto finché non viene accettato o scade; se lo annulli, il posto si libera.
+Il piano stabilisce quanti **posti** hai per il team. Contano le persone attive, **anche il Contabile**, e gli inviti in attesa. Quando una persona accetta, usa il posto già riservato. Il posto torna libero se disattivi la persona, annulli l’invito o lo lasci scadere.
 
 ### Piano, limiti e moduli
-Il listino 3.1 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
+Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
 
 | Piano | Canone | Cosa comprende |
 |---|---|---|
-| Host Base | 12 € per il primo immobile, 4 € per ogni altro | Calendario, iCal, Channel Manager, Booking Engine, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali |
+| Host Base | 12 € per il primo immobile, 4 € per ogni altro | Calendario, iCal, Channel Manager, Booking Engine, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali, 2 posti nel team compreso il titolare |
 | Agency Base | 14 € per appartamento attivo | Funzioni Base, gestione del team, portale proprietari e rendicontazione multi-immobile |
 
 | Modulo facoltativo | Canone e quota mensile | Ricarica |
 |---|---|---|
 | AI operativa | 9 € per organizzazione con 2 milioni di token | 3 € per 1 milione di token |
 | Fatturazione elettronica tramite SdI | 16,90 € per partita IVA con 50 documenti | 12,90 € per altri 50 documenti |
+
+Con Host Base e Agency Base, per attivare l’AI apri **Amministrazione › Fatturazione e piano › Stato dei moduli** e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SdI per emittente, acquista il piano e poi attiva in **Impostazioni** ogni partita IVA idonea. Tre abbonamenti SdI costano complessivamente 50,70 € al mese, IVA esclusa.
 
 Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo servizio di fatturazione ed esportare l’XML. Gli invii tramite CasaZen richiedono il modulo attivo, la delega e il collegamento dell’emittente. Per inviare oltre la quota mensile occorre una ricarica. Gli esiti delle pratiche prese in carico restano consultabili. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
 
@@ -120,8 +122,8 @@ La pagina «Fatturazione e piano» ha:
 - **Confronta i piani**: tabella con prezzo («al mese + IVA») e immobili inclusi. Con un abbonamento attivo il cambio si conferma sul portale di Stripe.
 - **Metodo di pagamento**: la carta si gestisce su Stripe; in CasaZen non la vediamo né la salviamo. Il pulsante è «Apri il portale di pagamento sicuro». Dal portale cambi piano, aggiorni la carta e scarichi le fatture dell'abbonamento.
 - **Dati di fatturazione**: Fatturazione elettronica, Codice fiscale, PEC e Codice SDI. Se mancano vedi «Da completare». Nel passaggio di pagamento puoi anche indicare Paese e Partita IVA: la Partita IVA viene verificata prima di essere usata in fattura.
-- **Stato dei moduli** («Attivo» o «Disattivo»), per chi ha scelto i moduli.
-- **Utilizzo dei moduli**, quando la funzione è attiva per la tua organizzazione: il credito AI del mese (usato, rimanente, ricariche) con il pulsante per comprare una ricarica, e gli invii allo SDI del mese (inviati, inclusi, in più).
+- **Stato dei moduli** mostra le funzioni incluse, gli extra attivi e quelli disponibili per il tuo piano. Dal Marketplace puoi aprire la stessa pagina per aggiungere un modulo Base.
+- **Utilizzo dei moduli** mostra il credito AI del mese e le eventuali ricariche. Per lo SDI Base puoi controllare i documenti disponibili per ogni partita IVA e, quando abilitato, acquistare un blocco di 50 fatture per quella partita IVA. Nei contratti precedenti trovi il conteggio degli invii inclusi e delle eccedenze.
 - **Cosa significano gli stati dell'abbonamento**:
   - **Attivo**: il rinnovo è automatico.
   - **In prova**: alla scadenza il pagamento parte in automatico.
@@ -195,7 +197,10 @@ CasaZen controlla se l'indirizzo è libero. Se lo cambi, il vecchio indirizzo co
 In questa pagina trovi anche **Richieste ai fornitori**: l'opzione «Invia le richieste anche a fornitori di riserva». Quando chiedi un intervento, la richiesta va al fornitore che scegli e anche ad altri fornitori della zona dichiarati come riserve. Il fornitore scelto ha un'ora per accettare: se non lo fa, il lavoro passa alla prima riserva che accetta. Per ogni richiesta puoi scegliere diversamente.
 
 ### Invitare una persona nel team
-**Ti serve:** essere titolare o amministratore (il permesso di gestire le persone), un posto libero nel piano e l'indirizzo e-mail esatto che la persona userà per entrare. Se vuoi limitare un Collaboratore ad alcune case («Solo alcuni»), aggiungi prima le case.
+Puoi invitare persone sia con Host sia con Agency. Devi essere titolare o amministratore del workspace, avere un abbonamento attivo e un posto libero. Ti serve l'indirizzo e-mail esatto che la persona userà per entrare. Se vuoi limitare un Collaboratore ad alcune case («Solo alcuni»), aggiungi prima le case.
+
+**Host Base comprende 2 posti in totale.** Il titolare occupa il primo. Un collaboratore attivo o un invito in attesa occupa il secondo.
+
 1. Apri **Amministrazione › Persone** e premi «Invita». Se in alto non vedi «Amministrazione», cambia area (vedi [[per-iniziare#andare-in-amministrazione-o-cambiare-area-di-lavoro]]).
 2. **Chi**: scrivi «Nome e cognome» ed «Email», e scegli la lingua dell'email (Italiano o Inglese). Scrivi l'indirizzo con cui la persona entrerà: **l'invito funziona solo con quell'indirizzo** (con un altro la persona non può accettarlo). La password la sceglie la persona invitata: tu non la vedi mai.
 3. **Ruolo**: scegli il ruolo («Che ruolo avrà?»). «Confronta i ruoli in una tabella» apre il confronto. Come scegliere: **Collaboratore** per chi lavora ogni giorno su alcune case (arrivi, ospiti, interventi) senza toccare prezzi e incassi; **Property manager** per chi ti aiuta a gestire case, prenotazioni, contratti, incassi e fornitori; **Contabile** per il tuo commercialista (sola lettura); **Amministratore** solo per chi deve gestire anche persone, piano e fatture (lo nomina soltanto il titolare).
@@ -203,11 +208,11 @@ In questa pagina trovi anche **Richieste ai fornitori**: l'opzione «Invia le ri
 5. **Riepilogo**: controlla persona, ruolo, aree e immobili e premi «Invia l'invito».
 6. Vedi «Invito inviato a [nome]». Da lì puoi «Copia il link», «Vedi gli inviti» o «Invita un altro utente».
 
-Cosa succede dopo: la persona riceve un'email con il link per accettare; il link vale **7 giorni** e dopo **3 giorni** CasaZen manda un promemoria. Scegliendo la password e accettando, la persona riaccetta Termini, Privacy e DPA. L'invito occupa un posto del piano finché non viene accettato o scade. Se l'email non parte, la schermata dice «L'email non è partita»: copia il link e mandalo tu.
+La persona riceve un'email con il link per accettare. Il link vale **7 giorni** e dopo **3 giorni** CasaZen manda un promemoria. Scegliendo la password e accettando, la persona riaccetta Termini, Privacy e DPA. Il posto è riservato da quando invii l'invito. Se la persona accetta, usa quel posto come membro del team. Se annulli l'invito o il link scade, il posto torna libero. Se l'email non parte, puoi copiare il link e mandarlo tu.
 
 Errori frequenti:
 - «Questa persona fa già parte del team» e «C'è già un invito in attesa per questa email: reinvialo dall'elenco delle persone».
-- «Hai usato tutti i posti del piano»: disattiva chi non lavora più con te o passa a un piano con più posti. Se mandi l'invito comunque, il sistema lo rifiuta.
+- Se leggi «Hai usato tutti i posti del piano», annulla un invito in attesa che non serve più, disattiva chi non lavora più con te o scegli un piano con più posti.
 - «Il tuo account non può assegnare alcun ruolo»: chiedi a un amministratore.
 
 Si può annullare finché non è accettato (vedi «Reinviare, copiare o annullare un invito»).
@@ -264,7 +269,7 @@ Per riattivare premi «Riattiva»: torna con la password di prima e gli stessi p
 3. Per le case di proprietà, inserisci separatamente il numero di immobili in Host Base.
 4. In fondo a ciascuna offerta vedi il totale con AI e SDI per una partita IVA, senza ricariche.
 
-**Esempio con 260 appartamenti.** Agency Base costa 3.640 € al mese. Il risparmio potenziale è 5.720 €. Con 10 milioni di token e 300 fatture per una partita IVA, il costo del mese diventa 3.732,40 € (3.640 € + 33 € + 59,40 €).
+**Esempio con 260 appartamenti.** Agency Base costa 3.640 € al mese. Il risparmio potenziale è 5.720 €. Con 10 milioni di token e 300 fatture per una partita IVA, il costo del mese diventa 3.754,40 € (3.640 € + 33 € + 81,40 €).
 
 ### Cambiare piano
 Serve essere amministratore dell'organizzazione.
@@ -325,7 +330,7 @@ Per chiudere l'account o far cancellare i dati devi scrivere all'assistenza: non
 ## Regole e limiti
 - Piano e fatturazione sono dell'**amministratore dell'organizzazione**. Organizzazione e persone dipendono dal permesso di gestire persone/impostazioni.
 - **Inviti**: validità 7 giorni, promemoria dopo 3 giorni; occupano un posto fino all'accettazione o alla scadenza. Solo il titolare nomina un amministratore.
-- **Posti**: persone attive più inviti in attesa; il Contabile conta; i disattivati no. Limiti dei vecchi contratti: Starter 2, Pro 10, Scale e Agency illimitati.
+- **Posti**. Quando apri «Invita» vedi quanti posti restano nel tuo piano. Contano il titolare, gli altri membri attivi (anche il Contabile) e gli inviti in attesa ancora validi. I membri disattivati non occupano posti. Per i vecchi contratti i limiti standard sono 2 posti con Starter, 10 con Pro e posti illimitati con Scale e Agency.
 - **Immobili inclusi nei vecchi contratti**: Starter fino a 3, Pro fino a 50, Scale e Agency illimitati.
 - **Il titolare** non si cambia né si disattiva; nessuno cambia il proprio ruolo da Persone.
 - **Cambio di ruolo**: vale entro un minuto. **Disattivazione**: vale dalla richiesta successiva.

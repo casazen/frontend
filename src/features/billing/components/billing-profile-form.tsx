@@ -18,6 +18,7 @@ interface BillingProfileFormProps {
   submitLabel: string;
   pendingLabel: string;
   isPending: boolean;
+  submitDisabled?: boolean;
   onSubmit: (values: BillingProfileValues) => void;
   children?: ReactNode;
   secondaryAction?: ReactNode;
@@ -33,6 +34,7 @@ export function BillingProfileForm({
   submitLabel,
   pendingLabel,
   isPending,
+  submitDisabled = false,
   onSubmit,
   children,
   secondaryAction,
@@ -97,7 +99,7 @@ export function BillingProfileForm({
 
       <div className="flex flex-wrap justify-end gap-2">
         {secondaryAction}
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" disabled={isPending || submitDisabled}>
           {isPending ? pendingLabel : submitLabel}
         </Button>
       </div>

@@ -10,7 +10,7 @@ const ACCOUNT_ACCESS = /^\/app\/(?:account\/(?:billing|profile)|(?:short|long)-r
 const PART_MODULES: Readonly<Record<string, string>> = {
   octorateconnection: 'channels', channels: 'channels', listings: 'channels',
   prices: 'revenue', pricesrules: 'revenue', compliance: 'compliance', guestregistration: 'compliance',
-  identification: 'identification', messagesai: 'ai', fiscaldocuments: 'fiscal', partners: 'operations',
+  identification: 'identification', messagesai: 'ai', partners: 'operations',
 };
 
 export function hasCommercialModule(profile: Profile, module: string): boolean {
@@ -33,6 +33,7 @@ export function commercialModuleForPath(path: string): string | null {
   if (/^\/app\/short-rent\/fiscal\/(?:setup|issuer|documents)(?:\/|$|[?#])/.test(path)) return null;
   if (/\/(?:fiscal|accountant|owner-invoices|owners\/[^/]+\/financial|self-billing|withholding)(?:\/|$)/.test(path)) return 'fiscal';
   if (/\/(?:properties\/[^/]+\/pricing|payments\/revenue|reports)(?:\/|$)/.test(path)) return 'revenue';
+  if (/^\/app\/short-rent\/crm\/social(?:\/meta-callback)?\/?$/.test(path)) return 'social';
   if (/\/(?:crm|settings\/marketing)(?:\/|$)/.test(path)) return 'crm';
   return null;
 }
@@ -46,6 +47,7 @@ export function commercialRouteAllowed(profile: Profile, destination: string): b
   }
   if (!HOST_PATH.test(path) || ACCOUNT_ACCESS.test(path)) return true;
   const module = commercialModuleForPath(path);
+  if (module === 'social') return hasCommercialModule(profile, 'social') || hasCommercialModule(profile, 'crm');
   return module ? hasCommercialModule(profile, module) : profile?.workspaceSubscriptionActive === true;
 }
 

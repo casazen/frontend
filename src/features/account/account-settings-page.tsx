@@ -14,6 +14,9 @@ import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { reachableEntry, type Reach } from './account-home-model';
+import { canOpenMandates } from './use-agency-settings-catalog';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { AgencyMandates } from './agency-mandates';
 import { AgencySettingsDirectory } from './agency-settings-directory';
 import { AccountPrivacySection } from './account-privacy-section';
 import { settingsSectionId, settingsSectionOf } from './settings-sections';
@@ -28,6 +31,13 @@ export function AccountSettingsPage() {
   const canOpen = useCommercialRouteAccess();
   const { t } = useTranslation();
   const shortProperties = contexts.some(c => c.contextKey === 'short-rent') && hasPermission('short-rent', 'property.read') && canOpen('/app/short-rent/properties');
+  const { flags } = useFeatureFlags();
+  if (params.get('section') === 'mandates' && canOpenMandates({ contexts, hasPermission }, flags, canOpen)) {
+    return <div className="space-y-5">
+      <PageHeader title={t('ownerMandate.clause.settings')} crumbs="auto" />
+      <AgencyMandates />
+    </div>;
+  }
   if (params.has('portal') && shortProperties) return <AgencyPortalsPage />;
   if (params.has('option') && shortProperties) {
     const options = propertySettingsOptions(t, '', hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create')).filter(option => option.key === params.get('option'));

@@ -34,6 +34,10 @@ export const BillingApi = {
     return data as OrgAddon[];
   },
 
+  changeBaseProperties: (quote: {
+    quantity: number; previousQuantity: number; planTier: BillingSubscription['planTier']; unitPriceMonthly: number;
+  }): Promise<OrgAddonPurchase> => ApiClient.post<OrgAddonPurchase>('/billing/base31/properties', quote),
+
   buyOrgAddon: (code: string, quote: OrgAddonQuote): Promise<OrgAddonPurchase> =>
     ApiClient.post<OrgAddonPurchase>(`/billing/addons/${encodeURIComponent(code)}`, quote),
 
@@ -41,4 +45,7 @@ export const BillingApi = {
 
   buyAiCreditTopUp: (returnPath?: string): Promise<CheckoutSessionResponse> =>
     ApiClient.post<CheckoutSessionResponse>('/billing/ai-credit/top-up', returnPath ? { returnPath } : undefined),
+
+  buySdiCreditTopUp: (vatNumber: string, returnPath?: string): Promise<CheckoutSessionResponse> =>
+    ApiClient.post<CheckoutSessionResponse>('/billing/sdi-credit/top-up', { vatNumber, returnPath }),
 };

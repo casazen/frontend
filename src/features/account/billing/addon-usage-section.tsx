@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
-import { useAddonUsage, useBuyAiCreditTopUp } from '@/queries/use-billing';
-import type { AiCreditUsage, SdiSendsUsage } from '@/types';
+import { useAddonUsage, useBuyAiCreditTopUp, useBuySdiCreditTopUp } from '@/queries/use-billing';
+import type { AiCreditUsage, SdiQuotaUsage, SdiSendsUsage } from '@/types';
 
 function Meter({ value, max, label }: { value: number; max: number; label: string }) {
   const percent = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 100;
@@ -26,6 +26,12 @@ function AiCredit({ credit, returnPath }: { credit: AiCreditUsage; returnPath?: 
   const number = (value: number) => new Intl.NumberFormat(i18n.language).format(value);
   const month = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${credit.period}T00:00:00Z`));
   const total = credit.includedTokens + credit.topUpTokens;
+  const buyLabel = credit.topUpEurCents == null
+    ? t('addonUsage.ai.buy', { tokens: number(credit.topUpSize) })
+    : t('addonUsage.ai.buyPriced', {
+        tokens: number(credit.topUpSize),
+        price: new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'EUR' }).format(credit.topUpEurCents / 100),
+      });
   const exhausted = credit.remainingTokens <= 0;
   return (
     <div className="space-y-3" data-testid="addon-usage-ai">
@@ -48,7 +54,7 @@ function AiCredit({ credit, returnPath }: { credit: AiCreditUsage; returnPath?: 
           loading={topUp.isPending}
           data-testid="ai-credit-top-up"
         >
-          {topUp.isPending ? t('addonUsage.ai.buying') : t('addonUsage.ai.buy', { tokens: number(credit.topUpSize) })}
+          {topUp.isPending ? t('addonUsage.ai.buying') : buyLabel}
         </Button>
       ) : (
         <p className="text-sm text-muted-foreground">{t('addonUsage.ai.unavailable')}</p>
@@ -71,18 +77,73 @@ function SdiSends({ sends }: { sends: SdiSendsUsage }) {
   );
 }
 
-/** The usage-based add-ons of the month: the AI credit with its top-up, and the SDI sends beyond the included ones. Hidden when neither applies. */
+function SdiQuotas({ quotas, returnPath }: { quotas: SdiQuotaUsage[]; returnPath?: string }) {
+  const { t, i18n } = useTranslation();
+  const topUp = useBuySdiCreditTopUp(returnPath);
+  const number = new Intl.NumberFormat(i18n.language).format;
+  const euros = new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'EUR' });
+  const month = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+  return (
+    <div className="space-y-3" data-testid="addon-usage-sdi-quotas">
+      <h3 className="font-medium">{t('addonUsage.sdiQuotas.title')}</h3>
+      {quotas.length === 0 && <p className="text-sm text-muted-foreground">{t('addonUsage.sdiQuotas.empty')}</p>}
+      {quotas.map((quota) => {
+        const label = t('addonUsage.sdiQuotas.vat', { vatNumber: quota.vatNumber });
+        const total = quota.included + quota.topUpDocuments;
+        const exhausted = quota.remaining <= 0;
+        const buying = topUp.isPending && topUp.variables === quota.vatNumber;
+        return (
+          <section key={quota.vatNumber} aria-label={label} className="space-y-3 border-t pt-4 text-sm">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h4 className="font-medium">{label}</h4>
+              <span className="text-xs text-muted-foreground">{month.format(new Date(quota.period))}</span>
+            </div>
+            <Meter value={quota.sent + quota.received} max={total} label={label} />
+            <div className="flex flex-wrap justify-between gap-2">
+              <p>{t('addonUsage.sdiQuotas.counts', { sent: number(quota.sent), received: number(quota.received) })}</p>
+              <p className="font-medium">{t('addonUsage.sdiQuotas.available', { remaining: number(quota.remaining), total: number(total) })}</p>
+            </div>
+            {quota.topUpDocuments > 0 && <p className="text-muted-foreground">{t('addonUsage.sdiQuotas.topUps', { documents: number(quota.topUpDocuments) })}</p>}
+            {exhausted && <p role="status" className="rounded-lg bg-destructive/10 p-3 text-destructive">{t('addonUsage.sdiQuotas.exhausted')}</p>}
+            {quota.topUpAvailable && quota.topUpSize > 0 && quota.topUpEurCents > 0 ? (
+              <Button
+                type="button"
+                variant={exhausted ? 'default' : 'outline'}
+                className="h-auto min-h-11 whitespace-normal py-2"
+                onClick={() => topUp.mutate(quota.vatNumber)}
+                loading={buying}
+                disabled={topUp.isPending}
+              >
+                {buying ? t('addonUsage.sdiQuotas.buying') : t('addonUsage.sdiQuotas.buy', {
+                  documents: number(quota.topUpSize),
+                  price: euros.format(quota.topUpEurCents / 100),
+                })}
+                <span className="sr-only">{label}</span>
+              </Button>
+            ) : (
+              <p className="text-muted-foreground">{t('addonUsage.sdiQuotas.unavailable')}</p>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 export function AddonUsageSection({ returnPath }: { returnPath?: string }) {
   const { t } = useTranslation();
   const usage = useAddonUsage();
   if (usage.isError) return <PlainSection title={t('addonUsage.title')}><p role="alert" className="text-sm text-destructive">{t('addonUsage.error')}</p></PlainSection>;
-  if (!usage.data || (!usage.data.ai && !usage.data.sdi)) return null;
+  if (!usage.data || (!usage.data.ai && !usage.data.sdi && usage.data.sdiQuotas == null)) return null;
   return (
     <PlainSection title={t('addonUsage.title')} data-testid="addon-usage">
       <div className="space-y-6">
         <p className="text-sm text-muted-foreground">{t('addonUsage.description')}</p>
         {usage.data.ai && <AiCredit credit={usage.data.ai} returnPath={returnPath} />}
-        {usage.data.sdi && <SdiSends sends={usage.data.sdi} />}
+        {usage.data.sdiQuotas != null
+          ? <SdiQuotas quotas={usage.data.sdiQuotas} returnPath={returnPath} />
+          : usage.data.sdi && <SdiSends sends={usage.data.sdi} />}
       </div>
     </PlainSection>
   );

@@ -570,6 +570,8 @@ export interface OwnerMandate {
   linenFlatRate: number | null;
   passthroughPaymentFees: boolean;
   withholdingTreatment: CommissionTreatment;
+  coOwnerTaxReporting?: 'Signatory' | 'PerShare';
+  cleaningRechargeMode?: 'FlatRate' | 'ActualCost';
   monthlyFrequency: number;
   hasDocument: boolean;
   documentUploaded?: boolean;
@@ -577,7 +579,17 @@ export interface OwnerMandate {
   createdByUserId: string | null;
 }
 
+export interface MandateOwnership {
+  id: string;
+  propertyName: string;
+  sharePercent: number;
+  start: string;
+  endExclusive: string | null;
+}
+
 export interface OwnerMandateCommand {
+  ownershipId?: string;
+  validTo?: string;
   representation?: 'WithRepresentation' | 'WithoutRepresentation' | null;
   validFrom: string;
   commissionPercent: number;
@@ -587,6 +599,8 @@ export interface OwnerMandateCommand {
   linenFlatRate: number | null;
   passthroughPaymentFees: boolean;
   withholdingTreatment: CommissionTreatment;
+  coOwnerTaxReporting?: 'Signatory' | 'PerShare';
+  cleaningRechargeMode?: 'FlatRate' | 'ActualCost';
   documentReference?: string;
 }
 
@@ -649,7 +663,12 @@ export interface OwnerBulkCommand {
   ownerIds?: string[];
 }
 
+export type MandateClauseReview =
+  | { status: 'suggested'; suggestion: NonNullable<OwnerMandate['representation']>; page: number; excerpt: string }
+  | { status: 'missing' | 'ambiguous' | 'conflict' | 'unavailable' };
+
 export interface OwnerMandateReading {
+  clause?: MandateClauseReview | null;
   validFrom: string | null;
   commissionPercent: number | null;
   commissionBase: CommissionBase | null;
