@@ -5,6 +5,7 @@ import { StaySummary } from './stay-summary';
 import { Field } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
 import { ChildrenAgesFields } from '@/features/tourist-tax/components/children-ages-fields';
+import { GuestsPicker } from '@/features/public-site/stay/guests-picker';
 import { StaySheet } from '@/features/public-site/stay/stay-sheet';
 import { formatStayWithYear, guestsSummary } from '@/features/public-site/stay/stay-format';
 import { useBooking } from '@/features/public-booking/booking/booking-context';
@@ -62,7 +63,7 @@ export function StepStay({ draft, onDraft, ages, onNext, titleRef }: StepStayPro
           </h1>
         </header>
         <StaySheet
-          section="both"
+          section="dates"
           trigger={
             <button type="button" className="co-dates" aria-haspopup="dialog" data-testid="checkout-dates">
               <span className="co-dates__stay" data-testid="checkout-stay-summary">
@@ -80,9 +81,14 @@ export function StepStay({ draft, onDraft, ages, onNext, titleRef }: StepStayPro
           value={stay}
           onChange={setStay}
           calendar={calendar}
+          title={t('publicCheckout.stay.datesTitle')}
+        />
+        <GuestsPicker
+          className="co-guests"
+          value={{ adults: stay.adults, children: stay.children, pets: stay.pets }}
+          onChange={setStay}
           maxGuests={property.maxGuests}
           petsAllowed={petsAllowed}
-          title={t('publicCheckout.summary.edit')}
         />
         {quote.status === 'problem' ? <div role="status"><StayProblem problem={quote} /></div> : null}
         {askAges ? (

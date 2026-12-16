@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
 import { Link } from 'react-router-dom';
-import { StatusBadge } from '@/components/shared/status/status-badge';
+import { BookingAttendanceBadge } from './components/booking-attendance-badge';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import type { BookingFlowSettings } from '@/types/booking-flow.types';
-import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
+import { canOpenCheckOut, canRegisterArrival, isNoShow } from './lib/stay-actions';
 import { displayableMediaUrls } from '@/lib/media-url';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
@@ -133,10 +133,10 @@ export function useBookingsList({ canWrite, properties, handlers, flow }: Bookin
       if (canAccept(booking)) {
         return { id: 'accept', label: t('booking.list.actions.accept'), icon: Check, variant: 'default', onSelect: () => handlers.accept(booking) };
       }
-      if (flow?.arrivalMode === 'Manual' && canRegisterArrival(booking, today)) {
+      if ((flow?.arrivalMode === 'Manual' || isNoShow(booking)) && canRegisterArrival(booking, today)) {
         return { id: 'arrival', label: t('booking.arrival.action'), icon: DoorOpen, testId: 'booking-row-register-arrival', onSelect: () => handlers.arrival(booking) };
       }
-      if (flow?.departureMode === 'Manual' && canOpenCheckOut(booking, today) && stayDateOf(booking.checkOutDate) <= today) {
+      if (!isNoShow(booking) && flow?.departureMode === 'Manual' && canOpenCheckOut(booking, today) && stayDateOf(booking.checkOutDate) <= today) {
         return { id: 'departure', label: t('booking.list.actions.departure'), icon: DoorClosed, href: `${bookingPath(booking)}/checkout`, testId: 'booking-row-checkout' };
       }
       return null;
@@ -190,7 +190,7 @@ export function useBookingsList({ canWrite, properties, handlers, flow }: Bookin
           sort: (booking) => booking.status,
           render: (booking) => (
             <div className="flex min-w-0 flex-col items-start gap-1">
-              <StatusBadge kind="booking" status={booking.status} />
+              <BookingAttendanceBadge booking={booking} />
               {requestLine(booking)}
               {needsOtaReview(booking) ? (
                 <span data-testid="booking-ota-review-badge" className="text-xs font-semibold text-danger-foreground">
@@ -199,7 +199,7 @@ export function useBookingsList({ canWrite, properties, handlers, flow }: Bookin
               ) : null}
             </div>
           ),
-          csv: (booking) => getBookingStatusLabel(booking.status, t),
+          csv: (booking) => isNoShow(booking) ? t('checkin.wizard.notExpected.NoShow.title') : getBookingStatusLabel(booking.status, t),
         },
         {
           id: 'total',
@@ -281,7 +281,7 @@ export function useBookingsList({ canWrite, properties, handlers, flow }: Bookin
       menu: (booking) => {
         const entries: ListMenuEntry[] = [];
         if (!canWrite) return entries;
-        if (booking.status === 'Confirmed' || booking.status === 'CheckedIn') {
+        if (!isNoShow(booking) && (booking.status === 'Confirmed' || booking.status === 'CheckedIn')) {
           entries.push({ id: 'sendLink', label: t('booking.list.actions.sendLink'), icon: Send, onSelect: () => handlers.sendLink(booking) });
         }
         if (isAwaitingHost(booking)) {
@@ -300,7 +300,7 @@ export function useBookingsList({ canWrite, properties, handlers, flow }: Bookin
         sub: propertyOf(booking),
         hideLeadOnPhone: true,
         lead: cover(booking, 'h-12 w-16'),
-        status: <StatusBadge kind="booking" status={booking.status} />,
+        status: <BookingAttendanceBadge booking={booking} />,
         meta: [
           { icon: CalendarDays, text: <>{range(booking)} · {nights(booking)}</>, label: t('booking.list.columns.dates') },
           { icon: Users, text: String(booking.numberOfGuests), label: t('booking.list.columns.guests') },

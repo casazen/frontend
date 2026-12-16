@@ -89,6 +89,7 @@ function Overview({ stats }: { stats: AdminOverview }) {
   const other = (rows: StatusRow[]) => rows.filter(row => !priorities.includes(row) && allowed(row.to));
   const remaining = other([...invoices, review]);
   const plans = other(subscriptions);
+  const overdue = stats.pastDueSubscriptions + stats.unpaidSubscriptions;
   return (
     <>
       <div className="grid gap-x-8 divide-y border-y lg:grid-cols-[1.2fr_1fr] lg:divide-x lg:divide-y-0">
@@ -110,6 +111,7 @@ function Overview({ stats }: { stats: AdminOverview }) {
             <details className="group border-t">
               <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 text-sm font-medium hover:underline">
                 {t('admin.dashboard.plans')}
+                {overdue > 0 && <span className="ml-auto text-right text-xs font-normal text-muted-foreground">{t('admin.dashboard.overdue', { count: overdue })}</span>}
                 <ChevronDown className="size-4 group-open:rotate-180" aria-hidden />
               </summary>
               <StatusList title={t('admin.staff.remaining')} rows={plans} />

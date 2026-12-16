@@ -22,6 +22,8 @@ export interface Booking {
   userId: string;
   checkInDate: string;
   checkOutDate: string;
+  /** Set when an expected stay is marked as a no-show. Cleared on a late arrival. */
+  noShowAt?: string | null;
   agreedCheckInTime?: string | null;
   agreedCheckOutTime?: string | null;
   numberOfGuests: number;
@@ -430,6 +432,7 @@ export type BookingTimelineKind =
   | 'CheckInLinkSent'
   | 'GuestDocumentsReceived'
   | 'Arrived'
+  | 'NoShowMarked'
   | 'Alloggiati'
   | 'CheckoutWizardStarted'
   | 'CheckedOut'

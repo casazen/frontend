@@ -27,6 +27,37 @@ describe('host extra agreed time', () => {
     vi.restoreAllMocks();
   });
 
+  it('reloads stale orders after an approval refusal and asks for a time without repeating the charge', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    const order = { id: 'o1', name: 'Extra', amount: 25, currency: 'EUR', quantity: 1, status: 'Requested' };
+    client.setQueryData(['booking-extras', 'b1'], [order]);
+    const put = vi.spyOn(ApiClient, 'put').mockRejectedValue({ isAxiosError: true, response: {
+      status: 409, data: { code: 'guest_host_extra_time_required' },
+    } });
+    vi.spyOn(ApiClient, 'get').mockResolvedValue([{ ...order, agreedCalendar: 'EarlyCheckIn' }]);
+    render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}>
+      <HostExtrasEditor propertyId="p1" bookingId="b1" bookingStatus="Confirmed" />
+    </QueryClientProvider></I18nextProvider>);
+    const approve = screen.getByRole('button', { name: i18n.t('portalSetupDialog.approve') });
+    fireEvent.click(approve);
+    expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('portalSetupDialog.timeRequired'));
+    expect(await screen.findByLabelText(i18n.t('portalSetupDialog.agreedTime'))).toBeVisible();
+    expect(screen.getByRole('button', { name: i18n.t('portalSetupDialog.approve') })).toBeDisabled();
+    expect(put).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
+
+  it.each(['Paid', 'Fulfilled'])('keeps an existing %s agreement read-only', status => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(['booking-extras', 'b1'], [{ id: 'o1', name: 'Extra', amount: 25, currency: 'EUR', quantity: 1,
+      status, agreedCalendar: 'EarlyCheckIn', agreedTime: '11:30' }]);
+    render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}>
+      <HostExtrasEditor propertyId="p1" bookingId="b1" bookingStatus="Confirmed" />
+    </QueryClientProvider></I18nextProvider>);
+    expect(screen.getByText('11:30')).toBeVisible();
+    expect(screen.queryByLabelText(i18n.t('portalSetupDialog.agreedTime'))).toBeNull();
+  });
+
   it.each([
     ['Confirmed', 'EarlyCheckIn', true],
     ['CheckedIn', 'EarlyCheckIn', false],

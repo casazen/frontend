@@ -355,7 +355,8 @@
     "inviteRecorded": "Richiesta registrata. Dopo la verifica il fornitore riceverà il link per accettare.",
     "agreedTime": "Orario concordato",
     "earlyTime": "Check-in anticipato",
-    "lateTime": "Check-out posticipato"
+    "lateTime": "Check-out posticipato",
+    "timeRequired": "Inserisci l’orario concordato prima di approvare la richiesta."
   },
   "serviceCatalog": {
     "public": "Pubblico",
@@ -4393,7 +4394,7 @@
       "servicePaymentNotPayable": "Questo pagamento non si può più pagare: potrebbe essere già saldato o ritirato.",
       "servicePaymentSupplierNotReady": "Il professionista non può ricevere il pagamento in questo momento. Riprova più tardi.",
       "checkinNotReady": "Mancano ancora dei dati o ce ne sono di non validi: sistema i problemi elencati e conferma di nuovo.",
-      "noShowAlloggiatiSent": "La comunicazione alla Questura è già stata inviata: se serve, correggila sul portale Alloggiati Web.",
+      "noShowAlloggiatiSent": "La comunicazione alle autorità blocca il mancato arrivo. Verifica lo stato dell’invio.",
       "noShowTooEarly": "Puoi segnare che l'ospite non è arrivato solo dal giorno del check-in.",
       "taxCollectorNotApplicable": "Per questo soggiorno non serve indicare chi ha incassato l’imposta.",
       "taxExemptionUnknown": "Questa esenzione non è valida.",
@@ -7586,7 +7587,8 @@
         "ServiceCompleted": "Intervento completato",
         "ServiceCancelled": "Intervento annullato",
         "ServicePaid": "Intervento pagato",
-        "PropertyReady": "Immobile pronto per una nuova prenotazione"
+        "PropertyReady": "Immobile pronto per una nuova prenotazione",
+        "NoShowMarked": "Mancato arrivo segnalato"
       },
       "label": "Cronologia della prenotazione",
       "guidedCheckoutHelp": "Se la partenza è automatica, CasaZen la registra anche con il check-out guidato aperto.",
@@ -9251,7 +9253,11 @@
         "description": "Confermi che gli ospiti non sono arrivati?",
         "failed": "Non siamo riusciti a segnare il soggiorno. Riprova.",
         "title": "L'ospite non è arrivato",
-        "consequencePoliceSwiss": "Gli ospiti di questo soggiorno non vanno notificati alla polizia del cantone."
+        "consequencePoliceSwiss": "Gli ospiti di questo soggiorno non vanno notificati alla polizia del cantone.",
+        "correctArrival": "CasaZen annulla la registrazione automatica dell’arrivo e segna il soggiorno come «ospite non arrivato». I pagamenti restano invariati.",
+        "refresh": "Aggiorna soggiorno",
+        "refreshFailed": "Non è stato possibile aggiornare il soggiorno. Riprova.",
+        "unavailable": "Non è più possibile segnare il mancato arrivo. Aggiorna il soggiorno per verificarne lo stato."
       },
       "notExpected": {
         "Inactive": {
@@ -19385,9 +19391,9 @@
       },
       "arrival": {
         "title": "Arrivo",
-        "automatic": "CasaZen registra l'arrivo alla fine del giorno di arrivo. Fino ad allora puoi registrarlo tu o segnalare un no-show.",
+        "automatic": "CasaZen registra l’arrivo a fine giornata, salvo un anticipo già concordato e pagato.",
         "manual": "Registri tu l'arrivo dalla prenotazione.",
-        "agreed": "CasaZen registra l’arrivo all’orario concordato. In assenza di accordi vale l’orario dell’immobile, oppure le 15:00. Dopo la registrazione non puoi più segnalare un no-show. Il check-in anticipato non anticipa la disponibilità programmata del codice di accesso."
+        "agreed": "CasaZen registra l’arrivo all’orario concordato. Senza accordo vale l’orario dell’immobile, oppure le 15:00."
       },
       "alloggiati": {
         "title": "Comunicazione ad Alloggiati Web",
@@ -19396,7 +19402,7 @@
       },
       "departure": {
         "title": "Partenza",
-        "automatic": "CasaZen registra la partenza all'orario di check-out dell'immobile (alle 10:00 se non ne hai indicato uno).",
+        "automatic": "CasaZen registra la partenza all’orario dell’immobile, oppure alle 10:00. Un posticipo già concordato e pagato resta valido.",
         "manual": "Registri tu la partenza con la procedura di check-out.",
         "agreed": "CasaZen registra la partenza all’orario concordato. In assenza di accordi vale l’orario dell’immobile, oppure le 10:00."
       },
@@ -19421,7 +19427,9 @@
       }
     },
     "loadError": "Impossibile verificare come registrare arrivi e partenze.",
-    "automaticRegistration": "Registrazione automatica"
+    "automaticRegistration": "Registrazione automatica",
+    "noShowHelp": "Se l’ospite non arriva, apri il check-in guidato il giorno dell’arrivo. Puoi correggere un arrivo automatico solo se compare «L’ospite non è arrivato».",
+    "scheduledCode": "L’invio programmato del codice di accesso tiene conto dell’anticipo concordato e pagato. Restano necessari tutti i controlli di accesso."
   },
   "nav": {
     "propertyPreparation": "Preparazione strutture",
@@ -25595,11 +25603,11 @@
         "steps": [
           "In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione.",
           "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
-          "Per un extra già pagato, usa «Segna erogato» dopo aver fornito il servizio, anche se manca un orario. Se la gestione degli orari è attiva, puoi salvare un orario futuro prima dell’arrivo anticipato o della partenza posticipata.",
+          "Per un extra già pagato, usa «Segna erogato» dopo aver fornito il servizio, anche se manca un orario. Se la gestione degli orari è attiva, puoi salvare un orario futuro prima dell’arrivo anticipato o della partenza posticipata. Gli orari già concordati e pagati restano validi anche se si disattiva la scelta dei nuovi orari.",
           "Apri «Soggiorno» nella prenotazione e consulta lo «Storico del soggiorno» per vedere quando è stato avviato il check-out guidato e quando è stata registrata la partenza. Con la partenza automatica attiva, CasaZen chiude anche i soggiorni con un check-out guidato ancora aperto.",
           "Dal Cruscotto, in Oggi, scegli un immobile o tutti quelli assegnati. Negli arrivi seleziona Vedi check-in per aprire Documenti della prenotazione. Confronta immobile, date e stato. Se i dati sono incompleti, apri la scheda sorgente prima di intervenire. La data degli arrivi segue il fuso di Roma.",
           "Usa i blocchi manuali del calendario per chiudere periodi non disponibili. Un blocco di calendario non contiene necessariamente una prenotazione completa o i dati degli ospiti.",
-          "Controlla i dati prima dell’arrivo. In modalità manuale scegli «Registra arrivo» nella riga o nel menu della scheda. Se vedi «Registrazione automatica» accanto alla data, non serve conferma. La compilazione del check-in tramite link non invia i dati ad Alloggiati.",
+          "Controlla i dati prima dell’arrivo. In modalità manuale scegli «Registra arrivo» nella riga o nel menu della scheda. Se vedi «Registrazione automatica» accanto alla data, non serve conferma. La compilazione del check-in tramite link non invia i dati ad Alloggiati. Se l’ospite non si presenta, apri il check-in guidato il giorno dell’arrivo. Anche dopo un arrivo automatico puoi segnalarlo solo se vedi «L’ospite non è arrivato».",
           "Con la partenza manuale scegli «Registra partenza» nel menu della prenotazione. Dal giorno di partenza puoi farlo anche dalla riga. Verifica separatamente lo stato del soggiorno e dei pagamenti.",
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
           "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento."
@@ -25614,7 +25622,7 @@
           "A collegamento completato configuri i canali OTA: nella sezione «Canali OTA» della scheda scegli Booking.com, Airbnb o un altro canale disponibile e premi «Collega». CasaZen usa Octorate per configurare il canale e mostra lo stato di ogni collegamento.",
           "In «Strumenti collegati» puoi collegare Stripe e verificare se gli incassi con carta sono attivi.",
           "Nel Marketplace, «Funzioni del channel manager» sono moduli della licenza del tuo channel manager: CasaZen non li accende. Dalla scheda premi «Richiedi», copia il testo e invialo al channel manager: la richiesta vale per tutti gli immobili collegati, senza scegliere un immobile. La funzione resta «Richiesta» finché non compare nella licenza; quelle già attive risultano «Attive» dopo il controllo giornaliero.",
-          "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
+          "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario. In Canali e calendari, apri l’aiuto «Come collegare i portali tra loro» e scegli «Come trovare il link iCal».",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",
           "iCal trasferisce occupazioni del calendario: non garantisce il trasferimento di prezzi, pagamenti, messaggi o anagrafiche complete. Verifica i dati del soggiorno e completa quelli mancanti.",
           "Rimuovere un collegamento elimina i blocchi importati da quel calendario e può liberare le date. Verifica la disponibilità dopo la rimozione e tratta il link di esportazione come un dato riservato."
@@ -25642,7 +25650,8 @@
           "Nel check-in l’ospite sceglie come far validare il documento: con la validazione automatica (consigliata) acconsente a far leggere la foto da un servizio di intelligenza artificiale che completa i dati mancanti; senza, il documento è letto solo dal nostro sistema. I dati completati dall’intelligenza artificiale sono segnalati all’ospite, che li controlla prima di continuare.",
           "Se «Ospiti e marketing» è attivo, un ospite riceve novità e offerte solo dopo aver confermato l'indirizzo dall'e-mail di conferma: vale per chi ha dato il consenso, per i clienti diretti e per gli ospiti importati da un file. Nella scheda dell'ospite, in «Contatti», premi «Invia la richiesta di conferma». Se gestisci solo alcune case, nella scheda vedi solo i contatti lasciati in quelle case.",
           "Per un immobile in Svizzera il check-in chiede solo i dati della registrazione degli ospiti richiesta dal cantone: nome, cognome, data di nascita, cittadinanza, indirizzo di casa (facoltativo) e tipo e numero del documento dell’ospite singolo, del capofamiglia o del capogruppo (in Ticino di ogni adulto). Non chiede sesso, luogo di nascita né luogo di rilascio del documento, e l’informativa descrive la registrazione richiesta dal cantone, non la comunicazione alla Questura.",
-          "Nella rubrica seleziona un conteggio per vedere il gruppo corrispondente. Controlla il pubblico effettivamente raggiungibile nella campagna prima di approvarla."
+          "Nella rubrica seleziona un conteggio per vedere il gruppo corrispondente. Controlla il pubblico effettivamente raggiungibile nella campagna prima di approvarla.",
+          "Se abilitati, apri il dettaglio di un gruppo per verificare chi riceve le e-mail e quello di una campagna per controllare anteprima e stato. In Social puoi scegliere Elenco o Calendario. Al rientro da Facebook conferma la Pagina della struttura se richiesto e controlla l’esito prima di riprovare."
         ]
       },
       "compliance": {
@@ -25682,7 +25691,8 @@
           "Il portale mostra solo servizi con prezzo fisso per intervento, IVA inclusa, nella valuta della casa. In Portale ospiti apri Fornitori di fiducia, cerca per servizio o fornitore e usa i filtri. Apri Configura sulla scheda, scegli la commissione e salva per esporre il servizio nella casa. Le schede mostrano la foto del servizio o una copertina predefinita.",
           "Per scrivere a un ospite su WhatsApp, quando hai il suo numero, scegli «Scrivi su WhatsApp» nella scheda dell'ospite del soggiorno, nel dettaglio dell'ospite o nei dettagli del soggiorno accanto a una conversazione in Messaggi. Si apre in una nuova scheda la chat con il suo numero e un messaggio già pronto sul soggiorno, scritto nella lingua in cui usi CasaZen: lo modifichi e lo invii tu da WhatsApp o WhatsApp Business, poi torni a CasaZen. La conversazione resta solo in WhatsApp e non compare in Messaggi. Un numero senza prefisso internazionale è considerato italiano.",
           "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate.",
-          "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SdI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare."
+          "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SdI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
+          "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente."
         ]
       },
       "owner-settlement": {

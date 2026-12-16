@@ -3,7 +3,10 @@ import { nightsBetween, romeDateOf } from '@/lib/stay-dates';
 import type { Booking, Routine } from '@/types';
 import { bookingNights, stayDateOf } from './booking-price';
 
-function matches(rule: RuleDraft, booking: Booking) {
+type StayFacts = Pick<Booking, 'propertyId' | 'checkInDate' | 'checkOutDate' | 'numberOfGuests'> &
+  Partial<Pick<Booking, 'source' | 'createdAt'>>;
+
+function matches(rule: RuleDraft, booking: StayFacts) {
   const { fieldId, operator, single, list } = rule;
   if (fieldId === 'propertyId' || fieldId === 'channel') {
     const value = fieldId === 'propertyId' ? booking.propertyId : booking.source;
@@ -14,10 +17,10 @@ function matches(rule: RuleDraft, booking: Booking) {
   }
 
   // For channel bookings createdAt records the import, not when the guest booked.
-  if (fieldId === 'bookingLeadTime' && !['Manual', 'Direct', 'Local'].includes(booking.source ?? '')) return false;
+  if (fieldId === 'bookingLeadTime' && (!booking.createdAt || !['Manual', 'Direct', 'Local'].includes(booking.source ?? ''))) return false;
   const count = fieldId === 'guestCount' ? booking.numberOfGuests
     : fieldId === 'stayDuration' ? bookingNights(booking)
-      : nightsBetween(romeDateOf(booking.createdAt), stayDateOf(booking.checkInDate));
+      : booking.createdAt ? nightsBetween(romeDateOf(booking.createdAt), stayDateOf(booking.checkInDate)) : Number.NaN;
   switch (operator) {
     case 'equals': return count === Number(single);
     case 'greaterThan': return count > Number(single);
@@ -27,7 +30,7 @@ function matches(rule: RuleDraft, booking: Booking) {
   }
 }
 
-export function activeStayRoutines(routines: readonly Routine[], booking: Booking): Routine[] {
+export function activeStayRoutines(routines: readonly Routine[], booking: StayFacts): Routine[] {
   return routines.filter(routine => {
     if (!routine.active || routine.testMode || routine.eventType === 'WeeklyRecurrence') return false;
     const condition = readCondition(routine.conditionJson);

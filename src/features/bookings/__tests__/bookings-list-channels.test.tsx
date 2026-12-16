@@ -81,6 +81,17 @@ describe('booking list: stay actions and cover', () => {
     expect(mixed.primaryAction?.(depart)?.id).toBe('departure');
   });
 
+  it('allows a late arrival only for a no-show still within the stay and never sends it a check-in link', () => {
+    const marked = { ...arrive, noShowAt: '2027-10-04T14:00:00Z' };
+    const list = renderHook(() => useBookingsList({ canWrite: true, properties: [], handlers, flow: { arrivalMode: 'Automatic', departureMode: 'Manual' } })).result.current;
+    expect(list.primaryAction?.(marked)?.id).toBe('arrival');
+    expect(list.menu?.(marked)).not.toContainEqual(expect.objectContaining({ id: 'sendLink' }));
+    expect(list.primaryAction?.({ ...marked, checkOutDate: '2000-01-02' })).toBeNull();
+    expect(list.primaryAction?.({ ...marked, status: 'Cancelled' })).toBeNull();
+    const readOnly = renderHook(() => useBookingsList({ canWrite: false, properties: [], handlers })).result.current;
+    expect(readOnly.primaryAction?.(marked)).toBeNull();
+  });
+
   it('shows only an actual property cover in the table and hides it on phones', () => {
     const url = 'https://example.test/cover.jpg';
     const properties = [{ id: arrive.propertyId, name: 'Casa Mare', photoUrls: [url] }];

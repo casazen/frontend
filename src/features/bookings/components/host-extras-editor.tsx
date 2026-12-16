@@ -5,6 +5,8 @@ import { emptyHostExtra, type Extra } from './host-extra-model';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { isAxiosError } from 'axios';
+import { getHttpStatus, getProblemCode } from '@/lib/api-errors';
 import { ApiClient } from '@/api/client';
 import { BOOKINGS_KEY } from '@/queries/use-bookings';
 import { Input } from '@/components/ui/input';
@@ -33,6 +35,9 @@ export function HostExtrasEditor({ propertyId, bookingId, bookingStatus, suggest
   const update = useMutation({
     mutationFn: ({ id, ...payload }: { id: string; status: HostExtraStatus; agreedTime?: string }) =>
       ApiClient.put(`${orderPath}/${id}`, payload),
+    onError: (error) => {
+      if (getHttpStatus(error) === 409) void orders.refetch();
+    },
     onSuccess: () => Promise.all([
       orders.refetch(),
       queryClient.invalidateQueries({ queryKey: [BOOKINGS_KEY, bookingId] }),
@@ -65,9 +70,10 @@ export function HostExtrasEditor({ propertyId, bookingId, bookingStatus, suggest
         <div className="grid gap-2">
           <h3>{t('portalSetupDialog.stayOrders')}</h3>
           {orders.isPending && <p role="status">{t('portalSetupDialog.loading')}</p>}
-          {(orders.isError || update.isError) && <p role="alert">{t('portalSetupDialog.error')}</p>}
+          {orders.isError && <p role="alert">{t('portalSetupDialog.error')}</p>}
           {orders.data?.map((order) => {
             const requested = order.status === 'Requested';
+            // The server exposes the calendar only when a time may be agreed, or an existing agreement must stay visible.
             const scheduled = order.agreedCalendar === 'EarlyCheckIn' || order.agreedCalendar === 'LateCheckOut';
             const paid = order.status === 'Paid';
             const canSchedule = bookingStatus === 'Confirmed' ||
@@ -88,6 +94,12 @@ export function HostExtrasEditor({ propertyId, bookingId, bookingStatus, suggest
                       </label>
                     ) : order.agreedTime && <time dateTime={order.agreedTime}>{order.agreedTime}</time>}
                   </div>
+                )}
+                {update.isError && update.variables.id === order.id && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {t(isAxiosError(update.error) && getProblemCode(update.error.response?.data) === 'guest_host_extra_time_required'
+                      ? 'portalSetupDialog.timeRequired' : 'portalSetupDialog.error')}
+                  </p>
                 )}
                 {(requested || paid) && (
                   <div className="flex flex-wrap gap-2">

@@ -51,6 +51,7 @@ describe('AdminDemoPage', () => {
     renderPage();
 
     expect(await screen.findByRole('option', { name: /Luca La Malfa/ })).toBeInTheDocument();
+    expect(screen.getByText(status.scenarios[0]).closest('details')).toHaveAttribute('open');
     fireEvent.change(screen.getByLabelText('Organizzazione'), { target: { value: 'org-1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Completa conformità di test' }));
 

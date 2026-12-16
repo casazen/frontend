@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import i18n from '@/i18n/config';
@@ -180,6 +180,18 @@ describe('CheckoutPage', () => {
     if (minNights > 1) expect(stay).toHaveTextContent('Soggiorno minimo di 2 notti.');
     else expect(stay).not.toHaveTextContent('Soggiorno minimo');
     await waitFor(() => expect(screen.getByTestId('checkout-next')).not.toHaveAttribute('aria-disabled'));
+  });
+
+  it('updates guests in one press and keeps the date dialog free of duplicate counters', async () => {
+    renderCheckout();
+    const adults = await screen.findByTestId('guests-adults');
+    fireEvent.click(within(adults).getAllByRole('button')[1]);
+    await waitFor(() => expect(screen.getByTestId('checkout-stay-summary')).toHaveTextContent('3 ospiti'));
+    expect(screen.getByTestId('checkout-stay-summary')).toHaveTextContent('3 notti');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('checkout-dates'));
+    expect(within(await screen.findByRole('dialog')).queryByTestId('guests-picker')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('guests-picker')).toHaveLength(1);
   });
 
   it('keeps an unavailable tax separate and updates the last step when the guest requests on-site payment', async () => {

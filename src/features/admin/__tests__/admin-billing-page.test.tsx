@@ -104,9 +104,9 @@ describe('AdminBillingPage', () => {
   it('changes the phone status filter while keeping the workspace, query and review scope', async () => {
     setup(invoice, true, '?chip=failed&orgId=workspace-1&f_taxReview=true&page=2&q=Rossi');
     await screen.findByRole('table');
-    const status = screen.getByLabelText(i18n.t('admin.billing.sdiStatus'), { selector: 'select' });
-    expect(status).toHaveValue('failed');
-    fireEvent.change(status, { target: { value: 'pending' } });
+    expect(screen.getByRole('group', { name: i18n.t('admin.billing.sdiStatus') })).toBeVisible();
+    expect(screen.getByTestId('list-chip-failed')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByTestId('list-chip-pending'));
     await waitFor(() => expect(client.get).toHaveBeenCalledWith(base, expect.objectContaining({
       orgId: 'workspace-1', taxReview: true, sdiStatus: 'pending', page: 1, search: 'Rossi',
     }), expect.anything()));

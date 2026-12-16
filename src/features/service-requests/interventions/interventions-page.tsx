@@ -80,6 +80,7 @@ function InterventionsListPage() {
         icon={Wrench}
         crumbs="auto"
         title={t('interventions.title')}
+        description={t('interventions.description')}
         primary={
           permissions.canRequest
             ? { label: t('interventions.request'), icon: Wrench, to: requestInterventionPath(state.filters.property), testId: 'intervention-new' }

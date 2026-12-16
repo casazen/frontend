@@ -3,7 +3,6 @@ import { Bookmark, Columns3, Download, LayoutList, ListChecks, MoreHorizontal, S
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { toast } from 'sonner';
-import { Select } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -151,6 +150,24 @@ export function ListToolbar<Row>({
   const chips = list.chips ?? [];
   const bookings = list.key === 'bookings';
   const invoiceStatus = list.key === 'platform-invoices';
+  const statusBar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = statusBar.current;
+    if (!bar) return;
+    const revealStatus = () => {
+      if (bar.scrollWidth <= bar.clientWidth) return;
+      const active = bar.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!active) return;
+      const { left, right } = active.getBoundingClientRect();
+      const bounds = bar.getBoundingClientRect();
+      if (left < bounds.left) bar.scrollLeft += left - bounds.left;
+      if (right > bounds.right) bar.scrollLeft += right - bounds.right;
+    };
+    revealStatus();
+    const observer = new ResizeObserver(revealStatus);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [state.chip, i18n.language]);
   const compact = list.key === 'properties' || bookings;
   const nFilters = activeFilterCount(state);
   const presets = list.views ?? [];
@@ -178,13 +195,13 @@ export function ListToolbar<Row>({
   ];
 
   return (
-    <div className={cn("flex flex-col gap-3 border-b bg-card px-3 py-4 sm:px-5", compact && "max-md:gap-1 max-md:px-2 max-md:py-2", bookings && "max-md:gap-3")} data-testid="list-toolbar">
-      <div className={cn("flex flex-wrap items-center gap-2", compact && "max-md:[&>form]:basis-32")}>
+    <div className={cn('flex flex-col gap-3 border-b', compact ? 'pb-3 max-md:gap-2' : 'bg-card px-3 py-4 sm:px-5')} data-testid="list-toolbar">
+      <div className={cn("flex flex-wrap items-center gap-2", compact && "max-md:[&>form]:basis-28")}>
         {list.search ? (
           <SearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} />
         ) : null}
 
-        <div className={cn("flex w-full items-center gap-2 md:ml-auto md:w-auto", compact && "max-md:w-auto max-md:gap-2")}>
+        <div className={cn("flex w-full items-center gap-2 md:ml-auto md:w-auto", compact && "max-md:w-auto max-md:gap-2 max-md:[&>button]:px-2")}>
           {list.filters && list.filters.length > 0 ? (
             <Button
               ref={filtersButton}
@@ -309,14 +326,8 @@ export function ListToolbar<Row>({
         </div>
       </div>
 
-      {invoiceStatus && chips.length > 0 && (
-        <Select wrapperClassName="md:hidden" aria-label={t('admin.billing.sdiStatus')}
-          value={state.chip} onChange={(event) => listState.setChip(event.target.value)}>
-          {chips.map(chip => <option key={chip.id} value={chip.id}>{chip.label}</option>)}
-        </Select>
-      )}
       {chips.length > 0 ? (
-        <div role="group" aria-label={t('listView.chips.label')} className={cn('flex flex-wrap gap-1.5 py-0.5', invoiceStatus && 'max-md:hidden', bookings && 'gap-3 max-md:grid max-md:grid-cols-2 min-[390px]:max-md:grid-cols-[1fr_1.25fr_1fr]')} data-testid="list-chips">
+        <div ref={invoiceStatus ? statusBar : undefined} role="group" aria-label={t(invoiceStatus ? 'admin.billing.sdiStatus' : 'listView.chips.label')} className={cn('flex flex-wrap gap-1.5 py-0.5', invoiceStatus && 'max-md:flex-nowrap max-md:overflow-x-auto max-md:p-1', bookings && 'gap-3 max-md:grid max-md:grid-cols-2 min-[390px]:max-md:grid-cols-[1fr_1.25fr_1fr]')} data-testid="list-chips">
           {chips.map((chip) => {
             const active = state.chip === chip.id;
             const alarm = chip.urgent === true;
@@ -336,6 +347,7 @@ export function ListToolbar<Row>({
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                   compact && 'max-md:min-h-11 max-md:gap-1 max-md:px-1.5 max-md:text-[13px]',
                   bookings && 'max-md:px-1 md:px-3.5',
+                  invoiceStatus && 'max-md:min-h-11 max-md:shrink-0',
                   bookings && active ? 'border-(--ink-700) bg-(--ink-700) text-white' : active ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-foreground/80 hover:bg-muted hover:text-foreground',
                 )}
               >

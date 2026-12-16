@@ -19,15 +19,19 @@ vi.mock('@/api/dashboard.api', () => ({
     getIcalFeeds: vi.fn().mockResolvedValue([]),
   },
 }));
-const reads = vi.hoisted(() => ({ canReadBookings: true }));
+const reads = vi.hoisted(() => ({ canReadBookings: true, denied: '', route: true }));
 vi.mock('@/hooks/use-workspace', () => ({
-  useWorkspace: () => ({ hasPermission: (_context: string, permission: string) => permission !== 'booking.read' || reads.canReadBookings }),
+  useWorkspace: () => ({ hasPermission: (_context: string, permission: string) => permission !== reads.denied && (permission !== 'booking.read' || reads.canReadBookings) }),
 }));
 const routinesOfHost = vi.hoisted(() => ({ list: [] as Array<{ active: boolean; testMode: boolean }> }));
-vi.mock('@/queries/routines', () => ({ useRoutines: () => ({ isSuccess: true, data: routinesOfHost.list }) }));
+const routineQuery = vi.hoisted(() => vi.fn());
+vi.mock('@/queries/routines', () => ({ useRoutines: (enabled: boolean) => {
+  routineQuery(enabled);
+  return { isSuccess: true, data: routinesOfHost.list };
+} }));
 vi.mock('@/hooks/use-commercial-profile', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/use-commercial-profile')>()),
-  useCommercialRouteAccess: () => () => true,
+  useCommercialRouteAccess: () => () => reads.route,
 }));
 vi.mock('@/queries/use-users', () => ({ useCurrentUser: () => ({ user: null }) }));
 vi.mock('@/queries/use-properties', () => {
@@ -39,11 +43,11 @@ vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
 }));
 
-function renderDashboard(url = '/app/short-rent') {
+function renderDashboard(url = '/app/short-rent', routines = true) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, routines: true }, isLoading: false }}>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, routines }, isLoading: false }}>
         <MemoryRouter initialEntries={[url]}>
           <DashboardPage />
         </MemoryRouter>
@@ -55,6 +59,9 @@ function renderDashboard(url = '/app/short-rent') {
 describe('daily workspace', () => {
   beforeEach(async () => {
     reads.canReadBookings = true;
+    reads.denied = '';
+    reads.route = true;
+    routineQuery.mockClear();
     await i18n.changeLanguage('it');
   });
   afterEach(cleanup);
@@ -79,6 +86,21 @@ describe('daily workspace', () => {
     const item = within(await screen.findByRole('menu')).getByRole('menuitem', { name: '1 routine AI attiva' });
     expect(item).toHaveAttribute('href', '/app/short-rent/automations');
     expect(item).toHaveAttribute('data-testid', 'home-routines');
+  });
+
+  it.each([
+    ['org.billing.admin', true, true], ['property.write', true, true], ['', false, true], ['', true, false],
+  ] as const)('does not request or expose cached routines when permission %s, route %s or flag %s is missing', async (denied, route, flag) => {
+    reads.denied = denied;
+    reads.route = route;
+    routinesOfHost.list = [{ active: true, testMode: false }];
+    renderDashboard(undefined, flag);
+    await screen.findByTestId('home-today');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Altre azioni' }), { key: 'Enter' });
+    await screen.findByRole('menu');
+    expect(routineQuery).toHaveBeenCalledWith(false);
+    expect(routineQuery).not.toHaveBeenCalledWith(true);
+    expect(screen.queryByTestId('home-routines')).toBeNull();
   });
 
   it('says in the menu how to start with the routines when the host has none', async () => {

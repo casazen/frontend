@@ -67,7 +67,7 @@ export function InboxPage() {
   return (
     <AppShell>
       <div className="flex flex-1 flex-col gap-4 lg:min-h-0" data-app-viewport data-testid="messages-inbox-page">
-        <PageHeader title={t('messages.inbox.title')} action={<div className="flex flex-wrap gap-2">
+        <PageHeader title={t('messages.inbox.title')} description={t('messages.inbox.description')} action={<div className="flex flex-wrap gap-2">
           {flags.whatsAppHub && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION) && <Button asChild variant="outline" className="min-h-11">
             <Link to="/app/short-rent/settings/whatsapp"><Settings2 aria-hidden="true" className="size-4" />{t('whatsAppSettings.manage')}</Link>
           </Button>}

@@ -16,7 +16,7 @@ import type { BookingListItem, Property } from '@/types';
 import { useBookingsList, type BookingRowHandlers } from './bookings-list';
 import { useBookingFlowSettings } from './use-booking-flow-settings';
 import { BookingFlowError } from './components/booking-flow-error';
-import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
+import { canOpenCheckOut, canRegisterArrival, isNoShow } from './lib/stay-actions';
 import { CheckInDialog } from './components/check-in-dialog';
 import { CancelBookingDialog } from './components/cancel-booking-dialog';
 import { DeclineBookingDialog } from './components/decline-booking-dialog';
@@ -85,7 +85,7 @@ function BookingsListPage() {
           mobilePrimary="fab"
         />
 
-        {canWrite && flow.isError && rows.data?.items.some((row) => canRegisterArrival(row) || canOpenCheckOut(row)) && (
+        {canWrite && flow.isError && rows.data?.items.some((row) => !isNoShow(row) && (canRegisterArrival(row) || canOpenCheckOut(row))) && (
           <BookingFlowError retry={() => void flow.refetch()} />
         )}
 
@@ -113,7 +113,7 @@ function BookingsListPage() {
         )}
       </div>
 
-      {arriving && canWrite && flow.isSuccess && flow.data?.arrivalMode === 'Manual' && (
+      {arriving && canWrite && (isNoShow(arriving) || (flow.isSuccess && flow.data?.arrivalMode === 'Manual')) && (
         <CheckInDialog booking={arriving} open onOpenChange={(open) => { if (!open) setArriving(null); }} />
       )}
       <DeclineBookingDialog

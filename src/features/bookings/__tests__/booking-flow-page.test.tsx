@@ -34,13 +34,13 @@ function workspaceOf(contexts: ContextBootstrapDto[]): WorkspaceContextValue {
   return { contexts, activeContext: 'short-rent', isReady: true, setActiveContext: vi.fn(), hasPermission: () => true, getDefaultRoute: () => '/app/short-rent' };
 }
 
-function renderPage(contexts: ContextBootstrapDto[] = [contextOf('short-rent')], bookingFlowAgreedTimes = false) {
+function renderPage(contexts: ContextBootstrapDto[] = [contextOf('short-rent')], bookingFlowAgreedTimes = false, scheduledArrivalAccess = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const wrap = (children: ReactNode) => (
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={['/app/short-rent/bookings/flow']}>
-          <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, bookingFlowAgreedTimes }, isLoading: false }}>
+          <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, bookingFlowAgreedTimes, scheduledArrivalAccess }, isLoading: false }}>
             <WorkspaceContext.Provider value={workspaceOf(contexts)}>{children}</WorkspaceContext.Provider>
           </FeatureFlagsContext.Provider>
         </MemoryRouter>
@@ -63,18 +63,22 @@ describe('BookingFlowPage (casazen/backend#978)', () => {
   });
 
   it('explains agreed times only for automated steps', async () => {
-    renderPage(undefined, true);
+    renderPage(undefined, true, true);
     const arrival = await screen.findByTestId('booking-flow-step-arrival');
     expect(arrival).toHaveTextContent(i18n.t('bookingFlow.steps.arrival.agreed'));
+    expect(arrival).toHaveTextContent(i18n.t('bookingFlow.scheduledCode'));
+    expect(arrival).toHaveTextContent(i18n.t('bookingFlow.noShowHelp'));
     expect(screen.getByTestId('booking-flow-step-departure')).toHaveTextContent(i18n.t('bookingFlow.steps.departure.agreed'));
     fireEvent.click(screen.getByTestId('booking-flow-switch-arrival'));
     expect(arrival).toHaveTextContent(i18n.t('bookingFlow.steps.arrival.manual'));
+    expect(arrival).not.toHaveTextContent(i18n.t('bookingFlow.noShowHelp'));
   });
 
   it('BookingFlowPage_Defaults_ListsEveryStepWithTheAutomaticOnes', async () => {
     renderPage();
 
     await screen.findByTestId('booking-flow-form');
+    expect(screen.queryByText(i18n.t('bookingFlow.scheduledCode'))).toBeNull();
     for (const step of ['confirmation', 'checkInLink', 'guestData', 'arrival', 'alloggiati', 'departure', 'cleaning', 'propertyReady']) {
       expect(screen.getByTestId(`booking-flow-step-${step}`)).toBeInTheDocument();
     }

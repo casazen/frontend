@@ -23,5 +23,9 @@ export function contractsTotal(leases: LongRentLeaseCounters): number {
 }
 
 export function upcomingDeadlines(items: readonly LongRentDeadline[]): LongRentDeadline[] {
-  return [...items].sort((a, b) => a.date.localeCompare(b.date)).slice(0, UPCOMING_LIMIT);
+  const ordered = [...items].sort((a, b) => a.date.localeCompare(b.date));
+  const other = ordered.filter((item) => item.type !== 'Rent').slice(0, UPCOMING_LIMIT);
+  // Keep the four contract deadlines visible even when many rents have the same due date.
+  const rents = ordered.filter((item) => item.type === 'Rent').slice(0, Math.max(1, UPCOMING_LIMIT - other.length));
+  return [...other, ...rents].sort((a, b) => a.date.localeCompare(b.date));
 }

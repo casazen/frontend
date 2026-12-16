@@ -132,7 +132,7 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
           <p className="hcard__zone" aria-hidden="true" />
         ) : null}
         {factLine.length > 0 ? (
-          <p className="hcard__facts">{factLine.join(' · ')}</p>
+          <p className="hcard__facts">{factLine.join(compact ? '\u00a0· ' : ' · ')}</p>
         ) : variant === 'grid' ? (
           <p className="hcard__facts" aria-hidden="true" />
         ) : null}

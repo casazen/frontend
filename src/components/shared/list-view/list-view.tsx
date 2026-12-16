@@ -127,6 +127,7 @@ export function ListView<Row>({
   const drawerDetail = isDrawerDetail(list.detail) ? list.detail : undefined;
   const [detailKey, setDetailKey] = useState<string | null>(null);
   const detailRow = localDetail && detailKey !== null ? rows.find((row) => list.rowKey(row) === detailKey) : undefined;
+  const flat = list.key === 'bookings' || list.key === 'properties';
   const canOpen = Boolean(list.detail) || Boolean(list.rowHref);
 
   const openRow = (row: Row, from: HTMLElement | null) => {
@@ -153,14 +154,14 @@ export function ListView<Row>({
   const opener = (row: Row, children: ReactNode): ReactNode => {
     if (list.detail) {
       return (
-        <button type="button" data-list-opener="" className={OPENER} onClick={(event) => openRow(row, event.currentTarget)}>
+        <button type="button" data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2')} onClick={(event) => openRow(row, event.currentTarget)}>
           {children}
         </button>
       );
     }
     const href = list.rowHref?.(row);
     return href ? (
-      <Link to={href} data-list-opener="" className={OPENER}>
+      <Link to={href} data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2')}>
         {children}
       </Link>
     ) : (
@@ -394,14 +395,14 @@ export function ListView<Row>({
             <SwipeSurface right={swipe?.right} left={swipe?.left} enabled={!selectMode}>
               {/* With "⋯" alone the card keeps it at the side of its last line instead of a row of its own. */}
               {!primary && hasMenu ? (
-                <div className="flex items-end gap-2 p-4" data-card-menu-only="">
+                <div className={cn('flex items-end gap-2 p-4', flat && 'py-3')} data-card-menu-only="">
                   <div className="min-w-0 flex-1">
                     <ListCardBody content={built.content} title={built.title} />
                   </div>
                   <div className="-mb-1.5 -me-2 shrink-0">{actions}</div>
                 </div>
               ) : (
-                <div className="p-4">
+                <div className={cn('p-4', flat && 'py-3')}>
                   <ListCardBody content={built.content} title={built.title} />
                   {primary || hasMenu ? <div className="mt-3">{actions}</div> : null}
                 </div>
@@ -420,7 +421,9 @@ export function ListView<Row>({
       aria-label={list.title}
       aria-busy={isRefreshing || isLoading || undefined}
       data-testid={testId}
-      className={cn('min-w-0 overflow-clip rounded-lg border bg-card text-card-foreground', className)}
+      className={cn('min-w-0 text-card-foreground', flat
+        ? '[&_button]:min-h-11 [&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11'
+        : 'overflow-clip rounded-lg border bg-card', className)}
     >
       {nothingAtAll ? null : (
         <ListToolbar
@@ -448,7 +451,7 @@ export function ListView<Row>({
 
       {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
 
-      <div className={cn('min-w-0 transition-opacity', isRefreshing && 'opacity-60')}>{content}</div>
+      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', isRefreshing && 'opacity-60')}>{content}</div>
 
       {showCount && mode === 'server' && pageSize ? (
         <div className="flex justify-end border-t bg-surface-2 px-4 py-3">

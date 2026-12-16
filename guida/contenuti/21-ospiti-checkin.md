@@ -159,12 +159,15 @@ Se la comunicazione era già stata inviata (la schermata dice «La comunicazione
 > **Suggerimento:** con «Salva ed esci» puoi interrompere e riprendere dopo, ma per salvare servono i dati completi degli ospiti e il documento dell'ospite singolo o del capofamiglia.
 
 ### Segnare che l'ospite non è arrivato
-**Ti serve:** il permesso di modificare «Prenotazioni e calendario». Si può fare **dal giorno di arrivo**, **solo finché la prenotazione è «Confermata»** (cioè prima che l'arrivo sia registrato) e **solo se la comunicazione ad Alloggiati Web non risulta già inviata**. Se hai attivato gli orari concordati, segnala il mancato arrivo prima che CasaZen registri automaticamente l’arrivo.
-1. Apri il check-in guidato della prenotazione.
-2. Premi «L'ospite non è arrivato» e leggi «Cosa succede»: il soggiorno è segnato come «ospite non arrivato» e non c'è nessuna comunicazione alla Questura da fare (per un immobile in Svizzera: gli ospiti non vanno notificati alla polizia del cantone).
-3. Premi «Segna come non arrivato».
+**Ti serve** il permesso di modificare le prenotazioni e di aprire il check-in guidato. Segnala il mancato arrivo dal giorno di check-in, prima dell’invio della comunicazione alle autorità.
 
-Se l'ospite arriva più tardi, registrando l'arrivo il segno viene tolto. Una prenotazione segnata come non arrivata non riceve inviti alla recensione e non ha il link del portale ospite. Se non lo segni in tempo e l'arrivo viene registrato, la comunicazione alla Questura risulta dovuta come per ogni ospite arrivato.
+Se CasaZen ha registrato l’arrivo in automatico, puoi ancora correggerlo **il giorno dell’arrivo** se compare il comando. CasaZen verifica che l’arrivo sia automatico, che non siano stati convalidati gli ospiti e che non siano già in corso comunicazioni, una partenza o altre operazioni incompatibili. Non puoi usare questa correzione per un arrivo registrato a mano. Il comando resta indisponibile, per esempio, se è già stato rilasciato un codice di accesso, se è stato pagato un extra come l’ingresso anticipato o se la prenotazione è collegata a Octorate.
+
+1. Apri **Prenotazioni**, seleziona il soggiorno e scegli **Check-in online › Apri il check-in guidato**.
+2. Premi «L'ospite non è arrivato» e controlla «Cosa succede». Per un mancato arrivo non occorre comunicare gli ospiti alla Questura o alla polizia del cantone.
+3. Premi «Segna come non arrivato». In caso di conflitto leggi il messaggio e premi «Aggiorna soggiorno» per verificare lo stato. Il comando non invia una nuova segnalazione.
+
+Dopo la conferma vedi «Ospite non arrivato» nella lista e nella scheda. Nello storico puoi distinguere la registrazione automatica dalla correzione. Il soggiorno non riceve inviti alla recensione e non ha il link del portale ospite. Se l’ospite arriva in ritardo, puoi usare «Registra arrivo» fino al giorno della partenza incluso. La registrazione rimuove il mancato arrivo.
 
 **Cosa cambia per i soldi e per i documenti.** Segnare il mancato arrivo non rimborsa e non addebita nulla: i pagamenti già fatti restano come sono e li gestisci tu ([[incassi]]). Se la prenotazione è collegata a Octorate, CasaZen lo mette in coda anche per il channel manager. È anche l'unico modo per dire a CasaZen di non trattare il soggiorno come avvenuto: il controllo giornaliero che prepara (o, con «Emetti in automatico», emette) i documenti fiscali dei soggiorni finiti salta solo quelli già segnati «non arrivato» e guarda gli ultimi 31 giorni; scartare una bozza non basta a escluderlo. Dettagli e cautele in [[fisco-documenti]].
 
@@ -259,7 +262,7 @@ Probabilmente è scaduto o è stato sostituito da un link più recente. Apri la 
 Sì, dal check-in guidato della prenotazione. L'ospite, riaprendo il link, non rivede i suoi dati.
 
 ### Cosa succede se un ospite non si presenta?
-Segna «L'ospite non è arrivato» dal check-in guidato, il giorno di arrivo e prima che l'arrivo sia registrato. Non c'è nessuna comunicazione alla Questura da fare per quel soggiorno.
+Apri il check-in guidato il giorno dell’arrivo e scegli «L’ospite non è arrivato» se disponibile. Puoi correggere anche una registrazione automatica se CasaZen lo consente. Per un mancato arrivo confermato non occorre inviare la comunicazione alla Questura.
 
 ### Chi vede i documenti degli ospiti?
 Solo chi ha il permesso di leggere i dati degli ospiti. Il numero del documento è nascosto finché non premi «Mostra».

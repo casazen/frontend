@@ -1,5 +1,6 @@
 import type { Routine } from '@/types/routine.types';
-import { hasCleaningRoutine } from '@/features/properties/lib/property-cleaning-model';
+import { activeStayRoutines } from '@/features/bookings/lib/booking-routines';
+import { parseActions } from '@/lib/routine-model';
 import type { TFunction } from 'i18next';
 import type { PermissionPredicate } from '@/config/route-manifest';
 import { arrivalActionsPath, verificationPath } from '@/lib/arrival-routes';
@@ -114,7 +115,8 @@ function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readon
     ? { text: t('dashboard.today.note.departed'), tone: 'success' }
     : cleaning
       ? { text: t('dashboard.today.note.cleaning', { status: getServiceRequestStatusLabel(cleaning.status, t) }), tone: SERVICE_TONES[cleaning.status] ?? 'neutral' }
-      : hasCleaningRoutine(routines, stay.propertyId)
+      : activeStayRoutines(routines, stay).some(routine => routine.eventType !== 'BookingCanceled' &&
+        parseActions(routine.actionsJson).some(action => action?.type === 'CreateCleaningRequest'))
         ? { text: t('dashboard.today.note.cleaningRoutine'), tone: 'info' }
         : undefined;
   return {

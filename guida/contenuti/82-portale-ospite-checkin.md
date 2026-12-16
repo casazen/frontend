@@ -13,7 +13,7 @@ fonte_codice: [frontend/src/features/guest-portal/guest-portal-page.tsx, fronten
 ---
 
 ## In breve
-Dal soggiorno apri **Pagamenti** per il saldo e per scaricare i documenti già emessi. In **Servizi ed extra** gli ordini degli extra della casa precedono le offerte. Anche sul telefono vedi la categoria e, se presente, la foto del servizio. L’orario concordato compare solo dopo la conferma del pagamento. Nel check-in puoi scegliere il documento o compilare a mano prima del QR per passare al telefono.
+Dal soggiorno apri **Pagamenti** per il saldo e per scaricare i documenti già emessi. In **Servizi ed extra** gli ordini degli extra della casa precedono le offerte. Anche sul telefono vedi la categoria e, se presente, la foto del servizio. Puoi cercare e ordinare direttamente nel catalogo. Con **Filtri** imposti anche il prezzo massimo. L’orario concordato compare solo dopo la conferma del pagamento. Nel check-in puoi scegliere il documento o compilare a mano prima del QR per passare al telefono.
 
 Il **portale ospite** è una pagina personale che l'ospite apre dal telefono con un **link**, senza account. Raccoglie tutto il suo soggiorno: i dati della prenotazione, il **check-in online**, la **guida della casa** con le istruzioni di arrivo, i servizi e gli extra, la chat con te, i pagamenti, i documenti e la recensione. Parla **italiano, inglese, tedesco, francese e spagnolo**.
 
@@ -69,6 +69,8 @@ Il portale si apre sulla **pagina del soggiorno**: «Il tuo soggiorno» con arri
 | **Privacy e dati personali** | «Richiedi una copia dei dati» e «Richiedi la cancellazione dei dati» |
 
 **Prima e dopo il check-in.** Prima che l'ospite abbia completato il check-in vede il soggiorno, la guida senza i dati riservati, la chat, gli extra e i pagamenti. **Solo dopo** il check-in compaiono l'indirizzo preciso, le istruzioni di accesso, il Wi-Fi e, se c'è, il codice della serratura.
+
+**Orari concordati.** Quando un check-in anticipato o un check-out posticipato è pagato e confermato, l’orario compare accanto alla data del soggiorno. L’ora indicativa comunicata dall’ospite non modifica la prenotazione. Se è previsto l’invio programmato del codice di accesso, l’anticipo confermato modifica l’orario di disponibilità e lascia invariati i controlli di accesso.
 
 **Le lingue.** Il portale si apre nella lingua che l'ospite ha scelto l'ultima volta in un check-in, altrimenti in quella predefinita della tua organizzazione, altrimenti in italiano. L'ospite la cambia dal menu in alto (IT, EN, DE, FR, ES).
 Il **marchio** (nome, logo e colore) è quello del tuo sito di prenotazione: [[sito-prenotazione#personalizzare-l-aspetto-del-sito]].

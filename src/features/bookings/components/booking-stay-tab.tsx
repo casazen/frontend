@@ -25,6 +25,7 @@ import { useServiceRequests } from '@/queries/use-service-requests';
 import type { Booking } from '@/types';
 import type { BookingFlowSettings } from '@/types/booking-flow.types';
 import { bookingNights, stayDateOf } from '../lib/booking-price';
+import { isNoShow } from '../lib/stay-actions';
 import { channelGuidanceOf } from '../lib/booking-change';
 import { bookingChannelText } from '../lib/ota-stay';
 import { BookingScheduledMessages } from './booking-scheduled-messages';
@@ -95,11 +96,11 @@ export function BookingStayTab({ booking, nextStep, flow }: BookingStayTabProps)
     : guest?.country;
   const propertyName = booking.propertyName || property?.name || t('booking.detailPage.openProperty');
   const location = [property?.address, property?.city].map((part) => part?.trim()).filter(Boolean).join(', ');
-  const upcoming = canRead && stayDateOf(booking.checkOutDate) >= todayInRome();
+  const upcoming = canRead && !isNoShow(booking) && stayDateOf(booking.checkOutDate) >= todayInRome();
   const autoArrival = upcoming && booking.status === 'Confirmed' && flow?.arrivalMode === 'Automatic';
   const autoDeparture = upcoming && (booking.status === 'CheckedIn' || autoArrival) && flow?.departureMode === 'Automatic';
-  const agreedIn = flags.bookingFlowAgreedTimes && clockOf(booking.agreedCheckInTime);
-  const agreedOut = flags.bookingFlowAgreedTimes && clockOf(booking.agreedCheckOutTime);
+  const agreedIn = clockOf(booking.agreedCheckInTime);
+  const agreedOut = clockOf(booking.agreedCheckOutTime);
   const checkInFrom = clockOf(property?.checkInFrom);
   const checkOutBy = clockOf(property?.checkOutBy);
 

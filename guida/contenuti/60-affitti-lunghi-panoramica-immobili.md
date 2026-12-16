@@ -52,7 +52,7 @@ La pagina ti saluta per nome («Buongiorno, …») e riassume la giornata.
   - **Canoni in ritardo** appare solo quando il mese ha arretrati. Apri il nome per trovare la rata nel contratto o, se puoi gestirla, scegli «Registra incasso» per controllare il saldo. «Tutti i ritardi» apre il registro filtrato.
   - **I tuoi contratti**: quattro contatori, «Attivi», «In preparazione», «In scadenza» e «Terminati». Il link «Apri gli immobili» porta all'elenco delle case.
   - **Canoni di [mese]**: «Incassati a [mese]» (con il confronto «su … attesi»), «In ritardo» e «Ancora da incassare». Il link «Vai ai canoni» apre la pagina dei canoni.
-  - **Scadenze**: le date dei prossimi quattro mesi (registrazioni, fine contratto, disdette, canoni). Con «Vedi tutte» apri la pagina completa. Se non c'è nulla vedi «Nessuna scadenza nei prossimi 4 mesi».
+  - **Scadenze**: le date dei prossimi quattro mesi (registrazioni, fine contratto, disdette, canoni). La panoramica mostra fino a quattro scadenze contrattuali e lascia spazio alla rata più vicina se presente. Con «Vedi tutte» apri la pagina completa. Se non c'è nulla vedi «Nessuna scadenza nei prossimi 4 mesi».
 
 Tutti i numeri li calcola CasaZen: la pagina non fa conti suoi.
 

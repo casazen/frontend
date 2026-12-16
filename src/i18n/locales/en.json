@@ -355,7 +355,8 @@
     "inviteRecorded": "Request recorded. After verification the supplier will receive a link to accept.",
     "agreedTime": "Agreed time",
     "earlyTime": "Early check-in",
-    "lateTime": "Late check-out"
+    "lateTime": "Late check-out",
+    "timeRequired": "Enter the agreed time before approving the request."
   },
   "serviceCatalog": {
     "public": "Public",
@@ -4393,7 +4394,7 @@
       "servicePaymentNotPayable": "This payment can no longer be paid: it may already be settled or withdrawn.",
       "servicePaymentSupplierNotReady": "The professional cannot receive the payment right now. Try again later.",
       "checkinNotReady": "Some data are still missing or not valid: fix the problems listed and confirm again.",
-      "noShowAlloggiatiSent": "The communication to the police has already been sent: if needed, correct it on the Alloggiati Web portal.",
+      "noShowAlloggiatiSent": "The guest report prevents recording a no-show. Check the submission status.",
       "noShowTooEarly": "You can mark that the guest did not arrive only from the check-in day.",
       "taxCollectorNotApplicable": "For this stay there is no need to say who collected the tax.",
       "taxExemptionUnknown": "This exemption is not valid.",
@@ -7586,7 +7587,8 @@
         "ServiceCompleted": "Service completed",
         "ServiceCancelled": "Service cancelled",
         "ServicePaid": "Service paid",
-        "PropertyReady": "Property ready for a new booking"
+        "PropertyReady": "Property ready for a new booking",
+        "NoShowMarked": "No-show recorded"
       },
       "label": "Booking history",
       "guidedCheckoutHelp": "If automatic departure is enabled, CasaZen registers departure even while guided check-out is open.",
@@ -9251,7 +9253,11 @@
         "description": "Do you confirm that the guests did not arrive?",
         "failed": "We could not mark the stay. Please try again.",
         "title": "The guest did not arrive",
-        "consequencePoliceSwiss": "The guests of this stay are not to be notified to the cantonal police."
+        "consequencePoliceSwiss": "The guests of this stay are not to be notified to the cantonal police.",
+        "correctArrival": "CasaZen reverses the automatic arrival and marks the stay as a no-show. Payments are unchanged.",
+        "refresh": "Refresh stay",
+        "refreshFailed": "The stay could not be refreshed. Try again.",
+        "unavailable": "A no-show can no longer be recorded. Refresh the stay to check its status."
       },
       "notExpected": {
         "Inactive": {
@@ -19385,9 +19391,9 @@
       },
       "arrival": {
         "title": "Arrival",
-        "automatic": "CasaZen registers the arrival at the end of the arrival day. Until then you can register it yourself or report a no-show.",
+        "automatic": "CasaZen registers arrival at the end of the day unless an earlier time was agreed and paid for.",
         "manual": "You register the arrival from the booking.",
-        "agreed": "CasaZen records arrival at the agreed time. If no time has been agreed, CasaZen uses the property’s check-in time or 15:00. Once arrival is recorded, you can no longer report a no-show. An early check-in does not release the scheduled access code any earlier."
+        "agreed": "CasaZen registers arrival at the agreed time. Otherwise the property’s check-in time applies, or 15:00 if none is set."
       },
       "alloggiati": {
         "title": "Alloggiati Web communication",
@@ -19396,7 +19402,7 @@
       },
       "departure": {
         "title": "Departure",
-        "automatic": "CasaZen registers the departure at the check-out time of the property (10:00 if you set none).",
+        "automatic": "CasaZen registers departure at the property’s check-out time, or 10:00 if none is set. A previously agreed, paid late check-out still applies.",
         "manual": "You register the departure with the check-out procedure.",
         "agreed": "CasaZen records departure at the agreed time. If no time has been agreed, CasaZen uses the property’s check-out time or 10:00."
       },
@@ -19421,7 +19427,9 @@
       }
     },
     "loadError": "Could not check how arrivals and departures are recorded.",
-    "automaticRegistration": "Automatic registration"
+    "automaticRegistration": "Automatic registration",
+    "noShowHelp": "If the guest does not arrive, open guided check-in on the arrival day. You can correct an automatic arrival only when the no-show action is available.",
+    "scheduledCode": "Scheduled access code delivery takes a paid, agreed early check-in into account. All access checks still apply."
   },
   "nav": {
     "propertyPreparation": "Prepare properties",
@@ -25595,11 +25603,11 @@
         "steps": [
           "In Stay, choose “Request housekeeping”. Check the property and departure date, choose a supplier and time, then review the request. After reloading, confirm availability again and re-enter any notes. From the confirmation, track the request or return to the booking.",
           "Open Bookings and select a status in the count bar. Counts follow your search and filters. In Calendar, open the legend to check the symbols. Check the property, dates, party size, status and amounts before creating or editing a stay.",
-          "Once you provide a paid extra, select Mark fulfilled even if no time was set. When agreed times are enabled, you can save a future time before early check-in or late check-out.",
+          "Once you provide a paid extra, select Mark fulfilled even if no time was set. When agreed times are enabled, you can save a future time before early check-in or late check-out.Paid, agreed times remain valid even if new time agreements are disabled.",
           "Open Stay in the booking and check Stay history to see when guided check-out started and when departure was registered. If automatic departure is enabled, CasaZen also closes stays with an unfinished guided check-out.",
           "From the Dashboard, under Today, choose one property or all assigned properties. In arrivals, select the check-in link to open Documents for the booking. Check the property, dates and status. If data is partial, open the source record before acting. Arrival dates use Rome time.",
           "Use manual calendar blocks to close unavailable dates. A calendar block does not necessarily include a full booking or guest details.",
-          "Check the guest details before arrival. In manual mode choose “Register arrival” in the booking row or the booking menu. “Automatic registration” beside a date means no confirmation is needed. Completing check-in via a link does not submit an Alloggiati report.",
+          "Check the guest details before arrival. In manual mode choose “Register arrival” in the booking row or the booking menu. “Automatic registration” beside a date means no confirmation is needed. Completing check-in via a link does not submit an Alloggiati report.If the guest does not arrive, open guided check-in on the arrival day. Even after an automatic arrival you can only report a no-show when that action is available.",
           "For manual departures, choose “Register departure” in the booking menu. From the departure date you can also use the booking row. Check stay and payment status separately.",
           "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
           "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event."
@@ -25614,7 +25622,7 @@
           "Once the link is complete, you set up the OTA channels: in the “OTA channels” section of the activation page choose Booking.com, Airbnb or another available channel and press “Connect”. CasaZen configures the channel through Octorate and shows the status of each connection.",
           "In “Connected tools” you can connect Stripe and check whether card payments are enabled.",
           "In the Marketplace, “Channel manager functions” are modules of your channel manager’s license: CasaZen does not switch them on. Press “Request” on the card, copy the text and send it to the channel manager: the request covers all linked properties, with no property to choose. The function stays “Requested” until it shows up in the license; those already on show as “Active” after the daily check.",
-          "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
+          "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar. In Channels and calendars, open “How to link portals directly” and select “How to find your iCal link”.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",
           "iCal exchanges calendar occupancy; it does not guarantee prices, payments, messages or complete guest details. Review each stay and fill in missing information.",
           "Removing a connection deletes its imported blocks and may reopen dates. Check availability afterwards and keep export links private."
@@ -25642,7 +25650,8 @@
           "In the check-in the guest chooses how the document is validated: with the automatic validation (recommended) they agree to an artificial intelligence service reading the photo to complete the missing details; without it the document is read only by our own system. Details completed by artificial intelligence are marked for the guest, who checks them before continuing.",
           "If «Guests & marketing» is on, a guest receives news and offers only after confirming the address from the confirmation e-mail: this holds for guests who gave their consent, for direct customers and for guests imported from a file. In the guest's card, in «Contacts», press «Send the confirmation request». If you manage only some houses, the card shows only the contacts left at those houses.",
           "For a property in Switzerland the check-in asks only for what the guest registration required by the canton needs: first and last name, date of birth, nationality, home address (optional) and the type and number of the document of the single guest, head of family or group leader (in Ticino, of every adult). It does not ask for sex, place of birth or where the document was issued, and the privacy notice describes the registration the canton requires, not the report to the Italian police.",
-          "In the guest directory select a count to view that group. Check the reachable audience in the campaign before approval."
+          "In the guest directory select a count to view that group. Check the reachable audience in the campaign before approval.",
+          "Where enabled, open group details to check who receives emails or campaign details to see the preview and status. In Social, choose List or Calendar. When you return from Facebook, confirm the property’s Page if prompted and check the outcome before retrying."
         ]
       },
       "compliance": {
@@ -25682,7 +25691,8 @@
           "The guest portal lists services with a fixed, VAT-inclusive price per job in the property currency. In Guest portal, open Trusted suppliers, search by service or supplier and use the filters. Open Configure on a card, choose the commission and save to display the service for this property. Cards show the service photo or a default cover.",
           "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian.",
           "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded.",
-          "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SdI delivery have separate statuses. When there are rejections on the page, Review opens the document."
+          "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SdI delivery have separate statuses. When there are rejections on the page, Review opens the document.",
+          "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization."
         ]
       },
       "owner-settlement": {

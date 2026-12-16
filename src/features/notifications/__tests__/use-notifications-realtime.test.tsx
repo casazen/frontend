@@ -116,6 +116,40 @@ describe('useNotificationsRealtime', () => {
     expect(client.connect).toHaveBeenCalledTimes(2);
   });
 
+  it('refreshes two independent sessions and recovers the missed work after reconnect, without dismissing it on read', () => {
+    const keys = [[INTERNAL_ACTIVITIES_KEY, 'count'], [INTERNAL_ACTIVITIES_KEY, 'list', 'open'], [DASHBOARD_KEY, 'today'], ['alerts', 'pending']];
+    const start = () => {
+      const { queryClient, wrapper } = setup();
+      const client = fakeClient();
+      for (const key of keys) queryClient.setQueryData(key, 1);
+      queryClient.setQueryData(UNREAD_COUNT_KEY, 2);
+      renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'u1', getAccessToken, client }), { wrapper });
+      act(() => client.setState('connected'));
+      return { queryClient, client };
+    };
+    const first = start();
+    const second = start();
+    act(() => {
+      for (const { client } of [first, second]) client.emit({ unreadCount: 0, type: null, entityId: null });
+    });
+    for (const { queryClient } of [first, second]) {
+      expect(queryClient.getQueryData(UNREAD_COUNT_KEY)).toBe(0);
+      for (const key of keys) expect(queryClient.getQueryState(key)?.isInvalidated).toBe(false);
+    }
+    act(() => {
+      second.client.setState('connecting');
+      first.client.emit({ unreadCount: 1, type: 'guest-checkin-completed', entityId: 'booking-1' });
+    });
+    expect(first.queryClient.getQueryData(UNREAD_COUNT_KEY)).toBe(1);
+    expect(second.queryClient.getQueryData(UNREAD_COUNT_KEY)).toBe(0);
+    for (const key of keys) {
+      expect(first.queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+      expect(second.queryClient.getQueryState(key)?.isInvalidated).toBe(false);
+    }
+    act(() => second.client.setState('connected'));
+    for (const key of [...keys, UNREAD_COUNT_KEY]) expect(second.queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+  });
+
   it('useNotificationsRealtime_ChangeArrives_SetsTheCountAndInvalidatesWhatItFeeds', () => {
     const { queryClient, wrapper } = setup();
     queryClient.setQueryData(UNREAD_COUNT_KEY, 1);

@@ -138,6 +138,7 @@ describe('OnSiteRequestConfirmPage', () => {
 
     const done = await screen.findByTestId('onsite-confirm-done');
     expect(done).toHaveTextContent(BOOKING_ID);
+    expect(within(done).getByRole('link', { name: 'Torna alle strutture' })).toHaveAttribute('href', '/book/demo-casazen');
     expect(within(done).queryByTestId('checkout-outcome-booking-code')).not.toBeInTheDocument();
   });
 

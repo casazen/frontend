@@ -867,6 +867,34 @@ describe('CheckInWizardPage', () => {
       expect(checkInWizardApi.markNoShow).toHaveBeenCalledWith(BOOKING_ID);
     });
 
+    it('corrects an automatic arrival only when allowed, without a second manual action', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+      vi.mocked(checkInWizardApi.getState).mockResolvedValue(wizardState({
+        attendance: 'Arrived', booking: { ...wizardState().booking, status: 'CheckedIn' },
+        capabilities: { ...wizardState().capabilities, canMarkNoShow: true },
+      }));
+      vi.mocked(checkInWizardApi.markNoShow).mockResolvedValue({ bookingId: BOOKING_ID, status: 'Confirmed', noShowAt: '2026-10-10T18:00:00Z' });
+      renderWizard('?return=documents');
+      fireEvent.click(await screen.findByTestId('checkin-wizard-no-show'));
+      expect(screen.getByTestId('checkin-wizard-no-show-dialog')).toHaveTextContent(i18n.t('checkin.wizard.noShow.correctArrival'));
+      fireEvent.click(screen.getByTestId('checkin-wizard-no-show-confirm'));
+      expect(await screen.findByTestId('booking-detail-stub')).toHaveAttribute('data-search', '?tab=guest');
+      expect(checkInWizardApi.markNoShow).toHaveBeenCalledTimes(1);
+    });
+
+    it('refreshes capabilities after a conflict instead of re-submitting a refused correction', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+      const arrived = wizardState({ attendance: 'Arrived', booking: { ...wizardState().booking, status: 'CheckedIn' } });
+      vi.mocked(checkInWizardApi.getState).mockResolvedValue({ ...arrived, capabilities: { ...arrived.capabilities, canMarkNoShow: true } });
+      vi.mocked(checkInWizardApi.markNoShow).mockRejectedValue(httpError(409, { code: 'booking_not_confirmed' }));
+      renderWizard();
+      fireEvent.click(await screen.findByTestId('checkin-wizard-no-show'));
+      fireEvent.click(screen.getByTestId('checkin-wizard-no-show-confirm'));
+      expect(await screen.findByTestId('checkin-wizard-no-show-problem')).toHaveTextContent(i18n.t('checkin.wizard.noShow.unavailable'));
+      vi.mocked(checkInWizardApi.getState).mockResolvedValue(arrived);
+      fireEvent.click(screen.getByRole('button', { name: i18n.t('checkin.wizard.noShow.refresh') }));
+      await waitFor(() => expect(screen.queryByTestId('checkin-wizard-no-show')).toBeNull());
+      expect(checkInWizardApi.markNoShow).toHaveBeenCalledTimes(1);
+    });
+
     it('noShow_Refused_StaysInTheDialogWithThePlainReason', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
       vi.mocked(checkInWizardApi.getState).mockResolvedValue(
         wizardState({ capabilities: { documentReading: false, canRegisterArrival: false, canMarkNoShow: true, octorateTaxValues: false } }),

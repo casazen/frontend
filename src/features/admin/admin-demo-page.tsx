@@ -162,11 +162,11 @@ export function AdminDemoPage() {
             </div>
 
             {orgs.isError && <p role="alert">{t('admin.staff.orgError')} <Button variant="outline" onClick={() => void orgs.refetch()}>{t('admin.dashboard.refresh')}</Button></p>}
-            <details>
+            <details open>
               <summary className="min-h-11 cursor-pointer text-sm font-medium">{t('admin.demo.scenariosTitle')} · {data.scenarios.length}</summary>
-              <ul className="grid gap-2 text-sm sm:grid-cols-2">
+              <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
                 {data.scenarios.map((scenario) => (
-                  <li key={scenario} className="rounded-md bg-surface-2 px-3 py-2">{scenario}</li>
+                  <li key={scenario} className="min-w-0 wrap-anywhere">{scenario}</li>
                 ))}
               </ul>
             </details>

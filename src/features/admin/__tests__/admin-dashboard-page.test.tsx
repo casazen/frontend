@@ -36,6 +36,7 @@ describe('AdminDashboardPage', () => {
     expect(screen.getByRole('link', { name: /Invio non riuscito 2/ })).toHaveAttribute('href', '/app/admin/billing?chip=failed');
     expect(screen.getByRole('link', { name: /verificare per motivi fiscali 6/ })).toHaveAttribute('href', '/app/admin/billing?f_taxReview=true');
     expect(screen.getByRole('link', { name: /Pagamento in ritardo 3/ })).toHaveAttribute('href', '/app/admin/workspaces?f_subscriptionStatus=PastDue');
+    expect(screen.getByText(i18n.t('admin.dashboard.overdue', { count: 5 }))).toBeVisible();
     expect(screen.queryByText(/prenotazioni|immobili|interventi|check-in/i)).not.toBeInTheDocument();
   });
 

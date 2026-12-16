@@ -222,6 +222,12 @@ function RequestAccess({
           {notFound ? t('publicBooking.guestBookings.proofNotFoundDescription') : failureMessage(sessionError)}
         </p>
       ) : null}
+      {!code && (
+        <Link to={buildOrgBookingPath(siteSlug)} className="bc-link">
+          {t('publicBooking.backToProperties')}
+          <ArrowRight aria-hidden />
+        </Link>
+      )}
       {storageFailed && (
         <Link to={buildGuestBookingsPath(siteSlug)} className="bc-link">{t('publicBooking.onSiteRequest.accessFallback')}</Link>
       )}

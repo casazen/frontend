@@ -21,6 +21,7 @@ const ICONS: Record<BookingTimelineKind, LucideIcon> = {
   CheckInLinkSent: Send,
   GuestDocumentsReceived: IdCard,
   Arrived: LogIn,
+  NoShowMarked: Undo2,
   Alloggiati: ShieldCheck,
   CheckoutWizardStarted: ClipboardList,
   CheckedOut: LogOut,
@@ -61,6 +62,7 @@ function toneOf({ kind, state, data }: BookingTimelineEvent): TimelineTone {
       return 'info';
     case 'RoutineExecution':
       return executionHeadline(data.routineOutcome ?? '', data.routineActions ?? []).tone;
+    case 'NoShowMarked':
     case 'ServiceDeclined':
     case 'ServiceQuoteRejected':
     case 'ServiceQuoteWithdrawn':

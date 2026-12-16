@@ -101,7 +101,7 @@ Se dopo la versione il libro cambia (un pagamento nuovo, una rettifica) la riga 
 ### Cosa c'è in un rendiconto
 Il **saldo di chiusura** si legge così: saldo di apertura + incassi del proprietario + commissioni e costi + pagamenti e ritenute + rettifiche. Le righe possono essere: incassi di una prenotazione (al netto dei rimborsi e per la quota del proprietario), commissione del canale, commissione dell'agenzia secondo il mandato, IVA sulla fattura dell'agenzia, addebiti e spese, pagamenti al proprietario, ritenute e rettifiche. Una riga «Solo informativa» (per esempio la commissione del portale pagata dall'agenzia e non riaddebitata) **non entra in nessun totale**. L'**imposta di soggiorno** non fa parte del netto: l'agenzia la incassa per conto del comune e la versa, il dettaglio è nel PDF e nel CSV.
 
-Aprendo una riga vedi «Come si arriva all'importo» (quota del proprietario, cambio usato e sua fonte) e puoi aprire l'origine (la prenotazione, il pagamento, l'allegato).
+Anche sul telefono, ogni riga riporta la data, la quota percentuale del proprietario e l’importo. Aprendo una riga vedi «Come si arriva all'importo» (quota del proprietario, cambio usato e sua fonte) e puoi aprire l'origine (la prenotazione, il pagamento, l'allegato).
 
 ### Le anomalie
 Un'anomalia è qualcosa che impedisce di fidarsi del rendiconto. Alcune **bloccano** la chiusura, altre sono solo avvisi («Non blocca la chiusura»). Le più comuni:

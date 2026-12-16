@@ -120,9 +120,13 @@ Nello storico operativo puoi aprire le richieste ai fornitori e distinguere «In
 ### Concordare un arrivo anticipato o una partenza posticipata
 Se la gestione degli orari è attiva, apri gli extra della prenotazione e inserisci «Orario concordato» prima di approvare il check-in anticipato o il check-out posticipato. Per un extra già pagato senza orario puoi inserire un orario futuro e premere «Salva». Dopo aver fornito il servizio scegli «Segna erogato», anche se manca un orario. Una volta pagato l’extra, l’ospite trova l’orario accanto alla data nel portale. L’ora di arrivo indicativa comunicata dall’ospite resta separata.
 
-Con il flusso automatico CasaZen aggiorna lo stato al primo controllo utile. Se manca un accordo valgono gli orari dell’immobile. Se anche questi mancano, CasaZen usa le 15:00 per l’arrivo e le 10:00 per la partenza.
+Se l’extra è pagato e l’orario è confermato, lo vedi in «Soggiorno» accanto alla data. L’orario concordato non è modificabile e resta valido anche se disattivi i nuovi accordi. Se CasaZen ti chiede di indicare l’orario, verifica la richiesta aggiornata e inseriscilo prima di approvarla.
 
-Dopo la registrazione dell’arrivo non puoi più segnalare un no-show. Se devi verificare di persona l’arrivo, scegli la modalità manuale prima della scadenza. Il check-in anticipato non anticipa la disponibilità programmata del codice di accesso, che segue l’orario di arrivo dell’immobile.
+Con la registrazione automatica e la gestione degli orari attive, CasaZen aggiorna lo stato al primo controllo utile. Senza un accordo valgono gli orari dell’immobile. Se anche questi mancano, CasaZen usa le 15:00 per l’arrivo e le 10:00 per la partenza. Con la gestione degli orari disattivata, in assenza di accordi già validi, l’arrivo viene registrato a fine giornata e la partenza all’orario dell’immobile o alle 10:00.
+
+Se hai attivato l’invio programmato del codice di accesso, la disponibilità tiene conto dell’anticipo concordato e pagato. L’ospite deve comunque soddisfare i requisiti di accesso.
+
+Se l’ospite non arriva, apri **Check-in online › Apri il check-in guidato** il giorno di arrivo. Anche dopo un arrivo automatico puoi correggere lo stato se CasaZen mostra «L’ospite non è arrivato». Leggi le condizioni in [[ospiti-checkin#segnare-che-l-ospite-non-e-arrivato]].
 
 ## Come fare
 

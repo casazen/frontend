@@ -13,7 +13,7 @@ import { DemoTourContact } from '@/components/shared/demo-tour-contact';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { Monogram } from '@/components/shared/monogram';
-import { StatusBadge } from '@/components/shared/status/status-badge';
+import { BookingAttendanceBadge } from './components/booking-attendance-badge';
 import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { Button } from '@/components/ui/button';
 import { messagesOfBookingPath } from '@/lib/message-hub-routes';
@@ -48,7 +48,7 @@ import { BOOKINGS_PATH } from './lib/booking-list-query';
 import { bookingHasMessages } from './lib/booking-messages';
 import { bookingCanCancel, bookingCanEdit } from './lib/booking-change';
 import { bookingPanelOf, type BookingPanel } from './lib/booking-tabs';
-import { canOpenCheckOut, canRegisterArrival, checkInWizardPath } from './lib/stay-actions';
+import { canOpenCheckOut, canRegisterArrival, checkInWizardPath, isNoShow } from './lib/stay-actions';
 
 function BookingDetailSkeleton({ label }: { label: string }) {
   return (
@@ -84,7 +84,8 @@ export function BookingDetailPage() {
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const { data: booking, isLoading, isError, error, refetch } = useBooking(id!, { fresh: true });
-  const canReadFlow = hasPermission('short-rent', 'booking.read') && (booking?.status === 'Confirmed' || booking?.status === 'CheckedIn');
+  const noShow = !!booking && isNoShow(booking);
+  const canReadFlow = !noShow && hasPermission('short-rent', 'booking.read') && (booking?.status === 'Confirmed' || booking?.status === 'CheckedIn');
   const flowSettings = useBookingFlowSettings(canReadFlow);
   const flow = canReadFlow && flowSettings.isSuccess ? flowSettings.data : undefined;
   const directBooking = useCommercialModule('direct-booking');
@@ -92,11 +93,11 @@ export function BookingDetailPage() {
   const compliance = useCommercialModule('compliance');
   const hasMessages = directBooking && booking !== undefined && hasPermission('short-rent', 'booking.read') && bookingHasMessages(booking, flags.guestPortal);
   const unreadMessages = useBookingThread(id!, hasMessages).data?.unreadCount ?? 0;
-  const hasPortal = flags.guestPortal && hasPermission('short-rent', 'booking.write')
+  const hasPortal = !noShow && flags.guestPortal && hasPermission('short-rent', 'booking.write')
     && booking !== undefined && ['Confirmed', 'CheckedIn', 'CheckedOut'].includes(booking.status);
   const hiddenTab = (requestedTab === 'guest' && !identification && !compliance) || (requestedTab === 'messages' && !hasMessages) || (requestedTab === 'portal' && !hasPortal);
   const activeTab: BookingPanel = hiddenTab ? 'details' : requestedTab;
-  const session = useBookingCheckInSession(identification && flags.checkInFollowUp && activeTab === 'guest' ? id ?? '' : '');
+  const session = useBookingCheckInSession(!noShow && identification && flags.checkInFollowUp && activeTab === 'guest' ? id ?? '' : '');
   const showMessages = activeTab === 'messages';
 
   // The links of the arrival and of the cockpit ask for Alloggiati Web (`?tab=alloggiati`): Documenti opens at its section.
@@ -154,7 +155,7 @@ export function BookingDetailPage() {
   }
 
   const canWrite = hasPermission('short-rent', 'booking.write');
-  const canOpenCheckInWizard = identification && canWrite && hasPermission('short-rent', 'alloggiati.submit')
+  const canOpenCheckInWizard = !noShow && identification && canWrite && hasPermission('short-rent', 'alloggiati.submit')
     && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
   const pendingManual = booking.status === 'Pending' && booking.source === 'Manual';
   const canConfirm = canWrite && (pendingManual || (booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval'));
@@ -185,7 +186,7 @@ export function BookingDetailPage() {
 
   const menu: PageHeaderMenuItem[] = [
     ...(hasPortal && activeTab !== 'guest' ? [{ label: t('guestPortal.host.title'), icon: Settings2, to: `${BOOKINGS_PATH}/${booking.id}?tab=portal` }] : []),
-    ...(canCheckIn && flow?.arrivalMode === 'Manual'
+    ...(canCheckIn && (noShow || flow?.arrivalMode === 'Manual')
       ? [{ label: t('booking.arrival.action'), icon: DoorOpen, onClick: () => setArrivalOpen(true), testId: 'open-register-arrival' }] : []),
     ...(canWrite && canOpenCheckOut(booking) && flow?.departureMode === 'Manual'
       ? [{ label: t('booking.list.actions.departure'), icon: CalendarDays, to: `${BOOKINGS_PATH}/${booking.id}/checkout`, testId: 'open-checkout-wizard' }] : []),
@@ -216,7 +217,7 @@ export function BookingDetailPage() {
     { value: 'payment', icon: Wallet, label: t('booking.detailPage.tabs.payment'), testId: 'booking-tab-payment' },
     ...(activeTab === 'portal' ? [{ value: 'portal' as const, icon: DoorOpen, label: t('guestPortal.host.title'), testId: 'booking-tab-portal' }] : []),
   ];
-  const nextStep = (
+  const nextStep = noShow ? null : (
     <BookingNextStep
       booking={booking}
       canWrite={canWrite}
@@ -239,7 +240,7 @@ export function BookingDetailPage() {
             : 'auto'}
           title={guestName}
           media={!followUpTab && <Monogram name={guestName} className="size-10 rounded-full" />}
-          status={<StatusBadge kind="booking" status={booking.status} data-testid="booking-detail-status" />}
+          status={<BookingAttendanceBadge booking={booking} testId="booking-detail-status" />}
           description={showMessages || activeTab === 'guest' ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
           secondary={menu}
         />
@@ -277,7 +278,8 @@ export function BookingDetailPage() {
               <div ref={arrivalRef} tabIndex={focusArrival ? -1 : undefined} data-testid="booking-arrival-actions"
                 className="grid min-w-0 items-start gap-4 pt-5 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
                 <div className="min-w-0 space-y-4">
-                  {identification && <InfoCard
+                  {noShow && <p className="text-sm">{t('checkin.wizard.notExpected.NoShow.text')}</p>}
+                  {!noShow && identification && <InfoCard
                     icon={Smartphone}
                     tone="info"
                     title={t(arrivalActionsReady ? 'checkInFollowUp.arrivalActions' : 'booking.detailPage.checkInOnline')}
@@ -322,7 +324,7 @@ export function BookingDetailPage() {
                   {booking.status === 'Confirmed' && flow?.arrivalMode === 'Automatic' && (
                     <div className="space-y-1 border-b pb-3 text-sm">
                       <h2 className="font-semibold">{t('stayUx.autoArrival', { day: day(booking.checkInDate) })}</h2>
-                      {flags.bookingFlowAgreedTimes && booking.agreedCheckInTime && (
+                      {booking.agreedCheckInTime && (
                         <p className="font-medium text-info-foreground">{t('booking.agreedTime', { time: booking.agreedCheckInTime.slice(0, 5) })}</p>
                       )}
                     </div>

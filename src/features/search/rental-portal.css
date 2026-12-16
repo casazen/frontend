@@ -228,6 +228,11 @@
 @media (max-width: 23rem) {
   .sr--compact .hcard__toggle svg { display: none; }
   .sr--compact .hcard__open svg, .sr--compact .sr-filter svg { display: none; }
-  .sr--compact .hcard--row .hcard__foot { display: flex; }
-  .sr--compact .hcard__open { align-self: stretch; }
+  .rental-portal .sr--compact .sr-bar { gap: .5rem; margin-bottom: .5rem; }
+  .sr--compact .sr-head { margin-bottom: .4rem; }
+  .rental-portal .sr--compact .hcard--row { padding-block: .5rem; column-gap: .5rem; }
+  .rental-portal .sr--compact .hcard--row .hcard__body { gap: .125rem; line-height: 1.32; }
+  .sr--compact .hcard__facts { text-wrap: balance; }
+  .sr--compact .hcard--row .hcard__foot { column-gap: .25rem; }
+  .sr--compact .hcard__open { padding-inline: .5rem; white-space: normal; overflow-wrap: anywhere; max-width: 6rem; }
 }

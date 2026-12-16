@@ -306,9 +306,9 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
                   {shown.map((entry) => {
                     const informational = isInformational(entry);
                     return (
-                      <tr key={entry.id} className="grid grid-cols-2 border-b border-border even:bg-muted/30 sm:table-row focus-within:bg-primary/5 last:border-0" data-testid="statement-line" data-type={entry.type} data-informational={informational ? 'true' : undefined}>
+                      <tr key={entry.id} className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-baseline border-b border-border even:bg-muted/30 sm:table-row focus-within:bg-primary/5 last:border-0" data-testid="statement-line" data-type={entry.type} data-informational={informational ? 'true' : undefined}>
                         <td className="whitespace-nowrap py-2 pr-3 align-top">{shortDate(entry.recognitionDate)}</td>
-                        <td className="col-span-2 row-start-2 py-2 pr-3 align-top">
+                        <td className="col-span-full row-start-2 pb-2 pr-3 align-top sm:py-2">
                           <Button type="button" variant="link" className="h-auto min-h-11 whitespace-normal p-0 text-left" onClick={() => setExplained(entry)} data-testid="statement-line-explain">
                             {t(`ownerAccounting.line.type.${entry.type}`)}
                           </Button>
@@ -319,8 +319,11 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
                           </p>
                           <p className="break-words text-foreground/70">{lineSummary(entry, t, money)}</p>
                         </td>
-                        <td className="sr-only whitespace-nowrap py-2 pr-3 text-right align-top tabular-nums sm:not-sr-only">{entry.sharePercent}%</td>
-                        <td className={cn('whitespace-nowrap py-2 text-right align-top tabular-nums', informational && 'text-foreground/70')} data-testid="statement-line-amount">
+                        <td className="py-2 pr-3 text-right align-top tabular-nums" data-testid="statement-line-share">
+                          <span className="mr-1 text-xs text-muted-foreground sm:hidden" aria-hidden="true">{t('ownerAccounting.lines.share')}</span>
+                          {entry.sharePercent}%
+                        </td>
+                        <td className={cn('py-2 text-right align-top tabular-nums [overflow-wrap:anywhere] sm:whitespace-nowrap', informational && 'text-foreground/70')} data-testid="statement-line-amount">
                           {money(shownAmount(entry, entry.amount), entry.statementCurrency)}
                         </td>
                       </tr>
@@ -459,7 +462,7 @@ function lineSummary(entry: OwnerLedgerEntry, t: ReturnType<typeof useTranslatio
   if (entry.type === 'OwnerPayment' || entry.type === 'AgencyPayment' || entry.type === 'Correction' || entry.type === 'Withholding') {
     return entry.description ?? t(`ownerAccounting.line.source.${entry.source}`);
   }
-  return t('ownerAccounting.lines.summary', { share: entry.sharePercent, source: money(shownAmount(entry, entry.sourceAmount), entry.originalCurrency) });
+  return [t('ownerAccounting.line.steps.source'), money(shownAmount(entry, entry.sourceAmount), entry.originalCurrency)].join(' · ');
 }
 
 function PayoutEvidence({ payout, propertyNames }: { payout: OwnerPayout; propertyNames: ReadonlyMap<string, string> }) {
