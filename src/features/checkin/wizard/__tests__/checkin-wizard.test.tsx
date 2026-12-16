@@ -692,7 +692,7 @@ describe('CheckInWizardPage', () => {
       expect(screen.getByText(/Imposta di soggiorno salvata: .*4,00/)).toBeInTheDocument();
       expect(screen.getByText(/Octorate invia la comunicazione alla Questura quando registri l'arrivo/)).toBeInTheDocument();
       expect(within(done).getByTestId('checkin-wizard-done-correction')).toHaveTextContent('potrebbero richiedere una correzione');
-      expect(within(done).getByTestId('checkin-wizard-register-arrival')).toBeInTheDocument();
+      expect(within(done).queryByTestId('checkin-wizard-register-arrival')).not.toBeInTheDocument();
     });
 
     it('sendStep_SenderIsNotTheChannelManager_SaysNothingGoesToOctorateAndThePoliceIsYours', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {

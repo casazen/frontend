@@ -36,6 +36,9 @@ describe('Property changes on Base', () => {
   it.each([['Starter', 4, 24], ['Agency', 14, 56]] as const)('confirms the new %s base cost before charging', async (planTier, unitPriceMonthly, total) => {
     show({ ...subscription, planTier });
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '4' } });
+    expect(screen.getByText(/Differenza mensile/)).toHaveTextContent(String(unitPriceMonthly));
+    expect(screen.getByText(/Stima ·/)).toHaveTextContent(String(total));
+    expect(ApiClient.post).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /Aggiorna immobili/ }));
     expect(ApiClient.post).not.toHaveBeenCalled();
     const dialog = await screen.findByRole('dialog');

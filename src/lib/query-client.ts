@@ -4,7 +4,8 @@ import { isTransientRequestError } from '@/lib/api-errors';
 /** Retries after the first failure for queries: 2 (so at most 3 attempts). */
 export const MAX_QUERY_RETRIES = 2;
 
-export const INTERNAL_ACTIVITIES_KEY = 'internal-activities';
+import { refreshWork } from '@/lib/work-queries';
+export { INTERNAL_ACTIVITIES_KEY } from '@/lib/work-queries';
 
 /**
  * React Query `retry` predicate: retries only transient failures (network errors, timeouts,
@@ -22,7 +23,7 @@ export const queryClient: QueryClient = new QueryClient({
     // successful write, instead of each of the hundred mutations of the app naming them. Only the screens that show them (an
     // active query) ask the server; the others are marked stale and read on their next visit.
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [INTERNAL_ACTIVITIES_KEY] });
+      refreshWork(queryClient, 'write');
     },
   }),
   defaultOptions: {

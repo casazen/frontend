@@ -157,7 +157,7 @@ Se la comunicazione era già stata inviata (la schermata dice «La comunicazione
 > **Suggerimento:** con «Salva ed esci» puoi interrompere e riprendere dopo, ma per salvare servono i dati completi degli ospiti e il documento dell'ospite singolo o del capofamiglia.
 
 ### Segnare che l'ospite non è arrivato
-**Ti serve:** il permesso di modificare «Prenotazioni e calendario». Si può fare **dal giorno di arrivo**, **solo finché la prenotazione è «Confermata»** (cioè prima che l'arrivo sia registrato) e **solo se la comunicazione ad Alloggiati Web non risulta già inviata**. Con le impostazioni iniziali CasaZen registra l'arrivo da sola alla fine del giorno di arrivo: segnalo il giorno stesso.
+**Ti serve:** il permesso di modificare «Prenotazioni e calendario». Si può fare **dal giorno di arrivo**, **solo finché la prenotazione è «Confermata»** (cioè prima che l'arrivo sia registrato) e **solo se la comunicazione ad Alloggiati Web non risulta già inviata**. Se hai attivato gli orari concordati, segnala il mancato arrivo prima che CasaZen registri automaticamente l’arrivo.
 1. Apri il check-in guidato della prenotazione.
 2. Premi «L'ospite non è arrivato» e leggi «Cosa succede»: il soggiorno è segnato come «ospite non arrivato» e non c'è nessuna comunicazione alla Questura da fare (per un immobile in Svizzera: gli ospiti non vanno notificati alla polizia del cantone).
 3. Premi «Segna come non arrivato».

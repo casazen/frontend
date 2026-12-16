@@ -38,6 +38,8 @@ export interface HostExtraOrder {
   amount: number;
   currency: string;
   status: HostExtraStatus;
+  agreedCalendar?: 'None' | 'EarlyCheckIn' | 'LateCheckOut' | null;
+  agreedTime?: string | null;
 }
 
 export function useGuestHostExtras(path: string, language: Language, enabled: boolean, trackOrders = false) {

@@ -72,7 +72,7 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
   });
   const lastFocusedOrder = useRef('');
   useEffect(() => {
-    if (scope.role !== 'supplier' || !query.data) return;
+    if (scope.role === 'admin' || !query.data) return;
     const anchor = window.location.hash.slice(1);
     if (!anchor.startsWith('guest-order-') || lastFocusedOrder.current === anchor) return;
     const order = document.getElementById(anchor);

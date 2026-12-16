@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { orderAlerts, upsertAlert } from '@/features/notifications/alert-model';
 import { useNotificationsRealtime } from '@/features/notifications/use-notifications-realtime';
-import { INTERNAL_ACTIVITIES_KEY } from '@/lib/query-client';
+import { refreshWork } from '@/lib/work-queries';
 import { PENDING_ALERTS_KEY, useDismissAlert, usePendingAlerts, useRemindAlert } from '@/queries/use-alerts';
 import type { PendingAlert } from '@/types/alert';
 
@@ -32,7 +32,7 @@ export function useAlertSignalr({ userId, getAccessToken }: Options) {
     onAlert: (alert) => {
       queryClient.setQueryData<PendingAlert[]>(PENDING_ALERTS_KEY, (alerts) => upsertAlert(alerts ?? [], alert));
       void queryClient.invalidateQueries({ queryKey: PENDING_ALERTS_KEY });
-      if (alert.alertType === 'BookingNeedsReview') void queryClient.invalidateQueries({ queryKey: [INTERNAL_ACTIVITIES_KEY] });
+      refreshWork(queryClient, 'alert');
     },
   });
   const pending = usePendingAlerts({ pollWhileDisconnected: channel !== 'connected' });

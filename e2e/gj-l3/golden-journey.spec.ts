@@ -92,6 +92,16 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
     await step('Host onboards, creates the property and completes the activation wizard (publication)', async () => {
       await loginAs(host, stack, emails.host);
       await completeHostOnboarding(host);
+      // This journey deliberately verifies manual registration via the booking menu.
+      await host.goto('/app/short-rent/bookings/flow');
+      const arrivalMode = host.getByTestId('booking-flow-switch-arrival');
+      await expect(arrivalMode).toBeVisible({ timeout: 20_000 });
+      if (await arrivalMode.isChecked()) {
+        await arrivalMode.click();
+        const saved = host.waitForResponse((response) => response.url().endsWith('/settings/booking-flow') && response.request().method() === 'PUT');
+        await host.getByTestId('booking-flow-save').click();
+        expect((await saved).ok()).toBe(true);
+      }
       hostApi = oracleFor(request, stack, await accessToken(host));
       ids.propertyId = await createProperty(host, propertySlug);
       await activateProperty(host, ids.propertyId);
@@ -192,7 +202,7 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
     await step('Host registers the arrival (booking CheckedIn)', async () => {
       await host.goto(`/app/short-rent/bookings/${ids.bookingId}`);
       const registerArrival = host.getByTestId('open-register-arrival');
-      await host.getByTestId('booking-guidance-trigger').click();
+      await host.getByTestId('page-header-more').click();
       await registerArrival.click();
       await host.getByRole('dialog').getByTestId('register-arrival-submit').click();
       await expect

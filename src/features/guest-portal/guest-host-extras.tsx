@@ -80,7 +80,7 @@ export function GuestHostExtras({ path, language, children }: {
       {content.data?.orders.length ? <h2 className="stay-stack-title">{labels[9]}</h2> : null}
       {content.data?.orders.map((order) => (
         <article className="stay-card stay-content" key={order.id}>
-          <h3>{order.name}</h3>
+          <h3>{order.name}{order.agreedTime && (order.status === 'Paid' || order.status === 'Fulfilled') && <> · <time dateTime={order.agreedTime}>{order.agreedTime}</time></>}</h3>
           <p>{formatExtraPrice(language, order.amount, order.currency)} · {hostExtraStatus(language, order.status)}</p>
           {canPayExtraOrder(order.status) && activePayment?.id !== order.id && <button type="button" className="stay-action-primary" disabled={pay.isPending}
             onClick={() => pay.mutate(order.id)}>{order.status === 'AwaitingAuthorization' ? labels[3] : labels[6]}</button>}

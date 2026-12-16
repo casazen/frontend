@@ -9,7 +9,7 @@ export const TILE_PRESS_FEEDBACK = 'motion-safe:active:scale-[0.985]';
  * Give the card `focus-visible:outline-2 focus-visible:outline-ring`.
  */
 export const CARD_LIFT =
-  'transition-[box-shadow,scale,background-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] [@media(hover:hover)]:hover:shadow-[var(--cz-shadow-hover)] motion-safe:active:scale-[0.99]';
+  'cz-lift transition-[box-shadow,scale,background-color,transform,border-color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] [@media(hover:hover)]:hover:shadow-[var(--cz-shadow-hover)] motion-safe:active:scale-[0.99]';
 
 export function entranceMotionAllowed(win: Window | undefined = typeof window === 'undefined' ? undefined : window): boolean {
   if (!win) return false;

@@ -14,9 +14,7 @@ import { useSendCheckInLink } from '@/queries/use-checkin';
 import { useProperties } from '@/queries/use-properties';
 import type { BookingListItem, Property } from '@/types';
 import { useBookingsList, type BookingRowHandlers } from './bookings-list';
-import { BookingsOverview } from './components/bookings-overview';
 import { CancelBookingDialog } from './components/cancel-booking-dialog';
-import { CheckInDialog } from './components/check-in-dialog';
 import { DeclineBookingDialog } from './components/decline-booking-dialog';
 import { BOOKINGS_PAGE_SIZE, BOOKINGS_PATH, bookingFilterParams, bookingListParams, currentBookingsSearch } from './lib/booking-list-query';
 
@@ -25,7 +23,7 @@ const CALENDAR_PATH = `${BOOKINGS_PATH}/calendar`;
 
 /**
  * The bookings of the host (SR-04): the unified list in `server` mode, with the chips, the filters, the views, the order and the
- * actions of a row (accept, register the arrival or the departure, send the check-in link, decline, cancel). The server does the
+ * actions of a row (accept, send the check-in link, decline, cancel). The server does the
  * searching, filtering, ordering and paging, so the state and the search reach every booking and not only the ten of a page. All
  * of it is in the address (`?chip=toConfirm&q=rossi&f_channel=Airbnb&page=2`): Back, a refresh and the way back from a booking
  * give the list as it was left.
@@ -39,14 +37,12 @@ function BookingsListPage() {
   const properties = useProperties({ mode: 'short' });
   const { mutate: acceptBooking } = useApproveBookingRequest();
   const { mutate: sendCheckInLink } = useSendCheckInLink();
-  const [arriving, setArriving] = useState<BookingListItem | null>(null);
   const [declining, setDeclining] = useState<BookingListItem | null>(null);
   const [cancelling, setCancelling] = useState<BookingListItem | null>(null);
 
   const handlers = useMemo<BookingRowHandlers>(
     () => ({
       accept: (booking) => acceptBooking(booking.id),
-      arrival: setArriving,
       decline: setDeclining,
       cancel: setCancelling,
       sendLink: (booking) => sendCheckInLink(booking.id),
@@ -55,7 +51,7 @@ function BookingsListPage() {
   );
 
   const list = useBookingsList({ canWrite, properties: Array.isArray(properties.data) ? properties.data : NO_PROPERTIES, handlers });
-  const { state, setChip } = useListState(list);
+  const { state } = useListState(list);
   const ready = !properties.isLoading;
   const rows = useBookingList(bookingListParams(state), { enabled: ready });
   const counts = useBookingCounts(bookingFilterParams(state), { enabled: ready });
@@ -82,35 +78,25 @@ function BookingsListPage() {
             <EmptyState icon={emptyIcon ?? CalendarDays} {...empty} />
           </div>
         ) : (
-          <>
-            <BookingsOverview counts={counts.data} chip={state.chip} onChip={setChip} />
-            <ListView
-              list={list}
-              mode="server"
-              rows={rows.data?.items ?? []}
-              totalCount={rows.data?.totalCount}
-              pageSize={BOOKINGS_PAGE_SIZE}
-              chipCounts={{ toConfirm: counts.data?.toConfirm }}
-              isLoading={!ready || rows.isLoading}
-              isRefreshing={rows.isPlaceholderData}
-              isError={rows.isError && !rows.isLoading}
-              error={rows.error}
-              errorTitle={t('booking.list.loadError')}
-              onRetry={() => void rows.refetch()}
-              viewsScope={viewsScope}
-              testId="bookings-list"
-            />
-          </>
+          <ListView
+            list={list}
+            mode="server"
+            rows={rows.data?.items ?? []}
+            totalCount={rows.data?.totalCount}
+            pageSize={BOOKINGS_PAGE_SIZE}
+            chipCounts={counts.data && !counts.isPlaceholderData ? { ...counts.data } : undefined}
+            isLoading={!ready || rows.isLoading}
+            isRefreshing={rows.isPlaceholderData}
+            isError={rows.isError && !rows.isLoading}
+            error={rows.error}
+            errorTitle={t('booking.list.loadError')}
+            onRetry={() => void rows.refetch()}
+            viewsScope={viewsScope}
+            testId="bookings-list"
+          />
         )}
       </div>
 
-      <CheckInDialog
-        booking={arriving}
-        open={arriving !== null}
-        onOpenChange={(open) => {
-          if (!open) setArriving(null);
-        }}
-      />
       <DeclineBookingDialog
         booking={declining}
         open={declining !== null}

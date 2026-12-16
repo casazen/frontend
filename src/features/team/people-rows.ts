@@ -94,6 +94,9 @@ export function usePeopleRows({ fresh = false }: { fresh?: boolean } = {}) {
 
   return {
     rows,
+    seats: members.data?.seats,
+    isRefreshing: members.isFetching || invitations.isFetching,
+    readyForShortcut: members.isSuccess && invitations.isSuccess,
     isLoading: members.isLoading || invitations.isLoading,
     isError: !loadedMembers && (members.isError || members.data !== undefined),
     error: members.error,

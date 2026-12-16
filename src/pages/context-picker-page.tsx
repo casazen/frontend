@@ -46,18 +46,18 @@ export function ContextPickerPage() {
           <CardTitle>{t('shared.contextPicker.title')}</CardTitle>
           <CardDescription>{t('shared.contextPicker.description')}</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
+        <CardContent className="grid divide-y">
           {areas.map((area) => (
             <Button
               key={area.key}
               variant="outline"
               data-testid={`context-option-${area.key}`}
-              className="relative h-auto w-full flex-col items-start justify-start gap-3 whitespace-normal rounded-xl p-4 text-left"
+              className="relative h-auto w-full items-center justify-start gap-4 whitespace-normal rounded-none border-0 bg-transparent px-2 py-4 pr-10 text-left shadow-none"
               onClick={() => setActiveContext(area.key)}
             >
               <span
                 data-area={area.accent}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-foreground"
               >
                 <NavIcon name={area.icon} className="h-5 w-5" />
               </span>

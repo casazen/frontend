@@ -40,7 +40,7 @@ export function StatTile({ label, value, tone = 'neutral', icon, delta, href, st
         to={href}
         state={state}
         className={cn(
-          'group/tile block min-w-0 rounded-md py-3 outline-hidden ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+          'cz-stat-link group/tile block min-w-0 rounded-md py-3 outline-hidden ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
           className,
         )}
       >

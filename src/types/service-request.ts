@@ -17,6 +17,7 @@ type ServiceRequestRentalContext = 'ShortRent' | 'LongRent';
 export type ServiceRequestContextKey = 'short-rent' | 'long-rent';
 
 export interface ServiceRequest {
+  createdByCleaningRoutine?: boolean | null;
   requiresPrepayment?: boolean;
   id: string;
   orgId: string;

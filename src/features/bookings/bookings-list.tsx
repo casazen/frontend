@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
-import { CalendarDays, Check, Clock, DoorClosed, DoorOpen, Send, Users, X, XCircle } from 'lucide-react';
+import { CalendarDays, Check, Clock, Send, Users, X, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
-import { Monogram } from '@/components/shared/monogram';
+import { Link } from 'react-router-dom';
 import { StatusBadge } from '@/components/shared/status/status-badge';
-import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { cn, formatCurrency } from '@/lib/utils';
@@ -16,11 +15,9 @@ import { bookingCanCancel } from './lib/booking-change';
 import { bookingNights, stayDateOf } from './lib/booking-price';
 import { BOOKINGS_PATH, CHECK_IN_CHOICES, DEFAULT_BOOKING_CHIP } from './lib/booking-list-query';
 import { bookingChannelName, bookingChannelText, bookingSourceName, CHANNEL_ICONS, channelOf, needsOtaReview } from './lib/ota-stay';
-import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
 
 export interface BookingRowHandlers {
   accept: (booking: BookingListItem) => void;
-  arrival: (booking: BookingListItem) => void;
   decline: (booking: BookingListItem) => void;
   cancel: (booking: BookingListItem) => void;
   sendLink: (booking: BookingListItem) => void;
@@ -39,14 +36,6 @@ const bookingPath = (booking: BookingListItem) => `${BOOKINGS_PATH}/${booking.id
 const isAwaitingHost = (booking: BookingListItem) => booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval';
 const canAccept = (booking: BookingListItem) => isAwaitingHost(booking) || (booking.status === 'Pending' && booking.source === 'Manual');
 
-// The colour of the day of arrival says where the stay is: in the house now, still to come, or behind.
-const dayTone = (booking: BookingListItem) =>
-  booking.status === 'CheckedIn'
-    ? 'bg-success-soft text-success-foreground'
-    : booking.status === 'CheckedOut' || booking.status === 'Cancelled'
-      ? 'bg-muted text-foreground/70'
-      : 'bg-info-soft text-info-foreground';
-
 const PAYMENT_TEXT: Record<BookingListItem['paymentState'], string> = {
   Paid: 'text-success-foreground',
   Partial: 'text-warning-foreground',
@@ -63,24 +52,28 @@ const PAYMENT_TEXT: Record<BookingListItem['paymentState'], string> = {
  * column: the rows do not carry it, and it is not made up (the filter on it exists, the API narrows by it).
  *
  * The chips are the views of the API: their ids travel in the address (`?chip=toConfirm`) and in the request (`view=toConfirm`).
- * The one that waits for an answer carries its number (`counts`).
  */
 export function useBookingsList({ canWrite, properties, handlers }: BookingsListOptions) {
   const { t, i18n } = useTranslation();
 
   return useMemo(() => {
     const language = i18n.language;
-    const photosOf = (booking: BookingListItem) => properties.find((property) => property.id === booking.propertyId)?.photoUrls;
-    const propertyOf = (booking: BookingListItem) =>
-      booking.propertyName ? <PropertyNameWithThumb name={booking.propertyName} photoUrls={photosOf(booking)} className="max-w-full" /> : null;
+    const propertyOf = (booking: BookingListItem) => booking.propertyName || null;
     const thisYear = todayInRome().slice(0, 4);
     const day = (value: string) => {
       const stay = stayDateOf(value);
       return formatStayDate(stay, language, stay.startsWith(thisYear) ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
     };
-    const monthOf = (value: string) => formatStayDate(stayDateOf(value), language, { month: 'short' }).replace('.', '');
-    const dayOf = (value: string) => formatStayDate(stayDateOf(value), language, { day: 'numeric' });
-    const range = (booking: BookingListItem) => `${day(booking.checkInDate)} → ${day(booking.checkOutDate)}`;
+    const range = (booking: BookingListItem) => (
+      <Link to={bookingPath(booking)} data-testid="booking-dates-link"
+        title={t('booking.openForGuest', { name: guestName(booking) || t('compliance.checkout.guestFallback') })}
+        className="inline-flex min-h-11 flex-wrap items-center gap-x-1.5 font-semibold tabular-nums text-info-foreground underline underline-offset-4 focus-visible:outline-2">
+        <span className="sr-only">{t('booking.openForGuest', { name: guestName(booking) || t('compliance.checkout.guestFallback') })} </span>
+        <time dateTime={stayDateOf(booking.checkInDate)}>{day(booking.checkInDate)}</time>
+        <span className="text-muted-foreground">→</span>
+        <time dateTime={stayDateOf(booking.checkOutDate)}>{day(booking.checkOutDate)}</time>
+      </Link>
+    );
     const nights = (booking: BookingListItem) => t('booking.list.nights', { count: bookingNights(booking) });
     const respondText = (booking: BookingListItem) =>
       booking.respondBy ? t('booking.list.respondBy', { date: formatRomeDateTime(booking.respondBy, language) }) : t('booking.requests.state.AwaitingHostApproval');
@@ -128,13 +121,6 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
       if (canAccept(booking)) {
         return { id: 'accept', label: t('booking.list.actions.accept'), icon: Check, variant: 'default', onSelect: () => handlers.accept(booking) };
       }
-      const today = todayInRome();
-      if (canRegisterArrival(booking, today)) {
-        return { id: 'arrival', label: t('booking.arrival.action'), icon: DoorOpen, testId: 'booking-row-register-arrival', onSelect: () => handlers.arrival(booking) };
-      }
-      if (canOpenCheckOut(booking, today) && stayDateOf(booking.checkOutDate) <= today) {
-        return { id: 'departure', label: t('booking.list.actions.departure'), icon: DoorClosed, href: `${bookingPath(booking)}/checkout`, testId: 'booking-row-checkout' };
-      }
       return null;
     };
 
@@ -155,7 +141,6 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
           sort: guestName,
           render: (booking, cell) => (
             <div className="flex min-w-0 items-center gap-3">
-              <Monogram name={guestName(booking) || t('compliance.checkout.guestFallback')} className="size-10 rounded-full text-xs" />
               <div className="min-w-0">
                 {cell.open(<span className="font-semibold">{guestName(booking) || t('compliance.checkout.guestFallback')}</span>)}
                 <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
@@ -173,15 +158,9 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
           default: true,
           sort: (booking) => stayDateOf(booking.checkInDate),
           render: (booking) => (
-            <div className="flex min-w-0 items-center gap-3">
-              <span aria-hidden="true" className={cn('flex w-11 shrink-0 flex-col items-center rounded-lg py-1 leading-none', dayTone(booking))}>
-                <span className="text-[0.625rem] font-semibold uppercase tracking-wide">{monthOf(booking.checkInDate)}</span>
-                <span className="mt-0.5 text-lg font-bold tabular-nums">{dayOf(booking.checkInDate)}</span>
-              </span>
-              <div className="min-w-0">
-                <span className="whitespace-nowrap">{range(booking)}</span>
-                <span className="block text-sm text-foreground/70">{nights(booking)}</span>
-              </div>
+            <div className="min-w-0">
+              {range(booking)}
+              <span className="ml-2 text-sm text-foreground/70">{nights(booking)}</span>
             </div>
           ),
           csv: (booking) => `${stayDateOf(booking.checkInDate)} → ${stayDateOf(booking.checkOutDate)}`,
@@ -238,12 +217,12 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
 
       search: { label: t('booking.list.searchLabel'), placeholder: t('booking.list.searchPlaceholder') },
       chips: [
-        { id: 'all', label: t('booking.list.chips.all') },
-        { id: 'toConfirm', label: t('booking.list.chips.toConfirm'), urgent: true, hint: t('booking.list.chips.toConfirmHint') },
-        { id: 'upcoming', label: t('booking.list.chips.upcoming') },
-        { id: 'inProgress', label: t('booking.list.chips.inProgress') },
-        { id: 'completed', label: t('booking.list.chips.completed') },
-        { id: 'cancelled', label: t('booking.list.chips.cancelled') },
+        { id: 'all', counted: 'always', label: t('booking.list.chips.all') },
+        { id: 'toConfirm', counted: 'always', label: t('booking.list.chips.toConfirm'), urgent: true, hint: t('booking.list.chips.toConfirmHint') },
+        { id: 'upcoming', counted: 'always', label: t('booking.list.chips.upcoming') },
+        { id: 'inProgress', counted: 'always', label: t('booking.list.chips.inProgress') },
+        { id: 'completed', counted: 'always', label: t('booking.list.chips.completed') },
+        { id: 'cancelled', counted: 'always', label: t('booking.list.chips.cancelled') },
       ],
       defaultChip: DEFAULT_BOOKING_CHIP,
       filters: [
@@ -300,12 +279,11 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
       bulk: ['export'],
 
       card: (booking) => ({
-        lead: <Monogram name={guestName(booking) || t('compliance.checkout.guestFallback')} className="size-10 rounded-full" />,
         title: guestName(booking) || t('compliance.checkout.guestFallback'),
         sub: propertyOf(booking),
         status: <StatusBadge kind="booking" status={booking.status} />,
         meta: [
-          { icon: CalendarDays, text: `${range(booking)} · ${nights(booking)}`, label: t('booking.list.columns.dates') },
+          { icon: CalendarDays, text: <>{range(booking)} · {nights(booking)}</>, label: t('booking.list.columns.dates') },
           { icon: Users, text: String(booking.numberOfGuests), label: t('booking.list.columns.guests') },
           { text: formatCurrency(booking.totalPrice, booking.currency), label: t('booking.list.columns.total') },
           ...(isAwaitingHost(booking) ? [{ icon: Clock, text: respondText(booking) }] : []),

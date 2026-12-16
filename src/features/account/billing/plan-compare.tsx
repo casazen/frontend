@@ -10,6 +10,7 @@ import type { BillingPlan, BillingSubscription, PlanTier } from '@/types';
 import {
   arePricesPending,
   formatPlanPrice,
+  monthlyBaseDifference,
   pickPlanAction,
   planPrice,
   propertiesOverAllowance,
@@ -24,6 +25,7 @@ const WRAPPING_BUTTON = 'h-auto min-h-11 w-full whitespace-normal py-2 text-cent
 
 interface PlanRowProps {
   plan: BillingPlan;
+  current: BillingPlan | undefined;
   action: PlanAction;
   properties: number | undefined;
   /** Tells why a plan cannot be bought, unless the page has already said that no plan can. */
@@ -32,9 +34,10 @@ interface PlanRowProps {
   onChoose: () => void;
 }
 
-function PlanRow({ plan, action, properties, showUnavailableHint, portal, onChoose }: PlanRowProps) {
+function PlanRow({ plan, current, action, properties, showUnavailableHint, portal, onChoose }: PlanRowProps) {
   const { t, i18n } = useTranslation();
   const price = planPrice(plan);
+  const delta = monthlyBaseDifference(current, plan, properties);
   const over = action === 'current' ? null : propertiesOverAllowance(plan, properties);
 
   const priceText =
@@ -48,7 +51,7 @@ function PlanRow({ plan, action, properties, showUnavailableHint, portal, onChoo
     <li
       data-testid={`plan-card-${plan.tier}`}
       aria-current={action === 'current' ? 'true' : undefined}
-      className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border bg-card p-4 aria-current:border-primary aria-current:bg-primary-soft"
+      className="grid min-w-0 gap-3 border-b py-4 sm:grid-cols-[1fr_auto] sm:items-center"
     >
       <div className="min-w-0 space-y-1.5">
         <h3 className="flex flex-wrap items-center gap-x-2 break-words font-semibold">
@@ -68,7 +71,12 @@ function PlanRow({ plan, action, properties, showUnavailableHint, portal, onChoo
             ? t('accountBilling.compare.propertiesUnlimited')
             : t('accountBilling.compare.properties', { count: plan.unitAllowance })}
         </p>
+        {delta !== null && action !== 'current' && (
+          <p className="text-sm font-medium tabular-nums">{t('planView.change', { amount: (delta > 0 ? '+' : '') + formatPlanPrice(delta, plan.currency, i18n.language) })}</p>
+        )}
         {plan.features.length > 0 ? (
+          <details>
+            <summary className="cursor-pointer py-3 text-sm">{t('planView.details')}</summary>
           <ul className="list-disc space-y-0.5 pl-5 text-sm">
             {plan.features.map((feature) => (
               <li key={feature} className="break-words">
@@ -76,6 +84,7 @@ function PlanRow({ plan, action, properties, showUnavailableHint, portal, onChoo
               </li>
             ))}
           </ul>
+          </details>
         ) : null}
         {over !== null ? (
           <p className="break-words text-sm font-medium">{t('accountBilling.compare.overLimit', { count: over, allowance: plan.unitAllowance })}</p>
@@ -172,11 +181,12 @@ export function PlanCompare({ detailsRef, plansQuery, subscription, tier, usage,
       );
     }
     return (
-      <ul role="list" data-testid="billing-plans-grid" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <ul role="list" data-testid="billing-plans-grid" className="border-t">
         {plans.map((plan) => (
           <PlanRow
             key={plan.tier}
             plan={plan}
+            current={isLiveSubscription(status) ? plans.find(p => p.tier === tier) : undefined}
             action={pickPlanAction(plan, tier, status)}
             properties={usage.properties?.used}
             showUnavailableHint={!pricesPending}
@@ -212,6 +222,11 @@ export function PlanCompare({ detailsRef, plansQuery, subscription, tier, usage,
         </p>
       ) : null}
 
+      {!!plans?.length && usage.properties && <div className="space-y-1 text-sm">
+        <strong>{t('planView.context')}</strong>
+        <p>{t('planView.properties', { value: usage.properties.used })} {usage.seats && ' · ' + t('planView.seats', { value: usage.seats.used })}</p>
+        <p className="text-muted-foreground">{t('planView.base')}</p>
+      </div>}
       {renderPlans()}
 
       <p className="break-words text-sm text-foreground/70">{t(plans?.some(plan => plan.pricesIncludeVat) ? 'commercial.compareNoteVatIncluded' : 'accountBilling.compare.note')}</p>

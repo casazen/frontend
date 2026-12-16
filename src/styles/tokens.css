@@ -161,16 +161,14 @@ html[data-ui='v2'] {
   --color-primary-soft: var(--ink-100);
   --color-primary-text: var(--ink-700);
 
-  /* Shape. Same names as Tailwind's `rounded-*` (demo values: +2 px on xs and sm, +4 on md, +6 on lg, +8 on xl). 3xl and
-     4xl only keep the scale increasing; nothing uses them today. */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
   --radius-md: var(--cz-radius-control);
   --radius-lg: var(--cz-radius-panel);
   --radius-xl: var(--cz-radius-media);
-  --radius-2xl: 28px;
-  --radius-3xl: 32px;
-  --radius-4xl: 40px;
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
+  --radius-4xl: 20px;
 
   /* Motion: what `transition-*` utilities use when a class gives no duration or easing */
   --default-transition-duration: var(--dur-fast);

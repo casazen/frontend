@@ -87,6 +87,32 @@ describe('DayPanel (E08/F05/US03/T02)', () => {
   });
   afterEach(() => cleanup());
 
+  it('reviews the result of clearing a manual price without applying it', async () => {
+    const selected = day(TODAY, { priceSource: 'DayRule', priceCents: 14000, minNights: 2, hasRule: true });
+    vi.mocked(calendarChangesApi.preview).mockResolvedValue({
+      properties: [{ propertyId: 'p1', samples: [{ date: TODAY, before: selected, after: { ...selected, priceCents: 11750 } }] }],
+    } as Awaited<ReturnType<typeof calendarChangesApi.preview>>);
+    const close = renderPanel({ selection: startSelection('p1', TODAY)!, layer: { ...LAYER!, days: new Map([[TODAY, selected]]) }, rates: { nightlyRate: 100, weekendSurchargePercent: 20 } });
+
+    expect(screen.getByTestId('night-review')).toHaveTextContent(/140.*100.*20%.*120/);
+    await waitFor(() => expect(screen.getByTestId('night-restore')).toHaveTextContent(/117,50.*-22,50/));
+    expect(calendarChangesApi.preview).toHaveBeenCalledWith(expect.objectContaining({ price: { action: 'Clear' } }));
+    fireEvent.click(screen.getByTestId('day-panel-price'));
+    fireEvent.click(screen.getByTestId('day-rule-clear-price'));
+    fireEvent.click(screen.getByRole('button', { name: 'Chiudi' }));
+    expect(close).toHaveBeenCalled();
+    expect(calendarChangesApi.apply).not.toHaveBeenCalled();
+  });
+
+  it('shows the rate and restrictions to a reader with no write requests or controls', () => {
+    const selected = day(TODAY, { priceSource: 'DayRule', closedToArrival: true, hasRule: true });
+    renderPanel({ readOnly: true, selection: startSelection('p1', TODAY)!, layer: { ...LAYER!, days: new Map([[TODAY, selected]]) } }, ['property.read']);
+    expect(screen.getByTestId('night-review')).toHaveTextContent(/120.*Arrivi.*chiusi/);
+    expect(screen.queryByTestId('day-panel-price')).toBeNull();
+    expect(screen.queryByTestId('manual-block-form')).toBeNull();
+    expect(calendarChangesApi.preview).not.toHaveBeenCalled();
+  });
+
   it('DayPanel_Header_SaysTheDatesThePropertyAndTheNights', () => {
     renderPanel();
     expect(screen.getByTestId('day-panel-title')).toHaveTextContent('12-15 settembre · Casa Roma · 4 notti');

@@ -173,10 +173,10 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
     expect(links.slice(1).every((link) => link.classList.contains('border-input'))).toBe(true);
   });
 
-  it('TodoListPage_Count_IsNoCalloutAnyMoreButAScreenReaderStillHearsIt', () => {
+  it('TodoListPage_ShowsTheCountAndAnnouncesChanges', () => {
     renderPage();
 
-    expect(screen.getByTestId('todo-summary')).toHaveClass('sr-only');
+    expect(screen.getByTestId('todo-summary')).not.toHaveClass('sr-only');
     expect(screen.getByTestId('todo-summary')).toHaveAttribute('aria-live', 'polite');
   });
 

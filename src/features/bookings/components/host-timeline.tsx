@@ -28,6 +28,7 @@ import {
 } from '../lib/host-timeline';
 import { CHANNEL_ICONS, channelOf } from '../lib/ota-stay';
 import { siteLogoOf, useAgencyLogo } from '../lib/site-logo';
+import { TimelineActivityRow } from './calendar-activities';
 import { ChannelLogo } from './channel-logo';
 import { DayCellContent } from './day-cell-content';
 import './host-calendar.css';
@@ -243,7 +244,7 @@ export function HostTimeline({ rows, photosByProperty, days, today, focusId, bus
   };
 
   return (
-    <div className="host-timeline" style={style} data-zoom={days.length} data-testid="host-timeline" aria-busy={busy}>
+    <div className="host-timeline" style={style} data-single={rows.length === 1 || undefined} data-zoom={days.length} data-testid="host-timeline" aria-busy={busy}>
       <div className="host-timeline__scroll" role="region" aria-label={t('booking.calendar.timeline.label')}>
         <div className="host-timeline__grid">
           <div className="host-timeline__head" aria-hidden="true">
@@ -278,7 +279,7 @@ export function HostTimeline({ rows, photosByProperty, days, today, focusId, bus
                 data-paused={paused || undefined}
               >
                 <div className="host-timeline__label">
-                  {photosByProperty ? <PropertyThumb photoUrls={photosByProperty.get(property.id)} className="host-timeline__thumb h-8 w-10 rounded-md [&_svg]:size-4" /> : null}
+                  {photosByProperty ? <PropertyThumb hideFallback photoUrls={photosByProperty.get(property.id)} className="host-timeline__thumb h-8 w-10 rounded-md [&_svg]:size-4" /> : null}
                   <div className="host-timeline__label-text">
                     <Link to={propertyPath(property.id)} className="host-timeline__name" title={property.name}>
                       {property.name}
@@ -348,6 +349,7 @@ export function HostTimeline({ rows, photosByProperty, days, today, focusId, bus
                       })}
                     </div>
                   </div>
+                  <TimelineActivityRow days={days} propertyId={property.id} />
                   {bars.length > 0 ? (
                     <ul className="host-timeline__bars">
                       {bars.map((bar) => (

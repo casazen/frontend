@@ -49,14 +49,16 @@ Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, 
 ## Come funziona
 
 ### Che cosa c'è nel Marketplace
-Il **Marketplace** (**Affitti brevi › Marketplace**) ha due schede: «Scopri» e «Attivi». In «Scopri» usa i pulsanti in alto per raggiungere i gruppi disponibili.
+Il **Marketplace** (**Affitti brevi › Marketplace**) ha due schede: «Scopri» e «Attivi». In «Scopri» scegli una categoria nel menu laterale o nella barra sopra l’elenco sul telefono. Premi il nome di un canale, una funzione o un partner per leggere i dettagli. La riga mostra il costo quando è disponibile. L’azione a destra apre direttamente il percorso previsto.
+
+Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepari il testo da inviare al channel manager. Con «Apri sito» controlli i dati da fornire al partner prima di continuare sul suo sito. Al ritorno verifica lo stato in «Attivi».
 - «Strumenti collegati» ti permette di collegare Stripe e verificare lo stato degli incassi con carta.
 - «Canali di vendita» e «Funzioni del channel manager» sono spiegati in [[canali-octorate]].
 - **«Servizi per la casa»**: i fornitori CasaZen della tua zona per pulizie, manutenzione e altri lavori. È la parte di cui parla questa pagina.
 - **«Partner»**: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
 
 ### Come si trovano i fornitori: la zona
-Il Marketplace mostra i fornitori che coprono almeno uno dei tuoi immobili. Se un fornitore serve tutta la Toscana, compare per un immobile a Firenze. Se serve un raggio di 20 km da Milano, compare a Limbiate. Il raggio si misura in linea d’aria dal centro del comune scelto alla posizione dell’immobile o, se manca, al centro del suo comune. La stessa regola vale quando cerchi servizi da aggiungere al portale ospiti. Se a un immobile manca il comune, CasaZen lo dice («Aggiungi il comune per vedere i fornitori della tua zona»): lo scegli dall'elenco ufficiale nella scheda dell'immobile (vedi [[immobili]]). Se nel tuo territorio non c'è ancora nessun fornitore per una categoria, vedi «Ancora nessun fornitore» e, più sotto, i partner esterni.
+Il Marketplace mostra i fornitori che coprono almeno uno dei tuoi immobili. Se un fornitore serve tutta la Toscana, compare per un immobile a Firenze. Se serve un raggio di 20 km da Milano, compare a Limbiate. Il raggio si misura in linea d’aria dal centro del comune scelto alla posizione dell’immobile o, se manca, al centro del suo comune. La stessa regola vale quando cerchi servizi da aggiungere al portale ospiti. Se a un immobile manca il comune, CasaZen lo dice («Aggiungi il comune per vedere i fornitori della tua zona»): lo scegli dall'elenco ufficiale nella scheda dell'immobile (vedi [[immobili]]). Se nel tuo territorio non c'è ancora nessun fornitore per una categoria, vedi «Ancora nessun fornitore» e un rimando alla sezione Partner.
 
 ### Che cosa vedi di un fornitore
 Su ogni scheda trovi il nome, le categorie, il prezzo «da…» (oppure «Su preventivo») e, solo quando è misurato, «Risponde in genere entro…». I segni di fiducia sono:

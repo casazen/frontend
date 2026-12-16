@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
@@ -63,6 +65,9 @@ export function PricingDashboardPage() {
   const { t } = useTranslation();
   const { id: propertyId } = useParams<{ id: string }>();
 
+  const workspace = useContext(WorkspaceContext);
+  const canOpenCalendar = workspace?.hasPermission('short-rent', 'booking.read') ?? false;
+  const canWrite = workspace?.hasPermission('short-rent', 'property.write') ?? false;
   const configQuery = usePricingAdapterConfig(propertyId!);
   const suggestionsQuery = useSeasonalSuggestions(propertyId!);
   const property = useProperty(propertyId!);
@@ -73,7 +78,7 @@ export function PricingDashboardPage() {
   const apply = useApplySeasonalSuggestions(propertyId!);
 
   const config = configQuery.data;
-  const isSaving = saveConfig.isPending || disableConfig.isPending;
+  const isSaving = saveConfig.isPending || disableConfig.isPending || apply.isPending || recalculate.isPending;
 
   function handleToggle(enabled: boolean) {
     if (!config) return;
@@ -101,6 +106,7 @@ export function PricingDashboardPage() {
   ];
 
   const suggestions = suggestionsQuery.data;
+  const stale = Boolean(suggestions?.items.some((item) => item.basePrice !== suggestions.currentBasePrice));
   const hasSuggestions = Boolean(config?.isEnabled && suggestions && suggestions.currentBasePrice > 0 && suggestions.items.length > 0);
 
   return (
@@ -111,7 +117,7 @@ export function PricingDashboardPage() {
           title={title}
           description={propertyName}
           action={
-            config && !configQuery.isError ? (
+            canWrite && config && !configQuery.isError ? (
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
                   <Switch checked={config.isEnabled} disabled={isSaving} onCheckedChange={handleToggle}
@@ -149,13 +155,22 @@ export function PricingDashboardPage() {
               currency={property.data?.currency}
               config={config}
               suggestions={suggestionsQuery}
-              isApplying={apply.isPending}
+              canWrite={canWrite}
               isRecalculating={recalculate.isPending}
-              onApplyAll={() => apply.mutate([])}
               onRecalculate={() => recalculate.mutate()}
             />
-            {hasSuggestions && suggestions ? (
-              <PricingSuggestionsSection key={propertyId} data={suggestions} currency={property.data?.currency} applying={apply.isPending} onApply={(items) => apply.mutate(items)} />
+            {hasSuggestions && suggestions && !suggestionsQuery.isError ? (
+              <PricingSuggestionsSection
+                key={`${propertyId}|${suggestions.computedAt}|${suggestions.currentBasePrice}`}
+                propertyId={propertyId!}
+                data={suggestions}
+                currency={property.data?.currency}
+                canOpenCalendar={canOpenCalendar}
+                blocked={stale || recalculate.isError}
+                onReview={() => void suggestionsQuery.refetch()}
+                busy={isSaving || suggestionsQuery.isFetching}
+                onApply={canWrite ? (items, done) => apply.mutate(items, { onSuccess: done }) : undefined}
+              />
             ) : null}
           </div>
         )}

@@ -58,9 +58,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className={cn("flex flex-col items-center justify-center py-12 text-center", className)}>
-      <div className="rounded-full bg-muted p-6 mb-4">
-        <Icon className="h-12 w-12 text-muted-foreground" />
-      </div>
+      <Icon aria-hidden="true" className="cz-empty-icon mb-3 size-8 text-muted-foreground" strokeWidth={1.5} />
       <Title className="text-lg font-semibold mb-2">{title}</Title>
       <p className="text-sm text-muted-foreground mb-6 max-w-sm">{description}</p>
       {(action || secondaryAction) && (

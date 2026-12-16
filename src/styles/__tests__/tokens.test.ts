@@ -196,7 +196,7 @@ describe('tokens.css: contrast (WCAG 2.1 AA)', () => {
 describe('tokens.css: shape, motion, layers', () => {
   const px = (value: string) => Number.parseFloat(value.replace('px', ''));
 
-  it('Radius_Scale_IsTheDemosAndKeepsIncreasing', () => {
+  it('Radius_Scale_UsesSharedShapesAndKeepsIncreasing', () => {
     const names = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl'];
     const values = names.map((name) => {
       const value = base[`--radius-${name}`];
@@ -204,7 +204,7 @@ describe('tokens.css: shape, motion, layers', () => {
       return alias ? primitives[alias] : value;
     });
     expect(values.every((value) => /^\d+px$/.test(value ?? ''))).toBe(true);
-    expect(values.slice(0, 6)).toEqual(['4px', '6px', '10px', '14px', '20px', '28px']);
+    expect(values.slice(2, 5)).toEqual(['6px', '8px', '10px']);
     const numbers = values.map(px);
     expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
     expect(new Set(numbers).size).toBe(numbers.length);

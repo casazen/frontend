@@ -38,8 +38,10 @@ describe('commercial profile and configuration', () => {
     expect(screen.getAllByTestId(/^signup-profile-/)).toHaveLength(3);
     expect(screen.queryByText('Entrambi')).not.toBeInTheDocument();
     const supplier = screen.getByTestId('signup-profile-supplier');
-    expect(supplier).toHaveTextContent(/Free.*Smart.*6,90.*Business.*12,90.*20 fatture.*Pro.*18,90.*50 fatture/);
-    expect(supplier).not.toHaveTextContent('16,90');
+    const plans = screen.getByTestId('supplier-plans');
+    expect(plans).not.toHaveAttribute('open');
+    expect(plans).toHaveTextContent(/Free.*Smart.*6,90.*Business.*12,90.*20 fatture.*Pro.*18,90.*50 fatture/);
+    expect(plans).not.toHaveTextContent('16,90');
     fireEvent.click(supplier);
     expect(await screen.findByText('Supplier registration')).toBeVisible();
   });
@@ -87,7 +89,7 @@ describe('commercial profile and configuration', () => {
     expect(await screen.findByText(/identificazione ospiti.*NFC/i, { selector: 'li' })).toBeVisible();
     expect(screen.queryByRole('checkbox', { name: /Identificazione ospiti/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Vai al riepilogo' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Continua al pagamento' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rivedi i documenti' }));
     fireEvent.click(screen.getByRole('button', { name: 'Conferma consensi' }));
     expect(UsersApi.postOnboarding).toHaveBeenLastCalledWith(expect.objectContaining({
       commercialSignup: expect.objectContaining({ planTier: 'Starter', addons: ['identification'] }),
@@ -113,7 +115,7 @@ describe('commercial profile and configuration', () => {
     expect(screen.getByRole('checkbox', { name: /Channel manager/ })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: /Channel manager/ })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Vai al riepilogo' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Continua al pagamento' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rivedi i documenti' }));
     fireEvent.click(screen.getByRole('button', { name: 'Conferma consensi' }));
     expect(UsersApi.postOnboarding).toHaveBeenLastCalledWith(expect.objectContaining({
       commercialSignup: expect.objectContaining({ planTier: 'Starter', addons: ['sdi', 'fiscal'] }),
@@ -138,7 +140,7 @@ describe('commercial profile and configuration', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /3,00/ }));
     expect(screen.getByText(/23,00/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Vai al riepilogo' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Continua al pagamento' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rivedi i documenti' }));
     fireEvent.click(screen.getByRole('button', { name: 'Conferma consensi' }));
     expect(UsersApi.postOnboarding).toHaveBeenLastCalledWith(expect.objectContaining({
       commercialSignup: expect.objectContaining({ planTier: 'Pro', addons: ['fiscal', 'channels', 'direct-booking'] }),
@@ -157,7 +159,7 @@ describe('commercial profile and configuration', () => {
     expect(screen.getByRole('checkbox', { name: /^Invio fatture allo SDI/ })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: /^Documenti fiscali/ })).not.toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'Vai al riepilogo' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Continua al pagamento' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rivedi i documenti' }));
     fireEvent.click(screen.getByRole('button', { name: 'Conferma consensi' }));
     expect(UsersApi.postOnboarding).toHaveBeenLastCalledWith(expect.objectContaining({
       commercialSignup: expect.objectContaining({ planTier: 'Pro', addons: [] }),
@@ -256,7 +258,7 @@ describe('commercial profile and configuration', () => {
     expect(screen.getByRole('button', { name: 'Vai al riepilogo' })).toBeEnabled();
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '800' } });
     fireEvent.click(screen.getByRole('button', { name: 'Vai al riepilogo' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Continua all’attivazione' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rivedi i documenti' }));
     fireEvent.click(screen.getByRole('button', { name: 'Conferma consensi' }));
     expect(UsersApi.postOnboarding).toHaveBeenCalledWith(expect.objectContaining({
       commercialSignup: expect.objectContaining({ profile: 'agency', rooms: 1, addons: ['channels'] }),

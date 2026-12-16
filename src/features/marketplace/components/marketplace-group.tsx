@@ -19,17 +19,18 @@ const GROUP_TEST_ID: Record<MarketplaceGroupId, string> = {
 export function MarketplaceGroup({ id, children }: { id: MarketplaceGroupId; children: ReactNode }) {
   const { t } = useTranslation();
 
+  const compact = id !== 'homeServices' && id !== 'subscriptionAddons';
   return (
     <PlainSection id={`catalog-${id}`} tabIndex={-1} className="scroll-mt-4 rounded-lg focus-visible:outline-2 focus-visible:outline-ring" title={t(`marketplace.groups.${id}.title`)} data-testid={GROUP_TEST_ID[id]}>
-      <p className="text-sm text-foreground/70">{t(`marketplace.groups.${id}.description`)}</p>
+      <p className={compact ? 'sr-only' : 'text-sm text-foreground/70'}>{t(`marketplace.groups.${id}.description`)}</p>
       {children}
     </PlainSection>
   );
 }
 
-export function MarketplaceCards({ children }: { children: ReactNode }) {
+export function MarketplaceCards({ children, rows = false }: { children: ReactNode; rows?: boolean }) {
   return (
-    <ul role="list" className="grid list-none gap-3 pt-2 sm:grid-cols-2 xl:grid-cols-3">
+    <ul role="list" className={rows ? 'min-w-0 list-none divide-y divide-border rounded-lg border border-border bg-card' : 'grid list-none gap-3 pt-2 sm:grid-cols-2 xl:grid-cols-3'}>
       {children}
     </ul>
   );

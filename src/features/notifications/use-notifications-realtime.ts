@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { refreshWork } from '@/lib/work-queries';
 import { COMPLIANCE_KEY } from '@/features/compliance/use-compliance';
 import { ORG_DOMAIN_QUERY_KEY } from '@/features/settings/domain/use-org-domain';
 import { INTERNAL_ACTIVITIES_KEY } from '@/lib/query-client';
@@ -266,7 +267,9 @@ function refreshAssistOutcome(queryClient: QueryClient): void {
  * of the org (`refreshOrgDomain`).
  */
 export function applyNotificationsChange(queryClient: QueryClient, change: NotificationsChange): void {
+  void queryClient.cancelQueries({ queryKey: UNREAD_COUNT_KEY });
   queryClient.setQueryData(UNREAD_COUNT_KEY, change.unreadCount);
+  if (change.type !== null) refreshWork(queryClient, 'notification');
   void queryClient.invalidateQueries({ queryKey: [NOTIFICATIONS_QUERY], predicate: (query) => query.queryKey[1] !== UNREAD_COUNT_KEY[1] });
   void queryClient.invalidateQueries({ queryKey: [HOST_THREADS_QUERY] });
   void queryClient.invalidateQueries({ queryKey: [UNREAD_MESSAGES_QUERY] });
@@ -302,7 +305,7 @@ export function applyNotificationsChange(queryClient: QueryClient, change: Notif
 }
 
 export function refreshAfterGap(queryClient: QueryClient): void {
-  void queryClient.invalidateQueries({ queryKey: [NOTIFICATIONS_QUERY] });
+  refreshWork(queryClient, 'reconnect');
   void queryClient.invalidateQueries({ queryKey: [HOST_THREADS_QUERY] });
   void queryClient.invalidateQueries({ queryKey: [UNREAD_MESSAGES_QUERY] });
   void queryClient.invalidateQueries({ queryKey: [BOOKING_THREAD_QUERY] });

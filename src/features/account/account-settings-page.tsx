@@ -89,6 +89,7 @@ function AccountSettingsOverview() {
       {selected === 'payments' && focus === 'payments' ? <PaymentsFocus payments={payments} /> : null}
 
       {selected === 'company' && <PlainSection id={settingsSectionId('company')} className="scroll-mt-4" title={t('nav.organization')} data-testid="account-settings-organization">
+          <p className="text-sm font-medium">{t('teamView.companyNote')}</p>
           <p className="text-sm text-foreground/70">{t('orgSettings.formDescription')}</p>
           <OrganizationSettings showSiteAppearanceLink={canOpen(SITE_APPEARANCE_PATH) && reachableEntry([SITE_APPEARANCE_PATH], reach) !== undefined} />
         </PlainSection>}

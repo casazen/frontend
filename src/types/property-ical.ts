@@ -46,6 +46,7 @@ export interface CalendarOverviewFeed {
   lastErrorCode?: string | null;
   lastError?: string | null;
   syncing: boolean;
+  deprecated?: boolean;
 }
 
 interface CalendarOverviewProperty {

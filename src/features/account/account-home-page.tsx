@@ -1,3 +1,4 @@
+import { manageInvitesPath } from '../team/team-paths';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +13,8 @@ import type { AppContextKey } from '@/config/route-manifest';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemMessage } from '@/lib/api-errors';
 import { getNavLabel } from '@/lib/nav-labels';
+import { useCurrentUser } from '@/queries/use-users';
+import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { useOpenBillingPortal } from '@/queries/use-billing';
 import { useOrgMembers, useOrgOverview } from '@/queries/use-org-team';
 import type { OrgActivityEntry, OrgOverview } from '@/types/org-team.types';
@@ -85,7 +88,7 @@ function AttentionRow({ item, href }: { item: HomeItem; href: string | undefined
   );
 
   return (
-    <li className="rounded-lg border bg-card">
+    <li className="min-w-0">
       {href !== undefined ? (
         <Link
           to={href}
@@ -146,7 +149,8 @@ function RecentActivity({ entries, reach }: { entries: OrgActivityEntry[]; reach
 function HomeBody({ overview }: { overview: OrgOverview }) {
   const { t } = useTranslation();
   const { contexts, hasPermission, getDefaultRoute } = useWorkspace();
-  const portal = useOpenBillingPortal();
+  const canEditOrganization = isOrgBillingAdmin(contexts) && hasPermission('account', 'org.settings.manage');
+  const portal = useOpenBillingPortal('/app/account/billing');
   const reach: Reach = { contexts, hasPermission };
 
   const resolved: { item: HomeItem; action: CalmAction | null }[] = buildHomeItems(overview).map((item) => {
@@ -155,7 +159,7 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
       item.kind === 'billing'
         ? { label: t('account.home.items.billing.action'), onClick: () => portal.mutate(), loading: portal.isPending }
         : entry
-          ? { label: t('account.home.open', { name: getNavLabel(entry, t) }), href: entry.path }
+          ? { label: item.kind === 'invitations' ? t('teamView.manage') : t('account.home.open', { name: getNavLabel(entry, t) }), href: item.kind === 'invitations' ? manageInvitesPath(item.count) : entry.path + (entry.path === ACCOUNT_PROPERTIES_PATH ? '?chip=todo' : '') }
           : null;
     return { item, action };
   });
@@ -184,7 +188,7 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
 
       {later.length > 0 ? (
         <PlainSection title={t('account.home.attention')} count={later.length}>
-          <ul role="list" className="grid gap-2 sm:grid-cols-2">
+          <ul role="list" className="divide-y border-y">
             {later.map(({ item, action }) => (
               <AttentionRow key={item.kind} item={item} href={action?.href} />
             ))}
@@ -192,13 +196,22 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
         </PlainSection>
       ) : null}
 
+      <nav className="grid divide-y border-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+        {canEditOrganization && <Link className="relative p-3 pr-8 hover:bg-muted" to="/app/account/settings?section=company">
+          <ChevronRight aria-hidden="true" className="absolute right-2 top-4 size-4" /><strong>{t('nav.organization')}</strong><span className="block text-sm text-muted-foreground">{t('teamView.company')}</span>
+        </Link>}
+        <Link className="relative p-3 pr-8 hover:bg-muted" to={ACCOUNT_PROFILE_PATH}>
+          <ChevronRight aria-hidden="true" className="absolute right-2 top-4 size-4" /><strong>{t('nav.profile')}</strong><span className="block text-sm text-muted-foreground">{t('teamView.personal')}</span>
+        </Link>
+      </nav>
+
       <StatStrip>
         {overview.seats && people !== null ? (
           <StatTile
             label={t('account.home.numbers.people')}
             icon={Users}
             value={people}
-            delta={overview.seats.unlimited ? t('account.home.numbers.seatsUnlimited') : t('account.home.numbers.seatsOf', { count: overview.seats.max })}
+            delta={overview.seats.unlimited ? t('account.home.numbers.seatsUnlimited') : t('teamView.reserved', overview.seats)}
             href={peopleHref}
           />
         ) : null}
@@ -221,10 +234,11 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
 export function AccountHomePage() {
   const { t } = useTranslation();
   const overview = useOrgOverview();
+  const { org } = useCurrentUser();
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('nav.accountHome')} description={t('account.home.description')} />
+      <PageHeader title={org?.name || t('nav.accountHome')} description={t('account.home.description')} />
 
       {overview.data ? (
         <HomeBody overview={overview.data} />

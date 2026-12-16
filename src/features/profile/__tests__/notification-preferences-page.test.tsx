@@ -322,6 +322,7 @@ describe('NotificationPreferencesPage (E05/F03/US02, NF-65)', () => {
       await screen.findByTestId('quiet-hours');
       const start = screen.getByLabelText('Dalle');
       const end = screen.getByLabelText('Alle');
+      expect(screen.getByTestId('quiet-hours-preview')).toHaveTextContent('22:00 alle 08:00 del giorno successivo');
       const save = screen.getByTestId('quiet-hours-save');
 
       expect(start).toHaveValue('22:00');
@@ -360,6 +361,7 @@ describe('NotificationPreferencesPage (E05/F03/US02, NF-65)', () => {
 
       fireEvent.change(screen.getByLabelText('Alle'), { target: { value: '22:00' } });
 
+      expect(screen.queryByTestId('quiet-hours-preview')).not.toBeInTheDocument();
       expect(screen.getByTestId('quiet-hours-none')).toHaveTextContent("Con inizio e fine uguali non c'è nessun silenzio.");
       expect(screen.getByTestId('quiet-hours-save')).toBeEnabled();
     });

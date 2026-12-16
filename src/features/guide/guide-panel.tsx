@@ -20,7 +20,7 @@ const ROW =
   'flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
 
 const TILE =
-  'flex min-h-14 items-center gap-3 rounded-xl border bg-card px-3 py-3 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
+  'flex min-h-14 items-center gap-3 rounded-md bg-muted/60 px-3 py-3 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
 
 const TYPE_LABEL_KEYS: Record<ManualEntryType, string> = {
   pagina: 'guide.type.pagina',
@@ -92,7 +92,16 @@ function PageHints({ pathname }: { pathname: string }) {
   );
 }
 
+const journeys = [
+  ['short', 'come-gestore-di-affitti-brevi'], ['long', 'come-gestore-di-affitti-lunghi'],
+  ['agency', 'come-agenzia'], ['owner', 'come-proprietario-di-un-immobile-gestito-da-un-agenzia'],
+  ['supplier', 'come-fornitore'], ['guest', 'come-ospite'], ['tenant', 'come-inquilino'], ['mobile', 'dal-telefono'],
+] as const;
+
 function Topics() {
+  const { pathname } = useLocation();
+  const area = pathname.split('/')[2];
+  const current = journeys.find(([key]) => key === ({ 'short-rent': 'short', 'long-rent': 'long', supplier: 'supplier' } as Record<string, string>)[area]);
   const { t } = useTranslation();
   const titleId = useId();
 
@@ -101,6 +110,19 @@ function Topics() {
       <h3 id={titleId} className="px-2 text-sm font-semibold">
         {t('guide.topics.title')}
       </h3>
+      {current && <a href={`${MANUAL_BASE}inizia-qui.html#iniziare-${current[1]}`} target="_blank" rel="noopener noreferrer" className={PANEL_LINK}>
+        {t(`startFlow.${current[0]}`)}<NewTabNote />
+      </a>}
+      <details className="border-y px-2">
+        <summary className="cursor-pointer py-3 text-sm font-medium">{t('startFlow.paths')}</summary>
+        <ul className="grid grid-cols-2 gap-x-2">
+          {journeys.filter(item => item !== current).map(([key, slug]) => (
+            <li key={key}><a href={`${MANUAL_BASE}inizia-qui.html#iniziare-${slug}`} target="_blank" rel="noopener noreferrer" className={PANEL_LINK}>
+              {t(`startFlow.${key}`)}<NewTabNote />
+            </a></li>
+          ))}
+        </ul>
+      </details>
       <ul className="grid grid-cols-2 gap-2">
         {TOPICS.map(({ id, labelKey, href, icon: Icon }) => (
           <li key={id}>

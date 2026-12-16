@@ -65,6 +65,15 @@ export function planPrice(plan: BillingPlan): number | null {
   return plan.purchasable && plan.priceMonthly > 0 ? plan.priceMonthly : null;
 }
 
+/** Only compare published flat fees in the same currency and tax regime. */
+export function monthlyBaseDifference(current: BillingPlan | undefined, candidate: BillingPlan, properties: number | undefined) {
+  if (!current || properties === undefined || current.currency !== candidate.currency ||
+      current.pricesIncludeVat !== candidate.pricesIncludeVat ||
+      [current, candidate].some(plan => plan.billingUnit === 'room' || plan.agencyTariff ||
+        planPrice(plan) === null || propertiesOverAllowance(plan, properties) !== null)) return null;
+  return Math.round((candidate.priceMonthly - current.priceMonthly) * 100) / 100;
+}
+
 export function formatPlanPrice(price: number, currency: string, locale: string): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',

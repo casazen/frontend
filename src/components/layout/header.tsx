@@ -39,7 +39,7 @@ export function Header({ search, notifications, help }: HeaderProps) {
         </span>
       ) : phoneArea ? <OrgBadge area={phoneArea} /> : null}
       {search ? (
-        <div data-testid="header-search" className="min-w-0 max-w-xl flex-[4] max-md:order-1 max-md:flex-none">
+        <div data-testid="header-search" className="min-w-0 max-w-2xl flex-[6] max-md:order-1 max-md:flex-none">
           {search}
         </div>
       ) : null}

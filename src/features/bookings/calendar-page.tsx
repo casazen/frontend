@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { BlockDetails } from './components/block-details';
 import { BookingCalendar } from './components/booking-calendar';
 import { CalendarChangeStatus } from './components/calendar-change-status';
+import { CalendarActivityLayer } from './components/calendar-activities';
 import { CalendarToolbar } from './components/calendar-toolbar';
 import { DayLayerNotice } from './components/day-layer-notice';
 import { DayPanel } from './components/day-panel';
@@ -74,7 +75,10 @@ export function CalendarPage() {
   const canReadProperty = workspace?.hasPermission('short-rent', 'property.read') ?? false;
   const connectorOn = useFeatureFlags().flags.octorateConnector;
   const unreadMessages = useUnreadMessagesByBooking(workspace?.hasPermission('short-rent', 'booking.read') ?? false);
-  const [selection, setSelection] = useState<DaySelection | null>(null);
+  const openPrice = searchParams.get('night');
+  const [selection, setSelection] = useState<DaySelection | null>(() =>
+    openPrice ? startSelection(searchParams.get('propertyId') ?? '', openPrice) : null,
+  );
   const [focusPanel, setFocusPanel] = useState(false);
 
   const view = parseCalendarView(searchParams.get('view'), wideScreen);
@@ -170,8 +174,18 @@ export function CalendarPage() {
     setFocusPanel(false);
     setSelection((previous) => pressDay(previous, propertyId, day, shift, origin));
   }, []);
-  const handleClearSelection = useCallback(() => setSelection(clearSelection()), []);
+  const inspectNight = useCallback((propertyId: string, day: string) => {
+    setSelectedBlockId(null);
+    setFocusPanel(false);
+    setSelection(startSelection(propertyId, day));
+  }, []);
+  const handleClearSelection = useCallback(() => {
+    setSelection(clearSelection());
+    if (openPrice) setQuery({ night: null });
+  }, [openPrice, setQuery]);
 
+  const canInspect = canWriteProperty || canReadProperty;
+  const selectedProperty = propertyList.find((item) => item.id === selection?.propertyId);
   const canEditDays = canWriteProperty && propertyList.length > 0;
   const openManualBlock = () => {
     setSelectedBlockId(null);
@@ -196,13 +210,12 @@ export function CalendarPage() {
       {/* The panel of the days is a sheet fixed to the right edge (28 rem, no dark layer): where the screen has the room (from 80 rem) the page leaves that space to it, so that the days of
           the calendar stay in view and in reach for the next click; below that the panel covers the right of the calendar and the days under it are reached with the keyboard or by closing it. */}
       <div
-        className={cn('flex min-h-0 flex-1 flex-col gap-4', selection && canWriteProperty && 'xl:pr-[27.5rem]')}
+        className={cn('flex min-h-0 flex-1 flex-col gap-4', selection && canInspect && 'xl:pr-[27.5rem]')}
         data-testid="calendar-page-body"
-        data-panel-open={selection && canWriteProperty ? 'true' : undefined}
+        data-panel-open={selection && canInspect ? 'true' : undefined}
       >
         <PageHeader
           title={t('booking.calendar.pageTitle')}
-          description={t('booking.calendar.pageDescription')}
           crumbs="auto"
           primary={
             canWriteBookings && propertyList.length > 0
@@ -269,6 +282,12 @@ export function CalendarPage() {
               showPeriod={view === 'timeline' || !isError}
             />
 
+            <CalendarActivityLayer
+              enabled={canReadProperty && (view === 'timeline' || !isError)}
+              query={daysQuery}
+              properties={propertyList}
+              focusId={focusId}
+            >
             {view === 'timeline' ? (
               <TimelineSection
                 start={anchor}
@@ -280,7 +299,7 @@ export function CalendarPage() {
                 dayLayerFailed={dayRead.failed}
                 onRetryDayLayer={dayRead.retry}
                 selection={selection}
-                onPressDay={canWriteProperty ? handlePressDay : undefined}
+                onPressDay={canWriteProperty ? handlePressDay : canReadProperty ? inspectNight : undefined}
                 onClearSelection={handleClearSelection}
               />
             ) : isError ? (
@@ -310,23 +329,28 @@ export function CalendarPage() {
                   onNavigate={handleDateChange}
                   onView={handleMonthView}
                   onSelectEvent={handleSelectEvent}
-                  onSelectSlot={canWriteProperty ? handleSelectSlot : undefined}
+                  onSelectSlot={canWriteProperty ? handleSelectSlot : canReadProperty ? (slot) => inspectNight(activePropertyId, toStayDate(slot.start)) : undefined}
                   loading={calendarLoading}
                   property={activeProperty}
                   dayLayer={activePropertyId ? dayRead.layer?.get(activePropertyId) : undefined}
                   selection={selection}
-                  onPressDay={canWriteProperty ? handlePressDay : undefined}
+                  onPressDay={canWriteProperty ? handlePressDay : canReadProperty ? inspectNight : undefined}
                   onClearSelection={handleClearSelection}
                 />
               </>
             )}
+            </CalendarActivityLayer>
           </>
         )}
       </div>
-      {selection && canWriteProperty ? (
+      {selection && canInspect && selectedProperty ? (
         <DayPanel
+          showAvailability={canWriteBookings && canReadProperty}
           selection={selection}
-          propertyName={propertyList.find((property) => property.id === selection.propertyId)?.name ?? ''}
+          propertyName={selectedProperty?.name ?? ''}
+          rates={selectedProperty}
+          initialPrice={openPrice === selection.from}
+          readOnly={!canWriteProperty}
           layer={dayRead.layer?.get(selection.propertyId)}
           today={todayInRome()}
           onClose={handleClearSelection}

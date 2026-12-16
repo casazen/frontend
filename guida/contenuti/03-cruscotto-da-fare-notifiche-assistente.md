@@ -56,13 +56,17 @@ In alto trovi i pulsanti, a seconda dei tuoi permessi:
 - «Dati del check-in completi»;
 - «Link di check-in scaduto».
 
-I pulsanti sulla riga sono «Vedi check-in» (apre i documenti della prenotazione) e «Registra partenza». Se chi legge non può modificare le prenotazioni, può solo consultare lo stato. La data degli arrivi segue l'ora di Roma. Se la lista è lunga vedi «Altro N oggi» e «Vedi le prenotazioni». Se non c'è niente: «Giornata libera» con «Apri il calendario». Se la Home mostra solo una parte delle attività lo dice: «La Home mostra solo una parte delle attività di oggi».
+Se devi completare i dati, «Apri check-in» porta alle azioni di arrivo. Negli altri casi «Vedi check-in» apre i dati della prenotazione. Per le partenze trovi «Registra partenza». Se esiste una richiesta di pulizie, vedi il suo stato. «Routine pulizie attiva» indica che esiste un’automazione applicabile all’immobile. La presa in carico richiede conferma del fornitore. Se chi legge non può modificare le prenotazioni, può solo consultare lo stato. La data degli arrivi segue l'ora di Roma. Se la lista è lunga vedi «Altro N oggi» e «Vedi le prenotazioni». Se non c'è niente: «Giornata libera» con «Apri il calendario». Se la Home mostra solo una parte delle attività lo dice: «La Home mostra solo una parte delle attività di oggi».
 
-**«Da fare» nel Cruscotto** mostra le prime quattro cose; «Vedi tutte (N)» le apre tutte e «Mostra meno» le richiude. Ogni riga ha un pulsante: «Completa», «Rispondi», «Accetta», «Conferma», «Paga», «Controlla», «Registra partenza», «Completa i dati» e così via. Hanno una scadenza: «Scaduto», «Entro oggi alle 18:00», «Entro domani alle 09:00» o «Quando puoi». Per le richieste di prenotazione puoi **accettare** o **rifiutare**; rifiutando, l'ospite riceve un'email e le date tornano disponibili. Se hai attivato «Mostra prima le attività nel cruscotto» (menu del profilo › «Personalizza area di lavoro»), «Da fare» viene prima di «Oggi».
+**Le priorità del Cruscotto** compaiono quando rimangono attività da svolgere. In genere vedi le prime quattro; «Vedi tutte (N)» le apre tutte e «Mostra meno» le richiude. Ogni riga ha un pulsante: «Completa», «Rispondi», «Accetta», «Conferma», «Paga», «Controlla», «Registra partenza», «Completa i dati» e così via. Hanno una scadenza: «Scaduto», «Entro oggi alle 18:00», «Entro domani alle 09:00» o «Quando puoi». Per le richieste di prenotazione puoi **accettare** o **rifiutare**; rifiutando, l'ospite riceve un'email e le date tornano disponibili. Se hai attivato «Mostra prima le attività nel cruscotto» (menu del profilo › «Personalizza area di lavoro»), «Da fare» viene prima di «Oggi».
 
 **«I numeri essenziali»** è un pannello che si apre dal titolo. Scegli il **periodo**: «Questo mese» (di base), «Ultimi 30 giorni», «Ultimi 3 mesi», «Quest'anno». Trovi ricavi, occupazione, prenotazioni in arrivo, prossimi arrivi e il numero di richieste da approvare, con il confronto sul periodo precedente. I **ricavi** sono per competenza: contano le notti dei soggiorni confermati, nel periodo in cui si fanno. Il grafico è per settimana o per mese e può mostrare la parte «Prevista». Chi non gestisce gli incassi vede «I ricavi li vede chi gestisce gli incassi»: occupazione, arrivi e cose da fare restano visibili. Se hai immobili in Italia e in Svizzera, accanto al periodo compare «Valuta»: ricavi e grafico riguardano solo gli immobili in quella valuta (euro e franchi non si sommano), mentre occupazione e arrivi restano di tutti gli immobili. Il riquadro «Stato canali OTA» compare solo se hai attivato l'integrazione con i portali.
 
 ### Da fare
+
+In «Oggi» le scadenze di check-in vengono prima dei servizi con orario. Seguono le partenze e gli arrivi senza orario. «Chiedi quali check-in mancano oggi» interroga l’assistente. Se usi i solleciti, «Vedi check-in e identità da verificare» apre le attività pertinenti.
+
+Il conteggio della campanella indica le notifiche da leggere. Ignorare un avviso o leggerne la notifica lascia aperta la relativa attività. Dopo una decisione, le liste si aggiornano con gli esiti del servizio. Tornando a «Da fare» con Indietro ritrovi i filtri.
 La scheda **Da fare** elenca tutte le attività «dalla più urgente alla meno urgente». Serve poter leggere gli immobili. Ogni voce ha: il **titolo**, il **perché** (una riga che spiega la regola), la **scadenza** («Entro [data] alle [ora]», «Scaduta: …»), l'**urgenza** («Urgente», «Importante», «Quando puoi») e a cosa si riferisce (un immobile, una prenotazione, il tuo account), con la foto dell'immobile quando c'è. L'icona accanto al titolo dice il tipo di azione.
 
 Le attività che puoi incontrare, per gruppi:
@@ -164,7 +168,7 @@ Che cosa ti notifica CasaZen, in sintesi:
 - **Trovare una prenotazione**: scrivi «prenotazione Rossi» o il codice. Se ce n'è una sola, la apre; altrimenti ne mostra fino a sei e «Cerca nell'elenco prenotazioni».
 - **Dirti le attività aperte**: «cose da fare» risponde «Ci sono N attività aperte» (o «Tutto in regola. Nessuna attività aperta.»), propone le prime cinque con il pulsante per aprirle e il collegamento a **Da fare**.
 - **Portarti alla pagina giusta**: «report alloggiati» (o «ricevute alloggiati») apre **Report Alloggiati**, mentre «come funziona Alloggiati?» ti spiega cosa fa CasaZen e dove; «fatture di ottobre» apre **Documenti fiscali** già filtrati sul mese (e sulle fatture); «impostazioni» apre le impostazioni dell'organizzazione; «crea una routine per le pulizie» apre **Routine AI** (nei modelli o in creazione, secondo le parole usate).
-- **Trovare i check-in incompleti di oggi**: la domanda suggerita «Quali arrivi di oggi hanno il check-in incompleto?» (pulsante «Trova i check-in incompleti») elenca gli arrivi del giorno (ora di Roma), per «Tutti gli immobili assegnati» o per l'immobile selezionato, con lo stato del link («Link da inviare», «Link inviato · dati in attesa», «Link scaduto», «Compilazione in corso», «Modulo inviato · dati ospiti incompleti»). Scegli una prenotazione con «Apri prenotazione» per verificarla.
+- **Trovare i check-in incompleti di oggi**: la domanda suggerita «Quali arrivi di oggi hanno il check-in incompleto?» (pulsante «Chiedi quali check-in mancano oggi») elenca gli arrivi del giorno (ora di Roma), per «Tutti gli immobili assegnati» o per l'immobile selezionato, con lo stato del link («Link da inviare», «Link inviato · dati in attesa», «Link scaduto», «Compilazione in corso», «Modulo inviato · dati ospiti incompleti»). Scegli una prenotazione con «Apri prenotazione» per verificarla.
 - **Preparare un invito**: «voglio invitare Marta come manager» (anche con l'email, e con «come amministratore», «come collaboratore» o «come commercialista») apre il modulo «Invita un utente» già compilato con nome, email, ruolo e area. Se indichi un'altra organizzazione ti dice qual è quella attiva. L'invio lo confermi tu e serve poter gestire le persone.
 
 **Cosa non fa:**
@@ -205,7 +209,7 @@ Una bozza può non arrivare perché: l'assistente è spento, il messaggio è tro
 ### Leggere il Cruscotto ogni giorno
 1. Apri **Affitti brevi › Cruscotto** (su telefono è la prima voce della barra in basso).
 2. Leggi la riga sotto il titolo: ti dice cosa c'è oggi.
-3. In «Oggi» controlla arrivi e partenze. Per un arrivo con check-in incompleto premi «Vedi check-in».
+3. In «Oggi» controlla arrivi e partenze. Se trovi «Check-in da completare», premi «Apri check-in». La stessa attività torna tra le priorità quando nascondi gli arrivi. Le verifiche di identità da decidere restano separate.
 4. In «Da fare» premi il pulsante della prima riga, oppure «Vedi tutte».
 5. Se serve, apri «I numeri essenziali».
 
@@ -256,7 +260,7 @@ Alternativa: «Richiedi una nuova foto» o «Rifiuta il check-in» (chiude il ch
 3. Leggi la risposta e premi il pulsante che ti porta al punto giusto.
 
 **Trovare i check-in incompleti di oggi**
-1. Apri «Chiedi a CasaZen» e premi «Trova i check-in incompleti» (o scrivi la domanda).
+1. Apri «Chiedi a CasaZen» e premi «Chiedi quali check-in mancano oggi» (o scrivi la domanda).
 2. Leggi l'elenco: per ogni arrivo vedi lo stato del link.
 3. Premi «Apri prenotazione» per completare. Se la fonte è parziale ti avvisa e puoi aprire gli arrivi di oggi.
 

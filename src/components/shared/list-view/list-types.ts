@@ -91,7 +91,7 @@ export interface ListChip<Row> {
   hint?: string;
   test?: (row: Row) => boolean;
   urgent?: boolean;
-  counted?: boolean;
+  counted?: boolean | 'always';
   count?: (rows: readonly Row[]) => number;
 }
 
@@ -150,6 +150,7 @@ export interface ListSwipeAction {
 export interface ListCardContent {
   cover?: ReactNode;
   lead?: ReactNode;
+  hideLeadOnPhone?: boolean;
   title: ReactNode;
   sub?: ReactNode;
   status?: ReactNode;

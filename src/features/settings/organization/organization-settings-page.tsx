@@ -1,3 +1,4 @@
+import { getProblemMessage } from '@/lib/api-errors';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -219,6 +220,11 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
     );
   }
 
+  const editForm = (change: (previous: OrgSettingsForm) => OrgSettingsForm) => {
+    if (updateSettings.isSuccess || updateSettings.isError) updateSettings.reset();
+    setForm(change);
+  };
+
   const handleSave = (event: FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
@@ -244,8 +250,8 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
             <Badge variant="secondary">{org.planTier}</Badge>
           </div>
         ) : null}
-        <div className={FIELD_COLUMNS}>
-          <div className="min-w-0 space-y-5 rounded-xl border bg-card p-4 sm:p-6">
+        <fieldset disabled={updateSettings.isPending} className={FIELD_COLUMNS}>
+          <div className="min-w-0 space-y-5">
             <Field label={t('orgSettings.nameLabel')} error={fieldErrors.name}>
               <Input
                 id={ORG_NAME_FIELD_ID}
@@ -253,7 +259,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                 value={form.name}
                 maxLength={200}
                 autoComplete="organization"
-                onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+                onChange={(event) => editForm((current) => ({ ...current, name: event.target.value }))}
               />
             </Field>
 
@@ -274,7 +280,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                       spellCheck={false}
                       aria-invalid={control['aria-invalid'] ?? (slugUnavailable ? true : undefined)}
                       className="min-w-0 flex-1"
-                      onChange={(event) => setForm((current) => ({ ...current, slug: event.target.value }))}
+                      onChange={(event) => editForm((current) => ({ ...current, slug: event.target.value }))}
                     />
                   </div>
                 )}
@@ -298,7 +304,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                 autoComplete="email"
                 value={form.contactEmail}
                 maxLength={255}
-                onChange={(event) => setForm((current) => ({ ...current, contactEmail: event.target.value }))}
+                onChange={(event) => editForm((current) => ({ ...current, contactEmail: event.target.value }))}
               />
             </Field>
 
@@ -314,7 +320,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                 aria-describedby="org-contact-email-public-help"
                 data-testid="org-contact-email-public-switch"
                 checked={form.contactEmailPublic}
-                onCheckedChange={(checked) => setForm((current) => ({ ...current, contactEmailPublic: checked }))}
+                onCheckedChange={(checked) => editForm((current) => ({ ...current, contactEmailPublic: checked }))}
               />
             </div>
 
@@ -328,12 +334,12 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                 autoComplete="tel"
                 value={form.contactPhone}
                 maxLength={CONTACT_PHONE_MAX_LENGTH}
-                onChange={(event) => setForm((current) => ({ ...current, contactPhone: event.target.value }))}
+                onChange={(event) => editForm((current) => ({ ...current, contactPhone: event.target.value }))}
               />
             </Field>
           </div>
 
-          <div className="min-w-0 space-y-5 rounded-xl border bg-card p-4 sm:p-6">
+          <div className="min-w-0 space-y-5">
             {/* Who runs the site (DB-03b-a): shown in the footer of the booking site with the VAT number of the fiscal profile. */}
             <div className="space-y-4" data-testid="org-operator-section">
               <p id="org-operator-help" className="break-words text-sm text-foreground/70" data-testid="org-operator-help">
@@ -347,7 +353,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                   value={form.legalName}
                   maxLength={LEGAL_NAME_MAX_LENGTH}
                   autoComplete="organization"
-                  onChange={(event) => setForm((current) => ({ ...current, legalName: event.target.value }))}
+                  onChange={(event) => editForm((current) => ({ ...current, legalName: event.target.value }))}
                 />
               </Field>
               <Field label={t('orgSettings.registeredOfficeLabel')} example={t('orgSettings.registeredOfficeExample')}>
@@ -358,7 +364,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                   value={form.registeredOffice}
                   maxLength={REGISTERED_OFFICE_MAX_LENGTH}
                   autoComplete="street-address"
-                  onChange={(event) => setForm((current) => ({ ...current, registeredOffice: event.target.value }))}
+                  onChange={(event) => editForm((current) => ({ ...current, registeredOffice: event.target.value }))}
                 />
               </Field>
             </div>
@@ -369,7 +375,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                 <Segmented<OrgLanguage>
                   label={t('orgSettings.languageLabel')}
                   value={form.defaultLanguage}
-                  onValueChange={(language) => setForm((current) => ({ ...current, defaultLanguage: language }))}
+                  onValueChange={(language) => editForm((current) => ({ ...current, defaultLanguage: language }))}
                   options={[
                     { value: 'it', label: t('orgSettings.languageIt'), testId: 'org-language-it' },
                     { value: 'en', label: t('orgSettings.languageEn'), testId: 'org-language-en' },
@@ -385,12 +391,18 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
               </dl>
             </div>
           </div>
-        </div>
+        </fieldset>
 
-        <div>
+        <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+          {updateSettings.isError && (
+            <p role="alert" className="w-full text-sm text-destructive" data-testid="org-save-error">
+              {getProblemMessage(updateSettings.error, t) ?? t('orgSettings.saveFailed')}
+            </p>
+          )}
           <Button type="submit" loading={updateSettings.isPending} disabled={slugUnavailable} className="w-full sm:w-auto" data-testid="save-org-settings">
             {t('orgSettings.save')}
           </Button>
+          {updateSettings.isSuccess && <p role="status" className="text-sm" data-testid="org-save-success">{t('orgSettings.saved')}</p>}
         </div>
 
         {showSiteAppearanceLink ? (

@@ -21,7 +21,7 @@ import { SupplierSearchBox } from './components/supplier-search-box';
 import { SuppliersError, SuppliersLoading } from './components/suppliers-state';
 import { countByCategory } from './lib/category-groups';
 import { splitMainChannels } from './lib/main-channels';
-import { INTEGRATION_GROUP_IDS, channelManagerAvailable, findMarketplaceGroup } from './lib/marketplace-entry';
+import { channelManagerAvailable, findMarketplaceGroup } from './lib/marketplace-entry';
 import { MARKETPLACE_QUERY_PARAM, MARKETPLACE_SEARCH_PATH, marketplaceHref } from './lib/marketplace-paths';
 import { useIntegrations, type Integration, type IntegrationId } from './lib/use-integrations';
 
@@ -34,33 +34,26 @@ const BUILT_IN_STATUS: Record<'active' | 'pending' | 'inactive', MarketplaceCard
 };
 
 const DISCOVERY_GROUPS = [
-  { id: 'subscriptionAddons', icon: PackagePlus },
   { id: 'salesChannels', icon: Globe2 },
-  { id: 'connectedTools', icon: Cable },
   { id: 'channelManagerFunctions', icon: SlidersHorizontal },
-  { id: 'homeServices', icon: House },
   { id: 'partners', icon: Handshake },
+  { id: 'connectedTools', icon: Cable },
+  { id: 'homeServices', icon: House },
+  { id: 'subscriptionAddons', icon: PackagePlus },
 ] as const;
 
 type CatalogQuery = ReturnType<typeof useMarketplaceCatalog>;
 
-/**
- * Scopri (MKT-01, spec #466 and the design of the marketplace «like the App Store»): the first page of the marketplace, in groups one under the other:
- * the add-ons of the subscription (the organization's, bought here and added to what it already pays), Sales channels, Connected tools and
- * Channel manager functions,
- * Home services (the categories of the services, each leading to its suppliers, as the page always had them) and Partners. Every card
- * but the categories comes from the catalog of the server, plus CasaZen's own integrations (the calendars and the card payments),
- * which the page has always shown. The search is at the top (Enter leads to the page of the search). Nothing that does not exist is
- * shown: no ratings, no «Popolari», no «Novità», no price that the catalog did not give, no partner written in the page.
- */
+// Keep the category links and the rendered catalog in the same order.
 export function MarketplacePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const catalog = useMarketplaceCatalog(undefined);
   const currentOffer = useCommercialProfile()?.commercialCatalog === 4;
   const addons = useOrgAddons(currentOffer);
   const integrations = useIntegrations();
   const groups = DISCOVERY_GROUPS.filter(({ id }) => {
-    if (id === 'subscriptionAddons') return currentOffer && (addons.data?.length ?? 0) > 0;
+    if (id === 'subscriptionAddons') return currentOffer && addons.data?.length !== 0;
     if (id === 'connectedTools') return integrations.some((item) => BUILT_IN_GROUP[item.id] === id);
     return true;
   });
@@ -68,28 +61,31 @@ export function MarketplacePage() {
   return (
     <MarketplaceFrame
       section="discover"
+      compact
       title={t('marketplace.title')}
-      description={t('marketplace.description')}
       toolbar={
         <SupplierSearchBox
           onSearch={(words) => navigate(marketplaceHref(MARKETPLACE_SEARCH_PATH, undefined, { [MARKETPLACE_QUERY_PARAM]: words.trim() }))}
         />
       }
     >
-      <div className="grid min-w-0 gap-5 2xl:grid-cols-[14rem_minmax(0,1fr)]">
-        <nav aria-label={t('marketplace.title')} className="flex flex-wrap content-start gap-1.5 self-start 2xl:sticky 2xl:top-[calc(var(--header-height)+1rem)] 2xl:flex-col">
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[13rem_minmax(0,1fr)]">
+        <nav aria-label={t('marketplace.title')} className="flex min-w-0 gap-1 self-start overflow-x-auto xl:sticky xl:top-[calc(var(--header-height)+1rem)] xl:flex-col">
           {groups.map(({ id, icon: Icon }) => (
-            <a key={id} href={`#catalog-${id}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-medium hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-ring 2xl:rounded-lg">
+            <a key={id} href={`#catalog-${id}`} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded px-2 text-sm font-medium hover:bg-primary-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
               <Icon aria-hidden="true" className="size-4 shrink-0 text-primary-text" />
               {t(`marketplace.groups.${id}.title`)}
             </a>
           ))}
         </nav>
-        <div className="min-w-0 space-y-8">
-          {currentOffer && <SubscriptionAddonsGroup />}
-          <IntegrationGroups integrations={integrations} />
-          <HomeServicesGroup />
-          <PartnersGroup />
+        <div className="min-w-0 space-y-3 sm:space-y-4">
+          {groups.map(({ id }) => {
+            if (id === 'partners') return <PartnersGroup key={id} />;
+            if (id === 'homeServices') return <HomeServicesGroup key={id} />;
+            if (id === 'subscriptionAddons') return <SubscriptionAddonsGroup key={id} />;
+            return <CatalogGroup key={id} id={id} catalog={catalog}
+              integrations={integrations.filter((integration) => BUILT_IN_GROUP[integration.id] === id)} />;
+          })}
         </div>
       </div>
       <MarketplaceEntryDrawer />
@@ -125,23 +121,6 @@ function integrationCardProps(integration: Integration, t: TFunction) {
   };
 }
 
-function IntegrationGroups({ integrations }: { integrations: Integration[] }) {
-  const catalog = useMarketplaceCatalog(undefined);
-
-  return (
-    <>
-      {INTEGRATION_GROUP_IDS.map((id) => (
-        <CatalogGroup
-          key={id}
-          id={id}
-          catalog={catalog}
-          integrations={integrations.filter((integration) => BUILT_IN_GROUP[integration.id] === id)}
-        />
-      ))}
-    </>
-  );
-}
-
 interface CatalogGroupProps {
   id: MarketplaceGroupId;
   catalog: CatalogQuery;
@@ -165,7 +144,7 @@ function CatalogGroup({ id, catalog, integrations }: CatalogGroupProps) {
   if (id === 'connectedTools') {
     return builtInCards.length ? (
       <MarketplaceGroup id={id}>
-        <MarketplaceCards>{builtInCards}</MarketplaceCards>
+        <MarketplaceCards rows>{builtInCards}</MarketplaceCards>
       </MarketplaceGroup>
     ) : null;
   }
@@ -183,7 +162,7 @@ function CatalogGroup({ id, catalog, integrations }: CatalogGroupProps) {
 
   return (
     <MarketplaceGroup id={id}>
-      {cards.length > 0 ? <MarketplaceCards>{cards}</MarketplaceCards> : null}
+      {cards.length > 0 ? <MarketplaceCards rows>{cards}</MarketplaceCards> : null}
       {split.others.length > 0 ? (
         <Button
           type="button"
@@ -217,7 +196,7 @@ function HomeServicesGroup() {
   const suppliers = useMarketplaceSuppliers({ accountScope: true });
   const catalog = useServiceCategories();
   const marketplace = useMarketplaceCatalog(undefined);
-  const partnersBelow = (findMarketplaceGroup(marketplace.data, 'partners')?.entries.length ?? 0) > 0;
+  const hasPartners = (findMarketplaceGroup(marketplace.data, 'partners')?.entries.length ?? 0) > 0;
   const items = suppliers.data?.items ?? [];
   const counts = countByCategory(items);
 
@@ -234,7 +213,7 @@ function HomeServicesGroup() {
           {items.length === 0 ? (
             <p className="py-1 text-sm text-muted-foreground" role="status" data-testid="marketplace-no-network">
               {t('marketplace.categories.none')}
-              {partnersBelow ? ` ${t('marketplace.noNetworkPartners')}` : null}
+              {hasPartners ? ` ${t('marketplace.noNetworkPartners')}` : null}
             </p>
           ) : null}
           <ul role="list" className="grid list-none gap-3 pt-2 sm:grid-cols-2 xl:grid-cols-3" data-testid="marketplace-categories">
@@ -258,7 +237,7 @@ function PartnersGroup() {
   return (
     <MarketplaceGroup id="partners">
       {partners.length > 0 ? (
-        <MarketplaceCards>
+        <MarketplaceCards rows>
           {partners.map((partner) => (
             <MarketplaceEntryCard key={`${partner.kind}:${partner.code}`} entry={partner} />
           ))}

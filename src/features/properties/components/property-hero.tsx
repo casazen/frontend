@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bath, BedDouble, Building2, CalendarCheck, Users, Wallet } from 'lucide-react';
+import { Bath, BedDouble, CalendarCheck, Users, Wallet } from 'lucide-react';
 import { stayDateOf } from '@/features/bookings/lib/booking-price';
 import { displayableMediaUrls } from '@/lib/media-url';
 import { formatStayDate } from '@/lib/stay-dates';
@@ -19,18 +19,14 @@ export function PropertyHero({ property }: { property: PropertyDetailDto }) {
   return (
     <section
       aria-label={t('property.hero.label')}
-      className="@container flex min-w-0 items-stretch gap-4 rounded-2xl border border-border bg-card p-3 shadow-xs"
+      className="@container flex min-w-0 items-stretch gap-4 border-y border-border py-3"
       data-testid="property-hero"
     >
-      <div className="relative hidden w-44 shrink-0 overflow-hidden rounded-xl bg-primary-soft sm:block">
-        {cover && cover !== failedCover ? (
+      {cover && cover !== failedCover && (
+        <div className="relative hidden w-40 shrink-0 overflow-hidden rounded-md sm:block">
           <img src={cover} alt="" className="absolute inset-0 size-full object-cover" onError={() => setFailedCover(cover)} />
-        ) : (
-          <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-primary-text">
-            <Building2 strokeWidth={1.5} className="size-10" />
-          </span>
-        )}
-      </div>
+        </div>
+      )}
       <ul role="list" className="grid min-w-0 flex-1 grid-cols-2 gap-2 @xl:grid-cols-3 @4xl:grid-cols-5">
         <IconStatTile icon={BedDouble} label={t('property.hero.bedrooms', { count: property.bedrooms })}>
           {property.bedrooms}

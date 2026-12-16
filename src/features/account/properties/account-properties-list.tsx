@@ -70,7 +70,9 @@ export function useAccountPropertiesList({
     const primaryAction = (row: AccountPropertyRow): ListRowAction | null =>
       row.needsCompleting && shortWrite
         ? { id: 'complete', label: t('accountProperties.list.actions.complete'), icon: CircleCheck, href: propertyActivationPath(row.property.id), variant: 'default', testId: 'account-property-complete' }
-        : null;
+        : canRead(row)
+          ? { id: 'page', label: t('accountProperties.list.actions.page'), icon: Expand, href: propertyDetailPath(areaKeyOf(row.mode), row.property.id) }
+          : null;
 
     const toSwipe = (action: ListRowAction | null, tone: ListSwipeAction['tone']): ListSwipeAction | null =>
       action ? { id: action.id, label: action.label, icon: action.icon, tone, href: action.href, onSelect: action.onSelect } : null;
@@ -99,10 +101,11 @@ export function useAccountPropertiesList({
           sort: (row) => row.property.name,
           render: (row, cell) => (
             <div className="flex min-w-0 items-center gap-3">
-              <PropertyThumb photoUrls={row.property.photoUrls} />
+              <PropertyThumb hideFallback photoUrls={row.property.photoUrls} />
               <div className="min-w-0">
                 {cell.open(row.property.name)}
                 <span className="block break-words text-sm font-normal text-foreground/70">{formatPropertyLocation(row.property)}</span>
+                {!canRead(row) && <span className="block text-sm">{t('teamView.denied')}</span>}
               </div>
             </div>
           ),
@@ -193,7 +196,7 @@ export function useAccountPropertiesList({
       menu: (row): ListMenuEntry[] => {
         const area = areaKeyOf(row.mode);
         const entries: (ListMenuEntry | null)[] = [
-          canRead(row)
+          canRead(row) && primaryAction(row)?.id !== 'page'
             ? { id: 'page', label: t('accountProperties.list.actions.page'), icon: Expand, href: propertyDetailPath(area, row.property.id), testId: 'account-property-page' }
             : null,
           { id: 'who', label: t('accountProperties.list.actions.who'), icon: Users, onSelect: () => onWho(row), testId: 'account-property-who' },
@@ -231,9 +234,10 @@ export function useAccountPropertiesList({
           : undefined,
       swipe: (row) => ({ left: toSwipe(primaryAction(row), 'accent') }),
       card: (row): ListCardContent => ({
-        lead: <PropertyThumb photoUrls={row.property.photoUrls} className="size-14" />,
+        hideLeadOnPhone: true,
+        lead: <PropertyThumb hideFallback photoUrls={row.property.photoUrls} className="size-14" />,
         title: row.property.name,
-        sub: `${t(row.mode === 'Long' ? 'accountProperties.mode.long' : 'accountProperties.mode.short')} · ${row.property.city || formatPropertyLocation(row.property)}`,
+        sub: `${t(row.mode === 'Long' ? 'accountProperties.mode.long' : 'accountProperties.mode.short')} · ${formatPropertyLocation(row.property)}`,
         status:
           row.state?.kind === 'property' ? (
             <StatusBadge kind="property" status={row.state.status} />
@@ -245,8 +249,9 @@ export function useAccountPropertiesList({
           ...(peopleKnown && row.people !== null ? [{ icon: Users, text: t('accountProperties.list.people', { count: row.people }), label: t('accountProperties.list.columns.people') }] : []),
         ],
         foot:
-          row.missing.length > 0 || row.property.scheduledModeChange ? (
+          !canRead(row) || row.missing.length > 0 || row.property.scheduledModeChange ? (
             <div className="space-y-0.5">
+              {!canRead(row) && <p className="text-sm">{t('teamView.denied')}</p>}
               {row.missing.length > 0 ? <p className="text-sm text-foreground/70">{missingText(row.missing, t)}</p> : null}
               <ScheduledChange row={row} className="block break-words text-sm text-foreground/70" />
             </div>

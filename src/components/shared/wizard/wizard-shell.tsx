@@ -171,7 +171,7 @@ const TIME_ONLY: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digi
 const FOOTER =
   "sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom,0px))] z-10 border-t bg-card px-3 py-3 md:static md:z-auto sm:px-6";
 // A name that does not fit goes to a second line instead of out of the screen (wide fonts, 360 px).
-const BUTTON = "rounded-full h-auto min-h-11 min-w-0 whitespace-normal py-2 text-center leading-tight";
+const BUTTON = "rounded-md h-auto min-h-11 min-w-0 whitespace-normal py-2 text-center leading-tight";
 const WIDE_COLUMNS = "grid grid-cols-[minmax(0,1fr)_20rem] items-start gap-5";
 const STEPS_COLUMN =
   "sticky top-[calc(var(--header-height)+1.5rem)] max-h-[calc(100dvh-var(--header-height)-3rem)] min-w-0 overflow-y-auto rounded-2xl border bg-card p-5 shadow-sm";
@@ -469,7 +469,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
 
   return (
     <div data-testid={ids.root} data-step={step.id} className={cn("min-w-0", wide && WIDE_COLUMNS, className)}>
-      <div className="min-w-0 rounded-2xl border bg-card text-card-foreground shadow-sm">
+      <div className="min-w-0 rounded-lg border bg-card text-card-foreground">
         {showResume && draft.restored && (
           <Alert
             variant="info"

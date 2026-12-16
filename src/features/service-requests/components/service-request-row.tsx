@@ -66,6 +66,7 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
   const [confirmingPaid, setConfirmingPaid] = useState(false);
   const [reRequesting, setReRequesting] = useState(false);
 
+  const automated = context === 'short-rent' && request.createdByCleaningRoutine === true;
   const closed = isClosedRequest(request.status);
   const category = getServiceCategoryLabel(request.category, t);
   const replaced = request.status === 'Rifiutato' && hasReplacement(request, requests);
@@ -99,6 +100,9 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
               className={OPEN}
               data-testid={`service-request-open-${request.id}`}
             >
+              {automated && <span className="mb-1 text-xs font-medium text-muted-foreground" data-testid="automatic-cleaning">
+                {t('booking.automaticCleaning')}
+              </span>}
               <span className="block break-words">
                 <span className="font-semibold group-hover/open:underline">{requestTitle(request, t)}</span>
                 {supplier ? (
@@ -114,6 +118,9 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
                   {detail ? <span className="min-w-0 break-words">{propertyName ? '· ' : ''}{detail}</span> : null}
                 </span>
               ) : null}
+              {automated && <span className="mt-1 text-sm font-medium text-primary-text group-hover/open:underline">
+                {t('booking.openCleaning')} <span aria-hidden="true">→</span>
+              </span>}
             </Link>
 
             {waitingKey && !compact ? (

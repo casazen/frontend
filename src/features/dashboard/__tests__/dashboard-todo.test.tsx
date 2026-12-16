@@ -59,10 +59,10 @@ describe('daily workspace', () => {
   });
   afterEach(cleanup);
 
-  it('shows the agenda and one pending list, with no analytics or duplicate alerts', async () => {
+  it('hides empty priorities and keeps the daily agenda', async () => {
     renderDashboard();
     expect(await screen.findByTestId('home-today')).toBeInTheDocument();
-    expect(screen.getByTestId('home-todo')).toHaveTextContent('Tutto in ordine: niente da fare adesso');
+    expect(screen.queryByTestId('home-todo')).not.toBeInTheDocument();
     expect(screen.queryByTestId('home-todo-path')).not.toBeInTheDocument();
     expect(screen.queryByTestId('home-compliance-line')).not.toBeInTheDocument();
     expect(screen.queryByTestId('dashboard-period')).not.toBeInTheDocument();

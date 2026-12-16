@@ -88,7 +88,7 @@ export function useLongRentPropertiesList({ canWrite, canCreateLease, canReadLea
             const ape = apeOfRow(row, t);
             return (
               <div className="flex min-w-0 items-center gap-3">
-                <PropertyThumb photoUrls={row.property.photoUrls} />
+                <PropertyThumb hideFallback photoUrls={row.property.photoUrls} />
                 <div className="min-w-0">
                   {cell.open(row.property.name)}
                   <span className="block break-words text-sm font-normal text-foreground/70">{formatPropertyLocation(row.property)}</span>
@@ -208,7 +208,8 @@ export function useLongRentPropertiesList({ canWrite, canCreateLease, canReadLea
       card: (row): ListCardContent => {
         const tenant = tenantOfRow(row, t, language);
         return {
-          lead: <PropertyThumb photoUrls={row.property.photoUrls} className="size-14" />,
+          hideLeadOnPhone: true,
+          lead: <PropertyThumb hideFallback photoUrls={row.property.photoUrls} className="size-14" />,
           title: row.property.name,
           sub: formatPropertyLocation(row.property),
           status: row.status ? <StatusBadge kind="longRentProperty" status={row.status} /> : undefined,

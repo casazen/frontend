@@ -10,6 +10,7 @@ import { SkeletonCard } from '@/components/ui/skeleton';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { BillingAdminRequired } from '@/features/billing/components/billing-admin-required';
 import { signupRentalType } from '@/features/onboarding/commercial-model';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemMessage } from '@/lib/api-errors';
 import { toBillingReturnPath } from '@/lib/billing-routes';
@@ -28,10 +29,12 @@ import { BasePlan } from './base-plan';
 import { PlanFocus } from './plan-focus';
 import { WorkspaceAddons } from './workspace-addons';
 import { SubscriptionStates } from './subscription-states';
-import { useAccountSubscription } from './use-account-subscription';
+import { needsPaymentAction } from '@/features/billing/billing-utils';
+import { isCheckoutSettled, useAccountSubscription } from './use-account-subscription';
 
 function AccountBillingBody() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const { planTier, user: commercialProfile, isLoading: profileLoading } = useCurrentUser();
@@ -45,6 +48,8 @@ function AccountBillingBody() {
   const portal: PortalHandle = { open: () => portalMutation.mutate(), pending: portalMutation.isPending };
 
   const subscription = subscriptionQuery.data;
+  const recovering = subscription && needsPaymentAction(subscription.status);
+  const confirming = checkoutReturn === 'success' && !isCheckoutSettled(subscription);
   const base31 = subscription?.commercialCatalog === 4;
   const previousInvitation = commercialProfile?.previousOfferEligible === true && subscription?.status === 'none' && !signup;
   const reactivate = !!signup && (subscription?.status === 'none' || subscription?.status === 'canceled');
@@ -92,7 +97,7 @@ function AccountBillingBody() {
 
         <div className={PAGE_MAIN_ASIDE}>
           <div className="min-w-0 space-y-8">
-            {base31 ? <BasePlan key={JSON.stringify([commercialProfile?.orgId, subscription.roomQuantity])}
+            {!confirming && (base31 && !recovering ? <BasePlan key={JSON.stringify([commercialProfile?.orgId, subscription.roomQuantity])}
               subscription={subscription}
               editable={!!commercialProfile?.base31Purchasable?.includes(subscription.planTier === 'Agency' ? 'agency' : 'extra-home')
                 && (subscription.status === 'active' || subscription.status === 'trialing')}
@@ -106,9 +111,23 @@ function AccountBillingBody() {
               plansLabel={reactivate ? t('commercial.resumePayment') : t('site.pricing.title')}
               onOpenPlans={reactivate ? () => navigate('/onboarding?mode=reactivate') : openPlans}
               portal={portal}
-            />}
+            />)}
 
-            <PlainSection title={t('accountBilling.payment.title')} data-testid="account-billing-payment">
+            <nav className="flex flex-wrap gap-x-5 border-y text-sm font-medium">
+              <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => {
+                const details = document.getElementById('subscription-billing-data');
+                if (!(details instanceof HTMLDetailsElement)) return;
+                details.open = true;
+                details.querySelector('summary')?.focus({ preventScroll: true });
+                details.scrollIntoView({ block: 'start' });
+              }}>{t('planView.data')}</button>
+              {flags.platformFiscalAutomation && commercialProfile?.org?.id && <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => {
+                const invoices = document.getElementById('subscription-invoices');
+                invoices?.focus({ preventScroll: true });
+                invoices?.scrollIntoView({ block: 'start' });
+              }}>{t('planView.invoices')}</button>}
+            </nav>
+            {!recovering && !confirming && <PlainSection title={t('accountBilling.payment.title')} data-testid="account-billing-payment">
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
                   <BrandLogo brand="Stripe" className="shrink-0" />
@@ -129,9 +148,9 @@ function AccountBillingBody() {
                   <p className="break-words text-sm text-foreground/70">{t('accountBilling.payment.noSubscription')}</p>
                 )}
               </div>
-            </PlainSection>
+            </PlainSection>}
             {(signup || base31) && <AddonUsageSection returnPath={toBillingReturnPath(pathname)} />}
-            {base31 && commercialProfile?.workspaceSubscriptionActive && <WorkspaceAddons
+            {!confirming && base31 && commercialProfile?.workspaceSubscriptionActive && <WorkspaceAddons
               key={commercialProfile.org?.id}
               subscription={subscription}
               rentalType={commercialProfile.rentalType ?? (signup ? signupRentalType(signup) : 'Both')}
@@ -140,7 +159,7 @@ function AccountBillingBody() {
           </div>
 
           <div className="min-w-0 border-b border-border">
-            {!base31 && !reactivate && (previousInvitation ? (
+            {!recovering && !confirming && !base31 && !reactivate && (previousInvitation ? (
               <PlanCompare detailsRef={compareRef} plansQuery={plansQuery} subscription={subscription}
                 tier={tier} usage={usage} portal={portal} onAlreadySubscribed={() => void subscriptionQuery.refetch()} />
             ) : <CurrentOffer detailsRef={compareRef} />)}
@@ -162,7 +181,7 @@ function AccountBillingBody() {
         crumbs="auto"
       />
       {content}
-      <CustomerPlatformInvoices orgKey={commercialProfile?.org?.id} />
+      <div id="subscription-invoices" tabIndex={-1} className="scroll-mt-6"><CustomerPlatformInvoices orgKey={commercialProfile?.org?.id} /></div>
     </div>
   );
 }

@@ -293,13 +293,24 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
         </div>
       </header>
       <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
-        {paused ? <section className="mx-auto max-w-lg space-y-5 rounded-2xl border bg-white p-5 sm:p-7">
+        {paused ? <section className="mx-auto max-w-lg space-y-5 rounded-md border bg-white p-5 sm:p-7">
           <h1 id="commercial-title" tabIndex={-1} className="text-2xl font-semibold outline-none">{t('commercial.pauseTitle')}</h1>
           <p>{t(paused === 'saved' ? 'commercial.pauseSaved' : 'commercial.pauseMemory')}</p>
-          <p className="text-sm text-muted-foreground">{t('commercial.resumeFrom', { step: t(`commercial.steps.${step}`) })}</p>
+          {selection && (
+            <dl className="divide-y border-y text-sm">
+              {[
+                [t('commercial.labels.profile'), t(`commercial.profiles.${selection.profile}.title`)],
+                [t('commercial.labels.area'), t(RENTAL_AREA_LABEL[rentalArea])],
+                [t('commercial.labels.plan'), plan?.displayName ?? selection.planTier],
+              ].map(([label, value]) => <div key={label} className="flex flex-wrap justify-between gap-2 py-3">
+                <dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd>
+              </div>)}
+            </dl>
+          )}
+          <p className="text-sm font-medium">{t('commercial.resumeFrom', { step: t(`commercial.steps.${step}`) })}</p>
           <Button onClick={() => setPaused(null)}>{t('commercial.resume')}</Button>
         </section> : <>
-        <ol aria-label={t('commercial.progress')} className="mb-4 flex gap-2 rounded-2xl border bg-card p-4 sm:mb-8 sm:gap-5 sm:p-5">
+        <ol aria-label={t('commercial.progress')} className="mb-4 flex gap-2 border-b pb-4 sm:mb-6 sm:gap-5">
           {STEPS.map((item, index) => {
             const active = STEPS.indexOf(currentStep);
             return <li key={item} aria-current={item === currentStep ? 'step' : undefined} className="min-w-0 flex-1">
@@ -316,7 +327,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
           <ArrowLeft className="size-4" aria-hidden="true" />{t('commercial.back')}
         </Button>}
         <div className="mb-6 max-w-3xl space-y-3">
-          <h1 id="commercial-title" tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl">{t(isAgency && consenting ? 'commercial.agency.consents' : `commercial.headings.${headingKey}`)}</h1>
+          <h1 id="commercial-title" tabIndex={-1} className="font-display text-3xl font-medium tracking-tight outline-none sm:text-4xl">{t(isAgency && consenting ? 'commercial.agency.consents' : `commercial.headings.${headingKey}`)}</h1>
           <p className="text-base leading-relaxed text-muted-foreground">{t(!previous && currentStep === 'profile' ? profile?.base31Purchasable?.length ? 'commercial.baseCheckout' : 'commercial.pendingList' : descriptionKey)}</p>
           {previous && !provisioned && <p className="text-sm">{t('commercial.previousNote')}</p>}
           {showRestored && <p role="status" className="text-sm font-medium">{t('commercial.restored')}</p>}
@@ -326,14 +337,17 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
         {error && <p role="alert" className="mb-5 rounded-xl border border-destructive/30 bg-white p-4 text-sm text-destructive">{error}</p>}
 
         {currentStep === 'profile' && <>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {PROFILES.map(({ id, icon: Icon }) => <button key={id} type="button" onClick={() => chooseProfile(id)} data-testid={`signup-profile-${id}`} className="group flex min-w-0 flex-col items-start gap-4 rounded-2xl border border-input bg-card p-5 text-left shadow-sm transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:p-6">
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#edf2ef]"><Icon className="size-6" aria-hidden="true" /></span>
-              <span className="flex-1 space-y-2"><span className="block text-xl font-semibold">{t(`commercial.profiles.${id}.title`)}</span><span className="block text-sm leading-relaxed text-muted-foreground">{t(`commercial.profiles.${id}.text`)}</span><span className="block pt-1 text-xs font-medium text-[#b34d25]">{!previous && id !== 'supplier' ? t(id === 'agency' ? 'site.pricing.rateNote' : 'site.pricing.hostRate', { price: money(SITE_PLANS[0].monthly), first: money(SITE_PLANS[1].monthly), extra: money(EXTRA_HOME) }) : t(`commercial.profiles.${id}.hint`)}</span></span>
-              {id === 'supplier' && <SupplierPlanSummary />}
+          <div className="max-w-3xl divide-y border-y">
+            {PROFILES.map(({ id, icon: Icon }) => <button key={id} type="button" onClick={() => chooseProfile(id)} data-testid={`signup-profile-${id}`} className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-4 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:p-6">
+              <span className="grid size-8 place-items-center text-muted-foreground"><Icon className="size-6" aria-hidden="true" /></span>
+              <span className="space-y-0.5"><span className="block text-base font-semibold">{t(`commercial.profiles.${id}.title`)}</span><span className="block text-sm leading-relaxed text-muted-foreground">{t(`commercial.profiles.${id}.text`)}</span><span className="block pt-1 text-xs font-medium text-[#b34d25]">{!previous && id !== 'supplier' ? t(id === 'agency' ? 'site.pricing.rateNote' : 'site.pricing.hostRate', { price: money(SITE_PLANS[0].monthly), first: money(SITE_PLANS[1].monthly), extra: money(EXTRA_HOME) }) : t(`commercial.profiles.${id}.hint`)}</span></span>
               <ArrowRight className="mt-1 size-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </button>)}
           </div>
+          <details className="max-w-3xl text-sm" data-testid="supplier-plans">
+            <summary className="cursor-pointer py-3 font-medium">{t('startFlow.supplierPlans')}</summary>
+            <SupplierPlanSummary />
+          </details>
           <p className="mt-3 text-sm text-muted-foreground">{t('commercial.invitationOnly')}</p>
           {profile?.previousOfferEligible && <Button variant="link" data-testid="previous-offer" onClick={() => setPrevious(!previous)}>
             {t(previous ? 'commercial.back' : 'commercial.previous')}
@@ -360,7 +374,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
                   </label>)}
                 </div>
               </fieldset>
-              {selection.profile === 'agency' ? <section className="space-y-4 rounded-2xl border bg-white p-6">
+              {selection.profile === 'agency' ? <section className="space-y-4 rounded-md border bg-white p-6">
                 <h2 className="text-lg font-semibold">{t('commercial.agency.create')}</h2>
                 <label className="block space-y-2 text-sm font-medium" htmlFor="signup-agency-name"><span>{t('commercial.agency.name')}</span><input id="signup-agency-name" ref={agencyNameInput} aria-invalid={nameError && !agencyValid} aria-describedby={nameError && !agencyValid ? 'signup-agency-error' : undefined} autoComplete="organization" required maxLength={200} value={selection.agencyName ?? ''} onChange={event => setSelection({ ...selection, agencyName: event.target.value })} className="block min-h-11 w-full rounded-lg border bg-background px-3 text-base" /></label>
                 {nameError && !agencyValid && <p id="signup-agency-error" role="alert" className="text-sm text-destructive">{t('commercial.agencyNameRequired')}</p>}
@@ -393,7 +407,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
                   <span className="mt-2 block text-xs text-muted-foreground">{item.unitAllowance < 0 ? t('commercial.unlimited') : t('commercial.properties', { count: item.unitAllowance })}</span>
                 </button>)}</div>
               </section>}
-              <section className="rounded-2xl border bg-white p-6">
+              <section className="rounded-md border bg-white p-6">
                 <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><Check className="size-5" aria-hidden="true" />{t('commercial.included')}</h2>
                 <ul className="grid gap-3 text-sm sm:grid-cols-2">{includedFeatures.map(feature => <li key={feature} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-[#467b67]" aria-hidden="true" />{feature}</li>)}</ul>
               </section>
@@ -415,16 +429,16 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
               <div className="flex justify-end gap-3"><Button onClick={review} disabled={overLimit || (estimatingHost && !validEstimate) || !plan || plans.isError || catalog.isPending || catalog.isError}>{t('commercial.review')}<ArrowRight className="size-4" /></Button></div>
             </>}
 
-            {currentStep === 'summary' && (!consenting ? <section className="space-y-5 rounded-2xl border bg-white p-6">
+            {currentStep === 'summary' && (!consenting ? <section className="space-y-5 rounded-md border bg-white p-6">
               <h2 className="text-xl font-semibold">{t('commercial.yourSetup')}</h2>{selection.profile === 'agency' && <p className="font-medium">{selection.agencyName}</p>}
               <dl className="space-y-4 text-sm">{[{ label: t('commercial.labels.profile'), value: t(`commercial.profiles.${selection.profile}.title`) }, { label: t('commercial.labels.area'), value: t(RENTAL_AREA_LABEL[rentalArea]) }, { label: t('commercial.labels.plan'), value: plan?.displayName ?? selection.planTier }].map(({ label, value }) => <div key={label} className="flex flex-wrap justify-between gap-2 border-b pb-3"><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>)}</dl>
               <h3 className="font-semibold">{t('commercial.selectedExtras')}</h3>
               {selectedExtras.length ? <ul className="space-y-2 text-sm">{selectedExtras.map(code => <li key={code} className="flex items-center gap-2"><Check className="size-4" />{t(`commercial.addons.${code}.title`)}</li>)}</ul> : <p className="text-sm text-muted-foreground">{t('commercial.noExtras')}</p>}
-              <div className="flex flex-wrap justify-between gap-3"><Button variant="outline" onClick={() => setStep('features')}>{t('commercial.edit')}</Button><Button onClick={() => { setShowRestored(false); if (provisioned) setStep('payment'); else setConsenting(true); }} disabled={!provisioned && !canPay}>{provisioned ? t('onboardingAccess.backToBilling') : activationLabel}<ArrowRight className="size-4" /></Button></div>
+              <div className="flex flex-wrap justify-between gap-3"><Button variant="outline" onClick={() => setStep('features')}>{t('commercial.edit')}</Button><Button onClick={() => { setShowRestored(false); if (provisioned) setStep('payment'); else setConsenting(true); }} disabled={!provisioned && !canPay}>{provisioned ? t('onboardingAccess.backToBilling') : t('startFlow.review')}<ArrowRight className="size-4" /></Button></div>
               {!provisioned && !canPay && !pricingError && !loadingPrices && <p role="status" className="text-sm text-muted-foreground">{t('commercial.notPurchasable')}</p>}
             </section> : <ConsentsStep key={consentsAttempt} onBack={() => setConsenting(false)} onContinue={payload => void provision(payload)} isLoading={busy} continueLabel={activationLabel} />)}
 
-            {(currentStep === 'payment' || (currentStep === 'summary' && provisioned)) && <section hidden={currentStep !== 'payment'} className="space-y-5 rounded-2xl border bg-white p-6">
+            {(currentStep === 'payment' || (currentStep === 'summary' && provisioned)) && <section hidden={currentStep !== 'payment'} className="space-y-5 rounded-md border bg-white p-6">
               {canEditBase && <fieldset className="space-y-3" disabled={busy || checkout.isPending || checkout.isSuccess}>
                 <legend className="font-semibold">{t('commercial.editCheckout')}</legend>
                 <label className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -478,13 +492,13 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
               {subscription.isError && <p role="alert" className="text-sm text-destructive">{t('commercial.subscriptionError')}</p>}
             </section>}
 
-            {currentStep === 'ready' && <section className="space-y-6 rounded-2xl border bg-white p-7">
+            {currentStep === 'ready' && <section className="space-y-6 rounded-md border bg-white p-7">
               <span className="grid size-14 place-items-center rounded-full bg-[#edf2ef]"><Check className="size-7 text-[#467b67]" aria-hidden="true" /></span>
               <h2 className="text-2xl font-semibold">{t(profile?.hasProperties === false ? 'commercial.firstPropertyTitle' : 'commercial.workspaceTitle')}</h2><p className="text-muted-foreground">{t(profile?.hasProperties === false ? 'commercial.firstPropertyText' : 'commercial.workspaceText', { area: t(RENTAL_AREA_LABEL[rentalArea === 'LongTerm' ? 'LongTerm' : 'ShortTerm']) })}</p>{selection.profile === 'agency' && <p className="text-sm">{t('commercial.agency.inviteLater')}</p>}
               <Button loading={busy} onClick={() => void enter()}>{t('commercial.enter')}<ArrowRight className="size-4" /></Button>
             </section>}
           </div>
-          {showEstimate && <aside aria-label={t(isAgency && !base31 ? 'commercial.agency.estimate' : 'commercial.orderSummary')} className={`${currentStep === 'summary' || currentStep === 'payment' ? 'order-first lg:order-last' : ''} space-y-5 rounded-2xl border border-[#1f3a3d]/15 bg-white p-6 shadow-sm lg:sticky lg:top-6`}>
+          {showEstimate && <aside aria-label={t(isAgency && !base31 ? 'commercial.agency.estimate' : 'commercial.orderSummary')} className={`${currentStep === 'summary' || currentStep === 'payment' ? 'order-first lg:order-last' : ''} space-y-5 rounded-md border-l-2 border-(--ink-700) bg-white p-5 lg:sticky lg:top-6`}>
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t(isAgency && !base31 ? 'commercial.agency.estimate' : 'commercial.orderSummary')}</p>
             <h2 className="text-xl font-semibold">{plan?.displayName ?? selection.planTier}</h2>
             <p className="text-sm text-muted-foreground">{t(RENTAL_AREA_LABEL[rentalArea])}</p>

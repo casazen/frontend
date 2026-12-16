@@ -358,12 +358,12 @@ describe('BottomNav (UI-04b)', () => {
       expect(within(tab).getByText('Prenotazioni')).toHaveClass('truncate');
     });
 
-    it('BottomNav_CurrentTab_HasTheAccentLineAndThePill', () => {
+    it('BottomNav_CurrentTab_HasTheAccentLineAndCurrentPage', () => {
       renderBar('short-rent', '/app/short-rent/properties');
 
       const current = within(bar()).getByRole('link', { name: 'Immobili' });
       expect(current.querySelector('span[aria-hidden="true"].bg-primary')).not.toBeNull();
-      expect(current.querySelector('span.bg-primary\\/10')).not.toBeNull();
+      expect(current).toHaveAttribute('aria-current', 'page');
       const other = within(bar()).getByRole('link', { name: 'Calendario' });
       expect(other.querySelector('span.bg-primary')).toBeNull();
     });

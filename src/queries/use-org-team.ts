@@ -7,6 +7,10 @@ import type { OrgInvitation, OrgMemberProperties, OrgPropertyScope, OrgRole } fr
 
 const ORG_TEAM_KEY = 'org-team';
 
+function refreshTeam(client: ReturnType<typeof useQueryClient>) {
+  return Promise.all([ORG_TEAM_KEY, 'entitlement'].map(key => client.invalidateQueries({ queryKey: [key] })));
+}
+
 /**
  * The lookup of an invitation link. The secret of the link is not in the key: the answer lives only as long as the page that asked
  * for it (`gcTime: 0`), so another link opened later in the tab never finds this one's answer.
@@ -61,7 +65,7 @@ export function useCreateOrgInvitation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: orgTeamApi.createInvitation,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: [ORG_TEAM_KEY] }),
+    onSettled: () => refreshTeam(queryClient),
   });
 }
 
@@ -138,7 +142,7 @@ export function useOrgMembersProperties(memberIds: readonly string[], enabled: b
 export function useOrgTeamActions() {
   const queryClient = useQueryClient();
   return useMemo(() => {
-    const refresh = () => queryClient.invalidateQueries({ queryKey: [ORG_TEAM_KEY] });
+    const refresh = () => refreshTeam(queryClient);
     const settle = async <T>(call: Promise<T>): Promise<T> => {
       try {
         return await call;

@@ -37,6 +37,8 @@ const languages = ['it', 'en', 'de', 'fr', 'es'] as const;
 type Language = typeof languages[number];
 
 const copy = {
+  earlyTime: ['Check-in anticipato', 'Early check-in', 'Früher Check-in', 'Arrivée anticipée', 'Entrada anticipada'],
+  lateTime: ['Check-out posticipato', 'Late check-out', 'Später Check-out', 'Départ tardif', 'Salida tardía'],
   portal: ['Portale ospiti', 'Guest portal', 'Gästeportal', 'Portail voyageurs', 'Portal de huéspedes'],
   services: ['Servizi', 'Services', 'Services', 'Services', 'Servicios'],
   servicesAndExtras: ['Servizi e extra', 'Services and extras', 'Dienste und Extras', 'Services et extras', 'Servicios y extras'],
@@ -151,6 +153,8 @@ interface StayOverview {
     city: string;
     checkIn: string;
     checkOut: string;
+    agreedCheckInTime?: string | null;
+    agreedCheckOutTime?: string | null;
     bookingCode: string;
     guests: number;
     status: string;
@@ -337,18 +341,21 @@ function GuestPortalPage({ token }: { token: string }) {
                 <Link to={href()} className="stay-back"><ArrowLeft aria-hidden="true" />{text('back')}</Link>
               )}
               {(!checkingIn || !(stay.checkInAvailable || completedHere)) && <h1>{checkingIn ? text('checkInSection') : extras ? extraLabels[language][0] : text(services ? 'servicesAndExtras' : supplierOrders ? 'supplierOrders' : guide ? 'guide' : details ? 'booking' : chat ? 'chat' : documents ? 'documents' : payments ? 'payments' : review ? 'review' : cancellation ? 'cancellation' : privacy ? 'privacy' : 'title')}</h1>}
-              {home ? (
+              {home || details ? (
                 <dl className="stay-itinerary">
-                  {([['arrivalDate', stay.checkIn], ['departureDate', stay.checkOut]] as const).map(([label, value]) => (
+                  {([['arrivalDate', stay.checkIn, stay.agreedCheckInTime, 'earlyTime'],
+                    ['departureDate', stay.checkOut, stay.agreedCheckOutTime, 'lateTime']] as const).map(([label, value, time, timeLabel]) => (
                     <div key={label}>
-                      <dt>{text(label)}</dt>
-                      <dd><time dateTime={value.slice(0, 10)}>{date(value).toLocaleDateString(language, { dateStyle: 'medium', timeZone: 'UTC' })}</time></dd>
+                      <dt>{text(time && stay.status !== 'cancelled' ? timeLabel : label)}</dt>
+                      <dd><time dateTime={value.slice(0, 10)}>{date(value).toLocaleDateString(language, { dateStyle: 'medium', timeZone: 'UTC' })}</time>
+                        {time && stay.status !== 'cancelled' && <> · <time dateTime={time}>{time}</time></>}
+                      </dd>
                     </div>
                   ))}
                   <div><dt><UsersRound aria-hidden="true" />{guestLabel(language, stay.guests)}</dt><dd>{stay.guests}</dd></div>
                 </dl>
               ) : !checkingIn && <p className="stay-meta">{stay.propertyName}</p>}
-              {home && (
+              {(home || details) && (
                 <p className="stay-property"><MapPin aria-hidden="true" />{stay.propertyName}
                   <small className="stay-mobile-code">· {stay.bookingCode}</small>
                 </p>

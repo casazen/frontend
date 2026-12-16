@@ -73,7 +73,7 @@ export function documentsNeeded(booking: StayFacts, today: string): 'checkIn' | 
   return null;
 }
 
-const QUIET_STEPS: readonly BookingNextStepKind[] = ['stayInProgress', 'allInOrder', 'completed', 'linkScheduled', 'arrivalAutomatic', 'departureAutomatic'];
+const QUIET_STEPS: readonly BookingNextStepKind[] = ['registerArrival', 'registerDeparture', 'stayInProgress', 'allInOrder', 'completed', 'linkScheduled', 'arrivalAutomatic', 'departureAutomatic'];
 
 /**
  * Whether the step says that all is well («tutto in ordine», «concluso»): until the compliance lights of the stay are read the page does not say it,
@@ -132,6 +132,7 @@ function stepOf(
 
     case 'Confirmed': {
       if (flow?.registersArrival && flow.registersDeparture && today >= stayDateOf(booking.checkOutDate)) return { kind: 'departureAutomatic', tone: 'info' };
+      if (canRegisterArrival(booking, today) && facts.guestData?.complete === false) return { kind: 'completeGuestData', tone: 'warning' };
       if (canRegisterArrival(booking, today)) return { kind: flow?.registersArrival ? 'arrivalAutomatic' : 'registerArrival', tone: flow?.registersArrival ? 'info' : 'neutral' };
       if (canOpenCheckOut(booking, today)) return { kind: 'registerDeparture', tone: 'neutral' };
       const link = facts.checkIn;

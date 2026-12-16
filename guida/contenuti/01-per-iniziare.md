@@ -29,7 +29,7 @@ Per usarlo crei un account (o accetti un invito), scegli come lo userai, conferm
 | Registrazione | Crea il tuo account e la tua attività | Pagina «Registrati su CasaZen»: si apre dal link di un invito o dall'indirizzo di registrazione | gestore, amministratore | Disponibile | Creare il tuo account e la tua attività |
 | Accesso | Ti fa entrare con il tuo indirizzo email | Indirizzo di CasaZen seguito da /login, oppure pulsante «Accedi» dove c'è | gestore, amministratore, fornitore | Disponibile | Accedere a CasaZen |
 | Invito a un team | Ti fa entrare nell'organizzazione di un'altra persona, con il ruolo che ti ha dato | Link ricevuto per email › «Accetta e entra» | gestore, amministratore | Disponibile | Entrare in un team con un invito |
-| Invito di un amico host | Ti fa registrare dopo il consiglio di un altro host; non assegna ruoli | Link ricevuto per email › «Crea il tuo account» | gestore | Disponibile | Registrarti dopo l'invito di un amico |
+| Invito di un amico host | Ti fa registrare dopo il consiglio di un altro host; non assegna ruoli | Link ricevuto per email › «Crea la tua attività» | gestore | Disponibile | Registrarti dopo l'invito di un amico |
 | Configurazione guidata | Scegli profilo, area e piano. Confermi i documenti prima di pagare oppure prepari una richiesta di attivazione | Dopo la registrazione, pagina «Come vuoi usare CasaZen?» | gestore, amministratore | Disponibile | Creare il tuo account e la tua attività |
 | «Metti in pausa» | Salva le scelte per riprenderle dopo | Passaggi «Piano e funzionalità» e «Riepilogo» | gestore, amministratore | Disponibile | Mettere in pausa la configurazione |
 | Benvenuto al primo accesso | Ti propone il percorso di avvio, una sola volta | Home di Affitti brevi | amministratore | Disponibile | Seguire la checklist di avvio |
@@ -47,6 +47,8 @@ Per usarlo crei un account (o accetti un invito), scegli come lo userai, conferm
 ## Come funziona
 
 ### Registrazione e accesso
+Nella scelta del profilo puoi espandere «Prezzi e limiti per i fornitori» prima di registrarti.
+
 CasaZen non ha una sua pagina di accesso con la password. Quando premi «Accedi» o «Registrati», ti porta su una **pagina di accesso sicura gestita da un servizio esterno**. La riconosci perché l'indirizzo cambia: non sei più su CasaZen. Lì puoi:
 - **entrare** con l'email e la password già create;
 - **registrarti** se non hai ancora un account: scegli la voce di registrazione, inserisci email e password e conferma.
@@ -73,6 +75,8 @@ Sul sito pubblico CasaZen si presenta così: «CasaZen è in fase di avvio: per 
 **Non hai un invito?** Puoi ottenerlo in due modi (passi in «Ottenere un invito a CasaZen»): chiederlo a CasaZen con «Richiedi un invito», oppure farlo mandare da un host che usa già CasaZen. Prima di decidere puoi provare le demo con dati di esempio, senza account («Vedi gli arrivi di oggi» e «Controlla un contratto», sul sito pubblico).
 
 ### La configurazione guidata (nuova attività)
+
+Quando metti in pausa un percorso che lo consente, controlla le scelte per profilo, area e piano prima di riprendere. Il messaggio indica se la bozza è salvata sul dispositivo o disponibile solo durante la sessione. Nel riepilogo «Rivedi i documenti» precede la conferma dei consensi.
 1. Scegli **Agency** se gestisci appartamenti di altri proprietari o **Host** se affitti immobili tuoi. Per pulizie e manutenzioni scegli **Fornitore di servizi** per aprire la registrazione dedicata.
 2. Indica l’area di attività e il numero di immobili. Per Agency inserisci anche il nome dell’agenzia. Host Base costa 12 € per il primo immobile e 4 € per ogni altro. Agency Base costa 14 € per appartamento attivo. I canoni sono mensili, IVA esclusa.
 3. Controlla le funzioni incluse e scegli gli eventuali extra. L’AI operativa si applica all’organizzazione, lo SDI con conservazione a ciascuna partita IVA. Puoi acquistare le ricariche solo dopo l’attivazione del relativo modulo. Trovi i dettagli in [[account-team-piano#piano-limiti-e-moduli]].
@@ -89,7 +93,9 @@ Quando compare **Documenti legali aggiornati**, leggi le nuove versioni e confer
 Se sei il titolare puoi cambiare il tipo di operatore da **Profilo › Modifica tipo**. Scegli «Affitti brevi», «Locazioni di lungo periodo» o «Entrambi». Il piano resta invariato. Se riattivi l’abbonamento, entri nell’area che hai scelto più di recente. Se hai anche un profilo fornitore collegato, puoi usarlo mentre l’attivazione Host è in sospeso.
 
 ### Primo accesso: il benvenuto
-Solo l'**amministratore dell'organizzazione**, la prima volta che arriva sulla Home di Affitti brevi con la configurazione ancora da completare, vede la finestra «Ciao [nome], iniziamo insieme». Compare una sola volta per persona su questo dispositivo. Ha tre pulsanti:
+
+Il benvenuto riassume i passaggi completati e mostra la prossima attività. Puoi iniziare direttamente il prossimo passaggio consentito dal tuo ruolo. Se hai un piano guidato puoi anche aprire «Inizia con CasaZen» per consultarlo.
+Solo l'**amministratore dell'organizzazione**, la prima volta che arriva sulla Home di Affitti brevi con la configurazione ancora da completare, vede la finestra «Ciao [nome], iniziamo insieme». Compare una sola volta per persona su questo dispositivo. Puoi scegliere come proseguire.
 - il pulsante principale (per esempio «Inizia con CasaZen» o «Inizia: [passo]») apre il primo passo;
 - «Vediamo il percorso» mostra l'elenco dei passi;
 - «Più tardi» chiude la finestra. Il percorso resta nella **Guida**.
@@ -157,6 +163,8 @@ Vedi solo le aree che il tuo ruolo permette e solo gli immobili che ti sono asse
 Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Amministrazione trovi «Home», «Persone», «Immobili», in fondo «Fatturazione» e «Impostazioni» (con il piano Agency anche «Proprietari» e «Chiusura mensile»). Affitti lunghi ha «Panoramica», «Immobili» e, in fondo, «Impostazioni» (schede «Organizzazione», «Consiglia CasaZen», «Piano», «Fatturazione»).
 
 ### «Cerca» e «Cerca nel menu»
+
+Dal menu digita una parola per cercare una pagina. Con «Cerca anche nei dati e nella guida» apri la ricerca generale senza ridigitare il testo. I risultati dipendono dai tuoi permessi. In Guida apri «Percorsi di avvio» per scegliere le istruzioni del tuo ruolo o quelle per il telefono.
 - **«Cerca»** è la barra in alto («Cerca ospiti, prenotazioni, fatture, immobili, pagine…»; su telefono è la lente). Da computer si apre anche con **Ctrl + K** (su Mac **Cmd + K**). I risultati sono divisi in Azioni, Pagine, Immobili, Prenotazioni, Ospiti, Contratti, Interventi e richieste, Fornitori, Documenti fiscali, Guida (gli argomenti del manuale, che si aprono in una nuova scheda) e Recenti.
 - «Cerca» guarda in tutti i dati che il tuo ruolo ti fa vedere, anche quelli che non hai ancora aperto. Trova una prenotazione dal nome dell'ospite o dal suo codice (per esempio «7K3M9-PQ2XV», con o senza trattino), un ospite dal nome, dal cognome o dall'email, un documento fiscale emesso dal suo numero (per esempio «2026/12»: si apre il dettaglio in «Documenti fiscali»). Le parole si cercano dall'inizio: «ros» trova Rossi, «oss» no. Servono almeno due caratteri. I documenti fiscali compaiono solo se puoi vedere gli incassi e la pagina «Documenti fiscali» è attiva per te; un collaboratore con accesso solo ad alcuni immobili trova i documenti delle prenotazioni di quegli immobili. Le bozze, che non hanno ancora un numero, non si trovano per numero. Scegli con le frecce, apri con Invio, chiudi con Esc. Fra le azioni ci sono «Aggiungi un immobile», «Crea una prenotazione», «Registra un pagamento», «Nuovo contratto», «Cambia area: [nome dell'area]», il cambio di lingua, «Esci» e, solo se la tua installazione ha un indirizzo di assistenza, «Scrivi all'assistenza». L'azione «Collega Airbnb o Booking.com» compare solo se il collegamento diretto con i portali è attivo (su attivazione): per collegare un calendario usa i calendari iCal ([[canali-octorate]]). Vedi solo ciò che il tuo ruolo permette.
 - **«Cerca nel menu»** è il campo in cima al menu: trova le pagine e le loro schede per nome. Se non trova nulla vedi «Nessuna pagina trovata».
@@ -263,7 +271,7 @@ L'invito vale 7 giorni. Se è scaduto, usato, annullato o non valido, te lo dice
 
 ### Registrarti dopo l'invito di un amico
 1. Apri il link ricevuto per email: vedi «[Nome] ti ha invitato su CasaZen».
-2. Premi «Crea il tuo account» (o «Ho già un account»), con la stessa email dell'invito.
+2. Premi «Crea la tua attività» (o «Ho già un account»), con la stessa email dell'invito.
 3. Dopo l'accesso vedi «Invito accettato». Premi «Continua» e prosegui con la configurazione.
 
 Se non riesce a collegare l'invito, puoi premere «Continua senza invito»: il tuo account funziona comunque.
@@ -308,6 +316,8 @@ In alternativa, da qualsiasi pagina: menu del profilo, sotto «Le tue aree», op
 3. Scegli il risultato con le frecce e premi Invio.
 
 ### Usare la Guida
+Per gli affitti brevi e lunghi trovi il percorso della tua area sopra «Percorsi di avvio».
+
 1. Premi **Guida** in alto a destra (su schermi stretti è l'icona della bussola).
 2. Per cercare, scrivi cosa vuoi fare nel campo «Cerca nel manuale» (per esempio «aggiungere un immobile») e scegli un risultato: il punto giusto del manuale si apre in una nuova scheda.
 3. In «In questa pagina» trovi i «Come fare» della pagina in cui sei; «Apri il capitolo» apre il capitolo intero.

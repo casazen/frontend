@@ -11,17 +11,15 @@ import {
 } from '@/components/shared/detail-drawer/detail-registry';
 import { ErrorState } from '@/components/shared/error-state';
 import { Monogram } from '@/components/shared/monogram';
-import { StatusExplainer } from '@/components/shared/status/status-explainer';
-import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/shared/status/status-badge';
+import { Link } from 'react-router-dom';
 import { SkeletonLine } from '@/components/ui/skeleton';
-import { useOrgMemberProperties, useOrgRoles } from '@/queries/use-org-team';
+import { useOrgMemberProperties } from '@/queries/use-org-team';
 import type { OrgRole } from '@/types/org-team.types';
-import { AccessPreview } from './access-preview';
 import { usePeopleRows, type PersonRow } from './people-rows';
 import { PersonActions } from './person-actions';
 import { PersonAvatar } from './person-avatar';
 import { RoleName } from './team-names';
-import { orgRoleDescription } from './team-labels';
 import { personPreviewPath } from './team-paths';
 import { dayOf } from './team-dates';
 
@@ -58,25 +56,6 @@ function PropertiesValue({ row }: { row: PersonRow }) {
 
   const granted = own.data.properties.filter((property) => property.granted).map((property) => property.name);
   return <>{granted.length > 0 ? granted.join(', ') : t('team.drawer.noProperties')}</>;
-}
-
-function PreviewBody({ row }: { row: PersonRow }) {
-  const { t } = useTranslation();
-  const roles = useOrgRoles();
-  const role = roles.data?.roles.find((candidate) => candidate.role === row.role);
-
-  if (roles.isPending) return <SkeletonLine lines={3} />;
-  if (!role) {
-    return (
-      <div role="alert" className="space-y-2 text-sm">
-        <p>{t('team.preview.unavailable')}</p>
-        <Button type="button" variant="outline" size="sm" onClick={() => void roles.refetch()}>
-          {t('team.retry')}
-        </Button>
-      </div>
-    );
-  }
-  return <AccessPreview role={role} areas={row.areas} deactivated={row.status === 'Deactivated'} />;
 }
 
 function MemberMarketingPermission({id}: {id:string}) {
@@ -117,19 +96,18 @@ function PersonDetails({ row, callerRole, close }: { row: PersonRow; callerRole:
 
   return (
     <div className="space-y-6 pb-2" data-testid="person-drawer">
-      <StatusExplainer kind="member" status={row.status} />
+      <StatusBadge kind="member" status={row.status} />
 
       <PersonActions row={row} callerRole={callerRole} close={close} />
       {flags.crmMarketing && callerRole === 'Owner' && row.kind === 'member' && row.role === 'Collaborator' && row.status === 'Active' && <MemberMarketingPermission id={row.id}/>}
 
       <PlainSection title={t('team.drawer.data')}>
-        <dl className="grid grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] gap-x-3 gap-y-3 rounded-xl border bg-surface-2 p-4 text-sm">
+        <dl className="grid grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] gap-x-3 gap-y-3 text-sm">
           <dt className="text-foreground/70">{t('team.drawer.email')}</dt>
           <dd className="break-words">{row.email}</dd>
           <dt className="text-foreground/70">{t('team.drawer.role')}</dt>
           <dd className="break-words">
             <span className="font-medium"><RoleName role={row.role} /></span>
-            <span className="block text-foreground/70">{orgRoleDescription(row.role, t)}</span>
           </dd>
           {row.status === 'Deactivated' ? null : (
             <>
@@ -159,14 +137,10 @@ function PersonDetails({ row, callerRole, close }: { row: PersonRow; callerRole:
         </dl>
       </PlainSection>
 
-      <PlainSection
-        title={row.kind === 'invitation' ? t('team.preview.titleInvited') : t('team.preview.title')}
-        actionLabel={t('team.preview.detail')}
-        href={personPreviewPath(row.key)}
-        actionTestId="person-preview-link"
-      >
-        <PreviewBody row={row} />
-      </PlainSection>
+      <Link className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+        to={personPreviewPath(row.key)} data-testid="person-preview-link">
+        {row.kind === 'invitation' ? t('team.preview.titleInvited') : t('team.preview.title')} →
+      </Link>
     </div>
   );
 }

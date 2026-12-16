@@ -50,7 +50,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         className={cn("flex min-w-0 items-start gap-3 rounded-md p-4 text-sm leading-relaxed text-foreground ring-1 ring-inset", box, className)}
         {...props}
       >
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-card/80">
+        <span className="grid size-6 shrink-0 place-items-center">
           <Icon aria-hidden="true" className={cn("size-5", iconTone)} />
         </span>
         <div className="min-w-0 flex-1 break-words">
