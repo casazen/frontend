@@ -23,6 +23,7 @@ import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { cn, formatDateTime } from '@/lib/utils';
 import { useServiceRequests } from '@/queries/use-service-requests';
 import type { Booking } from '@/types';
+import type { BookingFlowSettings } from '@/types/booking-flow.types';
 import { bookingNights, stayDateOf } from '../lib/booking-price';
 import { channelGuidanceOf } from '../lib/booking-change';
 import { bookingChannelText } from '../lib/ota-stay';
@@ -38,9 +39,10 @@ const clockOf = (value: string | null | undefined) => (value && /^\d{1,2}:\d{2}/
 interface BookingStayTabProps {
   booking: Booking;
   nextStep?: ReactNode;
+  flow?: Pick<BookingFlowSettings, 'arrivalMode' | 'departureMode'>;
 }
 
-export function BookingStayTab({ booking, nextStep }: BookingStayTabProps) {
+export function BookingStayTab({ booking, nextStep, flow }: BookingStayTabProps) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -93,6 +95,9 @@ export function BookingStayTab({ booking, nextStep }: BookingStayTabProps) {
     : guest?.country;
   const propertyName = booking.propertyName || property?.name || t('booking.detailPage.openProperty');
   const location = [property?.address, property?.city].map((part) => part?.trim()).filter(Boolean).join(', ');
+  const upcoming = canRead && stayDateOf(booking.checkOutDate) >= todayInRome();
+  const autoArrival = upcoming && booking.status === 'Confirmed' && flow?.arrivalMode === 'Automatic';
+  const autoDeparture = upcoming && (booking.status === 'CheckedIn' || autoArrival) && flow?.departureMode === 'Automatic';
   const agreedIn = flags.bookingFlowAgreedTimes && clockOf(booking.agreedCheckInTime);
   const agreedOut = flags.bookingFlowAgreedTimes && clockOf(booking.agreedCheckOutTime);
   const checkInFrom = clockOf(property?.checkInFrom);
@@ -125,8 +130,8 @@ export function BookingStayTab({ booking, nextStep }: BookingStayTabProps) {
                   ) : null}
                 </div>
                 <div className="grid min-w-0 grid-cols-2 gap-2">
-                  <StayDay icon={LogIn} tone="info" label={t('booking.detail.checkIn')} value={booking.checkInDate} time={agreedIn ? t('booking.agreedTime', { time: agreedIn }) : checkInFrom ? t('booking.detailPage.checkInFrom', { time: checkInFrom }) : undefined} />
-                  <StayDay icon={LogOut} tone="info" label={t('booking.detail.checkOut')} value={booking.checkOutDate} time={agreedOut ? t('booking.agreedTime', { time: agreedOut }) : checkOutBy ? t('booking.detailPage.checkOutBy', { time: checkOutBy }) : undefined} />
+                  <StayDay icon={LogIn} tone="info" label={t('booking.detail.checkIn')} value={booking.checkInDate} automatic={autoArrival} time={agreedIn ? t('booking.agreedTime', { time: agreedIn }) : checkInFrom ? t('booking.detailPage.checkInFrom', { time: checkInFrom }) : undefined} />
+                  <StayDay icon={LogOut} tone="info" label={t('booking.detail.checkOut')} value={booking.checkOutDate} automatic={autoDeparture} time={agreedOut ? t('booking.agreedTime', { time: agreedOut }) : checkOutBy ? t('booking.detailPage.checkOutBy', { time: checkOutBy }) : undefined} />
                 </div>
                 <p className="flex w-fit max-w-full items-center gap-2 py-1 text-sm font-medium text-success-foreground">
                   <UsersRound aria-hidden="true" className="size-4 shrink-0" />
@@ -276,8 +281,8 @@ const STAY_DAY_TONES = {
   warning: { panel: 'bg-warning-soft/60', tile: 'bg-card text-warning-foreground', label: 'text-warning-foreground' },
 } as const;
 
-function StayDay({ icon: Icon, tone, label, value, time }: { icon: LucideIcon; tone: keyof typeof STAY_DAY_TONES; label: string; value: string; time?: string }) {
-  const { i18n } = useTranslation();
+function StayDay({ icon: Icon, tone, label, value, time, automatic }: { icon: LucideIcon; tone: keyof typeof STAY_DAY_TONES; label: string; value: string; time?: string; automatic: boolean }) {
+  const { t, i18n } = useTranslation();
   const style = STAY_DAY_TONES[tone];
   const day = stayDateOf(value);
   return (
@@ -291,6 +296,7 @@ function StayDay({ icon: Icon, tone, label, value, time }: { icon: LucideIcon; t
           <time dateTime={day}>{formatStayDate(day, i18n.language, day.startsWith(todayInRome().slice(0, 4)) ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</time>
         </p>
         {time ? <p className="text-xs text-foreground/70">{time}</p> : null}
+        {automatic && <p className="text-xs text-foreground/70">{t('bookingFlow.automaticRegistration')}</p>}
       </div>
     </div>
   );

@@ -19387,7 +19387,7 @@
         "title": "Arrival",
         "automatic": "CasaZen registers the arrival at the end of the arrival day. Until then you can register it yourself or report a no-show.",
         "manual": "You register the arrival from the booking.",
-        "agreed": "CasaZen records arrival at the agreed time. If no time has been agreed, CasaZen uses the property’s check-in time or 15:00."
+        "agreed": "CasaZen records arrival at the agreed time. If no time has been agreed, CasaZen uses the property’s check-in time or 15:00. Once arrival is recorded, you can no longer report a no-show. An early check-in does not release the scheduled access code any earlier."
       },
       "alloggiati": {
         "title": "Alloggiati Web communication",
@@ -19419,7 +19419,9 @@
           }
         }
       }
-    }
+    },
+    "loadError": "Could not check how arrivals and departures are recorded.",
+    "automaticRegistration": "Automatic registration"
   },
   "nav": {
     "propertyPreparation": "Prepare properties",
@@ -25406,7 +25408,9 @@
     },
     "card": {
       "host": "Book with {{host}}",
-      "view": "View home"
+      "view": "View home",
+      "amenities": "Amenities",
+      "details": "Details"
     },
     "more": {
       "button": "Show more homes",
@@ -25575,14 +25579,14 @@
         "steps": [
           "In Short-term rentals, open Properties and create or select a property. Complete its address, capacity, amenities, photos and required details. Choose the appropriate rental mode.",
           "Follow activation steps and check the CIN, documents, safety requirements and tax details requested on screen. Missing information may prevent publishing.",
-          "Check prices, availability and site information before publishing. A property in your workspace is not necessarily visible to guests yet.",
+          "Check prices, availability and site information before publishing. A property in your workspace is not necessarily visible to guests yet. In seasonal suggestions, compare the “Applied” price with the current rate. If the rate changed, “Since then” shows the difference.",
           "In the Prices step, if you see the “Children and pets” section, you can charge children up to 17 with at most three age bands (an amount per child per night, or free) and ask a pet fee, once per stay or per night. The fee is added to the price of direct bookings from the site; the tourist tax is still worked out separately.",
           "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
           "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address.",
           "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required.",
           "In Settings › Public domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget.",
-          "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “View home” opens the photos and quote on the host’s website. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
-          "In Booking site › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”."
+          "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
+          "In Booking site › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”."
         ]
       },
       "bookings": {
@@ -25591,11 +25595,12 @@
         "steps": [
           "In Stay, choose “Request housekeeping”. Check the property and departure date, choose a supplier and time, then review the request. After reloading, confirm availability again and re-enter any notes. From the confirmation, track the request or return to the booking.",
           "Open Bookings and select a status in the count bar. Counts follow your search and filters. In Calendar, open the legend to check the symbols. Check the property, dates, party size, status and amounts before creating or editing a stay.",
-          "Open a booking and choose the History tab next to Payment to see when guided check-out started and when departure was registered. If automatic departure is enabled, CasaZen also closes stays with an unfinished guided check-out.",
+          "Once you provide a paid extra, select Mark fulfilled even if no time was set. When agreed times are enabled, you can save a future time before early check-in or late check-out.",
+          "Open Stay in the booking and check Stay history to see when guided check-out started and when departure was registered. If automatic departure is enabled, CasaZen also closes stays with an unfinished guided check-out.",
           "From the Dashboard, under Today, choose one property or all assigned properties. In arrivals, select the check-in link to open Documents for the booking. Check the property, dates and status. If data is partial, open the source record before acting. Arrival dates use Rome time.",
           "Use manual calendar blocks to close unavailable dates. A calendar block does not necessarily include a full booking or guest details.",
-          "Check booking details before recording arrival. The check-in link lets guests complete required information; completing it does not submit an Alloggiati report.",
-          "At departure, open the check-out flow and review the information shown. Check stay status and payment status separately.",
+          "Check the guest details before arrival. In manual mode choose “Register arrival” in the booking row or the booking menu. “Automatic registration” beside a date means no confirmation is needed. Completing check-in via a link does not submit an Alloggiati report.",
+          "For manual departures, choose “Register departure” in the booking menu. From the departure date you can also use the booking row. Check stay and payment status separately.",
           "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
           "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event."
         ]
@@ -39679,7 +39684,8 @@
     "allDays": "Every day",
     "incomplete": "The preview is incomplete. Try again before confirming.",
     "unchanged": "Other rules and existing bookings stay unchanged.",
-    "notSent": "After saving, check delivery to channels for each property."
+    "notSent": "After saving, check delivery to channels for each property.",
+    "sinceApplied": "Since then {{difference}}"
   },
   "stayUx": {
     "awaitingReply": "Awaiting a reply",

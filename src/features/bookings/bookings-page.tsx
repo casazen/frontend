@@ -14,6 +14,10 @@ import { useSendCheckInLink } from '@/queries/use-checkin';
 import { useProperties } from '@/queries/use-properties';
 import type { BookingListItem, Property } from '@/types';
 import { useBookingsList, type BookingRowHandlers } from './bookings-list';
+import { useBookingFlowSettings } from './use-booking-flow-settings';
+import { BookingFlowError } from './components/booking-flow-error';
+import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
+import { CheckInDialog } from './components/check-in-dialog';
 import { CancelBookingDialog } from './components/cancel-booking-dialog';
 import { DeclineBookingDialog } from './components/decline-booking-dialog';
 import { BOOKINGS_PAGE_SIZE, BOOKINGS_PATH, bookingFilterParams, bookingListParams, currentBookingsSearch } from './lib/booking-list-query';
@@ -23,7 +27,7 @@ const CALENDAR_PATH = `${BOOKINGS_PATH}/calendar`;
 
 /**
  * The bookings of the host (SR-04): the unified list in `server` mode, with the chips, the filters, the views, the order and the
- * actions of a row (accept, send the check-in link, decline, cancel). The server does the
+ * actions of a row (accept, register a manual arrival or departure, send the check-in link, decline, cancel). The server does the
  * searching, filtering, ordering and paging, so the state and the search reach every booking and not only the ten of a page. All
  * of it is in the address (`?chip=toConfirm&q=rossi&f_channel=Airbnb&page=2`): Back, a refresh and the way back from a booking
  * give the list as it was left.
@@ -34,7 +38,10 @@ function BookingsListPage() {
   const canWrite = hasPermission('short-rent', 'booking.write');
   const viewsScope = useListViewsScope();
 
-  const properties = useProperties({ mode: 'short' });
+  const canReadProperties = hasPermission('short-rent', 'property.read');
+  const properties = useProperties({ mode: 'short' }, { enabled: canReadProperties });
+  const flow = useBookingFlowSettings(canWrite);
+  const [arriving, setArriving] = useState<BookingListItem | null>(null);
   const { mutate: acceptBooking } = useApproveBookingRequest();
   const { mutate: sendCheckInLink } = useSendCheckInLink();
   const [declining, setDeclining] = useState<BookingListItem | null>(null);
@@ -43,6 +50,7 @@ function BookingsListPage() {
   const handlers = useMemo<BookingRowHandlers>(
     () => ({
       accept: (booking) => acceptBooking(booking.id),
+      arrival: setArriving,
       decline: setDeclining,
       cancel: setCancelling,
       sendLink: (booking) => sendCheckInLink(booking.id),
@@ -50,7 +58,11 @@ function BookingsListPage() {
     [acceptBooking, sendCheckInLink],
   );
 
-  const list = useBookingsList({ canWrite, properties: Array.isArray(properties.data) ? properties.data : NO_PROPERTIES, handlers });
+  const list = useBookingsList({
+    canWrite, handlers,
+    properties: canReadProperties && Array.isArray(properties.data) ? properties.data : NO_PROPERTIES,
+    flow: flow.isSuccess ? flow.data : undefined,
+  });
   const { state } = useListState(list);
   const ready = !properties.isLoading;
   const rows = useBookingList(bookingListParams(state), { enabled: ready });
@@ -72,6 +84,10 @@ function BookingsListPage() {
           secondary={[{ label: t('booking.list.calendarView'), icon: CalendarDays, to: CALENDAR_PATH, testId: 'bookings-calendar-view' }]}
           mobilePrimary="fab"
         />
+
+        {canWrite && flow.isError && rows.data?.items.some((row) => canRegisterArrival(row) || canOpenCheckOut(row)) && (
+          <BookingFlowError retry={() => void flow.refetch()} />
+        )}
 
         {nothingAtAll ? (
           <div data-testid="bookings-empty">
@@ -97,6 +113,9 @@ function BookingsListPage() {
         )}
       </div>
 
+      {arriving && canWrite && flow.isSuccess && flow.data?.arrivalMode === 'Manual' && (
+        <CheckInDialog booking={arriving} open onOpenChange={(open) => { if (!open) setArriving(null); }} />
+      )}
       <DeclineBookingDialog
         booking={declining}
         open={declining !== null}

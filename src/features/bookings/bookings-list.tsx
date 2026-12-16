@@ -1,10 +1,14 @@
 import { useMemo } from 'react';
-import { CalendarDays, Check, Clock, Send, Users, X, XCircle } from 'lucide-react';
+import { CalendarDays, Check, Clock, DoorClosed, DoorOpen, Send, Users, X, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '@/components/shared/status/status-badge';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
+import type { BookingFlowSettings } from '@/types/booking-flow.types';
+import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
+import { displayableMediaUrls } from '@/lib/media-url';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { cn, formatCurrency } from '@/lib/utils';
@@ -17,6 +21,7 @@ import { BOOKINGS_PATH, CHECK_IN_CHOICES, DEFAULT_BOOKING_CHIP } from './lib/boo
 import { bookingChannelName, bookingChannelText, bookingSourceName, CHANNEL_ICONS, channelOf, needsOtaReview } from './lib/ota-stay';
 
 export interface BookingRowHandlers {
+  arrival: (booking: BookingListItem) => void;
   accept: (booking: BookingListItem) => void;
   decline: (booking: BookingListItem) => void;
   cancel: (booking: BookingListItem) => void;
@@ -25,6 +30,7 @@ export interface BookingRowHandlers {
 
 interface BookingsListOptions {
   canWrite: boolean;
+  flow?: Pick<BookingFlowSettings, 'arrivalMode' | 'departureMode'>;
   properties: readonly { id: string; name: string; photoUrls?: readonly string[] }[];
   handlers: BookingRowHandlers;
 }
@@ -53,13 +59,19 @@ const PAYMENT_TEXT: Record<BookingListItem['paymentState'], string> = {
  *
  * The chips are the views of the API: their ids travel in the address (`?chip=toConfirm`) and in the request (`view=toConfirm`).
  */
-export function useBookingsList({ canWrite, properties, handlers }: BookingsListOptions) {
+export function useBookingsList({ canWrite, properties, handlers, flow }: BookingsListOptions) {
   const { t, i18n } = useTranslation();
 
   return useMemo(() => {
     const language = i18n.language;
     const propertyOf = (booking: BookingListItem) => booking.propertyName || null;
-    const thisYear = todayInRome().slice(0, 4);
+    const photos = new Map(properties.map((property) => [property.id, displayableMediaUrls(property.photoUrls)]));
+    const cover = (booking: BookingListItem, className = 'h-10 w-14') => {
+      const urls = photos.get(booking.propertyId);
+      return urls?.length ? <PropertyThumb hideFallback photoUrls={urls} className={className} /> : undefined;
+    };
+    const today = todayInRome();
+    const thisYear = today.slice(0, 4);
     const day = (value: string) => {
       const stay = stayDateOf(value);
       return formatStayDate(stay, language, stay.startsWith(thisYear) ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
@@ -121,10 +133,14 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
       if (canAccept(booking)) {
         return { id: 'accept', label: t('booking.list.actions.accept'), icon: Check, variant: 'default', onSelect: () => handlers.accept(booking) };
       }
+      if (flow?.arrivalMode === 'Manual' && canRegisterArrival(booking, today)) {
+        return { id: 'arrival', label: t('booking.arrival.action'), icon: DoorOpen, testId: 'booking-row-register-arrival', onSelect: () => handlers.arrival(booking) };
+      }
+      if (flow?.departureMode === 'Manual' && canOpenCheckOut(booking, today) && stayDateOf(booking.checkOutDate) <= today) {
+        return { id: 'departure', label: t('booking.list.actions.departure'), icon: DoorClosed, href: `${bookingPath(booking)}/checkout`, testId: 'booking-row-checkout' };
+      }
       return null;
     };
-
-    const today = todayInRome();
 
     return defineList<BookingListItem>({
       key: 'bookings',
@@ -141,6 +157,7 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
           sort: guestName,
           render: (booking, cell) => (
             <div className="flex min-w-0 items-center gap-3">
+              {cover(booking)}
               <div className="min-w-0">
                 {cell.open(<span className="font-semibold">{guestName(booking) || t('compliance.checkout.guestFallback')}</span>)}
                 <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
@@ -281,6 +298,8 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
       card: (booking) => ({
         title: guestName(booking) || t('compliance.checkout.guestFallback'),
         sub: propertyOf(booking),
+        hideLeadOnPhone: true,
+        lead: cover(booking, 'h-12 w-16'),
         status: <StatusBadge kind="booking" status={booking.status} />,
         meta: [
           { icon: CalendarDays, text: <>{range(booking)} · {nights(booking)}</>, label: t('booking.list.columns.dates') },
@@ -310,5 +329,5 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
       noResults: { title: t('booking.list.noResultsTitle'), description: t('booking.list.noResultsDescription') },
       countLabel: (count) => t('booking.list.count', { count }),
     });
-  }, [t, i18n.language, canWrite, properties, handlers]);
+  }, [t, i18n.language, canWrite, properties, handlers, flow]);
 }

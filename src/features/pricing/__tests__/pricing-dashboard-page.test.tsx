@@ -167,6 +167,18 @@ describe('PricingDashboardPage', () => {
     expect(screen.getByTestId('line-chart')).toBeInTheDocument();
   });
 
+  it('distinguishes the previously applied price from the current and suggested prices', () => {
+    const items = mockSuggestions.items.map((row, i) => ({ ...row, appliedPrice: [200, 190, 180][i] }));
+    setupAllMocks({ suggestions: { data: { ...mockSuggestions, items } } });
+    renderPage();
+    const rows = within(screen.getByTestId('suggestions-table')).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Applicato 200,00');
+    expect(rows[1]).toHaveTextContent('Da allora +20,00');
+    expect(rows[2]).toHaveTextContent('Da allora -10,00');
+    expect(rows[3]).toHaveTextContent('Applicato');
+    expect(rows[3]).not.toHaveTextContent('Da allora');
+  });
+
   it('PricingDashboardPage_SwissProperty_ShowsEveryPriceInFrancs', () => {
     shownProperty.currency = 'CHF';
     setupAllMocks();

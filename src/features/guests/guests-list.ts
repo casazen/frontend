@@ -40,11 +40,17 @@ export function useGuestsList() {
           { id: 'country', label: t('guests.country'), render: (guest) => guest.country || '—', csv: (guest) => guest.country },
         ],
         search: { label: t('guests.search'), placeholder: t('guests.search') },
-        card: (guest) => ({
-          title: createElement('span', { className: 'flex flex-wrap items-center justify-between gap-x-3 gap-y-1' },
-            createElement('span', { className: 'min-w-0' }, fullName(guest),
-              guest.city && createElement('span', { className: 'block text-xs font-normal text-muted-foreground' }, guest.city)),
-            createElement('span', { className: 'min-w-0 text-sm font-normal text-muted-foreground break-all' }, guest.email)),
+        card: (guest, columns) => ({
+          title: createElement('span', { className: 'flex flex-wrap items-baseline gap-x-3 gap-y-1' },
+            createElement('span', { className: 'min-w-0' }, fullName(guest)),
+            columns.filter(({ id }) => id !== 'name').map((column) =>
+              createElement('span', {
+                key: column.id,
+                className: 'min-w-0 text-sm font-normal text-muted-foreground [overflow-wrap:anywhere]',
+              },
+              createElement('span', { className: column.id === 'createdAt' ? 'text-xs' : 'sr-only' }, column.label, ' '),
+              column.render(guest, { open: (children) => children })),
+            )),
         }),
         rowHref: guestPath,
         bulk: ['export'],

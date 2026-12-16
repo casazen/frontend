@@ -200,6 +200,13 @@ describe('MarketplacePage · Scopri', () => {
     expect(api.getProperties).not.toHaveBeenCalled();
   });
 
+  it('keeps the benefit and inactive status visible on phones', async () => {
+    renderAt(<MarketplacePage />);
+    const card = within(await screen.findByTestId('marketplace-entry-Channel-PORTAL1'));
+    expect(card.getByText('Sell on the test portal.')).not.toHaveClass('hidden');
+    expect(card.getByTestId('marketplace-entry-Channel-PORTAL1-status')).not.toHaveClass('sr-only');
+  });
+
   it('shows only native tools even when Octorate returns connected tools', async () => {
     renderAt(<MarketplacePage />);
 

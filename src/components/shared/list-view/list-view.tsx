@@ -181,7 +181,7 @@ export function ListView<Row>({
 
   const card = (row: Row): BuiltCard => {
     if (list.card) {
-      const content = list.card(row);
+      const content = list.card(row, columns);
       return { content, title: opener(row, content.title) };
     }
     let asked = false;

@@ -239,7 +239,7 @@ export interface ListDefinition<Row> {
   menu?: (row: Row) => readonly ListMenuEntry[];
   bulk?: readonly ListBulkEntry<Row>[];
 
-  card?: (row: Row) => ListCardContent;
+  card?: (row: Row, columns: readonly ListColumn<Row>[]) => ListCardContent;
   swipe?: (row: Row) => { right?: ListSwipeAction | null; left?: ListSwipeAction | null } | undefined;
 
   rowHref?: (row: Row) => string | undefined;

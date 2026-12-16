@@ -23,7 +23,7 @@ export function ServiceCover({ name, category, photo, className }: {
   const [failed, setFailed] = useState<string>();
   const fallback = defaultServiceCover(name, category);
   const src = isDisplayableMediaUrl(photo) && photo !== failed ? photo : fallback;
-  return <img src={src} alt="" loading="lazy" decoding="async"
+  return <img data-service-photo={src !== fallback || undefined} src={src} alt="" loading="lazy" decoding="async"
     onError={src === fallback ? undefined : () => setFailed(src)}
     className={cn('aspect-[1.74] w-full object-cover', className)} />;
 }

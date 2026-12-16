@@ -139,6 +139,31 @@
 }
 
 .sr--compact .hcar { aspect-ratio: 8 / 5; }
+.rental-portal .sr--compact .hcard--details { row-gap: 0; }
+.rental-portal .sr--compact .hcard--details .hcard__media { align-self: end; }
+.sr--compact .hcard--details .hcar { aspect-ratio: 2 / 1; }
+.sr--compact .hcard--details .hcard__body { grid-area: 1 / 2 / 3; }
+.sr--compact .hcard__toggle {
+  position: relative;
+  z-index: 2;
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-self: start;
+  gap: .25rem;
+  font-size: .82rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sr--compact .hcard__toggle:is(:hover, :focus-visible) { text-decoration: underline; }
+.sr--compact .hcard__toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+.sr--compact .hcard__details {
+  grid-column: 1 / -1;
+  margin: .5rem 0 0;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
 .rental-portal .sr--compact .hcard--row .hcard__body { gap: .25rem; padding: 0; }
 .sr--compact .hcard__zone { order: -1; }
 .sr--compact .hcard__title { font-size: clamp(1.25rem, 2.1vw, 1.8rem); }
@@ -183,6 +208,7 @@
   .sr--compact .hcard__facts { margin-top: 0; }
   .sr--compact .hcard__top { flex-wrap: wrap; gap: .25rem; }
   .sr--compact .hcar { aspect-ratio: 3 / 4; }
+  .sr--compact .hcard--details .hcar { aspect-ratio: 1; }
   .rental-portal .sr--compact .hcard--row { padding-block: .85rem; }
   .sr--compact .hcard--row .hcard__foot {
     display: grid;
@@ -200,6 +226,7 @@
 }
 
 @media (max-width: 23rem) {
+  .sr--compact .hcard__toggle svg { display: none; }
   .sr--compact .hcard__open svg, .sr--compact .sr-filter svg { display: none; }
   .sr--compact .hcard--row .hcard__foot { display: flex; }
   .sr--compact .hcard__open { align-self: stretch; }

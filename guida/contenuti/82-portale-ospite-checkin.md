@@ -13,7 +13,7 @@ fonte_codice: [frontend/src/features/guest-portal/guest-portal-page.tsx, fronten
 ---
 
 ## In breve
-Dal soggiorno apri **Pagamenti** per il saldo e per scaricare i documenti già emessi. In **Servizi ed extra** gli ordini degli extra della casa precedono le offerte. L’orario concordato compare solo dopo la conferma del pagamento. Nel check-in puoi scegliere il documento o compilare a mano prima del QR per passare al telefono.
+Dal soggiorno apri **Pagamenti** per il saldo e per scaricare i documenti già emessi. In **Servizi ed extra** gli ordini degli extra della casa precedono le offerte. Anche sul telefono vedi la categoria e, se presente, la foto del servizio. L’orario concordato compare solo dopo la conferma del pagamento. Nel check-in puoi scegliere il documento o compilare a mano prima del QR per passare al telefono.
 
 Il **portale ospite** è una pagina personale che l'ospite apre dal telefono con un **link**, senza account. Raccoglie tutto il suo soggiorno: i dati della prenotazione, il **check-in online**, la **guida della casa** con le istruzioni di arrivo, i servizi e gli extra, la chat con te, i pagamenti, i documenti e la recensione. Parla **italiano, inglese, tedesco, francese e spagnolo**.
 

@@ -2,6 +2,7 @@ import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { todayInRome } from '@/lib/stay-dates';
 import i18n from '@/i18n/config';
 import it_ from '@/i18n/locales/it.json';
 import en from '@/i18n/locales/en.json';
@@ -51,6 +52,47 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
+});
+
+describe('booking list: stay actions and cover', () => {
+  const arrive = item({ checkInDate: todayInRome(), checkOutDate: '2099-01-02' });
+  const depart = item({ status: 'CheckedIn', checkInDate: '2020-01-01', checkOutDate: todayInRome() });
+  const manual = { arrivalMode: 'Manual', departureMode: 'Manual' } as const;
+
+  it('only offers a manual action to writers when that step is due', () => {
+    const list = renderHook(() => useBookingsList({ canWrite: true, properties: [], handlers, flow: manual })).result.current;
+    list.primaryAction?.(arrive)?.onSelect?.();
+    expect(handlers.arrival).toHaveBeenCalledWith(arrive);
+    expect(list.primaryAction?.(depart)?.href).toBe(`/app/short-rent/bookings/${depart.id}/checkout`);
+    expect(list.primaryAction?.({ ...arrive, checkInDate: '2099-01-01' })).toBeNull();
+    expect(list.primaryAction?.({ ...depart, checkOutDate: '2099-01-01' })).toBeNull();
+    expect(list.swipe?.(depart)?.left?.href).toBe(list.primaryAction?.(depart)?.href);
+  });
+
+  it('never guesses the mode and respects independent modes and read-only access', () => {
+    const readOnly = renderHook(() => useBookingsList({ canWrite: false, properties: [], handlers, flow: manual })).result.current;
+    const mixed = renderHook(() => useBookingsList({ canWrite: true, properties: [], handlers, flow: { ...manual, arrivalMode: 'Automatic' } })).result.current;
+    const auto = renderHook(() => useBookingsList({ canWrite: true, properties: [], handlers, flow: { arrivalMode: 'Automatic', departureMode: 'Automatic' } })).result.current;
+    for (const list of [readOnly, listDefinition(), auto]) {
+      expect(list.primaryAction?.(arrive)).toBeNull();
+      expect(list.swipe?.(depart)).toBeUndefined();
+    }
+    expect(mixed.primaryAction?.(arrive)).toBeNull();
+    expect(mixed.primaryAction?.(depart)?.id).toBe('departure');
+  });
+
+  it('shows only an actual property cover in the table and hides it on phones', () => {
+    const url = 'https://example.test/cover.jpg';
+    const properties = [{ id: arrive.propertyId, name: 'Casa Mare', photoUrls: [url] }];
+    const list = renderHook(() => useBookingsList({ canWrite: true, properties, handlers })).result.current;
+    const guest = list.columns.find((c) => c.id === 'guest')!;
+    const { container } = render(<>{guest.render(arrive, { open: (content) => content })}</>);
+    const image = container.querySelector('img')!;
+    expect(image).toHaveAttribute('src', url);
+    expect(list.card?.(arrive).hideLeadOnPhone).toBe(true);
+    fireEvent.error(image);
+    expect(container.querySelector('.cz-media-frame')).toBeNull();
+  });
 });
 
 describe('booking list: channels', () => {

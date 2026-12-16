@@ -129,7 +129,7 @@ La posizione viene da **Latitudine** e **Longitudine** della scheda dell'immobil
 ### Controllare il tuo sito e copiare il link
 **Ti serve:** almeno una casa «Pubblicata» e, per prendere prenotazioni, Stripe «Attivo».
 1. Apri **Affitti brevi › Sito di prenotazione**.
-2. In **Vetrina** leggi quante case sono pubblicate. Premi il nome di una casa pubblicata per vederla nella **Vista ospite**. Ripremilo per tornare al sito intero. Sul computer puoi simulare anche lo schermo del telefono. Se la casa è in pausa o non è pubblicata, usa **Apri immobile** per verificarne lo stato, se hai il permesso.
+2. In **Vetrina** leggi quante case sono pubblicate. Premi il nome di una casa pubblicata per vederla nella **Vista ospite**. Ripremilo per tornare al sito intero. In **Vista ospite** scegli **Anteprima mobile** per vedere la pagina nella cornice di un telefono. Con **Anteprima desktop** torni alla vista a tutta larghezza. Se la casa è in pausa o non è pubblicata, usa **Apri immobile** per verificarne lo stato, se hai il permesso.
 3. Per copiare il link di **una casa** premi «Copia link» sulla riga. Per aprire la pagina pubblica premi «Apri pagina struttura».
 4. Per il link dell'**intero sito** premi «Copia link» accanto all’indirizzo in alto.
 5. Incolla il link nei tuoi messaggi, sui social o sul tuo sito.
@@ -152,7 +152,7 @@ Per Stripe: [[incassi#finire-la-verifica-di-stripe]].
 ### Creare un link con date e QR per il sito della tua agenzia
 Serve se hai già un sito tuo e vuoi che il pulsante «Prenota» di una casa porti l'ospite alla prenotazione, con le date già scelte.
 1. Apri **Affitti brevi › Sito di prenotazione**.
-2. Sulla riga della casa pubblicata premi **Link e QR**.
+2. Sulla riga della casa pubblicata premi **Link e QR**. Se la casa è in pausa o non è pubblicata e hai accesso alla scheda dell’immobile, apri **Altre azioni › Link e QR**. Puoi preparare il link e stampare il QR senza pubblicare la casa. Il link funzionerà quando sarà pubblicata.
 3. Se vuoi, scegli **Arrivo** e **Partenza**: vanno nel link solo insieme, l'arrivo non può essere nel passato e la partenza deve essere dopo l'arrivo.
 4. Scegli gli **Ospiti** (fino alla capienza della casa) e la **Lingua della pagina**.
 5. Se vuoi sapere da dove arrivano le prenotazioni, scrivi un **Nome della campagna** (per esempio «estate-2026»). Non scrivere nomi di persone, e-mail o numeri di telefono: il sito rifiuta il nome.

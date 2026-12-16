@@ -171,6 +171,17 @@ describe('CheckoutPage', () => {
     expect(screen.getByTestId('checkout-next')).not.toHaveAttribute('aria-disabled');
   });
 
+  it.each([1, 2])('shows a minimum of %i nights beside the dates only for a multi-night requirement', async (minNights) => {
+    vi.mocked(publicOrgApi.getOrgProperty).mockResolvedValue({ ...property, minNights });
+    renderCheckout();
+
+    const stay = await screen.findByTestId('checkout-stay-summary');
+    expect(stay).toHaveTextContent('3 notti');
+    if (minNights > 1) expect(stay).toHaveTextContent('Soggiorno minimo di 2 notti.');
+    else expect(stay).not.toHaveTextContent('Soggiorno minimo');
+    await waitFor(() => expect(screen.getByTestId('checkout-next')).not.toHaveAttribute('aria-disabled'));
+  });
+
   it('keeps an unavailable tax separate and updates the last step when the guest requests on-site payment', async () => {
     vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({
       ...quote, totalPrice: 490, lines: [], touristTax: { ...quote.touristTax, status: 'RateUnavailable', amount: null },

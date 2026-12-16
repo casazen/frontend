@@ -19387,7 +19387,7 @@
         "title": "Arrivo",
         "automatic": "CasaZen registra l'arrivo alla fine del giorno di arrivo. Fino ad allora puoi registrarlo tu o segnalare un no-show.",
         "manual": "Registri tu l'arrivo dalla prenotazione.",
-        "agreed": "CasaZen registra l’arrivo all’orario concordato. In assenza di accordi vale l’orario dell’immobile, oppure le 15:00."
+        "agreed": "CasaZen registra l’arrivo all’orario concordato. In assenza di accordi vale l’orario dell’immobile, oppure le 15:00. Dopo la registrazione non puoi più segnalare un no-show. Il check-in anticipato non anticipa la disponibilità programmata del codice di accesso."
       },
       "alloggiati": {
         "title": "Comunicazione ad Alloggiati Web",
@@ -19419,7 +19419,9 @@
           }
         }
       }
-    }
+    },
+    "loadError": "Impossibile verificare come registrare arrivi e partenze.",
+    "automaticRegistration": "Registrazione automatica"
   },
   "nav": {
     "propertyPreparation": "Preparazione strutture",
@@ -25406,7 +25408,9 @@
     },
     "card": {
       "host": "Prenoti con {{host}}",
-      "view": "Vedi casa"
+      "view": "Vedi casa",
+      "amenities": "Servizi",
+      "details": "Dettagli"
     },
     "more": {
       "button": "Mostra altre case",
@@ -25575,14 +25579,14 @@
         "steps": [
           "In Affitti brevi apri Immobili e crea o seleziona un immobile. Compila indirizzo, capienza, servizi, foto e informazioni richieste. Scegli il tipo di locazione coerente con l’utilizzo dell’immobile.",
           "Segui il percorso di attivazione: controlla CIN, documenti, requisiti di sicurezza e dati fiscali richiesti dalla schermata. Le informazioni mancanti possono impedire la pubblicazione.",
-          "Prima di pubblicare verifica prezzi, disponibilità e dati del sito. La presenza di un annuncio nella tua area di lavoro non significa che sia già visibile agli ospiti.",
+          "Prima di pubblicare verifica prezzi, disponibilità e dati del sito. La presenza di un annuncio nella tua area di lavoro non significa che sia già visibile agli ospiti. Nei suggerimenti stagionali, se il prezzo è cambiato, confronta «Applicato» con il prezzo attuale. «Da allora» mostra di quanto è cambiato.",
           "Nel passo Prezzi, se vedi la sezione «Bambini e animali», puoi far pagare i bambini fino a 17 anni con al massimo tre fasce d'età (importo per bambino a notte, o gratis) e chiedere un supplemento per gli animali, una volta a soggiorno o a notte. Il supplemento si aggiunge al prezzo delle prenotazioni dirette dal sito; la tassa di soggiorno resta calcolata a parte.",
           "Per cambiare tra affitto breve e lungo usa l’azione dedicata dell’immobile e leggi l’anteprima: prenotazioni, contratti o bozze possono richiedere interventi prima del passaggio.",
           "Nella pagina pubblica dell’immobile la sezione «Dove si trova» mostra la posizione della casa su una mappa stradale (dati OpenStreetMap) che si carica da sola: l’ospite vede le singole vie, con «Vista 3D» inclina la mappa e accanto trova il collegamento a Google Maps. Se sul sito è attiva la posizione esatta, la mappa mette il segnaposto nel punto di Latitudine e Longitudine della scheda dell’immobile, visibile a chiunque già prima della prenotazione: controlla che sia giusto. Altrimenti, o se Latitudine e Longitudine mancano, l’ospite vede solo una zona di circa 1 km (o il centro del comune), mai l’indirizzo.",
           "Per un immobile in Svizzera scegli Svizzera come Paese e la località dall’elenco ufficiale: prezzi e importi sono in franchi. Il CIN è un obbligo italiano, quindi per una casa in Svizzera non viene chiesto né mostrato nelle pagine pubbliche, e tra i documenti dell’immobile non compaiono certificato CIN e APE. Se non hai immobili in Italia, il percorso di attivazione segna il passo CIN come non richiesto.",
           "In Impostazioni › Dominio pubblico copia nome e valore del record DNS richiesto e premi Controlla ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli WordPress per il plugin oppure Codice HTML per configurare e copiare il widget.",
-          "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Vedi casa» apre la foto e il preventivo sul sito dell’host. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
-          "In Sito di prenotazione › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica»."
+          "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
+          "In Sito di prenotazione › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica»."
         ]
       },
       "bookings": {
@@ -25591,11 +25595,12 @@
         "steps": [
           "In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione.",
           "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
-          "Apri una prenotazione e scegli la scheda «Cronologia», accanto a «Pagamento», per vedere quando è stato avviato il check-out guidato e quando è stata registrata la partenza. Con la partenza automatica attiva, CasaZen chiude anche i soggiorni con un check-out guidato ancora aperto.",
+          "Per un extra già pagato, usa «Segna erogato» dopo aver fornito il servizio, anche se manca un orario. Se la gestione degli orari è attiva, puoi salvare un orario futuro prima dell’arrivo anticipato o della partenza posticipata.",
+          "Apri «Soggiorno» nella prenotazione e consulta lo «Storico del soggiorno» per vedere quando è stato avviato il check-out guidato e quando è stata registrata la partenza. Con la partenza automatica attiva, CasaZen chiude anche i soggiorni con un check-out guidato ancora aperto.",
           "Dal Cruscotto, in Oggi, scegli un immobile o tutti quelli assegnati. Negli arrivi seleziona Vedi check-in per aprire Documenti della prenotazione. Confronta immobile, date e stato. Se i dati sono incompleti, apri la scheda sorgente prima di intervenire. La data degli arrivi segue il fuso di Roma.",
           "Usa i blocchi manuali del calendario per chiudere periodi non disponibili. Un blocco di calendario non contiene necessariamente una prenotazione completa o i dati degli ospiti.",
-          "Nel dettaglio della prenotazione verifica i dati prima di registrare l’arrivo. Il link di check-in permette all’ospite di compilare le informazioni richieste; la compilazione non equivale all’invio ad Alloggiati.",
-          "Alla partenza apri il percorso di check-out e verifica le informazioni mostrate. Controlla separatamente lo stato del soggiorno e quello dei pagamenti.",
+          "Controlla i dati prima dell’arrivo. In modalità manuale scegli «Registra arrivo» nella riga o nel menu della scheda. Se vedi «Registrazione automatica» accanto alla data, non serve conferma. La compilazione del check-in tramite link non invia i dati ad Alloggiati.",
+          "Con la partenza manuale scegli «Registra partenza» nel menu della prenotazione. Dal giorno di partenza puoi farlo anche dalla riga. Verifica separatamente lo stato del soggiorno e dei pagamenti.",
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
           "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento."
         ]
@@ -39679,7 +39684,8 @@
     "allDays": "Tutti i giorni",
     "incomplete": "L’anteprima è incompleta. Riprova prima di confermare.",
     "unchanged": "Le altre regole e le prenotazioni esistenti restano invariate.",
-    "notSent": "Dopo il salvataggio, controlla l’invio ai canali per ogni casa."
+    "notSent": "Dopo il salvataggio, controlla l’invio ai canali per ogni casa.",
+    "sinceApplied": "Da allora {{difference}}"
   },
   "stayUx": {
     "awaitingReply": "Da rispondere",

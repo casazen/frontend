@@ -95,13 +95,13 @@ export function MarketplaceEntryCard({ entry, builtIn, testId = `marketplace-ent
             )}
           </h3>
           {builtIn?.showStatus === false ? null : (
-            <MarketplaceStatusBadge status={entry.status} className={entry.status === 'NotActive' ? 'sr-only' : undefined} data-testid={`${testId}-status`} />
+            <MarketplaceStatusBadge status={entry.status} data-testid={`${testId}-status`} />
           )}
         </div>
       </div>
       <div className="col-span-2 min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere] lg:col-span-1 lg:col-start-2 lg:row-start-1">
         {builtIn?.detail ? <p className="font-medium">{builtIn.detail}</p> : null}
-        {entry.benefit && !builtIn?.detail ? <p className="hidden sm:block">{entry.benefit}</p> : null}
+        {entry.benefit && entry.benefit !== builtIn?.detail ? <p>{entry.benefit}</p> : null}
         {cost && <p className="font-medium text-foreground" data-testid={`${testId}-cost`}>{cost}</p>}
         {reason && <p data-testid={`${testId}-reason`}>{reason}</p>}
       </div>

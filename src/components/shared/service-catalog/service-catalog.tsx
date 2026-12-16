@@ -75,7 +75,7 @@ export function ServiceCatalog({ items, renderAction, language, search = true, c
     <ul data-testid={testId} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] items-stretch gap-4">
       {rows.map(item => {
         const action = renderAction?.(item.id);
-        return <li key={item.id} className="flex min-w-0"><article data-testid={item.testId} aria-label={item.name} className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card text-card-foreground">
+        return <li key={item.id} className="flex min-w-0"><article data-testid={item.testId} aria-label={item.name} className="service-catalog-item flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card text-card-foreground">
         <div className="relative"><ServiceCover name={item.name} photo={item.photo} category={item.category} />
           {item.status && <span className={'absolute bottom-2 left-2 rounded-sm px-2 py-1 text-xs font-medium '+(item.active?'bg-success-soft text-success-foreground':'bg-card text-card-foreground')}>{item.status}</span>}</div>
         <div className="flex flex-1 flex-col gap-1.5 p-4">{item.category && <small className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{item.category}</small>}

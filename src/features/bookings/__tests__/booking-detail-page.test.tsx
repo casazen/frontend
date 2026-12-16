@@ -1,3 +1,4 @@
+import { bookingFlowSettingsApi } from '@/api/booking-flow-settings.api';
 import { routinesApi } from '@/api/routines.api';
 import { buildDemoProfile } from '@/lib/demo-profile';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -428,6 +429,23 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     expect(screen.queryByTestId('open-checkout-wizard')).not.toBeInTheDocument();
   });
 
+  it('keeps the stay visible when the mode fails and retries before offering a manual action', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ status: 'Confirmed', checkInDate: stayDay(0), checkOutDate: stayDay(2) }));
+    const settings = vi.spyOn(bookingFlowSettingsApi, 'get').mockRejectedValue(new Error('unavailable'));
+    renderPage();
+    const warning = await screen.findByText(i18n.t('bookingFlow.loadError'), undefined, WAIT);
+    expect(screen.queryByTestId('open-register-arrival')).toBeNull();
+    expect(screen.getByTestId('booking-stay-reference')).toBeVisible();
+    settings.mockResolvedValue({
+      arrivalMode: 'Manual', departureMode: 'Automatic', checkInLinkMode: 'Automatic', checkInLinkDaysBefore: 3,
+      maxCheckInLinkDaysBefore: 10, propertyReadyMode: 'Manual', propertyReadyTrigger: 'CheckOut', isDefault: false,
+    });
+    fireEvent.click(within(warning).getByRole('button'));
+    expect(await screen.findByTestId('open-register-arrival', undefined, WAIT)).toBeInTheDocument();
+    expect(warning).not.toBeInTheDocument();
+    expect(screen.queryByText(i18n.t('bookingFlow.automaticRegistration'))).toBeNull();
+  });
+
   function renderManualMode() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     client.setQueryData(['org-settings', 'booking-flow'], { arrivalMode: 'Manual', departureMode: 'Manual' });
@@ -501,6 +519,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     }));
     renderPage(undefined, client);
     expect(await screen.findByTestId('booking-detail-status', undefined, WAIT)).toBeInTheDocument();
+    expect(screen.getAllByText(i18n.t('bookingFlow.automaticRegistration'))).toHaveLength(status === 'Confirmed' ? 2 : 1);
     expect(screen.queryByTestId('booking-guidance-trigger')).not.toBeInTheDocument();
     expect(screen.queryByTestId('open-register-arrival')).not.toBeInTheDocument();
     expect(screen.queryByTestId('open-checkout-wizard')).not.toBeInTheDocument();

@@ -35,6 +35,7 @@ import { BookingMessagesSection } from './components/booking-messages-section';
 import { BookingNextStep } from './components/booking-next-step';
 import { BookingPaymentTab } from './components/booking-payment-tab';
 import { BookingRoutines, BookingStayTab } from './components/booking-stay-tab';
+import { BookingFlowError } from './components/booking-flow-error';
 import { CancelBookingDialog } from './components/cancel-booking-dialog';
 import { CheckInDialog } from './components/check-in-dialog';
 import { CheckInLinkPanel } from './components/checkin-link-panel';
@@ -83,7 +84,9 @@ export function BookingDetailPage() {
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const { data: booking, isLoading, isError, error, refetch } = useBooking(id!, { fresh: true });
-  const flowSettings = useBookingFlowSettings(booking?.status === 'Confirmed' || booking?.status === 'CheckedIn');
+  const canReadFlow = hasPermission('short-rent', 'booking.read') && (booking?.status === 'Confirmed' || booking?.status === 'CheckedIn');
+  const flowSettings = useBookingFlowSettings(canReadFlow);
+  const flow = canReadFlow && flowSettings.isSuccess ? flowSettings.data : undefined;
   const directBooking = useCommercialModule('direct-booking');
   const identification = useCommercialModule('identification');
   const compliance = useCommercialModule('compliance');
@@ -182,9 +185,9 @@ export function BookingDetailPage() {
 
   const menu: PageHeaderMenuItem[] = [
     ...(hasPortal && activeTab !== 'guest' ? [{ label: t('guestPortal.host.title'), icon: Settings2, to: `${BOOKINGS_PATH}/${booking.id}?tab=portal` }] : []),
-    ...(canCheckIn && flowSettings.data?.arrivalMode === 'Manual'
+    ...(canCheckIn && flow?.arrivalMode === 'Manual'
       ? [{ label: t('booking.arrival.action'), icon: DoorOpen, onClick: () => setArrivalOpen(true), testId: 'open-register-arrival' }] : []),
-    ...(canWrite && canOpenCheckOut(booking) && flowSettings.data?.departureMode === 'Manual'
+    ...(canWrite && canOpenCheckOut(booking) && flow?.departureMode === 'Manual'
       ? [{ label: t('booking.list.actions.departure'), icon: CalendarDays, to: `${BOOKINGS_PATH}/${booking.id}/checkout`, testId: 'open-checkout-wizard' }] : []),
     ...(canEdit ? [{ label: t('booking.detailPage.editBooking'), icon: Pencil, to: `${BOOKINGS_PATH}/${booking.id}/edit`, testId: 'edit-booking' }] : []),
     ...(hasPermission('short-rent', 'property.read') ? [{ label: t('booking.detailPage.openProperty'), icon: Building2, to: `/app/short-rent/properties/${booking.propertyId}`, testId: 'booking-open-property' }] : []),
@@ -241,6 +244,10 @@ export function BookingDetailPage() {
           secondary={menu}
         />
 
+        {canWrite && canReadFlow && flowSettings.isError && (canCheckIn || canOpenCheckOut(booking)) && (
+          <BookingFlowError retry={() => void flowSettings.refetch()} />
+        )}
+
         {activeTab !== 'details' && !showMessages && activeTab !== 'guest' ? <BookingHero booking={booking} /> : null}
 
         <Tabs
@@ -255,7 +262,7 @@ export function BookingDetailPage() {
           {activeTab === 'details' && (
             <div className="space-y-6">
               <OtaReviewNotice booking={booking} canWrite={canWrite} />
-              <BookingStayTab booking={booking} nextStep={nextStep} />
+              <BookingStayTab booking={booking} nextStep={nextStep} flow={flow} />
             </div>
           )}
 
@@ -312,7 +319,7 @@ export function BookingDetailPage() {
                   {compliance && <BookingComplianceSection booking={booking} />}
                 </div>
                 <div className="min-w-0 space-y-4">
-                  {booking.status === 'Confirmed' && flowSettings.data?.arrivalMode === 'Automatic' && (
+                  {booking.status === 'Confirmed' && flow?.arrivalMode === 'Automatic' && (
                     <div className="space-y-1 border-b pb-3 text-sm">
                       <h2 className="font-semibold">{t('stayUx.autoArrival', { day: day(booking.checkInDate) })}</h2>
                       {flags.bookingFlowAgreedTimes && booking.agreedCheckInTime && (
@@ -340,7 +347,7 @@ export function BookingDetailPage() {
           )}
 
           {activeTab === 'portal' && (
-            <BookingGuestPortalPanel key={booking.id} bookingId={booking.id} propertyId={booking.propertyId}
+            <BookingGuestPortalPanel key={booking.id} booking={booking}
               canManage={hasPermission('short-rent', 'guestportal.manage')}
               canConfigure={hasPermission('short-rent', 'guestportal.manage') && hasPermission('short-rent', 'property.read')}
               onStayChanged={() => { void refetch(); }} />

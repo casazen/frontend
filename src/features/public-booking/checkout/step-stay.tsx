@@ -70,6 +70,7 @@ export function StepStay({ draft, onDraft, ages, onNext, titleRef }: StepStayPro
                 <span>
                   {guestsSummary(t, stay.adults, stay.children, stay.pets)}
                   {nights > 0 ? ` · ${t('publicCheckout.summary.nights', { count: nights })}` : ''}
+                  {property.minNights && property.minNights > 1 ? ` · ${t('propertyBooking.availability.minNights', { count: property.minNights })}` : ''}
                 </span>
                 {times ? <small>{times}</small> : null}
               </span>

@@ -1,7 +1,7 @@
-import type { HTMLAttributes, MouseEvent } from 'react';
+import { useId, useState, type HTMLAttributes, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Award, Check, MapPin, Star } from 'lucide-react';
+import { ArrowRight, Award, Check, ChevronDown, MapPin, Star } from 'lucide-react';
 import { HelpTip } from '@/components/ui/help-tip';
 import { useEmbed } from '@/features/embed/embed-context';
 import { FavoriteButton } from '@/features/public-site/favorites/favorite-button';
@@ -67,6 +67,11 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
   const freeUntil = variant === 'row' ? freeCancellationUntil(card) : null;
   const amenities = variant === 'row' ? listAmenities(card.amenities).slice(0, ROW_AMENITIES) : [];
   const tags = variant === 'row' ? card.tags.filter(isSiteTag).slice(0, ROW_TAGS) : [];
+  const detailsId = useId();
+  const [expanded, setExpanded] = useState(false);
+  const detailsLabel = compact && (amenities.length > 0 || tags.length > 0)
+    ? t(amenities.length > 0 ? 'platformSearch.card.amenities' : 'platformSearch.card.details')
+    : null;
   const average = card.rating ? formatAverage(card.rating.average, i18n.language) : '';
   const unavailable = availabilityNote(card, t, locale);
 
@@ -83,7 +88,7 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
   };
 
   return (
-    <article className={cn('hcard', `hcard--${variant}`, unavailable && 'hcard--off')} data-testid="house-card" data-prop={card.id} {...mapLink}>
+    <article className={cn('hcard', `hcard--${variant}`, unavailable && 'hcard--off', detailsLabel && 'hcard--details')} data-testid="house-card" data-prop={card.id} {...mapLink}>
       <div className="hcard__media" onClick={openFromPhoto}>
         <PhotoCarousel photos={card.photos} label={t('siteHome.card.photosOf', { name: card.name })} eager={eager} />
         {favourite ? (
@@ -206,6 +211,27 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
           ) : null}
         </div>
       </div>
+      {detailsLabel && (
+        <>
+          <button
+            type="button"
+            className="hcard__toggle"
+            aria-label={`${detailsLabel} ${card.name}`}
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {detailsLabel}
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+          <p id={detailsId} className="hcard__details" hidden={!expanded}>
+            {[...new Set([
+              ...amenities.map((amenity) => amenity.labelKey ? t(amenity.labelKey) : amenity.fallbackLabel),
+              ...tags.map((tag) => t(`siteHome.tags.${tag}`)),
+            ])].join(' · ')}
+          </p>
+        </>
+      )}
     </article>
   );
 }

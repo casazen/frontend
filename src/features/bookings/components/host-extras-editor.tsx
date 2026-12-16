@@ -1,3 +1,4 @@
+import type { Booking } from '@/types';
 import { ServiceCatalog } from '@/components/shared/service-catalog/service-catalog';
 import { HostExtraDialog } from './host-extra-dialog';
 import { emptyHostExtra, type Extra } from './host-extra-model';
@@ -10,9 +11,10 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { formatExtraPrice, hostExtraStatus, type HostExtraOrder, type HostExtraStatus } from '@/features/guest-portal/guest-host-extra-model';
 
-export function HostExtrasEditor({ propertyId, bookingId, suggestions }: {
+export function HostExtrasEditor({ propertyId, bookingId, bookingStatus, suggestions }: {
   propertyId: string;
   bookingId?: string;
+  bookingStatus?: Booking['status'];
   suggestions?: ReadonlyArray<{ name: string; price: number }>;
 }) {
   const { t, i18n } = useTranslation();
@@ -67,9 +69,11 @@ export function HostExtrasEditor({ propertyId, bookingId, suggestions }: {
           {orders.data?.map((order) => {
             const requested = order.status === 'Requested';
             const scheduled = order.agreedCalendar === 'EarlyCheckIn' || order.agreedCalendar === 'LateCheckOut';
-            const needsTime = scheduled && (requested || (order.status === 'Paid' && !order.agreedTime));
+            const paid = order.status === 'Paid';
+            const canSchedule = bookingStatus === 'Confirmed' ||
+              (bookingStatus === 'CheckedIn' && order.agreedCalendar === 'LateCheckOut');
+            const needsTime = scheduled && canSchedule && (requested || (paid && !order.agreedTime));
             const time = times[order.id] ?? order.agreedTime ?? '';
-            const status = requested ? 'CapturePending' : needsTime ? 'Paid' : 'Fulfilled';
             return (
               <div className="grid gap-2 rounded-md border p-3" key={order.id}>
                 <p>{order.name} · {order.quantity} · {formatExtraPrice(language, order.amount, order.currency)} · {hostExtraStatus(language, order.status)}</p>
@@ -85,12 +89,20 @@ export function HostExtrasEditor({ propertyId, bookingId, suggestions }: {
                     ) : order.agreedTime && <time dateTime={order.agreedTime}>{order.agreedTime}</time>}
                   </div>
                 )}
-                {(requested || order.status === 'Paid') && (
+                {(requested || paid) && (
                   <div className="flex flex-wrap gap-2">
-                    <Button type="button" disabled={update.isPending || (needsTime && !time)}
-                      onClick={() => update.mutate({ id: order.id, status, ...(needsTime && { agreedTime: time }) })}>
-                      {t(requested ? 'portalSetupDialog.approve' : needsTime ? 'common.save' : 'portalSetupDialog.fulfill')}
-                    </Button>
+                    {(needsTime || (requested && !scheduled)) && (
+                      <Button type="button" disabled={update.isPending || (needsTime && !time)}
+                        onClick={() => update.mutate({ id: order.id, status: requested ? 'CapturePending' : 'Paid', ...(needsTime && { agreedTime: time }) })}>
+                        {t(requested ? 'portalSetupDialog.approve' : 'common.save')}
+                      </Button>
+                    )}
+                    {paid && (
+                      <Button type="button" variant={needsTime ? 'outline' : 'default'} disabled={update.isPending}
+                        onClick={() => update.mutate({ id: order.id, status: 'Fulfilled' })}>
+                        {t('portalSetupDialog.fulfill')}
+                      </Button>
+                    )}
                     {requested && <Button variant="outline" type="button" disabled={update.isPending}
                       onClick={() => update.mutate({ id: order.id, status: 'Declined' })}>{t('portalSetupDialog.decline')}</Button>}
                   </div>

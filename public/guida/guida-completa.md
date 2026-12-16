@@ -1716,7 +1716,7 @@ Suggerimento: per una stima più precisa indica prima i metri quadri (primo pass
 4. Scegli «Aggiornamento dei suggerimenti»: «Ogni giorno» o «Ogni settimana».
 5. In «Regole» imposta Stagioni (mesi): scegli i mesi di «Alta stagione» e di «Bassa stagione» e, per ciascuna, il «Moltiplicatore» (tra 0,1 e 5; per esempio 1,3 per +30%). Accendi «Festività nazionali italiane» se vuoi il moltiplicatore sulle feste (Capodanno, Epifania, Pasqua, Pasquetta, 25 aprile, 1° maggio, 2 giugno, Ferragosto, 4 ottobre dal 2026, Ognissanti, Immacolata, Natale, Santo Stefano; nessun evento locale). Un giorno festivo prevale sulla stagione.
 6. Premi «Salva regole», poi «Ricalcola ora» se non vuoi aspettare il prossimo aggiornamento («Alla prossima esecuzione notturna»).
-7. In «Dettaglio per data» confronta il prezzo attuale con quello suggerito e la variazione. Se è cambiato il prezzo base, premi «Ricalcola ora». Finché il calcolo non è aggiornato, non puoi confermare.
+7. In «Dettaglio per data» confronta il prezzo attuale con quello suggerito e la variazione. Se hai già applicato un suggerimento e la tariffa è cambiata, «Applicato» indica il prezzo di allora. «Da allora» misura la variazione fino al prezzo attuale. Se è cambiato il prezzo base, premi «Ricalcola ora». Finché il calcolo non è aggiornato, non puoi confermare.
 8. Seleziona le notti che vuoi cambiare oppure premi «Seleziona tutte». Puoi modificare la proposta scrivendo l’importo nella riga. Premi «Rivedi» e verifica le date e i prezzi. Con «Indietro» torni alla selezione. Premi «Conferma» per salvare le sole tariffe stagionali selezionate.
 Il prezzo manuale di una data continua a prevalere anche se confermi una nuova tariffa stagionale. Apri «Prezzo manuale» per rivederlo nel calendario. Per modificare il prezzo base usa «Rivedi stima» e salvalo a parte nella procedura dell’immobile.
 
@@ -1874,8 +1874,8 @@ Prenotazioni è l'elenco di tutti i soggiorni dei tuoi immobili: quelli del tuo 
 Funzionalità: Elenco prenotazioni; Cosa fa: Tutte le prenotazioni con ricerca, schede di stato, filtri e viste salvate; esporta in CSV; Dove si trova: Prenotazioni; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare una prenotazione
 Funzionalità: Nuova prenotazione; Cosa fa: Registra un soggiorno preso per telefono o di persona, in 5 passi; Dove si trova: Prenotazioni › «Nuova prenotazione»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Creare una prenotazione manuale
 Funzionalità: Richieste «Da confermare»; Cosa fa: Accetti o rifiuti le richieste con pagamento in struttura (hai 24 ore); Dove si trova: Prenotazioni › scheda «Da confermare»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Rispondere a una richiesta di prenotazione
-Funzionalità: Scheda prenotazione; Cosa fa: Soggiorno, messaggi, check-in online, pagamento, cronologia; Dove si trova: Prenotazioni › nome dell'ospite; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Leggere la scheda di una prenotazione
-Funzionalità: Registra arrivo; Cosa fa: Segna che l'ospite è arrivato (stato «Check-in effettuato»); Dove si trova: Menu della scheda con arrivo manuale; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Registrare l'arrivo di un ospite
+Funzionalità: Scheda prenotazione; Cosa fa: Soggiorno con storico, messaggi, check-in online, pagamento; Dove si trova: Prenotazioni › nome dell'ospite; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Leggere la scheda di una prenotazione
+Funzionalità: Registra arrivo; Cosa fa: Segna che l'ospite è arrivato (stato «Check-in effettuato»); Dove si trova: Riga o menu della scheda con arrivo manuale; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Registrare l'arrivo di un ospite
 Funzionalità: Chiusura del soggiorno; Cosa fa: La partenza si registra da sola oppure con il check-out guidato (imposta, pulizie, casa pronta); Dove si trova: Scheda prenotazione · Adempimenti; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Chiudere il soggiorno alla partenza
 Funzionalità: Modifica prenotazione; Cosa fa: Cambia date, ospiti e note, con ricalcolo di prezzo e pagamenti; Dove si trova: Scheda › menu; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Modificare una prenotazione
 Funzionalità: Annulla prenotazione; Cosa fa: Annulla e, dove serve, rimborsa; Dove si trova: Riga o scheda › «Annulla prenotazione»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Annullare una prenotazione
@@ -1957,8 +1957,9 @@ Nello storico operativo puoi aprire le richieste ai fornitori e distinguere «In
 
 #### Concordare un arrivo anticipato o una partenza posticipata
 
-Se la gestione degli orari è attiva, apri gli extra della prenotazione e inserisci «Orario concordato» prima di approvare il check-in anticipato o il check-out posticipato. Per un extra già pagato senza orario, inseriscilo e premi «Salva». Una volta pagato l’extra, l’ospite trova l’orario accanto alla data nel portale. L’ora di arrivo indicativa comunicata dall’ospite resta separata.
+Se la gestione degli orari è attiva, apri gli extra della prenotazione e inserisci «Orario concordato» prima di approvare il check-in anticipato o il check-out posticipato. Per un extra già pagato senza orario puoi inserire un orario futuro e premere «Salva». Dopo aver fornito il servizio scegli «Segna erogato», anche se manca un orario. Una volta pagato l’extra, l’ospite trova l’orario accanto alla data nel portale. L’ora di arrivo indicativa comunicata dall’ospite resta separata.
 Con il flusso automatico CasaZen aggiorna lo stato al primo controllo utile. Se manca un accordo valgono gli orari dell’immobile. Se anche questi mancano, CasaZen usa le 15:00 per l’arrivo e le 10:00 per la partenza.
+Dopo la registrazione dell’arrivo non puoi più segnalare un no-show. Se devi verificare di persona l’arrivo, scegli la modalità manuale prima della scadenza. Il check-in anticipato non anticipa la disponibilità programmata del codice di accesso, che segue l’orario di arrivo dell’immobile.
 
 ### Come fare
 
@@ -2010,8 +2011,8 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 #### Registrare l'arrivo di un ospite
 
 Ti serve: il permesso di modificare «Prenotazioni e calendario» e una prenotazione «Confermata», dal giorno di arrivo al giorno di partenza.
-1. Apri la prenotazione (stato «Confermata»).
-2. In modalità automatica non devi confermare nulla. Se hai scelto «Lo fai tu», apri il menu con i tre punti nella scheda e scegli «Registra arrivo».
+1. Trova la prenotazione «Confermata» in Prenotazioni e verifica i dati.
+2. Se hai scelto «Lo fai tu», scegli «Registra arrivo» nella riga o nel menu con i tre punti della scheda. Se CasaZen non riesce a verificare la modalità, premi «Riprova». In modalità automatica non devi confermare nulla. Accanto alla data, «Registrazione automatica» indica come verrà registrato l’arrivo.
 3. CasaZen ti dice se i dati degli ospiti per Alloggiati Web sono completi (per un immobile in Svizzera, quelli per la notifica alla polizia del cantone). Se mancano puoi registrare l'arrivo lo stesso e completarli subito dopo con «Completa i dati degli ospiti» (per modificare i dati degli ospiti serve il permesso di inviare i dati degli ospiti, lo stesso di Alloggiati Web).
 La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il giorno previsto, il termine per Alloggiati Web resta calcolato dal giorno di check-in; in Svizzera resta da fare la notifica degli ospiti del giorno di check-in. Se l'ospite non arriva, segnalalo il giorno stesso dal check-in guidato con «L'ospite non è arrivato» (Segnare che l'ospite non è arrivato): una volta registrato l'arrivo (da te o da CasaZen) non si può più segnare, e il soggiorno prosegue come uno normale anche per i documenti fiscali (Regime fiscale e documenti fiscali).
 
@@ -2019,7 +2020,7 @@ La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il gi
 
 Ti serve: il permesso di modificare «Prenotazioni e calendario»; una prenotazione «Confermata» o «Check-in effettuato», dal giorno di arrivo; per il check-out guidato, sapere come hai riscosso l'imposta di soggiorno.
 1. Se non fai nulla, con le impostazioni iniziali CasaZen registra la partenza da sola all'orario di check-out: la prenotazione passa a «Check-out effettuato».
-2. Se vuoi dichiarare l'imposta di soggiorno, chiedere le pulizie a un fornitore o dichiarare la casa pronta, avvia il check-out guidato dal menu della prenotazione con la partenza manuale, oppure da Adempimenti con «Registra partenza», e vai fino a «Chiudi soggiorno». I passi sono in Chiudere un soggiorno con il check-out.
+2. Con la partenza manuale puoi dichiarare l’imposta, chiedere le pulizie o dichiarare la casa pronta. Seleziona «Registra partenza» dal menu della prenotazione o da Adempimenti. Dal giorno di partenza trovi il comando anche nella riga di Prenotazioni. Completa la procedura fino a «Chiudi soggiorno». I passi sono in Chiudere un soggiorno con il check-out.
 3. Se preferisci che CasaZen non chiuda mai da sola, in Impostazioni › Flusso delle prenotazioni metti «Partenza» su «Lo fai tu» (Scegliere cosa fa CasaZen da solo).
 Dopo «Chiudi soggiorno» la prenotazione risulta conclusa. La partenza registrata non si disfa da qui.
 
@@ -2210,7 +2211,7 @@ Sezione: Affitti brevi · Si trova in: Affitti brevi › Prenotazioni › Ospiti
 
 ### In breve
 
-Nella lista Ospiti cerca per nome, email o telefono e apri la scheda dal nome. Nella prenotazione, Check-in online distingue lo stato del link dalla registrazione automatica dell’arrivo, quando prevista. Le routine attive della casa sono consultabili in base ai permessi.
+Nella lista Ospiti cerca per nome, email o telefono e apri la scheda dal nome. In Colonne, ordine ed esportazione → Scegli le colonne scegli quali dati vedere anche nelle righe su telefono. Nella prenotazione, Check-in online distingue lo stato del link dalla registrazione automatica dell’arrivo, quando prevista. Le routine attive della casa sono consultabili in base ai permessi.
 Il check-in online è un modulo che l'ospite compila dal telefono, con un link personale, prima di arrivare: i dati di tutte le persone che soggiornano, il documento di chi fa da capofamiglia o è ospite singolo e qualche consenso. Tu segui lo stato dalla prenotazione e, se mancano dati, li completi con il check-in guidato. Gli ospiti sono raccolti nell'elenco Ospiti, con una scheda per ognuno.
 Attenzione: il pulsante «Conferma e invia» del check-in guidato non invia nulla alla Questura. Se il mittente sei tu, la comunicazione la fai sul portale Alloggiati Web; se è il tuo channel manager, la fa lui; se è CasaZen con l'invio diretto attivo, la trasmette CasaZen con il suo processo automatico. Lo stato vero della comunicazione lo leggi in Adempimenti › Alloggiati. Come funziona la comunicazione lo spiega Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili.
 
@@ -8430,7 +8431,7 @@ La posizione viene da Latitudine e Longitudine della scheda dell'immobile (Immob
 
 Ti serve: almeno una casa «Pubblicata» e, per prendere prenotazioni, Stripe «Attivo».
 1. Apri Affitti brevi › Sito di prenotazione.
-2. In Vetrina leggi quante case sono pubblicate. Premi il nome di una casa pubblicata per vederla nella Vista ospite. Ripremilo per tornare al sito intero. Sul computer puoi simulare anche lo schermo del telefono. Se la casa è in pausa o non è pubblicata, usa Apri immobile per verificarne lo stato, se hai il permesso.
+2. In Vetrina leggi quante case sono pubblicate. Premi il nome di una casa pubblicata per vederla nella Vista ospite. Ripremilo per tornare al sito intero. In Vista ospite scegli Anteprima mobile per vedere la pagina nella cornice di un telefono. Con Anteprima desktop torni alla vista a tutta larghezza. Se la casa è in pausa o non è pubblicata, usa Apri immobile per verificarne lo stato, se hai il permesso.
 3. Per copiare il link di una casa premi «Copia link» sulla riga. Per aprire la pagina pubblica premi «Apri pagina struttura».
 4. Per il link dell'intero sito premi «Copia link» accanto all’indirizzo in alto.
 5. Incolla il link nei tuoi messaggi, sui social o sul tuo sito.
@@ -8453,7 +8454,7 @@ Per Stripe: Finire la verifica di Stripe.
 
 Serve se hai già un sito tuo e vuoi che il pulsante «Prenota» di una casa porti l'ospite alla prenotazione, con le date già scelte.
 1. Apri Affitti brevi › Sito di prenotazione.
-2. Sulla riga della casa pubblicata premi Link e QR.
+2. Sulla riga della casa pubblicata premi Link e QR. Se la casa è in pausa o non è pubblicata e hai accesso alla scheda dell’immobile, apri Altre azioni › Link e QR. Puoi preparare il link e stampare il QR senza pubblicare la casa. Il link funzionerà quando sarà pubblicata.
 3. Se vuoi, scegli Arrivo e Partenza: vanno nel link solo insieme, l'arrivo non può essere nel passato e la partenza deve essere dopo l'arrivo.
 4. Scegli gli Ospiti (fino alla capienza della casa) e la Lingua della pagina.
 5. Se vuoi sapere da dove arrivano le prenotazioni, scrivi un Nome della campagna (per esempio «estate-2026»). Non scrivere nomi di persone, e-mail o numeri di telefono: il sito rifiuta il nome.
@@ -8905,7 +8906,7 @@ Sezione: Sito e portali · Si trova in: Impostazioni › Portale ospiti · Preno
 
 ### In breve
 
-Dal soggiorno apri Pagamenti per il saldo e per scaricare i documenti già emessi. In Servizi ed extra gli ordini degli extra della casa precedono le offerte. L’orario concordato compare solo dopo la conferma del pagamento. Nel check-in puoi scegliere il documento o compilare a mano prima del QR per passare al telefono.
+Dal soggiorno apri Pagamenti per il saldo e per scaricare i documenti già emessi. In Servizi ed extra gli ordini degli extra della casa precedono le offerte. Anche sul telefono vedi la categoria e, se presente, la foto del servizio. L’orario concordato compare solo dopo la conferma del pagamento. Nel check-in puoi scegliere il documento o compilare a mano prima del QR per passare al telefono.
 Il portale ospite è una pagina personale che l'ospite apre dal telefono con un link, senza account. Raccoglie tutto il suo soggiorno: i dati della prenotazione, il check-in online, la guida della casa con le istruzioni di arrivo, i servizi e gli extra, la chat con te, i pagamenti, i documenti e la recensione. Parla italiano, inglese, tedesco, francese e spagnolo.
 Ogni prenotazione confermata ha il suo link, di qualunque origine (tuo sito, portali, inserita da te). Tu lo mandi o lo copi dalla scheda della prenotazione e prepari il portale una volta per casa da Impostazioni › Portale ospiti. Il portale è su attivazione (Cosa significa «Su attivazione»?): di partenza è spento, e finché non è attivo sul tuo account restano i link separati di check-in, cancellazione, recensione e documenti. Se non vedi «Portale ospiti» in Impostazioni o «Accesso ospite» nella prenotazione, chiedine l'attivazione all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza».
 Due durate da non confondere: il link del check-in vale 7 giorni dall'invio; il link personale del portale vale fino alla fine del 30° giorno dopo la partenza.
@@ -9261,9 +9262,9 @@ Il risultato è una stima: non è un conteggio ufficiale.
 Puoi cercare dal telefono o dal computer, senza creare un account.
 1. Scegli Cerca casa (/search) in alto. Sul telefono tocca la barra di ricerca per aprire le opzioni.
 2. In Dove scegli la destinazione, in Quando indica arrivo e partenza e in Chi indica il numero di ospiti.
-3. Premi Cerca sul computer o Cerca disponibilità sul telefono. Usa Filtri e l’ordinamento per restringere i risultati. Confronta i totali per le date scelte e controlla se l’imposta di soggiorno è compresa o stimata. Mappa mostra la zona delle case. Elenco chiude la mappa.
+3. Premi Cerca sul computer o Cerca disponibilità sul telefono. Usa Filtri e l’ordinamento per restringere i risultati. Confronta i totali per le date scelte e controlla se l’imposta di soggiorno è compresa o stimata. Se la casa ha servizi o caratteristiche in evidenza, premi Servizi o Dettagli sotto la foto per confrontarli senza uscire dall’elenco. Mappa mostra la zona delle case. Elenco chiude la mappa.
 4. Vedi casa apre il sito dell’host con le date e il numero di ospiti scelti. Torna ai risultati ritrova la ricerca quando hai aperto la scheda nella stessa finestra.
-5. Controlla il preventivo, poi scegli Vai alla prenotazione (Come prenota un ospite dal tuo sito).
+5. Controlla il preventivo, poi scegli Vai alla prenotazione (Come prenota un ospite dal tuo sito). Se è richiesto un soggiorno di più notti, trovi il minimo accanto alle date nel primo passaggio.
 Se non trovi un alloggio, prova altre date, cambia destinazione o rimuovi un filtro.
 
 #### Le pagine del sito di CasaZen
