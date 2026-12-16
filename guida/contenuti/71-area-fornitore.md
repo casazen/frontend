@@ -14,6 +14,8 @@ fonte_codice: [frontend/src/features/supplier/supplier-dashboard-page.tsx, front
 ---
 
 ## In breve
+
+Nella scheda della richiesta seleziona la data per aprire l’agenda di quel giorno. In «Servizi e ordini ospiti» trovi prima le richieste che attendono una tua risposta. Controlla chi deve agire e verifica il pagamento prima di iniziare. «Altri ordini» raccoglie gli ordini senza attività in corso.
 L'**area Fornitori** è lo spazio di chi offre servizi alle case dei gestori: pulizie, idraulico, elettricista, manutenzione e altro. Qui attivi il tuo profilo, scegli quando lavori, scrivi i tuoi servizi con i prezzi e rispondi alle richieste che arrivano dai gestori (e, dove è attivo, dai clienti della tua vetrina).
 
 Il giro tipico è: ti registri (con un invito oppure, dove è aperta, da solo: [[area-fornitore#registrarsi-come-fornitore-senza-invito]]), **attivi il profilo** (cinque passi), imposti **orari** e **servizi** e, se vuoi, pubblichi la **vetrina**. Solo così i gestori della tua zona possono scegliere con te un orario libero: l'ordine completo è in [[area-fornitore#ricevere-il-primo-lavoro]]. Ogni richiesta ha un tempo per la risposta: tu accetti, rifiuti o mandi un preventivo. Per gli ordini del marketplace il cliente autorizza il pagamento prima dell’accettazione. A lavoro finito documenti il servizio e premi «Segna come completato».

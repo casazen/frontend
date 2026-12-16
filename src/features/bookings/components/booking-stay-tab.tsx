@@ -87,12 +87,6 @@ export function BookingStayTab({ booking, nextStep }: BookingStayTabProps) {
     ? timeline.data.events.map(event => event.data.serviceRequestId) : []);
   const requests = serviceRequests.data;
   const visibleRequests = requests?.items.filter(request => !request.createdByCleaningRoutine || !linkedRequests.has(request.id));
-  const ai = useCommercialModule('ai');
-  const canSeeRoutines = ai && flags.routines && canReadProperty;
-  const canManageRoutines = canSeeRoutines && canManageSupplierRequests && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION);
-  const routines = useRoutines(canSeeRoutines);
-  const activeRoutines = canSeeRoutines && routines.isSuccess ? activeStayRoutines(routines.data, booking) : [];
-
   const guestName = [guest?.firstName, guest?.lastName].filter(Boolean).join(' ') || t('compliance.checkout.guestFallback');
   const country = guest?.country && /^[a-z]{2}$/i.test(guest.country)
     ? new Intl.DisplayNames([i18n.language], { type: 'region' }).of(guest.country.toUpperCase())
@@ -177,30 +171,7 @@ export function BookingStayTab({ booking, nextStep }: BookingStayTabProps) {
             ) : null}
             {nextStep && <div className="border-t px-4 py-2 empty:hidden sm:px-5">{nextStep}</div>}
           </section>
-          {canSeeRoutines && !routines.isLoading && (canManageRoutines || activeRoutines.length > 0 || routines.isError) && (
-            <section data-testid="booking-routines" className="flex flex-wrap items-center justify-between gap-x-4 px-1 py-1 text-sm">
-              <div className="min-w-0">
-                {routines.isError ? <p role="alert">{t('routines.loadError')}</p> : (
-                  <>
-                    <h2 className="flex items-center gap-2 font-semibold">
-                      <Workflow aria-hidden="true" className="size-4 shrink-0" />
-                      {t(activeRoutines.length ? 'booking.activeRoutines' : 'booking.noActiveRoutines')}
-                    </h2>
-                    {activeRoutines.length > 0 && (
-                      <ul className="mt-1 pl-6 text-muted-foreground">
-                        {activeRoutines.map(routine => <li key={routine.id} className="break-words">{routine.name}</li>)}
-                      </ul>
-                    )}
-                  </>
-                )}
-              </div>
-              {canManageRoutines && (
-                <Link to="/app/short-rent/automations" className="inline-flex min-h-11 items-center rounded-sm font-medium text-primary-text hover:underline focus-visible:outline-ring">
-                  {t('booking.manageRoutines')}
-                </Link>
-              )}
-            </section>
-          )}
+          <BookingRoutines booking={booking} />
           {operations && (emptyRequests ? cleaningAction : (
             <ServiceRequestsCard
               icon={ClipboardList}
@@ -355,5 +326,45 @@ function ContactLine({ icon: Icon, tone, children }: { icon: LucideIcon; tone: s
       </span>
       <span className="min-w-0">{children}</span>
     </li>
+  );
+}
+
+
+export function BookingRoutines({ booking }: { booking: Booking }) {
+  const { t } = useTranslation();
+  const { hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
+  const canReadProperty = hasPermission('short-rent', 'property.read');
+  const canManageSupplierRequests = hasPermission('short-rent', 'property.write');
+  const ai = useCommercialModule('ai');
+  const canSeeRoutines = ai && flags.routines && canReadProperty;
+  const canManageRoutines = canSeeRoutines && canManageSupplierRequests && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION);
+  const routines = useRoutines(canSeeRoutines);
+  const activeRoutines = canSeeRoutines && routines.isSuccess ? activeStayRoutines(routines.data, booking) : [];
+
+  if (!canSeeRoutines || routines.isLoading || (!canManageRoutines && !activeRoutines.length && !routines.isError)) return null;
+  return (
+    <section data-testid="booking-routines" className="flex flex-wrap items-center justify-between gap-x-4 px-1 py-1 text-sm">
+      <div className="min-w-0">
+        {routines.isError ? <p role="alert">{t('routines.loadError')}</p> : (
+          <>
+            <h2 className="flex items-center gap-2 font-semibold">
+              <Workflow aria-hidden="true" className="size-4 shrink-0" />
+              {t(activeRoutines.length ? 'booking.activeRoutines' : 'booking.noActiveRoutines')}
+            </h2>
+            {activeRoutines.length > 0 && (
+              <ul className="mt-1 pl-6 text-muted-foreground">
+                {activeRoutines.map(routine => <li key={routine.id} className="break-words">{routine.name}</li>)}
+              </ul>
+            )}
+          </>
+        )}
+      </div>
+      {canManageRoutines && (
+        <Link to="/app/short-rent/automations" className="inline-flex min-h-11 items-center rounded-sm font-medium text-primary-text hover:underline focus-visible:outline-ring">
+          {t('booking.manageRoutines')}
+        </Link>
+      )}
+    </section>
   );
 }

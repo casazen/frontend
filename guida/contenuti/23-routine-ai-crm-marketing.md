@@ -13,6 +13,10 @@ fonte_codice: [frontend/src/pages/RoutinesPage.tsx, frontend/src/components/rout
 ---
 
 ## In breve
+
+Dalla riga di ogni routine puoi aprire **Prova su una prenotazione** oppure **Registro**. Nel registro verifica l’esito prima di richiedere tu la pulizia o di scrivere all’ospite. Lo stato attivo, da solo, non conferma che l’azione sia stata eseguita.
+
+In **Ospiti** seleziona un conteggio per vedere tutto il gruppo corrispondente. I filtri precedenti vengono sostituiti. In **Gruppi di ospiti** controlla quante persone sono raggiungibili e il motivo delle esclusioni, se disponibile. In **Campagne e post** trovi prima il lavoro già avviato. Quando è attiva la vista per mese, errori e richieste di approvazione precedono le bozze dello stesso mese. Aprire una campagna non la invia.
 **Routine AI** ti permette di dire a CasaZen «quando succede questo, fai quest'altro»: per esempio mandare le istruzioni d'arrivo due giorni prima, creare la pulizia al check-out o chiedere la recensione. Ogni routine si prova prima su una prenotazione vera, in simulazione. **Ospiti e marketing** mostra le schede degli ospiti con soggiorni, spesa e possibilità di scrivergli, ti aiuta a unire le schede doppie e, con procedure guidate e l'aiuto dell'AI, prepara i gruppi di ospiti e le campagne e-mail.
 
 **Entrambi sono su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]): di partenza sono spenti e, se non sono attivi per la tua organizzazione, le voci di menu non compaiono. «Ospiti e marketing» è in fase di rifinitura: quello che trovi funziona, ma l'invio c'è solo per email (non per WhatsApp né per telefono). Se ti servono, scrivi all'assistenza di CasaZen: in alto premi **Guida** e scegli «Scrivi all'assistenza».
@@ -246,7 +250,7 @@ Gli ospiti che hai già (stessa e-mail o stesso telefono) non vengono duplicati.
 
 ### Scrivere e mandare una campagna
 **Ti serve:** il permesso per il marketing; il modulo «CRM e Marketing» nella tua offerta; almeno una casa; ospiti con il consenso al marketing e un'e-mail utilizzabile.
-1. Apri **Ospiti e marketing › Campagne** e premi «Nuova campagna» (oppure «Un'e-mail ai tuoi ospiti» in «Cosa vuoi creare?»). Puoi anche partire da un gruppo («Scrivi una campagna» sulla sua scheda) o da un'idea dell'AI («Rivedi e invia»).
+1. Apri **Ospiti e marketing › Campagne** e premi «Scrivi una campagna». Nello stesso punto trovi «Crea un post» e, quando disponibile, «Scegli un modello». Puoi anche partire da un gruppo («Scrivi una campagna» sulla sua scheda) o da un'idea dell'AI («Rivedi e invia»).
 2. Passo «Obiettivo»: scegli cosa vuoi ottenere. Sotto ogni obiettivo vedi il gruppo consigliato.
 3. Passo «Ospiti»: scegli la casa (se ne hai più di una) e il gruppo. Quello consigliato è già selezionato; se non esiste ancora, CasaZen lo crea quando premi «Continua». Con «Crea un altro gruppo» ne fai uno nuovo senza uscire. Se nel gruppo nessun ospite può ricevere l'e-mail (consenso marketing e indirizzo valido), la procedura te lo dice: puoi scegliere un altro gruppo o salvare la campagna come bozza, ma non inviarla. Lo stesso vale se nelle «Impostazioni marketing» hai scelto «Nessuna» e-mail al mese. Se invece gli ospiti del gruppo hanno già ricevuto tutte le e-mail di questo mese, CasaZen ti avvisa ma non ti blocca: la campagna partirà se la programmi dal mese prossimo.
 4. Solo per l'obiettivo sull'evento, passo «Evento»: scegli il periodo, premi «Cerca eventi» (può durare fino a un minuto), scegli un evento, aggiungilo tu con «Aggiungi un evento a mano» oppure premi «Salta, scrivo senza evento». Per un evento con «Evento ricorrente: verifica la data» controlla la data prima di continuare.

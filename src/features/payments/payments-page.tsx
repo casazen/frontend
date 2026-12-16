@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
@@ -18,6 +19,8 @@ import { PAYMENTS_PATH, monthRange, summarizeMonth, type PaymentsMonth } from '.
 
 const NO_PAYMENTS: readonly PaymentListItem[] = [];
 
+const SUMMARY_TILE = 'max-sm:py-2 max-sm:[&>span:last-child]:mt-0 max-sm:[&>span:last-child]:text-lg';
+
 type PaymentsView = 'payments' | 'ledger';
 
 function PaymentsSummary({ months, today }: { months: readonly PaymentsMonth[]; today: string }) {
@@ -27,20 +30,23 @@ function PaymentsSummary({ months, today }: { months: readonly PaymentsMonth[]; 
   const range = monthRange(today);
 
   return (
-    <StatStrip label={t('payment.list.summary.label')} data-testid="payments-summary">
+    <StatStrip className="rounded-none border-x-0 bg-transparent px-0" label={t('payment.list.summary.label')} data-testid="payments-summary">
       <StatTile
+        className={SUMMARY_TILE}
         label={t('payment.list.summary.collected', { month: monthName })}
         value={amounts((month) => month.collectedCents)}
         href={`${PAYMENTS_PATH}?chip=collected&f_date=${range}`}
         data-testid="payments-summary-collected"
       />
       <StatTile
+        className={SUMMARY_TILE}
         label={t('payment.list.summary.waiting')}
         value={amounts((month) => month.waitingCents)}
         href={`${PAYMENTS_PATH}?chip=toCollect`}
         data-testid="payments-summary-waiting"
       />
       <StatTile
+        className={SUMMARY_TILE}
         label={t('payment.list.summary.refunded', { month: monthName })}
         value={amounts((month) => month.refundedCents)}
         href={`${PAYMENTS_PATH}?chip=refunded&f_date=${range}`}
@@ -59,13 +65,26 @@ function PaymentsSummary({ months, today }: { months: readonly PaymentsMonth[]; 
  *
  * A switch above them, «Per pagamento» (the list, as it was) and «Per prenotazione e periodo» (E06/F04/US01/T04, FIS-05): the payment ledger of a period, a table with
  * one line for each thing collected, card, manual or channel, with its commission, its net and its state, a page at a time. The page opens on the list; the ledger asks
- * nothing until it is chosen, and the choice is in the screen and not in the address.
+ * nothing until it is chosen, and the choice stays local unless another register linked a specific month.
  */
 export function PaymentsPage() {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const viewsScope = useListViewsScope();
-  const [view, setView] = useState<PaymentsView>('payments');
+  const [params, setParams] = useSearchParams();
+  const [selected, setSelected] = useState<PaymentsView>('payments');
+  const linked = params.get('ledger') === '1';
+  const view = linked ? 'ledger' : selected;
+  const setView = (value: PaymentsView) => {
+    setSelected(value);
+    if (linked && value !== 'ledger') {
+      const next = new URLSearchParams(params);
+      next.delete('ledger');
+      next.delete('from');
+      next.delete('to');
+      setParams(next);
+    }
+  };
   const properties = useProperties({ mode: 'short' });
   const propertyPhotos = useMemo(
     () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
@@ -84,8 +103,8 @@ export function PaymentsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        <PageHeader title={t('payment.list.title')} description={t('payment.list.description')} />
+      <div className="space-y-4">
+        <PageHeader title={t('payment.list.title')} />
 
         <Segmented<PaymentsView>
           label={t('paymentLedger.switch.label')}

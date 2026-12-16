@@ -1,4 +1,40 @@
 {
+  "workQueue": {
+    "resources": "Compliance tools",
+    "tax": "Tourist tax",
+    "yearEnd": "Prepare year-end files",
+    "fromRoutine": "AI routine · Cleaning",
+    "origin": "Source",
+    "deadline": "Deadline",
+    "customerDeadline": "Review quote by {{date}}",
+    "supplierDeadline": "Supplier response due by {{date}}",
+    "quoteWaiting": "Quote awaiting review",
+    "reviewQuote": "Review quote",
+    "loading": "Loading guest orders…",
+    "error": "Could not load guest orders.",
+    "guestOrders": "Guest services and orders",
+    "noOrders": "No orders.",
+    "history": "Other orders ({{count}})",
+    "commission": "{{by}} commission {{rate}}%",
+    "approved": "Accepted",
+    "waiting": "Pending",
+    "consent": "Accept commission",
+    "revoke": "Withdraw consent",
+    "sandbox": "Stripe sandbox",
+    "notes": "Notes",
+    "complaint": "Report",
+    "reply": "Supplier reply",
+    "decision": "Decision",
+    "refund": "Refund",
+    "price": "Price in euros",
+    "offer": "Send quote",
+    "accept": "Accept order",
+    "reject": "Decline order",
+    "response": "Reply to report",
+    "send": "Send reply",
+    "reason": "Reason for decision",
+    "failed": "Action failed. Reload the page and try again."
+  },
   "nightCheck": {
     "title": "Availability on {{date}}",
     "loading": "Checking…",
@@ -3305,7 +3341,8 @@
           "sdiSendMetering": "Counts each accepted SdI submission once per workspace and reports overages to Stripe when metered billing is configured.",
           "seoSignupCta": "Displays a prompt on public pages to sign up and list a property.",
           "supplierRequestAutoCancel": "Cancels requests that expire without a supplier response and notifies both parties.",
-          "ticinoNotificationAlerts": "Sends reminders for upcoming and overdue guest registration deadlines in Ticino and other supported Swiss cantons."
+          "ticinoNotificationAlerts": "Sends reminders for upcoming and overdue guest registration deadlines in Ticino and other supported Swiss cantons.",
+          "onSiteRequestInlineLookup": "After verification of the email link, shows the outcome of a pay-at-property request and prefills its code when allowed."
         }
       },
       "operations": {
@@ -3330,6 +3367,41 @@
         "budgetExceeded": "The platform AI budget is exhausted. Check the monthly limit before trying again.",
         "rateLimited": "The AI request limit has been reached. Wait before trying again."
       }
+    },
+    "staff": {
+      "groups": {
+        "support": "Support and activation",
+        "suppliers": "Suppliers",
+        "fiscal": "CasaZen invoices and SdI",
+        "rules": "Regulatory data",
+        "operations": "Platform operations",
+        "content": "Content, AI and demo"
+      },
+      "guide": {
+        "support": "Open the member count to check users in the workspace. Before changing the plan, verify the customer, the paid plan and the actual access. Check the outcome of support requests and leave a note if needed.",
+        "suppliers": "Check the supplier’s status and suspension history. For disputes, check the deadline, read both accounts and check the refundable amount before deciding.",
+        "fiscal": "CasaZen invoices are separate from the customer SdI service. Check the issuer, document and latest outcome before sending again. If you came from a workspace, check which filter is active.",
+        "rules": "Open the missing CIN list from the overview. For local regulations, verify the area, source and validity period before making changes.",
+        "operations": "Open failed jobs and check the latest run. After checking integrations, refresh the results. Platform settings are separate from your personal profile.",
+        "content": "Check the preview before publishing. The AI playground requires specific access. In demo, verify the organisation and listing removal before confirming a reset."
+      },
+      "qr": "QR invitation",
+      "issuer": "Issuer",
+      "service": "Customer SdI",
+      "priority": "Needs review",
+      "clear": "No reviews pending in your available queues.",
+      "remaining": "Other statuses",
+      "failedJobs": "Failed jobs",
+      "ota": "Failed syncs",
+      "cinMissing": "Missing CIN codes",
+      "change": "{{name}} · from {{from}} to {{to}}",
+      "deadline": "Deadline",
+      "records": "Results",
+      "details": "Further reading",
+      "scope": "Shared environment",
+      "target": "Selected organisation",
+      "orgError": "Could not load organisations.",
+      "onlyOrg": "Choose an organisation to manage its demo data."
     }
   },
   "agencyFinance": {
@@ -11840,7 +11912,22 @@
       "siteRestricted": "The link uses the CasaZen address: only whoever manages the account can see the address of your site.",
       "siteRetry": "Try again",
       "title": "Link for your agency's website"
-    }
+    },
+    "sections": {
+      "site": "Showcase",
+      "style": "Appearance",
+      "documents": "Documents",
+      "domain": "Domain"
+    },
+    "copyLink": "Copy link",
+    "linksQr": "Link and QR",
+    "previewGuest": "Guest view",
+    "openSite": "Open site",
+    "ready": "Bookings enabled",
+    "publishedCount": "Properties · {{published}} published out of {{total}}",
+    "openListing": "Open property",
+    "paused": "Paused",
+    "loadFailed": "Unable to load properties."
   },
   "documentArchive": {
     "booking": "Booking",
@@ -11941,7 +12028,7 @@
       "custom": "Custom domain (Pro)"
     },
     "settings": {
-      "title": "Public booking domain",
+      "title": "Public domain",
       "description": "Choose how guests reach your branded booking site.",
       "loading": "Loading domain settings...",
       "noOrg": "No organization found for your account.",
@@ -11965,25 +12052,34 @@
       "verifying": "Checking…",
       "loadError": "Unable to load the domain settings.",
       "retry": "Try again",
-      "planLapsed": "Your plan no longer includes the custom domain: until you go back to Pro the site does not answer on this domain and your guests use the CasaZen path."
+      "planLapsed": "Your plan no longer includes the custom domain: until you go back to Pro the site does not answer on this domain and your guests use the CasaZen path.",
+      "copy": "Copy guest link",
+      "edit": "Edit address",
+      "fallback": "Share the CasaZen link until your domain is active.",
+      "guestLink": "Guest link"
     },
     "dns": {
       "title": "DNS records to create",
       "description": "Create these records at the provider of your domain (where you registered it). Then press Check now.",
-      "txt": "1. Ownership TXT record",
+      "txt": "Ownership TXT record",
       "txtHint": "Proves the domain is yours. Type TXT.",
-      "cname": "2. CNAME record",
+      "cname": "CNAME record",
       "cnameHint": "Points the domain to our service. Type CNAME, for a subdomain such as www.",
       "aRecord": "Alternatively: A record",
       "aRecordHint": "For a domain without www (the root of a domain cannot have a CNAME) create a record of type A for each address:",
-      "providerTxt": "3. Service provider TXT record",
+      "providerTxt": "Provider TXT record",
       "providerTxtHint": "Required only because the domain is already used on another account of the provider. Type TXT.",
       "copyCname": "Copy CNAME value",
       "copyTxt": "Copy TXT value",
       "copyProviderTxt": "Copy the provider TXT value",
       "copied": "Copied to the clipboard",
       "copyFailed": "Cannot copy: select the value by hand",
-      "sslNote": "The SSL certificate is generated automatically once the domain is active."
+      "sslNote": "The SSL certificate is generated automatically once the domain is active.",
+      "copyA": "Copy IP address",
+      "copyHost": "Copy name · {{record}}",
+      "help": "DNS instructions and HTTPS certificate",
+      "host": "Name",
+      "value": "Value"
     },
     "state": {
       "verified": "Active",
@@ -12004,7 +12100,7 @@
       "failed": "The domain cannot be activated. Check that it is spelled correctly or choose another domain."
     },
     "issues": {
-      "ownership_txt_missing": "We cannot find the TXT record that proves you own the domain. Check that it was created and wait for the DNS to propagate (it can take a few hours).",
+      "ownership_txt_missing": "The ownership TXT record is missing. Add it with your DNS provider. If it already exists, verification may take a few hours.",
       "dns_not_pointing": "The domain does not point to our service yet: create the CNAME record shown (for a domain without www, the A records) and wait for the DNS to propagate.",
       "vercel_verification_pending": "The service provider asks for one more TXT record to confirm the domain: add it (it is in the DNS instructions) and check again.",
       "vercel_not_configured": "Activating custom domains is not available on the platform yet. Your domain will activate by itself as soon as it is.",
@@ -12130,8 +12226,10 @@
         "saved": "Container ID saved",
         "title": "Google Tag Manager"
       },
+      "html": "HTML code",
       "loadError": "We cannot read the settings of your domain.",
       "loading": "Loading…",
+      "method": "Integration method",
       "noOrg": "No organization found for your account.",
       "picker": {
         "label": "What to embed"
@@ -12139,6 +12237,12 @@
       "plugin": {
         "description": "If your site runs on WordPress you do not need to paste any code: the plugin connects to your account with one button.",
         "download": "Download the plugin",
+        "headings": {
+          "connect": "Connect your site",
+          "dns": "Check your domain",
+          "install": "Install the ZIP file",
+          "pages": "Create pages"
+        },
         "manual": {
           "address": "CasaZen address: {{address}}",
           "description": "If you would rather not connect the plugin, write these values by hand in the advanced settings of the plugin.",
@@ -12146,9 +12250,10 @@
           "slugNotNeeded": "Organization identifier: not needed, the domain of your agency already knows who you are.",
           "title": "Manual setup"
         },
-        "step1": "Download the plugin and activate it in WordPress: Plugins, Add New, Upload Plugin.",
-        "step2": "In the plugin press “Connect to CasaZen” and confirm: the address and the identifier fill in by themselves.",
-        "step3": "Still in the plugin, write the domain and create the two DNS records it shows.",
+        "requirements": "WordPress 6.4+ · PHP 7.4+ · HTTPS",
+        "step1": "Download the plugin. In WordPress go to Plugins › Add New › Upload Plugin. Install the file and activate CasaZen.",
+        "step2": "In Settings › CasaZen, choose “Connect to CasaZen”. Confirm your site as an administrator.",
+        "step3": "If you use a custom domain, check its required DNS records before publishing.",
         "step4": "Create the pages “Book”, “Online check-in” and “Owner area” with the guided setup.",
         "title": "WordPress plugin"
       },
@@ -12248,7 +12353,8 @@
           "help": "A bar with dates and guests for the first page of your site: it takes the guest to your booking engine.",
           "label": "Search bar"
         }
-      }
+      },
+      "wordpress": "WordPress"
     },
     "title": "Book · {{name}}",
     "unavailable": {
@@ -13159,7 +13265,7 @@
   },
   "guests": {
     "title": "Guests",
-    "search": "Search by name or email...",
+    "search": "Search by name, email or phone",
     "empty": "No guests found",
     "anagrafica": "Personal Info",
     "documents": "Documents",
@@ -25299,7 +25405,8 @@
       "places": "Destinations with holiday homes"
     },
     "card": {
-      "host": "Book with {{host}}"
+      "host": "Book with {{host}}",
+      "view": "View home"
     },
     "more": {
       "button": "Show more homes",
@@ -25329,7 +25436,12 @@
     },
     "title": {
       "homes": "Holiday homes"
-    }
+    },
+    "back": "Back to results",
+    "taxIncluded_one": "Totals for one night, including tourist tax.",
+    "taxIncluded_other": "Totals for {{count}} nights, including tourist tax.",
+    "taxExcluded_one": "Totals for one night, excluding tourist tax.",
+    "taxExcluded_other": "Totals for {{count}} nights, excluding tourist tax."
   },
   "pricing": {
     "dashboard": {
@@ -25453,7 +25565,8 @@
           "Check the area and organization at the top. On a phone, open More to switch areas. On a computer, use the sidebar selector. Choose Search to find the pages, guests, bookings (also by their code), fiscal documents (by their number), properties and manual topics you can access.",
           "Ask CasaZen tells you where to do something, with the menu path and a button to get there, and opens accessible pages by name. It also explains what CasaZen does in areas such as iCal calendars, Alloggiati, tourist tax, online payments, contracts, jobs, CIN, photos and prices. When the feature is on, it offers to prepare some texts (house guide sections, automatic chat replies, house rules, listing title and description) and some guest extras: it saves them only when you press “Approve and save” (extras stay unpublished until you publish them); with “Not right” you can ask it to try again or do it yourself. In short-term rentals, ask which arrivals today have incomplete check-in. To read the manual, use the Guide search. The demo uses sample records.",
           "In the dashboard, select Open check-in on an arrival to complete the guest details. When arrivals are hidden, the task appears under priorities.",
-          "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks."
+          "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks.",
+          "In the mobile app preview, tap the current area at the top to switch between your available roles. Hosts can use Today in the calendar to see stays and blocks for the day. Suppliers see work in progress first, and tenants see their next due payment. Guests can search for homes without signing in."
         ]
       },
       "properties": {
@@ -25466,7 +25579,10 @@
           "In the Prices step, if you see the “Children and pets” section, you can charge children up to 17 with at most three age bands (an amount per child per night, or free) and ask a pet fee, once per stay or per night. The fee is added to the price of direct bookings from the site; the tourist tax is still worked out separately.",
           "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
           "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address.",
-          "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required."
+          "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required.",
+          "In Settings › Public domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget.",
+          "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “View home” opens the photos and quote on the host’s website. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
+          "In Booking site › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”."
         ]
       },
       "bookings": {
@@ -25503,6 +25619,7 @@
         "title": "Guests, check-in and privacy",
         "keywords": "documents gdpr export anonymise phone qr computer tablet switzerland canton",
         "steps": [
+          "In Guests, search by name, email or phone and open the guest from the row. Online check-in shows the link status and automatic arrival when configured. In the guest portal open Payments to check the balance and download issued documents.",
           "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. Without the AI module, CasaZen reads the document using OCR and a person verifies the guest’s identity. When AI and face matching are enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
           "If the guest opens the check-in on a computer or a tablet, the Document step shows a QR code: scanning it with the phone camera opens the check-in on the phone from the first step, to photograph the document and, when asked, take the selfie. Details already typed on the other device do not move to the phone. The code opens the check-in just like the link, so the guest should not share it.",
           "In Settings › Guest portal, choose the property and open House guide. Select Add section to create instructions, for example for recycling. Format the instructions and paste images, videos or their links at the cursor, including in built-in sections. Select Save guide.",
@@ -25519,7 +25636,8 @@
           "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions.",
           "In the check-in the guest chooses how the document is validated: with the automatic validation (recommended) they agree to an artificial intelligence service reading the photo to complete the missing details; without it the document is read only by our own system. Details completed by artificial intelligence are marked for the guest, who checks them before continuing.",
           "If «Guests & marketing» is on, a guest receives news and offers only after confirming the address from the confirmation e-mail: this holds for guests who gave their consent, for direct customers and for guests imported from a file. In the guest's card, in «Contacts», press «Send the confirmation request». If you manage only some houses, the card shows only the contacts left at those houses.",
-          "For a property in Switzerland the check-in asks only for what the guest registration required by the canton needs: first and last name, date of birth, nationality, home address (optional) and the type and number of the document of the single guest, head of family or group leader (in Ticino, of every adult). It does not ask for sex, place of birth or where the document was issued, and the privacy notice describes the registration the canton requires, not the report to the Italian police."
+          "For a property in Switzerland the check-in asks only for what the guest registration required by the canton needs: first and last name, date of birth, nationality, home address (optional) and the type and number of the document of the single guest, head of family or group leader (in Ticino, of every adult). It does not ask for sex, place of birth or where the document was issued, and the privacy notice describes the registration the canton requires, not the report to the Italian police.",
+          "In the guest directory select a count to view that group. Check the reachable audience in the campaign before approval."
         ]
       },
       "compliance": {
@@ -25527,6 +25645,7 @@
         "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification francs",
         "steps": [
           "In Settings → Organization → Reporting sender, select the property. Choose manual submission, use Octorate, or activate CasaZen for Alloggiati Web and, in the province of Como, ROSS1000. Check the current and proposed senders for both services before confirming.",
+          "When several statuses appear in Compliance, select a count to show just those rows. Open Tourist tax to see municipalities with a balance due first and download available receipts.",
           "Check required guest details and deadlines in Alloggiati for each stay. A complete check-in is not evidence of submission.",
           "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt.",
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there.",
@@ -25544,6 +25663,7 @@
           "In Account, open Billing and plan to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SdI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
+          "On the booking site, guests can edit the dates and party together. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",
           "When payment recovery is enabled, guests who choose to pay at the property on your site must authorize and verify a card before confirming their email. No charge is made at booking. After confirmation, record any amounts received first, then charge only the overdue balance within the authorized limit.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
           "Available methods depend on your organisation and booking site configuration. A booking or payment request alone does not prove payment was received.",
@@ -25555,7 +25675,9 @@
           "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name.",
           "Under Host extras, New extra and Manage open the steps for details, pricing, availability and publication. Under Trusted suppliers, choose Add a new supplier, enter the email, add any optional identifiers and send the invitation.",
           "The guest portal lists services with a fixed, VAT-inclusive price per job in the property currency. In Guest portal, open Trusted suppliers, search by service or supplier and use the filters. Open Configure on a card, choose the commission and save to display the service for this property. Cards show the service photo or a default cover.",
-          "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian."
+          "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian.",
+          "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded.",
+          "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SdI delivery have separate statuses. When there are rejections on the page, Review opens the document."
         ]
       },
       "owner-settlement": {
@@ -25574,7 +25696,8 @@
           "On the owner's page (Owners › owner › Mandate) choose «Company that issues the slip» and «Company that issues the invoice»; «Organization» is the starting choice.",
           "When you record a payment to the owner, the slip takes the next number of its company. In the list of the payments of the statement you find «Slip no.» and «Download slip» (PDF in the language of the app). Downloading the slip does not make the transfer.",
           "In the owner's tax rule, with the withholding, you can choose to round the withholding for each stay, as in the slip.",
-          "In the owner portal, open Accounting. Choose Statements and slips or Invoices, then Preview to read the PDF or use the download button to save it. In Administration, open Owner invoices and choose Payout slips to filter by owner and payment month."
+          "In the owner portal, open Accounting. Choose Statements and slips or Invoices, then Preview to read the PDF or use the download button to save it. In Administration, open Owner invoices and choose Payout slips to filter by owner and payment month.",
+          "In Owners, open a name to check current shares and portal status, or go straight to the agreement. From Monthly close, open transactions, documents, withholding or the accountant package for the same month. Filter statement entries by source while keeping the totals of that version."
         ]
       },
       "team": {
@@ -25600,7 +25723,8 @@
           "To resume a draft, open the lease and choose Continue. If you leave while editing, stay on the step or save before continuing. If saving fails, retry while your entries are still in the form. In Rent, View installment takes you to the due date to check, with the balance and status.",
           "Review the lease before downloading it for signature. Downloading is not proof that it has been signed or registered.",
           "Check registration statuses, available receipts and rent payments in the lease record. Generating a file does not complete registration; verify the actual outcome through the channel used.",
-          "Long-term rentals follow Italian rules (RLI registration, cedolare secca, energy certificate) and are available only for properties in Italy: a property in Switzerland stays in short-term mode and cannot have leases."
+          "Long-term rentals follow Italian rules (RLI registration, cedolare secca, energy certificate) and are available only for properties in Italy: a property in Switzerland stays in short-term mode and cannot have leases.",
+          "Open an overdue rent to see its installment in the lease. If you have received a partial payment, check the balance before recording it."
         ]
       },
       "suppliers": {
@@ -25608,6 +25732,7 @@
         "keywords": "cleaning maintenance availability quote whatsapp",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
+          "In Interventions, spot cleaning jobs requested by an AI routine and check who needs to reply by the stated deadline. Select Review quote to see the items and time before deciding. Guest orders needing a response come first.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
           "In Suppliers, open Settings to configure your business in one place: profile, external calendars, automatic answers to regular customers and payments; when online payments are on, your earnings are there too.",
           "With the optional module available from Smart, open Settings → AI assistant to check shared credit, top up via Stripe and prepare a draft. Review prices and terms before copying it. Your site, bookings and manual tools remain available when credit runs out.",
@@ -26249,7 +26374,8 @@
       "nothingYet": "You don't pay anything yet",
       "offline": "You need a connection to book",
       "otherDates": "Choose other dates",
-      "retry": "Try again"
+      "retry": "Try again",
+      "continue": "Continue to booking"
     },
     "fields": {
       "add": "Add",
@@ -26341,7 +26467,9 @@
       "freeUntil": "Free cancellation until {{date}}",
       "noHiddenCosts": "No hidden costs",
       "stripe": "Secure payment with Stripe"
-    }
+    },
+    "editStay": "Edit dates and guests",
+    "stay": "Your stay"
   },
   "propertyCleaning": {
     "bulk": {
@@ -27559,7 +27687,7 @@
       "countryRequired": "Select your country of residence"
     },
     "touristTaxIncluded": "Tourist tax (included in the total)",
-    "touristTaxUnavailable": "Rate not available",
+    "touristTaxUnavailable": "Not included in total",
     "touristTaxUnavailableHint": "CasaZen does not have the tourist tax rate for this accommodation yet: it is not included in the total. If it is due, the host will ask you for it.",
     "touristTaxAgesRequired": "Enter the ages of the minors",
     "quoteLoading": "Calculating the price…",
@@ -27585,7 +27713,17 @@
       "sentToHost": "Your request has been sent to the host, who can answer by {{date}} (Italian time). You will receive an email with the answer: the booking is valid only if the host accepts it.",
       "sentToHostNoDate": "Your request has been sent to the host. You will receive an email with the answer: the booking is valid only if the host accepts it.",
       "alreadyAccepted": "The host has already accepted your request: the booking is confirmed.",
-      "closed": "This request is no longer active: it was declined, cancelled or it has expired."
+      "closed": "This request is no longer active: it was declined, cancelled or it has expired.",
+      "verified": "Email verified · Request sent",
+      "acceptedTitle": "Booking confirmed",
+      "closedTitle": "Request closed",
+      "respondBy": "{{host}} can respond until",
+      "deadline": "{{date}} (Italian time).",
+      "response": "You’ll receive the reply by email.",
+      "responseNoDate": "{{host}} has received your request. You’ll receive the reply by email.",
+      "pendingPayment": "Your booking will be confirmed only if the host accepts. You’ll then pay at the property. No charge today.",
+      "openRequest": "Open your request",
+      "accessFallback": "Open My bookings to sign in on this device"
     },
     "outcome": {
       "loading": "Checking the booking status...",
@@ -27846,7 +27984,8 @@
       "phoneHint": "Only to organise your arrival.",
       "phoneHintOffers": "To organise your arrival and, if you choose WhatsApp, for the offers: type it with the international prefix, for example +39.",
       "softOptInNotice": "{{name}} will use this e-mail address to send you offers on stays similar to the one you are booking. You can object at any time, free of charge: every message has a link to unsubscribe.",
-      "whoTitle": "Who is booking"
+      "whoTitle": "Who is booking",
+      "nextRequest": "Review your request"
     },
     "leads": {
       "step1": "Check the dates and guests and choose how to book.",
@@ -27920,21 +28059,24 @@
       "from": "from {{time}}",
       "guestsTitle": "Who is travelling",
       "instant": {
-        "text": "Confirmed as soon as the payment, or the saving of the card, succeeds.",
+        "text": "Your booking is confirmed after payment or card verification.",
         "title": "Instant booking"
       },
       "modeTitle": "How would you like to book?",
-      "next": "Continue: your details",
+      "next": "Continue to your details",
       "request": {
-        "text": "{{host}} accepts or declines the request; if they accept, you pay at the property. You pay nothing today.",
-        "title": "On request"
+        "text": "Verify your email to send the request. Your booking is confirmed only if the host accepts.",
+        "title": "Pay at the property"
       },
       "requestsHint": "{{host}} reads it before you arrive.",
       "requestsLabel": "Special requests",
       "requestsPlaceholder": "For example: we arrive late, we need a cot, allergies…",
-      "requestsTitle": "Anything to tell {{host}}?",
+      "requestsTitle": "Add a message for the host",
       "agesHintPrice": "The price for the children depends on their age.",
-      "agesHintPriceAndTax": "The price for the children and the tourist tax depend on their age."
+      "agesHintPriceAndTax": "The price for the children and the tourist tax depend on their age.",
+      "arrivalTime": "Arrival from {{time}}",
+      "departureTime": "Departure by {{time}}",
+      "noCharge": "No charge today."
     },
     "steps": {
       "done": "done",
@@ -27952,7 +28094,7 @@
       "edit": "Change dates or guests",
       "guests": "Guests",
       "instant": "Instant",
-      "locked": "The booking is made: dates and guests can no longer be changed from here.",
+      "locked": "You can no longer change the dates or guests here.",
       "nights_one": "{{count}} night",
       "nights_other": "{{count}} nights",
       "noDates": "To be chosen",
@@ -27962,7 +28104,8 @@
       "title": "Booking summary",
       "total": "Total",
       "updated_one": "Total updated for {{count}} night: {{total}}.",
-      "updated_other": "Total updated for {{count}} nights: {{total}}."
+      "updated_other": "Total updated for {{count}} nights: {{total}}.",
+      "quote": "Your quote"
     },
     "titles": {
       "step1": "Your stay",
@@ -31602,7 +31745,7 @@
     "saveFailed": "Could not save the site appearance",
     "images": {
       "title": "Images",
-      "description": "Images are published on the site right away. PNG, JPEG or WebP.",
+      "description": "Images remain in preview until saved. Use PNG, JPEG or WebP.",
       "upload": "Upload",
       "replace": "Replace",
       "remove": "Remove",
@@ -31700,7 +31843,17 @@
       "imageType": "Unsupported format: upload a PNG, JPEG or WebP image.",
       "imageTooLarge": "The image exceeds the maximum size of {{maxMb}} MB.",
       "imageDimensions": "Invalid image size: it must be at least {{minWidth}}×{{minHeight}} pixels and at most {{maxWidth}}×{{maxHeight}}."
-    }
+    },
+    "pending": "Unsaved changes",
+    "clean": "No changes",
+    "review": "Changes will be published only when you save.",
+    "styleEdit": "Theme and fonts",
+    "uploadHint": "Logo and cover · PNG, JPEG or WebP",
+    "resetDraft": "Undo change",
+    "stagedRemoval": "Removed on save",
+    "saveChanges": "Save",
+    "contrastDetails": "Colour contrast",
+    "partial": "Some changes have already been published. Save again to apply the remaining changes."
   },
   "siteConfirm": {
     "action": {
@@ -31960,7 +32113,15 @@
       "linkInvalid": "A link is not valid: it must start with https://, http:// or mailto:.",
       "urlRequired": "Enter the address of the document.",
       "urlInvalid": "The address is not valid: it must be a complete https:// address, without credentials."
-    }
+    },
+    "editor": "Edit",
+    "closeEditor": "Close",
+    "draft": "Unpublished changes",
+    "publishedCount": "{{published}} of {{total}} published",
+    "guestTerms": "Documents guests accept when booking",
+    "openLink": "Open document",
+    "showHistory": "Show version history",
+    "hideHistory": "Hide version history"
   },
   "siteHome": {
     "card": {
@@ -39519,5 +39680,45 @@
     "incomplete": "The preview is incomplete. Try again before confirming.",
     "unchanged": "Other rules and existing bookings stay unchanged.",
     "notSent": "After saving, check delivery to channels for each property."
+  },
+  "stayUx": {
+    "awaitingReply": "Awaiting a reply",
+    "answered": "Answered",
+    "removed": "Removed",
+    "siteReviews": "Reviews on your site",
+    "allReviews": "Site and channels",
+    "autoArrival": "Automatic arrival · {{day}}"
+  },
+  "leaseDesk": {
+    "overdue_one": "{{count}} overdue rent",
+    "overdue_other": "{{count}} overdue rents",
+    "openOverdue": "All overdue rents",
+    "received": "Received {{amount}}",
+    "balance": "Balance {{amount}}",
+    "balanceConfirmation": "Already received {{paid}} · Balance to record {{amount}}"
+  },
+  "routineDesk": {
+    "log": "Log"
+  },
+  "financeFlow": {
+    "findDocument": "Search by title, type or property",
+    "completeSetting": "Complete {{label}}",
+    "unassigned": "No properties ({{count}})",
+    "shares": "Properties and shares",
+    "invites": "Portal invitations",
+    "openMandate": "Agreement for {{owner}}",
+    "sharesOn": "Shares on {{date}}",
+    "retryShares": "Shares unavailable. Retry",
+    "noShares": "No current shares",
+    "portalState": "Portal · {{state}}",
+    "allDocuments": "All fiscal documents",
+    "rejectedHere_one": "{{count}} SdI rejection on this page",
+    "rejectedHere_other": "{{count}} SdI rejections on this page",
+    "reviewRejection": "Review {{name}}",
+    "ledger": "Monthly transactions",
+    "monthLinks": "Other registers for the same month",
+    "downloads": "Download reports",
+    "inspectLines": "Review transactions ({{count}})",
+    "allSources": "All sources"
   }
 }

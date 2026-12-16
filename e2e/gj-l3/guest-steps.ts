@@ -25,7 +25,7 @@ export async function guestBooksStay(page: Page, stay: GuestStay): Promise<strin
   await expect(page).toHaveURL(new RegExp(`checkin=${stay.checkIn}&checkout=${stay.checkOut}`));
   await expect(page.getByTestId('checkout-stay-summary')).toContainText(`${stay.nights} notti`);
 
-  await page.getByText(stay.payment === 'card' ? 'Prenotazione immediata' : 'Su richiesta', { exact: true }).click();
+  await page.getByText(stay.payment === 'card' ? 'Prenotazione immediata' : 'Paga in struttura', { exact: true }).click();
   await expect(page.getByTestId('checkout-next')).not.toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 });
   await page.getByTestId('checkout-next').click();
   await page.locator('#firstName').fill(stay.guest.firstName);

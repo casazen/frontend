@@ -30,6 +30,7 @@ import { TerminateLeaseDialog } from './terminate-lease-dialog';
 export interface LeaseActions {
   menu: PageHeaderMenuItem[];
   dialogs: ReactNode;
+  switchToShort?: () => void;
   requestErasure: (() => void) | undefined;
 }
 
@@ -44,7 +45,7 @@ export interface LeaseActions {
  * and deleted only when they pass (`holdForUndo`); taking the download back, and the notice, have a real inverse that «Annulla» runs;
  * the early termination and the erasure of data have none and say so with their words, not with a toast that promises it.
  */
-export function useLeaseActions(lease: LeaseDetail, subject: LeaseSubject): LeaseActions {
+export function useLeaseActions(lease: LeaseDetail, subject: LeaseSubject, showSwitch = false): LeaseActions {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -147,7 +148,7 @@ export function useLeaseActions(lease: LeaseDetail, subject: LeaseSubject): Leas
   if (available['togli-disdetta']) {
     gentle.push({ label: t('leaseLifecycle.menu.takeNoticeBack'), icon: CalendarCheck, onClick: () => go('togli-disdetta'), testId: 'lease-action-togli-disdetta' });
   }
-  if (available['passa-a-breve']) {
+  if (available['passa-a-breve'] && !showSwitch) {
     gentle.push({ label: t('leaseLifecycle.menu.switchToShort'), icon: ArrowRightLeft, onClick: () => go('passa-a-breve'), testId: 'lease-action-passa-a-breve' });
   }
   const destructive: PageHeaderMenuItem[] = [];
@@ -216,5 +217,9 @@ export function useLeaseActions(lease: LeaseDetail, subject: LeaseSubject): Leas
     </>
   );
 
-  return { menu, dialogs, requestErasure: available['cancellazione-dati'] ? () => go('cancellazione-dati') : undefined };
+  return {
+    menu, dialogs,
+    switchToShort: showSwitch && available['passa-a-breve'] ? () => go('passa-a-breve') : undefined,
+    requestErasure: available['cancellazione-dati'] ? () => go('cancellazione-dati') : undefined,
+  };
 }

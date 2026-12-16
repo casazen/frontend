@@ -7,6 +7,7 @@ import { Link, useInRouterContext, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RouteTabs, type RouteTabItem } from '@/components/ui/route-tabs';
 import { getNavSection, isSettingsHubPath, type AppContextKey, type RouteManifestEntry } from '@/config/route-manifest';
+import { STAFF_PATHS, staffAccess, staffSteps, type StaffPath } from '@/config/staff-paths';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { usePendingVerifications } from '@/queries/verification';
@@ -53,6 +54,28 @@ function SectionTabs({ className }: NavSectionTabsProps) {
   const { flags } = useFeatureFlags();
   const canOpenPath = useCommercialRouteAccess();
   const hasQueryClient = useContext(QueryClientContext) !== undefined;
+
+  if (pathname.startsWith('/app/admin/')) {
+    const place = pathname.replace(/\/+$/, '');
+    const group = (Object.keys(STAFF_PATHS) as StaffPath[]).find(key =>
+      STAFF_PATHS[key].some(step => '/app/admin/' + step === place));
+    if (group) {
+      const allowed = staffAccess(workspace?.hasPermission, flags, canOpenPath);
+      const steps = staffSteps(group, allowed);
+      if (!steps.some(step => step.href === place)) return null;
+      // The settings hub is still reachable from the regulatory registers.
+      if (group === 'rules' && allowed('/app/admin/settings')) {
+        steps.push({ href: '/app/admin/settings', label: 'nav.settings' });
+      }
+      return steps.length < 2 ? null : (
+        <RouteTabs
+          label={t('nav.sectionLabel', { section: t(`admin.staff.groups.${group}`) })}
+          items={steps.map(step => ({ href: step.href, label: t(step.label) }))}
+          className={className}
+        />
+      );
+    }
+  }
 
   const section = getNavSection(
     pathname,

@@ -13,6 +13,8 @@ fonte_codice: [frontend/src/features/guests/guests-page.tsx, frontend/src/featur
 ---
 
 ## In breve
+Nella lista **Ospiti** cerca per nome, email o telefono e apri la scheda dal nome. Nella prenotazione, **Check-in online** distingue lo stato del link dalla registrazione automatica dell’arrivo, quando prevista. Le routine attive della casa sono consultabili in base ai permessi.
+
 Il **check-in online** è un modulo che l'ospite compila dal telefono, con un link personale, prima di arrivare: i dati di tutte le persone che soggiornano, il documento di chi fa da capofamiglia o è ospite singolo e qualche consenso. Tu segui lo stato dalla prenotazione e, se mancano dati, li completi con il **check-in guidato**. Gli ospiti sono raccolti nell'elenco **Ospiti**, con una scheda per ognuno.
 
 **Attenzione:** il pulsante «Conferma e invia» del check-in guidato **non invia nulla alla Questura**. Se il mittente sei tu, la comunicazione la fai sul portale Alloggiati Web; se è il tuo channel manager, la fa lui; se è CasaZen con l'invio diretto attivo, la trasmette CasaZen con il suo processo automatico. Lo stato vero della comunicazione lo leggi in **Adempimenti › Alloggiati**. Come funziona la comunicazione lo spiega [[alloggiati-istat]].

@@ -86,7 +86,7 @@ describe('GuestsPage', () => {
 
     const table = await findTable();
     expect(within(table).getByRole('rowheader', { name: 'Mario Rossi' })).toBeInTheDocument();
-    expect(within(table).getByRole('link', { name: i18n.t('guests.viewDetails') })).toHaveAttribute('href', '/app/short-rent/guests/g1');
+    expect(within(table).queryByRole('link', { name: i18n.t('guests.viewDetails') })).toBeNull();
     expect(within(table).getByRole('link', { name: 'Mario Rossi' })).toHaveAttribute('href', '/app/short-rent/guests/g1');
     const cards = screen.getByRole('list', { name: i18n.t('guests.title') });
     expect(within(cards).getByRole('link', { name: /Mario Rossi/ })).toHaveAttribute('href', '/app/short-rent/guests/g1');
@@ -173,7 +173,7 @@ describe('GuestsPage', () => {
     });
 
     it('says that nothing was found, and "Clear the filters" shows the guests again', async () => {
-      vi.mocked(guestsApi.getAll).mockImplementation(({ search }) => Promise.resolve(search ? page([], 0) : page([guest('g1', 'Mario')], 1)));
+      vi.mocked(guestsApi.getAll).mockImplementation(({ search } = {}) => Promise.resolve(search ? page([], 0) : page([guest('g1', 'Mario')], 1)));
       renderPage('/app/short-rent/guests?q=zzz');
 
       expect(await screen.findByText(i18n.t('listView.noResults.title'))).toBeInTheDocument();

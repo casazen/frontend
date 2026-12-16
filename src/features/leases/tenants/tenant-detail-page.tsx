@@ -15,7 +15,7 @@ import { todayInRome } from '@/lib/stay-dates';
 import { useTenant } from '@/queries/use-long-rent-tenants';
 import type { TenantDetail, TenantErasureResult } from '@/types';
 import { leaseSheetPath } from '../lib/lease-next-step';
-import { fullDay, monthName, monthOfDate, rentRegisterPath } from '../lib/rent-register';
+import { fullDay, monthName, monthOfDate, rentInstallmentPath, rentRegisterPath } from '../lib/rent-register';
 import { LONG_RENT_TENANTS_PATH } from './paths';
 import { TenantErasureResultDialog } from './tenant-erasure-result-dialog';
 import { tenantCitizenshipText, tenantLeaseEndText, tenantName, tenantPaymentNote, tenantPunctualityDetail } from './tenant-format';
@@ -40,7 +40,7 @@ function TenantSkeleton({ label }: { label: string }) {
   );
 }
 
-function LateRentBlock({ overdue }: { overdue: NonNullable<TenantDetail['overdue']> }) {
+function LateRentBlock({ overdue, leaseId }: { overdue: NonNullable<TenantDetail['overdue']>; leaseId?: string }) {
   const { t, i18n } = useTranslation();
   const month = monthOfDate(overdue.oldestDueDate);
   const currentMonth = monthOfDate(todayInRome());
@@ -57,7 +57,11 @@ function LateRentBlock({ overdue }: { overdue: NonNullable<TenantDetail['overdue
       })}
       who={t('longRentTenants.now.who')}
       when={t('longRentTenants.now.when', { count: overdue.daysOverdue })}
-      primary={{ label: t('longRentTenants.now.action'), href: rentRegisterPath(month, currentMonth, 'overdue'), testId: 'tenant-late-rent-action' }}
+      primary={{
+        label: t(leaseId ? 'longRentRents.actions.openLease' : 'longRentTenants.now.action'),
+        href: leaseId ? rentInstallmentPath(leaseId, overdue.oldestInstallmentId) : rentRegisterPath(month, currentMonth, 'overdue'),
+        testId: 'tenant-late-rent-action',
+      }}
       data-testid="tenant-late-rent"
     />
   );
@@ -124,7 +128,7 @@ export function TenantDetailPage() {
           description={t('longRentTenants.detail.description', { citizenship: tenantCitizenshipText(tenant, t) })}
         />
 
-        {overdue ? <LateRentBlock overdue={overdue} /> : null}
+        {overdue ? <LateRentBlock overdue={overdue} leaseId={payments.find(payment => payment.id === overdue.oldestInstallmentId)?.leaseId} /> : null}
 
         <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] [&>section]:rounded-xl [&>section]:border [&>section]:bg-card [&>section]:p-4">
         <PlainSection title={t('longRentTenants.contacts.title')}>
@@ -153,7 +157,7 @@ export function TenantDetailPage() {
                 return (
                   <Line
                     key={payment.id}
-                    title={t('longRentTenants.payments.item', { month: monthName(monthOfDate(payment.dueDate), i18n.language), amount: formatCurrency(payment.amount) })}
+                    title={<Link className="inline-flex min-h-11 items-center hover:underline" to={rentInstallmentPath(payment.leaseId, payment.id)}>{t('longRentTenants.payments.item', { month: monthName(monthOfDate(payment.dueDate), i18n.language), amount: formatCurrency(payment.amount) })}</Link>}
                     sub={tenant.leases.length > 1 ? `${payment.propertyName} · ${note.text}` : note.text}
                     late={note.late}
                     end={<StatusBadge kind="rent" status={payment.isOverdue ? 'Overdue' : payment.status} />}

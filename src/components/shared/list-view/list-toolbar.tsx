@@ -3,6 +3,7 @@ import { Bookmark, Columns3, Download, LayoutList, ListChecks, MoreHorizontal, S
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { toast } from 'sonner';
+import { Select } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -149,6 +150,7 @@ export function ListToolbar<Row>({
 
   const chips = list.chips ?? [];
   const bookings = list.key === 'bookings';
+  const invoiceStatus = list.key === 'platform-invoices';
   const compact = list.key === 'properties' || bookings;
   const nFilters = activeFilterCount(state);
   const presets = list.views ?? [];
@@ -307,8 +309,14 @@ export function ListToolbar<Row>({
         </div>
       </div>
 
+      {invoiceStatus && chips.length > 0 && (
+        <Select wrapperClassName="md:hidden" aria-label={t('admin.billing.sdiStatus')}
+          value={state.chip} onChange={(event) => listState.setChip(event.target.value)}>
+          {chips.map(chip => <option key={chip.id} value={chip.id}>{chip.label}</option>)}
+        </Select>
+      )}
       {chips.length > 0 ? (
-        <div role="group" aria-label={t('listView.chips.label')} className={cn('flex flex-wrap gap-1.5 py-0.5', bookings && 'gap-3 max-md:grid max-md:grid-cols-2 min-[390px]:max-md:grid-cols-[1fr_1.25fr_1fr]')} data-testid="list-chips">
+        <div role="group" aria-label={t('listView.chips.label')} className={cn('flex flex-wrap gap-1.5 py-0.5', invoiceStatus && 'max-md:hidden', bookings && 'gap-3 max-md:grid max-md:grid-cols-2 min-[390px]:max-md:grid-cols-[1fr_1.25fr_1fr]')} data-testid="list-chips">
           {chips.map((chip) => {
             const active = state.chip === chip.id;
             const alarm = chip.urgent === true;

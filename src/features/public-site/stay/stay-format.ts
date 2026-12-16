@@ -42,6 +42,13 @@ export function formatMonthYear(date: string, locale: string): string {
   return capitalize(writeDate(date, locale, { month: 'long', year: 'numeric' }));
 }
 
+export function formatStayWithYear(checkIn: string, checkOut: string, locale: string, month: 'short' | 'long' = 'short'): string {
+  if (!isStayDate(checkIn)) return '';
+  const options: Intl.DateTimeFormatOptions = { day: 'numeric', month, year: 'numeric', timeZone: 'UTC' };
+  if (!isStayDate(checkOut) || checkOut <= checkIn) return writeDate(checkIn, locale, options);
+  return new Intl.DateTimeFormat(locale, options).formatRange(new Date(checkIn), new Date(checkOut));
+}
+
 export function formatStayRange(checkIn: string, checkOut: string, locale: string): string {
   if (!checkIn || !checkOut) return '';
   const from = formatDayMonthShort(checkIn, locale);

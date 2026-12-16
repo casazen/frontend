@@ -17,11 +17,12 @@ export interface CatalogCard {
   active?: boolean;
   testId?: string;
 }
-export function ServiceCatalog({ items, renderAction, language, search = true, searchLabel, empty, testId }: {
+export function ServiceCatalog({ items, renderAction, language, search = true, compact = false, searchLabel, empty, testId }: {
   items: CatalogCard[];
   renderAction?: (id: string) => ReactNode;
   language?: string;
   search?: boolean;
+  compact?: boolean;
   searchLabel?: string;
   empty?: string;
   testId?: string;
@@ -47,27 +48,29 @@ export function ServiceCatalog({ items, renderAction, language, search = true, s
     return sort === 'low' ? a.price - b.price : b.price - a.price;
   });
   const selectStyle = 'min-h-11 max-w-full rounded-lg border bg-background px-3 text-sm';
-  const activeFilters = [seller, status, max].filter(Boolean).length;
+  const activeFilters = [seller, status, max, ...(compact ? [category, sort, query] : [])].filter(Boolean).length;
   function reset() { setTerm(''); setCategory(''); setSeller(''); setStatus(''); setMax(''); setSort(''); }
+  const showSearch = !compact || filters;
   return <section className="grid min-w-0 gap-3">
     <div className="service-catalog-toolbar flex flex-wrap gap-2">
-      {search && <label className="flex min-h-11 min-w-[min(100%,12rem)] flex-1 items-center gap-2 rounded-lg border bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
+      {search && showSearch && <label className="flex min-h-11 min-w-[min(100%,12rem)] flex-1 items-center gap-2 rounded-lg border bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
         <Search className="size-4 shrink-0" aria-hidden="true" /><input type="search" aria-label={searchLabel ?? t('search')} placeholder={searchLabel ?? t('search')}
           className="min-w-0 flex-1 bg-transparent py-2" value={term} onChange={e => setTerm(e.target.value)} /></label>}
       <Button variant="outline" type="button" aria-expanded={filters} onClick={() => setFilters(!filters)}><SlidersHorizontal />{t('filters')}{activeFilters > 0 && ` (${activeFilters})`}</Button>
-      <select className={selectStyle} aria-label={t('sort')} value={sort} onChange={e => setSort(e.target.value)}>
+      {showSearch && <select className={selectStyle} aria-label={t('sort')} value={sort} onChange={e => setSort(e.target.value)}>
         {['','low','high','az'].map(k => <option key={k} value={k}>{t(k || 'sort')}</option>)}
-      </select>
+      </select>}
+      {compact && !filters && <span className="self-center text-sm text-muted-foreground" role="status">{t('results', { count: rows.length })}</span>}
     </div>
     {filters && <div className="flex flex-wrap gap-3 rounded-xl border bg-card p-3">
       {sellers.length > 1 && <label className="grid gap-1 text-sm">{t('seller')}<select className={selectStyle} value={seller} onChange={e => setSeller(e.target.value)}><option value="">{t('any')}</option>{sellers.map(s => <option key={s}>{s}</option>)}</select></label>}
       {states.length > 0 && <label className="grid gap-1 text-sm">{t('visibility')}<select className={selectStyle} value={status} onChange={e => setStatus(e.target.value)}><option value="">{t('any')}</option>{states.map(s => <option key={s}>{s}</option>)}</select></label>}
       <label className="grid gap-1 text-sm">{t('max')}<input className={selectStyle} type="number" min="0" step="any" value={max} onChange={e => setMax(e.target.value)} /></label>
     </div>}
-    {categories.length > 0 && <div className="service-catalog-chips flex flex-wrap gap-2">{['', ...categories].map(c => <button type="button" key={c} aria-pressed={c === category}
+    {showSearch && categories.length > (compact ? 1 : 0) && <div className="service-catalog-chips flex flex-wrap gap-2">{['', ...categories].map(c => <button type="button" key={c} aria-pressed={c === category}
       className="min-h-11 rounded-md border bg-card px-3 text-sm font-medium aria-pressed:bg-foreground aria-pressed:text-background" onClick={() => setCategory(c)}>{c || <><LayoutGrid className="mr-1 inline size-4" />{t('all')}</>}</button>)}</div>}
-    <div className="flex items-center justify-between text-sm text-muted-foreground"><span role="status">{t('results', { count: rows.length })}</span>
-      {(query || category || activeFilters > 0) && <button type="button" className="service-catalog-reset min-h-11 underline" onClick={reset}>{t('reset')}</button>}</div>
+    {showSearch && <div className="flex items-center justify-between text-sm text-muted-foreground"><span role="status">{t('results', { count: rows.length })}</span>
+      {(query || category || sort || activeFilters > 0) && <button type="button" className="service-catalog-reset min-h-11 underline" onClick={reset}>{t('reset')}</button>}</div>}
     {rows.length === 0 && <p>{empty && items.length === 0 ? empty : t('none')}</p>}
     <ul data-testid={testId} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] items-stretch gap-4">
       {rows.map(item => {

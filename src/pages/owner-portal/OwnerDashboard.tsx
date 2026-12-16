@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Building2, CalendarDays, ReceiptText } from 'lucide-react';
 import { FocusBlock } from '@/components/shared/calm';
 import { EmptyState } from '@/components/shared/empty-state';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { currentData } from '@/features/owner-portal/owner-portal-model';
 import { periodLabel, sortedStatements } from '@/features/owner-portal/owner-statement-model';
@@ -74,33 +73,31 @@ export function OwnerDashboard() {
         ) : !list || list.length === 0 ? (
           <EmptyState icon={Building2} title={t('ownerPortal.dashboard.noProperties')} description={t('ownerPortal.dashboard.emptyHint')} />
         ) : (
-          <ul className="grid gap-4 md:grid-cols-2" data-testid="owner-properties">
+          <ul className="divide-y border-y" data-testid="owner-properties">
             {list.map((property) => (
-              <li key={property.propertyId} className="min-w-0">
-                <Card className="h-full overflow-hidden">
-                  <CardHeader>
-                    <CardTitle className="min-w-0 text-xl">
-                      <Link
-                        to={ownerPortalPaths.property(property.propertyId)}
-                        className="inline-flex min-h-11 min-w-0 items-center gap-1 break-words hover:underline"
-                      >
-                        {property.propertyName}<ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
-                      </Link>
-                    </CardTitle>
-                    <CardDescription className="break-words">{property.address}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <dl className="flex flex-wrap items-baseline gap-x-2 border-t pt-4 text-sm">
-                      <dt className="text-muted-foreground">{t('ownerPortal.dashboard.bookings')}</dt>
-                      <dd className="text-xl font-semibold tabular-nums">{property.totalBookings}</dd>
-                    </dl>
-                    <Link to={ownerPortalPaths.calendar(property.propertyId)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-muted px-3 text-sm font-semibold text-foreground hover:underline">
-                      <CalendarDays aria-hidden="true" className="size-4" />
-                      {t('ownerPortal.shell.nav.calendar')}
-                      <span className="sr-only"> · {property.propertyName}</span>
+              <li key={property.propertyId} className="grid min-w-0 items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+                <div>
+                  <h3 className="min-w-0 text-lg font-semibold">
+                    <Link
+                      to={ownerPortalPaths.property(property.propertyId)}
+                      className="inline-flex min-h-11 min-w-0 items-center gap-1 break-words hover:underline"
+                    >
+                      {property.propertyName}<ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
                     </Link>
-                  </CardContent>
-                </Card>
+                  </h3>
+                  <p className="break-words text-sm text-muted-foreground">{property.address}</p>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+                  <dl className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                    <dt className="text-muted-foreground">{t('ownerPortal.dashboard.bookings')}</dt>
+                    <dd className="text-xl font-semibold tabular-nums">{property.totalBookings}</dd>
+                  </dl>
+                  <Link to={ownerPortalPaths.calendar(property.propertyId)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-muted px-3 text-sm font-semibold text-foreground hover:underline">
+                    <CalendarDays aria-hidden="true" className="size-4" />
+                    {t('ownerPortal.shell.nav.calendar')}
+                    <span className="sr-only"> · {property.propertyName}</span>
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>

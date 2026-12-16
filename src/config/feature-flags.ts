@@ -25,6 +25,7 @@ export type FeatureFlagKey =
   | 'marketingSocialHub'
   | 'guestPortal'
   | 'bookingFlowAgreedTimes'
+  | 'onSiteRequestInlineLookup'
   | 'guestPortalAutoReplies'
   | 'guestPortalSupplierServices'
   | 'complianceTrafficLight'
@@ -208,6 +209,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   marketingSocialHub: false,
   guestPortal: false,
   bookingFlowAgreedTimes: false,
+  onSiteRequestInlineLookup: false,
   guestPortalAutoReplies: false,
   guestPortalSupplierServices: false,
   /**

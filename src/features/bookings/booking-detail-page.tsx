@@ -34,7 +34,7 @@ import { BookingIdentityStatus } from './components/booking-identity-status';
 import { BookingMessagesSection } from './components/booking-messages-section';
 import { BookingNextStep } from './components/booking-next-step';
 import { BookingPaymentTab } from './components/booking-payment-tab';
-import { BookingStayTab } from './components/booking-stay-tab';
+import { BookingRoutines, BookingStayTab } from './components/booking-stay-tab';
 import { CancelBookingDialog } from './components/cancel-booking-dialog';
 import { CheckInDialog } from './components/check-in-dialog';
 import { CheckInLinkPanel } from './components/checkin-link-panel';
@@ -181,7 +181,7 @@ export function BookingDetailPage() {
     .join(' · ');
 
   const menu: PageHeaderMenuItem[] = [
-    ...(hasPortal ? [{ label: t('guestPortal.host.title'), icon: Settings2, to: `${BOOKINGS_PATH}/${booking.id}?tab=portal` }] : []),
+    ...(hasPortal && activeTab !== 'guest' ? [{ label: t('guestPortal.host.title'), icon: Settings2, to: `${BOOKINGS_PATH}/${booking.id}?tab=portal` }] : []),
     ...(canCheckIn && flowSettings.data?.arrivalMode === 'Manual'
       ? [{ label: t('booking.arrival.action'), icon: DoorOpen, onClick: () => setArrivalOpen(true), testId: 'open-register-arrival' }] : []),
     ...(canWrite && canOpenCheckOut(booking) && flowSettings.data?.departureMode === 'Manual'
@@ -237,11 +237,11 @@ export function BookingDetailPage() {
           title={guestName}
           media={!followUpTab && <Monogram name={guestName} className="size-10 rounded-full" />}
           status={<StatusBadge kind="booking" status={booking.status} data-testid="booking-detail-status" />}
-          description={showMessages || followUpTab ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
+          description={showMessages || activeTab === 'guest' ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
           secondary={menu}
         />
 
-        {activeTab !== 'details' && !showMessages && !followUpTab ? <BookingHero booking={booking} /> : null}
+        {activeTab !== 'details' && !showMessages && activeTab !== 'guest' ? <BookingHero booking={booking} /> : null}
 
         <Tabs
           label={t('booking.detailPage.tabsLabel')}
@@ -302,12 +302,30 @@ export function BookingDetailPage() {
                           <WhatsAppButton phone={booking.guest?.phone} size="sm" />
                         </div>
                       )}
-                      <DemoTourContact />
+                      {!followUpTab && hasMessages && (
+                        <Button asChild size="sm" variant="outline" className="min-h-11">
+                          <Link to={messagesOfBookingPath(booking.id)}><MessageSquare aria-hidden="true" />{t('checkInFollowUp.chat')}</Link>
+                        </Button>
+                      )}
                     </CheckInLinkPanel>
                   </InfoCard>}
                   {compliance && <BookingComplianceSection booking={booking} />}
                 </div>
                 <div className="min-w-0 space-y-4">
+                  {booking.status === 'Confirmed' && flowSettings.data?.arrivalMode === 'Automatic' && (
+                    <div className="space-y-1 border-b pb-3 text-sm">
+                      <h2 className="font-semibold">{t('stayUx.autoArrival', { day: day(booking.checkInDate) })}</h2>
+                      {flags.bookingFlowAgreedTimes && booking.agreedCheckInTime && (
+                        <p className="font-medium text-info-foreground">{t('booking.agreedTime', { time: booking.agreedCheckInTime.slice(0, 5) })}</p>
+                      )}
+                    </div>
+                  )}
+                  {hasPortal && (
+                    <Link className="inline-flex min-h-11 items-center gap-2 font-medium text-primary-text hover:underline" to={`${BOOKINGS_PATH}/${booking.id}?tab=portal`}>
+                      <DoorOpen aria-hidden="true" className="size-4" />{t('guestPortal.host.title')}
+                    </Link>
+                  )}
+                  <BookingRoutines booking={booking} />
                   {canReleaseCheckIn && <ManualCheckInRelease key={booking.id} bookingId={booking.id} />}
                   {compliance && <details open={!followUpTab || scrollToAlloggiati} key={String(followUpTab && !scrollToAlloggiati)}>
                     <summary className={followUpTab ? 'cursor-pointer py-3 text-sm text-muted-foreground' : 'hidden'}>{t('checkInFollowUp.details')}</summary>
@@ -317,6 +335,7 @@ export function BookingDetailPage() {
                   </details>}
                 </div>
               </div>
+              <DemoTourContact />
             </div>
           )}
 

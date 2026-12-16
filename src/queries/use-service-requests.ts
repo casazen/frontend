@@ -1,3 +1,4 @@
+import { refreshSupplierRequests } from './refresh-supplier-requests';
 import { awaitingStripe as awaitingPayment } from '@/features/service-requests/prepayment';
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
@@ -54,7 +55,6 @@ import { isAxiosError } from 'axios';
 import { getProblemCode, getProblemMessage } from '@/lib/api-errors';
 
 const SERVICE_REQUESTS_KEY = 'service-requests';
-const SUPPLIER_DASHBOARD_KEY = ['supplier', 'dashboard'];
 
 /** 422 code of a supplier action refused because the supplier is suspended or not active (SU-12). */
 const SUPPLIER_NOT_ACTIVE_CODE = 'service_request_supplier_not_active';
@@ -220,11 +220,11 @@ function useInterventionAction<Variables>({ run, doneKey }: { run: (variables: V
     mutationFn: run,
     onSuccess: (request) => {
       queryClient.setQueryData([SERVICE_REQUESTS_KEY, 'host', 'detail', request.id], request);
-      void queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
+      refreshSupplierRequests(queryClient);
       toast.success(i18n.t(doneKey));
     },
     onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
+      refreshSupplierRequests(queryClient);
       const code = isAxiosError(error) ? getProblemCode(error.response?.data) : undefined;
       if (code === STATE_CHANGED_CODE) {
         toast.error(i18n.t('interventions.errors.stateChanged'));
@@ -371,9 +371,7 @@ export function useTakeServiceRequest() {
   return useMutation({
     mutationFn: (id: string) => takeServiceRequest(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
-      queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
-      queryClient.invalidateQueries({ queryKey: SUPPLIER_DASHBOARD_KEY });
+      refreshSupplierRequests(queryClient);
       toast.success(i18n.t('serviceRequest.taken'));
     },
     onError: (error) => onSupplierActionError(queryClient, error),
@@ -397,9 +395,7 @@ export function useCompleteServiceRequest() {
   return useMutation({
     mutationFn: ({ id, notes }: { id: string; notes?: string }) => completeServiceRequest(id, notes),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
-      queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
-      queryClient.invalidateQueries({ queryKey: SUPPLIER_DASHBOARD_KEY });
+      refreshSupplierRequests(queryClient);
       toast.success(i18n.t('serviceRequest.completed'));
     },
     onError: (error) => onSupplierActionError(queryClient, error),
@@ -411,9 +407,7 @@ export function useRejectServiceRequest() {
   return useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) => rejectServiceRequest(id, reason),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
-      queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
-      queryClient.invalidateQueries({ queryKey: SUPPLIER_DASHBOARD_KEY });
+      refreshSupplierRequests(queryClient);
       toast.success(i18n.t('serviceRequest.rejected'));
     },
     onError: (error) => onSupplierActionError(queryClient, error),
@@ -425,19 +419,11 @@ export function useCancelServiceRequest() {
   return useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) => cancelServiceRequest(id, reason),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
-      queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
-      queryClient.invalidateQueries({ queryKey: SUPPLIER_DASHBOARD_KEY });
+      refreshSupplierRequests(queryClient);
       toast.success(i18n.t('supplier.requests.cancel.done'));
     },
     onError: (error) => onSupplierActionError(queryClient, error),
   });
-}
-
-function refreshSupplierRequests(queryClient: QueryClient) {
-  void queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
-  void queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
-  void queryClient.invalidateQueries({ queryKey: SUPPLIER_DASHBOARD_KEY });
 }
 
 export function useSendServiceRequestQuote() {

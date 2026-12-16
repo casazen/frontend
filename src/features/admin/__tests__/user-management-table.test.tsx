@@ -46,13 +46,13 @@ function outcome(overrides: Partial<UserActivationResponse> = {}): UserActivatio
   };
 }
 
-async function renderTable(users: UserSummary[], viewerId?: string, search = '') {
+async function renderTable(users: UserSummary[], viewerId?: string, search = '', canManage = true) {
   vi.mocked(UsersApi.getUsers).mockResolvedValue({ items: users, totalCount: users.length, page: 1, pageSize: 20 });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/app/admin/users' + search]}>
-        <UserManagementTable viewerId={viewerId} />
+        <UserManagementTable viewerId={viewerId} canManage={canManage} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -201,4 +201,13 @@ describe('UserManagementTable deactivation and reactivation (PL-03)', () => {
 
     expect(UsersApi.deleteRegisteredUser).not.toHaveBeenCalled();
   });
+});
+
+it('keeps the directory read-only without management permission', async () => {
+  await renderTable([{ ...active, orgId: 'w1', orgName: 'Aurora' }], undefined, '', false);
+  const table = within(screen.getByRole('table'));
+  expect(table.getByText('Aurora')).toBeVisible();
+  expect(table.queryByRole('link', { name: 'Aurora' })).toBeNull();
+  expect(table.queryByRole('button', { name: i18n.t('admin.users.table.roleAction') })).toBeNull();
+  expect(table.queryByRole('button', { name: i18n.t('listView.row.more', { name: 'Anna Attiva' }) })).toBeNull();
 });

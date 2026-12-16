@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useWorkspace } from '@/hooks/use-workspace';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -39,8 +40,10 @@ interface LineBodyProps {
 
 function LineBody({ entry, propertyName, money, date, dateTime, percent, t }: LineBodyProps) {
   const steps = stepsOf(entry);
-  const booking = sourcePathOf(entry);
-  const payment = paymentPathOf(entry);
+  const { hasPermission } = useWorkspace();
+  const original = sourcePathOf(entry);
+  const payment = hasPermission?.('short-rent', 'payment.read') ? paymentPathOf(entry) : null;
+  const booking = entry.source === 'WireBatch' || (hasPermission?.('short-rent', 'booking.read') && original !== paymentPathOf(entry)) ? original : null;
   const attachmentUrl = attachmentUrlOf(entry.attachmentReference);
   const informational = isInformational(entry);
   const shown = (amount: number) => shownAmount(entry, amount);

@@ -40,7 +40,12 @@ export function useGuestsList() {
           { id: 'country', label: t('guests.country'), render: (guest) => guest.country || '—', csv: (guest) => guest.country },
         ],
         search: { label: t('guests.search'), placeholder: t('guests.search') },
-        primaryAction: (guest) => ({ id: 'details', label: t('guests.viewDetails'), href: guestPath(guest) }),
+        card: (guest) => ({
+          title: createElement('span', { className: 'flex flex-wrap items-center justify-between gap-x-3 gap-y-1' },
+            createElement('span', { className: 'min-w-0' }, fullName(guest),
+              guest.city && createElement('span', { className: 'block text-xs font-normal text-muted-foreground' }, guest.city)),
+            createElement('span', { className: 'min-w-0 text-sm font-normal text-muted-foreground break-all' }, guest.email)),
+        }),
         rowHref: guestPath,
         bulk: ['export'],
         cardsUntil: 'xl',

@@ -59,11 +59,11 @@ const calendar: PublicCalendarDto = {
   days: Array.from({ length: 60 }, (_, offset) => ({ date: addDays(TODAY, offset), available: true, nightlyPriceCents: 10000, minNights: 1 })),
 };
 
-function renderPage(search = '', publicOrg = org) {
+function renderPage(search = '', publicOrg = org, platformQuery?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[`/book/demo-casazen/property/${PROPERTY_SLUG}${search}`]}>
+      <MemoryRouter initialEntries={[{ pathname: `/book/demo-casazen/property/${PROPERTY_SLUG}`, search, state: { platformQuery } }]}>
         <Routes>
           <Route path="/book/:orgSlug" element={<Outlet context={{ org: publicOrg }} />}>
             <Route path="property/:propertySlugOrId" element={<PublicPropertyPage />} />
@@ -97,6 +97,17 @@ describe('PublicPropertyPage', () => {
     expect(publicOrgApi.getOrgProperty).toHaveBeenCalledWith('demo-casazen', PROPERTY_SLUG);
     expect(vi.mocked(publicOrgApi.getOrgPropertyCalendar).mock.calls[0][1]).toBe(PROPERTY_SLUG);
     expect(publicBookingApi.quoteDirectBooking).not.toHaveBeenCalled();
+  });
+
+  it('keeps the search criteria even with a single property and offers a combined stay editor', async () => {
+    const query = '?where=napoli&guests=2&view=list';
+    renderPage('?guests=2', org, query);
+    expect(await screen.findByTestId('property-back')).toHaveAttribute('href', '/search' + query);
+    expect(screen.getAllByTestId('property-facts')).toHaveLength(1);
+    expect(screen.queryByTestId('booking-bar')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('booking-dates'));
+    expect(await screen.findByTestId('guests-picker')).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toContainElement(screen.getByTestId('guests-picker'));
   });
 
   it('opens the contact form for a property that cannot be booked online, without exposing a host email', async () => {

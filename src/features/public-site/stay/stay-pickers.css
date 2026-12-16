@@ -409,6 +409,13 @@
   box-shadow: var(--cz-public-shadow-widget);
 }
 
+.public-site-root.stay-pop[data-section='both'] {
+  max-height: min(85dvh, var(--radix-popover-content-available-height, 85dvh));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.public-site-root.stay-pop[data-section='both'],
 .public-site-root.stay-pop[data-section='dates'] {
   --stay-pop-width: 860px;
   padding-top: 14px;

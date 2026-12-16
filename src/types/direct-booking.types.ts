@@ -170,6 +170,7 @@ export interface OnSiteRequestConfirmation {
   bookingId: string;
   status: string;
   state: 'AwaitingGuestEmail' | 'AwaitingHostApproval' | null;
+  outcome?: CheckoutOutcomeState | null;
   requestExpiresAt: string | null;
   bookingCode?: string | null;
 }

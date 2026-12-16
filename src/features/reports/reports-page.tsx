@@ -36,11 +36,14 @@ export function ReportsPage() {
   return (
     <AppShell>
       <div className="space-y-6" data-testid="reports-page">
-        <PageHeader title={t('reports.title')} description={t('reports.description')} />
+        <PageHeader title={t('reports.title')} action={<a href="#report-downloads" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">{t('financeFlow.downloads')}</a>} />
 
         <ReportsOverview />
 
-        <ListView list={list} rows={rows} viewsScope={viewsScope} testId="reports-list" />
+        <section id="report-downloads" tabIndex={-1} className="scroll-mt-24 space-y-3">
+          <h2 className="text-lg font-semibold">{t('financeFlow.downloads')}</h2>
+          <ListView list={list} rows={rows} viewsScope={viewsScope} testId="reports-list" />
+        </section>
 
         <ReportDownloadDialog report={downloading} onClose={closeDownload} />
       </div>

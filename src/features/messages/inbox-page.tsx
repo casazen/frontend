@@ -1,4 +1,5 @@
 import { ASSISTANT_SETTINGS_PATH } from '@/features/assistant/lib/assistant-routes';
+import { useAssistantRules } from '@/queries/use-assistant-settings';
 import { useState } from 'react';
 import { useMessageHubThreads } from '@/queries/use-message-hub';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -20,9 +21,11 @@ function AssistantSuggestion() {
   const [dismissed, setDismissed] = useState(false);
   const [params] = useSearchParams();
   const visible = !dismissed && !params.has('booking') && ['all', 'toRespond', null].includes(params.get('view'));
-  const pending = useMessageHubThreads({ needsReply: true, pageSize: 1 }, visible);
+  const rules = useAssistantRules(visible);
+  const suggest = visible && rules.isSuccess && !rules.data.enabled;
+  const pending = useMessageHubThreads({ needsReply: true, pageSize: 1 }, suggest);
   const count = pending.data?.totalCount ?? 0;
-  if (!visible || pending.isError || count < 5) return null;
+  if (!suggest || pending.isError || count < 5) return null;
 
   return (
     <aside className="flex flex-wrap items-center gap-3 rounded-xl border bg-muted/40 p-3 text-sm">
@@ -64,7 +67,7 @@ export function InboxPage() {
   return (
     <AppShell>
       <div className="flex flex-1 flex-col gap-4 lg:min-h-0" data-app-viewport data-testid="messages-inbox-page">
-        <PageHeader title={t('messages.inbox.title')} description={t('messages.inbox.description')} action={<div className="flex flex-wrap gap-2">
+        <PageHeader title={t('messages.inbox.title')} action={<div className="flex flex-wrap gap-2">
           {flags.whatsAppHub && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION) && <Button asChild variant="outline" className="min-h-11">
             <Link to="/app/short-rent/settings/whatsapp"><Settings2 aria-hidden="true" className="size-4" />{t('whatsAppSettings.manage')}</Link>
           </Button>}

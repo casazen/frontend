@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { resolveBookingSite } from '@/lib/booking-link';
@@ -39,6 +40,16 @@ describe('the copy of the address of the site', () => {
   afterEach(() => {
     cleanup();
     Reflect.deleteProperty(navigator, 'clipboard');
+  });
+
+  it('opens the internal listing for paused properties instead of sharing unavailable links', () => {
+    render(<MemoryRouter>
+      <VetrinaPropertyRow property={{ ...home, isPaused: true }} bookingSite={bookingSite('ready', OWN_HOST)}
+        canReadProperty isSelected={false} onSelect={vi.fn()} />
+    </MemoryRouter>);
+    expect(screen.getByRole('link', { name: /Apri immobile.*Casa Mare/ })).toHaveAttribute('href', `/app/short-rent/properties/${home.id}`);
+    expect(screen.queryByTestId('vetrina-property-copy-url')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('vetrina-property-booking-link')).not.toBeInTheDocument();
   });
 
   it.each([

@@ -23,5 +23,5 @@ export function contractsTotal(leases: LongRentLeaseCounters): number {
 }
 
 export function upcomingDeadlines(items: readonly LongRentDeadline[]): LongRentDeadline[] {
-  return items.filter((item) => item.type !== 'Rent').slice(0, UPCOMING_LIMIT);
+  return [...items].sort((a, b) => a.date.localeCompare(b.date)).slice(0, UPCOMING_LIMIT);
 }

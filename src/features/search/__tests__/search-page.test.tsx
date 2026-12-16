@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
@@ -159,6 +159,20 @@ describe('SearchPage (SEARCH-GLOBAL): the public search across all the booking s
       expect.objectContaining({ where: 'Como', checkIn: '2030-07-01', checkOut: '2030-07-05', adults: 2, children: 1 }),
     );
     expect(link).toHaveAttribute('href', '/book/villa-mare/property/casa-del-faro?checkin=2030-07-01&checkout=2030-07-05&guests=3&children=1');
+  });
+
+  it('summarizes uniform prices once and opens the map only on request', async () => {
+    const priced = card({ price: { currency: 'EUR', perNightCents: 12000, totalCents: 28000, includesTouristTax: 'notIncluded' } });
+    vi.mocked(publicSiteSearchApi.getPlatformStays).mockResolvedValue(result([priced], { nights: 2 }));
+    renderSearch('/search?where=Camogli&checkin=2030-07-01&checkout=2030-07-03&guests=2');
+
+    expect(await screen.findByText('Totali per 2 notti, imposta di soggiorno esclusa.')).toBeVisible();
+    expect(screen.getByTestId('house-card-price')).toHaveTextContent('280');
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('search-view-toggle'));
+    expect(await screen.findByRole('complementary')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('search-view-toggle'));
+    await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());
   });
 
   it('SearchPage_TheOldCityParameter_StillOpensTheSameSearch', async () => {

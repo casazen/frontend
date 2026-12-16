@@ -1,16 +1,15 @@
 import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Calendar, ReceiptText } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
 import { SkeletonCard } from '@/components/ui/skeleton';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { useBookings } from '@/queries/use-bookings';
-import { cn } from '@/lib/utils';
+import { formatStayDate, isStayDate } from '@/lib/stay-dates';
 import { RecordPaymentForm, type RecordPaymentOption } from './components/record-payment-form';
 import { PAYMENTS_PATH } from './lib/payment-list';
 import { balanceOf, canRecordPayment } from './lib/record-payment';
@@ -23,7 +22,7 @@ import { balanceOf, canRecordPayment } from './lib/record-payment';
  */
 export function PaymentCreatePage() {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const bookingsQuery = useBookings({ page: 1, pageSize: 100 });
 
@@ -31,11 +30,15 @@ export function PaymentCreatePage() {
     () =>
       (bookingsQuery.data?.items ?? []).filter(canRecordPayment).map((booking) => ({
         id: booking.id,
-        label: `${booking.guest.firstName} ${booking.guest.lastName} - ${booking.id.slice(0, 8)}`,
+        label: [
+          `${booking.guest.firstName} ${booking.guest.lastName} - ${booking.bookingCode || booking.id.slice(0, 8)}`,
+          booking.propertyName,
+          booking.checkInDate && isStayDate(booking.checkInDate) ? formatStayDate(booking.checkInDate, i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }) : null,
+        ].filter(Boolean).join(' · '),
         balance: balanceOf(booking),
         currency: booking.currency,
       })),
-    [bookingsQuery.data],
+    [bookingsQuery.data, i18n.language],
   );
   const wanted = searchParams.get('bookingId') ?? undefined;
   const initialBookingId = options.some((option) => option.id === wanted) ? wanted : undefined;
@@ -65,16 +68,10 @@ export function PaymentCreatePage() {
     );
   } else {
     body = (
-      <Card className={cn(FOCUS_COLUMN)}>
-        <CardHeader className="border-b bg-muted/30">
-          <ReceiptText aria-hidden="true" className="mb-1 size-6 text-primary" />
-          <CardTitle>{t('payment.create.paymentDetails')}</CardTitle>
-          <CardDescription>{t('payment.create.paymentDetailsDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-5">
-          <RecordPaymentForm options={options} initialBookingId={initialBookingId} onRecorded={toRecordedPayment} onCancel={backToList} />
-        </CardContent>
-      </Card>
+      <section className={FOCUS_COLUMN} aria-label={t('payment.create.paymentDetails')}>
+        <p className="mb-4 text-sm text-muted-foreground">{t('payment.create.paymentDetailsDescription')}</p>
+        <RecordPaymentForm options={options} initialBookingId={initialBookingId} onRecorded={toRecordedPayment} onCancel={backToList} />
+      </section>
     );
   }
 

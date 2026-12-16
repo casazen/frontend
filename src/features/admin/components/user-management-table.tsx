@@ -22,7 +22,7 @@ import { useReactivateUser, useUsers } from '@/queries/use-users';
 const PAGE_SIZE = 20;
 const ROLES: UserRole[] = ['PropertyManager', 'Guest', 'Staff', 'LongTermLandlord'];
 
-export function UserManagementTable({ viewerId }: { viewerId?: string }) {
+export function UserManagementTable({ viewerId, canManage = true }: { viewerId?: string; canManage?: boolean }) {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const orgId = params.get('orgId') || undefined;
@@ -86,7 +86,7 @@ export function UserManagementTable({ viewerId }: { viewerId?: string }) {
       },
       {
         id: 'workspace', label: t('admin.users.primaryWorkspace'), default: true, priority: 3,
-        render: (user) => user.orgId ? (
+        render: (user) => user.orgId ? !canManage ? user.orgName || user.orgId : (
           <Link className="inline-flex min-h-11 items-center text-primary underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:ring-2"
             to={`/app/admin/workspaces?q=${encodeURIComponent(user.orgId)}`}>
             {user.orgName || user.orgId}
@@ -102,12 +102,12 @@ export function UserManagementTable({ viewerId }: { viewerId?: string }) {
         render: (user) => formatRomeDateTime(user.createdAt, i18n.language, { dateStyle: 'medium' }),
       },
     ],
-    primaryAction: (user) => user.isActive ? {
+    primaryAction: !canManage ? undefined : (user) => user.isActive ? {
       label: t('admin.users.table.roleAction'), icon: ShieldCheck, variant: 'soft', onSelect: () => setRoleTarget(user),
     } : {
       label: t('admin.users.table.reactivateAction'), icon: UserCheck, disabled: isReactivating, onSelect: () => reactivate(user.id),
     },
-    menu: (user) => user.id === viewerId ? [] : [
+    menu: (user) => !canManage || user.id === viewerId ? [] : [
       ...(user.isActive ? [
         { label: t('admin.users.table.deactivateAction'), icon: Ban, onSelect: () => setDeactivateTarget(user) },
         'separator' as const,
@@ -115,7 +115,7 @@ export function UserManagementTable({ viewerId }: { viewerId?: string }) {
       { label: t('admin.users.table.removeAction'), icon: Trash2, danger: true, onSelect: () => setDeleteTarget(user) },
     ],
     empty: { icon: Users, title: t('admin.users.table.empty'), description: t('admin.users.emptyDescription') },
-  }), [t, i18n.language, viewerId, isReactivating, reactivate]);
+  }), [t, i18n.language, viewerId, canManage, isReactivating, reactivate]);
   const { state } = useListState(list);
   const query = useUsers({
     orgId,
@@ -160,17 +160,17 @@ export function UserManagementTable({ viewerId }: { viewerId?: string }) {
       />
       <ChangeRoleDialog
         user={roleTarget}
-        open={roleTarget !== null}
+        open={canManage && roleTarget !== null}
         onOpenChange={(open) => { if (!open) setRoleTarget(null); }}
       />
       <DeactivateUserDialog
         user={deactivateTarget}
-        open={deactivateTarget !== null}
+        open={canManage && deactivateTarget !== null}
         onOpenChange={(open) => { if (!open) setDeactivateTarget(null); }}
       />
       <DeleteUserDialog
         user={deleteTarget}
-        open={deleteTarget !== null}
+        open={canManage && deleteTarget !== null}
         onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
       />
     </>

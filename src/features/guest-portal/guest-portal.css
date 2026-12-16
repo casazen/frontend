@@ -738,3 +738,54 @@
 .stay-itinerary dt { display: flex; align-items: center; gap: .25rem; font-size: .8125rem; }
 .stay-itinerary dt svg { width: 1rem; height: 1rem; }
 .stay-itinerary dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+
+.stay-intro + .stay-next {
+  background: var(--stay-tint);
+  border-inline-start: 3px solid var(--stay-accent);
+  color: var(--stay-text);
+  border-radius: 0;
+  padding: .875rem 1rem;
+  margin-bottom: 1rem;
+}
+.stay-intro + .stay-next h2 {
+  margin-block: 0 .25rem;
+  font-size: 1.5rem;
+}
+.stay-intro + .stay-next a {
+  background: var(--stay-accent);
+  color: var(--stay-on-accent);
+  margin-block-start: .625rem;
+}
+.stay-lock-note {
+  padding: .25rem .625rem .75rem;
+  font-size: .875rem;
+}
+.stay-balance {
+  font-size: 1.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.stay-files .stay-document, .stay-order {
+  padding: .75rem;
+  border: 0;
+  border-radius: 0;
+  border-block-end: 1px solid var(--stay-border);
+}
+.stay-files .stay-document {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .stay-main .stay-links > .stay-section-link { min-height: 3rem; padding: .5rem; }
+  .stay-intro + .stay-next a { width: 100%; }
+  .stay-main [data-testid="guest-host-extras"] { gap: .4rem; }
+  .stay-order { padding: .5rem; gap: .25rem; }
+  .stay-main [data-testid="guest-host-extras"] .service-catalog-toolbar ~ ul { gap: .375rem; }
+  .stay-main [data-testid="guest-host-extras"] .service-catalog-toolbar ~ ul article > div:first-child:not(:has(span)) { display: none; }
+  .stay-main [data-testid="guest-host-extras"] .service-catalog-toolbar ~ ul article > div:nth-child(2) { padding: .5rem; gap: .125rem; }
+  .stay-main [data-testid="guest-host-extras"] .service-catalog-toolbar ~ ul article > div:nth-child(2) small { display: none; }
+  .stay-main [data-testid="guest-host-extras"] .service-catalog-toolbar ~ ul article > div:last-child { padding: .25rem .5rem; }
+}

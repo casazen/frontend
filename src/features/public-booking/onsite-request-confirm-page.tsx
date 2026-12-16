@@ -1,7 +1,7 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
-import { Link, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, ArrowRight, Loader2, MailCheck } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PublicSiteState } from '@/features/public-site/components/public-site-state';
 import { BookingCode } from '@/features/public-booking/confirmation/booking-code';
@@ -10,6 +10,11 @@ import { useConfirmOnSiteRequestEmail } from '@/queries/use-public-booking';
 import { getProblemMessage } from '@/lib/api-errors';
 import { buildGuestBookingsPath, buildOrgBookingPath } from '@/lib/booking-url';
 import { useSeoMeta } from '@/lib/seo-meta';
+import { formatBookingCode } from '@/lib/booking-code';
+import { readGuestSession } from '@/lib/guest-session';
+import { describeGuestBookingStatus } from './guest-booking-status';
+import { GuestAccessForm } from './guest-access-form';
+import { useGuestAccess } from './use-guest-access';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { OnSiteRequestConfirmation, PublicOrgDto } from '@/types';
 import '@/features/public-booking/confirmation/confirmation.css';
@@ -62,8 +67,9 @@ export function OnSiteRequestConfirmPage() {
     );
   }
 
-  if (confirm.isSuccess) {
-    return <ConfirmedRequest result={confirm.data} orgSlug={orgSlug} titleRef={titleRef} back={back} />;
+  const currentRequest = confirm.variables?.bookingId === bookingId && confirm.variables.token === token;
+  if (confirm.isSuccess && currentRequest) {
+    return <ConfirmedRequest result={confirm.data} siteSlug={org.slug || orgSlug} host={org.displayName} titleRef={titleRef} />;
   }
 
   return (
@@ -97,7 +103,7 @@ export function OnSiteRequestConfirmPage() {
           </>
         }
       />
-      {confirm.isError ? (
+      {confirm.isError && currentRequest ? (
         <p className="bc-pay__error" role="alert" data-testid="onsite-confirm-error">
           {getProblemMessage(confirm.error, t) ?? t('publicBooking.onSiteRequest.confirmError')}
         </p>
@@ -108,61 +114,117 @@ export function OnSiteRequestConfirmPage() {
 
 function ConfirmedRequest({
   result,
-  orgSlug,
+  siteSlug,
+  host,
   titleRef,
-  back,
 }: {
   result: OnSiteRequestConfirmation;
-  orgSlug: string;
+  siteSlug: string;
+  host: string;
   titleRef: RefObject<HTMLHeadingElement | null>;
-  back: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
-  const code = result.bookingCode?.trim() ?? '';
-
-  const message = (() => {
-    if (result.status === 'Confirmed') return t('publicBooking.onSiteRequest.alreadyAccepted');
-    if (result.status === 'Cancelled') return t('publicBooking.onSiteRequest.closed');
-    return result.requestExpiresAt
-      ? t('publicBooking.onSiteRequest.sentToHost', {
-          date: formatRomeDateTime(result.requestExpiresAt, i18n.language),
-        })
-      : t('publicBooking.onSiteRequest.sentToHostNoDate');
-  })();
+  const outcome = result.outcome ?? (result.status === 'Confirmed' ? 'Confirmed' : result.status === 'Pending' ? result.state : null);
+  const pending = outcome === 'AwaitingHostApproval';
+  const accepted = outcome === 'Confirmed';
+  const code = pending || accepted ? formatBookingCode(result.bookingCode) : null;
+  const deadline = result.requestExpiresAt ? formatRomeDateTime(result.requestExpiresAt, i18n.language) : null;
+  const { label, description } = outcome
+    ? describeGuestBookingStatus(outcome, deadline, t)
+    : { label: t('publicBooking.onSiteRequest.closedTitle'), description: t('publicBooking.onSiteRequest.closed') };
 
   return (
-    <div className="bc" data-testid="onsite-confirm-done">
-      <ConfirmationHero
-        seal="mail"
-        title={t('publicBooking.onSiteRequest.confirmedTitle')}
-        titleRef={titleRef}
-        lead={message}
-        actions={
-          code ? (
-            <Link to={buildGuestBookingsPath(orgSlug, code)} className="bc-link" data-testid="onsite-confirm-manage">
-              {t('siteConfirm.action.manage')}
-              <ArrowRight aria-hidden />
-            </Link>
-          ) : (
-            back
-          )
-        }
-        aside={
-          <div className="bc-codecard">
-            {code ? (
-              <BookingCode code={code} />
-            ) : (
-              <p className="bc-codecard__ref">
-                <MailCheck aria-hidden />
-                <span>
-                  <span className="bc-k">{t('publicBooking.bookingReference')}</span>
-                  <strong>{result.bookingId}</strong>
-                </span>
+    <section className="bc-request bc-hero" data-testid="onsite-confirm-done">
+      <div className="bc-hero__in">
+        <div className="bc-hero__copy">
+          {pending ? (
+            <p className="bc-request__verified">
+              <Check size={20} aria-hidden />
+              {t('publicBooking.onSiteRequest.verified')}
+            </p>
+          ) : null}
+          <h1 ref={titleRef} tabIndex={-1} className="public-display">
+            {accepted ? t('publicBooking.onSiteRequest.acceptedTitle') : label}
+          </h1>
+          {pending ? (
+            <>
+              <p className="bc-hero__lead">
+                {deadline ? (
+                  <>
+                    {t('publicBooking.onSiteRequest.respondBy', { host })}{' '}
+                    <strong>{t('publicBooking.onSiteRequest.deadline', { date: deadline })}</strong>{' '}
+                  </>
+                ) : null}
+                {t(deadline ? 'publicBooking.onSiteRequest.response' : 'publicBooking.onSiteRequest.responseNoDate', { host })}
               </p>
-            )}
-          </div>
-        }
+              <div className="bc-request__terms">
+                <h2 className="public-display">{t('publicBooking.payOnSiteOption')}</h2>
+                <p className="bc-hero__lead">{t('publicBooking.onSiteRequest.pendingPayment')}</p>
+              </div>
+            </>
+          ) : (
+            <p className="bc-hero__lead">{accepted ? t('publicBooking.onSiteRequest.alreadyAccepted') : description}</p>
+          )}
+        </div>
+        <RequestAccess siteSlug={siteSlug} code={code} bookingId={result.bookingId} pendingRequest={pending} />
+      </div>
+    </section>
+  );
+}
+
+function RequestAccess({
+  siteSlug,
+  code,
+  bookingId,
+  pendingRequest,
+}: {
+  siteSlug: string;
+  code: string | null;
+  bookingId: string;
+  pendingRequest: boolean;
+}) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [storageFailed, setStorageFailed] = useState(false);
+  const { submit, pending, notFound, sessionError, failureMessage } = useGuestAccess(siteSlug, (openedCode) => {
+    if (readGuestSession(siteSlug)?.bookingCode !== openedCode) {
+      setStorageFailed(true);
+      return;
+    }
+    void navigate(buildGuestBookingsPath(siteSlug), { replace: true });
+  });
+
+  return (
+    <aside className="bc-codecard" data-testid="onsite-confirm-manage">
+      <h2 className="public-display">{t('siteConfirm.action.manage')}</h2>
+      {code ? (
+        <BookingCode code={code} />
+      ) : (
+        <p className="bc-codecard__ref">
+          <span>
+            <span className="bc-k">{t('publicBooking.bookingReference')}</span>
+            <strong>{bookingId}</strong>
+          </span>
+        </p>
+      )}
+      <GuestAccessForm
+        initialCode={code ?? ''}
+        fixedCode={!!code}
+        pending={pending}
+        submitLabel={t(pendingRequest ? 'publicBooking.onSiteRequest.openRequest' : 'publicBooking.guestBookings.submit')}
+        onSubmit={(proof) => {
+          setStorageFailed(false);
+          submit({ orgSlug: siteSlug, ...proof });
+        }}
       />
-    </div>
+      {notFound || sessionError ? (
+        <p className="bc-pay__error" role="alert">
+          {notFound ? t('publicBooking.guestBookings.proofNotFoundDescription') : failureMessage(sessionError)}
+        </p>
+      ) : null}
+      {storageFailed && (
+        <Link to={buildGuestBookingsPath(siteSlug)} className="bc-link">{t('publicBooking.onSiteRequest.accessFallback')}</Link>
+      )}
+    </aside>
   );
 }

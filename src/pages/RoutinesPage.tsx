@@ -1,9 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, Clock, FlaskConical, Pencil, Play, Plus, Repeat, Trash2 } from 'lucide-react';
+import { BookOpen, Clock, FlaskConical, Pencil, Plus, Repeat, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
-import { PAGE_COLUMNS } from '@/components/layout/page-columns';
 import { ListRowActions } from '@/components/shared/list-view/list-row-actions';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -11,7 +10,7 @@ import { ErrorState } from '@/components/shared/error-state';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -203,13 +202,14 @@ export function RoutinesPage() {
   const activeRoutines = list?.filter((r) => r.active && !r.testMode) ?? [];
   const testRoutines = list?.filter((r) => r.active && r.testMode) ?? [];
   const inactiveRoutines = list?.filter((r) => !r.active) ?? [];
-  const shown = filter === 'all' ? list ?? [] : filter === 'active' ? activeRoutines : filter === 'test' ? testRoutines : inactiveRoutines;
+  const shown = filter === 'all' ? [...activeRoutines, ...testRoutines, ...inactiveRoutines] : filter === 'active' ? activeRoutines : filter === 'test' ? testRoutines : inactiveRoutines;
   const emptyKey = filter === 'active' ? 'routines.noActiveRoutines' : filter === 'test' ? 'routines.noTestRoutines' : 'routines.noInactiveRoutines';
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={t('routines.title')}
+        mobilePrimary="none"
         description={t('routines.description')}
         crumbs="auto"
         primary={list ? { label: t('routines.flow.models'), icon: BookOpen, onClick: () => setLibraryOpen(true), testId: 'open-library-button' } : undefined}
@@ -267,7 +267,7 @@ export function RoutinesPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className={PAGE_COLUMNS}>
+            <div className="divide-y border-y">
               {shown.map((routine) => (
                 <RoutineCard
                   key={routine.id}
@@ -407,69 +407,53 @@ function RoutineCard({ routine, availability, busy, onEdit, onSimulate, onDelete
   });
 
   return (
-    <Card data-testid={`routine-card-${routine.id}`}>
-      <CardHeader>
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-40 flex-1 space-y-2">
-            <h2 className="break-words text-lg font-semibold leading-none tracking-tight">{routine.name}</h2>
-            {routine.agentObjective && <CardDescription>{routine.agentObjective}</CardDescription>}
+    <article data-testid={`routine-card-${routine.id}`} className="grid min-w-0 items-center gap-3 py-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto] xl:gap-6">
+      <div className="min-w-0 space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
             <Badge variant={routine.active && !routine.testMode ? 'success' : 'secondary'} data-testid={!routine.active ? 'paused-badge' : routine.testMode ? 'test-mode-badge' : 'active-badge'}>
               {t(!routine.active ? 'routines.flow.paused' : routine.testMode ? 'routines.flow.testing' : 'routines.flow.live')}
             </Badge>
+          <h2 className="min-w-0 break-words font-semibold leading-snug">{routine.name}</h2>
+        </div>
+        {routine.agentObjective && <p className="break-words text-sm text-muted-foreground">{routine.agentObjective}</p>}
+      </div>
+      <dl className="min-w-0 space-y-1 text-sm">
+        <div><dt className="inline text-muted-foreground">{t('routines.flow.when')} · </dt><dd className="inline">{routineTrigger(t, routine.eventType, timing)}</dd></div>
+        <div><dt className="inline text-muted-foreground">{t('routines.flow.what')} · </dt><dd className="inline font-medium">{actionNames.join(' → ') || t('routines.noActions')}</dd></div>
+        {cannotRun.length > 0 && (
+          <div className="text-warning-foreground" data-testid={`routine-unavailable-${routine.id}`}>
+            <dt className="sr-only">{t('routines.unavailable.title')}</dt>
+            <dd>{t('routines.card.unavailableNote', {
+              actions: cannotRun.map((type) => t(actionLabelKey(type) ?? 'routines.log.unknownAction')).join(', '),
+            })}</dd>
           </div>
+        )}
+      </dl>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" className="min-h-11" variant="outline" disabled={busy} onClick={() => onSimulate(routine)} data-testid={`simulate-${routine.id}`}>
+          <FlaskConical aria-hidden="true" className="size-4" />{t('routines.flow.simulate')}
+        </Button>
+        <Button type="button" variant="ghost" className="min-h-11 px-2" aria-label={t('routines.card.log', { name: routine.name })} onClick={() => onShowLog(routine)} data-testid={`show-log-${routine.id}`}>
+          <Clock aria-hidden="true" className="size-4" />{t('routineDesk.log')}
+        </Button>
+        <Switch
+          checked={routine.active}
+          disabled={busy}
+          aria-label={`${t('routines.active')} · ${routine.name}`}
+          onCheckedChange={() => onToggleActive(routine)}
+          data-testid={`toggle-active-${routine.id}`}
+        />
           <ListRowActions
             name={routine.name}
             primary={{ label: t('routines.flow.edit'), icon: Pencil, disabled: busy, onSelect: () => onEdit(routine), testId: `edit-routine-${routine.id}` }}
             menu={[
-              { label: t('routines.flow.simulate'), icon: FlaskConical, disabled: busy, onSelect: () => onSimulate(routine), testId: `simulate-${routine.id}` },
-              { label: t('routines.card.log', { name: routine.name }), icon: Clock, onSelect: () => onShowLog(routine), testId: `show-log-${routine.id}` },
               { label: t(routine.testMode ? 'routines.flow.useLiveMode' : 'routines.flow.useTestMode'), icon: Repeat, disabled: busy, onSelect: () => onToggleTestMode(routine), testId: `toggle-test-mode-${routine.id}` },
               'separator',
               { label: t('routines.delete'), icon: Trash2, danger: true, disabled: busy, onSelect: () => onDelete(routine), testId: `delete-routine-${routine.id}` },
             ]}
           />
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <dl className="grid gap-4 rounded-xl border bg-muted/40 p-4">
-              <div><dt className="text-xs">{t('routines.flow.when')}</dt><dd className="font-medium text-foreground">{routineTrigger(t, routine.eventType, timing)}</dd></div>
-              <div><dt className="text-xs">{t('routines.flow.what')}</dt><dd className="mt-1 text-foreground">{actionNames.length > 0 ? (
-                <ol className="list-decimal space-y-1 border-s-2 border-primary/40 ps-6 marker:font-semibold marker:text-primary-text">
-                  {actionNames.map((name, index) => <li key={index} className="break-words">{name}</li>)}
-                </ol>
-              ) : t('routines.noActions')}</dd></div>
-            </dl>
-            {cannotRun.length > 0 && (
-              <p data-testid={`routine-unavailable-${routine.id}`}>
-                {t('routines.card.unavailableNote', {
-                  actions: cannotRun.map((type) => t(actionLabelKey(type) ?? 'routines.log.unknownAction')).join(', '),
-                })}
-              </p>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between border-t pt-3">
-            <div className="flex items-center gap-2">
-              <Play className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              <span className="text-sm" id={`active-label-${routine.id}`}>
-                {t('routines.active')}
-              </span>
-            </div>
-            <Switch
-              checked={routine.active}
-              disabled={busy}
-              aria-labelledby={`active-label-${routine.id}`}
-              onCheckedChange={() => onToggleActive(routine)}
-              data-testid={`toggle-active-${routine.id}`}
-            />
-          </div>
-
-
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+    </article>
   );
 }
 

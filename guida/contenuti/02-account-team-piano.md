@@ -180,7 +180,13 @@ In **Immobili e unità** o **Canali e calendari** apri la voce relativa a regole
 Se nome e indirizzo del sito sono ancora provvisori vedi «Scegli il nome e l'indirizzo del tuo sito» con «Compila i dati»; se manca il collegamento dei pagamenti compare un avviso analogo.
 
 ### Pagine di Amministrazione che non sono per gli utenti
-La **Console staff** è riservata ai super amministratori di CasaZen. Da qui gestiscono gli utenti della piattaforma, i workspace e la fatturazione di CasaZen, compresi gli invii al Sistema di Interscambio. La guida dedicata è disponibile nella console.
+La **Console staff** è riservata ai super amministratori di CasaZen. Da qui gestiscono gli utenti della piattaforma, i workspace e la fatturazione di CasaZen, compresi gli invii al Sistema di Interscambio. La guida dedicata raggruppa i percorsi dello staff e mostra i collegamenti disponibili per il tuo profilo.
+
+In **Panoramica CasaZen** apri una riga di **Da verificare** per vedere la coda filtrata. Per controllare gli accessi, in **Workspace** seleziona il numero dei membri. Il numero delle fatture apre invece i documenti emessi da CasaZen per quel cliente. Verifica nome e passaggio di piano prima di salvare.
+
+In **Contestazioni** le decisioni in ritardo compaiono per prime tra i casi aperti della pagina corrente. Apri la contestazione e consulta lo storico del fornitore senza uscire dalla pratica. Controlla entrambe le versioni e l’importo rimborsabile prima di decidere.
+
+In **Processi** seleziona **Processi non riusciti** per isolare gli errori. **Aggiorna** rilegge gli esiti senza avviare i processi. In **Ambiente demo** verifica l’organizzazione prima di reimpostare la vetrina. Se annulli, alla riapertura serve una nuova conferma.
 
 In **Impostazioni › Integrazioni**, apri una voce di **Funzioni attive** per leggerne la descrizione. Selezionala di nuovo per richiuderla. Il pannello mostra lo stato dell’ambiente e non lo modifica.
 

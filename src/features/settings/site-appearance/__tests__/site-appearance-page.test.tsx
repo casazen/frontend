@@ -33,7 +33,7 @@ vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
+  PageHeader: ({ title, action }: { title: string; action?: ReactNode }) => <><h1>{title}</h1>{action}</>,
 }));
 
 type CurrentUserResult = ReturnType<typeof userQueries.useCurrentUser>;
@@ -94,6 +94,10 @@ function pickFile(kind: 'logo' | 'hero', file: File) {
 
 describe('SiteAppearancePage', () => {
   beforeEach(async () => {
+    vi.stubGlobal('URL', class extends URL {
+      static createObjectURL = vi.fn(() => 'blob:preview');
+      static revokeObjectURL = vi.fn();
+    });
     await i18n.changeLanguage('it');
     mockContexts(['short-rent']);
     vi.mocked(userQueries.useCurrentUser).mockReturnValue({
@@ -106,6 +110,7 @@ describe('SiteAppearancePage', () => {
 
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     vi.clearAllMocks();
   });
 
@@ -242,7 +247,7 @@ describe('SiteAppearancePage', () => {
   });
 
   it('SiteAppearancePage_FontChosen_IsSentAndTheFontOfTheThemeIsSentAsNull', async () => {
-    vi.mocked(OrgsApi.updateBranding).mockResolvedValue(branding());
+    vi.mocked(OrgsApi.updateBranding).mockImplementation(async payload => branding(payload));
     renderPage();
 
     await screen.findByTestId('site-appearance-form');
@@ -323,9 +328,40 @@ describe('SiteAppearancePage', () => {
     renderPage();
 
     await screen.findByTestId('site-appearance-form');
+    fireEvent.change(screen.getByTestId('site-tagline-input'), { target: { value: 'Test' } });
     fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(i18n.t('siteAppearance.errors.themeInvalid')));
+  });
+
+  it('discards local image previews without a request and releases the blob URL', async () => {
+    renderPage();
+    const save = await screen.findByTestId('save-site-appearance');
+    expect(save).toBeDisabled();
+    pickFile('logo', new File(['draft'], 'draft.png', { type: 'image/png' }));
+    expect(save).toBeEnabled();
+    fireEvent.click(screen.getByTestId('branding-image-logo-undo'));
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview');
+    expect(save).toBeDisabled();
+    expect(OrgsApi.uploadBrandingImage).not.toHaveBeenCalled();
+  });
+
+  it('retries just the remaining changes after a partial save', async () => {
+    vi.mocked(OrgsApi.uploadBrandingImage)
+      .mockResolvedValueOnce(branding({ logoUrl: 'https://cdn.test/logo.png' }))
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(branding({ logoUrl: 'https://cdn.test/logo.png', heroImageUrl: 'https://cdn.test/cover.png' }));
+    renderPage();
+    const save = await screen.findByTestId('save-site-appearance');
+    pickFile('logo', new File(['logo'], 'logo.png', { type: 'image/png' }));
+    pickFile('hero', new File(['cover'], 'cover.png', { type: 'image/png' }));
+    fireEvent.click(save);
+    expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('siteAppearance.partial'));
+    expect(screen.getByTestId('site-preview-logo')).toHaveAttribute('src', 'https://cdn.test/logo.png');
+    fireEvent.click(save);
+    await waitFor(() => expect(vi.mocked(OrgsApi.uploadBrandingImage).mock.calls.map(([kind]) => kind)).toEqual(['logo', 'hero', 'hero']));
+    await waitFor(() => expect(screen.queryByTestId('branding-image-hero-undo')).toBeNull());
+    expect(save).toBeDisabled();
   });
 
   it('SiteAppearancePage_UploadLogo_SendsFileAndShowsNewLogo', async () => {
@@ -335,9 +371,12 @@ describe('SiteAppearancePage', () => {
     await screen.findByTestId('site-appearance-images');
     const file = new File([new Uint8Array(1024)], 'logo.png', { type: 'image/png' });
     pickFile('logo', file);
+    expect(OrgsApi.uploadBrandingImage).not.toHaveBeenCalled();
+    expect(screen.getByTestId('site-preview-logo')).toHaveAttribute('src', 'blob:preview');
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() => expect(OrgsApi.uploadBrandingImage).toHaveBeenCalledWith('logo', file));
-    expect(await screen.findByTestId('branding-image-logo-current')).toHaveAttribute('src', 'https://cdn.test/new-logo.png');
+    await waitFor(() => expect(screen.getByTestId('branding-image-logo-current')).toHaveAttribute('src', 'https://cdn.test/new-logo.png'));
     expect(screen.getByTestId('branding-image-logo-remove')).toBeInTheDocument();
   });
 
@@ -371,6 +410,7 @@ describe('SiteAppearancePage', () => {
 
     await screen.findByTestId('site-appearance-images');
     pickFile('hero', new File([new Uint8Array(2048)], 'hero.jpg', { type: 'image/jpeg' }));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
@@ -385,6 +425,8 @@ describe('SiteAppearancePage', () => {
     renderPage();
 
     fireEvent.click(await screen.findByTestId('branding-image-hero-remove'));
+    expect(OrgsApi.removeBrandingImage).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() => expect(OrgsApi.removeBrandingImage).toHaveBeenCalledWith('hero'));
     await waitFor(() => expect(screen.queryByTestId('branding-image-hero-current')).not.toBeInTheDocument());

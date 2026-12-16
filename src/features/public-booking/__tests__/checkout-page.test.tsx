@@ -163,8 +163,28 @@ describe('CheckoutPage', () => {
 
     await screen.findByTestId('checkout-step-stay');
     await waitFor(() => expect(screen.getByTestId('price-breakdown-total')).toHaveTextContent('502,50'));
+    expect(screen.getByTestId('checkout-title')).toHaveTextContent('Villa Mare, Napoli');
     expect(screen.getByTestId('checkout-stay-summary')).toHaveTextContent('3 notti');
+    expect(screen.getByTestId('checkout-dates')).toHaveTextContent('2 ospiti');
+    expect(screen.getByTestId('checkout-summary')).not.toHaveTextContent('2 ospiti');
+    expect(screen.queryByTestId('checkout-summary-bar')).not.toBeInTheDocument();
     expect(screen.getByTestId('checkout-next')).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('keeps an unavailable tax separate and updates the last step when the guest requests on-site payment', async () => {
+    vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({
+      ...quote, totalPrice: 490, lines: [], touristTax: { ...quote.touristTax, status: 'RateUnavailable', amount: null },
+    });
+    renderCheckout();
+    expect(await screen.findByTestId('tourist-tax-line')).toHaveTextContent('Esclusa dal totale');
+    expect(screen.getByTestId('price-breakdown-total')).toHaveTextContent('490');
+    fireEvent.click(screen.getByRole('radio', { name: /Paga in struttura/ }));
+    expect(screen.getByTestId('checkout-step-3')).toHaveTextContent('Invia la richiesta');
+    expect(screen.getByTestId('checkout-summary')).toHaveTextContent('Oggi non paghi nulla');
+    fireEvent.click(screen.getByTestId('checkout-dates'));
+    expect(await screen.findByTestId('guests-picker')).toBeVisible();
+    expect(screen.getByTestId('stay-sheet-done')).toBeVisible();
+    expect(publicBookingApi.createDirectBooking).not.toHaveBeenCalled();
   });
 
   it('adds selected units to the payment once and leaves approval-only extras out of the charge', async () => {
@@ -313,7 +333,7 @@ describe('CheckoutPage', () => {
       ...created, paymentOption: 'OnSite', clientSecret: '', setupIntentClientSecret: 'seti_test_secret',
     });
     renderCheckout();
-    fireEvent.click(await screen.findByRole('radio', { name: /Su richiesta/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Paga in struttura/ }));
     await goToDetails();
     await fillDetailsAndGoToPayment();
     fireEvent.click(field('data-consent'));

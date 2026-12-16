@@ -762,7 +762,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       const search = vi.spyOn(bookingsApi, 'search');
       try {
         renderPage();
-        fireEvent.click(await routineMenuItem('r1', 'simulate'));
+        fireEvent.click(await screen.findByTestId('simulate-r1'));
         expect(screen.getByRole('dialog')).toHaveTextContent(i18n.t('routines.flow.noBookingAccess'));
         expect(search).not.toHaveBeenCalled();
         expect(routinesApi.simulate).not.toHaveBeenCalled();
@@ -781,7 +781,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
           actions: [{ index: 0, type: 'CreateActivity', wouldBlock: true, code: 'routine_action_not_available' }] });
       try {
         renderPage();
-        fireEvent.click(await routineMenuItem('r1', 'simulate'));
+        fireEvent.click(await screen.findByTestId('simulate-r1'));
         fireEvent.change(await screen.findByLabelText(i18n.t('routines.flow.chooseBooking')), { target: { value: 'stay' } });
         const simulate = screen.getByRole('button', { name: i18n.t('routines.flow.try') });
         fireEvent.click(simulate);
@@ -802,7 +802,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       });
       vi.mocked(routinesApi.simulate).mockResolvedValue(result);
       renderPage();
-      fireEvent.click(await routineMenuItem('r1', 'simulate'));
+      fireEvent.click(await screen.findByTestId('simulate-r1'));
       fireEvent.change(await screen.findByLabelText(i18n.t('routines.flow.chooseBooking')), { target: { value: 'stay' } });
       fireEvent.click(screen.getByRole('button', { name: i18n.t('routines.flow.try') }));
       await screen.findByText(i18n.t('routines.flow.result'));
@@ -928,7 +928,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       vi.mocked(routinesApi.getExecutions).mockResolvedValue([waiting, simulated, blocked]);
       renderPage();
 
-      fireEvent.click(await routineMenuItem('r1', 'show-log'));
+      fireEvent.click(await screen.findByTestId('show-log-r1'));
 
       const waitingRow = await screen.findByTestId('execution-e1');
       expect(waitingRow).toHaveTextContent('In attesa');
@@ -964,7 +964,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       ]);
       renderPage();
 
-      fireEvent.click(await routineMenuItem('r1', 'show-log'));
+      fireEvent.click(await screen.findByTestId('show-log-r1'));
 
       const skipped = await screen.findByTestId('execution-outcome-k1');
       expect(skipped).toHaveTextContent('Nulla da fare');
@@ -1009,7 +1009,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       ]);
       renderPage();
 
-      fireEvent.click(await routineMenuItem('r1', 'show-log'));
+      fireEvent.click(await screen.findByTestId('show-log-r1'));
 
       const done = await screen.findByTestId('execution-outcome-d1');
       expect(done).toHaveTextContent('Completata');

@@ -519,6 +519,19 @@ describe('GuestList: the CRM profiles of the host', () => {
     );
   });
 
+  it('GuestList_SelectingOverviewCounts_ReplacesThePreviousFiltersAndReturnsToPageOne', async () => {
+    vi.mocked(CrmApi.getGuests).mockResolvedValue(page([profile()], 3));
+    renderList('/app/short-rent/crm/guests?country=IT&channel=Airbnb&sort=name');
+    fireEvent.click(await screen.findByTestId('crm-filter-reachable'));
+    await waitFor(() => expect(lastAsked()).toMatchObject({ reachableByEmail: true, page: 1, sort: 'name' }));
+    expect(lastAsked()?.country).toBeUndefined();
+    expect(lastAsked()?.channel).toBeUndefined();
+    fireEvent.click(screen.getByTestId('crm-filter-loyal'));
+    await waitFor(() => expect(lastAsked()?.minStays).toBe(3));
+    expect(lastAsked()?.reachableByEmail).toBeUndefined();
+    expect(screen.getByTestId('crm-filter-loyal')).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('GuestList_OneOfTheFourNumbersFails_LeavesTheStripOutAndKeepsTheList', async () => {
     vi.mocked(CrmApi.getGuests).mockImplementation(async (params) => {
       if (params?.minStays === 3) throw new Error('boom');

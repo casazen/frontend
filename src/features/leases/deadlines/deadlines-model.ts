@@ -6,7 +6,7 @@ import { formatCurrency } from '@/lib/utils';
 import type { LongRentDeadline, LongRentDeadlinesParams } from '@/types';
 import { leaseTenantName } from '../lib/lease-list-format';
 import { leaseSheetPath } from '../lib/lease-next-step';
-import { monthName, monthOfDate, rentRegisterPath, shiftMonth } from '../lib/rent-register';
+import { monthName, monthOfDate, rentInstallmentPath, rentRegisterPath, shiftMonth } from '../lib/rent-register';
 
 export interface DeadlineContext {
   t: TFunction;
@@ -93,6 +93,7 @@ function deadlineHref(item: LongRentDeadline, today: string): string {
     case 'Notice':
       return leaseSheetPath(item.leaseId, 'dati');
     case 'Rent':
+      if (item.installmentId) return rentInstallmentPath(item.leaseId, item.installmentId);
       return rentRegisterPath(monthOfDate(item.date), monthOfDate(today), item.isOverdue ? 'overdue' : undefined);
     default:
       return leaseSheetPath(item.leaseId);

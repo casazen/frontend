@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, FilePenLine, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useStaffAccess } from '../use-staff-access';
 import { Link } from 'react-router-dom';
 import type { PlatformInvoice } from '@/api/admin-billing.api';
 import { Alert } from '@/components/ui/alert';
@@ -35,7 +36,8 @@ export function PlatformInvoiceDetail({ invoice, configured }: { invoice: Platfo
     </div>
   );
 
-  const workspace = (
+  const canManage = useStaffAccess()('/app/admin/workspaces');
+  const workspace = !canManage ? <strong>{invoice.orgName || invoice.orgId}</strong> : (
     <Link
       className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline [overflow-wrap:anywhere]"
       to={`/app/admin/workspaces?q=${encodeURIComponent(invoice.orgId)}`}

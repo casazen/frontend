@@ -41,7 +41,7 @@ test.describe('Direct checkout (#226, DB-05)', () => {
     await page.goto(checkoutUrl);
 
     await expect(page.getByTestId('direct-checkout-page')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('checkout-title')).toHaveText('Il tuo soggiorno');
+    await expect(page.getByTestId('checkout-title')).toHaveText('Trastevere Suite, Roma');
     const summary = page.getByTestId('checkout-summary');
     await expect(summary.getByTestId('price-breakdown')).toBeVisible();
     await expect(summary.getByTestId('tourist-tax-line')).toContainText('Imposta di soggiorno');

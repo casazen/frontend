@@ -14,6 +14,8 @@ fonte_codice: [frontend/src/features/supplier/showcase/showcase-hub-page.tsx, fr
 ---
 
 ## In breve
+
+Nell’elenco dei controlli di pubblicazione trovi prima le voci da completare. Nella pagina della richiesta su misura, se la conversazione è aperta, il cliente può usare il comando per scrivere al fornitore accanto alle azioni sul preventivo. Il comando porta al messaggio senza accettare o rifiutare l’offerta.
 La **vetrina** è la pagina pubblica del fornitore su CasaZen: servizi con prezzi, zone in cui lavora, foto dei lavori, domande frequenti e un indirizzo da condividere (`/fornitori/…`). La crei e la pubblichi da **Area Fornitori › Vetrina**; i clienti vedono solo ciò che pubblichi.
 
 Dove la prenotazione online è attiva, chi visita la vetrina può **prenotare un servizio** (scegliendo un orario libero) o mandare una **richiesta su misura**. Le risposte le gestisci dalle **Richieste** (vedi [[area-fornitore]]).

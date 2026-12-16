@@ -65,7 +65,7 @@ CasaZen prepara e conserva; **non esegue** i bonifici, **non versa** l'F24 e **n
 CasaZen non controlla mai che un versamento, un invio o un bonifico siano andati a buon fine: scrive quello che dichiari.
 
 ### Il mese in quattro passi
-La pagina si apre sul **mese scorso**, cioè l'ultimo mese finito, e sul **primo passo che ha ancora qualcosa da fare**. In alto un cerchio dice quanto del mese è fatto, il titolo dice quanti passi mancano e «Continua» porta al prossimo. Sotto c'è la strada dei quattro passi: ognuno ha la sua icona, un segno di spunta quando è fatto e quanto manca.
+La pagina si apre sul **mese scorso**, cioè l'ultimo mese finito, e sul **primo passo che ha ancora qualcosa da fare**. In alto vedi la percentuale completata e i passi che mancano. Scegli un passo per vedere le operazioni disponibili. Il segno di spunta indica i passaggi completati.
 | Passo | Cosa fai | Perché conta |
 |---|---|---|
 | **Controlla** | «Controlla il mese» e risolvi le anomalie | I rendiconti nascono dal registro: un'anomalia che blocca cambia il saldo del proprietario |
@@ -143,7 +143,7 @@ Se il saldo non torna, o è negativo, si può chiudere solo con un **motivo scri
 ### Aprire la chiusura mensile e scegliere il mese
 1. Apri **Amministrazione › Chiusura mensile**.
 2. La pagina mostra il mese scorso. Usa «Mese precedente» e «Mese successivo» per cambiare, e «Torna a» (il mese consigliato) per tornare.
-3. Leggi il riquadro in alto: il cerchio con la percentuale del mese fatta e il titolo («Ancora 2 passi per chiudere …», «Mese chiuso: resta il fisco» oppure «… è chiuso»). Premi «Continua» per andare al prossimo passo.
+3. Controlla l’avanzamento. Se hai i permessi, i collegamenti in alto aprono i movimenti, i documenti, le ritenute o il pacchetto per il commercialista dello stesso mese. Per le ritenute conta il mese del pagamento al proprietario.
 4. Se ci sono ritenute, sotto vedi le **Scadenze** del mese ([[chiusura-mensile#seguire-le-scadenze-dell-f24-e-della-certificazione-unica]]).
 5. Se nel mese non c'è niente vedi «Niente da chiudere in …».
 
@@ -169,7 +169,7 @@ Per cambiare una versione già preparata usa «Rigenera come nuova versione»: l
 1. Dalla riga del proprietario premi il suo nome.
 2. In alto leggi «Versione N · stato» e il saldo di chiusura. Il pulsante grande è il prossimo passo; su una versione sostituita il riquadro lo dice e il pulsante porta alla versione più recente («Apri la versione più recente»).
 3. In «In breve» vedi i numeri del rendiconto: incassi del proprietario, commissioni e costi, pagamenti e ritenute e saldo di chiusura (con il saldo di apertura sotto). In «Il rendiconto come lo riceve il proprietario» vedi le parti (soggiorni, commissioni dei canali, provvigione, riaddebiti e spese, rettifiche, ritenuta) e premi «PDF» o «CSV» per scaricare lo stesso file del proprietario. Il PDF di una bozza porta la filigrana di bozza.
-4. In «Righe del rendiconto» premi una riga per vedere come si arriva all'importo. Mostra le prime 25: «Mostra tutte (N)» per le altre.
+4. «Verifica movimenti» porta alle righe del rendiconto. Se provengono da origini diverse puoi filtrare le righe per origine. I totali della versione restano invariati. Premi la voce per vedere come si arriva all’importo. «Mostra tutte» espande l’elenco oltre le prime 25 righe.
 5. «Cosa è cambiato dalla versione precedente» mostra la differenza con la versione di prima. «Pagamenti e riconciliazione» mostra i pagamenti e il confronto con il saldo.
 6. «Altre azioni» in alto ha le azioni possibili, «Registra una rettifica» e «Dati finanziari del proprietario». Se il rendiconto è pubblicato c'è anche «Scarica il file pubblicato».
 

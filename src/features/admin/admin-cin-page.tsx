@@ -2,7 +2,6 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Select } from '@/components/ui/select';
 import { PageHeader } from '@/components/layout/page-header';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CinComplianceTable } from './components/cin-compliance-table';
 import { useCinCompliance } from '@/queries/use-admin';
@@ -40,67 +39,59 @@ export function AdminCinPage() {
     <div className="space-y-6">
       <PageHeader title={t('admin.cin.title')} description={t('admin.cin.description')} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('admin.cin.filters')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Select
-            wrapperClassName="max-w-sm"
-            aria-label={t('admin.cin.filters')}
-            value={cinStatus}
-            onChange={(event) => showPage(1, event.target.value as CinStatusFilter)}
-            data-testid="cin-status-filter"
-          >
-            <option value="">{t('admin.cin.filter.allStatuses')}</option>
-            <option value="valid">{t('admin.cin.filter.valid')}</option>
-            <option value="missing">{t('admin.cin.filter.missing')}</option>
-            <option value="invalid">{t('admin.cin.filter.invalid')}</option>
-          </Select>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="pt-6">
-          {isError ? (
-            <div className="space-y-3 py-8 text-center">
-              <p className="text-destructive">{t('admin.cin.loadError')}</p>
-              <Button variant="outline" size="sm" onClick={() => refetch()}>
-                {t('admin.cin.retry')}
-              </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Select
+          wrapperClassName="max-w-sm"
+          aria-label={t('admin.cin.filters')}
+          value={cinStatus}
+          onChange={(event) => showPage(1, event.target.value as CinStatusFilter)}
+          data-testid="cin-status-filter"
+        >
+          <option value="">{t('admin.cin.filter.allStatuses')}</option>
+          <option value="valid">{t('admin.cin.filter.valid')}</option>
+          <option value="missing">{t('admin.cin.filter.missing')}</option>
+          <option value="invalid">{t('admin.cin.filter.invalid')}</option>
+        </Select>
+        {data && !isError && <span role="status" className="text-sm tabular-nums">{t('admin.staff.records')} · {data.totalCount}</span>}
+      </div>
+      {isError ? (
+        <div className="space-y-3 py-8 text-center">
+          <p className="text-destructive">{t('admin.cin.loadError')}</p>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            {t('admin.cin.retry')}
+          </Button>
+        </div>
+      ) : (
+        <>
+          <CinComplianceTable items={data?.items ?? []} isLoading={isLoading} />
+          {data && (page > 1 || data.totalCount > PAGE_SIZE) && (
+            <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
+              <span>
+                {t('admin.cin.pagination', { page, totalPages, totalCount: data.totalCount })}
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => showPage(Math.min(page - 1, Math.max(totalPages, 1)))}
+                >
+                  {t('admin.cin.previous')}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= totalPages}
+                  onClick={() => showPage(page + 1)}
+                >
+                  {t('admin.cin.next')}
+                </Button>
+              </div>
             </div>
-          ) : (
-            <>
-              <CinComplianceTable items={data?.items ?? []} isLoading={isLoading} />
-              {data && (page > 1 || data.totalCount > PAGE_SIZE) && (
-                <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
-                  <span>
-                    {t('admin.cin.pagination', { page, totalPages, totalCount: data.totalCount })}
-                  </span>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={page <= 1}
-                      onClick={() => showPage(Math.min(page - 1, Math.max(totalPages, 1)))}
-                    >
-                      {t('admin.cin.previous')}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={page >= totalPages}
-                      onClick={() => showPage(page + 1)}
-                    >
-                      {t('admin.cin.next')}
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </>
           )}
-        </CardContent>
-      </Card>
+        </>
+      )}
+
     </div>
   );
 }

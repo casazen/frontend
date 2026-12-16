@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ListPagination } from '@/components/shared/list-view/list-pagination';
@@ -7,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
-import { todayInRome } from '@/lib/stay-dates';
+import { isStayDate, todayInRome } from '@/lib/stay-dates';
 import { usePeriodLedger } from '@/queries/use-payment-ledger';
 import type { PaymentLedgerLine } from '@/types';
 import {
@@ -38,7 +39,14 @@ export function PaymentLedgerPeriod() {
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const canRead = hasPermission('short-rent', 'payment.read');
-  const [period, setPeriod] = useState<LedgerPeriod>(() => defaultPeriod(todayInRome()));
+  const [params, setParams] = useSearchParams();
+  const [local, setLocal] = useState<LedgerPeriod>(() => defaultPeriod(todayInRome()));
+  const linked = params.get('ledger') === '1';
+  const day = (part: keyof LedgerPeriod) => {
+    const value = params.get(part);
+    return value !== null && (value === '' || isStayDate(value)) ? value : local[part];
+  };
+  const period = linked ? { from: day('from'), to: day('to') } : local;
   const [page, setPage] = useState(1);
   const problem = periodProblemOf(period);
   const enabled = canRead && problem === null;
@@ -54,7 +62,13 @@ export function PaymentLedgerPeriod() {
   }
 
   const choose = (part: keyof LedgerPeriod, value: string) => {
-    setPeriod((current) => ({ ...current, [part]: value }));
+    if (linked) {
+      const next = new URLSearchParams(params);
+      next.set(part, value);
+      setParams(next, { replace: true });
+    } else {
+      setLocal((current) => ({ ...current, [part]: value }));
+    }
     setPage(1);
   };
 

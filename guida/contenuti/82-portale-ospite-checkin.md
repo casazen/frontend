@@ -13,6 +13,8 @@ fonte_codice: [frontend/src/features/guest-portal/guest-portal-page.tsx, fronten
 ---
 
 ## In breve
+Dal soggiorno apri **Pagamenti** per il saldo e per scaricare i documenti già emessi. In **Servizi ed extra** gli ordini degli extra della casa precedono le offerte. L’orario concordato compare solo dopo la conferma del pagamento. Nel check-in puoi scegliere il documento o compilare a mano prima del QR per passare al telefono.
+
 Il **portale ospite** è una pagina personale che l'ospite apre dal telefono con un **link**, senza account. Raccoglie tutto il suo soggiorno: i dati della prenotazione, il **check-in online**, la **guida della casa** con le istruzioni di arrivo, i servizi e gli extra, la chat con te, i pagamenti, i documenti e la recensione. Parla **italiano, inglese, tedesco, francese e spagnolo**.
 
 Ogni prenotazione confermata ha il suo link, di qualunque origine (tuo sito, portali, inserita da te). Tu lo mandi o lo copi dalla scheda della prenotazione e prepari il portale una volta per casa da **Impostazioni › Portale ospiti**. Il portale è **su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]): di partenza è spento, e finché non è attivo sul tuo account restano i link separati di check-in, cancellazione, recensione e documenti. Se non vedi «Portale ospiti» in Impostazioni o «Accesso ospite» nella prenotazione, chiedine l'attivazione all'assistenza di CasaZen: in alto premi **Guida** e scegli «Scrivi all'assistenza».

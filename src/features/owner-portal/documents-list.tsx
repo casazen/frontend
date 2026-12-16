@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { matchesSearch } from '@/components/shared/list-view/list-data';
+import { Input } from '@/components/ui/input';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Download, FolderOpen, MessageSquare } from 'lucide-react';
@@ -36,6 +39,8 @@ interface DocumentsListProps {
 
 export function DocumentsList({ documents, emptyText, emptyHint, testId = 'owner-documents', headingAs: Heading = 'h3' }: DocumentsListProps) {
   const { t, i18n } = useTranslation();
+  const [query, setQuery] = useState('');
+  const visible = documents.filter(document => matchesSearch([document.title, document.propertyName, t(`ownerPortal.documents.type.${document.type}`)].join(' '), query));
   const { download, busyKey } = useOwnerDownload();
 
   if (documents.length === 0) {
@@ -63,99 +68,108 @@ export function DocumentsList({ documents, emptyText, emptyHint, testId = 'owner
   };
 
   return (
-    <ul className="space-y-3" data-testid={testId}>
-      {documents.map((document) => {
-        const primary = primaryVersion(document);
-        const older = otherVersions(document);
-        return (
-          <li key={document.id} className="min-w-0 rounded-md border bg-card p-4" data-testid="owner-document">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0">
-                <Heading className="break-words text-base font-semibold">{document.title}</Heading>
-                <p className="text-sm text-muted-foreground">
-                  {t(`ownerPortal.documents.type.${document.type}`)}
-                  {document.propertyName ? ` · ${document.propertyName}` : ''}
-                </p>
+    <>
+      {documents.length > 1 || query ? (
+        <label className="block max-w-md text-sm font-medium">
+          {t('financeFlow.findDocument')}
+          <Input type="search" className="mt-1 min-h-11" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>
+      ) : null}
+      {!visible.length ? <p role="status">{t('listView.noResults.title')}</p> : null}
+      <ul className="divide-y border-y" data-testid={testId}>
+        {visible.map((document) => {
+          const primary = primaryVersion(document);
+          const older = otherVersions(document);
+          return (
+            <li key={document.id} className="min-w-0 py-4" data-testid="owner-document">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <Heading className="break-words text-base font-semibold">{document.title}</Heading>
+                  <p className="text-sm text-muted-foreground">
+                    {t(`ownerPortal.documents.type.${document.type}`)}
+                    {document.propertyName ? ` · ${document.propertyName}` : ''}
+                  </p>
+                </div>
+                {document.expiryState !== 'none' ? (
+                  <StatusPill tone={EXPIRY_TONE[document.expiryState]} data-testid="owner-document-expiry">
+                    {document.expiresOn
+                      ? t(`ownerPortal.documents.expiry.${document.expiryState}`, { date: formatStayDate(document.expiresOn, i18n.language, DATE) })
+                      : t(`ownerPortal.documents.expiryNoDate.${document.expiryState}`)}
+                  </StatusPill>
+                ) : null}
               </div>
-              {document.expiryState !== 'none' ? (
-                <StatusPill tone={EXPIRY_TONE[document.expiryState]} data-testid="owner-document-expiry">
-                  {document.expiresOn
-                    ? t(`ownerPortal.documents.expiry.${document.expiryState}`, { date: formatStayDate(document.expiresOn, i18n.language, DATE) })
-                    : t(`ownerPortal.documents.expiryNoDate.${document.expiryState}`)}
-                </StatusPill>
+
+              {primary ? (
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    {primary.state !== 'current' ? (
+                      <StatusPill tone={VERSION_TONE[primary.state]} data-testid="owner-document-version-state">
+                        {t(`ownerPortal.documents.versionState.${primary.state}`)}
+                      </StatusPill>
+                    ) : null}
+                    <span className="min-w-0 break-words text-muted-foreground">{versionLine(primary)}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className={TOUCH}
+                      disabled={busyKey !== null}
+                      loading={busyKey === primary.id}
+                      onClick={() => fetchVersion(document, primary)}
+                      aria-label={t('ownerPortal.documents.downloadAria', { title: document.title, number: primary.versionNumber })}
+                      data-testid="owner-document-download"
+                    >
+                      <Download aria-hidden="true" className="h-4 w-4" />
+                      {t('ownerPortal.documents.download')}
+                    </Button>
+                    <Button asChild variant="outline" className={TOUCH}>
+                      <Link to={`${ownerPortalPaths.messages}?topic=document&documentId=${encodeURIComponent(document.id)}`}>
+                        <MessageSquare aria-hidden="true" className="h-4 w-4" />
+                        {t('ownerPortal.documents.ask')}
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">{t('ownerPortal.documents.noVersion')}</p>
+              )}
+
+              {older.length > 0 ? (
+                <details className="mt-3">
+                  <summary className="flex min-h-11 w-fit cursor-pointer items-center rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    {t('ownerPortal.documents.olderVersions', { count: older.length })}
+                  </summary>
+                  <ul className="space-y-2 pt-1">
+                    {older.map((version) => (
+                      <li key={version.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                        <span className="min-w-0 break-words">
+                          <StatusPill tone={VERSION_TONE[version.state]} className="mr-2">
+                            {t(`ownerPortal.documents.versionState.${version.state}`)}
+                          </StatusPill>
+                          {versionLine(version)}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className={TOUCH}
+                          disabled={busyKey !== null}
+                          loading={busyKey === version.id}
+                          onClick={() => fetchVersion(document, version)}
+                          aria-label={t('ownerPortal.documents.downloadAria', { title: document.title, number: version.versionNumber })}
+                        >
+                          <Download aria-hidden="true" className="h-4 w-4" />
+                          {t('ownerPortal.documents.download')}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               ) : null}
-            </div>
-
-            {primary ? (
-              <div className="mt-3 space-y-2">
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  {primary.state !== 'current' ? (
-                    <StatusPill tone={VERSION_TONE[primary.state]} data-testid="owner-document-version-state">
-                      {t(`ownerPortal.documents.versionState.${primary.state}`)}
-                    </StatusPill>
-                  ) : null}
-                  <span className="min-w-0 break-words text-muted-foreground">{versionLine(primary)}</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className={TOUCH}
-                    disabled={busyKey !== null}
-                    loading={busyKey === primary.id}
-                    onClick={() => fetchVersion(document, primary)}
-                    aria-label={t('ownerPortal.documents.downloadAria', { title: document.title, number: primary.versionNumber })}
-                    data-testid="owner-document-download"
-                  >
-                    <Download aria-hidden="true" className="h-4 w-4" />
-                    {t('ownerPortal.documents.download')}
-                  </Button>
-                  <Button asChild variant="outline" className={TOUCH}>
-                    <Link to={`${ownerPortalPaths.messages}?topic=document&documentId=${encodeURIComponent(document.id)}`}>
-                      <MessageSquare aria-hidden="true" className="h-4 w-4" />
-                      {t('ownerPortal.documents.ask')}
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <p className="mt-3 text-sm text-muted-foreground">{t('ownerPortal.documents.noVersion')}</p>
-            )}
-
-            {older.length > 0 ? (
-              <details className="mt-3">
-                <summary className="flex min-h-11 w-fit cursor-pointer items-center rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  {t('ownerPortal.documents.olderVersions', { count: older.length })}
-                </summary>
-                <ul className="space-y-2 pt-1">
-                  {older.map((version) => (
-                    <li key={version.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                      <span className="min-w-0 break-words">
-                        <StatusPill tone={VERSION_TONE[version.state]} className="mr-2">
-                          {t(`ownerPortal.documents.versionState.${version.state}`)}
-                        </StatusPill>
-                        {versionLine(version)}
-                      </span>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className={TOUCH}
-                        disabled={busyKey !== null}
-                        loading={busyKey === version.id}
-                        onClick={() => fetchVersion(document, version)}
-                        aria-label={t('ownerPortal.documents.downloadAria', { title: document.title, number: version.versionNumber })}
-                      >
-                        <Download aria-hidden="true" className="h-4 w-4" />
-                        {t('ownerPortal.documents.download')}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ) : null}
-          </li>
-        );
-      })}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

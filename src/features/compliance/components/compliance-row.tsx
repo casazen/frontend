@@ -50,7 +50,7 @@ export function ComplianceRow({ icon: Icon, media, title, to, sub, detail, light
       {media}
     </span>
   ) : Icon ? (
-    <span aria-hidden="true" className={cn('grid size-9 place-items-center rounded-xl', urgent ? 'bg-danger-soft text-danger-foreground' : 'bg-muted text-foreground/70')}>
+    <span aria-hidden="true" className={cn('grid size-9 place-items-center', urgent ? 'text-danger-foreground' : 'text-foreground/70')}>
       <Icon className="size-[18px]" />
     </span>
   ) : null;
@@ -59,7 +59,8 @@ export function ComplianceRow({ icon: Icon, media, title, to, sub, detail, light
     <li
       data-testid={testId}
       className={cn(
-        'grid min-w-0 gap-x-3 gap-y-1 p-3 sm:items-center sm:px-4',
+        'grid min-w-0 gap-x-2 gap-y-1 px-2 py-2.5 sm:items-center sm:px-4',
+        urgent && 'border-l-2 border-l-destructive',
         lead ? 'grid-cols-[2.25rem_minmax(0,1fr)] sm:grid-cols-[2.25rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4',
       )}
     >
@@ -91,7 +92,7 @@ export function ComplianceRow({ icon: Icon, media, title, to, sub, detail, light
       </div>
 
       {action ? (
-        <div className={cn('flex flex-wrap items-center gap-2 pt-1 sm:justify-end sm:pt-0', lead ? 'col-start-2 sm:col-start-3' : 'col-start-1 sm:col-start-2')}>{action}</div>
+        <div className={cn('flex flex-wrap items-center gap-2 pt-1 sm:justify-end sm:pt-0', lead ? 'col-span-2 sm:col-span-1 sm:col-start-3' : 'col-start-1 sm:col-start-2')}>{action}</div>
       ) : null}
     </li>
   );

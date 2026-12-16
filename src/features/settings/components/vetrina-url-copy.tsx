@@ -43,12 +43,25 @@ export function VetrinaUrlCopy({ url, status, variant = 'card' }: VetrinaUrlCopy
 
   if (variant === 'inline') {
     return (
-      <div className="w-full max-w-2xl space-y-1.5" data-testid="vetrina-url-copy">
+      <div className="w-full min-w-0 space-y-1.5 rounded-md border bg-card p-1.5" data-testid="vetrina-url-copy">
         <div className="flex gap-2">
-          <Input readOnly value={url} className="font-mono text-xs" data-testid="vetrina-public-url" />
-          <Button type="button" variant="outline" onClick={handleCopy} disabled={status === 'loading'} className="shrink-0" data-testid="vetrina-url-copy-button">
+          <span className="min-w-0 flex-1 self-center ps-2 text-sm wrap-anywhere select-all sm:hidden">{url}</span>
+          <Input
+            readOnly
+            value={url}
+            aria-label={t('directBooking.publicUrlTitle')}
+            className="hidden min-w-0 flex-1 border-transparent bg-transparent text-sm shadow-none sm:block"
+            data-testid="vetrina-public-url"
+          />
+          <Button
+            type="button"
+            onClick={handleCopy}
+            disabled={status === 'loading'}
+            className="min-h-11 shrink-0 self-center"
+            data-testid="vetrina-url-copy-button"
+          >
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            <span className="ml-2 hidden sm:inline">{t('directBooking.copyUrl')}</span>
+            <span>{t('directBooking.copyLink')}</span>
           </Button>
         </div>
         <SiteAddressNote status={status} />
@@ -65,7 +78,14 @@ export function VetrinaUrlCopy({ url, status, variant = 'card' }: VetrinaUrlCopy
         <p className="text-sm text-muted-foreground">{t('directBooking.publicUrlDescription')}</p>
         <div className="flex gap-2">
           <Input readOnly value={url} className="font-mono text-xs" data-testid="vetrina-public-url" />
-          <Button type="button" variant="outline" onClick={handleCopy} disabled={status === 'loading'} className="shrink-0" data-testid="vetrina-url-copy-button">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleCopy}
+            disabled={status === 'loading'}
+            className="shrink-0"
+            data-testid="vetrina-url-copy-button"
+          >
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             <span className="ml-2 hidden sm:inline">{t('directBooking.copyUrl')}</span>
           </Button>

@@ -45,10 +45,11 @@ I contratti non hanno una voce di menu: si aprono dalla scheda della casa, nella
 
 ### La Panoramica
 La pagina ti saluta per nome («Buongiorno, …») e riassume la giornata.
-- In alto, se puoi creare contratti, c'è il pulsante «Crea contratto». Se puoi modificare gli immobili c'è anche «Aggiungi immobile».
+- In alto, se puoi creare contratti, c'è il pulsante «Crea contratto». Dal menu puoi caricare i documenti scegliendo prima il contratto. Se puoi modificare gli immobili c'è anche «Aggiungi immobile».
 - **Se non hai ancora nessun contratto** vedi solo la guida «Inizia da qui», con due passi: «Aggiungi il tuo primo immobile» e «Crea il primo contratto di locazione». Sotto il titolo vedi quanti passi hai già fatto («1 di 2 passi completati»).
-- **Se hai almeno un contratto** vedi quattro blocchi:
+- **Se hai almeno un contratto** la panoramica si adatta al lavoro aperto.
   - **Adesso**: il passo che non può aspettare (per esempio un canone in ritardo, la registrazione di un contratto, la copia firmata da caricare). Se non c'è nulla vedi «Niente di urgente». Il pulsante «Apri il contratto» ti porta al punto giusto.
+  - **Canoni in ritardo** appare solo quando il mese ha arretrati. Apri il nome per trovare la rata nel contratto o, se puoi gestirla, scegli «Registra incasso» per controllare il saldo. «Tutti i ritardi» apre il registro filtrato.
   - **I tuoi contratti**: quattro contatori, «Attivi», «In preparazione», «In scadenza» e «Terminati». Il link «Apri gli immobili» porta all'elenco delle case.
   - **Canoni di [mese]**: «Incassati a [mese]» (con il confronto «su … attesi»), «In ritardo» e «Ancora da incassare». Il link «Vai ai canoni» apre la pagina dei canoni.
   - **Scadenze**: le date dei prossimi quattro mesi (registrazioni, fine contratto, disdette, canoni). Con «Vedi tutte» apri la pagina completa. Se non c'è nulla vedi «Nessuna scadenza nei prossimi 4 mesi».

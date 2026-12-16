@@ -72,8 +72,10 @@ function mandate(overrides: Partial<OwnerMandate> = {}): OwnerMandate {
   };
 }
 
-function renderPage({ onboarding = false }: { onboarding?: boolean } = {}) {
+function renderPage({ onboarding = false, fiscal = true }: { onboarding?: boolean; fiscal?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
+  client.setQueryDefaults(['me'], { gcTime: Infinity });
+  client.setQueryData(['me'], { workspaceSubscriptionActive: true, commercialEnabledAddons: fiscal ? ['fiscal'] : [] });
   const flags = { flags: { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding: onboarding }, isLoading: false };
   return render(
     createElement(
@@ -174,6 +176,24 @@ describe('the list of the owners draws each row from the list itself (E13/F02/US
 });
 
 describe('adding and finding owners', () => {
+  it('keeps the name visible without links to unavailable financial settings', async () => {
+    api.listOwners.mockResolvedValue([owner()]);
+    renderPage({ fiscal: false });
+    const row = await rowOf(SETTLED_ID);
+    expect(row).toHaveTextContent('Marta');
+    expect(within(row).queryByRole('link')).toBeNull();
+  });
+
+  it('filters unassigned owners and links directly to the agreement and invitation steps', async () => {
+    api.listOwners.mockResolvedValue([owner({ propertyCount: 1 }), owner({ id: UNSETTLED_ID, propertyCount: 0 })]);
+    renderPage({ onboarding: true });
+    fireEvent.click(await screen.findByRole('button', { name: text('financeFlow.unassigned', { count: 1 }) }));
+    const row = screen.getByTestId('owner-row');
+    expect(row).toHaveAttribute('data-owner', UNSETTLED_ID);
+    expect(row.querySelector('a[href$="?tab=mandate"]')).not.toBeNull();
+    expect(screen.getByText(text('financeFlow.invites'))).toHaveAttribute('href', OWNER_ONBOARDING_PATH + '#phase-portal');
+  });
+
   it('OwnersList_WithTheOwnerStepOfTheOnboarding_OffersToAddOwnersThere', async () => {
     api.listOwners.mockResolvedValue([owner()]);
     renderPage({ onboarding: true });

@@ -18,11 +18,13 @@ import { PropertyNameWithThumb } from '@/features/properties/components/property
 import { formatListTime, formatStayRange } from '../lib/thread-format';
 import { ChannelBadge } from './channel-badge';
 import { GuestAvatar } from './guest-avatar';
+import { DraftPanel } from './draft-panel';
 import { ReviewRow } from './review-row';
 
 interface ThreadRowProps {
   thread: MessageHubThread;
   selected: boolean;
+  inlineDraft: boolean;
   /** The query string the row keeps, so that the page of the conversation draws the same list. */
   search: string;
   now: Date;
@@ -32,7 +34,7 @@ interface ThreadRowProps {
   propertyPhotos?: ReadonlyMap<string, readonly string[]>;
 }
 
-function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, canWrite, propertyPhotos }: ThreadRowProps) {
+function ThreadRow({ thread, selected, inlineDraft, search, now, showNeedsReply, compact, canWrite, propertyPhotos }: ThreadRowProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const guest = thread.guestName?.trim() || t('messages.thread.sender.guest');
@@ -61,7 +63,7 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
         data-testid="message-thread-row"
         data-thread-key={thread.threadKey}
         className={cn(
-          'group relative grid min-h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl px-3 py-3.5 outline-none transition-colors hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+          'group relative grid min-h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-sm px-3 py-2.5 outline-none transition-colors hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
           !compact && 'xl:grid-cols-[auto_minmax(12rem,1.35fr)_minmax(12rem,1fr)_6rem_auto] xl:gap-x-4 xl:px-5',
           selected && 'bg-primary-soft before:absolute before:inset-y-4 before:left-0 before:w-1 before:rounded-full before:bg-primary',
         )}
@@ -102,6 +104,9 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
         </div>
         {!compact && <ChevronRight aria-hidden="true" className="col-start-5 row-start-1 hidden size-4 text-muted-foreground xl:block" />}
       </Link>
+      {inlineDraft && (
+          <DraftPanel threadKey={thread.threadKey} canAsk={false} inline />
+        )}
     </li>
   );
 }
@@ -114,6 +119,7 @@ interface ThreadListProps {
   state: InboxState;
   search: string;
   selectedKey?: string;
+  draftKey?: string;
   compact?: boolean;
   onChange: (changes: Partial<InboxState>) => void;
   noConversation?: ReactNode;
@@ -126,7 +132,7 @@ interface ThreadListProps {
  * (never an empty list for an error), the page empty because nothing waits for an answer, or because the search finds nothing, each in
  * simple words with the one thing to do about it. Pagination at the bottom when there is more than a page.
  */
-export function ThreadList({ page, loading, error, onRetry, state, search, selectedKey, compact = false, onChange, noConversation, canWrite = false, propertyPhotos }: ThreadListProps) {
+export function ThreadList({ draftKey, page, loading, error, onRetry, state, search, selectedKey, compact = false, onChange, noConversation, canWrite = false, propertyPhotos }: ThreadListProps) {
   const { t } = useTranslation();
   const nowMs = useNow();
   const now = useMemo(() => new Date(nowMs), [nowMs]);
@@ -134,7 +140,10 @@ export function ThreadList({ page, loading, error, onRetry, state, search, selec
   if (loading) return <SkeletonList items={compact ? 4 : 5} label={t('messages.inbox.loading')} />;
   if (error && !page) return <ErrorState testId="messages-error" title={t('messages.loadError')} error={error} onRetry={onRetry} />;
 
-  const items = page?.items ?? [];
+  const rows = page?.items ?? [];
+  const items = !compact && state.view === 'all'
+    ? [...rows].sort((a, b) => Number(b.needsReply) - Number(a.needsReply))
+    : rows;
   if (items.length === 0) {
     const className = compact ? 'py-8' : undefined;
     if (state.bookingId && noConversation) return <>{noConversation}</>;
@@ -191,6 +200,7 @@ export function ThreadList({ page, loading, error, onRetry, state, search, selec
           ) : (
             <ThreadRow
               key={thread.threadKey}
+              inlineDraft={draftKey === thread.threadKey}
               thread={thread}
               selected={thread.threadKey === selectedKey}
               search={search}

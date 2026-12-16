@@ -236,7 +236,7 @@ La bozza scartata non consuma nessun numero. **Scartare non esclude il soggiorno
 
 ### Correggere una fattura scartata dallo SDI
 **Ti serve:** il permesso di modificare i documenti; la fattura «Scartata dallo SDI».
-1. Apri la fattura «Scartata dallo SDI» (dal «Da fare» o dall'elenco) e premi «Correggi».
+1. In **Documenti fiscali** vedi il numero degli scarti nella pagina corrente. Premi «Controlla» per aprire il primo, oppure apri la fattura da verificare. Leggi il codice e il motivo dello scarto nella sezione di invio, poi premi «Correggi» se disponibile. Anche una fattura già pagata può essere scartata dallo SDI.
 2. Passo «Che cosa facciamo»: leggi la spiegazione e premi «Inizia la correzione». Una fattura scartata non è mai arrivata a chi la riceve, quindi non serve una nota di credito: viene sostituita.
 3. Passo «Controlla i dati»: controlla il codice fiscale o la partita IVA di chi riceve la fattura, spesso lo scarto dipende da lì.
 4. Passo «Emetti di nuovo la fattura»: la fattura corretta prende il posto di quella scartata **con lo stesso numero**.

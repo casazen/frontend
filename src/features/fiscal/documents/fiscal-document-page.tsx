@@ -180,12 +180,6 @@ function DocumentPageBody({ documentId, intent, from }: DocumentPageBodyProps) {
                 />
               </InfoCard>
 
-              <InfoCard icon={ListChecks} title={t('fiscalDocuments.page.content')} data-testid="fiscal-document-content">
-                <LinesBlock detail={detail} language={language} />
-                <VatBlock detail={detail} language={language} />
-                <TotalsBlock detail={detail} language={language} />
-              </InfoCard>
-
               {detail.status === 'Draft' && detail.replacesDocumentId && canCorrect ? (
                 <div className="rounded-xl border border-border bg-card p-4">
                   <Block title={t('fiscalDocuments.correction.replacement.title')} testId="fiscal-document-replacement">
@@ -200,6 +194,12 @@ function DocumentPageBody({ documentId, intent, from }: DocumentPageBodyProps) {
               <div className="rounded-xl border border-border bg-card p-4 empty:hidden">
                 <DocumentSdiPanel document={detail} flags={flags} canWrite={canWrite} onCorrect={() => setCorrecting('rejected')} />
               </div>
+
+              <InfoCard icon={ListChecks} title={t('fiscalDocuments.page.content')} data-testid="fiscal-document-content">
+                <LinesBlock detail={detail} language={language} />
+                <VatBlock detail={detail} language={language} />
+                <TotalsBlock detail={detail} language={language} />
+              </InfoCard>
             </div>
 
             <aside className="min-w-0 space-y-4">
