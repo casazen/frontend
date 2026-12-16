@@ -61,7 +61,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const [searchParams, setSearchParams] = useSearchParams();
   const { flags } = useFeatureFlags();
   const taxOffered = isFeatureEnabled(flags, 'touristTaxOnlinePayment');
-  const aiReviewOffered = isFeatureEnabled(flags, 'checkInAiDocumentReview');
+  const aiReviewOffered = context?.aiDocumentReviewAvailable === true && isFeatureEnabled(flags, 'checkInAiDocumentReview');
   const [aiReviewConsent, setAiReviewConsent] = useState(false);
   const taxRead = useGuestTouristTax(token, taxOffered && Boolean(context));
   const taxAvailability = guestTaxAvailability({
