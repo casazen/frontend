@@ -92,6 +92,10 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
     await step('Host onboards, creates the property and completes the activation wizard (publication)', async () => {
       await loginAs(host, stack, emails.host);
       await completeHostOnboarding(host);
+      hostApi = oracleFor(request, stack, await accessToken(host));
+      ids.propertyId = await createProperty(host, propertySlug);
+      await activateProperty(host, ids.propertyId);
+      // The onboarding guard keeps a new host in the property wizard until the first property exists.
       // This journey deliberately verifies manual registration via the booking menu.
       await host.goto('/app/short-rent/bookings/flow');
       const arrivalMode = host.getByTestId('booking-flow-switch-arrival');
@@ -102,9 +106,6 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
         await host.getByTestId('booking-flow-save').click();
         expect((await saved).ok()).toBe(true);
       }
-      hostApi = oracleFor(request, stack, await accessToken(host));
-      ids.propertyId = await createProperty(host, propertySlug);
-      await activateProperty(host, ids.propertyId);
       await host.goto('/app/short-rent/settings/organization');
       await expect(host.locator('#org-slug')).not.toHaveValue('', { timeout: 20_000 });
       ids.orgSlug = await host.locator('#org-slug').inputValue();
