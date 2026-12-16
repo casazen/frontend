@@ -46,7 +46,7 @@ function renderWithRealApi(page: React.ReactNode, contexts: ContextBootstrapDto[
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, checkInIdentityVerification: true }, isLoading: false }}>
+      <FeatureFlagsContext.Provider value={{ aiAccess: true, flags: { ...DEFAULT_FEATURE_FLAGS, checkInIdentityVerification: true }, isLoading: false }}>
         <WorkspaceContext.Provider
           value={{
             contexts,
