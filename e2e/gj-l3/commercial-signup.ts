@@ -55,7 +55,7 @@ export async function completeCommercialSignup(
       else await extra.check();
     }
     await page.getByRole('button', { name: 'Vai al riepilogo' }).click();
-    await page.getByRole('button', { name: 'Continua al pagamento' }).click();
+    await page.getByRole('button', { name: 'Rivedi i documenti', exact: true }).click();
     await acceptConsents(page);
     await page.getByTestId('onboarding-consents-continue').click();
   }

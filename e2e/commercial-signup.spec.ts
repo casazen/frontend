@@ -60,7 +60,7 @@ test('checkout request carries the chosen modules independently of the room esti
   await page.getByRole('spinbutton').fill('3');
   await expect(page.getByText('Sincronizzazione automatica con i portali OTA', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Vai al riepilogo' }).click();
-  await page.getByRole('button', { name: 'Continua all’attivazione' }).click();
+  await page.getByRole('button', { name: 'Rivedi i documenti', exact: true }).click();
   await completeOnboardingConsents(page);
   const country = page.locator('#signup-billing-country');
   await expect(country).toHaveAttribute('required', '');
@@ -104,12 +104,12 @@ test('pause and resume agency setup on a phone without accepting legal documents
   await expect(page.getByText('Agenzia Campione', { exact: true })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: /^AI Agents$/ })).toBeVisible();
   await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 320);
-  await page.getByRole('button', { name: 'Continua all’attivazione' }).click();
+  await page.getByRole('button', { name: 'Rivedi i documenti', exact: true }).click();
   const consents = page.getByTestId('onboarding-consents-step');
   await consents.getByRole('checkbox').first().check();
   await expect(consents.getByRole('status')).toContainText('1 su 4');
   await page.reload();
-  await page.getByRole('button', { name: 'Continua all’attivazione' }).click();
+  await page.getByRole('button', { name: 'Rivedi i documenti', exact: true }).click();
   await expect(consents.getByRole('checkbox').first()).not.toBeChecked();
   await expect(consents.getByRole('status')).toContainText('0 su 4');
   expect(writes).toBe(0);

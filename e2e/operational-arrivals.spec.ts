@@ -66,7 +66,7 @@ test('Chiedi a CasaZen apre la fonte e restituisce il focus al controllo sulla h
   await page.keyboard.press('Escape');
   await expect(ask).toBeFocused();
   await expect(page).toHaveURL(/today=arrivals/);
-  await page.getByRole('button', { name: 'Trova i check-in incompleti' }).click();
+  await page.getByRole('button', { name: 'Chiedi quali check-in mancano oggi' }).click();
   await source.click();
   await expect(page.getByRole('heading', { name: guestName, exact: true })).toBeVisible();
   await expect(page.getByTestId('checkin-session-badge')).toBeVisible();
