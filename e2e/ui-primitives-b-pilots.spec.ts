@@ -70,9 +70,11 @@ test.describe('DataView in the list of guests (pilot)', () => {
     const names = table.getByRole('rowheader');
     await expect(names).toHaveCount(GUESTS.length);
     for (const [index, guest] of GUESTS.entries()) {
-      await expect(names.nth(index)).toHaveAccessibleName(`${guest.firstName} ${guest.lastName}`);
+      const name = `${guest.firstName} ${guest.lastName}`;
+      await expect(names.nth(index)).toHaveAccessibleName(name);
+      await expect(names.nth(index).getByRole('link', { name, exact: true })).toHaveAttribute('href', `/app/short-rent/guests/${guest.id}`);
     }
-    await expect(table.getByRole('link', { name: 'Dettagli' }).first()).toHaveAttribute('href', '/app/short-rent/guests/g1');
+    await expect(table.getByRole('link', { name: 'Dettagli' })).toHaveCount(0);
     await expect(page.getByRole('list', { name: 'Ospiti' })).toBeHidden();
     await expectNothingSticksOut(page, '1280 px, guests', 'main');
   });

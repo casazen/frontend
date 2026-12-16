@@ -71,7 +71,7 @@ test.describe('AC12: Vetrina master-detail layout (#341)', () => {
     await page.goto(demoUrl('/app/short-rent/vetrina', 'short-stay'));
 
     await expect(page.getByTestId('vetrina-property-list')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText('Trastevere Suite')).toBeVisible();
+    await expect(page.getByTestId('vetrina-property-list').getByTestId('vetrina-property-row').filter({ hasText: 'Trastevere Suite' })).toBeVisible();
   });
 
   test('selecting a property shows the preview iframe for that property', async ({ page }) => {

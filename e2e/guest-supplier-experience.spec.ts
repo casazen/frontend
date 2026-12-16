@@ -85,8 +85,13 @@ test('a guest and supplier agree a quote and complete an experience in separate 
       return route.fulfill({ json: orders[0] });
     });
 
+    const initialOrders = supplier.waitForResponse('**/api/supplier/guest-orders');
     await supplier.goto(demoUrl('/app/supplier/inbox', 'supplier'));
-    await expect(supplier.getByText('Nessun ordine.', { exact: true })).toBeVisible();
+    const initialResponse = await initialOrders;
+    expect(initialResponse.ok()).toBe(true);
+    expect(await initialResponse.json()).toEqual({ offers: [], orders: [] });
+    await expect(supplier.getByTestId('supplier-inbox-page')).toBeVisible();
+    await expect(supplier.getByRole('heading', { name: /Servizi e ordini ospiti/ })).toHaveCount(0);
     await guest.goto('/s/' + token + '?lang=en');
     await guest.getByRole('navigation', { name: 'Stay' }).getByRole('link', { name: 'Services' }).click();
     const details = guest.locator('details').filter({ hasText: offer.serviceName });
@@ -118,6 +123,10 @@ test('a guest and supplier agree a quote and complete an experience in separate 
     await expect(supplierOrder.getByRole('button', { name: 'Completa servizio' })).toBeDisabled();
     await supplierOrder.getByLabel('Resoconto del servizio').fill('Giro in barca completato');
     await supplierOrder.getByRole('button', { name: 'Completa servizio' }).click();
+    const archive = supplier.getByText('Altri ordini (1)', { exact: true });
+    await expect(archive).toBeVisible();
+    await expect(supplierOrder).toBeHidden();
+    await archive.click();
     await expect(supplierOrder).toContainText('Servizio completato');
     await expect(guestOrder).toContainText('Service completed', refresh);
     await guest.reload();
