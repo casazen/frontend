@@ -518,6 +518,7 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
   });
 
   it('CheckInPage_AiReviewOffered_ChoosingTheAutomaticValidationSendsThePhotoWithTheConsent', async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, aiDocumentReviewAvailable: true });
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');
 
@@ -529,6 +530,7 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
   });
 
   it('CheckInPage_AiReviewOffered_WithoutTheChoiceOfTheAiThePhotoGoesWithoutTheConsent', async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, aiDocumentReviewAvailable: true });
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');
 
@@ -536,6 +538,15 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     fireEvent.click(screen.getByTestId('checkin-document-pick-local'));
     await chooseDocument();
 
+    expect(publicCheckinApi.readDocument).toHaveBeenCalledWith(TOKEN, expect.any(File), { aiReviewConsent: false });
+  });
+
+  it.each([false, undefined])('keeps local reading when the booking does not allow AI (%s)', async (allowed) => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, aiDocumentReviewAvailable: allowed });
+    renderPage({ checkInAiDocumentReview: true });
+    await screen.findByTestId('checkin-document-step');
+    expect(screen.queryByTestId('checkin-ai-consent')).not.toBeInTheDocument();
+    await chooseDocument();
     expect(publicCheckinApi.readDocument).toHaveBeenCalledWith(TOKEN, expect.any(File), { aiReviewConsent: false });
   });
 
@@ -630,6 +641,7 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
 
   it('CheckInPage_AiFilledSomeFields_TellsTheGuestToCheckThem', async () => {
     vi.mocked(publicCheckinApi.readDocument).mockResolvedValue({ ...zonedAnswer(), aiFilled: ['dateOfBirth'] });
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, aiDocumentReviewAvailable: true });
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');
     fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));

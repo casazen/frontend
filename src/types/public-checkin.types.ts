@@ -68,6 +68,7 @@ export interface PublicCheckInGuestPrefill {
 }
 
 export interface PublicCheckInContextDto {
+  aiDocumentReviewAvailable?: boolean;
   houseRules?: string | null;
   houseRulesVersion?: string | null;
   completed: boolean;

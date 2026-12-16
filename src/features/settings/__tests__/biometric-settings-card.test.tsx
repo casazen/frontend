@@ -82,12 +82,12 @@ function workspaceOf(contexts: ContextBootstrapDto[]): WorkspaceContextValue {
   return { contexts, activeContext: 'short-rent', isReady: true, setActiveContext: vi.fn(), hasPermission: () => true, getDefaultRoute: () => '/app/short-rent' };
 }
 
-function renderCard({ flag = true, selfHosted = false, contexts = [contextOf('short-rent')] }: { flag?: boolean; selfHosted?: boolean; contexts?: ContextBootstrapDto[] } = {}) {
+function renderCard({ aiAccess = true, flag = true, selfHosted = false, contexts = [contextOf('short-rent')] }: { aiAccess?: boolean; flag?: boolean; selfHosted?: boolean; contexts?: ContextBootstrapDto[] } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const wrap = (children: ReactNode) => (
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
-        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, checkInIdentityVerification: flag, checkInIdentitySelfHosted: selfHosted }, isLoading: false }}>
+        <FeatureFlagsContext.Provider value={{ aiAccess, flags: { ...DEFAULT_FEATURE_FLAGS, checkInIdentityVerification: flag, checkInIdentitySelfHosted: selfHosted }, isLoading: false }}>
           <WorkspaceContext.Provider value={workspaceOf(contexts)}>{children}</WorkspaceContext.Provider>
         </FeatureFlagsContext.Provider>
       </QueryClientProvider>
@@ -115,6 +115,13 @@ afterEach(() => {
 });
 
 describe('the card «Verifica dell\'identità» of the organization settings (E22/F02/US01/T02)', () => {
+  it('does not load automatic verification settings without AI access', () => {
+    renderCard({ aiAccess: false, selfHosted: true });
+    expect(screen.queryByTestId('biometric-settings-card')).not.toBeInTheDocument();
+    expect(biometricSettingsApi.get).not.toHaveBeenCalled();
+    expect(biometricSettingsApi.getSegments).not.toHaveBeenCalled();
+  });
+
   it('BiometricSettingsCard_FlagOff_ShowsNothingAndAsksNothing', () => {
     renderCard({ flag: false });
 

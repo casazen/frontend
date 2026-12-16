@@ -185,7 +185,7 @@ Il consenso al marketing lo può dare solo l'ospite, dal check-in online. Tu puo
 Lo «Storico di informativa e consensi» mostra tutto quello che è successo, con la fonte (ospite, tu, regola di conservazione).
 
 ### Attivare la verifica automatica dell'identità
-Per configurare il servizio serve il ruolo di amministratore. Tutti i piani per affitti brevi includono l’identificazione degli ospiti e la lettura NFC senza costi per verifica. Il servizio deve essere attivo e l’ospite deve dare il consenso. Per leggere il chip tramite NFC occorrono un dispositivo e un documento compatibili.
+Senza il modulo AI, CasaZen legge il documento con OCR. L’ospite conferma o completa i dati e un operatore verifica l’identità. Per configurare il confronto automatico servono il modulo AI e il ruolo di amministratore. Tutti i piani per affitti brevi includono l’identificazione degli ospiti e la lettura NFC senza costi per verifica. Il servizio deve essere attivo e l’ospite deve dare il consenso. Per leggere il chip tramite NFC occorrono un dispositivo e un documento compatibili.
 
 1. Vai in **Impostazioni › AI** e accendi **«Confronto del volto con il documento»**. Se resta spento, a verificare è sempre una persona.
 2. Nella sezione **«Segmenti della verifica»** premi **«Aggiungi un segmento»**. Scegli la **Struttura** (o «Tutte le strutture»), il **Tipo di documento** e il **Browser dell'ospite**, poi premi **«Aggiungi il segmento»**. Un segmento nuovo parte sempre in **Osservazione**.
