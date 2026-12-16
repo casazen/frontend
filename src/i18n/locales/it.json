@@ -3293,6 +3293,7 @@
           "checkInSoftOptIn": "Al check-in chi ha prenotato può opporsi alle email promozionali e gli altri ospiti possono dare il consenso. Gli indirizzi idonei non richiedono un’ulteriore conferma via email.",
           "staffConsole": "Abilita gli strumenti riservati ai super amministratori, tra cui la gestione della fatturazione di CasaZen e le istruzioni IA per gli avvisi dei servizi.",
           "base31Checkout": "Abilita gli acquisti con il listino Base per i piani, i moduli e le ricariche configurati su Stripe.",
+          "bookingFlowAgreedTimes": "Applica gli orari concordati di arrivo anticipato e partenza posticipata al soggiorno e al portale ospiti.",
           "aiTokenCredit": "Applica il credito IA mensile del workspace e le ricariche acquistate agli agenti e all’assistente per i messaggi.",
           "guestGuideMedia": "Permette di arricchire la guida della casa con contenuti multimediali consultabili dagli ospiti.",
           "octorateBillingSync": "Precompila i dati di fatturazione delle prenotazioni importate e restituisce gli aggiornamenti a Octorate quando emette la fattura.",

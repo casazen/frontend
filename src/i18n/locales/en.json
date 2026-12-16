@@ -3293,6 +3293,7 @@
           "checkInSoftOptIn": "At check-in, the person who booked can opt out of marketing emails and other guests can opt in. Eligible addresses need no further email confirmation.",
           "staffConsole": "Enables tools for platform administrators, including CasaZen billing and AI guidance for service alerts.",
           "base31Checkout": "Enables checkout at Base prices for plans, add-ons and top-ups configured in Stripe.",
+          "bookingFlowAgreedTimes": "Applies agreed early check-in and late check-out times to the stay and guest portal.",
           "aiTokenCredit": "Applies the workspace’s monthly AI allowance and top-ups to agents and the messaging assistant.",
           "guestGuideMedia": "Lets hosts add media to the house guide for guests to view.",
           "octorateBillingSync": "Prefills billing details for imported bookings and sends updates back to Octorate when it issues the invoice.",

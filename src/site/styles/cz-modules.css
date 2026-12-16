@@ -250,7 +250,7 @@ html:has(.cz-module-dialog[open]) { overflow: hidden; }
     transition: transform 320ms ease-out;
   }
   .cz-module-core {
-    animation: cz-core-drift 3.6s ease-in-out infinite;
+    animation: cz-core-drift 3.6s ease-in-out 2;
     transition: scale 220ms ease-out;
   }
   .cz-module-core:is(:hover, :focus-visible) { scale: 1.045; animation-play-state: paused; }
