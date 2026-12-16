@@ -22,6 +22,7 @@ import { CustomerPlatformInvoices } from '@/features/platform-fiscal/platform-fi
 import { BillingDataSection } from './billing-data-section';
 import { AddonUsageSection } from './addon-usage-section';
 import { CheckoutReturnNote } from './checkout-return-note';
+import { PlanCompare } from './plan-compare';
 import { CurrentOffer } from './current-offer';
 import { BasePlan } from './base-plan';
 import { PlanFocus } from './plan-focus';
@@ -45,6 +46,7 @@ function AccountBillingBody() {
 
   const subscription = subscriptionQuery.data;
   const base31 = subscription?.commercialCatalog === 4;
+  const previousInvitation = commercialProfile?.previousOfferEligible === true && subscription?.status === 'none' && !signup;
   const reactivate = !!signup && (subscription?.status === 'none' || subscription?.status === 'canceled');
   const entitlement = entitlementQuery.data;
   const usage = readPlanUsage(entitlement);
@@ -138,7 +140,10 @@ function AccountBillingBody() {
           </div>
 
           <div className="min-w-0 border-b border-border">
-            {!base31 && !reactivate && <CurrentOffer detailsRef={compareRef} />}
+            {!base31 && !reactivate && (previousInvitation ? (
+              <PlanCompare detailsRef={compareRef} plansQuery={plansQuery} subscription={subscription}
+                tier={tier} usage={usage} portal={portal} onAlreadySubscribed={() => void subscriptionQuery.refetch()} />
+            ) : <CurrentOffer detailsRef={compareRef} />)}
             {commercialProfile?.workspaceSubscriptionActive && <HostFiscalDelegation />}
             <BillingDataSection subscription={subscription} reveal={new URLSearchParams(search).get('section') === 'billing'} />
             <SubscriptionStates status={subscription.status} />

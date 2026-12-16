@@ -120,6 +120,7 @@ export async function installDemoUserMeMock(page: Page): Promise<void> {
 }
 
 interface MockOrgOptions {
+  previousOfferEligible?: boolean;
   name?: string;
   slug?: string;
   planTier?: PlanTier;
@@ -156,6 +157,7 @@ export async function mockCurrentUserWithOrg(page: Page, options: MockOrgOptions
         updatedAt: '2026-01-01T00:00:00Z',
         onboardingCompletedAt: '2026-01-01T00:00:00Z',
         ...hostSubscription,
+        previousOfferEligible: options.previousOfferEligible ?? false,
         orgId: org.id,
         org,
       }),
