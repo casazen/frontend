@@ -38,7 +38,7 @@ function formValues(profile: SupplierFiscalProfile): Values {
   };
 }
 
-function InvoicingForm({ profile }: { profile: SupplierFiscalProfile }) {
+function InvoicingForm({ profile, active }: { active: boolean; profile: SupplierFiscalProfile }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const [problem, setProblem] = useState<string | null>(null);
@@ -116,7 +116,7 @@ function InvoicingForm({ profile }: { profile: SupplierFiscalProfile }) {
         </FormProvider>
       </PlainSection>
       {/** A changed VAT number identifies a new issuer and requires fresh, unchecked consent. */}
-      <FiscalDelegationPanel key={profile.vatNumber} supplier profileReady={ready} />
+      {active && <FiscalDelegationPanel key={profile.vatNumber} supplier profileReady={ready} />}
     </div>
   );
 }
@@ -139,7 +139,7 @@ export function SupplierInvoicingPanel() {
       ) : delegation.isFetchedAfterMount && <SupplierXmlArchive />}
       {profile.isPending ? <SkeletonLine lines={5} label={t('eInvoice.profile')} />
         : profile.isError || !profile.data ? <ErrorState title={t('eInvoice.loadError')} error={profile.error} onRetry={() => void profile.refetch()} />
-        : <InvoicingForm profile={profile.data} />}
+        : <InvoicingForm active={active} profile={profile.data} />}
     </div>
   );
 }

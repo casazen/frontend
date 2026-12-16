@@ -4,6 +4,12 @@ import { commercialPartAllowed, commercialRouteAllowed } from '../commercial-acc
 const base = { workspaceSubscriptionActive: true, commercialEnabledAddons: [] };
 
 describe('workspace subscription access', () => {
+  it.each(['settings/ai', 'settings/assistant', 'automations'])('hides %s unless AI is active', route => {
+    const path = '/app/short-rent/' + route + '?view=library';
+    expect(commercialRouteAllowed(base, path)).toBe(false);
+    expect(commercialRouteAllowed({ ...base, commercialEnabledAddons: ['ai'] }, path)).toBe(true);
+  });
+
   it('limits direct publishing to the social page and Meta callback and keeps CRM plans working', () => {
     const profile = { ...base, commercialEnabledAddons: ['social'] };
     for (const path of ['/app/short-rent/crm/social', '/app/short-rent/crm/social/meta-callback?state=test']) {

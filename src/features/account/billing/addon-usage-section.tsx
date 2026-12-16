@@ -1,3 +1,4 @@
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useTranslation } from 'react-i18next';
 import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
@@ -133,17 +134,22 @@ function SdiQuotas({ quotas, returnPath }: { quotas: SdiQuotaUsage[]; returnPath
 
 export function AddonUsageSection({ returnPath }: { returnPath?: string }) {
   const { t } = useTranslation();
-  const usage = useAddonUsage();
+  const { aiAccess, sdiAccess } = useFeatureFlags();
+  const usage = useAddonUsage(aiAccess !== false || sdiAccess !== false);
+  if (aiAccess === false && sdiAccess === false) return null;
   if (usage.isError) return <PlainSection title={t('addonUsage.title')}><p role="alert" className="text-sm text-destructive">{t('addonUsage.error')}</p></PlainSection>;
-  if (!usage.data || (!usage.data.ai && !usage.data.sdi && usage.data.sdiQuotas == null)) return null;
+  const ai = aiAccess !== false && usage.data?.ai;
+  const sdi = sdiAccess !== false && usage.data?.sdi;
+  const quotas = sdiAccess === false ? null : usage.data?.sdiQuotas;
+  if (!ai && !sdi && quotas == null) return null;
   return (
     <PlainSection title={t('addonUsage.title')} data-testid="addon-usage">
       <div className="space-y-6">
         <p className="text-sm text-muted-foreground">{t('addonUsage.description')}</p>
-        {usage.data.ai && <AiCredit credit={usage.data.ai} returnPath={returnPath} />}
-        {usage.data.sdiQuotas != null
-          ? <SdiQuotas quotas={usage.data.sdiQuotas} returnPath={returnPath} />
-          : usage.data.sdi && <SdiSends sends={usage.data.sdi} />}
+        {ai && <AiCredit credit={ai} returnPath={returnPath} />}
+        {quotas != null
+          ? <SdiQuotas quotas={quotas} returnPath={returnPath} />
+          : sdi && <SdiSends sends={sdi} />}
       </div>
     </PlainSection>
   );

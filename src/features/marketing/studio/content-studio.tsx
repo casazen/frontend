@@ -107,7 +107,7 @@ interface ContentStudioProps {
 export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, className, fill = false }: ContentStudioProps) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
-  const { flags } = useFeatureFlags();
+  const { flags, aiAccess } = useFeatureFlags();
   const direct = useDirectPublishingOnly();
   const assets = useQuery({ queryKey: assetQueryKey, queryFn: marketingStudioApi.assets });
   const listed = assets.data?.find((item) => item.id === assetId);
@@ -255,7 +255,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
 
   const sections = [
     { value: 'edit' as const, label: t('marketingHub.studio.sections.edit'), icon: PenLine, testId: 'studio-section-edit' },
-    ...(direct ? [] : [{ value: 'ai' as const, label: t('marketingHub.studio.sections.ai'), icon: Sparkles, testId: 'studio-section-ai' }]),
+    ...(direct || aiAccess === false ? [] : [{ value: 'ai' as const, label: t('marketingHub.studio.sections.ai'), icon: Sparkles, testId: 'studio-section-ai' }]),
     { value: 'history' as const, label: t('marketingHub.studio.sections.history'), icon: History, testId: 'studio-section-history' },
     ...(social && flags.marketingSocialPublishing
       ? [{ value: 'publish' as const, label: t('marketingHub.studio.sections.publish'), icon: Send, testId: 'studio-section-publish' }]
@@ -414,7 +414,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
           </div>
         ) : null}
 
-        {section === 'ai' ? (
+        {aiAccess !== false && section === 'ai' ? (
           <div className="space-y-4" data-testid="studio-ai">
             <p className="flex items-start gap-2 rounded-xl bg-primary-soft/70 p-3 text-sm">
               <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary-text" />

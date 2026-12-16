@@ -1,3 +1,4 @@
+import { BaseRate } from './current-offer';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -54,6 +55,7 @@ export function BasePlan({ subscription, editable, onReactivate }: {
   const total = baseCost(plan, current);
   return (
     <PlainSection title={t(`site.pricing.${plan}`)}>
+      <BaseRate agency={agency} />
       {onReactivate ? <Button onClick={onReactivate}>{t('commercial.resumePayment')}</Button> : <>
         {total != null && <p className="font-medium">{t('commercial.currentBase', { count: current, price: euro(total) })}</p>}
         {editable && <div className="mt-4 space-y-3">

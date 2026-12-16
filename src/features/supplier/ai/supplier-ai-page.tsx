@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supplierAiApi, type DraftTask, type SupplierAiUsage } from '@/api/supplier-ai.api';
 import { PAGE_COLUMNS } from '@/components/layout/page-columns';
@@ -19,17 +19,12 @@ const tasks: DraftTask[] = ['site', 'service', 'translate', 'reply', 'quote'];
 export function SupplierAiPage() {
   const { t } = useTranslation();
   const plan = useSupplierPlan();
+  if (plan.isPending) return null;
+  if (!plan.isSuccess || !plan.data.ai) return <Navigate to="/app/supplier/settings" replace />;
   return (
     <div className="space-y-6">
       <ServicePageHeader title={t('nav.supplierAi')} icon={Sparkles} description={t('supplierAi.intro')} />
-      {plan.isPending ? <p role="status">{t('supplierAi.loading')}</p> : plan.isError ? (
-        <p role="alert">{t('supplierAi.unavailable')}</p>
-      ) : plan.data?.ai ? <SupplierAiWorkspace /> : (
-        <section className={panel}>
-          <p>{t('supplierAi.buy')}</p>
-          <Button asChild><Link to="/app/supplier/settings?tab=piano">{t('supplierAi.plan')}</Link></Button>
-        </section>
-      )}
+      <SupplierAiWorkspace />
     </div>
   );
 }

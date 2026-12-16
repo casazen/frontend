@@ -46,12 +46,12 @@ const HOST = ['booking.read', 'booking.write'];
 const DRAFTER = [...HOST, 'property.read', 'property.write', 'guestportal.manage', 'org.billing.admin'];
 const ASK_FLAGS: FeatureFlags = { ...DEFAULT_FEATURE_FLAGS, guestPortal: true, askActions: true };
 
-function view(path = '/app/short-rent', org = 'A', permissions = HOST, flags = DEFAULT_FEATURE_FLAGS) {
+function view(path = '/app/short-rent', org = 'A', permissions = HOST, flags = DEFAULT_FEATURE_FLAGS, aiAccess = true) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(['me'], buildDemoProfile('short-stay'));
   const tree = (orgId: string, allowed: string[]) => (
     <QueryClientProvider client={client}>
-      <FeatureFlagsContext.Provider value={{ flags, isLoading: false }}>
+      <FeatureFlagsContext.Provider value={{ flags, aiAccess, isLoading: false }}>
       <MemoryRouter initialEntries={[path]}>
         <WorkspaceContext.Provider
           value={{
@@ -95,6 +95,12 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('read arrivals in context', () => {
+  it('hides all entry points when AI is disabled even if draft actions are available', () => {
+    view('/app/short-rent', 'A', DRAFTER, ASK_FLAGS, false);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(dashboardApi.getToday).not.toHaveBeenCalled();
+  });
+
   it('recognizes the supported questions in both languages and requests clarification for other dates or properties', () => {
     expect(asksForIncompleteArrivals('Quali arrivi di oggi hanno il check-in incompleto?')).toBe(true);
     expect(asksForIncompleteArrivals('Which arrivals today have incomplete check-in?')).toBe(true);

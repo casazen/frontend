@@ -89,3 +89,11 @@ La documentazione di progetto sta nella cartella **`docs/` del workspace CasaZen
 8. Se una regola di questa sezione confligge con quanto trovi nel repository, **segnalalo** (nella PR o nel report) invece di scegliere in silenzio.
 
 Senza accesso al workspace (per esempio in una sandbox cloud) non inventare né ricreare documenti qui: scrivi nella PR cosa andrebbe aggiornato in `docs/`.
+
+## CasaZen — Listino ufficiale
+
+Prima di rispondere o intervenire su prezzi, piani, moduli inclusi, extra, checkout o fatturazione, verifica su GitHub il [listino ufficiale di CasaZen](https://github.com/casazen/backend/blob/develop/docs/listino-prezzi.md) nella versione corrente di `casazen/backend` su `develop`. Cita versione e sezione pertinente. Se il checkout locale è precedente, segnala la divergenza e usa il documento aggiornato. Il vecchio `docs/business-plan/LISTINO.md` è storico.
+
+- Distingui Host, Agency e fornitori secondo le sezioni del listino vigente. Verifica piano, unità di addebito, periodicità e IVA. Distingui l’inclusione nel piano dall’attivazione tecnica.
+- Confronta schermate, codice, configurazioni e Stripe con il listino. Segnala le discrepanze senza dedurre da queste fonti nuovi prezzi o condizioni.
+- Se il documento manca nel checkout, cercalo nel repository backend. Se resta inaccessibile o una voce è assente o ambigua, dichiaralo e lascia la tariffa da confermare.

@@ -98,6 +98,8 @@ Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito.
 | AI operativa | 9 € per organizzazione con 2 milioni di token | 3 € per 1 milione di token |
 | Fatturazione elettronica tramite SdI | 16,90 € per partita IVA con 50 documenti | 12,90 € per altri 50 documenti |
 
+AI e invio SDI si attivano separatamente. Senza AI non vedi «Chiedi a CasaZen», le routine o i suggerimenti automatici. Senza SDI puoi preparare i documenti ed esportare l’XML. I comandi di invio, delega e gestione delle quote compaiono solo dopo l’attivazione. Puoi sempre consultare le fatture di abbonamento ricevute da CasaZen.
+
 Con Host Base e Agency Base, per attivare l’AI apri **Amministrazione › Fatturazione e piano › Stato dei moduli** e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SdI per emittente, acquista il piano e poi attiva in **Impostazioni** ogni partita IVA idonea. Tre abbonamenti SdI costano complessivamente 50,70 € al mese, IVA esclusa.
 
 Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo servizio di fatturazione ed esportare l’XML. Gli invii tramite CasaZen richiedono il modulo attivo, la delega e il collegamento dell’emittente. Per inviare oltre la quota mensile occorre una ricarica. Gli esiti delle pratiche prese in carico restano consultabili. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
@@ -117,9 +119,10 @@ Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo 
 - **Accesso aperto.** Se vedi questo avviso, per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo. I pagamenti non cambiano: un abbonamento già attivo continua a essere addebitato, un piano scelto ora si paga da subito e i moduli a pagamento restano quelli che hai acquistato. Quando l'accesso aperto finirà valgono i limiti del piano che paghi; CasaZen ti avvisa prima. Se i prezzi dei piani sono ancora in definizione, l'avviso lo dice: per ora i piani non si possono acquistare.
 
 ### Fatturazione dell'abbonamento
-La pagina «Fatturazione e piano» ha:
-- **Il tuo piano**: nome, utilizzo e «Prossimo addebito». Pulsanti «Cambia piano» o «Scegli un piano» e «Vedi i piani».
-- **Confronta i piani**: tabella con prezzo («al mese + IVA») e immobili inclusi. Con un abbonamento attivo il cambio si conferma sul portale di Stripe.
+In «Fatturazione e piano» trovi il riepilogo del contratto e le opzioni disponibili.
+
+- **Il tuo piano** mostra le condizioni attive. Con Host Base o Agency Base trovi il canone mensile e, quando disponibile, il comando per modificare il numero di immobili.
+- **Piani e prezzi** mostra a chi ha un contratto precedente i canoni del listino 3.6 e il costo dei moduli facoltativi. Consultare il listino lascia invariato il contratto.
 - **Metodo di pagamento**: la carta si gestisce su Stripe; in CasaZen non la vediamo né la salviamo. Il pulsante è «Apri il portale di pagamento sicuro». Dal portale cambi piano, aggiorni la carta e scarichi le fatture dell'abbonamento.
 - **Dati di fatturazione**: Fatturazione elettronica, Codice fiscale, PEC e Codice SDI. Se mancano vedi «Da completare». Nel passaggio di pagamento puoi anche indicare Paese e Partita IVA: la Partita IVA viene verificata prima di essere usata in fattura.
 - **Stato dei moduli** mostra le funzioni incluse, gli extra attivi e quelli disponibili per il tuo piano. Dal Marketplace puoi aprire la stessa pagina per aggiungere un modulo Base.
@@ -386,7 +389,7 @@ Non devi accendere niente: quando un ospite prenota dal tuo sito e paga online (
 ## Glossario
 - **Titolare**: chi ha creato l'organizzazione.
 - **Posto**: un posto del piano per una persona (attiva o invitata).
-- **Modulo**: funzione extra del piano (per esempio CRM e Marketing).
+- Un **modulo facoltativo** aggiunge al piano l’AI operativa o il servizio SDI con conservazione.
 - **Responsabile**: la persona avvisata, con gli amministratori, per un immobile.
 - **Portale di fatturazione**: pagina sicura di Stripe dove gestisci carta e fatture.
 - **Ore di silenzio**: fascia oraria in cui telefono ed email aspettano.

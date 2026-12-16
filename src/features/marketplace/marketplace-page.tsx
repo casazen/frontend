@@ -1,3 +1,4 @@
+import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { Cable, Globe2, Handshake, House, PackagePlus, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -55,10 +56,11 @@ type CatalogQuery = ReturnType<typeof useMarketplaceCatalog>;
 export function MarketplacePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const addons = useOrgAddons();
+  const currentOffer = useCommercialProfile()?.commercialCatalog === 4;
+  const addons = useOrgAddons(currentOffer);
   const integrations = useIntegrations();
   const groups = DISCOVERY_GROUPS.filter(({ id }) => {
-    if (id === 'subscriptionAddons') return (addons.data?.length ?? 0) > 0;
+    if (id === 'subscriptionAddons') return currentOffer && (addons.data?.length ?? 0) > 0;
     if (id === 'connectedTools') return integrations.some((item) => BUILT_IN_GROUP[item.id] === id);
     return true;
   });
@@ -84,7 +86,7 @@ export function MarketplacePage() {
           ))}
         </nav>
         <div className="min-w-0 space-y-8">
-          <SubscriptionAddonsGroup />
+          {currentOffer && <SubscriptionAddonsGroup />}
           <IntegrationGroups integrations={integrations} />
           <HomeServicesGroup />
           <PartnersGroup />

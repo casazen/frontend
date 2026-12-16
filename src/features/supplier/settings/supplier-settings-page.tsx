@@ -1,3 +1,4 @@
+import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { Settings2 } from 'lucide-react';
 import { useContext } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -36,10 +37,12 @@ export function SupplierSettingsPage() {
   const requested = searchParams.get('tab');
   const workspace = useContext(WorkspaceContext);
   const { flags } = useFeatureFlags();
+  const canOpen = useCommercialRouteAccess();
   const pages = getNavChildren(
     SETTINGS_PATH,
     workspace ? (contextKey: AppContextKey, permission: string) => workspace.hasPermission(contextKey, permission) : undefined,
     flags,
+    canOpen,
   );
   const active: SettingsTab =
     requested === 'piano' || requested === 'sito' || requested === ANSWERS_TAB || requested === PAYMENTS_TAB || requested === INVOICING_TAB ? requested : stripeMarkOf(searchParams) !== null ? PAYMENTS_TAB : ANSWERS_TAB;

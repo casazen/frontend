@@ -33,10 +33,24 @@ test.describe('Plan management (#202 extension)', () => {
     await expect(page).toHaveURL(/\/app\/short-rent\/properties\/create\?first=1/);
   });
 
+  test('a current Scale contract shows the 3.6 rates without legacy checkout', async ({ page }) => {
+    await mockCurrentUserWithOrg(page, { planTier: 'Scale', previousOfferEligible: true });
+    await mockEntitlement(page, { planTier: 'Scale', properties: 1 });
+    await mockBillingPlans(page);
+    await mockBillingSubscription(page, { planTier: 'Scale', status: 'active' });
+    await page.goto(demoUrl(PLAN_SETTINGS_URL, 'short-stay'));
+    const offer = page.locator('details').filter({ hasText: 'Piani e prezzi · 3.6' });
+    await expect(offer).toBeVisible();
+    await expect(offer).toContainText('€ 12 per il primo immobile, poi € 4');
+    await expect(offer).toContainText('€ 14 al mese per appartamento attivo');
+    await expect(page.getByTestId('account-billing-compare')).toHaveCount(0);
+    await expect(page.getByTestId('plan-card-Scale')).toHaveCount(0);
+  });
+
   // PL-12: a paid plan is bought through Stripe Checkout, never switched for free (FD-18).
   for (const tier of PLAN_TIERS) {
     test(`owner starts the Stripe checkout of ${tier} from the plan page`, async ({ page }) => {
-      await mockCurrentUserWithOrg(page, { name: 'Acme Stays', planTier: 'Starter' });
+      await mockCurrentUserWithOrg(page, { name: 'Acme Stays', planTier: 'Starter', previousOfferEligible: true });
       await mockEntitlement(page, { planTier: 'Starter', maxProperties: 3, properties: 1 });
       await mockBillingPlans(page);
       await mockBillingSubscription(page, { status: 'none' });

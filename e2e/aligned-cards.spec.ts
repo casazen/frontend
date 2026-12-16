@@ -196,7 +196,7 @@ test.describe('Aligned cards', () => {
 
   test.describe('Plans page (billing)', () => {
     test('the buttons of the plans end at the bottom of their cards, also the one that cannot be pressed and has a hint', async ({ page }) => {
-      await mockCurrentUserWithOrg(page, { name: 'Acme Stays', planTier: 'Starter' });
+      await mockCurrentUserWithOrg(page, { name: 'Acme Stays', planTier: 'Starter', previousOfferEligible: true });
       await mockEntitlement(page, { planTier: 'Starter', maxProperties: 3, properties: 1 });
       await mockBillingSubscription(page, { status: 'none' });
       await page.route('**/api/billing/plans', async (route) => {

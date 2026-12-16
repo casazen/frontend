@@ -22,9 +22,9 @@ export function SupplierInvoicesPage() {
   if (delegation.isError || !delegation.data.addonActive) return (
     <div className="space-y-6">
       <ServicePageHeader icon={Receipt} title={t('nav.supplierInvoices')} crumbs="auto" />
-      <Alert variant={delegation.isError ? 'warning' : 'info'} action={
+      {delegation.isError && <Alert variant="warning" action={
         <Button asChild variant="outline"><Link to={settings}>{t('supplierInvoices.settings')}</Link></Button>
-      }>{t(delegation.isError ? 'eInvoice.loadError' : 'site.suppliers.xmlText')}</Alert>
+      }>{t('eInvoice.loadError')}</Alert>}
       <SupplierXmlArchive />
     </div>
   );

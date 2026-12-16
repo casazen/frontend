@@ -28,7 +28,7 @@ export function commercialModuleForPath(path: string): string | null {
   if (/\/(?:compliance\/identification|verifications|properties\/[^/]+\/qr|bookings\/[^/]+\/check-in)(?:\/|$)/.test(path)) return 'identification';
   if (/\/(?:compliance|alloggiati|reports\/tourist-tax|onboarding\/(?:bulk|panel\/(?:police|istat)))(?:\/|$)/.test(path)) return 'compliance';
   if (/\/automations(?:\/|$)/.test(path)) return 'ai';
-  if (/\/settings\/assistant(?:\/|$)/.test(path)) return 'ai';
+  if (/\/settings\/(?:assistant|ai)(?:\/|$)/.test(path)) return 'ai';
   if (/\/(?:interventions|service-requests|trusted-suppliers|marketplace\/(?:suppliers|partners)|leases\/[^/]+\/manutenzione)(?:\/|$)/.test(path)) return 'operations';
   if (/^\/app\/short-rent\/fiscal\/(?:setup|issuer|documents)(?:\/|$|[?#])/.test(path)) return null;
   if (/\/(?:fiscal|accountant|owner-invoices|owners\/[^/]+\/financial|self-billing|withholding)(?:\/|$)/.test(path)) return 'fiscal';
@@ -46,6 +46,7 @@ export function commercialRouteAllowed(profile: Profile, destination: string): b
     return false;
   }
   if (!HOST_PATH.test(path) || ACCOUNT_ACCESS.test(path)) return true;
+  if (/\/approval-queue(?:\/|$)/.test(path)) return hasCommercialModule(profile, 'ai') || hasCommercialModule(profile, 'crm');
   const module = commercialModuleForPath(path);
   if (module === 'social') return hasCommercialModule(profile, 'social') || hasCommercialModule(profile, 'crm');
   return module ? hasCommercialModule(profile, module) : profile?.workspaceSubscriptionActive === true;

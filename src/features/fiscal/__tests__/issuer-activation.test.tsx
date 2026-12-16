@@ -72,7 +72,9 @@ describe('workspace issuer activation', () => {
     expect(await screen.findByRole('combobox')).toHaveValue('owner');
     expect(screen.getByTestId('purchase')).toHaveTextContent('owner');
     expect(screen.queryByRole('button', { name: i18n.t('workspaceSdi.activateOwner') })).toBeNull();
-    expect(screen.getByText(i18n.t('eInvoice.inactive'))).toBeVisible();
+    expect(screen.queryByText(i18n.t('eInvoice.active'))).toBeNull();
+    expect(screen.queryByText(i18n.t('eInvoice.inactive'))).toBeNull();
+    expect(screen.queryByTestId('fiscal-consent')).toBeNull();
   });
 
   it('scopes consent, checkout, usage and revocation to the selected owner', async () => {

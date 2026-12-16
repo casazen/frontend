@@ -28,7 +28,12 @@ function pageContext(pathname: string, search: string) {
   };
 }
 
-export function AskProvider({ area, userId, orgId, orgName, children }: Props) {
+export function AskProvider(props: Props) {
+  const { aiAccess } = useFeatureFlags();
+  return aiAccess === false ? <>{props.children}</> : <ActiveAskProvider {...props} />;
+}
+
+function ActiveAskProvider({ area, userId, orgId, orgName, children }: Props) {
   const { contexts, hasPermission, isReady } = useWorkspace();
   const { flags } = useFeatureFlags();
   const location = useLocation();

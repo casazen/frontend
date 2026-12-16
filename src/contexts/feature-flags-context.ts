@@ -4,6 +4,10 @@ import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags
 export const FEATURE_FLAGS_QUERY_KEY = ['feature-flags'] as const;
 
 export interface FeatureFlagsContextValue {
+  aiAccess?: boolean;
+  sdiAccess?: boolean;
+  offerSdi?: boolean;
+  supplierAi?: boolean;
   flags: FeatureFlags;
   isLoading: boolean;
   /**

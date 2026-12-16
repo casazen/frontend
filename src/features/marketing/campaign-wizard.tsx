@@ -728,6 +728,7 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
     },
   });
 
+  const { aiAccess } = useFeatureFlags();
   const canGenerate = !askDetails || draft.details.trim().length >= 5;
 
   const templateApplied = (applied: TemplateApplied) => {
@@ -756,7 +757,7 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
 
   return (
     <div className="space-y-5">
-      {askDetails && !picking ? (
+      {aiAccess !== false && askDetails && !picking ? (
         <div className="space-y-1.5">
           <Label htmlFor="campaign-details">{t(`marketingHub.goals.${goal.id}.detailsLabel`)}</Label>
           <Textarea
@@ -772,7 +773,7 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button
+        {aiAccess !== false && <Button
           type="button"
           onClick={() => {
             setPicking(false);
@@ -788,7 +789,7 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
             : draft.assetId
               ? t('marketingHub.campaignWizard.message.regenerate')
               : t('marketingHub.campaignWizard.message.generate')}
-        </Button>
+        </Button>}
         {templates ? (
           <Button
             type="button"
@@ -872,7 +873,7 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
               <Label htmlFor="campaign-body">{t('marketingHub.campaignWizard.message.body')}</Label>
               <Textarea id="campaign-body" rows={9} value={draft.body} onChange={(event) => onUpdate({ body: event.target.value })} data-testid="campaign-body" />
             </div>
-            {draft.assetId ? (
+            {aiAccess !== false && draft.assetId ? (
               <div className="space-y-1.5">
                 <p className="text-sm font-medium text-foreground/80">{t('marketingHub.campaignWizard.message.steerLabel')}</p>
                 <div className="flex flex-wrap gap-2">
