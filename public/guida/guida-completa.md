@@ -3563,7 +3563,7 @@ Ti serve: il permesso di decidere le verifiche.
 #### Verificare un ospite a mano
 
 Ti serve: il permesso di decidere le verifiche; il banco di verifica attivo (su attivazione).
-1. Apri Adempimenti › Verifiche e scegli il caso in «Da verificare» o in «In attesa dell'ospite». Se l'ospite non ha mai fatto il check-in online, apri la prenotazione e premi «Apri la verifica».
+1. Apri Adempimenti › Verifiche e scegli il caso in «Da verificare» o in «In attesa dell'ospite». Se l'ospite non ha fatto o non ha finito il check-in online, apri la prenotazione, scheda «Check-in online», e nel riquadro «Identità dell'ospite» premi «Apri la verifica».
 2. Se ti servono altre foto o una conferma, premi «Scrivi all'ospite», modifica il testo proposto e premi «Invia»: il messaggio parte nella chat di CasaZen della prenotazione e nelle conversazioni WhatsApp collegate. Se non c'è un canale disponibile compare «Messaggio non inviato» con il testo da copiare e mandare tu. Nel registro resta che hai scritto e su quali canali, non il testo.
 3. Se l'ospite ti ha mandato documento o selfie su WhatsApp o per email, premi «Aggiungi foto», scegli che cosa mostra la foto e caricala dal dispositivo oppure sceglila tra le foto della conversazione WhatsApp collegata alla prenotazione.
 4. Confronta volto e documento. Spunta i tre «Controlli dell'operatore»: senza, «Approva…» resta spento.
