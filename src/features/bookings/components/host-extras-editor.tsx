@@ -11,7 +11,7 @@ import { ApiClient } from '@/api/client';
 import { BOOKINGS_KEY } from '@/queries/use-bookings';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { formatExtraPrice, hostExtraStatus, type HostExtraOrder, type HostExtraStatus } from '@/features/guest-portal/guest-host-extra-model';
+import { formatDeadline, formatExtraPrice, hostExtraStatus, type HostExtraOrder, type HostExtraStatus } from '@/features/guest-portal/guest-host-extra-model';
 
 export function HostExtrasEditor({ propertyId, bookingId, bookingStatus, suggestions }: {
   propertyId: string;
@@ -83,6 +83,9 @@ export function HostExtrasEditor({ propertyId, bookingId, bookingStatus, suggest
             return (
               <div className="grid gap-2 rounded-md border p-3" key={order.id}>
                 <p>{order.name} · {order.quantity} · {formatExtraPrice(language, order.amount, order.currency)} · {hostExtraStatus(language, order.status)}</p>
+                {order.status === 'ReadyToPay' && order.paymentDueAt && (
+                  <p className="text-sm text-muted-foreground">{t('portalSetupDialog.paymentDueBy', { date: formatDeadline(language, order.paymentDueAt) })}</p>
+                )}
                 {scheduled && (
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span>{t(order.agreedCalendar === 'EarlyCheckIn' ? 'portalSetupDialog.earlyTime' : 'portalSetupDialog.lateTime')}</span>

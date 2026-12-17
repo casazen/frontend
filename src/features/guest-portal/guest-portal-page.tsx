@@ -1,7 +1,7 @@
 import { CheckInWaitOverlay } from '../checkin/components/checkin-wait-overlay';
 import { ArrowLeft, BookOpen, CalendarDays, ChevronRight, Ellipsis, Globe2, House, MapPin, UsersRound, ClipboardCheck, CreditCard, FileText, Leaf, MessageCircle, ShoppingBag } from 'lucide-react';
 import { GuestSupplierOrders } from './guest-supplier-orders';
-import { useState, type CSSProperties, type FormEvent } from 'react';
+import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ApiClient } from '@/api/client';
@@ -30,6 +30,8 @@ import { useStayManifest } from './use-stay-manifest';
 import { rememberStayForAccount } from './guest-account-attachment';
 import { guestAccountStaysPath } from './guest-account-stays-page';
 import { GuestPortalPrivacy } from './guest-portal-privacy';
+import { StayHome, StayPhotos, StayShell, type StayTab } from './stay-redesign';
+import { redesignText } from './stay-redesign-copy';
 import './guest-portal.css';
 
 const poweredBy = 'Powered by CasaZen';
@@ -147,7 +149,7 @@ const copy = {
 } satisfies Record<string, readonly [string, string, string, string, string]>;
 
 interface StayOverview {
-  branding: { name: string; logoUrl: string | null; primaryColor: string | null };
+  branding: { name: string; logoUrl: string | null; primaryColor: string | null; phone?: string | null };
   stay: {
     propertyName: string;
     city: string;
@@ -164,6 +166,10 @@ interface StayOverview {
   language: string;
   checkInCompleted: boolean;
   features?: { supplierServices?: boolean; hasSyncedChannelConversation?: boolean };
+  photos?: string[];
+  sections?: { key: string; state: string; badge?: number | null }[];
+  nextStep?: { key: string; section: string; panel?: string | null; params?: Record<string, string> } | null;
+  welcome?: { guestFirstName?: string | null; checkInFrom?: string | null; checkOutBy?: string | null } | null;
 }
 
 interface StayDetails {
@@ -267,7 +273,13 @@ function GuestPortalPage({ token }: { token: string }) {
   const cancellation = section === 'cancellation' && stay?.isDirect;
   const accent = normalizeHexColor(overview?.branding.primaryColor) ?? '#1F3A3D';
   useStayManifest(token, failed ? undefined : overview?.branding.name, accent);
-  const href = (page?: string) => `?${new URLSearchParams(page ? { lang: language, page } : { lang: language })}`;
+  const href = (page?: string, extra: Record<string, string> = {}) => `?${new URLSearchParams(page ? { lang: language, page, ...extra } : { lang: language })}`;
+  const redesign = Boolean(flags.guestPortalRedesign);
+  const photos = redesign ? overview?.photos ?? [] : [];
+  const gallery = useRef<HTMLDialogElement>(null);
+  const openGallery = () => gallery.current?.showModal?.();
+  const brand = { name: overview?.branding.name || text('title'), logoUrl: overview?.branding.logoUrl ?? null, phone: overview?.branding.phone };
+  const sectionBadge = (key: string) => redesign ? overview?.sections?.find((section) => section.key === key)?.badge ?? 0 : 0;
   const checkIn = href('checkin');
   const date = (value: string) => new Date(`${value.slice(0, 10)}T12:00:00Z`);
   const range = stay && new Intl.DateTimeFormat(language, {
@@ -296,47 +308,11 @@ function GuestPortalPage({ token }: { token: string }) {
     { key: 'more', page: 'details', icon: Ellipsis, current: !home && !checkingIn && !guide && !services && !extras && !supplierOrders && !chat },
   ] as const;
   const hasLayout = Boolean(stay && !failed);
+  const extraToPay = redesign && overview?.nextStep?.key === 'services.payExtra' ? overview.nextStep.params?.orderId : undefined;
 
   useSeoMeta({ title: text('title'), noindex: true, referrer: 'no-referrer' });
 
-  return (
-    <div className="guest-portal" data-stay-layout={hasLayout ? 'booking' : undefined} lang={language} style={{
-      '--stay-accent': accent,
-      '--stay-on-accent': readableTextOn(accent).color,
-    } as CSSProperties}>
-      <header className="stay-header">
-        <div className="stay-header-inner">
-          <Link to={href()} className="stay-brand">
-            {overview?.branding.logoUrl ? <img src={overview.branding.logoUrl} alt="" referrerPolicy="no-referrer" /> : <Leaf aria-hidden="true" />}
-            {overview?.branding.name || text('title')}
-          </Link>
-          <span className="stay-header-title">{text('portal')}</span>
-          <label className="stay-language">
-            <Globe2 aria-hidden="true" />
-            <select aria-label={text('language')} value={language} onChange={(event) => {
-            const next = new URLSearchParams(params);
-            next.set('lang', event.target.value);
-            setParams(next, { replace: true });
-          }}>
-            {languages.map((code) => <option key={code} value={code}>{code.toUpperCase()}</option>)}
-            </select>
-          </label>
-          {hasLayout && overview?.branding.name && (
-            <span className="stay-header-guest">{overview.branding.name} · {text('guest')}</span>
-          )}
-        </div>
-      </header>
-      <main className="stay-width stay-main" data-checkin={checkingIn || undefined}>
-        {checkingIn && !stay && (query.isFetching || stayQuery.isFetching) && <CheckInWaitOverlay message={text('load')} />}
-        {!stay && !failed && <p role="status">{text('load')}</p>}
-        {failed && (
-          <>
-            <p role="alert">{getHttpStatus(failed) === 404 ? text('unavailable') : text('error')}</p>
-            {getHttpStatus(failed) !== 404 && <button onClick={() => void (query.isError ? query.refetch() : stayQuery.refetch())}>{text('retry')}</button>}
-          </>
-        )}
-        {stay && !failed && (
-          <>
+  const intro = stay && !failed ? (
             <div className={home ? 'stay-intro' : checkingIn ? 'stay-checkin-intro' : undefined}>
               {home ? <span className="stay-phase" data-testid="guest-stay-phase">{phaseLabel}</span> : (
                 <Link to={href()} className="stay-back"><ArrowLeft aria-hidden="true" />{text('back')}</Link>
@@ -362,18 +338,20 @@ function GuestPortalPage({ token }: { token: string }) {
                 </p>
               )}
             </div>
-            {checkingIn ? (
+  ) : null;
+
+  const subpage = !stay || failed ? null : checkingIn ? (
               (stay.checkInAvailable || completedHere) ? <GuestCheckInFlow token={`stay_${token}`} embedded next={{ href: href('guide'), label: text('openGuide') }} onCompleted={() => {
                 setCompletedHere(true);
                 void queryClient.invalidateQueries({ queryKey: ['guest-portal', token] });
                 void queryClient.invalidateQueries({ queryKey });
               }} /> : <p className="stay-card">{text(overview?.checkInCompleted ? 'done' : 'checkInWait')}</p>
             ) : services ? (
-              <GuestHostExtras path={path} language={language}>
+              <GuestHostExtras path={path} language={language} focusOffer={params.get('offer') ?? undefined}>
                 {overview?.features?.supplierServices ? (extras, extraAction) => <GuestSupplierOrders path={path} language={language} checkIn={stay.checkIn} checkOut={stay.checkOut} extras={extras} extraAction={extraAction} /> : undefined}
               </GuestHostExtras>
             ) : extras ? (
-              <GuestHostExtras path={path} language={language} />
+              <GuestHostExtras path={path} language={language} highlight={params.get('order') ?? undefined} />
             ) : guide ? (
               <div className="stay-card stay-content">
                 {stay.accessCodeAvailable && (
@@ -462,7 +440,9 @@ function GuestPortalPage({ token }: { token: string }) {
                 <Link className="stay-card" to={guestAccountStaysPath} onClick={() => { if (stay.isOta) rememberStayForAccount(token); }}>{text(stay.isOta ? 'attachAccount' : 'account')}<ChevronRight aria-hidden="true" /></Link>
                 {stay.isOta && <p className="stay-card">{text('otaChanges')} {channel && <a href={channel.url} rel="noreferrer">{channel.name}</a>}</p>}
               </>
-            ) : (
+            ) : null;
+
+  const legacyHome = stay && !failed ? (
               <>
                 {phase !== 'after' && (
                   <section className="stay-next">
@@ -499,7 +479,88 @@ function GuestPortalPage({ token }: { token: string }) {
                   {showCheckInRow && <StaySectionLink to={checkIn} icon={ClipboardCheck} label={text(overview?.checkInCompleted ? 'done' : 'checkInSection')} />}
                 </div>
               </>
-            )}
+  ) : null;
+
+  if (redesign && hasLayout && stay && overview) {
+    const say = redesignText(language);
+    const tabs: StayTab[] = [
+      { key: 'stay', href: href(), label: say('tabStay'), shortLabel: say('tabStay'), current: home },
+      { key: 'checkin', href: checkIn, label: say('tabCheckIn'), shortLabel: say('tabCheckIn'), current: checkingIn,
+        dot: stay.checkInAvailable && !overview.checkInCompleted && phase !== 'after' },
+      { key: 'extras', href: href('services'), label: say('tabExtras'), shortLabel: say('tabExtras'), current: services || extras || Boolean(supplierOrders),
+        badge: sectionBadge('services') || undefined },
+      { key: 'guide', href: href('guide'), label: say('tabGuide'), shortLabel: say('tabGuideShort'), current: guide },
+      ...(stay.status === 'cancelled' ? [] : [{ key: 'chat' as const, href: href('chat'), label: say('tabMessages'), shortLabel: say('tabMessages'), current: chat }]),
+    ];
+    return (
+      <div className="guest-portal sz-portal" data-stay-layout="redesign" data-home={home || undefined} lang={language} style={{
+        '--stay-accent': accent,
+        '--stay-on-accent': readableTextOn(accent).color,
+      } as CSSProperties}>
+        <StayShell say={say} language={language} brand={brand} tabs={tabs} overHero={home} photos={photos.length} onPhotos={openGallery}
+          onLanguage={(code) => {
+            const next = new URLSearchParams(params);
+            next.set('lang', code);
+            setParams(next, { replace: true });
+          }}>
+          {home ? (
+            <StayHome say={say} language={language} path={path} stay={stay} brand={brand} welcome={overview.welcome} photos={photos}
+              phase={phase} daysToArrival={daysToArrival} checkInCompleted={overview.checkInCompleted} payTax={Boolean(shouldPayTax)}
+              extraToPay={extraToPay} href={href} onPhotos={openGallery}
+              photosDialog={<StayPhotos dialogRef={gallery} photos={photos} say={say} />} />
+          ) : (
+            <main className="stay-main sz-page" data-checkin={checkingIn || undefined}>
+              {intro}
+              {subpage}
+            </main>
+          )}
+          <footer className="sz-footer">{poweredBy}</footer>
+        </StayShell>
+      </div>
+    );
+  }
+
+
+  return (
+    <div className="guest-portal" data-stay-layout={hasLayout ? 'booking' : undefined} lang={language} style={{
+      '--stay-accent': accent,
+      '--stay-on-accent': readableTextOn(accent).color,
+    } as CSSProperties}>
+      <header className="stay-header">
+        <div className="stay-header-inner">
+          <Link to={href()} className="stay-brand">
+            {overview?.branding.logoUrl ? <img src={overview.branding.logoUrl} alt="" referrerPolicy="no-referrer" /> : <Leaf aria-hidden="true" />}
+            {overview?.branding.name || text('title')}
+          </Link>
+          <span className="stay-header-title">{text('portal')}</span>
+          <label className="stay-language">
+            <Globe2 aria-hidden="true" />
+            <select aria-label={text('language')} value={language} onChange={(event) => {
+            const next = new URLSearchParams(params);
+            next.set('lang', event.target.value);
+            setParams(next, { replace: true });
+          }}>
+            {languages.map((code) => <option key={code} value={code}>{code.toUpperCase()}</option>)}
+            </select>
+          </label>
+          {hasLayout && overview?.branding.name && (
+            <span className="stay-header-guest">{overview.branding.name} · {text('guest')}</span>
+          )}
+        </div>
+      </header>
+      <main className="stay-width stay-main" data-checkin={checkingIn || undefined}>
+        {checkingIn && !stay && (query.isFetching || stayQuery.isFetching) && <CheckInWaitOverlay message={text('load')} />}
+        {!stay && !failed && <p role="status">{text('load')}</p>}
+        {failed && (
+          <>
+            <p role="alert">{getHttpStatus(failed) === 404 ? text('unavailable') : text('error')}</p>
+            {getHttpStatus(failed) !== 404 && <button onClick={() => void (query.isError ? query.refetch() : stayQuery.refetch())}>{text('retry')}</button>}
+          </>
+        )}
+        {stay && !failed && (
+          <>
+            {intro}
+            {subpage ?? legacyHome}
           </>
         )}
       </main>
@@ -518,7 +579,8 @@ function GuestPortalPage({ token }: { token: string }) {
           <nav className="stay-nav" aria-label={text('stay')}>
             <p>{text('stay')}</p>
             {nav.map(({ key, page, icon: Icon, current }) => key !== 'chat' || stay.status !== 'cancelled' ? (
-              <Link key={key} to={href(page)} aria-label={text(key)} aria-current={current ? 'page' : undefined}>
+              <Link key={key} to={href(page)} aria-current={current ? 'page' : undefined}
+                aria-label={text(key)}>
                 <Icon aria-hidden="true" />
                 {key === 'guide' || key === 'chat' ? <>
                   <span className="stay-nav-short">{text(key === 'guide' ? 'navGuide' : 'navChat')}</span>

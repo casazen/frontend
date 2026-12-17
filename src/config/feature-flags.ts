@@ -28,10 +28,14 @@ export type FeatureFlagKey =
   | 'onSiteRequestInlineLookup'
   | 'guestPortalAutoReplies'
   | 'guestPortalSupplierServices'
+  | 'guestPortalRedesign'
+  | 'guestExtrasPayAfterApproval'
   | 'complianceTrafficLight'
   | 'guestRegistrationRegimes'
   | 'messageTranslationAi'
   | 'messageAssistant'
+  | 'assistantAutoSend'
+  | 'assistantHouseGuideKnowledge'
   | 'whatsAppHub'
   | 'fiscalDocumentIssuance'
   | 'octorateDocumentImport'
@@ -214,6 +218,10 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   onSiteRequestInlineLookup: false,
   guestPortalAutoReplies: false,
   guestPortalSupplierServices: false,
+  /** The redesigned guest portal: photos of the house, the checklist of the stay, badges on the navigation and the extras page with payment deadlines. */
+  guestPortalRedesign: false,
+  /** Extras that need the host's approval are paid only once approved, within the deadline of the backend; the card is not held while the host decides. */
+  guestExtrasPayAfterApproval: false,
   /**
    * The compliance traffic light (backend `ComplianceTrafficLight`, E03/F02/US01/T03): a light for each obligation, and the coverage report of the
    * proofs of a period (`GET /api/compliance/report` and its export, which answer 404 while it is off). Off until the product owner turns it on. The
@@ -239,6 +247,14 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   messageTranslationAi: false,
   messageAssistant: false,
+  /**
+   * The assistant answers alone (backend `AssistantAutoSend`): with it on, the rules of the organization and of each property get the switch of the automatic send and
+   * its threshold of confidence. A draft is sent without a person only when the switch is on and its confidence reaches the threshold; sensitive situations, urgent
+   * messages, the hours outside the window and sources that disagree always stay drafts.
+   */
+  assistantAutoSend: false,
+  /** The house guide as a source of the assistant (backend `AssistantHouseGuideKnowledge`), with the places where it disagrees with the listing and the choice of the right value. */
+  assistantHouseGuideKnowledge: false,
   whatsAppHub: false,
   fiscalDocumentIssuance: false,
   /**

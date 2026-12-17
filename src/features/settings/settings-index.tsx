@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { PropertySettingsLinks } from './property-settings-links';
-import { propertySettingsOptions } from './property-settings-options';
+import { canOpenHouseGuide, propertySettingsOptions } from './property-settings-options';
 import { WorkspaceViewDialog } from '@/components/layout/workspace-view-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,7 +27,7 @@ export function SettingsIndex() {
   const shell = useAppShell();
   const [personalizing, setPersonalizing] = useState(false);
   const propertySettings = shell?.contextKey === 'short-rent' && hasPermission('short-rent', 'property.read') && canOpen('/app/short-rent/properties');
-  const propertyOptions = propertySettings ? propertySettingsOptions(t, query, hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create')) : [];
+  const propertyOptions = propertySettings ? propertySettingsOptions(t, query, hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create'), canOpenHouseGuide(hasPermission, flags, canOpen)) : [];
   const descriptions = new Map([
     ['/app/admin/settings/e-invoicing-service', t('admin.sdiService.search')],
     ['/app/admin/settings/invoicing', t('admin.fiscalSettings.search')],

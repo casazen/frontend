@@ -239,6 +239,19 @@ function DraftPanelBody({ threadKey, canAsk, localOnly, inline }: DraftPanelProp
         </Alert>
       ) : null}
 
+      {request.data?.sourcesConflict ? (
+        <Alert variant="warning" icon={AlertCircle} data-testid="assistant-draft-sources-conflict">
+          <p>{t('assistant.draft.sourcesConflict')}</p>
+          {canOpenSettings ? (
+            <p className="mt-1">
+              <Link to={`${ASSISTANT_SETTINGS_PATH}?tab=properties`} className="font-medium underline underline-offset-4">
+                {t('assistant.draft.sourcesConflictLink')}
+              </Link>
+            </p>
+          ) : null}
+        </Alert>
+      ) : null}
+
       {outcome && draft === null ? (
         <Alert variant={outcome.tone} data-testid="assistant-draft-outcome">
           <p>{t(outcome.key)}</p>

@@ -1,0 +1,126 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApiClient } from '@/api/client';
+import { StayHome, StayShell, type StayRedesignStay, type StayTab } from '../stay-redesign';
+import { redesignText } from '../stay-redesign-copy';
+
+vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn() } }));
+
+const path = '/public/guest-portal/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+const say = redesignText('it');
+const href = (page?: string, extra: Record<string, string> = {}) => `?${new URLSearchParams(page ? { page, ...extra } : {})}`;
+const brand = { name: 'Villa Glicine', logoUrl: null, phone: '+39 0341 000' };
+const stay: StayRedesignStay = {
+  propertyName: 'Villa Glicine', city: 'Varenna', address: 'Via del Lago 14', checkIn: '2027-12-20', checkOut: '2027-12-23',
+  bookingCode: 'CZ-4821', guests: 2, status: 'confirmed', isDirect: true, guide: {}, arrivalTime: '16:30',
+  canEditArrival: true, checkInAvailable: true, accessCodeAvailable: false, reviewAvailable: false,
+};
+
+function mockApi({ balance = { amount: 0, total: 486, currency: 'EUR', canPay: false } } = {}) {
+  vi.mocked(ApiClient.get).mockImplementation(async (url: string) => url.endsWith('/payments') ? balance : {
+    offers: [
+      { id: 'breakfast', name: 'Colazione', description: 'Ogni mattina', unitPrice: 14, currency: 'EUR', byQuantity: true, requiresApproval: false },
+      { id: 'transfer', name: 'Transfer', description: 'Da Malpensa', unitPrice: 120, currency: 'EUR', byQuantity: false, requiresApproval: true },
+    ],
+    orders: [{ id: 'kayak', name: 'Kayak', quantity: 1, amount: 90, currency: 'EUR', status: 'ReadyToPay', paymentDueAt: '2027-12-19T11:00:00Z' }],
+  });
+}
+
+function renderHome(props: Partial<Parameters<typeof StayHome>[0]> = {}) {
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>
+        <StayHome say={say} language="it" path={path} stay={stay} brand={brand} photos={[]} phase="before" daysToArrival={3}
+          checkInCompleted={false} payTax={false} href={href} photosDialog={null} onPhotos={() => undefined}
+          welcome={{ guestFirstName: 'Sophie', checkInFrom: '15:00', checkOutBy: '10:00' }} {...props} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe('StayHome', () => {
+  afterEach(() => vi.clearAllMocks());
+
+  it('BeforeArrival_GreetsTheGuestAndListsWhatIsLeftWithProgress', async () => {
+    mockApi();
+    renderHome({ extraToPay: 'kayak' });
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ciao Sophie, mancano 3 giorni');
+    const checklist = screen.getByTestId('guest-stay-checklist');
+    expect(within(screen.getByTestId('guest-checklist-checkin')).getByRole('link', { name: /Inizia il check-in/ })).toHaveAttribute('href', '/?page=checkin');
+    const extra = await screen.findByText('Kayak · 90,00 €');
+    expect(extra.closest('li')).toHaveTextContent(/paga entro/);
+    expect(within(screen.getByTestId('guest-checklist-extra')).getByRole('link')).toHaveAttribute('href', '/?page=extras&order=kayak');
+    expect(await within(checklist).findByText('Soggiorno pagato · 486,00 €')).toBeInTheDocument();
+    expect(within(checklist).getByText('Orario di arrivo indicato · 16:30')).toBeInTheDocument();
+    expect(within(checklist).getByRole('img', { name: '2 attività su 4 completate' })).toBeInTheDocument();
+  });
+
+  it('HoursOfTheHouse_AreShownInTheBookingSummary', () => {
+    mockApi();
+    renderHome();
+
+    const booking = screen.getByRole('complementary', { name: 'La tua prenotazione' });
+    expect(within(booking).getByText('dalle 15:00')).toBeInTheDocument();
+    expect(within(booking).getByText('entro le 10:00')).toBeInTheDocument();
+    expect(within(booking).getByText('Codice porta e Wi-Fi si sbloccano con il check-in')).toBeInTheDocument();
+  });
+
+  it('Extras_TellInstantFromOnRequestAndLeadToTheCatalog', async () => {
+    mockApi();
+    renderHome();
+
+    expect(await screen.findByRole('link', { name: 'Aggiungi Colazione' })).toHaveAttribute('href', '/?page=services&offer=breakfast');
+    expect(screen.getByRole('link', { name: 'Richiedi Transfer' })).toHaveAttribute('href', '/?page=services&offer=transfer');
+    expect(screen.getByText('Conferma immediata')).toBeInTheDocument();
+    expect(screen.getByText('Su richiesta')).toBeInTheDocument();
+  });
+
+  it('NoFirstName_StartsTheGreetingWithACapital', () => {
+    mockApi();
+    renderHome({ welcome: null, daysToArrival: 1 });
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Manca un giorno$/);
+  });
+
+  it('UnpaidBalance_AsksToPayInsteadOfMarkingTheStayPaid', async () => {
+    mockApi({ balance: { amount: 200, total: 486, currency: 'EUR', canPay: true } });
+    renderHome();
+
+    expect(await screen.findByText('Saldo del soggiorno · 200,00 €')).toBeInTheDocument();
+    expect(within(screen.getByTestId('guest-checklist-balance')).getByRole('link')).toHaveAttribute('href', '/?page=payments');
+    expect(screen.queryByText(/Soggiorno pagato/)).not.toBeInTheDocument();
+  });
+
+  it('AfterDeparture_OffersTheReviewAndHidesTheArrivalTasks', () => {
+    mockApi();
+    renderHome({ phase: 'after', stay: { ...stay, reviewAvailable: true } });
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ciao Sophie, grazie della visita');
+    expect(screen.getByTestId('guest-checklist-review')).toBeInTheDocument();
+    expect(screen.queryByTestId('guest-checklist-checkin')).not.toBeInTheDocument();
+  });
+});
+
+describe('StayShell', () => {
+  it('Tabs_AnnounceWhatIsLeftToDo', () => {
+    const tabs: StayTab[] = [
+      { key: 'stay', href: '?', label: 'Soggiorno', shortLabel: 'Soggiorno', current: true },
+      { key: 'checkin', href: '?page=checkin', label: 'Check-in', shortLabel: 'Check-in', current: false, dot: true },
+      { key: 'extras', href: '?page=services', label: 'Extra', shortLabel: 'Extra', current: false, badge: 1 },
+    ];
+    render(
+      <MemoryRouter>
+        <StayShell say={say} language="it" onLanguage={() => undefined} brand={brand} tabs={tabs} overHero photos={0} onPhotos={() => undefined}>
+          <p>content</p>
+        </StayShell>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getAllByRole('link', { name: 'Check-in, da fare' })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: 'Extra, 1 da fare' })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: 'Soggiorno' })[0]).toHaveAttribute('aria-current', 'page');
+  });
+});

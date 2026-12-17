@@ -356,7 +356,8 @@
     "agreedTime": "Agreed time",
     "earlyTime": "Early check-in",
     "lateTime": "Late check-out",
-    "timeRequired": "Enter the agreed time before approving the request."
+    "timeRequired": "Enter the agreed time before approving the request.",
+    "paymentDueBy": "Waiting for the guest to pay by {{date}}"
   },
   "serviceCatalog": {
     "public": "Public",
@@ -3346,7 +3347,11 @@
           "ticinoNotificationAlerts": "Sends reminders for upcoming and overdue guest registration deadlines in Ticino and other supported Swiss cantons.",
           "onSiteRequestInlineLookup": "After verification of the email link, shows the outcome of a pay-at-property request and prefills its code when allowed.",
           "supplierDelegatedAccess": "Lets the agency manage services, schedule and its own requests in a trusted supplier’s portal, on the supplier’s behalf.",
-          "identityOperatorWorkbench": "Turns Compliance → Verifications into a desk: photos side by side while the verification is open, manual approval with method, document data and note, sending or showing the access code, and a chained register you can export."
+          "identityOperatorWorkbench": "Turns Compliance → Verifications into a desk: photos side by side while the verification is open, manual approval with method, document data and note, sending or showing the access code, and a chained register you can export.",
+          "guestPortalRedesign": "Shows the property photos, the to-do checklist and reminders about extras to pay in the guest portal.",
+          "guestExtrasPayAfterApproval": "Extras that need approval are paid after the host says yes, by a deadline, with emails and reminders to the guest.",
+          "assistantAutoSend": "The message assistant can send replies on its own when the confidence reaches the threshold set by the organization or the property.",
+          "assistantHouseGuideKnowledge": "The message assistant also reads the house guide and flags when the listing and the guide disagree."
         }
       },
       "operations": {
@@ -4720,7 +4725,9 @@
       "rejected": "Draft rejected. Nothing was sent.",
       "requestFailed": "The draft could not be requested. Try again in a moment.",
       "situation": "Situation",
-      "title": "Assistant draft"
+      "title": "Assistant draft",
+      "sourcesConflict": "The assistant’s sources disagree on this question: the draft does not choose and asks for your confirmation. Check the answer before sending it.",
+      "sourcesConflictLink": "Choose the right information"
     },
     "error": {
       "concurrentChange": "Someone changed the assistant’s instructions while you were editing them: nothing was saved. The updated values are shown here: check them and make your change again.",
@@ -4733,7 +4740,9 @@
       "situationInvalid": "The situation is not valid: check the fields and try again.",
       "situationNotFound": "This situation does not exist: reload the page.",
       "templateInvalid": "The text of the answer is not valid: it is too long or it has a variable that does not exist.",
-      "thresholdInvalid": "The confidence threshold is not valid."
+      "thresholdInvalid": "The confidence threshold is not valid.",
+      "conflictNotFound": "This disagreement is no longer there: the information has been updated.",
+      "conflictNotResolvable": "This disagreement cannot be fixed from here: edit the listing or the house guide by hand."
     },
     "knowledge": {
       "accessCodesNote": "The access codes of the property (locks, key box) are never read by the assistant.",
@@ -4813,6 +4822,12 @@
         "Parking": "Parking",
         "Pets": "Pets",
         "WiFi": "Wi-Fi"
+      },
+      "guide": {
+        "title": "From the house guide",
+        "help": "The information in the house guide that the assistant uses to answer. It never reads the private information (access codes and Wi-Fi).",
+        "none": "The house guide of this property has no information for the assistant yet.",
+        "change": "Edit the house guide"
       }
     },
     "language": {
@@ -4950,7 +4965,8 @@
         "situations": "Situations"
       },
       "tabsLabel": "Sections of the assistant settings",
-      "title": "Assistant"
+      "title": "Assistant",
+      "autoSendOffered": "The assistant prepares drafts that you approve. If you turn on automatic sending, it answers on its own only when the confidence of the answer reaches the threshold you choose."
     },
     "situation": {
       "cancellation_or_refund": "Cancellation or refund",
@@ -5022,6 +5038,44 @@
       "Formal": "Formal",
       "Friendly": "Friendly",
       "Neutral": "Neutral"
+    },
+    "autoSend": {
+      "title": "Automatic sending",
+      "label": "Send answers without approval",
+      "help": "When a guest writes, the assistant sends the answer on its own if its confidence is equal to or above the threshold. Below the threshold the answer stays a draft to approve.",
+      "threshold": "Confidence threshold (%)",
+      "thresholdOwn": "Threshold of this property (%)",
+      "thresholdHelp": "From 50 to 99. The higher it is, the fewer messages are sent on their own.",
+      "thresholdInvalid": "Enter a whole number from {{min}} to {{max}}.",
+      "limits": "These always stay drafts to approve: discount requests, payments, complaints, emergencies and other sensitive situations, urgent messages, messages outside the assistant’s hours and questions on which the listing and the house guide disagree.",
+      "on": "On",
+      "off": "Off",
+      "propertyHelp": "It applies to this property only and overrides the organization’s choice.",
+      "relaxed": "This property sends answers without approval, even though the organization does not."
+    },
+    "conflicts": {
+      "title": "Conflicting sources",
+      "help": "The listing and the house guide give different information. Until you choose the right one, the assistant does not answer on its own on this topic: the draft says that your confirmation is needed.",
+      "listing": "In the listing",
+      "guide": "In the house guide",
+      "question": "Which information is right?",
+      "keepListing": "The listing is right: the guide becomes “{{text}}”",
+      "keepGuide": "The guide is right: the listing gets {{time}}",
+      "fixListing": "Fix the listing",
+      "fixGuide": "Fix the house guide",
+      "readOnly": "Whoever can edit the property chooses which information is right.",
+      "failed": "The fix was not saved. Try again.",
+      "resolved": "Information updated.",
+      "subject": {
+        "check_in_time": "Check-in time",
+        "check_out_time": "Check-out time",
+        "parking_cost": "Parking cost",
+        "other": "Property information"
+      },
+      "parkingValue": {
+        "free": "Free parking",
+        "paid": "Paid parking"
+      }
     }
   },
   "billing": {
@@ -6103,7 +6157,9 @@
       "yes": "Yes",
       "no": "No",
       "save": "Save step",
-      "saveGuide": "Enter at least one piece of information and save the guide before completing this step."
+      "saveGuide": "Enter at least one piece of information and save the guide before completing this step.",
+      "guideMoved": "The house guide of this property is not complete yet: you fill it in from the property settings.",
+      "guideMovedDone": "The house guide of this property is complete. You find it in the property settings."
     },
     "account": {
       "title": "My stays",
@@ -6136,7 +6192,7 @@
       "sectionText": "Instructions",
       "addSection": "Add section",
       "removeSection": "Remove section",
-      "fileFormats": "Place the cursor in the instructions and paste an image, a video or its HTTPS link. Copied JPG, PNG, WebP and MP4 files can be up to 32 MiB each.",
+      "fileFormats": "Place the cursor in the instructions and paste an image, a video or its HTTPS link. A YouTube, Vimeo or video file link on its own line becomes a video. Copied JPG, PNG, WebP and MP4 files can be up to 32 MiB each.",
       "copyFile": "This media belongs to another guide. Paste the original file or its link.",
       "textLimit": "This field can contain up to {{count}} characters.",
       "format": {
@@ -6194,7 +6250,8 @@
       "save": "Save guide",
       "saved": "Guide updated.",
       "openStay": "Open your stay",
-      "visibility": "Access instructions and Wi-Fi are visible after check-in. The other sections are also visible from the public QR code."
+      "visibility": "Access instructions and Wi-Fi are visible after check-in. The other sections are also visible from the public QR code.",
+      "shareLink": "OneDrive, SharePoint, Google Drive, Dropbox and iCloud links open a sharing page, often behind a sign-in, so they stay links. To show the video in the guide, paste the MP4 file or a YouTube or Vimeo link."
     },
     "host": {
       "checkInAccess": "Check-in in the guest portal",
@@ -25638,7 +25695,7 @@
           "In Guests, search by name, email or phone and open the guest from the row. Online check-in shows the link status and automatic arrival when configured. In the guest portal open Payments to check the balance and download issued documents.",
           "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. Without the AI module, CasaZen reads the document using OCR and a person verifies the guest’s identity. When AI and face matching are enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
           "If the guest opens the check-in on a computer or a tablet, the Document step shows a QR code: scanning it with the phone camera opens the check-in on the phone from the first step, to photograph the document and, when asked, take the selfie. Details already typed on the other device do not move to the phone. The code opens the check-in just like the link, so the guest should not share it.",
-          "In Settings › Guest portal, choose the property and open House guide. Select Add section to create instructions, for example for recycling. Format the instructions and paste images, videos or their links at the cursor, including in built-in sections. Select Save guide.",
+          "In Settings › Properties and units, open House guide and choose the property. Select Add section to create instructions, for example for recycling. Format the instructions and paste images, videos or their links at the cursor, including in built-in sections. A YouTube, Vimeo or video file link on its own line becomes a video. Select Save guide. The Guest portal links to the property’s guide until it is complete.",
           "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
           "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "In Guest check-in, Documents shows the masked number on file. Leave the field blank to keep it. Review Checks for anything you need to correct before continuing.",
@@ -25676,7 +25733,7 @@
       },
       "payments": {
         "title": "Payments and guest messages",
-        "keywords": "stripe refunds revenue conversation whatsapp",
+        "keywords": "stripe refunds revenue conversation whatsapp assistant automatic sending threshold conflicting sources",
         "steps": [
           "In Account, open Billing and plan to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SdI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
@@ -25696,7 +25753,9 @@
           "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian.",
           "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded.",
           "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SdI delivery have separate statuses. When there are rejections on the page, Review opens the document.",
-          "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization."
+          "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization.",
+          "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost.",
+          "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages."
         ]
       },
       "owner-settlement": {
@@ -40122,5 +40181,10 @@
       "GuestService": "Photos"
     },
     "guestNote": "Service to guests: no photos of people. The ticked items, with their time, are the proof."
+  },
+  "houseGuideSettings": {
+    "title": "House guide",
+    "description": "The information guests read in the portal and the assistant uses to answer. Choose the property and update the sections.",
+    "open": "Open the house guide"
   }
 }
