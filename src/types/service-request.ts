@@ -61,6 +61,8 @@ export interface ServiceRequest {
   releaseAtUtc?: string | null;
   serviceInvoiceNumber?: string | null;
   workPhotos?: ServiceRequestWorkPhoto[];
+  checklist?: ServiceRequestChecklistItem[];
+  requiredAfterPhotos?: number;
 
   propertyCity?: string | null;
   stay?: ServiceRequestStay | null;
@@ -129,6 +131,27 @@ export interface ServiceRequestWorkPhoto {
   id: string;
   url: string;
   uploadedAt: string;
+  /** `Before` (how the supplier found the place) or `After` (the finished work); older photos have none and are of the finished work. */
+  phase?: WorkPhotoPhase;
+}
+
+export type WorkPhotoPhase = 'Before' | 'After';
+
+/** An item of the job's to-do list: the label is `workProof.items.<id>`. */
+export interface ServiceRequestChecklistItem {
+  id: string;
+  done: boolean;
+  doneAt?: string | null;
+}
+
+export interface WorkProofFields {
+  workPhotos?: ServiceRequestWorkPhoto[];
+  /** Empty when the job has no list (it is fixed when the supplier takes or starts it with the proof of work on). */
+  checklist?: ServiceRequestChecklistItem[];
+  /** Photos of the finished work needed to complete the job: 0 when none is required. */
+  requiredAfterPhotos?: number;
+  startedAt?: string | null;
+  scheduledStart?: string | null;
 }
 
 interface ServiceRequestStay {
@@ -265,6 +288,8 @@ export interface SupplierServiceRequest {
   requiresPrepayment?: boolean;
   allowsPhotoInsteadOfReport?: boolean;
   workPhotos?: ServiceRequestWorkPhoto[];
+  checklist?: ServiceRequestChecklistItem[];
+  requiredAfterPhotos?: number;
   completionNotes?: string | null;
   id: string;
   rentalContext: ServiceRequestRentalContext | 'Showcase';

@@ -25748,10 +25748,11 @@
       },
       "suppliers": {
         "title": "Fornitori e richieste di servizio",
-        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp fornitori di fiducia per conto delega portale",
+        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "In Interventi riconosci le pulizie richieste da una routine AI e vedi chi deve rispondere entro la scadenza indicata. Con Valuta preventivo controlli voci e orario prima della scelta. Negli ordini ospiti trovi prima le richieste che richiedono una risposta.",
+          "Se la prova del lavoro è attiva, il fornitore spunta la lista dell’intervento e carica le foto prima e dopo. In Interventi apri la scheda Prova del lavoro per vedere le voci fatte, l’orario e le foto del lavoro finito. Con un fornitore del marketplace pagato in app puoi confermare che è tutto a posto o segnalare un problema entro la finestra di garanzia; con un tuo fornitore contestazioni e rimborsi si concordano direttamente.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
           "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
           "Se hai attivato il modulo da Smart, apri Impostazioni → Assistente AI per controllare il saldo condiviso, ricaricarlo tramite Stripe e preparare una bozza. Controlla prezzi e condizioni prima di copiarla. Sito, prenotazioni e gestione manuale restano disponibili a credito esaurito.",
@@ -39998,5 +39999,55 @@
     "downloads": "Scarica report",
     "inspectLines": "Verifica movimenti ({{count}})",
     "allSources": "Tutte le origini"
+  },
+  "workProof": {
+    "title": "Prova del lavoro",
+    "progress": "Lista {{done}} di {{total}} · Foto finali {{photos}} di {{required}}",
+    "progressNoPhotos": "Lista {{done}} di {{total}}",
+    "complete": "Il fornitore ha spuntato tutta la lista.",
+    "openItems": "Voci non spuntate: {{items}}. Il motivo è nel resoconto.",
+    "before": "Prima",
+    "after": "Dopo",
+    "noPhotos": "Nessuna foto",
+    "itemDone": "Fatto alle {{time}}",
+    "itemOpen": "Non fatto",
+    "guaranteeOwn": "Contestazione e rimborso tramite CasaZen valgono per i fornitori del marketplace pagati in app. Con questo fornitore accordati direttamente: usa WhatsApp o il telefono nella scheda Fornitore.",
+    "supplier": {
+      "list": "Spunta cosa hai fatto",
+      "afterPhotos": "Foto del lavoro finito",
+      "afterHint": "Servono almeno {{required}} foto del lavoro finito, scattate dopo l’inizio. Ne hai {{count}}.",
+      "addAfter": "Aggiungi foto finali",
+      "openItems": "Voci non spuntate: {{items}}. Scrivi nel resoconto cosa non hai potuto fare.",
+      "ready": "Lista completa e foto caricate: puoi chiudere il lavoro.",
+      "toggleError": "Non è stato possibile salvare la voce. Riprova.",
+      "reportOptional": "Resoconto facoltativo: aggiungi una nota se c’è qualcosa da segnalare all’host."
+    },
+    "items": {
+      "cleaning": {
+        "rooms": "Stanze spolverate e pavimenti lavati",
+        "bathrooms": "Bagni puliti e igienizzati",
+        "kitchen": "Cucina, frigo e stoviglie puliti",
+        "beds": "Letti rifatti con biancheria pulita",
+        "amenities": "Asciugamani e kit di cortesia pronti",
+        "trash": "Rifiuti portati via",
+        "closing": "Finestre chiuse, luci e clima spenti"
+      },
+      "repair": {
+        "cause": "Causa del problema trovata",
+        "done": "Riparazione eseguita",
+        "tested": "Funzionamento provato",
+        "tidy": "Zona pulita e materiali portati via"
+      },
+      "garden": {
+        "cut": "Prato e siepi tagliati",
+        "watering": "Irrigazione controllata",
+        "waste": "Sfalci portati via"
+      },
+      "linen": {
+        "delivered": "Biancheria consegnata",
+        "counted": "Capi contati",
+        "collected": "Biancheria sporca ritirata"
+      }
+    }
   }
 }

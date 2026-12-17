@@ -25748,10 +25748,11 @@
       },
       "suppliers": {
         "title": "Suppliers and service requests",
-        "keywords": "cleaning maintenance availability quote whatsapp trusted suppliers on behalf delegation portal",
+        "keywords": "cleaning maintenance availability quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Interventions, spot cleaning jobs requested by an AI routine and check who needs to reply by the stated deadline. Select Review quote to see the items and time before deciding. Guest orders needing a response come first.",
+          "If proof of work is on, the supplier ticks the job’s list and uploads before and after photos. In Interventions open the Proof of work card to see the items done, their time and the photos of the finished work. With a marketplace supplier paid in the app you can confirm all is fine or report a problem within the guarantee window; with your own supplier, complaints and refunds are agreed directly.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
           "In Suppliers, open Settings to configure your business in one place: profile, external calendars, automatic answers to regular customers and payments; when online payments are on, your earnings are there too.",
           "With the optional module available from Smart, open Settings → AI assistant to check shared credit, top up via Stripe and prepare a draft. Review prices and terms before copying it. Your site, bookings and manual tools remain available when credit runs out.",
@@ -39998,5 +39999,55 @@
     "downloads": "Download reports",
     "inspectLines": "Review transactions ({{count}})",
     "allSources": "All sources"
+  },
+  "workProof": {
+    "title": "Proof of work",
+    "progress": "List {{done}} of {{total}} · Final photos {{photos}} of {{required}}",
+    "progressNoPhotos": "List {{done}} of {{total}}",
+    "complete": "The supplier ticked the whole list.",
+    "openItems": "Unticked items: {{items}}. The reason is in the report.",
+    "before": "Before",
+    "after": "After",
+    "noPhotos": "No photos",
+    "itemDone": "Done at {{time}}",
+    "itemOpen": "Not done",
+    "guaranteeOwn": "Complaints and refunds through CasaZen apply to marketplace suppliers paid in the app. With this supplier, agree directly: use WhatsApp or the phone on the Supplier card.",
+    "supplier": {
+      "list": "Tick what you did",
+      "afterPhotos": "Photos of the finished work",
+      "afterHint": "At least {{required}} photos of the finished work, taken after the start, are needed. You have {{count}}.",
+      "addAfter": "Add final photos",
+      "openItems": "Unticked items: {{items}}. Write in the report what you could not do.",
+      "ready": "List complete and photos uploaded: you can finish the job.",
+      "toggleError": "The item could not be saved. Try again.",
+      "reportOptional": "Report optional: add a note if there is something the host should know."
+    },
+    "items": {
+      "cleaning": {
+        "rooms": "Rooms dusted and floors washed",
+        "bathrooms": "Bathrooms cleaned and sanitised",
+        "kitchen": "Kitchen, fridge and dishes clean",
+        "beds": "Beds made with clean linen",
+        "amenities": "Towels and courtesy kit ready",
+        "trash": "Rubbish taken away",
+        "closing": "Windows closed, lights and AC off"
+      },
+      "repair": {
+        "cause": "Cause of the problem found",
+        "done": "Repair carried out",
+        "tested": "Working checked",
+        "tidy": "Area clean and materials removed"
+      },
+      "garden": {
+        "cut": "Lawn and hedges cut",
+        "watering": "Watering checked",
+        "waste": "Clippings taken away"
+      },
+      "linen": {
+        "delivered": "Linen delivered",
+        "counted": "Items counted",
+        "collected": "Dirty linen collected"
+      }
+    }
   }
 }

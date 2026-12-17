@@ -14,6 +14,7 @@ import type {
   SupplierListResponse,
   SupplierPicker,
   SupplierPickerSort,
+  WorkPhotoPhase,
 } from '@/types/service-request';
 
 export async function fetchServiceRequests(params?: {
@@ -93,10 +94,18 @@ export async function acceptServiceRequestAsBackup(id: string): Promise<ServiceR
   return data;
 }
 
-export async function uploadServiceRequestPhoto(id: string, photo: File): Promise<void> {
+export async function uploadServiceRequestPhoto(id: string, photo: File | File[], phase?: WorkPhotoPhase): Promise<void> {
   const form = new FormData();
-  form.append('photos', photo);
-  await axios.post(`/service-requests/${id}/photos`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+  for (const file of Array.isArray(photo) ? photo : [photo]) form.append('photos', file);
+  await axios.post(`/service-requests/${id}/photos`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    params: phase ? { phase } : undefined,
+  });
+}
+
+export async function markServiceRequestChecklistItem(id: string, itemId: string, done: boolean): Promise<ServiceRequest> {
+  const { data } = await axios.post<ServiceRequest>(`/service-requests/${id}/checklist`, { itemId, done });
+  return data;
 }
 
 export async function completeServiceRequest(id: string, notes?: string): Promise<ServiceRequest> {

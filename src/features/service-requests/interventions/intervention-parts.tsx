@@ -165,7 +165,15 @@ function WorkPhotoButton({ photo, index, count, onOpen }: { photo: ServiceReques
   );
 }
 
-export function InterventionPhotos({ request }: { request: Pick<ServiceRequest, 'workPhotos' | 'serviceName' | 'category'> }) {
+export function InterventionPhotos({
+  request,
+  label,
+  testId = 'intervention-photos',
+}: {
+  request: Pick<ServiceRequest, 'workPhotos' | 'serviceName' | 'category'>;
+  label?: string;
+  testId?: string;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<string | null>(null);
   const photos = request.workPhotos ?? [];
@@ -173,7 +181,7 @@ export function InterventionPhotos({ request }: { request: Pick<ServiceRequest, 
 
   return (
     <>
-      <ul role="list" aria-label={t('interventions.photos.title')} className="grid grid-cols-3 gap-2 sm:grid-cols-4" data-testid="intervention-photos">
+      <ul role="list" aria-label={label ?? t('interventions.photos.title')} className="grid grid-cols-3 gap-2 sm:grid-cols-4" data-testid={testId}>
         {photos.map((photo, index) => (
           <li key={photo.id} className="min-w-0">
             <WorkPhotoButton photo={photo} index={index} count={photos.length} onOpen={setOpen} />
