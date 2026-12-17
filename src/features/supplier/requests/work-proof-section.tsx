@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { checklistItemKey, workProofPercent, workProofProgress } from '@/features/service-requests/lib/work-proof';
+import { checklistLabel, workProofPercent, workProofProgress } from '@/features/service-requests/lib/work-proof';
 import type { WorkProofDraft } from './use-work-proof-draft';
 
 export function WorkProofSection({ draft, disabled }: { draft: WorkProofDraft; disabled: boolean }) {
@@ -31,7 +31,7 @@ export function WorkProofSection({ draft, disabled }: { draft: WorkProofDraft; d
             className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 font-normal">
             <Checkbox id={`checklist-${item.id}`} checked={item.done} disabled={disabled}
               onCheckedChange={() => draft.toggle(item)} />
-            <span>{t(checklistItemKey(item.id))}</span>
+            <span>{checklistLabel(item, t)}</span>
           </Label>
         ))}
       </fieldset>
@@ -54,7 +54,7 @@ export function WorkProofSection({ draft, disabled }: { draft: WorkProofDraft; d
         {status.ready
           ? t('workProof.supplier.ready')
           : status.openItems.length > 0
-            ? t('workProof.supplier.openItems', { items: status.openItems.map((item) => t(checklistItemKey(item.id))).join(', ') })
+            ? t('workProof.supplier.openItems', { items: status.openItems.map((item) => checklistLabel(item, t)).join(', ') })
             : null}
       </p>
     </div>

@@ -146,6 +146,8 @@ Il fornitore chiude il lavoro con una prova diversa secondo la categoria della r
 | Eventi | la lista e almeno 1 foto dell'allestimento |
 | Check-in, escursioni | solo la lista, con l'ora di ogni voce: niente foto degli ospiti |
 
+La lista si fissa quando invii la richiesta: le voci della categoria e i punti che hai aggiunto tu, che il fornitore vede con le tue parole.
+
 Nella pagina dell'intervento la scheda **«Prova del lavoro»** mostra il contatore (per esempio «Foto all'arrivo 1 di 1 · Lista 6 di 7 · Foto finali 2 di 2»), ogni voce con l'ora in cui è stata spuntata, le foto «Prima» e «Dopo» e, se qualcosa non è stato fatto, le voci aperte con il motivo nel resoconto del fornitore.
 
 Se qualcosa non va, il **rimborso tramite CasaZen** vale solo per i fornitori del marketplace pagati online in CasaZen: dopo la fine del lavoro hai 24 ore per scegliere «Tutto a posto» o «Segnala un problema», e il pagamento resta trattenuto finché la segnalazione non è chiusa (vedi [[area-fornitore#segnalazioni-dei-clienti]]). Con un tuo fornitore pagato fuori da CasaZen la scheda te lo ricorda: l'accordo resta diretto con lui, per telefono o su WhatsApp.
@@ -212,6 +214,7 @@ La richiesta parte **solo** quando premi «Invia la richiesta» all'ultimo passo
 5. Passo **«Proposte»** («Chi se ne occupa?»): scegli il fornitore. Vedi prima chi serve direttamente il comune, poi chi lo raggiunge entro il proprio raggio, dal centro più vicino, infine chi serve tutta la regione. A parità di vicinanza conta il punteggio del fornitore. Vedi prezzo, tempo di risposta e alcuni servizi, e i segni «Consigliato» e «Verificato». Se hai invitato fornitori di fiducia, sono qui con l'etichetta «Fornitore di fiducia».
 6. Passo **«Dettagli»** («Quando e come?»):
    - scegli il **servizio** del fornitore, oppure «Altro lavoro» se non è nell'elenco;
+   - se la prova del lavoro è attiva, nel riquadro **«Cosa deve fare il fornitore»** controlla la lista predefinita della categoria. Con «Aggiungi un punto» aggiungi fino a 8 punti tuoi (al massimo 120 caratteri ciascuno) e li togli con la «X». Il fornitore legge la lista prima di accettare: codici e indirizzi vanno nelle note, che vede solo dopo aver accettato;
    - scegli il **giorno** (non può essere già passato);
    - scegli uno degli **orari liberi** (sono mostrati in base all'agenda del fornitore). Se quel giorno non ce ne sono, CasaZen suggerisce i giorni vicini. Per «Altro lavoro» scrivi tu l'ora di inizio e scegli la durata (da 5 minuti a 24 ore);
    - indica l'**urgenza**: «Normale» (si può programmare), «Alta» (serve in tempi brevi) o «Emergenza» (serve subito). Quando scegli «Emergenza» compare l'avviso «CasaZen non è un pronto intervento e non chiama nessuno: con un pericolo (acqua che allaga, odore di gas, scintille) chiama subito un tecnico o i soccorsi.»;

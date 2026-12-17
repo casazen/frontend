@@ -137,14 +137,24 @@ export interface ServiceRequestWorkPhoto {
 
 export type WorkPhotoPhase = 'Before' | 'After';
 
-/** An item of the job's to-do list: the label is `workProof.items.<id>`. */
+// The label is `workProof.items.<id>`, unless the host wrote the point: then it comes as `label`.
 export interface ServiceRequestChecklistItem {
   id: string;
+  label?: string | null;
   done: boolean;
   doneAt?: string | null;
 }
 
 export type WorkProofKind = 'OnSite' | 'Delivery' | 'Handover' | 'GuestService' | 'Event';
+
+export interface WorkProofTemplate {
+  proofKind: WorkProofKind;
+  items: string[];
+  requiredBeforePhotos: number;
+  requiredAfterPhotos: number;
+  maxExtras: number;
+  maxExtraLength: number;
+}
 
 export interface WorkProofFields {
   workPhotos?: ServiceRequestWorkPhoto[];
@@ -407,6 +417,7 @@ export interface CreateServiceRequestDto {
   scheduledStartUtc?: string;
   durationMinutes?: number;
   useBackupSuppliers?: boolean;
+  checklistExtras?: string[];
 }
 
 export interface CreateLongRentServiceRequestDto {

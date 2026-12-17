@@ -15,6 +15,7 @@ import {
   slotsInWindow,
   slotsOfDay,
   SUPPLIER_SEES,
+  normalizeChecklistExtras,
   toCreateRequest,
   turnoverWindow,
   type RequestValues,
@@ -78,6 +79,18 @@ describe('the request the wizard sends (SR-08b)', () => {
     expect(request.bookingId).toBeUndefined();
     expect(request.notes).toBeUndefined();
     expect(toCreateRequest(values({ bookingId: PROPERTY_ID, notes: ' Citofono rotto ' }))).toMatchObject({ bookingId: PROPERTY_ID, notes: 'Citofono rotto' });
+  });
+
+  it('toCreateRequest_HostPoints_AreSentCleanAndOnlyWhenThereAreSome', () => {
+    expect(toCreateRequest(values()).checklistExtras).toBeUndefined();
+    expect(toCreateRequest(values({ checklistExtras: ['  ', ''] })).checklistExtras).toBeUndefined();
+    expect(toCreateRequest(values({ checklistExtras: [' Chiudi  le persiane ', 'chiudi le persiane', 'Bagna le piante'] })).checklistExtras)
+      .toEqual(['Chiudi le persiane', 'Bagna le piante']);
+    expect(requestDefaults(new URLSearchParams(), undefined, '2026-11-03').values.checklistExtras).toEqual([]);
+  });
+
+  it('normalizeChecklistExtras_FollowsTheRuleOfTheServer', () => {
+    expect(normalizeChecklistExtras(['a\tb', 'A B', ''])).toEqual(['a b']);
   });
 
   it('toCreateRequest_BackupSuppliers_OnlyANoIsSent_AndTheWizardStartsWithYes', () => {

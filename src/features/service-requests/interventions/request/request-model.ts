@@ -71,6 +71,7 @@ export interface RequestValues {
    * has the rule on). On unless it says `false`; only a «no» is sent, so a request made without the choice follows the org's.
    */
   useBackups?: boolean;
+  checklistExtras?: string[];
 }
 
 export const REQUEST_DRAFT_EXCLUDE: readonly string[] = [
@@ -219,6 +220,7 @@ export function requestDefaults(search: URLSearchParams, categories: readonly st
     notes: '',
     bookingId: id('bookingId'),
     useBackups: true,
+    checklistExtras: [],
   };
   const prefilled = ['propertyId', 'bookingId', 'type', 'date', 'supplierOrgId', 'serviceId'].some((name) => search.has(name));
   return { values, prefilled };
@@ -339,6 +341,19 @@ export function slotsInWindow(choices: readonly SlotChoice[], window: TurnoverWi
   return choices.filter((choice) => choice.time >= window.from && (window.to === null || choice.endTime <= window.to));
 }
 
+// Same rule as the server: spaces collapsed, empty and repeated points dropped (case aside).
+export function normalizeChecklistExtras(extras: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const points: string[] = [];
+  for (const extra of extras) {
+    const point = extra.replace(/\s+/g, ' ').trim();
+    if (point === '' || seen.has(point.toLocaleLowerCase())) continue;
+    seen.add(point.toLocaleLowerCase());
+    points.push(point);
+  }
+  return points;
+}
+
 export function toCreateRequest(values: RequestValues): CreateServiceRequestDto {
   const scheduledStartUtc = startInstant(values.day, values.startTime) ?? undefined;
   const request: CreateServiceRequestDto = {
@@ -353,6 +368,8 @@ export function toCreateRequest(values: RequestValues): CreateServiceRequestDto 
   if (isCatalogService(values.serviceId)) request.serviceListingId = values.serviceId;
   if (timedByHost(values)) request.durationMinutes = typedDuration(values) ?? undefined;
   if (values.useBackups === false) request.useBackupSuppliers = false;
+  const extras = normalizeChecklistExtras(values.checklistExtras ?? []);
+  if (extras.length > 0) request.checklistExtras = extras;
   return request;
 }
 
@@ -364,7 +381,8 @@ export type RequestProblemKind =
   | 'serviceUnavailable'
   | 'timeInvalid'
   | 'outsideStay'
-  | 'stayMismatch';
+  | 'stayMismatch'
+  | 'checklistExtras';
 
 export interface RequestProblem {
   kind: RequestProblemKind;
@@ -384,6 +402,7 @@ const PROBLEMS: Readonly<Record<string, RequestProblem>> = {
   service_request_outside_stay: { kind: 'outsideStay', step: 'details' },
   service_request_booking_mismatch: { kind: 'stayMismatch', step: 'details' },
   service_request_booking_not_allowed: { kind: 'stayMismatch', step: 'details' },
+  service_request_checklist_extras_invalid: { kind: 'checklistExtras', step: 'details' },
 };
 
 export function requestProblemOf(error: unknown): RequestProblem | null {

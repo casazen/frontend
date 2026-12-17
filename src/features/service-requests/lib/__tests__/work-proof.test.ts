@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ServiceRequestWorkPhoto, WorkProofFields } from '@/types/service-request';
 import type { TFunction } from 'i18next';
-import { checklistItemKey, workProofPercent, workProofProgress, workProofStatus } from '../work-proof';
+import { checklistItemKey, checklistLabel, workProofPercent, workProofProgress, workProofStatus } from '../work-proof';
 
 const photo = (id: string, uploadedAt: string, phase?: 'Before' | 'After'): ServiceRequestWorkPhoto => ({ id, url: `/p/${id}`, uploadedAt, phase });
 
@@ -115,6 +115,13 @@ describe('workProofStatus', () => {
     const status = proofOf({ proofKind: 'GuestService', requiredAfterPhotos: 0 })!;
 
     expect(workProofProgress(status, t)).toBe('workProof.progressList');
+  });
+
+  it('checklistLabel_HostPoint_KeepsTheWordsOfTheHost_TemplateItemIsTranslated', () => {
+    const t = ((key: string) => `t:${key}`) as unknown as Parameters<typeof checklistLabel>[1];
+
+    expect(checklistLabel({ id: 'host.1', label: 'Bagna le piante' }, t)).toBe('Bagna le piante');
+    expect(checklistLabel({ id: 'cleaning.rooms', label: null }, t)).toBe('t:workProof.items.cleaning.rooms');
   });
 
   it('checklistItemKey_IsTheNestedKeyOfTheItem', () => {

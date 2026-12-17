@@ -4,7 +4,7 @@ import { InfoCard } from '@/components/shared/calm';
 import { Progress } from '@/components/ui/progress';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { ServiceRequest } from '@/types/service-request';
-import { checklistItemKey, workProofPercent, workProofProgress, type WorkProofStatus } from '../lib/work-proof';
+import { checklistLabel, workProofPercent, workProofProgress, type WorkProofStatus } from '../lib/work-proof';
 import { InterventionPhotos } from './intervention-parts';
 
 const CLOSED = new Set(['Completato', 'Pagato']);
@@ -20,7 +20,7 @@ export function WorkProofCard({ request, status }: { request: ServiceRequest; st
   const closed = CLOSED.has(request.status);
   const showBefore = status.requiredBefore > 0 || status.before.length > 0;
   const showAfter = status.requiredPhotos > 0 || status.after.length > 0;
-  const openLabels = status.openItems.map((item) => t(checklistItemKey(item.id)));
+  const openLabels = status.openItems.map((item) => checklistLabel(item, t));
 
   return (
     <InfoCard icon={ClipboardCheck} title={t('workProof.title')} className="@2xl:col-span-2" data-testid="intervention-proof-section">
@@ -43,7 +43,7 @@ export function WorkProofCard({ request, status }: { request: ServiceRequest; st
               <Circle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/50" />
             )}
             <span className="min-w-0 break-words">
-              {t(checklistItemKey(item.id))}
+              {checklistLabel(item, t)}
               <span className="block text-xs text-muted-foreground">
                 {item.done && item.doneAt ? t('workProof.itemDone', { time: formatRomeDateTime(item.doneAt, i18n.language, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : item.done ? null : t('workProof.itemOpen')}
               </span>

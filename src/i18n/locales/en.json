@@ -25752,7 +25752,7 @@
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Interventions, spot cleaning jobs requested by an AI routine and check who needs to reply by the stated deadline. Select Review quote to see the items and time before deciding. Guest orders needing a response come first.",
-          "If proof of work is on, the category decides how the supplier closes the job: for cleaning, maintenance, plumbing, electrical work and gardening at least one photo of how it looked on arrival, the list and photos of the finished work; for laundry and linen the list and a photo of the delivery; for rentals the list and two photos of the vehicle at handover; for events the list and a photo of the set-up; for check-in and excursions only the list with its times, with no photos of the guests. In Interventions open the Proof of work card to see the items done, their time and the photos. With a marketplace supplier paid in the app you can confirm all is fine or report a problem within the guarantee window; with your own supplier, complaints and refunds are agreed directly.",
+          "If proof of work is on, the category decides how the supplier closes the job: for cleaning, maintenance, plumbing, electrical work and gardening at least one photo of how it looked on arrival, the list and photos of the finished work; for laundry and linen the list and a photo of the delivery; for rentals the list and two photos of the vehicle at handover; for events the list and a photo of the set-up; for check-in and excursions only the list with its times, with no photos of the guests. When you request the service you see the default list of the category and can add up to 8 points of your own, for example “water the terrace plants”. The supplier reads the list before accepting: codes and addresses go in the notes. In Interventions open the Proof of work card to see the items done, their time and the photos. With a marketplace supplier paid in the app you can confirm all is fine or report a problem within the guarantee window; with your own supplier, complaints and refunds are agreed directly.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
           "In Suppliers, open Settings to configure your business in one place: profile, external calendars, automatic answers to regular customers and payments; when online payments are on, your earnings are there too.",
           "With the optional module available from Smart, open Settings → AI assistant to check shared credit, top up via Stripe and prepare a draft. Review prices and terms before copying it. Your site, bookings and manual tools remain available when credit runs out.",
@@ -29450,7 +29450,8 @@
       "timePast": "That time has already passed: choose a later one.",
       "timeRequired": "Enter the start time.",
       "urgencyRequired": "Choose how urgent it is.",
-      "outsideStay": "Choose a time between arrival and departure days or select “Independent request” to unlink this stay."
+      "outsideStay": "Choose a time between arrival and departure days or select “Independent request” to unlink this stay.",
+      "checklistExtras": "Check the points you added to the list: there are too many or they are too long."
     },
     "finish": "Send the request",
     "finishExternal": "I chose a partner",
@@ -29499,7 +29500,8 @@
           "what": "the kind of job it is and how urgent",
           "when": "the day and the time",
           "where": "the comune and postal code of the property, not the address",
-          "who": "the name of your organization and the expected price"
+          "who": "the name of your organization and the expected price",
+          "checklist": "the to-do list, with your points"
         },
         "beforeTitle": "Before it accepts, the supplier sees",
         "never": "It never sees your guests’ data: if you link a stay, it only knows its dates.",
@@ -29510,7 +29512,11 @@
       "when": "When",
       "where": "Where",
       "who": "Who",
-      "priceBreakdown": "Supplier {{net}} + 10% CasaZen fee {{fee}}"
+      "priceBreakdown": "Supplier {{net}} + 10% CasaZen fee {{fee}}",
+      "checklist": "Supplier list",
+      "checklistValue_one": "{{items}} default items + {{count}} point of yours: {{points}}",
+      "checklistValue_other": "{{items}} default items + {{count}} points of yours: {{points}}",
+      "checklistDefault": "{{items}} default items"
     },
     "service": {
       "legend": "Kind of work"
@@ -29620,6 +29626,26 @@
       "suppliers": "Suppliers for this job",
       "suppliersError": "I cannot load the suppliers.",
       "until": "until {{to}}"
+    },
+    "checklist": {
+      "title": "What the supplier has to do",
+      "intro": "This is the default list for this service. The supplier sees it before accepting and ticks it from the phone during the job. Do not write codes or addresses here: put them in the notes, which the supplier reads only after accepting.",
+      "defaultLabel": "Default list",
+      "extrasLabel": "Your points",
+      "yours": "Yours",
+      "remove": "Remove “{{point}}”",
+      "addLabel": "Want to add something?",
+      "placeholder": "For example: water the terrace plants",
+      "add": "Add a point",
+      "hint_one": "You added 1 of {{max}} points.",
+      "hint_other": "You added {{count}} of {{max}} points.",
+      "duplicate": "This point is already on the list.",
+      "full": "You added all {{max}} possible points. For anything else, write it in the notes.",
+      "proofBefore_one": "To close the job the supplier sends {{before}} photo on arrival and {{count}} photo of the finished work.",
+      "proofBefore_other": "To close the job the supplier sends {{before}} photo on arrival and {{count}} photos of the finished work.",
+      "proofAfter_one": "To close the job the supplier sends {{count}} photo of the finished work.",
+      "proofAfter_other": "To close the job the supplier sends {{count}} photos of the finished work.",
+      "proofGuest": "No photos here: the service concerns the guests. The supplier closes the job by ticking the list."
     }
   },
   "revenue": {

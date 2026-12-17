@@ -1,5 +1,6 @@
 import { ApiClient } from '@/api/client';
 import axios from '@/lib/axios';
+import { getHttpStatus } from '@/lib/api-errors';
 import type {
   CreateLongRentServiceRequestDto,
   CreateServiceRequestDto,
@@ -15,6 +16,7 @@ import type {
   SupplierPicker,
   SupplierPickerSort,
   WorkPhotoPhase,
+  WorkProofTemplate,
 } from '@/types/service-request';
 
 export async function fetchServiceRequests(params?: {
@@ -76,6 +78,17 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 export async function fetchServiceRequestPhoto(url: string): Promise<string> {
   const { data } = await axios.get<Blob>(url.replace(/^\/api(?=\/)/, ''), { responseType: 'blob' });
   return blobToDataUrl(data);
+}
+
+// 404 while the proof of work is off or the category has no list: the wizard then asks for no list.
+export async function fetchWorkProofTemplate(category: string): Promise<WorkProofTemplate | null> {
+  try {
+    const { data } = await axios.get<WorkProofTemplate>('/service-requests/work-proof', { params: { category } });
+    return data;
+  } catch (error) {
+    if (getHttpStatus(error) === 404) return null;
+    throw error;
+  }
 }
 
 /** Short-rent request for the house, with a stay when the host names one (`bookingId` is optional since SR-08a). */

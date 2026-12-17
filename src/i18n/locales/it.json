@@ -25752,7 +25752,7 @@
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "In Interventi riconosci le pulizie richieste da una routine AI e vedi chi deve rispondere entro la scadenza indicata. Con Valuta preventivo controlli voci e orario prima della scelta. Negli ordini ospiti trovi prima le richieste che richiedono una risposta.",
-          "Se la prova del lavoro è attiva, la categoria decide come il fornitore chiude il lavoro: per pulizie, manutenzione, idraulica, elettricità e giardinaggio almeno una foto di com’era all’arrivo, la lista e le foto del lavoro finito; per lavanderia e biancheria la lista e una foto della consegna; per il noleggio la lista e due foto del mezzo alla consegna; per gli eventi la lista e una foto dell’allestimento; per check-in ed escursioni solo la lista con gli orari, senza foto degli ospiti. In Interventi apri la scheda Prova del lavoro per vedere le voci fatte, l’orario e le foto. Con un fornitore del marketplace pagato in app puoi confermare che è tutto a posto o segnalare un problema entro la finestra di garanzia; con un tuo fornitore contestazioni e rimborsi si concordano direttamente.",
+          "Se la prova del lavoro è attiva, la categoria decide come il fornitore chiude il lavoro: per pulizie, manutenzione, idraulica, elettricità e giardinaggio almeno una foto di com’era all’arrivo, la lista e le foto del lavoro finito; per lavanderia e biancheria la lista e una foto della consegna; per il noleggio la lista e due foto del mezzo alla consegna; per gli eventi la lista e una foto dell’allestimento; per check-in ed escursioni solo la lista con gli orari, senza foto degli ospiti. Quando chiedi il servizio vedi la lista predefinita della categoria e puoi aggiungere fino a 8 punti tuoi, per esempio «bagna le piante del terrazzo». Il fornitore legge la lista prima di accettare: codici e indirizzi vanno nelle note. In Interventi apri la scheda Prova del lavoro per vedere le voci fatte, l’orario e le foto. Con un fornitore del marketplace pagato in app puoi confermare che è tutto a posto o segnalare un problema entro la finestra di garanzia; con un tuo fornitore contestazioni e rimborsi si concordano direttamente.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
           "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
           "Se hai attivato il modulo da Smart, apri Impostazioni → Assistente AI per controllare il saldo condiviso, ricaricarlo tramite Stripe e preparare una bozza. Controlla prezzi e condizioni prima di copiarla. Sito, prenotazioni e gestione manuale restano disponibili a credito esaurito.",
@@ -29450,7 +29450,8 @@
       "timePast": "Quell'orario è già passato: scegline uno più tardi.",
       "timeRequired": "Scrivi l'ora di inizio.",
       "urgencyRequired": "Scegli quanto è urgente.",
-      "outsideStay": "Scegli un orario compreso tra il giorno di arrivo e quello di partenza, oppure seleziona «Richiesta libera» per scollegare il soggiorno."
+      "outsideStay": "Scegli un orario compreso tra il giorno di arrivo e quello di partenza, oppure seleziona «Richiesta libera» per scollegare il soggiorno.",
+      "checklistExtras": "Controlla i punti che hai aggiunto alla lista: sono troppi o troppo lunghi."
     },
     "finish": "Invia la richiesta",
     "finishExternal": "Ho scelto un partner",
@@ -29499,7 +29500,8 @@
           "what": "che tipo di intervento è e quanto è urgente",
           "when": "il giorno e l'orario",
           "where": "il comune e il CAP dell'immobile, non l'indirizzo",
-          "who": "il nome della tua organizzazione e il prezzo previsto"
+          "who": "il nome della tua organizzazione e il prezzo previsto",
+          "checklist": "la lista delle cose da fare, con i tuoi punti"
         },
         "beforeTitle": "Prima che accetti, vede",
         "never": "Non vede mai i dati dei tuoi ospiti: se colleghi un soggiorno, ne conosce solo le date.",
@@ -29510,7 +29512,11 @@
       "when": "Quando",
       "where": "Dove",
       "who": "Chi",
-      "priceBreakdown": "Fornitore {{net}} + commissione CasaZen del 10% {{fee}}"
+      "priceBreakdown": "Fornitore {{net}} + commissione CasaZen del 10% {{fee}}",
+      "checklist": "Lista del fornitore",
+      "checklistValue_one": "{{items}} voci predefinite + {{count}} tuo punto: {{points}}",
+      "checklistValue_other": "{{items}} voci predefinite + {{count}} tuoi punti: {{points}}",
+      "checklistDefault": "{{items}} voci predefinite"
     },
     "service": {
       "legend": "Tipo di lavoro"
@@ -29620,6 +29626,26 @@
       "suppliers": "Fornitori per questo lavoro",
       "suppliersError": "Non riesco a caricare i fornitori.",
       "until": "fino alle {{to}}"
+    },
+    "checklist": {
+      "title": "Cosa deve fare il fornitore",
+      "intro": "È la lista predefinita per questo servizio. Il fornitore la vede prima di accettare e la spunta dal telefono durante il lavoro. Non scrivere qui codici o indirizzi: mettili nelle note, che il fornitore legge solo dopo aver accettato.",
+      "defaultLabel": "Lista predefinita",
+      "extrasLabel": "I tuoi punti",
+      "yours": "Tuo",
+      "remove": "Togli «{{point}}»",
+      "addLabel": "Vuoi aggiungere qualcosa?",
+      "placeholder": "Per esempio: bagna le piante del terrazzo",
+      "add": "Aggiungi un punto",
+      "hint_one": "Hai aggiunto 1 punto su {{max}}.",
+      "hint_other": "Hai aggiunto {{count}} punti su {{max}}.",
+      "duplicate": "Questo punto è già nella lista.",
+      "full": "Hai aggiunto tutti i {{max}} punti possibili. Per altro, scrivilo nelle note.",
+      "proofBefore_one": "Per chiudere il lavoro il fornitore manda {{before}} foto all’arrivo e {{count}} foto del lavoro finito.",
+      "proofBefore_other": "Per chiudere il lavoro il fornitore manda {{before}} foto all’arrivo e {{count}} foto del lavoro finito.",
+      "proofAfter_one": "Per chiudere il lavoro il fornitore manda {{count}} foto a lavoro finito.",
+      "proofAfter_other": "Per chiudere il lavoro il fornitore manda {{count}} foto a lavoro finito.",
+      "proofGuest": "Qui non servono foto: il servizio riguarda gli ospiti. Il fornitore chiude il lavoro spuntando la lista."
     }
   },
   "revenue": {

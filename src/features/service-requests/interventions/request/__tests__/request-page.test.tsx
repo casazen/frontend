@@ -10,7 +10,7 @@ import { bookingsApi } from '@/api/bookings.api';
 import { fetchHostSupplierServices, fetchHostSupplierSlots } from '@/api/host-supplier-catalog.api';
 import { propertiesApi } from '@/api/properties.api';
 import { fetchServiceCategories } from '@/api/service-categories.api';
-import { createServiceRequest, fetchMarketplaceSuppliers, fetchSuppliersByProperty } from '@/api/service-requests.api';
+import { createServiceRequest, fetchMarketplaceSuppliers, fetchSuppliersByProperty, fetchWorkProofTemplate } from '@/api/service-requests.api';
 import { getServiceRequestStatusLabel } from '@/lib/i18n-labels';
 import { NOON_UTC, freezeClock } from '@/test/clock';
 import type { Booking, MarketplaceCatalogEntry, Property } from '@/types';
@@ -34,6 +34,7 @@ vi.mock('@/api/service-requests.api', () => ({
   createServiceRequest: vi.fn(),
   fetchSuppliersByProperty: vi.fn(),
   fetchMarketplaceSuppliers: vi.fn(),
+  fetchWorkProofTemplate: vi.fn(),
 }));
 vi.mock('@/api/host-supplier-catalog.api', () => ({ fetchHostSupplierServices: vi.fn(), fetchHostSupplierSlots: vi.fn() }));
 
@@ -155,6 +156,7 @@ beforeEach(async () => {
   vi.mocked(fetchSuppliersByProperty).mockResolvedValue({ items: [supplier], totalCount: 1, page: 1, pageSize: 20 });
   vi.mocked(fetchMarketplaceSuppliers).mockResolvedValue({ items: [supplier], totalCount: 1, page: 1, pageSize: 20 });
   vi.mocked(fetchHostSupplierServices).mockResolvedValue({ items: [service] });
+  vi.mocked(fetchWorkProofTemplate).mockResolvedValue(null);
   vi.mocked(fetchHostSupplierSlots).mockImplementation(async (_supplier, _service, params) => ({
     serviceId: SERVICE_ID,
     durationMinutes: 120,
@@ -191,7 +193,43 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
     });
     expect(sent.durationMinutes).toBeUndefined();
     expect(sent.bookingId).toBeUndefined();
+    expect(sent.checklistExtras).toBeUndefined();
+    expect(screen.queryByTestId('request-checklist')).toBeNull();
     expect(await screen.findByTestId('wizard-done-primary', undefined, WAIT)).toHaveAttribute('href', '/app/short-rent/interventions/sr-1');
+  });
+
+  it('RequestInterventionPage_ProofOfWorkOn_ShowsTheDefaultListAndSendsThePointsTheHostAdds', async () => {
+    vi.mocked(fetchWorkProofTemplate).mockResolvedValue({
+      proofKind: 'OnSite',
+      items: ['cleaning.rooms', 'cleaning.bathrooms'],
+      requiredBeforePhotos: 1,
+      requiredAfterPhotos: 2,
+      maxExtras: 8,
+      maxExtraLength: 120,
+    });
+    vi.mocked(createServiceRequest).mockResolvedValue({ id: 'sr-2', status: 'Richiesto' } as ServiceRequest);
+    renderPage();
+
+    await stepIs('proposals');
+    fireEvent.click(await screen.findByTestId(`request-supplier-${SUPPLIER_ID}`, undefined, WAIT));
+    next();
+    const list = await screen.findByTestId('request-checklist', undefined, WAIT);
+    expect(list).toHaveTextContent('Bagni puliti e igienizzati');
+    expect(screen.getByTestId('request-checklist-proof')).toHaveTextContent('1 foto all’arrivo e 2 foto del lavoro finito');
+    fireEvent.change(screen.getByTestId('request-checklist-input'), { target: { value: '  Bagna   le piante ' } });
+    fireEvent.click(screen.getByTestId('request-checklist-add'));
+    fireEvent.change(screen.getByTestId('request-checklist-input'), { target: { value: 'bagna le piante' } });
+    fireEvent.click(screen.getByTestId('request-checklist-add'));
+    expect(screen.getByRole('alert')).toHaveTextContent('Questo punto è già nella lista.');
+    expect(screen.getByTestId('request-checklist-extras')).toHaveTextContent('Bagna le piante');
+    fireEvent.click(await screen.findByTestId('request-slot-10:00', undefined, WAIT));
+    next();
+    await screen.findByTestId('request-supplier-sees', undefined, WAIT);
+    expect(screen.getByText('2 voci predefinite + 1 tuo punto: Bagna le piante')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('request-finish'));
+
+    await waitFor(() => expect(createServiceRequest).toHaveBeenCalledTimes(1), WAIT);
+    expect(vi.mocked(createServiceRequest).mock.calls[0][0].checklistExtras).toEqual(['Bagna le piante']);
   });
 
   it('keeps the addressed departure beyond the first page of stays', async () => {

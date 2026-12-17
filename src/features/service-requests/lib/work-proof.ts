@@ -71,3 +71,6 @@ export function workProofPercent(status: WorkProofStatus): number {
 
 // Item ids are `area.item`: i18next reads the dot as nesting.
 export const checklistItemKey = (id: string) => `workProof.items.${id}`;
+
+export const checklistLabel = (item: Pick<ServiceRequestChecklistItem, 'id' | 'label'>, t: TFunction): string =>
+  item.label?.trim() ? item.label : t(checklistItemKey(item.id));
