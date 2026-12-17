@@ -7,8 +7,7 @@ import { Alert } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { AccessCodeDelivery, NewPhotoRequested, PendingVerification, VerificationCase } from '@/types/verification.types';
-import { useProposeVideoCall, useRequestNewPhoto, useVerificationCase } from '@/queries/verification';
-import { VideoCallAction } from '@/features/verification/components/video-call-dialog';
+import { useRequestNewPhoto, useVerificationCase } from '@/queries/verification';
 import { queueReasonOf } from '@/components/verification/verification-model';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { isFeatureEnabled } from '@/config/feature-flags';
@@ -18,6 +17,7 @@ import { EvidenceImage } from './evidence-image';
 import { DecisionDialog } from './decision-dialog';
 import { AddEvidenceDialog } from './add-evidence-dialog';
 import { AccessCodeDialog, CopyButton } from './access-code-dialog';
+import { GuestMessageAction } from './guest-message-dialog';
 import {
   channelLabelKey,
   DATE_FIELDS,
@@ -172,7 +172,6 @@ export function CasePanel({ bookingId, queued }: { bookingId: string; queued?: P
   const { flags } = useFeatureFlags();
   const workbenchCase = useVerificationCase(bookingId);
   const requestPhoto = useRequestNewPhoto();
-  const proposeVideoCall = useProposeVideoCall();
   const [checks, setChecks] = useState<Record<OperatorCheck, boolean>>({ face: false, document: false, data: false });
   const [deciding, setDeciding] = useState<'approve' | 'reject' | null>(null);
   const [adding, setAdding] = useState(false);
@@ -209,7 +208,7 @@ export function CasePanel({ bookingId, queued }: { bookingId: string; queued?: P
   const rejected = item.outcome === 'reject';
   const open = item.canDecide && !approved && !rejected;
   const allChecked = OPERATOR_CHECKS.every((check) => checks[check]);
-  const busy = requestPhoto.isPending || proposeVideoCall.isPending;
+  const busy = requestPhoto.isPending;
   const reason = queued ? queueReasonOf(queued) : null;
   const whatsApp = isFeatureEnabled(flags, 'whatsAppHub');
 
@@ -309,12 +308,7 @@ export function CasePanel({ bookingId, queued }: { bookingId: string; queued?: P
             <Button type="button" variant="outline" disabled={busy} loading={requestPhoto.isPending} onClick={() => void askPhoto()} data-testid="workbench-request-photo">
               {awaiting ? t('verification.workbench.newPhoto.again') : t('verification.action.request_photo')}
             </Button>
-            <VideoCallAction
-              guestName={item.guestName}
-              busy={busy}
-              pending={proposeVideoCall.isPending}
-              onSend={(url) => proposeVideoCall.mutateAsync({ bookingId, url })}
-            />
+            <GuestMessageAction bookingId={bookingId} guestName={item.guestName} propertyName={item.propertyName} busy={busy} />
             <Button type="button" variant="danger-outline" disabled={busy} onClick={() => setDeciding('reject')} data-testid="workbench-reject">
               {t('verification.workbench.reject.open')}
             </Button>

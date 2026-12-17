@@ -2818,7 +2818,13 @@
       "applyDone": "Pubblicati {{published}} annunci. Dati di test scritti su {{filled}}.",
       "resetDone": "Vetrina ricreata: {{created}} annunci, {{removed}} precedenti rimossi.",
       "actionError": "Operazione non riuscita.",
-      "scenariosTitle": "Cosa mostra il template"
+      "scenariosTitle": "Cosa mostra il template",
+      "verification": "Crea una verifica con foto da validare",
+      "verificationCreating": "Creazione…",
+      "verificationHelp": "Sul prossimo soggiorno confermato di un ospite @example.com, in un immobile fuori dalla Svizzera e senza check-in, crea il caso di un check-in online con documento e selfie in cui il confronto automatico non è bastato. Lo trovi in Adempimenti › Verifiche dell'organizzazione.",
+      "verificationDone": "Verifica da validare creata: {{property}}, arrivo il {{date}}.",
+      "verificationNoStay": "Nessun soggiorno adatto: serve una prenotazione confermata e non conclusa di un ospite @example.com, in un immobile fuori dalla Svizzera e senza check-in.",
+      "verificationPhotosOff": "Il banco di verifica è spento: senza, le foto non vengono conservate. Attiva IdentityOperatorWorkbench."
     },
     "supplierInvite": {
       "newInvite": "Nuovo invito",
@@ -25728,7 +25734,7 @@
           "Per un immobile in Svizzera anche il check-in guidato, Registra arrivo e il check-out guidato parlano della notifica degli ospiti alla polizia del cantone e non di Alloggiati Web: i dati degli ospiti sono giudicati completi su ciò che serve alla notifica e Conferma e invia non notifica nessuno. Nel check-out guidato il passo Notifica ospiti mostra lo stato della notifica del giorno di arrivo senza bloccare la chiusura; se non risulta fatta, il Prossimo passo e Cosa succede ora nella prenotazione ti rimandano alla notifica degli ospiti.",
           "Per un immobile in Svizzera il passo Imposta di soggiorno del check-in guidato calcola la tassa in franchi con le regole del cantone che CasaZen conosce (per ora il Ticino, dove chi ha meno di 14 anni non paga): non c’è una tariffa del comune da inserire né un motivo di esenzione da scegliere. Se manca il comune svizzero dell’immobile, o il cantone non ha ancora regole in CasaZen, non compare nessun importo e il passo ti dice perché. Lo stesso calcolo entra nel prezzo sul sito di prenotazione e in Nuova prenotazione, dove la riga della tassa porta il cantone, e il passo Imposta di soggiorno dell’attivazione mostra la regola del cantone o perché manca, senza bloccare l’attivazione.",
           "Nell’Archivio delle prove le righe Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in Svizzera, quando CasaZen segue l’obbligo del cantone, compare la riga Notifica al cantone: Apri la notifica del giorno porta alla notifica degli ospiti e la riga risulta provata solo con la ricevuta archiviata. Anche il riepilogo mensile degli adempimenti conta le notifiche svizzere ancora aperte.",
-          "In Adempimenti › Verifiche decidi le identità degli ospiti che aspettano una persona. Dove il banco di verifica è attivo, vedi documento e selfie affiancati, aggiungi le foto arrivate su WhatsApp o per email, approvi a mano indicando come hai verificato e i dati del documento, e mandi o mostri il codice di accesso. Una verifica per cui hai chiesto una nuova foto resta in «In attesa dell'ospite» finché non la concludi. Ogni passo resta nel Registro, che puoi esportare in CSV con il controllo di integrità."
+          "In Adempimenti › Verifiche decidi le identità degli ospiti che aspettano una persona. Dove il banco di verifica è attivo, vedi documento e selfie affiancati, aggiungi le foto arrivate su WhatsApp o per email, scrivi all'ospite nella chat di CasaZen e su WhatsApp con «Scrivi all'ospite», approvi a mano indicando come hai verificato e i dati del documento, e mandi o mostri il codice di accesso. Una verifica per cui hai chiesto una nuova foto resta in «In attesa dell'ospite» finché non la concludi. Ogni passo resta nel Registro, che puoi esportare in CSV con il controllo di integrità."
         ]
       },
       "payments": {
@@ -38124,7 +38130,7 @@
         "title": "Confronto foto",
         "add": "Aggiungi foto",
         "none": "Nessuna foto disponibile",
-        "noneHint": "Aggiungi le foto ricevute per WhatsApp o per email, oppure verifica l'ospite di persona o in videochiamata e approva a mano.",
+        "noneHint": "Aggiungi le foto ricevute nella chat di CasaZen, su WhatsApp o per email, oppure verifica l'ospite di persona e approva a mano.",
         "face": "Volto",
         "document": "Documento",
         "missing": "Nessuna foto di questo tipo",
@@ -38178,13 +38184,14 @@
         "in_person": "Di persona",
         "in_personHint": "Hai visto il documento e l'ospite in struttura.",
         "video_call": "Videochiamata",
-        "video_callHint": "Hai visto ospite e documento in videochiamata.",
         "whatsapp": "WhatsApp",
         "whatsappHint": "Le foto sono arrivate su WhatsApp.",
         "email": "Email",
         "emailHint": "Le foto sono arrivate per email.",
         "other": "Altro",
-        "otherHint": "Spiega nella nota come hai verificato."
+        "otherHint": "Spiega nella nota come hai verificato.",
+        "chat": "Chat CasaZen",
+        "chatHint": "Hai ricevuto foto o conferme nella chat di CasaZen."
       },
       "document": {
         "title": "Dati del documento",
@@ -38227,7 +38234,8 @@
         "portal-chat": "Chat del portale",
         "whatsapp": "WhatsApp",
         "operator-shown": "Mostrato dall'operatore",
-        "other": "Altro canale"
+        "other": "Altro canale",
+        "chat": "Chat CasaZen"
       },
       "code": {
         "title": "Codice di accesso",
@@ -38305,11 +38313,26 @@
           "evidence_added": "Foto aggiunta",
           "access_code_sent": "Codice inviato",
           "access_code_shown": "Codice mostrato",
-          "other": "Altro evento"
+          "other": "Altro evento",
+          "guest_messaged": "Messaggio all'ospite"
         }
       },
       "approvedToast": "Verifica approvata e registrata.",
-      "rejectedToast": "Verifica rifiutata e registrata."
+      "rejectedToast": "Verifica rifiutata e registrata.",
+      "message": {
+        "open": "Scrivi all'ospite",
+        "title": "Scrivi a {{name}}",
+        "description": "Il messaggio parte nella chat di CasaZen della prenotazione e nelle conversazioni WhatsApp collegate. Resta nella conversazione; nel registro risulta che hai scritto e su quali canali.",
+        "label": "Messaggio",
+        "hint": "Puoi modificare il testo prima di inviarlo.",
+        "template": "Ciao {{name}}, per completare il check-in di {{property}} ci serve ancora una conferma della tua identità. Puoi mandarci qui una foto del documento e un selfie? Grazie!",
+        "send": "Invia",
+        "required": "Scrivi il messaggio.",
+        "failed": "Invio non riuscito. Riprova.",
+        "sentBy": "Messaggio inviato: {{channels}}.",
+        "noChannel": "Messaggio non inviato",
+        "noChannelHint": "L'ospite non ha una chat aperta e su WhatsApp si può scrivere solo entro 24 ore dal suo ultimo messaggio. Copia il testo e mandalo in un altro modo, per esempio dal telefono della struttura."
+      }
     }
   },
   "vetrina": {

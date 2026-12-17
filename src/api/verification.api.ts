@@ -3,6 +3,7 @@ import { ApiClient } from './client';
 import type {
   AccessCodeDelivery,
   AccessCodeReveal,
+  GuestMessageSent,
   IdentityEvidenceItem,
   IdentityEvidenceUploadKind,
   IdentityRegisterFilter,
@@ -70,6 +71,9 @@ export const verificationApi = {
 
   addWhatsAppEvidence: (bookingId: string, threadId: string, messageId: string, kind: IdentityEvidenceUploadKind) =>
     ApiClient.post<IdentityEvidenceItem>(`/verification/${encodeURIComponent(bookingId)}/evidence/whatsapp`, { threadId, messageId, kind }),
+
+  messageGuest: (bookingId: string, text: string) =>
+    ApiClient.post<GuestMessageSent>(`/verification/${encodeURIComponent(bookingId)}/message`, { text }),
 
   sendAccessCode: (bookingId: string) =>
     ApiClient.post<AccessCodeDelivery>(`/verification/${encodeURIComponent(bookingId)}/access-code/send`),
