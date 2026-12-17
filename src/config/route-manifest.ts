@@ -424,15 +424,15 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
   },
   {
     // Identity verification console (NF-12, NF-50, NF-51): the verifications that wait for an operator, with why and the checks, and the figures.
-    // The last tab of the Cruscotto, after «Da approvare», the other queue of decisions. It asks the permission the API asks for every call of it,
+    // A tab of Adempimenti: checking who sleeps in the property is a duty of the host, next to Alloggiati and the CIN. It asks the permission the API asks for every call of it,
     // `verification.decision` (the owner, the administrators and the property managers; E03/F04/US02/T01): an entry the user opens must not end on a 403.
     path: '/app/short-rent/verifications',
     context: 'short-rent',
     requiredPermissions: ['verification.decision'],
     navKey: 'nav.verifications',
     navCount: 'verifications',
-    navParent: '/app/short-rent',
-    navOrder: 3,
+    navParent: '/app/short-rent/compliance',
+    navOrder: 2.5,
     icon: 'ShieldCheck',
     component: async () => ({ default: (await import('@/pages/VerificationQueuePage')).VerificationQueuePage }),
   },

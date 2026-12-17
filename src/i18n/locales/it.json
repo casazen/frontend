@@ -354,6 +354,7 @@
     "contact": "Contatto",
     "inviteRecorded": "Richiesta registrata. Dopo la verifica il fornitore riceverà il link per accettare.",
     "agreedTime": "Orario concordato",
+    "paymentDueBy": "In attesa del pagamento dell’ospite entro il {{date}}",
     "earlyTime": "Check-in anticipato",
     "lateTime": "Check-out posticipato",
     "timeRequired": "Inserisci l’orario concordato prima di approvare la richiesta."
@@ -429,7 +430,8 @@
     "confirmIdentity": "Conferma la verifica",
     "chat": "Chat CasaZen",
     "call": "Chiama",
-    "reminder": "Promemoria inviato il {{date}}"
+    "reminder": "Promemoria inviato il {{date}}",
+    "openVerification": "Apri la verifica"
   },
   "preparationChoice": {
     "openStructures": "Verifica le strutture corrispondenti",
@@ -3291,6 +3293,8 @@
           "marketingSocialHub": "Riunisce gli account collegati, i post e il calendario in un’unica pagina e guida la creazione di post e inserzioni.",
           "guestPortal": "Apre agli ospiti un’area personale con i dettagli del soggiorno, la guida della casa e la chat con l’host.",
           "guestPortalAutoReplies": "Usa la guida della casa per rispondere alle domande in chat o preparare bozze da rivedere, secondo le preferenze dell’host.",
+          "guestPortalRedesign": "Nel portale ospite mostra le foto dell’alloggio, la lista delle cose da fare e i promemoria sugli extra da pagare.",
+          "guestExtrasPayAfterApproval": "Gli extra che richiedono approvazione si pagano dopo il sì dell’host, entro una scadenza, con email e promemoria all’ospite.",
           "guestPortalSupplierServices": "Consente agli ospiti di ordinare i servizi dei fornitori dal portale e seguire lo stato degli ordini.",
           "complianceTrafficLight": "Mostra con un semaforo lo stato di ogni adempimento e permette di esportare il riepilogo delle prove archiviate per periodo.",
           "guestRegistrationRegimes": "Indica come registrare gli ospiti in base al Paese e, in Svizzera, al cantone dell’immobile. Segnala i dati mancanti per la notifica.",
@@ -3346,7 +3350,8 @@
           "onSiteRequestInlineLookup": "Dopo la verifica del link e-mail, mostra l’esito della richiesta con pagamento in struttura e precompila il codice quando consentito.",
           "supplierDelegatedAccess": "Permette all’agenzia di gestire servizi, agenda e richieste proprie nel portale di un fornitore di fiducia, per suo conto.",
           "assistantAutoSend": "L'assistente dei messaggi può inviare da solo le risposte quando l'affidabilità raggiunge la soglia scelta dall'organizzazione o dall'immobile.",
-          "assistantHouseGuideKnowledge": "L'assistente dei messaggi usa anche la guida della casa e segnala quando annuncio e guida danno informazioni discordanti."
+          "assistantHouseGuideKnowledge": "L'assistente dei messaggi usa anche la guida della casa e segnala quando annuncio e guida danno informazioni discordanti.",
+          "identityOperatorWorkbench": "Trasforma Adempimenti → Verifiche in un banco di lavoro: foto affiancate finché la verifica è aperta, approvazione manuale con metodo, dati del documento e nota, invio o visualizzazione del codice di accesso e registro concatenato esportabile."
         }
       },
       "operations": {
@@ -6187,7 +6192,8 @@
       "sectionText": "Istruzioni",
       "addSection": "Aggiungi sezione",
       "removeSection": "Rimuovi sezione",
-      "fileFormats": "Posiziona il cursore nelle istruzioni e incolla una foto, un video o il suo link HTTPS. Per i file copiati puoi usare JPG, PNG, WebP o MP4 fino a 32 MiB ciascuno.",
+      "fileFormats": "Posiziona il cursore nelle istruzioni e incolla una foto, un video o il suo link HTTPS. Un link YouTube, Vimeo o a un file video su una riga a sé diventa un video. Per i file copiati puoi usare JPG, PNG, WebP o MP4 fino a 32 MiB ciascuno.",
+      "shareLink": "I link di OneDrive, SharePoint, Google Drive, Dropbox e iCloud aprono una pagina di condivisione, spesso con accesso, e restano link. Per mostrare il video nella guida incolla il file MP4 oppure un link YouTube o Vimeo.",
       "copyFile": "Questo media appartiene a un’altra guida. Incolla il file originale o il suo link.",
       "textLimit": "Puoi inserire fino a {{count}} caratteri in questo campo.",
       "format": {
@@ -25689,7 +25695,7 @@
           "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi.",
           "Durante la lettura attendi il messaggio sullo schermo. Se la connessione si interrompe, usa «Invia di nuovo» per riprovare con la stessa foto. Senza il modulo AI, CasaZen legge il documento con OCR e un operatore verifica l’identità. Se il modulo AI e il confronto del volto sono attivi, dopo il consenso l’ospite guarda la fotocamera anteriore e segue una freccia alla volta. Se il viso esce dall’inquadratura, la guida aiuta a riposizionarlo. Nel modulo puoi raggiungere il primo campo da correggere e confermare i dati nello stesso passaggio. Per la patente fotografa fronte e retro. Per il passaporto basta la pagina con la foto. Durante il selfie un’illustrazione accompagna la freccia. CasaZen riusa la foto acquisita per il confronto con il selfie. Le indicazioni compaiono sotto il video sul telefono e accanto al video quando c’è spazio. Nel check-in guidato, dopo i consensi e il confronto riuscito, il portale invia il check-in e mostra la conferma.",
           "Se l’ospite apre il check-in da un computer o da un tablet, il passo Documento mostra un codice QR: inquadrandolo con la fotocamera del telefono, il check-in si apre sul telefono dal primo passo, per fotografare il documento e, quando richiesto, scattare il selfie. I dati già scritti sull’altro dispositivo non passano sul telefono. Il codice apre il check-in come il link: l’ospite non deve condividerlo.",
-          "In Impostazioni › Immobili e unità apri Guida della casa e scegli l’immobile. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Premi Salva guida. Il Portale ospiti rimanda alla guida dell’alloggio finché non è completa.",
+          "In Impostazioni › Immobili e unità apri Guida della casa e scegli l’immobile. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Un link YouTube, Vimeo o a un file video su una riga a sé diventa un video. Premi Salva guida. Il Portale ospiti rimanda alla guida dell’alloggio finché non è completa.",
           "Dopo il check-in, l’ospite può aprire la Guida della casa e premere Mostra il codice di accesso nella sezione Codice di ingresso, quando il codice è disponibile.",
           "Nel check-in di un gruppo o di una famiglia si compila l’anagrafica di tutti, minori compresi. Per la schedina Alloggiati Web si registrano gli estremi del documento del capogruppo, del capofamiglia e di ogni ospite singolo. La verifica dei documenti di tutti gli ospiti all’arrivo è un passaggio separato.",
           "In Check-in degli ospiti, la sezione Documenti mostra il numero già registrato in forma mascherata. Lascia vuoto il campo per conservarlo. In Controlli trovi i dati da correggere per proseguire.",
@@ -25710,7 +25716,7 @@
       },
       "compliance": {
         "title": "Alloggiati e adempimenti",
-        "keywords": "questura tassa soggiorno ross1000 istat ricevuta svizzera ticino cantone polizia notifica franchi",
+        "keywords": "questura tassa soggiorno ross1000 istat ricevuta svizzera ticino cantone polizia notifica franchi verifiche selfie documento registro codice accesso",
         "steps": [
           "In Impostazioni → Organizzazione → Mittente degli adempimenti scegli la struttura. Puoi inviare manualmente, affidare gli invii a Octorate o attivare CasaZen per Alloggiati Web e, in provincia di Como, per ROSS1000. Prima di confermare, confronta il mittente attuale e quello successivo per entrambi i servizi.",
           "Quando compaiono più stati in Adempimenti, seleziona un conteggio per isolare le righe. Apri Imposta di soggiorno per trovare prima i comuni con un saldo da versare e scaricare le ricevute disponibili.",
@@ -25721,7 +25727,8 @@
           "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale.",
           "Per un immobile in Svizzera anche il check-in guidato, Registra arrivo e il check-out guidato parlano della notifica degli ospiti alla polizia del cantone e non di Alloggiati Web: i dati degli ospiti sono giudicati completi su ciò che serve alla notifica e Conferma e invia non notifica nessuno. Nel check-out guidato il passo Notifica ospiti mostra lo stato della notifica del giorno di arrivo senza bloccare la chiusura; se non risulta fatta, il Prossimo passo e Cosa succede ora nella prenotazione ti rimandano alla notifica degli ospiti.",
           "Per un immobile in Svizzera il passo Imposta di soggiorno del check-in guidato calcola la tassa in franchi con le regole del cantone che CasaZen conosce (per ora il Ticino, dove chi ha meno di 14 anni non paga): non c’è una tariffa del comune da inserire né un motivo di esenzione da scegliere. Se manca il comune svizzero dell’immobile, o il cantone non ha ancora regole in CasaZen, non compare nessun importo e il passo ti dice perché. Lo stesso calcolo entra nel prezzo sul sito di prenotazione e in Nuova prenotazione, dove la riga della tassa porta il cantone, e il passo Imposta di soggiorno dell’attivazione mostra la regola del cantone o perché manca, senza bloccare l’attivazione.",
-          "Nell’Archivio delle prove le righe Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in Svizzera, quando CasaZen segue l’obbligo del cantone, compare la riga Notifica al cantone: Apri la notifica del giorno porta alla notifica degli ospiti e la riga risulta provata solo con la ricevuta archiviata. Anche il riepilogo mensile degli adempimenti conta le notifiche svizzere ancora aperte."
+          "Nell’Archivio delle prove le righe Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in Svizzera, quando CasaZen segue l’obbligo del cantone, compare la riga Notifica al cantone: Apri la notifica del giorno porta alla notifica degli ospiti e la riga risulta provata solo con la ricevuta archiviata. Anche il riepilogo mensile degli adempimenti conta le notifiche svizzere ancora aperte.",
+          "In Adempimenti › Verifiche decidi le identità degli ospiti che aspettano una persona. Dove il banco di verifica è attivo, vedi documento e selfie affiancati, aggiungi le foto arrivate su WhatsApp o per email, approvi a mano indicando come hai verificato e i dati del documento, e mandi o mostri il codice di accesso. Una verifica per cui hai chiesto una nuova foto resta in «In attesa dell'ospite» finché non la concludi. Ogni passo resta nel Registro, che puoi esportare in CSV con il controllo di integrità."
         ]
       },
       "payments": {
@@ -25747,6 +25754,7 @@
           "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate.",
           "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SdI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente.",
+          "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi.",
           "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi."
         ]
       },
@@ -38079,6 +38087,229 @@
       "technical_error": "Il controllo automatico non ha potuto essere eseguito.",
       "title": "Perché è qui",
       "uncertain": "Il confronto è incerto: cade tra le due soglie."
+    },
+    "workbench": {
+      "description": "Controlla documento e selfie, compila i dati a mano quando servono e decidi. Ogni decisione resta nel registro delle verifiche.",
+      "views": "Stato delle verifiche",
+      "view": {
+        "toReview": "Da verificare ({{count}})",
+        "awaitingGuest": "In attesa dell'ospite ({{count}})",
+        "register": "Registro"
+      },
+      "arrival": "Arrivo {{date}}",
+      "awaitingSince": "Nuova foto chiesta il {{date}}",
+      "status": {
+        "approved": "Approvata",
+        "rejected": "Rifiutata",
+        "awaitingGuest": "In attesa dell'ospite",
+        "toReview": "Da verificare"
+      },
+      "awaitingEmpty": "Nessuna verifica in attesa dell'ospite",
+      "awaitingEmptyHint": "Quando chiedi una nuova foto, la verifica resta qui finché non la concludi.",
+      "backToList": "Torna all'elenco",
+      "notQueued": "Questa prenotazione non è nella coda: puoi comunque aggiungere le foto e decidere a mano.",
+      "pick": "Scegli una verifica dall'elenco.",
+      "loadingCase": "Caricamento della verifica…",
+      "caseFailed": "Impossibile caricare la verifica",
+      "stay": "{{property}} · {{arrival}} – {{departure}}",
+      "why": "Motivo:",
+      "approvedTitle": "Identità verificata",
+      "approvedHint": "La decisione è nel registro. Da qui puoi inviare di nuovo il codice di accesso o mostrarlo all'ospite.",
+      "rejectedTitle": "Verifica rifiutata: nessun codice di accesso viene inviato.",
+      "closedTitle": "Il soggiorno non è più attivo",
+      "closedHint": "La prenotazione è cancellata o l'ospite è già partito: non si può più decidere.",
+      "awaitingTitle": "Nuova foto chiesta all'ospite",
+      "awaitingHint": "La verifica resta aperta. Puoi decidere subito, aggiungere le foto ricevute su WhatsApp o per email, oppure aspettare la nuova foto.",
+      "photos": {
+        "title": "Confronto foto",
+        "add": "Aggiungi foto",
+        "none": "Nessuna foto disponibile",
+        "noneHint": "Aggiungi le foto ricevute per WhatsApp o per email, oppure verifica l'ospite di persona o in videochiamata e approva a mano.",
+        "face": "Volto",
+        "document": "Documento",
+        "missing": "Nessuna foto di questo tipo",
+        "all": "Tutte le foto della verifica",
+        "compare": "Confronta {{label}}",
+        "retention": "Le foto restano visibili finché la verifica è aperta e vengono cancellate alla decisione. Nel registro resta la loro impronta SHA-256."
+      },
+      "data": {
+        "title": "Dati del check-in",
+        "none": "L'ospite non ha inserito dati nel check-in online: compilali alla decisione."
+      },
+      "checks": {
+        "title": "Controlli dell'operatore",
+        "face": "Il volto corrisponde alla foto del documento",
+        "document": "Il documento è originale, leggibile e non scaduto",
+        "data": "I dati corrispondono al documento",
+        "hint": "Conferma i tre controlli per approvare."
+      },
+      "newPhoto": {
+        "title": "Nuova foto richiesta",
+        "description": "La verifica resta tra quelle in attesa dell'ospite finché non la concludi.",
+        "sentBy": "Link inviato tramite: {{channels}}.",
+        "noChannel": "L'ospite non ha email né chat: inviagli il link tu, per esempio su WhatsApp.",
+        "link": "Link per la nuova foto",
+        "linkHint": "Il link è personale: invialo solo all'ospite di questa prenotazione.",
+        "again": "Invia di nuovo il link"
+      },
+      "reject": {
+        "open": "Rifiuta…",
+        "title": "Rifiuta la verifica di {{name}}",
+        "description": "L'ospite non riceve il codice di accesso. La decisione resta nel registro.",
+        "note": "Perché rifiuti?",
+        "noteHint": "Obbligatorio. Resta nel registro delle verifiche.",
+        "submit": "Rifiuta la verifica"
+      },
+      "approve": {
+        "open": "Approva…",
+        "title": "Approva la verifica di {{name}}",
+        "description": "Indica come hai verificato l'identità e i dati del documento: restano nel registro come prova.",
+        "note": "Nota per il registro",
+        "noteHint": "Obbligatoria. Per esempio: «Documento visto di persona alla consegna delle chiavi».",
+        "submit": "Approva e registra",
+        "sendCode": "Invia subito il codice di accesso",
+        "sendCodeHint": "Per email, chat del portale o WhatsApp. Se l'ospite non ha canali potrai mostrare il codice."
+      },
+      "method": {
+        "label": "Come hai verificato l'identità?",
+        "automatic": "Automatica",
+        "online_review": "Foto del check-in online",
+        "online_reviewHint": "Hai confrontato le foto caricate dall'ospite.",
+        "in_person": "Di persona",
+        "in_personHint": "Hai visto il documento e l'ospite in struttura.",
+        "video_call": "Videochiamata",
+        "video_callHint": "Hai visto ospite e documento in videochiamata.",
+        "whatsapp": "WhatsApp",
+        "whatsappHint": "Le foto sono arrivate su WhatsApp.",
+        "email": "Email",
+        "emailHint": "Le foto sono arrivate per email.",
+        "other": "Altro",
+        "otherHint": "Spiega nella nota come hai verificato."
+      },
+      "document": {
+        "title": "Dati del documento",
+        "hint": "Precompilati dal check-in quando ci sono: correggili guardando il documento. I campi con * sono obbligatori.",
+        "required": "Campo obbligatorio",
+        "expired": "Il documento risulta scaduto: controlla la data o chiedi un documento valido.",
+        "firstName": "Nome",
+        "lastName": "Cognome",
+        "birthDate": "Data di nascita",
+        "nationality": "Cittadinanza",
+        "documentType": "Tipo di documento",
+        "documentNumber": "Numero del documento",
+        "issuingCountry": "Stato di rilascio",
+        "issuePlace": "Luogo di rilascio",
+        "expiryDate": "Scadenza"
+      },
+      "noteRequired": "Scrivi almeno 3 caratteri.",
+      "photosInRegister_one": "1 foto: nel registro resta la sua impronta, la foto viene cancellata.",
+      "photosInRegister_other": "{{count}} foto: nel registro resta la loro impronta, le foto vengono cancellate.",
+      "cancel": "Annulla",
+      "close": "Chiudi",
+      "copy": "Copia",
+      "copied": "Copiato",
+      "openPdf": "Apri il PDF",
+      "kind": {
+        "documentPortrait": "Foto del documento",
+        "frame": "Selfie",
+        "documentFront": "Documento (fronte)",
+        "documentBack": "Documento (retro)",
+        "selfie": "Selfie",
+        "other": "Altra foto"
+      },
+      "source": {
+        "checkin": "Check-in online",
+        "operator": "Caricata dall'operatore",
+        "whatsapp": "WhatsApp"
+      },
+      "channel": {
+        "email": "Email",
+        "portal-chat": "Chat del portale",
+        "whatsapp": "WhatsApp",
+        "operator-shown": "Mostrato dall'operatore",
+        "other": "Altro canale"
+      },
+      "code": {
+        "title": "Codice di accesso",
+        "description": "Codice della struttura per {{name}}.",
+        "sent": "Codice inviato all'ospite",
+        "noChannel": "Nessun canale per inviare il codice",
+        "noChannelHint": "L'ospite non ha email, chat o WhatsApp: mostra o detta il codice tu, per esempio al telefono.",
+        "manual": "Comunicarlo tu",
+        "hide": "Nascondi",
+        "reveal": "Mostra il codice",
+        "revealHint": "Ogni volta che il codice viene mostrato resta nel registro.",
+        "sendAgain": "Invia di nuovo",
+        "send": "Invia il codice",
+        "open": "Codice di accesso",
+        "sendFailed": "Impossibile inviare il codice di accesso",
+        "revealFailed": "Impossibile mostrare il codice di accesso"
+      },
+      "evidence": {
+        "added": "Foto aggiunta alla verifica",
+        "addFailed": "Impossibile aggiungere la foto",
+        "title": "Aggiungi una foto",
+        "description": "Per esempio il documento o il selfie che l'ospite ti ha mandato su WhatsApp o per email.",
+        "kind": "Che cosa mostra la foto?",
+        "origin": "Da dove arriva la foto",
+        "fromDevice": "Dal dispositivo",
+        "fromWhatsApp": "Da WhatsApp",
+        "file": "File",
+        "fileHint": "JPEG, PNG, WebP o PDF, al massimo 12 MB.",
+        "tooLarge": "Il file è vuoto o supera 12 MB.",
+        "wrongType": "Formato non accettato: usa JPEG, PNG, WebP o PDF.",
+        "whatsappLoading": "Caricamento delle foto di WhatsApp…",
+        "whatsappFailed": "Impossibile leggere le foto di WhatsApp",
+        "whatsappEmpty": "Nessuna foto ricevuta su WhatsApp",
+        "whatsappEmptyHint": "Collega la conversazione WhatsApp alla prenotazione, oppure salva la foto e caricala dal dispositivo.",
+        "whatsappPick": "Scegli la foto",
+        "whatsappImage": "Foto ricevuta su WhatsApp",
+        "whatsappDocument": "Documento ricevuto su WhatsApp",
+        "retention": "La foto resta visibile solo finché la verifica è aperta. Nel registro resta la sua impronta.",
+        "add": "Aggiungi"
+      },
+      "register": {
+        "title": "Registro delle verifiche",
+        "description": "Ogni approvazione, rifiuto, richiesta e invio del codice, in ordine e concatenato: una modifica successiva viene rilevata. Esportalo in caso di controllo.",
+        "export": "Esporta CSV",
+        "exportFailed": "Impossibile esportare il registro",
+        "intact_one": "Registro integro: 1 voce verificata",
+        "intact_other": "Registro integro: {{count}} voci verificate",
+        "intactHint": "La catena delle impronte è stata ricalcolata ora e corrisponde.",
+        "broken": "Registro alterato dalla voce #{{sequence}}",
+        "brokenHint": "La catena delle impronte non corrisponde: contatta l'assistenza e conserva l'export.",
+        "from": "Dal",
+        "to": "Al",
+        "actionFilter": "Evento",
+        "allActions": "Tutti gli eventi",
+        "loading": "Caricamento del registro…",
+        "loadFailed": "Impossibile caricare il registro",
+        "empty": "Nessuna voce per questi filtri",
+        "when": "Quando",
+        "what": "Evento",
+        "who": "Ospite",
+        "operator": "Operatore",
+        "details": "Dettagli",
+        "hash": "Impronta",
+        "page": "Pagina {{page}} di {{pages}} · {{total}} voci",
+        "previous": "Precedente",
+        "next": "Successiva",
+        "system": "Sistema",
+        "tampered": "Contenuto alterato",
+        "action": {
+          "approved": "Approvata",
+          "auto_approved": "Approvata automaticamente",
+          "rejected": "Rifiutata",
+          "new_photo_requested": "Nuova foto chiesta",
+          "video_call_proposed": "Videochiamata proposta",
+          "evidence_added": "Foto aggiunta",
+          "access_code_sent": "Codice inviato",
+          "access_code_shown": "Codice mostrato",
+          "other": "Altro evento"
+        }
+      },
+      "approvedToast": "Verifica approvata e registrata.",
+      "rejectedToast": "Verifica rifiutata e registrata."
     }
   },
   "vetrina": {

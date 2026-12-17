@@ -475,11 +475,11 @@ Il titolare è uno solo (chi ha creato l'organizzazione), non si può togliere n
 
 ## Cruscotto, Da fare, notifiche e assistente
 
-Sezione: Per iniziare · Si trova in: Affitti brevi › Cruscotto (schede Da fare, Da approvare, Verifiche) · campanella e «Chiedi a CasaZen» in alto · Impostazioni › AI · Per: Gestore, Amministratore
+Sezione: Per iniziare · Si trova in: Affitti brevi › Cruscotto (schede Da fare, Da approvare) · Adempimenti › Verifiche · campanella e «Chiedi a CasaZen» in alto · Impostazioni › AI · Per: Gestore, Amministratore
 
 ### In breve
 
-Il Cruscotto è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede Da fare, Da approvare e Verifiche raccolgono ciò che aspetta una tua decisione. La campanella e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. Chiedi a CasaZen ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell'annuncio, extra per gli ospiti) può prepararli lui, ma li salva solo se li approvi.
+Il Cruscotto è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede Da fare e Da approvare raccolgono ciò che aspetta una tua decisione; le identità degli ospiti da verificare sono in Adempimenti › Verifiche. La campanella e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. Chiedi a CasaZen ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell'annuncio, extra per gli ospiti) può prepararli lui, ma li salva solo se li approvi.
 Suggerimento: in pratica, ogni giorno fai tre cose, in quest'ordine. 1) Apri il Cruscotto e guarda «Oggi» (arrivi, partenze, pulizie) e «Da fare». 2) Guarda la campanella: ti dice cosa è successo e porta alla pagina giusta. 3) Se usi l'assistente o le campagne, apri Da approvare: ciò che prepara CasaZen non parte senza il tuo sì. Il pulsante Guida serve finché non hai finito la configurazione. «Home» e «Cruscotto» sono la stessa pagina: la pagina iniziale di Affitti brevi. Il primo giorno è normale che sia quasi vuoto: si riempie quando hai una casa attiva. Dal telefono la campanella e il Cruscotto si usano dal browser; le notifiche sul telefono arrivano con l'app «CasaZen», che non è ancora negli store (App mobile CasaZen).
 
 ### Funzionalità
@@ -489,7 +489,7 @@ Funzionalità: Oggi; Cosa fa: Arrivi, partenze, pulizie e interventi del giorno;
 Funzionalità: I numeri essenziali; Cosa fa: Ricavi, occupazione, prenotazioni in arrivo; Dove si trova: Cruscotto › «I numeri essenziali»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Cambiare periodo e immobile
 Funzionalità: Da fare; Cosa fa: Elenco delle attività, dalla più urgente; Dove si trova: Cruscotto › scheda «Da fare»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Lavorare con «Da fare»
 Funzionalità: Da approvare; Cosa fa: Bozze e azioni che aspettano la tua approvazione; Dove si trova: Cruscotto › scheda «Da approvare»; Chi può usarla: amministratore, gestore; Disponibilità: Disponibile; Come si usa: Approvare, modificare o rifiutare un elemento
-Funzionalità: Verifiche; Cosa fa: Identità degli ospiti che aspetta una persona; Dove si trova: Cruscotto › scheda «Verifiche»; Chi può usarla: amministratore, gestore; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica
+Funzionalità: Verifiche; Cosa fa: Identità degli ospiti che aspetta una persona; Dove si trova: Adempimenti › scheda «Verifiche»; Chi può usarla: amministratore, gestore; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica
 Funzionalità: Campanella; Cosa fa: Elenco delle notifiche, con numero da leggere; Dove si trova: In alto, icona «Notifiche»; Chi può usarla: tutti; Disponibilità: Disponibile; Come si usa: Leggere le notifiche
 Funzionalità: Avvisi in primo piano; Cosa fa: Un avviso alla volta per le scadenze; Dove si trova: Sopra la pagina, in basso a destra; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Rispondere a un avviso
 Funzionalità: «Chiedi a CasaZen»; Cosa fa: Spiega dove si fa una cosa e ti ci porta, apre pagine, trova prenotazioni, prepara testi ed extra da approvare; Dove si trova: In alto, accanto a «Cerca»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Chiedere a CasaZen
@@ -681,7 +681,7 @@ Attenzione: una risposta a una recensione, una volta pubblicata, non si può rit
 
 #### Registrare la decisione su una verifica
 
-1. Apri Cruscotto › Verifiche e scegli il caso.
+1. Apri Adempimenti › Verifiche e scegli il caso.
 2. Leggi «Perché è qui» e i controlli automatici.
 3. Se vuoi parlare con l'ospite premi «Videochiamata», incolla il link (https://…) e premi «Invia all'ospite».
 4. Dopo il contatto premi «Registra la decisione»: «Approva la verifica» oppure «Non verificato» (con il motivo).
@@ -770,7 +770,7 @@ Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il 
 
 ### Domande frequenti
 
-#### Non vedo le schede «Da approvare» o «Verifiche».
+#### Non vedo la scheda «Da approvare» o la scheda «Verifiche» di Adempimenti.
 
 Compaiono solo se il tuo ruolo permette di decidere su quelle cose. Chiedi a un amministratore (Account, persone, ruoli e piano).
 
@@ -2393,7 +2393,7 @@ Senza il modulo AI, CasaZen legge il documento con OCR. L’ospite conferma o co
 2. L'ospite fotografa il fronte e il retro del documento. Il retro è quello con le righe di lettere e numeri in basso. Durante la lettura compare un indicatore di attesa. Se la connessione si interrompe, l’ospite può premere «Invia di nuovo» per riprovare con la stessa foto.
 3. L'ospite preme «Inizia» e segue a schermo le indicazioni: gira la testa a sinistra e a destra, alza e abbassa lo sguardo. Dura pochi secondi.
 4. CasaZen approva da solo se il segmento è in modalità «Automatica» e tutti i controlli riescono. Se qualcosa non va, l'ospite può riprovare: la pagina dice quanti tentativi restano.
-5. Tu trovi in Cruscotto › Verifiche i casi che passano a una persona e decidi come descritto sopra.
+5. Tu trovi in Adempimenti › Verifiche i casi che passano a una persona e decidi come descritto sopra.
 
 ### Regole e limiti
 
@@ -3431,7 +3431,7 @@ No. L'e-mail con il link parte da CasaZen; i messaggi WhatsApp e SMS li invii tu
 
 ## CIN, identificazione degli ospiti e notifiche in Svizzera
 
-Sezione: Adempimenti · Si trova in: Affitti brevi › Adempimenti › CIN, Identificazione · Per: Gestore, Amministratore, Ospite
+Sezione: Adempimenti · Si trova in: Affitti brevi › Adempimenti › CIN, Verifiche · Impostazioni › Identificazione · Per: Gestore, Amministratore, Ospite
 
 ### In breve
 
@@ -3444,7 +3444,10 @@ Funzionalità: Richiesta del CIN; Cosa fa: Apre il portale del Ministero del Tur
 Funzionalità: Inserimento del CIN; Cosa fa: Salva il codice e ne controlla il formato; Dove si trova: Scheda immobile › Modifica, oppure passo «Codice CIN» dell'attivazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Inserire o correggere il CIN
 Funzionalità: Identificazione e accesso; Cosa fa: Imposta il codice della serratura di ogni immobile e apre il QR di ingresso; Dove si trova: Impostazioni › Identificazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Impostare il codice della serratura
 Funzionalità: Verifica dell'identità dell'ospite; Cosa fa: L'ospite fotografa il documento e scatta un selfie; il volto è confrontato con il documento; Dove si trova: Check-in online dell'ospite; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Capire la verifica dell'identità
-Funzionalità: Decisione dell'operatore; Cosa fa: Una persona approva, rifiuta o chiede una nuova foto; Dove si trova: Cruscotto › Verifiche; Chi può usarla: chi può decidere le verifiche; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica d'identità
+Funzionalità: Decisione dell'operatore; Cosa fa: Una persona approva, rifiuta o chiede una nuova foto; Dove si trova: Adempimenti › Verifiche; Chi può usarla: chi può decidere le verifiche; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica d'identità
+Funzionalità: Banco di verifica; Cosa fa: Mostra documento e selfie affiancati, tiene la verifica aperta mentre aspetti una nuova foto, permette di aggiungere foto arrivate su WhatsApp o per email e di approvare a mano con i dati del documento; Dove si trova: Adempimenti › Verifiche; Chi può usarla: chi può decidere le verifiche; Disponibilità: Su attivazione; Come si usa: Verificare un ospite a mano
+Funzionalità: Codice di accesso dopo la verifica; Cosa fa: Invia il codice per email, chat del portale o WhatsApp; se l'ospite non ha canali te lo mostra da comunicare tu; Dove si trova: Adempimenti › Verifiche, verifica approvata › «Codice di accesso»; Chi può usarla: chi può decidere le verifiche; Disponibilità: Su attivazione; Come si usa: Dare il codice a un ospite senza email
+Funzionalità: Registro delle verifiche; Cosa fa: Elenco in ordine e concatenato di decisioni, richieste e invii del codice, con controllo di integrità ed esportazione CSV; Dove si trova: Adempimenti › Verifiche › «Registro»; Chi può usarla: chi può decidere le verifiche; Disponibilità: Su attivazione; Come si usa: Esportare il registro delle verifiche
 Funzionalità: Notifica alla polizia del Ticino; Cosa fa: Prepara il file da caricare sul portale cantonale e tiene traccia del giorno; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online; Chi può usarla: chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti; Disponibilità: Disponibile; Come si usa: Notificare gli ospiti alla polizia del Ticino
 Funzionalità: Notifica agli altri cantoni; Cosa fa: Prepara i dati da copiare sul portale dell'autorità del cantone; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online; Chi può usarla: come sopra; Disponibilità: Su attivazione; Come si usa: Notificare gli ospiti in un altro cantone
 Funzionalità: Avvisi sulle 24 ore del Ticino; Cosa fa: E-mail e notifiche prima e dopo la scadenza; Dove si trova: Arrivano da sole; Chi può usarla: chi può inviare i dati degli ospiti; Disponibilità: Su attivazione; Come si usa: Notificare gli ospiti alla polizia del Ticino
@@ -3476,7 +3479,8 @@ CasaZen non apre la serratura. Conserva il codice che scrivi tu e lo manda all'o
 CasaZen legge il documento al suo interno: prima la zona a lettura ottica (MRZ), poi il testo stampato. Non indovina: se un dato non è leggibile, resta da inserire a mano, e i dati letti sono sempre confermati dall'ospite. Nel modulo, «Vai al primo campo da correggere» porta alla casella segnalata. Al termine premi «Conferma i dati e continua». Senza il modulo AI, la lettura locale con OCR resta disponibile e un operatore verifica l’identità senza chiedere un selfie automatico. Con il modulo AI e il consenso dell’ospite, se configurati, sono disponibili il completamento dei dati con AI e il confronto del volto.
 Nel check-in guidato l’ospite conferma i dati, prende visione dell’informativa e accetta le eventuali regole della casa prima del selfie. Quando la verifica automatica riesce, il check-in viene inviato e compare la conferma. Una ripresa incerta può essere ripetuta. L’ospite può scegliere la verifica assistita. Anche un volto diverso da quello del documento o una ripresa senza una persona dal vivo richiedono la verifica di un operatore. Per i minorenni è prevista la verifica assistita.
 Su attivazione (Cosa significa «Su attivazione»?). Il confronto automatico del volto non è attivo di partenza: lo attiva CasaZen, chiedilo all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»). Finché non è attivato, l'identità la verifica sempre una persona. Il pulsante «Controlla l'identità» che vedi in Adempimenti ti porta alla prenotazione, scheda «Documenti», dove vedi cosa ha mandato l'ospite.
-3. La decisione di una persona. Nella coda Cruscotto › Verifiche (vedi Cruscotto, Da fare, notifiche e assistente) puoi «Approva la verifica», «Non verificato» (con una nota obbligatoria), «Richiedi una nuova foto» o «Rifiuta il check-in». Dopo aver contattato l'ospite fuori da CasaZen registri la decisione: approvando, all'ospite arriva per e-mail il codice di accesso della struttura (se ne ha uno); «Non verificato» non invia nulla; «Rifiuta il check-in» chiude il check-in e l'ospite non può riprovare. Ogni decisione resta nel registro delle verifiche.
+3. La decisione di una persona. Nella coda Adempimenti › Verifiche (vedi Cruscotto, Da fare, notifiche e assistente) puoi «Approva la verifica», «Non verificato» (con una nota obbligatoria), «Richiedi una nuova foto» o «Rifiuta il check-in». Dopo aver contattato l'ospite fuori da CasaZen registri la decisione: approvando, all'ospite arriva per e-mail il codice di accesso della struttura (se ne ha uno); «Non verificato» non invia nulla; «Rifiuta il check-in» chiude il check-in e l'ospite non può riprovare. Ogni decisione resta nel registro delle verifiche.
+Il banco di verifica (su attivazione). Con il banco attivo la scheda Verifiche ha tre viste: «Da verificare», «In attesa dell'ospite» e «Registro». Aprendo un caso vedi il volto e la foto del documento affiancati, tutte le foto ricevute e i dati inseriti dall'ospite. Se chiedi una nuova foto la verifica non sparisce: passa in «In attesa dell'ospite» e puoi decidere in qualsiasi momento, anche prima che la foto arrivi. Le foto restano visibili finché la verifica è aperta e vengono cancellate alla decisione; nel registro resta la loro impronta (SHA-256), che permette di dimostrare quali file hai visto senza conservarli. Per gli immobili in Ticino le foto non vengono conservate.
 Dove restano i dati.
 - Le foto del documento acquisite per la verifica d’identità restano cifrate nello spazio privato della sessione di check-in. CasaZen le recupera per il selfie anche se l’ospite riapre la sessione. Le cancella quando il check-in è completato o la sessione scade. Questo vale anche per gli immobili in Ticino.
 - Le immagini del selfie sono elaborate in memoria e cancellate al termine della verifica.
@@ -3550,11 +3554,33 @@ Nota: il codice parte solo dopo una verifica dell'identità andata a buon fine. 
 #### Registrare la decisione su una verifica d'identità
 
 Ti serve: il permesso di decidere le verifiche.
-1. Apri Cruscotto › Verifiche.
+1. Apri Adempimenti › Verifiche.
 2. Apri la verifica: vedi i controlli automatici (qualità della foto, documento, confronto del volto) e i tentativi.
 3. Contatta l'ospite fuori da CasaZen (per esempio con una videochiamata).
 4. Scegli «Approva la verifica» (nota facoltativa) oppure «Non verificato» (nota obbligatoria), oppure «Richiedi una nuova foto» (all'ospite arriva un nuovo link), oppure «Rifiuta il check-in» (motivo obbligatorio).
 5. Dopo l'approvazione l'ospite riceve il codice per e-mail, se l'immobile ne ha uno. Un rifiuto chiude il check-in e non si può riaprire dall'ospite.
+
+#### Verificare un ospite a mano
+
+Ti serve: il permesso di decidere le verifiche; il banco di verifica attivo (su attivazione).
+1. Apri Adempimenti › Verifiche e scegli il caso in «Da verificare» o in «In attesa dell'ospite». Se l'ospite non ha mai fatto il check-in online, apri la prenotazione e premi «Apri la verifica».
+2. Se l'ospite ti ha mandato documento o selfie su WhatsApp o per email, premi «Aggiungi foto», scegli che cosa mostra la foto e caricala dal dispositivo oppure sceglila tra le foto della conversazione WhatsApp collegata alla prenotazione.
+3. Confronta volto e documento. Spunta i tre «Controlli dell'operatore»: senza, «Approva…» resta spento.
+4. Premi «Approva…», scegli come hai verificato l'identità (foto del check-in online, di persona, videochiamata, WhatsApp, email o altro), controlla o scrivi i dati del documento (nome, cognome, tipo e numero sono obbligatori) e scrivi una nota.
+5. Lascia spuntato «Invia subito il codice di accesso» e premi «Approva e registra».
+Se manca una foto puoi sempre chiedere una nuova foto con «Chiedi una nuova foto»: compare il link da mandare tu all'ospite se non ha email né chat. Per rifiutare premi «Rifiuta…» e scrivi il motivo.
+
+#### Dare il codice a un ospite senza email
+
+1. Dopo l'approvazione si apre «Codice di accesso». Se l'ospite non ha email, chat o WhatsApp leggi «Nessun canale per inviare il codice».
+2. Premi «Mostra il codice» e comunicalo tu, per esempio al telefono. Ogni volta che il codice viene mostrato resta nel registro.
+3. Per rimandarlo più tardi apri di nuovo la verifica approvata e premi «Codice di accesso», poi «Invia di nuovo».
+
+#### Esportare il registro delle verifiche
+
+1. Apri Adempimenti › Verifiche e scegli «Registro».
+2. Controlla il riquadro in alto: «Registro integro» significa che la catena delle impronte è stata ricalcolata e corrisponde. «Registro alterato dalla voce #N» indica una modifica successiva: contatta l'assistenza e conserva l'esportazione.
+3. Filtra per periodo o evento e premi «Esporta CSV». Il file contiene anche l'esito del controllo di integrità.
 
 #### Notificare gli ospiti alla polizia del Ticino
 
@@ -3636,7 +3662,7 @@ Perché il CIN è un obbligo italiano. Per la Svizzera conta il cantone.
 
 #### Il codice della serratura non è arrivato all'ospite: perché?
 
-CasaZen lo manda solo dopo una verifica dell'identità andata a buon fine, e solo se il codice è impostato in Identificazione. Se non usi la verifica dell'identità, o se la verifica è ancora in attesa di una persona (Cruscotto › Verifiche), il codice non parte: daglielo tu.
+CasaZen lo manda solo dopo una verifica dell'identità andata a buon fine, e solo se il codice è impostato in Identificazione. Se non usi la verifica dell'identità, o se la verifica è ancora in attesa di una persona (Adempimenti › Verifiche), il codice non parte: daglielo tu. Con il banco di verifica attivo puoi mostrarlo o rimandarlo dalla verifica approvata.
 
 #### Il codice della serratura è sparito dopo il salvataggio: è un errore?
 
@@ -3665,7 +3691,7 @@ Meglio di no: il portale potrebbe duplicare le notifiche. Se devi aggiungere un 
 - Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili: Adempimenti, Alloggiati Web e ISTAT.
 - Imposta di soggiorno, archivio documenti e check-out: imposta di soggiorno, conteggio notti del Ticino, archivio documenti.
 - Ospiti e check-in online: il check-in dell'ospite.
-- Cruscotto, Da fare, notifiche e assistente: la coda «Verifiche».
+- Cruscotto, Da fare, notifiche e assistente: le altre code di decisioni del Cruscotto.
 
 ## Imposta di soggiorno, archivio documenti e check-out
 
@@ -8949,6 +8975,8 @@ Funzionalità: Configurazione del portale; Cosa fa: Sette passaggi per ogni casa
 Funzionalità: Check-in online dell'ospite; Cosa fa: Dati degli ospiti, documento, tassa di soggiorno, verifica d'identità, consensi; Dove si trova: Portale › «Check-in online»; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Fare il check-in online (per l'ospite)
 Funzionalità: Guida della casa; Cosa fa: Istruzioni di arrivo, Wi-Fi, regole, consigli sulla zona, contatti; Dove si trova: Portale › «Guida della casa»; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Scrivere la guida della casa
 Funzionalità: Servizi ed extra; Cosa fa: Gli extra che offri, ordinabili e pagabili dal portale; Dove si trova: Portale › «Servizi e extra»; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Configurare il portale di una casa
+Funzionalità: Foto e lista «Prima di partire»; Cosa fa: La prima pagina mostra le foto della casa e una lista di cose da fare (check-in, extra da pagare, tassa, guida) con i contatori sul menu; Dove si trova: Portale › «Soggiorno»; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Come funziona
+Funzionalità: Extra pagati dopo l'approvazione; Cosa fa: Per un extra da approvare l'ospite non paga e non blocca la carta finché non approvi; dopo l'approvazione paga entro la scadenza; Dove si trova: Portale › «Extra dell'host» · Prenotazione › «Servizi e ordini»; Chi può usarla: ospite, gestore; Disponibilità: Su attivazione; Come si usa: Approvare un extra che l'ospite paga dopo
 Funzionalità: Chat con l'host; Cosa fa: Messaggi tra ospite e host; risposte automatiche opzionali (funzione a parte, su attivazione); Dove si trova: Portale › «Chat con l'host»; Chi può usarla: ospite, gestore; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Pagamenti e documenti; Cosa fa: Saldo, tassa di soggiorno, ricevute e documenti in PDF; Dove si trova: Portale › «Pagamenti», «Documenti e ricevute»; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Modifica del soggiorno; Cosa fa: L'ospite chiede nuove date o ospiti, tu approvi o rifiuti; Dove si trova: Portale › «Informazioni sulla prenotazione»; Chi può usarla: ospite, gestore; Disponibilità: Su attivazione; Come si usa: Rispondere a una richiesta di modifica del soggiorno
@@ -8985,6 +9013,8 @@ Sezione: Pagamenti; Cosa c'è: Totale del soggiorno, già versato, saldo con «P
 Sezione: Documenti e ricevute; Cosa c'è: I PDF del soggiorno da scaricare; «Chiedi una correzione» per un dato sbagliato
 Sezione: Recensione; Cosa c'è: Dopo la partenza: «Scrivi una recensione», entro 14 giorni, con voto, commento facoltativo e «Mostra il mio nome»
 Sezione: Privacy e dati personali; Cosa c'è: «Richiedi una copia dei dati» e «Richiedi la cancellazione dei dati»
+La prima pagina del portale. Con la nuova grafica (su attivazione) la pagina del soggiorno si apre con la prima foto della casa e, sotto, le altre foto da scorrere. Usa le foto dell'annuncio della casa; se la casa non ne ha, l'immagine principale del tuo sito. La lista Prima di partire (durante il soggiorno Il tuo soggiorno) mette in ordine quello che resta da fare: il check-in, un extra approvato da pagare, la tassa di soggiorno e la guida, con il conteggio di quanti passi sono fatti. Sul menu un numero rosso segnala il check-in da fare e gli extra o i servizi che aspettano l'ospite.
+Extra da approvare, pagati dopo. Con la funzione attiva, quando l'ospite chiede un extra che richiede la tua approvazione non paga nulla e la sua carta non viene bloccata. Quando approvi dalla prenotazione, l'ospite riceve un'e-mail con il link per pagare e una scadenza: 48 ore dall'approvazione, ma al più tardi 12 ore prima del servizio (se approvi a ridosso, l'ospite ha comunque almeno 2 ore). Prima della scadenza riceve fino a due promemoria (a 24 ore e a 2 ore). Il servizio è confermato solo dopo il pagamento, e l'ospite riceve la conferma. Se non paga in tempo, la richiesta si annulla senza costi e l'ospite ne riceve notizia. Se rifiuti, l'ospite riceve un'e-mail e non gli viene addebitato nulla. Gli extra senza approvazione si pagano subito, come prima.
 Prima e dopo il check-in. Prima che l'ospite abbia completato il check-in vede il soggiorno, la guida senza i dati riservati, la chat, gli extra e i pagamenti. Solo dopo il check-in compaiono l'indirizzo preciso, le istruzioni di accesso, il Wi-Fi e, se c'è, il codice della serratura.
 Orari concordati. Quando un check-in anticipato o un check-out posticipato è pagato e confermato, l’orario compare accanto alla data del soggiorno. L’ora indicativa comunicata dall’ospite non modifica la prenotazione. Se è previsto l’invio programmato del codice di accesso, l’anticipo confermato modifica l’orario di disponibilità e lascia invariati i controlli di accesso.
 Le lingue. Il portale si apre nella lingua che l'ospite ha scelto l'ultima volta in un check-in, altrimenti in quella predefinita della tua organizzazione, altrimenti in italiano. L'ospite la cambia dal menu in alto (IT, EN, DE, FR, ES). Il marchio (nome, logo e colore) è quello del tuo sito di prenotazione: Personalizzare l'aspetto del sito.
@@ -9009,7 +9039,7 @@ Il passaggio Guida della casa non si può confermare se la guida è vuota: aggiu
 #### La guida della casa
 
 I campi della guida sono raggruppati così: Arrivo e parcheggio (come arrivare, orari di check-in, parcheggio), Durante il soggiorno (la casa, numeri utili, consigli sulla zona, Wi-Fi), Partenza (istruzioni, orari di check-out) e Informazioni riservate (istruzioni di accesso e Wi-Fi: visibili solo dopo il check-in). Le regole della casa si scrivono nella scheda dell'immobile. Con «Compila la guida con l'AI» una bozza si prepara dai dati dell'alloggio: controllala e premi «Salva guida» per renderla visibile agli ospiti.
-Con le sezioni personalizzate attive, scegli Aggiungi sezione e inserisci un titolo, per esempio «Raccolta differenziata». Sia nelle sezioni predefinite sia in quelle personalizzate, usa la barra sopra il testo per aggiungere titoli, grassetto, corsivo, sottolineature, elenchi, citazioni e link. Posiziona il cursore tra le istruzioni e incolla una foto, un video o il suo link HTTPS. Puoi copiare file JPG, PNG, WebP o MP4 fino a 32 MiB ciascuno. L’ospite vedrà i contenuti nello stesso ordine. Usa le frecce per ordinare le sezioni personalizzate. Premi Salva guida per mostrare la guida agli ospiti. I file nelle sezioni Istruzioni di accesso e Wi-Fi seguono la visibilità delle rispettive istruzioni. Le sezioni personalizzate si vedono anche dal link di benvenuto della casa.
+Con le sezioni personalizzate attive, scegli Aggiungi sezione e inserisci un titolo, per esempio «Raccolta differenziata». Sia nelle sezioni predefinite sia in quelle personalizzate, usa la barra sopra il testo per aggiungere titoli, grassetto, corsivo, sottolineature, elenchi, citazioni e link. Posiziona il cursore tra le istruzioni e incolla una foto, un video o il suo link HTTPS. Un link YouTube, Vimeo o a un file video (per esempio .mp4) scritto su una riga a sé diventa un video che l’ospite guarda direttamente nella guida. I link di OneDrive, SharePoint, Google Drive, Dropbox e iCloud aprono una pagina di condivisione, spesso con accesso, e restano link: per mostrare quel video incolla il file MP4 oppure caricalo su YouTube o Vimeo. Puoi copiare file JPG, PNG, WebP o MP4 fino a 32 MiB ciascuno. L’ospite vedrà i contenuti nello stesso ordine. Usa le frecce per ordinare le sezioni personalizzate. Premi Salva guida per mostrare la guida agli ospiti. I file nelle sezioni Istruzioni di accesso e Wi-Fi seguono la visibilità delle rispettive istruzioni. Le sezioni personalizzate si vedono anche dal link di benvenuto della casa.
 Nota: CasaZen non apre le serrature e non crea né revoca codici d'accesso. Il codice che l'ospite vede in Guida della casa › Codice di ingresso › Mostra il codice di accesso è quello che hai scritto tu nell'immobile, e compare solo dopo il check-in e solo se la verifica dell'identità (su attivazione) è riuscita. Senza verifica dell'identità non compare nessun codice: scrivi le istruzioni di accesso nelle «Informazioni riservate» della guida (l'ospite le legge dopo il check-in) oppure mandale tu con un messaggio.
 
 #### Chat e risposte automatiche
@@ -9088,6 +9118,14 @@ Ti serve: i permessi sulle prenotazioni (e sui pagamenti, se cambia la differenz
 2. Premi «Approva la modifica» o «Rifiuta la richiesta».
 3. Se compare «Impossibile aggiornare la richiesta», controlla date, prezzo e permessi e riprova.
 Cosa succede dopo: se approvi, le nuove date o i nuovi ospiti sostituiscono i vecchi e l'ospite vede la differenza da pagare; se rifiuti, resta la prenotazione originale. L'ospite vede lo stato («In attesa di approvazione», «Modifica approvata», «Richiesta rifiutata»).
+
+#### Approvare un extra che l'ospite paga dopo
+
+Ti serve: la funzione «extra pagati dopo l'approvazione» attiva; i permessi sulle prenotazioni; una richiesta di extra fatta dall'ospite dal portale.
+1. Apri la prenotazione: nel riquadro dell'accesso ospite, sotto gli ordini degli extra, trovi la richiesta in stato «Richiesto».
+2. Se l'extra ha un orario (ingresso anticipato o uscita posticipata), indica l'ora concordata.
+3. Premi «Approva» oppure «Rifiuta».
+Cosa succede dopo: se approvi, l'ordine passa a «Da pagare» e vedi la scadenza entro cui l'ospite deve pagare; l'ospite riceve un'e-mail con il link e, se serve, i promemoria. Quando paga, l'ordine diventa «Pagato». Se la scadenza passa senza pagamento, l'ordine si annulla da solo senza costi. Se rifiuti, l'ospite riceve un'e-mail e non paga nulla.
 
 #### Gestire una richiesta privacy dal portale
 

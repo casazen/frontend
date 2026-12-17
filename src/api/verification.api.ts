@@ -1,7 +1,17 @@
 import axios from '@/lib/axios';
 import { ApiClient } from './client';
 import type {
+  AccessCodeDelivery,
+  AccessCodeReveal,
   IdentityEvidenceItem,
+  IdentityEvidenceUploadKind,
+  IdentityRegisterFilter,
+  IdentityRegisterPage,
+  NewPhotoRequested,
+  VerificationCase,
+  WhatsAppEvidenceCandidate,
+  WorkbenchDecision,
+  WorkbenchDecisionRequest,
   PendingVerification,
   VerificationDecisionRequest,
   VerificationMetrics,
@@ -19,7 +29,7 @@ export const verificationApi = {
     ApiClient.get<VerificationMetrics>('/verification/metrics', period),
 
   requestNewPhoto: (bookingId: string) =>
-    ApiClient.post<void>(`/verification/${bookingId}/request-photo`),
+    ApiClient.post<NewPhotoRequested | undefined>(`/verification/${bookingId}/request-photo`),
 
   proposeVideoCall: (bookingId: string, request: VideoCallRequest) =>
     ApiClient.post<VideoCallProposed>(`/verification/${bookingId}/video-call`, request),
@@ -40,4 +50,44 @@ export const verificationApi = {
         signal,
       })
     ).data,
+
+  getCase: (bookingId: string) =>
+    ApiClient.get<VerificationCase>(`/verification/${encodeURIComponent(bookingId)}/case`),
+
+  decide: (bookingId: string, data: WorkbenchDecisionRequest) =>
+    ApiClient.post<WorkbenchDecision>(`/verification/${encodeURIComponent(bookingId)}/decision`, data),
+
+  addEvidence: (bookingId: string, file: File, kind: IdentityEvidenceUploadKind) => {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('kind', kind);
+    form.append('source', 'operator');
+    return ApiClient.post<IdentityEvidenceItem>(`/verification/${encodeURIComponent(bookingId)}/evidence`, form);
+  },
+
+  getWhatsAppCandidates: (bookingId: string) =>
+    ApiClient.get<WhatsAppEvidenceCandidate[]>(`/verification/${encodeURIComponent(bookingId)}/evidence/whatsapp`),
+
+  addWhatsAppEvidence: (bookingId: string, threadId: string, messageId: string, kind: IdentityEvidenceUploadKind) =>
+    ApiClient.post<IdentityEvidenceItem>(`/verification/${encodeURIComponent(bookingId)}/evidence/whatsapp`, { threadId, messageId, kind }),
+
+  sendAccessCode: (bookingId: string) =>
+    ApiClient.post<AccessCodeDelivery>(`/verification/${encodeURIComponent(bookingId)}/access-code/send`),
+
+  revealAccessCode: (bookingId: string) =>
+    ApiClient.post<AccessCodeReveal>(`/verification/${encodeURIComponent(bookingId)}/access-code/reveal`),
+
+  getRegister: (filter: IdentityRegisterFilter) =>
+    ApiClient.get<IdentityRegisterPage>('/verification/register', registerParams(filter)),
+
+  exportRegister: async (filter: IdentityRegisterFilter) =>
+    (await axios.get<Blob>('/verification/register/export.csv', { params: registerParams(filter), responseType: 'blob' })).data,
 };
+
+function registerParams(filter: IdentityRegisterFilter): Record<string, string | number> {
+  const params: Record<string, string | number> = {};
+  for (const [key, value] of Object.entries(filter)) {
+    if (value !== undefined && value !== null && value !== '') params[key] = value as string | number;
+  }
+  return params;
+}

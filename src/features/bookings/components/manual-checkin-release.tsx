@@ -13,11 +13,15 @@ import { Button } from '@/components/ui/button';
 import { copyTextToClipboard } from '@/lib/utils';
 import { COMPLIANCE_KEY } from '@/features/compliance/use-compliance';
 import { INTERNAL_ACTIVITIES_KEY } from '@/lib/query-client';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { isFeatureEnabled } from '@/config/feature-flags';
 
 export function ManualCheckInRelease({ bookingId }: { bookingId: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const session = useBookingCheckInSession(bookingId);
+  const { flags } = useFeatureFlags();
+  const workbench = isFeatureEnabled(flags, 'identityOperatorWorkbench');
   const wizard = useCheckInWizardState(bookingId, !session.data?.manualReleaseAt);
   const issue = wizard.data?.issues?.find(item => item.blocking || item.code === 'guest_field_required' || item.code === 'guests_count_mismatch');
   const [verified, setVerified] = useState(false);
@@ -77,7 +81,16 @@ export function ManualCheckInRelease({ bookingId }: { bookingId: string }) {
             {lookup.isError && <p role="alert" className="text-sm text-destructive">{t('checkInFollowUp.codeUnavailable')}</p>}
           </div>
         )}
-        {!unlocked && session.data?.identityAction === 'operator' && <p className="text-sm">{t('checkInFollowUp.review')}</p>}
+        {!unlocked && session.data?.identityAction === 'operator' && (
+          <div className="space-y-2">
+            <p className="text-sm">{t('checkInFollowUp.review')}</p>
+            {workbench && (
+              <Button asChild size="sm" variant="outline">
+                <Link to={`/app/short-rent/verifications?booking=${encodeURIComponent(bookingId)}`}>{t('checkInFollowUp.openVerification')}</Link>
+              </Button>
+            )}
+          </div>
+        )}
         {!unlocked && session.data?.identityAction !== 'operator' && (
           <div className="space-y-3">
             {wizard.isPending && <p role="status" className="text-sm text-muted-foreground">{t('checkin.sessionLoading')}</p>}

@@ -5,7 +5,7 @@
 ## Per iniziare
 
 - [Per iniziare con CasaZen](/guida/per-iniziare.html): Cos'è CasaZen, come ottenere un invito o registrarti e accedere, la configurazione guidata, titolare e ruoli, cosa significa «Su attivazione», le aree di lavoro, il menu, «Cerca», la Guida, come scrivere all'assistenza e cosa fare nel primo giorno.
-- [Cruscotto, Da fare, notifiche e assistente](/guida/cruscotto-notifiche-assistente.html): Cosa vedi ogni giorno nel Cruscotto, come lavorare con «Da fare», «Da approvare» e «Verifiche», come funzionano campanella e avvisi, cosa sa fare davvero «Chiedi a CasaZen» e cosa si attiva nelle impostazioni AI.
+- [Cruscotto, Da fare, notifiche e assistente](/guida/cruscotto-notifiche-assistente.html): Cosa vedi ogni giorno nel Cruscotto, come lavorare con «Da fare» e «Da approvare», dove trovi le «Verifiche» dell'identità, come funzionano campanella e avvisi, cosa sa fare davvero «Chiedi a CasaZen» e cosa si attiva nelle impostazioni AI.
 - [Inizia qui](/guida/inizia-qui.html): La pagina da leggere per prima. Scegli chi sei (gestore di affitti brevi o lunghi, agenzia, proprietario di una casa gestita da un'agenzia, fornitore, ospite, inquilino o chi usa il telefono) e segui i passi nell'ordine giusto: ognuno rimanda alla guida che lo spiega.
 
 ## Affitti brevi

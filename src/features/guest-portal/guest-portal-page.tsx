@@ -1,7 +1,7 @@
 import { CheckInWaitOverlay } from '../checkin/components/checkin-wait-overlay';
 import { ArrowLeft, BookOpen, CalendarDays, ChevronRight, Ellipsis, Globe2, House, MapPin, UsersRound, ClipboardCheck, CreditCard, FileText, Leaf, MessageCircle, ShoppingBag } from 'lucide-react';
 import { GuestSupplierOrders } from './guest-supplier-orders';
-import { useState, type CSSProperties, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ApiClient } from '@/api/client';
@@ -30,6 +30,8 @@ import { useStayManifest } from './use-stay-manifest';
 import { rememberStayForAccount } from './guest-account-attachment';
 import { guestAccountStaysPath } from './guest-account-stays-page';
 import { GuestPortalPrivacy } from './guest-portal-privacy';
+import { StayChecklist, type StayChecklistItem } from './stay-checklist';
+import { StayHero, StayPhotoStrip } from './stay-hero';
 import './guest-portal.css';
 
 const poweredBy = 'Powered by CasaZen';
@@ -144,6 +146,17 @@ const copy = {
   guideContacts: ['Numeri utili', 'Useful numbers', 'Wichtige Nummern', 'Numéros utiles', 'Números útiles'],
   guideLocalTips: ['Consigli sulla zona', 'Local tips', 'Tipps für die Umgebung', 'Conseils sur le quartier', 'Consejos de la zona'],
   guideStep: ['Passo {step} di {total}', 'Step {step} of {total}', 'Schritt {step} von {total}', 'Étape {step} sur {total}', 'Paso {step} de {total}'],
+  checklistTitle: ['Prima di partire', 'Before you go', 'Vor der Reise', 'Avant de partir', 'Antes de salir'],
+  checklistDuring: ['Il tuo soggiorno', 'Your stay', 'Dein Aufenthalt', 'Votre séjour', 'Tu estancia'],
+  checklistProgress: ['{done} di {total} fatti', '{done} of {total} done', '{done} von {total} erledigt', '{done} sur {total} faits', '{done} de {total} hechos'],
+  checkInHint: ['Circa 3 minuti: dati degli ospiti e documento', 'About 3 minutes: guest details and ID', 'Etwa 3 Minuten: Gästedaten und Ausweis', 'Environ 3 minutes : voyageurs et pièce d’identité', 'Unos 3 minutos: datos de los huéspedes y documento'],
+  checkInDoneHint: ['Indirizzo e istruzioni sono nella guida', 'Address and instructions are in the guide', 'Adresse und Hinweise stehen im Hausführer', 'Adresse et instructions sont dans le guide', 'Dirección e instrucciones están en la guía'],
+  payExtra: ['Paga l’extra approvato', 'Pay for the approved extra', 'Angenommenes Extra bezahlen', 'Payer l’extra accepté', 'Paga el extra aprobado'],
+  payExtraHint: ['L’host ha detto sì: paga entro la scadenza per confermarlo', 'Your host said yes: pay before the deadline to confirm it', 'Dein Gastgeber hat zugesagt: Bezahle vor Fristende, um es zu bestätigen', 'Votre hôte a dit oui : payez avant l’échéance pour le confirmer', 'Tu anfitrión ha dicho que sí: paga antes del plazo para confirmarlo'],
+  readGuide: ['Leggi la guida della casa', 'Read the house guide', 'Lies den Hausführer', 'Lisez le guide du logement', 'Lee la guía del alojamiento'],
+  photos: ['Foto della casa', 'Photos of the house', 'Fotos der Unterkunft', 'Photos du logement', 'Fotos del alojamiento'],
+  photoNumber: ['Foto {n} della casa', 'Photo {n} of the house', 'Foto {n} der Unterkunft', 'Photo {n} du logement', 'Foto {n} del alojamiento'],
+  navBadge: ['{label}: {count} da fare', '{label}: {count} to do', '{label}: {count} offen', '{label} : {count} à faire', '{label}: {count} pendientes'],
 } satisfies Record<string, readonly [string, string, string, string, string]>;
 
 interface StayOverview {
@@ -164,6 +177,9 @@ interface StayOverview {
   language: string;
   checkInCompleted: boolean;
   features?: { supplierServices?: boolean; hasSyncedChannelConversation?: boolean };
+  photos?: string[];
+  sections?: { key: string; state: string; badge?: number | null }[];
+  nextStep?: { key: string; section: string; panel?: string | null; params?: Record<string, string> } | null;
 }
 
 interface StayDetails {
@@ -267,7 +283,12 @@ function GuestPortalPage({ token }: { token: string }) {
   const cancellation = section === 'cancellation' && stay?.isDirect;
   const accent = normalizeHexColor(overview?.branding.primaryColor) ?? '#1F3A3D';
   useStayManifest(token, failed ? undefined : overview?.branding.name, accent);
-  const href = (page?: string) => `?${new URLSearchParams(page ? { lang: language, page } : { lang: language })}`;
+  const href = (page?: string, extra: Record<string, string> = {}) => `?${new URLSearchParams(page ? { lang: language, page, ...extra } : { lang: language })}`;
+  const redesign = Boolean(flags.guestPortalRedesign);
+  const photos = redesign ? overview?.photos ?? [] : [];
+  const sectionBadge = (key: string) => redesign ? overview?.sections?.find((section) => section.key === key)?.badge ?? 0 : 0;
+  const fill = (template: string, values: Record<string, string | number>) =>
+    Object.entries(values).reduce((value, [name, part]) => value.replace(`{${name}}`, String(part)), template);
   const checkIn = href('checkin');
   const date = (value: string) => new Date(`${value.slice(0, 10)}T12:00:00Z`);
   const range = stay && new Intl.DateTimeFormat(language, {
@@ -296,6 +317,23 @@ function GuestPortalPage({ token }: { token: string }) {
     { key: 'more', page: 'details', icon: Ellipsis, current: !home && !checkingIn && !guide && !services && !extras && !supplierOrders && !chat },
   ] as const;
   const hasLayout = Boolean(stay && !failed);
+  const navBadges: Record<string, number> = {
+    stay: redesign && stay?.checkInAvailable && !overview?.checkInCompleted && phase !== 'after' ? 1 : 0,
+    services: sectionBadge('services'),
+  };
+  const extraToPay = redesign && overview?.nextStep?.key === 'services.payExtra' ? overview.nextStep.params?.orderId : undefined;
+  const checklist: StayChecklistItem[] = !stay || !redesign ? [] : [
+    overview?.checkInCompleted
+      ? { key: 'checkin', label: text('done'), hint: text('checkInDoneHint'), state: 'done' }
+      : stay.checkInAvailable
+        ? { key: 'checkin', label: text('complete'), hint: text('checkInHint'), href: checkIn, state: 'todo' }
+        : { key: 'checkin', label: text('checkInSection'), hint: text('checkInWait'), state: 'waiting' },
+    ...(extraToPay ? [{ key: 'extra', label: text('payExtra'), hint: text('payExtraHint'), href: href('extras', { order: extraToPay }), state: 'urgent' as const }] : []),
+    ...(shouldPayTax ? [{ key: 'tax', label: text('payTax'), href: checkIn, state: 'todo' as const }] : []),
+    stay.accessCodeAvailable
+      ? { key: 'guide', label: text('accessCode'), hint: text('guideNote'), href: href('guide'), state: 'todo' }
+      : { key: 'guide', label: text('readGuide'), hint: stay.address ? text('guideNote') : text('addressLocked'), href: href('guide'), state: overview?.checkInCompleted ? 'todo' : 'waiting' },
+  ];
 
   useSeoMeta({ title: text('title'), noindex: true, referrer: 'no-referrer' });
 
@@ -337,7 +375,7 @@ function GuestPortalPage({ token }: { token: string }) {
         )}
         {stay && !failed && (
           <>
-            <div className={home ? 'stay-intro' : checkingIn ? 'stay-checkin-intro' : undefined}>
+            <StayIntro hero={home && redesign} photo={photos[0]} className={home ? 'stay-intro' : checkingIn ? 'stay-checkin-intro' : undefined}>
               {home ? <span className="stay-phase" data-testid="guest-stay-phase">{phaseLabel}</span> : (
                 <Link to={href()} className="stay-back"><ArrowLeft aria-hidden="true" />{text('back')}</Link>
               )}
@@ -361,7 +399,7 @@ function GuestPortalPage({ token }: { token: string }) {
                   <small className="stay-mobile-code">· {stay.bookingCode}</small>
                 </p>
               )}
-            </div>
+            </StayIntro>
             {checkingIn ? (
               (stay.checkInAvailable || completedHere) ? <GuestCheckInFlow token={`stay_${token}`} embedded next={{ href: href('guide'), label: text('openGuide') }} onCompleted={() => {
                 setCompletedHere(true);
@@ -373,7 +411,7 @@ function GuestPortalPage({ token }: { token: string }) {
                 {overview?.features?.supplierServices ? (extras, extraAction) => <GuestSupplierOrders path={path} language={language} checkIn={stay.checkIn} checkOut={stay.checkOut} extras={extras} extraAction={extraAction} /> : undefined}
               </GuestHostExtras>
             ) : extras ? (
-              <GuestHostExtras path={path} language={language} />
+              <GuestHostExtras path={path} language={language} highlight={params.get('order') ?? undefined} />
             ) : guide ? (
               <div className="stay-card stay-content">
                 {stay.accessCodeAvailable && (
@@ -464,7 +502,12 @@ function GuestPortalPage({ token }: { token: string }) {
               </>
             ) : (
               <>
-                {phase !== 'after' && (
+                {redesign && phase !== 'after' && stay.status !== 'cancelled' && (
+                  <StayChecklist title={text(phase === 'during' ? 'checklistDuring' : 'checklistTitle')}
+                    progress={(done, total) => fill(text('checklistProgress'), { done, total })} items={checklist} />
+                )}
+                {redesign && <StayPhotoStrip photos={photos} label={text('photos')} photoLabel={(n) => fill(text('photoNumber'), { n })} />}
+                {!redesign && phase !== 'after' && (
                   <section className="stay-next">
                     <p className="sr-only">{text('next')}</p>
                     <h2>{text(nextStep)}</h2>
@@ -518,8 +561,10 @@ function GuestPortalPage({ token }: { token: string }) {
           <nav className="stay-nav" aria-label={text('stay')}>
             <p>{text('stay')}</p>
             {nav.map(({ key, page, icon: Icon, current }) => key !== 'chat' || stay.status !== 'cancelled' ? (
-              <Link key={key} to={href(page)} aria-label={text(key)} aria-current={current ? 'page' : undefined}>
+              <Link key={key} to={href(page)} aria-current={current ? 'page' : undefined}
+                aria-label={navBadges[key] ? fill(text('navBadge'), { label: text(key), count: navBadges[key] }) : text(key)}>
                 <Icon aria-hidden="true" />
+                {navBadges[key] > 0 && <span className="stay-nav-badge" aria-hidden="true">{navBadges[key]}</span>}
                 {key === 'guide' || key === 'chat' ? <>
                   <span className="stay-nav-short">{text(key === 'guide' ? 'navGuide' : 'navChat')}</span>
                   <span className="stay-nav-full">{text(key)}</span>
@@ -588,4 +633,9 @@ function ArrivalForm({ stay, path, text, onSaved }: {
       {save.isError && <p role="alert">{text('error')}</p>}
     </form>
   );
+}
+
+function StayIntro({ hero, photo, className, children }: { hero: boolean; photo?: string; className?: string; children: ReactNode }) {
+  const intro = <div className={className}>{children}</div>;
+  return hero ? <StayHero photo={photo}>{intro}</StayHero> : intro;
 }

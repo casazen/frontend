@@ -130,7 +130,7 @@ describe('NavSectionTabs (UI-04a)', () => {
   it('NavSectionTabs_Cruscotto_HasTheTabsOfWhatWaitsForTheHostWithTheNamesOfThePages', () => {
     renderAt('/app/short-rent');
 
-    expect(labelsOf('Sezioni di Cruscotto')).toEqual(['Cruscotto', 'Da fare', 'Da approvare', 'Verifiche']);
+    expect(labelsOf('Sezioni di Cruscotto')).toEqual(['Cruscotto', 'Da fare', 'Da approvare']);
   });
 
   it('NavSectionTabs_Impostazioni_NamesTheTabOfThePageNotTheSection', () => {

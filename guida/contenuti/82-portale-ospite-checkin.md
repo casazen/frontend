@@ -31,6 +31,8 @@ Due durate da non confondere: il **link del check-in** vale 7 giorni dall'invio;
 | Check-in online dell'ospite | Dati degli ospiti, documento, tassa di soggiorno, verifica d'identità, consensi | Portale › «Check-in online» | ospite | Su attivazione | Fare il check-in online (per l'ospite) |
 | Guida della casa | Istruzioni di arrivo, Wi-Fi, regole, consigli sulla zona, contatti | Portale › «Guida della casa» | ospite | Su attivazione | Scrivere la guida della casa |
 | Servizi ed extra | Gli extra che offri, ordinabili e pagabili dal portale | Portale › «Servizi e extra» | ospite | Su attivazione | Configurare il portale di una casa |
+| Foto e lista «Prima di partire» | La prima pagina mostra le foto della casa e una lista di cose da fare (check-in, extra da pagare, tassa, guida) con i contatori sul menu | Portale › «Soggiorno» | ospite | Su attivazione | Come funziona |
+| Extra pagati dopo l'approvazione | Per un extra da approvare l'ospite non paga e non blocca la carta finché non approvi; dopo l'approvazione paga entro la scadenza | Portale › «Extra dell'host» · Prenotazione › «Servizi e ordini» | ospite, gestore | Su attivazione | Approvare un extra che l'ospite paga dopo |
 | Chat con l'host | Messaggi tra ospite e host; risposte automatiche opzionali (funzione a parte, su attivazione) | Portale › «Chat con l'host» | ospite, gestore | Su attivazione | Come funziona |
 | Pagamenti e documenti | Saldo, tassa di soggiorno, ricevute e documenti in PDF | Portale › «Pagamenti», «Documenti e ricevute» | ospite | Su attivazione | Come funziona |
 | Modifica del soggiorno | L'ospite chiede nuove date o ospiti, tu approvi o rifiuti | Portale › «Informazioni sulla prenotazione» | ospite, gestore | Su attivazione | Rispondere a una richiesta di modifica del soggiorno |
@@ -68,6 +70,10 @@ Il portale si apre sulla **pagina del soggiorno**: «Il tuo soggiorno» con arri
 | **Recensione** | Dopo la partenza: «Scrivi una recensione», entro 14 giorni, con voto, commento facoltativo e «Mostra il mio nome» |
 | **Privacy e dati personali** | «Richiedi una copia dei dati» e «Richiedi la cancellazione dei dati» |
 
+**La prima pagina del portale.** Con la nuova grafica (su attivazione) la pagina del soggiorno si apre con la prima foto della casa e, sotto, le altre foto da scorrere. Usa le foto dell'annuncio della casa; se la casa non ne ha, l'immagine principale del tuo sito. La lista **Prima di partire** (durante il soggiorno **Il tuo soggiorno**) mette in ordine quello che resta da fare: il check-in, un extra approvato da pagare, la tassa di soggiorno e la guida, con il conteggio di quanti passi sono fatti. Sul menu un numero rosso segnala il check-in da fare e gli extra o i servizi che aspettano l'ospite.
+
+**Extra da approvare, pagati dopo.** Con la funzione attiva, quando l'ospite chiede un extra che richiede la tua approvazione non paga nulla e la sua carta non viene bloccata. Quando approvi dalla prenotazione, l'ospite riceve un'e-mail con il link per pagare e una **scadenza**: 48 ore dall'approvazione, ma al più tardi 12 ore prima del servizio (se approvi a ridosso, l'ospite ha comunque almeno 2 ore). Prima della scadenza riceve fino a due promemoria (a 24 ore e a 2 ore). Il servizio è **confermato solo dopo il pagamento**, e l'ospite riceve la conferma. Se non paga in tempo, la richiesta si annulla senza costi e l'ospite ne riceve notizia. Se rifiuti, l'ospite riceve un'e-mail e non gli viene addebitato nulla. Gli extra senza approvazione si pagano subito, come prima.
+
 **Prima e dopo il check-in.** Prima che l'ospite abbia completato il check-in vede il soggiorno, la guida senza i dati riservati, la chat, gli extra e i pagamenti. **Solo dopo** il check-in compaiono l'indirizzo preciso, le istruzioni di accesso, il Wi-Fi e, se c'è, il codice della serratura.
 
 **Orari concordati.** Quando un check-in anticipato o un check-out posticipato è pagato e confermato, l’orario compare accanto alla data del soggiorno. L’ora indicativa comunicata dall’ospite non modifica la prenotazione. Se è previsto l’invio programmato del codice di accesso, l’anticipo confermato modifica l’orario di disponibilità e lascia invariati i controlli di accesso.
@@ -98,7 +104,7 @@ Il passaggio **Guida della casa** non si può confermare se la guida è vuota: a
 ### La guida della casa
 I campi della guida sono raggruppati così: **Arrivo e parcheggio** (come arrivare, orari di check-in, parcheggio), **Durante il soggiorno** (la casa, numeri utili, consigli sulla zona, Wi-Fi), **Partenza** (istruzioni, orari di check-out) e **Informazioni riservate** (istruzioni di accesso e Wi-Fi: visibili solo dopo il check-in). Le regole della casa si scrivono nella scheda dell'immobile. Con **«Compila la guida con l'AI»** una bozza si prepara dai dati dell'alloggio: controllala e premi **«Salva guida»** per renderla visibile agli ospiti.
 
-Con le sezioni personalizzate attive, scegli **Aggiungi sezione** e inserisci un titolo, per esempio «Raccolta differenziata». Sia nelle sezioni predefinite sia in quelle personalizzate, usa la barra sopra il testo per aggiungere titoli, grassetto, corsivo, sottolineature, elenchi, citazioni e link. Posiziona il cursore tra le istruzioni e incolla una foto, un video o il suo link HTTPS. Puoi copiare file JPG, PNG, WebP o MP4 fino a 32 MiB ciascuno. L’ospite vedrà i contenuti nello stesso ordine. Usa le frecce per ordinare le sezioni personalizzate. Premi **Salva guida** per mostrare la guida agli ospiti. I file nelle sezioni **Istruzioni di accesso** e **Wi-Fi** seguono la visibilità delle rispettive istruzioni. Le sezioni personalizzate si vedono anche dal link di benvenuto della casa.
+Con le sezioni personalizzate attive, scegli **Aggiungi sezione** e inserisci un titolo, per esempio «Raccolta differenziata». Sia nelle sezioni predefinite sia in quelle personalizzate, usa la barra sopra il testo per aggiungere titoli, grassetto, corsivo, sottolineature, elenchi, citazioni e link. Posiziona il cursore tra le istruzioni e incolla una foto, un video o il suo link HTTPS. Un link YouTube, Vimeo o a un file video (per esempio `.mp4`) scritto su una riga a sé diventa un video che l’ospite guarda direttamente nella guida. I link di OneDrive, SharePoint, Google Drive, Dropbox e iCloud aprono una pagina di condivisione, spesso con accesso, e restano link: per mostrare quel video incolla il file MP4 oppure caricalo su YouTube o Vimeo. Puoi copiare file JPG, PNG, WebP o MP4 fino a 32 MiB ciascuno. L’ospite vedrà i contenuti nello stesso ordine. Usa le frecce per ordinare le sezioni personalizzate. Premi **Salva guida** per mostrare la guida agli ospiti. I file nelle sezioni **Istruzioni di accesso** e **Wi-Fi** seguono la visibilità delle rispettive istruzioni. Le sezioni personalizzate si vedono anche dal link di benvenuto della casa.
 
 
 > **Nota:** CasaZen non apre le serrature e non crea né revoca codici d'accesso. Il codice che l'ospite vede in **Guida della casa › Codice di ingresso › Mostra il codice di accesso** è quello che hai scritto tu nell'immobile, e compare solo dopo il check-in e solo se la verifica dell'identità (su attivazione) è riuscita. Senza verifica dell'identità non compare nessun codice: scrivi le istruzioni di accesso nelle «Informazioni riservate» della guida (l'ospite le legge dopo il check-in) oppure mandale tu con un messaggio.
@@ -176,6 +182,14 @@ La guida non è visibile agli ospiti finché non la salvi.
 3. Se compare «Impossibile aggiornare la richiesta», controlla date, prezzo e permessi e riprova.
 
 Cosa succede dopo: se approvi, le nuove date o i nuovi ospiti sostituiscono i vecchi e l'ospite vede la differenza da pagare; se rifiuti, resta la prenotazione originale. L'ospite vede lo stato («In attesa di approvazione», «Modifica approvata», «Richiesta rifiutata»).
+
+### Approvare un extra che l'ospite paga dopo
+**Ti serve:** la funzione «extra pagati dopo l'approvazione» attiva; i permessi sulle prenotazioni; una richiesta di extra fatta dall'ospite dal portale.
+1. Apri la prenotazione: nel riquadro dell'accesso ospite, sotto gli ordini degli extra, trovi la richiesta in stato «Richiesto».
+2. Se l'extra ha un orario (ingresso anticipato o uscita posticipata), indica l'ora concordata.
+3. Premi **«Approva»** oppure **«Rifiuta»**.
+
+Cosa succede dopo: se approvi, l'ordine passa a «Da pagare» e vedi la scadenza entro cui l'ospite deve pagare; l'ospite riceve un'e-mail con il link e, se serve, i promemoria. Quando paga, l'ordine diventa «Pagato». Se la scadenza passa senza pagamento, l'ordine si annulla da solo senza costi. Se rifiuti, l'ospite riceve un'e-mail e non paga nulla.
 
 ### Gestire una richiesta privacy dal portale
 **Ti serve:** il permesso di gestire gli ospiti.
