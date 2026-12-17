@@ -6,6 +6,7 @@ import { useSupplierInboxItem } from '@/queries/supplier/use-inbox';
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { RequestDispute } from '../inquiry/dispute-block';
 import { RequestWho } from './request-cells';
+import { RequestChecklistPreview } from './request-checklist-preview';
 import { requestTitle } from './request-model';
 import { RequestFacts, RequestNow, RequestStateBadge } from './request-parts';
 import { useRequestActions } from './use-request-actions';
@@ -35,6 +36,7 @@ export function RequestDrawerContent({ id }: DetailContentProps) {
           <RequestWho request={data} />
         </div>
       </div>
+      <RequestChecklistPreview request={data} />
       <RequestNow request={data} actions={actions} inDrawer />
       <RequestDispute request={data} suspended={actions.suspended} />
       <RequestFacts request={data} compact />

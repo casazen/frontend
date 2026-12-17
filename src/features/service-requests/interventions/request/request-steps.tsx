@@ -6,7 +6,7 @@ import { isAxiosError } from 'axios';
 import type { TFunction } from 'i18next';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, Info } from 'lucide-react';
+import { CalendarClock, Info, Lock } from 'lucide-react';
 import { PlainSection } from '@/components/shared/calm';
 import { FormFieldError } from '@/components/shared/form-field-error';
 import { WizardSummary, type WizardSummaryItem } from '@/components/shared/wizard/wizard-summary';
@@ -504,8 +504,27 @@ function BackupChoice() {
   );
 }
 
+const PAYMENT_STEPS = ['authorize', 'accept', 'guarantee', 'problem'] as const;
+
+function PaymentNotice() {
+  const { t } = useTranslation();
+  return (
+    <Alert variant="warning" icon={Lock} title={t('requestWizard.review.payment.title')} data-testid="request-payment-notice">
+      <div className="space-y-2">
+        <p>{t('requestWizard.review.payment.lead')}</p>
+        <ol className="list-decimal space-y-1 pl-5">
+          {PAYMENT_STEPS.map((step) => (
+            <li key={step}>{t(`requestWizard.review.payment.steps.${step}`)}</li>
+          ))}
+        </ol>
+      </div>
+    </Alert>
+  );
+}
+
 export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
   const { control } = useFormContext<RequestValues>();
   const values = useWatch({ control }) as RequestValues;
   const properties = useProperties({ mode: 'short' });
@@ -513,6 +532,9 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
   const supplier = useSuppliersByProperty(values.propertyId, values.category).data?.items.find(s => s.orgId === values.supplierOrgId);
   const template = useWorkProofTemplate(values.category).data;
   const extras = normalizeChecklistExtras(values.checklistExtras ?? []);
+  // The server charges in the app every request to a marketplace supplier while online payments are on; the host's own supplier is paid
+  // outside CasaZen, as agreed with it.
+  const paidInApp = isFeatureEnabled(flags, 'supplierOnlinePayments') && supplier !== undefined && supplier.hostOrigin !== true;
 
   const property = (Array.isArray(properties.data) ? properties.data : []).find((candidate) => candidate.id === values.propertyId);
   const stay = stays.find((candidate) => candidate.id === values.bookingId);
@@ -596,6 +618,8 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
           </p>
         </div>
       </PlainSection>
+
+      {paidInApp ? <PaymentNotice /> : null}
     </div>
   );
 }

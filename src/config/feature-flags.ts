@@ -7,6 +7,9 @@ export type FeatureFlagKey =
   | 'rliProvider'
   | 'eSignProvider'
   | 'supplierOnlinePayments'
+  | 'serviceWorkProof'
+  | 'serviceDisputeEvidence'
+  | 'serviceDisputeAiTriage'
   | 'supplierShowcaseBooking'
   | 'concordatoFacile'
   | 'supplierRequestBackups'
@@ -119,6 +122,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   eSignProvider: false,
   supplierOnlinePayments: false,
+  serviceWorkProof: false,
+  serviceDisputeEvidence: false,
+  serviceDisputeAiTriage: false,
   supplierShowcaseBooking: false,
   /**
    * ConcordatoFacile, the partner that prepares a canone concordato contract (backend `ConcordatoFacile`): on in the test environment,

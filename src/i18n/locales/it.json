@@ -3159,7 +3159,9 @@
         "reason": "Motivo",
         "status": "Stato",
         "refundable": "Rimborsabile",
-        "actions": "Azioni"
+        "actions": "Azioni",
+        "aiProposal": "Proposta AI",
+        "confidence": "Fiducia"
       },
       "status": {
         "AwaitingSupplier": "Attende il fornitore",
@@ -3184,7 +3186,16 @@
         "noReply": "Il fornitore non ha risposto.",
         "adminNote": "Nota interna",
         "refundDone": "Rimborso di {{amount}} eseguito.",
-        "refundPending": "Rimborso di {{amount}} in corso."
+        "refundPending": "Rimborso di {{amount}} in corso.",
+        "titleWith": "Contestazione · {{service}}",
+        "supplierLine": "Fornitore: {{supplier}}",
+        "request": "Richiesta: {{service}} · stato {{status}} · n. {{id}}",
+        "reason": "Motivo:",
+        "asks": "Chiede: {{ask}}.",
+        "customerPhotos": "Foto del cliente",
+        "supplierPhotos": "Foto del fornitore",
+        "offerRedo": "Si offre di tornare a sistemare entro oggi.",
+        "repliedAt": "Inviata il {{when}}"
       },
       "resolve": {
         "legend": "Decisione",
@@ -3209,7 +3220,14 @@
         "noteTooLong": "La nota può avere al massimo 1000 caratteri.",
         "send": "Conferma la decisione",
         "done": "Decisione registrata.",
-        "error": "Impossibile registrare la decisione."
+        "error": "Impossibile registrare la decisione.",
+        "confirm": {
+          "title": "Confermi la decisione?",
+          "for_customer": "Il cliente riceve un rimborso di {{amount}} tramite Stripe; {{supplier}} riceve il resto del suo prezzo. La decisione è definitiva.",
+          "for_supplier": "{{supplier}} viene pagato al prossimo giro dei pagamenti e il cliente non riceve rimborsi. La decisione è definitiva.",
+          "yes": "Sì, conferma",
+          "back": "Torna indietro"
+        }
       },
       "reply": "Risposta del fornitore",
       "balance": "Pagamento di {{amount}} · Rimborsabile {{remaining}}",
@@ -3221,7 +3239,86 @@
       "confirmRefund": "Per il servizio di {{name}}, Stripe riceverà una richiesta di rimborso di {{amount}}. La decisione è definitiva.",
       "confirmPay": "Il pagamento a {{name}} riprenderà dopo il termine per le contestazioni. La decisione è definitiva.",
       "save": "Conferma decisione",
-      "saved": "Decisione registrata."
+      "saved": "Decisione registrata.",
+      "tabs": {
+        "to_decide": "Da decidere",
+        "ai": "Decise dall’AI",
+        "all": "Tutte"
+      },
+      "emptyAi": "Nessuna contestazione decisa o da decidere dall’AI.",
+      "review": "Rivedi",
+      "statusAi": {
+        "ResolvedForCustomer": "Decisa dall’AI per il cliente",
+        "ResolvedForSupplier": "Decisa dall’AI per il fornitore"
+      },
+      "ai": {
+        "title": "Proposta dell’AI",
+        "proposal": {
+          "forSupplier": "Nessun rimborso",
+          "none": "Nessuna proposta",
+          "forCustomer": "A favore del cliente",
+          "full": "Rimborso totale {{amount}}",
+          "partial": "Rimborso parziale {{amount}}"
+        },
+        "hold": {
+          "none": "L’AI decide da sola.",
+          "auto_off": "Decisione automatica spenta: decide una persona dello staff.",
+          "below_threshold": "Fiducia {{confidence}}%, sotto la soglia del {{threshold}}%: decide una persona dello staff.",
+          "below_threshold_plain": "Fiducia sotto la soglia: decide una persona dello staff.",
+          "refund_above_max": "Il rimborso proposto supera il massimo che l’AI può decidere: decide una persona dello staff.",
+          "reasonOther": "Segnalazione con «Altro»: decide sempre una persona dello staff.",
+          "no_supplier_reply": "Il fornitore non ha risposto in tempo: decide sempre una persona dello staff.",
+          "no_show": "Il fornitore non si è presentato: decide sempre una persona dello staff.",
+          "no_time_to_review": "Non resta il tempo per chiedere una revisione prima della scadenza: decide una persona dello staff.",
+          "unavailable": "La valutazione dell’AI non è disponibile: decide una persona dello staff.",
+          "invalid": "La risposta dell’AI non era valida: decide una persona dello staff.",
+          "changed": "La contestazione è cambiata dopo la valutazione: decide una persona dello staff."
+        },
+        "appliesAt": "Diventa definitiva il {{when}}, se né il cliente né il fornitore chiedono che la riveda una persona.",
+        "decidedAt": "Decisa dall’AI il {{when}}.",
+        "decided": "Decisa dall’AI.",
+        "meterLabel": "Fiducia {{confidence}}%, soglia {{threshold}}%",
+        "meterLabelPlain": "Fiducia {{confidence}}%",
+        "use": "Usa la proposta",
+        "other": "Decido diversamente",
+        "why": "Perché",
+        "reviewRequested": {
+          "payer": "Il {{when}} il cliente ha chiesto che la riveda una persona.",
+          "supplier": "Il {{when}} il fornitore ha chiesto che la riveda una persona."
+        },
+        "afterReply": "Dopo la risposta, entro le {{time}}",
+        "saved": "Impostazioni dell’AI salvate.",
+        "settings": {
+          "title": "Prima valutazione AI",
+          "loadError": "Impossibile leggere le impostazioni dell’AI.",
+          "explain": "L’AI legge la segnalazione, la risposta del fornitore e i fatti della prova del lavoro (la lista con gli orari, gli orari delle foto, il resoconto) e propone una decisione con un motivo. Non vede le foto né i dati di pagamento. Decide da sola solo sopra la soglia; sotto, la proposta arriva a voi.",
+          "review_one": "Una decisione automatica diventa definitiva dopo {{count}} ora: fino ad allora cliente e fornitore possono chiedere che la riveda una persona.",
+          "review_other": "Una decisione automatica diventa definitiva dopo {{count}} ore: fino ad allora cliente e fornitore possono chiedere che la riveda una persona.",
+          "transparency": "Ogni decisione automatica dice a cliente e fornitore che l’ha presa l’AI e permette di chiedere che la riveda una persona.",
+          "providerMissing": "Il servizio AI non è configurato sul server: non si fa nessuna valutazione e decide sempre lo staff.",
+          "autoDecide": "Decisione automatica",
+          "threshold": "Soglia di fiducia (%)",
+          "thresholdHint": "Da {{min}} a {{max}}. Sotto la soglia decide una persona dello staff.",
+          "thresholdProblem": "Scrivi un numero intero da {{min}} a {{max}}.",
+          "maxRefund": "Rimborso massimo deciso dall’AI (€)",
+          "maxRefundHint": "Se lo lasci vuoto, l’AI non rimborsa mai da sola: propone soltanto.",
+          "maxRefundProblem": "Scrivi un importo valido, per esempio 30 o 30,50, oppure lascia vuoto.",
+          "never": "Mai in automatico: fornitore senza risposta nel tempo previsto, fornitore che non si è presentato, segnalazioni con «Altro», rimborsi sopra il massimo, fiducia sotto la soglia.",
+          "save": "Salva le impostazioni",
+          "savedAt": "Salvate alle {{when}}.",
+          "updatedAt": "Ultima modifica: {{when}}.",
+          "invalid": "Valori non validi: controlla la soglia e il rimborso massimo.",
+          "saveError": "Impossibile salvare le impostazioni."
+        }
+      },
+      "proof": {
+        "started": "Iniziato alle {{when}}",
+        "completed": "Completato alle {{when}}",
+        "doneNoTime": "fatto",
+        "before": "Prima · all’arrivo",
+        "after": "Dopo",
+        "notes": "Resoconto del fornitore"
+      }
     },
     "integrations": {
       "description": "Lo stato dei servizi esterni da cui dipende la piattaforma, le funzioni attive in questo ambiente e le pagine dove si gestiscono le connessioni.",
@@ -3351,7 +3448,10 @@
           "guestPortalRedesign": "Nel portale ospite mostra le foto dell’alloggio, la lista delle cose da fare e i promemoria sugli extra da pagare.",
           "guestExtrasPayAfterApproval": "Gli extra che richiedono approvazione si pagano dopo il sì dell’host, entro una scadenza, con email e promemoria all’ospite.",
           "assistantAutoSend": "L'assistente dei messaggi può inviare da solo le risposte quando l'affidabilità raggiunge la soglia scelta dall'organizzazione o dall'immobile.",
-          "assistantHouseGuideKnowledge": "L'assistente dei messaggi usa anche la guida della casa e segnala quando annuncio e guida danno informazioni discordanti."
+          "assistantHouseGuideKnowledge": "L'assistente dei messaggi usa anche la guida della casa e segnala quando annuncio e guida danno informazioni discordanti.",
+          "serviceDisputeAiTriage": "Una prima valutazione AI delle contestazioni sui servizi: propone una decisione allo staff e, se attivata nelle impostazioni, decide da sola sopra la soglia di fiducia.",
+          "serviceDisputeEvidence": "Nelle contestazioni sui servizi il cliente indica cosa chiede ed entrambe le parti possono aggiungere fino a 3 foto; il fornitore può offrirsi di tornare a sistemare.",
+          "serviceWorkProof": "La prova del lavoro dei fornitori: lista delle cose da fare con gli orari e foto all’arrivo e a lavoro finito."
         }
       },
       "operations": {
@@ -25807,12 +25907,16 @@
       },
       "suppliers": {
         "title": "Fornitori e richieste di servizio",
-        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso",
+        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "In Interventi riconosci le pulizie richieste da una routine AI e vedi chi deve rispondere entro la scadenza indicata. Con Valuta preventivo controlli voci e orario prima della scelta. Negli ordini ospiti trovi prima le richieste che richiedono una risposta.",
           "Se la prova del lavoro è attiva, la categoria decide come il fornitore chiude il lavoro: per pulizie, manutenzione, idraulica, elettricità e giardinaggio almeno una foto di com’era all’arrivo, la lista e le foto del lavoro finito; per lavanderia e biancheria la lista e una foto della consegna; per il noleggio la lista e due foto del mezzo alla consegna; per gli eventi la lista e una foto dell’allestimento; per check-in ed escursioni solo la lista con gli orari, senza foto degli ospiti. Quando chiedi il servizio vedi la lista predefinita della categoria e puoi aggiungere fino a 8 punti tuoi, per esempio «bagna le piante del terrazzo». Il fornitore legge la lista prima di accettare: codici e indirizzi vanno nelle note. In Interventi apri la scheda Prova del lavoro per vedere le voci fatte, l’orario e le foto. Con un fornitore del marketplace pagato in app puoi confermare che è tutto a posto o segnalare un problema entro la finestra di garanzia; con un tuo fornitore contestazioni e rimborsi si concordano direttamente.",
+          "Con un fornitore del marketplace pagato in app, nel riepilogo della richiesta vedi cosa succede ai soldi: l’importo viene solo bloccato sulla carta e si addebita quando il fornitore accetta, e l’autorizzazione resta valida 48 ore. Da quel momento CasaZen trattiene il pagamento; a lavoro finito hai 24 ore per scegliere «Tutto a posto» o «Segnala un problema», poi il fornitore riceve il suo compenso.",
+          "Con «Segnala un problema» scegli cosa non va e descrivi il problema: lo leggono il fornitore e CasaZen. Se la funzione è attiva indichi anche cosa chiedi (che torni a sistemare, un rimborso parziale o un rimborso totale) e puoi aggiungere fino a 3 foto tue; la prova del fornitore, cioè la lista con gli orari e le sue foto, è allegata in automatico. Il fornitore ha 6 ore per rispondere e può offrirsi di tornare a sistemare entro il giorno: se dopo è tutto a posto, ritira la segnalazione. Il rimborso arriva al massimo al prezzo del fornitore, perché la garanzia resta a CasaZen; se CasaZen non decide entro un giorno dalla segnalazione, ricevi il rimborso.",
+          "Se la valutazione AI è attiva, una prima valutazione legge la segnalazione, la risposta del fornitore e i fatti della prova (la lista con gli orari, gli orari delle foto, il resoconto): non vede le foto né i dati di pagamento. Decide da sola solo nei casi più chiari e lo dice a te e al fornitore, con i motivi e la data in cui la decisione diventa definitiva. Fino a quella data tu o il fornitore potete scegliere «Chiedi che la riveda una persona»: allora decide lo staff di CasaZen.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
+          "Nell’area Fornitori, prima di accettare una richiesta vedi la lista delle cose da fare, con i punti aggiunti dal cliente segnati «dal cliente», e le foto da mandare per chiudere il lavoro. Se il cliente segnala un problema, nella richiesta trovi l’orario entro cui rispondere, cosa ha scritto, cosa chiede e la tua prova già allegata. Puoi rispondere con un tocco «Torno a sistemare entro oggi», aggiungere fino a 3 foto e scrivere i fatti: cosa hai fatto, quando e cosa è successo. Si risponde una volta sola; finché non c’è una decisione il pagamento resta trattenuto da CasaZen.",
           "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
           "Se hai attivato il modulo da Smart, apri Impostazioni → Assistente AI per controllare il saldo condiviso, ricaricarlo tramite Stripe e preparare una bozza. Controlla prezzi e condizioni prima di copiarla. Sito, prenotazioni e gestione manuale restano disponibili a credito esaurito.",
           "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune. Nel marketplace e nella configurazione del portale ospiti, chi cerca un servizio vede prima chi serve direttamente il comune, poi i raggi dal centro più vicino e infine chi copre tutta la regione. A parità di vicinanza conta il punteggio del fornitore.",
@@ -29575,7 +29679,17 @@
       "checklist": "Lista del fornitore",
       "checklistValue_one": "{{items}} voci predefinite + {{count}} tuo punto: {{points}}",
       "checklistValue_other": "{{items}} voci predefinite + {{count}} tuoi punti: {{points}}",
-      "checklistDefault": "{{items}} voci predefinite"
+      "checklistDefault": "{{items}} voci predefinite",
+      "payment": {
+        "title": "Con un fornitore CasaZen paghi in app",
+        "lead": "Dopo l’invio autorizzi la carta su Stripe.",
+        "steps": {
+          "authorize": "L’importo viene solo bloccato sulla carta: si addebita quando il fornitore accetta.",
+          "accept": "Dall’accettazione CasaZen trattiene il pagamento fino alla fine del lavoro.",
+          "guarantee": "A lavoro finito hai 24 ore per dire «Tutto a posto» o segnalare un problema. Poi il fornitore riceve il suo compenso.",
+          "problem": "Se segnali un problema in quelle 24 ore, il pagamento al fornitore si ferma finché CasaZen non decide."
+        }
+      }
     },
     "service": {
       "legend": "Tipo di lavoro"
@@ -33866,7 +33980,7 @@
       }
     },
     "dispute": {
-      "deadline": "Hai tempo fino al {{when}} per rispondere. Se non rispondi, la segnalazione passa comunque al team di CasaZen, che decide.",
+      "deadline": "Hai tempo fino al {{when}} per rispondere. Se non rispondi, decide comunque CasaZen.",
       "deadlineLate": "Il tempo per rispondere è passato, ma puoi ancora farlo finché CasaZen non ha deciso.",
       "money": {
         "AwaitingDecision": "Il team di CasaZen valuta la segnalazione e la tua risposta. Finché non decide, il pagamento resta trattenuto da CasaZen.",
@@ -33888,7 +34002,7 @@
       "repliedAt": "inviata il {{when}}",
       "repliedToast": "Risposta inviata",
       "replyFailed": "Non siamo riusciti a inviare la risposta. Riprova.",
-      "replyHint": "Scrivi i fatti: cosa hai fatto, quando e cosa è successo. Puoi rispondere una volta sola, in testo semplice.",
+      "replyHint": "Scrivi i fatti: cosa hai fatto, quando e cosa è successo.",
       "replyLabel": "La tua risposta",
       "replyPlaceholder": "Per esempio: sono arrivato all’orario concordato e ho finito il lavoro come descritto.",
       "said": "Cosa ha scritto {{name}}",
@@ -33906,7 +34020,27 @@
         "system": "CasaZen ha aperto una segnalazione"
       },
       "weight": "Un esito a favore del cliente può pesare sulla tua posizione di fornitore.",
-      "yourReply": "La tua risposta"
+      "yourReply": "La tua risposta",
+      "deadlineToday": "Hai tempo fino alle {{time}} per rispondere. Se non rispondi, decide comunque CasaZen.",
+      "askLabel": "Chiede:",
+      "clientPhotos": "Le foto del cliente",
+      "yourPhotos": "Le tue foto",
+      "proof": {
+        "title": "La tua prova, già allegata",
+        "listTimes": "La lista con gli orari"
+      },
+      "quick": {
+        "title": "Rispondi con un tocco",
+        "redo": "Torno a sistemare entro oggi",
+        "hint": "Il cliente e CasaZen vedono che torni a sistemare. Se scrivi qualcosa qui sotto, lo inviamo insieme."
+      },
+      "addPhoto": "Aggiungi una foto",
+      "redoSent": "Hai detto che torni a sistemare entro oggi.",
+      "replyRequired": "Scrivi la tua risposta oppure usa «Torno a sistemare entro oggi».",
+      "ai": {
+        "reviewRequestedToast": "Richiesta inviata: la decisione la rivede una persona dello staff di CasaZen.",
+        "reviewFailed": "Non siamo riusciti a inviare la richiesta. Riprova."
+      }
     },
     "inquiry": {
       "action": {
@@ -34453,6 +34587,28 @@
         "photo": "Foto del lavoro",
         "report": "Resoconto del lavoro",
         "required": "Descrivi il lavoro svolto con almeno 10 lettere o cifre."
+      },
+      "preview": {
+        "title": "Cosa ti chiede il cliente",
+        "before_one": "{{count}} foto all’arrivo",
+        "before_other": "{{count}} foto all’arrivo",
+        "after": {
+          "OnSite_one": "{{count}} foto del lavoro finito",
+          "OnSite_other": "{{count}} foto del lavoro finito",
+          "Delivery_one": "{{count}} foto della consegna",
+          "Delivery_other": "{{count}} foto della consegna",
+          "Handover_one": "{{count}} foto del mezzo alla consegna",
+          "Handover_other": "{{count}} foto del mezzo alla consegna",
+          "Event_one": "{{count}} foto dell’allestimento",
+          "Event_other": "{{count}} foto dell’allestimento",
+          "GuestService_one": "{{count}} foto",
+          "GuestService_other": "{{count}} foto"
+        },
+        "and": " e ",
+        "closeWithPhotos": "Per chiudere il lavoro spunterai questa lista e manderai {{photos}}.",
+        "close": "Per chiudere il lavoro spunterai questa lista.",
+        "listLabel": "Lista delle cose da fare",
+        "fromClient": "dal cliente"
       }
     },
     "register": {
@@ -39724,12 +39880,21 @@
       "reasonLegend": "Che cosa non va?",
       "reasonRequired": "Scegli un motivo.",
       "textLabel": "Descrivi il problema",
-      "textHint": "Lo leggono il fornitore e CasaZen. Obbligatorio se scegli «Altro».",
+      "textHint": "Lo leggono il fornitore e CasaZen.",
       "textRequired": "Descrivi il problema.",
       "textTooLong": "Al massimo 1000 caratteri.",
       "send": "Invia la segnalazione",
       "back": "Annulla",
-      "done": "Segnalazione inviata: il pagamento al fornitore è fermo."
+      "done": "Segnalazione inviata: il pagamento al fornitore è fermo.",
+      "textHintOther": "Obbligatorio se scegli «Altro».",
+      "askLegend": "Cosa chiedi?",
+      "proofTitle": "Allegata in automatico: la prova del fornitore",
+      "proofNothingToDo": "Non devi caricare nulla.",
+      "addPhoto": "Aggiungi una tua foto",
+      "photoHint": "Fino a {{max}} foto JPEG, PNG o WebP, al massimo 4 MB l’una.",
+      "sentTitle": "Segnalazione inviata",
+      "sentPhotosFailed": "Il pagamento al fornitore è fermo. Alcune foto non sono state caricate: puoi riprovare dalla tua segnalazione.",
+      "close": "Chiudi"
     },
     "problem": {
       "title": "La tua segnalazione",
@@ -39744,12 +39909,21 @@
       "refundDone": "Rimborsato: {{amount}}.",
       "refundPending": "Rimborso in corso: {{amount}}.",
       "withdraw": "Ritira la segnalazione",
-      "withdrawn": "Segnalazione ritirata."
+      "withdrawn": "Segnalazione ritirata.",
+      "ask": "Chiedi: {{ask}}.",
+      "replyTitle": "La risposta del fornitore",
+      "redoOpen": "Il fornitore torna a sistemare entro oggi. Se dopo è tutto a posto, puoi ritirare la segnalazione.",
+      "redo": "Il fornitore si è offerto di tornare a sistemare.",
+      "yourPhotos": "Le tue foto",
+      "supplierPhotos": "Le foto del fornitore"
     },
     "site": {
       "line": "Garanzia CasaZen",
       "note": "Comprende {{amount}} di garanzia CasaZen: entro un giorno dal servizio puoi segnalare un problema e ottenere un rimborso.",
       "paid": "Comprende {{amount}} di garanzia CasaZen, che resta a CasaZen anche se ottieni un rimborso."
+    },
+    "ai": {
+      "reviewRequestedToast": "Richiesta inviata: la decisione la rivede una persona dello staff di CasaZen."
     }
   },
   "addonUsage": {
@@ -39979,7 +40153,19 @@
     "complete": "Completa servizio",
     "testBilling": "Aggiungi i dati di fatturazione di prova",
     "live": "Pagamento con Stripe",
-    "simulated": "Simulazione"
+    "simulated": "Simulazione",
+    "hold": "Stripe blocca l’importo sulla carta. L’addebito avviene solo all’accettazione del fornitore. Se rifiuta o annulli, l’importo si sblocca.",
+    "validity": "Il fornitore può accettare solo dopo l’autorizzazione. L’autorizzazione resta valida 48 ore.",
+    "money": {
+      "title": "Cosa succede ai tuoi soldi",
+      "steps": {
+        "now": "Ora: l’importo è <strong>bloccato</strong> sulla carta, non addebitato.",
+        "accept": "Il fornitore accetta: l’importo si <strong>addebita</strong> e CasaZen lo trattiene.",
+        "done": "Lavoro finito con la prova: hai <strong>24 ore</strong> per «Tutto a posto» o «Segnala un problema».",
+        "paid": "Senza segnalazioni il fornitore riceve il suo compenso su Stripe."
+      }
+    },
+    "ownSupplier": "Con un tuo fornitore (non CasaZen) questo passo non c’è: paghi fuori da CasaZen, come concordato con lui."
   },
   "priceReview": {
     "night": "Prezzo della notte",
@@ -40180,11 +40366,93 @@
       "Event": "Allestimento",
       "GuestService": "Foto"
     },
-    "guestNote": "Servizio agli ospiti: niente foto delle persone. Fanno fede le voci spuntate, con l’ora."
+    "guestNote": "Servizio agli ospiti: niente foto delle persone. Fanno fede le voci spuntate, con l’ora.",
+    "attached": {
+      "list": "Lista {{done}} di {{total}}",
+      "listTimes": "Lista {{done}} di {{total}} con gli orari",
+      "before_one": "{{count}} foto all’arrivo",
+      "before_other": "{{count}} foto all’arrivo",
+      "after_one": "{{count}} foto finale",
+      "after_other": "{{count}} foto finali"
+    }
   },
   "houseGuideSettings": {
     "title": "Guida della casa",
     "description": "Le informazioni che gli ospiti leggono nel portale e che l’assistente usa per rispondere. Scegli l’immobile e aggiorna le sezioni.",
     "open": "Apri la guida della casa"
+  },
+  "serviceDispute": {
+    "reasons": {
+      "not_done": "Il lavoro non è stato fatto",
+      "incomplete": "Il lavoro è incompleto",
+      "poor_quality": "La qualità non è quella attesa",
+      "not_as_described": "Non è come era stato descritto",
+      "other": "Altro"
+    },
+    "asks": {
+      "redo": "Che torni a sistemare",
+      "partial_refund": "Un rimborso parziale",
+      "full_refund": "Un rimborso totale"
+    },
+    "askText": {
+      "redo": "che torni a sistemare",
+      "partial_refund": "un rimborso parziale",
+      "full_refund": "un rimborso totale"
+    },
+    "photos": {
+      "remove": "Togli {{name}}",
+      "problem": {
+        "type": "{{name}}: puoi aggiungere solo foto JPEG, PNG o WebP.",
+        "size": "{{name}}: la foto supera i 4 MB.",
+        "full": "{{name}}: puoi aggiungere al massimo {{max}} foto.",
+        "upload": "{{name}} non è stata caricata: {{reason}}",
+        "retry": "Riprova."
+      }
+    },
+    "ai": {
+      "title": "Valutazione dell’AI",
+      "decidedTitle": "Decisa dall’AI",
+      "noOutcome": "L’AI non ha indicato un esito.",
+      "payer": {
+        "forCustomer": "L’AI ti dà ragione.",
+        "forCustomerRefund": "L’AI ti dà ragione: rimborso di {{amount}}.",
+        "forSupplier": "L’AI dà ragione al fornitore: nessun rimborso."
+      },
+      "supplier": {
+        "forCustomer": "L’AI dà ragione al cliente.",
+        "forCustomerRefund": "L’AI dà ragione al cliente: al cliente tornano {{amount}}.",
+        "forSupplier": "L’AI ti dà ragione: ricevi il pagamento."
+      },
+      "read": {
+        "customer_text": "la segnalazione",
+        "customer_ask": "la richiesta del cliente",
+        "supplier_reply": "la risposta del fornitore",
+        "checklist": "la lista con gli orari",
+        "photo_times": "gli orari delle foto",
+        "completion_notes": "il resoconto del lavoro",
+        "schedule": "gli orari previsti"
+      },
+      "notRead": {
+        "photos": "le foto",
+        "payment_data": "i dati di pagamento"
+      },
+      "readLine": "Ha letto: {{items}}.",
+      "notReadLine": "Non ha letto: {{items}}.",
+      "appliesAt": "Diventa definitiva il {{when}}, se nessuno chiede che la riveda una persona.",
+      "decidedAt": "Decisione definitiva, valutata dall’AI il {{when}}.",
+      "decided": "Decisione definitiva.",
+      "review": "Chiedi che la riveda una persona",
+      "reviewHint": "La riesamina una persona dello staff di CasaZen. Finché non decide, il pagamento resta fermo.",
+      "reviewRequested": {
+        "you": {
+          "payer": "Il {{when}} hai chiesto che la riveda una persona: decide lo staff di CasaZen.",
+          "supplier": "Il {{when}} hai chiesto che la riveda una persona: decide lo staff di CasaZen."
+        },
+        "other": {
+          "payer": "Il {{when}} il fornitore ha chiesto che la riveda una persona: decide lo staff di CasaZen.",
+          "supplier": "Il {{when}} il cliente ha chiesto che la riveda una persona: decide lo staff di CasaZen."
+        }
+      }
+    }
   }
 }

@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
@@ -11,6 +11,7 @@ import { fetchHostSupplierServices, fetchHostSupplierSlots } from '@/api/host-su
 import { propertiesApi } from '@/api/properties.api';
 import { fetchServiceCategories } from '@/api/service-categories.api';
 import { createServiceRequest, fetchMarketplaceSuppliers, fetchSuppliersByProperty, fetchWorkProofTemplate } from '@/api/service-requests.api';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { getServiceRequestStatusLabel } from '@/lib/i18n-labels';
 import { NOON_UTC, freezeClock } from '@/test/clock';
 import type { Booking, MarketplaceCatalogEntry, Property } from '@/types';
@@ -18,6 +19,8 @@ import type { ServiceRequest, SupplierPicker } from '@/types/service-request';
 import { RequestInterventionPage } from '../request-page';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const flags = vi.hoisted(() => ({ value: {} as Record<string, boolean> }));
+vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: flags.value, isLoading: false }) }));
 vi.mock('@/queries/use-users', () => ({
   useCurrentUser: () => ({ user: { id: 'user-1' }, org: { id: 'org-1' } }),
 }));
@@ -147,6 +150,7 @@ beforeEach(async () => {
   localStorage.clear();
   sessionStorage.clear();
   freezeClock(NOON_UTC);
+  flags.value = { ...DEFAULT_FEATURE_FLAGS };
   await i18n.changeLanguage('it');
   catalog.partners = [cleaningPartner, checkinPartner];
   catalog.loading = false;
@@ -230,6 +234,37 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
 
     await waitFor(() => expect(createServiceRequest).toHaveBeenCalledTimes(1), WAIT);
     expect(vi.mocked(createServiceRequest).mock.calls[0][0].checklistExtras).toEqual(['Bagna le piante']);
+  });
+
+  it('RequestInterventionPage_CasaZenSupplierPaidInTheApp_SaysWhatHappensToTheMoneyBeforeSending', async () => {
+    flags.value = { ...DEFAULT_FEATURE_FLAGS, supplierOnlinePayments: true };
+    renderPage();
+
+    await stepIs('proposals');
+    await reachSummary();
+
+    const notice = screen.getByTestId('request-payment-notice');
+    expect(notice).toHaveTextContent(i18n.t('requestWizard.review.payment.title'));
+    expect(notice).toHaveTextContent('si addebita quando il fornitore accetta');
+    expect(notice).toHaveTextContent('24 ore');
+    expect(within(notice).getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('RequestInterventionPage_OwnSupplierOrPaymentsOff_ShowsNoInAppPaymentNotice', async () => {
+    flags.value = { ...DEFAULT_FEATURE_FLAGS, supplierOnlinePayments: true };
+    vi.mocked(fetchSuppliersByProperty).mockResolvedValue({ items: [{ ...supplier, hostOrigin: true }], totalCount: 1, page: 1, pageSize: 20 });
+    renderPage();
+    await stepIs('proposals');
+    await reachSummary();
+    expect(screen.queryByTestId('request-payment-notice')).toBeNull();
+
+    flags.value = { ...DEFAULT_FEATURE_FLAGS };
+    vi.mocked(fetchSuppliersByProperty).mockResolvedValue({ items: [supplier], totalCount: 1, page: 1, pageSize: 20 });
+    cleanup();
+    renderPage();
+    await stepIs('proposals');
+    await reachSummary();
+    expect(screen.queryByTestId('request-payment-notice')).toBeNull();
   });
 
   it('keeps the addressed departure beyond the first page of stays', async () => {

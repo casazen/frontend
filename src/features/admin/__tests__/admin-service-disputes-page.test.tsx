@@ -2,13 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
-import { AdminServiceDisputesApi, type AdminServiceDispute, type AdminServiceDisputeDetail } from '@/api/admin-service-disputes.api';
+import { AdminServiceDisputesApi, type AdminServiceDispute, type AdminServiceDisputeDetail, type ServiceDisputeAiSettings } from '@/api/admin-service-disputes.api';
+import type { ServiceDisputeAi } from '@/types/service-dispute';
 import { fetchSupplierAudit } from '@/services/supplier-api';
 import { AdminServiceDisputesPage } from '../admin-service-disputes-page';
 
 vi.mock('@/services/supplier-api', () => ({ fetchSupplierAudit: vi.fn() }));
-vi.mock('@/api/admin-service-disputes.api', () => ({ AdminServiceDisputesApi: { list: vi.fn(), get: vi.fn(), resolve: vi.fn() } }));
+vi.mock('@/api/admin-service-disputes.api', () => ({
+  ADMIN_SERVICE_DISPUTE_VIEWS: ['to_decide', 'ai', 'all'],
+  AdminServiceDisputesApi: { list: vi.fn(), counts: vi.fn(), get: vi.fn(), resolve: vi.fn(), aiSettings: vi.fn(), saveAiSettings: vi.fn() },
+}));
+const flags = vi.hoisted(() => ({ value: {} as Record<string, boolean> }));
+vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: flags.value, isLoading: false }) }));
 vi.mock('@/components/layout/page-header', () => ({ PageHeader: ({ title }: { title: string }) => createElement('h1', null, title) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -50,9 +57,35 @@ const detail: AdminServiceDisputeDetail = {
   resolvedByUserId: null,
 };
 
-function renderPage() {
+const proposal: ServiceDisputeAi = {
+  outcome: 'for_customer',
+  refundCents: 2000,
+  confidence: 72,
+  reasons: ['Nessuna delle foto finali mostra il bagno al piano di sopra.', 'Il resto della casa risulta pulito.'],
+  read: ['customer_text', 'supplier_reply', 'checklist', 'photo_times'],
+  notRead: ['photos', 'payment_data'],
+  hold: 'below_threshold',
+  assessedAt: '2026-12-03T18:10:00Z',
+  appliesAt: null,
+  decidedByAi: false,
+  humanReviewRequestedAt: null,
+  humanReviewRequestedBy: null,
+};
+
+const settings: ServiceDisputeAiSettings = {
+  autoDecide: true,
+  confidenceThresholdPercent: 90,
+  maxAutoRefundCents: null,
+  providerConfigured: true,
+  minThresholdPercent: 50,
+  maxThresholdPercent: 100,
+  reviewHours: 12,
+  updatedAt: null,
+};
+
+function renderPage(path = '/app/admin/service-disputes') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(createElement(QueryClientProvider, { client }, createElement(AdminServiceDisputesPage)));
+  return render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [path] }, createElement(AdminServiceDisputesPage))));
 }
 
 async function openDispute() {
@@ -61,10 +94,19 @@ async function openDispute() {
   return screen.findByTestId('service-dispute-resolve');
 }
 
+function decide(form: HTMLElement) {
+  fireEvent.click(within(form).getByTestId('service-dispute-review'));
+  fireEvent.click(within(form).getByTestId('service-dispute-send'));
+}
+
 beforeEach(async () => {
   vi.resetAllMocks();
+  flags.value = {};
   await i18n.changeLanguage('it');
   vi.mocked(AdminServiceDisputesApi.list).mockResolvedValue({ items: [summary], totalCount: 1, page: 1, pageSize: 20 });
+  vi.mocked(AdminServiceDisputesApi.counts).mockResolvedValue({ toDecide: 1, ai: 0, all: 3 });
+  vi.mocked(AdminServiceDisputesApi.aiSettings).mockResolvedValue(settings);
+  vi.mocked(AdminServiceDisputesApi.saveAiSettings).mockImplementation(async (body) => ({ ...settings, ...body, updatedAt: '2026-12-03T19:00:00Z' }));
   vi.mocked(AdminServiceDisputesApi.get).mockResolvedValue(detail);
   vi.mocked(AdminServiceDisputesApi.resolve).mockResolvedValue({ ...detail, status: 'ResolvedForCustomer', decidedRefundCents: 4000 });
 });
@@ -78,10 +120,10 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     renderPage();
 
     const rows = await screen.findAllByTestId('service-disputes-row');
-    expect(AdminServiceDisputesApi.list).toHaveBeenCalledWith({ openOnly: true, page: 1, pageSize: 20 });
+    expect(AdminServiceDisputesApi.list).toHaveBeenCalledWith({ view: 'to_decide', page: 1, pageSize: 20 });
     expect(rows).toHaveLength(1);
     expect(within(rows[0]).getByText('TEST Pulizie')).toBeInTheDocument();
-    expect(rows[0]).toHaveTextContent(i18n.t('supplierSite.request.dispute.reasons.poor_quality'));
+    expect(rows[0]).toHaveTextContent(i18n.t('serviceDispute.reasons.poor_quality'));
     expect(rows[0]).toHaveTextContent(i18n.t('admin.serviceDisputes.status.AwaitingDecision'));
     expect(rows[0]).toHaveTextContent(/100/);
   });
@@ -104,9 +146,20 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     renderPage();
     await screen.findAllByTestId('service-disputes-row');
 
-    fireEvent.click(screen.getByTestId('service-disputes-filter-all'));
+    fireEvent.click(screen.getByTestId('service-disputes-tab-all'));
 
-    await waitFor(() => expect(AdminServiceDisputesApi.list).toHaveBeenLastCalledWith({ openOnly: false, page: 1, pageSize: 20 }));
+    await waitFor(() => expect(AdminServiceDisputesApi.list).toHaveBeenLastCalledWith({ view: 'all', page: 1, pageSize: 20 }));
+  });
+
+  it('AdminServiceDisputes_WithoutTheAi_HasNoAiTabNoSettingsAndNoAiColumns', async () => {
+    renderPage();
+    await screen.findAllByTestId('service-disputes-row');
+
+    expect(screen.getByTestId('service-disputes-tab-to_decide')).toHaveTextContent('1');
+    expect(screen.queryByTestId('service-disputes-tab-ai')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('service-dispute-ai-settings')).not.toBeInTheDocument();
+    expect(screen.queryByText(i18n.t('admin.serviceDisputes.table.aiProposal'))).not.toBeInTheDocument();
+    expect(AdminServiceDisputesApi.aiSettings).not.toHaveBeenCalled();
   });
 
   it('AdminServiceDisputes_Detail_ShowsBothPartiesAndTheGuaranteeCasaZenKeeps', async () => {
@@ -114,7 +167,10 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
 
     expect(screen.getByTestId('service-dispute-customer-text')).toHaveTextContent('Il bagno non è stato pulito.');
     expect(screen.getByTestId('service-dispute-supplier-reply')).toHaveTextContent('Il bagno era chiuso a chiave.');
-    expect(screen.getByText(i18n.t('admin.serviceDisputes.detail.guarantee'))).toBeInTheDocument();
+    const facts = screen.getByTestId('service-dispute-facts');
+    expect(facts).toHaveTextContent(i18n.t('admin.serviceDisputes.detail.supplierPrice'));
+    expect(facts).toHaveTextContent(i18n.t('admin.serviceDisputes.detail.refundable'));
+    expect(screen.getByTestId('service-dispute-request')).toHaveTextContent('Pulizia di fine soggiorno');
 
     fireEvent.click(within(form).getByTestId('service-dispute-outcome-for_customer'));
     expect(within(form).getByTestId('service-dispute-amount')).toHaveValue('100');
@@ -126,9 +182,10 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     fireEvent.click(within(form).getByTestId('service-dispute-outcome-for_customer'));
     fireEvent.change(within(form).getByTestId('service-dispute-amount'), { target: { value: '110' } });
 
-    fireEvent.click(within(form).getByTestId('service-dispute-send'));
+    fireEvent.click(within(form).getByTestId('service-dispute-review'));
 
     expect(await within(form).findByRole('alert')).toBeInTheDocument();
+    expect(within(form).queryByTestId('service-dispute-confirm')).not.toBeInTheDocument();
     expect(AdminServiceDisputesApi.resolve).not.toHaveBeenCalled();
   });
 
@@ -140,6 +197,9 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     fireEvent.change(within(form).getByTestId('service-dispute-amount'), { target: { value: '40' } });
     fireEvent.change(within(form).getByTestId('service-dispute-note'), { target: { value: '  Foto del cliente chiare.  ' } });
 
+    fireEvent.click(within(form).getByTestId('service-dispute-review'));
+    expect(within(form).getByTestId('service-dispute-confirm')).toHaveTextContent(/40\s?€/);
+    expect(AdminServiceDisputesApi.resolve).not.toHaveBeenCalled();
     fireEvent.click(within(form).getByTestId('service-dispute-send'));
 
     await waitFor(() =>
@@ -153,7 +213,7 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     const form = await openDispute();
     fireEvent.click(within(form).getByTestId('service-dispute-outcome-for_supplier'));
 
-    fireEvent.click(within(form).getByTestId('service-dispute-send'));
+    decide(form);
 
     await waitFor(() => expect(AdminServiceDisputesApi.resolve).toHaveBeenCalledWith('d1', { outcome: 'for_supplier', refundCents: null, note: null }));
   });
@@ -168,6 +228,174 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     expect(await screen.findByTestId('service-dispute-detail')).toHaveAttribute('data-status', 'AwaitingSupplier');
     expect(screen.queryByTestId('service-dispute-resolve')).not.toBeInTheDocument();
     expect(screen.getByTestId('service-dispute-supplier-reply')).toHaveTextContent(/prima di allora non si decide/);
+  });
+  it('AdminServiceDisputes_BackFromTheConfirmation_SendsNothing', async () => {
+    const form = await openDispute();
+    fireEvent.click(within(form).getByTestId('service-dispute-outcome-for_supplier'));
+    fireEvent.click(within(form).getByTestId('service-dispute-review'));
+
+    fireEvent.click(within(form).getByTestId('service-dispute-confirm-back'));
+
+    expect(within(form).queryByTestId('service-dispute-confirm')).not.toBeInTheDocument();
+    expect(within(form).getByTestId('service-dispute-outcome-for_supplier')).toBeChecked();
+    expect(AdminServiceDisputesApi.resolve).not.toHaveBeenCalled();
+  });
+});
+
+describe('«Contestazioni» with the first AI assessment', () => {
+  beforeEach(() => {
+    flags.value = { serviceDisputeAiTriage: true, serviceDisputeEvidence: true };
+  });
+
+  it('AiTriage_Tabs_CountWhatIsLeftToDecideAndWhatTheAiDecided', async () => {
+    vi.mocked(AdminServiceDisputesApi.counts).mockResolvedValue({ toDecide: 2, ai: 5, all: 9 });
+    renderPage();
+    await screen.findAllByTestId('service-disputes-row');
+
+    await waitFor(() => expect(screen.getByTestId('service-disputes-tab-to_decide')).toHaveTextContent(/Da decidere.*2/));
+    expect(screen.getByTestId('service-disputes-tab-ai')).toHaveTextContent(/Decise dall’AI.*5/);
+
+    fireEvent.click(screen.getByTestId('service-disputes-tab-ai'));
+
+    await waitFor(() => expect(AdminServiceDisputesApi.list).toHaveBeenLastCalledWith({ view: 'ai', page: 1, pageSize: 20 }));
+  });
+
+  it('AiTriage_Row_ShowsTheProposalItsConfidenceAndReviewForWhatTheAiDecided', async () => {
+    vi.mocked(AdminServiceDisputesApi.list).mockResolvedValue({
+      items: [
+        { ...summary, ai: proposal },
+        { ...summary, id: 'd2', status: 'ResolvedForSupplier', ai: { ...proposal, outcome: 'for_supplier', refundCents: null, confidence: 94, hold: 'none', decidedByAi: true } },
+        { ...summary, id: 'd3', status: 'AwaitingSupplier', supplierReplyDueAt: '2026-12-04T14:15:00Z', ai: null },
+      ],
+      totalCount: 3,
+      page: 1,
+      pageSize: 20,
+    });
+    renderPage();
+
+    const rows = await screen.findAllByTestId('service-disputes-row');
+    expect(within(rows[0]).getByTestId('service-disputes-ai-proposal')).toHaveTextContent(/Rimborso parziale 20\s?€/);
+    expect(within(rows[0]).getByTestId('service-dispute-confidence')).toHaveTextContent('72%');
+    expect(within(rows[0]).getByTestId('service-disputes-open')).toHaveTextContent(i18n.t('admin.serviceDisputes.open'));
+    expect(rows[1]).toHaveTextContent(i18n.t('admin.serviceDisputes.statusAi.ResolvedForSupplier'));
+    expect(within(rows[1]).getByTestId('service-disputes-ai-proposal')).toHaveTextContent(i18n.t('admin.serviceDisputes.ai.proposal.forSupplier'));
+    expect(within(rows[1]).getByTestId('service-disputes-open')).toHaveTextContent(i18n.t('admin.serviceDisputes.review'));
+    expect(within(rows[2]).getByTestId('service-disputes-ai-proposal')).toHaveTextContent('Dopo la risposta, entro le 15:15');
+  });
+
+  it('AiTriage_Settings_SaysWhatTheAiReadsAndSavesOnlyValidValues', async () => {
+    vi.mocked(AdminServiceDisputesApi.aiSettings).mockResolvedValue({ ...settings, providerConfigured: false });
+    renderPage();
+
+    const panel = await screen.findByTestId('service-dispute-ai-settings');
+    expect(await within(panel).findByTestId('service-dispute-ai-provider-missing')).toBeInTheDocument();
+    expect(panel).toHaveTextContent('Non vede le foto né i dati di pagamento.');
+    expect(panel).toHaveTextContent('dopo 12 ore');
+    expect(within(panel).getByTestId('service-dispute-ai-max')).toHaveValue('');
+
+    fireEvent.change(within(panel).getByTestId('service-dispute-ai-threshold'), { target: { value: '40' } });
+    fireEvent.click(within(panel).getByTestId('service-dispute-ai-save'));
+    expect(await within(panel).findByText(i18n.t('admin.serviceDisputes.ai.settings.thresholdProblem', { min: 50, max: 100 }))).toBeInTheDocument();
+    expect(AdminServiceDisputesApi.saveAiSettings).not.toHaveBeenCalled();
+
+    fireEvent.change(within(panel).getByTestId('service-dispute-ai-threshold'), { target: { value: '85' } });
+    fireEvent.change(within(panel).getByTestId('service-dispute-ai-max'), { target: { value: '30,50' } });
+    fireEvent.click(within(panel).getByTestId('service-dispute-ai-auto'));
+    fireEvent.click(within(panel).getByTestId('service-dispute-ai-save'));
+
+    await waitFor(() => expect(AdminServiceDisputesApi.saveAiSettings).toHaveBeenCalledWith({ autoDecide: false, confidenceThresholdPercent: 85, maxAutoRefundCents: 3050 }));
+    expect(await within(panel).findByText(/Salvate alle/)).toBeInTheDocument();
+  });
+
+  it('AiTriage_EmptyMaximum_SendsNullSoTheAiNeverRefundsAlone', async () => {
+    vi.mocked(AdminServiceDisputesApi.aiSettings).mockResolvedValue({ ...settings, maxAutoRefundCents: 2500 });
+    renderPage();
+    const panel = await screen.findByTestId('service-dispute-ai-settings');
+    const max = await within(panel).findByTestId('service-dispute-ai-max');
+    expect(max).toHaveValue('25');
+
+    fireEvent.change(max, { target: { value: '' } });
+    fireEvent.click(within(panel).getByTestId('service-dispute-ai-save'));
+
+    await waitFor(() => expect(AdminServiceDisputesApi.saveAiSettings).toHaveBeenCalledWith({ autoDecide: true, confidenceThresholdPercent: 90, maxAutoRefundCents: null }));
+  });
+
+  it('AiTriage_Detail_UsesTheProposalAfterAConfirmation', async () => {
+    vi.mocked(AdminServiceDisputesApi.get).mockResolvedValue({ ...detail, ai: proposal, ask: 'partial_refund' });
+    renderPage();
+    await screen.findByTestId('service-dispute-ai-settings');
+    await waitFor(() => expect(AdminServiceDisputesApi.aiSettings).toHaveBeenCalled());
+    fireEvent.click(await screen.findByTestId('service-disputes-open'));
+
+    const ai = await screen.findByTestId('service-dispute-ai');
+    expect(within(ai).getByTestId('service-dispute-ai-proposal')).toHaveTextContent(/Rimborso parziale 20\s?€/);
+    await waitFor(() => expect(within(ai).getByTestId('service-dispute-ai-hold')).toHaveTextContent('Fiducia 72%, sotto la soglia del 90%: decide una persona dello staff.'));
+    expect(within(ai).getByTestId('service-dispute-ai-reasons')).toHaveTextContent('Il resto della casa risulta pulito.');
+    expect(within(ai).getByTestId('service-dispute-ai-read')).toHaveTextContent('Non ha letto: le foto, i dati di pagamento.');
+    expect(screen.getByTestId('service-dispute-ask')).toHaveTextContent('Chiede: un rimborso parziale.');
+
+    fireEvent.click(within(ai).getByTestId('service-dispute-ai-use'));
+
+    const form = screen.getByTestId('service-dispute-resolve');
+    expect(within(form).getByTestId('service-dispute-outcome-for_customer')).toBeChecked();
+    expect(within(form).getByTestId('service-dispute-amount')).toHaveValue('20');
+    expect(within(form).getByTestId('service-dispute-confirm')).toHaveTextContent(/20\s?€/);
+    expect(AdminServiceDisputesApi.resolve).not.toHaveBeenCalled();
+
+    fireEvent.click(within(form).getByTestId('service-dispute-send'));
+
+    await waitFor(() => expect(AdminServiceDisputesApi.resolve).toHaveBeenCalledWith('d1', { outcome: 'for_customer', refundCents: 2000, note: null }));
+  });
+
+  it('AiTriage_Detail_DecideDifferently_StartsFromAnEmptyForm', async () => {
+    vi.mocked(AdminServiceDisputesApi.get).mockResolvedValue({ ...detail, ai: proposal });
+    renderPage();
+    fireEvent.click(await screen.findByTestId('service-disputes-open'));
+    const ai = await screen.findByTestId('service-dispute-ai');
+    fireEvent.click(within(ai).getByTestId('service-dispute-ai-use'));
+
+    fireEvent.click(within(ai).getByTestId('service-dispute-ai-other'));
+
+    const form = screen.getByTestId('service-dispute-resolve');
+    expect(within(form).getByTestId('service-dispute-outcome-for_customer')).not.toBeChecked();
+    expect(within(form).getByTestId('service-dispute-outcome-for_supplier')).not.toBeChecked();
+    expect(within(form).queryByTestId('service-dispute-confirm')).not.toBeInTheDocument();
+  });
+
+  it('AiTriage_Detail_ShowsBothSidesPhotosTheOfferAndTheWorkProof', async () => {
+    vi.mocked(AdminServiceDisputesApi.get).mockResolvedValue({
+      ...detail,
+      supplierOffer: 'redo',
+      photos: [
+        { id: 'a', side: 'payer', url: '/api/admin/service-payment-disputes/d1/photos/a', addedAt: '2026-12-03T10:01:00Z' },
+        { id: 'b', side: 'supplier', url: '/api/admin/service-payment-disputes/d1/photos/b', addedAt: '2026-12-03T18:01:00Z' },
+      ],
+      workProof: {
+        proofKind: 'OnSite',
+        checklist: [
+          { id: 'cleaning.rooms', done: true, doneAt: '2026-12-03T09:24:00Z' },
+          { id: 'cleaning.bathrooms', done: false },
+        ],
+        photos: [
+          { id: 'w1', url: '/api/admin/service-payment-disputes/d1/work-photos/w1', uploadedAt: '2026-12-03T08:05:00Z', phase: 'Before' },
+          { id: 'w2', url: '/api/admin/service-payment-disputes/d1/work-photos/w2', uploadedAt: '2026-12-03T09:48:00Z', phase: 'After' },
+        ],
+        completionNotes: 'Il bagno di sopra era chiuso.',
+        startedAt: '2026-12-03T08:00:00Z',
+        completedAt: '2026-12-03T09:50:00Z',
+      },
+    });
+    renderPage();
+    fireEvent.click(await screen.findByTestId('service-disputes-open'));
+
+    expect(await screen.findByTestId('service-dispute-offer')).toHaveTextContent(i18n.t('admin.serviceDisputes.detail.offerRedo'));
+    expect(screen.getByTestId('service-dispute-customer-photos-list')).toBeInTheDocument();
+    expect(screen.getByTestId('service-dispute-supplier-photos-list')).toBeInTheDocument();
+    const proof = screen.getByTestId('service-dispute-proof');
+    expect(proof).toHaveTextContent('Lista 1 di 2 · 1 foto all’arrivo · 1 foto finale');
+    expect(within(proof).getByTestId('service-dispute-proof-list')).toHaveTextContent(i18n.t('workProof.items.cleaning.rooms'));
+    expect(within(proof).getByTestId('service-dispute-proof-list')).toHaveTextContent(i18n.t('workProof.itemOpen'));
+    expect(proof).toHaveTextContent('Il bagno di sopra era chiuso.');
   });
 });
 

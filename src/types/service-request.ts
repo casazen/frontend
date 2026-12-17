@@ -306,6 +306,8 @@ export interface SupplierServiceRequest {
   workPhotos?: ServiceRequestWorkPhoto[];
   checklist?: ServiceRequestChecklistItem[];
   requiredAfterPhotos?: number;
+  requiredBeforePhotos?: number;
+  proofKind?: WorkProofKind | null;
   completionNotes?: string | null;
   id: string;
   rentalContext: ServiceRequestRentalContext | 'Showcase';

@@ -74,3 +74,37 @@ export const checklistItemKey = (id: string) => `workProof.items.${id}`;
 
 export const checklistLabel = (item: Pick<ServiceRequestChecklistItem, 'id' | 'label'>, t: TFunction): string =>
   item.label?.trim() ? item.label : t(checklistItemKey(item.id));
+
+export interface AttachedProof {
+  done: number;
+  total: number;
+  before: number;
+  after: number;
+  showBefore: boolean;
+  showAfter: boolean;
+}
+
+// What a dispute carries of the supplier's proof: the list as it was ticked and the photos it took, whatever the kind of service asked for.
+export function attachedProof(fields: Pick<WorkProofFields, 'checklist' | 'workPhotos' | 'requiredBeforePhotos' | 'requiredAfterPhotos'>): AttachedProof | null {
+  const items = fields.checklist ?? [];
+  const photos = fields.workPhotos ?? [];
+  if (items.length === 0 && photos.length === 0) return null;
+  const before = photos.filter((photo) => photo.phase === 'Before').length;
+  const after = photos.filter(isAfter).length;
+  return {
+    done: items.filter((item) => item.done).length,
+    total: items.length,
+    before,
+    after,
+    showBefore: before > 0 || (fields.requiredBeforePhotos ?? 0) > 0,
+    showAfter: after > 0 || (fields.requiredAfterPhotos ?? 0) > 0,
+  };
+}
+
+export function attachedProofText(proof: AttachedProof, t: TFunction, withTimes = false): string {
+  const parts: string[] = [];
+  if (proof.total > 0) parts.push(t(withTimes ? 'workProof.attached.listTimes' : 'workProof.attached.list', { done: proof.done, total: proof.total }));
+  if (proof.showBefore) parts.push(t('workProof.attached.before', { count: proof.before }));
+  if (proof.showAfter) parts.push(t('workProof.attached.after', { count: proof.after }));
+  return parts.join(' · ');
+}
