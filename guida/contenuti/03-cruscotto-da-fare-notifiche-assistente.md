@@ -4,17 +4,17 @@ titolo: Cruscotto, Da fare, notifiche e assistente
 menu: Cruscotto e notifiche
 sezione: Per iniziare
 ordine: 3
-riassunto: Cosa vedi ogni giorno nel Cruscotto, come lavorare con «Da fare», «Da approvare» e «Verifiche», come funzionano campanella e avvisi, cosa sa fare davvero «Chiedi a CasaZen» e cosa si attiva nelle impostazioni AI.
+riassunto: Cosa vedi ogni giorno nel Cruscotto, come lavorare con «Da fare» e «Da approvare», dove trovi le «Verifiche» dell'identità, come funzionano campanella e avvisi, cosa sa fare davvero «Chiedi a CasaZen» e cosa si attiva nelle impostazioni AI.
 chi: [gestore, amministratore]
-dove: Affitti brevi › Cruscotto (schede Da fare, Da approvare, Verifiche) · campanella e «Chiedi a CasaZen» in alto · Impostazioni › AI
+dove: Affitti brevi › Cruscotto (schede Da fare, Da approvare) · Adempimenti › Verifiche · campanella e «Chiedi a CasaZen» in alto · Impostazioni › AI
 parole_chiave: [cruscotto, oggi, arrivi, partenze, da fare, attività, approvazione, verifiche, notifiche, campanella, avvisi, assistente, chiedi a CasaZen, AI, routine]
-copre: [/app/short-rent, /app/short-rent/activities, /app/short-rent/approval-queue, /app/short-rent/verifications, /app/short-rent/settings/ai, /app/short-rent/settings/assistant]
+copre: [/app/short-rent, /app/short-rent/activities, /app/short-rent/approval-queue, /app/short-rent/settings/ai, /app/short-rent/settings/assistant]
 stato: disponibile
 fonte_codice: [frontend/src/features/dashboard/dashboard-page.tsx, frontend/src/features/dashboard/lib/home-model.ts, frontend/src/features/todo/todo-list.tsx, frontend/src/features/todo/lib/todo-model.ts, frontend/src/pages/ApprovalQueuePage.tsx, frontend/src/features/approvals/lib/approval-model.ts, frontend/src/pages/VerificationQueuePage.tsx, frontend/src/features/notifications/notification-bell.tsx, frontend/src/features/notifications/use-notifications-realtime.ts, frontend/src/components/shared/alert-popup.tsx, frontend/src/features/assistant/ask/navigation.ts, frontend/src/features/assistant/ask/ask-panel.tsx, frontend/src/features/assistant/assistant-settings-page.tsx, frontend/src/features/settings/ai-settings-page.tsx, backend/Casazen.Web/Controllers/AskNavigationController.cs]
 ---
 
 ## In breve
-Il **Cruscotto** è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede **Da fare**, **Da approvare** e **Verifiche** raccolgono ciò che aspetta una tua decisione. La **campanella** e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. **Chiedi a CasaZen** ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell'annuncio, extra per gli ospiti) può prepararli lui, ma li salva solo se li approvi.
+Il **Cruscotto** è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede **Da fare** e **Da approvare** raccolgono ciò che aspetta una tua decisione; le identità degli ospiti da verificare sono in **Adempimenti › Verifiche**. La **campanella** e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. **Chiedi a CasaZen** ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell'annuncio, extra per gli ospiti) può prepararli lui, ma li salva solo se li approvi.
 
 > **Suggerimento:** **in pratica, ogni giorno** fai tre cose, in quest'ordine. 1) Apri il **Cruscotto** e guarda «Oggi» (arrivi, partenze, pulizie) e «Da fare». 2) Guarda la **campanella**: ti dice cosa è successo e porta alla pagina giusta. 3) Se usi l'assistente o le campagne, apri **Da approvare**: ciò che prepara CasaZen non parte senza il tuo sì. Il pulsante **Guida** serve finché non hai finito la configurazione. «Home» e «Cruscotto» sono la stessa pagina: la pagina iniziale di Affitti brevi. Il primo giorno è normale che sia quasi vuoto: si riempie quando hai una casa attiva. Dal telefono la campanella e il Cruscotto si usano dal browser; le notifiche sul telefono arrivano con l'app «CasaZen», che non è ancora negli store ([[app-mobile]]).
 
@@ -26,7 +26,7 @@ Il **Cruscotto** è la pagina da cui parti ogni mattina: cosa succede oggi, cosa
 | I numeri essenziali | Ricavi, occupazione, prenotazioni in arrivo | Cruscotto › «I numeri essenziali» | gestore, amministratore | Disponibile | Cambiare periodo e immobile |
 | Da fare | Elenco delle attività, dalla più urgente | Cruscotto › scheda «Da fare» | gestore, amministratore | Disponibile | Lavorare con «Da fare» |
 | Da approvare | Bozze e azioni che aspettano la tua approvazione | Cruscotto › scheda «Da approvare» | amministratore, gestore | Disponibile | Approvare, modificare o rifiutare un elemento |
-| Verifiche | Identità degli ospiti che aspetta una persona | Cruscotto › scheda «Verifiche» | amministratore, gestore | Disponibile | Registrare la decisione su una verifica |
+| Verifiche | Identità degli ospiti che aspetta una persona | Adempimenti › scheda «Verifiche» | amministratore, gestore | Disponibile | Registrare la decisione su una verifica |
 | Campanella | Elenco delle notifiche, con numero da leggere | In alto, icona «Notifiche» | tutti | Disponibile | Leggere le notifiche |
 | Avvisi in primo piano | Un avviso alla volta per le scadenze | Sopra la pagina, in basso a destra | gestore, amministratore | Disponibile | Rispondere a un avviso |
 | «Chiedi a CasaZen» | Spiega dove si fa una cosa e ti ci porta, apre pagine, trova prenotazioni, prepara testi ed extra da approvare | In alto, accanto a «Cerca» | gestore, amministratore | Disponibile | Chiedere a CasaZen |
@@ -237,7 +237,7 @@ Se non c'è niente, vedi «Non c'è niente da fare». Se le attività non si car
 > **Attenzione:** una risposta a una recensione, una volta pubblicata, non si può ritirare. Rileggila prima.
 
 ### Registrare la decisione su una verifica
-1. Apri **Cruscotto › Verifiche** e scegli il caso.
+1. Apri **Adempimenti › Verifiche** e scegli il caso.
 2. Leggi «Perché è qui» e i controlli automatici.
 3. Se vuoi parlare con l'ospite premi «Videochiamata», incolla il link (`https://…`) e premi «Invia all'ospite».
 4. Dopo il contatto premi «Registra la decisione»: «Approva la verifica» oppure «Non verificato» (con il motivo).
@@ -321,7 +321,7 @@ Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il 
 
 ## Domande frequenti
 
-### Non vedo le schede «Da approvare» o «Verifiche».
+### Non vedo la scheda «Da approvare» o la scheda «Verifiche» di Adempimenti.
 Compaiono solo se il tuo ruolo permette di decidere su quelle cose. Chiedi a un amministratore ([[account-team-piano]]).
 
 ### Ho premuto «Ignora» su un avviso. L'ho perso?
