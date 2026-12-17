@@ -1,7 +1,6 @@
 export type ServiceDisputeStatus = 'AwaitingSupplier' | 'AwaitingDecision' | 'ResolvedForSupplier' | 'ResolvedForCustomer' | 'Withdrawn';
 
 export const SERVICE_DISPUTE_REASONS = ['not_done', 'incomplete', 'poor_quality', 'not_as_described', 'other'] as const;
-export type ServiceDisputeReason = (typeof SERVICE_DISPUTE_REASONS)[number];
 
 export const SERVICE_DISPUTE_ASKS = ['redo', 'partial_refund', 'full_refund'] as const;
 export type ServiceDisputeAsk = (typeof SERVICE_DISPUTE_ASKS)[number];
