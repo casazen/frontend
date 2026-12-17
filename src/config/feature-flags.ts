@@ -52,6 +52,7 @@ export type FeatureFlagKey =
   | 'checkInIdentitySelfHosted'
   | 'checkInIdentityAutoApproval'
   | 'checkInIdentityReviewEvidence'
+  | 'identityOperatorWorkbench'
   | 'checkInAiDocumentReview'
   | 'scheduledMessages'
   | 'whiteLabelHost'
@@ -338,6 +339,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * `checkInIdentityVerification` on. With the three on, the Check-in online tab of a booking and the verification queue show the photos to compare, and the operator's choice deletes them.
    */
   checkInIdentityReviewEvidence: false,
+  /**
+   * The operator's workbench of the identity verifications (backend `IdentityOperatorWorkbench`), off by default. On, the tab Verifiche of Adempimenti shows the photos of every open
+   * verification (kept until the decision, also while a new photo is awaited), lets the operator approve by hand with the method, the document data and a note, add photos received on
+   * WhatsApp or by e-mail, send or read out the access code, and keeps the register of the verifications with its export. Works alone: it needs none of the other identity flags.
+   */
+  identityOperatorWorkbench: false,
   /**
    * The AI review of the document of the check-in (backend `CheckInAiDocumentReview`), off by default. On, the guest is asked for an explicit consent before choosing the photo of the document, and
    * the photo is sent to an AI provider only with it, to fill the fields the server could not read. The fields it fills are marked for the guest to check.

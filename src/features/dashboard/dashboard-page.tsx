@@ -11,6 +11,7 @@ import { ErrorState } from '@/components/shared/error-state';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { usePendingVerifications } from '@/queries/verification';
+import { toReview } from '@/features/verification/lib/verification-stage';
 import { useRoutines } from '@/queries/routines';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -121,7 +122,7 @@ export function DashboardPage() {
   const todoRows = useMemo(
     () => (today.data ? buildTodoRows(today.data, feedList, {
       propertyId, canWrite, hasPermission, threads: threadList,
-      reviews: canReview && Array.isArray(reviews.data) ? reviews.data : [],
+      reviews: canReview ? toReview(reviews.data) : [],
     }, { t, locale }) : []),
     [today.data, feedList, threadList, canReview, reviews.data, propertyId, canWrite, hasPermission, t, locale],
   );

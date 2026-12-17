@@ -291,7 +291,7 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
     it.each([
       ['/app/short-rent/activities', 'Cruscotto'],
       ['/app/short-rent/approval-queue', 'Cruscotto'],
-      ['/app/short-rent/verifications', 'Cruscotto'],
+      ['/app/short-rent/verifications', 'Adempimenti'],
       ['/app/short-rent/guests', 'Prenotazioni'],
       ['/app/short-rent/reviews', 'Prenotazioni'],
       ['/app/short-rent/payments/revenue', 'Incassi'],
