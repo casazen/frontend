@@ -22,11 +22,11 @@ const inTwoHours = () => new Date(Date.now() + 2 * 60 * 60 * 1000 + 60_000).toIS
 const order = (status: HostExtraOrder['status'], paymentDueAt?: string): HostExtraOrder =>
   ({ id: `o-${status}`, name: 'Kayak', quantity: 1, amount: 45, currency: 'EUR', status, paymentDueAt });
 
-function renderExtras(orders: HostExtraOrder[], offers: unknown[] = [], highlight?: string) {
+function renderExtras(orders: HostExtraOrder[], offers: unknown[] = [], highlight?: string, focusOffer?: string) {
   vi.mocked(ApiClient.get).mockResolvedValue({ offers, orders });
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <GuestHostExtras path={path} language="it" highlight={highlight} />
+      <GuestHostExtras path={path} language="it" highlight={highlight} focusOffer={focusOffer} />
     </QueryClientProvider>,
   );
 }
@@ -74,6 +74,17 @@ describe('GuestHostExtras', () => {
 });
 
 describe('guest host extra model', () => {
+  it('FocusOffer_HighlightsTheExtraChosenOnTheHomePage', async () => {
+    renderExtras([], [
+      { id: 'transfer', name: 'Transfer', description: '', unitPrice: 120, currency: 'EUR', byQuantity: false, requiresApproval: true },
+      { id: 'breakfast', name: 'Colazione', description: '', unitPrice: 14, currency: 'EUR', byQuantity: false, requiresApproval: false },
+    ], undefined, 'transfer');
+
+    await screen.findByText('Transfer');
+    await waitFor(() => expect(document.getElementById('stay-offer-transfer')).toHaveAttribute('data-highlight', 'true'));
+    expect(document.getElementById('stay-offer-breakfast')).not.toHaveAttribute('data-highlight');
+  });
+
   it('approvalProgress_FollowsTheApprovalSteps', () => {
     expect(approvalProgress(order('Requested'))).toBe(0);
     expect(approvalProgress(order('ReadyToPay', inTwoHours()))).toBe(1);
