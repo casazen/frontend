@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { SupplierRequestConflicts } from '@/types/supplier';
 import { conflictTexts, severityOf } from '../lib/agenda-conflicts';
-import { requestPath, requestWhen } from '../requests/request-model';
+import { requestWhen } from '../requests/request-model';
+import { useSupplierPortal } from '../delegation/supplier-portal-context';
 
 const FIRST_SHOWN = 3;
 
@@ -15,6 +16,7 @@ interface ConflictItemProps {
 }
 
 function ConflictItem({ item }: ConflictItemProps) {
+  const { paths } = useSupplierPortal();
   const { t, i18n } = useTranslation();
   const when = requestWhen({ scheduledFor: item.date, scheduledStart: item.startUtc, scheduledEnd: item.endUtc }, i18n.language);
   const whenText = [when.day, when.time].filter(Boolean).join(', ');
@@ -51,7 +53,7 @@ function ConflictItem({ item }: ConflictItemProps) {
         ) : null}
       </div>
       <Button asChild size="sm" variant="outline" className="self-start">
-        <Link to={requestPath(item.requestId)} aria-label={t('supplier.agenda.conflicts.openAria', { when: whenText })}>
+        <Link to={paths.request(item.requestId)} aria-label={t('supplier.agenda.conflicts.openAria', { when: whenText })}>
           {t('supplier.agenda.conflicts.open')}
         </Link>
       </Button>

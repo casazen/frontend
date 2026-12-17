@@ -7,7 +7,8 @@ import { ListView } from '@/components/shared/list-view/list-view';
 import { Alert } from '@/components/ui/alert';
 import { useSupplierServices } from '@/queries/use-supplier-services';
 import { SERVICE_LIMITS } from './lib/service-limits';
-import { NEW_SERVICE_PATH, SHOWCASE_PATH, bookingPreviewPath } from './lib/service-paths';
+import { SHOWCASE_PATH } from './lib/service-paths';
+import { useSupplierPortal } from '../delegation/supplier-portal-context';
 import { useServicesList } from './services-list';
 import { useServiceActions } from './use-service-actions';
 
@@ -20,6 +21,7 @@ const T = 'supplier.services';
  */
 function EmptyCatalog() {
   const { t } = useTranslation();
+  const { paths } = useSupplierPortal();
   const steps = ['service', 'price', 'booking', 'photos'] as const;
   return (
     <div data-testid="supplier-services-empty">
@@ -27,7 +29,7 @@ function EmptyCatalog() {
         icon={Tag}
         title={t(`${T}.empty.title`)}
         description={t(`${T}.empty.description`)}
-        action={{ label: t(`${T}.actions.add`), href: NEW_SERVICE_PATH }}
+        action={{ label: t(`${T}.actions.add`), href: paths.newService }}
         className="pb-4 pt-8"
       />
       <details className="group mx-auto mb-6 max-w-md px-4 text-sm" data-testid="supplier-services-how">
@@ -52,6 +54,7 @@ function EmptyCatalog() {
 
 export function SupplierServicesPage() {
   const { t } = useTranslation();
+  const { paths, delegation } = useSupplierPortal();
   const { data, isLoading, isError, error, refetch } = useSupplierServices();
   const actions = useServiceActions();
   const limit = data?.limit || SERVICE_LIMITS.maxServices;
@@ -70,11 +73,12 @@ export function SupplierServicesPage() {
           ? undefined
           : atLimit
             ? { label: t(`${T}.actions.add`), icon: Plus, disabled: true, onClick: () => undefined, testId: 'supplier-service-add' }
-            : { label: t(`${T}.actions.add`), icon: Plus, to: NEW_SERVICE_PATH, testId: 'supplier-service-add' }
+            : { label: t(`${T}.actions.add`), icon: Plus, to: paths.newService, testId: 'supplier-service-add' }
       }
       secondary={[
-        { label: t(`${T}.actions.previewAll`), icon: Eye, to: bookingPreviewPath() },
-        { label: t(`${T}.actions.showcase`), icon: Store, to: SHOWCASE_PATH },
+        { label: t(`${T}.actions.previewAll`), icon: Eye, to: paths.bookingPreview() },
+        // The showcase is the supplier's own profile: the agency working on its behalf does not reach it.
+        ...(delegation ? [] : [{ label: t(`${T}.actions.showcase`), icon: Store, to: SHOWCASE_PATH }]),
       ]}
     />
   );
