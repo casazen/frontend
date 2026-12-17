@@ -678,6 +678,16 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/settings/guest-portal-settings-page')).GuestPortalSettingsPage }),
   },
   {
+    // The house guide of one property, among the settings of the properties (Immobili e unità): it is what the guests read and what the assistant answers from.
+    path: '/app/short-rent/settings/house-guide',
+    context: 'short-rent',
+    requiredPermissions: ['guestportal.manage', 'property.read'],
+    orgBillingAdmin: true,
+    adminOnly: true,
+    featureFlag: 'guestPortal',
+    component: async () => ({ default: (await import('@/features/settings/house-guide-settings-page')).HouseGuideSettingsPage }),
+  },
+  {
     path: '/app/short-rent/settings/assistant',
     context: 'short-rent',
     requiredPermissions: ['property.write'],

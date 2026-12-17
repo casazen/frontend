@@ -7,7 +7,7 @@ import { getManifestEntry, getNavChildren, isEntryAvailable, type RouteManifestE
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { propertySettingsOptions } from '@/features/settings/property-settings-options';
+import { canOpenHouseGuide, propertySettingsOptions } from '@/features/settings/property-settings-options';
 import { groupSettingsEntries } from '@/features/settings/settings-groups';
 import { PORTAL_SECTIONS } from './portal-sections';
 import { reachableEntry } from './account-home-model';
@@ -90,7 +90,7 @@ function buildCatalog(t: TFunction, reach: Pick<WorkspaceContextValue, 'contexts
   const shortProperties = contexts.some(({ contextKey }) => contextKey === 'short-rent') && hasPermission('short-rent', 'property.read') && canOpen('/app/short-rent/properties');
   if (shortProperties) {
     const canEdit = hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create');
-    for (const option of propertySettingsOptions(t, '', canEdit)) {
+    for (const option of propertySettingsOptions(t, '', canEdit, canOpenHouseGuide(hasPermission, flags, canOpen))) {
       entries.set('property-' + option.key, { ...hub, path: hub.path + '?option=' + option.key, navKey: undefined, navLabel: option.label,
         settingsGroup: option.key === 'ical' ? 'channels' : 'business', icon: option.key === 'ical' ? 'Calendar' : 'Building2' });
     }

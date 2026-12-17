@@ -211,7 +211,7 @@ const PROPERTIES = [
   { id: 'p1', name: 'Casa Rosa' },
   { id: 'p2', name: 'Casa Blu' },
 ];
-const PORTAL = '/app/short-rent/settings/guest-portal';
+const HOUSE_GUIDE = '/app/short-rent/settings/house-guide';
 
 function serve(drafts: string[]) {
   vi.mocked(ApiClient.get).mockImplementation(async (url: string) => {
@@ -242,7 +242,7 @@ describe('Ask answers a topic and offers to do it', () => {
     expect(panel.getByTestId('ask-topic-where').textContent).toContain('Guida della casa › Come arrivare');
     expect(panel.getByRole('link', { name: i18n.t('ask.topics.arrival.link') })).toHaveAttribute(
       'href',
-      PORTAL + '?step=guide&field=arrival',
+      HOUSE_GUIDE + '?field=arrival',
     );
     expect(panel.queryByTestId('ask-draft')).toBeNull();
     expect(ApiClient.post).not.toHaveBeenCalled();
@@ -261,7 +261,7 @@ describe('Ask answers a topic and offers to do it', () => {
     );
     expect(panel.getByRole('link', { name: i18n.t('ask.topics.arrival.link') })).toHaveAttribute(
       'href',
-      PORTAL + '?propertyId=p1&step=guide&field=arrival',
+      HOUSE_GUIDE + '?propertyId=p1&field=arrival',
     );
     expect(await panel.findByText('Vecchie istruzioni')).toBeInTheDocument();
 
@@ -281,7 +281,7 @@ describe('Ask answers a topic and offers to do it', () => {
     expect(panel.getByText(i18n.t('ask.draft.retryQuestion'))).toBeVisible();
     expect(panel.getByRole('link', { name: i18n.t('ask.draft.doItMyself') })).toHaveAttribute(
       'href',
-      PORTAL + '?propertyId=p1&step=guide&field=arrival',
+      HOUSE_GUIDE + '?propertyId=p1&field=arrival',
     );
     fireEvent.change(panel.getByLabelText(i18n.t('ask.draft.requestLabel')), { target: { value: 'Più breve' } });
     fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.retry') }));

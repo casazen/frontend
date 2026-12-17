@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { PropertySettingsLinks } from '@/features/settings/property-settings-links';
-import { propertySettingsOptions } from '@/features/settings/property-settings-options';
+import { canOpenHouseGuide, propertySettingsOptions } from '@/features/settings/property-settings-options';
 import { AgencyPortalsPage } from './agency-portals-page';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
@@ -40,7 +40,7 @@ export function AccountSettingsPage() {
   }
   if (params.has('portal') && shortProperties) return <AgencyPortalsPage />;
   if (params.has('option') && shortProperties) {
-    const options = propertySettingsOptions(t, '', hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create')).filter(option => option.key === params.get('option'));
+    const options = propertySettingsOptions(t, '', hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create'), canOpenHouseGuide(hasPermission, flags, canOpen)).filter(option => option.key === params.get('option'));
     if (options.length) return <div className="space-y-5">
       <PageHeader title={options[0].label} crumbs="auto" />
       <PropertySettingsLinks options={options} searching fromAgency />

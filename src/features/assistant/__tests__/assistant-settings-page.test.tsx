@@ -59,6 +59,7 @@ const RULES: AssistantRules = {
   allowedTopics: [],
   forbiddenTopics: ['Parking'],
   confidenceThreshold: 0.8,
+  autoSend: false,
   instructionVersion: 3,
 };
 
@@ -71,6 +72,7 @@ const NO_EXCEPTIONS: PropertyAssistantSettings = {
   hoursTo: null,
   confidenceThreshold: null,
   forbiddenTopics: null,
+  autoSend: null,
   updatedAt: null,
 };
 
@@ -189,6 +191,7 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
           allowedTopics: [],
           forbiddenTopics: ['Parking'],
           confidenceThreshold: 0.8,
+          autoSend: false,
         }),
       );
     });
@@ -535,8 +538,8 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
       renderPage(`${URL}&propertyId=p1`);
 
       expect(await screen.findByTestId('assistant-relaxed-topics')).toHaveTextContent('Parcheggio');
-      expect(screen.getByTestId('assistant-relaxed-threshold')).toHaveTextContent('0.7');
-      expect(screen.getByTestId('assistant-relaxed-threshold')).toHaveTextContent('0.8');
+      expect(screen.getByTestId('assistant-relaxed-threshold')).toHaveTextContent('70%');
+      expect(screen.getByTestId('assistant-relaxed-threshold')).toHaveTextContent('80%');
 
       fireEvent.change(screen.getByTestId('assistant-property-tone'), { target: { value: 'Formal' } });
       fireEvent.click(screen.getByTestId('assistant-property-save'));
@@ -544,7 +547,7 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
       const dialog = await screen.findByRole('dialog');
       expect(dialog).toHaveTextContent('Salvare regole meno restrittive?');
       expect(dialog).toHaveTextContent('Parcheggio');
-      expect(dialog).toHaveTextContent('soglia di affidabilità più bassa (0.7)');
+      expect(dialog).toHaveTextContent('soglia di affidabilità più bassa (70%)');
       expect(assistantSettingsApi.savePropertySettings).not.toHaveBeenCalled();
       fireEvent.click(within(dialog).getByRole('button', { name: 'Salva comunque' }));
 
@@ -557,6 +560,7 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
           hoursTo: null,
           confidenceThreshold: 0.7,
           forbiddenTopics: [],
+          autoSend: null,
         }),
       );
     });

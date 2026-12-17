@@ -34,6 +34,8 @@ export type FeatureFlagKey =
   | 'guestRegistrationRegimes'
   | 'messageTranslationAi'
   | 'messageAssistant'
+  | 'assistantAutoSend'
+  | 'assistantHouseGuideKnowledge'
   | 'whatsAppHub'
   | 'fiscalDocumentIssuance'
   | 'octorateDocumentImport'
@@ -245,6 +247,14 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   messageTranslationAi: false,
   messageAssistant: false,
+  /**
+   * The assistant answers alone (backend `AssistantAutoSend`): with it on, the rules of the organization and of each property get the switch of the automatic send and
+   * its threshold of confidence. A draft is sent without a person only when the switch is on and its confidence reaches the threshold; sensitive situations, urgent
+   * messages, the hours outside the window and sources that disagree always stay drafts.
+   */
+  assistantAutoSend: false,
+  /** The house guide as a source of the assistant (backend `AssistantHouseGuideKnowledge`), with the places where it disagrees with the listing and the choice of the right value. */
+  assistantHouseGuideKnowledge: false,
   whatsAppHub: false,
   fiscalDocumentIssuance: false,
   /**
