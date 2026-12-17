@@ -1,5 +1,6 @@
 import { ApiClient } from '@/api/client';
 import axios from '@/lib/axios';
+import { getHttpStatus } from '@/lib/api-errors';
 import type {
   CreateLongRentServiceRequestDto,
   CreateServiceRequestDto,
@@ -14,6 +15,8 @@ import type {
   SupplierListResponse,
   SupplierPicker,
   SupplierPickerSort,
+  WorkPhotoPhase,
+  WorkProofTemplate,
 } from '@/types/service-request';
 
 export async function fetchServiceRequests(params?: {
@@ -77,6 +80,17 @@ export async function fetchServiceRequestPhoto(url: string): Promise<string> {
   return blobToDataUrl(data);
 }
 
+// 404 while the proof of work is off or the category has no list: the wizard then asks for no list.
+export async function fetchWorkProofTemplate(category: string): Promise<WorkProofTemplate | null> {
+  try {
+    const { data } = await axios.get<WorkProofTemplate>('/service-requests/work-proof', { params: { category } });
+    return data;
+  } catch (error) {
+    if (getHttpStatus(error) === 404) return null;
+    throw error;
+  }
+}
+
 /** Short-rent request for the house, with a stay when the host names one (`bookingId` is optional since SR-08a). */
 export async function createServiceRequest(payload: CreateServiceRequestDto): Promise<ServiceRequest> {
   const { data } = await axios.post<ServiceRequest>('/service-requests', payload);
@@ -93,10 +107,18 @@ export async function acceptServiceRequestAsBackup(id: string): Promise<ServiceR
   return data;
 }
 
-export async function uploadServiceRequestPhoto(id: string, photo: File): Promise<void> {
+export async function uploadServiceRequestPhoto(id: string, photo: File | File[], phase?: WorkPhotoPhase): Promise<void> {
   const form = new FormData();
-  form.append('photos', photo);
-  await axios.post(`/service-requests/${id}/photos`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+  for (const file of Array.isArray(photo) ? photo : [photo]) form.append('photos', file);
+  await axios.post(`/service-requests/${id}/photos`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    params: phase ? { phase } : undefined,
+  });
+}
+
+export async function markServiceRequestChecklistItem(id: string, itemId: string, done: boolean): Promise<ServiceRequest> {
+  const { data } = await axios.post<ServiceRequest>(`/service-requests/${id}/checklist`, { itemId, done });
+  return data;
 }
 
 export async function completeServiceRequest(id: string, notes?: string): Promise<ServiceRequest> {

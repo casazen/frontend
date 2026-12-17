@@ -175,6 +175,41 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     expect(screen.queryByTestId('supplier-request-complete')).not.toBeInTheDocument();
   });
 
+  it('SupplierRequestDetailPage_BeforeTake_ShowsTheListToDoWithTheClientsPointsAndThePhotosToSend', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({
+      ...NEW_REQUEST,
+      proofKind: 'OnSite',
+      requiredBeforePhotos: 1,
+      requiredAfterPhotos: 2,
+      checklist: [
+        { id: 'cleaning.rooms', done: false },
+        { id: 'cleaning.bathrooms', done: false },
+        { id: 'extra-1', label: 'Bagna le piante del terrazzo', done: false },
+      ],
+    });
+    renderPage();
+
+    const preview = await screen.findByTestId('supplier-request-checklist-preview');
+    expect(within(preview).getByTestId('supplier-request-checklist-preview-close')).toHaveTextContent(
+      'Per chiudere il lavoro spunterai questa lista e manderai 1 foto all’arrivo e 2 foto del lavoro finito.',
+    );
+    const items = within(preview).getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+    expect(items[0]).toHaveTextContent(i18n.t('workProof.items.cleaning.rooms'));
+    expect(items[0]).toHaveAttribute('data-from-client', 'false');
+    expect(items[2]).toHaveTextContent('Bagna le piante del terrazzo');
+    expect(items[2]).toHaveTextContent(i18n.t('supplier.requests.preview.fromClient'));
+    expect(screen.getByTestId('supplier-request-contact-hidden')).toBeInTheDocument();
+  });
+
+  it('SupplierRequestDetailPage_AfterTake_ShowsNoPreviewOfTheList', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, checklist: [{ id: 'cleaning.rooms', done: false }] });
+    renderPage();
+
+    await screen.findByTestId('supplier-request-detail');
+    expect(screen.queryByTestId('supplier-request-checklist-preview')).not.toBeInTheDocument();
+  });
+
   it('SupplierRequestDetailPage_AfterTake_ShowsAddressAndHostContactWithCompleteAction', async () => {
     supplierApi.fetchSupplierInboxItem.mockResolvedValue(TAKEN_REQUEST);
     renderPage();

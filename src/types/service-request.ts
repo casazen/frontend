@@ -61,6 +61,8 @@ export interface ServiceRequest {
   releaseAtUtc?: string | null;
   serviceInvoiceNumber?: string | null;
   workPhotos?: ServiceRequestWorkPhoto[];
+  checklist?: ServiceRequestChecklistItem[];
+  requiredAfterPhotos?: number;
 
   propertyCity?: string | null;
   stay?: ServiceRequestStay | null;
@@ -129,6 +131,43 @@ export interface ServiceRequestWorkPhoto {
   id: string;
   url: string;
   uploadedAt: string;
+  /** `Before` (how the supplier found the place) or `After` (the finished work); older photos have none and are of the finished work. */
+  phase?: WorkPhotoPhase;
+}
+
+export type WorkPhotoPhase = 'Before' | 'After';
+
+// The label is `workProof.items.<id>`, unless the host wrote the point: then it comes as `label`.
+export interface ServiceRequestChecklistItem {
+  id: string;
+  label?: string | null;
+  done: boolean;
+  doneAt?: string | null;
+}
+
+export type WorkProofKind = 'OnSite' | 'Delivery' | 'Handover' | 'GuestService' | 'Event';
+
+export interface WorkProofTemplate {
+  proofKind: WorkProofKind;
+  items: string[];
+  requiredBeforePhotos: number;
+  requiredAfterPhotos: number;
+  maxExtras: number;
+  maxExtraLength: number;
+}
+
+export interface WorkProofFields {
+  workPhotos?: ServiceRequestWorkPhoto[];
+  /** Empty when the job has no list (it is fixed when the supplier takes or starts it with the proof of work on). */
+  checklist?: ServiceRequestChecklistItem[];
+  /** Photos of the finished work needed to complete the job: 0 when none is required. */
+  requiredAfterPhotos?: number;
+  /** Photos of the place on arrival needed to complete the job: 0 when none is required. */
+  requiredBeforePhotos?: number;
+  /** How the kind of service proves it was delivered: it names the steps. Null without a list. */
+  proofKind?: WorkProofKind | null;
+  startedAt?: string | null;
+  scheduledStart?: string | null;
 }
 
 interface ServiceRequestStay {
@@ -265,6 +304,10 @@ export interface SupplierServiceRequest {
   requiresPrepayment?: boolean;
   allowsPhotoInsteadOfReport?: boolean;
   workPhotos?: ServiceRequestWorkPhoto[];
+  checklist?: ServiceRequestChecklistItem[];
+  requiredAfterPhotos?: number;
+  requiredBeforePhotos?: number;
+  proofKind?: WorkProofKind | null;
   completionNotes?: string | null;
   id: string;
   rentalContext: ServiceRequestRentalContext | 'Showcase';
@@ -376,6 +419,7 @@ export interface CreateServiceRequestDto {
   scheduledStartUtc?: string;
   durationMinutes?: number;
   useBackupSuppliers?: boolean;
+  checklistExtras?: string[];
 }
 
 export interface CreateLongRentServiceRequestDto {

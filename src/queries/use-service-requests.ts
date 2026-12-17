@@ -26,6 +26,7 @@ import {
   fetchServiceRequestPhoto,
   fetchServiceRequests,
   fetchSuppliersByProperty,
+  fetchWorkProofTemplate,
   markLongRentServiceRequestPaid,
   markServiceRequestPaid,
   recordOfflineServiceRequestPayment,
@@ -202,6 +203,15 @@ export function useIntervention(id: string, options: { poll?: boolean } = {}) {
     enabled: id !== '',
     refetchOnMount: 'always',
     refetchInterval: (query) => (options.poll && awaitingPayment(query.state.data) ? PAYMENT_POLL_MS : false),
+  });
+}
+
+export function useWorkProofTemplate(category: string) {
+  return useQuery({
+    queryKey: [SERVICE_REQUESTS_KEY, 'work-proof-template', category],
+    queryFn: () => fetchWorkProofTemplate(category),
+    enabled: category !== '',
+    staleTime: Infinity,
   });
 }
 

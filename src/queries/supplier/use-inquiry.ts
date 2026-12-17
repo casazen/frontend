@@ -3,16 +3,18 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 import {
+  addSupplierDisputePhoto,
   fetchSupplierDispute,
   fetchSupplierRequestThread,
   postSupplierRequestMessage,
   replySupplierDispute,
+  requestSupplierDisputeReview,
   sendSupplierOffer,
   withdrawSupplierOffer,
 } from '@/api/supplier-inquiry.api';
 import i18n from '@/i18n/config';
 import { getHttpStatus, getProblemCode, getProblemMessage } from '@/lib/api-errors';
-import type { SendSupplierOfferBody, SupplierOfferResponse, SupplierRequestMessage, SupplierRequestThread, SupplierServiceDispute } from '@/types/supplier-inquiry';
+import type { ReplySupplierDisputeBody, SendSupplierOfferBody, SupplierOfferResponse, SupplierRequestMessage, SupplierRequestThread, SupplierServiceDispute } from '@/types/supplier-inquiry';
 
 const POLL_MS = 30_000;
 const POLL_MAX_MS = 120_000;
@@ -123,7 +125,7 @@ export function useSupplierDispute(id: string | undefined, enabled: boolean) {
 export function useReplySupplierDispute(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (text: string) => replySupplierDispute(id, text),
+    mutationFn: (body: ReplySupplierDisputeBody) => replySupplierDispute(id, body),
     onSuccess: (dispute) => {
       queryClient.setQueryData<SupplierServiceDispute | null>(disputeKey(id), dispute);
       void queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
@@ -132,6 +134,32 @@ export function useReplySupplierDispute(id: string) {
     onError: (error) => {
       if (getHttpStatus(error) === 409) void queryClient.invalidateQueries({ queryKey: disputeKey(id) });
       toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('supplier.dispute.replyFailed'));
+    },
+  });
+}
+
+// No toast: the dispute block shows the error of each photo next to its name.
+export function useAddSupplierDisputePhoto(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => addSupplierDisputePhoto(id, file),
+    onSuccess: (dispute) => queryClient.setQueryData<SupplierServiceDispute | null>(disputeKey(id), dispute),
+    onError: () => void queryClient.invalidateQueries({ queryKey: disputeKey(id) }),
+  });
+}
+
+export function useRequestSupplierDisputeReview(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => requestSupplierDisputeReview(id),
+    onSuccess: (dispute) => {
+      queryClient.setQueryData<SupplierServiceDispute | null>(disputeKey(id), dispute);
+      void queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
+      toast.success(i18n.t('supplier.dispute.ai.reviewRequestedToast'));
+    },
+    onError: (error) => {
+      void queryClient.invalidateQueries({ queryKey: disputeKey(id) });
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('supplier.dispute.ai.reviewFailed'));
     },
   });
 }

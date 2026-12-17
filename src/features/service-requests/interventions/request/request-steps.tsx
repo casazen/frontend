@@ -6,7 +6,7 @@ import { isAxiosError } from 'axios';
 import type { TFunction } from 'i18next';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, Info } from 'lucide-react';
+import { CalendarClock, Info, Lock } from 'lucide-react';
 import { PlainSection } from '@/components/shared/calm';
 import { FormFieldError } from '@/components/shared/form-field-error';
 import { WizardSummary, type WizardSummaryItem } from '@/components/shared/wizard/wizard-summary';
@@ -29,9 +29,10 @@ import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { formatStayDate, romeWallClock, todayInRome } from '@/lib/stay-dates';
 import { formatWorkDuration } from '@/lib/work-duration';
 import { useHostSupplierServices, useHostSupplierSlots } from '@/queries/use-host-supplier-catalog';
+import { useSuppliersByProperty, useWorkProofTemplate } from '@/queries/use-service-requests';
 import { useProperties } from '@/queries/use-properties';
-import { useSuppliersByProperty } from '@/queries/use-service-requests';
 import type { HostSupplierService } from '@/types/host-supplier-catalog';
+import { ChecklistSection } from './request-checklist';
 import { assign, NO_SERVICE, useUpcomingStays } from './request-form';
 import {
   CUSTOM_SERVICE,
@@ -41,6 +42,7 @@ import {
   isCatalogService,
   MAX_DURATION,
   MIN_DURATION,
+  normalizeChecklistExtras,
   proposedSchedule,
   REQUEST_NOTES_MAX,
   slotsInWindow,
@@ -372,6 +374,8 @@ export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => vo
         <ServiceChoices window={window} trusted={suppliers.data?.items.find(s => s.orgId === supplierOrgId)?.hostOrigin === true} />
       </PlainSection>
 
+      <ChecklistSection />
+
       <Field label={t('requestWizard.when.stay')} hint={t('requestWizard.when.stayHint')} optional error={formState.errors.bookingId}>
         <Select
           data-testid="request-stay"
@@ -500,13 +504,37 @@ function BackupChoice() {
   );
 }
 
+const PAYMENT_STEPS = ['authorize', 'accept', 'guarantee', 'problem'] as const;
+
+function PaymentNotice() {
+  const { t } = useTranslation();
+  return (
+    <Alert variant="warning" icon={Lock} title={t('requestWizard.review.payment.title')} data-testid="request-payment-notice">
+      <div className="space-y-2">
+        <p>{t('requestWizard.review.payment.lead')}</p>
+        <ol className="list-decimal space-y-1 pl-5">
+          {PAYMENT_STEPS.map((step) => (
+            <li key={step}>{t(`requestWizard.review.payment.steps.${step}`)}</li>
+          ))}
+        </ol>
+      </div>
+    </Alert>
+  );
+}
+
 export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
   const { control } = useFormContext<RequestValues>();
   const values = useWatch({ control }) as RequestValues;
   const properties = useProperties({ mode: 'short' });
   const { stays } = useUpcomingStays(values.propertyId, linkedStay);
   const supplier = useSuppliersByProperty(values.propertyId, values.category).data?.items.find(s => s.orgId === values.supplierOrgId);
+  const template = useWorkProofTemplate(values.category).data;
+  const extras = normalizeChecklistExtras(values.checklistExtras ?? []);
+  // The server charges in the app every request to a marketplace supplier while online payments are on; the host's own supplier is paid
+  // outside CasaZen, as agreed with it.
+  const paidInApp = isFeatureEnabled(flags, 'supplierOnlinePayments') && supplier !== undefined && supplier.hostOrigin !== true;
 
   const property = (Array.isArray(properties.data) ? properties.data : []).find((candidate) => candidate.id === values.propertyId);
   const stay = stays.find((candidate) => candidate.id === values.bookingId);
@@ -539,6 +567,16 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
       value: [dayText, hours, minutes ? formatWorkDuration(minutes, t) : ''].filter(Boolean).join(' · '),
       stepId: 'details',
     },
+    ...(template
+      ? [{
+          id: 'checklist',
+          label: t('requestWizard.review.checklist'),
+          value: extras.length > 0
+            ? t('requestWizard.review.checklistValue', { items: template.items.length, count: extras.length, points: extras.join(' · ') })
+            : t('requestWizard.review.checklistDefault', { items: template.items.length }),
+          stepId: 'details',
+        }]
+      : []),
     { id: 'notes', label: t('requestWizard.review.notes'), value: values.notes.trim() ? <span className="whitespace-pre-wrap">{values.notes.trim()}</span> : '', stepId: 'details' },
     {
       id: 'stay',
@@ -563,6 +601,7 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
               {SUPPLIER_SEES.before.map((key) => (
                 <li key={key}>{t(key)}</li>
               ))}
+              {template ? <li>{t('requestWizard.review.sees.before.checklist')}</li> : null}
             </ul>
           </div>
           <div className="space-y-1">
@@ -579,6 +618,8 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
           </p>
         </div>
       </PlainSection>
+
+      {paidInApp ? <PaymentNotice /> : null}
     </div>
   );
 }

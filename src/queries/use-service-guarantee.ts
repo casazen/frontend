@@ -1,11 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
+  addHostServiceProblemPhoto,
   confirmHostServiceOk,
   fetchHostServicePayment,
   fetchHostServiceProblem,
   reportHostServiceProblem,
+  requestHostServiceProblemReview,
   withdrawHostServiceProblem,
+  type HostServiceProblem,
+  type ReportHostServiceProblem,
   type ServiceRentalContext,
 } from '@/api/service-guarantee.api';
 import i18n from '@/i18n/config';
@@ -33,16 +37,18 @@ export function useHostServiceProblem(context: ServiceRentalContext, id: string,
   });
 }
 
-function useGuaranteeAction<Variables>(context: ServiceRentalContext, id: string, run: (variables: Variables) => Promise<unknown>, doneKey: string) {
+function refreshGuarantee(queryClient: QueryClient, context: ServiceRentalContext, id: string) {
+  void queryClient.invalidateQueries({ queryKey: [GUARANTEE_KEY, context, id] });
+  void queryClient.invalidateQueries({ queryKey: ['service-requests'] });
+}
+
+function useGuaranteeAction<Variables, Result>(context: ServiceRentalContext, id: string, run: (variables: Variables) => Promise<Result>, doneKey: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: run,
     onSuccess: () => toast.success(i18n.t(doneKey)),
     onError: (error) => toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('serviceGuarantee.error')),
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: [GUARANTEE_KEY, context, id] });
-      void queryClient.invalidateQueries({ queryKey: ['service-requests'] });
-    },
+    onSettled: () => refreshGuarantee(queryClient, context, id),
   });
 }
 
@@ -54,9 +60,23 @@ export function useReportHostServiceProblem(context: ServiceRentalContext, id: s
   return useGuaranteeAction(
     context,
     id,
-    ({ reason, text }: { reason: string; text: string }) => reportHostServiceProblem(context, id, reason, text),
+    (report: ReportHostServiceProblem) => reportHostServiceProblem(context, id, report),
     'serviceGuarantee.report.done',
   );
+}
+
+// No toast: the report dialog and the problem card show the error of each photo next to its name.
+export function useAddHostServiceProblemPhoto(context: ServiceRentalContext, id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => addHostServiceProblemPhoto(context, id, file),
+    onSuccess: (problem) => queryClient.setQueryData<HostServiceProblem | null>(problemKey(context, id), problem),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: problemKey(context, id) }),
+  });
+}
+
+export function useRequestHostServiceProblemReview(context: ServiceRentalContext, id: string) {
+  return useGuaranteeAction(context, id, () => requestHostServiceProblemReview(context, id), 'serviceGuarantee.ai.reviewRequestedToast');
 }
 
 export function useWithdrawHostServiceProblem(context: ServiceRentalContext, id: string) {

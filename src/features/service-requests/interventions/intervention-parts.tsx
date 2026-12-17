@@ -165,7 +165,17 @@ function WorkPhotoButton({ photo, index, count, onOpen }: { photo: ServiceReques
   );
 }
 
-export function InterventionPhotos({ request }: { request: Pick<ServiceRequest, 'workPhotos' | 'serviceName' | 'category'> }) {
+export function InterventionPhotos({
+  request,
+  label,
+  title,
+  testId = 'intervention-photos',
+}: {
+  request: Pick<ServiceRequest, 'workPhotos' | 'serviceName' | 'category'>;
+  label?: string;
+  title?: string;
+  testId?: string;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<string | null>(null);
   const photos = request.workPhotos ?? [];
@@ -173,7 +183,7 @@ export function InterventionPhotos({ request }: { request: Pick<ServiceRequest, 
 
   return (
     <>
-      <ul role="list" aria-label={t('interventions.photos.title')} className="grid grid-cols-3 gap-2 sm:grid-cols-4" data-testid="intervention-photos">
+      <ul role="list" aria-label={label ?? t('interventions.photos.title')} className="grid grid-cols-3 gap-2 sm:grid-cols-4" data-testid={testId}>
         {photos.map((photo, index) => (
           <li key={photo.id} className="min-w-0">
             <WorkPhotoButton photo={photo} index={index} count={photos.length} onOpen={setOpen} />
@@ -183,7 +193,7 @@ export function InterventionPhotos({ request }: { request: Pick<ServiceRequest, 
       <Dialog open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{t('interventions.photos.title')}</DialogTitle>
+            <DialogTitle>{title ?? t('interventions.photos.title')}</DialogTitle>
             <DialogDescription>{requestTitle(request, t)}</DialogDescription>
           </DialogHeader>
           {open ? <img src={open} alt={t('interventions.photos.alt', { title: requestTitle(request, t) })} className="mx-auto max-h-[70vh] w-auto max-w-full rounded-md" /> : null}

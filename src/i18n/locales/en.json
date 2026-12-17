@@ -354,10 +354,10 @@
     "contact": "Contact",
     "inviteRecorded": "Request recorded. After verification the supplier will receive a link to accept.",
     "agreedTime": "Agreed time",
-    "paymentDueBy": "Waiting for the guest to pay by {{date}}",
     "earlyTime": "Early check-in",
     "lateTime": "Late check-out",
-    "timeRequired": "Enter the agreed time before approving the request."
+    "timeRequired": "Enter the agreed time before approving the request.",
+    "paymentDueBy": "Waiting for the guest to pay by {{date}}"
   },
   "serviceCatalog": {
     "public": "Public",
@@ -3165,7 +3165,9 @@
         "reason": "Reason",
         "status": "Status",
         "refundable": "Refundable",
-        "actions": "Actions"
+        "actions": "Actions",
+        "aiProposal": "AI proposal",
+        "confidence": "Confidence"
       },
       "status": {
         "AwaitingSupplier": "Waiting for the supplier",
@@ -3190,7 +3192,16 @@
         "noReply": "The supplier did not reply.",
         "adminNote": "Internal note",
         "refundDone": "Refund of {{amount}} done.",
-        "refundPending": "Refund of {{amount}} in progress."
+        "refundPending": "Refund of {{amount}} in progress.",
+        "titleWith": "Dispute · {{service}}",
+        "supplierLine": "Supplier: {{supplier}}",
+        "request": "Request: {{service}} · status {{status}} · no. {{id}}",
+        "reason": "Reason:",
+        "asks": "Asks for {{ask}}.",
+        "customerPhotos": "Customer’s photos",
+        "supplierPhotos": "Supplier’s photos",
+        "offerRedo": "Offers to come back to fix it today.",
+        "repliedAt": "Sent on {{when}}"
       },
       "resolve": {
         "legend": "Decision",
@@ -3215,7 +3226,14 @@
         "noteTooLong": "The note can be at most 1000 characters.",
         "send": "Confirm the decision",
         "done": "Decision saved.",
-        "error": "Could not save the decision."
+        "error": "Could not save the decision.",
+        "confirm": {
+          "title": "Confirm the decision?",
+          "for_customer": "The customer receives a refund of {{amount}} through Stripe; {{supplier}} receives the rest of their price. The decision is final.",
+          "for_supplier": "{{supplier}} is paid at the next payout run and the customer receives no refund. The decision is final.",
+          "yes": "Yes, confirm",
+          "back": "Go back"
+        }
       },
       "reply": "Supplier reply",
       "balance": "Payment of {{amount}} · Refundable {{remaining}}",
@@ -3227,7 +3245,86 @@
       "confirmRefund": "Stripe will receive a refund request for {{amount}} for the service from {{name}}. This decision is final.",
       "confirmPay": "Payment to {{name}} resumes after the dispute window ends. This decision is final.",
       "save": "Confirm decision",
-      "saved": "Decision recorded."
+      "saved": "Decision recorded.",
+      "tabs": {
+        "to_decide": "To decide",
+        "ai": "Decided by the AI",
+        "all": "All"
+      },
+      "emptyAi": "No disputes decided or to be decided by the AI.",
+      "review": "Review",
+      "statusAi": {
+        "ResolvedForCustomer": "Decided by the AI for the customer",
+        "ResolvedForSupplier": "Decided by the AI for the supplier"
+      },
+      "ai": {
+        "title": "AI proposal",
+        "proposal": {
+          "forSupplier": "No refund",
+          "none": "No proposal",
+          "forCustomer": "In the customer’s favour",
+          "full": "Full refund {{amount}}",
+          "partial": "Partial refund {{amount}}"
+        },
+        "hold": {
+          "none": "The AI decides on its own.",
+          "auto_off": "Automatic decision is off: a staff member decides.",
+          "below_threshold": "Confidence {{confidence}}%, below the {{threshold}}% threshold: a staff member decides.",
+          "below_threshold_plain": "Confidence below the threshold: a staff member decides.",
+          "refund_above_max": "The proposed refund is above the maximum the AI may decide: a staff member decides.",
+          "reasonOther": "Report with “Other”: a staff member always decides.",
+          "no_supplier_reply": "The supplier did not reply in time: a staff member always decides.",
+          "no_show": "The supplier did not show up: a staff member always decides.",
+          "no_time_to_review": "There is no time left to ask for a review before the deadline: a staff member decides.",
+          "unavailable": "The AI assessment is not available: a staff member decides.",
+          "invalid": "The AI answer was not valid: a staff member decides.",
+          "changed": "The dispute changed after the assessment: a staff member decides."
+        },
+        "appliesAt": "It becomes final on {{when}}, unless the customer or the supplier asks for a person to review it.",
+        "decidedAt": "Decided by the AI on {{when}}.",
+        "decided": "Decided by the AI.",
+        "meterLabel": "Confidence {{confidence}}%, threshold {{threshold}}%",
+        "meterLabelPlain": "Confidence {{confidence}}%",
+        "use": "Use the proposal",
+        "other": "Decide differently",
+        "why": "Why",
+        "reviewRequested": {
+          "payer": "On {{when}} the customer asked for a person to review it.",
+          "supplier": "On {{when}} the supplier asked for a person to review it."
+        },
+        "afterReply": "After the reply, by {{time}}",
+        "saved": "AI settings saved.",
+        "settings": {
+          "title": "AI first assessment",
+          "loadError": "Could not read the AI settings.",
+          "explain": "The AI reads the report, the supplier’s reply and the facts of the work proof (the list with its times, the photo times, the report) and proposes a decision with a reason. It does not see the photos or the payment data. It decides on its own only above the threshold; below it, the proposal comes to you.",
+          "review_one": "An automatic decision becomes final after {{count}} hour: until then the customer and the supplier can ask for a person to review it.",
+          "review_other": "An automatic decision becomes final after {{count}} hours: until then the customer and the supplier can ask for a person to review it.",
+          "transparency": "Every automatic decision tells the customer and the supplier that the AI made it and lets them ask for a person to review it.",
+          "providerMissing": "The AI service is not configured on the server: no assessment is made and the staff always decides.",
+          "autoDecide": "Automatic decision",
+          "threshold": "Confidence threshold (%)",
+          "thresholdHint": "From {{min}} to {{max}}. Below the threshold a staff member decides.",
+          "thresholdProblem": "Enter a whole number from {{min}} to {{max}}.",
+          "maxRefund": "Maximum refund decided by the AI (€)",
+          "maxRefundHint": "If you leave it empty, the AI never refunds on its own: it only proposes.",
+          "maxRefundProblem": "Enter a valid amount, for example 30 or 30.50, or leave it empty.",
+          "never": "Never automatic: a supplier with no reply in the time allowed, a supplier who did not show up, reports with “Other”, refunds above the maximum, confidence below the threshold.",
+          "save": "Save settings",
+          "savedAt": "Saved at {{when}}.",
+          "updatedAt": "Last change: {{when}}.",
+          "invalid": "Invalid values: check the threshold and the maximum refund.",
+          "saveError": "Could not save the settings."
+        }
+      },
+      "proof": {
+        "started": "Started at {{when}}",
+        "completed": "Completed at {{when}}",
+        "doneNoTime": "done",
+        "before": "Before · on arrival",
+        "after": "After",
+        "notes": "Supplier’s report"
+      }
     },
     "integrations": {
       "description": "The state of the outside services the platform depends on, the functions switched on in this environment and the pages where the connections are managed.",
@@ -3299,8 +3396,6 @@
           "marketingSocialHub": "Brings connected accounts, posts and the calendar together on one page and guides users through creating posts and ads.",
           "guestPortal": "Gives guests a personal area with stay details, the house guide and a chat with their host.",
           "guestPortalAutoReplies": "Uses the house guide to answer questions in the guest portal chat or draft replies for review, depending on the host’s settings.",
-          "guestPortalRedesign": "Shows the property photos, the to-do checklist and reminders about extras to pay in the guest portal.",
-          "guestExtrasPayAfterApproval": "Extras that need approval are paid after the host says yes, by a deadline, with emails and reminders to the guest.",
           "guestPortalSupplierServices": "Lets guests order services from suppliers in the guest portal and track their orders.",
           "complianceTrafficLight": "Shows a colour-coded status for each obligation and lets hosts export a summary of the supporting records for a selected period.",
           "guestRegistrationRegimes": "Shows how to register guests based on the property’s country and, in Switzerland, its canton. Highlights missing information needed to notify the authorities.",
@@ -3355,9 +3450,14 @@
           "ticinoNotificationAlerts": "Sends reminders for upcoming and overdue guest registration deadlines in Ticino and other supported Swiss cantons.",
           "onSiteRequestInlineLookup": "After verification of the email link, shows the outcome of a pay-at-property request and prefills its code when allowed.",
           "supplierDelegatedAccess": "Lets the agency manage services, schedule and its own requests in a trusted supplier’s portal, on the supplier’s behalf.",
+          "identityOperatorWorkbench": "Turns Compliance → Verifications into a desk: photos side by side while the verification is open, manual approval with method, document data and note, sending or showing the access code, and a chained register you can export.",
+          "guestPortalRedesign": "Shows the property photos, the to-do checklist and reminders about extras to pay in the guest portal.",
+          "guestExtrasPayAfterApproval": "Extras that need approval are paid after the host says yes, by a deadline, with emails and reminders to the guest.",
           "assistantAutoSend": "The message assistant can send replies on its own when the confidence reaches the threshold set by the organization or the property.",
           "assistantHouseGuideKnowledge": "The message assistant also reads the house guide and flags when the listing and the guide disagree.",
-          "identityOperatorWorkbench": "Turns Compliance → Verifications into a desk: photos side by side while the verification is open, manual approval with method, document data and note, sending or showing the access code, and a chained register you can export."
+          "serviceDisputeAiTriage": "A first AI assessment of service disputes: it proposes a decision to the staff and, if turned on in the settings, decides on its own above the confidence threshold.",
+          "serviceDisputeEvidence": "In service disputes the customer says what they ask for and both sides can add up to 3 photos; the supplier can offer to come back and fix it.",
+          "serviceWorkProof": "The suppliers’ work proof: the to-do list with its times and photos on arrival and of the finished job."
         }
       },
       "operations": {
@@ -6199,7 +6299,6 @@
       "addSection": "Add section",
       "removeSection": "Remove section",
       "fileFormats": "Place the cursor in the instructions and paste an image, a video or its HTTPS link. A YouTube, Vimeo or video file link on its own line becomes a video. Copied JPG, PNG, WebP and MP4 files can be up to 32 MiB each.",
-      "shareLink": "OneDrive, SharePoint, Google Drive, Dropbox and iCloud links open a sharing page, often behind a sign-in, so they stay links. To show the video in the guide, paste the MP4 file or a YouTube or Vimeo link.",
       "copyFile": "This media belongs to another guide. Paste the original file or its link.",
       "textLimit": "This field can contain up to {{count}} characters.",
       "format": {
@@ -6257,7 +6356,8 @@
       "save": "Save guide",
       "saved": "Guide updated.",
       "openStay": "Open your stay",
-      "visibility": "Access instructions and Wi-Fi are visible after check-in. The other sections are also visible from the public QR code."
+      "visibility": "Access instructions and Wi-Fi are visible after check-in. The other sections are also visible from the public QR code.",
+      "shareLink": "OneDrive, SharePoint, Google Drive, Dropbox and iCloud links open a sharing page, often behind a sign-in, so they stay links. To show the video in the guide, paste the MP4 file or a YouTube or Vimeo link."
     },
     "host": {
       "checkInAccess": "Check-in in the guest portal",
@@ -25832,11 +25932,16 @@
       },
       "suppliers": {
         "title": "Suppliers and service requests",
-        "keywords": "cleaning maintenance availability quote whatsapp trusted suppliers on behalf delegation portal",
+        "keywords": "cleaning maintenance availability quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Interventions, spot cleaning jobs requested by an AI routine and check who needs to reply by the stated deadline. Select Review quote to see the items and time before deciding. Guest orders needing a response come first.",
+          "If proof of work is on, the category decides how the supplier closes the job: for cleaning, maintenance, plumbing, electrical work and gardening at least one photo of how it looked on arrival, the list and photos of the finished work; for laundry and linen the list and a photo of the delivery; for rentals the list and two photos of the vehicle at handover; for events the list and a photo of the set-up; for check-in and excursions only the list with its times, with no photos of the guests. When you request the service you see the default list of the category and can add up to 8 points of your own, for example “water the terrace plants”. The supplier reads the list before accepting: codes and addresses go in the notes. In Interventions open the Proof of work card to see the items done, their time and the photos. With a marketplace supplier paid in the app you can confirm all is fine or report a problem within the guarantee window; with your own supplier, complaints and refunds are agreed directly.",
+          "With a marketplace supplier paid in the app, the request summary shows what happens to the money: the amount is only held on the card and charged when the supplier accepts, and the authorization stays valid for 48 hours. From then on CasaZen holds the payment; once the job is done you have 24 hours to choose “All fine” or “Report a problem”, then the supplier receives their payout.",
+          "With “Report a problem” you choose what is wrong and describe the problem: the supplier and CasaZen read it. If the feature is on you also say what you ask for (that the supplier comes back to fix it, a partial refund or a full refund) and you can add up to 3 photos of yours; the supplier’s proof, that is the list with its times and their photos, is attached automatically. The supplier has 6 hours to reply and can offer to come back and fix it within the day: if everything is fine afterwards, withdraw the report. The refund is at most the supplier’s price, because the guarantee stays with CasaZen; if CasaZen does not decide within a day of the report, you get the refund.",
+          "If the AI assessment is on, a first assessment reads the report, the supplier’s reply and the facts of the proof (the list with its times, the times of the photos, the work report): it does not see the photos or the payment data. It decides on its own only in the clearest cases and tells you and the supplier, with its reasons and the date the decision becomes final. Until that date you or the supplier can choose “Ask for a person to review it”: the CasaZen staff then decides.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
+          "In the Suppliers area, before accepting a request you see the to-do list, with the points the customer added marked “from the customer”, and the photos to send to close the job. If the customer reports a problem, the request shows the time by which to reply, what they wrote, what they ask for and your proof, already attached. You can reply with one tap “I’ll come back to fix it today”, add up to 3 photos and write the facts: what you did, when, and what happened. You reply only once; until there is a decision CasaZen holds the payment.",
           "In Suppliers, open Settings to configure your business in one place: profile, external calendars, automatic answers to regular customers and payments; when online payments are on, your earnings are there too.",
           "With the optional module available from Smart, open Settings → AI assistant to check shared credit, top up via Stripe and prepare a draft. Review prices and terms before copying it. Your site, bookings and manual tools remain available when credit runs out.",
           "In your profile, set where you work: comuni from the official list and, if the feature is on for your organization, a whole region or a zone within some km of a comune. A property in that region or within that distance finds you even when its comune is not among the ones you chose; the distance is measured from the property's position or, if it has none, from the centre of its comune. In the marketplace and guest portal setup, suppliers serving the municipality directly appear first, followed by radius matches with the nearest centre, then whole-region matches. The supplier ranking breaks ties.",
@@ -29533,7 +29638,8 @@
       "timePast": "That time has already passed: choose a later one.",
       "timeRequired": "Enter the start time.",
       "urgencyRequired": "Choose how urgent it is.",
-      "outsideStay": "Choose a time between arrival and departure days or select “Independent request” to unlink this stay."
+      "outsideStay": "Choose a time between arrival and departure days or select “Independent request” to unlink this stay.",
+      "checklistExtras": "Check the points you added to the list: there are too many or they are too long."
     },
     "finish": "Send the request",
     "finishExternal": "I chose a partner",
@@ -29582,7 +29688,8 @@
           "what": "the kind of job it is and how urgent",
           "when": "the day and the time",
           "where": "the comune and postal code of the property, not the address",
-          "who": "the name of your organization and the expected price"
+          "who": "the name of your organization and the expected price",
+          "checklist": "the to-do list, with your points"
         },
         "beforeTitle": "Before it accepts, the supplier sees",
         "never": "It never sees your guests’ data: if you link a stay, it only knows its dates.",
@@ -29593,7 +29700,21 @@
       "when": "When",
       "where": "Where",
       "who": "Who",
-      "priceBreakdown": "Supplier {{net}} + 10% CasaZen fee {{fee}}"
+      "priceBreakdown": "Supplier {{net}} + 10% CasaZen fee {{fee}}",
+      "checklist": "Supplier list",
+      "checklistValue_one": "{{items}} default items + {{count}} point of yours: {{points}}",
+      "checklistValue_other": "{{items}} default items + {{count}} points of yours: {{points}}",
+      "checklistDefault": "{{items}} default items",
+      "payment": {
+        "title": "With a CasaZen supplier you pay in the app",
+        "lead": "After sending, you authorize your card on Stripe.",
+        "steps": {
+          "authorize": "The amount is only held on the card: it is charged when the supplier accepts.",
+          "accept": "From acceptance, CasaZen holds the payment until the job is done.",
+          "guarantee": "Once the job is done you have 24 hours to say “All fine” or report a problem. Then the supplier receives their payout.",
+          "problem": "If you report a problem within those 24 hours, the payment to the supplier stops until CasaZen decides."
+        }
+      }
     },
     "service": {
       "legend": "Kind of work"
@@ -29703,6 +29824,26 @@
       "suppliers": "Suppliers for this job",
       "suppliersError": "I cannot load the suppliers.",
       "until": "until {{to}}"
+    },
+    "checklist": {
+      "title": "What the supplier has to do",
+      "intro": "This is the default list for this service. The supplier sees it before accepting and ticks it from the phone during the job. Do not write codes or addresses here: put them in the notes, which the supplier reads only after accepting.",
+      "defaultLabel": "Default list",
+      "extrasLabel": "Your points",
+      "yours": "Yours",
+      "remove": "Remove “{{point}}”",
+      "addLabel": "Want to add something?",
+      "placeholder": "For example: water the terrace plants",
+      "add": "Add a point",
+      "hint_one": "You added 1 of {{max}} points.",
+      "hint_other": "You added {{count}} of {{max}} points.",
+      "duplicate": "This point is already on the list.",
+      "full": "You added all {{max}} possible points. For anything else, write it in the notes.",
+      "proofBefore_one": "To close the job the supplier sends {{before}} photo on arrival and {{count}} photo of the finished work.",
+      "proofBefore_other": "To close the job the supplier sends {{before}} photo on arrival and {{count}} photos of the finished work.",
+      "proofAfter_one": "To close the job the supplier sends {{count}} photo of the finished work.",
+      "proofAfter_other": "To close the job the supplier sends {{count}} photos of the finished work.",
+      "proofGuest": "No photos here: the service concerns the guests. The supplier closes the job by ticking the list."
     }
   },
   "revenue": {
@@ -33864,7 +34005,7 @@
       }
     },
     "dispute": {
-      "deadline": "You have until {{when}} to reply. If you do not, the report goes to the CasaZen team anyway, who decide.",
+      "deadline": "You have until {{when}} to reply. If you do not reply, CasaZen decides anyway.",
       "deadlineLate": "The time to reply is over, but you can still do it until CasaZen has decided.",
       "money": {
         "AwaitingDecision": "The CasaZen team is looking at the report and your reply. Until it decides, the payment stays held by CasaZen.",
@@ -33886,7 +34027,7 @@
       "repliedAt": "sent on {{when}}",
       "repliedToast": "Reply sent",
       "replyFailed": "We could not send the reply. Try again.",
-      "replyHint": "Write the facts: what you did, when and what happened. You can reply once, in plain text.",
+      "replyHint": "Write the facts: what you did, when, and what happened.",
       "replyLabel": "Your reply",
       "replyPlaceholder": "For example: I arrived at the agreed time and finished the work as described.",
       "said": "What {{name}} wrote",
@@ -33904,7 +34045,27 @@
         "system": "CasaZen opened a report"
       },
       "weight": "A decision in favour of the customer can weigh on your standing as a supplier.",
-      "yourReply": "Your reply"
+      "yourReply": "Your reply",
+      "deadlineToday": "You have until {{time}} to reply. If you do not reply, CasaZen decides anyway.",
+      "askLabel": "Asks for:",
+      "clientPhotos": "The customer’s photos",
+      "yourPhotos": "Your photos",
+      "proof": {
+        "title": "Your proof, already attached",
+        "listTimes": "The list with its times"
+      },
+      "quick": {
+        "title": "Reply with one tap",
+        "redo": "I’ll come back to fix it today",
+        "hint": "The customer and CasaZen see that you are coming back to fix it. If you write something below, we send it along."
+      },
+      "addPhoto": "Add a photo",
+      "redoSent": "You said you are coming back to fix it today.",
+      "replyRequired": "Write your reply or use “I’ll come back to fix it today”.",
+      "ai": {
+        "reviewRequestedToast": "Request sent: a member of the CasaZen staff reviews the decision.",
+        "reviewFailed": "We could not send the request. Please try again."
+      }
     },
     "inquiry": {
       "action": {
@@ -34451,6 +34612,28 @@
         "photo": "Work photo",
         "report": "Work report",
         "required": "Describe the work in at least 10 letters or digits."
+      },
+      "preview": {
+        "title": "What the customer asks of you",
+        "before_one": "{{count}} photo on arrival",
+        "before_other": "{{count}} photos on arrival",
+        "after": {
+          "OnSite_one": "{{count}} photo of the finished job",
+          "OnSite_other": "{{count}} photos of the finished job",
+          "Delivery_one": "{{count}} photo of the delivery",
+          "Delivery_other": "{{count}} photos of the delivery",
+          "Handover_one": "{{count}} photo of the vehicle at handover",
+          "Handover_other": "{{count}} photos of the vehicle at handover",
+          "Event_one": "{{count}} photo of the setup",
+          "Event_other": "{{count}} photos of the setup",
+          "GuestService_one": "{{count}} photo",
+          "GuestService_other": "{{count}} photos"
+        },
+        "and": " and ",
+        "closeWithPhotos": "To close the job you will tick this list and send {{photos}}.",
+        "close": "To close the job you will tick this list.",
+        "listLabel": "To-do list",
+        "fromClient": "from the customer"
       }
     },
     "register": {
@@ -39739,12 +39922,21 @@
       "reasonLegend": "What is wrong?",
       "reasonRequired": "Choose a reason.",
       "textLabel": "Describe the problem",
-      "textHint": "The supplier and CasaZen read it. Required if you choose “Other”.",
+      "textHint": "The supplier and CasaZen read it.",
       "textRequired": "Describe the problem.",
       "textTooLong": "At most 1000 characters.",
       "send": "Send the report",
       "back": "Cancel",
-      "done": "Report sent: the payment to the supplier is on hold."
+      "done": "Report sent: the payment to the supplier is on hold.",
+      "textHintOther": "Required if you choose “Other”.",
+      "askLegend": "What do you ask for?",
+      "proofTitle": "Attached automatically: the supplier’s proof",
+      "proofNothingToDo": "You do not need to upload anything.",
+      "addPhoto": "Add a photo of yours",
+      "photoHint": "Up to {{max}} JPEG, PNG or WebP photos, at most 4 MB each.",
+      "sentTitle": "Report sent",
+      "sentPhotosFailed": "The payment to the supplier is on hold. Some photos were not uploaded: you can try again from your report.",
+      "close": "Close"
     },
     "problem": {
       "title": "Your report",
@@ -39759,12 +39951,21 @@
       "refundDone": "Refunded: {{amount}}.",
       "refundPending": "Refund in progress: {{amount}}.",
       "withdraw": "Withdraw the report",
-      "withdrawn": "Report withdrawn."
+      "withdrawn": "Report withdrawn.",
+      "ask": "You ask for {{ask}}.",
+      "replyTitle": "The supplier’s reply",
+      "redoOpen": "The supplier comes back to fix it by today. If everything is fine afterwards, you can withdraw the report.",
+      "redo": "The supplier offered to come back to fix it.",
+      "yourPhotos": "Your photos",
+      "supplierPhotos": "The supplier’s photos"
     },
     "site": {
       "line": "CasaZen guarantee",
       "note": "Includes {{amount}} CasaZen guarantee: within a day of the service you can report a problem and get a refund.",
       "paid": "Includes {{amount}} CasaZen guarantee, which CasaZen keeps even if you get a refund."
+    },
+    "ai": {
+      "reviewRequestedToast": "Request sent: a member of the CasaZen staff reviews the decision."
     }
   },
   "addonUsage": {
@@ -39994,7 +40195,19 @@
     "complete": "Complete service",
     "testBilling": "Add test billing details",
     "live": "Stripe payment",
-    "simulated": "Simulation"
+    "simulated": "Simulation",
+    "hold": "Stripe holds the amount on your card. You are charged only when the supplier accepts. If they decline or you cancel, the hold is released.",
+    "validity": "The supplier can accept only after the authorization. The authorization stays valid for 48 hours.",
+    "money": {
+      "title": "What happens to your money",
+      "steps": {
+        "now": "Now: the amount is <strong>held</strong> on the card, not charged.",
+        "accept": "The supplier accepts: the amount is <strong>charged</strong> and CasaZen holds it.",
+        "done": "Job done with the proof: you have <strong>24 hours</strong> for “All fine” or “Report a problem”.",
+        "paid": "With no report, the supplier receives their payout on Stripe."
+      }
+    },
+    "ownSupplier": "With a supplier of your own (not CasaZen) this step does not exist: you pay outside CasaZen, as agreed with them."
   },
   "priceReview": {
     "night": "Nightly price",
@@ -40100,9 +40313,188 @@
     "inspectLines": "Review transactions ({{count}})",
     "allSources": "All sources"
   },
+  "workProof": {
+    "title": "Proof of work",
+    "complete": "The supplier ticked the whole list.",
+    "openItems": "Unticked items: {{items}}. The reason is in the report.",
+    "before": "Before",
+    "after": "After",
+    "noPhotos": "No photos",
+    "itemDone": "Done at {{time}}",
+    "itemOpen": "Not done",
+    "guaranteeOwn": "Complaints and refunds through CasaZen apply to marketplace suppliers paid in the app. With this supplier, agree directly: use WhatsApp or the phone on the Supplier card.",
+    "supplier": {
+      "list": "Tick what you did",
+      "afterHint": "At least {{required}} photos are needed, taken after the start. You have {{count}}.",
+      "addAfter": "Add final photos",
+      "openItems": "Unticked items: {{items}}. Write in the report what you could not do.",
+      "ready": "List complete and photos uploaded: you can finish the job.",
+      "toggleError": "The item could not be saved. Try again.",
+      "reportOptional": "Report optional: add a note if there is something the host should know.",
+      "beforePhotos": "Photos of the place on arrival",
+      "beforeHint": "At least {{required}} photo of the place on arrival is needed. You have {{count}}.",
+      "addBefore": "Add arrival photos",
+      "afterPhotosKind": {
+        "OnSite": "Photos of the finished work",
+        "Delivery": "Photos of the delivery",
+        "Handover": "Photos of the vehicle at handover",
+        "Event": "Photos of the set-up",
+        "GuestService": "Photos"
+      }
+    },
+    "items": {
+      "cleaning": {
+        "rooms": "Rooms dusted and floors washed",
+        "bathrooms": "Bathrooms cleaned and sanitised",
+        "kitchen": "Kitchen, fridge and dishes clean",
+        "beds": "Beds made with clean linen",
+        "amenities": "Towels and courtesy kit ready",
+        "trash": "Rubbish taken away",
+        "closing": "Windows closed, lights and AC off"
+      },
+      "repair": {
+        "cause": "Cause of the problem found",
+        "done": "Repair carried out",
+        "tested": "Working checked",
+        "tidy": "Area clean and materials removed"
+      },
+      "garden": {
+        "cut": "Lawn and hedges cut",
+        "watering": "Watering checked",
+        "waste": "Clippings taken away"
+      },
+      "linen": {
+        "delivered": "Linen delivered",
+        "counted": "Items counted",
+        "collected": "Dirty linen collected"
+      },
+      "rental": {
+        "handedOver": "Vehicle handed over to the guest",
+        "condition": "Condition, fuel or battery checked with the guest",
+        "documents": "Documents and contract signed",
+        "returnAgreed": "Return agreed"
+      },
+      "checkin": {
+        "met": "Guests welcomed",
+        "documents": "Guests’ documents checked",
+        "keys": "Keys handed over",
+        "house": "House and rules explained"
+      },
+      "excursion": {
+        "meeting": "Guests met at the meeting point",
+        "participants": "Participants as booked",
+        "done": "Excursion done",
+        "returned": "Guests brought back"
+      },
+      "events": {
+        "setup": "Set-up ready",
+        "held": "Event held",
+        "cleared": "Spaces cleared and cleaned"
+      }
+    },
+    "progressList": "List {{done}} of {{total}}",
+    "progressBefore": "Arrival photos {{count}} of {{required}}",
+    "progressAfter": {
+      "OnSite": "Final photos {{count}} of {{required}}",
+      "Delivery": "Delivery photos {{count}} of {{required}}",
+      "Handover": "Vehicle photos {{count}} of {{required}}",
+      "Event": "Set-up photos {{count}} of {{required}}",
+      "GuestService": "Photos {{count}} of {{required}}"
+    },
+    "afterTitle": {
+      "OnSite": "After",
+      "Delivery": "Delivery",
+      "Handover": "Vehicle at handover",
+      "Event": "Set-up",
+      "GuestService": "Photos"
+    },
+    "guestNote": "Service to guests: no photos of people. The ticked items, with their time, are the proof.",
+    "attached": {
+      "list": "List {{done}} of {{total}}",
+      "listTimes": "List {{done}} of {{total}} with times",
+      "before_one": "{{count}} photo on arrival",
+      "before_other": "{{count}} photos on arrival",
+      "after_one": "{{count}} final photo",
+      "after_other": "{{count}} final photos"
+    }
+  },
   "houseGuideSettings": {
     "title": "House guide",
     "description": "The information guests read in the portal and the assistant uses to answer. Choose the property and update the sections.",
     "open": "Open the house guide"
+  },
+  "serviceDispute": {
+    "reasons": {
+      "not_done": "The job was not done",
+      "incomplete": "The job is incomplete",
+      "poor_quality": "The quality is not what was expected",
+      "not_as_described": "It is not as described",
+      "other": "Other"
+    },
+    "asks": {
+      "redo": "That they come back to fix it",
+      "partial_refund": "A partial refund",
+      "full_refund": "A full refund"
+    },
+    "askText": {
+      "redo": "the supplier to come back and fix it",
+      "partial_refund": "a partial refund",
+      "full_refund": "a full refund"
+    },
+    "photos": {
+      "remove": "Remove {{name}}",
+      "problem": {
+        "type": "{{name}}: you can only add JPEG, PNG or WebP photos.",
+        "size": "{{name}}: the photo is larger than 4 MB.",
+        "full": "{{name}}: you can add at most {{max}} photos.",
+        "upload": "{{name}} was not uploaded: {{reason}}",
+        "retry": "Please try again."
+      }
+    },
+    "ai": {
+      "title": "AI assessment",
+      "decidedTitle": "Decided by the AI",
+      "noOutcome": "The AI did not give an outcome.",
+      "payer": {
+        "forCustomer": "The AI decides in your favour.",
+        "forCustomerRefund": "The AI decides in your favour: refund of {{amount}}.",
+        "forSupplier": "The AI decides in the supplier’s favour: no refund."
+      },
+      "supplier": {
+        "forCustomer": "The AI decides in the customer’s favour.",
+        "forCustomerRefund": "The AI decides in the customer’s favour: {{amount}} goes back to the customer.",
+        "forSupplier": "The AI decides in your favour: you receive the payment."
+      },
+      "read": {
+        "customer_text": "the report",
+        "customer_ask": "what the customer asks",
+        "supplier_reply": "the supplier’s reply",
+        "checklist": "the list with its times",
+        "photo_times": "the times of the photos",
+        "completion_notes": "the work report",
+        "schedule": "the planned times"
+      },
+      "notRead": {
+        "photos": "the photos",
+        "payment_data": "the payment data"
+      },
+      "readLine": "It read: {{items}}.",
+      "notReadLine": "It did not read: {{items}}.",
+      "appliesAt": "It becomes final on {{when}}, unless someone asks for a person to review it.",
+      "decidedAt": "Final decision, assessed by the AI on {{when}}.",
+      "decided": "Final decision.",
+      "review": "Ask for a person to review it",
+      "reviewHint": "A member of the CasaZen staff reviews it. Until they decide, the payment stays on hold.",
+      "reviewRequested": {
+        "you": {
+          "payer": "On {{when}} you asked for a person to review it: the CasaZen staff decides.",
+          "supplier": "On {{when}} you asked for a person to review it: the CasaZen staff decides."
+        },
+        "other": {
+          "payer": "On {{when}} the supplier asked for a person to review it: the CasaZen staff decides.",
+          "supplier": "On {{when}} the customer asked for a person to review it: the CasaZen staff decides."
+        }
+      }
+    }
   }
 }

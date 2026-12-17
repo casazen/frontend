@@ -14,7 +14,9 @@ import type { ServiceRequest, ServiceRequestGroup } from '@/types/service-reques
 import { priceText, whenText } from '../long-rent/long-rent-request-model';
 import { InterventionGroup } from './intervention-group';
 import { noteBlocks, paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel, whatsAppMessage, whatsAppPhoneOf } from './intervention-model';
+import { workProofStatus } from '../lib/work-proof';
 import { InterventionHistory, InterventionPhotos } from './intervention-parts';
+import { WorkProofCard } from './work-proof-card';
 
 const SECTION = 'border-t border-border pt-3';
 
@@ -209,6 +211,7 @@ function HistoryCard({ request }: { request: ServiceRequest }) {
 
 export function InterventionCards({ request }: { request: ServiceRequest }) {
   const hasPhotos = (request.workPhotos ?? []).length > 0;
+  const proof = workProofStatus(request);
 
   return (
     <div className="@container min-w-0">
@@ -218,7 +221,7 @@ export function InterventionCards({ request }: { request: ServiceRequest }) {
         {request.group ? <GroupCard group={request.group} /> : null}
         <PriceCard request={request} />
         <WorkCard request={request} />
-        {hasPhotos ? <PhotosCard request={request} /> : null}
+        {proof ? <WorkProofCard request={request} status={proof} /> : hasPhotos ? <PhotosCard request={request} /> : null}
         <HistoryCard request={request} />
       </div>
     </div>

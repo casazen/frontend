@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
@@ -73,6 +73,18 @@ describe('InterventionNow (SR-08)', () => {
     renderBlock(request, MANAGER);
     fireEvent.click(screen.getByRole('button', { name: /Autorizza 220\s*€/ }));
     expect(steps.pay).toHaveBeenCalledWith(request);
+  });
+
+  it('says before the authorization what happens to the money and for how long it holds', () => {
+    renderBlock({ ...BASE, status: 'Richiesto', requiresPrepayment: true, price: { amountCents: 20000 } }, MANAGER);
+
+    expect(screen.getByTestId('host-authorization')).toHaveTextContent(i18n.t('serviceAuthorization.hold'));
+    expect(screen.getByTestId('host-authorization-validity')).toHaveTextContent('L’autorizzazione resta valida 48 ore.');
+    const money = screen.getByTestId('host-authorization-money');
+    expect(money).toHaveTextContent('Cosa succede ai tuoi soldi');
+    expect(within(money).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(money).getByText('bloccato').tagName).toBe('STRONG');
+    expect(money).toHaveTextContent('hai 24 ore per «Tutto a posto» o «Segnala un problema»');
   });
 
   it('requires authorization before the host can accept a new date', () => {
