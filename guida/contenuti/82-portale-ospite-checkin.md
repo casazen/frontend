@@ -5,11 +5,11 @@ sezione: Sito e portali
 ordine: 82
 riassunto: La pagina personale che ogni ospite riceve per il suo soggiorno: check-in online, guida della casa, servizi, chat, pagamenti, documenti e recensione, in cinque lingue. Come la prepari, come mandi il link, cosa vede l'ospite e quando, e cosa vedi tu delle sue azioni.
 chi: [ospite, gestore, amministratore]
-dove: Impostazioni › Portale ospiti · Prenotazioni › scheda di una prenotazione › «Accesso ospite»
-parole_chiave: [portale ospite, link personale, check-in online, guida della casa, istruzioni di arrivo, servizi, extra, chat, documenti, recensione, privacy, lingue, tedesco, francese, spagnolo, QR, codice di accesso, serratura, ospite, I miei soggiorni, prepara il tuo arrivo, link scaduto, Wi-Fi]
-copre: [/app/short-rent/settings/guest-portal, /s/:slug, /s/action/checkin/:token, /s/action/documents/:documentId, /s/action/org/:orgSlug/review/:bookingId, /s/action/org/:orgSlug/cancellation/:bookingId, /checkin/:token, /documents/view/:documentId, /app/guest-stays]
+dove: Impostazioni › Portale ospiti · Prenotazioni › scheda di una prenotazione › «Accesso ospite» · Cruscotto › «Richieste ospiti»
+parole_chiave: [portale ospite, richieste degli ospiti, richieste extra, approvare un extra, link personale, check-in online, guida della casa, istruzioni di arrivo, servizi, extra, chat, documenti, recensione, privacy, lingue, tedesco, francese, spagnolo, QR, codice di accesso, serratura, ospite, I miei soggiorni, prepara il tuo arrivo, link scaduto, Wi-Fi]
+copre: [/app/short-rent/settings/guest-portal, /app/short-rent/guest-requests, /s/:slug, /s/action/checkin/:token, /s/action/documents/:documentId, /s/action/org/:orgSlug/review/:bookingId, /s/action/org/:orgSlug/cancellation/:bookingId, /checkin/:token, /documents/view/:documentId, /app/guest-stays]
 stato: su-attivazione
-fonte_codice: [frontend/src/features/guest-portal/guest-portal-page.tsx, frontend/src/features/guest-portal/guest-linked-section.tsx, frontend/src/features/guest-portal/linked-stay-paths.ts, frontend/src/features/guest-portal/guest-portal-payments.tsx, frontend/src/features/guest-portal/guest-portal-stay-change.tsx, frontend/src/features/guest-portal/guest-portal-privacy.tsx, frontend/src/features/guest-portal/guest-account-stays-page.tsx, frontend/src/features/guest-portal/house-guide-fields.ts, frontend/src/features/settings/guest-portal-settings-page.tsx, frontend/src/features/onboarding/components/guest-portal-setup.tsx, frontend/src/features/bookings/components/guest-portal-link-panel.tsx, frontend/src/features/bookings/components/guest-stay-change-panel.tsx, frontend/src/features/checkin/checkin-page.tsx, frontend/src/features/checkin/lib/guest-locale.ts, frontend/src/features/checkin/tourist-tax-step.tsx, frontend/src/features/checkin/ConsentStep.tsx, frontend/src/features/checkin/identity-step.tsx, frontend/src/pages/DoorCheckInPage.tsx, backend/Casazen.Core/GuestPortal/GuestPortalRules.cs, backend/Casazen.Core/GuestPortal/PortalContext.cs, backend/Casazen.Core/GuestPortal/IGuestPortalEmailService.cs, backend/Casazen.Core/GuestPortal/GuestPortalSetup.cs, backend/Casazen.Core/Entities/GuestPortalLink.cs, backend/Casazen.Web/Controllers/GuestPortalLinkController.cs, backend/Casazen.Web/Controllers/GuestPortalSetupController.cs, backend/Casazen.Web/Controllers/GuestPortalOverviewController.cs, backend/Casazen.Web/Controllers/PublicGuestCheckInController.cs, backend/Casazen.Infrastructure/GuestPortal/GuestStayLinkProvider.cs, backend/Casazen.Infrastructure/Services/AccessCodeService.cs, backend/Casazen.Core/Features/FeatureFlags.cs]
+fonte_codice: [frontend/src/features/guest-portal/guest-portal-page.tsx, frontend/src/features/guest-requests/guest-requests-page.tsx, frontend/src/features/guest-requests/guest-request-model.ts, frontend/src/features/guest-portal/stay-extra-sheet.tsx, frontend/src/features/guest-portal/guest-linked-section.tsx, frontend/src/features/guest-portal/linked-stay-paths.ts, frontend/src/features/guest-portal/guest-portal-payments.tsx, frontend/src/features/guest-portal/guest-portal-stay-change.tsx, frontend/src/features/guest-portal/guest-portal-privacy.tsx, frontend/src/features/guest-portal/guest-account-stays-page.tsx, frontend/src/features/guest-portal/house-guide-fields.ts, frontend/src/features/settings/guest-portal-settings-page.tsx, frontend/src/features/onboarding/components/guest-portal-setup.tsx, frontend/src/features/bookings/components/guest-portal-link-panel.tsx, frontend/src/features/bookings/components/guest-stay-change-panel.tsx, frontend/src/features/checkin/checkin-page.tsx, frontend/src/features/checkin/lib/guest-locale.ts, frontend/src/features/checkin/tourist-tax-step.tsx, frontend/src/features/checkin/ConsentStep.tsx, frontend/src/features/checkin/identity-step.tsx, frontend/src/pages/DoorCheckInPage.tsx, backend/Casazen.Core/GuestPortal/GuestPortalRules.cs, backend/Casazen.Core/GuestPortal/PortalContext.cs, backend/Casazen.Core/GuestPortal/IGuestPortalEmailService.cs, backend/Casazen.Core/GuestPortal/GuestPortalSetup.cs, backend/Casazen.Core/Entities/GuestPortalLink.cs, backend/Casazen.Web/Controllers/GuestPortalLinkController.cs, backend/Casazen.Web/Controllers/GuestPortalSetupController.cs, backend/Casazen.Web/Controllers/GuestPortalOverviewController.cs, backend/Casazen.Web/Controllers/PublicGuestCheckInController.cs, backend/Casazen.Infrastructure/GuestPortal/GuestStayLinkProvider.cs, backend/Casazen.Infrastructure/Services/AccessCodeService.cs, backend/Casazen.Core/Features/FeatureFlags.cs]
 ---
 
 ## In breve
@@ -33,6 +33,7 @@ Due durate da non confondere: il **link del check-in** vale 7 giorni dall'invio;
 | Servizi ed extra | Gli extra che offri, ordinabili e pagabili dal portale | Portale › «Servizi e extra» | ospite | Su attivazione | Configurare il portale di una casa |
 | Nuova pagina del soggiorno | Foto della casa a tutta pagina, saluto con il nome dell'ospite, «Prima di partire» con le cose da fare e l'avanzamento, extra, guida e riepilogo della prenotazione; sezioni in alto sul computer e in basso sul telefono | Portale › «Soggiorno» | ospite | Su attivazione | Come funziona |
 | Extra pagati dopo l'approvazione | Per un extra da approvare l'ospite non paga e non blocca la carta finché non approvi; dopo l'approvazione paga entro la scadenza | Portale › «Extra dell'host» · Prenotazione › «Servizi e ordini» | ospite, gestore | Su attivazione | Approvare un extra che l'ospite paga dopo |
+| Richieste degli ospiti | Gli extra chiesti dal portale da approvare o rifiutare, in quattro elenchi: da decidere, in attesa del pagamento, confermate, rifiutate o annullate; avviso, campanella, notifica sul telefono ed e-mail a ogni nuova richiesta | Cruscotto › «Richieste ospiti» · in alto nella prenotazione | gestore, amministratore | Su attivazione | Decidere le richieste degli ospiti |
 | Chat con l'host | Messaggi tra ospite e host; risposte automatiche opzionali (funzione a parte, su attivazione) | Portale › «Chat con l'host» | ospite, gestore | Su attivazione | Come funziona |
 | Pagamenti e documenti | Saldo, tassa di soggiorno, ricevute e documenti in PDF | Portale › «Pagamenti», «Documenti e ricevute» | ospite | Su attivazione | Come funziona |
 | Modifica del soggiorno | L'ospite chiede nuove date o ospiti, tu approvi o rifiuti | Portale › «Informazioni sulla prenotazione» | ospite, gestore | Su attivazione | Rispondere a una richiesta di modifica del soggiorno |
@@ -123,6 +124,19 @@ La chat del portale arriva nella tua casella **Messaggi** ([[messaggi-recensioni
 - **Recensione** scritta dopo il soggiorno: in **Messaggi › Recensioni** e sul tuo sito.
 - **Orario di arrivo** salvato dall'ospite: è un'informazione per te, non una regola.
 
+### Richieste degli ospiti
+Quando un ospite chiede dal portale un extra che vuoi approvare tu (per esempio un arrivo anticipato, una partenza posticipata o un cesto della colazione), la richiesta arriva nel **Cruscotto › «Richieste ospiti»**. Il numero rosso accanto alla scheda dice quante aspettano una tua decisione. Nel portale l'ospite può aggiungere un breve messaggio per te («Messaggio per l'host»), che vedi sotto la richiesta.
+
+Ti avvisiamo subito con l'avviso e la campanella mentre usi CasaZen, con la notifica sull'app e con un'e-mail; se non decidi, ti mandiamo un promemoria dopo 12 ore. Scegli i canali in **Profilo › Notifiche** alle righe «Richieste extra degli ospiti» ed «Extra pagati o annullati». L'avviso non mostra il nome dell'ospite: lo vedi aprendo la richiesta.
+
+Ogni richiesta mostra ospite, casa, date del soggiorno, codice della prenotazione, il giorno del servizio, il prezzo e, prima di decidere, entro quando l'ospite dovrebbe pagare se approvi adesso. Le richieste sono divise in quattro elenchi:
+- **Da decidere**: aspettano «Approva» o «Rifiuta».
+- **Aspettano il pagamento**: le hai approvate e l'ospite deve ancora pagare. Vedi la scadenza e se gli abbiamo già mandato un promemoria.
+- **Confermate**: l'ospite ha pagato. L'importo è nei pagamenti della prenotazione.
+- **Rifiutate o annullate**: le hai rifiutate, l'ospite le ha annullate, non ha pagato in tempo o non hai deciso entro l'ora del servizio.
+
+Le stesse richieste da decidere compaiono anche **in alto nella prenotazione**, con «Approva» e «Rifiuta», e la scheda «Portale ospite» mostra quante sono.
+
 ### Il QR della porta e «I miei soggiorni»
 - Se l'immobile ha un QR sulla porta, l'ospite che arriva lo inquadra, scrive codice prenotazione (o cognome) e data di arrivo e prosegue fino alla verifica dell'identità (su attivazione): [[ospiti-checkin]], [[immobili#stampare-il-codice-qr]].
 - L'ospite con un account può usare **«Aggiungi questo soggiorno al mio account»** e ritrovare i suoi soggiorni in **«I miei soggiorni»**: ci arriva dal portale (richiede l'accesso).
@@ -187,11 +201,21 @@ Cosa succede dopo: se approvi, le nuove date o i nuovi ospiti sostituiscono i ve
 
 ### Approvare un extra che l'ospite paga dopo
 **Ti serve:** la funzione «extra pagati dopo l'approvazione» attiva; i permessi sulle prenotazioni; una richiesta di extra fatta dall'ospite dal portale.
-1. Apri la prenotazione: nel riquadro dell'accesso ospite, sotto gli ordini degli extra, trovi la richiesta in stato «Richiesto».
+1. Apri la prenotazione: nel riquadro dell'accesso ospite, sotto gli ordini degli extra, trovi la richiesta in stato «Richiesto». Se le richieste degli ospiti sono attive, la trovi anche in alto nella prenotazione e in **Cruscotto › «Richieste ospiti»** ([[#decidere-le-richieste-degli-ospiti]]).
 2. Se l'extra ha un orario (ingresso anticipato o uscita posticipata), indica l'ora concordata.
 3. Premi **«Approva»** oppure **«Rifiuta»**.
 
 Cosa succede dopo: se approvi, l'ordine passa a «Da pagare» e vedi la scadenza entro cui l'ospite deve pagare; l'ospite riceve un'e-mail con il link e, se serve, i promemoria. Quando paga, l'ordine diventa «Pagato». Se la scadenza passa senza pagamento, l'ordine si annulla da solo senza costi. Se rifiuti, l'ospite riceve un'e-mail e non paga nulla.
+
+### Decidere le richieste degli ospiti
+**Ti serve:** la funzione attiva sul tuo account; il permesso di gestire le prenotazioni.
+1. Apri **Cruscotto › «Richieste ospiti»**, oppure tocca la notifica o il pulsante dell'e-mail: si apre direttamente la richiesta.
+2. Nell'elenco «Da decidere» leggi la richiesta, il messaggio dell'ospite e entro quando pagherebbe.
+3. Se l'extra ha un orario, controlla o cambia l'«Orario di ingresso» o l'«Orario di uscita».
+4. Premi **«Approva · …»** con il prezzo, oppure **«Rifiuta»**.
+5. Se rifiuti, scegli il motivo («Non è possibile in quella data», «L'alloggio non è pronto in tempo» o «Altro motivo»), scrivi se vuoi un messaggio per l'ospite e premi **«Rifiuta la richiesta»**.
+
+Cosa succede dopo: se approvi, l'ospite riceve un'e-mail e paga dal portale entro 48 ore, o fino a 12 ore prima del servizio se è più vicino. Gli ricordiamo la scadenza 24 ore e 2 ore prima. L'extra è confermato solo quando ha pagato e ti avvisiamo; se non paga in tempo, la richiesta si annulla senza costi e ti avvisiamo. Finché non ha pagato puoi premere **«Ritira l'approvazione»**: l'ospite viene avvisato che il pagamento non serve più e la richiesta torna da decidere. Se rifiuti, l'ospite riceve un'e-mail nella sua lingua con il motivo e non paga nulla. Se non decidi entro l'ora del servizio, la richiesta si chiude da sola.
 
 ### Gestire una richiesta privacy dal portale
 **Ti serve:** il permesso di gestire gli ospiti.
