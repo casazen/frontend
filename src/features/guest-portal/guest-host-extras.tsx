@@ -17,8 +17,8 @@ interface Payment {
   stripeAccountId: string;
 }
 
-export function GuestHostExtras({ path, language, highlight, children }: {
-  path: string; language: Language; highlight?: string; children?: (items: CatalogCard[], action: (id: string) => ReactNode) => ReactNode;
+export function GuestHostExtras({ path, language, highlight, focusOffer, children }: {
+  path: string; language: Language; highlight?: string; focusOffer?: string; children?: (items: CatalogCard[], action: (id: string) => ReactNode) => ReactNode;
 }) {
   const labels = extraLabels[language];
   const { flags } = useFeatureFlags();
@@ -63,6 +63,11 @@ export function GuestHostExtras({ path, language, highlight, children }: {
     if (highlighted) document.getElementById(`stay-extra-${highlighted}`)?.scrollIntoView?.({ block: 'center' });
   }, [highlighted]);
 
+  const offerToFocus = focusOffer && content.data?.offers.some((offer) => offer.id === focusOffer) ? focusOffer : undefined;
+  useEffect(() => {
+    if (offerToFocus) document.getElementById(`stay-offer-${offerToFocus}`)?.scrollIntoView?.({ block: 'center' });
+  }, [offerToFocus]);
+
   const returnUrl = new URL(window.location.pathname, window.location.origin);
   returnUrl.search = new URLSearchParams({ lang: language, page: 'extras' }).toString();
 
@@ -77,7 +82,7 @@ export function GuestHostExtras({ path, language, highlight, children }: {
     const offer = offers.find(item => 'extra-' + item.id === id);
     if (!offer) return null;
     const quantity = quantities[offer.id] ?? 1;
-    return <div className="grid gap-2">
+    return <div className="grid gap-2" id={`stay-offer-${offer.id}`} data-highlight={offer.id === offerToFocus || undefined}>
               {offer.byQuantity && <label>{labels[5]} <input type="number" min="1" max="100" value={quantity}
                 onChange={(event) => setQuantities((current) => ({ ...current, [offer.id]: event.target.valueAsNumber || 1 }))} /></label>}
               {redesign && <p className="stay-extra-note">
