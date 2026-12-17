@@ -7,7 +7,7 @@ import { EditorView } from '@tiptap/pm/view';
 import { Bold, Italic, Underline, Strikethrough, List, ListOrdered, Quote, Link, Unlink, RemoveFormatting, Undo2, Redo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { sanitizeGuideClipboard } from '@/lib/sanitize-html';
-import { webUrl } from '@/features/guest-portal/guide-layout';
+import { mediaKind, sharePage, webUrl } from '@/features/guest-portal/guide-layout';
 import type { GuideBlockType } from '@/features/guest-portal/house-guide-fields';
 import { editorDocument, readDocument, schema } from './guide-editor-schema';
 import { pasteGuideContent, previewMedia, type GuideContentDraft, type MediaSource, type PendingGuideFile } from './guide-editor-media';
@@ -95,14 +95,21 @@ export function GuideRichEditor(props: Props) {
     const view = viewRef.current;
     if (!view) return;
     // Keep the browser selection, composition and undo history when the parent echoes our transaction.
-    const doc = documentFor(latest.current);
-    const current = readDocument(view.state.doc);
+    const p = latest.current;
+    const media = p.content.media.filter(item => item.section === p.section);
+    const doc = editorDocument(p.text, p.content.layout?.[p.section], media);
+    const typed = readDocument(view.state.doc);
+    // Compare what each side would display, so an address still being typed is not replaced by a player under the cursor.
+    const current = readDocument(editorDocument(typed.text, typed.layout, media));
     const next = readDocument(doc);
     if (current.text !== next.text || JSON.stringify(current.layout) !== JSON.stringify(next.layout)) {
       view.updateState(EditorState.create({ doc, plugins: view.state.plugins }));
     }
     view.setProps({});
   }, [props.text, props.content, props.disabled, props.title]);
+
+  const shareLink = (props.content.layout?.[props.section] ?? []).some(block => block.runs.some(run => run.href && sharePage(run.href)))
+    || props.text.split(/\s+/).some(word => { const url = webUrl(word); return url && sharePage(url); });
 
   function run(command: Command) {
     const view = viewRef.current;
@@ -166,7 +173,9 @@ export function GuideRichEditor(props: Props) {
           run((state, dispatch) => {
             const mark = schema.marks.link.create({ href });
             const { from, to, empty } = state.selection;
-            dispatch?.(empty ? state.tr.replaceSelectionWith(schema.text(href, [mark]), false) : state.tr.addMark(from, to, mark));
+            const kind = empty && mediaKind(href);
+            const inserted = kind ? schema.nodes.media.create({ src: href, kind }) : schema.text(href, [mark]);
+            dispatch?.(empty ? state.tr.replaceSelectionWith(inserted, false) : state.tr.addMark(from, to, mark));
             return true;
           });
           setLink(null);
@@ -175,6 +184,7 @@ export function GuideRichEditor(props: Props) {
       </div>}
       <div ref={host} />
     </div>
+    {shareLink && <p className="text-sm text-muted-foreground">{t('guestPortal.guide.shareLink')}</p>}
     {error && <p role="alert" className="text-sm text-destructive">{t('guestPortal.guide.' + error, { count: props.maxLength })}</p>}
   </div>;
 }

@@ -1,5 +1,5 @@
 import { Schema, type Mark, type Node as ProseNode, type NodeSpec } from '@tiptap/pm/model';
-import { guideStyles, sectionLayout, webUrl } from '@/features/guest-portal/guide-layout';
+import { guideStyles, sectionLayout, standaloneVideo, webUrl } from '@/features/guest-portal/guide-layout';
 import type { GuideBlock, GuideBlockType, GuideMedia, GuideRun } from '@/features/guest-portal/house-guide-fields';
 
 const blockTags: Record<GuideBlockType, string> = {
@@ -49,15 +49,20 @@ function remote(src: string | null | undefined, kind: string) {
 }
 
 export function editorDocument(text: string, layout: GuideBlock[] | undefined, media: GuideMedia[]) {
-  const blocks = sectionLayout(text, layout, media).map(block => schema.nodes[block.type].create(null, block.runs.flatMap(run => {
-    if (run.file || run.src) return [schema.nodes.media.create({ file: run.file, src: run.src, kind: run.kind })];
-    if (!run.text) return [];
-    const marks: Mark[] = [];
-    for (const [key, bit] of Object.entries(guideStyles)) if ((run.style ?? 0) & bit) marks.push(schema.marks[key].create());
-    const href = webUrl(run.href);
-    if (href) marks.push(schema.marks.link.create({ href }));
-    return [schema.text(run.text, marks)];
-  })));
+  const blocks = sectionLayout(text, layout, media).map(block => {
+    // A video address on its own line is what the guest sees as a player, so the editor shows the same.
+    const video = standaloneVideo(block.runs);
+    if (video) return schema.nodes[block.type].create(null, schema.nodes.media.create({ src: video, kind: 'video' }));
+    return schema.nodes[block.type].create(null, block.runs.flatMap(run => {
+      if (run.file || run.src) return [schema.nodes.media.create({ file: run.file, src: run.src, kind: run.kind })];
+      if (!run.text) return [];
+      const marks: Mark[] = [];
+      for (const [key, bit] of Object.entries(guideStyles)) if ((run.style ?? 0) & bit) marks.push(schema.marks[key].create());
+      const href = webUrl(run.href);
+      if (href) marks.push(schema.marks.link.create({ href }));
+      return [schema.text(run.text, marks)];
+    }));
+  });
   return schema.nodes.doc.create(null, blocks);
 }
 
