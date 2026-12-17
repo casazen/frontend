@@ -23,8 +23,8 @@ export function useHostExtraActions(path: string, language: Language, onReserved
     onError: refresh,
   });
   const reserve = useMutation({
-    mutationFn: ({ id, quantity }: { id: string; quantity: number }) => ApiClient.post<HostExtraOrder>(
-      `${path}/host-extras/${id}/orders`, { quantity, requestId: crypto.randomUUID() }, { public: true },
+    mutationFn: ({ id, quantity, note }: { id: string; quantity: number; note?: string }) => ApiClient.post<HostExtraOrder>(
+      `${path}/host-extras/${id}/orders`, { quantity, requestId: crypto.randomUUID(), ...(note ? { note } : {}) }, { public: true },
     ),
     onSuccess: (order) => {
       void refresh();

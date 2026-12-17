@@ -81,6 +81,7 @@ const extrasCopy = {
   quantityLabel: ['Quantità', 'Quantity', 'Menge', 'Quantité', 'Cantidad'],
   less: ['Uno in meno', 'One less', 'Eins weniger', 'Un de moins', 'Uno menos'],
   more: ['Uno in più', 'One more', 'Eins mehr', 'Un de plus', 'Uno más'],
+  hostNote: ['Messaggio per l’host (facoltativo)', 'Message for the host (optional)', 'Nachricht an den Gastgeber (optional)', 'Message pour l’hôte (facultatif)', 'Mensaje para el anfitrión (opcional)'],
   note: ['Note per il fornitore (facoltative)', 'Notes for the supplier (optional)', 'Hinweise für den Anbieter (optional)', 'Notes pour le prestataire (facultatif)', 'Notas para el proveedor (opcional)'],
   total: ['Totale', 'Total', 'Gesamt', 'Total', 'Total'],
   sendRequest: ['Invia richiesta', 'Send request', 'Anfrage senden', 'Envoyer la demande', 'Enviar solicitud'],

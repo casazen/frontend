@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { StayExtras } from '../stay-extras';
 import {
   bookableDays, calendarFile, categoriesOf, hostCard, hostOrderView, orderToPay, sortOrders, supplierCard, supplierOrderView,
@@ -40,13 +42,15 @@ function mockApi() {
   });
 }
 
-function renderExtras(entry = '/') {
+function renderExtras(entry = '/', guestExtraRequestInbox = false) {
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter initialEntries={[entry]}>
-        <StayExtras path={path} language="it" stay={stay} hostName="Villa Glicine" backHref="/" chatHref="/?page=chat" supplierServices />
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, guestExtraRequestInbox }, isLoading: false }}>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter initialEntries={[entry]}>
+          <StayExtras path={path} language="it" stay={stay} hostName="Villa Glicine" backHref="/" chatHref="/?page=chat" supplierServices />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </FeatureFlagsContext.Provider>,
   );
 }
 
@@ -147,6 +151,46 @@ describe('StayExtras', () => {
 
     await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith(`${path}/host-extras/breakfast/orders`,
       expect.objectContaining({ quantity: 2 }), { public: true }));
+  });
+});
+
+describe('StayExtras message for the host', () => {
+  afterEach(() => vi.clearAllMocks());
+
+  it('ExtraThatNeedsApproval_SendsTheMessageForTheHostWithTheRequest', async () => {
+    mockApi();
+    vi.mocked(ApiClient.post).mockResolvedValue({ id: 'new', name: 'Partenza tardi', quantity: 1, amount: 30, currency: 'EUR', status: 'Requested' });
+    renderExtras('/?offer=late', true);
+
+    const sheet = await screen.findByRole('dialog', { hidden: true });
+    await within(sheet).findByRole('heading', { name: 'Partenza tardi' });
+    const note = within(sheet).getByRole('textbox', { name: 'Messaggio per l’host (facoltativo)' });
+    expect(note).toHaveAttribute('maxLength', '300');
+    fireEvent.change(note, { target: { value: '  Il volo parte alle 18.  ' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Invia richiesta' }));
+
+    await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith(`${path}/host-extras/late/orders`,
+      expect.objectContaining({ quantity: 1, note: 'Il volo parte alle 18.' }), { public: true }));
+  });
+
+  it('EmptyMessage_IsNotSent', async () => {
+    mockApi();
+    vi.mocked(ApiClient.post).mockResolvedValue({ id: 'new', name: 'Partenza tardi', quantity: 1, amount: 30, currency: 'EUR', status: 'Requested' });
+    renderExtras('/?offer=late', true);
+
+    const sheet = await screen.findByRole('dialog', { hidden: true });
+    fireEvent.click(await within(sheet).findByRole('button', { name: 'Invia richiesta' }));
+
+    await waitFor(() => expect(ApiClient.post).toHaveBeenCalled());
+    expect(vi.mocked(ApiClient.post).mock.calls[0][1]).not.toHaveProperty('note');
+  });
+
+  it('InstantExtraOrInboxOff_HasNoMessageField', async () => {
+    mockApi();
+    renderExtras('/?offer=late');
+    const sheet = await screen.findByRole('dialog', { hidden: true });
+    await within(sheet).findByRole('heading', { name: 'Partenza tardi' });
+    expect(within(sheet).queryByRole('textbox')).not.toBeInTheDocument();
   });
 });
 

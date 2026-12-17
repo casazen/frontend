@@ -20,7 +20,8 @@ import type { HostExtraPayment } from './use-host-extra-actions';
 export type Environment = 'stripe-live' | 'stripe-sandbox' | 'simulation' | 'catalog';
 
 export interface SheetHostActions {
-  reserve: (id: string, quantity: number) => void;
+  reserve: (id: string, quantity: number, note?: string) => void;
+    acceptsNote: boolean;
   pay: (id: string) => void;
   cancel: (id: string) => void;
   submitted: (order: HostExtraOrder) => void;
@@ -119,10 +120,14 @@ function price(language: Language, amount: number, currency: string) {
   return formatExtraPrice(language, amount, currency);
 }
 
+export const HOST_NOTE_MAX_LENGTH = 300;
+
 function HostRequest({ say, language, card, host }: { say: ExtrasText; language: Language; card: ExtraCard; host: SheetHostActions }) {
   const [quantity, setQuantity] = useState(1);
+  const [note, setNote] = useState('');
   const total = (card.price ?? 0) * quantity;
   const request = card.mode === 'request';
+  const withNote = request && host.acceptsNote;
   return (
     <div className="sx-sheet-stack">
       {request && <StepsBar say={say} steps={['stepRequested', 'stepApproved', 'stepPayment', 'stepConfirmed']} reached={0} current />}
@@ -132,8 +137,13 @@ function HostRequest({ say, language, card, host }: { say: ExtrasText; language:
       </div>
       {card.summary && <p className="sx-sheet-text">{card.summary}</p>}
       {card.byQuantity && <Stepper say={say} value={quantity} onChange={setQuantity} />}
+      {withNote && (
+        <label className="sx-field">{say('hostNote')}
+          <textarea value={note} maxLength={HOST_NOTE_MAX_LENGTH} rows={2} onChange={(event) => setNote(event.target.value)} />
+        </label>
+      )}
       <div className="sx-total"><span>{say('total')}</span><strong>{price(language, total, card.currency)}</strong></div>
-      <button type="button" className="sx-primary" disabled={host.busy} onClick={() => host.reserve(card.id, quantity)}>
+      <button type="button" className="sx-primary" disabled={host.busy} onClick={() => host.reserve(card.id, quantity, withNote ? note.trim() : undefined)}>
         {say(request ? 'sendRequest' : 'addAndPay')}
       </button>
       <p className="sx-lock"><Lock aria-hidden="true" />{say(request ? 'noChargeNow' : 'instantNote')}</p>
