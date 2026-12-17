@@ -6,6 +6,7 @@ import {
   KeyRound, Landmark, Lock, MapPin, MessageCircle, Phone, Plus, Star, UsersRound, Wifi, X,
 } from 'lucide-react';
 import { ApiClient } from '@/api/client';
+import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { formatExtraPrice, useGuestHostExtras, type Language } from './guest-host-extra-model';
 import type { HouseGuide } from './house-guide-fields';
 import { languageNames, type RedesignText } from './stay-redesign-copy';
@@ -330,7 +331,7 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
                 {offers.slice(0, 6).map((offer) => (
                   <li key={offer.id} data-tone={offer.requiresApproval ? 'blue' : 'green'}>
                     <div className="sz-extra-cover">
-                      <Gift aria-hidden="true" />
+                      <ServiceCover name={offer.name} />
                       <span>{offer.requiresApproval ? say('onRequest') : say('instant')}</span>
                     </div>
                     <div className="sz-extra-body">

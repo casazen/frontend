@@ -17,6 +17,7 @@ import { readableTextOn } from '@/lib/public-site-colors';
 import { normalizeHexColor } from '@/lib/public-site-themes';
 import { LegacySupplierShowcaseRedirect } from '@/pages/supplier-showcase';
 import { GuestHostExtras } from './guest-host-extras';
+import { StayExtras } from './stay-extras';
 import { extraLabels } from './guest-host-extra-model';
 import { GuestPortalChat } from './guest-portal-chat';
 import { GuestPortalDocuments } from './guest-portal-documents';
@@ -340,8 +341,10 @@ function GuestPortalPage({ token }: { token: string }) {
             </div>
   ) : null;
 
+  const checkInOpen = Boolean(stay && (stay.checkInAvailable || completedHere));
+  const checkInFrame = redesign && stay ? { hostName: overview?.branding.name || stay.propertyName, photo: photos[0], backHref: href(), wifi: stay.guide?.wifi } : undefined;
   const subpage = !stay || failed ? null : checkingIn ? (
-              (stay.checkInAvailable || completedHere) ? <GuestCheckInFlow token={`stay_${token}`} embedded next={{ href: href('guide'), label: text('openGuide') }} onCompleted={() => {
+              checkInOpen ? <GuestCheckInFlow token={`stay_${token}`} embedded frame={checkInFrame} next={{ href: href('guide'), label: text('openGuide') }} onCompleted={() => {
                 setCompletedHere(true);
                 void queryClient.invalidateQueries({ queryKey: ['guest-portal', token] });
                 void queryClient.invalidateQueries({ queryKey });
@@ -508,6 +511,11 @@ function GuestPortalPage({ token }: { token: string }) {
               phase={phase} daysToArrival={daysToArrival} checkInCompleted={overview.checkInCompleted} payTax={Boolean(shouldPayTax)}
               extraToPay={extraToPay} href={href} onPhotos={openGallery}
               photosDialog={<StayPhotos dialogRef={gallery} photos={photos} say={say} />} />
+          ) : services || extras || supplierOrders ? (
+            <StayExtras path={path} language={language} stay={stay} photo={photos[0]} hostName={brand.name}
+              backHref={href()} chatHref={href('chat')} supplierServices={Boolean(overview.features?.supplierServices)} />
+          ) : checkingIn && checkInOpen ? (
+            <main className="sz-checkin">{subpage}</main>
           ) : (
             <main className="stay-main sz-page" data-checkin={checkingIn || undefined}>
               {intro}

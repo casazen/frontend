@@ -1,6 +1,11 @@
 {
   "checkin": {
-    "guestActions": {"documentTitle": "Dokumentnummer korrigieren", "documentText": "Geben Sie im Schritt Dokument die Nummer des Originaldokuments ein.", "identityTitle": "Identitätsprüfung abschließen", "identityText": "Folgen Sie im Schritt Identitätsprüfung den Anweisungen auf dem Bildschirm."},
+    "guestActions": {
+      "documentTitle": "Dokumentnummer korrigieren",
+      "documentText": "Geben Sie im Schritt Dokument die Nummer des Originaldokuments ein.",
+      "identityTitle": "Identitätsprüfung abschließen",
+      "identityText": "Folgen Sie im Schritt Identitätsprüfung den Anweisungen auf dem Bildschirm."
+    },
     "documentType": {
       "Passport": "Reisepass",
       "IdentityCard": "Personalausweis",
@@ -773,6 +778,23 @@
     "vehiclePlate": {
       "hint": "Ein Kennzeichen für den ganzen Aufenthalt, falls Sie mit dem Auto anreisen. Buchstaben, Ziffern und Bindestriche.",
       "label": "Kennzeichen Ihres Autos (freiwillig)"
+    },
+    "redesign": {
+      "eyebrow": "Check-in · {{property}}",
+      "back": "Zurück zum Aufenthalt",
+      "title_one": "Ein Schritt und die Unterkunft ist bereit",
+      "title_other": "{{count}} Schritte und die Unterkunft ist bereit",
+      "done": "Erledigt",
+      "current": "Jetzt",
+      "next": "Danach",
+      "privacy": "Ihre Daten gehen nur an {{host}} und werden von dort wie gesetzlich vorgeschrieben an die Behörden übermittelt.",
+      "count": "{{step}} von {{total}}",
+      "unlock": "Nach dem Check-in erscheinen hier der Türcode und das WLAN.",
+      "doneTitle": "Check-in abgeschlossen. Wir freuen uns auf Sie!",
+      "doneText": "Wir haben Ihre Daten an {{host}} gesendet.",
+      "wifi": "WLAN",
+      "copy": "Kopieren",
+      "copied": "Kopiert"
     }
   }
 }

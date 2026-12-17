@@ -1,6 +1,11 @@
 {
   "checkin": {
-    "guestActions": {"documentTitle": "Corrigez le numéro du document", "documentText": "À l’étape Document, saisissez le numéro figurant sur le document original.", "identityTitle": "Terminez la vérification d’identité", "identityText": "À l’étape Vérification d’identité, suivez les instructions à l’écran."},
+    "guestActions": {
+      "documentTitle": "Corrigez le numéro du document",
+      "documentText": "À l’étape Document, saisissez le numéro figurant sur le document original.",
+      "identityTitle": "Terminez la vérification d’identité",
+      "identityText": "À l’étape Vérification d’identité, suivez les instructions à l’écran."
+    },
     "documentType": {
       "Passport": "Passeport",
       "IdentityCard": "Carte d'identité",
@@ -773,6 +778,23 @@
     "vehiclePlate": {
       "hint": "Une seule plaque pour tout le séjour, si vous venez en voiture. Lettres, chiffres et tirets.",
       "label": "Plaque de votre voiture (facultatif)"
+    },
+    "redesign": {
+      "eyebrow": "Check-in · {{property}}",
+      "back": "Retour au séjour",
+      "title_one": "Une étape et le logement est prêt",
+      "title_other": "{{count}} étapes et le logement est prêt",
+      "done": "Fait",
+      "current": "Maintenant",
+      "next": "Ensuite",
+      "privacy": "Vos données vont uniquement à {{host}}, qui les transmet aux autorités comme l’exige la loi.",
+      "count": "{{step}} sur {{total}}",
+      "unlock": "Une fois le check-in terminé, le code de la porte et le Wi-Fi apparaissent ici.",
+      "doneTitle": "Check-in terminé. À bientôt !",
+      "doneText": "Nous avons envoyé vos données à {{host}}.",
+      "wifi": "Wi-Fi",
+      "copy": "Copier",
+      "copied": "Copié"
     }
   }
 }
