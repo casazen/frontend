@@ -106,7 +106,27 @@ describe('the supplier portal opened by the agency', () => {
     expect(screen.queryByRole('link', { name: i18n.t('supplier.services.actions.showcase') })).not.toBeInTheDocument();
 
     view.unmount();
-    expect(getSupplierDelegation()).toBeNull();
+    await waitFor(() => expect(getSupplierDelegation()).toBeNull());
+  });
+
+  it('shows the requests after moving there from another tab of the portal', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/app/short-rent/trusted-suppliers/ts-1/portal/services']}>
+          <Routes>
+            <Route path="/app/short-rent/trusted-suppliers/:trustedSupplierId/portal/services" element={<DelegatedServicesPage />} />
+            <Route path="/app/short-rent/trusted-suppliers/:trustedSupplierId/portal/requests" element={<DelegatedInboxPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(servicesApi.fetchSupplierServices).toHaveBeenCalled());
+
+    fireEvent.click(await screen.findByRole('link', { name: i18n.t('supplier.delegation.tabs.requests') }));
+
+    expect(await screen.findByTestId('delegated-request-r-agency')).toBeVisible();
+    expect(getSupplierDelegation()?.supplierOrgId).toBe('org-supplier');
   });
 
   it('does not open the portal of a supplier the admin may not manage', async () => {

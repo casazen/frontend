@@ -9,7 +9,7 @@ import { LoadingScreen } from '@/components/shared/loading-screen';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { getSupplierDelegation, setSupplierDelegation, subscribeSupplierDelegation } from '@/lib/supplier-delegation';
+import { getSupplierDelegation, setSupplierDelegation, subscribeSupplierDelegation, type SupplierDelegation } from '@/lib/supplier-delegation';
 import { useTrustedSuppliers } from '@/queries/trustedSuppliers';
 import { supplierPortalPaths } from '../services/lib/service-paths';
 import { SupplierPortalContext, type SupplierPortal } from './supplier-portal-context';
@@ -20,6 +20,12 @@ const TABS = [
   { key: 'availability', path: 'availability' },
   { key: 'requests', path: 'requests' },
 ] as const;
+
+let mountedScopes = 0;
+
+function isSameDelegation(a: SupplierDelegation | null, b: SupplierDelegation | null): boolean {
+  return a !== null && b !== null && a.supplierOrgId === b.supplierOrgId && a.trustedSupplierId === b.trustedSupplierId;
+}
 
 export function SupplierDelegationScope({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -41,19 +47,28 @@ export function SupplierDelegationScope({ children }: { children: ReactNode }) {
   }, [trustedSupplierId, supplierOrgId, supplierName]);
 
   // The supplier's data is cached under the same keys as a supplier's own portal: it is dropped on the way in and out, so that one
-  // supplier's answers are never shown for another, or for the agency's own pages.
+  // supplier's answers are never shown for another, or for the agency's own pages. Every tab is a route with its own scope, and a tab
+  // change mounts the next page (whose queries start at once) in the same commit that unmounts this one: the way out is only taken
+  // once no scope is left, and the way in only for another supplier, or the next page's queries would be destroyed mid-flight.
   useEffect(() => {
     if (!portal) return;
-    queryClient.removeQueries({ queryKey: ['supplier'] });
-    setSupplierDelegation(portal.delegation);
-    return () => {
-      setSupplierDelegation(null);
+    mountedScopes += 1;
+    if (!isSameDelegation(getSupplierDelegation(), portal.delegation)) {
       queryClient.removeQueries({ queryKey: ['supplier'] });
+      setSupplierDelegation(portal.delegation);
+    }
+    return () => {
+      mountedScopes -= 1;
+      queueMicrotask(() => {
+        if (mountedScopes > 0) return;
+        setSupplierDelegation(null);
+        queryClient.removeQueries({ queryKey: ['supplier'] });
+      });
     };
   }, [portal, queryClient]);
 
   const active = useSyncExternalStore(subscribeSupplierDelegation, getSupplierDelegation);
-  const ready = portal !== null && active?.supplierOrgId === portal.delegation?.supplierOrgId && active?.trustedSupplierId === trustedSupplierId;
+  const ready = portal !== null && isSameDelegation(active, portal.delegation);
 
   if (isLoading) return <LoadingScreen message={t('supplier.delegation.loading')} className="h-auto py-12" />;
 
