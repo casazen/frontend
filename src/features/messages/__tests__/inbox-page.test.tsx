@@ -78,12 +78,13 @@ describe('InboxPage (NF-61)', () => {
   });
   afterEach(() => cleanup());
 
-  it('prioritises pending conversations without reading drafts when the assistant is off', async () => {
+  it('keeps the most recent conversation on top, even when an older one waits for a reply, without reading drafts when the assistant is off', async () => {
     vi.mocked(messageHubApi.list).mockResolvedValue({
       ...PAGE, totalCount: 2, items: [thread({ threadKey: 'ota:2', needsReply: false }), ...PAGE.items],
     });
     renderInbox();
-    expect((await screen.findAllByTestId('message-thread-row'))[0]).toHaveAttribute('data-thread-key', 'ota:1');
+    const rows = await screen.findAllByTestId('message-thread-row');
+    expect(rows.map((row) => row.getAttribute('data-thread-key'))).toEqual(['ota:2', 'ota:1']);
     expect(approvalQueueApi.getPending).not.toHaveBeenCalled();
   });
 
