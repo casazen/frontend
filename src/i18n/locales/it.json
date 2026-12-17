@@ -3343,7 +3343,8 @@
           "seoSignupCta": "Mostra nelle pagine pubbliche l’invito a registrarsi per pubblicare la propria casa.",
           "supplierRequestAutoCancel": "Annulla le richieste scadute che il fornitore ha lasciato senza risposta e avvisa entrambe le parti.",
           "ticinoNotificationAlerts": "Segnala le notifiche degli ospiti in scadenza o in ritardo in Ticino e negli altri cantoni svizzeri supportati.",
-          "onSiteRequestInlineLookup": "Dopo la verifica del link e-mail, mostra l’esito della richiesta con pagamento in struttura e precompila il codice quando consentito."
+          "onSiteRequestInlineLookup": "Dopo la verifica del link e-mail, mostra l’esito della richiesta con pagamento in struttura e precompila il codice quando consentito.",
+          "supplierDelegatedAccess": "Permette all’agenzia di gestire servizi, agenda e richieste proprie nel portale di un fornitore di fiducia, per suo conto."
         }
       },
       "operations": {
@@ -25744,7 +25745,7 @@
       },
       "suppliers": {
         "title": "Fornitori e richieste di servizio",
-        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp",
+        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp fornitori di fiducia per conto delega portale",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "In Interventi riconosci le pulizie richieste da una routine AI e vedi chi deve rispondere entro la scadenza indicata. Con Valuta preventivo controlli voci e orario prima della scelta. Negli ordini ospiti trovi prima le richieste che richiedono una risposta.",
@@ -25758,7 +25759,8 @@
           "Quando il fornitore del marketplace accetta, paga con Stripe in CasaZen. Per un compenso di 200 € la commissione è 20 € e paghi 220 €. Dopo il servizio il fornitore allega il giustificativo richiesto. Hai un giorno per segnalare un problema. In assenza di contestazioni il pagamento viene rilasciato automaticamente. Per prenotare oltre il soggiorno, scollegalo dalla richiesta.",
           "Con i tuoi fornitori di fiducia (quelli che hai invitato tu) puoi scrivere anche su WhatsApp: usa «Scrivi su WhatsApp» nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi o nei contatti della sua scheda. Con i fornitori del marketplace CasaZen si comunica solo dentro CasaZen, quindi per loro il pulsante non c'è. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
           "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-          "Nel menu del fornitore trovi Fatture e, in fondo, Impostazioni. Apri Impostazioni › Fatturazione e salva i dati fiscali. Apri una richiesta pagata per verificare la fattura associata e scaricare l’XML quando disponibile. Con il servizio di invio attivo, puoi correggere i dati consentiti e confermare un nuovo invio in caso di scarto. Per le vendite senza ordine usa Nuova fattura in Fatture. Senza modulo, gestisci l’invio degli XML con il tuo servizio. Verifica sempre la conservazione a norma."
+          "Nel menu del fornitore trovi Fatture e, in fondo, Impostazioni. Apri Impostazioni › Fatturazione e salva i dati fiscali. Apri una richiesta pagata per verificare la fattura associata e scaricare l’XML quando disponibile. Con il servizio di invio attivo, puoi correggere i dati consentiti e confermare un nuovo invio in caso di scarto. Per le vendite senza ordine usa Nuova fattura in Fatture. Senza modulo, gestisci l’invio degli XML con il tuo servizio. Verifica sempre la conservazione a norma.",
+          "Se la funzione è attiva, da Impostazioni dell’agenzia → Fornitori di fiducia puoi gestire il portale di un fornitore per suo conto. Spunta l’opzione nell’invito oppure attivala con Modifica, quindi usa «Apri portale fornitore». Puoi creare i servizi, gestire l’agenda e accettare solo le richieste della tua agenzia. Gli altri lavori del fornitore compaiono come impegni senza nome del cliente, e profilo e fatturazione restano esclusi. Esci dal portale con «Esci dal portale»."
         ]
       },
       "troubleshooting": {
@@ -35790,7 +35792,12 @@
       "directoryLoadError": "Impossibile caricare i fornitori di fiducia.",
       "marketLoading": "Caricamento del marketplace…",
       "marketLoadError": "Impossibile caricare il marketplace.",
-      "marketEmpty": "Nessun fornitore disponibile al momento."
+      "marketEmpty": "Nessun fornitore disponibile al momento.",
+      "delegatedAccess": "Gestione del portale per conto del fornitore",
+      "delegatedAccessHint": "Gli amministratori dell’agenzia possono aprire il portale di questo fornitore per creare i servizi e gestire l’agenda. Non vedono i nomi degli altri clienti né la fatturazione, e accettano solo le richieste della tua agenzia.",
+      "delegatedAccessOn": "Portale gestibile dall’agenzia per conto del fornitore",
+      "delegatedAccessOff": "Portale gestito solo dal fornitore",
+      "openPortal": "Apri portale fornitore"
     },
     "exportCalendar": "Mostra gli interventi CasaZen nella tua agenda",
     "exportInstructions": "In Google Calendar, Outlook o Apple Calendar scegli di abbonarti a un calendario tramite URL. Il link privato mostra gli orari di interventi aperti, blocchi manuali e assenze senza nomi né note. «Sincronizza ora» aggiorna solo gli impegni in entrata. Il calendario esterno decide quando aggiornarsi. Prima di confermare una prenotazione ravvicinata, verifica entrambi i calendari.",
@@ -35803,7 +35810,36 @@
     "exportCopied": "Link copiato",
     "exportCopyManually": "Seleziona e copia il link manualmente.",
     "exportConfirm": "Il link attuale smetterà subito di funzionare. Per continuare a ricevere aggiornamenti dovrai abbonarti con un nuovo link.",
-    "exportError": "Impossibile aggiornare il link. Riprova."
+    "exportError": "Impossibile aggiornare il link. Riprova.",
+    "delegation": {
+      "loading": "Apertura del portale del fornitore…",
+      "loadError": "Impossibile aprire il portale del fornitore",
+      "unavailableTitle": "Portale del fornitore non disponibile",
+      "unavailableDescription": "Questo fornitore non è tra i tuoi fornitori di fiducia oppure la gestione per suo conto non è attiva. Puoi attivarla da Fornitori di fiducia, con Modifica.",
+      "back": "Torna ai fornitori di fiducia",
+      "banner": "Stai operando per conto di {{name}}",
+      "bannerHint": "Puoi creare i servizi, gestire l’agenda e accettare le richieste della tua agenzia. I nomi degli altri clienti, i dati personali del fornitore e la fatturazione restano nascosti.",
+      "exit": "Esci dal portale",
+      "navLabel": "Portale di {{name}}",
+      "tabs": {
+        "services": "Servizi",
+        "availability": "Agenda",
+        "requests": "Richieste della tua agenzia"
+      },
+      "requests": {
+        "title": "Richieste della tua agenzia",
+        "description": "Le richieste aperte che la tua agenzia ha inviato a questo fornitore. Le altre richieste del fornitore compaiono in agenda solo come impegni.",
+        "loading": "Caricamento delle richieste…",
+        "loadError": "Impossibile caricare le richieste",
+        "emptyTitle": "Nessuna richiesta aperta",
+        "emptyDescription": "Quando la tua agenzia invia una richiesta a questo fornitore, la trovi qui.",
+        "accept": "Accetta",
+        "acceptAria": "Accetta per conto del fornitore: {{title}}",
+        "accepted": "Richiesta accettata per conto del fornitore",
+        "acceptError": "Impossibile accettare la richiesta",
+        "notAgencyRequest": "Puoi accettare per conto del fornitore solo le richieste della tua agenzia."
+      }
+    }
   },
   "supplierShowcase": {
     "notFound": "Fornitore non trovato",

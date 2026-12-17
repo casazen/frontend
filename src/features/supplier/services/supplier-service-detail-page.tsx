@@ -26,7 +26,7 @@ import { describeServiceError, markServerFields } from './lib/service-errors';
 import { priceInputOf, serviceFormResolver, serviceToForm, toServiceBody, type ServiceFormValues } from './lib/service-form';
 import { formatDuration, formatPrice } from './lib/service-labels';
 import { SERVICE_LIMITS } from './lib/service-limits';
-import { NEW_SERVICE_PATH, SERVICES_PATH, bookingPreviewPath, duplicatePath } from './lib/service-paths';
+import { useSupplierPortal } from '../delegation/supplier-portal-context';
 import { useServiceActions } from './use-service-actions';
 
 const T = 'supplier.services.detail';
@@ -45,6 +45,7 @@ function sectionsWithProblems(errors: FieldErrors<ServiceFormValues>): SectionId
 }
 
 function NotFound() {
+  const { paths } = useSupplierPortal();
   const { t } = useTranslation();
   return (
     <div className="min-w-0 space-y-6" data-testid="supplier-service-not-found">
@@ -54,8 +55,8 @@ function NotFound() {
           icon={Tag}
           title={t(`${T}.notFoundTitle`)}
           description={t(`${T}.notFoundDescription`)}
-          action={{ label: t(`${T}.toList`), href: SERVICES_PATH }}
-          secondaryAction={{ label: t('supplier.services.actions.add'), href: NEW_SERVICE_PATH }}
+          action={{ label: t(`${T}.toList`), href: paths.services }}
+          secondaryAction={{ label: t('supplier.services.actions.add'), href: paths.newService }}
         />
       </div>
     </div>
@@ -68,12 +69,13 @@ function NotFound() {
  * service was read at: if it changed elsewhere the API says so (409) and the page offers to reload, it never overwrites.
  */
 function ServiceEditor({ service }: { service: SupplierService }) {
+  const { paths, delegation } = useSupplierPortal();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const decimal = i18n.language.startsWith('it') ? ',' : '.';
   const update = useUpdateSupplierService();
   const { refetch } = useSupplierService(service.id);
-  const actions = useServiceActions({ onDeleted: () => navigate(SERVICES_PATH) });
+  const actions = useServiceActions({ onDeleted: () => navigate(paths.services) });
   const [conflict, setConflict] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [open, setOpen] = useState<ReadonlySet<SectionId>>(new Set<SectionId>(['service', 'price']));
@@ -194,8 +196,8 @@ function ServiceEditor({ service }: { service: SupplierService }) {
         crumbs="auto"
         primary={{ label: t(`${T}.save`), icon: Check, onClick: () => void submit(), disabled: !isDirty || update.isPending, testId: 'service-save' }}
         secondary={[
-          { label: t('supplier.services.actions.duplicate'), icon: Copy, to: duplicatePath(service.id) },
-          { label: t('supplier.services.actions.preview'), icon: Eye, to: bookingPreviewPath(service.id) },
+          { label: t('supplier.services.actions.duplicate'), icon: Copy, to: paths.duplicate(service.id) },
+          { label: t('supplier.services.actions.preview'), icon: Eye, to: paths.bookingPreview(service.id) },
           { separator: true },
           { label: t('supplier.services.actions.delete'), icon: Trash2, danger: true, onClick: () => actions.askDelete(service), testId: 'service-delete' },
         ]}
@@ -256,9 +258,12 @@ function ServiceEditor({ service }: { service: SupplierService }) {
             <FormSection title={t(`${T}.sections.photos`)} summary={t('supplier.services.photos.counter', { count: service.photoUrls.length, max: SERVICE_LIMITS.maxPhotos })} {...sections.photos}>
               <ServicePhotos service={service} onConflict={() => setConflict(true)} />
             </FormSection>
-            <FormSection title={t(`${T}.sections.zone`)} summary={t(`${T}.sections.zoneHint`)} {...sections.zone}>
-              <ServiceZone />
-            </FormSection>
+            {/* The zone is read from the supplier's own profile, which the agency working on its behalf does not open. */}
+            {delegation ? null : (
+              <FormSection title={t(`${T}.sections.zone`)} summary={t(`${T}.sections.zoneHint`)} {...sections.zone}>
+                <ServiceZone />
+              </FormSection>
+            )}
           </div>
 
           <aside aria-label={t(`${T}.previewTitle`)} className="min-w-0">

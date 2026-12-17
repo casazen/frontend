@@ -1,4 +1,5 @@
-import { MailPlus } from 'lucide-react';
+import { MailPlus, UserCog } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Monogram } from '@/components/shared/monogram';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
@@ -22,20 +23,43 @@ import {
   useInviteSupplier,
   useRemoveSupplier,
   useUpdateSupplierAutoAccept,
+  useUpdateSupplierDelegatedAccess,
 } from '@/queries/trustedSuppliers';
 import { useProperties } from '@/queries/use-properties';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { delegatedPortalBase } from '@/features/supplier/delegation/delegated-portal-paths';
 
-function SupplierSettingsDialog({ supplier }: { supplier: TrustedSupplier }) {
+function SupplierSettingsDialog({ supplier, delegationAvailable }: { supplier: TrustedSupplier; delegationAvailable: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [enabled, setEnabled] = useState(supplier.autoAcceptEnabled);
+  const savedDelegated = supplier.delegatedAccessEnabled === true;
+  const [delegated, setDelegated] = useState(savedDelegated);
   const update = useUpdateSupplierAutoAccept();
+  const updateDelegated = useUpdateSupplierDelegatedAccess();
+  const pending = update.isPending || updateDelegated.isPending;
+  const changed = enabled !== supplier.autoAcceptEnabled || (delegationAvailable && delegated !== savedDelegated);
   const fieldId = `auto-accept-${supplier.id}`;
+  const delegatedId = `delegated-access-${supplier.id}`;
+
+  const save = async () => {
+    try {
+      if (enabled !== supplier.autoAcceptEnabled) await update.mutateAsync({ id: supplier.id, enabled });
+      if (delegationAvailable && delegated !== savedDelegated) await updateDelegated.mutateAsync({ id: supplier.id, enabled: delegated });
+      setOpen(false);
+    } catch {
+      // The mutation already told the user what went wrong; the dialog stays open on the values they chose.
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => {
-      if (update.isPending) return;
-      if (nextOpen) setEnabled(supplier.autoAcceptEnabled);
+      if (pending) return;
+      if (nextOpen) {
+        setEnabled(supplier.autoAcceptEnabled);
+        setDelegated(savedDelegated);
+      }
       setOpen(nextOpen);
     }}>
       <DialogTrigger asChild>
@@ -52,8 +76,8 @@ function SupplierSettingsDialog({ supplier }: { supplier: TrustedSupplier }) {
         </DialogHeader>
         <form className="space-y-4" onSubmit={(event) => {
           event.preventDefault();
-          if (update.isPending || enabled === supplier.autoAcceptEnabled) return;
-          update.mutate({ id: supplier.id, enabled }, { onSuccess: () => setOpen(false) });
+          if (pending || !changed) return;
+          void save();
         }}>
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
@@ -67,15 +91,33 @@ function SupplierSettingsDialog({ supplier }: { supplier: TrustedSupplier }) {
               aria-describedby={`${fieldId}-hint`}
               checked={enabled}
               onCheckedChange={setEnabled}
-              disabled={update.isPending}
+              disabled={pending}
             />
           </div>
+          {delegationAvailable && (
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <Label htmlFor={delegatedId}>{t('supplier.trusted.delegatedAccess')}</Label>
+                <p id={`${delegatedId}-hint`} className="text-sm text-muted-foreground">
+                  {t('supplier.trusted.delegatedAccessHint')}
+                </p>
+              </div>
+              <Switch
+                id={delegatedId}
+                aria-describedby={`${delegatedId}-hint`}
+                checked={delegated}
+                onCheckedChange={setDelegated}
+                disabled={pending}
+                data-testid={`delegated-access-${supplier.id}`}
+              />
+            </div>
+          )}
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={update.isPending}>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={update.isPending || enabled === supplier.autoAcceptEnabled}>
-              {update.isPending ? t('common.saving') : t('common.save')}
+            <Button type="submit" disabled={pending || !changed}>
+              {pending ? t('common.saving') : t('common.save')}
             </Button>
           </div>
         </form>
@@ -90,6 +132,8 @@ export function TrustedSuppliersPage() {
   const inviteSupplier = useInviteSupplier();
   const removeSupplier = useRemoveSupplier();
   const properties = useProperties();
+  const { flags } = useFeatureFlags();
+  const delegationAvailable = isFeatureEnabled(flags, 'supplierDelegatedAccess');
   const propertyList = properties.data ?? [];
   const propertiesById = new Map(propertyList.map((property) => [property.id, property]));
 
@@ -99,6 +143,7 @@ export function TrustedSuppliersPage() {
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [invitePropertyIds, setInvitePropertyIds] = useState<string[]>([]);
+  const [inviteDelegatedAccess, setInviteDelegatedAccess] = useState(false);
 
   const toggleInviteProperty = (id: string, checked: boolean) =>
     setInvitePropertyIds((current) => (checked ? [...current, id] : current.filter((value) => value !== id)));
@@ -108,12 +153,18 @@ export function TrustedSuppliersPage() {
     if (!email || !properties.isSuccess || inviteSupplier.isPending) return;
 
     inviteSupplier.mutate(
-      { email, propertyIds: invitePropertyIds, ...readSupplierInviteIdentity(form) },
+      {
+        email,
+        propertyIds: invitePropertyIds,
+        ...readSupplierInviteIdentity(form),
+        ...(delegationAvailable && inviteDelegatedAccess ? { delegatedAccess: true } : {}),
+      },
       {
         onSuccess: () => {
           setInviteDialogOpen(false);
           setInviteEmail('');
           setInvitePropertyIds([]);
+          setInviteDelegatedAccess(false);
         },
       }
     );
@@ -199,6 +250,21 @@ export function TrustedSuppliersPage() {
                     ))}
                   </fieldset>
                 )}
+                {delegationAvailable && (
+                  <div className="flex min-h-11 items-start gap-2 rounded-xl border border-border p-3">
+                    <Checkbox
+                      id="invite-delegated-access"
+                      aria-describedby="invite-delegated-access-hint"
+                      checked={inviteDelegatedAccess}
+                      onCheckedChange={(checked) => setInviteDelegatedAccess(checked === true)}
+                      data-testid="invite-delegated-access"
+                    />
+                    <div className="space-y-1">
+                      <Label htmlFor="invite-delegated-access">{t('supplier.trusted.delegatedAccess')}</Label>
+                      <p id="invite-delegated-access-hint" className="text-xs text-muted-foreground">{t('supplier.trusted.delegatedAccessHint')}</p>
+                    </div>
+                  </div>
+                )}
                 <div className="flex justify-end space-x-2">
                   <Button type="button" variant="outline" onClick={() => setInviteDialogOpen(false)}>
                     {t('common.cancel')}
@@ -244,7 +310,15 @@ export function TrustedSuppliersPage() {
                     </CardDescription>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <SupplierSettingsDialog supplier={supplier} />
+                    {delegationAvailable && supplier.delegatedAccessEnabled && (
+                      <Button asChild size="sm" data-testid={`open-supplier-portal-${supplier.id}`}>
+                        <Link to={`${delegatedPortalBase(supplier.id)}/services`}>
+                          <UserCog aria-hidden="true" className="size-4" />
+                          {t('supplier.trusted.openPortal')}
+                        </Link>
+                      </Button>
+                    )}
+                    <SupplierSettingsDialog supplier={supplier} delegationAvailable={delegationAvailable} />
                     <Button
                       variant="danger-outline"
                       size="sm"
@@ -264,6 +338,11 @@ export function TrustedSuppliersPage() {
                 <p className="text-sm text-muted-foreground">
                   {t(supplier.autoAcceptEnabled ? 'supplier.trusted.autoAcceptOn' : 'supplier.trusted.autoAcceptOff')}
                 </p>
+                {delegationAvailable && (
+                  <p className="text-sm text-muted-foreground" data-testid={`delegated-access-status-${supplier.id}`}>
+                    {t(supplier.delegatedAccessEnabled ? 'supplier.trusted.delegatedAccessOn' : 'supplier.trusted.delegatedAccessOff')}
+                  </p>
+                )}
                 {supplier.assignedPropertyIds.length > 0 && (
                   <div className="space-y-2">
                     <Label>{t('supplier.trusted.assignedProperties')}</Label>
