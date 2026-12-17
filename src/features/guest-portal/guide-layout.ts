@@ -21,11 +21,30 @@ export function videoEmbed(src: string) {
   if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
 }
 
+const sharePages = ['sharepoint.com', 'onedrive.live.com', '1drv.ms', 'drive.google.com', 'dropbox.com', 'icloud.com'];
+
+export function sharePage(src: string) {
+  const host = new URL(src).hostname;
+  return sharePages.some(domain => host === domain || host.endsWith('.' + domain));
+}
+
 export function mediaKind(src: string): 'image' | 'video' | undefined {
+  if (videoEmbed(src)) return 'video';
+  // Cloud storage share links open a viewer page that may require sign-in, even when the path ends with the file name.
+  if (sharePage(src)) return;
   const url = new URL(src);
   const name = url.pathname + '.' + (url.searchParams.get('format') ?? url.searchParams.get('fm') ?? '');
   if (/\.(?:jpg|jpeg|png|webp|gif|avif|bmp)(?:\.|$)/i.test(name)) return 'image';
-  if (/\.(?:mp4|webm|mov|m4v|ogv)(?:\.|$)/i.test(name) || videoEmbed(src)) return 'video';
+  if (/\.(?:mp4|webm|mov|m4v|ogv)(?:\.|$)/i.test(name)) return 'video';
+}
+
+export function standaloneVideo(runs: (GuideRun & { text?: string })[]) {
+  if (runs.some(run => run.file || run.src)) return;
+  const text = runs.map(run => run.text ?? '').join('').trim();
+  const links = new Set(runs.filter(run => run.text?.trim()).map(run => run.href ?? ''));
+  const [href] = links;
+  const url = webUrl(links.size === 1 && href ? href : text);
+  return url && mediaKind(url) === 'video' ? url : undefined;
 }
 
 export function sectionLayout(text: string, stored: GuideBlock[] | undefined, media: GuideMedia[]) {
