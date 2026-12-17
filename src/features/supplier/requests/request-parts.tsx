@@ -12,7 +12,9 @@ import { InterventionPhotos } from '@/features/service-requests/interventions/in
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { grossCents } from '@/lib/supplier-pricing';
-import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
+import { Link } from 'react-router-dom';
+import { agendaHref } from '../lib/agenda-range';
+import { formatRomeDateTime, formatStayDate, isStayDate, romeDateOf, todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { formatWorkDuration } from '@/lib/work-duration';
 import type {
@@ -280,6 +282,7 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
   const { t, i18n } = useTranslation();
   const phase = phaseOf(request);
   const when = requestWhen(request, i18n.language, true);
+  const day = request.scheduledFor || romeDateOf(request.scheduledStart);
   const over = phase === 'rejected' || phase === 'cancelled';
   const quote = phase === 'quotePending' ? (request.quote ?? null) : null;
   const supplierPrice = quote ? quote.totalCents : (request.price?.amountCents ?? null);
@@ -293,7 +296,11 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
       <Fact
         testId="supplier-request-when"
         label={t('supplier.requests.facts.when')}
-        value={when.day ?? t('supplier.requests.facts.whenTbd')}
+        value={day && isStayDate(day) && when.day && !over ? (
+          <Link className="inline-flex min-h-11 items-center gap-2 text-primary-text underline underline-offset-4" to={agendaHref('day', day, todayInRome())}>
+            {when.day} · {t('nav.supplierAvailability')}
+          </Link>
+        ) : (when.day ?? t('supplier.requests.facts.whenTbd'))}
         note={
           [
             when.time,

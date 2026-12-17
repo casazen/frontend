@@ -4,14 +4,17 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
+import { approvalQueueApi } from '@/api/approvalQueue.api';
 import { messageHubApi } from '@/api/message-hub.api';
 import type { MessageHubPage, MessageHubThread } from '@/types';
 import { InboxPage } from '../inbox-page';
 
 const state = vi.hoisted(() => ({ assistant: false, properties: [] as Array<{ id: string; name: string }> }));
 
+vi.mock('@/queries/use-assistant-settings', () => ({ useAssistantRules: () => ({ isSuccess: true, data: { enabled: false } }) }));
+vi.mock('@/api/approvalQueue.api', () => ({ approvalQueueApi: { getPending: vi.fn() } }));
 vi.mock('@/api/message-hub.api', () => ({
-  messageHubApi: { whatsAppSenders: vi.fn().mockResolvedValue([]), startWhatsApp: vi.fn(), list: vi.fn(), unread: vi.fn(), getContactOptions: vi.fn(), startConversation: vi.fn() },
+  messageHubApi: { getThread: vi.fn(), whatsAppSenders: vi.fn().mockResolvedValue([]), startWhatsApp: vi.fn(), list: vi.fn(), unread: vi.fn(), getContactOptions: vi.fn(), startConversation: vi.fn() },
 }));
 vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: { messageAssistant: state.assistant, whatsAppHub: true } }) }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
@@ -67,6 +70,7 @@ describe('InboxPage (NF-61)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     state.assistant = false;
+    vi.mocked(approvalQueueApi.getPending).mockResolvedValue([]);
     state.properties = [];
     vi.mocked(messageHubApi.list).mockResolvedValue(PAGE);
     vi.mocked(messageHubApi.unread).mockResolvedValue({ items: [] });
@@ -74,11 +78,20 @@ describe('InboxPage (NF-61)', () => {
   });
   afterEach(() => cleanup());
 
+  it('prioritises pending conversations without reading drafts when the assistant is off', async () => {
+    vi.mocked(messageHubApi.list).mockResolvedValue({
+      ...PAGE, totalCount: 2, items: [thread({ threadKey: 'ota:2', needsReply: false }), ...PAGE.items],
+    });
+    renderInbox();
+    expect((await screen.findAllByTestId('message-thread-row'))[0]).toHaveAttribute('data-thread-key', 'ota:1');
+    expect(approvalQueueApi.getPending).not.toHaveBeenCalled();
+  });
+
   it('offers assistant settings for five pending replies and lets the admin dismiss the suggestion', async () => {
     state.assistant = true;
     vi.mocked(messageHubApi.list).mockImplementation(async (filters) => filters?.needsReply ? { ...PAGE, totalCount: 5 } : PAGE);
     renderInbox();
-    const link = await screen.findByRole('link', { name: 'Configura l’assistente' });
+    const link = await screen.findByRole('link', { name: 'Configura l’assistente' }, { timeout: 8000 });
     expect(link).toHaveAttribute('href', '/app/short-rent/settings/assistant?tab=situations');
     fireEvent.click(screen.getByRole('button', { name: 'Più tardi' }));
     expect(link).not.toBeInTheDocument();

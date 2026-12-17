@@ -21,6 +21,7 @@ const SELECT_CLASS =
 
 interface StepDetailsProps {
   values: DetailsValues;
+  request?: boolean;
   onChange: (values: DetailsValues) => void;
   offersVersion: string | null | undefined;
   /** The site has a soft opt-in notice (art. 130 c. 4, its version): only then the notice is shown under the e-mail field. */
@@ -38,7 +39,7 @@ interface StepDetailsProps {
  * phone number). Errors say how to fix and take the focus to the first wrong field. The documents of the travellers are asked later,
  * with the online check-in.
  */
-export function StepDetails({ values, onChange, offersVersion, softOptInNoticeVersion, siteName, onBack, onNext }: StepDetailsProps) {
+export function StepDetails({ values, request, onChange, offersVersion, softOptInNoticeVersion, siteName, onBack, onNext }: StepDetailsProps) {
   const { t, i18n } = useTranslation();
   const { property } = useBooking();
   const {
@@ -244,7 +245,7 @@ export function StepDetails({ values, onChange, offersVersion, softOptInNoticeVe
 
       <div className="co-submit">
         <button type="submit" className="public-site-cta co-cta border-0" data-testid="checkout-next">
-          <span>{t('publicCheckout.details.next')}</span>
+          <span>{t(request ? 'publicCheckout.details.nextRequest' : 'publicCheckout.details.next')}</span>
           <ArrowRight aria-hidden />
         </button>
         <p className="co-submit__after">

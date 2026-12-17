@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
@@ -159,6 +159,45 @@ describe('SearchPage (SEARCH-GLOBAL): the public search across all the booking s
       expect.objectContaining({ where: 'Como', checkIn: '2030-07-01', checkOut: '2030-07-05', adults: 2, children: 1 }),
     );
     expect(link).toHaveAttribute('href', '/book/villa-mare/property/casa-del-faro?checkin=2030-07-01&checkout=2030-07-05&guests=3&children=1');
+  });
+
+  it('offers services and tags on demand without leaving filtered results or changing the totals', async () => {
+    const price = { currency: 'EUR', perNightCents: 12000, totalCents: 28000, includesTouristTax: 'notIncluded' } as const;
+    vi.mocked(publicSiteSearchApi.getPlatformStays).mockResolvedValue(result([
+      card({ price, amenities: ['WiFi'], tags: ['pet'] }),
+      card({ id: 'p-2', price, name: 'Baita Verde', tags: ['terrazza'] }),
+      card({ id: 'p-3', price, name: 'Casa Bianca' }),
+    ], { nights: 2 }));
+    renderSearch('/search?where=Camogli&checkin=2030-07-01&checkout=2030-07-03&guests=2');
+
+    const toggle = await screen.findByRole('button', { name: 'Servizi Casa del Faro' });
+    const details = document.getElementById(toggle.getAttribute('aria-controls')!);
+    expect(details).not.toBeVisible();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(details).toBeVisible();
+    expect(details).toHaveTextContent('Wi-Fi · Pet friendly');
+    expect(screen.getAllByTestId('house-card-price')).toHaveLength(3);
+    expect(screen.getByRole('link', { name: 'Casa del Faro' })).toHaveAttribute('href', expect.stringContaining('checkin=2030-07-01'));
+    fireEvent.click(toggle);
+    expect(details).not.toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Dettagli Baita Verde' }));
+    expect(screen.getByText('Con terrazza')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^(Servizi|Dettagli) Casa Bianca/ })).not.toBeInTheDocument();
+  });
+
+  it('summarizes uniform prices once and opens the map only on request', async () => {
+    const priced = card({ price: { currency: 'EUR', perNightCents: 12000, totalCents: 28000, includesTouristTax: 'notIncluded' } });
+    vi.mocked(publicSiteSearchApi.getPlatformStays).mockResolvedValue(result([priced], { nights: 2 }));
+    renderSearch('/search?where=Camogli&checkin=2030-07-01&checkout=2030-07-03&guests=2');
+
+    expect(await screen.findByText('Totali per 2 notti, imposta di soggiorno esclusa.')).toBeVisible();
+    expect(screen.getByTestId('house-card-price')).toHaveTextContent('280');
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('search-view-toggle'));
+    expect(await screen.findByRole('complementary')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('search-view-toggle'));
+    await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument());
   });
 
   it('SearchPage_TheOldCityParameter_StillOpensTheSameSearch', async () => {

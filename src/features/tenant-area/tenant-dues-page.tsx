@@ -1,3 +1,4 @@
+import { awaitingPaymentCheck, dueOrder } from './lib/due-order';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -54,7 +55,7 @@ export function TenantDuesPage() {
   const page = useTenantContractPage();
   if (page.status !== 'ready') return <TenantGate status={page.status} error={page.error} refetch={page.refetch} />;
   const area = page.area;
-  const dues = area.dues.map(withoutUnacceptedExtraordinary);
+  const dues = area.dues.map(withoutUnacceptedExtraordinary).sort(dueOrder);
   const selected = dueId ? dues.find((due) => due.id === dueId) : undefined;
   const open = dues.filter(openDue);
   const next = open[0];
@@ -62,6 +63,14 @@ export function TenantDuesPage() {
   return (
     <div className="space-y-4" data-testid="tenant-dues">
       <PageHeader title={t('tenantArea.dues.title')} />
+      {selected && (
+        <>
+          <Link className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text hover:underline" to={tenantDuesPath(area.contract.id)}>
+            ← {t('tenantArea.dues.backToList')}
+          </Link>
+          <TenantDueDetail key={selected.id} leaseId={area.contract.id} due={selected} />
+        </>
+      )}
       {(area.condominiumReports ?? []).map(report => <section key={report.id} className="space-y-2 rounded-md border p-4" data-testid="tenant-condominium-report">
         <h2 className="font-semibold">{t('condoBook.tenantReport', { year: report.periodLabel })}</h2>
         <p>{t('condoBook.tenantReportAmounts', { final: formatCurrency(report.recoverable, 'EUR'), advances: formatCurrency(report.advances, 'EUR'), prior: formatCurrency(report.prior, 'EUR'), balance: formatCurrency(report.balance, 'EUR') })}</p>
@@ -78,14 +87,13 @@ export function TenantDuesPage() {
         </p>
       ) : null}
       {!selected && next ? <NextDue leaseId={area.contract.id} due={next} /> : null}
-      {selected ? <TenantDueDetail key={selected.id} leaseId={area.contract.id} due={selected} /> : null}
       {dues.length === 0 ? (
         <div data-testid="tenant-dues-empty">
           <EmptyState icon={Receipt} title={t('tenantArea.dues.emptyTitle')} description={t('tenantArea.dues.emptyDescription')} />
         </div>
       ) : (
         <ul className="min-w-0 space-y-2" aria-label={t('tenantArea.dues.listLabel')}>
-          {dues.map((due) => (
+          {dues.filter((due) => due.id !== selected?.id).map((due) => (
             <TenantDueRow key={due.id} leaseId={area.contract.id} due={due} current={selected?.id === due.id} />
           ))}
         </ul>
@@ -98,7 +106,7 @@ export function TenantDuesPage() {
 function PaymentReport({ dues, open }: { dues: TenantDue[]; open: TenantDue[] }) {
   const { t } = useTranslation();
   const currency = dues[0]?.currency ?? 'EUR';
-  const paid = dues.filter((due) => due.status === 'Paid');
+  const paid = dues.filter((due) => due.status !== 'Cancelled' && rentBreakdown(due).paid > 0);
   const openSum = open.reduce((total, due) => total + rentBreakdown(due).residual, 0);
   const paidSum = paid.reduce((total, due) => total + rentBreakdown(due).paid, 0);
 
@@ -189,7 +197,7 @@ function NextDue({ leaseId, due }: { leaseId: string; due: TenantDue }) {
           {formatDate(due.dueDate)} · {formatCurrency(parts.residual, due.currency)}
         </p>
         <Button asChild className={PAY_BUTTON}>
-          <Link to={tenantDuesPath(leaseId, due.id)}>{t('tenantArea.dues.pay')}</Link>
+          <Link to={tenantDuesPath(leaseId, due.id)}>{t(awaitingPaymentCheck(due) ? 'tenantArea.contract.openDue' : 'tenantArea.dues.pay')}</Link>
         </Button>
       </CardContent>
     </Card>

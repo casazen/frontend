@@ -419,7 +419,7 @@ function BillingWizard({ setup, agency }: BillingWizardProps) {
         finishFailedMessage={t('billingWizard.saveFailed')}
         onFinish={() => undefined}
         onExit={() => navigate(home.to)}
-        renderDone={() => <BillingWizardDone home={home} />}
+        renderDone={({ values }) => <BillingWizardDone home={home} editableSteps={readOnly ? [] : stepIdsFor(values.countryCode, agency, accountantOn, italian)} />}
         aboveFooter={<ApplyBillingProblems problems={problems} onSettled={settle} />}
         belowFooter={<BillingWizardExit onSaveAndExit={saveAndExit} disabled={saving} />}
         testIds={{

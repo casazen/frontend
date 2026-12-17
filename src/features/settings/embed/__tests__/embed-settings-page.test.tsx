@@ -117,6 +117,10 @@ const renderPage = (client = newClient()) => render(page(client));
 
 const withDomain = (config: OrgDomainConfig) => vi.mocked(DomainApi.getDomain).mockResolvedValue(config);
 const loaded = () => screen.findByTestId('embed-content');
+async function openWidget() {
+  await loaded();
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('embed.settings.html') }));
+}
 const snippetText = () => screen.getByTestId('embed-snippet').textContent ?? '';
 const pickWidget = (widget: string) => fireEvent.click(screen.getByTestId(`embed-widget-${widget}`));
 const typeTarget = (value: string) => fireEvent.change(screen.getByTestId('embed-search-target'), { target: { value } });
@@ -235,7 +239,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('page_VerifiedDomain_CodeUsesItsOriginAndNoOrg', async () => {
       withDomain(OWN);
       renderPage();
-      await loaded();
+      await openWidget();
 
       const code = snippetText();
       expect(code).toContain('<script src="https://prenota.tuavilla.test/embed/v1/embed.js" async></script>');
@@ -247,7 +251,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
 
     it('page_NoDomain_CodeUsesTheOriginOfCasazenAndTheSlug_AndTheDomainStepIsExplainedInOneSentence', async () => {
       renderPage();
-      await loaded();
+      await openWidget();
 
       expect(attributesOf(snippetText())).toEqual({ widget: 'booking', base: 'https://sito.test', org: 'villa-mare', lang: 'auto' });
       const sentence = screen.getByTestId('embed-status-no-domain');
@@ -258,7 +262,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('page_Status_ShowsDomainSurfacesOwnerSignInAndLinks_AndLinksToTheDomainTabWithoutAForm', async () => {
       withDomain(OWN);
       renderPage();
-      await loaded();
+      await openWidget();
 
       expect(screen.getByTestId('embed-status-domain')).toHaveTextContent(`prenota.tuavilla.test${i18n.t('domain.state.verified')}`);
       expect(screen.getByTestId('embed-status-guest-area')).toHaveTextContent(i18n.t('embed.settings.status.surfaceOwn'));
@@ -277,7 +281,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     ] as const)('page_Status_%s', async (_label, surfaces, state) => {
       withDomain({ ...OWN, surfaces: { ...SURFACES, ...surfaces } });
       renderPage();
-      await loaded();
+      await openWidget();
 
       expect(screen.getByTestId('embed-status-owner-login')).toHaveTextContent(i18n.t(`domain.surfaces.ownerLogin.state.${state}`));
       expect(screen.getByTestId('embed-status-owner-portal')).toHaveTextContent(i18n.t(state === 'ready' ? 'embed.settings.status.surfaceOwn' : 'embed.settings.status.surfaceCasazen'));
@@ -286,7 +290,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('page_Status_WithoutSurfacesFromTheBackend_ShowsTheDomainOnly', async () => {
       withDomain({ ...OWN, surfaces: null });
       renderPage();
-      await loaded();
+      await openWidget();
 
       expect(screen.getByTestId('embed-status-domain')).toBeInTheDocument();
       expect(screen.queryByTestId('embed-status-guest-area')).not.toBeInTheDocument();
@@ -294,9 +298,13 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     });
 
     it('page_DomainWaitingForDns_SaysSoAndTheCodeStaysOnTheAddressOfCasazen', async () => {
-      withDomain({ ...PLATFORM, publicHostMode: 'CustomDomain', customDomain: 'www.tuavilla.test', domainVerificationStatus: 'Pending', status: { detail: 'ownership_txt_missing', activationAvailable: true, autoCheckActive: true } });
+      withDomain({
+        ...PLATFORM, publicHostMode: 'CustomDomain', customDomain: 'www.tuavilla.test', domainVerificationStatus: 'Pending',
+        publicUrls: { ...PLATFORM.publicUrls, customDomainUrl: 'https://www.tuavilla.test' },
+        status: { detail: 'ownership_txt_missing', activationAvailable: true, autoCheckActive: true },
+      });
       renderPage();
-      await loaded();
+      await openWidget();
 
       expect(screen.getByTestId('embed-status-domain')).toHaveTextContent(`www.tuavilla.test${i18n.t('domain.state.waitingDns')}`);
       expect(screen.getByTestId('embed-status-no-domain')).toBeInTheDocument();
@@ -322,7 +330,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
 
       fireEvent.click(within(alert).getByRole('button', { name: i18n.t('embed.settings.retry') }));
 
-      await loaded();
+      await openWidget();
       expect(screen.queryByTestId('embed-load-error')).not.toBeInTheDocument();
       expect(attributesOf(snippetText())).toMatchObject({ base: 'https://prenota.tuavilla.test' });
     });
@@ -332,7 +340,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('picker_Booking_IsTheStartAndGuestAccessTakesNothingMore', async () => {
       withDomain(OWN);
       renderPage();
-      await loaded();
+      await openWidget();
 
       expect(screen.getByTestId('embed-widget-booking')).toHaveAttribute('aria-pressed', 'true');
       expect(attributesOf(snippetText()).widget).toBe('booking');
@@ -345,7 +353,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('picker_Property_OffersThePublishedHomesAndWritesTheSlugOfTheChosenOne', async () => {
       withDomain(OWN);
       renderPage();
-      await loaded();
+      await openWidget();
 
       pickWidget('property');
 
@@ -361,7 +369,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('picker_PropertyWithNoPublishedHome_SaysSoAndGivesNoCode', async () => {
       vi.mocked(useProperties).mockReturnValue({ data: [HOMES[2]], isLoading: false, isError: false, refetch: vi.fn() } as unknown as ReturnType<typeof useProperties>);
       renderPage();
-      await loaded();
+      await openWidget();
 
       pickWidget('property');
 
@@ -375,7 +383,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       const hidden = { ...HOMES[0], id: 'p4', name: 'Casa nascosta', slug: 'casa-nascosta', publishedOnSite: false };
       vi.mocked(useProperties).mockReturnValue({ data: [hidden, { ...HOMES[0], publishedOnSite: true }], isLoading: false, isError: false, refetch: vi.fn() } as unknown as ReturnType<typeof useProperties>);
       renderPage();
-      await loaded();
+      await openWidget();
 
       pickWidget('property');
 
@@ -386,7 +394,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('picker_PropertyEveryHomeHiddenByTheHost_SaysSoAndGivesNoCode', async () => {
       vi.mocked(useProperties).mockReturnValue({ data: [{ ...HOMES[0], publishedOnSite: false }], isLoading: false, isError: false, refetch: vi.fn() } as unknown as ReturnType<typeof useProperties>);
       renderPage();
-      await loaded();
+      await openWidget();
 
       pickWidget('property');
 
@@ -398,7 +406,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('picker_PropertyHomesOnTheirWay_SaysSoWhereTheCodeWillBe_NotThatThereAreNone', async () => {
       vi.mocked(useProperties).mockReturnValue({ data: undefined, isLoading: true, isError: false, refetch: vi.fn() } as unknown as ReturnType<typeof useProperties>);
       renderPage();
-      await loaded();
+      await openWidget();
 
       pickWidget('property');
 
@@ -411,7 +419,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       const refetch = vi.fn();
       vi.mocked(useProperties).mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch } as unknown as ReturnType<typeof useProperties>);
       renderPage();
-      await loaded();
+      await openWidget();
 
       pickWidget('property');
       fireEvent.click(within(screen.getByTestId('embed-property-error')).getByRole('button', { name: i18n.t('embed.settings.retry') }));
@@ -424,7 +432,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       const refetch = vi.fn();
       vi.mocked(useProperties).mockReturnValue({ data: HOMES, isLoading: false, isError: true, refetch } as unknown as ReturnType<typeof useProperties>);
       renderPage();
-      await loaded();
+      await openWidget();
 
       pickWidget('property');
       await act(async () => undefined);
@@ -443,7 +451,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('picker_Search_AsksTheAddressOfThePageAndWritesItWithThePlaces', async () => {
       withDomain(OWN);
       renderPage();
-      await loaded();
+      await openWidget();
 
       pickWidget('search');
 
@@ -466,7 +474,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       'picker_SearchTarget_%s_IsRefusedAndBlocksTheCopy',
       async (target) => {
         renderPage();
-        await loaded();
+        await openWidget();
         pickWidget('search');
 
         typeTarget(target);
@@ -484,7 +492,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       const refetch = vi.fn();
       vi.mocked(useOrgDestinations).mockReturnValue({ data: undefined, isPending: false, isError: true, refetch } as unknown as ReturnType<typeof useOrgDestinations>);
       renderPage();
-      await loaded();
+      await openWidget();
       pickWidget('search');
 
       typeTarget('https://www.tuavilla.test/prenota');
@@ -497,7 +505,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
 
     it('picker_WhatWasWrittenForSearch_IsKeptWhileLookingAtAnotherWidget', async () => {
       renderPage();
-      await loaded();
+      await openWidget();
       pickWidget('search');
       typeTarget('https://www.tuavilla.test/prenota');
 
@@ -509,7 +517,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
 
     it('copy_CopiesExactlyTheTextShownAndConfirms', async () => {
       renderPage();
-      await loaded();
+      await openWidget();
 
       fireEvent.click(screen.getByTestId('embed-snippet-copy'));
 
@@ -524,7 +532,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('copy_TheClipboardRefuses_SaysSoAndDoesNotConfirm', async () => {
       writeText.mockRejectedValue(new Error('denied'));
       renderPage();
-      await loaded();
+      await openWidget();
 
       fireEvent.click(screen.getByTestId('embed-snippet-copy'));
 
@@ -537,7 +545,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('preview_MountsThroughTheLoaderFromTheBaseOfTheCodeWithItsOptions_AndRemountsWhenTheChoiceChanges', async () => {
       withDomain(OWN);
       renderPage();
-      await loaded();
+      await openWidget();
 
       await waitFor(() => expect(mount).toHaveBeenCalledTimes(1));
       const first = lastMount();
@@ -559,7 +567,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       withDomain(OWN);
       const client = newClient();
       const { rerender } = renderPage(client);
-      await loaded();
+      await openWidget();
       await waitFor(() => expect(mount).toHaveBeenCalledTimes(1));
 
       rerender(page(client));
@@ -570,7 +578,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('preview_Search_IsMountedAsAPreviewSoTheConsoleIsNotTakenAway', async () => {
       withDomain(OWN);
       renderPage();
-      await loaded();
+      await openWidget();
       pickWidget('search');
       typeTarget('https://www.tuavilla.test/prenota');
 
@@ -589,7 +597,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       ['search', { target: 'https://www.tuavilla.test/prenota' }],
     ])('preview_Widget_%s_IsWhatThePastedSnippetGivesTheLoader', async (widget, extra) => {
       renderPage();
-      await loaded();
+      await openWidget();
       pickWidget(widget);
       if ('target' in extra) typeTarget(extra.target);
       await waitFor(() => expect(lastMount().options).toMatchObject({ widget }));
@@ -604,7 +612,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       delete (window as EmbedWindow).CasaZenEmbed;
       withDomain(OWN);
       renderPage();
-      await loaded();
+      await openWidget();
 
       const scripts = () => document.head.querySelectorAll<HTMLScriptElement>('script[data-casazen-preview-loader]');
       await waitFor(() => expect(scripts()).toHaveLength(1));
@@ -627,7 +635,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       delete (window as EmbedWindow).CasaZenEmbed;
       withDomain(OWN);
       renderPage();
-      await loaded();
+      await openWidget();
       const scripts = () => document.head.querySelectorAll<HTMLScriptElement>('script[data-casazen-preview-loader]');
       await waitFor(() => expect(scripts()).toHaveLength(1));
 
@@ -653,18 +661,30 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     const MAIN = 'https://github.com/casazen/frontend/releases/download/wp-plugin-main/casazen.zip';
     const DEVELOP = 'https://github.com/casazen/frontend/releases/download/wp-plugin-develop/casazen.zip';
 
+    it('starts on WordPress without loading the preview and keeps the HTML choice across switches', async () => {
+      renderPage();
+      await loaded();
+      const wordpress = screen.getByRole('button', { name: 'WordPress' });
+      expect(wordpress).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByTestId('embed-plugin-download')).toBeVisible();
+      expect(mount).not.toHaveBeenCalled();
+      await openWidget();
+      pickWidget('guest-access');
+      expect(attributesOf(snippetText()).widget).toBe('guest-access');
+      fireEvent.click(wordpress);
+      expect(screen.getByTestId('embed-snippet')).not.toBeVisible();
+      await openWidget();
+      expect(attributesOf(snippetText()).widget).toBe('guest-access');
+    });
+
     it('plugin_ShowsTheFourSteps_DownloadConnectDomainAndPages', async () => {
       withDomain(OWN);
       renderPage();
       await loaded();
 
       const steps = within(screen.getByTestId('embed-plugin-steps')).getAllByRole('listitem');
-      expect(steps.map((step) => step.textContent)).toEqual([
-        i18n.t('embed.settings.plugin.step1'),
-        i18n.t('embed.settings.plugin.step2'),
-        i18n.t('embed.settings.plugin.step3'),
-        i18n.t('embed.settings.plugin.step4'),
-      ]);
+      expect(steps).toHaveLength(4);
+      steps.forEach((step, index) => expect(step).toHaveTextContent(i18n.t(`embed.settings.plugin.step${index + 1}`)));
       expect(steps[0]).toHaveTextContent('Scarica il plugin');
       expect(steps[1]).toHaveTextContent('«Connetti a CasaZen»');
       expect(steps[2]).toHaveTextContent('dominio');
@@ -764,7 +784,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
 
       expect(await screen.findByTestId('embed-site')).toHaveTextContent('https://www.tuavilla.test');
       expect(SiteConnectionsApi.list).toHaveBeenCalledWith('org-1');
-      const order = Array.from(screen.getByTestId('embed-content').children).map((child) => child.getAttribute('data-testid'));
+      const order = Array.from(screen.getByTestId('embed-content').querySelectorAll('[data-testid="embed-plugin"], [data-testid="embed-sites"], [data-testid="embed-gtm"]')).map((child) => child.getAttribute('data-testid'));
       expect(order.indexOf('embed-plugin')).toBeGreaterThan(-1);
       expect(order.indexOf('embed-sites')).toBe(order.indexOf('embed-plugin') + 1);
       expect(order.indexOf('embed-gtm')).toBe(order.indexOf('embed-sites') + 1);

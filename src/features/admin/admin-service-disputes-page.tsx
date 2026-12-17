@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CheckCircle2, Hourglass, Scale, Undo2, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, Hourglass, Scale, Undo2, type LucideIcon } from 'lucide-react';
 import type { AdminServiceDispute, AdminServiceDisputeDetail, AdminServiceDisputeOutcome, AdminServiceDisputeStatus } from '@/api/admin-service-disputes.api';
+import { SupplierAuditHistory } from './components/supplier-audit-dialog';
 import { PageHeader } from '@/components/layout/page-header';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusPill } from '@/components/shared/status/status-pill';
@@ -20,6 +21,12 @@ import { useAdminServiceDispute, useAdminServiceDisputes, useResolveAdminService
 const PAGE_SIZE = 20;
 const NOTE_MAX = 1000;
 const OUTCOMES: readonly AdminServiceDisputeOutcome[] = ['for_customer', 'for_supplier'];
+
+// The API paginates. Keep resolved history in server order and prioritise
+// actionable items only within the currently displayed open page.
+function decisionRank(dispute: AdminServiceDispute) {
+  return dispute.status === 'AwaitingDecision' ? dispute.overdue ? 0 : 1 : 2;
+}
 
 type Filter = 'open' | 'all';
 
@@ -42,6 +49,8 @@ export function AdminServiceDisputesPage() {
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string | null>(null);
   const list = useAdminServiceDisputes({ openOnly: filter === 'open', page, pageSize: PAGE_SIZE });
+  const items = list.data?.items ?? [];
+  const visible = filter === 'open' ? [...items].sort((a, b) => decisionRank(a) - decisionRank(b)) : items;
   const pages = list.data ? Math.max(1, Math.ceil(list.data.totalCount / PAGE_SIZE)) : 1;
   const money = (cents: number) => formatMoney(cents, i18n.language);
 
@@ -82,8 +91,8 @@ export function AdminServiceDisputesPage() {
           ) : (
             <div className="space-y-4">
               <div className="overflow-x-auto">
-                <table className="w-full text-sm" data-testid="service-disputes-table">
-                  <thead>
+                <table className="w-full text-sm max-lg:block" data-testid="service-disputes-table">
+                  <thead className="max-lg:sr-only">
                     <tr className="border-b text-left text-muted-foreground">
                       <th className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.openedAt')}</th>
                       <th className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.supplier')}</th>
@@ -95,23 +104,29 @@ export function AdminServiceDisputesPage() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {list.data.items.map((dispute) => (
-                      <tr key={dispute.id} className="border-b last:border-0" data-testid="service-disputes-row" data-status={dispute.status}>
-                        <td className="py-3 pr-4 tabular-nums">{formatRomeDateTime(dispute.openedAt, i18n.language)}</td>
-                        <td className="py-3 pr-4 font-medium">
+                  <tbody className="max-lg:block">
+                    {visible.map((dispute) => (
+                      <tr key={dispute.id} className="border-b last:border-0 max-lg:grid max-lg:grid-cols-2 max-lg:items-center max-lg:py-3" data-testid="service-disputes-row" data-status={dispute.status}>
+                        <td className="py-3 pr-4 tabular-nums max-lg:col-span-2 max-lg:py-1 max-lg:text-xs">{formatRomeDateTime(dispute.openedAt, i18n.language)}</td>
+                        <td className="py-3 pr-4 font-medium max-lg:col-span-2 max-lg:row-start-1 max-lg:py-1">
                           <span className="flex items-center gap-2">
                             <Monogram name={dispute.supplierName} className="size-8 rounded-lg text-xs" />
                             <span className="min-w-0 break-words">{dispute.supplierName}</span>
                           </span>
                         </td>
-                        <td className="py-3 pr-4">
+                        <td className="py-3 pr-4 max-lg:col-span-2 max-lg:py-1">
                           <DisputeReason dispute={dispute} />
                         </td>
-                        <td className="py-3 pr-4">
+                        <td className="py-3 pr-4 max-lg:col-span-2 max-lg:py-1">
                           <DisputeStatus dispute={dispute} />
+                          {dispute.status === 'AwaitingDecision' && dispute.decisionDueAt && (
+                            <span className="block text-xs text-muted-foreground">{t('admin.staff.deadline')} · {formatRomeDateTime(dispute.decisionDueAt, i18n.language)}</span>
+                          )}
                         </td>
-                        <td className="py-3 pr-4 text-right tabular-nums">{money(dispute.refundableCents)}</td>
+                        <td className="py-3 pr-4 text-right tabular-nums max-lg:text-left">
+                          <span className="block text-xs text-muted-foreground lg:hidden">{t('admin.serviceDisputes.table.refundable')}</span>
+                          {money(dispute.refundableCents)}
+                        </td>
                         <td className="py-3 text-right">
                           <Button variant="outline" size="sm" onClick={() => setSelected(dispute.id)} data-testid="service-disputes-open">
                             {t('admin.serviceDisputes.open')}
@@ -209,6 +224,7 @@ interface DisputeDetailProps {
 function DisputeDetail({ dispute, busy, onResolve }: DisputeDetailProps) {
   const { t, i18n } = useTranslation();
   const money = (cents: number) => formatMoney(cents, i18n.language);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const when = (instant: string) => formatRomeDateTime(instant, i18n.language);
 
   return (
@@ -230,6 +246,20 @@ function DisputeDetail({ dispute, busy, onResolve }: DisputeDetailProps) {
         {dispute.decisionDueAt ? <Fact label={t('admin.serviceDisputes.detail.decisionDue')}>{when(dispute.decisionDueAt)}</Fact> : null}
       </Facts>
 
+      {dispute.supplierOrgId && (
+        <div className="border-y">
+          <button type="button" className="flex min-h-11 w-full items-center justify-between gap-2 text-left font-medium hover:underline"
+            aria-expanded={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}>
+            {t('admin.suppliers.audit.title', { name: dispute.supplierName })}
+            <ChevronDown className={historyOpen ? "size-4 rotate-180" : "size-4"} aria-hidden />
+          </button>
+          {historyOpen && (
+            <div className="max-h-60 overflow-y-auto py-3">
+              <SupplierAuditHistory orgId={dispute.supplierOrgId} />
+            </div>
+          )}
+        </div>
+      )}
       <Words title={t('admin.serviceDisputes.detail.customerText')} text={dispute.customerText} testId="service-dispute-customer-text" />
       <Words
         title={t('admin.serviceDisputes.detail.supplierReply')}

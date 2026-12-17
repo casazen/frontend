@@ -23,7 +23,9 @@ import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { cn, formatDateTime } from '@/lib/utils';
 import { useServiceRequests } from '@/queries/use-service-requests';
 import type { Booking } from '@/types';
+import type { BookingFlowSettings } from '@/types/booking-flow.types';
 import { bookingNights, stayDateOf } from '../lib/booking-price';
+import { isNoShow } from '../lib/stay-actions';
 import { channelGuidanceOf } from '../lib/booking-change';
 import { bookingChannelText } from '../lib/ota-stay';
 import { BookingScheduledMessages } from './booking-scheduled-messages';
@@ -38,9 +40,10 @@ const clockOf = (value: string | null | undefined) => (value && /^\d{1,2}:\d{2}/
 interface BookingStayTabProps {
   booking: Booking;
   nextStep?: ReactNode;
+  flow?: Pick<BookingFlowSettings, 'arrivalMode' | 'departureMode'>;
 }
 
-export function BookingStayTab({ booking, nextStep }: BookingStayTabProps) {
+export function BookingStayTab({ booking, nextStep, flow }: BookingStayTabProps) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -87,20 +90,17 @@ export function BookingStayTab({ booking, nextStep }: BookingStayTabProps) {
     ? timeline.data.events.map(event => event.data.serviceRequestId) : []);
   const requests = serviceRequests.data;
   const visibleRequests = requests?.items.filter(request => !request.createdByCleaningRoutine || !linkedRequests.has(request.id));
-  const ai = useCommercialModule('ai');
-  const canSeeRoutines = ai && flags.routines && canReadProperty;
-  const canManageRoutines = canSeeRoutines && canManageSupplierRequests && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION);
-  const routines = useRoutines(canSeeRoutines);
-  const activeRoutines = canSeeRoutines && routines.isSuccess ? activeStayRoutines(routines.data, booking) : [];
-
   const guestName = [guest?.firstName, guest?.lastName].filter(Boolean).join(' ') || t('compliance.checkout.guestFallback');
   const country = guest?.country && /^[a-z]{2}$/i.test(guest.country)
     ? new Intl.DisplayNames([i18n.language], { type: 'region' }).of(guest.country.toUpperCase())
     : guest?.country;
   const propertyName = booking.propertyName || property?.name || t('booking.detailPage.openProperty');
   const location = [property?.address, property?.city].map((part) => part?.trim()).filter(Boolean).join(', ');
-  const agreedIn = flags.bookingFlowAgreedTimes && clockOf(booking.agreedCheckInTime);
-  const agreedOut = flags.bookingFlowAgreedTimes && clockOf(booking.agreedCheckOutTime);
+  const upcoming = canRead && !isNoShow(booking) && stayDateOf(booking.checkOutDate) >= todayInRome();
+  const autoArrival = upcoming && booking.status === 'Confirmed' && flow?.arrivalMode === 'Automatic';
+  const autoDeparture = upcoming && (booking.status === 'CheckedIn' || autoArrival) && flow?.departureMode === 'Automatic';
+  const agreedIn = clockOf(booking.agreedCheckInTime);
+  const agreedOut = clockOf(booking.agreedCheckOutTime);
   const checkInFrom = clockOf(property?.checkInFrom);
   const checkOutBy = clockOf(property?.checkOutBy);
 
@@ -131,8 +131,8 @@ export function BookingStayTab({ booking, nextStep }: BookingStayTabProps) {
                   ) : null}
                 </div>
                 <div className="grid min-w-0 grid-cols-2 gap-2">
-                  <StayDay icon={LogIn} tone="info" label={t('booking.detail.checkIn')} value={booking.checkInDate} time={agreedIn ? t('booking.agreedTime', { time: agreedIn }) : checkInFrom ? t('booking.detailPage.checkInFrom', { time: checkInFrom }) : undefined} />
-                  <StayDay icon={LogOut} tone="info" label={t('booking.detail.checkOut')} value={booking.checkOutDate} time={agreedOut ? t('booking.agreedTime', { time: agreedOut }) : checkOutBy ? t('booking.detailPage.checkOutBy', { time: checkOutBy }) : undefined} />
+                  <StayDay icon={LogIn} tone="info" label={t('booking.detail.checkIn')} value={booking.checkInDate} automatic={autoArrival} time={agreedIn ? t('booking.agreedTime', { time: agreedIn }) : checkInFrom ? t('booking.detailPage.checkInFrom', { time: checkInFrom }) : undefined} />
+                  <StayDay icon={LogOut} tone="info" label={t('booking.detail.checkOut')} value={booking.checkOutDate} automatic={autoDeparture} time={agreedOut ? t('booking.agreedTime', { time: agreedOut }) : checkOutBy ? t('booking.detailPage.checkOutBy', { time: checkOutBy }) : undefined} />
                 </div>
                 <p className="flex w-fit max-w-full items-center gap-2 py-1 text-sm font-medium text-success-foreground">
                   <UsersRound aria-hidden="true" className="size-4 shrink-0" />
@@ -177,30 +177,7 @@ export function BookingStayTab({ booking, nextStep }: BookingStayTabProps) {
             ) : null}
             {nextStep && <div className="border-t px-4 py-2 empty:hidden sm:px-5">{nextStep}</div>}
           </section>
-          {canSeeRoutines && !routines.isLoading && (canManageRoutines || activeRoutines.length > 0 || routines.isError) && (
-            <section data-testid="booking-routines" className="flex flex-wrap items-center justify-between gap-x-4 px-1 py-1 text-sm">
-              <div className="min-w-0">
-                {routines.isError ? <p role="alert">{t('routines.loadError')}</p> : (
-                  <>
-                    <h2 className="flex items-center gap-2 font-semibold">
-                      <Workflow aria-hidden="true" className="size-4 shrink-0" />
-                      {t(activeRoutines.length ? 'booking.activeRoutines' : 'booking.noActiveRoutines')}
-                    </h2>
-                    {activeRoutines.length > 0 && (
-                      <ul className="mt-1 pl-6 text-muted-foreground">
-                        {activeRoutines.map(routine => <li key={routine.id} className="break-words">{routine.name}</li>)}
-                      </ul>
-                    )}
-                  </>
-                )}
-              </div>
-              {canManageRoutines && (
-                <Link to="/app/short-rent/automations" className="inline-flex min-h-11 items-center rounded-sm font-medium text-primary-text hover:underline focus-visible:outline-ring">
-                  {t('booking.manageRoutines')}
-                </Link>
-              )}
-            </section>
-          )}
+          <BookingRoutines booking={booking} />
           {operations && (emptyRequests ? cleaningAction : (
             <ServiceRequestsCard
               icon={ClipboardList}
@@ -305,8 +282,8 @@ const STAY_DAY_TONES = {
   warning: { panel: 'bg-warning-soft/60', tile: 'bg-card text-warning-foreground', label: 'text-warning-foreground' },
 } as const;
 
-function StayDay({ icon: Icon, tone, label, value, time }: { icon: LucideIcon; tone: keyof typeof STAY_DAY_TONES; label: string; value: string; time?: string }) {
-  const { i18n } = useTranslation();
+function StayDay({ icon: Icon, tone, label, value, time, automatic }: { icon: LucideIcon; tone: keyof typeof STAY_DAY_TONES; label: string; value: string; time?: string; automatic: boolean }) {
+  const { t, i18n } = useTranslation();
   const style = STAY_DAY_TONES[tone];
   const day = stayDateOf(value);
   return (
@@ -320,6 +297,7 @@ function StayDay({ icon: Icon, tone, label, value, time }: { icon: LucideIcon; t
           <time dateTime={day}>{formatStayDate(day, i18n.language, day.startsWith(todayInRome().slice(0, 4)) ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</time>
         </p>
         {time ? <p className="text-xs text-foreground/70">{time}</p> : null}
+        {automatic && <p className="text-xs text-foreground/70">{t('bookingFlow.automaticRegistration')}</p>}
       </div>
     </div>
   );
@@ -355,5 +333,45 @@ function ContactLine({ icon: Icon, tone, children }: { icon: LucideIcon; tone: s
       </span>
       <span className="min-w-0">{children}</span>
     </li>
+  );
+}
+
+
+export function BookingRoutines({ booking }: { booking: Booking }) {
+  const { t } = useTranslation();
+  const { hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
+  const canReadProperty = hasPermission('short-rent', 'property.read');
+  const canManageSupplierRequests = hasPermission('short-rent', 'property.write');
+  const ai = useCommercialModule('ai');
+  const canSeeRoutines = ai && flags.routines && canReadProperty;
+  const canManageRoutines = canSeeRoutines && canManageSupplierRequests && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION);
+  const routines = useRoutines(canSeeRoutines);
+  const activeRoutines = canSeeRoutines && routines.isSuccess ? activeStayRoutines(routines.data, booking) : [];
+
+  if (!canSeeRoutines || routines.isLoading || (!canManageRoutines && !activeRoutines.length && !routines.isError)) return null;
+  return (
+    <section data-testid="booking-routines" className="flex flex-wrap items-center justify-between gap-x-4 px-1 py-1 text-sm">
+      <div className="min-w-0">
+        {routines.isError ? <p role="alert">{t('routines.loadError')}</p> : (
+          <>
+            <h2 className="flex items-center gap-2 font-semibold">
+              <Workflow aria-hidden="true" className="size-4 shrink-0" />
+              {t(activeRoutines.length ? 'booking.activeRoutines' : 'booking.noActiveRoutines')}
+            </h2>
+            {activeRoutines.length > 0 && (
+              <ul className="mt-1 pl-6 text-muted-foreground">
+                {activeRoutines.map(routine => <li key={routine.id} className="break-words">{routine.name}</li>)}
+              </ul>
+            )}
+          </>
+        )}
+      </div>
+      {canManageRoutines && (
+        <Link to="/app/short-rent/automations" className="inline-flex min-h-11 items-center rounded-sm font-medium text-primary-text hover:underline focus-visible:outline-ring">
+          {t('booking.manageRoutines')}
+        </Link>
+      )}
+    </section>
   );
 }

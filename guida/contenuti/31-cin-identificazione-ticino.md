@@ -14,6 +14,8 @@ fonte_codice: [frontend/src/features/cin/cin-compliance-page.tsx, frontend/src/f
 ---
 
 ## In breve
+
+Nelle liste con filtro «Da gestire» le righe che richiedono un intervento precedono le altre. Puoi cercare un immobile anche dopo aver attivato il filtro. Prima di mostrare o modificare un codice di accesso verifica sempre lo stato dell’identificazione.
 Il **CIN** (codice identificativo nazionale) è il codice che ogni alloggio in affitto breve in Italia deve avere: lo chiedi sul portale del Ministero del Turismo, lo inserisci nell'immobile e CasaZen controlla che sia nel formato giusto. **Senza un CIN valido la casa non si attiva e non si può prenotare dal tuo sito.** La pagina **Identificazione** serve a impostare il codice della serratura che CasaZen manda all'ospite **solo dopo** che la sua identità è stata verificata. Per gli immobili in **Svizzera** (e solo per quelli) CasaZen non chiede il CIN: nel Canton Ticino ogni ospite va notificato alla polizia cantonale entro 24 ore e CasaZen prepara il file, ma la notifica la fai tu sul portale.
 
 ## Funzionalità

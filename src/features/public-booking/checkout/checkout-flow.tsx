@@ -109,51 +109,57 @@ export function CheckoutFlow({ org, orgSlug, draft, onDraft }: CheckoutFlowProps
         </p>
       </div>
 
-      <CheckoutSteps step={step} canGoBack={!booked} onGo={goTo} />
+      <CheckoutSteps step={step} canGoBack={!booked} onGo={goTo} request={draft.mode === 'request'} />
 
-      <div className="co__grid">
-        <div className="co__main">
-          <header className="co-head">
-            <h1 ref={title} tabIndex={-1} className="public-display" data-testid="checkout-title">
-              {t(`publicCheckout.titles.${textKey}`)}
-            </h1>
-            <p className="co-head__lead">{t(`publicCheckout.leads.${textKey}`, { host: hostLabel })}</p>
-          </header>
+      {step === 1 ? (
+        <StepStay draft={draft} onDraft={patch} ages={ages} onNext={() => goTo(2)} titleRef={title} />
+      ) : (
+        <>
+          <div className="co__grid">
+            <div className="co__main">
+              <header className="co-head">
+                <h1 ref={title} tabIndex={-1} className="public-display" data-testid="checkout-title">
+                  {t(`publicCheckout.titles.${textKey}`)}
+                </h1>
+                <p className="co-head__lead">{t(`publicCheckout.leads.${textKey}`, { host: hostLabel })}</p>
+              </header>
 
-          {step === 1 ? <StepStay draft={draft} onDraft={patch} ages={ages} onNext={() => goTo(2)} /> : null}
-          {step === 2 ? (
-            <StepDetails
-              values={draft.details}
-              onChange={setDetails}
-              offersVersion={org.marketingConsentVersion}
-              softOptInNoticeVersion={org.softOptInNoticeVersion}
-              siteName={org.displayName}
-              onBack={() => goTo(1)}
-              onNext={() => goTo(3)}
-            />
-          ) : null}
-          {step === 3 ? (
-            <StepPayment
-              org={org}
-              orgSlug={orgSlug}
-              draft={draft}
-              onDraft={patch}
-              ages={ages}
-              onBack={() => goTo(2)}
-              onEditDetails={() => goTo(2)}
-              onEditStay={() => goTo(1)}
-              booking={booking}
-              onBooked={setBooking}
-            />
-          ) : null}
-        </div>
+              {step === 2 ? (
+                <StepDetails
+                  values={draft.details}
+                  request={draft.mode === 'request'}
+                  onChange={setDetails}
+                  offersVersion={org.marketingConsentVersion}
+                  softOptInNoticeVersion={org.softOptInNoticeVersion}
+                  siteName={org.displayName}
+                  onBack={() => goTo(1)}
+                  onNext={() => goTo(3)}
+                />
+              ) : null}
+              {step === 3 ? (
+                <StepPayment
+                  org={org}
+                  orgSlug={orgSlug}
+                  draft={draft}
+                  onDraft={patch}
+                  ages={ages}
+                  onBack={() => goTo(2)}
+                  onEditDetails={() => goTo(2)}
+                  onEditStay={() => goTo(1)}
+                  booking={booking}
+                  onBooked={setBooking}
+                />
+              ) : null}
+            </div>
 
-        <aside className="co__aside" aria-label={t('publicCheckout.summary.title')}>
-          <StaySummary mode={draft.mode} extras={draft.extras} onEdit={editStay} />
-        </aside>
-      </div>
+            <aside className="co__aside" aria-label={t('publicCheckout.summary.title')}>
+              <StaySummary mode={draft.mode} extras={draft.extras} onEdit={editStay} />
+            </aside>
+          </div>
 
-      <SummaryBar mode={draft.mode} extras={draft.extras} onEdit={editStay} />
+          <SummaryBar mode={draft.mode} extras={draft.extras} onEdit={editStay} />
+        </>
+      )}
 
       <footer className="co-foot" data-testid="checkout-footer">
         <span>

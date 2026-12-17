@@ -1,3 +1,4 @@
+import { bookingFlowSettingsApi } from '@/api/booking-flow-settings.api';
 import { routinesApi } from '@/api/routines.api';
 import { buildDemoProfile } from '@/lib/demo-profile';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -428,6 +429,23 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     expect(screen.queryByTestId('open-checkout-wizard')).not.toBeInTheDocument();
   });
 
+  it('keeps the stay visible when the mode fails and retries before offering a manual action', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ status: 'Confirmed', checkInDate: stayDay(0), checkOutDate: stayDay(2) }));
+    const settings = vi.spyOn(bookingFlowSettingsApi, 'get').mockRejectedValue(new Error('unavailable'));
+    renderPage();
+    const warning = await screen.findByText(i18n.t('bookingFlow.loadError'), undefined, WAIT);
+    expect(screen.queryByTestId('open-register-arrival')).toBeNull();
+    expect(screen.getByTestId('booking-stay-reference')).toBeVisible();
+    settings.mockResolvedValue({
+      arrivalMode: 'Manual', departureMode: 'Automatic', checkInLinkMode: 'Automatic', checkInLinkDaysBefore: 3,
+      maxCheckInLinkDaysBefore: 10, propertyReadyMode: 'Manual', propertyReadyTrigger: 'CheckOut', isDefault: false,
+    });
+    fireEvent.click(within(warning).getByRole('button'));
+    expect(await screen.findByTestId('open-register-arrival', undefined, WAIT)).toBeInTheDocument();
+    expect(warning).not.toBeInTheDocument();
+    expect(screen.queryByText(i18n.t('bookingFlow.automaticRegistration'))).toBeNull();
+  });
+
   function renderManualMode() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     client.setQueryData(['org-settings', 'booking-flow'], { arrivalMode: 'Manual', departureMode: 'Manual' });
@@ -501,6 +519,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     }));
     renderPage(undefined, client);
     expect(await screen.findByTestId('booking-detail-status', undefined, WAIT)).toBeInTheDocument();
+    expect(screen.getAllByText(i18n.t('bookingFlow.automaticRegistration'))).toHaveLength(status === 'Confirmed' ? 2 : 1);
     expect(screen.queryByTestId('booking-guidance-trigger')).not.toBeInTheDocument();
     expect(screen.queryByTestId('open-register-arrival')).not.toBeInTheDocument();
     expect(screen.queryByTestId('open-checkout-wizard')).not.toBeInTheDocument();
@@ -892,12 +911,30 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     expect(screen.queryByTestId('booking-routines')).toBeNull();
   });
 
-  it('shows agreed times only when the flow is on', async () => {
+  it('marks a no-show distinctly, preserving the history and a manual late arrival', async () => {
+    const noShowAt = '2027-10-04T15:00:00Z';
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ noShowAt, status: 'Confirmed', checkInDate: stayDay(0), checkOutDate: stayDay(1) }));
+    vi.mocked(bookingsApi.getTimeline).mockResolvedValue({ bookingId: BOOKING_ID, events: [
+      { kind: 'Arrived', state: 'Done', at: '2027-10-04T14:00:00Z', data: { actor: 'System' } },
+      { kind: 'NoShowMarked', state: 'Done', at: noShowAt, data: { actor: 'Host' } },
+    ] });
+    const client = new QueryClient();
+    client.setQueryData(['org-settings', 'booking-flow'], { arrivalMode: 'Automatic', departureMode: 'Automatic' });
+    renderPage(undefined, client, { guestPortal: true });
+    expect(await screen.findByTestId('booking-detail-status', undefined, WAIT)).toHaveTextContent(i18n.t('checkin.wizard.notExpected.NoShow.title'));
+    expect(await screen.findByText(i18n.t('booking.timeline.kind.NoShowMarked'), undefined, WAIT)).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('booking.timeline.kind.Arrived'))).toBeInTheDocument();
+    expect(screen.getByTestId('open-register-arrival')).toBeInTheDocument();
+    expect(screen.queryByTestId('open-checkout-wizard')).toBeNull();
+    expect(screen.queryByText(i18n.t('bookingFlow.automaticRegistration'))).toBeNull();
+    fireEvent.click(screen.getByTestId('booking-tab-guest'));
+    expect(screen.getByText(i18n.t('checkin.wizard.notExpected.NoShow.text'))).toBeVisible();
+    expect(screen.queryByTestId('booking-open-checkin-wizard')).toBeNull();
+  });
+
+  it.each([false, true])('honours confirmed times returned by the API even if new agreements are disabled (%s)', async (bookingFlowAgreedTimes) => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ agreedCheckInTime: '12:20', agreedCheckOutTime: '13:35' }));
-    const off = renderPage(undefined, undefined, { bookingFlowAgreedTimes: false });
-    expect(await screen.findByTestId('booking-stay-overview', undefined, WAIT)).not.toHaveTextContent(/12:20|13:35/);
-    off.unmount();
-    renderPage(undefined, undefined, { bookingFlowAgreedTimes: true });
+    renderPage(undefined, undefined, { bookingFlowAgreedTimes });
     const stay = await screen.findByTestId('booking-stay-overview', undefined, WAIT);
     expect(stay).toHaveTextContent('Orario concordato · 12:20');
     expect(stay).toHaveTextContent('Orario concordato · 13:35');

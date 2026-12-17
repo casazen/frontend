@@ -1,4 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { refreshSupplierRequests } from '@/queries/refresh-supplier-requests';
+import { responseDeadline } from './interventions/response-deadline';
 import { useTranslation } from 'react-i18next';
 import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
@@ -27,13 +29,15 @@ export function HostQuote({ request, quote, canManage, longRent = false, onPay, 
     onSuccess: updated => {
       client.setQueryData(['service-requests', longRent ? 'long-rent' : 'host', 'detail', request.id], updated);
     },
-    onSettled: () => client.invalidateQueries({ queryKey: ['service-requests'] }),
+    onSettled: () => refreshSupplierRequests(client),
   });
+  const deadline = quote.answerBy && responseDeadline({ ...request, quote }, i18n.language, t);
   const authorize = needsAuthorization(request);
   const busy = answer.isPending || paying || request.paymentStatus === 'Processing';
   const when = whenText(quote.scheduledStart ? quote : request, i18n.language, t, true);
   return (
     <PlainSection title={t('hostQuote.title', { price: priceText(request, i18n.language) })}>
+      {deadline && <p className="font-medium">{deadline}</p>}
       <ul>
         {quote.lines.map((line, index) => (
           <li key={index} className="flex justify-between gap-3">

@@ -86,10 +86,35 @@ describe('GuestsPage', () => {
 
     const table = await findTable();
     expect(within(table).getByRole('rowheader', { name: 'Mario Rossi' })).toBeInTheDocument();
-    expect(within(table).getByRole('link', { name: i18n.t('guests.viewDetails') })).toHaveAttribute('href', '/app/short-rent/guests/g1');
+    expect(within(table).queryByRole('link', { name: i18n.t('guests.viewDetails') })).toBeNull();
     expect(within(table).getByRole('link', { name: 'Mario Rossi' })).toHaveAttribute('href', '/app/short-rent/guests/g1');
     const cards = screen.getByRole('list', { name: i18n.t('guests.title') });
     expect(within(cards).getByRole('link', { name: /Mario Rossi/ })).toHaveAttribute('href', '/app/short-rent/guests/g1');
+  });
+
+  it('respects column preferences on narrow screens and keeps the guest link', async () => {
+    vi.mocked(guestsApi.getAll).mockResolvedValue(page([guest('g1', 'Mario', { phoneNumber: '+39 333 1234567' })], 1));
+    renderPage();
+    const cards = within(await screen.findByRole('list', { name: i18n.t('guests.title') }));
+    expect(cards.getByText(i18n.t('guests.createdAt'))).toBeInTheDocument();
+    expect(cards.getByText('g1@example.com')).toBeInTheDocument();
+    expect(cards.getByText('Roma')).toBeInTheDocument();
+    expect(cards.queryByText('Italia')).toBeNull();
+
+    fireEvent.keyDown(screen.getByRole('button', { name: i18n.t('listView.more.button') }), { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: i18n.t('listView.more.columns') }));
+    const dialog = within(await screen.findByRole('dialog', { name: i18n.t('listView.columns.title') }));
+    for (const key of ['guests.email', 'guests.city', 'guests.createdAt', 'guests.phone', 'guests.country']) {
+      fireEvent.click(dialog.getByRole('checkbox', { name: i18n.t(key) }));
+    }
+    fireEvent.click(dialog.getByRole('button', { name: i18n.t('listView.columns.apply') }));
+
+    expect(await cards.findByText('Italia')).toBeInTheDocument();
+    expect(cards.getByText('+39 333 1234567')).toBeInTheDocument();
+    expect(cards.queryByText('g1@example.com')).toBeNull();
+    expect(cards.queryByText('Roma')).toBeNull();
+    expect(cards.queryByText(i18n.t('guests.createdAt'))).toBeNull();
+    expect(cards.getByRole('link', { name: /Mario Rossi/ })).toHaveAttribute('href', '/app/short-rent/guests/g1');
   });
 
   it('shows the columns it has the data for, and the others when the person asks', async () => {
@@ -173,7 +198,7 @@ describe('GuestsPage', () => {
     });
 
     it('says that nothing was found, and "Clear the filters" shows the guests again', async () => {
-      vi.mocked(guestsApi.getAll).mockImplementation(({ search }) => Promise.resolve(search ? page([], 0) : page([guest('g1', 'Mario')], 1)));
+      vi.mocked(guestsApi.getAll).mockImplementation(({ search } = {}) => Promise.resolve(search ? page([], 0) : page([guest('g1', 'Mario')], 1)));
       renderPage('/app/short-rent/guests?q=zzz');
 
       expect(await screen.findByText(i18n.t('listView.noResults.title'))).toBeInTheDocument();

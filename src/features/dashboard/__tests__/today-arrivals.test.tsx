@@ -121,5 +121,15 @@ it('only reports a live applicable cleaning routine and prefers the actual order
   expect(departure([]).note).toBeUndefined();
   expect(departure([{ ...routine, active: false }]).note).toBeUndefined();
   expect(departure([{ ...routine, testMode: true }]).note).toBeUndefined();
+  const conditional = { ...routine, conditionJson: JSON.stringify({ groups: [{ operator: 'AND', rules: [
+    { fieldId: 'guestCount', operator: 'equals', value: 2 },
+    { fieldId: 'stayDuration', operator: 'greaterThan', value: 2 },
+  ] }] }) };
+  expect(departure([conditional]).note?.text).toBe('Routine pulizie attiva');
+  expect(departure([conditional], { ...stay, numberOfGuests: 1 }).note).toBeUndefined();
+  expect(departure([conditional], { ...stay, checkOutDate: '2026-11-19' }).note).toBeUndefined();
+  expect(departure([{ ...routine, conditionJson: JSON.stringify({ groups: [{ operator: 'AND', rules: [
+    { fieldId: 'channel', operator: 'notIn', value: ['Manual'] },
+  ] }] }) }]).note).toBeUndefined();
   expect(departure([routine], { ...stay, cleaning: { serviceRequestId: 'c', status: 'PresoInCarico' } }).note?.text).toContain('Preso in carico');
 });

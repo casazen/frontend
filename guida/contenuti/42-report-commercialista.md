@@ -82,7 +82,7 @@ Se non ci sono soggiorni confermati vedi «Nessun soggiorno confermato in questo
 
 ### Scaricare un report
 **Ti serve:** il permesso di vedere i pagamenti. Per i report fiscali, anche poter vedere gli immobili.
-1. In **Report**, scorri l'elenco. Per cercare scrivi in «Cerca un report»; per filtrare usa «Finanziari», «Fiscali» o «Operativi».
+1. In **Report**, premi «Scarica report» per raggiungere l’elenco. Per cercare scrivi in «Cerca un report»; per filtrare usa «Finanziari», «Fiscali» o «Operativi».
 2. Sulla riga del report premi «Scarica» (o «Apri» se ha una sua pagina).
 3. Nella finestra «Scarica: [nome]» scegli il «Periodo» (se scegli «Date a scelta», scrivi «Dal giorno» e «Al giorno») e il «Formato del file» (CSV o PDF, quando ci sono entrambi).
 4. Premi «Scarica». Compare «Report scaricato».
@@ -115,7 +115,7 @@ I soggiorni per cui il canale non ha indicato la commissione sono contati a part
 **Ti serve:** la funzione attiva e il permesso di vedere i pagamenti; un posto dove salvare il file ZIP e un modo per girarlo al commercialista (per esempio la tua e-mail).
 1. Apri **Affitti brevi › Incassi › Commercialista**.
 2. In «Periodo» scegli un mese (nell'elenco «Mesi») o un anno (nell'elenco «Anni»). Di partenza c'è il mese appena finito.
-3. Premi «Scarica il pacchetto».
+3. Se hai scelto un mese, puoi aprire i movimenti e gli altri registri disponibili per quel mese. Verifica le date di competenza di ogni registro. Premi «Scarica il pacchetto».
 4. Aspetta: leggi «Sto preparando il pacchetto: può volerci un po'» e poi quanti dati sono arrivati. **Non lasciare la pagina.** Per fermarti premi «Annulla».
 5. Alla fine vedi «Il pacchetto è stato scaricato» e hai il file ZIP. Mandalo tu al commercialista.
 

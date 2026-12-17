@@ -27,7 +27,7 @@ In **Amministrazione › Proprietari** vedi l'elenco e, per ognuno, apri i **Dat
 | Stato dell'attivazione dei proprietari | Dice a che punto sono proprietari, quote, dati per i rendiconti e inviti | Guida › «Vedi tutti i passi» › «Proprietari e rendiconti» | amministratore | Su attivazione | Vedere a che punto è l'attivazione dei proprietari |
 | Aggiungere proprietari da file | Importa i proprietari da un file .csv o .xlsx e li associa agli immobili già in CasaZen, con le quote | Proprietari › «Aggiungi proprietari», oppure Guida › «Vedi tutti i passi» › «Proprietari e rendiconti» | amministratore | Su attivazione | Aggiungere i proprietari da un file |
 | Aggiungere un proprietario a mano | Controlla e importa una sola riga scritta nella pagina | «Proprietari e rendiconti» › «Aggiungi a mano» | amministratore | Su attivazione | Aggiungere un proprietario a mano |
-| Dati finanziari | Una pagina a sezioni con il percorso del proprietario: Riepilogo, Anagrafica, Pagamenti, Mandato, Documenti dei soggiorni, Regola fiscale, Report e storico | Proprietari › «Dati finanziari» | amministratore | Su attivazione | Completare i dati finanziari di un proprietario |
+| Dati finanziari | Una pagina a sezioni con il percorso del proprietario: Riepilogo, Anagrafica, Pagamenti, Mandato, Documenti dei soggiorni, Regola fiscale, Report e storico | Proprietari › nome del proprietario | amministratore | Su attivazione | Completare i dati finanziari di un proprietario |
 | Mandato | Provvigione, IVA, forfait e commissioni sui pagamenti, a versioni nel tempo | Dati finanziari › Mandato | amministratore | Su attivazione | Registrare il mandato di un proprietario |
 | Regola fiscale | Dice se c'è una ritenuta al pagamento; l'approvazione del commercialista si registra qui | Dati finanziari › Regola fiscale | amministratore | Su attivazione | Creare una regola fiscale e registrarne l'approvazione |
 | Indirizzo di fatturazione | Indirizzo per fattura, QR-fattura e bonifico al proprietario | Dati finanziari › Pagamenti | amministratore | Su attivazione | Salvare l'indirizzo di fatturazione |
@@ -129,17 +129,18 @@ La regola vale in base al giorno di **partenza** (check-out) del soggiorno. I me
 1. Apri **Guida** (in alto) › «Vedi tutti i passi» e, nella pagina «Inizia con CasaZen», premi «Apri» sulla riga «Proprietari e rendiconti». La riga dice quanti proprietari ci sono e quanti hanno dati da completare.
 2. Leggi «Come stanno le due parti dell'attivazione»: «Strutture operative» (gli immobili funzionano con i canali) e «Rendicontazione proprietari» (finché è da completare, i rendiconti non partono; il riquadro elenca gli immobili e i proprietari che mancano, con il motivo).
 3. Leggi le quattro fasi («1. Proprietari», «2. Associazioni e quote», «3. Dati per rendiconti», «4. Accesso al portale»): ognuna è «Da iniziare», «Da completare» o «Completato». Parti dalla prima che non è completata.
-4. Per un solo proprietario apri **Amministrazione › Proprietari › «Dati finanziari»**: nel «Riepilogo» il riquadro in alto dice se i dati sono pronti o cosa manca, «Il percorso» mostra i passi con il loro stato e, in fondo, «Cosa manca nell'attivazione» ha il pulsante «Completa nell'attivazione».
+4. Per un solo proprietario apri **Amministrazione › Proprietari › nome del proprietario**: nel «Riepilogo» il riquadro in alto dice se i dati sono pronti o cosa manca, «Il percorso» mostra i passi con il loro stato e, in fondo, «Cosa manca nell'attivazione» ha il pulsante «Completa nell'attivazione».
 
 ### Controllare l'elenco dei proprietari
 1. Apri **Amministrazione › Proprietari**.
 2. Scrivi nel campo «Cerca per nome» sopra l'elenco per filtrare per nome.
-3. Leggi la scheda di ogni proprietario: il nome, il tipo e la valuta (per esempio «Persona fisica · valuta EUR»), quanti immobili ha e il mandato in vigore (per esempio «Provvigione 20% + IVA, dal 1 gennaio 2026»).
+3. Leggi la riga di ogni proprietario: il nome, il tipo e la valuta (per esempio «Persona fisica · valuta EUR»), quanti immobili ha e il mandato in vigore (per esempio «Provvigione 20% + IVA, dal 1 gennaio 2026»).
 4. Se vedi «Manca il mandato», il proprietario non ha un mandato valido oggi: apri i suoi dati finanziari e registralo.
 5. L'elenco mostra i primi 20: premi «Mostra tutti (N)» per vederli tutti e «Mostra meno» per richiuderli.
-6. Premi il nome o «Dati finanziari» per aprire la pagina del proprietario.
+6. Premi il nome per aprire i dati finanziari. In alto vedi gli immobili e le quote in corso alla data indicata e, quando disponibile, lo stato dell’accesso al portale. Per controllare subito la provvigione scegli «Mandato» nella riga.
+7. «Senza immobili» mostra chi non ha ancora immobili associati. Se hai accesso alla configurazione, «Immobili e quote» e «Inviti al portale» aprono i passaggi corrispondenti. Prima di mandare un invito controlla il nominativo e l’indirizzo nella lista dei destinatari.
 
-Se non hai ancora nessun proprietario, la pagina ti porta da sola al passo «Proprietari e rendiconti».
+Se non hai ancora nessun proprietario e puoi aggiungerne, la pagina ti porta da sola al passo «Proprietari e rendiconti».
 
 ### Aggiungere i proprietari da un file
 **Ti serve:** essere titolare o amministratore; gli **immobili già in CasaZen** (il file non li crea: li cerca, e se non li trova scrive «Struttura non trovata»); per ogni riga il proprietario (codice proprietario o codice fiscale, nome o ragione sociale, persona o società, e-mail), l'immobile (il suo **id**, che vedi nella scheda dell'immobile, oppure il suo **CIN**), la quota e la data da cui vale. L'importazione **non invia nessun invito**.
@@ -169,7 +170,7 @@ I dati scritti restano nella pagina solo finché lavori lì: non vengono salvati
 
 ### Completare i dati finanziari di un proprietario
 **Ti serve:** essere titolare o amministratore. Per ogni proprietario tieni pronti: codice fiscale o partita IVA (o l'identificativo fiscale estero), residenza fiscale, nome legale e indirizzo, IBAN e valuta di pagamento, il mandato (provvigione, IVA, eventuali forfait), l'indirizzo di fatturazione e la regola fiscale approvata dal commercialista ([[agenzie-proprietari#creare-una-regola-fiscale-e-registrarne-l-approvazione]]). Si compila **un proprietario alla volta**, in sette schermate; il file dei proprietari può già portare valuta, IBAN e BIC. Con tanti proprietari prepara prima una tabella con questi dati.
-1. Apri **Amministrazione › Proprietari** e premi «Dati finanziari» del proprietario. La pagina si intitola «Dati finanziari di» e il nome; accanto al titolo vedi lo stato: «Pronto dal…» oppure «Da completare».
+1. Apri **Amministrazione › Proprietari** e premi il nome del proprietario. La pagina si intitola «Dati finanziari di» e il nome; accanto al titolo vedi lo stato: «Pronto dal…» oppure «Da completare».
 2. Si apre il «Riepilogo». Leggi il riquadro in evidenza, in alto: dice se i dati sono pronti («I dati sono pronti dal…») o cosa manca («Manca la regola fiscale», «I dati finanziari sono incompleti», «La regola fiscale aspetta l'approvazione»…). Il pulsante grande è il prossimo passo: «Completa i dati», «Crea una regola» o «Registra l'approvazione».
 3. Sotto, «Il percorso» elenca i passi: «Anagrafica», «Pagamenti», «Mandato», «Documenti dei soggiorni» (su attivazione) e «Regola fiscale». Ognuno dice «Completo» o «Da completare» e mostra i dati principali; premilo per aprire la sua sezione. Le stesse sezioni sono nell'elenco a sinistra (sul telefono, nel menu sopra la pagina), ognuna con la spunta o il segnale di attenzione, più «Report e storico».
 4. Premi «Nuova versione dei dati» (in alto) oppure «Completa i dati». Si apre una procedura in sette passi: «Chi è il proprietario?», «Residenza e dati fiscali», «Come riceve i pagamenti?», «Il mandato di gestione», «Ricavi e commissioni», «La regola contabile» e «Controlla i dati». Usa «Continua» e «Indietro». Se premi «Modifica» in una sezione la procedura si apre già al passo che la riguarda.

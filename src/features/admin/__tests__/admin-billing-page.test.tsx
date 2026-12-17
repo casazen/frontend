@@ -101,6 +101,17 @@ describe('AdminBillingPage', () => {
     }), expect.anything()));
   });
 
+  it('changes the phone status filter while keeping the workspace, query and review scope', async () => {
+    setup(invoice, true, '?chip=failed&orgId=workspace-1&f_taxReview=true&page=2&q=Rossi');
+    await screen.findByRole('table');
+    expect(screen.getByRole('group', { name: i18n.t('admin.billing.sdiStatus') })).toBeVisible();
+    expect(screen.getByTestId('list-chip-failed')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByTestId('list-chip-pending'));
+    await waitFor(() => expect(client.get).toHaveBeenCalledWith(base, expect.objectContaining({
+      orgId: 'workspace-1', taxReview: true, sdiStatus: 'pending', page: 1, search: 'Rossi',
+    }), expect.anything()));
+  });
+
   it('lets staff create a draft while the channel is offline and links to the separate settings page', async () => {
     setup({ ...invoice, vatId: null }, false, '?orgId=workspace-1', true);
     expect(await screen.findByText('Emittente e canale da configurare')).toBeInTheDocument();

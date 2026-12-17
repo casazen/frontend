@@ -25,8 +25,8 @@ export function GuestsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        <PageHeader title={t('guests.title')} description={t('guests.search')} />
+      <div className="space-y-3">
+        <PageHeader title={t('guests.title')} />
 
         <ListView
           list={list}

@@ -55,9 +55,9 @@ export function GroupCard({ segment, env, onWrite, onEdit, photosOf }: GroupCard
   const houses = photosOf ? propertyIdsOf(rules).slice(0, 3) : [];
   const editable = segment.canEdit !== false;
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card" data-testid="group-card">
-      <div className={`flex items-center gap-3 px-4 py-3 sm:px-5 ${tone.badge}`}>
-        <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl bg-card shadow-sm ${tone.accent}`}>
+    <article className="flex min-w-0 flex-col overflow-hidden border-b" data-testid="group-card">
+      <div className="flex items-center gap-3 py-2">
+        <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center ${tone.accent}`}>
           <look.icon className="size-5" strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1 space-y-0.5">
@@ -74,7 +74,7 @@ export function GroupCard({ segment, env, onWrite, onEdit, photosOf }: GroupCard
           </span>
         ) : null}
       </div>
-      <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
+      <div className="flex flex-1 flex-col gap-2 pb-3">
         {rules.length > 0 ? (
           <ul role="list" aria-label={t('marketingHub.groups.rulesLabel')} className="flex flex-wrap gap-1.5">
             {rules.map((rule, index) => (

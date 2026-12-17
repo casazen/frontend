@@ -58,7 +58,9 @@ Ogni rata può contenere più voci: **Canone**, **Acconto condominiale**, **Cong
 **Una rata risulta pagata solo quando Stripe conferma il pagamento online, oppure quando registri tu un incasso ricevuto fuori da CasaZen.** CasaZen non segna da solo come pagato un bonifico che vede arrivare: per questo c'è l'importazione dell'estratto conto.
 
 ### La pagina Canoni
-In alto, «I numeri del mese»: «Incassati a [mese]» (con il confronto «su … attesi · 3 di 4 canoni»), «In ritardo» e «Ancora da incassare». Sotto, con le frecce «Mese precedente» e «Mese successivo» scegli il mese: **ogni canone compare nel mese della sua scadenza**. I filtri rapidi sono «Tutti», «In ritardo» (scaduti e non pagati), «In scadenza» (da incassare, non ancora scaduti) e «Pagati». Ogni riga mostra: Inquilino, Scadenza, Importo, Stato («In ritardo da 5 giorni», «Scade oggi», «Pagato il 3 novembre», «Pagamento online in corso») e «Ultimo sollecito». Le azioni della riga sono «Vedi contratto», «Registra incasso» e «Invia sollecito».
+Vicino al mese vedi gli incassi rispetto alle somme attese. I filtri di stato mostrano anche gli importi. Con le frecce «Mese precedente» e «Mese successivo» scegli il mese: **ogni canone compare nel mese della sua scadenza**. I filtri rapidi sono «Tutti», «In ritardo» (scaduti e non pagati), «In scadenza» (da incassare, non ancora scaduti) e «Pagati». Ogni riga mostra: Inquilino, Scadenza, Importo, Stato («In ritardo da 5 giorni», «Scade oggi», «Pagato il 3 novembre», «Pagamento online in corso») e «Ultimo sollecito». Le azioni della riga sono «Vedi contratto», «Registra incasso» e «Invia sollecito».
+
+Se un canone è stato pagato in parte, la riga mostra il residuo e quanto è già arrivato. Apri l’importo per vedere le singole voci. Registra il saldo solo dopo averlo ricevuto per intero. Da una scadenza con rata identificata, scegli il contratto per trovare subito quella rata.
 
 Se non hai contratti vedi «Qui segui i canoni di ogni mese» e il pulsante «Crea contratto». Se il mese non ha rate vedi «Nessun canone in questo mese».
 

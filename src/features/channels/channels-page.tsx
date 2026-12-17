@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePlanReturn } from '@/features/onboarding/plan-return';
 import { CalendarDays, Copy } from 'lucide-react';
@@ -13,6 +14,7 @@ import { ManualHint } from '@/components/shared/manual-hint';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { PROPERTIES_PATH } from '@/features/properties/properties-paths';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useProperties } from '@/queries/use-properties';
 import { useCalendarOverview, useSyncCalendarFeed } from '@/queries/use-property-ical';
@@ -28,6 +30,7 @@ export function ChannelsPage() {
   const { mutate: syncFeed, isPending: syncRequested, variables: syncVariables } = useSyncCalendarFeed();
   const { hasPermission } = useWorkspace();
   const tick = useNowDate();
+  const { flags, isLoading: loadingFlags, isError: flagsError } = useFeatureFlags();
   const canWrite = hasPermission('short-rent', 'property.write');
 
   const data = overview.data;
@@ -87,7 +90,14 @@ export function ChannelsPage() {
               <div className="flex items-center gap-1">
                 <span>{t('channels.crossTitle')}</span>
                 <ManualHint page="canali-octorate" anchor="evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical" title={t('channels.crossTitle')}>
-                {t('channels.crossHint')}
+                  <span className="block">{t('channels.help.ical')}</span>
+                  {!loadingFlags && !flagsError && !flags.otaPartnerApi && (
+                    <span className="block">{t('channels.help.noDirect')}</span>
+                  )}
+                  <Link to="/help/ical" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">
+                    {t('ical.helpLink')}
+                  </Link>
+                  <span className="block">{t('channels.crossHint')}</span>
                 </ManualHint>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import { ASSISTANT_SETTINGS_PATH } from '@/features/assistant/lib/assistant-routes';
+import { useAssistantRules } from '@/queries/use-assistant-settings';
 import { useState } from 'react';
 import { useMessageHubThreads } from '@/queries/use-message-hub';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -20,9 +21,11 @@ function AssistantSuggestion() {
   const [dismissed, setDismissed] = useState(false);
   const [params] = useSearchParams();
   const visible = !dismissed && !params.has('booking') && ['all', 'toRespond', null].includes(params.get('view'));
-  const pending = useMessageHubThreads({ needsReply: true, pageSize: 1 }, visible);
+  const rules = useAssistantRules(visible);
+  const suggest = visible && rules.isSuccess && !rules.data.enabled;
+  const pending = useMessageHubThreads({ needsReply: true, pageSize: 1 }, suggest);
   const count = pending.data?.totalCount ?? 0;
-  if (!visible || pending.isError || count < 5) return null;
+  if (!suggest || pending.isError || count < 5) return null;
 
   return (
     <aside className="flex flex-wrap items-center gap-3 rounded-xl border bg-muted/40 p-3 text-sm">

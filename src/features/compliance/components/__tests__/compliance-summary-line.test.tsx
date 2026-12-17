@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { expectNoAxeViolations } from '@/test/axe';
@@ -113,4 +113,14 @@ describe('ComplianceSummaryLine ("Sono in regola?" in one line, NF-52)', () => {
 
     await expectNoAxeViolations(container);
   });
+});
+
+it('filters by reported state and combines unlisted deadlines with unknown items', async () => {
+  await i18n.changeLanguage('it');
+  const change = vi.fn();
+  render(<ComplianceSummaryLine lights={lights({ needs: 4, red: 1, yellow: 1, unlisted: 2 })} filter="red" onFilter={change} />);
+  fireEvent.click(screen.getByRole('button', { pressed: true }));
+  expect(change).toHaveBeenLastCalledWith(undefined);
+  fireEvent.click(screen.getByRole('button', { name: /2 da verificare/i }));
+  expect(change).toHaveBeenLastCalledWith('unknown');
 });

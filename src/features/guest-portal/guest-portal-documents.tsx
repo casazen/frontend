@@ -19,28 +19,13 @@ interface DocumentSummary {
   currency: string;
 }
 
-export function GuestPortalDocuments({ path, language, labels }: {
-  path: string;
-  language: string;
-  labels: { loading: string; failed: string; empty: string; download: string; correction: string; requested: string };
-}) {
-  const endpoint = `${path}/documents`;
-  const supplierFiles = useGuestSupplierFiles(endpoint);
+function usePortalDocuments(endpoint: string) {
   const docs = useQuery({
     queryKey: ['guest-portal-documents', endpoint],
     queryFn: ({ signal }) => ApiClient.get<DocumentSummary[]>(endpoint, undefined, { public: true, signal }),
     gcTime: 0,
     retry: false,
   });
-  const invoiceEndpoint = `${endpoint}/invoice-data`;
-  const invoice = useQuery({
-    queryKey: ['guest-portal-invoice-data', invoiceEndpoint],
-    queryFn: ({ signal }) => ApiClient.get<InvoiceState>(invoiceEndpoint, undefined, { public: true, signal }),
-    gcTime: 0,
-    retry: false,
-  });
-  useGuestPageLocale(resolveGuestLocale(language));
-  const { t } = useTranslation();
   const pdf = useMutation({
     mutationFn: async (document: DocumentSummary) => {
       const response = await axios.get<Blob>(`${endpoint}/${document.id}/pdf`, { public: true, responseType: 'blob' });
@@ -52,6 +37,44 @@ export function GuestPortalDocuments({ path, language, labels }: {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
   });
+  return { docs, pdf };
+}
+
+export function PaymentDocuments({ path, language, download, failed }: {
+  path: string; language: string; download: string; failed: string;
+}) {
+  const { docs, pdf } = usePortalDocuments(`${path}/documents`);
+  if (docs.isError || !docs.data?.length) return null;
+  return (
+    <div className="stay-files">
+      {docs.data.map(doc => (
+        <div key={doc.id} className="stay-document">
+          <span>{doc.number} · {new Intl.NumberFormat(language, { style: 'currency', currency: doc.currency }).format(doc.total)}</span>
+          <button type="button" disabled={pdf.isPending} aria-label={`${download} ${doc.number}`} onClick={() => pdf.mutate(doc)}>{download}</button>
+        </div>
+      ))}
+      {pdf.isError && <p role="alert">{failed}</p>}
+    </div>
+  );
+}
+
+export function GuestPortalDocuments({ path, language, labels }: {
+  path: string;
+  language: string;
+  labels: { loading: string; failed: string; empty: string; download: string; correction: string; requested: string };
+}) {
+  const endpoint = `${path}/documents`;
+  const supplierFiles = useGuestSupplierFiles(endpoint);
+  const { docs, pdf } = usePortalDocuments(endpoint);
+  const invoiceEndpoint = `${endpoint}/invoice-data`;
+  const invoice = useQuery({
+    queryKey: ['guest-portal-invoice-data', invoiceEndpoint],
+    queryFn: ({ signal }) => ApiClient.get<InvoiceState>(invoiceEndpoint, undefined, { public: true, signal }),
+    gcTime: 0,
+    retry: false,
+  });
+  useGuestPageLocale(resolveGuestLocale(language));
+  const { t } = useTranslation();
   const correction = useMutation({
     mutationFn: (id: string) => ApiClient.post<void>(`${endpoint}/${id}/correction-request`, undefined, { public: true }),
   });

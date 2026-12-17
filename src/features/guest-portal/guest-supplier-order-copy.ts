@@ -1,5 +1,13 @@
 const languages = ['it', 'en', 'de', 'fr', 'es'];
 const copy = {
+  supplierQuote: ["Il fornitore prepara il preventivo", "Supplier to prepare quote", "Angebot des Anbieters ausstehend", "Devis du prestataire attendu", "Pendiente del presupuesto del proveedor"],
+  supplierApproval: ["Il fornitore deve confermare", "Supplier to confirm", "Bestätigung des Anbieters ausstehend", "Confirmation du prestataire attendue", "Pendiente de confirmación del proveedor"],
+  guestQuote: ["L’ospite deve valutare il preventivo", "Guest to review quote", "Gast prüft das Angebot", "Devis à examiner par le client", "El huésped debe revisar el presupuesto"],
+  guestPayment: ["L’ospite deve verificare il pagamento", "Guest to check payment", "Gast muss die Zahlung prüfen", "Paiement à vérifier par le client", "El huésped debe verificar el pago"],
+  supplierWork: ["Servizio a cura del fornitore", "Supplier to deliver service", "Dienst durch den Anbieter", "Service assuré par le prestataire", "Servicio a cargo del proveedor"],
+  supplierReply: ["In attesa della risposta del fornitore", "Awaiting supplier reply", "Antwort des Anbieters ausstehend", "En attente de réponse du prestataire", "Pendiente de respuesta del proveedor"],
+  hostReview: ["Verifica del gestore", "Host review", "Prüfung durch den Gastgeber", "Examen par l’hôte", "Revisión del anfitrión"],
+  platformReview: ["Verifica di CasaZen", "CasaZen review", "Prüfung durch CasaZen", "Examen par CasaZen", "Revisión de CasaZen"],
   loading: ["Caricamento dei servizi…", "Loading services…", "Dienste werden geladen…", "Chargement des services…", "Cargando servicios…"],
   unavailable: ["Servizi non disponibili per il soggiorno.", "Services are unavailable for this stay.", "Für diesen Aufenthalt sind keine Dienste verfügbar.", "Les services sont indisponibles pour ce séjour.", "Los servicios no están disponibles para esta estancia."],
   loadError: ["Impossibile caricare i servizi.", "Could not load services.", "Dienste konnten nicht geladen werden.", "Impossible de charger les services.", "No se pudieron cargar los servicios."],

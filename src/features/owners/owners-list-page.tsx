@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Building2, FileSignature, Search, UserPlus, UserRound } from 'lucide-react';
+import { ArrowRight, FileSignature, Search, UserPlus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { Link, Navigate } from 'react-router-dom';
@@ -8,6 +8,7 @@ import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { PageHeader } from '@/components/layout/page-header';
 import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
+import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { SkeletonCard } from '@/components/ui/skeleton';
@@ -18,7 +19,7 @@ import type { PropertyOwnerSummary } from '@/types';
 import { OwnerAccountingError } from '@/features/owner-accounting/components/owner-accounting-error';
 import { OWNER_ONBOARDING_PATH, mandateOfRow, ownerFinancialPath, shortId } from '@/features/owner-accounting/owner-accounting-model';
 import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
-import { IconTile, StateChip } from './components/owner-ui';
+import { StateChip } from './components/owner-ui';
 
 const VISIBLE_OWNERS = 20;
 
@@ -43,13 +44,14 @@ function useCanAddOwners(): boolean {
 function OwnersBody() {
   const { t } = useTranslation();
   const owners = useOwnerNames();
-  const canAdd = useCanAddOwners();
+  const canOpen = useCommercialRouteAccess();
+  const canAdd = useCanAddOwners() && canOpen(OWNER_ONBOARDING_PATH);
   const [showAll, setShowAll] = useState(false);
+  const [unassigned, setUnassigned] = useState(false);
   const [query, setQuery] = useState('');
   const header = (
     <PageHeader
       title={t('owners.title')}
-      description={t('owners.description')}
       crumbs="auto"
       primary={canAdd ? { label: t('owners.add'), icon: UserPlus, to: OWNER_ONBOARDING_PATH, testId: 'owners-add' } : undefined}
     />
@@ -73,22 +75,36 @@ function OwnersBody() {
   }
 
   const list = owners.data;
-  if (list.length === 0) return <Navigate to={OWNER_ONBOARDING_PATH} replace />;
-  const filtered = list.filter(owner => matchesSearch(nameOf(owner, id => t('ownerAccounting.owner.unnamed', { id })), query));
+  if (canAdd && list.length === 0) return <Navigate to={OWNER_ONBOARDING_PATH} replace />;
+  const withoutHomes = list.filter(owner => owner.propertyCount === 0).length;
+  const filtered = list.filter(owner => (!unassigned || owner.propertyCount === 0) && matchesSearch(nameOf(owner, id => t('ownerAccounting.owner.unnamed', { id })), query));
   const shown = showAll ? filtered : filtered.slice(0, VISIBLE_OWNERS);
 
   return (
     <div className="space-y-6" data-testid="owners-page">
       {header}
       <PlainSection title={t('owners.list.title')} count={filtered.length} data-testid="owners-list">
-        <label className="relative block max-w-md">
-          <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-foreground/70" />
-          <span className="sr-only">{t('owners.list.search')}</span>
-          <Input type="search" className="min-h-11 rounded-full ps-9" value={query} placeholder={t('owners.list.searchPlaceholder')} onChange={event => { setQuery(event.target.value); setShowAll(false); }} data-testid="owners-search" />
-        </label>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <label className="relative block min-w-0 max-w-md flex-auto">
+            <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-foreground/70" />
+            <span className="sr-only">{t('owners.list.search')}</span>
+            <Input type="search" className="min-h-11 ps-9" value={query} placeholder={t('owners.list.searchPlaceholder')} onChange={event => { setQuery(event.target.value); setShowAll(false); }} data-testid="owners-search" />
+          </label>
+          {withoutHomes > 0 || unassigned ? (
+            <Button type="button" size="sm" variant={unassigned ? 'default' : 'outline'} aria-pressed={unassigned} onClick={() => { setUnassigned(!unassigned); setShowAll(false); }}>
+              {t('financeFlow.unassigned', { count: withoutHomes })}
+            </Button>
+          ) : null}
+          {canAdd ? (
+            <>
+              <Link className="inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline" to={OWNER_ONBOARDING_PATH + '#phase-shares'}>{t('financeFlow.shares')}</Link>
+              <Link className="inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline" to={OWNER_ONBOARDING_PATH + '#phase-portal'}>{t('financeFlow.invites')}</Link>
+            </>
+          ) : null}
+        </div>
         {shown.length ? (
-          <ul role="list" className="grid gap-3 pt-1 lg:grid-cols-2">
-            {shown.map(owner => <OwnerRow key={owner.id} owner={owner} />)}
+          <ul role="list" className="divide-y border-y">
+            {shown.map(owner => <OwnerRow key={owner.id} owner={owner} canView={canOpen(ownerFinancialPath(owner.id))} />)}
           </ul>
         ) : <p role="status" className="rounded-xl border bg-surface-2 p-4 text-sm">{t('listView.noResults.title')}</p>}
         {filtered.length > VISIBLE_OWNERS ? (
@@ -101,7 +117,7 @@ function OwnersBody() {
   );
 }
 
-function OwnerRow({ owner }: { owner: PropertyOwnerSummary }) {
+function OwnerRow({ owner, canView }: { owner: PropertyOwnerSummary; canView: boolean }) {
   const { t } = useTranslation();
   const { date, percent } = useOwnerFormat();
   const today = todayInRome();
@@ -154,14 +170,13 @@ function OwnerRow({ owner }: { owner: PropertyOwnerSummary }) {
   }
 
   return (
-    <li className="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:p-5" data-testid="owner-row" data-owner={owner.id}>
+    <li className="grid min-w-0 items-center gap-1 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:gap-4" data-testid="owner-row" data-owner={owner.id}>
       <div className="flex min-w-0 items-start gap-3">
-        <IconTile icon={owner.entityKind === 'LegalEntity' ? Building2 : UserRound} />
         <div className="min-w-0 flex-1 space-y-1">
           <h3 className="break-words text-base font-semibold">
-            <Link to={ownerFinancialPath(owner.id)} className="min-w-0 break-words underline-offset-4 hover:underline" data-testid={`owner-${owner.id}-open`}>
+            {canView ? <Link to={ownerFinancialPath(owner.id)} className="min-w-0 break-words underline-offset-4 hover:underline" data-testid={`owner-${owner.id}-open`}>
               {name}
-            </Link>
+            </Link> : name}
           </h3>
           {profileLine ? (
             <p className="break-words text-sm text-foreground/70" data-testid="owner-profile-line">
@@ -174,12 +189,12 @@ function OwnerRow({ owner }: { owner: PropertyOwnerSummary }) {
         {state?.kind === 'missing' ? null : <FileSignature aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/70" />}
         <div className="min-w-0 break-words">{mandateLine}</div>
       </div>
-      <Button asChild size="sm" variant="outline" className="self-start">
-        <Link to={ownerFinancialPath(owner.id)} aria-label={t('owners.row.openLabel', { owner: name })}>
-          {t('owners.row.open')}
+      {canView ? <Button asChild size="sm" variant="ghost" className="min-h-11 justify-self-start px-0 sm:px-2">
+        <Link to={ownerFinancialPath(owner.id) + '?tab=mandate'} aria-label={t('financeFlow.openMandate', { owner: name })}>
+          {t('ownerProfile.tabs.mandate')}
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
-      </Button>
+      </Button> : null}
     </li>
   );
 }

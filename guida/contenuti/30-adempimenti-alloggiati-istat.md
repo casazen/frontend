@@ -14,6 +14,8 @@ fonte_codice: [frontend/src/features/compliance/compliance-summary-page.tsx, fro
 ---
 
 ## In breve
+
+Quando sono presenti più stati, seleziona un conteggio per vedere solo le attività corrispondenti. Premi di nuovo lo stesso conteggio per tornare a tutte. «Prove» apre direttamente i file archiviati. Un invio in corso non equivale a una ricevuta. I collegamenti a invii e identificazione dipendono dai tuoi permessi.
 **Adempimenti** è la pagina che risponde alla domanda «sono in regola?». Mette in cima le cose con una scadenza di legge (soprattutto la comunicazione degli ospiti alla Questura, **Alloggiati Web**, entro 24 ore dall'arrivo), poi gli immobili da attivare e le cose da chiudere dopo un soggiorno.
 
 **Alloggiati Web: CasaZen non avvisa la Questura da sola.** Raccoglie i dati degli ospiti, controlla che siano completi, prepara il file e ti ricorda la scadenza. A trasmettere è chi hai scelto in «Chi invia»: **tu**, caricando il file sul portale della Questura con le tue credenziali di Alloggiati Web (CasaZen non le crea); oppure **il tuo channel manager** (Octorate); oppure **CasaZen**, ma solo dove l'invio diretto è stato attivato. Nessun pulsante «Scarica il file», «Conferma e invia» o «Segna come inviato manualmente» trasmette alla Questura (vedi «Cosa fanno davvero i pulsanti»). Per CasaZen una comunicazione è in regola solo con la **ricevuta** del portale.

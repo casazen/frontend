@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Plus, Send, Settings2, ShieldCheck, Sparkles, UsersRound } from 'lucide-react';
+import { ArrowRight, LayoutTemplate, Mail, MessageSquare, Send, Settings2, ShieldCheck, Sparkles, UsersRound } from 'lucide-react';
 import type { GeneratedContent } from '@/api/marketing-studio.api';
 import type { MarketingTemplate } from '@/api/marketing-templates.api';
 import { CampaignAssets } from '@/components/campaigns/CampaignAssets';
@@ -9,6 +9,7 @@ import { CampaignEditor } from '@/components/campaigns/CampaignEditor';
 import { PageHeader } from '@/components/layout/page-header';
 import { ErrorState } from '@/components/shared/error-state';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CampaignCard } from '@/features/marketing/campaign-card';
 import { CAMPAIGN_GOALS, type GoalId } from '@/features/marketing/campaign-goals';
@@ -110,48 +111,80 @@ export function CampaignsPage() {
   };
 
   return (
-    <div className="min-w-0 space-y-6" data-testid="campaigns-page">
+    <div className="min-w-0 space-y-4" data-testid="campaigns-page">
       <PageHeader
         icon={Send}
         title={t('marketingHub.campaigns.title')}
         description={t('marketingHub.campaigns.description')}
-        primary={{ label: t('marketingHub.campaigns.create'), icon: Plus, onClick: () => setWizard({}), testId: 'campaigns-create' }}
         secondary={[{ label: t('marketingStudio.settings'), icon: Settings2, onClick: () => setSettingsOpen(true), testId: 'campaigns-settings' }]}
       />
 
-      <section aria-labelledby="create-title" className="space-y-3">
-        <h2 id="create-title" className="text-lg font-semibold">
-          {t('marketingHub.create.title')}
-        </h2>
-        <div className={cn('grid gap-4 lg:grid-cols-2', templates && '2xl:grid-cols-3')}>
-          <CreateCard
-            art={CampaignArt}
-            title={t('marketingHub.create.email.title')}
-            description={t('marketingHub.create.email.description')}
-            cta={t('marketingHub.create.email.cta')}
-            onClick={() => setWizard({})}
-            testId="campaigns-create-email"
-          />
-          <CreateCard
-            art={SocialArt}
-            title={t('marketingHub.create.social.title')}
-            description={t('marketingHub.create.social.description')}
-            cta={t('marketingHub.create.social.cta')}
-            onClick={() => setContentOpen(true)}
-            testId="campaigns-create-social"
-          />
-          {templates ? (
+      {campaigns.data?.length === 0 ? (
+        <section aria-labelledby="create-title" className="space-y-3">
+          <h2 id="create-title" className="text-lg font-semibold">
+            {t('marketingHub.create.title')}
+          </h2>
+          <div className={cn('grid gap-4 lg:grid-cols-2', templates && '2xl:grid-cols-3')}>
             <CreateCard
-              art={TemplateArt}
-              title={t('marketingTemplates.create.title')}
-              description={t('marketingTemplates.create.description')}
-              cta={t('marketingTemplates.create.cta')}
-              onClick={() => setTemplatesOpen(true)}
-              testId="campaigns-create-template"
+              art={CampaignArt}
+              title={t('marketingHub.create.email.title')}
+              description={t('marketingHub.create.email.description')}
+              cta={t('marketingHub.create.email.cta')}
+              onClick={() => setWizard({})}
+              testId="campaigns-create-email"
             />
-          ) : null}
+            <CreateCard
+              art={SocialArt}
+              title={t('marketingHub.create.social.title')}
+              description={t('marketingHub.create.social.description')}
+              cta={t('marketingHub.create.social.cta')}
+              onClick={() => setContentOpen(true)}
+              testId="campaigns-create-social"
+            />
+            {templates ? (
+              <CreateCard
+                art={TemplateArt}
+                title={t('marketingTemplates.create.title')}
+                description={t('marketingTemplates.create.description')}
+                cta={t('marketingTemplates.create.cta')}
+                onClick={() => setTemplatesOpen(true)}
+                testId="campaigns-create-template"
+              />
+            ) : null}
+          </div>
+        </section>
+      ) : (
+        <div role="group" aria-label={t('marketingHub.create.title')} className="flex flex-wrap gap-2" data-testid="campaign-quick-actions">
+          <Button type="button" className="min-h-11" onClick={() => setWizard({})} data-testid="campaigns-create-email">
+            <Mail className="size-4" aria-hidden="true" />{t('marketingHub.create.email.cta')}
+          </Button>
+          <Button type="button" className="min-h-11" variant="outline" onClick={() => setContentOpen(true)} data-testid="campaigns-create-social">
+            <MessageSquare className="size-4" aria-hidden="true" />{t('marketingHub.create.social.cta')}
+          </Button>
+          {templates && (
+            <Button type="button" className="min-h-11" variant="outline" onClick={() => setTemplatesOpen(true)} data-testid="campaigns-create-template">
+              <LayoutTemplate className="size-4" aria-hidden="true" />{t('marketingTemplates.create.cta')}
+            </Button>
+          )}
         </div>
-      </section>
+      )}
+
+      {campaigns.data && campaigns.data.length > 0 ? (
+        <section aria-labelledby="campaign-list-title" className="space-y-3">
+          <h2 id="campaign-list-title" className="text-lg font-semibold">
+            {t('marketingHub.campaigns.listTitle')}
+          </h2>
+          {viewer ? (
+            <CampaignList campaigns={campaigns.data} />
+          ) : (
+            <div className="space-y-3" data-testid="campaign-list">
+              {campaigns.data.map((campaign) => (
+                <CampaignCard key={campaign.id} campaign={campaign} />
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
 
       <IdeasStrip onUse={(idea) => setWizard({ idea })} onSeeAll={showLibrary} />
       {templates ? <SeasonalStrip onUse={(template) => setWizard({ template })} onSeeAll={() => setTemplatesOpen(true)} /> : null}
@@ -209,25 +242,8 @@ export function CampaignsPage() {
         </div>
       ) : null}
 
-      {campaigns.data && campaigns.data.length > 0 ? (
-        <section aria-labelledby="campaign-list-title" className="space-y-3">
-          <h2 id="campaign-list-title" className="text-lg font-semibold">
-            {t('marketingHub.campaigns.listTitle')}
-          </h2>
-          {viewer ? (
-            <CampaignList campaigns={campaigns.data} />
-          ) : (
-            <div className="space-y-3" data-testid="campaign-list">
-              {campaigns.data.map((campaign) => (
-                <CampaignCard key={campaign.id} campaign={campaign} />
-              ))}
-            </div>
-          )}
-        </section>
-      ) : null}
-
       <div ref={libraryRef} className="scroll-mt-24" data-testid="campaigns-ideas-view">
-        <CampaignAssets onCreate={socialHub ? undefined : () => setContentOpen(true)} kinds={socialHub ? EMAIL_ONLY : undefined} />
+        <CampaignAssets kinds={socialHub ? EMAIL_ONLY : undefined} />
       </div>
 
       <CampaignWizard

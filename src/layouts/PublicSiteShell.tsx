@@ -83,8 +83,7 @@ export function PublicSiteShell({ mode = 'org' }: PublicSiteShellProps) {
   const colorVars = publicSiteColorVars(normalizeHexColor(org?.primaryColor ?? org?.themeColor), themeId);
   const colorStyle = colorVars as CSSProperties | null;
   const isLanding = location.pathname === `/book/${orgSlug}` || location.pathname === `/book/${orgSlug}/`;
-  const isPropertyPage = location.pathname.includes('/property/') && !/\/checkout\/?$/.test(location.pathname);
-  const showBookingCta = isOrgMode && (isLanding || isPropertyPage);
+  const showBookingCta = isOrgMode && isLanding;
 
   const colorVarsKey = colorVars ? JSON.stringify(colorVars) : '';
   const appearance = useMemo<SiteAppearance>(

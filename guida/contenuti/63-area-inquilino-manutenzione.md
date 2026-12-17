@@ -14,6 +14,10 @@ fonte_codice: [frontend/src/routes/tenantAreaRoutes.tsx, frontend/src/features/t
 ---
 
 ## In breve
+
+Dal riepilogo del contratto l’inquilino può aprire una nuova richiesta di manutenzione o andare alla rata più urgente. Per un pagamento in elaborazione o una dichiarazione in verifica, apri la scadenza per controllarne lo stato prima di pagare di nuovo. Dalla singola rata puoi tornare all’elenco.
+
+Nelle richieste del contratto, il gestore vede prima quelle in attesa di decisione, a partire dalle urgenti. Per decidere servono i permessi di gestione del contratto. Per pagare una richiesta approvata servono i permessi di amministrazione degli incassi.
 L'**area conduttore** è la pagina riservata dell'inquilino. Entra con un suo account CasaZen e vede solo i **suoi** contratti (non le bozze): le scadenze con gli importi da pagare, i documenti che il gestore condivide e le **richieste di manutenzione** che può mandare. Il proprietario (o l'agenzia) le riceve nel contratto e nella scheda della casa, le **approva o rifiuta** e, se approvate, le **paga**. L'inquilino non entra mai nell'organizzazione del proprietario e non vede altri contratti.
 
 **Nessun invito parte da solo**: l'area ha un indirizzo proprio e sei tu (o l'agenzia) a comunicarlo all'inquilino. Per entrare l'inquilino deve usare un account con la **stessa e-mail** scritta nel contratto.

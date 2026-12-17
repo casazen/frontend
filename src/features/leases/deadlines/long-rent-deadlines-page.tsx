@@ -119,10 +119,10 @@ export function LongRentDeadlinesPage() {
             {showMore ? <div className="flex justify-center">{showMore}</div> : null}
           </div>
         ) : (
-          <div className="space-y-8" aria-busy={agenda.isPlaceholderData}>
+          <div className="space-y-4" aria-busy={agenda.isPlaceholderData}>
             <Segmented
               label={t('longRentDeadlines.filters.label')}
-              options={DEADLINE_FILTER_OPTIONS.map((option) => ({ value: option.id, label: t(option.labelKey), testId: `long-rent-deadlines-filter-${option.id}` }))}
+              options={DEADLINE_FILTER_OPTIONS.map((option) => ({ value: option.id, label: `${t(option.labelKey)} · ${filterDeadlines(data.items, option.id).length}`, testId: `long-rent-deadlines-filter-${option.id}` }))}
               value={filter}
               onValueChange={chooseFilter}
               testId="long-rent-deadlines-filters"

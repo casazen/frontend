@@ -180,6 +180,12 @@ function BookingFlowForm({ settings, canEdit }: { settings: BookingFlowSettings;
                       ? explanation(switchable)
                       : t(`bookingFlow.steps.${key}.fixed`)}
                   </p>
+                  {switchable === 'arrival' && automatic(switchable) && (
+                    <p className="text-sm text-foreground/70">{t('bookingFlow.noShowHelp')}</p>
+                  )}
+                  {key === 'arrival' && flags.scheduledArrivalAccess && (
+                    <p className="text-sm text-foreground/70">{t('bookingFlow.scheduledCode')}</p>
+                  )}
                 </div>
                 {switchable ? (
                   <div className="flex shrink-0 items-center gap-2">

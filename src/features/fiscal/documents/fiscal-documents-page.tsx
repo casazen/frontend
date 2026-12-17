@@ -27,6 +27,7 @@ import type { DocumentChange } from './document-actions';
 import { BatchConfirmDialog, BatchResultDialog, DocumentBatchControls, type SelectNote } from './document-batch';
 import { DocumentDetailDrawer } from './document-detail-drawer';
 import { DocumentFilterBar } from './document-filters';
+import { FISCAL_DOCUMENTS_PATH } from './document-paths';
 import { DocumentList } from './document-list';
 import {
   batchOutcomeOf,
@@ -272,6 +273,7 @@ function FiscalDocumentsList({ bookingId, administration }: { bookingId?: string
     }
   };
 
+  const rejected = rows.filter(row => row.source === 'CasaZen' && row.status === 'Issued' && row.sdiStatus === 'rejected');
   const filtered = hasActiveFilters(filters);
   const issuerMode = issuerModeOf(context.data);
   const empty = filtered
@@ -292,10 +294,10 @@ function FiscalDocumentsList({ bookingId, administration }: { bookingId?: string
 
   return (
     <AppShell>
-      <div className="space-y-6" data-testid="fiscal-documents-page">
+      <div className="space-y-4" data-testid="fiscal-documents-page">
         <PageHeader
           title={t(administration ? 'nav.organizationInvoices' : 'fiscalDocuments.list.title')}
-          description={t(administration ? 'eInvoice.organizationDescription' : bookingId ? 'fiscalDocuments.list.bookingDescription' : 'fiscalDocuments.list.description')}
+          description={administration ? t('eInvoice.organizationDescription') : bookingId ? t('fiscalDocuments.list.bookingDescription') : undefined}
           crumbs="auto"
           action={
             refused ? undefined : (
@@ -318,6 +320,20 @@ function FiscalDocumentsList({ bookingId, administration }: { bookingId?: string
         ) : (
           <>
             {!bookingId && flags.platformFiscalAutomation && <OtherRegisters />}
+            {bookingId ? (
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium underline underline-offset-4">
+                {canReadBookings ? <Link to={'/app/short-rent/bookings/' + encodeURIComponent(bookingId)}>{t('payment.recovery.viewBooking')}</Link> : null}
+                <Link to={FISCAL_DOCUMENTS_PATH}>{t('financeFlow.allDocuments')}</Link>
+              </div>
+            ) : null}
+            {read === 'ok' && rejected.length > 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-y border-danger/30 py-2 text-sm" data-testid="fiscal-rejected-on-page">
+                <strong className="text-danger">{t('financeFlow.rejectedHere', { count: rejected.length })}</strong>
+                <Button type="button" size="sm" variant="outline" onClick={() => openDocument(rejected[0].id)}>
+                  {t('financeFlow.reviewRejection', { name: rejected[0].number || t('fiscalDocuments.list.columns.document') })}
+                </Button>
+              </div>
+            ) : null}
             <DocumentFilterBar filters={filters} problem={problem} onChange={change} onReset={reset} />
 
             <p className="text-sm text-foreground/70" data-testid="fiscal-documents-export-hint">

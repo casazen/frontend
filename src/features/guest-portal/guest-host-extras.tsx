@@ -76,10 +76,9 @@ export function GuestHostExtras({ path, language, children }: {
     <div className="stay-stack" data-testid="guest-host-extras">
       {content.isPending && <p role="status">{labels[1]}</p>}
       {(content.isError || reserve.isError || pay.isError || cancel.isError || confirmAuthorization.isError) && <p role="alert">{labels[8]}</p>}
-      {children ? children(items, action) : content.isSuccess && <ServiceCatalog language={language} items={items} renderAction={action} empty={labels[2]} />}
       {content.data?.orders.length ? <h2 className="stay-stack-title">{labels[9]}</h2> : null}
       {content.data?.orders.map((order) => (
-        <article className="stay-card stay-content" key={order.id}>
+        <article className="stay-card stay-content stay-order" key={order.id}>
           <h3>{order.name}{order.agreedTime && (order.status === 'Paid' || order.status === 'Fulfilled') && <> · <time dateTime={order.agreedTime}>{order.agreedTime}</time></>}</h3>
           <p>{formatExtraPrice(language, order.amount, order.currency)} · {hostExtraStatus(language, order.status)}</p>
           {canPayExtraOrder(order.status) && activePayment?.id !== order.id && <button type="button" className="stay-action-primary" disabled={pay.isPending}
@@ -99,6 +98,7 @@ export function GuestHostExtras({ path, language, children }: {
             onClick={() => cancel.mutate(order.id)}>{labels[7]}</button>}
         </article>
       ))}
+      {children ? children(items, action) : content.isSuccess && <ServiceCatalog compact language={language} items={items} renderAction={action} empty={labels[2]} />}
     </div>
   );
 }

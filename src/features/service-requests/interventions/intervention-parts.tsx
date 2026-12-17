@@ -1,3 +1,4 @@
+import { responseDeadline } from './response-deadline';
 import { HostPriceBreakdown } from '../host-price-breakdown';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -32,11 +33,14 @@ export function InterventionFacts({ request, compact = false }: { request: Servi
   const basisKey = priceBasisKey(request);
   const paymentKey = paymentModeKey(request);
   const urgency = URGENCY_KEYS[request.urgency];
+  const deadline = !request.quote && responseDeadline(request, language, t);
   const stay = request.stay;
   const place = placeLabel(request, t);
 
   return (
     <Facts>
+      {request.createdByCleaningRoutine && <Fact label={t('workQueue.origin')}>{t('workQueue.fromRoutine')}</Fact>}
+      {deadline && <Fact label={t('workQueue.deadline')}>{deadline}</Fact>}
       <Fact label={t('longRentRequests.detail.type')}>{getServiceCategoryLabel(request.category, t)}</Fact>
       {request.serviceName?.trim() ? <Fact label={t('longRentRequests.detail.service')}>{request.serviceName.trim()}</Fact> : null}
       <Fact label={t('longRentRequests.detail.property')}>

@@ -13,6 +13,8 @@ fonte_codice: [frontend/src/features/messages/inbox-page.tsx, frontend/src/featu
 ---
 
 ## In breve
+In **Messaggi** trovi prima le conversazioni da gestire tra quelle caricate. Se la conversazione aperta attende risposta e hai il permesso di decidere, puoi modificare, rifiutare o approvare la bozza disponibile dalla lista. In **Recensioni** quelle del sito senza risposta precedono le altre già caricate.
+
 **Messaggi** raccoglie in un solo elenco le conversazioni con i tuoi ospiti: quelle dei portali (Airbnb, Booking.com e altri, tramite il channel manager Octorate) e quelle dirette del tuo sito. Rispondi senza uscire da CasaZen, con modelli di testo e traduzione. Se attivi l'**assistente**, CasaZen prepara una bozza di risposta: **non parte mai da sola, la approvi tu** con «Approva e invia». Puoi provarlo senza rischi: apri una conversazione e premi «Chiedi una bozza all'assistente»; non parte nulla finché non premi «Approva e invia». Le **recensioni** (del tuo sito e dei portali) si leggono nella scheda «Recensioni» e nel filtro «Recensioni» di Messaggi: puoi rispondere una sola volta a ognuna.
 
 ## Funzionalità

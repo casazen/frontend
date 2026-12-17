@@ -44,16 +44,3 @@ export function bookingFormSchema(mode: 'create' | 'edit') {
 }
 
 export type BookingFormValues = z.infer<typeof bookingFieldsSchema>;
-
-export const BOOKING_STATUS_VARIANTS: Record<string, 'default' | 'success' | 'warning' | 'destructive' | 'secondary'> = {
-  Pending: 'warning',
-  Confirmed: 'default',
-  CheckedIn: 'success',
-  CheckedOut: 'secondary',
-  Cancelled: 'destructive',
-  PENDING: 'warning',
-  CONFIRMED: 'default',
-  CHECKED_IN: 'success',
-  CHECKED_OUT: 'secondary',
-  CANCELLED: 'destructive',
-};

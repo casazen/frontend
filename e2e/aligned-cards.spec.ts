@@ -162,6 +162,51 @@ test.describe('Aligned cards', () => {
       };
     }
 
+    test('three stay totals fit a narrow search with photos, amenities and prices', async ({ page }) => {
+      const result = staysResult();
+      result.items = result.items.map((item, index) => ({
+        ...item,
+        name: ['Casa Aurora', 'Loft Portici', 'Casa Luna'][index],
+        comune: 'Bologna',
+        zone: ['Centro storico', 'Santo Stefano', 'Saragozza'][index],
+        areaSqm: [78, 48, 82][index],
+        photos: ['https://photos.example.test/bedroom.jpg'],
+        amenities: ['WiFi', 'AirConditioning', 'Kitchen'],
+        tags: ['pet', 'centro'],
+        hostName: 'CasaZen Demo',
+        orgSlug: 'demo',
+        price: { ...item.price, totalCents: [40000, 34000, 44000][index], includesTouristTax: 'notIncluded' },
+      }));
+      await page.route('**/api/public/stays/destinations**', route => route.fulfill({ json: [] }));
+      await page.route('**/api/public/stays/calendar**', route => route.fulfill({ json: { from: '2030-04-01', to: '2030-05-01', today: '2030-04-01', days: [] } }));
+      await page.route('https://photos.example.test/**', route => route.fulfill({ path: 'public/service-covers/bedroom.jpg' }));
+      await page.route('**/api/public/stays?**', route => route.fulfill({
+        json: { ...result, checkIn: '2030-04-16', checkOut: '2030-04-18', nights: 2 },
+      }));
+      await page.setViewportSize({ width: 320, height: 790 });
+      await page.goto('/search?where=bologna&checkin=2030-04-16&checkout=2030-04-18&guests=2');
+      const prices = page.getByTestId('house-card-price');
+      await expect(prices).toHaveCount(3);
+      await page.evaluate(() => document.fonts.ready);
+      for (const [width, height] of [[320, 790], [390, 900], [1440, 990]]) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await expect(prices.last()).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('.hcard__host')).toHaveCount(3);
+        for (const selector of ['.hcard__toggle', '.hcard__open']) {
+          const controls = page.locator(selector);
+          await expect(controls).toHaveCount(3);
+          expect(await controls.evaluateAll(items => items.every(item => item.getBoundingClientRect().height >= 44))).toBe(true);
+        }
+        const services = page.locator('.hcard__toggle').first();
+        await services.press('Enter');
+        await expect(page.locator('.hcard__details:visible')).toContainText('Wi-Fi');
+        await expect(page.locator('.hcard__details:visible')).toContainText('Pet friendly');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await services.press('Enter');
+      }
+    });
+
     async function mockOrgSite(page: Page): Promise<void> {
       await page.route('**/api/public/orgs/**', async (route) => {
         const url = route.request().url();

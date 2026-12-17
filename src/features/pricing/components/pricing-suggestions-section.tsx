@@ -106,6 +106,8 @@ export function PricingSuggestionsSection({ propertyId, data, currency, canOpenC
                 const longDay = formatStayDate(date, language);
                 const day = days.get(date);
                 const manual = day?.priceSource === 'DayRule';
+                const changeSinceApplied = day && item.appliedPrice != null
+                  ? (day.priceCents - Math.round(item.appliedPrice * 100)) / 100 : null;
                 const price = proposed(item);
                 const delta = day && price !== undefined ? (Math.round(price * 100) - day.priceCents) / 100 : null;
                 const editable = !!onApply && !blocked && eligible.includes(item) && !calendar.isError;
@@ -131,6 +133,17 @@ export function PricingSuggestionsSection({ propertyId, data, currency, canOpenC
                     <td className="tabular-nums md:text-right">
                       <span className="block text-xs text-muted-foreground md:hidden">{t('priceReview.current')}</span>
                       {day ? money(day.priceCents / 100) : '—'}
+                      {item.appliedPrice != null && (
+                        <span className="block text-xs text-muted-foreground">
+                          {t('pricing.suggestions.applied')}
+                          {changeSinceApplied !== 0 && ` ${money(item.appliedPrice)}`}
+                          {changeSinceApplied !== null && changeSinceApplied !== 0 && (
+                            <span className="block">{t('priceReview.sinceApplied', {
+                              difference: `${changeSinceApplied > 0 ? '+' : ''}${money(changeSinceApplied)}`,
+                            })}</span>
+                          )}
+                        </span>
+                      )}
                       {day && !manual && <span className="block text-xs text-muted-foreground">{t(`booking.calendar.day.source.${day.priceSource}`)}</span>}
                     </td>
                     <td className="text-right tabular-nums">

@@ -75,7 +75,7 @@ function InterventionsListPage() {
   }, [address]);
 
   return (
-    <div className="min-w-0 space-y-6" data-testid="interventions-page">
+    <div className="min-w-0 space-y-4" data-testid="interventions-page">
       <ServicePageHeader
         icon={Wrench}
         crumbs="auto"
@@ -109,7 +109,7 @@ function InterventionsListPage() {
           rows={rows.data?.items ?? NO_REQUESTS}
           totalCount={rows.data?.total}
           pageSize={INTERVENTIONS_PAGE_SIZE}
-          chipCounts={{ topay: counts.data?.toPay }}
+          chipCounts={{ all: counts.data?.all, pending: counts.data?.pending, active: counts.data?.active, topay: counts.data?.toPay, done: counts.data?.done }}
           isLoading={!ready || rows.isLoading}
           isRefreshing={rows.isPlaceholderData}
           isError={rows.isError && !rows.isLoading}

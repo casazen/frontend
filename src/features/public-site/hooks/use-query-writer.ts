@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 interface WrittenQuery {
   latest: URLSearchParams;
@@ -13,6 +13,7 @@ interface WrittenQuery {
  * replaced, so the Back button does not step through every edit (`replace: false` adds an entry for a decisive one).
  */
 export function useQueryWriter() {
+  const { state: locationState } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const written = useRef<WrittenQuery>({ latest: searchParams, pending: [] });
 
@@ -35,9 +36,9 @@ export function useQueryWriter() {
       const query = updated.toString();
       state.latest = updated;
       if (state.pending[state.pending.length - 1] !== query) state.pending.push(query);
-      setSearchParams(updated, { replace: options.replace ?? true });
+      setSearchParams(updated, { replace: options.replace ?? true, state: locationState });
     },
-    [setSearchParams],
+    [locationState, setSearchParams],
   );
 
   return { searchParams, write };

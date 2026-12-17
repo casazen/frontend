@@ -4,6 +4,7 @@ import { CalendarCheck2, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { FinancePeriodLinks } from '@/components/finance/finance-period-links';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { SkeletonCard } from '@/components/ui/skeleton';
@@ -39,7 +40,7 @@ export function MonthEndClosePage() {
 
   if (!isOrgBillingAdmin(contexts)) {
     return (
-      <div className="space-y-6" data-testid="month-end-close-page">
+      <div className="space-y-4" data-testid="month-end-close-page">
         <PageHeader title={t('ownerAccounting.title')} description={t('ownerAccounting.description')} crumbs="auto" />
         <FinanceAdminRequired />
       </div>
@@ -167,7 +168,7 @@ function MonthEndCloseBody() {
     content = <OwnerAccountingError error={readinessQuery.error} title={t('ownerAccounting.loadError')} onRetry={() => void readinessQuery.refetch()} />;
   } else {
     content = (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <JourneyHero journey={journey} periodName={periodName} selected={selected} onGo={select} />
         <DeadlineStrip deadlines={deadlines} bell={flags.ownerCloseDeadlineAlerts} onOpen={() => select('tax')} />
         <JourneyStepper steps={journey.steps} selected={selected} onSelect={select} />
@@ -179,22 +180,24 @@ function MonthEndCloseBody() {
   }
 
   return (
-    <div className="space-y-6" data-testid="month-end-close-page">
+    <div className="space-y-4" data-testid="month-end-close-page">
       <PageHeader
         title={t('ownerAccounting.title')}
-        description={t('ownerAccounting.description')}
         icon={CalendarCheck2}
         crumbs="auto"
         action={switcher}
         secondary={summary && summary.owners > 0 ? [{ label: t('ownerAccounting.bulk.open'), icon: Users, onClick: () => openBulk(), testId: 'bulk-open' }] : undefined}
       />
-      {period.year === suggested.year && period.month === suggested.month ? null : (
-        <p className="text-sm text-foreground/70">
-          <Button type="button" variant="link" className="h-auto p-0" onClick={() => goTo(suggested)} data-testid="period-suggested">
-            {t('ownerAccounting.period.backToSuggested', { period: month(suggested.year, suggested.month) })}
-          </Button>
-        </p>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-x-6">
+        {readiness && !readinessQuery.isError ? <FinancePeriodLinks from="close" period={period} /> : null}
+        {period.year === suggested.year && period.month === suggested.month ? null : (
+          <p className="text-sm text-foreground/70">
+            <Button type="button" variant="link" className="h-auto p-0" onClick={() => goTo(suggested)} data-testid="period-suggested">
+              {t('ownerAccounting.period.backToSuggested', { period: month(suggested.year, suggested.month) })}
+            </Button>
+          </p>
+        )}
+      </div>
       {content}
       {dialog?.kind === 'fx' ? <FxRateDialog open onOpenChange={(open) => !open && setDialog(null)} defaultDate={lastDay > today ? today : lastDay} /> : null}
       {dialog?.kind === 'correction' ? (

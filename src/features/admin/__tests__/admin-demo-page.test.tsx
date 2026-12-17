@@ -51,6 +51,7 @@ describe('AdminDemoPage', () => {
     renderPage();
 
     expect(await screen.findByRole('option', { name: /Luca La Malfa/ })).toBeInTheDocument();
+    expect(screen.getByText(status.scenarios[0]).closest('details')).toHaveAttribute('open');
     fireEvent.change(screen.getByLabelText('Organizzazione'), { target: { value: 'org-1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Completa conformità di test' }));
 
@@ -69,4 +70,20 @@ describe('AdminDemoPage', () => {
     fireEvent.change(screen.getByPlaceholderText('RESET'), { target: { value: 'RESET' } });
     expect(confirm).toBeEnabled();
   });
+});
+
+it('requires a fresh confirmation for a reset after cancelling', async () => {
+  vi.mocked(AdminApi.getDemoStatus).mockResolvedValue(status);
+  vi.mocked(AdminApi.listDemoOrgs).mockResolvedValue([{ id: 'org-2', name: 'Aurora', slug: 'aurora' }]);
+  renderPage();
+  await screen.findByRole('option', { name: /Aurora/ });
+  fireEvent.change(screen.getByLabelText('Organizzazione'), { target: { value: 'org-2' } });
+  const button = screen.getByRole('button', { name: 'Reimposta la vetrina' });
+  fireEvent.click(button);
+  expect(screen.getByRole('dialog')).toHaveTextContent('Aurora (aurora)');
+  fireEvent.change(screen.getByPlaceholderText('RESET'), { target: { value: 'RESET' } });
+  fireEvent.keyDown(document, { key: 'Escape' });
+  fireEvent.click(button);
+  expect(screen.getByTestId('demo-reset-confirm')).toBeDisabled();
+  expect(AdminApi.resetDemoShowcase).not.toHaveBeenCalled();
 });

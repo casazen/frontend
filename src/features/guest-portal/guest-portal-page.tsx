@@ -238,6 +238,7 @@ function GuestPortalPage({ token }: { token: string }) {
   const shouldPayTax = taxAvailable && tax.data && guestTaxOutlook(tax.data) === 'payable';
   const nextStep = shouldPayTax ? 'payTax' : overview?.checkInCompleted ? 'guide' : 'complete';
   const text = (key: keyof typeof copy) => copy[key][languages.indexOf(language)];
+  const homeLinks = { guide: text('guide'), locked: text('addressLocked'), payments: text('payments') };
   const guideLabels = {
     arrival: text('guideArrival'),
     access: text('guideAccess'),
@@ -340,7 +341,7 @@ function GuestPortalPage({ token }: { token: string }) {
               {home ? <span className="stay-phase" data-testid="guest-stay-phase">{phaseLabel}</span> : (
                 <Link to={href()} className="stay-back"><ArrowLeft aria-hidden="true" />{text('back')}</Link>
               )}
-              {(!checkingIn || !(stay.checkInAvailable || completedHere)) && <h1>{checkingIn ? text('checkInSection') : extras ? extraLabels[language][0] : text(services ? 'servicesAndExtras' : supplierOrders ? 'supplierOrders' : guide ? 'guide' : details ? 'booking' : chat ? 'chat' : documents ? 'documents' : payments ? 'payments' : review ? 'review' : cancellation ? 'cancellation' : privacy ? 'privacy' : 'title')}</h1>}
+              {(!checkingIn || !(stay.checkInAvailable || completedHere)) && <h1>{home ? stay.propertyName : checkingIn ? text('checkInSection') : extras ? extraLabels[language][0] : text(services ? 'servicesAndExtras' : supplierOrders ? 'supplierOrders' : guide ? 'guide' : details ? 'booking' : chat ? 'chat' : documents ? 'documents' : payments ? 'payments' : review ? 'review' : cancellation ? 'cancellation' : privacy ? 'privacy' : 'title')}</h1>}
               {home || details ? (
                 <dl className="stay-itinerary">
                   {([['arrivalDate', stay.checkIn, stay.agreedCheckInTime, 'earlyTime'],
@@ -356,7 +357,7 @@ function GuestPortalPage({ token }: { token: string }) {
                 </dl>
               ) : !checkingIn && <p className="stay-meta">{stay.propertyName}</p>}
               {(home || details) && (
-                <p className="stay-property"><MapPin aria-hidden="true" />{stay.propertyName}
+                <p className="stay-property"><MapPin aria-hidden="true" />{home ? stay.city : stay.propertyName}
                   <small className="stay-mobile-code">· {stay.bookingCode}</small>
                 </p>
               )}
@@ -427,7 +428,7 @@ function GuestPortalPage({ token }: { token: string }) {
             ) : payments ? (
               <GuestPortalPayments path={path} language={language} direct={stay.isDirect && stay.status !== 'cancelled'}
                 tax={taxAvailable ? tax.data : undefined} checkIn={checkIn}
-                documents={href('documents')} services={overview?.features?.supplierServices ? href('supplier-orders') : undefined} labels={{
+                downloadLabel={text('download')} documents={href('documents')} services={overview?.features?.supplierServices ? href('supplier-orders') : undefined} labels={{
                   balance: text('balance'), total: text('paymentTotal'), paid: text('paymentPaid'), tax: text('touristTax'),
                   payNow: text('payNow'), loading: text('load'), failed: text('error'), settled: text('paymentSettled'),
                   deferred: text('paymentDeferred'), processing: text('paymentProcessing'), unavailable: text('paymentUnavailable'),
@@ -465,14 +466,13 @@ function GuestPortalPage({ token }: { token: string }) {
               <>
                 {phase !== 'after' && (
                   <section className="stay-next">
-                    <div className="cz-icon-tile stay-next-symbol"><ClipboardCheck aria-hidden="true" /></div>
-                    <p>{text('next')}</p>
+                    <p className="sr-only">{text('next')}</p>
                     <h2>{text(nextStep)}</h2>
                     {!overview?.checkInCompleted && <p>{text(stay.checkInAvailable ? 'checkInHelp' : 'checkInWait')}</p>}
                     {nextStep === 'guide' && <><p>{text('guideNote')}</p><Link to={href('guide')}>{text('openGuide')}</Link></>}
                     {stay.accessCodeAvailable && nextStep !== 'guide' && <Link to={href('guide')}>{text('accessCode')}</Link>}
                     {nextStep === 'payTax' && <Link to={checkIn}>{text('payNow')}</Link>}
-                    {!overview?.checkInCompleted && stay.checkInAvailable && <Link to={checkIn}>{text('open')}</Link>}
+                    {!overview?.checkInCompleted && stay.checkInAvailable && nextStep !== 'payTax' && <Link to={checkIn}>{text('open')}</Link>}
                   </section>
                 )}
                 {phase === 'after' && stay.status !== 'cancelled' && stay.reviewAvailable && (
@@ -486,6 +486,13 @@ function GuestPortalPage({ token }: { token: string }) {
                 )}
                 {phase !== 'after' && <h2 className="stay-sections-title">{text('everything')}</h2>}
                 <div className="stay-links">
+                  {phase !== 'after' && nextStep !== 'guide' && !stay.accessCodeAvailable && (
+                    <div>
+                      <StaySectionLink to={href('guide')} icon={BookOpen} label={homeLinks.guide} />
+                      {!stay.address && <p className="stay-lock-note">{homeLinks.locked}</p>}
+                    </div>
+                  )}
+                  {stay.status !== 'cancelled' && <StaySectionLink to={href('payments')} icon={CreditCard} label={homeLinks.payments} />}
                   {phase !== 'after' && <StaySectionLink to={href('details')} icon={CalendarDays} label={text('details')} />}
                   <StaySectionLink to={href('documents')} icon={FileText} label={text('documents')} />
                   {phase === 'after' && <StaySectionLink to={href('privacy')} icon={ClipboardCheck} label={text('privacy')} />}

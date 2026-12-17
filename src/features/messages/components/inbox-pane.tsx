@@ -1,3 +1,8 @@
+import { useWorkspace } from '@/hooks/use-workspace';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { usePendingApprovals } from '@/queries/approvalQueue';
+import { useMessageThread } from '@/queries/use-message-thread';
+import { pendingDraftOf } from '@/features/assistant/lib/assistant-model';
 import { useCallback, useMemo, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +35,20 @@ export function InboxPane({ selectedKey, compact = false, noConversation, canWri
   const filters = useMemo(() => inboxFilters(state), [state]);
 
   const threads = useMessageHubThreads(filters);
+  const { flags } = useFeatureFlags();
+  const { hasPermission } = useWorkspace();
+  const localDrafts = Boolean(flags.guestPortal && flags.guestPortalAutoReplies);
+  const canDecide = !compact && canWrite && hasPermission('short-rent', 'approval.decide')
+    && Boolean(flags.messageAssistant || localDrafts);
+  const pending = usePendingApprovals(canDecide);
+  const candidates = flags.messageAssistant ? pending.data : pending.data?.filter(draft => draft.contentVersion === 'portal-local-v1');
+  const draftKey = canDecide && pending.isSuccess ? threads.data?.items.find(thread =>
+    thread.state === 'Open' && thread.needsReply && thread.kind !== 'Review'
+    && (thread.source === 'Direct' || (thread.source === 'Ota' && flags.messageAssistant))
+    && pendingDraftOf(candidates, thread.threadKey))?.threadKey : undefined;
+  const detail = useMessageThread(draftKey ?? '', Boolean(draftKey));
+  const actionable = detail.isSuccess && detail.data.allowedActions.canReply && detail.data.needsReply;
+
   const properties = useProperties({ mode: 'short' });
   const propertyOptions = useMemo<InboxPropertyOption[]>(
     () => (Array.isArray(properties.data) ? properties.data.map((property) => ({ id: property.id, name: property.name })) : []),
@@ -42,7 +61,7 @@ export function InboxPane({ selectedKey, compact = false, noConversation, canWri
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-testid="messages-inbox">
-      <div className="shrink-0 space-y-3 border-b p-3 sm:p-4">
+      <div className="shrink-0 space-y-2 border-b p-2 sm:p-3">
         <div className="flex items-baseline gap-2">
           <h2 className="font-semibold tracking-tight">{t('messages.inbox.listLabel')}</h2>
           {threads.data && <span className="text-sm tabular-nums text-muted-foreground">({threads.data.totalCount})</span>}
@@ -51,6 +70,7 @@ export function InboxPane({ selectedKey, compact = false, noConversation, canWri
       </div>
       <div className="min-h-0 min-w-0 flex-1 p-2 lg:overflow-y-auto lg:overscroll-contain">
         <ThreadList
+          draftKey={actionable ? draftKey : undefined}
           page={threads.data}
           loading={threads.isPending}
           error={threads.error}

@@ -7,9 +7,9 @@ riassunto: Come scegli il regime fiscale degli immobili, come imposti la fattura
 chi: [gestore, amministratore]
 dove: Affitti brevi › Incassi › Regime fiscale e Documenti fiscali
 parole_chiave: [regime fiscale, cedolare secca, partita IVA, forfettario, IRPEF, fattura, ricevuta, nota di credito, bozza, emettere, SDI, fattura elettronica, numerazione, bollo, ritenute, report fiscali, fatturazione, documento fiscale, imponibile, aliquota, soglia, XML]
-copre: [/app/short-rent/fiscal, /app/short-rent/fiscal/wizard, /app/short-rent/fiscal/setup, /app/short-rent/fiscal/issuer (non-utente), /app/short-rent/fiscal/documents, /app/short-rent/fiscal/documents/:documentId, /app/short-rent/fiscal/reports]
+copre: [/app/short-rent/fiscal, /app/short-rent/fiscal/wizard, /app/short-rent/fiscal/setup, /app/short-rent/fiscal/issuer (non-utente), /app/short-rent/fiscal/documents, /app/short-rent/fiscal/documents/:documentId, /app/short-rent/fiscal/reports, /app/account/invoices]
 stato: disponibile
-fonte_codice: [frontend/src/features/fiscal/fiscal-dashboard-page.tsx, frontend/src/features/fiscal/fiscal-wizard-page.tsx, frontend/src/features/fiscal/fiscal-reports-page.tsx, frontend/src/features/fiscal/billing-wizard/billing-wizard-page.tsx, frontend/src/features/fiscal/billing-wizard/steps, frontend/src/features/fiscal/documents/fiscal-documents-page.tsx, frontend/src/features/fiscal/documents/fiscal-document-page.tsx, frontend/src/features/fiscal/documents/related-documents.tsx, frontend/src/features/bookings/components/booking-fiscal-document-card.tsx, frontend/src/features/fiscal/documents/document-actions.tsx, frontend/src/features/fiscal/documents/document-batch.tsx, frontend/src/features/fiscal/documents/document-sdi-panel.tsx, backend/Casazen.Core/Entities/Enums/DocumentIssuerMode.cs, backend/Casazen.Infrastructure/Services/FiscalDocumentService.Automation.cs, backend/Casazen.Infrastructure/Services/FiscalService.cs, backend/Casazen.Core/Services/IFiscalRegimeService.cs, backend/Casazen.Web/Controllers/FiscalDocumentsController.cs, backend/Casazen.Web/Controllers/FiscalDocumentSdiController.cs, backend/Casazen.Web/Controllers/OctorateDocumentsController.cs, backend/Casazen.Web/appsettings.json]
+fonte_codice: [frontend/src/features/fiscal/fiscal-dashboard-page.tsx, frontend/src/features/fiscal/fiscal-wizard-page.tsx, frontend/src/features/fiscal/fiscal-reports-page.tsx, frontend/src/features/fiscal/billing-wizard/billing-wizard-page.tsx, frontend/src/features/fiscal/billing-wizard/steps, frontend/src/features/fiscal/documents/fiscal-documents-page.tsx, frontend/src/features/fiscal/documents/fiscal-document-page.tsx, frontend/src/features/fiscal/documents/related-documents.tsx, frontend/src/features/bookings/components/booking-fiscal-document-card.tsx, frontend/src/features/fiscal/documents/document-actions.tsx, frontend/src/features/fiscal/documents/document-batch.tsx, frontend/src/features/fiscal/documents/document-sdi-panel.tsx, backend/Casazen.Core/Entities/Enums/DocumentIssuerMode.cs, backend/Casazen.Infrastructure/Services/FiscalDocumentService.Automation.cs, backend/Casazen.Infrastructure/Services/FiscalService.cs, backend/Casazen.Core/Services/IFiscalRegimeService.cs, backend/Casazen.Web/Controllers/FiscalDocumentsController.cs, backend/Casazen.Web/Controllers/FiscalDocumentSdiController.cs, backend/Casazen.Web/Controllers/OctorateDocumentsController.cs, backend/Casazen.Web/appsettings.json, frontend/src/features/account/account-invoices-page.tsx]
 ---
 
 ## In breve
@@ -39,6 +39,9 @@ Il commercialista **non emette niente**: riceve soltanto i dati (vedi [[report-c
 | Documenti dal channel manager | Mostra in sola lettura i documenti emessi dal tuo channel manager (Octorate) | Documenti fiscali, filtro «Emesso da» | gestore, amministratore | Su attivazione | Capire i documenti «Dal tuo channel manager» |
 
 ## Come funziona
+
+### Le fatture emesse dall’organizzazione
+Se amministri la fatturazione dell’organizzazione e l’emissione è attiva, apri **Amministrazione › Fatture emesse**. L’elenco rispetta i tuoi permessi su pagamenti e immobili. Se è abilitato anche l’invio allo SdI, controlla qui lo stato della delega dell’emittente prima di inviare. Le fatture dell’abbonamento CasaZen si trovano invece nella sezione dedicata al piano.
 
 ### Chi emette i documenti
 **CasaZen emette ogni documento a nome della tua organizzazione**: per ogni prenotazione, qualunque sia il canale da cui arriva. Il commercialista riceve gli export (il «pacchetto»), non emette niente. Lo stesso vale per il tuo channel manager: i documenti che emette lui sono mostrati in sola lettura e non bloccano mai quelli di CasaZen.
@@ -236,7 +239,7 @@ La bozza scartata non consuma nessun numero. **Scartare non esclude il soggiorno
 
 ### Correggere una fattura scartata dallo SDI
 **Ti serve:** il permesso di modificare i documenti; la fattura «Scartata dallo SDI».
-1. Apri la fattura «Scartata dallo SDI» (dal «Da fare» o dall'elenco) e premi «Correggi».
+1. In **Documenti fiscali** vedi il numero degli scarti nella pagina corrente. Premi «Controlla» per aprire il primo, oppure apri la fattura da verificare. Leggi il codice e il motivo dello scarto nella sezione di invio, poi premi «Correggi» se disponibile. Anche una fattura già pagata può essere scartata dallo SDI.
 2. Passo «Che cosa facciamo»: leggi la spiegazione e premi «Inizia la correzione». Una fattura scartata non è mai arrivata a chi la riceve, quindi non serve una nota di credito: viene sostituita.
 3. Passo «Controlla i dati»: controlla il codice fiscale o la partita IVA di chi riceve la fattura, spesso lo scarto dipende da lì.
 4. Passo «Emetti di nuovo la fattura»: la fattura corretta prende il posto di quella scartata **con lo stesso numero**.

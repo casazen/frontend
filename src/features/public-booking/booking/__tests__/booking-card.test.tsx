@@ -89,13 +89,13 @@ function calendarWith(rules: Record<string, Partial<PublicCalendarDto['days'][nu
   return { ...calendar, days: calendar.days.map((day) => ({ ...day, ...rules[day.date] })) };
 }
 
-function renderCard(search: string, home: PublicPropertyDetailDto = property) {
+function renderCard(search: string, home: PublicPropertyDetailDto = property, variant: 'aside' | 'property' = 'aside') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[`/book/demo/property/villa-mare${search}`]}>
         <BookingProvider property={home} orgSlug="demo" hostLabel="Giulia" contactEmail={null}>
-          <BookingCard />
+          <BookingCard variant={variant} />
         </BookingProvider>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -114,6 +114,23 @@ describe('BookingCard', () => {
     cleanup();
     vi.useRealTimers();
     vi.clearAllMocks();
+  });
+
+  it('puts the quoted total and missing tax ahead of checkout without a duplicate price', async () => {
+    vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({
+      ...quote,
+      lines: [],
+      totalPrice: quote.basePrice,
+      touristTax: { ...quote.touristTax, status: 'RateUnavailable', amount: null },
+    });
+    renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2', property, 'property');
+    const total = await screen.findByTestId('price-breakdown-total');
+    expect(total).toHaveTextContent('507');
+    expect(screen.queryByTestId('booking-price')).not.toBeInTheDocument();
+    expect(screen.getByTestId('tourist-tax-line')).toHaveTextContent('Esclusa dal totale');
+    const cta = screen.getByRole('link', { name: 'Vai alla prenotazione' });
+    expect(total.compareDocumentPosition(cta)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(cta).toHaveAttribute('href', expect.stringContaining('checkin=2026-10-16&checkout=2026-10-19&guests=2'));
   });
 
   it('BookingCard_StayChosen_ShowsTheTotalOfTheServerAndLinksToTheCheckoutWithTheStay', async () => {

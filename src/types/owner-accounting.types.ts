@@ -517,6 +517,7 @@ export interface OwnerOnboardingWarning {
 
 /** An owner of `GET api/onboarding/owners/readiness`. `warnings` are empty unless the exports and checks of the Italian withholding are on (`taxReportingExports`). */
 interface OwnerOnboardingOwner {
+  portalState?: import('./owner-onboarding.types').OwnerPortalState;
   ownerId: string;
   displayName: string;
   accountingReady: boolean;

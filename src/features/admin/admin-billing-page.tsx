@@ -13,6 +13,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
+import { useStaffAccess } from './use-staff-access';
 import { PlatformChannelSummary } from './components/platform-channel-summary';
 import { PlatformDraftDialog } from './components/platform-draft-dialog';
 import { PlatformInvoiceDetail } from './components/platform-invoice-detail';
@@ -23,6 +24,7 @@ export function AdminBillingPage() {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const { flags } = useFeatureFlags();
+  const canManage = useStaffAccess()('/app/admin/workspaces');
   const issuing = flags.platformFiscalAutomation;
   const [draft, setDraft] = useState<{ invoiceId?: string; orgId?: string } | null>(null);
   const channel = useQuery({
@@ -70,7 +72,7 @@ export function AdminBillingPage() {
           id: 'fiscalDate', label: t('admin.billing.fiscalDate'),
           render: (row) => row.fiscalDate ? formatStayDate(row.fiscalDate, i18n.language, { dateStyle: 'medium' }) : '—',
         },
-        { id: 'workspace', label: t('admin.billing.workspace'), default: true, render: (row) => (
+        { id: 'workspace', label: t('admin.billing.workspace'), default: true, render: (row) => !canManage ? row.orgName : (
           <Link className="text-primary underline-offset-4 hover:underline focus-visible:ring-2"
             to={`/app/admin/workspaces?q=${encodeURIComponent(row.orgId)}`}>
             {row.orgName}<span className="block text-xs text-foreground/70">{row.orgId?.slice(0, 8)}</span>
@@ -124,7 +126,7 @@ export function AdminBillingPage() {
       countLabel: (count) => t('admin.billing.count', { count }),
       empty: { icon: FileText, title: t('admin.billing.empty'), description: t(issuing ? 'admin.billing.createHint' : 'admin.billing.firstInvoice') },
     });
-  }, [configured, issuing, t, i18n.language]);
+  }, [configured, issuing, t, i18n.language, canManage]);
 
   const { state } = useListState(list);
   const query = {
@@ -158,7 +160,7 @@ export function AdminBillingPage() {
           <>
             <Button
               variant="outline"
-              loading={channel.isRefetching || provider.isRefetching}
+              loading={invoices.isRefetching || (issuing ? channel.isRefetching : provider.isRefetching)}
               onClick={() => { void invoices.refetch(); void (issuing ? channel : provider).refetch(); }}
             >
               <RefreshCw className="size-4" aria-hidden="true" />
@@ -184,7 +186,7 @@ export function AdminBillingPage() {
       {issuing && draft && <PlatformDraftDialog {...draft} onClose={() => setDraft(null)} />}
       {query.orgId && (
         <Button variant="secondary" size="sm" className="max-w-full" onClick={clearWorkspace}>
-          <span className="truncate">{data?.items[0]?.orgName || t('admin.billing.workspaceFilter')}</span>
+          <span className="truncate">{data?.items.find(row => row.orgId === query.orgId)?.orgName || query.orgId}</span>
           <X aria-hidden="true" className="size-4 shrink-0" />
           <span className="sr-only">{t('admin.billing.removeWorkspace')}</span>
         </Button>

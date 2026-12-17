@@ -1,14 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { resolveBookingSite } from '@/lib/booking-link';
 import type { Property } from '@/types';
 import type { OrgBookingSite } from '../../domain/use-org-domain';
 import { VetrinaPropertyRow } from '../vetrina-property-row';
+import { VetrinaPreviewPanel } from '../vetrina-preview-panel';
 import { VetrinaUrlCopy } from '../vetrina-url-copy';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), warning: vi.fn(), error: vi.fn() } }));
+vi.mock('qrcode', () => ({ default: { toDataURL: vi.fn(async () => 'data:image/png;base64,QQ==') } }));
 
 /**
  * The copy of an address of the booking site in the Vetrina (E27/F01/US02, NF-123): the icon of a home and the box of the address of the org. The address is the one of the site
@@ -39,6 +42,61 @@ describe('the copy of the address of the site', () => {
   afterEach(() => {
     cleanup();
     Reflect.deleteProperty(navigator, 'clipboard');
+  });
+
+  it('opens the internal listing for paused properties instead of sharing unavailable links', () => {
+    render(<MemoryRouter>
+      <VetrinaPropertyRow property={{ ...home, isPaused: true }} bookingSite={bookingSite('ready', OWN_HOST)}
+        canReadProperty isSelected={false} onSelect={vi.fn()} />
+    </MemoryRouter>);
+    expect(screen.getByRole('link', { name: /Apri immobile.*Casa Mare/ })).toHaveAttribute('href', `/app/short-rent/properties/${home.id}`);
+    expect(screen.queryByTestId('vetrina-property-copy-url')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('vetrina-property-booking-link')).not.toBeInTheDocument();
+  });
+
+  it.each([{ isPaused: true }, { isActive: false }])('prepares links and print sheets in More actions with a warning for %o', async (state) => {
+    const select = vi.fn();
+    render(<MemoryRouter>
+      <VetrinaPropertyRow property={{ ...home, ...state }} bookingSite={bookingSite('ready', OWN_HOST)}
+        canReadProperty isSelected={false} onSelect={select} />
+    </MemoryRouter>);
+    const more = screen.getByRole('button', { name: /Altre azioni.*Casa Mare/ });
+    more.focus();
+    fireEvent.keyDown(more, { key: 'Enter' });
+    expect(await screen.findByText(i18n.t('directBooking.bookingLink.notPublished'))).toBeVisible();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Link e QR' }));
+    expect(await screen.findByTestId('booking-link-not-published')).toBeVisible();
+    expect(screen.getByTestId('booking-link-url')).toHaveAttribute('value', expect.stringContaining('/property/casa-mare?'));
+    await waitFor(() => expect(screen.getByTestId('booking-link-print')).toBeEnabled());
+    expect(screen.getByTestId('booking-link-copy')).toBeEnabled();
+    expect(select).not.toHaveBeenCalled();
+    expect(writeText).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    await waitFor(() => expect(more).toHaveFocus());
+  });
+
+  it('does not expose the internal listing or preparation menu without property access', () => {
+    render(<MemoryRouter>
+      <VetrinaPropertyRow property={{ ...home, isPaused: true }} bookingSite={bookingSite('ready', OWN_HOST)}
+        canReadProperty={false} isSelected={false} onSelect={vi.fn()} />
+    </MemoryRouter>);
+    expect(screen.getByText('In pausa')).toBeVisible();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('preserves the selected house and exposes the active preview size to assistive technology', () => {
+    const path = '/book/villa-rossi/property/casa-mare';
+    render(<VetrinaPreviewPanel bookingSitePath={path} />);
+    const mobile = screen.getByRole('button', { name: 'Anteprima mobile' });
+    const desktop = screen.getByRole('button', { name: 'Anteprima desktop' });
+    fireEvent.click(mobile);
+    expect(mobile).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('vetrina-mobile-frame').querySelector('iframe')).toHaveAttribute('src', path);
+    fireEvent.click(desktop);
+    expect(desktop).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByTestId('vetrina-mobile-frame')).toBeNull();
+    expect(screen.getByTitle('Anteprima sito prenotazioni')).toHaveAttribute('src', path);
   });
 
   it.each([

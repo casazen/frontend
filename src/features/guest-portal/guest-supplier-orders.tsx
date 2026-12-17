@@ -17,7 +17,7 @@ import { PrivateBillingFields } from '@/components/supplier-site/booking/private
 import { EMPTY_BILLING, billingValid, normalizeBilling } from '@/lib/supplier-site/private-billing';
 import { getHttpStatus, getProblemCode } from '@/lib/api-errors';
 import { romeDateOf, romeWallTimeToUtc } from '@/lib/stay-dates';
-import { GUEST_ORDER_REFRESH_MS, orderMoney, orderNeedsUpdates, orderStatus, type GuestSupplierOrder } from './guest-supplier-order-model';
+import { orderOwner, orderedServices, GUEST_ORDER_REFRESH_MS, orderMoney, orderNeedsUpdates, orderStatus, type GuestSupplierOrder } from './guest-supplier-order-model';
 import { supplierOrderText } from './guest-supplier-order-text';
 
 interface Offer {
@@ -100,14 +100,21 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut, extras 
       price: cents == null ? null : cents / 100,
       priceLabel: cents != null ? orderMoney(cents, language, service.currency) : 'priceCents' in service ? text.quote : undefined };
   })];
+  const orders = orderedServices(query.data?.orders ?? [], 'guest');
+  const onlyOrders = !items.length && orders.length > 0;
   return (
     <div className="stay-supplier-orders">
       {query.isPending && <p role="status">{text.loading}</p>}
       {query.isError && !(getHttpStatus(query.error) === 404 && extraAction) && <p role="alert">{getHttpStatus(query.error) === 404 ? text.unavailable : text.failed}</p>}
       {query.data && query.data.environment !== 'catalog' && <p className="stay-note">{stripe ? checkoutText(language)(live ? 'liveMode' : 'sandboxMode') : text.simulation}</p>}
-      <h2>{text.catalog}</h2>
+      {!onlyOrders && <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2>{text.catalog}</h2>
+        {orders.length > 0 && !Object.keys(submittedOrders).length && (
+          <a className="inline-flex min-h-11 items-center underline" href="#guest-service-orders">{text.orders} ({orders.length})</a>
+        )}
+      </div>}
       {Object.keys(submittedOrders).length > 0 && <p role="status" className="stay-card stay-content">{text.sent} <a href="#guest-service-orders">{text.orders}</a></p>}
-      {(items.length > 0 || query.isSuccess || (extraAction && !query.isPending)) && <ServiceCatalog items={items} language={language} empty={text.emptyCatalog} renderAction={id => {
+      {!onlyOrders && (items.length > 0 || query.isSuccess || (extraAction && !query.isPending)) && <ServiceCatalog items={items} language={language} empty={text.emptyCatalog} renderAction={id => {
         const offer = offers.find(row => row.id === id);
         const entry = published.find(row => row.id === id);
         if (entry) return <Dialog><DialogTrigger className="min-h-11 font-medium">{t('details', { ns: 'catalog' })}</DialogTrigger>
@@ -120,48 +127,52 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut, extras 
         return offer ? <OfferForm key={submittedOrders[id] ?? id} offer={offer} language={language} endpoint={endpoint} now={now} stripe={stripe} live={live} earliestDate={earliestDate} latestDate={checkOut?.slice(0, 10)}
           busy={change.isPending} submit={body => change.mutate({ suffix: '', body })} /> : extraAction?.(id);
       }} />}
-      {(query.data?.orders.length ?? 0) > 0 && <h2 id="guest-service-orders" tabIndex={-1}>{text.orders}</h2>}
-      {query.data?.orders.map((order) => (
-        <article aria-label={order.serviceName + " · " + orderStatus(order.state, language, order.stripeLive)} className="stay-card stay-content" key={order.id}>
-          <h3>{order.serviceName}</h3>
-          <p>{text.seller.replace('{seller}', () => order.supplierName)} · {orderStatus(order.state, language, order.stripeLive)}</p>
-          <p>{new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' })
-            .format(new Date(order.requestedFor))}</p>
-          {order.completionReport && <p>{checkoutText(language)('reportLabel')} · {order.completionReport}</p>}
-          {order.totalCents > 0 && <dl>
-            {order.commissionCents > 0 && <>
-              <div><dt>{checkoutText(language)('basePrice')}</dt><dd>{orderMoney(order.supplierPriceCents, language, order.currency)}</dd></div>
-              <div><dt>{checkoutText(language)('fee')}</dt><dd>{orderMoney(order.commissionCents, language, order.currency)}</dd></div>
-            </>}
-            <div><dt>{text.total}</dt><dd>{orderMoney(order.totalCents, language, order.currency)}</dd></div>
-            {(order.refundStatus === 'processing' || order.refundStatus === 'failed' || order.refundStatus === 'review') &&
-              <div><dt>{checkoutText(language)(order.refundStatus === 'processing' ? 'refundProcessing' :
-                order.refundStatus === 'failed' ? 'refundFailed' : 'refundReview')}</dt>
-                <dd>{orderMoney(order.refundRequestedCents ?? 0, language, order.currency)}</dd></div>}
-            {order.refundCents > 0 && <div><dt>{text.refund}</dt><dd>{orderMoney(order.refundCents, language, order.currency)}</dd></div>}
-          </dl>}
-          <GuestSupplierCasePanel endpoint={endpoint} role="guest" language={language} order={order} />
-          {(order.stripeSandbox || order.stripeLive) && (['Quoted', 'PaymentActionRequired', 'PaymentFailed', 'PaymentProcessing'].includes(order.state) || returnId === order.id) && (
-            <GuestSupplierCheckout key={order.totalCents} endpoint={endpoint} order={order} language={language} returned={returnId === order.id} refresh={() => { void query.refetch(); }}
-              update={verified => client.setQueryData<Catalog>(['guest-supplier-orders', endpoint], previous =>
-                previous && { ...previous, orders: previous.orders.map(item => item.id === verified.id ? verified : item) })} />
-          )}
-          {!stripe && !order.stripeSandbox && !order.stripeLive && order.state === 'Quoted' && <button className="stay-action-primary" disabled={change.isPending} onClick={() => change.mutate({
-            suffix: `/${order.id}/authorize`, body: { totalCents: order.totalCents },
-          })}>{text.authorize}</button>}
-          {order.state === 'Completed' && order.completedAt && now < Date.parse(order.completedAt) + 24 * 3600000 && <form onSubmit={(event) => {
-            event.preventDefault();
-            const text = new FormData(event.currentTarget).get('complaint');
-            change.mutate({ suffix: `/${order.id}/dispute`, body: { text } });
-          }}>
-            <p>{checkoutText(language)('refundRule')}</p>
-            <label>{text.complaint}<textarea className="stay-supplier-input" name="complaint" required maxLength={2000} /></label>
-            <button disabled={change.isPending}>{text.dispute}</button>
-          </form>}
-          {order.complaint && <p>{text.report}: {order.complaint}</p>}
-          {order.decision && <p>{text.decision}: {order.decision}</p>}
-        </article>
-      ))}
+      {orders.length > 0 && <h2 id="guest-service-orders" tabIndex={-1}>{text.orders}</h2>}
+      {orders.map((order) => {
+        const owner = orderOwner(order);
+        return (
+          <article aria-label={order.serviceName + " · " + orderStatus(order.state, language, order.stripeLive)} className="stay-card stay-content" key={order.id}>
+            <h3>{order.serviceName}</h3>
+            {owner && <strong>{checkoutText(language)(owner)}</strong>}
+            <p>{text.seller.replace('{seller}', () => order.supplierName)} · {orderStatus(order.state, language, order.stripeLive)}</p>
+            <p>{new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' })
+              .format(new Date(order.requestedFor))}</p>
+            {order.completionReport && <p>{checkoutText(language)('reportLabel')} · {order.completionReport}</p>}
+            {order.totalCents > 0 && <dl>
+              {order.commissionCents > 0 && <>
+                <div><dt>{checkoutText(language)('basePrice')}</dt><dd>{orderMoney(order.supplierPriceCents, language, order.currency)}</dd></div>
+                <div><dt>{checkoutText(language)('fee')}</dt><dd>{orderMoney(order.commissionCents, language, order.currency)}</dd></div>
+              </>}
+              <div><dt>{text.total}</dt><dd>{orderMoney(order.totalCents, language, order.currency)}</dd></div>
+              {(order.refundStatus === 'processing' || order.refundStatus === 'failed' || order.refundStatus === 'review') &&
+                <div><dt>{checkoutText(language)(order.refundStatus === 'processing' ? 'refundProcessing' :
+                  order.refundStatus === 'failed' ? 'refundFailed' : 'refundReview')}</dt>
+                  <dd>{orderMoney(order.refundRequestedCents ?? 0, language, order.currency)}</dd></div>}
+              {order.refundCents > 0 && <div><dt>{text.refund}</dt><dd>{orderMoney(order.refundCents, language, order.currency)}</dd></div>}
+            </dl>}
+            <GuestSupplierCasePanel endpoint={endpoint} role="guest" language={language} order={order} />
+            {(order.stripeSandbox || order.stripeLive) && (['Quoted', 'PaymentActionRequired', 'PaymentFailed', 'PaymentProcessing'].includes(order.state) || returnId === order.id) && (
+              <GuestSupplierCheckout key={order.totalCents} endpoint={endpoint} order={order} language={language} returned={returnId === order.id} refresh={() => { void query.refetch(); }}
+                update={verified => client.setQueryData<Catalog>(['guest-supplier-orders', endpoint], previous =>
+                  previous && { ...previous, orders: previous.orders.map(item => item.id === verified.id ? verified : item) })} />
+            )}
+            {!stripe && !order.stripeSandbox && !order.stripeLive && order.state === 'Quoted' && <button className="stay-action-primary" disabled={change.isPending} onClick={() => change.mutate({
+              suffix: `/${order.id}/authorize`, body: { totalCents: order.totalCents },
+            })}>{text.authorize}</button>}
+            {order.state === 'Completed' && order.completedAt && now < Date.parse(order.completedAt) + 24 * 3600000 && <form onSubmit={(event) => {
+              event.preventDefault();
+              const text = new FormData(event.currentTarget).get('complaint');
+              change.mutate({ suffix: `/${order.id}/dispute`, body: { text } });
+            }}>
+              <p>{checkoutText(language)('refundRule')}</p>
+              <label>{text.complaint}<textarea className="stay-supplier-input" name="complaint" required maxLength={2000} /></label>
+              <button disabled={change.isPending}>{text.dispute}</button>
+            </form>}
+            {order.complaint && <p>{text.report}: {order.complaint}</p>}
+            {order.decision && <p>{text.decision}: {order.decision}</p>}
+          </article>
+        );
+      })}
       {change.isError && <p role="alert">{getProblemCode(isAxiosError(change.error) ? change.error.response?.data : change.error) === 'verify_fiscal_data' ? checkoutText(language)('billingError') : text.actionFailed}</p>}
     </div>
   );

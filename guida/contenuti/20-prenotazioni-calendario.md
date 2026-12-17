@@ -21,8 +21,8 @@ fonte_codice: [frontend/src/features/bookings/bookings-page.tsx, frontend/src/fe
 | Elenco prenotazioni | Tutte le prenotazioni con ricerca, schede di stato, filtri e viste salvate; esporta in CSV | Prenotazioni | gestore, amministratore | Disponibile | Trovare una prenotazione |
 | Nuova prenotazione | Registra un soggiorno preso per telefono o di persona, in 5 passi | Prenotazioni › «Nuova prenotazione» | gestore, amministratore | Disponibile | Creare una prenotazione manuale |
 | Richieste «Da confermare» | Accetti o rifiuti le richieste con pagamento in struttura (hai 24 ore) | Prenotazioni › scheda «Da confermare» | gestore, amministratore | Disponibile | Rispondere a una richiesta di prenotazione |
-| Scheda prenotazione | Soggiorno, messaggi, check-in online, pagamento, cronologia | Prenotazioni › nome dell'ospite | gestore, amministratore | Disponibile | Leggere la scheda di una prenotazione |
-| Registra arrivo | Segna che l'ospite è arrivato (stato «Check-in effettuato») | Menu della scheda con arrivo manuale | gestore, amministratore | Disponibile | Registrare l'arrivo di un ospite |
+| Scheda prenotazione | Soggiorno con storico, messaggi, check-in online, pagamento | Prenotazioni › nome dell'ospite | gestore, amministratore | Disponibile | Leggere la scheda di una prenotazione |
+| Registra arrivo | Segna che l'ospite è arrivato (stato «Check-in effettuato») | Riga o menu della scheda con arrivo manuale | gestore, amministratore | Disponibile | Registrare l'arrivo di un ospite |
 | Chiusura del soggiorno | La partenza si registra da sola oppure con il check-out guidato (imposta, pulizie, casa pronta) | Scheda prenotazione · Adempimenti | gestore, amministratore | Disponibile | Chiudere il soggiorno alla partenza |
 | Modifica prenotazione | Cambia date, ospiti e note, con ricalcolo di prezzo e pagamenti | Scheda › menu | gestore, amministratore | Disponibile | Modificare una prenotazione |
 | Annulla prenotazione | Annulla e, dove serve, rimborsa | Riga o scheda › «Annulla prenotazione» | gestore, amministratore | Disponibile | Annullare una prenotazione |
@@ -118,9 +118,15 @@ Nella scheda «Soggiorno» trovi lo «Storico del soggiorno» nel riepilogo. Qui
 Nello storico operativo puoi aprire le richieste ai fornitori e distinguere «Intervento richiesto» da «Intervento accettato». Il completamento della pulizia e «Immobile pronto per una nuova prenotazione» sono passaggi distinti. Se lo storico operativo non è disponibile, trovi ancora le richieste in «Interventi». Le «Routine AI attive» indicano le automazioni abilitate. Il comando «Aggiungi o modifica routine» richiede il modulo AI e i permessi di amministrazione.
 
 ### Concordare un arrivo anticipato o una partenza posticipata
-Se la gestione degli orari è attiva, apri gli extra della prenotazione e inserisci «Orario concordato» prima di approvare il check-in anticipato o il check-out posticipato. Per un extra già pagato senza orario, inseriscilo e premi «Salva». Una volta pagato l’extra, l’ospite trova l’orario accanto alla data nel portale. L’ora di arrivo indicativa comunicata dall’ospite resta separata.
+Se la gestione degli orari è attiva, apri gli extra della prenotazione e inserisci «Orario concordato» prima di approvare il check-in anticipato o il check-out posticipato. Per un extra già pagato senza orario puoi inserire un orario futuro e premere «Salva». Dopo aver fornito il servizio scegli «Segna erogato», anche se manca un orario. Una volta pagato l’extra, l’ospite trova l’orario accanto alla data nel portale. L’ora di arrivo indicativa comunicata dall’ospite resta separata.
 
-Con il flusso automatico CasaZen aggiorna lo stato al primo controllo utile. Se manca un accordo valgono gli orari dell’immobile. Se anche questi mancano, CasaZen usa le 15:00 per l’arrivo e le 10:00 per la partenza.
+Se l’extra è pagato e l’orario è confermato, lo vedi in «Soggiorno» accanto alla data. L’orario concordato non è modificabile e resta valido anche se disattivi i nuovi accordi. Se CasaZen ti chiede di indicare l’orario, verifica la richiesta aggiornata e inseriscilo prima di approvarla.
+
+Con la registrazione automatica e la gestione degli orari attive, CasaZen aggiorna lo stato al primo controllo utile. Senza un accordo valgono gli orari dell’immobile. Se anche questi mancano, CasaZen usa le 15:00 per l’arrivo e le 10:00 per la partenza. Con la gestione degli orari disattivata, in assenza di accordi già validi, l’arrivo viene registrato a fine giornata e la partenza all’orario dell’immobile o alle 10:00.
+
+Se hai attivato l’invio programmato del codice di accesso, la disponibilità tiene conto dell’anticipo concordato e pagato. L’ospite deve comunque soddisfare i requisiti di accesso.
+
+Se l’ospite non arriva, apri **Check-in online › Apri il check-in guidato** il giorno di arrivo. Anche dopo un arrivo automatico puoi correggere lo stato se CasaZen mostra «L’ospite non è arrivato». Leggi le condizioni in [[ospiti-checkin#segnare-che-l-ospite-non-e-arrivato]].
 
 ## Come fare
 
@@ -174,8 +180,8 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 
 ### Registrare l'arrivo di un ospite
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario» e una prenotazione «Confermata», dal giorno di arrivo al giorno di partenza.
-1. Apri la prenotazione (stato «Confermata»).
-2. In modalità automatica non devi confermare nulla. Se hai scelto «Lo fai tu», apri il menu con i tre punti nella scheda e scegli «Registra arrivo».
+1. Trova la prenotazione «Confermata» in **Prenotazioni** e verifica i dati.
+2. Se hai scelto «Lo fai tu», scegli «Registra arrivo» nella riga o nel menu con i tre punti della scheda. Se CasaZen non riesce a verificare la modalità, premi «Riprova». In modalità automatica non devi confermare nulla. Accanto alla data, «Registrazione automatica» indica come verrà registrato l’arrivo.
 3. CasaZen ti dice se i dati degli ospiti per Alloggiati Web sono completi (per un immobile in Svizzera, quelli per la notifica alla polizia del cantone). Se mancano puoi registrare l'arrivo lo stesso e completarli subito dopo con «Completa i dati degli ospiti» (per modificare i dati degli ospiti serve il permesso di inviare i dati degli ospiti, lo stesso di Alloggiati Web).
 
 La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il giorno previsto, il termine per Alloggiati Web resta calcolato dal giorno di check-in; in Svizzera resta da fare la notifica degli ospiti del giorno di check-in. **Se l'ospite non arriva**, segnalalo il giorno stesso dal check-in guidato con «L'ospite non è arrivato» ([[ospiti-checkin#segnare-che-l-ospite-non-e-arrivato]]): una volta registrato l'arrivo (da te o da CasaZen) non si può più segnare, e il soggiorno prosegue come uno normale anche per i documenti fiscali ([[fisco-documenti]]).
@@ -183,7 +189,7 @@ La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il gi
 ### Chiudere il soggiorno alla partenza
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario»; una prenotazione «Confermata» o «Check-in effettuato», dal giorno di arrivo; per il check-out guidato, sapere come hai riscosso l'imposta di soggiorno.
 1. Se non fai nulla, con le impostazioni iniziali CasaZen registra la partenza da sola all'orario di check-out: la prenotazione passa a «Check-out effettuato».
-2. Se vuoi dichiarare l'imposta di soggiorno, chiedere le pulizie a un fornitore o dichiarare la casa pronta, avvia il check-out guidato dal menu della prenotazione con la partenza manuale, oppure da **Adempimenti** con «Registra partenza», e vai fino a «Chiudi soggiorno». I passi sono in [[imposta-soggiorno-documenti#chiudere-un-soggiorno-con-il-check-out]].
+2. Con la partenza manuale puoi dichiarare l’imposta, chiedere le pulizie o dichiarare la casa pronta. Seleziona «Registra partenza» dal menu della prenotazione o da **Adempimenti**. Dal giorno di partenza trovi il comando anche nella riga di **Prenotazioni**. Completa la procedura fino a «Chiudi soggiorno». I passi sono in [[imposta-soggiorno-documenti#chiudere-un-soggiorno-con-il-check-out]].
 3. Se preferisci che CasaZen non chiuda mai da sola, in **Impostazioni › Flusso delle prenotazioni** metti «Partenza» su «Lo fai tu» ([[prenotazioni#scegliere-cosa-fa-casazen-da-solo]]).
 
 Dopo «Chiudi soggiorno» la prenotazione risulta conclusa. La partenza registrata non si disfa da qui.

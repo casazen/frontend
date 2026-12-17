@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import i18n from '@/i18n/config';
@@ -163,8 +163,51 @@ describe('CheckoutPage', () => {
 
     await screen.findByTestId('checkout-step-stay');
     await waitFor(() => expect(screen.getByTestId('price-breakdown-total')).toHaveTextContent('502,50'));
+    expect(screen.getByTestId('checkout-title')).toHaveTextContent('Villa Mare, Napoli');
     expect(screen.getByTestId('checkout-stay-summary')).toHaveTextContent('3 notti');
+    expect(screen.getByTestId('checkout-dates')).toHaveTextContent('2 ospiti');
+    expect(screen.getByTestId('checkout-summary')).not.toHaveTextContent('2 ospiti');
+    expect(screen.queryByTestId('checkout-summary-bar')).not.toBeInTheDocument();
     expect(screen.getByTestId('checkout-next')).not.toHaveAttribute('aria-disabled');
+  });
+
+  it.each([1, 2])('shows a minimum of %i nights beside the dates only for a multi-night requirement', async (minNights) => {
+    vi.mocked(publicOrgApi.getOrgProperty).mockResolvedValue({ ...property, minNights });
+    renderCheckout();
+
+    const stay = await screen.findByTestId('checkout-stay-summary');
+    expect(stay).toHaveTextContent('3 notti');
+    if (minNights > 1) expect(stay).toHaveTextContent('Soggiorno minimo di 2 notti.');
+    else expect(stay).not.toHaveTextContent('Soggiorno minimo');
+    await waitFor(() => expect(screen.getByTestId('checkout-next')).not.toHaveAttribute('aria-disabled'));
+  });
+
+  it('updates guests in one press and keeps the date dialog free of duplicate counters', async () => {
+    renderCheckout();
+    const adults = await screen.findByTestId('guests-adults');
+    fireEvent.click(within(adults).getAllByRole('button')[1]);
+    await waitFor(() => expect(screen.getByTestId('checkout-stay-summary')).toHaveTextContent('3 ospiti'));
+    expect(screen.getByTestId('checkout-stay-summary')).toHaveTextContent('3 notti');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('checkout-dates'));
+    expect(within(await screen.findByRole('dialog')).queryByTestId('guests-picker')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('guests-picker')).toHaveLength(1);
+  });
+
+  it('keeps an unavailable tax separate and updates the last step when the guest requests on-site payment', async () => {
+    vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({
+      ...quote, totalPrice: 490, lines: [], touristTax: { ...quote.touristTax, status: 'RateUnavailable', amount: null },
+    });
+    renderCheckout();
+    expect(await screen.findByTestId('tourist-tax-line')).toHaveTextContent('Esclusa dal totale');
+    expect(screen.getByTestId('price-breakdown-total')).toHaveTextContent('490');
+    fireEvent.click(screen.getByRole('radio', { name: /Paga in struttura/ }));
+    expect(screen.getByTestId('checkout-step-3')).toHaveTextContent('Invia la richiesta');
+    expect(screen.getByTestId('checkout-summary')).toHaveTextContent('Oggi non paghi nulla');
+    fireEvent.click(screen.getByTestId('checkout-dates'));
+    expect(await screen.findByTestId('guests-picker')).toBeVisible();
+    expect(screen.getByTestId('stay-sheet-done')).toBeVisible();
+    expect(publicBookingApi.createDirectBooking).not.toHaveBeenCalled();
   });
 
   it('adds selected units to the payment once and leaves approval-only extras out of the charge', async () => {
@@ -313,7 +356,7 @@ describe('CheckoutPage', () => {
       ...created, paymentOption: 'OnSite', clientSecret: '', setupIntentClientSecret: 'seti_test_secret',
     });
     renderCheckout();
-    fireEvent.click(await screen.findByRole('radio', { name: /Su richiesta/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Paga in struttura/ }));
     await goToDetails();
     await fillDetailsAndGoToPayment();
     fireEvent.click(field('data-consent'));

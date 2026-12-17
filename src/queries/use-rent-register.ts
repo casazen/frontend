@@ -1,3 +1,4 @@
+import { refreshLongRentAgenda } from './use-long-rent-agenda';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { rentApi, rentBankImportApi, rentRegisterApi } from '@/api/rent.api';
 import type { BankColumnMapping, BankImportSelection, MarkRentPaidInput, RentRegisterParams } from '@/types';
@@ -17,6 +18,7 @@ export function useRentRegisterActions() {
   const queryClient = useQueryClient();
 
   const refresh = (leaseId: string) => {
+    refreshLongRentAgenda(queryClient);
     void queryClient.invalidateQueries({ queryKey: [RENT_REGISTER_KEY] });
     void queryClient.invalidateQueries({ queryKey: [RENT_KEY, leaseId] });
     void queryClient.invalidateQueries({ queryKey: [LEASES_KEY] });
@@ -53,6 +55,7 @@ export function useRentRegisterActions() {
       try {
         return await rentBankImportApi.confirm(file, selections, mapping);
       } finally {
+        refreshLongRentAgenda(queryClient);
         void queryClient.invalidateQueries({ queryKey: [RENT_REGISTER_KEY] });
         void queryClient.invalidateQueries({ queryKey: [RENT_KEY] });
         void queryClient.invalidateQueries({ queryKey: [LEASES_KEY] });

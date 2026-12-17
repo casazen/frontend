@@ -1,3 +1,4 @@
+import { PaymentDocuments } from './guest-portal-documents';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ChevronRight, FileText, ShoppingBag } from 'lucide-react';
@@ -45,13 +46,14 @@ interface PaymentLabels {
   refresh: string;
 }
 
-export function GuestPortalPayments({ path, language, direct, tax, checkIn, documents, services, labels }: {
+export function GuestPortalPayments({ path, language, direct, tax, checkIn, documents, downloadLabel, services, labels }: {
   path: string;
   language: 'it' | 'en' | 'de' | 'fr' | 'es';
   direct: boolean;
   tax?: PublicTouristTax;
   checkIn: string;
   documents: string;
+  downloadLabel?: string;
   services?: string;
   labels: PaymentLabels;
 }) {
@@ -102,9 +104,7 @@ export function GuestPortalPayments({ path, language, direct, tax, checkIn, docu
           {balance.data && (
             balance.data.external ? <p>{labels.unavailable}</p> : amount === 0 ? <p>{labels.settled}</p> : (
               <>
-                <p>{labels.total} · {format(balance.data.total, balance.data.currency)}</p>
-                <p>{labels.paid} · {format(balance.data.total - balance.data.amount, balance.data.currency)}</p>
-                <p><strong>{format(session.data?.amount ?? balance.data.amount, balance.data.currency)}</strong></p>
+                <p className="stay-balance"><strong>{format(session.data?.amount ?? balance.data.amount, balance.data.currency)}</strong></p>
                 {verifying || balance.data.processing ? (
                     <>
                       <p role="status">{labels.processing}</p>
@@ -144,6 +144,8 @@ export function GuestPortalPayments({ path, language, direct, tax, checkIn, docu
                       session.mutate();
                     }}>{session.isPending ? labels.loading : labels.payNow}</button>
                   )}
+                <p>{labels.total} · {format(balance.data.total, balance.data.currency)}</p>
+                <p>{labels.paid} · {format(balance.data.total - balance.data.amount, balance.data.currency)}</p>
               </>
             )
           )}
@@ -159,6 +161,7 @@ export function GuestPortalPayments({ path, language, direct, tax, checkIn, docu
       )}
       {services && <Link className="stay-card" to={services}><ShoppingBag aria-hidden="true" />{labels.services}<ChevronRight aria-hidden="true" /></Link>}
       <Link className="stay-card" to={documents}><FileText aria-hidden="true" />{labels.documents}<ChevronRight aria-hidden="true" /></Link>
+      {downloadLabel && <PaymentDocuments path={path} language={language} download={downloadLabel} failed={labels.failed} />}
     </div>
   );
 }

@@ -40,6 +40,8 @@ interface GuestAccessFormProps {
   /** The code the form starts with: the one of the link of an email, or of the session that ended; empty otherwise. */
   initialCode: string;
   pending: boolean;
+  fixedCode?: boolean;
+  submitLabel?: string;
   onSubmit: (proof: GuestAccessProof) => void;
 }
 
@@ -53,7 +55,7 @@ interface GuestAccessFormProps {
  * are never put in an address, in the storage of the browser, in a query key or in a log, and the form does not say which of the two halves is wrong: that is the answer of the page (one text
  * for every failure to find a booking).
  */
-export function GuestAccessForm({ initialCode, pending, onSubmit }: GuestAccessFormProps) {
+export function GuestAccessForm({ initialCode, pending, onSubmit, fixedCode = false, submitLabel }: GuestAccessFormProps) {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
   const proofChoice = flags.whiteLabelHost;
@@ -85,25 +87,29 @@ export function GuestAccessForm({ initialCode, pending, onSubmit }: GuestAccessF
 
   return (
     <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate data-testid="guest-bookings-form">
-      <div className="space-y-2">
-        <Label htmlFor="guest-booking-code">{t('publicBooking.guestBookings.codeLabel')}</Label>
-        <Input
-          id="guest-booking-code"
-          placeholder={t('publicBooking.guestBookings.codePlaceholder')}
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          className="font-mono uppercase tracking-wider"
-          disabled={pending}
-          aria-invalid={errors.bookingCode ? true : undefined}
-          aria-describedby="guest-booking-code-hint"
-          {...register('bookingCode')}
-        />
-        <p id="guest-booking-code-hint" className="text-xs text-muted-foreground">
-          {t('publicBooking.guestBookings.codeHint')}
-        </p>
-        <FormFieldError error={errors.bookingCode} />
-      </div>
+      {fixedCode ? (
+        <input type="hidden" {...register('bookingCode')} />
+      ) : (
+        <div className="space-y-2">
+          <Label htmlFor="guest-booking-code">{t('publicBooking.guestBookings.codeLabel')}</Label>
+          <Input
+            id="guest-booking-code"
+            placeholder={t('publicBooking.guestBookings.codePlaceholder')}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            className="font-mono uppercase tracking-wider"
+            disabled={pending}
+            aria-invalid={errors.bookingCode ? true : undefined}
+            aria-describedby={errors.bookingCode ? 'guest-booking-code-hint guest-booking-code-error' : 'guest-booking-code-hint'}
+            {...register('bookingCode')}
+          />
+          <p id="guest-booking-code-hint" className="text-xs text-muted-foreground">
+            {t('publicBooking.guestBookings.codeHint')}
+          </p>
+          <FormFieldError error={errors.bookingCode} id="guest-booking-code-error" />
+        </div>
+      )}
 
       {proofChoice ? (
         <ChoiceGroup legend={t('publicBooking.guestBookings.proofLegend')} legendVisible minCardWidth={9}>
@@ -159,15 +165,16 @@ export function GuestAccessForm({ initialCode, pending, onSubmit }: GuestAccessF
             placeholder={t('publicBooking.emailPlaceholder')}
             disabled={pending}
             aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? 'guest-booking-email-error' : undefined}
             {...register('email')}
           />
-          <FormFieldError error={errors.email} />
+          <FormFieldError error={errors.email} id="guest-booking-email-error" />
         </div>
       )}
 
-      <Button type="submit" disabled={pending} className="w-full">
+      <Button type="submit" disabled={pending} className={submitLabel ? 'public-site-cta w-full border-0' : 'w-full'}>
         {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {pending ? t('publicBooking.guestBookings.searching') : t('publicBooking.guestBookings.submit')}
+        {pending ? t('publicBooking.guestBookings.searching') : submitLabel ?? t('publicBooking.guestBookings.submit')}
       </Button>
     </form>
   );

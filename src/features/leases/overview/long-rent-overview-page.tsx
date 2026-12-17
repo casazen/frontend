@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Building2, Plus } from 'lucide-react';
+import { Building2, Plus, FileUp } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { ErrorState } from '@/components/shared/error-state';
 import { SkeletonCard } from '@/components/ui/skeleton';
@@ -12,6 +12,7 @@ import { useCurrentUser } from '@/queries/use-users';
 import type { LongRentOverview } from '@/types';
 import { overviewWindow } from '../deadlines/deadlines-model';
 import { monthOfDate } from '../lib/rent-register';
+import { OverdueRents } from './overdue-rents';
 import { ContractGroups } from './contract-groups';
 import { NowBlock } from './now-block';
 import { contractsTotal } from './overview-model';
@@ -23,19 +24,19 @@ const LEASE_CREATE_PATH = '/app/long-rent/leases/new';
 function OverviewBody({ overview, today }: { overview: LongRentOverview; today: string }) {
   const deadlines = useLongRentDeadlines(overviewWindow(today));
 
+  const current = monthOfDate(today);
+  const overdue = overview.rents.overdue.count;
   return (
-    <div className="grid min-w-0 gap-5 xl:grid-cols-2">
-      <div className="xl:col-span-2"><NowBlock now={overview.now ?? null} today={today} /></div>
-      <ContractGroups leases={overview.leases} />
-      <RentNumbers rents={overview.rents} rentMonth={overview.rentMonth} currentMonth={monthOfDate(today)} />
+    <div className="grid min-w-0 items-start gap-6 xl:grid-cols-2 xl:gap-x-10">
+      {(overview.now || (!overdue && !overview.nextDeadline && !overview.leases.expiring && !overview.rents.pending.count)) && (
+        <div className="xl:col-span-2"><NowBlock now={overview.now ?? null} today={today} /></div>
+      )}
+      {overdue > 0 && <OverdueRents month={overview.rentMonth} current={current} count={overdue} />}
+      <UpcomingDeadlines deadlines={deadlines.data} isError={deadlines.isError} onRetry={() => void deadlines.refetch()} today={today} />
       <div className="xl:col-span-2">
-      <UpcomingDeadlines
-        deadlines={deadlines.data}
-        isError={deadlines.isError}
-        onRetry={() => void deadlines.refetch()}
-        today={today}
-      />
+        <RentNumbers rents={overview.rents} rentMonth={overview.rentMonth} currentMonth={current} />
       </div>
+      <div className="xl:col-span-2"><ContractGroups leases={overview.leases} /></div>
     </div>
   );
 }
@@ -62,9 +63,12 @@ export function LongRentOverviewPage() {
           canCreate ? { label: t('longRentOverview.actions.createLease'), icon: Plus, to: LEASE_CREATE_PATH, testId: 'long-rent-overview-new-lease' } : undefined
         }
         secondary={
-          canAddProperty ? [{ label: t('longRentOverview.actions.addProperty'), icon: Building2, to: LONG_RENT_PROPERTY_CREATE_PATH }] : undefined
+          [
+            ...(canCreate && hasPermission('long-rent', 'lease.read') ? [{ label: t('cfDocuments.title'), icon: FileUp, to: '/app/long-rent/documents/upload' }] : []),
+            ...(canAddProperty ? [{ label: t('longRentOverview.actions.addProperty'), icon: Building2, to: LONG_RENT_PROPERTY_CREATE_PATH }] : []),
+          ]
         }
-        mobilePrimary="fab"
+        mobilePrimary="none"
       />
 
       {data ? (

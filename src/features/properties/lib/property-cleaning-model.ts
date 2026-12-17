@@ -3,7 +3,7 @@ import {
   centsToInput,
   parseEuros,
 } from "@/features/supplier/services/lib/service-money";
-import { parseActions, parseWhole, readCondition } from "@/lib/routine-model";
+import { parseActions, parseWhole } from "@/lib/routine-model";
 import { formatCurrency } from "@/lib/utils";
 import type {
   CleaningSetupBulkResponse,
@@ -145,19 +145,6 @@ export function formatCleaningPrice(
     }).format(amount),
     currencyKnown: false,
   };
-}
-
-/** A configured routine is not proof that a request has been sent. Unknown conditions are not a match. */
-export function hasCleaningRoutine(routines: readonly Routine[], propertyId: string): boolean {
-  return routines.some(routine => {
-    if (!routine.active || routine.testMode || !parseActions(routine.actionsJson).some(action => action?.type === 'CreateCleaningRequest')) return false;
-    const condition = readCondition(routine.conditionJson);
-    if (condition.kind !== 'rules') return false;
-    if (!condition.rules.length) return true;
-    const matches = condition.rules.map(rule => rule.fieldId === 'propertyId' &&
-      (rule.operator === 'in' ? rule.list.includes(propertyId) : rule.operator === 'notIn' && !rule.list.includes(propertyId)));
-    return condition.operator === 'AND' ? matches.every(Boolean) : matches.some(Boolean);
-  });
 }
 
 export type CleaningRoutineState = "on" | "off" | "unknown";

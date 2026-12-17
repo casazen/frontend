@@ -155,12 +155,12 @@ Se non c'è ancora nessun pagamento vedi «Qui vedrai i soldi che entrano». Se 
 ### Trovare un pagamento
 1. Apri **Incassi** e scrivi nella ricerca il nome dell'ospite, l'immobile o il codice della prenotazione.
 2. Premi la riga, oppure il menu della riga e «Apri i dettagli».
-3. Nella pagina del pagamento (titolo «Pagamento #» con le prime lettere del codice) trovi l'importo, il metodo, la data, l'eventuale nota, l'importo rimborsato e il netto, e la «Cronologia». Per i pagamenti con carta c'è anche «Informazioni Stripe».
-4. Per aprire la prenotazione premi «Vedi la prenotazione».
+3. Nella pagina del pagamento (titolo «Pagamento #» con le prime lettere del codice) trovi l'importo, il metodo, la data, l'eventuale nota, l'importo rimborsato e il netto, e la «Cronologia». Per i pagamenti con carta c'è anche «Dettagli tecnici Stripe».
+4. «Vedi prenotazione» apre il soggiorno. Se la tua organizzazione ha attivato i documenti e hai i permessi, «Documenti fiscali» mostra quelli della sola prenotazione. «Tutti i documenti fiscali» toglie questo filtro.
 
 ### Vedere gli incassi di un periodo con commissioni e accrediti
 1. Apri **Incassi** e, sopra l'elenco, scegli «Per prenotazione e periodo».
-2. Imposta «Dal» e «Al». All'apertura c'è il mese in corso. Servono entrambi i giorni, con il primo non dopo l'ultimo.
+2. Imposta «Dal» e «Al». Se arrivi da Chiusura mensile, Ritenute o Commercialista trovi il mese scelto. Altrimenti trovi il mese in corso. Servono entrambi i giorni, con il primo non dopo l'ultimo.
 3. Leggi la tabella: «Incasso» (da dove vengono i soldi e il giorno), «Prenotazione», «Lordo», «Commissione», «Netto», «Accredito», «Stato» e «Documento».
 4. Per aprire la prenotazione premi il suo codice. Se il documento fiscale è disponibile e hai il permesso, il suo nome apre la pagina di quel documento ([[fisco-documenti#aprire-un-documento-dalla-prenotazione]]).
 

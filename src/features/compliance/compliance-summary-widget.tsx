@@ -12,6 +12,7 @@ import { ComplianceRow, ROW_BUTTON } from '@/features/compliance/components/comp
 import { ComplianceSummaryLine } from '@/features/compliance/components/compliance-summary-line';
 import { ComplianceDrawerButton } from '@/features/compliance/compliance-drawer/compliance-drawer-button';
 import { useComplianceDrawerAvailable } from '@/features/compliance/compliance-drawer/use-compliance-drawer';
+import type { LightState } from './lib/compliance-light';
 import { type CockpitBadge, type CockpitRow } from '@/features/compliance/lib/cockpit-model';
 import { useCockpit } from '@/features/compliance/use-cockpit';
 import { NoteLine } from '@/features/dashboard/components/note-line';
@@ -69,7 +70,7 @@ function CockpitRowItem({ row, solid }: { row: CockpitRow; solid: boolean }) {
 
 function RowList({ rows, solidId }: { rows: readonly CockpitRow[]; solidId: string | undefined }) {
   return (
-    <ul role="list" className="divide-y divide-border rounded-2xl border bg-card">
+    <ul role="list" className="divide-y divide-border border-y bg-card">
       {rows.map((row) => (
         <CockpitRowItem key={row.id} row={row} solid={row.id === solidId} />
       ))}
@@ -107,6 +108,7 @@ export function ComplianceSummaryWidget() {
   const { model, summary } = useCockpit({ freshProperties: true });
   const [showAllStart, setShowAllStart] = useState(false);
   const [showAllChore, setShowAllChore] = useState(false);
+  const [selection, select] = useState<LightState>();
   const [showGreen, setShowGreen] = useState(false);
   const [showActive, setShowActive] = useState(false);
 
@@ -125,7 +127,18 @@ export function ComplianceSummaryWidget() {
     );
   }
 
-  const { fine, start, chore } = model;
+  const { lights } = model;
+  const counts = [lights.red, lights.yellow, lights.unknown + lights.unlisted];
+  const filter = selection && counts.filter(Boolean).length > 1 && (selection === 'unknown' ? counts[2] : lights[selection]) ? selection : undefined;
+  const matching = (tier: typeof model.fine) => {
+    if (!filter) return tier;
+    const rows = tier.rows.filter((row) => (row.light ?? 'unknown') === filter);
+    const hidden = filter === 'unknown' ? tier.hidden : 0;
+    return { rows, hidden, total: rows.length + hidden };
+  };
+  const fine = matching(model.fine);
+  const start = matching(model.start);
+  const chore = matching(model.chore);
   const solidId = fine.rows.find(isUrgent)?.id;
   const shown = (rows: CockpitRow[], expanded: boolean) => (expanded ? rows : rows.slice(0, CALM_VISIBLE));
   const more = (rows: CockpitRow[], expanded: boolean, toggle: () => void) =>
@@ -134,8 +147,8 @@ export function ComplianceSummaryWidget() {
       : {};
 
   return (
-    <div data-testid="compliance-summary-widget" className="space-y-6 md:space-y-8">
-      {model.total > 0 ? <ComplianceSummaryLine lights={model.lights} /> : null}
+    <div data-testid="compliance-summary-widget" className="space-y-4">
+      {model.total > 0 ? <ComplianceSummaryLine lights={lights} filter={filter} onFilter={select} /> : null}
 
       {model.total === 0 && (
         <div data-testid="compliance-summary-all-clear">
@@ -185,7 +198,7 @@ export function ComplianceSummaryWidget() {
         </PlainSection>
       ) : null}
 
-      {model.green.length > 0 ? (
+      {!filter && model.green.length > 0 ? (
         <Disclosure
           id="compliance-green-rows"
           testId="compliance-summary-green"
@@ -199,7 +212,7 @@ export function ComplianceSummaryWidget() {
         </Disclosure>
       ) : null}
 
-      {model.activeProperties.length > 0 ? (
+      {!filter && model.activeProperties.length > 0 ? (
         <Disclosure
           id="compliance-active-properties"
           testId="compliance-summary-active"

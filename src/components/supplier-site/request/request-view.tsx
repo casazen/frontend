@@ -475,10 +475,15 @@ export function RequestView({ view, failure, pending, act, quiet, site }: Reques
             <Offer view={view} phase={phase} />
             {offer && (phase === 'offer' || phase === 'cardPending' || phase === 'offerLapsed') ? <InquiryOffer offer={offer} stale={phase === 'offerLapsed'} /> : null}
             {panel === null ? failureNote : null}
-            {primary || payButtons ? (
+            {primary || payButtons || view.thread?.canWrite ? (
               <div className="vf-hero__a">
                 {primary}
                 {payButtons}
+                {view.thread?.canWrite && !(phase === 'offer' && slotGone && actions.canRespondToOffer) && (
+                  <button type="button" className="vz-linkbtn" onClick={writeToSupplier}>
+                    {t('supplierSite.inquiry.offer.write', { name: view.supplier.name })}
+                  </button>
+                )}
               </div>
             ) : null}
           </div>

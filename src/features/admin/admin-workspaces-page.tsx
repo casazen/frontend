@@ -11,12 +11,16 @@ import { StatusBadge } from '@/components/shared/status/status-badge';
 import { getPlanTierLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useAdminWorkspaces } from '@/queries/use-admin-orgs';
+import { useStaffAccess } from './use-staff-access';
 import { ChangeOrgPlanDialog } from './components/change-org-plan-dialog';
 
 const PAGE_SIZE = 20;
 
 export function AdminWorkspacesPage() {
   const { t, i18n } = useTranslation();
+  const allowed = useStaffAccess();
+  const users = allowed('/app/admin/users');
+  const billing = allowed('/app/admin/billing');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const list = useMemo(() => defineList<AdminWorkspace>({
     key: 'admin-workspaces',
@@ -74,11 +78,17 @@ export function AdminWorkspacesPage() {
       },
       {
         id: 'activeMembers', label: t('admin.workspaces.members'), default: true, align: 'end', priority: 3,
-        render: (row) => <>{row.activeMembers}<span className="xl:hidden"> {t('admin.workspaces.membersShort', { count: row.activeMembers })}</span></>,
+        render: (row) => users ? (
+          <Link className="inline-flex min-h-11 min-w-11 items-center justify-end text-primary-text underline-offset-4 hover:underline focus-visible:ring-2"
+            to={`/app/admin/users?orgId=${encodeURIComponent(row.id)}`}>
+            {row.activeMembers}<span className="ml-1 xl:sr-only">{t('admin.workspaces.membersShort', { count: row.activeMembers })}</span>
+            <span className="sr-only"> · {row.name}</span>
+          </Link>
+        ) : <>{row.activeMembers}<span className="xl:hidden"> {t('admin.workspaces.membersShort', { count: row.activeMembers })}</span></>,
       },
       {
         id: 'invoiceCount', label: t('admin.workspaces.invoices'), default: true, align: 'end', priority: 4,
-        render: (row) => (
+        render: (row) => !billing ? row.invoiceCount : (
           <Link className="inline-flex min-h-11 items-center gap-1 text-primary underline-offset-4 hover:underline focus-visible:ring-2"
             to={`/app/admin/billing?orgId=${encodeURIComponent(row.id)}`}>
             {t('admin.workspaces.invoiceCount', { count: row.invoiceCount })}
@@ -95,7 +105,7 @@ export function AdminWorkspacesPage() {
       icon: Settings2, variant: 'soft', label: t('admin.workspaces.manage'), onSelect: () => setSelectedId(row.id),
     }),
     empty: { icon: Building2, title: t('admin.workspaces.empty'), description: t('admin.workspaces.emptyDescription') },
-  }), [t, i18n.language]);
+  }), [t, i18n.language, users, billing]);
 
   const { state } = useListState(list);
   const query = useAdminWorkspaces({

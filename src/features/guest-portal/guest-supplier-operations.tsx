@@ -17,7 +17,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { getHttpStatus } from '@/lib/api-errors';
-import { GUEST_ORDER_REFRESH_MS, orderMoney, orderStatus, type GuestSupplierOrder } from './guest-supplier-order-model';
+import { supplierOrderText } from './guest-supplier-order-copy';
+import { orderOwner, orderedServices, orderNeedsUpdates, GUEST_ORDER_REFRESH_MS, orderMoney, orderStatus, type GuestSupplierOrder } from './guest-supplier-order-model';
 
 interface OfferTerms {
   id: string;
@@ -68,7 +69,7 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
     },
     retry: false,
     refetchOnWindowFocus: 'always',
-    refetchInterval: ({ state }) => state.data && !state.error && (scope.role === 'supplier' || state.data.orders.some(o => o.refundStatus === 'processing' || o.bankDisputeStatus === 'recovery_pending')) ? GUEST_ORDER_REFRESH_MS : false,
+    refetchInterval: ({ state }) => state.data && !state.error && (scope.role === 'supplier' || state.data.orders.some(o => orderNeedsUpdates(o) || o.bankDisputeStatus === 'recovery_pending')) ? GUEST_ORDER_REFRESH_MS : false,
   });
   const lastFocusedOrder = useRef('');
   useEffect(() => {
@@ -86,18 +87,28 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
     mutationFn: ({ suffix, body, method }: { suffix: string; body: object; method?: 'put' }) =>
       method === 'put' ? ApiClient.put(`${endpoint}${suffix}`, body) : ApiClient.post(`${endpoint}${suffix}`, body),
     onSuccess: () => {
-      void query.refetch();
+      void queryClient.invalidateQueries({ queryKey: ['guest-supplier-operations'] });
+      void queryClient.invalidateQueries({ queryKey: ['guest-supplier-orders'] });
       void queryClient.invalidateQueries({ queryKey: ['guest-supplier-marketplace-view', endpoint] });
       void queryClient.invalidateQueries({ queryKey: ['guest-supplier-catalog', endpoint] });
     },
   });
-  if (query.isPending) return <p role="status">Caricamento ordini ospiti…</p>;
+  if (query.isPending) return <p role="status">{t('workQueue.loading')}</p>;
   if (query.isError) return getHttpStatus(query.error) === 404 || getHttpStatus(query.error) === 403
-    ? null : <p role="alert">Impossibile caricare gli ordini ospiti.</p>;
+    ? null : <p role="alert">{t('workQueue.error')}</p>;
+  if (scope.role === 'supplier' && !query.data.orders.length && !query.data.offers.length) return null;
+
+  const orders = orderedServices(query.data.orders, scope.role);
+  const active: GuestSupplierOrder[] = [];
+  const closed: GuestSupplierOrder[] = [];
+  for (const order of orders) {
+    if (orderNeedsUpdates(order) || order.bankDisputeStatus || order.decision) active.push(order);
+    else closed.push(order);
+  }
 
   return (
-    <section className="grid gap-4 rounded-lg border bg-card p-4">
-      <h2 className="font-semibold">Servizi e ordini ospiti</h2>
+    <section className="grid min-w-0 gap-3 border-y py-3">
+      <h2 className="font-semibold">{t('workQueue.guestOrders')} <span className="ml-1 tabular-nums text-muted-foreground">{orders.length}</span></h2>
       {scope.role === 'host' && <>
         <ConfigureOffer endpoint={endpoint} offers={query.data.offers}
           busy={change.isPending} save={(id, commissionBasisPoints, enabled) =>
@@ -107,83 +118,96 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
         <div className="grid gap-2 rounded border p-3" key={offer.id}>
           <h3 className="font-semibold">{offer.serviceName}</h3>
           {(offer.propertyName || offer.hostName) && <p>{[offer.propertyName, offer.hostName].filter(Boolean).join(' · ')}</p>}
-          <span>Commissione {offer.hostOrigin ? 'host' : 'CasaZen'} {offer.commissionBasisPoints / 100}% · {offer.accepted ? 'Accettata' : 'In attesa'}</span>
+          <span>{t('workQueue.commission', { by: offer.hostOrigin ? 'host' : 'CasaZen', rate: offer.commissionBasisPoints / 100 })} · {t(offer.accepted ? 'workQueue.approved' : 'workQueue.waiting')}</span>
           <Button disabled={change.isPending} onClick={() => change.mutate({
             suffix: `/offers/${offer.id}/consent`,
             body: { accepted: !offer.accepted, commissionBasisPoints: offer.commissionBasisPoints, version: offer.version },
-          })}>{offer.accepted ? 'Revoca consenso' : 'Accetta commissione'}</Button>
+          })}>{t(offer.accepted ? 'workQueue.revoke' : 'workQueue.consent')}</Button>
         </div>
       ))}
-      {query.data.orders.length === 0 && <p>Nessun ordine.</p>}
-      {query.data.orders.map((order) => {
-        const transition = (action: string, data = {}) => change.mutate({
-          suffix: `/${order.id}/transition`, body: { action, ...data },
-        });
-        const disputable = order.state === 'Disputed';
-        const canResolve = disputable && (scope.role === 'admin' ? !order.hostOrigin : scope.role === 'host' && order.hostOrigin) &&
-          (!order.bankDisputeStatus || order.bankDisputeStatus === 'closed');
-        return (
-          <article className="grid gap-2 rounded-lg border p-3" key={order.id} id={`guest-order-${order.id}`} tabIndex={-1}>
-            <h3 className="font-semibold">{order.serviceName} · {order.supplierName}</h3>
-            <p>{orderStatus(order.state, i18n.language, order.stripeLive)} · {orderMoney(order.totalCents, undefined, order.currency)} · {order.stripeLive ? t('serviceAuthorization.live') : order.stripeSandbox ? 'Stripe sandbox' : t('serviceAuthorization.simulated')}</p>
-            <p>{new Date(order.requestedFor).toLocaleString('it-IT', { timeZone: 'Europe/Rome' })}</p>
-            {order.documentPlan && <details>
-              <summary className="min-h-11 cursor-pointer py-3 font-medium">{t(order.stripeLive ? 'serviceAuthorization.documents' : 'supplier.documentPlan.title')}</summary>
-              <dl className="grid gap-2">
-                <div><dt>{t('supplier.documentPlan.sale', { seller: order.supplierName })}</dt>
-                  <dd>{orderMoney(order.documentPlan.guestGrossCents, i18n.language, order.currency)}</dd></div>
-                {order.documentPlan.guestRefundCents > 0 && <div><dt>{t('supplier.documentPlan.saleRefund')}</dt>
-                  <dd>{orderMoney(order.documentPlan.guestRefundCents, i18n.language, order.currency)}</dd></div>}
-                {order.documentPlan.commission && <>
-                  <div><dt>{t(order.documentPlan.commission.issuerRole === 'host' ? 'supplier.documentPlan.hostFee' : 'supplier.documentPlan.platformFee', { seller: order.supplierName })}</dt>
-                    <dd>{orderMoney(order.documentPlan.commission.grossCents, i18n.language, order.currency)}</dd></div>
-                  {order.documentPlan.commission.refundedCents > 0 && <div><dt>{t('supplier.documentPlan.feeRefund')}</dt>
-                    <dd>{orderMoney(order.documentPlan.commission.refundedCents, i18n.language, order.currency)}</dd></div>}
-                </>}
-              </dl>
-              <p className="text-sm">{t(order.stripeLive ? 'serviceAuthorization.documentNote' : 'supplier.documentPlan.note')}</p>
-            </details>}
-            {order.completionReport && <p>{t('serviceAuthorization.report')} · {order.completionReport}</p>}
-            {scope.role === 'supplier' && order.payout?.cardFeeCents != null && <p>{t('serviceAuthorization.cardFee')} · {orderMoney(order.payout.cardFeeCents, i18n.language, order.currency)}</p>}
-            {scope.role === 'supplier' && order.payout?.supplierTransferred && order.payout.supplierTransferCents != null && (
-              <p>{t('serviceAuthorization.transfer')} · {orderMoney(order.payout.supplierTransferCents, i18n.language, order.currency)}</p>
-            )}
-            {order.requestNote && <p>Note: {order.requestNote}</p>}
-            {order.complaint && <p>Segnalazione: {order.complaint}</p>}
-            {order.supplierReply && <p>Risposta fornitore: {order.supplierReply}</p>}
-            {order.decision && <p>Decisione: {order.decision}{(!order.refundStatus || order.refundStatus === 'not_requested') && <> · Rimborso {orderMoney(order.refundCents, undefined, order.currency)}</>}</p>}
-            {order.refundStatus && order.refundStatus !== 'not_requested' &&
-              <p role="status">{t('supplier.adjustments.' + order.refundStatus)} · {orderMoney(order.refundRequestedCents ?? order.refundCents, undefined, order.currency)}</p>}
-            {order.bankDisputeStatus && <p>{t(`supplier.adjustments.bank_${order.bankDisputeStatus}`)}</p>}
-            {scope.role === 'supplier' && <>
-              {(order.stripeLive || order.stripeSandbox) && ['Accepted', 'Completed', 'Disputed', 'Resolved', 'Released'].includes(order.state) &&
-                <SupplierOrderFiles orderId={order.id} />}
-              {order.state === 'PendingQuote' && <ActionForm amountLabel="Prezzo in euro" button="Invia preventivo" busy={change.isPending}
-                send={(priceCents) => transition('quote', { priceCents })} />}
-              <div className="flex flex-wrap gap-2">
-                {['Authorized', 'CardSaved'].includes(order.state) && <Button disabled={change.isPending} onClick={() => transition('accept')}>Accetta ordine</Button>}
-                {['PendingQuote', 'Quoted', 'Authorized', 'CardSaved', 'PaymentFailed', 'PaymentActionRequired'].includes(order.state) && <Button variant="outline"
-                  disabled={change.isPending} onClick={() => transition('decline')}>Rifiuta ordine</Button>}
-                {order.state === 'Accepted' && <CompletionReport order={order} busy={change.isPending} submit={text => transition('complete', { text })} />}
+      {orders.length === 0 && <p>{t('workQueue.noOrders')}</p>}
+      {[active, closed].map((group, index) => {
+        if (!group.length) return null;
+        const rows = group.map((order) => {
+          const owner = orderOwner(order);
+          const transition = (action: string, data = {}) => change.mutate({
+            suffix: `/${order.id}/transition`, body: { action, ...data },
+          });
+          const disputable = order.state === 'Disputed';
+          const canResolve = disputable && (scope.role === 'admin' ? !order.hostOrigin : scope.role === 'host' && order.hostOrigin) &&
+            (!order.bankDisputeStatus || order.bankDisputeStatus === 'closed');
+          return (
+            <article className="grid min-w-0 gap-1 border-t py-2 text-sm [overflow-wrap:anywhere] first:border-0" key={order.id} id={`guest-order-${order.id}`} tabIndex={-1}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <h3 className="font-semibold">{order.serviceName} · {order.supplierName}</h3>
+                <time dateTime={order.requestedFor}>{new Date(order.requestedFor).toLocaleString(i18n.language, { timeZone: 'Europe/Rome', dateStyle: 'medium', timeStyle: 'short' })}</time>
               </div>
-              {disputable && !order.supplierReply && <ActionForm textLabel="Risposta alla segnalazione" button="Invia risposta"
-                busy={change.isPending} send={(_, text) => transition('reply', { text })} />}
-            </>}
-            {canResolve && !order.refundStatus && <ActionForm
-              amountLabel={t('supplier.adjustments.amount')} textLabel="Motivazione della decisione"
-              button={t('supplier.adjustments.confirm')} maxCents={order.maxRefundCents ?? order.totalCents}
-              busy={change.isPending} send={(refundCents, text) => change.mutate({ suffix: `/${order.id}/resolve`, body: { refundCents, text } })} />}
-            {canResolve && order.refundStatus === 'failed' && order.decision && <Button disabled={change.isPending}
-              onClick={() => change.mutate({ suffix: `/${order.id}/resolve`, body: {
-                refundCents: order.refundRequestedCents, text: order.decision, retry: true,
-              } })}>{t('supplier.adjustments.retry')}</Button>}
-            <GuestSupplierCasePanel endpoint={endpoint} role={scope.role} language={i18n.language} order={order} />
-          </article>
+              {owner && <p className="font-medium">{supplierOrderText(i18n.language.split('-')[0])(owner)}</p>}
+              <p>{orderStatus(order.state, i18n.language, order.stripeLive)} · {orderMoney(order.totalCents, i18n.language, order.currency)} · {order.stripeLive ? t('serviceAuthorization.live') : order.stripeSandbox ? t('workQueue.sandbox') : t('serviceAuthorization.simulated')}</p>
+              {order.documentPlan && <details>
+                <summary className="min-h-11 cursor-pointer py-3 font-medium">{t(order.stripeLive ? 'serviceAuthorization.documents' : 'supplier.documentPlan.title')}</summary>
+                <dl className="grid gap-2">
+                  <div><dt>{t('supplier.documentPlan.sale', { seller: order.supplierName })}</dt>
+                    <dd>{orderMoney(order.documentPlan.guestGrossCents, i18n.language, order.currency)}</dd></div>
+                  {order.documentPlan.guestRefundCents > 0 && <div><dt>{t('supplier.documentPlan.saleRefund')}</dt>
+                    <dd>{orderMoney(order.documentPlan.guestRefundCents, i18n.language, order.currency)}</dd></div>}
+                  {order.documentPlan.commission && <>
+                    <div><dt>{t(order.documentPlan.commission.issuerRole === 'host' ? 'supplier.documentPlan.hostFee' : 'supplier.documentPlan.platformFee', { seller: order.supplierName })}</dt>
+                      <dd>{orderMoney(order.documentPlan.commission.grossCents, i18n.language, order.currency)}</dd></div>
+                    {order.documentPlan.commission.refundedCents > 0 && <div><dt>{t('supplier.documentPlan.feeRefund')}</dt>
+                      <dd>{orderMoney(order.documentPlan.commission.refundedCents, i18n.language, order.currency)}</dd></div>}
+                  </>}
+                </dl>
+                <p className="text-sm">{t(order.stripeLive ? 'serviceAuthorization.documentNote' : 'supplier.documentPlan.note')}</p>
+              </details>}
+              {order.completionReport && <p>{t('serviceAuthorization.report')} · {order.completionReport}</p>}
+              {scope.role === 'supplier' && order.payout?.cardFeeCents != null && <p>{t('serviceAuthorization.cardFee')} · {orderMoney(order.payout.cardFeeCents, i18n.language, order.currency)}</p>}
+              {scope.role === 'supplier' && order.payout?.supplierTransferred && order.payout.supplierTransferCents != null && (
+                <p>{t('serviceAuthorization.transfer')} · {orderMoney(order.payout.supplierTransferCents, i18n.language, order.currency)}</p>
+              )}
+              {order.requestNote && <p>{t('workQueue.notes')}: {order.requestNote}</p>}
+              {order.complaint && <p>{t('workQueue.complaint')}: {order.complaint}</p>}
+              {order.supplierReply && <p>{t('workQueue.reply')}: {order.supplierReply}</p>}
+              {order.decision && <p>{t('workQueue.decision')}: {order.decision}{(!order.refundStatus || order.refundStatus === 'not_requested') && <> · {t('workQueue.refund')} {orderMoney(order.refundCents, i18n.language, order.currency)}</>}</p>}
+              {order.refundStatus && order.refundStatus !== 'not_requested' &&
+                <p role="status">{t('supplier.adjustments.' + order.refundStatus)} · {orderMoney(order.refundRequestedCents ?? order.refundCents, i18n.language, order.currency)}</p>}
+              {order.bankDisputeStatus && <p>{t(`supplier.adjustments.bank_${order.bankDisputeStatus}`)}</p>}
+              {scope.role === 'supplier' && <>
+                {(order.stripeLive || order.stripeSandbox) && ['Accepted', 'Completed', 'Disputed', 'Resolved', 'Released'].includes(order.state) &&
+                  <SupplierOrderFiles orderId={order.id} />}
+                {order.state === 'PendingQuote' && <ActionForm amountLabel={t('workQueue.price')} button={t('workQueue.offer')} busy={change.isPending}
+                  send={(priceCents) => transition('quote', { priceCents })} />}
+                <div className="flex flex-wrap gap-2">
+                  {['Authorized', 'CardSaved'].includes(order.state) && <Button disabled={change.isPending} onClick={() => transition('accept')}>{t('workQueue.accept')}</Button>}
+                  {['PendingQuote', 'Quoted', 'Authorized', 'CardSaved', 'PaymentFailed', 'PaymentActionRequired'].includes(order.state) && <Button variant="outline"
+                    disabled={change.isPending} onClick={() => transition('decline')}>{t('workQueue.reject')}</Button>}
+                  {order.state === 'Accepted' && <CompletionReport order={order} busy={change.isPending} submit={text => transition('complete', { text })} />}
+                </div>
+                {disputable && !order.supplierReply && <ActionForm textLabel={t('workQueue.response')} button={t('workQueue.send')}
+                  busy={change.isPending} send={(_, text) => transition('reply', { text })} />}
+              </>}
+              {canResolve && !order.refundStatus && <ActionForm
+                amountLabel={t('supplier.adjustments.amount')} textLabel={t('workQueue.reason')}
+                button={t('supplier.adjustments.confirm')} maxCents={order.maxRefundCents ?? order.totalCents}
+                busy={change.isPending} send={(refundCents, text) => change.mutate({ suffix: `/${order.id}/resolve`, body: { refundCents, text } })} />}
+              {canResolve && order.refundStatus === 'failed' && order.decision && <Button disabled={change.isPending}
+                onClick={() => change.mutate({ suffix: `/${order.id}/resolve`, body: {
+                  refundCents: order.refundRequestedCents, text: order.decision, retry: true,
+                } })}>{t('supplier.adjustments.retry')}</Button>}
+              <GuestSupplierCasePanel endpoint={endpoint} role={scope.role} language={i18n.language} order={order} />
+            </article>
+          );
+        });
+        return index === 0 ? <div key="active">{rows}</div> : (
+          <details key="archive" open={group.some(order => window.location.hash === '#guest-order-' + order.id)}>
+            <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">{t('workQueue.history', { count: group.length })}</summary>
+            {rows}
+          </details>
         );
       })}
       {change.isSuccess && change.variables.suffix.endsWith('/resolve') && <p role="status">{t('supplier.adjustments.recorded')}</p>}
       {change.isSuccess && change.variables.method === 'put' && <p role="status">{t('supplier.trusted.serviceSaved')}</p>}
-      {change.isError && <p role="alert">Operazione non riuscita. Aggiorna la pagina e riprova.</p>}
+      {change.isError && <p role="alert">{t('workQueue.failed')}</p>}
     </section>
   );
 }

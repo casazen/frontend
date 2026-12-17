@@ -72,7 +72,7 @@ export function PropertyFacts({ property }: { property: FactsProperty }) {
             <Icon />
           </span>
           <strong className="pp-spec__value">{value}</strong>
-          <span className="pp-spec__label">{label}</span>
+          <span className={cn('pp-spec__label', key === 'area' && 'pp-spec__label--area')}>{label}</span>
         </li>
       ))}
     </ul>

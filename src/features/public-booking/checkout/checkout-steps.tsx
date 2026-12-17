@@ -17,11 +17,14 @@ function stateOf(number: CheckoutStep, step: CheckoutStep): StepState {
 interface CheckoutStepsProps {
   step: CheckoutStep;
   canGoBack: boolean;
+  request: boolean;
   onGo: (step: CheckoutStep) => void;
 }
 
-export function CheckoutSteps({ step, canGoBack, onGo }: CheckoutStepsProps) {
+export function CheckoutSteps({ step, canGoBack, onGo, request }: CheckoutStepsProps) {
   const { t } = useTranslation();
+  const labelFor = (number: CheckoutStep) =>
+    request && number === 3 ? t('publicCheckout.titles.step3Request') : t(`publicCheckout.steps.step${number}`);
 
   return (
     <nav className="co-steps" aria-label={t('publicCheckout.steps.label')} data-testid="checkout-steps">
@@ -29,7 +32,7 @@ export function CheckoutSteps({ step, canGoBack, onGo }: CheckoutStepsProps) {
         {STEPS.map((number) => {
           const state = stateOf(number, step);
           const Icon = state === 'done' ? Check : STEP_ICONS[number];
-          const label = t(`publicCheckout.steps.step${number}`);
+          const label = labelFor(number);
           const inner = (
             <>
               <span className="co-steps__n" aria-hidden="true">
@@ -56,7 +59,7 @@ export function CheckoutSteps({ step, canGoBack, onGo }: CheckoutStepsProps) {
       </ol>
       <div className="co-steps__phone">
         <p>
-          <strong>{t('publicCheckout.steps.phone', { step })}</strong> · {t(`publicCheckout.steps.step${step}`)}
+          <strong>{t('publicCheckout.steps.phone', { step })}</strong> · {labelFor(step)}
         </p>
         <span className="co-steps__bar" aria-hidden="true">
           <i style={{ ['--co-progress' as string]: `${Math.round((step / 3) * 100)}%` }} />

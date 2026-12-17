@@ -24,7 +24,7 @@ vi.mock('@/api/workspace-sdi.api', () => ({ WorkspaceSdiApi: { status: vi.fn() }
 vi.mock('@/api/fiscal-delegation.api', () => ({ fiscalDelegationApi: { read: vi.fn() } }));
 vi.mock('@/api/fiscal-documents.api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/api/fiscal-documents.api')>();
-  return { ...actual, listDocuments: vi.fn(), getDocumentsContext: vi.fn(), downloadPdf: vi.fn(), downloadXml: vi.fn(), exportList: vi.fn() };
+  return { ...actual, listDocuments: vi.fn(), getDocument: vi.fn(), getDocumentsContext: vi.fn(), downloadPdf: vi.fn(), downloadXml: vi.fn(), exportList: vi.fn() };
 });
 vi.mock('@/lib/file-download', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/file-download')>();
@@ -107,6 +107,17 @@ describe('FiscalDocumentsPage: who may read (permission rule)', () => {
 });
 
 describe('FiscalDocumentsPage: the list', () => {
+  it('opens the rejected document of this page, independently of collection', async () => {
+    vi.mocked(api.getDocument).mockImplementationOnce(() => new Promise(() => {}));
+    const rejected = document({ sdiStatus: 'rejected', paymentState: 'Paid' });
+    vi.mocked(api.listDocuments).mockResolvedValue(page([importedDocument(), rejected]));
+    renderPage();
+    const review = await screen.findByTestId('fiscal-rejected-on-page');
+    expect(review).toHaveTextContent('A/12');
+    fireEvent.click(within(review).getByRole('button'));
+    await waitFor(() => expect(api.getDocument).toHaveBeenCalledWith(rejected.id));
+  });
+
   it('FiscalDocumentsPage_ADocument_ShowsTheNumberTheDayTheRecipientTheTotalAndTheStateAsTheServerSentThem', async () => {
     renderPage();
 

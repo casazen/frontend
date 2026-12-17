@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/page-header';
 import { AgencyAccessRefused, AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { StaleReadNotice } from '@/components/finance/stale-read-notice';
@@ -15,7 +14,8 @@ import { SkeletonCard } from '@/components/ui/skeleton';
 import { Monogram } from '@/components/shared/monogram';
 import { CompanyTenantCasesSection } from '@/features/owner-accounting/components/company-tenant-decision';
 import { TaxExportsSection } from '@/features/owner-accounting/components/tax-exports-section';
-import { closePath } from '@/features/owner-accounting/owner-accounting-model';
+import { FinancePeriodLinks } from '@/components/finance/finance-period-links';
+import { closePath, parsePeriod, periodParam } from '@/features/owner-accounting/owner-accounting-model';
 import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { useExactMoney } from '@/hooks/use-exact-money';
@@ -49,8 +49,15 @@ function WithholdingBody() {
   const { month: monthLabel, locale } = useOwnerFormat();
   const money = useExactMoney();
   const today = todayInRome();
-  const [selectedMonth, setSelectedMonth] = useState(Number(today.slice(5, 7)));
-  const [selectedYear, setSelectedYear] = useState(Number(today.slice(0, 4)));
+  const [params, setParams] = useSearchParams();
+  const current = { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) };
+  const linked = parsePeriod(params.get('period'), current);
+  const { year: selectedYear, month: selectedMonth } = linked.year <= current.year && linked.year > current.year - 5 ? linked : current;
+  const choose = (year: number, month: number) => {
+    const next = new URLSearchParams(params);
+    next.set('period', periodParam({ year, month }));
+    setParams(next, { replace: true });
+  };
 
   const summaryQuery = useWithholdingSummary(selectedMonth, selectedYear);
   const summary = summaryQuery.data;
@@ -75,7 +82,7 @@ function WithholdingBody() {
             <Label htmlFor="month" className="sr-only">
               {t('withholding.month')}
             </Label>
-            <Select id="month" value={selectedMonth} onChange={(e) => setSelectedMonth(Number(e.target.value))}>
+            <Select id="month" value={selectedMonth} onChange={(e) => choose(selectedYear, Number(e.target.value))}>
               {Array.from({ length: 12 }, (_, i) => i + 1).map((month) => (
                 <option key={month} value={month}>
                   {monthName(month)}
@@ -88,7 +95,7 @@ function WithholdingBody() {
             <Label htmlFor="year" className="sr-only">
               {t('withholding.year')}
             </Label>
-            <Select id="year" value={selectedYear} onChange={(e) => setSelectedYear(Number(e.target.value))}>
+            <Select id="year" value={selectedYear} onChange={(e) => choose(Number(e.target.value), selectedMonth)}>
               {Array.from({ length: 5 }, (_, i) => currentYear - i).map((year) => (
                 <option key={year} value={year}>
                   {year}
@@ -191,6 +198,7 @@ function WithholdingBody() {
         )}
       </PlainSection>
 
+      <FinancePeriodLinks from="withholding" period={{ year: selectedYear, month: selectedMonth }} />
       <PlainSection title={t('withholding.f24.sectionTitle', { period })} data-testid="withholding-f24">
         {reconciliation.isPending ? (
           <SkeletonCard lines={2} label={t('withholding.loading')} />

@@ -75,13 +75,13 @@ export function CheckoutDone({
             {cleaningLink.label}
           </Link>
         )}
-        <div className="rounded-lg border p-4" data-testid="checkout-done-next">
+        <div className="border-t py-3" data-testid="checkout-done-next">
           <p className="text-sm font-medium">{t('compliance.checkout.done.next.title')}</p>
           <p className="mt-1 text-sm">{t(NEXT_STEP_KEYS[next])}</p>
           {next === 'sendAlloggiati' && (
             <Link
               to={guestDataCompletionPath(bookingId)}
-              className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
               data-testid="checkout-done-alloggiati-link"
             >
               {t('compliance.checkout.done.next.alloggiatiLink')}
@@ -90,7 +90,7 @@ export function CheckoutDone({
           {(next === 'notifyGuests' || next === 'checkGuestNotification') && (
             <Link
               to={guestDataCompletionPath(bookingId)}
-              className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
               data-testid="checkout-done-guest-notification-link"
             >
               {t('compliance.checkout.done.next.guestNotificationLink')}

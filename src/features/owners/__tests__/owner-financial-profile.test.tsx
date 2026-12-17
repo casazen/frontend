@@ -23,6 +23,7 @@ const api = vi.hoisted(() => ({
   saveFiscalProfile: vi.fn(),
   createPolicy: vi.fn(),
   listMandates: vi.fn(),
+  listMandateOwnerships: vi.fn(),
   createMandate: vi.fn(),
   getAddress: vi.fn(),
   saveAddress: vi.fn(),
@@ -39,7 +40,7 @@ vi.mock('@/hooks/use-feature-flags', () => ({
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 const workspace = vi.hoisted(() => ({ contexts: [{ contextKey: 'account', roleKey: 'org_admin' }] }));
-vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ contexts: workspace.contexts }) }));
+vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ contexts: workspace.contexts, hasPermission: () => true }) }));
 vi.mock('@/components/layout/page-header', () => ({
   PageHeader: ({ title, status, primary }: { title: string; status?: ReactNode; primary?: { label: string; onClick?: () => void; testId?: string } }) =>
     createElement('div', null, createElement('h1', null, title), status ?? null, primary ? createElement('button', { type: 'button', onClick: primary.onClick, 'data-testid': primary.testId }, primary.label) : null),
@@ -97,6 +98,7 @@ beforeEach(async () => {
   api.listFiscalProfiles.mockResolvedValue([profile()]);
   api.listPolicies.mockResolvedValue([policy()]);
   api.listMandates.mockResolvedValue([]);
+  api.listMandateOwnerships.mockResolvedValue([]);
   api.getAddress.mockResolvedValue(null);
   vi.mocked(issuerApi.getOwnerIssuerProfile).mockResolvedValue(null);
 });
@@ -299,6 +301,21 @@ describe('the financial profile of an owner (E06/F05/US02/T01, T04)', () => {
 });
 
 describe('the path of an owner, from the overview to each section', () => {
+  it('only shows applicable shares and the portal state of this owner', async () => {
+    api.listMandateOwnerships.mockResolvedValue([
+      { id: 'a', propertyName: 'Casa Aurora', sharePercent: 60, start: '2021-01-01', endExclusive: null },
+      { id: 'b', propertyName: 'Casa Rosa', sharePercent: 20, start: '2021-01-01', endExclusive: '2021-12-01' },
+      { id: 'c', propertyName: 'Casa Olmo', sharePercent: 40, start: '2099-01-01', endExclusive: null },
+    ]);
+    api.getOnboardingReadiness.mockResolvedValue({ owners: [{ ownerId: OWNER_ID, portalState: 'accepted', reasons: [] }], properties: [] });
+    renderPage();
+    const scope = await screen.findByTestId('owner-scope');
+    await waitFor(() => expect(scope).toHaveTextContent('Casa Aurora'));
+    expect(scope).toHaveTextContent('60%');
+    expect(scope).not.toHaveTextContent(/Casa (Rosa|Olmo)/);
+    expect(scope).toHaveTextContent(i18n.t('ownerOnboarding.portalStates.accepted'));
+  });
+
   const complete = () => api.listFiscalProfiles.mockResolvedValue([profile({ masked: false, legalName: 'Marta Rossi', fiscalCode: 'RSSMRT80A01H501U', bankAccountReference: 'IT60X0542811101000000123456' })]);
 
   it('OwnerProfile_TheOverview_ShowsTheStepsOfThePathWithTheirState_AndHowManyAreDone', async () => {

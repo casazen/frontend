@@ -21,7 +21,7 @@ Dal telefono fai le cose di ogni giorno. Il gestore controlla calendario, arrivi
 
 **Se non hai l'app:** usa CasaZen dal browser del telefono: il sito si adatta allo schermo e il menu diventa una barra in basso ([[per-iniziare#muoverti-nel-menu]], [[per-iniziare#posso-usare-casazen-dal-telefono]]). Tutto ciò che l'app non fa si fa lì.
 
-**Ti serve** (se hai la versione di prova): un iPhone con iOS 16.4 o successivo oppure un telefono Android 7.0 o successivo, internet e il tuo account CasaZen, lo stesso del sito. **Per partire:** apri l'app. Sei un gestore, un fornitore o un inquilino? Premi «Sei un host o un fornitore? Accedi». Sei un ospite? Usa «Cerca» e, quando vuoi prenotare, accedi.
+**Ti serve** (se hai la versione di prova): un iPhone con iOS 16.4 o successivo oppure un telefono Android 7.0 o successivo, internet e il tuo account CasaZen, lo stesso del sito. **Per partire:** apri l'app. Sei un gestore, un fornitore o un inquilino? Premi «Accesso host, fornitori e inquilini». Sei un ospite? Usa «Cerca» e, quando vuoi prenotare, accedi.
 
 ## Funzionalità
 La colonna «Disponibilità» indica quali funzioni esistono nella versione di prova. L’app non è ancora negli store.
@@ -31,7 +31,7 @@ La colonna «Disponibilità» indica quali funzioni esistono nella versione di p
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
 | Accesso con il tuo account | Entri con lo stesso account del sito e l'app ti porta nella tua area | Schermata «CasaZen» (gestori, fornitori, inquilini) o «Accedi per prenotare» (ospiti) | gestore, fornitore, inquilino, ospite | Disponibile | Accedere come gestore, fornitore o inquilino; Accedere o registrarsi come ospite |
-| Cambio di area | Passi da un'area all'altra se il tuo account ne ha più di una | Profilo (gestore) o Account (altri) | gestore, fornitore, inquilino, ospite | Disponibile | Cambiare area |
+| Cambio di area | Passi da un'area all'altra se il tuo account ne ha più di una | Nome dell’area in alto, Profilo o Account | gestore, fornitore, inquilino, ospite | Disponibile | Cambiare area |
 | Notifiche push | Ti avvisano sul telefono di prenotazioni, ospiti, richieste e scadenze | Profilo o Account › riquadro «Notifiche» | gestore, fornitore, inquilino | Disponibile | Attivare le notifiche sul telefono |
 | Calendario di un immobile | Elenco mensile di prenotazioni e date bloccate, una casa alla volta | «Calendario» | gestore | Disponibile | Vedere il calendario di un immobile |
 | Dettaglio prenotazione | Stato del check-in ospiti, di Alloggiati Web e delle richieste ai fornitori | «Calendario» › tocca una prenotazione | gestore | Disponibile | Aprire una prenotazione e capire cosa manca |
@@ -72,7 +72,7 @@ Hai un solo account CasaZen e una sola app. L'area che si apre dipende dal tuo a
 | Ospite | Chiunque | «Cerca», «Prenotazioni», «Account» | Solo se la scegli tu. La ricerca non richiede un account. |
 
 - Se non hai fatto l'accesso, l'app si apre su «Cerca».
-- Se il tuo account ha più aree, passi dall'una all'altra dalla pagina dell'account (vedi «Cambiare area»). L'app ricorda la tua scelta anche se la riapri; «Esci» la dimentica.
+- Se il tuo account ha più aree, puoi cambiarla toccando il nome dell’area in alto o dalla pagina dell’account (vedi «Cambiare area»). L'app ricorda la tua scelta anche se la riapri; «Esci» la dimentica.
 - Chi entra con «Accedi per prenotare» è trattato da ospite: non gli viene chiesto di attivare un account da gestore.
 
 ### Cosa si fa dal telefono e cosa solo sul sito
@@ -158,7 +158,7 @@ L'app non chiede la posizione, i contatti né il microfono. Quando premi «Chiam
 Per chi: gestore, fornitore, inquilino.
 **Ti serve:** l'app «CasaZen» (versione di prova), internet e il tuo account CasaZen, lo stesso del sito. Un account nuovo da gestore va prima attivato sul sito.
 1. Apri l'app «CasaZen». Se non hai ancora fatto l'accesso si apre «Cerca».
-2. In alto premi «Sei un host o un fornitore? Accedi» (vale anche se sei inquilino). Vedi la schermata «CasaZen» con «Gestisci prenotazioni e lavori dal telefono».
+2. In alto premi «Accesso host, fornitori e inquilini». Se eri arrivato da un link, dopo l’accesso l’app riapre il dettaglio nell’area abilitata del tuo account.
 3. Premi «Continua con Auth0». Si apre nel browser del telefono la pagina di accesso di CasaZen.
 4. Accedi con il tuo account CasaZen, lo stesso del sito.
 5. Alla fine l'app si riapre da sola nella tua area: «Calendario» per il gestore, «Oggi» per il fornitore, «Casa» per l'inquilino.
@@ -183,11 +183,11 @@ Per chi: ospite.
 ### Cambiare area
 Per chi: chi ha più di un'area sullo stesso account.
 **Ti serve:** un account che ha più di un'area (per esempio gestore e fornitore).
-1. Apri la pagina dell'account: «Profilo» (gestore) oppure «Account» (fornitore, inquilino, ospite).
+1. Tocca il nome dell’area in alto, ad esempio «Host» o «Fornitore». Puoi anche aprire «Profilo» (gestore) o «Account» (fornitore, inquilino, ospite).
 2. Premi il pulsante dell'area che vuoi: «Passa all'area fornitore», «Passa all'area host», «Passa all'area conduttore» (l'area dell'inquilino) oppure «Cerca e prenota come ospite».
 3. L'app si apre sulla pagina iniziale dell'altra area. La scelta resta anche se riapri l'app.
 
-I pulsanti compaiono solo se il tuo account ha davvero quell'area. «Cerca e prenota come ospite» c'è sempre. Per tornare alla tua area di lavoro usa lo stesso pulsante nella pagina dell'account.
+I pulsanti compaiono solo se il tuo account ha davvero quell'area. «Cerca e prenota come ospite» c'è sempre. Per tornare all’area di lavoro tocca «Ospite» in alto e scegli l’area.
 
 ### Attivare le notifiche sul telefono
 Per chi: gestore, fornitore, inquilino.
@@ -214,7 +214,7 @@ Per chi: gestore.
 1. Apri la scheda «Calendario» (si apre da sola dopo l'accesso).
 2. Se hai più case, scegli quella che vuoi toccando il suo nome nella fascia in alto. Con una sola casa vedi il suo nome.
 3. Usa ‹ e › per cambiare mese. Il pulsante «Oggi» (compare quando sei su un altro mese) riporta al mese corrente.
-4. Leggi l'elenco del mese. Ogni scheda di prenotazione mostra nome dell'ospite, date e stato («In attesa», «Confermata», «Check-in effettuato», «Check-out effettuato», «Annullata»). Toccala per aprire la prenotazione.
+4. Nel mese corrente tocca «Oggi» per isolare arrivi, partenze, soggiorni in corso e blocchi attivi. Tocca «Mese» per vedere tutto il periodo. Ogni scheda di prenotazione mostra nome dell'ospite, date e stato («In attesa», «Confermata», «Check-in effettuato», «Check-out effettuato», «Annullata»). Toccala per aprire la prenotazione.
 5. Tira giù per aggiornare.
 
 Cosa vedi oltre alle prenotazioni:
@@ -232,7 +232,7 @@ Per chi: gestore.
 3. In «Check-in ospite» vedi se il link è stato mandato («Link non inviato», «Link inviato», «In compilazione», «Check-in completato», «Alloggiati inviato», «Link scaduto»), come è andata l'e-mail («Email in coda», «Email inviata», «Email non inviata», «Link da copiare»), fino a quando vale il link e «Ospiti completi: X su Y».
 4. In «Alloggiati Web» vedi lo stato («Da inviare», «Da inviare manualmente», «Inviato (ricevuta)», «Inviato manualmente», «Invio non riuscito», «Rifiutato»), la scadenza e, se è passata, «Scadenza superata».
 5. In «Richieste fornitore» vedi le richieste legate al soggiorno, con categoria, fornitore e stato.
-6. In fondo trovi i pulsanti: quelli che servono ora (vedi i passi qui sotto).
+6. Sotto gli avvisi trovi le azioni di arrivo o check-out disponibili. Invio del link, apertura di Alloggiati e richiesta al fornitore sono nelle rispettive sezioni. Torna indietro per ritrovare il calendario con il filtro scelto.
 7. Tira giù per aggiornare tutto.
 
 > **Nota:** «Check-in ospite» e «Alloggiati Web» compaiono solo per prenotazioni «Confermata», «Check-in effettuato» o «Check-out effettuato». Per correggere i dati degli ospiti e per inviare ad Alloggiati Web usa il sito: «Apri Alloggiati sul sito» apre la scheda giusta della prenotazione. Vedi [[alloggiati-istat]].
@@ -241,7 +241,7 @@ Per chi: gestore.
 Per chi: gestore.
 Per registrare un arrivo devi poter modificare le prenotazioni dell’immobile. Il Collaboratore e il Contabile possono consultare le prenotazioni a cui hanno accesso. I pulsanti «Registra arrivo» e «Check-out rapido» sono riservati a chi può modificarle ([[account-team-piano#ruoli-e-permessi]]).
 1. Apri la prenotazione.
-2. Premi «Registra arrivo». Il pulsante c'è solo per una prenotazione «Confermata», dal giorno di arrivo fino al giorno di partenza (secondo l'ora italiana).
+2. Se leggi «Arrivo gestito automaticamente», non devi registrarlo a mano. Se il passaggio è manuale, premi «Registra arrivo». Il pulsante c'è solo per una prenotazione «Confermata», dal giorno di arrivo fino al giorno di partenza (secondo l'ora italiana).
 3. Alla domanda «Confermi che l'ospite è arrivato nella struttura?» premi «Conferma».
 4. Vedi «Arrivo registrato» e la prenotazione passa a «Check-in effettuato». Se mancano dati degli ospiti, l'app lo dice e con «Completa sul sito» apre la scheda Alloggiati.
 
@@ -284,8 +284,8 @@ Cosa succede dopo: la richiesta passa a «Pagato» e il fornitore viene avvisato
 ### Fare il check-out rapido
 Per chi: gestore.
 Per chiudere il soggiorno serve il permesso di modificare la prenotazione. Se hai accesso in sola lettura, puoi comunque consultare il riepilogo di un soggiorno già chiuso.
-1. Apri la prenotazione e premi «Check-out rapido». Il pulsante compare dal giorno di arrivo, per una prenotazione «Check-in effettuato» o «Confermata» senza arrivo registrato. Puoi arrivarci anche da «Adempimenti» (voce di «Check-out in scadenza») o dalla notifica di check-out.
-2. Se l'arrivo non era stato registrato vedi «Arrivo non registrato». Se l'ospite è arrivato, premi «Registra arrivo e procedi» e conferma.
+1. Apri la prenotazione. Se leggi «Partenza gestita automaticamente», non serve intervenire. Anche un link diretto mostra la gestione automatica senza avviare il check-out. Se la partenza è manuale, premi «Check-out rapido». Il pulsante compare dal giorno di arrivo, per una prenotazione «Check-in effettuato» o «Confermata» senza arrivo registrato. Puoi arrivarci anche da «Adempimenti» (voce di «Check-out in scadenza») o dalla notifica di check-out.
+2. Se l’arrivo è automatico, attendi che sia registrato prima di aprire il check-out manuale. Se invece l’arrivo è manuale e manca, vedi «Arrivo non registrato». Se l'ospite è arrivato, premi «Registra arrivo e procedi» e conferma.
 3. Leggi «Riepilogo check-out»: ogni passo ha il suo stato («Fatto», «Da completare», «Da fare», «Obbligatorio»). Vedi anche «Alloggiati Web» e «Pulizie».
 4. In «Imposta di soggiorno» puoi dire, se vuoi, come è stata riscossa: «Riscossa online», «Riscossa in struttura», «Non riscossa» o «Non dovuta».
 5. In «Proprietà pronta» rispondi «Sì, è pronta» oppure «Non ancora».
@@ -348,7 +348,7 @@ Cosa succede dopo: ricevi la conferma come sul sito. L'app non gestisce il pagam
 Per chi: ospite.
 **Ti serve:** l'accesso con l'e-mail usata per prenotare, già verificata.
 1. Apri «Prenotazioni» (accedi se richiesto).
-2. Passa da «In arrivo» a «Passate». Se ce ne sono molte, premi «Mostra altre».
+2. Passa da «In arrivo» a «Passate». Se ce ne sono molte, premi «Mostra altre». Se non hai soggiorni in arrivo, «Cerca» apre la ricerca.
 3. Tocca una prenotazione: vedi lo stato, il «Codice prenotazione», le date, gli ospiti, il prezzo («Alloggio», «Pulizia», «Imposta di soggiorno»), «Totale», «Pagato», «Rimborsato» e l'host. «Rivedi la casa» riapre la casa.
 4. Per annullare o scrivere all'host premi «Gestisci sul sito».
 
@@ -365,7 +365,7 @@ Cosa succede dopo: l'account viene cancellato e dovrai registrarti di nuovo per 
 ### Rispondere a una nuova richiesta
 Per chi: fornitore.
 **Ti serve:** l'accesso da fornitore e una richiesta in «Da rispondere». Ha un tempo limite: rispondi appena puoi.
-1. Apri «Oggi»: se c'è una richiesta nuova, è il blocco in evidenza con «Accetta» («Hai N richieste a cui rispondere»). Oppure apri «Richieste» › «Da rispondere». Il numero sull'icona di «Richieste» dice quante ne hai da rispondere.
+1. Apri «Oggi»: se c'è una richiesta nuova, è il blocco in evidenza con «Accetta» («Hai N richieste a cui rispondere»). Nei lavori del giorno vedi prima gli interventi in corso, poi i lavori presi in carico. Per tutte le richieste apri «Richieste» › «Da rispondere». Il numero sull'icona di «Richieste» dice quante ne hai da rispondere.
 2. Apri la richiesta per vedere «Quando», «Dove», «Compenso» e «Rispondi entro». Indirizzo, note e contatti dell'host compaiono **dopo** che hai accettato.
 3. Per accettare premi «Accetta» e conferma («Accetti la richiesta?»). La prendi così com'è: orario e compenso sono quelli dell'host. La trovi tra le richieste «Programmate».
 4. Per rifiutare premi «Rifiuta», scrivi il motivo (obbligatorio: l'host lo leggerà) e premi «Rifiuta la richiesta».
@@ -441,7 +441,7 @@ Per gli orari:
 ### Vedere il contratto e la prossima scadenza
 Per chi: inquilino.
 **Ti serve:** un accesso a un contratto di affitto ancora valido, dato dal gestore.
-1. Apri «Casa». Vedi la casa del contratto, l'indirizzo, il tuo ruolo («Conduttore referente» o «Conduttore») e le date.
+1. Apri «Casa». Trovi subito la prossima scadenza, se presente. Sotto le coordinate bancarie vedi la casa del contratto, l'indirizzo, il tuo ruolo («Conduttore referente» o «Conduttore») e le date.
 2. In «Prossima scadenza» vedi la data e come è composta: «Canone», «Acconto condominiale», «Conguaglio», «Altri oneri», con «Totale», «Pagato» e «Residuo».
 3. Nel riquadro «Bonifico» trovi «Intestatario», «IBAN» e «Causale». Premi «Copia l'IBAN» o «Copia la causale»: vedi «Copiato».
 4. Per il dettaglio premi «Apri la scadenza». L'elenco di tutte le scadenze è in «Scadenze».
@@ -470,7 +470,7 @@ Trovi i preventivi, i consuntivi, i conguagli e i resoconti che il gestore ha co
 ### Chiedere un intervento di manutenzione
 Per chi: inquilino.
 **Ti serve:** l'accesso da inquilino, la descrizione del guasto e, se vuoi, fino a quattro foto. Se è un'emergenza chiama subito il gestore.
-1. Apri «Manutenzione» e premi «Nuova richiesta». Da «Casa» ci arrivi con «Richiedi un intervento», che apre «Manutenzione».
+1. In «Casa» premi «Richiedi manutenzione». Puoi anche aprire «Manutenzione» e premere «Nuova richiesta».
 2. Se hai più contratti, scegli la casa.
 3. Scegli la «Categoria» («Idraulico», «Elettricità», «Riscaldamento», «Serratura», «Elettrodomestico», «Altro») e l'«Urgenza» («Normale» o «Urgente»). Con «Urgente» compare «In caso di emergenza» con le istruzioni e i numeri del gestore.
 4. Scrivi la «Descrizione».

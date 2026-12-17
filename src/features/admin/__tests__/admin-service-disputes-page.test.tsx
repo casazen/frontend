@@ -4,8 +4,10 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18n from '@/i18n/config';
 import { AdminServiceDisputesApi, type AdminServiceDispute, type AdminServiceDisputeDetail } from '@/api/admin-service-disputes.api';
+import { fetchSupplierAudit } from '@/services/supplier-api';
 import { AdminServiceDisputesPage } from '../admin-service-disputes-page';
 
+vi.mock('@/services/supplier-api', () => ({ fetchSupplierAudit: vi.fn() }));
 vi.mock('@/api/admin-service-disputes.api', () => ({ AdminServiceDisputesApi: { list: vi.fn(), get: vi.fn(), resolve: vi.fn() } }));
 vi.mock('@/components/layout/page-header', () => ({ PageHeader: ({ title }: { title: string }) => createElement('h1', null, title) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -167,4 +169,14 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     expect(screen.queryByTestId('service-dispute-resolve')).not.toBeInTheDocument();
     expect(screen.getByTestId('service-dispute-supplier-reply')).toHaveTextContent(/prima di allora non si decide/);
   });
+});
+
+it('fetches the audit only on demand for the supplier in the dispute without deciding', async () => {
+  vi.mocked(fetchSupplierAudit).mockResolvedValue([]);
+  await openDispute();
+  expect(fetchSupplierAudit).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('admin.suppliers.audit.title', { name: 'TEST Pulizie' }) }));
+  expect(await screen.findByTestId('supplier-audit-empty')).toBeVisible();
+  expect(fetchSupplierAudit).toHaveBeenCalledWith('s1');
+  expect(AdminServiceDisputesApi.resolve).not.toHaveBeenCalled();
 });

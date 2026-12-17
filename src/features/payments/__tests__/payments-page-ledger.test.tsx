@@ -70,11 +70,11 @@ function Where() {
   return createElement('output', { 'data-testid': 'search' }, useLocation().search);
 }
 
-function renderPage() {
+function renderPage(search = '') {
   vi.mocked(paymentsApi.getAll).mockResolvedValue([]);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/app/short-rent/payments'] }, createElement(PaymentsPage), createElement(Where))),
+    createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/app/short-rent/payments' + search] }, createElement(PaymentsPage), createElement(Where))),
   );
 }
 
@@ -100,6 +100,17 @@ afterEach(() => {
 });
 
 describe('PaymentsPage, the switch between the list and the ledger of a period', () => {
+  it('opens the linked register for the exact month, leaving list filters intact', async () => {
+    vi.mocked(listLedger).mockResolvedValue(answer([line()]));
+    renderPage('?chip=collected&ledger=1&from=2024-02-01&to=2024-02-29');
+
+    await screen.findByTestId('payment-ledger-period');
+    await waitFor(() => expect(listLedger).toHaveBeenCalledWith({ from: '2024-02-01', to: '2024-02-29' }, 1, 20));
+    fireEvent.click(screen.getByTestId('payments-view-payments'));
+    expect(await screen.findByTestId('payments-list')).toBeInTheDocument();
+    expect(screen.getByTestId('search').textContent).toBe('?chip=collected');
+  });
+
   it('PaymentsPage_Opens_OnTheListAndAsksNothingOfTheLedger', async () => {
     renderPage();
 

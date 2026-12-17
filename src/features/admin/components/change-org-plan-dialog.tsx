@@ -18,6 +18,7 @@ import { Select } from '@/components/ui/select';
 import { getProblemMessage } from '@/lib/api-errors';
 import { getPlanTierLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
+import { useStaffAccess } from '../use-staff-access';
 import { useAdminUpdateOrgPlan } from '@/queries/use-admin-orgs';
 
 interface ChangeOrgPlanDialogProps {
@@ -33,6 +34,7 @@ export function ChangeOrgPlanDialog({ workspace, onClose }: ChangeOrgPlanDialogP
   const available = workspace.managedByStripe ? [] : workspace.availablePlanTiers;
   const target = available.find((tier) => tier === selection);
   const date = (instant: string) => formatRomeDateTime(instant, i18n.language, { dateStyle: 'medium' });
+  const canOpenUsers = useStaffAccess()('/app/admin/users');
   const details = [
     [t('admin.workspaces.id'), workspace.id],
     [t('admin.workspaces.created'), date(workspace.createdAt)],
@@ -60,7 +62,7 @@ export function ChangeOrgPlanDialog({ workspace, onClose }: ChangeOrgPlanDialogP
             {t(`admin.workspaces.type.${workspace.orgType}`)} · {workspace.slug} · {workspace.isActive ? t('admin.workspaces.active') : t('admin.workspaces.inactive')}
           </DialogDescription>
         </DialogHeader>
-        <dl className="grid gap-3 border-y py-4 text-sm sm:grid-cols-2">
+        <dl className="grid grid-cols-2 gap-3 border-y py-3 text-sm">
           {details.map(([label, value]) => (
             <div key={label} className="min-w-0">
               <dt className="text-xs text-foreground/70">{label}</dt>
@@ -81,9 +83,14 @@ export function ChangeOrgPlanDialog({ workspace, onClose }: ChangeOrgPlanDialogP
         ) : (
           <Alert>{workspace.managedByStripe ? t('admin.workspaces.managed') : t('admin.workspaces.subscriptionRequired')}</Alert>
         )}
+        {target && (
+          <p role="status" className="border-l-2 border-primary pl-3 text-sm font-medium">
+            {t('admin.staff.change', { name: workspace.name, from: getPlanTierLabel(workspace.planTier, t), to: getPlanTierLabel(target, t) })}
+          </p>
+        )}
         {update.isError && <Alert variant="danger">{getProblemMessage(update.error, t) ?? t('toast.orgPlanUpdateFailed')}</Alert>}
         <DialogFooter className="gap-2">
-          {!update.isPending && (
+          {canOpenUsers && !update.isPending && (
             <Button asChild variant="soft" className="sm:mr-auto">
               <Link to={`/app/admin/users?orgId=${encodeURIComponent(workspace.id)}`}>{t('admin.workspaces.users')}</Link>
             </Button>

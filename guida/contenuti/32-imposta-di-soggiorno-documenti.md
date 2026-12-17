@@ -14,6 +14,8 @@ fonte_codice: [frontend/src/features/reports/tourist-tax/tourist-tax-summary-pag
 ---
 
 ## In breve
+
+Da Adempimenti apri «Imposta di soggiorno». Vedi prima i comuni con importi da versare. Anche sul telefono, sotto il comune trovi gli importi e le ricevute disponibili. Se la tua organizzazione ha accesso ai file annuali, «Prepara i file di fine anno» apre il riepilogo dedicato.
 CasaZen **calcola** l'imposta di soggiorno di ogni soggiorno con la tariffa del comune (o con quella che inserisci tu se il comune non c'è; per un immobile in Svizzera, in franchi con le regole del cantone), tiene i totali **per comune e per periodo**, ti fa registrare i **versamenti** e conservare le ricevute. **CasaZen non paga il comune e non presenta la dichiarazione**: le fai tu o il tuo commercialista, poi le registri qui. In **Documenti** trovi tutto in un posto (fatture, ricevute, prove, contratti) e nel **check-out** chiudi il soggiorno con i controlli finali.
 
 ## Funzionalità

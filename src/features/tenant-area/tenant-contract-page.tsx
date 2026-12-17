@@ -1,3 +1,4 @@
+import { awaitingPaymentCheck, dueOrder } from './lib/due-order';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FileText } from 'lucide-react';
@@ -12,7 +13,7 @@ import { rentBreakdown } from '@/features/leases/lib/rent-breakdown';
 import { useTenantContracts } from '@/queries/use-tenant-area';
 import type { TenantDue } from '@/types';
 import { withoutUnacceptedExtraordinary } from './lib/extraordinary';
-import { tenantContractPath, tenantDuesPath } from './paths';
+import { tenantContractPath, tenantDuesPath, tenantMaintenancePath } from './paths';
 import { TenantGate, TenantLoading } from './tenant-gate';
 import { useTenantContractPage } from './use-tenant-contract';
 
@@ -61,7 +62,7 @@ export function TenantContractPage() {
   const contract = useTenantContractPage();
   if (contract.status !== 'ready') return <TenantGate status={contract.status} error={contract.error} refetch={contract.refetch} />;
   const area = contract.area;
-  const openDues = area.dues.map(withoutUnacceptedExtraordinary).filter((due) => due.status !== 'Paid' && due.status !== 'Cancelled');
+  const openDues = area.dues.map(withoutUnacceptedExtraordinary).sort(dueOrder).filter((due) => due.status !== 'Paid' && due.status !== 'Cancelled');
   const payable = openDues.find((due) => rentBreakdown(due).residual > 0.01);
   const openDue = openDues[0];
   const term = area.contract.startDate
@@ -85,6 +86,9 @@ export function TenantContractPage() {
           {t('tenantArea.contract.noPayment')}
         </p>
       )}
+      <Link className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text hover:underline" to={tenantMaintenancePath(area.contract.id, 'nuova')}>
+        {t('tenantArea.maintenance.new')} · {t('maintenanceRequest.landlord.title')}
+      </Link>
     </div>
   );
 }
@@ -99,7 +103,7 @@ function NextPayment({ leaseId, due }: { leaseId: string; due: TenantDue }) {
       kicker={t('tenantArea.contract.nextDue')}
       title={`${formatDate(due.dueDate)} · ${formatCurrency(rentBreakdown(due).residual, due.currency)}`}
       when={due.isOverdue ? t('tenantArea.dues.overdue') : undefined}
-      primary={{ label: t('tenantArea.contract.payDue'), href: tenantDuesPath(leaseId, due.id) }}
+      primary={{ label: t(awaitingPaymentCheck(due) ? 'tenantArea.contract.openDue' : 'tenantArea.contract.payDue'), href: tenantDuesPath(leaseId, due.id) }}
     />
   );
 }

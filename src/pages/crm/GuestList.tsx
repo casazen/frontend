@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/page-header';
 import { NextStepCard } from '@/components/shared/calm/next-step-card';
-import { StatStrip, StatTile } from '@/components/shared/calm/stat-strip';
 import { ListCardBody } from '@/components/shared/list-view/list-card';
 import { ListPagination } from '@/components/shared/list-view/list-pagination';
 import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
@@ -170,15 +169,32 @@ function EmailCell({ profile }: { profile: CrmProfileListItem }) {
   );
 }
 
-function GuestOverview({ overview }: { overview: CrmOverview }) {
+function GuestOverview({ overview, controls }: { overview: CrmOverview; controls: ReturnType<typeof useProfileFilters> }) {
   const { t } = useTranslation();
+  const { filters, change, hasFilters } = controls;
+  const items = [
+    { key: 'guests', icon: Users, count: overview.guests, stays: null, email: 'any' },
+    { key: 'reachable', icon: MailCheck, count: overview.reachableByEmail, stays: null, email: 'reachable' },
+    { key: 'returning', icon: Repeat, count: overview.returned, stays: 2, email: 'any' },
+    { key: 'loyal', icon: Heart, count: overview.loyal, stays: 3, email: 'any' },
+  ] as const;
   return (
-    <StatStrip label={t('crm.overview.label')} pairsOnPhone data-testid="crm-overview">
-      <StatTile icon={Users} label={t('crm.overview.guests')} value={overview.guests} />
-      <StatTile icon={MailCheck} label={t('crm.overview.reachable')} value={overview.reachableByEmail} />
-      <StatTile icon={Repeat} label={t('crm.overview.returning')} value={overview.returned} />
-      <StatTile icon={Heart} label={t('crm.overview.loyal')} value={overview.loyal} />
-    </StatStrip>
+    <div role="group" aria-label={t('crm.overview.label')} className="grid grid-cols-2 gap-2 md:flex md:flex-wrap" data-testid="crm-overview">
+      {items.map(({ key, icon: Icon, count, stays, email }) => (
+        <button
+          key={key}
+          type="button"
+          className="flex min-h-11 items-center gap-2 rounded-md border px-3 py-1 text-sm hover:bg-muted aria-pressed:bg-foreground aria-pressed:text-background"
+          data-testid={`crm-filter-${key}`}
+          aria-pressed={key === 'guests' ? !hasFilters : filters.email === email && filters.minStays === stays && controls.activeCount === 1 && !filters.search}
+          onClick={() => change({ search: '', country: '', language: '', channel: '', tag: '', email, minStays: stays })}
+        >
+          <Icon className="size-4 shrink-0" aria-hidden="true" />
+          <span className="flex-1 text-start">{t(`crm.overview.${key}`)}</span>
+          <strong className="tabular-nums">{count}</strong>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -212,7 +228,8 @@ export default function GuestList() {
   const { flags } = useFeatureFlags();
   const canAskImported = canMarket && flags.marketingImportConfirmation;
   const [askingImported, setAskingImported] = useState(false);
-  const { filters, params, activeCount, hasFilters, change, clear, searchOfPage } = useProfileFilters();
+  const controls = useProfileFilters();
+  const { filters, params, activeCount, hasFilters, change, clear, searchOfPage } = controls;
   const { data, isLoading, isError, error, refetch, isPlaceholderData } = useGuestCrmProfiles(params);
   const overview = useCrmOverview();
   const segments = useSegments(canMarket);
@@ -305,7 +322,7 @@ export default function GuestList() {
       />
       {canAskImported ? <ImportedConfirmationsDialog open={askingImported} onOpenChange={setAskingImported} propertyId={null} /> : null}
 
-      {overview && overview.guests > 0 ? <GuestOverview overview={overview} /> : null}
+      {overview && overview.guests > 0 ? <GuestOverview overview={overview} controls={controls} /> : null}
 
       {nextStep ? <NextStep kind={nextStep} /> : null}
 
