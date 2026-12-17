@@ -1,3 +1,5 @@
+import type { Routine } from '@/types/routine.types';
+import { hasCleaningRoutine } from '@/features/properties/lib/property-cleaning-model';
 import type { TFunction } from 'i18next';
 import type { PermissionPredicate } from '@/config/route-manifest';
 import { arrivalActionsPath, verificationPath } from '@/lib/arrival-routes';
@@ -23,6 +25,7 @@ export type NoteTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 export interface RowNote {
   text: string;
   tone: NoteTone;
+  overdue?: boolean;
 }
 
 export type RowAction =
@@ -32,10 +35,14 @@ export type RowAction =
 export type TodayKind = 'arrivals' | 'departures' | 'cleaning' | 'jobs';
 
 export interface HomeRow {
+  startTime?: string;
   identityPending?: boolean;
   taskType?: string;
   id: string;
   kind?: TodayKind;
+  arrivalTask?: Pick<HomeRow, 'identityPending' | 'note' | 'sub' | 'to' | 'checkInArrival'> & { showReminder: boolean };
+  arrivalDates?: string;
+  guestCount?: string;
   done?: boolean;
   title: string;
   subject?: string;
@@ -88,6 +95,9 @@ function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context): HomeRow {
   return {
     id: `arrival-${stay.bookingId}`,
     kind: 'arrivals',
+    bookingId: stay.bookingId,
+    arrivalDates: stayRange(stay.checkInDate, stay.checkOutDate, locale),
+    guestCount: t('dashboard.today.guests', { count: stay.numberOfGuests }),
     done: stay.status === 'CheckedIn' || stay.status === 'CheckedOut',
     title: stay.guestName || t('compliance.checkout.guestFallback'),
     property: { id: stay.propertyId, name: stay.propertyName },
@@ -97,14 +107,16 @@ function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context): HomeRow {
   };
 }
 
-function departureRow(stay: DashboardTodayStay, canWrite: boolean, { t }: Context): HomeRow {
+function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = []): HomeRow {
   const departed = stay.status === 'CheckedOut';
   const cleaning = stay.cleaning;
-  const note: RowNote = departed
+  const note: RowNote | undefined = departed
     ? { text: t('dashboard.today.note.departed'), tone: 'success' }
     : cleaning
       ? { text: t('dashboard.today.note.cleaning', { status: getServiceRequestStatusLabel(cleaning.status, t) }), tone: SERVICE_TONES[cleaning.status] ?? 'neutral' }
-      : { text: t('dashboard.today.note.noCleaning'), tone: 'warning' };
+      : hasCleaningRoutine(routines, stay.propertyId)
+        ? { text: t('dashboard.today.note.cleaningRoutine'), tone: 'info' }
+        : undefined;
   return {
     id: `departure-${stay.bookingId}`,
     kind: 'departures',
@@ -115,10 +127,6 @@ function departureRow(stay: DashboardTodayStay, canWrite: boolean, { t }: Contex
     note,
     to: bookingPath(stay.bookingId),
     bookingId: stay.bookingId,
-    action:
-      canWrite && !departed
-        ? { kind: 'link', label: t('dashboard.today.action.registerDeparture'), to: `${bookingPath(stay.bookingId)}/checkout` }
-        : undefined,
   };
 }
 
@@ -126,6 +134,7 @@ function serviceRow(service: DashboardTodayService, { t }: Context): HomeRow {
   const time = service.scheduledStart ? `${clock(service.scheduledStart)}${service.scheduledEnd ? `–${clock(service.scheduledEnd)}` : ''}` : '';
   return {
     id: `service-${service.id}`,
+    startTime: service.scheduledStart || undefined,
     kind: service.category === 'cleaning' ? 'cleaning' : 'jobs',
     done: service.status === 'Completato' || service.status === 'Pagato',
     title: service.serviceName?.trim() || getServiceCategoryLabel(service.category, t),
@@ -136,11 +145,11 @@ function serviceRow(service: DashboardTodayService, { t }: Context): HomeRow {
   };
 }
 
-export function buildTodayRows(today: DashboardToday, options: { propertyId: string; canWrite: boolean }, context: Context): HomeRow[] {
+export function buildTodayRows(today: DashboardToday, options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[] }, context: Context): HomeRow[] {
   const inScope = (item: { propertyId: string }) => !options.propertyId || item.propertyId === options.propertyId;
   return [
     ...today.arrivals.items.filter(inScope).map((stay) => arrivalRow(stay, context)),
-    ...today.departures.items.filter(inScope).map((stay) => departureRow(stay, options.canWrite, context)),
+    ...today.departures.items.filter(inScope).map((stay) => departureRow(stay, context, options.routines)),
     ...today.services.items.filter(inScope).map((service) => serviceRow(service, context)),
   ];
 }
@@ -161,7 +170,7 @@ export function urgencyOf(dueAt: string | null, { t, locale }: Context, now: Dat
         : day === addDays(today, 1)
           ? t('dashboard.todo.urgency.tomorrowAt', { time })
           : t('dashboard.todo.urgency.dateAt', { date: formatStayDate(day, locale, { day: 'numeric', month: 'long' }), time });
-  return { text, tone: hoursLeft <= 24 ? 'danger' : hoursLeft <= 72 ? 'warning' : 'neutral' };
+  return { text, ...(hoursLeft < 0 ? { overdue: true } : {}), tone: hoursLeft <= 24 ? 'danger' : hoursLeft <= 72 ? 'warning' : 'neutral' };
 }
 
 const TODO_ACTIONS = [
@@ -347,4 +356,31 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
     );
 
   return [...reviews, ...items, ...messages, ...failing];
+}
+
+
+export function urgencyRank(row: Pick<HomeRow, 'identityPending' | 'note'>) {
+  return row.identityPending || row.note?.tone === 'danger' ? 0 : row.note?.tone === 'warning' ? 1 : 2;
+}
+
+export function organizeDay(rows: HomeRow[], tasks: HomeRow[], filter: string | null, followUp = false) {
+  const showArrivals = !filter || filter === 'arrivals' || filter === 'all';
+  const pending = new Map(tasks.flatMap(task =>
+    task.taskType === 'CompleteGuestCheckIn' && task.bookingId ? [[task.bookingId, task] as const] : [],
+  ));
+  const merged = new Set<HomeRow>();
+  const agenda = rows.map(row => {
+    const task = showArrivals && row.kind === 'arrivals' && row.bookingId && !row.done ? pending.get(row.bookingId) : undefined;
+    if (!task || merged.has(task)) return row;
+    merged.add(task);
+    return { ...row, arrivalTask: { ...task, showReminder: followUp && !!task.checkInArrival } };
+  });
+  const rank = (row: HomeRow) => {
+    if (row.arrivalTask?.note?.overdue) return -1;
+    if (row.arrivalTask) return urgencyRank(row.arrivalTask);
+    if (row.startTime) return 3;
+    return row.kind === 'departures' ? 4 : row.kind === 'arrivals' ? 5 : 6;
+  };
+  const time = (row: HomeRow) => row.startTime ? Date.parse(row.startTime) : 0;
+  return { rows: agenda.sort((a, b) => rank(a) - rank(b) || time(a) - time(b)), tasks: tasks.filter(task => !merged.has(task)) };
 }

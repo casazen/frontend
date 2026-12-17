@@ -90,6 +90,18 @@ Per cambiare solo il prezzo per notte o la pulizia di una casa già attiva puoi 
 
 > **Nota:** nel passo «Prezzi» leggi «Il prezzo base vale per ogni notte; nel Calendario vedi i prezzi che si applicano».
 
+### Controllare il prezzo di una notte
+1. Apri il **Calendario** e seleziona una notte.
+2. Controlla il prezzo effettivo, da dove viene, il soggiorno minimo e le restrizioni. Il prezzo impostato sul calendario ha la precedenza sulla tariffa stagionale confermata. Se mancano entrambi, vale il prezzo base con l’eventuale maggiorazione di venerdì e sabato.
+3. Con il permesso di modifica puoi verificare in anteprima quanto costerebbe la notte senza il prezzo manuale. Il ripristino può far tornare in vigore una tariffa stagionale.
+4. Per confermare scegli «Prezzo», poi «Torna al prezzo abituale» e «Salva il prezzo». Puoi anche chiudere il pannello senza salvare. Le prenotazioni esistenti restano invariate.
+
+### Simulare un soggiorno
+1. Nel passo **Prezzi**, scegli l’arrivo e il numero di notti in «Simula un soggiorno».
+2. Se hai attivato i supplementi, puoi provare l’età di un bambino e aggiungere un animale quando la casa lo consente.
+3. Il totale si aggiorna mentre cambi le regole. Include la pulizia e gli eventuali supplementi, con lo sconto applicato solo al pernottamento. La simulazione usa la tariffa base e il weekend, esclude i prezzi specifici delle singole date e si ferma prima dell’imposta di soggiorno.
+4. Premi la voce dello sconto o dei supplementi per rivedere le fasce. Sotto il totale trovi le condizioni di cancellazione per le prenotazioni dal sito. L’eventuale deposito e il prezzo dell’ospite in più restano a parte.
+
 ### Impostare gli sconti per soggiorni lunghi
 **Ti serve:** il permesso di modifica degli immobili. Per esempio, per uno sconto a chi resta una settimana o un mese.
 1. Nel passo «Prezzi» vai a «Sconti per soggiorni lunghi» e premi «Aggiungi una fascia».
@@ -130,9 +142,10 @@ Su attivazione (vedi [[per-iniziare#cosa-significa-su-attivazione]]): dipende da
 4. Scegli «Aggiornamento dei suggerimenti»: «Ogni giorno» o «Ogni settimana».
 5. In «Regole» imposta **Stagioni (mesi)**: scegli i mesi di «Alta stagione» e di «Bassa stagione» e, per ciascuna, il «Moltiplicatore» (tra 0,1 e 5; per esempio 1,3 per +30%). Accendi «Festività nazionali italiane» se vuoi il moltiplicatore sulle feste (Capodanno, Epifania, Pasqua, Pasquetta, 25 aprile, 1° maggio, 2 giugno, Ferragosto, 4 ottobre dal 2026, Ognissanti, Immacolata, Natale, Santo Stefano; nessun evento locale). Un giorno festivo prevale sulla stagione.
 6. Premi «Salva regole», poi «Ricalcola ora» se non vuoi aspettare il prossimo aggiornamento («Alla prossima esecuzione notturna»).
-7. Nell'elenco «Dettaglio per data» vedi per ogni notte «Suggerito», la «Regola applicata» e, se c'è, il prezzo «Applicato». Per confermare una notte premi «Applica»; se vuoi un altro prezzo, scrivilo nel campo prima di premere. Per confermarle tutte premi «Applica tutti i suggerimenti».
+7. In «Dettaglio per data» confronta il prezzo attuale con quello suggerito e la variazione. Se è cambiato il prezzo base, premi «Ricalcola ora». Finché il calcolo non è aggiornato, non puoi confermare.
+8. Seleziona le notti che vuoi cambiare oppure premi «Seleziona tutte». Puoi modificare la proposta scrivendo l’importo nella riga. Premi «Rivedi» e verifica le date e i prezzi. Con «Indietro» torni alla selezione. Premi «Conferma» per salvare le sole tariffe stagionali selezionate.
 
-La regola iniziale è un esempio (estate +30%, inverno −20%, festività nazionali +50%): modificala in base alla tua casa. Per disattivare i suggerimenti spegni l'interruttore: senza suggerimenti il prezzo resta il prezzo base in ogni data.
+Il prezzo manuale di una data continua a prevalere anche se confermi una nuova tariffa stagionale. Apri «Prezzo manuale» per rivederlo nel calendario. Per modificare il prezzo base usa «Rivedi stima» e salvalo a parte nella procedura dell’immobile.
 
 ### Cambiare prezzo e regole di più giorni e immobili
 Serve il permesso di modifica degli immobili. Si apre dal **Calendario** con «Cambia più giorni» (sul telefono è nel menu «⋯» in alto).
@@ -143,10 +156,10 @@ Serve il permesso di modifica degli immobili. Si apre dal **Calendario** con «C
    - **Soggiorno minimo** e **Soggiorno massimo** (da 1 a 365 notti; il massimo non può essere sotto il minimo);
    - **Arrivi** e **Partenze** (si chiudono con «Chiudi» e si riaprono con «Riapri»);
    - **Anticipo minimo** e **Anticipo massimo** (giorni di preavviso, da 0 a 730).
-4. **Riepilogo.** Leggi «Controlla prima di applicare»: quanti giorni cambiano per casa, le prime modifiche «prima e dopo», le notti già occupate («la regola non cambia le prenotazioni») e i giorni già passati (non si toccano). «Non viene inviato nulla finché non premi «Applica le modifiche»».
-5. Premi «Applica le modifiche». La modifica è tutta o niente: se qualcosa va storto leggi «Nulla è stato salvato: riprova.».
+4. **Riepilogo.** Controlla il periodo e i giorni della settimana. Ogni riga riporta la casa e i soli valori da cambiare. Con «Indietro» puoi correggere le regole conservando la selezione. L’anteprima indica quanti giorni cambiano per casa, le prime modifiche «prima e dopo», le notti già occupate («la regola non cambia le prenotazioni») e i giorni già passati (non si toccano).
+5. Verifica il numero di notti e premi «Conferma». Se l’anteprima è incompleta o nessuna notte cambierebbe, il comando resta disattivato. Il salvataggio è unico per tutte le case e se qualcosa va storto leggi «Nulla è stato salvato: riprova.».
 6. Vedi «Modifica salvata in CasaZen». Nel calendario i nuovi prezzi e le nuove restrizioni sono sui giorni.
-7. Se la casa è collegata al channel manager, l'invio continua da solo: sopra il calendario vedi le «Ultime modifiche» con lo stato («In attesa di invio», «In invio», «Accettata dal tuo channel manager», «Confermata», «Non inviata»). Se una riga è «Non inviata» premi «Riprova ora».
+7. Se la casa è collegata al channel manager, l'invio continua da solo: sopra il calendario vedi le «Ultime modifiche» con lo stato («In attesa di invio», «In invio», «Accettata dal tuo channel manager», «Confermata», «Non inviata»). Se una riga è «Non inviata» premi «Riprova ora». Il nuovo invio riguarda solo le case che hanno avuto un problema.
 
 Puoi uscire in ogni momento con «Salva ed esci»: la scelta resta salvata come bozza.
 

@@ -1,8 +1,9 @@
+import { useBookingFlowSettings } from './use-booking-flow-settings';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useRef, useState } from 'react';
 import { verificationPath } from '@/lib/arrival-routes';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, History, Phone, MessageSquare, Pencil, Settings2, Smartphone, Wallet, XCircle } from 'lucide-react';
+import { BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, Phone, MessageSquare, Pencil, Settings2, Smartphone, Wallet, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
@@ -34,7 +35,6 @@ import { BookingMessagesSection } from './components/booking-messages-section';
 import { BookingNextStep } from './components/booking-next-step';
 import { BookingPaymentTab } from './components/booking-payment-tab';
 import { BookingStayTab } from './components/booking-stay-tab';
-import { BookingTimelineSection } from './components/booking-timeline-section';
 import { CancelBookingDialog } from './components/cancel-booking-dialog';
 import { CheckInDialog } from './components/check-in-dialog';
 import { CheckInLinkPanel } from './components/checkin-link-panel';
@@ -47,7 +47,7 @@ import { BOOKINGS_PATH } from './lib/booking-list-query';
 import { bookingHasMessages } from './lib/booking-messages';
 import { bookingCanCancel, bookingCanEdit } from './lib/booking-change';
 import { bookingPanelOf, type BookingPanel } from './lib/booking-tabs';
-import { canRegisterArrival, checkInWizardPath } from './lib/stay-actions';
+import { canOpenCheckOut, canRegisterArrival, checkInWizardPath } from './lib/stay-actions';
 
 function BookingDetailSkeleton({ label }: { label: string }) {
   return (
@@ -83,6 +83,7 @@ export function BookingDetailPage() {
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const { data: booking, isLoading, isError, error, refetch } = useBooking(id!, { fresh: true });
+  const flowSettings = useBookingFlowSettings(booking?.status === 'Confirmed' || booking?.status === 'CheckedIn');
   const directBooking = useCommercialModule('direct-booking');
   const identification = useCommercialModule('identification');
   const compliance = useCommercialModule('compliance');
@@ -181,7 +182,10 @@ export function BookingDetailPage() {
 
   const menu: PageHeaderMenuItem[] = [
     ...(hasPortal ? [{ label: t('guestPortal.host.title'), icon: Settings2, to: `${BOOKINGS_PATH}/${booking.id}?tab=portal` }] : []),
-    { label: t('booking.detailPage.tabs.history'), icon: History, to: `${BOOKINGS_PATH}/${booking.id}?tab=history` },
+    ...(canCheckIn && flowSettings.data?.arrivalMode === 'Manual'
+      ? [{ label: t('booking.arrival.action'), icon: DoorOpen, onClick: () => setArrivalOpen(true), testId: 'open-register-arrival' }] : []),
+    ...(canWrite && canOpenCheckOut(booking) && flowSettings.data?.departureMode === 'Manual'
+      ? [{ label: t('booking.list.actions.departure'), icon: CalendarDays, to: `${BOOKINGS_PATH}/${booking.id}/checkout`, testId: 'open-checkout-wizard' }] : []),
     ...(canEdit ? [{ label: t('booking.detailPage.editBooking'), icon: Pencil, to: `${BOOKINGS_PATH}/${booking.id}/edit`, testId: 'edit-booking' }] : []),
     ...(hasPermission('short-rent', 'property.read') ? [{ label: t('booking.detailPage.openProperty'), icon: Building2, to: `/app/short-rent/properties/${booking.propertyId}`, testId: 'booking-open-property' }] : []),
     { label: t('dashboard.today.free.cta'), icon: CalendarDays, to: `${BOOKINGS_PATH}/calendar?${new URLSearchParams({ view: 'timeline', from: stayDateOf(booking.checkInDate), propertyId: booking.propertyId })}` },
@@ -207,7 +211,6 @@ export function BookingDetailPage() {
       : []),
     ...(identification || compliance ? [{ value: 'guest' as const, icon: ClipboardCheck, label: t('booking.detailPage.checkInOnline'), testId: 'booking-tab-guest' }] : []),
     { value: 'payment', icon: Wallet, label: t('booking.detailPage.tabs.payment'), testId: 'booking-tab-payment' },
-    { value: 'history', icon: History, label: t('booking.detailPage.tabs.history'), testId: 'booking-tab-history' },
     ...(activeTab === 'portal' ? [{ value: 'portal' as const, icon: DoorOpen, label: t('guestPortal.host.title'), testId: 'booking-tab-portal' }] : []),
   ];
   const nextStep = (
@@ -218,7 +221,6 @@ export function BookingDetailPage() {
       useGuestPortal={flags.guestPortal}
       onConfirm={() => setConfirmOpen(true)}
       onDecline={() => setDeclineOpen(true)}
-      onArrival={() => setArrivalOpen(true)}
     />
   );
 
@@ -236,7 +238,6 @@ export function BookingDetailPage() {
           media={!followUpTab && <Monogram name={guestName} className="size-10 rounded-full" />}
           status={<StatusBadge kind="booking" status={booking.status} data-testid="booking-detail-status" />}
           description={showMessages || followUpTab ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
-          action={activeTab === 'details' ? <div className="flex min-w-0 flex-wrap items-center gap-2">{nextStep}</div> : undefined}
           secondary={menu}
         />
 
@@ -254,7 +255,7 @@ export function BookingDetailPage() {
           {activeTab === 'details' && (
             <div className="space-y-6">
               <OtaReviewNotice booking={booking} canWrite={canWrite} />
-              <BookingStayTab booking={booking} />
+              <BookingStayTab booking={booking} nextStep={nextStep} />
             </div>
           )}
 
@@ -304,7 +305,6 @@ export function BookingDetailPage() {
                       <DemoTourContact />
                     </CheckInLinkPanel>
                   </InfoCard>}
-                  {canCheckIn && nextStep}
                   {compliance && <BookingComplianceSection booking={booking} />}
                 </div>
                 <div className="min-w-0 space-y-4">
@@ -329,11 +329,6 @@ export function BookingDetailPage() {
 
           {activeTab === 'payment' && <BookingPaymentTab booking={booking} />}
 
-          {activeTab === 'history' && (
-            <InfoCard icon={History} title={t('booking.detailPage.tabs.history')}>
-              <BookingTimelineSection bookingId={booking.id} currency={booking.currency} />
-            </InfoCard>
-          )}
         </Tabs>
       </div>
 

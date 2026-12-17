@@ -94,6 +94,7 @@ function InviteFlow({ token }: { token: string }) {
       title={data.isAgency ? t('admin.staffInvite.qrTitle') : inviter ? t('hostInvite.invitedBy', { name: inviter }) : t('hostInvite.invited')}
       description={t(data.isAgency ? 'admin.staffInvite.personalQr' : 'hostInvite.description')}
     >
+      {!data.isAgency && <p className="border-l-2 border-(--ink-700) pl-3 text-sm">{t('startFlow.separate')}</p>}
       {data.maskedEmail && (
         <p className="rounded-md bg-muted p-3 text-sm" data-testid="host-invite-masked-email">
           {t('hostInvite.forEmail', { email: data.maskedEmail })}
@@ -108,7 +109,7 @@ function InviteFlow({ token }: { token: string }) {
         disabled={handoff.busy} onClick={() => handoff.start({ returnTo, authorizationParams: { screen_hint: 'signup' } })}
         data-testid="host-invite-signup"
       >
-        {t('hostInvite.signup')}
+        {t(data.isAgency ? 'hostInvite.signup' : 'startFlow.own')}
       </Button>
       <Button className="w-full" variant="outline" disabled={handoff.busy} onClick={() => handoff.start({ returnTo })} data-testid="host-invite-login">
         {t('hostInvite.login')}

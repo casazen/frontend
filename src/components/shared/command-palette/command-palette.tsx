@@ -58,6 +58,7 @@ const ANNOUNCE_DELAY_MS = 400;
 
 export interface CommandPaletteProps {
   open: boolean;
+  initialQuery?: string;
   onOpenChange: (open: boolean) => void;
   contextKey: AppContextKey;
   userId: string | null;
@@ -123,13 +124,14 @@ function OptionRow({ hit, domId, active, kindLabel, onChoose, onPoint }: OptionR
 
 interface PaletteBodyProps {
   inputId: string;
+  initialQuery?: string;
   contextKey: AppContextKey;
   userId: string | null;
   remoteSource?: RemoteCommandSource;
   onChosen: CommandPaletteProps['onChosen'];
 }
 
-function PaletteBody({ inputId, contextKey, userId, remoteSource, onChosen }: PaletteBodyProps) {
+function PaletteBody({ inputId, initialQuery, contextKey, userId, remoteSource, onChosen }: PaletteBodyProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -137,7 +139,7 @@ function PaletteBody({ inputId, contextKey, userId, remoteSource, onChosen }: Pa
   const listRef = useRef<HTMLDivElement>(null);
   const lastPointer = useRef({ x: -1, y: -1 });
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery ?? '');
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const context = useCommandContext(contextKey);
@@ -348,6 +350,7 @@ function PaletteBody({ inputId, contextKey, userId, remoteSource, onChosen }: Pa
 
 export function CommandPalette({
   open,
+  initialQuery,
   onOpenChange,
   contextKey,
   userId,
@@ -374,7 +377,7 @@ export function CommandPalette({
       >
         <DialogTitle className="sr-only">{t('commandPalette.title')}</DialogTitle>
         <DialogDescription className="sr-only">{t('commandPalette.description')}</DialogDescription>
-        <PaletteBody inputId={inputId} contextKey={contextKey} userId={userId} remoteSource={remoteSource} onChosen={onChosen} />
+        <PaletteBody initialQuery={initialQuery} inputId={inputId} contextKey={contextKey} userId={userId} remoteSource={remoteSource} onChosen={onChosen} />
       </DialogContent>
     </Dialog>
   );

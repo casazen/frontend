@@ -32,7 +32,7 @@ export const ChoiceCard = React.forwardRef<HTMLInputElement, ChoiceCardProps>(fu
   return (
     <label
       className={cn(
-        'relative flex min-h-11 min-w-0 cursor-pointer flex-col gap-2 rounded-xl border bg-background p-4 pr-11 text-left transition-[background-color,box-shadow,scale] duration-150 hover:bg-muted/40',
+        'cz-choice relative flex min-h-11 min-w-0 cursor-pointer flex-col gap-2 rounded-lg border bg-card p-4 pr-11 text-left transition-[background-color,box-shadow,scale] duration-150 hover:bg-muted/40',
         TILE_PRESS_FEEDBACK,
         'has-checked:bg-muted/60 has-checked:ring-2 has-checked:ring-foreground',
         'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
@@ -48,7 +48,7 @@ export const ChoiceCard = React.forwardRef<HTMLInputElement, ChoiceCardProps>(fu
       ) : Icon ? (
         <span
           aria-hidden="true"
-          className="grid h-10 w-10 place-items-center rounded-lg bg-muted text-foreground/70 transition-colors peer-checked:bg-foreground peer-checked:text-background"
+          className="cz-choice-icon grid h-10 w-10 place-items-center rounded-lg bg-muted text-foreground/70 transition-colors peer-checked:bg-foreground peer-checked:text-background"
         >
           <Icon className="h-5 w-5" />
         </span>

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo } from 'react';
+import { useContext, useEffect, useId, useMemo } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
@@ -11,7 +11,11 @@ import type { OctorateListing, OctoratePropertySummary, Property } from '@/types
 import type { ConnectWizardValues } from './inventory-scenario';
 import { listingsInPropertyScope } from './existing-inventory';
 import { capacityText, detailsLine, listingAddress, listingName, roomName } from './listing-labels';
-import { ListingStateBadge, StepProblem } from './listing-parts';
+import { WorkspaceContext } from '@/contexts/workspace-context';
+import { useCalendarOverview } from '@/queries/use-property-ical';
+import type { CalendarOverviewFeed } from '@/types/property-ical';
+import { BrandLogo } from '@/components/shared/brand-logo';
+import { ChannelList, ListingStateBadge, StepProblem } from './listing-parts';
 import {
   choiceOf,
   clearProposals,
@@ -156,7 +160,8 @@ function OpenListingRow({ listing, decision, properties, taken, chosenElsewhere,
       ? t('octorate.connect.mapping.choice.laterWaits')
       : undefined;
   const offerOther = listing.candidates.length > 0 || !(properties.state === 'ready' && properties.all.length === 0);
-  const askRoom = decision !== undefined && decision.needsRoom && decision.action !== 'reject';
+  const roomChoice = decision ?? (proposed && !rejected ? decisionFor(listing, 'confirm') : null);
+  const askRoom = roomChoice?.needsRoom && roomChoice.action !== 'reject';
 
   const proposedCapacity = proposed ? capacityText(properties.byId.get(proposed.id)?.maxGuests, t) : '';
   const select = (next: MappingChoice) => onDecide(decisionFor(listing, next, decision));
@@ -186,9 +191,12 @@ function OpenListingRow({ listing, decision, properties, taken, chosenElsewhere,
 
   return (
     <li data-testid={`octorate-mapping-row-${listingId}`}>
-      <section aria-labelledby={titleId} className="space-y-3 rounded-lg border p-4">
+      <section aria-labelledby={titleId} className="space-y-3 border-t border-border py-4">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+
         <div className="flex min-w-0 items-start justify-between gap-3">
           <div className="min-w-0">
+            <p className="mb-1 text-xs font-medium text-muted-foreground">{t('channels.listing')}</p>
             <h3 id={titleId} className="break-words font-semibold">
               {name}
             </h3>
@@ -200,7 +208,7 @@ function OpenListingRow({ listing, decision, properties, taken, chosenElsewhere,
         </div>
 
         {proposed ? (
-          <div className="min-w-0 rounded-md bg-muted p-3 text-sm" data-testid={`octorate-mapping-proposal-${listingId}`}>
+          <div className="min-w-0 border-s-2 border-border ps-3 text-sm" data-testid={`octorate-mapping-proposal-${listingId}`}>
             <p className="text-muted-foreground">{t('octorate.connect.mapping.proposal.label')}</p>
             <p className="break-words font-medium">{proposed.name}</p>
             <p className="break-words text-muted-foreground">{detailsLine(listingAddress(proposed), proposedCapacity)}</p>
@@ -210,9 +218,27 @@ function OpenListingRow({ listing, decision, properties, taken, chosenElsewhere,
             {ambiguous ? t('octorate.connect.mapping.proposal.ambiguous') : t('octorate.connect.mapping.proposal.none')}
           </p>
         )}
+        </div>
+        {listing.channels.length > 0 && <ChannelList listing={listing} />}
         {rejected ? <p className="text-sm text-muted-foreground">{t('octorate.connect.mapping.rejectedNote')}</p> : null}
 
-        <fieldset className="space-y-0.5">
+        {askRoom && roomChoice ? (
+          <Field label={t('octorate.connect.mapping.room.question')} hint={t(decision ? 'octorate.connect.mapping.room.hint' : 'channels.proposedRoom')} error={roomError}>
+            <Select
+              value={roomChoice.roomId}
+              onChange={(event) => onDecide({ ...roomChoice, roomId: event.target.value })}
+              data-testid={`octorate-mapping-room-${listingId}`}
+            >
+              <option value="">{t('octorate.connect.mapping.room.placeholder')}</option>
+              {listing.rooms.map((room) => (
+                <option key={room.id} value={room.id}>
+                  {roomName(room, t)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        ) : null}
+        <fieldset className="grid min-w-0 gap-x-3 gap-y-0.5 sm:grid-cols-2">
           <legend className="sr-only">{t('octorate.connect.mapping.choice.legend', { name })}</legend>
           {confirmChoice}
           {otherChoice}
@@ -241,28 +267,30 @@ function OpenListingRow({ listing, decision, properties, taken, chosenElsewhere,
           </Field>
         ) : null}
 
-        {askRoom && decision ? (
-          <Field label={t('octorate.connect.mapping.room.question')} hint={t('octorate.connect.mapping.room.hint')} error={roomError}>
-            <Select
-              value={decision.roomId}
-              onChange={(event) => onDecide({ ...decision, roomId: event.target.value })}
-              data-testid={`octorate-mapping-room-${listingId}`}
-            >
-              <option value="">{t('octorate.connect.mapping.room.placeholder')}</option>
-              {listing.rooms.map((room) => (
-                <option key={room.id} value={room.id}>
-                  {roomName(room, t)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        ) : null}
       </section>
     </li>
   );
 }
 
+function CalendarSources({ feeds }: { feeds: readonly CalendarOverviewFeed[] }) {
+  const { t } = useTranslation();
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label={t('channels.sources')}>
+      {feeds.map(feed => {
+        const label = feed.label || t(`ical.channels.${feed.channel}`);
+        return (
+          <li className="inline-flex items-center gap-2" key={feed.feedId}>
+            <BrandLogo variant="chip" brand={feed.channel} label={label} fallback={<span>{label}</span>} />
+            <span>{t(feed.deprecated ? 'channels.paused' : 'channels.reading')}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 interface LinkedListingRowProps {
+  feeds?: readonly CalendarOverviewFeed[];
   listing: OctorateListing;
   decision: MappingDecision | undefined;
   roomError: FieldErrorInput;
@@ -273,14 +301,14 @@ interface LinkedListingRowProps {
  * A listing confirmed already (earlier, or by someone else meanwhile): nothing to decide, except the room of a listing with several
  * rooms that has none yet. A property is one unit; until the room is set CasaZen does not know which one to write to.
  */
-function LinkedListingRow({ listing, decision, roomError, onDecide }: LinkedListingRowProps) {
+function LinkedListingRow({ listing, decision, roomError, onDecide, feeds }: LinkedListingRowProps) {
   const { t } = useTranslation();
   const listingId = listing.octorateAccommodationId;
   const room = listing.rooms.find((candidate) => candidate.id === listing.octorateProductId);
   const needsRoom = hasSeveralRooms(listing) && !room;
 
   return (
-    <li className="space-y-2 rounded-lg border p-4" data-testid={`octorate-mapping-linked-${listingId}`}>
+    <li className="space-y-2 border-t border-border py-3" data-testid={`octorate-mapping-linked-${listingId}`}>
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="break-words font-semibold">{listingName(listing, t)}</h3>
@@ -292,6 +320,8 @@ function LinkedListingRow({ listing, decision, roomError, onDecide }: LinkedList
         </div>
         <ListingStateBadge listing={listing} />
       </div>
+      {listing.proposedProperty && <p className="text-sm text-muted-foreground">{listingAddress(listing.proposedProperty)}</p>}
+      {feeds?.length ? <CalendarSources feeds={feeds} /> : listing.channels.length > 0 ? <ChannelList listing={listing} /> : null}
       {room ? <p className="break-words text-sm">{t('octorate.connect.mapping.room.chosen', { room: roomName(room, t) })}</p> : null}
       {needsRoom ? (
         <Field label={t('octorate.connect.mapping.room.question')} hint={t('octorate.connect.mapping.room.hint')} error={roomError}>
@@ -326,6 +356,10 @@ export function MappingStep({ propertyScope, targetPropertyId }: { propertyScope
   const { t } = useTranslation();
   const listings = useFoundListings();
   const properties = useShortRentProperties();
+  const workspace = useContext(WorkspaceContext);
+  const canRead = workspace?.hasPermission('short-rent', 'property.read') ?? false;
+  const overview = useCalendarOverview(canRead && !!listings.data?.some(row => row.status === 'Confirmed'));
+  const feedsByProperty = useMemo(() => new Map(overview.data?.properties.map(p => [p.propertyId, p.feeds])), [overview.data]);
   const { control, setValue, formState } = useFormContext<ConnectWizardValues>();
   const decisions = useWatch({ control, name: 'decisions' }) ?? NO_DECISIONS;
 
@@ -365,7 +399,8 @@ export function MappingStep({ propertyScope, targetPropertyId }: { propertyScope
   const scopedListings = (loaded ?? []).filter((listing) => !targetPropertyId || listing.status !== 'Confirmed' || listing.proposedProperty?.id === targetPropertyId);
   const found = forShortRent(scopedListings, shortRentIdsOf(availableProperties));
   const open = found.filter(isOpenListing);
-  const linked = found.filter((listing) => !isOpenListing(listing));
+  const needsRoom = (row: OctorateListing) => hasSeveralRooms(row) && !row.rooms.some(room => room.id === row.octorateProductId);
+  const linked = found.filter((listing) => !isOpenListing(listing)).sort((a,b) => Number(needsRoom(b)) - Number(needsRoom(a)));
   const choices: PropertyChoices = {
     state: properties.isError ? 'error' : 'ready',
     all: availableProperties ?? [],
@@ -393,7 +428,13 @@ export function MappingStep({ propertyScope, targetPropertyId }: { propertyScope
 
   return (
     <div className="space-y-4" data-testid="octorate-mapping-step">
-      <p className="text-sm text-muted-foreground">{t('octorate.connect.mapping.intro')}</p>
+      <p className="text-sm font-medium">{t('channels.mappingSummary', { open: open.length, linked: linked.length })}</p>
+      <p className="text-sm text-muted-foreground">{t('channels.firstRead')}</p>
+      {canRead && linked.length > 0 && (
+        <Button size="sm" variant="outline" type="button" className="min-h-11" disabled={overview.isFetching}
+          onClick={() => void overview.refetch()}>{t('channels.refreshSources')}</Button>
+      )}
+      {canRead && overview.isError && <p role="alert">{t('channels.loadError')}</p>}
 
       {properties.isError ? (
         <Alert
@@ -451,6 +492,7 @@ export function MappingStep({ propertyScope, targetPropertyId }: { propertyScope
               return (
                 <LinkedListingRow
                   key={listingId}
+                  feeds={canRead && listing.proposedProperty ? feedsByProperty.get(listing.proposedProperty.id) : undefined}
                   listing={listing}
                   decision={findDecision(decisions, listingId)}
                   roomError={errorsOf(listingId).room}

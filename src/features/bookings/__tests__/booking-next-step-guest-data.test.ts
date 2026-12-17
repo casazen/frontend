@@ -45,8 +45,8 @@ describe('nextStepOf with the guest data of the stay (NF-40)', () => {
     expect(nextStepOf(stay, TODAY, { ...incomplete, checkIn: { status: 'InCompilazione', canIssueLink: true } }).kind).toBe('waitingDocuments');
   });
 
-  it('nextStepOf_ArrivalDayAndIncompleteData_StillRegistersTheArrivalFirst', () => {
-    expect(nextStepOf(stay, '2099-01-10', { guestData: { complete: false } }).kind).toBe('registerArrival');
+  it('nextStepOf_ArrivalDayAndIncompleteData_PrioritizesMissingGuestData', () => {
+    expect(nextStepOf(stay, '2099-01-10', { guestData: { complete: false } }).kind).toBe('completeGuestData');
   });
 
   it('checkInWizardPath_IsTheCheckInPageOfTheBooking', () => {

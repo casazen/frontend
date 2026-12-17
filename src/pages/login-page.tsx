@@ -4,6 +4,8 @@ import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { safeReturnTo } from '@/lib/auth-return-to';
 import { useTranslation } from 'react-i18next';
 import { LogIn } from 'lucide-react';
+import { supportConfig } from '@/config/support.config';
+import { inviteHref } from '@/site/site-links';
 import { PublicAccessFrame } from './public-access-frame';
 import { CasaZenMark } from '@/components/brand/casazen-mark';
 import { Button } from '@/components/ui/button';
@@ -58,6 +60,7 @@ export function LoginPage() {
     start(returnTo ? { returnTo } : undefined);
   }, [redirect, isAuthenticated, isLoading, user, start, navigate, returnTo]);
 
+  const requestInvite = inviteHref(supportConfig.email, t('startFlow.askInvite'));
   const initializationStalled = isLoading && slowInitialization;
   const handoffProblem = handoff.status === 'failed' || handoff.status === 'delayed';
   if (!initializationStalled && !handoffProblem && (handoff.busy || isLoading || redirect)) {
@@ -82,6 +85,10 @@ export function LoginPage() {
         <LogIn aria-hidden="true" className="size-5" />
         {t(initializationStalled ? 'login.reload' : 'login.signInButton')}
       </Button>
+      <div className="border-t pt-4 text-sm text-muted-foreground">
+        <p>{t('startFlow.invitation')}</p>
+        <a className="inline-flex min-h-11 items-center font-medium text-primary-text underline-offset-4 hover:underline" href={requestInvite ?? '/guida/per-iniziare.html#come-si-entra-invito-o-registrazione'}>{t(requestInvite ? 'startFlow.askInvite' : 'startFlow.request')}</a>
+      </div>
     </PublicAccessFrame>
   );
 }

@@ -251,6 +251,8 @@ describe('CalendarBulkPage (E08/F05/US03/T03, NF-78, NF-05)', () => {
     expect(screen.getByTestId('bulk-summary-quota')).toHaveTextContent('è solo una stima');
     const cards = screen.getAllByTestId('bulk-summary-property');
     expect(cards[0]).toHaveTextContent('30 giorni cambiano');
+    expect(cards[0]).toHaveTextContent(/120,50.*a notte/);
+    expect(screen.getByTestId('bulk-wizard-apply')).toHaveTextContent('Conferma 60 notti');
     expect(within(cards[0]).getByTestId('bulk-summary-taken')).toHaveTextContent('1 notte occupata');
     expect((within(cards[0]).getByTestId('bulk-summary-sample').textContent ?? '').replace(/\s/g, ' ')).toContain('Prezzo: 100 € → 120,50 €');
     expect(calendarChangesApi.apply).not.toHaveBeenCalled();
@@ -291,6 +293,7 @@ describe('CalendarBulkPage (E08/F05/US03/T03, NF-78, NF-05)', () => {
 
     expect(screen.getByTestId('bulk-summary-nothing')).toHaveTextContent('Nessun giorno cambierebbe');
     expect(screen.queryByTestId('bulk-summary-headline')).not.toBeInTheDocument();
+    expect(screen.getByTestId('bulk-wizard-apply')).toBeDisabled();
   });
 
   it('CalendarBulkPage_Summary_TellsThePricesInTheCurrencyOfEachProperty_EvenWithoutTheDayLayer', { timeout: 30_000 }, async () => {
@@ -345,6 +348,14 @@ describe('CalendarBulkPage (E08/F05/US03/T03, NF-78, NF-05)', () => {
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(screen.getByTestId('wizard-done-primary')).toHaveTextContent('Salva ed esci');
     expect(document.body.textContent).not.toMatch(/pubblicat/i);
+  });
+
+  it('blocks confirmation if the preview omits a selected property', async () => {
+    vi.mocked(calendarChangesApi.preview).mockResolvedValue({ ...PREVIEW, properties: [PREVIEW.properties[0]] });
+    renderPage();
+    await toSummary();
+    expect(screen.getByTestId('bulk-wizard-apply')).toBeDisabled();
+    expect(calendarChangesApi.apply).not.toHaveBeenCalled();
   });
 
   it('CalendarBulkPage_ApplyThatTheApiRefuses_KeepsTheWizardOnTheSummaryWithTheReason', { timeout: 30_000 }, async () => {

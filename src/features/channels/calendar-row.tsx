@@ -1,13 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Copy, MoreHorizontal, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { ChannelChip as SharedChannelChip } from '@/components/shared/channel-chip';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ComplianceRow, ROW_BUTTON } from '@/features/compliance/components/compliance-row';
 import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
-import { NoteLine } from '@/features/dashboard/components/note-line';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyTabPath } from '@/features/properties/properties-paths';
 import { translateErrorCode } from '@/lib/api-errors';
@@ -30,10 +27,10 @@ interface CalendarRowItemProps {
   canWrite: boolean;
   requested: boolean;
   onSync: (row: FeedRow) => void;
-  onCopyLink: (row: FeedRow) => void;
+  grouped?: boolean;
 }
 
-export function CalendarRowItem({ row, photoUrls, staleAfterMinutes, now, canWrite, requested, onSync, onCopyLink }: CalendarRowItemProps) {
+export function CalendarRowItem({ row, photoUrls, staleAfterMinutes, now, canWrite, requested, onSync, grouped }: CalendarRowItemProps) {
   const { t, i18n } = useTranslation();
 
   if (row.kind === 'none') {
@@ -65,71 +62,52 @@ export function CalendarRowItem({ row, photoUrls, staleAfterMinutes, now, canWri
   const health = feedHealth(feed, staleAfterMinutes, now, requested);
   const syncing = health === 'syncing';
   const name = [row.propertyName, feed.label?.trim() || t(`ical.channels.${feed.channel}`)].join(', ');
-  const error = health === 'failed' ? (translateErrorCode(feed.lastErrorCode, t) ?? feed.lastError ?? t('channels.failed')) : undefined;
+  const paused = feed.deprecated === true;
+  const error = health === 'failed' ? translateErrorCode(feed.lastErrorCode, t) ?? t('channels.failed') : null;
   const updated = feed.lastImportAt
-    ? t('channels.updated', { when: updatedWhen(feed.lastImportAt, now, i18n.language) })
+    ? t('channels.lastRead', { when: updatedWhen(feed.lastImportAt, now, i18n.language) })
     : t('channels.neverUpdated');
   const syncLabel = syncing ? t('channels.syncing') : t('ical.syncNow');
+  const check = !paused && needsCheck(health);
 
   return (
-    <ComplianceRow
-      media={<PropertyThumb photoUrls={photoUrls} className={THUMB} />}
-      title={row.propertyName}
-      sub={feed.label?.trim() || undefined}
-      testId="channels-row"
-      badge={
-        <>
-          <ChannelChip channel={feed.channel} />
-          {needsCheck(health) ? (
-            <Badge variant="warning" data-testid="channels-check">
-              <AlertTriangle aria-hidden="true" className="mr-1 size-3 shrink-0" />
-              {t('channels.checkAgain')}
-            </Badge>
-          ) : null}
-        </>
-      }
-      note={
-        <>
-          <NoteLine note={{ tone: health === 'stale' || health === 'never' ? 'warning' : 'neutral', text: updated }} />
-          {error ? (
-            <span className="basis-full" data-testid="channels-error">
-              <NoteLine note={{ tone: 'danger', text: error }} />
-            </span>
-          ) : null}
-        </>
-      }
-      action={
-        canWrite ? (
-          <div className="flex w-full items-center gap-2 sm:w-auto">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className={cn(ROW_BUTTON, 'flex-1 sm:flex-none')}
-              disabled={syncing}
-              onClick={() => onSync(row)}
-              aria-label={t('dashboard.row.actionFor', { action: syncLabel, name })}
-              data-testid="channels-sync"
-            >
-              <RefreshCw aria-hidden="true" className={cn('mr-2 size-4 shrink-0', syncing && 'animate-spin motion-reduce:animate-none')} />
-              {syncLabel}
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label={t('listView.row.more', { name })} data-testid="channels-more">
-                  <MoreHorizontal aria-hidden="true" className="size-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-48">
-                <DropdownMenuItem className="gap-2 pointer-coarse:min-h-11" onSelect={() => onCopyLink(row)} data-testid="channels-copy">
-                  <Copy aria-hidden="true" className="size-4 shrink-0" />
-                  {t('channels.copyLink')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+    <li className={cn('flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-s-2 border-transparent px-4 py-3',
+      check && 'border-s-warning bg-warning-soft/40')} data-testid="channels-row">
+      <div className="flex min-w-0 items-center gap-3">
+        {!grouped && <PropertyThumb photoUrls={photoUrls} className={THUMB} />}
+        <div className="min-w-0 space-y-1">
+          {!grouped && <p className="font-semibold">{row.propertyName}</p>}
+          <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+            <ChannelChip channel={feed.channel} />
+            <span className="break-words">{feed.label}</span>
+            <span>{t('channels.inbound')}</span>
           </div>
-        ) : undefined
-      }
-    />
+          <div className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
+            {paused ? <span>{t('channels.paused')}</span> : check ? (
+              <span className="font-medium text-warning-foreground" data-testid="channels-check">{t('channels.checkAgain')}</span>
+            ) : !syncing && feed.lastImportStatus === 'Success' ? <span className="text-success-foreground">{t('channels.success')}</span> : null}
+            <span>{updated}</span>
+          </div>
+          {error && !paused && <p className="text-sm text-destructive" data-testid="channels-error">{error}</p>}
+        </div>
+      </div>
+      {canWrite && (
+        <div className="flex flex-wrap items-center gap-2">
+          {check && (
+            <Button asChild size="sm" className="min-h-11">
+              <Link to={propertyTabPath(row.propertyId, 'ical')} data-testid="channels-repair"
+                aria-label={t('dashboard.row.actionFor', { action: t('channels.checkLink'), name })}>
+                {t('channels.checkLink')}
+              </Link>
+            </Button>
+          )}
+          <Button type="button" variant="ghost" size="sm" className="min-h-11" disabled={syncing} onClick={() => onSync(row)}
+            aria-label={t('dashboard.row.actionFor', { action: syncLabel, name })} data-testid="channels-sync">
+            <RefreshCw aria-hidden="true" className={cn('mr-2 size-4 shrink-0', syncing && 'animate-spin motion-reduce:animate-none')} />
+            {syncLabel}
+          </Button>
+        </div>
+      )}
+    </li>
   );
 }

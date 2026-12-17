@@ -46,6 +46,8 @@ Qui gestisci chi lavora con te, cosa può fare, quanto paghi e come ti avvisa Ca
 - Chi non è amministratore che apre una pagina riservata legge «Riservato all'amministratore dell'organizzazione» e a chi rivolgersi. Non vede errori né dati.
 
 ### Home dell'account
+Il nome in alto identifica l’organizzazione. «Gestisci inviti» apre direttamente la scheda se c’è un solo invito in attesa. Se ce ne sono diversi, mostra la lista filtrata. L’avviso sugli immobili da completare apre la relativa selezione in Amministrazione. «Organizzazione» riguarda il team, mentre «Profilo» riguarda il tuo account personale.
+
 La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 - **Adesso**: la cosa più urgente, con un pulsante. Se non c'è niente: «Niente di urgente».
 - **Da controllare**: l'elenco delle altre cose. Può contenere: un problema con il pagamento del piano («Aggiorna il pagamento»), inviti non ancora accettati (con i giorni di attesa del più vecchio), immobili che non possono ancora ricevere prenotazioni («Completa l'attivazione per poter ricevere prenotazioni») e immobili senza le credenziali di Alloggiati Web.
@@ -53,7 +55,7 @@ La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 - **Attività recente**: cosa ha fatto il team di importante (per esempio inviti, ruoli cambiati, immobili attivati).
 
 ### Persone
-La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha **Persona** (con le iniziali), **Ruolo** (con la sua icona), **Aree e immobili** e **Stato**. Stati: attiva, invitata (invito non ancora accettato) e disattivata. In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Invitate» o «Disattivate».
+La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha **Persona** (con le iniziali), **Ruolo** (con la sua icona), **Aree e immobili** e **Stato**. Stati: attiva, invitata (invito non ancora accettato) e disattivata. In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Inviti in attesa», «Inviti scaduti» o «Disattivate».
 
 Aprendo una persona vedi chi è (email, data di ingresso, chi l'ha invitata, scadenza del link), il ruolo e gli immobili. Le azioni dipendono dal caso:
 
@@ -83,9 +85,13 @@ Le **aree** e gli **immobili** assegnati a ogni persona restringono ancora di pi
 Non ci sono ancora ruoli personalizzati, permessi diversi per ogni immobile e passaggio della titolarità: oggi si lavora con questi cinque ruoli.
 
 ### Posti
+In **Persone**, controlla il totale dei posti occupati e seleziona «Attive» oppure «Inviti in attesa» per vedere chi li usa. Gli inviti scaduti sono separati. Se i posti finiscono durante un invito, apri la gestione degli inviti in una nuova scheda. Lascia il modulo aperto e torna alla scheda di partenza per aggiornare i posti senza riscrivere i dati.
+
 Il piano stabilisce quanti **posti** hai per il team. Contano le persone attive, **anche il Contabile**, e gli inviti in attesa. Quando una persona accetta, usa il posto già riservato. Il posto torna libero se disattivi la persona, annulli l’invito o lo lasci scadere.
 
 ### Piano, limiti e moduli
+Il confronto usa lo stesso numero di immobili e posti. La differenza tra canoni riguarda le tariffe fisse confrontabili a parità di valuta e trattamento IVA. I moduli e i consumi restano separati. Se il piano consente di cambiare il numero di immobili, digitando il nuovo valore vedi una stima prima della conferma.
+
 Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
 
 | Piano | Canone | Cosa comprende |
@@ -119,6 +125,8 @@ Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo 
 - **Accesso aperto.** Se vedi questo avviso, per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo. I pagamenti non cambiano: un abbonamento già attivo continua a essere addebitato, un piano scelto ora si paga da subito e i moduli a pagamento restano quelli che hai acquistato. Quando l'accesso aperto finirà valgono i limiti del piano che paghi; CasaZen ti avvisa prima. Se i prezzi dei piani sono ancora in definizione, l'avviso lo dice: per ora i piani non si possono acquistare.
 
 ### Fatturazione dell'abbonamento
+Se un pagamento è in ritardo usa l’azione in cima alla pagina. Al ritorno dal pagamento attendi la conferma. Se l’attesa si prolunga, usa il controllo dello stato prima di avviare altre operazioni. «Fatture dell’abbonamento», quando disponibile, apre i documenti emessi da CasaZen.
+
 In «Fatturazione e piano» trovi il riepilogo del contratto e le opzioni disponibili.
 
 - **Il tuo piano** mostra le condizioni attive. Con Host Base o Agency Base trovi il canone mensile e, quando disponibile, il comando per modificare il numero di immobili.
@@ -226,7 +234,7 @@ Si può annullare finché non è accettato (vedi «Reinviare, copiare o annullar
 3. Guarda la tabella «Chi può fare cosa»: Sì, Sola lettura o No per ogni argomento.
 
 ### Vedere cosa vede una persona
-1. Apri **Persone** e scegli il nome (o apri «Cosa vede»).
+1. Apri **Persone** e premi sul ruolo per vedere direttamente i permessi. Dal nome puoi aprire la scheda della persona.
 2. Vedi aree, menu e immobili di quella persona, e «Cosa può fare».
 3. Per un'ipotesi premi «E se fosse…» e scegli un altro ruolo: vedi «Stai provando…». **Non cambia niente** finché non salvi il ruolo dalla modifica. Per cambiarlo davvero premi «Rendi [nome] [ruolo]».
 
@@ -238,6 +246,8 @@ Si può annullare finché non è accettato (vedi «Reinviare, copiare o annullar
 Il nuovo ruolo vale **entro un minuto**. Aree e immobili restano quelli di ora.
 
 ### Cambiare aree e immobili di una persona
+Controlla le voci «Modifiche da confermare» prima del salvataggio. La freccia indica il passaggio dagli accessi attuali a quelli scelti. In caso di salvataggio parziale verifica quali modifiche sono già riuscite prima di riprovare.
+
 1. Apri **Persone**, scegli la persona e premi «Aree e immobili».
 2. Scegli le aree. Per il Collaboratore scegli anche gli immobili.
 3. Premi «Salva aree e immobili».
@@ -249,13 +259,13 @@ Se salvano le aree ma non gli immobili, CasaZen te lo dice: riprova.
 2. Per confermare scrivi DISATTIVA e premi «Disattiva l'accesso».
 3. La persona non può più entrare dalla richiesta successiva. Prenotazioni, messaggi e interventi che ha creato restano. Si libera un posto.
 
-Per riattivare premi «Riattiva»: torna con la password di prima e gli stessi permessi, se il piano ha un posto libero.
+Per riattivare premi «Riattiva» e conferma. La persona torna con la password di prima e gli stessi permessi, se il piano ha un posto libero.
 
 ### Reinviare, copiare o annullare un invito
-1. Apri **Persone** e filtra per «Invitate».
+1. Apri **Persone** e filtra per «Inviti in attesa» oppure «Inviti scaduti».
 2. «Reinvia» manda una nuova email con un nuovo link (valido altri 7 giorni): il link precedente smette di funzionare.
 3. «Copia il link» ti dà il link da mandare tu. Il link di prima non funziona più.
-4. «Annulla l'invito» chiude l'invito: il link smette di funzionare e il posto si libera. Hai qualche secondo per ripensarci.
+4. Scegli «Annulla l'invito» e conferma. Poi il link smette di funzionare e il posto si libera. Hai qualche secondo per ripensarci.
 
 ### Assegnare il responsabile di un immobile
 1. Apri **Amministrazione › Immobili**.
@@ -293,6 +303,8 @@ Serve essere amministratore dell'organizzazione.
 4. Dall'elenco puoi «Reinvia» (nuovo link, il vecchio smette di funzionare) o «Revoca» (il link non funziona più e puoi creare un nuovo invito per la stessa email).
 
 ### Impostare le preferenze di notifica
+Se l’ora di fine precede quella di inizio, il silenzio termina il giorno successivo. Verifica l’anteprima prima di salvare. Con due orari uguali disattivi il silenzio.
+
 1. Apri **Profilo › Notifiche** (oppure «Gestisci le notifiche» dal Profilo).
 2. Per ogni evento accendi o spegni i canali: la scelta si salva da sola («Preferenze salvate»).
 3. In «Ore di silenzio» scegli «Dalle» e «Alle» e premi «Salva gli orari».

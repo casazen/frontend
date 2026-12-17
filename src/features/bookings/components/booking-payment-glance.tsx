@@ -35,9 +35,9 @@ export function BookingPaymentGlance({ booking }: { booking: Booking }) {
       action={{ label: t('booking.detailPage.paymentDetails'), href: `?${paymentParams}`, testId: 'booking-payment-glance-link' }}
       data-testid="booking-payment-glance"
     >
-      <div className="min-w-0 rounded-xl bg-gradient-to-br from-primary-soft to-warning-soft px-4 py-3">
+      <div className="min-w-0 flex flex-wrap items-baseline justify-between gap-2 border-b pb-2">
         <p className="text-sm text-foreground/75">{t('booking.detailPage.total')}</p>
-        <p className="break-words text-3xl font-bold tabular-nums tracking-tight">{money(booking.totalPrice)}</p>
+        <p className="break-words text-xl font-semibold tabular-nums tracking-tight">{money(booking.totalPrice)}</p>
       </div>
       {state && look ? (
         <div className="min-w-0 space-y-2">

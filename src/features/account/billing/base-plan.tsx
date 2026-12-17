@@ -53,6 +53,8 @@ export function BasePlan({ subscription, editable, onReactivate }: {
     pollInterval: () => Date.now() - mutation.submittedAt < CHECKOUT_CONFIRM_TIMEOUT_MS ? CHECKOUT_CONFIRM_POLL_MS : false,
   });
   const total = baseCost(plan, current);
+  const estimate = valid ? baseCost(plan, count) : null;
+  const difference = estimate !== null && total !== null ? estimate - total : null;
   return (
     <PlainSection title={t(`site.pricing.${plan}`)}>
       <BaseRate agency={agency} />
@@ -65,9 +67,16 @@ export function BasePlan({ subscription, editable, onReactivate }: {
               value={value} onChange={event => setValue(event.target.value)} disabled={mutation.isPending || waiting} />
           </label>
           <p className="text-sm text-muted-foreground">{t('commercial.minimumSlots', { count: min })}</p>
+          {count !== current && estimate !== null && (
+            <div className="space-y-1 border-y py-3 text-sm tabular-nums" aria-live="polite">
+              <strong>{t('planView.estimate', { amount: euro(estimate) })}</strong>
+              {difference !== null && <p>{t('planView.change', { amount: (difference > 0 ? '+' : '') + euro(difference) })}</p>}
+              <p className="text-muted-foreground">{t('planView.sim')}</p>
+            </div>
+          )}
           {waiting ? <Button variant="outline" onClick={() => void client.invalidateQueries({ queryKey: BILLING_SUBSCRIPTION_QUERY_KEY })}>
             {t('commercial.checkPayment')}
-          </Button> : <Button disabled={!valid || current === count} onClick={() => setOpen(true)}>{t('commercial.changeSlots')}</Button>}
+          </Button> : <Button disabled={estimate === null || current === count} onClick={() => setOpen(true)}>{t('commercial.changeSlots')}</Button>}
           {open && <ConfirmationDialog open onOpenChange={setOpen} title={t('commercial.changeSlots')}
             description={t('commercial.confirmSlots', { count, price: euro(baseCost(plan, count) ?? 0) })}
             confirmLabel={t('commercial.changeSlots')} confirmDisabled={!valid} isLoading={mutation.isPending}

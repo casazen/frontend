@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { parsePriceText } from '@/features/bookings/lib/day-rules-model';
+import { propertyCalendarPath } from '@/features/properties/properties-paths';
+import { useCalendarDays } from '@/queries/use-calendar-days';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useTranslation } from 'react-i18next';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { PlainSection } from '@/components/shared/calm';
@@ -18,19 +23,45 @@ const AXIS_DIGITS = { minimumFractionDigits: 0, maximumFractionDigits: 0 };
 interface PricingSuggestionsSectionProps {
   data: SeasonalSuggestionsResponse;
   currency: string | null | undefined;
-  applying?: boolean;
-  onApply?: (items: { date: string; price?: number | null }[]) => void;
+  propertyId: string;
+  canOpenCalendar: boolean;
+  busy: boolean;
+  blocked: boolean;
+  onReview: () => void;
+  onApply?: (items: { date: string; price: number }[], done: () => void) => void;
 }
 
-export function PricingSuggestionsSection({ data, currency, applying, onApply }: PricingSuggestionsSectionProps) {
+export function PricingSuggestionsSection({ propertyId, data, currency, canOpenCalendar, busy, blocked, onReview, onApply }: PricingSuggestionsSectionProps) {
   const { t, i18n } = useTranslation();
-  const money = (amount: number) => formatMoney(amount, currency, 'it-IT', t);
+  const money = (amount: number) => formatMoney(amount, currency, i18n.language, t);
   const axisPrice = (amount: number) =>
-    currencyCodeOf(currency) ? formatMoney(amount, currency, 'it-IT', t, AXIS_DIGITS) : formatAmount(amount, 'it-IT', AXIS_DIGITS);
+    currencyCodeOf(currency) ? formatMoney(amount, currency, i18n.language, t, AXIS_DIGITS) : formatAmount(amount, i18n.language, AXIS_DIGITS);
   const language = i18n.language;
   const items = data.items;
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [showAll, setShowAll] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [reviewing, setReviewing] = useState(false);
+  const calendar = useCalendarDays({ propertyId, from: items[0].date, to: items[items.length - 1].date });
+  const property = calendar.data?.properties.find((p) => p.propertyId === propertyId);
+  const days = new Map(property?.days.map((day) => [day.date, day]));
+  const proposed = (item: (typeof items)[number]) => {
+    const edit = selected.includes(item.date) ? edits[item.date] : undefined;
+    return edit?.trim() ? parsePriceText(edit).value : item.suggestedPrice;
+  };
+  const today = calendar.data?.today ?? todayInRome();
+  const eligible = items.filter((item) => days.has(item.date) && item.date >= today);
+  const chosen = eligible.filter((item) => selected.includes(item.date));
+  const canReview = !busy && !blocked && !calendar.isFetching && !calendar.isError && !!onApply && chosen.length > 0
+    && chosen.length === selected.length && chosen.every((item) => (proposed(item) ?? 0) > 0);
+  const confirm = () => {
+    if (!canReview || !onApply) return;
+    onApply(chosen.map((item) => ({ date: item.date, price: proposed(item)! })), () => {
+      setReviewing(false);
+      setSelected([]);
+      setEdits({});
+    });
+  };
   const visible = showAll ? items : items.slice(0, FIRST_NIGHTS);
   const thisYear = todayInRome().slice(0, 4);
 
@@ -51,90 +82,122 @@ export function PricingSuggestionsSection({ data, currency, applying, onApply }:
   return (
     <PlainSection className="rounded-xl border bg-card p-4 sm:p-5" title={t('pricing.suggestions.details')} data-testid="pricing-suggestions">
       <div className="space-y-6 pt-2">
-        {data.computedAt && (
-          <p className="text-sm text-foreground/70" data-testid="computed-at">
-            {t('pricing.suggestions.computedAt', { date: formatDateTime(data.computedAt) })}
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+          <p data-testid="apply-notice">{t('pricing.suggestions.applyNotice')}</p>
+          {data.computedAt && <p data-testid="computed-at">{t('pricing.suggestions.computedAt', { date: formatDateTime(data.computedAt) })}</p>}
+        </div>
+        {blocked && <p role="status" className="text-sm">{t('priceReview.blocked')}</p>}
+        {!calendar.isFetching && (calendar.isError || days.size < items.length) && (
+          <Button type="button" variant="outline" onClick={() => void calendar.refetch()}>{t('priceReview.retry')}</Button>
         )}
-
         <div className="space-y-2">
           <table className="w-full text-sm max-md:block" data-testid="suggestions-table">
-            <thead className="bg-muted max-md:sr-only">
-              <tr className="text-left text-foreground/70">
-                <th scope="col" className="py-2 pr-4 font-medium">
-                  {t('pricing.suggestions.date')}
-                </th>
-                <th scope="col" className="py-2 pr-4 text-right font-medium">
-                  {t('pricing.suggestions.suggested')}
-                </th>
-                <th scope="col" className="py-2 pr-4 font-medium">
-                  {t('pricing.suggestions.rule')}
-                </th>
-                <th scope="col" className="py-2 font-medium">
-                  {t('pricing.suggestions.applied')}
-                </th>
+            <thead className="max-md:sr-only">
+              <tr className="text-left text-muted-foreground [&>th]:py-3 [&>th]:font-medium">
+                <th scope="col">{t('pricing.suggestions.date')}</th>
+                <th scope="col" className="text-right">{t('priceReview.current')}</th>
+                <th scope="col" className="text-right">{t('pricing.suggestions.suggested')}</th>
+                <th scope="col" className="text-right">{t('priceReview.difference')}</th>
               </tr>
             </thead>
             <tbody className="max-md:block">
-              {visible.map((s) => {
-                const longDay = formatStayDate(s.date, language);
+              {visible.map((item) => {
+                const { date } = item;
+                const longDay = formatStayDate(date, language);
+                const day = days.get(date);
+                const manual = day?.priceSource === 'DayRule';
+                const price = proposed(item);
+                const delta = day && price !== undefined ? (Math.round(price * 100) - day.priceCents) / 100 : null;
+                const editable = !!onApply && !blocked && eligible.includes(item) && !calendar.isError;
                 return (
-                  <tr
-                    key={s.date}
-                    className="border-t focus-within:bg-primary/5 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-4 max-md:gap-y-1 max-md:py-3"
-                  >
-                    <td className="py-3 pr-4 text-foreground/70 max-md:col-start-1 max-md:row-start-1 max-md:p-0">{shortDay(s.date)}</td>
-                    <td className="py-3 pr-4 text-right font-semibold tabular-nums max-md:col-start-2 max-md:row-start-1 max-md:p-0">
-                      {money(s.suggestedPrice)}
-                    </td>
-                    <td className="py-3 pr-4 text-foreground/70 max-md:col-span-2 max-md:p-0">{ruleLabel(s, t, language)}</td>
-                    <td className="py-3 max-md:col-span-2 max-md:p-0">
-                      {s.appliedPrice != null ? (
-                        <p className="mb-1 text-foreground/70">
-                          {t('pricing.suggestions.applied')}:{' '}
-                          <span className="font-medium tabular-nums text-foreground">{money(s.appliedPrice)}</span>
-                        </p>
-                      ) : null}
-                      {onApply && (
-                        <div className="flex items-center gap-2">
-                          <Input
-                            type="number"
-                            min={0}
-                            step="0.01"
-                            className="w-28 pointer-coarse:min-h-11"
-                            data-testid={`seasonal-edit-${s.date}`}
-                            placeholder={String(s.suggestedPrice)}
-                            aria-label={t('pricing.suggestions.priceFor', { date: longDay })}
-                            value={edits[s.date] ?? ''}
-                            onChange={(e) => setEdits((prev) => ({ ...prev, [s.date]: e.target.value }))}
-                          />
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            disabled={applying}
-                            aria-label={`${t('pricing.suggestions.applyOne')}: ${longDay}`}
-                            onClick={() => {
-                              const raw = edits[s.date];
-                              const parsed = raw === undefined || raw === '' ? undefined : Number(raw);
-                              onApply([{ date: s.date, price: Number.isFinite(parsed) ? parsed : undefined }]);
-                            }}
-                          >
-                            {t('pricing.suggestions.applyOne')}
-                          </Button>
+                  <tr key={date} className="border-t align-middle focus-within:bg-primary/5 max-md:grid max-md:grid-cols-[repeat(3,minmax(0,1fr))] max-md:gap-x-2 max-md:gap-y-2 max-md:py-4">
+                    <td className="md:py-3 md:pr-4 max-md:col-span-3">
+                      <div className="flex items-start gap-3">
+                        {onApply && (
+                          <input type="checkbox" checked={selected.includes(date)} disabled={!editable || busy}
+                            aria-label={t('priceReview.select', { date: longDay })}
+                            className="mt-0.5 size-5 shrink-0 accent-primary"
+                            onChange={(event) => setSelected(event.target.checked ? [...selected, date] : selected.filter((d) => d !== date))} />
+                        )}
+                        <div>
+                          <p className="font-medium">{shortDay(date)}</p>
+                          <p className="text-muted-foreground">{ruleLabel(item, t, language)}</p>
+                          {manual && !canOpenCalendar && <p>{t('priceReview.manualPrice')}</p>}
+                          {manual && canOpenCalendar && <Link className="text-primary underline underline-offset-4" to={`${propertyCalendarPath(propertyId)}&view=month&from=${date}&night=${date}`}>{t('priceReview.manualPrice')}</Link>}
+                          {manual && canOpenCalendar && <p className="max-w-72 text-xs text-muted-foreground">{t('priceReview.manualWins')}</p>}
                         </div>
+                      </div>
+                    </td>
+                    <td className="tabular-nums md:text-right">
+                      <span className="block text-xs text-muted-foreground md:hidden">{t('priceReview.current')}</span>
+                      {day ? money(day.priceCents / 100) : '—'}
+                      {day && !manual && <span className="block text-xs text-muted-foreground">{t(`booking.calendar.day.source.${day.priceSource}`)}</span>}
+                    </td>
+                    <td className="text-right tabular-nums">
+                      <span className="block text-xs text-muted-foreground md:hidden">{t('pricing.suggestions.suggested')}</span>
+                      <strong>{money(item.suggestedPrice)}</strong>
+                      {editable && selected.includes(date) && (
+                        <Input inputMode="decimal" className="ml-auto mt-1 max-w-28 text-right" disabled={busy}
+                          data-testid={`seasonal-edit-${date}`} placeholder={String(item.suggestedPrice)}
+                          aria-label={t('pricing.suggestions.priceFor', { date: longDay })} aria-invalid={price === undefined}
+                          value={edits[date] ?? ''}
+                          onChange={(event) => setEdits({ ...edits, [date]: event.target.value })} />
                       )}
+                      {price === undefined && <p role="alert" className="text-xs text-destructive">{t('booking.calendar.dayRules.errors.priceInvalid')}</p>}
+                    </td>
+                    <td className="text-right tabular-nums">
+                      <span className="block text-xs text-muted-foreground md:hidden">{t('priceReview.difference')}</span>
+                      {delta !== null ? `${delta > 0 ? '+' : ''}${money(delta)}` : '—'}
                     </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
-          {visible.length < items.length ? (
+          {visible.length < items.length && (
             <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setShowAll(true)}>
               {t('pricing.suggestions.showAll', { count: items.length })}
             </Button>
-          ) : null}
+          )}
+          {onApply && !blocked && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+              <Button type="button" variant="ghost" disabled={busy || !eligible.length || calendar.isError}
+                onClick={() => setSelected(selected.length ? [] : eligible.map((item) => item.date))}>
+                {t(selected.length ? 'priceReview.clear' : 'priceReview.selectAll')}
+              </Button>
+              <Button type="button" disabled={!canReview} data-testid="review-suggestions" onClick={() => {
+                onReview();
+                void calendar.refetch();
+                setReviewing(true);
+              }}>
+                {chosen.length > 0 ? t('priceReview.review', { count: chosen.length }) : t('priceReview.reviewRates')}
+              </Button>
+            </div>
+          )}
+          <Dialog open={reviewing} onOpenChange={setReviewing}>
+            <DialogContent className="max-h-[90dvh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>{t('priceReview.review', { count: chosen.length })}</DialogTitle>
+                <DialogDescription>{t('priceReview.existing')}</DialogDescription>
+              </DialogHeader>
+              <ul className="max-h-[44dvh] divide-y overflow-y-auto text-sm">
+                {chosen.map((item) => {
+                  const day = days.get(item.date)!;
+                  return (
+                    <li className="flex flex-wrap justify-between gap-2 py-3" key={item.date}>
+                      <span>{shortDay(item.date)}{day.priceSource === 'DayRule' && <small className="block">{t('priceReview.manualPrice')}</small>}</span>
+                      <span className="tabular-nums">{money(day.priceCents / 100)} → <strong>{money(proposed(item)!)}</strong></span>
+                    </li>
+                  );
+                })}
+              </ul>
+              {chosen.some((item) => days.get(item.date)?.priceSource === 'DayRule') && <p className="text-sm">{t('priceReview.manualWarning')}</p>}
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button variant="outline" disabled={busy} onClick={() => setReviewing(false)}>{t('priceReview.back')}</Button>
+                <Button disabled={!canReview} onClick={confirm} data-testid="confirm-suggestions">{t('priceReview.confirm', { count: chosen.length })}</Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
         <Accordion type="single" collapsible>
           <AccordionItem value="trend">

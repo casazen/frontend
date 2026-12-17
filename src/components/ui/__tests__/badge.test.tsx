@@ -10,12 +10,13 @@ const classesOf = (variant?: ComponentProps<typeof Badge>['variant']) => {
 
 describe('Badge (UI-01: semantic colors under the redesign, the same look without it)', () => {
   it.each([
-    ['success', ['bg-green-500', 'text-white', 'hover:bg-green-600'], ['v2:bg-success-soft', 'v2:text-success-foreground', 'v2:border-success-border']],
-    ['warning', ['bg-yellow-500', 'text-white', 'hover:bg-yellow-600'], ['v2:bg-warning-soft', 'v2:text-warning-foreground', 'v2:border-warning-border']],
-  ] as const)('Badge_%s_KeepsItsClassesAndAddsTheRedesignOnes', (variant, legacy, redesign) => {
+    ['success', ['bg-green-500', 'text-white'], ['v2:bg-success-soft', 'v2:text-success-foreground', 'v2:border-success-border']],
+    ['warning', ['bg-yellow-500', 'text-white'], ['v2:bg-warning-soft', 'v2:text-warning-foreground', 'v2:border-warning-border']],
+  ] as const)('Badge_%s_KeepsSemanticColorsWithoutHoverFeedback', (variant, legacy, redesign) => {
     const classes = classesOf(variant);
     for (const name of legacy) expect(classes).toContain(name);
     for (const name of redesign) expect(classes).toContain(name);
+    expect(classes.some(name => name.includes('hover:bg-'))).toBe(false);
   });
 
   it.each([

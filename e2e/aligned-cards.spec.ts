@@ -11,11 +11,15 @@ import { buildCreatedProperty } from './fixtures/properties.fixtures';
 import type { PublicPropertyDto } from '../src/types';
 import type { PublicStayCard, PublicStaysResult } from '../src/types/public-stays.types';
 
-async function edges(elements: Locator[], edge: 'top' | 'bottom'): Promise<number[]> {
+type Edge = 'top' | 'bottom' | 'left' | 'right';
+
+async function edges(elements: Locator[], edge: Edge): Promise<number[]> {
   return Promise.all(
     elements.map(async (element) => {
       const box = await element.boundingBox();
       if (!box) throw new Error(`no box for ${String(element)}`);
+      if (edge === 'left') return box.x;
+      if (edge === 'right') return box.x + box.width;
       return edge === 'top' ? box.y : box.y + box.height;
     }),
   );
@@ -35,7 +39,7 @@ async function setText(element: Locator, text: string): Promise<void> {
   }, text);
 }
 
-async function expectAligned(elements: Locator[], what: string, edge: 'top' | 'bottom' = 'top'): Promise<void> {
+async function expectAligned(elements: Locator[], what: string, edge: Edge = 'top'): Promise<void> {
   expect(elements.length, `${what}: at least two cards to compare`).toBeGreaterThan(1);
   const values = await edges(elements, edge);
   expect(Math.max(...values) - Math.min(...values), `${what} (${edge}) at ${values.map((v) => v.toFixed(1)).join(', ')}`).toBeLessThanOrEqual(1);
@@ -49,12 +53,22 @@ test.describe('Aligned cards', () => {
 
   test.describe('Onboarding: profile choices', () => {
     for (const width of [1060, 1900]) {
-      test(`profile cards are aligned and accessible at ${width} px`, async ({ page }) => {
+      test(`profile rows are aligned and accessible at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(demoUrl('/onboarding', 'onboarding'));
         const cards = page.getByTestId(/^signup-profile-/);
         await expect(cards).toHaveCount(3);
-        await expectAligned(await cards.all(), 'profile choices');
+        const rows = await cards.all();
+        await expectAligned(rows, 'profile choices', 'left');
+        await expectAligned(rows, 'profile choices', 'right');
+        const tops = await edges(rows, 'top');
+        const bottoms = await edges(rows, 'bottom');
+        for (const [i, row] of rows.entries()) {
+          await expect(row).toHaveRole('button');
+          await expect(row).toHaveAccessibleName(/\S/);
+          expect(bottoms[i] - tops[i]).toBeGreaterThanOrEqual(44);
+          if (i > 0) expect(tops[i]).toBeGreaterThanOrEqual(bottoms[i - 1]);
+        }
       });
     }
   });
@@ -195,7 +209,7 @@ test.describe('Aligned cards', () => {
   });
 
   test.describe('Plans page (billing)', () => {
-    test('the buttons of the plans end at the bottom of their cards, also the one that cannot be pressed and has a hint', async ({ page }) => {
+    test('plan actions align on the right, including the disabled action with a hint', async ({ page }) => {
       await mockCurrentUserWithOrg(page, { name: 'Acme Stays', planTier: 'Starter', previousOfferEligible: true });
       await mockEntitlement(page, { planTier: 'Starter', maxProperties: 3, properties: 1 });
       await mockBillingSubscription(page, { status: 'none' });
@@ -219,19 +233,23 @@ test.describe('Aligned cards', () => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(demoUrl('/app/short-rent/settings/plan', 'short-stay'));
 
-      await page.getByTestId('account-billing-compare').locator('summary').click();
+      await page.getByTestId('account-billing-compare').locator(':scope > summary').click();
       const cards = ['Starter', 'Pro', 'Scale'].map((tier) => page.getByTestId(`plan-card-${tier}`));
       await expect(cards[1].getByText('Questo piano non è acquistabile al momento.')).toBeVisible();
 
-      await expectAligned(
-        cards.map((card) => card.getByRole('button')),
-        'button',
-        'bottom',
-      );
-      await expectAligned(
-        cards.map((card) => card.getByRole('button')),
-        'button',
-      );
+      const buttons = cards.map((card) => card.getByRole('button'));
+      await expectAligned(cards, 'plan rows', 'left');
+      await expectAligned([...cards, ...buttons], 'plan actions', 'right');
+      await expect(buttons[1]).toBeDisabled();
+      const rowTops = await edges(cards, 'top');
+      const rowBottoms = await edges(cards, 'bottom');
+      const buttonTops = await edges(buttons, 'top');
+      const buttonBottoms = await edges(buttons, 'bottom');
+      for (const i of cards.keys()) {
+        expect(buttonTops[i]).toBeGreaterThanOrEqual(rowTops[i]);
+        expect(buttonBottoms[i]).toBeLessThanOrEqual(rowBottoms[i]);
+        expect(buttonBottoms[i] - buttonTops[i]).toBeGreaterThanOrEqual(44);
+      }
       const [hint, button] = await Promise.all([
         cards[1].getByText('Questo piano non è acquistabile al momento.').boundingBox(),
         cards[1].getByRole('button').boundingBox(),

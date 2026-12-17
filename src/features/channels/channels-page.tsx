@@ -1,35 +1,25 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlanReturn } from '@/features/onboarding/plan-return';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { propertyIcalApi } from '@/api/property-ical.api';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
-import { HelpTip } from '@/components/ui/help-tip';
+import { Button } from '@/components/ui/button';
+import { ManualHint } from '@/components/shared/manual-hint';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { PROPERTIES_PATH } from '@/features/properties/properties-paths';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useProperties } from '@/queries/use-properties';
 import { useCalendarOverview, useSyncCalendarFeed } from '@/queries/use-property-ical';
 import { CalendarRowItem } from './calendar-row';
-import { buildCalendarRows, type FeedRow } from './lib/calendar-rows';
+import { buildCalendarRows, feedHealth, needsCheck, type FeedRow } from './lib/calendar-rows';
 import { useNowDate } from '@/hooks/use-now';
 
-/**
- * `/app/short-rent/channels`: the calendars of every property in one list (SR-10b, the reduced version of the reviewer): one row for
- * each calendar the host linked (Airbnb, Booking.com, others) with the channel, when it was last read, "Da ricontrollare" and the
- * error in words when it needs a look, and the button "Sincronizza ora"; one row for each property that has none, with "Collega",
- * which leads to the tab Calendari of the property (where calendars are linked, as before). The link of CasaZen to paste on the
- * portals is copied from the "⋯" of a row, with the warning that whoever has it sees the dates.
- *
- * Everything comes from `GET api/properties/calendar-overview`: the page says how often the calendars are read and when one counts as
- * silent from what the backend answers, never from a number of its own. Who may not write the properties (`property.write`) sees the
- * state and no button. One poll for the whole page while any calendar syncs.
- */
 export function ChannelsPage() {
   const { t } = useTranslation();
   const planReturn = usePlanReturn();
@@ -37,13 +27,19 @@ export function ChannelsPage() {
   const { data: properties } = useProperties({ mode: 'short' });
   const { mutate: syncFeed, isPending: syncRequested, variables: syncVariables } = useSyncCalendarFeed();
   const { hasPermission } = useWorkspace();
-  const { flags } = useFeatureFlags();
   const tick = useNowDate();
   const canWrite = hasPermission('short-rent', 'property.write');
 
   const data = overview.data;
   const now = useMemo(() => new Date(Math.max(tick.getTime(), overview.dataUpdatedAt)), [tick, overview.dataUpdatedAt]);
-  const rows = useMemo(() => (data ? buildCalendarRows(data) : []), [data]);
+  const groups = useMemo(() => data?.properties.map(property => {
+    const rows = buildCalendarRows({ ...data, properties: [property] });
+    const priority = (row: typeof rows[number]) => Number(row.kind === 'feed' && !row.feed.deprecated &&
+      needsCheck(feedHealth(row.feed, data.staleAfterMinutes, now)));
+    rows.sort((a, b) => priority(b) - priority(a));
+    return { property, rows, issues: rows.filter(priority).length };
+  }).sort((a, b) => b.issues - a.issues) ?? [], [data, now]);
+  const issues = groups.reduce((count, group) => count + group.issues, 0);
   const photosByProperty = useMemo(
     () => new Map((Array.isArray(properties) ? properties : []).map((property) => [property.id, property.photoUrls] as const)),
     [properties],
@@ -52,7 +48,7 @@ export function ChannelsPage() {
   const handleSync = useCallback((row: FeedRow) => syncFeed({ propertyId: row.propertyId, feedId: row.feed.feedId }), [syncFeed]);
 
   const handleCopyLink = useCallback(
-    async (row: FeedRow) => {
+    async (row: { propertyId: string; exportUrl?: string | null }) => {
       try {
         const url = row.exportUrl ?? (await propertyIcalApi.getExportUrl(row.propertyId)).exportUrl;
         await navigator.clipboard.writeText(url);
@@ -67,7 +63,7 @@ export function ChannelsPage() {
   return (
     <AppShell>
       <div className="space-y-6" data-testid="channels-page">
-        <PageHeader title={t('channels.title')} description={t('channels.description')}
+        <PageHeader title={t('channels.title')} description={data ? t('channels.frequency', { count: data.syncEveryMinutes }) : t('channels.description')}
           crumbs={planReturn ? [{ label: t('onboardingPlan.launch.backToPlan'), to: planReturn }, { label: t('channels.title') }] : undefined} />
 
         {overview.isError && !data ? (
@@ -77,7 +73,7 @@ export function ChannelsPage() {
             <SkeletonCard lines={3} label={t('channels.loading')} />
             <SkeletonLine lines={3} />
           </div>
-        ) : rows.length === 0 ? (
+        ) : groups.length === 0 ? (
           <EmptyState
             icon={CalendarDays}
             title={t('channels.emptyTitle')}
@@ -86,31 +82,50 @@ export function ChannelsPage() {
           />
         ) : (
           <>
-            <div className="space-y-2 rounded-xl border-s-4 border-primary bg-primary-soft p-4 text-sm text-primary-text" data-testid="channels-intro">
-              <p>
-                {t('channels.intro', { count: data.syncEveryMinutes })}{' '}
-                <HelpTip title={t('channels.help.title')} learnMoreHref="/help/ical" learnMoreLabel={t('ical.helpLink')}>
-                  {flags.otaPartnerApi ? t('channels.help.ical') : `${t('channels.help.ical')} ${t('channels.help.noDirect')}`}
-                </HelpTip>
-              </p>
-              <p>{t('channels.privacy')}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm" data-testid="channels-intro">
+              <p className="font-medium">{t('channels.reviewCount', { count: issues })}</p>
+              <div className="flex items-center gap-1">
+                <span>{t('channels.crossTitle')}</span>
+                <ManualHint page="canali-octorate" anchor="evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical" title={t('channels.crossTitle')}>
+                {t('channels.crossHint')}
+                </ManualHint>
+              </div>
             </div>
-
-            <ul role="list" className="divide-y divide-border rounded-xl border bg-card px-4" data-testid="channels-list">
-              {rows.map((row) => (
-                <CalendarRowItem
-                  key={row.key}
-                  row={row}
-                  photoUrls={photosByProperty.get(row.propertyId)}
-                  staleAfterMinutes={data.staleAfterMinutes}
-                  now={now}
-                  canWrite={canWrite}
-                  requested={row.kind === 'feed' && syncRequested && syncVariables?.feedId === row.feed.feedId}
-                  onSync={handleSync}
-                  onCopyLink={(feedRow) => void handleCopyLink(feedRow)}
-                />
+            <div className="space-y-6" data-testid="channels-list">
+              {groups.map(({ property, rows }) => (
+                <section key={property.propertyId} aria-label={property.propertyName}>
+                  {property.feeds.length > 0 && (
+                    <h2 className="mb-2 flex items-center gap-2 break-words font-semibold">
+                      <PropertyThumb photoUrls={photosByProperty.get(property.propertyId)} className="hidden size-9 rounded-md sm:flex" />
+                      {property.propertyName}
+                    </h2>
+                  )}
+                  <ul role="list" className="divide-y divide-border border-y bg-card">
+                    {rows.map(row => (
+                      <CalendarRowItem key={row.key} row={row} grouped photoUrls={photosByProperty.get(row.propertyId)}
+                        staleAfterMinutes={data.staleAfterMinutes} now={now} canWrite={canWrite}
+                        requested={row.kind === 'feed' && syncRequested && syncVariables?.feedId === row.feed.feedId}
+                        onSync={handleSync} />
+                    ))}
+                    {(property.feeds.length > 0 || property.exportUrl) && (
+                      <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3" data-testid="channels-export">
+                        <div className="text-sm">
+                          <strong>{t('channels.outbound')}</strong>
+                          <p className="text-muted-foreground">{t('channels.exportHint')}</p>
+                        </div>
+                        {canWrite && (
+                          <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={() => void handleCopyLink(property)}
+                            aria-label={t('dashboard.row.actionFor', { action: t('channels.copyLink'), name: property.propertyName })} data-testid="channels-copy">
+                            <Copy aria-hidden="true" className="mr-2 size-4" />
+                            {t('channels.copyLink')}
+                          </Button>
+                        )}
+                      </li>
+                    )}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
           </>
         )}
       </div>

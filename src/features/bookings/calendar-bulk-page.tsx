@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
@@ -13,6 +13,7 @@ import { ChangesStep, PeriodStep, PropertiesStep, SummaryStep } from './componen
 import {
   BULK_CHANGE_STEP,
   changedDaysOf,
+  completePreview,
   changesStepSchema,
   emptyBulkChange,
   firstInvalidStep,
@@ -27,7 +28,10 @@ const CALENDAR_PATH = '/app/short-rent/bookings/calendar';
 const BULK_DRAFT_ID = 'calendar-bulk';
 const BULK_DRAFT_VERSION = 1;
 
-const previewReady = (preview: { isSuccess: boolean }, values: BulkChangeValues): boolean => firstInvalidStep(values) === null && preview.isSuccess;
+function previewReady(preview: ReturnType<typeof usePreviewCalendarChange>, values: BulkChangeValues) {
+  return firstInvalidStep(values) === null && preview.isSuccess && completePreview(preview.data, values.propertyIds)
+    && changedDaysOf(preview.data) > 0 && JSON.stringify(preview.variables) === JSON.stringify(toChangeRequest(values));
+}
 
 type BulkChangeResult = CalendarChange;
 
@@ -36,6 +40,7 @@ function BulkChangeWizard() {
   const navigate = useNavigate();
   const apply = useApplyCalendarChange();
   const preview = usePreviewCalendarChange();
+  const submitting = useRef(false);
   const [defaults] = useState(() => emptyBulkChange());
 
   const stepsFor = (values: BulkChangeValues): WizardStep<BulkChangeValues>[] => [
@@ -79,9 +84,18 @@ function BulkChangeWizard() {
       steps={stepsFor(defaults)}
       stepsFor={stepsFor}
       defaultValues={defaults}
-      finishLabel={t('booking.calendar.bulk.apply')}
+      finishLabel={preview.isSuccess && completePreview(preview.data, preview.variables.propertyIds)
+        ? t('priceReview.confirm', { count: changedDaysOf(preview.data) }) : t('booking.calendar.bulk.apply')}
       finishFailedMessage={t('booking.calendar.bulk.applyFailed')}
-      onFinish={(values) => apply.mutateAsync(toChangeRequest(values))}
+      onFinish={async (values) => {
+        if (submitting.current || !previewReady(preview, values)) throw new Error(t('priceReview.incomplete'));
+        submitting.current = true;
+        try {
+          return await apply.mutateAsync(toChangeRequest(values));
+        } finally {
+          submitting.current = false;
+        }
+      }}
       draft={{ version: BULK_DRAFT_VERSION, accept: (saved) => Array.isArray((saved.values as Partial<BulkChangeValues>).propertyIds) }}
       renderDone={({ result, values }) =>
         result ? <BulkChangeDone change={result} values={values} changedDays={preview.data ? changedDaysOf(preview.data) : undefined} /> : <ReloadedDone />

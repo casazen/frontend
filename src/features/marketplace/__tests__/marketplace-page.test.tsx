@@ -192,7 +192,7 @@ describe('MarketplacePage · Scopri', () => {
     expect(await screen.findByTestId('marketplace-category-cleaning')).toBeInTheDocument();
     await screen.findByTestId('marketplace-partners-section');
     const groups = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
-    expect(groups).toEqual(['Canali di vendita', 'Strumenti collegati', 'Funzioni del channel manager', 'Servizi per la casa', 'Partner']);
+    expect(groups).toEqual(['Canali di vendita', 'Funzioni del channel manager', 'Partner', 'Strumenti collegati', 'Servizi per la casa']);
     expect(screen.getByTestId('marketplace-group-salesChannels')).toHaveTextContent('I portali dove vendi i tuoi alloggi');
     expect(screen.getByTestId('marketplace-partners-section')).toHaveTextContent('non fornitori CasaZen');
     expect(hooks.catalog).toHaveBeenCalledWith(undefined);
@@ -234,12 +234,11 @@ describe('MarketplacePage · Scopri', () => {
     expect(within(screen.getByTestId('marketplace-group-salesChannels')).getByTestId('marketplace-entry-Channel-PORTAL1')).toBe(portal);
   });
 
-  it('MarketplacePage_Scopri_UnknownCost_SaysItIsNotSpecifiedAndShowsNoPrice', async () => {
+  it('MarketplacePage_Scopri_UnknownCost_LeavesTheCostToTheDetails', async () => {
     renderAt(<MarketplacePage />);
 
-    const cost = await screen.findByTestId('marketplace-entry-Channel-PORTAL2-cost');
-    expect(cost).toHaveTextContent('Costo non specificato');
-    expect(cost.textContent).not.toMatch(/\d/);
+    await screen.findByTestId('marketplace-entry-Channel-PORTAL2-details');
+    expect(screen.queryByTestId('marketplace-entry-Channel-PORTAL2-cost')).not.toBeInTheDocument();
   });
 
   it('MarketplacePage_Scopri_NoLogo_ShowsTheInitialsOfTheName', async () => {
@@ -308,6 +307,8 @@ describe('MarketplacePage · Scopri', () => {
     expect(screen.getByTestId('marketplace-entry-LicensedFunction-chat-status')).toHaveTextContent('In attesa');
     expect(screen.getByTestId('marketplace-entry-LicensedFunction-chat-action')).toHaveTextContent('Gestisci');
 
+    expect(screen.getByTestId('marketplace-entry-LicensedFunction-rms-action')).toHaveAccessibleName(/^Prepara richiesta per /);
+    expect(screen.getByTestId('marketplace-entry-Partner-test-cleaners-action')).toHaveAccessibleName('Apri sito di TEST Cleaners');
     expect(target('marketplace-entry-LicensedFunction-rms-action').path).toBe('/app/short-rent/marketplace/request/rms');
     expect(target('marketplace-entry-Partner-test-cleaners-action').path).toBe('/app/short-rent/marketplace/partners/test-cleaners/activate');
   });
@@ -375,7 +376,7 @@ describe('MarketplacePage · Scopri', () => {
 
     const note = await screen.findByTestId('marketplace-no-network');
     expect(note).toHaveTextContent("Ancora nessun fornitore");
-    expect(note).toHaveTextContent('Qui sotto trovi i partner esterni.');
+    expect(note).toHaveTextContent('Puoi consultare la sezione Partner per i servizi esterni.');
     expect(screen.getByTestId('marketplace-partners-section')).toBeInTheDocument();
   });
 
@@ -401,13 +402,15 @@ describe('MarketplacePage · Scopri', () => {
     const calendars = await within(await screen.findByTestId('marketplace-group-salesChannels')).findByTestId('marketplace-integration-calendars');
     await waitFor(() => expect(within(calendars).getByTestId('marketplace-integration-calendars-status')).toHaveTextContent('Attivo'));
     expect(calendars).toHaveTextContent('2 calendari collegati');
+    expect(calendars.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
+    expect(calendars.querySelector('[data-brand-logo="Booking.com"] img')).toHaveAttribute('src', '/integrations/ota/booking-com.svg');
     expect(within(calendars).getByTestId('marketplace-integration-calendars-action')).toHaveTextContent('Gestisci');
     expect(target('marketplace-integration-calendars-action').path).toBe('/app/short-rent/channels');
     const payments = within(screen.getByTestId('marketplace-group-connectedTools')).getByTestId('marketplace-integration-payments');
     await waitFor(() => expect(within(payments).getByTestId('marketplace-integration-payments-status')).toHaveTextContent('Attivo'));
     expect(target('marketplace-integration-payments-action').path).toBe('/app/short-rent/settings/payments');
     expect(within(calendars).queryByRole('button', { name: /Dettagli/ })).not.toBeInTheDocument();
-    expect(within(calendars).getByTestId('marketplace-integration-calendars-cost')).toHaveTextContent('Costo non specificato');
+    expect(within(calendars).queryByTestId('marketplace-integration-calendars-cost')).not.toBeInTheDocument();
   });
 
   it('MarketplacePage_Scopri_OwnIntegrationNotConnected_OffersToSetItUp', async () => {

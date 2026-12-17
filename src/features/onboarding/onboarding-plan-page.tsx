@@ -221,8 +221,8 @@ export function OnboardingPlanPage() {
     </div>
   );
   const currentPanel = planReady && (
-    <section key="next" ref={nextPanel} className={cn(panel, mainTask, 'space-y-4 p-4 shadow-sm sm:p-6')} data-testid="onboarding-plan-current">
-      <h2 tabIndex={-1} className="text-sm font-semibold text-primary-text">{t('onboardingPlan.workspace.upNext')}</h2>
+    <section key="next" ref={nextPanel} className={cn(panel, mainTask, 'space-y-4 border-l-4 border-l-(--ink-700) p-4 sm:p-5')} data-testid="onboarding-plan-current">
+      <h2 tabIndex={-1} className="text-sm font-semibold text-muted-foreground">{t('onboardingPlan.workspace.upNext')}</h2>
       {featured ? <ol role="list">{partRow(featured, true)}</ol> :
         <p className="text-lg font-semibold">{t(available.length > 0 && complete === available.length ? 'onboardingPlan.workspace.finished' : 'onboardingPlan.workspace.waiting')}</p>}
     </section>
@@ -253,13 +253,13 @@ export function OnboardingPlanPage() {
         <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(16rem,1fr)] lg:gap-x-6">
           {senderPrimary ? senderPanel : currentPanel}
 
-          {planReady && available.length > 0 && <div className={cn(panel, 'order-2 space-y-2 p-3 sm:p-4 lg:col-start-2 lg:row-start-1')}>
+          {planReady && available.length > 0 && <div className="order-2 space-y-3 border-y py-4 lg:col-start-2 lg:row-start-1">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-sm font-semibold">{t('onboardingPlan.workspace.progress')}</h2>
               <span className="text-sm tabular-nums text-foreground/70">{t('onboardingPlan.workspace.progressCount', { done: complete, total: available.length })}</span>
             </div>
             <progress value={complete} max={available.length} aria-label={t('onboardingPlan.availableProgress', { done: complete, total: available.length })}
-              className="block h-2 w-full overflow-hidden rounded-full bg-muted accent-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary" data-testid="onboarding-plan-progress" />
+              className="block h-1.5 w-full overflow-hidden bg-muted accent-(--ink-700) [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-(--ink-700)" data-testid="onboarding-plan-progress" />
           </div>}
 
           {planReady && needs.length > 0 && <div className="order-3 lg:col-start-2 lg:row-start-2"><OnboardingNeedsPanel needs={needs} /></div>}

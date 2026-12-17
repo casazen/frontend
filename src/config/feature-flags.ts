@@ -24,6 +24,7 @@ export type FeatureFlagKey =
   | 'marketingEmailTemplates'
   | 'marketingSocialHub'
   | 'guestPortal'
+  | 'bookingFlowAgreedTimes'
   | 'guestPortalAutoReplies'
   | 'guestPortalSupplierServices'
   | 'complianceTrafficLight'
@@ -206,6 +207,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   marketingSocialHub: false,
   guestPortal: false,
+  bookingFlowAgreedTimes: false,
   guestPortalAutoReplies: false,
   guestPortalSupplierServices: false,
   /**

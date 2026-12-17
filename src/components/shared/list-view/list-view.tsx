@@ -420,7 +420,7 @@ export function ListView<Row>({
       aria-label={list.title}
       aria-busy={isRefreshing || isLoading || undefined}
       data-testid={testId}
-      className={cn('min-w-0 overflow-clip rounded-2xl border bg-card text-card-foreground shadow-sm', className)}
+      className={cn('min-w-0 overflow-clip rounded-lg border bg-card text-card-foreground', className)}
     >
       {nothingAtAll ? null : (
         <ListToolbar

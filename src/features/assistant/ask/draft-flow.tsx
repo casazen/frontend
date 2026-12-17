@@ -53,7 +53,7 @@ export function DraftFlow({
   const run = useRef(0);
   const started = useRef(false);
   const box = useRef<HTMLElement>(null);
-  const properties = useProperties({ mode: 'short' }, { enabled: step.kind !== 'offer' && step.kind !== 'declined' });
+  const properties = useProperties({ mode: 'short' }, { enabled: (!!propertyId || step.kind !== 'offer') && step.kind !== 'declined' });
   const subject = t(topic.subjectKey);
   const nameOf = (id: string) => properties.data?.find((property) => property.id === id)?.name ?? '';
   const propertyName = (id: string) => nameOf(id) || t('ask.draft.thisProperty');
@@ -120,6 +120,7 @@ export function DraftFlow({
       {step.kind === 'offer' && (
         <>
           <p className="font-medium">{t(offerKey)}</p>
+          {propertyId && nameOf(propertyId) && <p>{nameOf(propertyId)}</p>}
           <div className="flex flex-wrap gap-2">
             <Button type="button" className="min-h-11" onClick={() => (propertyId ? draftFor(propertyId) : setStep({ kind: 'target' }))}>
               <Sparkles className="size-4" aria-hidden="true" />
@@ -128,6 +129,9 @@ export function DraftFlow({
             <Button type="button" variant="outline" className="min-h-11" onClick={() => setStep({ kind: 'declined' })}>
               {t('ask.draft.no')}
             </Button>
+            {propertyId && <Button type="button" variant="link" className="min-h-11" onClick={() => setStep({ kind: 'target' })}>
+              {t('ask.draft.changeProperty')}
+            </Button>}
           </div>
         </>
       )}

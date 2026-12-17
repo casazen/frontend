@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarOff, Loader2 } from 'lucide-react';
@@ -14,6 +14,7 @@ import { TIMELINE_KINDS } from '../lib/calendar-kinds';
 import type { DayLayer } from '../lib/day-layer';
 import type { DaySelection } from '../lib/day-selection';
 import { buildTimelineRows, drawerKindOf, timelineDays, timelineQuery } from '../lib/host-timeline';
+import { CalendarActivityContext } from '../lib/calendar-activity-context';
 import { CalendarLegend } from './calendar-legend';
 import { DayLayerNotice } from './day-layer-notice';
 import { HostTimeline } from './host-timeline';
@@ -61,7 +62,12 @@ export function TimelineSection({
   const { data, isError, error, refetch, isPlaceholderData } = useHostCalendar(timelineQuery(start, zoom, propertyId));
   const today = data?.today ?? todayInRome();
   const days = useMemo(() => timelineDays(start, zoom), [start, zoom]);
-  const rows = useMemo(() => (data ? buildTimelineRows(data, start, zoom, today) : []), [data, start, zoom, today]);
+  const agenda = useContext(CalendarActivityContext);
+  const rows = useMemo(() => {
+    if (!data) return [];
+    const items = data.items.filter(item => item.type !== 'Service' || !agenda?.ids.has(item.id));
+    return buildTimelineRows({ ...data, items }, start, zoom, today);
+  }, [data, start, zoom, today, agenda]);
 
   const handleOpen = useCallback(
     (item: HostCalendarItem, opener: HTMLElement) => {
@@ -114,7 +120,6 @@ export function TimelineSection({
 
   return (
     <div className="flex flex-col gap-3" data-testid="calendar-timeline">
-      <CalendarLegend kinds={TIMELINE_KINDS} />
       {data.propertiesTotal > data.properties.length ? (
         <p className="text-sm text-foreground/70" data-testid="timeline-cut">
           {t('booking.calendar.timeline.shown', { shown: data.properties.length, total: data.propertiesTotal })}
@@ -136,7 +141,7 @@ export function TimelineSection({
           onClearSelection={onClearSelection}
         />
       </div>
-      {data.items.length === 0 ? (
+      {data.items.length === 0 && !agenda?.day ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm" data-testid="timeline-empty">
           <p className="min-w-0 text-foreground/80">{t('booking.calendar.timeline.nothing')}</p>
           <Button asChild variant="outline" className="h-auto min-h-11 whitespace-normal py-2">
@@ -144,6 +149,7 @@ export function TimelineSection({
           </Button>
         </div>
       ) : null}
+      <CalendarLegend kinds={TIMELINE_KINDS} />
     </div>
   );
 }

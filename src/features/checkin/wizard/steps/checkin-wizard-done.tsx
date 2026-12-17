@@ -5,12 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { WizardDone, type WizardDoneProps } from '@/components/shared/wizard/wizard-done';
-import { CheckInDialog } from '@/features/bookings/components/check-in-dialog';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
 import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatTaxMoney } from '../../lib/tourist-tax-model';
-import { useBooking } from '@/queries/use-bookings';
 import { useConfirmCheckIn } from '@/queries/use-checkin-wizard';
 import type { CheckInConfirmation } from '@/types/checkin-wizard.types';
 import { failedGuestPositions, octorateResultKind, taxCurrencyOf } from '../lib/checkin-wizard-model';
@@ -40,15 +38,13 @@ interface CheckInWizardDoneProps {
  * "What happens now" (NF-05): one line per element with its state, from what the server answered to the confirmation and nothing assumed.
  * The guests in Octorate (sent, not sent because the sender is not the channel manager, not connected, or failed with the reason and "Retry
  * now", which confirms again), the tourist tax (saved or why not), the police communication of the sender of the property with what happens
- * next, a warning when data already sent to the police changed, and one next step: "Register arrival" when the stay can be registered. This
+ * next, a warning when data already sent to the police changed. This
  * is the end of the flow: it may link out.
  */
 export function CheckInWizardDone({ bookingId, guestName, returnPath, result }: CheckInWizardDoneProps) {
   const { t, i18n } = useTranslation();
   const confirm = useConfirmCheckIn(bookingId);
-  const booking = useBooking(bookingId);
   const [current, setCurrent] = useState(result);
-  const [arrivalOpen, setArrivalOpen] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
 
   const { octorate, tax, alloggiati, state } = current;
@@ -145,15 +141,6 @@ export function CheckInWizardDone({ bookingId, guestName, returnPath, result }: 
           </Alert>
         )}
 
-        {state.capabilities.canRegisterArrival && (
-          <div className="rounded-lg border p-4" data-testid="checkin-wizard-done-next">
-            <p className="mb-3 text-sm font-medium">{t('checkin.wizard.done.nextStep')}</p>
-            <Button type="button" onClick={() => setArrivalOpen(true)} disabled={!booking.data} data-testid="checkin-wizard-register-arrival">
-              {t('checkin.wizard.done.registerArrival')}
-            </Button>
-            <CheckInDialog booking={booking.data ?? null} open={arrivalOpen} onOpenChange={setArrivalOpen} />
-          </div>
-        )}
       </div>
     </WizardDone>
   );

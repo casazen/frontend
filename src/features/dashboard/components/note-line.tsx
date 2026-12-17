@@ -5,7 +5,7 @@ import type { NoteTone, RowNote } from '../lib/home-model';
 const NOTE_ICONS: Record<NoteTone, LucideIcon> = { neutral: Clock, info: Info, success: CheckCircle2, warning: AlertTriangle, danger: AlertCircle };
 const NOTE_TEXT: Record<NoteTone, string> = {
   neutral: 'text-foreground/70',
-  info: 'text-info-foreground',
+  info: 'text-muted-foreground',
   success: 'text-success-foreground',
   warning: 'text-warning-foreground',
   danger: 'text-danger-foreground',

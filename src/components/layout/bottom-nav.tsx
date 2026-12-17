@@ -26,17 +26,8 @@ function ActiveLine() {
   return <span aria-hidden="true" className="absolute inset-x-1/4 top-0 h-[3px] rounded-b-full bg-primary" />;
 }
 
-function BarIcon({ active, children }: { active: boolean; children: React.ReactNode }) {
-  return (
-    <span
-      className={cn(
-        'relative flex h-[1.875rem] w-[3.25rem] items-center justify-center rounded-full transition-colors motion-reduce:transition-none',
-        active && 'bg-primary/10',
-      )}
-    >
-      {children}
-    </span>
-  );
+function BarIcon({ children }: { children: React.ReactNode }) {
+  return <span className="relative grid h-8 w-12 place-items-center">{children}</span>;
 }
 
 /**
@@ -87,7 +78,7 @@ export function BottomNav({ contextKey }: BottomNavProps) {
             >
               {isActive ? <ActiveLine /> : null}
               <span className="max-w-full truncate">{shortName ?? getNavLabel(entry, t)}</span>
-              <BarIcon active={isActive}>
+              <BarIcon>
                 <NavIcon name={entry.icon} className="h-6 w-6 shrink-0" />
                 <NavCountPill
                   entry={entry}
@@ -110,7 +101,7 @@ export function BottomNav({ contextKey }: BottomNavProps) {
           >
             {moreIsActive ? <ActiveLine /> : null}
             <span>{t('nav.more')}</span>
-            <BarIcon active={moreIsActive}>
+            <BarIcon>
               <Ellipsis className="h-6 w-6 shrink-0" aria-hidden="true" />
               {compliance ? (
                 <NavCountPill entry={compliance} count={counts.compliance ?? 0} className={BAR_COUNT_CLASS} />

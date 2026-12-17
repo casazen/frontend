@@ -131,6 +131,8 @@ describe('the guide of the header', () => {
     expect(within(topics).getByRole('link', { name: /Come fare/ })).toHaveAttribute('href', '/guida/come-fare.html');
     expect(within(topics).getByRole('link', { name: /Domande frequenti/ })).toHaveAttribute('href', '/guida/domande-frequenti.html');
     expect(within(topics).getByRole('link', { name: /Glossario/ })).toHaveAttribute('href', '/guida/glossario.html');
+    fireEvent.click(within(topics).getByText('Percorsi di avvio'));
+    expect(within(topics).getByRole('link', { name: /Fornitore/ })).toHaveAttribute('href', '/guida/inizia-qui.html#iniziare-come-fornitore');
     const fullManual = within(panel).getByTestId('guide-full-manual');
     expect(fullManual).toHaveAttribute('href', '/guida/');
     expect(fullManual).toHaveAttribute('target', '_blank');
@@ -270,6 +272,7 @@ describe('the welcome of the first access («Inizia con CasaZen» as the first w
     renderWith(<FirstRunWizard />);
 
     const welcome = await screen.findByTestId('first-run-welcome');
+    expect(within(welcome).getByRole('progressbar')).toHaveAccessibleName('Passaggi completati');
     expect(welcome).toHaveTextContent('Ciao Luca, iniziamo insieme');
     fireEvent.click(screen.getByTestId('first-run-next'));
 
@@ -282,10 +285,17 @@ describe('the welcome of the first access («Inizia con CasaZen» as the first w
     expect(window.localStorage.getItem('casazen:welcome-seen:u-1')).toBe('1');
   });
 
+  it('opens the next permitted part directly from welcome', async () => {
+    renderWith(<FirstRunWizard />);
+    await screen.findByTestId('first-run-welcome');
+    fireEvent.click(screen.getByTestId('first-run-start'));
+    expect(screen.getByTestId('where').textContent).toMatch(/^\/app\/short-rent\/onboarding\/parts\//);
+  });
+
   it('opens the organization setup plan from the welcome while the parts remain available in the preview', async () => {
     renderWith(<FirstRunWizard />);
     await screen.findByTestId('first-run-welcome');
-    const start = screen.getByTestId('first-run-start');
+    const start = screen.getByTestId('first-run-plan');
     expect(start).toHaveAccessibleName(i18n.t('onboardingPlan.title'));
     fireEvent.click(start);
     expect(screen.getByTestId('where').textContent).toBe('/app/short-rent/onboarding');
@@ -326,7 +336,7 @@ describe('the welcome of the first access («Inizia con CasaZen» as the first w
   it('Later_ClosesItForGoodAndAddsNoOtherLayer', async () => {
     renderWith(<FirstRunWizard />);
 
-    expect(await screen.findByTestId('first-run-welcome')).toHaveTextContent('La Guida in alto a destra');
+    expect(await screen.findByTestId('first-run-welcome')).toBeVisible();
     fireEvent.click(screen.getByTestId('first-run-later'));
 
     await waitFor(() => expect(screen.queryByTestId('first-run-wizard')).not.toBeInTheDocument());

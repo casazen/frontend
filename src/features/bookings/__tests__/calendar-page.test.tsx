@@ -8,6 +8,7 @@ import { useProperties } from '@/queries/use-properties';
 import { LATE_EVENING_UTC, NOON_UTC, freezeClock, withBrowserTimeZone } from '@/test/clock';
 import { CalendarPage } from '../calendar-page';
 
+vi.mock('../use-calendar-activities', () => ({ useCalendarActivities: () => ({ activities: [], isLoading: false, isError: false, refetch: vi.fn() }) }));
 vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: ReactNode }) => createElement('div', null, children),
 }));

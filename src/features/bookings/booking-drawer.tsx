@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -13,29 +12,22 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { formatStayDate } from '@/lib/stay-dates';
 import { useBooking } from '@/queries/use-bookings';
-import { useRefreshDashboard } from '@/queries/use-dashboard';
 import { useProperties } from '@/queries/use-properties';
 import type { Booking } from '@/types';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { ChannelName } from './components/booking-facts';
 import { ChannelOriginBadge } from './components/booking-origin-badge';
-import { CheckInDialog } from './components/check-in-dialog';
 import { bookingHasMessages } from './lib/booking-messages';
 import { bookingNights, stayDateOf } from './lib/booking-price';
 import { bookingSourceName, CHANNEL_ICONS, channelOf } from './lib/ota-stay';
-import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
 import { BOOKING_STATUS_VARIANTS } from './schemas/booking.schema';
 
 const LINK = 'inline-flex min-h-11 min-w-0 items-center gap-2 break-all text-sm hover:underline';
 
-function nextStep(booking: Booking, canWrite: boolean, t: TFunction): { text: string; label: string; to?: string; arrival?: true } | null {
+function nextStep(booking: Booking, canWrite: boolean, t: TFunction): { text: string; label: string; to: string } | null {
   if (!canWrite) return null;
   if (booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval') {
     return { text: t('detailDrawer.booking.respond'), label: t('detailDrawer.booking.respondCta'), to: `/app/short-rent/bookings/${booking.id}` };
-  }
-  if (canRegisterArrival(booking)) return { text: t('detailDrawer.booking.arrival'), label: t('booking.arrival.action'), arrival: true };
-  if (canOpenCheckOut(booking)) {
-    return { text: t('detailDrawer.booking.departure'), label: t('booking.card.checkOutAction'), to: `/app/short-rent/bookings/${booking.id}/checkout` };
   }
   return null;
 }
@@ -45,8 +37,6 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
   const { hasPermission } = useWorkspace();
   const { data: booking, isLoading, isError, error, refetch } = useBooking(id);
   const { data: properties } = useProperties({ mode: 'short' });
-  const refresh = useRefreshDashboard();
-  const [arrivalOpen, setArrivalOpen] = useState(false);
   const [params] = useSearchParams();
 
   if (isLoading) return <SkeletonLine lines={5} />;
@@ -83,15 +73,9 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
         <div className="space-y-2 rounded-lg bg-primary-soft p-4 ring-1 ring-inset ring-primary/20" data-testid="booking-drawer-next">
           <p className="text-xs font-semibold uppercase tracking-wide text-primary-text">{t('detailDrawer.booking.now')}</p>
           <p className="text-sm">{step.text}</p>
-          {step.arrival ? (
-            <Button type="button" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => setArrivalOpen(true)}>
-              {step.label}
-            </Button>
-          ) : (
-            <Button asChild className="h-auto min-h-11 whitespace-normal py-2">
-              <Link to={step.to ?? '#'}>{step.label}</Link>
-            </Button>
-          )}
+          <Button asChild className="h-auto min-h-11 whitespace-normal py-2">
+            <Link to={step.to}>{step.label}</Link>
+          </Button>
         </div>
       ) : null}
 
@@ -139,15 +123,6 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
       {showMessages && params.get('focus') === 'messages' && (
         <Button asChild variant="outline"><Link to={`/app/short-rent/bookings/${booking.id}?tab=messages`}>{t('booking.messages.title')}</Link></Button>
       )}
-
-      <CheckInDialog
-        booking={arrivalOpen ? booking : null}
-        open={arrivalOpen}
-        onOpenChange={(open) => {
-          setArrivalOpen(open);
-          if (!open) refresh();
-        }}
-      />
     </div>
   );
 }

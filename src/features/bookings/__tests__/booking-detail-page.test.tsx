@@ -1,3 +1,4 @@
+import { routinesApi } from '@/api/routines.api';
 import { buildDemoProfile } from '@/lib/demo-profile';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -21,7 +22,7 @@ import { fetchComplianceSummary } from '@/api/compliance.api';
 import { toast } from 'sonner';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, todayInRome } from '@/lib/stay-dates';
-import type { Booking } from '@/types';
+import type { Booking, Routine } from '@/types';
 import { BookingDetailPage } from '../booking-detail-page';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
@@ -163,6 +164,7 @@ afterEach(() => vi.restoreAllMocks());
 beforeEach(async () => {
   vi.clearAllMocks();
   denied.clear();
+  vi.mocked(bookingsApi.getTimeline).mockResolvedValue({ bookingId: BOOKING_ID, events: [] });
   vi.mocked(serviceRequestsApi.fetchServiceRequests).mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 50 });
   vi.mocked(fetchServiceCategories).mockResolvedValue(['cleaning', 'maintenance']);
   vi.mocked(alloggiatiApi.getStatus).mockResolvedValue({ dataComplete: true } as Awaited<ReturnType<typeof alloggiatiApi.getStatus>>);
@@ -175,7 +177,8 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}?from=calendar`);
     const reference = await screen.findByTestId('booking-stay-reference', undefined, WAIT);
     expect(reference).toHaveTextContent(i18n.t('booking.detailPage.referenceDetails'));
-    const review = screen.getByTestId('booking-review-checkin');
+    expect(screen.queryByTestId('booking-review-checkin')).toBeNull();
+    const review = screen.getByTestId('booking-tab-guest');
     expect(review.getAttribute('href')).toContain('from=calendar');
     fireEvent.click(review);
     expect(await screen.findByTestId('booking-open-checkin-wizard')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}/check-in?return=documents`);
@@ -425,14 +428,20 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     expect(screen.queryByTestId('open-checkout-wizard')).not.toBeInTheDocument();
   });
 
+  function renderManualMode() {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(['org-settings', 'booking-flow'], { arrivalMode: 'Manual', departureMode: 'Manual' });
+    return renderPage(undefined, client);
+  }
+
   it('BookingDetailPage_CheckedInStay_OffersTheCheckOutWizard', async () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(
       booking({ status: 'CheckedIn', checkInDate: stayDay(-1), checkOutDate: stayDay(3) }),
     );
 
-    renderPage();
+    renderManualMode();
 
-    fireEvent.click(await screen.findByTestId('booking-guidance-trigger', undefined, WAIT));
+    expect(screen.queryByTestId('open-register-arrival')).not.toBeInTheDocument();
     const link = await screen.findByTestId('open-checkout-wizard', undefined, WAIT);
     expect(link).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}/checkout`);
     expect(screen.queryByTestId('open-confirm-booking')).not.toBeInTheDocument();
@@ -478,23 +487,23 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
       booking({ status: 'Confirmed', checkInDate: '2025-03-01T00:00:00Z', checkOutDate: '2025-03-04T00:00:00Z' }),
     );
 
-    renderPage();
+    renderManualMode();
 
-    fireEvent.click(await screen.findByTestId('booking-guidance-trigger', undefined, WAIT));
+
     expect(await screen.findByTestId('open-checkout-wizard', undefined, WAIT)).toBeInTheDocument();
   });
 
-  it('explains automatic arrivals without asking the host to register them', async () => {
+  it.each(['Confirmed', 'CheckedIn'] as const)('does not prompt manual registration on %s stays in automatic mode', async status => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    client.setQueryData(['org-settings', 'booking-flow'], { arrivalMode: 'Automatic' });
+    client.setQueryData(['org-settings', 'booking-flow'], { arrivalMode: 'Automatic', departureMode: 'Automatic' });
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking({
-      status: 'Confirmed', checkInDate: stayDay(0), checkOutDate: stayDay(2),
+      status, checkInDate: stayDay(status === 'Confirmed' ? 0 : -2), checkOutDate: stayDay(status === 'Confirmed' ? 2 : 0),
     }));
-    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`, client);
-    const step = await screen.findByTestId('booking-next-step', undefined, WAIT);
-    expect(step).toHaveAttribute('data-next-step', 'arrivalAutomatic');
-    expect(within(step).queryByRole('button')).not.toBeInTheDocument();
-    expect(within(step).queryByRole('link')).not.toBeInTheDocument();
+    renderPage(undefined, client);
+    expect(await screen.findByTestId('booking-detail-status', undefined, WAIT)).toBeInTheDocument();
+    expect(screen.queryByTestId('booking-guidance-trigger')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('open-register-arrival')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('open-checkout-wizard')).not.toBeInTheDocument();
   });
 
   it('BookingDetailPage_ConfirmedStayRegisteredLate_RegistersTheArrivalAndWarnsAboutMissingGuestData', async () => {
@@ -505,9 +514,9 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     vi.mocked(alloggiatiApi.getStatus).mockResolvedValue({ dataComplete: false } as Awaited<ReturnType<typeof alloggiatiApi.getStatus>>);
     vi.mocked(bookingsApi.checkIn).mockResolvedValue({ ...booking({ status: 'CheckedIn', ...stay }), guestDataComplete: false });
 
-    renderPage();
+    renderManualMode();
 
-    fireEvent.click(await screen.findByTestId('booking-guidance-trigger', undefined, WAIT));
+
     fireEvent.click(await screen.findByTestId('open-register-arrival', undefined, WAIT));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByTestId('register-arrival-late')).toBeInTheDocument();
@@ -538,9 +547,9 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
       axiosError(409, { status: 409, code: 'booking_already_checked_in', detail: 'Già registrato.' }),
     );
 
-    renderPage();
+    renderManualMode();
 
-    fireEvent.click(await screen.findByTestId('booking-guidance-trigger', undefined, WAIT));
+
     fireEvent.click(await screen.findByTestId('open-register-arrival', undefined, WAIT));
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByTestId('guest-data-complete', undefined, WAIT)).toBeInTheDocument();
@@ -671,6 +680,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
 
     expect(await screen.findByTestId('booking-detail-status', undefined, WAIT)).toBeInTheDocument();
     expect(screen.getByRole('tablist', { name: i18n.t('booking.detailPage.tabsLabel') })).toBeInTheDocument();
+    expect(screen.queryByTestId('booking-recent')).toBeNull();
     expect(screen.getByTestId('booking-tab-details')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?from=calendar`);
     expect(screen.getByTestId('booking-tab-guest')).toHaveAttribute(
       'href',
@@ -679,16 +689,29 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     // The fourth tab of the old page is gone: its links (`?tab=alloggiati`) open Documenti.
     expect(screen.queryByTestId('booking-tab-alloggiati')).not.toBeInTheDocument();
 
-    const historyTab = screen.getByRole('tab', { name: i18n.t('booking.detailPage.tabs.history') });
-    expect(historyTab).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?from=calendar&tab=history`);
-    fireEvent.click(historyTab);
-    expect(await screen.findByRole('tabpanel', { name: i18n.t('booking.detailPage.tabs.history') })).toBeVisible();
+    expect(screen.queryByTestId('booking-tab-history')).toBeNull();
+    expect(screen.getByRole('heading', { name: i18n.t('booking.stayHistory') })).toBeVisible();
     expect(bookingsApi.getTimeline).toHaveBeenCalledWith(BOOKING_ID);
     const timeline = await screen.findByRole('list', { name: i18n.t('booking.timeline.label') }, WAIT);
     const event = within(timeline).getByRole('listitem');
     expect(event).toHaveTextContent(i18n.t('booking.timeline.kind.CheckoutWizardStarted'));
     expect(event).toHaveTextContent(i18n.t('booking.timeline.guidedCheckoutHelp'));
     expect(within(event).getByRole('time')).toHaveAttribute('datetime', startedAt);
+  });
+
+  it('opens old history links on the stay and preserves server order even for equal timestamps', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    const kinds = ['Created', 'Confirmed', 'CheckInLinkSent', 'GuestDocumentsReceived'] as const;
+    vi.mocked(bookingsApi.getTimeline).mockResolvedValue({
+      bookingId: BOOKING_ID,
+      events: kinds.map(kind => ({ kind, at: '2026-10-04T08:13:00Z', state: 'Done' as const, data: {} })),
+    });
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=history`);
+    const history = await screen.findByTestId('booking-timeline', undefined, WAIT);
+    expect(screen.getByTestId('booking-tab-details')).toHaveAttribute('aria-selected', 'true');
+    const rows = within(history).getAllByRole('listitem');
+    expect(rows).toHaveLength(kinds.length);
+    kinds.forEach((kind, index) => expect(rows[index]).toHaveTextContent(i18n.t(`booking.timeline.kind.${kind}`)));
   });
 
   it('BookingDetailPage_PaymentTab_PricePerNightIsLodgingOnlyWithoutTaxAndCleaning', async () => {
@@ -786,11 +809,175 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     renderPage();
 
     expect(await screen.findByTestId('service-request-sr-stay', undefined, WAIT)).toHaveTextContent('Pulizie Express Srl');
+    expect(screen.queryByTestId('automatic-cleaning')).toBeNull();
     expect(screen.getByTestId('service-request-waiting-sr-stay')).toHaveTextContent(i18n.t('serviceRequest.timeline.waiting.Richiesto'));
     expect(serviceRequestsApi.fetchServiceRequests).toHaveBeenCalledWith({ bookingId: BOOKING_ID, pageSize: 50 });
     for (const [params] of vi.mocked(serviceRequestsApi.fetchServiceRequests).mock.calls) {
       expect(params).not.toHaveProperty('propertyId');
     }
+  });
+
+  it('keeps an active routine separate from a manual request on the same property', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.spyOn(routinesApi, 'getAll').mockResolvedValue([{
+      id: 'clean', name: 'Clean', orgId: 'org-1', eventType: 'BookingConfirmed', eventConfig: '{}',
+      actionsJson: '[{"type":"CreateCleaningRequest"}]', conditionJson: '{}', active: true, testMode: false,
+    }]);
+    vi.mocked(serviceRequestsApi.fetchServiceRequests).mockResolvedValue({
+      items: [{
+        id: 'manual', orgId: 'org-1', propertyId: 'property-1', bookingId: BOOKING_ID,
+        supplierOrgId: 'sup-1', category: 'cleaning', urgency: 'Normal', status: 'Richiesto',
+        createdByCleaningRoutine: false, chargeToGuest: false,
+        createdAt: '2026-09-24T08:00:00Z', updatedAt: '2026-09-24T09:00:00Z',
+      }], total: 1, page: 1, pageSize: 50,
+    });
+    renderPage(undefined, undefined, { routines: true });
+    const routines = within(await screen.findByTestId('booking-routines', undefined, WAIT));
+    expect(routines.getByRole('heading')).toHaveTextContent(i18n.t('booking.activeRoutines'));
+    expect(routines.getByRole('listitem')).toHaveTextContent('Clean');
+    expect(routines.getByRole('link')).toHaveAttribute('href', '/app/short-rent/automations');
+    expect(routines.queryByTestId('service-request-manual')).toBeNull();
+    expect(screen.getByTestId('service-request-manual')).toBeVisible();
+    expect(screen.queryByTestId('automatic-cleaning')).toBeNull();
+  });
+
+  it('lists only active, non-test routines that match the booking conditions', async () => {
+    const base: Routine = {
+      id: 'all', name: 'Benvenuto', orgId: 'org-1', eventType: 'BookingConfirmed', eventConfig: '{}',
+      actionsJson: '[{"type":"MessageToGuest"}]', conditionJson: '{}', active: true, testMode: false,
+    };
+    const conditions = (operator: string, propertyId: string) => JSON.stringify({ version: '1.0', groups: [{ operator, rules: [
+      { fieldId: 'propertyId', operator: 'in', value: [propertyId] },
+      { fieldId: 'guestCount', operator: 'between', value: [2, 4] },
+      { fieldId: 'channel', operator: 'equals', value: 'Manual' },
+      { fieldId: 'stayDuration', operator: 'greaterThan', value: 3 },
+    ] }] });
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.spyOn(routinesApi, 'getAll').mockResolvedValue([
+      base,
+      { ...base, id: 'active', name: 'Bagagli', conditionJson: conditions('AND', 'property-1') },
+      { ...base, id: 'either', name: 'Saluto', conditionJson: conditions('OR', 'another-property') },
+      { ...base, id: 'wrong-property', name: 'Altra casa', conditionJson: conditions('AND', 'another-property') },
+      { ...base, id: 'broken', name: 'Non leggibile', conditionJson: '{' },
+      { ...base, id: 'test', name: 'Prova', testMode: true },
+      { ...base, id: 'off', name: 'Spenta', active: false },
+    ]);
+    renderPage(undefined, undefined, { routines: true });
+    const routines = within(await screen.findByTestId('booking-routines', undefined, WAIT));
+    expect(routines.getAllByRole('listitem').map(item => item.textContent)).toEqual(['Benvenuto', 'Bagagli', 'Saluto']);
+    expect(routines.queryByText(i18n.t('routines.actionTypes.messageToGuest'))).toBeNull();
+  });
+
+  it.each(['property.write', 'org.billing.admin'])('offers names without the configurator to a reader lacking %s', async permission => {
+    denied.add(permission);
+    vi.spyOn(routinesApi, 'getAll').mockResolvedValue([{
+      id: 'clean', name: 'Pulizia finale', orgId: 'org-1', eventType: 'BookingConfirmed', eventConfig: '{}',
+      actionsJson: '[{"type":"CreateCleaningRequest"}]', conditionJson: '{}', active: true, testMode: false,
+    }]);
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    renderPage(undefined, undefined, { routines: true });
+    const routines = within(await screen.findByTestId('booking-routines', undefined, WAIT));
+    expect(routines.getByRole('listitem')).toHaveTextContent('Pulizia finale');
+    expect(routines.queryByRole('link')).toBeNull();
+  });
+
+  it('does not load routines without property.read', async () => {
+    denied.add('property.read');
+    const fetchRoutines = vi.spyOn(routinesApi, 'getAll').mockResolvedValue([]);
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    renderPage(undefined, undefined, { routines: true });
+    await screen.findByTestId('booking-timeline', undefined, WAIT);
+    expect(fetchRoutines).not.toHaveBeenCalled();
+    expect(serviceRequestsApi.fetchServiceRequests).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('booking-routines')).toBeNull();
+  });
+
+  it('shows agreed times only when the flow is on', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ agreedCheckInTime: '12:20', agreedCheckOutTime: '13:35' }));
+    const off = renderPage(undefined, undefined, { bookingFlowAgreedTimes: false });
+    expect(await screen.findByTestId('booking-stay-overview', undefined, WAIT)).not.toHaveTextContent(/12:20|13:35/);
+    off.unmount();
+    renderPage(undefined, undefined, { bookingFlowAgreedTimes: true });
+    const stay = await screen.findByTestId('booking-stay-overview', undefined, WAIT);
+    expect(stay).toHaveTextContent('Orario concordato · 12:20');
+    expect(stay).toHaveTextContent('Orario concordato · 13:35');
+  });
+
+  it('keeps a single full history including each routine action, its author, the supplier and the property ready event', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ status: 'CheckedOut' }));
+    const at = '2027-10-05T10:00:00Z';
+    const job = { serviceRequestId: 'job1', serviceCategory: 'cleaning', supplierName: 'Pulizie Express' };
+    vi.mocked(bookingsApi.getTimeline).mockResolvedValue({
+      bookingId: BOOKING_ID,
+      events: [
+        { kind: 'RequestReceived', state: 'Done', at: null, data: { actor: 'Guest' } },
+        { kind: 'Confirmed', state: 'Done', at: null, data: { actor: 'Host' } },
+        { kind: 'GuestExtraRequested', state: 'Done', at: null, data: { actor: 'Guest', agreedTime: '12:30', agreedCalendar: 'LateCheckOut', extraStatus: 'Paid' } },
+        { kind: 'CheckedOut', state: 'Done', at, data: { actor: 'System' } },
+        { kind: 'RoutineExecution', state: 'Done', at, data: {
+          actor: 'Routine', routineName: 'Pulizia finale', routineOutcome: 'Success',
+          routineActions: [{ type: 'CreateCleaningRequest', outcome: 'done' }, { type: 'NotifyOwner', outcome: 'skipped' }],
+        } },
+        { kind: 'ServiceRequested', state: 'Done', at, data: { ...job, actor: 'Routine', routineName: 'Pulizia finale' } },
+        { kind: 'ServiceCompleted', state: 'Done', at, data: { ...job, actor: 'Supplier' } },
+        { kind: 'PropertyReady', state: 'Done', at, data: { actor: 'System' } },
+      ],
+    });
+    vi.mocked(serviceRequestsApi.fetchServiceRequests).mockResolvedValue({
+      items: [{
+        id: 'job1', orgId: 'org-1', propertyId: 'property-1', bookingId: BOOKING_ID,
+        supplierOrgId: 'sup-1', supplierName: job.supplierName, category: 'cleaning', urgency: 'Normal',
+        status: 'Completato', createdByCleaningRoutine: true, chargeToGuest: false, createdAt: at, updatedAt: at,
+      }], total: 1, page: 1, pageSize: 50,
+    });
+    renderPage();
+    const rows = within(await screen.findByTestId('booking-timeline', undefined, WAIT)).getAllByRole('listitem');
+    expect(rows).toHaveLength(8);
+    expect(rows[0]).toHaveTextContent('da Ospite');
+    expect(rows[1]).toHaveTextContent('da Host');
+    expect(rows[2]).toHaveTextContent('Check-out posticipato · Pagato · 12:30');
+    expect(rows[3]).toHaveTextContent('da CasaZen');
+    expect(rows[4]).toHaveTextContent('Routine AI «Pulizia finale»');
+    expect(rows[4]).toHaveTextContent('Crea la pulizia · Eseguita');
+    expect(rows[4]).toHaveTextContent('Notifica proprietario · Saltata');
+    expect(rows[5]).toHaveTextContent('Routine AI «Pulizia finale»');
+    expect(within(rows[5]).getByRole('link')).toHaveAttribute('href', '/app/short-rent/interventions/job1');
+    expect(rows[6]).toHaveTextContent('da Pulizie Express');
+    expect(rows[7]).toHaveTextContent('Immobile pronto per una nuova prenotazione');
+    expect(screen.queryByTestId('service-request-job1')).toBeNull();
+    expect(screen.queryByTestId('booking-request-cleaning')).toBeNull();
+  });
+
+  it('keeps events readable without inventing a ready state, a time, an actor or a restricted link', async () => {
+    denied.add('property.read');
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ status: 'CheckedOut' }));
+    vi.mocked(bookingsApi.getTimeline).mockResolvedValue({
+      bookingId: BOOKING_ID, events: [{ kind: 'ServiceCompleted', at: null, state: 'Done', data: { serviceRequestId: 'job' } }],
+    });
+    renderPage();
+    const event = within(await screen.findByTestId('booking-timeline', undefined, WAIT)).getByRole('listitem');
+    expect(event).toHaveTextContent(/^Intervento completato$/);
+    expect(within(event).queryByRole('link')).toBeNull();
+    expect(within(event).queryByRole('time')).toBeNull();
+  });
+
+  it('keeps the intervention accessible when the API omits the service timeline', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.mocked(serviceRequestsApi.fetchServiceRequests).mockResolvedValue({
+      items: [{
+        id: 'job1', orgId: 'org-1', propertyId: 'property-1', bookingId: BOOKING_ID,
+        supplierOrgId: 'sup-1', supplierName: 'Pulizie Express', category: 'cleaning', urgency: 'Normal',
+        status: 'PresoInCarico', createdByCleaningRoutine: true, chargeToGuest: false,
+        createdAt: '2026-09-24T08:00:00Z', updatedAt: '2026-09-24T09:00:00Z',
+      }],
+      total: 1, page: 1, pageSize: 50,
+    });
+    renderPage();
+    const link = await screen.findByTestId('service-request-open-job1', undefined, WAIT);
+    expect(link).toHaveTextContent('Richiesta inviata dalla routine AI');
+    expect(link).toHaveTextContent('Pulizie Express');
+    expect(link).toHaveAttribute('href', '/app/short-rent/interventions/job1');
+    expect(screen.queryByTestId('booking-request-cleaning')).toBeNull();
   });
 
   it('BookingDetailPage_ServiceRequestsFail_ShowsTheErrorNotAnEmptyList', async () => {

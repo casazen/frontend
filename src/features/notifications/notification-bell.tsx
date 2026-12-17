@@ -8,7 +8,8 @@ import { useAppShell } from '@/components/layout/app-shell-context';
 import { formatAbsolute, formatRelative } from '@/components/shared/timeline/timeline-time';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { isDemoMode } from '@/config/demo.config';
+import { isGuidedDemo } from '@/lib/guided-demo/session';
+import { getDemoProfileKey, isDemoMode } from '@/config/demo.config';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
@@ -75,11 +76,14 @@ function NotificationRow({ notification, onOpen }: RowProps) {
 export function NotificationBell() {
   const { isAuthenticated, kind, user, getAccessToken } = useAuth();
   const userId = user && 'sub' in user && typeof user.sub === 'string' ? user.sub : null;
+  if (isAuthenticated && kind === 'demo' && isGuidedDemo() && ['short-stay', 'dual'].includes(getDemoProfileKey())) {
+    return <LiveNotificationBell userId="guided-demo" getAccessToken={getAccessToken} readOnly />;
+  }
   if (!isAuthenticated || kind !== 'auth0' || isDemoMode || userId === null) return null;
   return <LiveNotificationBell userId={userId} getAccessToken={getAccessToken} />;
 }
 
-function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getAccessToken: () => Promise<string | undefined> }) {
+function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { readOnly?: boolean; userId: string; getAccessToken: () => Promise<string | undefined> }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const shell = useAppShell();
@@ -96,8 +100,8 @@ function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getA
     });
   };
 
-  const channel = useNotificationsRealtime({ enabled: true, userId, getAccessToken, onNewNotification: announceNew });
-  const count = useUnreadNotificationCount({ pollWhileDisconnected: channel !== 'connected' });
+  const channel = useNotificationsRealtime({ enabled: !readOnly, userId, getAccessToken, onNewNotification: announceNew });
+  const count = useUnreadNotificationCount({ pollWhileDisconnected: !readOnly && channel !== 'connected' });
   const unread = count.data ?? 0;
   const list = useNotificationList(open);
   const markRead = useMarkNotificationRead();
@@ -127,7 +131,7 @@ function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getA
   }, [items, i18n.language]);
 
   const openNotification = (notification: InAppNotification) => {
-    if (notification.readAt === null) markRead.mutate(notification.id);
+    if (!readOnly && notification.readAt === null) markRead.mutate(notification.id);
     setOpen(false);
     const route = notificationRoute(notification, shell?.contextKey ?? null, hasPermission);
     if (route) void navigate(route);
@@ -160,7 +164,7 @@ function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getA
         <PopoverContent align="end" aria-label={t('notifications.title')} className="flex max-h-[min(36rem,calc(100dvh-6rem))] w-[28rem] flex-col overflow-hidden rounded-2xl p-0" data-testid="notification-panel">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
             <h2 className="text-xl font-semibold tracking-tight">{t('notifications.title')}</h2>
-            <Button
+            {!readOnly && <Button
               type="button"
               variant="ghost"
               size="sm"
@@ -170,7 +174,7 @@ function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getA
             >
               <CheckCheck aria-hidden="true" className="mr-1.5 size-4" />
               {t('notifications.markAllRead')}
-            </Button>
+            </Button>}
           </div>
           {markAll.isError ? (
             <p role="alert" className="border-b px-4 py-2 text-sm text-destructive">

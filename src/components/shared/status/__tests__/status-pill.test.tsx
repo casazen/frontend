@@ -40,7 +40,7 @@ describe('StatusPill', () => {
 
     const pill = screen.getByTestId('state');
     expect(pill.tagName).toBe('SPAN');
-    expect(pill).toHaveClass('self-start', 'rounded-full');
+    expect(pill).toHaveClass('self-start', 'rounded-sm');
   });
 
   it('StatusPill_LongWords_WrapInsteadOfPushingTheLayout', () => {

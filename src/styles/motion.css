@@ -17,7 +17,7 @@
   --dur-enter: 320ms;
   --dur-exit: 190ms;
   /* The shadow of a card that can be opened, under the pointer: the raised panel of the redesign, a little higher. */
-  --cz-shadow-hover: 0 2px 4px rgb(23 44 46 / 6%), 0 14px 32px rgb(23 44 46 / 12%);
+  --cz-shadow-hover: 0 2px 0 rgb(23 44 46 / 7%), 0 8px 18px rgb(23 44 46 / 10%);
 }
 
 @keyframes cz-rise {
@@ -34,7 +34,7 @@
 @keyframes cz-dialog-in {
   from {
     opacity: 0;
-    transform: translateY(28px) scale(0.985);
+    transform: perspective(1100px) translate3d(0, 18px, -24px) rotateX(-6deg);
   }
   to {
     opacity: 1;
@@ -49,7 +49,7 @@
   }
   to {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    transform: perspective(1100px) translate3d(0, 10px, -16px) rotateX(3deg);
   }
 }
 
@@ -219,4 +219,46 @@
   block-size: 10px;
   border-radius: 2px;
   opacity: 0;
+}
+
+/* Give depth to interactive targets only. Keep labels and tabular data still. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion] :is(.cz-empty-icon, .workspace-page-heading .cz-icon-tile > svg) {
+    animation: cz-unfold 400ms var(--ease-spring);
+  }
+  .workspace-mobile-nav [aria-current='page'] svg {
+    animation: cz-unfold 300ms var(--ease-spring);
+  }
+}
+@keyframes cz-unfold {
+  from { transform: perspective(150px) rotateY(-58deg) translateY(3px) scale(.85); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  [data-context] :is(.workspace-rail a, .cz-primary-action, [role='tab'], .cz-lift .cz-icon-tile) > svg:not(.animate-spin) {
+    transition: transform 220ms var(--ease-spring);
+  }
+  [data-context] :is(.workspace-rail a, .cz-primary-action, [role='tab'], .cz-lift):is(:hover, :focus-visible):not(:disabled, [aria-disabled='true']) > svg:not(.animate-spin),
+  [data-context] .cz-lift:is(:hover, :focus-visible) .cz-icon-tile > svg {
+    transform: perspective(120px) rotateY(-22deg) rotateZ(-5deg) scale(1.12);
+  }
+  .cz-choice-icon > svg {
+    transition: transform 240ms var(--ease-spring);
+  }
+  .cz-choice:is(:hover, :focus-within):not(:has(:disabled)) .cz-choice-icon > svg {
+    transform: perspective(130px) rotateY(-24deg) translateZ(12px);
+  }
+  [data-context] .cz-stat-link > span > svg {
+    transition: transform 220ms var(--ease-spring);
+  }
+  [data-context] .cz-stat-link:is(:hover, :focus-visible) > span > svg:last-child {
+    transform: translateX(3px);
+  }
+  [data-context] .cz-primary-action:hover:not(:disabled, [aria-disabled='true'], :active) {
+    translate: 0 -1px;
+  }
+  [data-context] .cz-lift:hover:not(:active, :disabled, [aria-disabled='true']) {
+    transform: perspective(1000px) translateY(-2px) rotateX(1.5deg);
+  }
 }

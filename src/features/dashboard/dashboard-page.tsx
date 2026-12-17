@@ -28,7 +28,6 @@ import { useDashboardIcalFeeds, useDashboardOverview, useDashboardToday } from '
 import { useProperties } from '@/queries/use-properties';
 import { usePropertyPhotoMap } from '@/queries/use-property-photo-map';
 import { useCurrentUser } from '@/queries/use-users';
-import type { DashboardList, DashboardToday } from '@/types/dashboard.types';
 import { planResumeHref } from '@/features/onboarding/plan-resume';
 import { usePlanResume } from '@/features/onboarding/use-plan-resume';
 import { HomeFilterBar } from './components/home-filter-bar';
@@ -37,7 +36,7 @@ import { OtaStatusCard } from './components/ota-status-card';
 import { RevenueChart } from './components/revenue-chart';
 import { TodayCard } from './components/today-card';
 import { TodoSection } from './components/todo-section';
-import { buildTodayRows, buildTodoRows } from './lib/home-model';
+import { buildTodayRows, buildTodoRows, organizeDay } from './lib/home-model';
 import { HOME_PERIODS, overviewQueryFor, parseHomePeriod } from './lib/home-period';
 
 function ResumeOnboardingLink({ userId, orgId }: { userId?: string; orgId?: string }) {
@@ -51,7 +50,7 @@ function ResumeOnboardingLink({ userId, orgId }: { userId?: string; orgId?: stri
   ) : null;
 }
 
-const TWO_COLUMNS = 'grid gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:items-start';
+const TWO_COLUMNS = 'grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-8';
 
 export function DashboardPage() {
   const { t, i18n } = useTranslation();
@@ -62,6 +61,7 @@ export function DashboardPage() {
   const { user } = useCurrentUser();
   const viewKey = useAppShell()?.viewKey;
   const tasksFirst = useUiStore(state => Boolean(viewKey && state.workspaceViews[viewKey]?.tasksFirst));
+
   const { flags } = useFeatureFlags();
   const otaEnabled = flags.otaPartnerApi;
   const canWrite = hasPermission('short-rent', 'booking.write');
@@ -115,8 +115,8 @@ export function DashboardPage() {
   );
 
   const todayRows = useMemo(
-    () => (today.data ? buildTodayRows(today.data, { propertyId, canWrite }, { t, locale }) : []),
-    [today.data, propertyId, canWrite, t, locale],
+    () => (today.data ? buildTodayRows(today.data, { propertyId, canWrite, routines: showRoutineStatus && routines.isSuccess ? routines.data : undefined }, { t, locale }) : []),
+    [today.data, propertyId, canWrite, showRoutineStatus, routines.isSuccess, routines.data, t, locale],
   );
   const todoRows = useMemo(
     () => (today.data ? buildTodoRows(today.data, feedList, {
@@ -125,6 +125,14 @@ export function DashboardPage() {
     }, { t, locale }) : []),
     [today.data, feedList, threadList, canReview, reviews.data, propertyId, canWrite, hasPermission, t, locale],
   );
+
+  const onlyCheckIn = flags.checkInFollowUp && params.get('todo') === 'checkin';
+  const day = organizeDay(todayRows, todoRows, params.get('today'), flags.checkInFollowUp);
+  const priorities = onlyCheckIn ? todoRows : day.tasks;
+  const incomplete = threads.isError || (canReview && reviews.isError) || (canReadProperties && feeds.isError);
+  const loading = threads.isLoading || reviews.isLoading || (canReadProperties && feeds.isLoading);
+  const sections = onlyCheckIn ? ['tasks'] : !priorities.length && !loading && !incomplete
+    ? ['today'] : tasksFirst ? ['tasks', 'today'] : ['today', 'tasks'];
 
   const createBooking = canWrite
     ? { label: t('dashboard.actions.createBooking'), icon: Plus, to: '/app/short-rent/bookings/create', testId: 'home-create-booking' }
@@ -138,11 +146,11 @@ export function DashboardPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6 md:space-y-8" data-testid="sr-home">
-        <div className="space-y-6">
+      <div className="space-y-3 md:space-y-6" data-testid="sr-home">
+        <div className="space-y-4">
           <PageHeader
             title={firstName ? t('dashboard.title', { name: firstName }) : t('dashboard.titleNoName')}
-            description={canReadBookings && today.data && !today.isError && !noActiveProperty ? purposeOf(today.data, propertyId, t, locale) : undefined}
+            description={canReadBookings && today.data && !today.isError && !noActiveProperty && !flags.checkInFollowUp ? formatStayDate(today.data.today, locale, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined}
             primary={phone ? undefined : createBooking}
             secondary={[
               ...(canReadBookings ? [{ label: t(analytics ? 'nav.dashboard' : 'dashboard.numbers.label'), icon: ChartNoAxesColumn, onClick: () => setQuery({ view: analytics ? null : 'analytics', period: null }) }] : []),
@@ -186,12 +194,30 @@ export function DashboardPage() {
             }}
           />
         ) : canReadBookings && !analytics ? (
-          <div className={TWO_COLUMNS}>
+          <div className={sections.length === 2 || !today.data || today.isError ? TWO_COLUMNS : undefined}>
             {today.data && !today.isError ? (
-              (tasksFirst ? ['tasks', 'today'] : ['today', 'tasks']).map(section => section === 'today' ?
-                <TodayCard onFindIncomplete={flags.checkInFollowUp ? () => setQuery({ todo: 'checkin' }) : undefined} key="today" rows={todayRows} today={today.data} propertyId={propertyId} propertyPhotos={propertyPhotos} /> :
-                <TodoSection onlyCheckIn={flags.checkInFollowUp && params.get('todo') === 'checkin'} followUp={flags.checkInFollowUp} key="tasks" rows={todoRows} incomplete={threads.isError || (canReview && reviews.isError) || (canReadProperties && feeds.isError)} loading={threads.isLoading || reviews.isLoading || (canReadProperties && feeds.isLoading)} showAll={showAllTodo} onToggleAll={() => setQuery({ todo: showAllTodo ? null : 'all' })} propertyPhotos={propertyPhotos} />
-              )
+              sections.map(section => section === 'today' ? (
+                <TodayCard
+                  key="today"
+                  rows={day.rows}
+                  today={today.data}
+                  propertyId={propertyId}
+                  propertyPhotos={propertyPhotos}
+                  onFindIncomplete={flags.checkInFollowUp ? () => setQuery({ todo: 'checkin' }) : undefined}
+                />
+              ) : (
+                <TodoSection
+                  key="tasks"
+                  rows={priorities}
+                  propertyPhotos={propertyPhotos}
+                  onlyCheckIn={onlyCheckIn}
+                  followUp={flags.checkInFollowUp}
+                  incomplete={incomplete}
+                  loading={loading}
+                  showAll={showAllTodo}
+                  onToggleAll={() => setQuery({ todo: onlyCheckIn || showAllTodo ? null : 'all' })}
+                />
+              ))
             ) : today.isError ? (
               <div className="xl:col-span-2">
                 <ErrorState
@@ -215,16 +241,18 @@ export function DashboardPage() {
 
         {canReadBookings && !noActiveProperty && (
           <Accordion type="single" collapsible key={analytics || flags.checkInFollowUp ? 'expanded' : 'daily'} defaultValue={analytics || flags.checkInFollowUp ? 'performance' : undefined}
-            className="rounded-2xl border bg-card px-5 md:px-6" data-testid="home-performance">
+            className="border-y" data-testid="home-performance">
             <AccordionItem value="performance">
-              <AccordionTrigger>
-                <span className="flex items-center gap-3">
-                  <ChartNoAxesColumn aria-hidden="true" className="size-5 text-primary-text" />
+              <AccordionTrigger className="min-h-14 py-3 text-lg tracking-tight text-(--ink-800) hover:text-primary-text">
+                <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
                   {t('dashboard.numbers.label')}
+                  <span className="wrap-anywhere text-sm font-normal text-muted-foreground">
+                    {propertyId ? propertyList.find(property => property.id === propertyId)?.name ?? t('dashboard.filter.requestedProperty') : t('dashboard.filter.allProperties')}
+                  </span>
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="space-y-5 border-t py-5">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <AccordionContent className="space-y-4 pb-5">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <span className="text-sm font-medium">{t('dashboard.filter.period')}</span>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <Select
@@ -284,19 +312,4 @@ export function DashboardPage() {
       </div>
     </AppShell>
   );
-}
-
-function purposeOf(today: DashboardToday, propertyId: string, t: ReturnType<typeof useTranslation>['t'], locale: string): string {
-  const total = (list: DashboardList<{ propertyId: string }>) => (propertyId ? list.items.filter((item) => item.propertyId === propertyId).length : list.count);
-  const arrivals = total(today.arrivals);
-  const departures = total(today.departures);
-  const requests = total(today.approvals);
-  const parts = [
-    arrivals > 0 ? t('dashboard.summary.arrivals', { count: arrivals }) : null,
-    departures > 0 ? t('dashboard.summary.departures', { count: departures }) : null,
-    requests > 0 ? t('dashboard.summary.requests', { count: requests }) : null,
-  ].filter(Boolean);
-  const day = formatStayDate(today.today, locale, { weekday: 'long', day: 'numeric', month: 'long' });
-  if (propertyId && [today.arrivals, today.departures, today.approvals].some(list => list.count > list.items.length)) return day;
-  return `${day} · ${parts.length > 0 ? parts.join(', ') : t('dashboard.summary.quiet')}`;
 }

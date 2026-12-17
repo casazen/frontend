@@ -11,7 +11,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { getProblemMessage } from '@/lib/api-errors';
 import { usePriceSuggestionAvailability, useSuggestPrice } from '@/queries/use-price-suggestion';
 import type { PricePositioning, PriceSuggestion, PriceSuggestionReason } from '@/types';
-import type { PropertyWizardValues } from '../property-wizard-model';
+import { parseAmount, type PropertyWizardValues } from '../property-wizard-model';
 
 interface AiPriceCardProps {
   form: UseFormReturn<PropertyWizardValues>;
@@ -34,7 +34,7 @@ const RETRYABLE_REASONS: readonly PriceSuggestionReason[] = ['ai_unavailable', '
 const SET_OPTIONS = { shouldDirty: true, shouldValidate: true } as const;
 
 function money(value: number, language: string, currency: string): string {
-  return new Intl.NumberFormat(language, { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat(language, { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
 }
 
 function writeFields(form: UseFormReturn<PropertyWizardValues>, fields: Partial<PriceFields>) {
@@ -234,6 +234,7 @@ function SuggestionView({ suggestion, form, language, expectedCurrency, applied,
     );
   }
 
+  const currentRate = parseAmount(form.watch('nightlyRate'));
   const { basedOn } = suggestion;
   const currency = suggestion.currency ?? 'EUR';
   const wrongCurrency = currency !== expectedCurrency;
@@ -252,6 +253,7 @@ function SuggestionView({ suggestion, form, language, expectedCurrency, applied,
     <div className="space-y-3" data-testid="property-wizard-ai-price-result">
       <div className="space-y-1">
         <p className="text-2xl font-semibold" data-testid="property-wizard-ai-price-rate">
+          {!applied && currentRate !== null && !wrongCurrency && <span className="font-normal text-muted-foreground">{money(currentRate, language, currency)} → </span>}
           {t('propertyWizard.prices.ai.result.perNight', { price: money(suggestion.nightlyRate, language, currency) })}
         </p>
         {suggestion.rangeMin !== null && suggestion.rangeMax !== null ? (

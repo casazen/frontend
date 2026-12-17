@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
@@ -150,18 +151,20 @@ describe('booking list: channels', () => {
     expect(cell.querySelector('svg')).not.toBeNull();
   });
 
-  it('BookingsList_GuestCellAndCard_ShowTheInitialsOfTheGuest', () => {
+  it('BookingsList_GuestCellAndCard_KeepNameAndPropertyWithoutInitials', () => {
     const list = listDefinition();
     const column = list.columns.find((candidate) => candidate.id === 'guest');
     if (!column) throw new Error('the list has no guest column');
     const { container } = render(<>{column.render(item(), { open: (content: ReactNode) => <a href="#guest">{content}</a> } as never)}</>);
 
-    expect(container.querySelector('[data-monogram]')).toHaveTextContent('MR');
+    expect(container.querySelector('[data-monogram]')).toBeNull();
     expect(screen.getByRole('link', { name: 'Mario Rossi' })).toBeInTheDocument();
     cleanup();
 
-    const card = render(<>{list.card?.(item()).lead}</>);
-    expect(card.container.querySelector('[data-monogram]')).toHaveTextContent('MR');
+    const card = list.card?.(item());
+    expect(card?.lead).toBeUndefined();
+    expect(card?.title).toBe('Mario Rossi');
+    expect(card?.sub).toBe('Casa Mare');
   });
 
   it('BookingsList_ChannelFilter_OffersEveryChannelWithItsIconAndName', () => {
@@ -319,4 +322,12 @@ describe('booking facts: channel and source of a figure', () => {
 
     expect(container).toBeEmptyDOMElement();
   });
+});
+
+it('links both dates to the full booking without opening the drawer', () => {
+  const dates = listDefinition().columns.find(column => column.id === 'dates')!;
+  render(<MemoryRouter>{dates.render(item(), {} as never)}</MemoryRouter>);
+  const link = screen.getByRole('link', { name: /Mario Rossi/ });
+  expect(link).toHaveAttribute('href', '/app/short-rent/bookings/' + item().id);
+  expect(link.querySelectorAll('time')).toHaveLength(2);
 });

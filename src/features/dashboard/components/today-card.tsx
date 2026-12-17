@@ -1,17 +1,18 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, LogIn, LogOut, Sparkles, Sun, Wrench, type LucideIcon } from 'lucide-react';
+import { BrushCleaning, CalendarDays, ListChecks, LogIn, LogOut, Wrench, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { AskArrivalsButton } from '@/features/assistant/ask/ask-trigger';
 import { formatDateRange } from '@/components/shared/list-view/list-state';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
 import { formatStayDate } from '@/lib/stay-dates';
+import { cn } from '@/lib/utils';
 import type { DashboardToday } from '@/types/dashboard.types';
 import type { HomeRow, TodayKind } from '../lib/home-model';
 import { HomeRowItem } from './home-row';
 
-const KIND_ICONS: Record<TodayKind, LucideIcon> = { arrivals: LogIn, departures: LogOut, cleaning: Sparkles, jobs: Wrench };
+const KIND_ICONS: Record<TodayKind, LucideIcon> = { arrivals: LogIn, departures: LogOut, cleaning: BrushCleaning, jobs: Wrench };
 const KINDS: readonly TodayKind[] = ['arrivals', 'departures', 'cleaning', 'jobs'];
 
 interface TodayCardProps {
@@ -51,11 +52,11 @@ export function TodayCard({ rows, onFindIncomplete, today, propertyId, propertyP
   const kinds: (TodayKind | 'all')[] = ['all', ...KINDS.filter(value => value === 'arrivals' || value === 'departures' || value === kind || rows.some(row => row.kind === value))];
 
   return (
-    <section aria-labelledby="home-today-title" data-testid="home-today" className="min-w-0 rounded-xl border border-border bg-card">
-      <header className="space-y-4 rounded-t-xl border-b border-border px-4 py-4 sm:px-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h2 id="home-today-title" className="flex items-center gap-2 text-xl font-bold tracking-tight"><CalendarDays aria-hidden="true" className="size-6 text-primary-text" />{t('dashboard.today.title')}</h2>
-          <time dateTime={today.today} className={onFindIncomplete ? "text-sm text-muted-foreground" : "sr-only"}>
+    <section aria-labelledby="home-today-title" data-testid="home-today" className="min-w-0 space-y-2">
+      <header className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 id="home-today-title" className="text-lg font-semibold tracking-tight text-(--ink-800)">{t('dashboard.today.title')}</h2>
+          <time dateTime={today.today} className={onFindIncomplete ? 'text-sm text-muted-foreground' : 'sr-only'}>
             {formatStayDate(today.today, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}
           </time>
         </div>
@@ -63,43 +64,58 @@ export function TodayCard({ rows, onFindIncomplete, today, propertyId, propertyP
           label={t('dashboard.today.filterLabel')}
           value={kind}
           onValueChange={selectKind}
-          className="flex-wrap overflow-visible"
+          className="flex-wrap overflow-visible bg-transparent p-0 *:min-h-11 *:px-0 *:aria-pressed:bg-transparent *:aria-pressed:shadow-none"
           options={kinds.map(value => {
-            const label = t(`dashboard.today.kinds.${value}`);
             const count = value === 'all' ? rows.length : rows.filter(row => row.kind === value).length;
-            return { value, label: omitted(today, value) ? label : `${label} ${count}` };
+            return {
+              value,
+              label: (
+                <span className={cn(
+                  'inline-flex items-baseline gap-1.5 rounded-md px-2.5 py-1.5 sm:gap-2 sm:px-3',
+                  kind === value ? 'bg-(--ink-700) text-white' : 'text-muted-foreground hover:text-foreground',
+                )}>
+                  {t(`dashboard.today.kinds.${value}`)}{' '}
+                  {!omitted(today, value) && <span className="text-xs tabular-nums">{count}</span>}
+                </span>
+              ),
+            };
           })}
         />
       </header>
 
-      {shown.length > 0 ? (
-        <ul role="list" className="divide-y divide-border">
-          {shown.map(row => <HomeRowItem key={row.id} row={row} icon={row.kind ? KIND_ICONS[row.kind] : undefined} className="px-4 sm:px-5" propertyPhotos={propertyPhotos} />)}
-        </ul>
-      ) : !partial ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-5 sm:px-5">
-          <Sun aria-hidden="true" className="size-5 shrink-0 text-foreground/70" />
-          <p role="status" className="min-w-0 text-sm font-medium">{t(kind === 'all' ? 'dashboard.today.free.text' : `dashboard.today.empty.${kind}`)}</p>
-        </div>
-      ) : null}
+      <div className="overflow-hidden rounded-md border bg-card">
+        {shown.length > 0 ? (
+          <ul role="list" className="divide-y divide-border">
+            {shown.map(row => <HomeRowItem key={row.id} row={row} icon={row.kind ? KIND_ICONS[row.kind] : undefined} className="px-3 sm:px-5" propertyPhotos={propertyPhotos} />)}
+          </ul>
+        ) : !partial ? (
+          <p role="status" className="px-4 py-5 text-sm text-muted-foreground sm:px-5">
+            {t(kind === 'all' ? 'dashboard.today.free.text' : `dashboard.today.empty.${kind}`)}
+          </p>
+        ) : null}
 
-      {partial ? (
-        <p role="status" className="border-t border-border px-4 py-3 text-sm text-foreground/75 sm:px-5">
-          {t('dashboard.today.partial')}{' '}
-          {kind === 'arrivals' && (
-            <Link to={`${BOOKINGS_PATH}?${bookingParams}`} className="font-medium text-primary-text underline">
-              {t('dashboard.today.moreLink')}
-            </Link>
-          )}
-        </p>
-      ) : null}
+        {partial ? (
+          <p role="status" className="border-t border-border px-4 py-3 text-sm text-foreground/75 sm:px-5">
+            {t('dashboard.today.partial')}{' '}
+            {kind === 'arrivals' && (
+              <Link to={`${BOOKINGS_PATH}?${bookingParams}`} className="font-medium text-primary-text underline">
+                {t('dashboard.today.moreLink')}
+              </Link>
+            )}
+          </p>
+        ) : null}
 
-      <footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-4 py-1.5 sm:px-5">
-        <Button asChild variant="link" size="sm" className="h-auto min-h-11 whitespace-normal px-0 text-primary-text">
-          <Link to={calendarPath}><CalendarDays aria-hidden="true" className="size-4" />{t('dashboard.today.free.cta')}</Link>
-        </Button>
-        {onFindIncomplete ? <Button variant="ghost" size="sm" onClick={onFindIncomplete}><Sparkles size={16}/>{t('checkInFollowUp.find')}</Button> : <AskArrivalsButton />}
-      </footer>
+        <footer className="flex flex-wrap items-center justify-between gap-x-3 border-t px-4 py-1 sm:px-5 *:h-auto *:min-h-11 *:px-0 *:py-2 *:text-left *:whitespace-normal *:hover:bg-transparent *:hover:underline">
+          <Button asChild variant="link" size="sm" className="text-foreground">
+            <Link to={calendarPath}><CalendarDays aria-hidden="true" className="size-4" />{t('dashboard.today.free.cta')}</Link>
+          </Button>
+          {onFindIncomplete ? (
+            <Button variant="ghost" size="sm" onClick={onFindIncomplete}>
+              <ListChecks aria-hidden="true" size={16} />{t('checkInFollowUp.find')}
+            </Button>
+          ) : <AskArrivalsButton />}
+        </footer>
+      </div>
     </section>
   );
 }

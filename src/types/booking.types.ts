@@ -1,5 +1,7 @@
 import type { AlloggiatiWebStatus } from './alloggiati.types';
 import type { PaymentMethod, PaymentRefund, PaymentRefundStatus } from './payment.types';
+import type { HostExtraOrder } from '@/features/guest-portal/guest-host-extra-model';
+import type { RoutineActionOutcome } from './routine.types';
 import type { OtaReviewReason } from './calendar.types';
 
 export type BookingStatus = 'Pending' | 'Confirmed' | 'CheckedIn' | 'CheckedOut' | 'Cancelled';
@@ -20,6 +22,8 @@ export interface Booking {
   userId: string;
   checkInDate: string;
   checkOutDate: string;
+  agreedCheckInTime?: string | null;
+  agreedCheckOutTime?: string | null;
   numberOfGuests: number;
   numberOfAdults?: number;
   numberOfChildren?: number;
@@ -430,7 +434,26 @@ export type BookingTimelineKind =
   | 'CheckoutWizardStarted'
   | 'CheckedOut'
   | 'Cancelled'
-  | 'Refund';
+  | 'Refund'
+  | 'ServiceRequested'
+  | 'ServiceAccepted'
+  | 'ServiceDeclined'
+  | 'ServiceProposed'
+  | 'ServiceQuoted'
+  | 'ServiceQuoteRejected'
+  | 'ServiceQuoteWithdrawn'
+  | 'ServiceStarted'
+  | 'ServiceCompleted'
+  | 'ServiceCancelled'
+  | 'ServicePaid'
+  | 'CleaningScheduled'
+  | 'RoutineExecution'
+  | 'PropertyReady'
+  | 'GuestExtraRequested'
+  | 'BookingModified'
+  | 'GuestChangeRequested'
+  | 'GuestChangeAccepted'
+  | 'GuestChangeDeclined';
 
 type BookingTimelineState = 'Done' | 'Current';
 
@@ -446,6 +469,20 @@ type BookingCancellationReason =
 type BookingCheckInLinkState = 'Sent' | 'InProgress' | 'Expired' | 'Completed';
 
 interface BookingTimelineData {
+  actor?: 'Host' | 'Guest' | 'Supplier' | 'Routine' | 'System' | 'Octorate' | 'Customer' | null;
+  serviceRequestId?: string | null;
+  serviceName?: string | null;
+  serviceCategory?: string | null;
+  supplierName?: string | null;
+  scheduledStartUtc?: string | null;
+  scheduledEndUtc?: string | null;
+  agreedTime?: string | null;
+  agreedCalendar?: HostExtraOrder['agreedCalendar'];
+  extraStatus?: HostExtraOrder['status'] | null;
+  routineId?: string | null;
+  routineName?: string | null;
+  routineOutcome?: 'Pending' | 'Running' | 'Waiting' | 'Success' | 'Failed' | null;
+  routineActions?: { type: string; outcome: RoutineActionOutcome }[] | null;
   source: string | null;
   amount: number | null;
   method: PaymentMethod | null;

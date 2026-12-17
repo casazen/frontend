@@ -1,3 +1,5 @@
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -32,13 +34,15 @@ function workspaceOf(contexts: ContextBootstrapDto[]): WorkspaceContextValue {
   return { contexts, activeContext: 'short-rent', isReady: true, setActiveContext: vi.fn(), hasPermission: () => true, getDefaultRoute: () => '/app/short-rent' };
 }
 
-function renderPage(contexts: ContextBootstrapDto[] = [contextOf('short-rent')]) {
+function renderPage(contexts: ContextBootstrapDto[] = [contextOf('short-rent')], bookingFlowAgreedTimes = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const wrap = (children: ReactNode) => (
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={['/app/short-rent/bookings/flow']}>
-          <WorkspaceContext.Provider value={workspaceOf(contexts)}>{children}</WorkspaceContext.Provider>
+          <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, bookingFlowAgreedTimes }, isLoading: false }}>
+            <WorkspaceContext.Provider value={workspaceOf(contexts)}>{children}</WorkspaceContext.Provider>
+          </FeatureFlagsContext.Provider>
         </MemoryRouter>
       </QueryClientProvider>
     </I18nextProvider>
@@ -56,6 +60,15 @@ describe('BookingFlowPage (casazen/backend#978)', () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+  });
+
+  it('explains agreed times only for automated steps', async () => {
+    renderPage(undefined, true);
+    const arrival = await screen.findByTestId('booking-flow-step-arrival');
+    expect(arrival).toHaveTextContent(i18n.t('bookingFlow.steps.arrival.agreed'));
+    expect(screen.getByTestId('booking-flow-step-departure')).toHaveTextContent(i18n.t('bookingFlow.steps.departure.agreed'));
+    fireEvent.click(screen.getByTestId('booking-flow-switch-arrival'));
+    expect(arrival).toHaveTextContent(i18n.t('bookingFlow.steps.arrival.manual'));
   });
 
   it('BookingFlowPage_Defaults_ListsEveryStepWithTheAutomaticOnes', async () => {

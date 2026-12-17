@@ -145,7 +145,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
           sort: (property) => property.name,
           render: (property, cell) => (
             <div className="flex min-w-0 items-center gap-3">
-              <PropertyThumb photoUrls={property.photoUrls} />
+              <PropertyThumb hideFallback photoUrls={property.photoUrls} />
               <div className="min-w-0">
                 {cell.open(property.name)}
                 <span className="block break-words text-sm font-normal text-foreground/70">{formatPropertyLocation(property)}</span>
@@ -249,7 +249,8 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
         const price = priceOf(property);
         const since = pausedSince(property);
         return {
-          lead: <PropertyThumb photoUrls={property.photoUrls} className="h-16 w-20" />,
+          hideLeadOnPhone: true,
+          lead: <PropertyThumb hideFallback photoUrls={property.photoUrls} className="h-16 w-20" />,
           title: property.name,
           sub: formatPropertyLocation(property),
           status: <StatusBadge kind="property" status={propertyStatus(property)} />,

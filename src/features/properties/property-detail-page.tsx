@@ -214,19 +214,21 @@ export function PropertyDetailPage() {
 
         <ScheduledChangeNotice area="short-rent" propertyId={property.id} />
 
+        {panel === 'info' && (
+          <PropertyNextStep
+            property={property}
+            status={status}
+            canWrite={canWrite}
+            canReadBookings={canReadBookings}
+            onReactivate={() => activateProperty.mutate(property.id)}
+            reactivating={activateProperty.isPending}
+          />
+        )}
         <PropertyHero property={property} />
 
         <Tabs label={t('property.detail.tabsLabel')} items={tabs} defaultValue="info" value={panel} selectTestId="property-tabs-select">
           {panel === 'info' && (
             <div className="space-y-6">
-              <PropertyNextStep
-                property={property}
-                status={status}
-                canWrite={canWrite}
-                canReadBookings={canReadBookings}
-                onReactivate={() => activateProperty.mutate(property.id)}
-                reactivating={activateProperty.isPending}
-              />
               <PropertyOverviewTab property={property} canWrite={canWrite} publicPath={publicPath}>
                 {compliance && <ConnectionHealthPanel propertyId={property.id} timeZone={property.timezone} />}
                 {crmEnabled && canWrite ? <WelcomeQrCard propertyId={property.id} propertyName={property.name} /> : null}

@@ -62,9 +62,9 @@ describe('nextStepOf with the compliance lights of the stay (NF-52, AC-NF52-9)',
     const red = line('red');
 
     expect(nextStepOf({ ...confirmed, status: 'Pending', source: 'Manual' } as Facts, TODAY, { compliance: [red] }).kind).toBe('confirmManual');
-    expect(nextStepOf(confirmed, '2099-01-10', { compliance: [red] }).kind).toBe('registerArrival');
+    expect(nextStepOf(confirmed, '2099-01-10', { compliance: [red] }).kind).toBe('compliance');
     expect(nextStepOf(confirmed, '2098-12-01', { checkIn: { status: null, canIssueLink: true }, compliance: [red] }).kind).toBe('sendLink');
-    expect(nextStepOf(checkedIn, '2099-01-12', { compliance: [red] }).kind).toBe('registerDeparture');
+    expect(nextStepOf(checkedIn, '2099-01-12', { compliance: [red] }).kind).toBe('compliance');
     expect(nextStepOf(checkedIn, TODAY, { alloggiati: { status: 'DaInviareManualmente', isOverdue: false }, compliance: [red] }).kind).toBe('sendAlloggiati');
     expect(nextStepOf({ ...confirmed, status: 'Cancelled' } as Facts, TODAY, { compliance: [red] }).kind).toBe('cancelled');
   });

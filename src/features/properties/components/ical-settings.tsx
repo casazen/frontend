@@ -132,7 +132,8 @@ export function IcalSettings({ propertyId }: IcalSettingsProps) {
           <DialogHeader>
             <DialogTitle>{t('ical.removeTitle')}</DialogTitle>
             <DialogDescription>
-              {feedToRemove && t('ical.removeDescription', { name: feedName(feedToRemove, t) })}
+              {feedToRemove && t('ical.removeDescription', { name: feedName(feedToRemove, t) })}{' '}
+              {feedToRemove && t('channels.blockCount', { count: feedToRemove.blockCount })}
             </DialogDescription>
           </DialogHeader>
           {removeFeed.isError && (
@@ -193,6 +194,7 @@ function FeedRow({ propertyId, feed, onRemove, removing }: FeedRowProps) {
           <div className="min-w-0 space-y-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
               {feedName(feed, t)}
+              {feed.deprecated && <span className="text-xs text-muted-foreground">{t('channels.paused')}</span>}
               {feed.label?.trim() && <ChannelPill name={t(`ical.channels.${feed.channel}`)} icon={CHANNEL_ICONS[channelOf(feed.channel)]} channel={feed.channel} />}
             </p>
             {feed.maskedImportUrl && (

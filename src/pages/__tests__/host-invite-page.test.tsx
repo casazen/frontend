@@ -239,6 +239,6 @@ describe('HostInvitePage', () => {
     renderPage();
 
     expect(await screen.findByText('Maria Rossi invited you to CasaZen')).toBeInTheDocument();
-    expect(screen.getByTestId('host-invite-signup')).toHaveTextContent('Create your account');
+    expect(screen.getByTestId('host-invite-signup')).toHaveTextContent('Create your business');
   });
 });

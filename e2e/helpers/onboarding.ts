@@ -40,7 +40,7 @@ export async function completeOnboardingFromRentalChoice(page: Page, rentalButto
   await page.getByTestId('signup-profile-owner').click();
   await page.locator(`input[name="rental-area"][value="${rentalType}"]`).check();
   await page.getByRole('button', { name: 'Vai al riepilogo' }).click();
-  await page.getByRole('button', { name: 'Continua al pagamento' }).click();
+  await page.getByRole('button', { name: 'Rivedi i documenti', exact: true }).click();
   await completeOnboardingConsents(page);
   await page.locator('#signup-billing-country').selectOption('IT');
   await page.getByRole('button', { name: 'Vai al pagamento sicuro' }).click();
