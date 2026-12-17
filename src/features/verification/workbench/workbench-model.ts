@@ -9,10 +9,11 @@ import { parseStayDate, formatStayDate } from '@/lib/stay-dates';
 
 export const UPLOAD_KINDS: readonly IdentityEvidenceUploadKind[] = ['documentFront', 'documentBack', 'selfie', 'other'];
 
-export const MANUAL_METHODS: readonly IdentityVerificationMethod[] = ['online_review', 'in_person', 'video_call', 'whatsapp', 'email', 'other'];
+export const MANUAL_METHODS: readonly IdentityVerificationMethod[] = ['online_review', 'in_person', 'chat', 'whatsapp', 'email', 'other'];
 
 export const NOTE_MIN_LENGTH = 3;
 export const NOTE_MAX_LENGTH = 2000;
+export const MESSAGE_MAX_LENGTH = 1000;
 export const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
 export const ACCEPTED_UPLOAD_TYPES = 'image/jpeg,image/png,image/webp,application/pdf';
 
@@ -79,8 +80,9 @@ export function shortHash(hash: string | null | undefined): string {
 
 const KNOWN_KINDS = new Set(['documentPortrait', 'frame', 'documentFront', 'documentBack', 'selfie', 'other']);
 const KNOWN_SOURCES = new Set(['checkin', 'operator', 'whatsapp']);
-const KNOWN_CHANNELS = new Set(['email', 'portal-chat', 'whatsapp', 'operator-shown']);
-const KNOWN_METHODS = new Set(['automatic', ...MANUAL_METHODS]);
+const KNOWN_CHANNELS = new Set(['email', 'chat', 'portal-chat', 'whatsapp', 'operator-shown']);
+// Decisions taken before the CasaZen chat replaced the video call keep their method in the register.
+const KNOWN_METHODS = new Set(['automatic', 'video_call', ...MANUAL_METHODS]);
 
 export const REGISTER_ACTIONS: readonly IdentityRegisterAction[] = [
   'approved',
@@ -88,6 +90,7 @@ export const REGISTER_ACTIONS: readonly IdentityRegisterAction[] = [
   'rejected',
   'new_photo_requested',
   'video_call_proposed',
+  'guest_messaged',
   'evidence_added',
   'access_code_sent',
   'access_code_shown',

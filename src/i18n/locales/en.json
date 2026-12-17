@@ -2818,7 +2818,13 @@
       "applyDone": "Published {{published}} listings. Test data written on {{filled}}.",
       "resetDone": "Showcase rebuilt: {{created}} listings, {{removed}} previous ones removed.",
       "actionError": "The operation failed.",
-      "scenariosTitle": "What the template shows"
+      "scenariosTitle": "What the template shows",
+      "verification": "Create a verification with photos to validate",
+      "verificationCreating": "Creating…",
+      "verificationHelp": "On the next confirmed stay of an @example.com guest, in a property outside Switzerland and without a check-in, creates the case of an online check-in with document and selfie where the automatic comparison was not enough. You find it in the organization's Compliance › Verifications.",
+      "verificationDone": "Verification to validate created: {{property}}, arriving on {{date}}.",
+      "verificationNoStay": "No suitable stay: it needs a confirmed, not yet finished booking of an @example.com guest, in a property outside Switzerland and without a check-in.",
+      "verificationPhotosOff": "The verification workbench is off: without it the photos are not kept. Turn on IdentityOperatorWorkbench."
     },
     "supplierInvite": {
       "newInvite": "New invitation",
@@ -25728,7 +25734,7 @@
           "For a property in Switzerland the guided check-in, Register arrival and the guided check-out also speak of the notification of the guests to the cantonal police, not of Alloggiati Web: guest data are judged complete on what the notification needs, and Confirm and send notifies no one. In the guided check-out the Guest notification step shows the status of the arrival-day notification without blocking the closing; if it does not show as done, the Next step and What happens now on the booking point you to the guest notification.",
           "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why. The same calculation goes into the price on the booking site and in New booking, where the tax line names the canton, and the Tourist tax step of the activation shows the rule of the canton or why it is missing, without blocking the activation.",
           "In the Proof archive the Alloggiati Web and ISTAT rows cover stays in Italy only. For a stay in Switzerland, when CasaZen follows the duty of the canton, the Cantonal notification row appears: Open the notification of the day takes you to the guest notification, and the row counts as proven only once the receipt is archived. The monthly compliance summary also counts the Swiss notifications still open.",
-          "In Compliance › Verifications you decide the guest identities that wait for a person. Where the verification desk is active, you see the document and the selfie side by side, add the photos received on WhatsApp or by email, approve by hand stating how you verified and the document data, and send or show the access code. A verification for which you asked a new photo stays in “Waiting for the guest” until you close it. Every step stays in the Register, which you can export as CSV with its integrity check."
+          "In Compliance › Verifications you decide the guest identities that wait for a person. Where the verification desk is active, you see the document and the selfie side by side, add the photos received on WhatsApp or by email, write to the guest in the CasaZen chat and on WhatsApp with “Write to the guest”, approve by hand stating how you verified and the document data, and send or show the access code. A verification for which you asked a new photo stays in “Waiting for the guest” until you close it. Every step stays in the Register, which you can export as CSV with its integrity check."
         ]
       },
       "payments": {
@@ -38124,7 +38130,7 @@
         "title": "Photo comparison",
         "add": "Add photo",
         "none": "No photos available",
-        "noneHint": "Add the photos received on WhatsApp or by email, or verify the guest in person or on a video call and approve by hand.",
+        "noneHint": "Add the photos received in the CasaZen chat, on WhatsApp or by email, or verify the guest in person and approve by hand.",
         "face": "Face",
         "document": "Document",
         "missing": "No photo of this kind",
@@ -38178,13 +38184,14 @@
         "in_person": "In person",
         "in_personHint": "You saw the document and the guest at the property.",
         "video_call": "Video call",
-        "video_callHint": "You saw the guest and the document on a video call.",
         "whatsapp": "WhatsApp",
         "whatsappHint": "The photos arrived on WhatsApp.",
         "email": "Email",
         "emailHint": "The photos arrived by email.",
         "other": "Other",
-        "otherHint": "Explain in the note how you verified."
+        "otherHint": "Explain in the note how you verified.",
+        "chat": "CasaZen chat",
+        "chatHint": "You received photos or answers in the CasaZen chat."
       },
       "document": {
         "title": "Document data",
@@ -38227,7 +38234,8 @@
         "portal-chat": "Portal chat",
         "whatsapp": "WhatsApp",
         "operator-shown": "Shown by the operator",
-        "other": "Other channel"
+        "other": "Other channel",
+        "chat": "CasaZen chat"
       },
       "code": {
         "title": "Access code",
@@ -38305,11 +38313,26 @@
           "evidence_added": "Photo added",
           "access_code_sent": "Code sent",
           "access_code_shown": "Code shown",
-          "other": "Other event"
+          "other": "Other event",
+          "guest_messaged": "Message to the guest"
         }
       },
       "approvedToast": "Verification approved and recorded.",
-      "rejectedToast": "Verification rejected and recorded."
+      "rejectedToast": "Verification rejected and recorded.",
+      "message": {
+        "open": "Write to the guest",
+        "title": "Write to {{name}}",
+        "description": "The message goes to the booking's CasaZen chat and to the linked WhatsApp conversations. It stays in the conversation; the register records that you wrote and on which channels.",
+        "label": "Message",
+        "hint": "You can edit the text before sending it.",
+        "template": "Hello {{name}}, to complete the check-in at {{property}} we still need to confirm your identity. Could you send us a photo of your document and a selfie here? Thank you!",
+        "send": "Send",
+        "required": "Write the message.",
+        "failed": "Sending failed. Try again.",
+        "sentBy": "Message sent: {{channels}}.",
+        "noChannel": "Message not sent",
+        "noChannelHint": "The guest has no open chat, and WhatsApp only allows writing within 24 hours of the guest's last message. Copy the text and send it another way, for example from the property's phone."
+      }
     }
   },
   "vetrina": {

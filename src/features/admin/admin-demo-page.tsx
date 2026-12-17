@@ -14,7 +14,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { AdminApi, type DemoEnvironmentStatus } from '@/api/admin.api';
+import { AdminApi, type DemoEnvironmentStatus, type DemoVerificationResult } from '@/api/admin.api';
+import { formatStayDate, parseStayDate } from '@/lib/stay-dates';
 
 const DEMO_KEY = ['admin', 'demo'] as const;
 
@@ -67,6 +68,23 @@ export function AdminDemoPage() {
     onError: (error) => setActionError(problemDetail(error) ?? t('admin.demo.actionError')),
   });
 
+  const verification = useMutation({
+    mutationFn: () => AdminApi.addDemoVerification(orgId),
+    onSuccess: (result) => {
+      setActionError(null);
+      if (result.status === 'created') setNotice(verificationNotice(result));
+      else setActionError(t(result.status === 'no_stay' ? 'admin.demo.verificationNoStay' : 'admin.demo.verificationPhotosOff'));
+    },
+    onError: (error) => setActionError(problemDetail(error) ?? t('admin.demo.actionError')),
+  });
+
+  function verificationNotice(result: DemoVerificationResult): string {
+    return t('admin.demo.verificationDone', {
+      property: result.propertyName ?? '',
+      date: formatStayDate(parseStayDate(result.checkInDate), i18n.language),
+    });
+  }
+
   const reset = useMutation({
     mutationFn: () => AdminApi.resetDemoShowcase(orgId, confirmation, removeUnpublished),
     onSuccess: async (result) => {
@@ -81,7 +99,7 @@ export function AdminDemoPage() {
   });
 
   const data = status.data;
-  const busy = enable.isPending || apply.isPending || reset.isPending;
+  const busy = enable.isPending || apply.isPending || verification.isPending || reset.isPending;
   const selectedOrg = orgs.data?.find(org => org.id === orgId);
   const canAct = Boolean(data?.available && data.enabled && selectedOrg && !orgs.isError) && !busy;
   function clearFeedback() {
@@ -176,11 +194,15 @@ export function AdminDemoPage() {
                 <Button disabled={!canAct} loading={apply.isPending} onClick={() => { clearFeedback(); apply.mutate(); }}>
                   {apply.isPending ? t('admin.demo.applying') : t('admin.demo.apply')}
                 </Button>
+                <Button variant="outline" disabled={!canAct} loading={verification.isPending} onClick={() => { clearFeedback(); verification.mutate(); }}>
+                  {verification.isPending ? t('admin.demo.verificationCreating') : t('admin.demo.verification')}
+                </Button>
                 <Button variant="outline" disabled={!canAct} onClick={() => { clearFeedback(); setResetOpen(true); }}>
                   {t('admin.demo.reset')}
                 </Button>
               </div>
               <p className="text-sm text-muted-foreground">{t('admin.demo.applyHelp')}</p>
+              <p className="text-sm text-muted-foreground">{t('admin.demo.verificationHelp')}</p>
               <p className="text-sm text-muted-foreground">{t('admin.demo.resetHelp')}</p>
             </>}
 

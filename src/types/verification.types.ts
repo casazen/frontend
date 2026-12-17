@@ -48,7 +48,7 @@ export interface IdentityEvidenceItem {
   contentType?: string | null;
 }
 
-export type IdentityVerificationMethod = 'online_review' | 'in_person' | 'video_call' | 'whatsapp' | 'email' | 'other';
+export type IdentityVerificationMethod = 'online_review' | 'in_person' | 'chat' | 'video_call' | 'whatsapp' | 'email' | 'other';
 
 export interface VerificationDocument {
   firstName?: string | null;
@@ -100,6 +100,10 @@ export interface AccessCodeReveal {
   code: string;
 }
 
+export interface GuestMessageSent {
+  channels: string[];
+}
+
 export interface NewPhotoRequested {
   link?: string | null;
   channels: string[];
@@ -119,6 +123,7 @@ export type IdentityRegisterAction =
   | 'rejected'
   | 'new_photo_requested'
   | 'video_call_proposed'
+  | 'guest_messaged'
   | 'evidence_added'
   | 'access_code_sent'
   | 'access_code_shown';

@@ -3564,10 +3564,11 @@ Ti serve: il permesso di decidere le verifiche.
 
 Ti serve: il permesso di decidere le verifiche; il banco di verifica attivo (su attivazione).
 1. Apri Adempimenti › Verifiche e scegli il caso in «Da verificare» o in «In attesa dell'ospite». Se l'ospite non ha mai fatto il check-in online, apri la prenotazione e premi «Apri la verifica».
-2. Se l'ospite ti ha mandato documento o selfie su WhatsApp o per email, premi «Aggiungi foto», scegli che cosa mostra la foto e caricala dal dispositivo oppure sceglila tra le foto della conversazione WhatsApp collegata alla prenotazione.
-3. Confronta volto e documento. Spunta i tre «Controlli dell'operatore»: senza, «Approva…» resta spento.
-4. Premi «Approva…», scegli come hai verificato l'identità (foto del check-in online, di persona, videochiamata, WhatsApp, email o altro), controlla o scrivi i dati del documento (nome, cognome, tipo e numero sono obbligatori) e scrivi una nota.
-5. Lascia spuntato «Invia subito il codice di accesso» e premi «Approva e registra».
+2. Se ti servono altre foto o una conferma, premi «Scrivi all'ospite», modifica il testo proposto e premi «Invia»: il messaggio parte nella chat di CasaZen della prenotazione e nelle conversazioni WhatsApp collegate. Se non c'è un canale disponibile compare «Messaggio non inviato» con il testo da copiare e mandare tu. Nel registro resta che hai scritto e su quali canali, non il testo.
+3. Se l'ospite ti ha mandato documento o selfie su WhatsApp o per email, premi «Aggiungi foto», scegli che cosa mostra la foto e caricala dal dispositivo oppure sceglila tra le foto della conversazione WhatsApp collegata alla prenotazione.
+4. Confronta volto e documento. Spunta i tre «Controlli dell'operatore»: senza, «Approva…» resta spento.
+5. Premi «Approva…», scegli come hai verificato l'identità (foto del check-in online, di persona, chat di CasaZen, WhatsApp, email o altro), controlla o scrivi i dati del documento (nome, cognome, tipo e numero sono obbligatori) e scrivi una nota.
+6. Lascia spuntato «Invia subito il codice di accesso» e premi «Approva e registra».
 Se manca una foto puoi sempre chiedere una nuova foto con «Chiedi una nuova foto»: compare il link da mandare tu all'ospite se non ha email né chat. Per rifiutare premi «Rifiuta…» e scrivi il motivo.
 
 #### Dare il codice a un ospite senza email
