@@ -40571,8 +40571,9 @@
       "paid": "Pagati {{amount}}. Lo trovi nei pagamenti della prenotazione.",
       "declined": "{{name}} ha ricevuto un'email con il motivo. Nessun addebito.",
       "guestCancelled": "{{name}} ha annullato la richiesta. Nessun addebito.",
-      "lapsed": "Approvata ma non pagata in tempo: annullata senza costi per {{name}}.",
-      "notDecided": "Non decisa entro l'ora del servizio: chiusa da sola, senza costi per {{name}}."
+      "lapsed": "Approvata ma non pagata in tempo: annullata senza costi per l'ospite.",
+      "notDecided": "Non decisa entro l'ora del servizio: chiusa da sola, senza costi per l'ospite.",
+      "paidOn": "Pagati {{amount}} il {{day}}. Lo trovi nei pagamenti della prenotazione."
     },
     "time": {
       "midnight": "{{day}} a mezzanotte",
@@ -40599,7 +40600,7 @@
       },
       "messageLabel": "Messaggio per l'ospite",
       "optional": "(facoltativo)",
-      "messagePlaceholder": "Per esempio: possiamo farti entrare alle 14:00, se ti va bene.",
+      "messagePlaceholder": "Per esempio: possiamo farti entrare alle 14:00, se ti va bene",
       "cancel": "Annulla",
       "confirm": "Rifiuta la richiesta"
     },

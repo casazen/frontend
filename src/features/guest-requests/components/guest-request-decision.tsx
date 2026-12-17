@@ -23,16 +23,16 @@ export function GuestRequestDecision({ request, onDecline, layout = 'stack' }: G
   const stack = layout === 'stack';
   const timeMissing = request.needsTime && !isAgreedTime(time);
   const label = stack ? t('guestRequests.actions.approveFor', { amount: priceOf(request, i18n.language, t) }) : t('guestRequests.actions.approve');
-  const buttonClass = stack ? 'min-h-11 w-full' : 'min-h-10';
+  const buttonClass = stack ? 'min-h-11 w-full' : 'min-h-10 px-4';
 
   const approveButton = !stack && timeMissing ? (
-    <Button asChild className={buttonClass}>
+    <Button asChild className={cn(buttonClass, 'font-bold')}>
       <Link to={guestRequestPath(request.id, 'approve')} data-guest-request-approve="">{label}</Link>
     </Button>
   ) : (
     <Button
       type="button"
-      className={buttonClass}
+      className={cn(buttonClass, 'font-bold')}
       data-guest-request-approve=""
       data-testid={`guest-request-approve-${request.id}`}
       disabled={timeMissing || approve.isPending}
@@ -65,7 +65,7 @@ export function GuestRequestDecision({ request, onDecline, layout = 'stack' }: G
       <Button
         type="button"
         variant="outline"
-        className={cn(buttonClass, 'border-border-strong bg-card')}
+        className={cn(buttonClass, 'border-border-strong bg-card font-semibold')}
         disabled={approve.isPending}
         data-testid={`guest-request-decline-${request.id}`}
         onClick={() => onDecline(request)}

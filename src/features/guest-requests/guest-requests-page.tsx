@@ -96,13 +96,13 @@ export function GuestRequestsPage() {
           {waitingForTarget || list.isPending ? (
             <div role="status" aria-busy="true" className="space-y-3.5">
               <span className="sr-only">{t('guestRequests.loading')}</span>
-              <Skeleton className="h-44 w-full rounded-2xl motion-reduce:animate-none" />
-              <Skeleton className="h-44 w-full rounded-2xl motion-reduce:animate-none" />
+              <Skeleton className="h-44 w-full rounded-xl motion-reduce:animate-none" />
+              <Skeleton className="h-44 w-full rounded-xl motion-reduce:animate-none" />
             </div>
           ) : list.isError && !list.data ? (
             <ErrorState testId="guest-requests-error" title={t('guestRequests.loadError')} error={list.error} onRetry={() => void list.refetch()} />
           ) : items.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border-strong bg-card p-10 text-center text-foreground/75" data-testid="guest-requests-empty">
+            <p className="rounded-xl border border-dashed border-border-strong bg-card p-10 text-center text-sm text-foreground/75" data-testid="guest-requests-empty">
               {t('guestRequests.empty')}
             </p>
           ) : (
@@ -112,8 +112,8 @@ export function GuestRequestsPage() {
           )}
         </section>
 
-        <aside className="hidden flex-col gap-3.5 md:flex" aria-label={t('guestRequests.side.label')}>
-          <section className="flex flex-col gap-3 rounded-2xl border bg-card p-[18px]">
+        <aside className="hidden flex-col gap-3.5 text-sm md:flex" aria-label={t('guestRequests.side.label')}>
+          <section className="flex flex-col gap-3 rounded-xl border bg-card p-[18px]">
             <h2 className="m-0 text-[15px] font-bold">{t('guestRequests.side.channelsTitle')}</h2>
             <Channel icon={Bell} tile="bg-primary-soft text-primary-text" title={t('guestRequests.side.app')} hint={t('guestRequests.side.appHint')} />
             <Channel icon={Smartphone} tile="bg-[var(--salvia-100)] text-[var(--salvia-600)]" title={t('guestRequests.side.push')} hint={t('guestRequests.side.pushHint')} />
@@ -122,7 +122,7 @@ export function GuestRequestsPage() {
               {t('guestRequests.side.change')}
             </Link>
           </section>
-          <section className="flex flex-col gap-2 rounded-2xl bg-surface-2 p-[18px] text-[13px] leading-normal text-foreground/85">
+          <section className="flex flex-col gap-2 rounded-xl bg-surface-2 p-[18px] text-[13px] leading-normal text-foreground/85">
             <h2 className="m-0 text-[15px] font-bold text-foreground">{t('guestRequests.side.rulesTitle')}</h2>
             <p><Trans i18nKey="guestRequests.side.rulePay" components={{ strong: <strong /> }} /></p>
             <p>{t('guestRequests.side.ruleReminders')}</p>

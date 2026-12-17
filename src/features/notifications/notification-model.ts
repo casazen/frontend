@@ -75,6 +75,20 @@ export function isGuestExtraType(type: string | null): boolean {
   return type !== null && GUEST_EXTRA_NOTIFICATION_TYPES.includes(type);
 }
 
+export type GuestExtraTone = 'pending' | 'paid' | 'closed';
+
+const GUEST_EXTRA_TONES: Record<string, GuestExtraTone> = {
+  'guest-extra-requested': 'pending',
+  'guest-extra-reminder': 'pending',
+  'guest-extra-paid': 'paid',
+  'guest-extra-lapsed': 'closed',
+  'guest-extra-expired': 'closed',
+};
+
+export function guestExtraTone(type: string): GuestExtraTone | null {
+  return GUEST_EXTRA_TONES[type] ?? null;
+}
+
 const KINDS: Record<string, NotificationKind> = {
   'new-booking': { icon: BedDouble, textKey: 'notifications.types.newBooking', route: bookingRoute },
   'guest-stay-change-requested': { icon: CalendarClock, textKey: 'notifications.types.guestStayChange', route: bookingTab('portal') },

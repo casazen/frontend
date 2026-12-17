@@ -15,7 +15,7 @@ export function BookingGuestRequestsBanner({ requests }: { requests: readonly Gu
     <section
       aria-label={t('guestRequests.banner.label')}
       data-testid="booking-guest-requests-banner"
-      className="flex flex-col gap-3 rounded-[10px] border border-warning-border bg-warning-soft p-3.5"
+      className="flex flex-col gap-3 rounded-[10px] border border-warning-border bg-warning-soft p-3.5 text-sm"
     >
       {requests.map((request, index) => (
         <div key={request.id} className="flex flex-wrap items-center gap-3.5">

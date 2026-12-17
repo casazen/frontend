@@ -40571,8 +40571,9 @@
       "paid": "Paid {{amount}}. You find it in the booking payments.",
       "declined": "{{name}} received an email with the reason. No charge.",
       "guestCancelled": "{{name}} cancelled the request. No charge.",
-      "lapsed": "Approved but not paid in time: cancelled at no cost for {{name}}.",
-      "notDecided": "Not decided by the time of the service: closed on its own, at no cost for {{name}}."
+      "lapsed": "Approved but not paid in time: cancelled at no cost for the guest.",
+      "notDecided": "Not decided by the time of the service: closed on its own, at no cost for the guest.",
+      "paidOn": "Paid {{amount}} on {{day}}. You find it in the booking payments."
     },
     "time": {
       "midnight": "{{day}} at midnight",
@@ -40599,7 +40600,7 @@
       },
       "messageLabel": "Message for the guest",
       "optional": "(optional)",
-      "messagePlaceholder": "For example: we can let you in at 2 pm, if that works for you.",
+      "messagePlaceholder": "For example: we can let you in at 2 pm, if that works for you",
       "cancel": "Cancel",
       "confirm": "Decline the request"
     },

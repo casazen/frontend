@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Car, Coffee, LogOut, Sun } from 'lucide-react';
+import { Car, Coffee, LogIn, Sun } from 'lucide-react';
 import i18n from '@/i18n/config';
 import {
   approvalDeadline,
@@ -56,6 +56,7 @@ describe('guest-request-model', () => {
     const lukas = guestRequest();
     expect(titleOf(lukas, t)).toBe('Early check-in alle 12:00');
     expect(whenOf(lukas, 'it', t)).toBe('sab 19 dic, invece delle 15:00');
+    expect(whenOf(guestRequest({ status: 'Paid', tab: 'done' }), 'it', t)).toBe('sab 19 dic');
     expect(quantityOf(lukas, 'it', t)).toBe('1 volta');
     expect(stayOf(lukas, 'it', t)).toBe('19–21 dic · 2 ospiti');
     expect(quantityOf(EMMA, 'it', t)).toMatch(/^2 × 18\s€$/);
@@ -71,11 +72,12 @@ describe('guest-request-model', () => {
   it('hintOf_OtherTabs_TellsWhatHappensNext', () => {
     expect(hintOf(ANNA, now, 'it', t)).toBe('Approvata ieri. Anna paga entro ven 18 dic, 16:00: promemoria inviato.');
     expect(hintOf(guestRequest({ status: 'Paid', tab: 'done', amount: 30 }), now, 'it', t)).toMatch(/^Pagati 30\s€\. Lo trovi nei pagamenti della prenotazione\.$/);
+    expect(hintOf(guestRequest({ status: 'Paid', tab: 'done', amount: 30, paidAt: '2026-12-15T09:12:00Z' }), now, 'it', t)).toMatch(/^Pagati 30\s€ il 15 dic\. Lo trovi nei pagamenti della prenotazione\.$/);
     expect(hintOf(guestRequest({ status: 'Declined', tab: 'closed', closedReason: 'Declined' }), now, 'it', t)).toBe(
       "Lukas ha ricevuto un'email con il motivo. Nessun addebito.",
     );
     expect(hintOf(guestRequest({ status: 'Cancelled', tab: 'closed', closedReason: 'PaymentLapsed' }), now, 'it', t)).toBe(
-      'Approvata ma non pagata in tempo: annullata senza costi per Lukas.',
+      "Approvata ma non pagata in tempo: annullata senza costi per l'ospite.",
     );
   });
 
@@ -84,7 +86,7 @@ describe('guest-request-model', () => {
     expect(t(pillOf(ANNA).labelKey)).toBe('Approvata · aspetta il pagamento');
     expect(t(pillOf(guestRequest({ status: 'Cancelled', tab: 'closed', closedReason: 'PaymentLapsed' })).labelKey)).toBe('Non pagata · annullata');
     expect(iconOf(guestRequest())).toBe(Sun);
-    expect(iconOf(SOPHIE)).toBe(LogOut);
+    expect(iconOf(SOPHIE)).toBe(LogIn);
     expect(iconOf(EMMA)).toBe(Coffee);
     expect(iconOf(ANNA)).toBe(Car);
   });

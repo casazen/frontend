@@ -35,6 +35,8 @@ export function guestRequest(overrides: Partial<GuestExtraRequest> = {}): GuestE
     declineReason: null,
     declineMessage: null,
     canWithdraw: false,
+    paidAt: null,
+    closedAt: null,
     ...overrides,
   };
 }

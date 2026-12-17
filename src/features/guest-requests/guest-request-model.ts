@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { Car, Coffee, Gift, LogOut, Sun, type LucideIcon } from 'lucide-react';
+import { Car, Coffee, Gift, LogIn, Sun, type LucideIcon } from 'lucide-react';
 import { formatMoney } from '@/lib/money-format';
 import type { StatusTone } from '@/lib/status-dictionary';
 import { addDays, formatRomeDateTime, formatStayDate, parseStayDate, romeDateOf, romeWallClock, todayInRome } from '@/lib/stay-dates';
@@ -66,6 +66,7 @@ export function approvalDeadline(serviceStartsAt: string | null, now: number): s
 
 const DAY: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' };
 const DAY_TIME: Intl.DateTimeFormatOptions = { ...DAY, hour: '2-digit', minute: '2-digit' };
+const DAY_MONTH: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
 
 export function formatRequestDay(instant: string, locale: string): string {
   return formatRomeDateTime(instant, locale, DAY);
@@ -121,9 +122,9 @@ function serviceDayOf(request: Pick<GuestExtraRequest, 'serviceStartsAt' | 'chec
   return day ? formatStayDate(day, locale, DAY) : '';
 }
 
-export function whenOf(request: Pick<GuestExtraRequest, 'calendar' | 'serviceStartsAt' | 'checkIn' | 'standardTime'>, locale: string, t: TFunction): string {
+export function whenOf(request: Pick<GuestExtraRequest, 'calendar' | 'serviceStartsAt' | 'checkIn' | 'standardTime' | 'tab'>, locale: string, t: TFunction): string {
   const day = serviceDayOf(request, locale);
-  const standard = request.calendar ? shortTime(request.standardTime) : null;
+  const standard = request.calendar && request.tab === 'todo' ? shortTime(request.standardTime) : null;
   return standard && day ? t('guestRequests.card.insteadOf', { day, time: standard }) : day;
 }
 
@@ -199,7 +200,9 @@ export function hintOf(request: GuestExtraRequest, now: number, locale: string, 
         : t('guestRequests.hint.pay', { when, name, deadline });
     }
     case 'done':
-      return t('guestRequests.hint.paid', { amount: priceOf(request, locale, t) });
+      return request.paidAt
+        ? t('guestRequests.hint.paidOn', { amount: priceOf(request, locale, t), day: formatRomeDateTime(request.paidAt, locale, DAY_MONTH) })
+        : t('guestRequests.hint.paid', { amount: priceOf(request, locale, t) });
     case 'closed':
       return t(CLOSED_HINTS[closedReasonOf(request)].textKey, { name });
   }
@@ -239,7 +242,7 @@ const TRANSFER = /transfer|navetta|shuttle|taxi|aeroporto|airport/i;
 
 export function iconOf(request: Pick<GuestExtraRequest, 'calendar' | 'name'>): LucideIcon {
   if (request.calendar === 'EarlyCheckIn') return Sun;
-  if (request.calendar === 'LateCheckOut') return LogOut;
+  if (request.calendar === 'LateCheckOut') return LogIn;
   if (BREAKFAST.test(request.name)) return Coffee;
   if (TRANSFER.test(request.name)) return Car;
   return Gift;

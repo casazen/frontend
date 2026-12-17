@@ -42,6 +42,8 @@ export interface GuestExtraRequest {
   declineReason: GuestExtraDeclineReason | null;
   declineMessage: string | null;
   canWithdraw: boolean;
+  paidAt: string | null;
+  closedAt: string | null;
 }
 
 export type GuestExtraRequestCounts = Record<GuestExtraRequestTab, number>;

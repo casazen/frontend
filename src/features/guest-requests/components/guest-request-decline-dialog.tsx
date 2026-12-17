@@ -51,10 +51,10 @@ function DeclineBody({ request, onClose }: { request: GuestExtraRequest; onClose
   };
 
   return (
-    <DialogContent data-testid="guest-request-decline-dialog" className="max-w-[460px]">
+    <DialogContent data-testid="guest-request-decline-dialog" className="max-w-[460px] gap-3.5 bg-card text-sm sm:rounded-[14px]">
       <DialogHeader>
-        <DialogTitle className="font-display">{t('guestRequests.decline.title', { name })}</DialogTitle>
-        <DialogDescription>
+        <DialogTitle className="font-display text-[22px] font-semibold">{t('guestRequests.decline.title', { name })}</DialogTitle>
+        <DialogDescription className="text-sm leading-normal text-foreground/75">
           {t('guestRequests.decline.description', { what: `${titleOf(request, t)} · ${priceOf(request, i18n.language, t)}` })}
         </DialogDescription>
       </DialogHeader>
@@ -64,8 +64,8 @@ function DeclineBody({ request, onClose }: { request: GuestExtraRequest; onClose
           <label
             key={value}
             className={cn(
-              'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-              reason === value ? 'border-2 border-[var(--ink-700)] bg-[var(--salvia-100)]' : 'border-border',
+              'flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-lg border bg-card px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+              reason === value ? 'min-h-11 border-2 border-[var(--ink-700)] bg-[var(--salvia-100)]' : 'border-border',
             )}
           >
             <input
@@ -81,8 +81,9 @@ function DeclineBody({ request, onClose }: { request: GuestExtraRequest; onClose
         ))}
       </fieldset>
       <div className="grid gap-1.5">
-        <label htmlFor={messageId} className="font-semibold">
-          {t('guestRequests.decline.messageLabel')} <span className="font-normal text-muted-foreground">{t('guestRequests.decline.optional')}</span>
+        <label htmlFor={messageId} className="flex flex-col font-semibold">
+          {t('guestRequests.decline.messageLabel')}
+          <span className="font-normal text-muted-foreground">{t('guestRequests.decline.optional')}</span>
         </label>
         <Textarea
           id={messageId}
@@ -92,14 +93,14 @@ function DeclineBody({ request, onClose }: { request: GuestExtraRequest; onClose
           placeholder={t('guestRequests.decline.messagePlaceholder')}
           disabled={decline.isPending}
           onChange={(event) => setMessage(event.target.value)}
-          className="resize-y"
+          className="resize-y text-sm"
         />
       </div>
       <DialogFooter className="flex-wrap gap-2.5 sm:gap-2.5">
-        <Button type="button" variant="outline" onClick={onClose} disabled={decline.isPending}>
+        <Button type="button" variant="outline" className="min-h-11 px-[18px] font-semibold" onClick={onClose} disabled={decline.isPending}>
           {t('guestRequests.decline.cancel')}
         </Button>
-        <Button type="button" variant="destructive" onClick={confirm} loading={decline.isPending} data-testid="guest-request-decline-confirm">
+        <Button type="button" variant="destructive" className="min-h-11 px-[18px] font-bold" onClick={confirm} loading={decline.isPending} data-testid="guest-request-decline-confirm">
           {t('guestRequests.decline.confirm')}
         </Button>
       </DialogFooter>

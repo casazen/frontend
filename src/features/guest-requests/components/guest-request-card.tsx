@@ -47,7 +47,7 @@ interface GuestRequestCardProps {
   onDecline: (request: GuestExtraRequest) => void;
 }
 
-const ICON_PROPS = { className: 'size-6 @2xl:size-7', strokeWidth: 1.8 };
+const ICON_PROPS = { className: 'size-6 @xl:size-7', strokeWidth: 1.8 };
 
 export function GuestRequestCard({ request, now, highlighted = false, onDecline }: GuestRequestCardProps) {
   const { t, i18n } = useTranslation();
@@ -68,12 +68,12 @@ export function GuestRequestCard({ request, now, highlighted = false, onDecline 
       data-highlighted={highlighted || undefined}
       tabIndex={highlighted ? -1 : undefined}
       className={cn(
-        'grid scroll-mt-24 grid-cols-[48px_minmax(0,1fr)] gap-[18px] rounded-2xl border bg-card p-[18px] @2xl:grid-cols-[64px_minmax(0,1fr)_220px]',
+        'grid scroll-mt-24 grid-cols-[48px_minmax(0,1fr)] gap-[18px] rounded-xl border bg-card p-[18px] text-sm @xl:grid-cols-[64px_minmax(0,1fr)_220px]',
         look.card,
-        highlighted && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+        highlighted && 'outline-none ring-2 ring-primary ring-offset-2 ring-offset-background',
       )}
     >
-      <span aria-hidden="true" className={cn('grid size-12 place-items-center rounded-2xl @2xl:size-16', look.tile)}>
+      <span aria-hidden="true" className={cn('grid size-12 place-items-center rounded-xl @xl:size-16', look.tile)}>
         {createElement(iconOf(request), ICON_PROPS)}
       </span>
 
@@ -86,7 +86,7 @@ export function GuestRequestCard({ request, now, highlighted = false, onDecline 
           <strong className="text-foreground">{request.guestName}</strong>
           {' · '}{request.propertyName}
           {' · '}{stayOf(request, locale, t)}
-          {' · '}<Link to={bookingPath} className="font-medium text-primary-text hover:underline">{request.bookingCode}</Link>
+          {' · '}<Link to={bookingPath} className="text-primary-text hover:underline">{request.bookingCode}</Link>
         </p>
         <ul className="flex list-none flex-wrap gap-1.5 p-0" aria-label={t('guestRequests.card.detailsLabel')}>
           <li className="rounded-lg bg-surface-2 px-2.5 py-1 text-[13px]">{whenOf(request, locale, t)}</li>
@@ -94,7 +94,7 @@ export function GuestRequestCard({ request, now, highlighted = false, onDecline 
           <li className="rounded-lg bg-surface-2 px-2.5 py-1 text-[13px] font-bold">{price}</li>
         </ul>
         {request.guestNote ? (
-          <blockquote className="m-0 rounded-lg border border-muted bg-background px-3 py-2 italic text-foreground/85">
+          <blockquote className="m-0 rounded-lg border border-muted bg-background px-3 py-2 italic leading-[normal] text-foreground/85">
             <span className="sr-only">{t('guestRequests.card.noteLabel')} </span>{`“${request.guestNote}”`}
           </blockquote>
         ) : null}
@@ -104,7 +104,7 @@ export function GuestRequestCard({ request, now, highlighted = false, onDecline 
         </p>
       </div>
 
-      <div className="col-span-full flex flex-col gap-2 @2xl:col-span-1">
+      <div className="col-span-full flex flex-col gap-2 @xl:col-span-1">
         {tab === 'todo' ? (
           <GuestRequestDecision request={request} onDecline={onDecline} />
         ) : (
