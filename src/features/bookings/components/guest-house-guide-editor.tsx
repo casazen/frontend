@@ -96,6 +96,7 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
       }
       void queryClient.invalidateQueries({ queryKey: ['guest-portal-details'] });
       void queryClient.invalidateQueries({ queryKey: ['public-house-guide'] });
+      void queryClient.invalidateQueries({ queryKey: ['assistant'] });
       onSaved?.();
     },
   });

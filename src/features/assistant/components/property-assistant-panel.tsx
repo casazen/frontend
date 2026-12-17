@@ -18,11 +18,17 @@ import {
   hoursInput,
   hoursProblem,
   isNotFound,
+  relaxedAutoSend,
   relaxedThreshold,
   relaxedTopics,
+  THRESHOLD_MAX_PERCENT,
+  THRESHOLD_MIN_PERCENT,
+  thresholdPercent,
+  thresholdValue,
   topicOptions,
   topicText,
 } from '@/features/assistant/lib/assistant-model';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import {
   useAssistantRules,
   usePropertyAssistantSettings,
@@ -53,6 +59,9 @@ interface ExceptionFields {
   hoursTo: string;
   topicsMode: Mode;
   forbiddenTopics: string[];
+  autoSend: 'inherit' | 'off' | 'on';
+  thresholdMode: Mode;
+  threshold: string;
 }
 
 function fieldsOf(settings: PropertyAssistantSettings): ExceptionFields {
@@ -66,23 +75,34 @@ function fieldsOf(settings: PropertyAssistantSettings): ExceptionFields {
     hoursTo: hoursInput(settings.hoursTo),
     topicsMode: settings.forbiddenTopics !== null ? 'own' : 'inherit',
     forbiddenTopics: [...(settings.forbiddenTopics ?? [])],
+    autoSend: settings.autoSend == null ? 'inherit' : settings.autoSend ? 'on' : 'off',
+    thresholdMode: settings.confidenceThreshold !== null ? 'own' : 'inherit',
+    threshold: settings.confidenceThreshold !== null ? thresholdPercent(settings.confidenceThreshold) : '',
   };
 }
 
-function requestOf(fields: ExceptionFields, settings: PropertyAssistantSettings): SavePropertyAssistantSettingsRequest {
+/** The threshold the property asks for: without the automatic send on offer it is not on the screen, and the one the server holds is sent back as it was. */
+function ownThreshold(fields: ExceptionFields, settings: PropertyAssistantSettings, autoSendOffered: boolean): number | null {
+  if (!autoSendOffered) return settings.confidenceThreshold;
+  return fields.thresholdMode === 'own' ? thresholdValue(fields.threshold) : null;
+}
+
+function requestOf(fields: ExceptionFields, settings: PropertyAssistantSettings, autoSendOffered: boolean): SavePropertyAssistantSettingsRequest {
   return {
     enabled: fields.enabled === 'inherit' ? null : fields.enabled === 'on',
     tone: fields.tone === 'inherit' ? null : fields.tone,
     signature: fields.signatureMode === 'own' && fields.signature.trim().length > 0 ? fields.signature.trim() : null,
     hoursFrom: fields.hoursMode === 'own' ? hoursApi(fields.hoursFrom) : null,
     hoursTo: fields.hoursMode === 'own' ? hoursApi(fields.hoursTo) : null,
-    confidenceThreshold: settings.confidenceThreshold,
+    confidenceThreshold: ownThreshold(fields, settings, autoSendOffered),
     forbiddenTopics: fields.topicsMode === 'own' ? fields.forbiddenTopics : null,
+    autoSend: autoSendOffered ? (fields.autoSend === 'inherit' ? null : fields.autoSend === 'on') : (settings.autoSend ?? null),
   };
 }
 
-function problemsOf(fields: ExceptionFields): Partial<Record<'signature' | 'hours', string>> {
-  const problems: Partial<Record<'signature' | 'hours', string>> = {};
+function problemsOf(fields: ExceptionFields, autoSendOffered: boolean): Partial<Record<'signature' | 'hours' | 'threshold', string>> {
+  const problems: Partial<Record<'signature' | 'hours' | 'threshold', string>> = {};
+  if (autoSendOffered && fields.thresholdMode === 'own' && thresholdValue(fields.threshold) === null) problems.threshold = 'assistant.autoSend.thresholdInvalid';
   if (fields.signatureMode === 'own') {
     const length = fields.signature.trim().length;
     if (length === 0) problems.signature = 'assistant.property.error.signatureRequired';
@@ -107,9 +127,10 @@ interface ExceptionsFormProps {
   rulesStatus: RulesStatus;
   /** Reads the rules of the organization again (the retry of a reading that failed). */
   onReloadRules: () => void;
+  autoSendOffered: boolean;
 }
 
-function ExceptionsForm({ propertyId, settings, rules, canEdit, save, reset, rulesStatus, onReloadRules }: ExceptionsFormProps) {
+function ExceptionsForm({ propertyId, settings, rules, canEdit, save, reset, rulesStatus, onReloadRules, autoSendOffered }: ExceptionsFormProps) {
   const { t, i18n } = useTranslation();
   const initial = fieldsOf(settings);
   const [fields, setFields] = useState<ExceptionFields>(initial);
@@ -117,7 +138,7 @@ function ExceptionsForm({ propertyId, settings, rules, canEdit, save, reset, rul
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [confirmingLoosen, setConfirmingLoosen] = useState(false);
 
-  const problems = problemsOf(fields);
+  const problems = problemsOf(fields, autoSendOffered);
   const shown = attempted ? problems : {};
   const dirty = JSON.stringify(fields) !== JSON.stringify(initial);
   const busy = save.isPending || reset.isPending;
@@ -125,11 +146,15 @@ function ExceptionsForm({ propertyId, settings, rules, canEdit, save, reset, rul
   const update = (patch: Partial<ExceptionFields>) => setFields((current) => ({ ...current, ...patch }));
 
   const loosened = relaxedTopics(rules?.forbiddenTopics ?? [], fields.topicsMode === 'own' ? fields.forbiddenTopics : null);
-  const lowerThreshold = relaxedThreshold(settings.confidenceThreshold, rules?.confidenceThreshold);
-  const loosens = loosened.length > 0 || lowerThreshold;
+  const threshold = ownThreshold(fields, settings, autoSendOffered);
+  const lowerThreshold = relaxedThreshold(threshold, rules?.confidenceThreshold);
+  const sendsAlone = autoSendOffered && relaxedAutoSend(fields.autoSend === 'inherit' ? null : fields.autoSend === 'on', rules?.autoSend);
+  const percent = (value: number | null | undefined) => (value == null ? '' : `${thresholdPercent(value)}%`);
+  const loosens = loosened.length > 0 || lowerThreshold || sendsAlone;
   const loosenings = [
     ...(loosened.length > 0 ? [t('assistant.property.relaxedTopics', { topics: loosened.map((name) => topicText(name, t, i18n)).join(', ') })] : []),
-    ...(lowerThreshold ? [t('assistant.property.relaxedThreshold', { value: settings.confidenceThreshold, organization: rules?.confidenceThreshold })] : []),
+    ...(lowerThreshold ? [t('assistant.property.relaxedThreshold', { value: percent(threshold), organization: percent(rules?.confidenceThreshold) })] : []),
+    ...(sendsAlone ? [t('assistant.autoSend.relaxed')] : []),
   ];
 
   const asOrganization = (value: string | null) =>
@@ -139,7 +164,7 @@ function ExceptionsForm({ propertyId, settings, rules, canEdit, save, reset, rul
   const organizationTopics =
     rules === undefined ? null : rules.forbiddenTopics.length === 0 ? t('assistant.property.noTopics') : rules.forbiddenTopics.map((name) => topicText(name, t, i18n)).join(', ');
 
-  const send = () => save.mutate({ propertyId, request: requestOf(fields, settings), base: settings });
+  const send = () => save.mutate({ propertyId, request: requestOf(fields, settings, autoSendOffered), base: settings });
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -253,6 +278,47 @@ function ExceptionsForm({ propertyId, settings, rules, canEdit, save, reset, rul
               <p className="break-words text-sm text-foreground/70">{asOrganization(organizationTopics)}</p>
             )}
           </div>
+
+          {autoSendOffered ? (
+            <div className="space-y-4 rounded-lg border p-4" data-testid="assistant-property-auto-send">
+              <Field
+                label={t('assistant.autoSend.label')}
+                hint={fields.autoSend === 'inherit' && rules ? asOrganization(t(rules.autoSend ? 'assistant.autoSend.on' : 'assistant.autoSend.off')) : t('assistant.autoSend.propertyHelp')}
+              >
+                <Select value={fields.autoSend} onChange={(event) => update({ autoSend: event.target.value as ExceptionFields['autoSend'] })} data-testid="assistant-property-auto-send-select">
+                  <option value="inherit">{t('assistant.property.asOrganization')}</option>
+                  <option value="on">{t('assistant.autoSend.on')}</option>
+                  <option value="off">{t('assistant.autoSend.off')}</option>
+                </Select>
+              </Field>
+              <div className="space-y-2">
+                <p className="text-sm font-medium leading-snug">{t('assistant.autoSend.threshold')}</p>
+                <Segmented<Mode> label={t('assistant.autoSend.threshold')} value={fields.thresholdMode} onValueChange={(thresholdMode) => update(thresholdMode === 'own' && fields.threshold === '' ? { thresholdMode, threshold: rules ? thresholdPercent(rules.confidenceThreshold) : '' } : { thresholdMode })} options={modeOptions('threshold')} />
+                {fields.thresholdMode === 'own' ? (
+                  <Field label={t('assistant.autoSend.thresholdOwn')} hint={t('assistant.autoSend.thresholdHelp')} error={shown.threshold ? t(shown.threshold, { min: THRESHOLD_MIN_PERCENT, max: THRESHOLD_MAX_PERCENT }) : undefined}>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={THRESHOLD_MIN_PERCENT}
+                      max={THRESHOLD_MAX_PERCENT}
+                      step={1}
+                      className="max-w-32"
+                      value={fields.threshold}
+                      onChange={(event) => update({ threshold: event.target.value })}
+                      data-testid="assistant-property-threshold-input"
+                    />
+                  </Field>
+                ) : (
+                  <p className="break-words text-sm text-foreground/70">{asOrganization(rules ? percent(rules.confidenceThreshold) : null)}</p>
+                )}
+              </div>
+              {sendsAlone ? (
+                <Alert variant="warning" icon={AlertTriangle} data-testid="assistant-relaxed-auto-send">
+                  {t('assistant.autoSend.relaxed')}
+                </Alert>
+              ) : null}
+            </div>
+          ) : null}
         </fieldset>
 
         {loosened.length > 0 ? (
@@ -261,17 +327,17 @@ function ExceptionsForm({ propertyId, settings, rules, canEdit, save, reset, rul
           </Alert>
         ) : null}
 
-        {settings.confidenceThreshold !== null ? (
+        {!autoSendOffered && settings.confidenceThreshold !== null ? (
           <div className="space-y-2" data-testid="assistant-property-threshold">
             <p className="break-words text-sm text-foreground/70">
-              {t('assistant.property.threshold', { value: settings.confidenceThreshold, organization: rules?.confidenceThreshold ?? '' })}
+              {t('assistant.property.threshold', { value: percent(settings.confidenceThreshold), organization: percent(rules?.confidenceThreshold) })}
             </p>
-            {lowerThreshold ? (
-              <Alert variant="warning" icon={AlertTriangle} data-testid="assistant-relaxed-threshold">
-                {t('assistant.property.relaxedThreshold', { value: settings.confidenceThreshold, organization: rules?.confidenceThreshold })}
-              </Alert>
-            ) : null}
           </div>
+        ) : null}
+        {lowerThreshold ? (
+          <Alert variant="warning" icon={AlertTriangle} data-testid="assistant-relaxed-threshold">
+            {t('assistant.property.relaxedThreshold', { value: percent(threshold), organization: percent(rules?.confidenceThreshold) })}
+          </Alert>
         ) : null}
 
         {save.isError ? (
@@ -370,6 +436,7 @@ export function PropertyAssistantPanel({ propertyId, canRead, canEdit, canReadRu
   const rules = useAssistantRules(canReadRules);
   const save = useSavePropertyAssistantSettings();
   const reset = useRemovePropertyAssistantSettings();
+  const { flags } = useFeatureFlags();
   const rulesStatus: RulesStatus = !canReadRules ? 'forbidden' : rules.data ? 'ready' : rules.isError ? 'failed' : 'loading';
 
   if (!canRead) return <SettingsNoAccess message={t('assistant.noAccess.property')} testId="assistant-property-no-access" />;
@@ -381,7 +448,7 @@ export function PropertyAssistantPanel({ propertyId, canRead, canEdit, canReadRu
 
   return (
     <div className="min-w-0 space-y-8" data-testid="assistant-property-panel" data-property-id={propertyId}>
-      <ExceptionsForm key={JSON.stringify(settings.data)} propertyId={propertyId} settings={settings.data} rules={rules.data} canEdit={canEdit} save={save} reset={reset} rulesStatus={rulesStatus} onReloadRules={() => void rules.refetch()} />
+      <ExceptionsForm key={JSON.stringify(settings.data)} propertyId={propertyId} settings={settings.data} rules={rules.data} canEdit={canEdit} save={save} reset={reset} rulesStatus={rulesStatus} onReloadRules={() => void rules.refetch()} autoSendOffered={flags.assistantAutoSend} />
       <KnowledgeList scope={{ kind: 'property', propertyId }} canRead={canRead} canEdit={canEdit} />
     </div>
   );

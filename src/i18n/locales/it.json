@@ -3344,7 +3344,9 @@
           "supplierRequestAutoCancel": "Annulla le richieste scadute che il fornitore ha lasciato senza risposta e avvisa entrambe le parti.",
           "ticinoNotificationAlerts": "Segnala le notifiche degli ospiti in scadenza o in ritardo in Ticino e negli altri cantoni svizzeri supportati.",
           "onSiteRequestInlineLookup": "Dopo la verifica del link e-mail, mostra l’esito della richiesta con pagamento in struttura e precompila il codice quando consentito.",
-          "supplierDelegatedAccess": "Permette all’agenzia di gestire servizi, agenda e richieste proprie nel portale di un fornitore di fiducia, per suo conto."
+          "supplierDelegatedAccess": "Permette all’agenzia di gestire servizi, agenda e richieste proprie nel portale di un fornitore di fiducia, per suo conto.",
+          "assistantAutoSend": "L'assistente dei messaggi può inviare da solo le risposte quando l'affidabilità raggiunge la soglia scelta dall'organizzazione o dall'immobile.",
+          "assistantHouseGuideKnowledge": "L'assistente dei messaggi usa anche la guida della casa e segnala quando annuncio e guida danno informazioni discordanti."
         }
       },
       "operations": {
@@ -4718,7 +4720,9 @@
       "rejected": "Bozza rifiutata. Non è stato inviato nulla.",
       "requestFailed": "Non è stato possibile chiedere la bozza. Riprova tra poco.",
       "situation": "Situazione",
-      "title": "Bozza dell'assistente"
+      "title": "Bozza dell'assistente",
+      "sourcesConflict": "Le fonti dell’assistente non concordano su questa domanda: la bozza non sceglie e chiede la tua conferma. Controlla la risposta prima di inviarla.",
+      "sourcesConflictLink": "Scegli l’informazione giusta"
     },
     "error": {
       "concurrentChange": "Qualcuno ha cambiato le istruzioni dell’assistente mentre le modificavi: non è stato salvato nulla. Qui trovi i valori aggiornati: controllali e rifai la tua modifica.",
@@ -4731,7 +4735,9 @@
       "situationInvalid": "La situazione non è valida: controlla i campi e riprova.",
       "situationNotFound": "Questa situazione non esiste: ricarica la pagina.",
       "templateInvalid": "Il testo della risposta non è valido: è troppo lungo o contiene una variabile che non esiste.",
-      "thresholdInvalid": "La soglia di affidabilità non è valida."
+      "thresholdInvalid": "La soglia di affidabilità non è valida.",
+      "conflictNotFound": "Questa discordanza non c’è più: le informazioni sono state aggiornate.",
+      "conflictNotResolvable": "Questa discordanza non si corregge da qui: modifica a mano l’annuncio o la guida della casa."
     },
     "knowledge": {
       "accessCodesNote": "I codici di accesso dell’immobile (serrature, cassetta delle chiavi) non vengono mai letti dall’assistente.",
@@ -4811,6 +4817,12 @@
         "Parking": "Parcheggio",
         "Pets": "Animali",
         "WiFi": "Wi-Fi"
+      },
+      "guide": {
+        "title": "Dalla guida della casa",
+        "help": "Le informazioni della guida della casa che l’assistente usa per rispondere. Non legge mai le informazioni riservate (codici di accesso e Wi-Fi).",
+        "none": "La guida della casa di questo immobile non contiene ancora informazioni per l’assistente.",
+        "change": "Modifica la guida della casa"
       }
     },
     "language": {
@@ -4948,7 +4960,8 @@
         "situations": "Situazioni"
       },
       "tabsLabel": "Sezioni delle impostazioni dell’assistente",
-      "title": "Assistente"
+      "title": "Assistente",
+      "autoSendOffered": "L’assistente prepara bozze che approvi tu. Se attivi l’invio automatico, risponde da solo solo quando l’affidabilità della risposta raggiunge la soglia che scegli."
     },
     "situation": {
       "cancellation_or_refund": "Cancellazione o rimborso",
@@ -5020,6 +5033,44 @@
       "Formal": "Formale",
       "Friendly": "Cordiale",
       "Neutral": "Neutro"
+    },
+    "autoSend": {
+      "title": "Invio automatico",
+      "label": "Invia le risposte senza approvazione",
+      "help": "Quando arriva un messaggio di un ospite, l’assistente invia la risposta da solo se la sua affidabilità è uguale o superiore alla soglia. Sotto la soglia la risposta resta una bozza da approvare.",
+      "threshold": "Soglia di affidabilità (%)",
+      "thresholdOwn": "Soglia di questo immobile (%)",
+      "thresholdHelp": "Da 50 a 99. Più è alta, meno messaggi partono da soli.",
+      "thresholdInvalid": "Scrivi un numero intero da {{min}} a {{max}}.",
+      "limits": "Restano sempre bozze da approvare: richieste di sconti, pagamenti, reclami, emergenze e altre situazioni delicate, i messaggi urgenti, quelli fuori dall’orario dell’assistente e le domande su cui annuncio e guida della casa non concordano.",
+      "on": "Attivo",
+      "off": "Non attivo",
+      "propertyHelp": "Vale solo per questo immobile e prevale sulla scelta dell’organizzazione.",
+      "relaxed": "Questo immobile invia le risposte senza approvazione, anche se l’organizzazione non lo fa."
+    },
+    "conflicts": {
+      "title": "Fonti discordanti",
+      "help": "L’annuncio e la guida della casa danno informazioni diverse. Finché non scegli quella giusta, l’assistente non risponde da solo su questo argomento: nella bozza segnala che serve una tua conferma.",
+      "listing": "Nell’annuncio",
+      "guide": "Nella guida della casa",
+      "question": "Qual è l’informazione giusta?",
+      "keepListing": "È giusto l’annuncio: la guida diventa «{{text}}»",
+      "keepGuide": "È giusta la guida: nell’annuncio scrivo {{time}}",
+      "fixListing": "Correggi l’annuncio",
+      "fixGuide": "Correggi la guida della casa",
+      "readOnly": "Chi può modificare l’immobile sceglie quale informazione è giusta.",
+      "failed": "La correzione non è stata salvata. Riprova.",
+      "resolved": "Informazione aggiornata.",
+      "subject": {
+        "check_in_time": "Orario del check-in",
+        "check_out_time": "Orario del check-out",
+        "parking_cost": "Costo del parcheggio",
+        "other": "Informazione dell’immobile"
+      },
+      "parkingValue": {
+        "free": "Parcheggio gratuito",
+        "paid": "Parcheggio a pagamento"
+      }
     }
   },
   "billing": {
@@ -6101,7 +6152,9 @@
       "yes": "Sì",
       "no": "No",
       "save": "Salva il passaggio",
-      "saveGuide": "Aggiungi almeno un’informazione e salva la guida prima di completare questo passaggio."
+      "saveGuide": "Aggiungi almeno un’informazione e salva la guida prima di completare questo passaggio.",
+      "guideMoved": "La guida della casa di questo alloggio non è ancora completa: si compila nelle impostazioni dell’immobile.",
+      "guideMovedDone": "La guida della casa di questo alloggio è completa. La trovi nelle impostazioni dell’immobile."
     },
     "account": {
       "title": "I miei soggiorni",
@@ -25636,7 +25689,7 @@
           "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi.",
           "Durante la lettura attendi il messaggio sullo schermo. Se la connessione si interrompe, usa «Invia di nuovo» per riprovare con la stessa foto. Senza il modulo AI, CasaZen legge il documento con OCR e un operatore verifica l’identità. Se il modulo AI e il confronto del volto sono attivi, dopo il consenso l’ospite guarda la fotocamera anteriore e segue una freccia alla volta. Se il viso esce dall’inquadratura, la guida aiuta a riposizionarlo. Nel modulo puoi raggiungere il primo campo da correggere e confermare i dati nello stesso passaggio. Per la patente fotografa fronte e retro. Per il passaporto basta la pagina con la foto. Durante il selfie un’illustrazione accompagna la freccia. CasaZen riusa la foto acquisita per il confronto con il selfie. Le indicazioni compaiono sotto il video sul telefono e accanto al video quando c’è spazio. Nel check-in guidato, dopo i consensi e il confronto riuscito, il portale invia il check-in e mostra la conferma.",
           "Se l’ospite apre il check-in da un computer o da un tablet, il passo Documento mostra un codice QR: inquadrandolo con la fotocamera del telefono, il check-in si apre sul telefono dal primo passo, per fotografare il documento e, quando richiesto, scattare il selfie. I dati già scritti sull’altro dispositivo non passano sul telefono. Il codice apre il check-in come il link: l’ospite non deve condividerlo.",
-          "In Impostazioni › Portale ospiti scegli la casa e apri Guida della casa. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Premi Salva guida.",
+          "In Impostazioni › Immobili e unità apri Guida della casa e scegli l’immobile. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Premi Salva guida. Il Portale ospiti rimanda alla guida dell’alloggio finché non è completa.",
           "Dopo il check-in, l’ospite può aprire la Guida della casa e premere Mostra il codice di accesso nella sezione Codice di ingresso, quando il codice è disponibile.",
           "Nel check-in di un gruppo o di una famiglia si compila l’anagrafica di tutti, minori compresi. Per la schedina Alloggiati Web si registrano gli estremi del documento del capogruppo, del capofamiglia e di ogni ospite singolo. La verifica dei documenti di tutti gli ospiti all’arrivo è un passaggio separato.",
           "In Check-in degli ospiti, la sezione Documenti mostra il numero già registrato in forma mascherata. Lascia vuoto il campo per conservarlo. In Controlli trovi i dati da correggere per proseguire.",
@@ -25673,7 +25726,7 @@
       },
       "payments": {
         "title": "Pagamenti e comunicazioni agli ospiti",
-        "keywords": "stripe rimborsi incassi messaggi whatsapp",
+        "keywords": "stripe rimborsi incassi messaggi whatsapp assistente invio automatico soglia fonti discordanti",
         "steps": [
           "In Account, apri Fatturazione e piano per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SdI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
@@ -25693,7 +25746,8 @@
           "Per scrivere a un ospite su WhatsApp, quando hai il suo numero, scegli «Scrivi su WhatsApp» nella scheda dell'ospite del soggiorno, nel dettaglio dell'ospite o nei dettagli del soggiorno accanto a una conversazione in Messaggi. Si apre in una nuova scheda la chat con il suo numero e un messaggio già pronto sul soggiorno, scritto nella lingua in cui usi CasaZen: lo modifichi e lo invii tu da WhatsApp o WhatsApp Business, poi torni a CasaZen. La conversazione resta solo in WhatsApp e non compare in Messaggi. Un numero senza prefisso internazionale è considerato italiano.",
           "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate.",
           "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SdI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
-          "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente."
+          "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente.",
+          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi."
         ]
       },
       "owner-settlement": {
@@ -39772,5 +39826,10 @@
     "downloads": "Scarica report",
     "inspectLines": "Verifica movimenti ({{count}})",
     "allSources": "Tutte le origini"
+  },
+  "houseGuideSettings": {
+    "title": "Guida della casa",
+    "description": "Le informazioni che gli ospiti leggono nel portale e che l’assistente usa per rispondere. Scegli l’immobile e aggiorna le sezioni.",
+    "open": "Apri la guida della casa"
   }
 }
