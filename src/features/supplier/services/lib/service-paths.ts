@@ -32,12 +32,7 @@ export function supplierPortalPaths(base: string, requestsPath = `${base}/inbox`
 
 const OWN = supplierPortalPaths(SUPPLIER_PORTAL_BASE);
 
-export const SERVICES_PATH = OWN.services;
 export const NEW_SERVICE_PATH = OWN.newService;
-export const servicePath = OWN.service;
-export const draftPath = OWN.draft;
-export const duplicatePath = OWN.duplicate;
-export const bookingPreviewPath = OWN.bookingPreview;
 export const ZONE_PATH = '/app/supplier/availability?sezione=regole&zona=1';
 export const SHOWCASE_PATH = '/app/supplier/showcase';
 export const OWN_SUPPLIER_PORTAL_PATHS = OWN;
