@@ -9547,6 +9547,23 @@
       "toBooking": "Torna alla prenotazione",
       "toBookings": "Vai alle prenotazioni",
       "guestsIntroSwiss": "Inserisci tutti gli ospiti che soggiornano: i loro dati servono per la notifica degli ospiti alla polizia del cantone."
+    },
+    "redesign": {
+      "eyebrow": "Check-in · {{property}}",
+      "back": "Torna al soggiorno",
+      "title_one": "Un passo e la casa è pronta",
+      "title_other": "{{count}} passi e la casa è pronta",
+      "done": "Fatto",
+      "current": "Adesso",
+      "next": "Dopo",
+      "privacy": "I dati vanno solo a {{host}}, che li trasmette alle autorità come richiede la legge.",
+      "count": "{{step}} di {{total}}",
+      "unlock": "Finito il check-in, qui compaiono il codice della porta e il Wi-Fi.",
+      "doneTitle": "Check-in completato. Ti aspettiamo!",
+      "doneText": "Abbiamo inviato i dati a {{host}}.",
+      "wifi": "Wi-Fi",
+      "copy": "Copia",
+      "copied": "Copiato"
     }
   },
   "cin": {

@@ -9547,6 +9547,23 @@
       "toBooking": "Back to the booking",
       "toBookings": "Go to the bookings",
       "guestsIntroSwiss": "Enter every guest staying: their data are needed for the notification of the guests to the cantonal police."
+    },
+    "redesign": {
+      "eyebrow": "Check-in · {{property}}",
+      "back": "Back to your stay",
+      "title_one": "One step and the house is ready",
+      "title_other": "{{count}} steps and the house is ready",
+      "done": "Done",
+      "current": "Now",
+      "next": "Next",
+      "privacy": "Your details go only to {{host}}, who passes them to the authorities as the law requires.",
+      "count": "{{step}} of {{total}}",
+      "unlock": "Once check-in is done, the door code and Wi-Fi appear here.",
+      "doneTitle": "Check-in completed. See you soon!",
+      "doneText": "We have sent your details to {{host}}.",
+      "wifi": "Wi-Fi",
+      "copy": "Copy",
+      "copied": "Copied"
     }
   },
   "cin": {
