@@ -7607,6 +7607,11 @@
       },
       "source": "Origine: {{source}}",
       "title": "Cronologia",
+      "cleaning": {
+        "ServiceRequested": "Pulizia richiesta",
+        "ServiceAccepted": "Pulizia accettata",
+        "ServiceCompleted": "Pulizia completata"
+      },
       "namedRoutine": "Routine AI «{{name}}»",
       "routineAction": "Azione della routine",
       "actor": {
@@ -25601,7 +25606,7 @@
         "title": "Prenotazioni e calendario",
         "keywords": "arrivi partenze check in checkout blocchi",
         "steps": [
-          "In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione.",
+          "Con la routine «Pulizia al check-out» attiva e il fornitore configurato, CasaZen invia la richiesta al check-in per il giorno della partenza. Nello storico del soggiorno trovi la richiesta, poi l’accettazione e il completamento quando vengono registrati. In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione.",
           "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
           "Per un extra già pagato, usa «Segna erogato» dopo aver fornito il servizio, anche se manca un orario. Se la gestione degli orari è attiva, puoi salvare un orario futuro prima dell’arrivo anticipato o della partenza posticipata. Gli orari già concordati e pagati restano validi anche se si disattiva la scelta dei nuovi orari.",
           "Apri «Soggiorno» nella prenotazione e consulta lo «Storico del soggiorno» per vedere quando è stato avviato il check-out guidato e quando è stata registrata la partenza. Con la partenza automatica attiva, CasaZen chiude anche i soggiorni con un check-out guidato ancora aperto.",
@@ -29836,7 +29841,7 @@
     "advancedVerification": "Verifica e soglie",
     "enabledSummary": "Confronto automatico attivo",
     "manualSummary": "Verifica manuale",
-    "cleaningGoal": "Organizza la pulizia dopo il check-out per i soggiorni che hanno avuto luogo.",
+    "cleaningGoal": "Al check-in richiedi la pulizia per il giorno del check-out.",
     "instructionsGoal": "Invia le istruzioni di arrivo alle prenotazioni confermate.",
     "reviewGoal": "Invita alla recensione gli ospiti di soggiorni diretti conclusi.",
     "documentReminderGoal": "Ricorda gli adempimenti documentali prima dell’arrivo per le prenotazioni confermate.",
@@ -29980,7 +29985,7 @@
       "checkoutOccurred": "Check-out effettuato",
       "guestMessageReceived": "Messaggio ospite ricevuto",
       "idVerificationCompleted": "Verifica identità completata",
-      "onlineCheckinCompleted": "Check-in online completato",
+      "onlineCheckinCompleted": "Arrivo registrato",
       "paymentFailed": "Pagamento fallito",
       "paymentSucceeded": "Pagamento riuscito",
       "reviewReceived": "Recensione ricevuta",
@@ -29996,7 +30001,7 @@
       "activate": "Attiva",
       "activating": "Creazione…",
       "atTheTime": "All'ora dell'evento",
-      "cleaningDescription": "Crea la pulizia per chi pulisce l'appartamento, all'ora del check-out.",
+      "cleaningDescription": "Quando viene registrato l’arrivo, invia al fornitore la richiesta per il giorno e l’orario di pulizia previsti alla partenza.",
       "cleaningNote": "Chi pulisce, il prezzo e l'ora si scelgono per ogni appartamento, anche per più appartamenti insieme. La routine vale per tutti gli appartamenti che hanno chi pulisce: gli altri restano come ora.",
       "cleaningTitle": "Pulizia al check-out",
       "createInTestMode": "Crea in modalità test",
@@ -35124,7 +35129,8 @@
       },
       "currency": {
         "label": "Valuta in cui lavori",
-        "hint": "Prezzi, pagamenti e commissioni sono in questa valuta e nulla viene convertito: ricevi richieste solo per gli immobili nella stessa valuta. Si cambia solo quando non hai richieste o ordini aperti.",
+        "hint": "La valuta principale si applica al catalogo. Puoi cambiarla quando non hai richieste o ordini aperti.",
+        "cleaningBoth": "Accetto pulizie fuori catalogo in EUR e CHF nella valuta dell’immobile, senza conversioni.",
         "EUR": "Euro (EUR)",
         "CHF": "Franco svizzero (CHF)"
       },

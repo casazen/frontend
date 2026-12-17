@@ -209,6 +209,16 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     await i18n.changeLanguage('it');
   });
 
+  it('quotes a CHF cleaning in the request currency when the catalogue is in EUR', async () => {
+    supplierApi.fetchSupplierProfile.mockResolvedValue({ status: 'Active', currency: 'EUR' });
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...NEW_REQUEST, price: { currency: 'CHF' } });
+    renderPage();
+    fireEvent.click(await screen.findByTestId('supplier-request-quote'));
+    const sheet = await screen.findByTestId('quote-sheet');
+    fireEvent.change(within(sheet).getByTestId('quote-line-amount'), { target: { value: '70' } });
+    expect(within(sheet).getByTestId('quote-total')).toHaveTextContent('CHF');
+  });
+
   it('SupplierRequestDetailPage_NewRequestWithoutPrice_SendsTheQuoteInCentsAndWaitsForTheCustomer', async () => {
     supplierApi.fetchSupplierInboxItem.mockResolvedValueOnce(NEW_REQUEST).mockResolvedValue(QUOTE_PENDING);
     renderPage();

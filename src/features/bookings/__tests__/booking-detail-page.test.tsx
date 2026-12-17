@@ -956,6 +956,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
           routineActions: [{ type: 'CreateCleaningRequest', outcome: 'done' }, { type: 'NotifyOwner', outcome: 'skipped' }],
         } },
         { kind: 'ServiceRequested', state: 'Done', at, data: { ...job, actor: 'Routine', routineName: 'Pulizia finale' } },
+        { kind: 'ServiceAccepted', state: 'Done', at, data: { ...job, actor: 'Supplier' } },
         { kind: 'ServiceCompleted', state: 'Done', at, data: { ...job, actor: 'Supplier' } },
         { kind: 'PropertyReady', state: 'Done', at, data: { actor: 'System' } },
       ],
@@ -969,7 +970,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     });
     renderPage();
     const rows = within(await screen.findByTestId('booking-timeline', undefined, WAIT)).getAllByRole('listitem');
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(9);
     expect(rows[0]).toHaveTextContent('da Ospite');
     expect(rows[1]).toHaveTextContent('da Host');
     expect(rows[2]).toHaveTextContent('Check-out posticipato · Pagato · 12:30');
@@ -979,8 +980,11 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     expect(rows[4]).toHaveTextContent('Notifica proprietario · Saltata');
     expect(rows[5]).toHaveTextContent('Routine AI «Pulizia finale»');
     expect(within(rows[5]).getByRole('link')).toHaveAttribute('href', '/app/short-rent/interventions/job1');
+    expect(rows[5]).toHaveTextContent('Pulizia richiesta');
+    expect(rows[6]).toHaveTextContent('Pulizia accettata');
     expect(rows[6]).toHaveTextContent('da Pulizie Express');
-    expect(rows[7]).toHaveTextContent('Immobile pronto per una nuova prenotazione');
+    expect(rows[7]).toHaveTextContent('Pulizia completata');
+    expect(rows[8]).toHaveTextContent('Immobile pronto per una nuova prenotazione');
     expect(screen.queryByTestId('service-request-job1')).toBeNull();
     expect(screen.queryByTestId('booking-request-cleaning')).toBeNull();
   });
