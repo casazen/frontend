@@ -10,7 +10,6 @@ import { getNavSection, isSettingsHubPath, type AppContextKey, type RouteManifes
 import { STAFF_PATHS, staffAccess, staffSteps, type StaffPath } from '@/config/staff-paths';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { usePendingVerifications } from '@/queries/verification';
 import { usePendingApprovals } from '@/queries/approvalQueue';
 import { useActivities } from '@/queries/internalActivities';
 import { useNavCounts, type NavCounts } from '@/hooks/use-nav-counts';
@@ -113,11 +112,9 @@ function DashboardSectionTabs({ section, className }: { section: RouteManifestEn
   const has = (key: keyof NavCounts) => section.some(page => page.navCount === key);
   const activities = useActivities({ enabled: has('activities') });
   const approvals = usePendingApprovals(has('approvals'), true);
-  const verifications = usePendingVerifications(has('verifications'), true);
   const counts = {
     activities: Array.isArray(activities.data) ? activities.data.length : undefined,
     approvals: Array.isArray(approvals.data) ? approvals.data.length : undefined,
-    verifications: Array.isArray(verifications.data) ? verifications.data.length : undefined,
   };
   return <SectionTabStrip section={section} counts={counts} className={className} />;
 }

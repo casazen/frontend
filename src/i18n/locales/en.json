@@ -429,7 +429,8 @@
     "confirmIdentity": "Confirm identity verification",
     "chat": "CasaZen chat",
     "call": "Call",
-    "reminder": "Reminder sent on {{date}}"
+    "reminder": "Reminder sent on {{date}}",
+    "openVerification": "Open the verification"
   },
   "preparationChoice": {
     "openStructures": "Review matching properties",
@@ -3343,7 +3344,8 @@
           "seoSignupCta": "Displays a prompt on public pages to sign up and list a property.",
           "supplierRequestAutoCancel": "Cancels requests that expire without a supplier response and notifies both parties.",
           "ticinoNotificationAlerts": "Sends reminders for upcoming and overdue guest registration deadlines in Ticino and other supported Swiss cantons.",
-          "onSiteRequestInlineLookup": "After verification of the email link, shows the outcome of a pay-at-property request and prefills its code when allowed."
+          "onSiteRequestInlineLookup": "After verification of the email link, shows the outcome of a pay-at-property request and prefills its code when allowed.",
+          "identityOperatorWorkbench": "Turns Compliance → Verifications into a desk: photos side by side while the verification is open, manual approval with method, document data and note, sending or showing the access code, and a chained register you can export."
         }
       },
       "operations": {
@@ -25656,7 +25658,7 @@
       },
       "compliance": {
         "title": "Alloggiati and reporting",
-        "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification francs",
+        "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification francs verifications selfie document register access code",
         "steps": [
           "In Settings → Organization → Reporting sender, select the property. Choose manual submission, use Octorate, or activate CasaZen for Alloggiati Web and, in the province of Como, ROSS1000. Check the current and proposed senders for both services before confirming.",
           "When several statuses appear in Compliance, select a count to show just those rows. Open Tourist tax to see municipalities with a balance due first and download available receipts.",
@@ -25667,7 +25669,8 @@
           "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
           "For a property in Switzerland the guided check-in, Register arrival and the guided check-out also speak of the notification of the guests to the cantonal police, not of Alloggiati Web: guest data are judged complete on what the notification needs, and Confirm and send notifies no one. In the guided check-out the Guest notification step shows the status of the arrival-day notification without blocking the closing; if it does not show as done, the Next step and What happens now on the booking point you to the guest notification.",
           "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why. The same calculation goes into the price on the booking site and in New booking, where the tax line names the canton, and the Tourist tax step of the activation shows the rule of the canton or why it is missing, without blocking the activation.",
-          "In the Proof archive the Alloggiati Web and ISTAT rows cover stays in Italy only. For a stay in Switzerland, when CasaZen follows the duty of the canton, the Cantonal notification row appears: Open the notification of the day takes you to the guest notification, and the row counts as proven only once the receipt is archived. The monthly compliance summary also counts the Swiss notifications still open."
+          "In the Proof archive the Alloggiati Web and ISTAT rows cover stays in Italy only. For a stay in Switzerland, when CasaZen follows the duty of the canton, the Cantonal notification row appears: Open the notification of the day takes you to the guest notification, and the row counts as proven only once the receipt is archived. The monthly compliance summary also counts the Swiss notifications still open.",
+          "In Compliance › Verifications you decide the guest identities that wait for a person. Where the verification desk is active, you see the document and the selfie side by side, add the photos received on WhatsApp or by email, approve by hand stating how you verified and the document data, and send or show the access code. A verification for which you asked a new photo stays in “Waiting for the guest” until you close it. Every step stays in the Register, which you can export as CSV with its integrity check."
         ]
       },
       "payments": {
@@ -37989,6 +37992,229 @@
       "technical_error": "The automatic check could not run.",
       "title": "Why it is here",
       "uncertain": "The comparison is uncertain: it falls between the two thresholds."
+    },
+    "workbench": {
+      "description": "Check the document and the selfie, fill in the data by hand when needed and decide. Every decision stays in the verification register.",
+      "views": "Verification status",
+      "view": {
+        "toReview": "To review ({{count}})",
+        "awaitingGuest": "Waiting for the guest ({{count}})",
+        "register": "Register"
+      },
+      "arrival": "Arrival {{date}}",
+      "awaitingSince": "New photo requested on {{date}}",
+      "status": {
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "awaitingGuest": "Waiting for the guest",
+        "toReview": "To review"
+      },
+      "awaitingEmpty": "No verification is waiting for the guest",
+      "awaitingEmptyHint": "When you request a new photo, the verification stays here until you close it.",
+      "backToList": "Back to the list",
+      "notQueued": "This booking is not in the queue: you can still add photos and decide by hand.",
+      "pick": "Choose a verification from the list.",
+      "loadingCase": "Loading the verification…",
+      "caseFailed": "Could not load the verification",
+      "stay": "{{property}} · {{arrival}} – {{departure}}",
+      "why": "Reason:",
+      "approvedTitle": "Identity verified",
+      "approvedHint": "The decision is in the register. From here you can send the access code again or show it to the guest.",
+      "rejectedTitle": "Verification rejected: no access code is sent.",
+      "closedTitle": "The stay is no longer active",
+      "closedHint": "The booking is cancelled or the guest has already left: it can no longer be decided.",
+      "awaitingTitle": "New photo requested from the guest",
+      "awaitingHint": "The verification stays open. You can decide now, add the photos received on WhatsApp or by email, or wait for the new photo.",
+      "photos": {
+        "title": "Photo comparison",
+        "add": "Add photo",
+        "none": "No photos available",
+        "noneHint": "Add the photos received on WhatsApp or by email, or verify the guest in person or on a video call and approve by hand.",
+        "face": "Face",
+        "document": "Document",
+        "missing": "No photo of this kind",
+        "all": "All the photos of the verification",
+        "compare": "Compare {{label}}",
+        "retention": "The photos stay visible while the verification is open and are deleted at the decision. The register keeps their SHA-256 fingerprint."
+      },
+      "data": {
+        "title": "Check-in data",
+        "none": "The guest entered no data in the online check-in: fill it in at the decision."
+      },
+      "checks": {
+        "title": "Operator checks",
+        "face": "The face matches the photo on the document",
+        "document": "The document is genuine, readable and not expired",
+        "data": "The data matches the document",
+        "hint": "Confirm the three checks to approve."
+      },
+      "newPhoto": {
+        "title": "New photo requested",
+        "description": "The verification stays among those waiting for the guest until you close it.",
+        "sentBy": "Link sent by: {{channels}}.",
+        "noChannel": "The guest has no email or chat: send them the link yourself, for example on WhatsApp.",
+        "link": "Link for the new photo",
+        "linkHint": "The link is personal: send it only to the guest of this booking.",
+        "again": "Send the link again"
+      },
+      "reject": {
+        "open": "Reject…",
+        "title": "Reject the verification of {{name}}",
+        "description": "The guest does not receive the access code. The decision stays in the register.",
+        "note": "Why are you rejecting?",
+        "noteHint": "Required. It stays in the verification register.",
+        "submit": "Reject the verification"
+      },
+      "approve": {
+        "open": "Approve…",
+        "title": "Approve the verification of {{name}}",
+        "description": "Say how you verified the identity and enter the document data: they stay in the register as evidence.",
+        "note": "Note for the register",
+        "noteHint": "Required. For example: “Document seen in person at key handover”.",
+        "submit": "Approve and record",
+        "sendCode": "Send the access code now",
+        "sendCodeHint": "By email, portal chat or WhatsApp. If the guest has no channel you can show the code."
+      },
+      "method": {
+        "label": "How did you verify the identity?",
+        "automatic": "Automatic",
+        "online_review": "Online check-in photos",
+        "online_reviewHint": "You compared the photos uploaded by the guest.",
+        "in_person": "In person",
+        "in_personHint": "You saw the document and the guest at the property.",
+        "video_call": "Video call",
+        "video_callHint": "You saw the guest and the document on a video call.",
+        "whatsapp": "WhatsApp",
+        "whatsappHint": "The photos arrived on WhatsApp.",
+        "email": "Email",
+        "emailHint": "The photos arrived by email.",
+        "other": "Other",
+        "otherHint": "Explain in the note how you verified."
+      },
+      "document": {
+        "title": "Document data",
+        "hint": "Prefilled from the check-in when available: correct them while looking at the document. Fields with * are required.",
+        "required": "Required field",
+        "expired": "The document looks expired: check the date or ask for a valid document.",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "birthDate": "Date of birth",
+        "nationality": "Citizenship",
+        "documentType": "Document type",
+        "documentNumber": "Document number",
+        "issuingCountry": "Issuing country",
+        "issuePlace": "Place of issue",
+        "expiryDate": "Expiry date"
+      },
+      "noteRequired": "Write at least 3 characters.",
+      "photosInRegister_one": "1 photo: the register keeps its fingerprint, the photo is deleted.",
+      "photosInRegister_other": "{{count}} photos: the register keeps their fingerprints, the photos are deleted.",
+      "cancel": "Cancel",
+      "close": "Close",
+      "copy": "Copy",
+      "copied": "Copied",
+      "openPdf": "Open the PDF",
+      "kind": {
+        "documentPortrait": "Document photo",
+        "frame": "Selfie",
+        "documentFront": "Document (front)",
+        "documentBack": "Document (back)",
+        "selfie": "Selfie",
+        "other": "Other photo"
+      },
+      "source": {
+        "checkin": "Online check-in",
+        "operator": "Uploaded by the operator",
+        "whatsapp": "WhatsApp"
+      },
+      "channel": {
+        "email": "Email",
+        "portal-chat": "Portal chat",
+        "whatsapp": "WhatsApp",
+        "operator-shown": "Shown by the operator",
+        "other": "Other channel"
+      },
+      "code": {
+        "title": "Access code",
+        "description": "Property code for {{name}}.",
+        "sent": "Code sent to the guest",
+        "noChannel": "No channel to send the code",
+        "noChannelHint": "The guest has no email, chat or WhatsApp: show or read out the code yourself, for example on the phone.",
+        "manual": "Tell it yourself",
+        "hide": "Hide",
+        "reveal": "Show the code",
+        "revealHint": "Every time the code is shown it is recorded in the register.",
+        "sendAgain": "Send again",
+        "send": "Send the code",
+        "open": "Access code",
+        "sendFailed": "Could not send the access code",
+        "revealFailed": "Could not show the access code"
+      },
+      "evidence": {
+        "added": "Photo added to the verification",
+        "addFailed": "Could not add the photo",
+        "title": "Add a photo",
+        "description": "For example the document or the selfie the guest sent you on WhatsApp or by email.",
+        "kind": "What does the photo show?",
+        "origin": "Where the photo comes from",
+        "fromDevice": "From the device",
+        "fromWhatsApp": "From WhatsApp",
+        "file": "File",
+        "fileHint": "JPEG, PNG, WebP or PDF, at most 12 MB.",
+        "tooLarge": "The file is empty or larger than 12 MB.",
+        "wrongType": "Format not accepted: use JPEG, PNG, WebP or PDF.",
+        "whatsappLoading": "Loading the WhatsApp photos…",
+        "whatsappFailed": "Could not read the WhatsApp photos",
+        "whatsappEmpty": "No photo received on WhatsApp",
+        "whatsappEmptyHint": "Link the WhatsApp conversation to the booking, or save the photo and upload it from the device.",
+        "whatsappPick": "Choose the photo",
+        "whatsappImage": "Photo received on WhatsApp",
+        "whatsappDocument": "Document received on WhatsApp",
+        "retention": "The photo stays visible only while the verification is open. The register keeps its fingerprint.",
+        "add": "Add"
+      },
+      "register": {
+        "title": "Verification register",
+        "description": "Every approval, rejection, request and code delivery, in order and chained: a later change is detected. Export it for an inspection.",
+        "export": "Export CSV",
+        "exportFailed": "Could not export the register",
+        "intact_one": "Register intact: 1 entry verified",
+        "intact_other": "Register intact: {{count}} entries verified",
+        "intactHint": "The fingerprint chain was recomputed just now and matches.",
+        "broken": "Register altered from entry #{{sequence}}",
+        "brokenHint": "The fingerprint chain does not match: contact support and keep the export.",
+        "from": "From",
+        "to": "To",
+        "actionFilter": "Event",
+        "allActions": "All events",
+        "loading": "Loading the register…",
+        "loadFailed": "Could not load the register",
+        "empty": "No entry for these filters",
+        "when": "When",
+        "what": "Event",
+        "who": "Guest",
+        "operator": "Operator",
+        "details": "Details",
+        "hash": "Fingerprint",
+        "page": "Page {{page}} of {{pages}} · {{total}} entries",
+        "previous": "Previous",
+        "next": "Next",
+        "system": "System",
+        "tampered": "Content altered",
+        "action": {
+          "approved": "Approved",
+          "auto_approved": "Approved automatically",
+          "rejected": "Rejected",
+          "new_photo_requested": "New photo requested",
+          "video_call_proposed": "Video call proposed",
+          "evidence_added": "Photo added",
+          "access_code_sent": "Code sent",
+          "access_code_shown": "Code shown",
+          "other": "Other event"
+        }
+      },
+      "approvedToast": "Verification approved and recorded.",
+      "rejectedToast": "Verification rejected and recorded."
     }
   },
   "vetrina": {

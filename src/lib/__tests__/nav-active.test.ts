@@ -130,7 +130,7 @@ describe('isNavEntryActive on the route manifest', () => {
     ['short-rent', '/app/short-rent/reviews', '/app/short-rent/bookings'],
     ['short-rent', '/app/short-rent/trusted-suppliers', '/app/short-rent/settings'],
     ['short-rent', '/app/short-rent/channels', '/app/short-rent/settings'],
-    ['short-rent', '/app/short-rent/verifications', '/app/short-rent'],
+    ['short-rent', '/app/short-rent/verifications', '/app/short-rent/compliance'],
     ['short-rent', '/app/short-rent/approval-queue', '/app/short-rent'],
     ['short-rent', '/app/short-rent/activities', '/app/short-rent'],
     ['short-rent', '/app/short-rent/fiscal/wizard', '/app/short-rent/settings'],
