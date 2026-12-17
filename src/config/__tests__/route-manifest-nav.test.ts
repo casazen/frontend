@@ -414,7 +414,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
   const hanging = ROUTE_MANIFEST.filter((entry) => entry.navParent);
 
   const SECTIONS: Record<string, string[]> = {
-    '/app/short-rent': ['/app/short-rent/activities', '/app/short-rent/approval-queue', '/app/short-rent/verifications'],
+    '/app/short-rent': ['/app/short-rent/activities', '/app/short-rent/approval-queue'],
     '/app/short-rent/settings': [
       '/app/short-rent/settings/organization',
       '/app/short-rent/settings/invitations',
@@ -476,6 +476,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/alloggiati',
       '/app/short-rent/alloggiati/reports',
       '/app/short-rent/compliance/cin',
+      '/app/short-rent/verifications',
     ],
     '/app/short-rent/properties': [
       '/app/short-rent/interventions',
@@ -549,6 +550,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/alloggiati',
       '/app/short-rent/alloggiati/reports',
       '/app/short-rent/compliance/cin',
+      '/app/short-rent/verifications',
     ]);
     expect(paths(getNavMatchEntries('short-rent', allowAll))).toEqual(
       expect.arrayContaining(['/app/short-rent/alloggiati', '/app/short-rent/compliance']),
@@ -589,7 +591,11 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
   it('lists only the pages the user may open', () => {
     expect(paths(getNavChildren('/app/short-rent/compliance', without('booking.read')))).toEqual([
       '/app/short-rent/compliance/cin',
+      '/app/short-rent/verifications',
     ]);
+    expect(paths(getNavChildren('/app/short-rent/compliance', without('verification.decision')))).not.toContain(
+      '/app/short-rent/verifications',
+    );
     expect(paths(getNavChildren('/app/short-rent/settings', without('property.write')))).not.toContain(
       '/app/short-rent/compliance/identification',
     );
@@ -621,9 +627,9 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
   });
 
   it('gives the Cruscotto the tabs of what waits for the host, each for who may open it', () => {
-    const queue = ['/app/short-rent', '/app/short-rent/activities', '/app/short-rent/approval-queue', '/app/short-rent/verifications'];
+    const queue = ['/app/short-rent', '/app/short-rent/activities', '/app/short-rent/approval-queue'];
     for (const page of queue) expect(paths(getNavSection(page, allowAll)), page).toEqual(queue);
-    expect(paths(getNavSection('/app/short-rent', without('approval.decide', 'marketing.manage', 'verification.decision')))).toEqual([
+    expect(paths(getNavSection('/app/short-rent', without('approval.decide', 'marketing.manage')))).toEqual([
       '/app/short-rent',
       '/app/short-rent/activities',
     ]);

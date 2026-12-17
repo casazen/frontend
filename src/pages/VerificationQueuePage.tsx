@@ -12,8 +12,16 @@ import { useSearchParams } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import { Select } from '@/components/ui/select';
 import { todayInRome } from '@/lib/stay-dates';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { VerificationWorkbenchPage } from '@/features/verification/workbench/verification-workbench-page';
 
 export function VerificationQueuePage() {
+  const { flags } = useFeatureFlags();
+  return isFeatureEnabled(flags, 'identityOperatorWorkbench') ? <VerificationWorkbenchPage /> : <VerificationQueueList />;
+}
+
+function VerificationQueueList() {
   const { t } = useTranslation();
   const { data: verifications, isLoading, error, refetch, isFetching } = usePendingVerifications();
 

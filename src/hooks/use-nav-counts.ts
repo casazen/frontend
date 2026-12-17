@@ -6,6 +6,8 @@ import { totalUnread, useMessageHubUnread } from '@/queries/use-message-hub';
 import { useBookingCounts } from '@/queries/use-bookings';
 import { usePaymentsToCollectCount } from '@/queries/use-payments';
 import { useSupplierInboxCounts } from '@/queries/supplier/use-inbox';
+import { usePendingVerifications } from '@/queries/verification';
+import { toReview } from '@/features/verification/lib/verification-stage';
 
 export type NavCounts = Partial<Record<NavCountKey, number>>;
 
@@ -17,6 +19,7 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const wantsActivities = entries.some((entry) => entry.navCount === 'activities');
   const wantsMessages = entries.some((entry) => entry.navCount === 'messages');
   const wantsPayments = entries.some((entry) => entry.navCount === 'paymentsToCollect');
+  const wantsVerifications = entries.some((entry) => entry.navCount === 'verifications');
 
   const bookingCounts = useBookingCounts({}, { enabled: wantsBookingRequests });
   const paymentsToCollect = usePaymentsToCollectCount(wantsPayments);
@@ -24,6 +27,7 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const complianceFines = useComplianceFineCount(wantsCompliance);
   const activityCount = useActivityCount({ enabled: wantsActivities });
   const unreadMessages = useMessageHubUnread(wantsMessages);
+  const verifications = usePendingVerifications(wantsVerifications, true);
 
   const counts: NavCounts = {};
   if (wantsBookingRequests && bookingCounts.isSuccess && typeof bookingCounts.data?.toConfirm === 'number') {
@@ -46,6 +50,9 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const unreadCount = totalUnread(unreadMessages.data);
   if (wantsMessages && typeof unreadCount === 'number') {
     counts.messages = unreadCount;
+  }
+  if (wantsVerifications && Array.isArray(verifications.data)) {
+    counts.verifications = toReview(verifications.data).length;
   }
   return counts;
 }

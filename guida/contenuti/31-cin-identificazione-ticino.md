@@ -6,9 +6,9 @@ sezione: Adempimenti
 ordine: 31
 riassunto: Dove chiedere, inserire e controllare il CIN (e cosa succede senza), come funziona la verifica dell'identità degli ospiti e il codice della serratura, e come notificare gli ospiti alla polizia del Canton Ticino o all'autorità di un altro cantone (solo per immobili in Svizzera).
 chi: [gestore, amministratore, ospite]
-dove: Affitti brevi › Adempimenti › CIN, Identificazione
-parole_chiave: [CIN, codice identificativo nazionale, non ho il CIN, richiedere il CIN, BDSR, Ministero del Turismo, sanzione CIN, codice regionale, CIR, identificazione, verifica identità, selfie, documento ospite, codice serratura, QR di ingresso, Svizzera, Ticino, ospiti svizzeri, polizia cantonale, notifica ospiti, numero identificativo struttura, LEAR]
-copre: [/app/short-rent/compliance/cin, /app/short-rent/compliance/identification, /app/short-rent/compliance/ticino]
+dove: Affitti brevi › Adempimenti › CIN, Verifiche · Impostazioni › Identificazione
+parole_chiave: [verifiche, registro delle verifiche, approvazione manuale, nuova foto, codice di accesso, WhatsApp, CIN, codice identificativo nazionale, non ho il CIN, richiedere il CIN, BDSR, Ministero del Turismo, sanzione CIN, codice regionale, CIR, identificazione, verifica identità, selfie, documento ospite, codice serratura, QR di ingresso, Svizzera, Ticino, ospiti svizzeri, polizia cantonale, notifica ospiti, numero identificativo struttura, LEAR]
+copre: [/app/short-rent/compliance/cin, /app/short-rent/verifications, /app/short-rent/compliance/identification, /app/short-rent/compliance/ticino]
 stato: disponibile
 fonte_codice: [frontend/src/features/cin/cin-compliance-page.tsx, frontend/src/features/cin/cin-deadline.ts, frontend/src/features/compliance/identification/identification-page.tsx, frontend/src/pages/SwissCompliancePage.tsx, frontend/src/features/compliance/ticino, frontend/src/features/compliance/swiss, backend/Casazen.Core/Regulatory/CinFormat.cs, backend/Casazen.Infrastructure/Services/IdentityVerificationFlowService.cs, backend/Casazen.Infrastructure/Services/AccessCodeService.cs, backend/Casazen.Infrastructure/Services/DocumentOcrService.cs, backend/Casazen.Infrastructure/Identity/LocalCheckInDocumentReader.cs, backend/Casazen.Infrastructure/Services/TicinoNotificationService.cs, backend/docs/runbooks/cin-format.md, backend/docs/runbooks/guest-notification-switzerland.md]
 ---
@@ -26,7 +26,10 @@ Il **CIN** (codice identificativo nazionale) è il codice che ogni alloggio in a
 | Inserimento del CIN | Salva il codice e ne controlla il formato | Scheda immobile › Modifica, oppure passo «Codice CIN» dell'attivazione | chi può modificare gli immobili | Disponibile | Inserire o correggere il CIN |
 | Identificazione e accesso | Imposta il codice della serratura di ogni immobile e apre il QR di ingresso | Impostazioni › Identificazione | chi può modificare gli immobili | Disponibile | Impostare il codice della serratura |
 | Verifica dell'identità dell'ospite | L'ospite fotografa il documento e scatta un selfie; il volto è confrontato con il documento | Check-in online dell'ospite | ospite | Su attivazione | Capire la verifica dell'identità |
-| Decisione dell'operatore | Una persona approva, rifiuta o chiede una nuova foto | Cruscotto › Verifiche | chi può decidere le verifiche | Disponibile | Registrare la decisione su una verifica d'identità |
+| Decisione dell'operatore | Una persona approva, rifiuta o chiede una nuova foto | Adempimenti › Verifiche | chi può decidere le verifiche | Disponibile | Registrare la decisione su una verifica d'identità |
+| Banco di verifica | Mostra documento e selfie affiancati, tiene la verifica aperta mentre aspetti una nuova foto, permette di aggiungere foto arrivate su WhatsApp o per email e di approvare a mano con i dati del documento | Adempimenti › Verifiche | chi può decidere le verifiche | Su attivazione | Verificare un ospite a mano |
+| Codice di accesso dopo la verifica | Invia il codice per email, chat del portale o WhatsApp; se l'ospite non ha canali te lo mostra da comunicare tu | Adempimenti › Verifiche, verifica approvata › «Codice di accesso» | chi può decidere le verifiche | Su attivazione | Dare il codice a un ospite senza email |
+| Registro delle verifiche | Elenco in ordine e concatenato di decisioni, richieste e invii del codice, con controllo di integrità ed esportazione CSV | Adempimenti › Verifiche › «Registro» | chi può decidere le verifiche | Su attivazione | Esportare il registro delle verifiche |
 | Notifica alla polizia del Ticino | Prepara il file da caricare sul portale cantonale e tiene traccia del giorno | Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online | chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti | Disponibile | Notificare gli ospiti alla polizia del Ticino |
 | Notifica agli altri cantoni | Prepara i dati da copiare sul portale dell'autorità del cantone | Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online | come sopra | Su attivazione | Notificare gli ospiti in un altro cantone |
 | Avvisi sulle 24 ore del Ticino | E-mail e notifiche prima e dopo la scadenza | Arrivano da sole | chi può inviare i dati degli ospiti | Su attivazione | Notificare gli ospiti alla polizia del Ticino |
@@ -66,7 +69,9 @@ Nel check-in guidato l’ospite conferma i dati, prende visione dell’informati
 
 **Su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]). Il confronto automatico del volto non è attivo di partenza: lo attiva CasaZen, chiedilo all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»). Finché non è attivato, l'identità la verifica sempre una persona. Il pulsante «Controlla l'identità» che vedi in Adempimenti ti porta alla prenotazione, scheda «Documenti», dove vedi cosa ha mandato l'ospite.
 
-**3. La decisione di una persona.** Nella coda **Cruscotto › Verifiche** (vedi [[cruscotto-notifiche-assistente]]) puoi «Approva la verifica», «Non verificato» (con una nota obbligatoria), «Richiedi una nuova foto» o «Rifiuta il check-in». Dopo aver contattato l'ospite fuori da CasaZen registri la decisione: approvando, all'ospite arriva per e-mail il codice di accesso della struttura (se ne ha uno); «Non verificato» non invia nulla; «Rifiuta il check-in» chiude il check-in e l'ospite non può riprovare. Ogni decisione resta nel registro delle verifiche.
+**3. La decisione di una persona.** Nella coda **Adempimenti › Verifiche** (vedi [[cruscotto-notifiche-assistente]]) puoi «Approva la verifica», «Non verificato» (con una nota obbligatoria), «Richiedi una nuova foto» o «Rifiuta il check-in». Dopo aver contattato l'ospite fuori da CasaZen registri la decisione: approvando, all'ospite arriva per e-mail il codice di accesso della struttura (se ne ha uno); «Non verificato» non invia nulla; «Rifiuta il check-in» chiude il check-in e l'ospite non può riprovare. Ogni decisione resta nel registro delle verifiche.
+
+**Il banco di verifica (su attivazione).** Con il banco attivo la scheda **Verifiche** ha tre viste: «Da verificare», «In attesa dell'ospite» e «Registro». Aprendo un caso vedi il volto e la foto del documento affiancati, tutte le foto ricevute e i dati inseriti dall'ospite. Se chiedi una nuova foto la verifica **non sparisce**: passa in «In attesa dell'ospite» e puoi decidere in qualsiasi momento, anche prima che la foto arrivi. Le foto restano visibili finché la verifica è aperta e vengono cancellate alla decisione; nel registro resta la loro impronta (SHA-256), che permette di dimostrare quali file hai visto senza conservarli. Per gli immobili in Ticino le foto non vengono conservate.
 
 **Dove restano i dati.**
 - Le foto del documento acquisite per la verifica d’identità restano **cifrate** nello spazio privato della sessione di check-in. CasaZen le recupera per il selfie anche se l’ospite riapre la sessione. Le cancella quando il check-in è completato o la sessione scade. Questo vale anche per gli immobili in Ticino.
@@ -146,11 +151,31 @@ Se il salvataggio non riesce compare «Non siamo riusciti a salvare il codice. Q
 
 ### Registrare la decisione su una verifica d'identità
 **Ti serve:** il permesso di decidere le verifiche.
-1. Apri **Cruscotto › Verifiche**.
+1. Apri **Adempimenti › Verifiche**.
 2. Apri la verifica: vedi i controlli automatici (qualità della foto, documento, confronto del volto) e i tentativi.
 3. Contatta l'ospite fuori da CasaZen (per esempio con una videochiamata).
 4. Scegli «Approva la verifica» (nota facoltativa) oppure «Non verificato» (nota obbligatoria), oppure «Richiedi una nuova foto» (all'ospite arriva un nuovo link), oppure «Rifiuta il check-in» (motivo obbligatorio).
 5. Dopo l'approvazione l'ospite riceve il codice per e-mail, se l'immobile ne ha uno. Un rifiuto chiude il check-in e non si può riaprire dall'ospite.
+
+### Verificare un ospite a mano
+**Ti serve:** il permesso di decidere le verifiche; il banco di verifica attivo (su attivazione).
+1. Apri **Adempimenti › Verifiche** e scegli il caso in «Da verificare» o in «In attesa dell'ospite». Se l'ospite non ha mai fatto il check-in online, apri la prenotazione e premi «Apri la verifica».
+2. Se l'ospite ti ha mandato documento o selfie su WhatsApp o per email, premi «Aggiungi foto», scegli che cosa mostra la foto e caricala dal dispositivo oppure sceglila tra le foto della conversazione WhatsApp collegata alla prenotazione.
+3. Confronta volto e documento. Spunta i tre «Controlli dell'operatore»: senza, «Approva…» resta spento.
+4. Premi «Approva…», scegli come hai verificato l'identità (foto del check-in online, di persona, videochiamata, WhatsApp, email o altro), controlla o scrivi i dati del documento (nome, cognome, tipo e numero sono obbligatori) e scrivi una nota.
+5. Lascia spuntato «Invia subito il codice di accesso» e premi «Approva e registra».
+
+Se manca una foto puoi sempre chiedere una nuova foto con «Chiedi una nuova foto»: compare il link da mandare tu all'ospite se non ha email né chat. Per rifiutare premi «Rifiuta…» e scrivi il motivo.
+
+### Dare il codice a un ospite senza email
+1. Dopo l'approvazione si apre «Codice di accesso». Se l'ospite non ha email, chat o WhatsApp leggi «Nessun canale per inviare il codice».
+2. Premi «Mostra il codice» e comunicalo tu, per esempio al telefono. Ogni volta che il codice viene mostrato resta nel registro.
+3. Per rimandarlo più tardi apri di nuovo la verifica approvata e premi «Codice di accesso», poi «Invia di nuovo».
+
+### Esportare il registro delle verifiche
+1. Apri **Adempimenti › Verifiche** e scegli «Registro».
+2. Controlla il riquadro in alto: «Registro integro» significa che la catena delle impronte è stata ricalcolata e corrisponde. «Registro alterato dalla voce #N» indica una modifica successiva: contatta l'assistenza e conserva l'esportazione.
+3. Filtra per periodo o evento e premi «Esporta CSV». Il file contiene anche l'esito del controllo di integrità.
 
 ### Notificare gli ospiti alla polizia del Ticino
 **Ti serve:** un immobile in Ticino; il permesso di leggere i dati degli ospiti (per scaricare il file) e di inviare i dati degli ospiti (per dichiarare il giorno); le **tue** credenziali del portale delle notifiche e l'app di autenticazione; un **computer** (si scarica un file e lo si carica sul portale).
@@ -222,7 +247,7 @@ No. La notifica svizzera riguarda solo gli immobili che si trovano in Svizzera. 
 Perché il CIN è un obbligo italiano. Per la Svizzera conta il cantone.
 
 ### Il codice della serratura non è arrivato all'ospite: perché?
-CasaZen lo manda solo dopo una verifica dell'identità andata a buon fine, e solo se il codice è impostato in **Identificazione**. Se non usi la verifica dell'identità, o se la verifica è ancora in attesa di una persona (**Cruscotto › Verifiche**), il codice non parte: daglielo tu.
+CasaZen lo manda solo dopo una verifica dell'identità andata a buon fine, e solo se il codice è impostato in **Identificazione**. Se non usi la verifica dell'identità, o se la verifica è ancora in attesa di una persona (**Adempimenti › Verifiche**), il codice non parte: daglielo tu. Con il banco di verifica attivo puoi mostrarlo o rimandarlo dalla verifica approvata.
 
 ### Il codice della serratura è sparito dopo il salvataggio: è un errore?
 No, è voluto: nessuno può rileggerlo. Per cambiarlo scrivine uno nuovo con «Cambia codice».
@@ -246,4 +271,4 @@ Meglio di no: il portale potrebbe duplicare le notifiche. Se devi aggiungere un 
 - [[alloggiati-istat]]: Adempimenti, Alloggiati Web e ISTAT.
 - [[imposta-soggiorno-documenti]]: imposta di soggiorno, conteggio notti del Ticino, archivio documenti.
 - [[ospiti-checkin]]: il check-in dell'ospite.
-- [[cruscotto-notifiche-assistente]]: la coda «Verifiche».
+- [[cruscotto-notifiche-assistente]]: le altre code di decisioni del Cruscotto.

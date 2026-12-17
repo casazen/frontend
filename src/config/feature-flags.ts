@@ -28,6 +28,8 @@ export type FeatureFlagKey =
   | 'onSiteRequestInlineLookup'
   | 'guestPortalAutoReplies'
   | 'guestPortalSupplierServices'
+  | 'guestPortalRedesign'
+  | 'guestExtrasPayAfterApproval'
   | 'complianceTrafficLight'
   | 'guestRegistrationRegimes'
   | 'messageTranslationAi'
@@ -52,6 +54,7 @@ export type FeatureFlagKey =
   | 'checkInIdentitySelfHosted'
   | 'checkInIdentityAutoApproval'
   | 'checkInIdentityReviewEvidence'
+  | 'identityOperatorWorkbench'
   | 'checkInAiDocumentReview'
   | 'scheduledMessages'
   | 'whiteLabelHost'
@@ -213,6 +216,10 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   onSiteRequestInlineLookup: false,
   guestPortalAutoReplies: false,
   guestPortalSupplierServices: false,
+  /** The redesigned guest portal: photos of the house, the checklist of the stay, badges on the navigation and the extras page with payment deadlines. */
+  guestPortalRedesign: false,
+  /** Extras that need the host's approval are paid only once approved, within the deadline of the backend; the card is not held while the host decides. */
+  guestExtrasPayAfterApproval: false,
   /**
    * The compliance traffic light (backend `ComplianceTrafficLight`, E03/F02/US01/T03): a light for each obligation, and the coverage report of the
    * proofs of a period (`GET /api/compliance/report` and its export, which answer 404 while it is off). Off until the product owner turns it on. The
@@ -338,6 +345,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * `checkInIdentityVerification` on. With the three on, the Check-in online tab of a booking and the verification queue show the photos to compare, and the operator's choice deletes them.
    */
   checkInIdentityReviewEvidence: false,
+  /**
+   * The operator's workbench of the identity verifications (backend `IdentityOperatorWorkbench`), off by default. On, the tab Verifiche of Adempimenti shows the photos of every open
+   * verification (kept until the decision, also while a new photo is awaited), lets the operator approve by hand with the method, the document data and a note, add photos received on
+   * WhatsApp or by e-mail, send or read out the access code, and keeps the register of the verifications with its export. Works alone: it needs none of the other identity flags.
+   */
+  identityOperatorWorkbench: false,
   /**
    * The AI review of the document of the check-in (backend `CheckInAiDocumentReview`), off by default. On, the guest is asked for an explicit consent before choosing the photo of the document, and
    * the photo is sent to an AI provider only with it, to fill the fields the server could not read. The fields it fills are marked for the guest to check.
