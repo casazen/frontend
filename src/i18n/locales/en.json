@@ -354,6 +354,7 @@
     "contact": "Contact",
     "inviteRecorded": "Request recorded. After verification the supplier will receive a link to accept.",
     "agreedTime": "Agreed time",
+    "paymentDueBy": "Waiting for the guest to pay by {{date}}",
     "earlyTime": "Early check-in",
     "lateTime": "Late check-out",
     "timeRequired": "Enter the agreed time before approving the request."
@@ -3292,6 +3293,8 @@
           "marketingSocialHub": "Brings connected accounts, posts and the calendar together on one page and guides users through creating posts and ads.",
           "guestPortal": "Gives guests a personal area with stay details, the house guide and a chat with their host.",
           "guestPortalAutoReplies": "Uses the house guide to answer questions in the guest portal chat or draft replies for review, depending on the host’s settings.",
+          "guestPortalRedesign": "Shows the property photos, the to-do checklist and reminders about extras to pay in the guest portal.",
+          "guestExtrasPayAfterApproval": "Extras that need approval are paid after the host says yes, by a deadline, with emails and reminders to the guest.",
           "guestPortalSupplierServices": "Lets guests order services from suppliers in the guest portal and track their orders.",
           "complianceTrafficLight": "Shows a colour-coded status for each obligation and lets hosts export a summary of the supporting records for a selected period.",
           "guestRegistrationRegimes": "Shows how to register guests based on the property’s country and, in Switzerland, its canton. Highlights missing information needed to notify the authorities.",
@@ -25696,7 +25699,8 @@
           "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian.",
           "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded.",
           "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SdI delivery have separate statuses. When there are rejections on the page, Review opens the document.",
-          "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization."
+          "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization.",
+          "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost."
         ]
       },
       "owner-settlement": {
