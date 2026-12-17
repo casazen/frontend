@@ -17,6 +17,7 @@ vi.mock('@/api/verification.api', () => ({
     getMetrics: vi.fn(),
     requestNewPhoto: vi.fn(),
     proposeVideoCall: vi.fn(),
+    messageGuest: vi.fn(),
     getEvidencePicture: vi.fn(),
     getCase: vi.fn(),
     decide: vi.fn(),
@@ -77,7 +78,7 @@ function caseOf(bookingId: string, overrides: Partial<VerificationCase> = {}): V
       { id: 'e-doc', kind: 'documentPortrait', createdAt: '2099-10-01T08:00:00Z', expiresAt: '2099-10-13T00:00:00Z', source: 'checkin', contentType: 'image/jpeg' },
       { id: 'e-face', kind: 'frame', createdAt: '2099-10-01T08:00:00Z', expiresAt: '2099-10-13T00:00:00Z', source: 'checkin', contentType: 'image/jpeg' },
     ],
-    methods: ['online_review', 'in_person', 'video_call', 'whatsapp', 'email', 'other'],
+    methods: ['online_review', 'in_person', 'chat', 'whatsapp', 'email', 'other'],
     ...overrides,
   };
 }
@@ -299,6 +300,57 @@ describe('VerificationWorkbenchPage', () => {
     const dialog = await screen.findByTestId('new-photo-dialog');
     expect(within(dialog).getByTestId('new-photo-link')).toHaveTextContent('https://example.com/checkin/abc');
     expect(within(dialog).getByText(/non ha email né chat/)).toBeInTheDocument();
+  });
+
+  it('Workbench_MessageGuest_SendsTheEditedTextAndSaysOnWhichChannels', async () => {
+    vi.mocked(verificationApi.messageGuest).mockResolvedValue({ channels: ['chat', 'whatsapp'] });
+    renderPage();
+    await openCase('Mario Rossi');
+    expect(screen.queryByText(/videochiamata/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('workbench-message-guest'));
+
+    const text = await screen.findByTestId('guest-message-text');
+    expect(text).toHaveValue("Ciao Mario Rossi, per completare il check-in di Villa Demo ci serve ancora una conferma della tua identità. Puoi mandarci qui una foto del documento e un selfie? Grazie!");
+    fireEvent.change(text, { target: { value: '  Mandaci il retro del documento, grazie  ' } });
+    fireEvent.click(screen.getByTestId('guest-message-send'));
+
+    expect(await screen.findByTestId('guest-message-result')).toHaveTextContent('Messaggio inviato: Chat CasaZen, WhatsApp.');
+    expect(verificationApi.messageGuest).toHaveBeenCalledWith(TO_REVIEW, 'Mandaci il retro del documento, grazie');
+  });
+
+  it('Workbench_MessageGuest_EmptyText_ShowsTheFieldErrorAndSendsNothing', async () => {
+    renderPage();
+    await openCase('Mario Rossi');
+    fireEvent.click(screen.getByTestId('workbench-message-guest'));
+    fireEvent.change(await screen.findByTestId('guest-message-text'), { target: { value: '   ' } });
+    fireEvent.click(screen.getByTestId('guest-message-send'));
+
+    expect(await screen.findByText('Scrivi il messaggio.')).toBeInTheDocument();
+    expect(verificationApi.messageGuest).not.toHaveBeenCalled();
+  });
+
+  it('Workbench_MessageGuest_NoChannel_OffersTheTextToCopy', async () => {
+    vi.mocked(verificationApi.messageGuest).mockResolvedValue({ channels: [] });
+    renderPage();
+    await openCase('Mario Rossi');
+    fireEvent.click(screen.getByTestId('workbench-message-guest'));
+    fireEvent.change(await screen.findByTestId('guest-message-text'), { target: { value: 'Ci serve il selfie' } });
+    fireEvent.click(screen.getByTestId('guest-message-send'));
+
+    expect(await screen.findByText('Messaggio non inviato')).toBeInTheDocument();
+    expect(screen.getByTestId('guest-message-copy')).toHaveTextContent('Ci serve il selfie');
+  });
+
+  it('Workbench_MessageGuest_ServerRefuses_KeepsWhatWasTyped', async () => {
+    vi.mocked(verificationApi.messageGuest).mockRejectedValue(problem(409, 'verification_stay_not_active', 'Il soggiorno è concluso'));
+    renderPage();
+    await openCase('Mario Rossi');
+    fireEvent.click(screen.getByTestId('workbench-message-guest'));
+    fireEvent.change(await screen.findByTestId('guest-message-text'), { target: { value: 'Ci serve il selfie' } });
+    fireEvent.click(screen.getByTestId('guest-message-send'));
+
+    expect(await screen.findByText('Il soggiorno è concluso')).toBeInTheDocument();
+    expect(screen.getByTestId('guest-message-text')).toHaveValue('Ci serve il selfie');
   });
 
   it('Workbench_BookingNotInTheQueue_OpensItsCaseAnyway', async () => {

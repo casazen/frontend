@@ -140,10 +140,7 @@ export function ThreadList({ draftKey, page, loading, error, onRetry, state, sea
   if (loading) return <SkeletonList items={compact ? 4 : 5} label={t('messages.inbox.loading')} />;
   if (error && !page) return <ErrorState testId="messages-error" title={t('messages.loadError')} error={error} onRetry={onRetry} />;
 
-  const rows = page?.items ?? [];
-  const items = !compact && state.view === 'all'
-    ? [...rows].sort((a, b) => Number(b.needsReply) - Number(a.needsReply))
-    : rows;
+  const items = page?.items ?? [];
   if (items.length === 0) {
     const className = compact ? 'py-8' : undefined;
     if (state.bookingId && noConversation) return <>{noConversation}</>;

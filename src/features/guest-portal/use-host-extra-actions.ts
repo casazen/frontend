@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ApiClient } from '@/api/client';
+import { canPayExtraOrder, type HostExtraOrder, type Language } from './guest-host-extra-model';
+
+export interface HostExtraPayment {
+  clientSecret: string;
+  publishableKey: string;
+  stripeAccountId: string;
+}
+
+export function useHostExtraActions(path: string, language: Language, onReserved?: (order: HostExtraOrder) => void) {
+  const queryClient = useQueryClient();
+  const [activePayment, setActivePayment] = useState<{ id: string; session: HostExtraPayment }>();
+  const [paymentError, setPaymentError] = useState('');
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['guest-host-extras', path, language] });
+  const pay = useMutation({
+    mutationFn: async (id: string) => ({
+      id,
+      session: await ApiClient.post<HostExtraPayment>(`${path}/host-extra-orders/${id}/payment`, undefined, { public: true }),
+    }),
+    onSuccess: (next) => { setActivePayment(next); setPaymentError(''); },
+    onError: refresh,
+  });
+  const reserve = useMutation({
+    mutationFn: ({ id, quantity }: { id: string; quantity: number }) => ApiClient.post<HostExtraOrder>(
+      `${path}/host-extras/${id}/orders`, { quantity, requestId: crypto.randomUUID() }, { public: true },
+    ),
+    onSuccess: (order) => {
+      void refresh();
+      if (canPayExtraOrder(order.status)) pay.mutate(order.id);
+      onReserved?.(order);
+    },
+  });
+  const confirmAuthorization = useMutation({
+    mutationFn: (id: string) => ApiClient.post(`${path}/host-extra-orders/${id}/authorization`, undefined, { public: true }),
+    onSettled: refresh,
+  });
+  const cancel = useMutation({
+    mutationFn: (id: string) => ApiClient.delete(`${path}/host-extra-orders/${id}`, { public: true }),
+    onSuccess: () => { setActivePayment(undefined); return refresh(); },
+  });
+
+  /** The card form was submitted: an authorization still needs our confirmation, a payment only a fresh read. */
+  function submitted(order: HostExtraOrder) {
+    setActivePayment(undefined);
+    if (order.status === 'AwaitingAuthorization') confirmAuthorization.mutate(order.id);
+    else void refresh();
+  }
+
+  const failed = reserve.isError || pay.isError || cancel.isError || confirmAuthorization.isError;
+  return { reserve, pay, cancel, confirmAuthorization, activePayment, setActivePayment, paymentError, setPaymentError, submitted, refresh, failed };
+}

@@ -274,6 +274,23 @@ export function useAddIdentityEvidence() {
   });
 }
 
+export function useMessageGuest() {
+  const refresh = useRefreshCase();
+
+  return useMutation({
+    ...DECISION_MUTATION_OPTIONS,
+    mutationKey: [VERIFICATION_KEY, 'message'],
+    mutationFn: async ({ bookingId, text }: { bookingId: string; text: string }) => {
+      try {
+        return await verificationApi.messageGuest(bookingId, text);
+      } catch (error) {
+        throw withoutRequest(error);
+      }
+    },
+    onSettled: (_result, _error, { bookingId }) => refresh(bookingId),
+  });
+}
+
 export function useSendAccessCode() {
   const refresh = useRefreshCase();
 

@@ -12,6 +12,7 @@ vi.mock('@/api/admin.api', () => ({
     listDemoOrgs: vi.fn(),
     setDemoEnabled: vi.fn(),
     applyDemoCompliance: vi.fn(),
+    addDemoVerification: vi.fn(),
     resetDemoShowcase: vi.fn(),
   },
 }));
@@ -57,6 +58,41 @@ describe('AdminDemoPage', () => {
 
     expect(await screen.findByText('Pubblicati 4 annunci. Dati di test scritti su 4.')).toBeInTheDocument();
     expect(AdminApi.applyDemoCompliance).toHaveBeenCalledWith('org-1');
+  });
+
+  it('creates a verification with check-in photos and says where it is', async () => {
+    vi.mocked(AdminApi.addDemoVerification).mockResolvedValue({
+      status: 'created',
+      bookingId: 'booking-1',
+      propertyName: 'LARIO SUITE',
+      checkInDate: '2026-12-26T00:00:00Z',
+    });
+    renderPage();
+    await screen.findByRole('option', { name: /Luca La Malfa/ });
+    fireEvent.change(screen.getByLabelText('Organizzazione'), { target: { value: 'org-1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Crea una verifica con foto da validare' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Verifica da validare creata: LARIO SUITE, arrivo il 26 dicembre 2026.');
+    expect(AdminApi.addDemoVerification).toHaveBeenCalledWith('org-1');
+  });
+
+  it.each([
+    ['no_stay', 'Nessun soggiorno adatto'],
+    ['photos_off', 'Il banco di verifica è spento'],
+  ] as const)('explains why no verification was created (%s)', async (outcome, message) => {
+    vi.mocked(AdminApi.addDemoVerification).mockResolvedValue({
+      status: outcome,
+      bookingId: null,
+      propertyName: null,
+      checkInDate: null,
+    });
+    renderPage();
+    await screen.findByRole('option', { name: /Luca La Malfa/ });
+    fireEvent.change(screen.getByLabelText('Organizzazione'), { target: { value: 'org-1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Crea una verifica con foto da validare' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('asks for RESET before rebuilding the showcase', async () => {

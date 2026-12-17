@@ -2818,7 +2818,13 @@
       "applyDone": "Published {{published}} listings. Test data written on {{filled}}.",
       "resetDone": "Showcase rebuilt: {{created}} listings, {{removed}} previous ones removed.",
       "actionError": "The operation failed.",
-      "scenariosTitle": "What the template shows"
+      "scenariosTitle": "What the template shows",
+      "verification": "Create a verification with photos to validate",
+      "verificationCreating": "Creating…",
+      "verificationHelp": "On the next confirmed stay of an @example.com guest, in a property outside Switzerland and without a check-in, creates the case of an online check-in with document and selfie where the automatic comparison was not enough. You find it in the organization's Compliance › Verifications.",
+      "verificationDone": "Verification to validate created: {{property}}, arriving on {{date}}.",
+      "verificationNoStay": "No suitable stay: it needs a confirmed, not yet finished booking of an @example.com guest, in a property outside Switzerland and without a check-in.",
+      "verificationPhotosOff": "The verification workbench is off: without it the photos are not kept. Turn on IdentityOperatorWorkbench."
     },
     "supplierInvite": {
       "newInvite": "New invitation",
@@ -8746,7 +8752,9 @@
         "fromLink": "The guest does it from the check-in link, before sending the form.",
         "linkClosed": "The guest has already submitted the form without verifying their identity: request a new photo and they get a new link for the document and the selfie.",
         "linkClosedAsk": "The guest has already submitted the form without verifying their identity: whoever handles verifications can send them a new link for the document and the selfie.",
-        "openVerifications": "Open the verifications"
+        "openVerifications": "Open the verifications",
+        "verifyByHand": "Open the verification",
+        "verifyByHandHint": "If the guest cannot do it, verify the identity yourself: with the photos they send you in the chat or on WhatsApp, or in person on arrival."
       },
       "notEligible": "A new check-in link is currently unavailable for this booking.",
       "sendByEmail": "Send link by email",
@@ -9647,6 +9655,23 @@
       "toBooking": "Back to the booking",
       "toBookings": "Go to the bookings",
       "guestsIntroSwiss": "Enter every guest staying: their data are needed for the notification of the guests to the cantonal police."
+    },
+    "redesign": {
+      "eyebrow": "Check-in · {{property}}",
+      "back": "Back to your stay",
+      "title_one": "One step and the house is ready",
+      "title_other": "{{count}} steps and the house is ready",
+      "done": "Done",
+      "current": "Now",
+      "next": "Next",
+      "privacy": "Your details go only to {{host}}, who passes them to the authorities as the law requires.",
+      "count": "{{step}} of {{total}}",
+      "unlock": "Once check-in is done, the door code and Wi-Fi appear here.",
+      "doneTitle": "Check-in completed. See you soon!",
+      "doneText": "We have sent your details to {{host}}.",
+      "wifi": "Wi-Fi",
+      "copy": "Copy",
+      "copied": "Copied"
     }
   },
   "cin": {
@@ -25801,7 +25826,7 @@
           "In Guest check-in, Documents shows the masked number on file. Leave the field blank to keep it. Review Checks for anything you need to correct before continuing.",
           "To do opens the Guest tab while a selfie is pending. Open Verifications for identity checks that need an operator decision.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
-          "When identity verification is on, the Online check-in tab of a booking shows “Guest identity” with the same status as the Compliance page: Compliant, In progress or To do. When a decision is needed, whoever may decide finds “Compare the photos” if photos were kept for the review, otherwise “Open the verifications”. In “Compare the photos” you see the document photo next to the selfies and choose “Accept”, “Reject” (with a reason) or “Request new photo”: the photos are deleted after your choice, and in any case within 48 hours. If the guest sent the form without verifying their identity, “Request new photo” sends them a new link for the document and the selfie.",
+          "When identity verification is on, the Online check-in tab of a booking shows “Guest identity” with the same status as the Compliance page: Compliant, In progress or To do. When a decision is needed, whoever may decide finds “Compare the photos” if photos were kept for the review, otherwise “Open the verifications”. In “Compare the photos” you see the document photo next to the selfies and choose “Accept”, “Reject” (with a reason) or “Request new photo”: the photos are deleted after your choice, and in any case within 48 hours. If the guest sent the form without verifying their identity, “Request new photo” sends them a new link for the document and the selfie. Where the verification desk is active, whoever may decide always finds “Open the verification”, even if the guest has not done the check-in yet, to verify the identity by hand with the photos received in the chat or on WhatsApp, or in person.",
           "If arrival is near and check-in is incomplete, open Online check-in in the booking and select Send an email reminder, or copy the link to contact the guest. If the feature is enabled and you have permission, complete the guest details and verify their identity. Under Complete check-in as the agency, confirm the verification, unlock the code and view it in the booking.",
           "Once check-in time arrives, a booking with check-in or identity verification pending appears under Arrivals in To do. Select Open verification to see the booking in the review queue. If a selfie or guest details are missing, select Manage identity and access to remind the guest or start manual release. Where enabled, scheduled delivery uses the property’s check-in time. Contact the guest to finish identity verification and check-in and close the task.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
@@ -25828,7 +25853,7 @@
           "For a property in Switzerland the guided check-in, Register arrival and the guided check-out also speak of the notification of the guests to the cantonal police, not of Alloggiati Web: guest data are judged complete on what the notification needs, and Confirm and send notifies no one. In the guided check-out the Guest notification step shows the status of the arrival-day notification without blocking the closing; if it does not show as done, the Next step and What happens now on the booking point you to the guest notification.",
           "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why. The same calculation goes into the price on the booking site and in New booking, where the tax line names the canton, and the Tourist tax step of the activation shows the rule of the canton or why it is missing, without blocking the activation.",
           "In the Proof archive the Alloggiati Web and ISTAT rows cover stays in Italy only. For a stay in Switzerland, when CasaZen follows the duty of the canton, the Cantonal notification row appears: Open the notification of the day takes you to the guest notification, and the row counts as proven only once the receipt is archived. The monthly compliance summary also counts the Swiss notifications still open.",
-          "In Compliance › Verifications you decide the guest identities that wait for a person. Where the verification desk is active, you see the document and the selfie side by side, add the photos received on WhatsApp or by email, approve by hand stating how you verified and the document data, and send or show the access code. A verification for which you asked a new photo stays in “Waiting for the guest” until you close it. Every step stays in the Register, which you can export as CSV with its integrity check."
+          "In Compliance › Verifications you decide the guest identities that wait for a person. Where the verification desk is active, you see the document and the selfie side by side, add the photos received on WhatsApp or by email, write to the guest in the CasaZen chat and on WhatsApp with “Write to the guest”, approve by hand stating how you verified and the document data, and send or show the access code. A verification for which you asked a new photo stays in “Waiting for the guest” until you close it. Every step stays in the Register, which you can export as CSV with its integrity check."
         ]
       },
       "payments": {
@@ -25851,7 +25876,7 @@
           "Under Host extras, New extra and Manage open the steps for details, pricing, availability and publication. Under Trusted suppliers, choose Add a new supplier, enter the email, add any optional identifiers and send the invitation.",
           "The guest portal lists services with a fixed, VAT-inclusive price per job in the property currency. In Guest portal, open Trusted suppliers, search by service or supplier and use the filters. Open Configure on a card, choose the commission and save to display the service for this property. Cards show the service photo or a default cover.",
           "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian.",
-          "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded.",
+          "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded. In Messages the conversation with the latest message is always on top; to see only those waiting for you, use To respond.",
           "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SdI delivery have separate statuses. When there are rejections on the page, Review opens the document.",
           "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization.",
           "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost.",
@@ -38307,7 +38332,7 @@
         "title": "Photo comparison",
         "add": "Add photo",
         "none": "No photos available",
-        "noneHint": "Add the photos received on WhatsApp or by email, or verify the guest in person or on a video call and approve by hand.",
+        "noneHint": "Add the photos received in the CasaZen chat, on WhatsApp or by email, or verify the guest in person and approve by hand.",
         "face": "Face",
         "document": "Document",
         "missing": "No photo of this kind",
@@ -38361,13 +38386,14 @@
         "in_person": "In person",
         "in_personHint": "You saw the document and the guest at the property.",
         "video_call": "Video call",
-        "video_callHint": "You saw the guest and the document on a video call.",
         "whatsapp": "WhatsApp",
         "whatsappHint": "The photos arrived on WhatsApp.",
         "email": "Email",
         "emailHint": "The photos arrived by email.",
         "other": "Other",
-        "otherHint": "Explain in the note how you verified."
+        "otherHint": "Explain in the note how you verified.",
+        "chat": "CasaZen chat",
+        "chatHint": "You received photos or answers in the CasaZen chat."
       },
       "document": {
         "title": "Document data",
@@ -38410,7 +38436,8 @@
         "portal-chat": "Portal chat",
         "whatsapp": "WhatsApp",
         "operator-shown": "Shown by the operator",
-        "other": "Other channel"
+        "other": "Other channel",
+        "chat": "CasaZen chat"
       },
       "code": {
         "title": "Access code",
@@ -38488,11 +38515,26 @@
           "evidence_added": "Photo added",
           "access_code_sent": "Code sent",
           "access_code_shown": "Code shown",
-          "other": "Other event"
+          "other": "Other event",
+          "guest_messaged": "Message to the guest"
         }
       },
       "approvedToast": "Verification approved and recorded.",
-      "rejectedToast": "Verification rejected and recorded."
+      "rejectedToast": "Verification rejected and recorded.",
+      "message": {
+        "open": "Write to the guest",
+        "title": "Write to {{name}}",
+        "description": "The message goes to the booking's CasaZen chat and to the linked WhatsApp conversations. It stays in the conversation; the register records that you wrote and on which channels.",
+        "label": "Message",
+        "hint": "You can edit the text before sending it.",
+        "template": "Hello {{name}}, to complete the check-in at {{property}} we still need to confirm your identity. Could you send us a photo of your document and a selfie here? Thank you!",
+        "send": "Send",
+        "required": "Write the message.",
+        "failed": "Sending failed. Try again.",
+        "sentBy": "Message sent: {{channels}}.",
+        "noChannel": "Message not sent",
+        "noChannelHint": "The guest has no open chat, and WhatsApp only allows writing within 24 hours of the guest's last message. Copy the text and send it another way, for example from the property's phone."
+      }
     }
   },
   "vetrina": {

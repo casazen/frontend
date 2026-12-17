@@ -52,6 +52,15 @@ export interface DemoComplianceResult {
   filled: number;
 }
 
+export type DemoVerificationStatus = 'created' | 'no_stay' | 'photos_off';
+
+export interface DemoVerificationResult {
+  status: DemoVerificationStatus;
+  bookingId: string | null;
+  propertyName: string | null;
+  checkInDate: string | null;
+}
+
 export interface DemoResetResult {
   removed: number;
   created: number;
@@ -111,6 +120,9 @@ export const AdminApi = {
 
   applyDemoCompliance: (orgId: string): Promise<DemoComplianceResult> =>
     ApiClient.post<DemoComplianceResult>(`/admin/demo/orgs/${orgId}/compliance`),
+
+  addDemoVerification: (orgId: string): Promise<DemoVerificationResult> =>
+    ApiClient.post<DemoVerificationResult>(`/admin/demo/orgs/${orgId}/verification`),
 
   resetDemoShowcase: (orgId: string, confirmation: string, removeUnpublished: boolean): Promise<DemoResetResult> =>
     ApiClient.post<DemoResetResult>(`/admin/demo/orgs/${orgId}/reset`, { confirmation, removeUnpublished }),

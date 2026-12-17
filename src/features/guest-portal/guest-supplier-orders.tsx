@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { GuestSupplierCasePanel } from './guest-supplier-case-panel';
 import { useEffect, useState, type ReactNode, type FormEvent } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { withoutPaymentReturn } from '@/features/checkin/lib/tourist-tax-model';
 import { GuestSupplierCheckout } from './guest-supplier-checkout';
@@ -17,28 +17,12 @@ import { PrivateBillingFields } from '@/components/supplier-site/booking/private
 import { EMPTY_BILLING, billingValid, normalizeBilling } from '@/lib/supplier-site/private-billing';
 import { getHttpStatus, getProblemCode } from '@/lib/api-errors';
 import { romeDateOf, romeWallTimeToUtc } from '@/lib/stay-dates';
-import { orderOwner, orderedServices, GUEST_ORDER_REFRESH_MS, orderMoney, orderNeedsUpdates, orderStatus, type GuestSupplierOrder } from './guest-supplier-order-model';
+import { orderOwner, orderedServices, orderMoney, orderStatus, type GuestSupplierOrder } from './guest-supplier-order-model';
+import { guestSupplierCatalogKey, offerTotalCents, orderableOffers, useGuestSupplierCatalog, useGuestSupplierSlots, type GuestSupplierCatalog, type GuestSupplierOffer } from './use-guest-supplier-catalog';
 import { supplierOrderText } from './guest-supplier-order-text';
 
-interface Offer {
-  id: string;
-  serviceName: string;
-  supplierName: string;
-  category: string;
-  summary: string | null;
-  photoUrl?: string | null;
-  priceCents: number | null;
-  commissionBasisPoints: number;
-  currency?: string;
-}
-
-interface PublishedService extends Pick<Offer, 'id' | 'serviceName' | 'supplierName' | 'summary' | 'currency'> {
-  totalCents: number | null;
-  category?: string;
-  photoUrl?: string | null;
-}
-
-interface Catalog { publishedServices?: PublishedService[]; environment: string; offers: Offer[]; orders: GuestSupplierOrder[] }
+type Offer = GuestSupplierOffer;
+type Catalog = GuestSupplierCatalog;
 
 export function GuestSupplierOrders({ path, language, checkIn, checkOut, extras = [], extraAction }: {
   extras?: CatalogCard[]; extraAction?: (id: string) => ReactNode;
@@ -60,16 +44,7 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut, extras 
     const cleaned = withoutPaymentReturn(params);
     if (cleaned) setParams(cleaned, { replace: true });
   }, [params, setParams]);
-  const query = useQuery({
-    queryKey: ['guest-supplier-orders', endpoint],
-    queryFn: ({ signal }) => ApiClient.get<Catalog>(
-      endpoint, undefined, { public: true, signal },
-    ),
-    retry: false,
-    gcTime: 0,
-    refetchOnWindowFocus: 'always',
-    refetchInterval: ({ state }) => state.data?.orders.some(orderNeedsUpdates) ? GUEST_ORDER_REFRESH_MS : false,
-  });
+  const query = useGuestSupplierCatalog(endpoint);
   const change = useMutation({
     gcTime: 0,
     mutationFn: (args: { suffix: string; body: object }) =>
@@ -87,14 +62,11 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut, extras 
   const stripe = sandbox || live;
   const today = romeDateOf(new Date(now).toISOString());
   const earliestDate = checkIn && checkIn.slice(0, 10) > today ? checkIn.slice(0, 10) : today;
-  const available = query.data?.offers ?? [];
-  const offers = stripe ? available.filter(offer => offer.priceCents === null
-    || offer.priceCents + Math.round(offer.priceCents * offer.commissionBasisPoints / 10000) >= 50) : available;
+  const offers = orderableOffers(query.data);
   const orderable = new Set(offers.map(offer => offer.id));
   const published = query.data?.publishedServices?.filter(service => !orderable.has(service.id)) ?? [];
   const items: CatalogCard[] = [...extras, ...[...published, ...offers].map(service => {
-    const cents = 'totalCents' in service ? service.totalCents : service.priceCents == null ? null :
-      service.priceCents + Math.round(service.priceCents * service.commissionBasisPoints / 10000);
+    const cents = 'totalCents' in service ? service.totalCents : offerTotalCents(service);
     return { id: service.id, name: service.serviceName, seller: service.supplierName, summary: service.summary,
       category: service.category && getServiceCategoryLabel(service.category, t), photo: service.photoUrl,
       price: cents == null ? null : cents / 100,
@@ -137,44 +109,55 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut, extras 
             <p>{text.seller.replace('{seller}', () => order.supplierName)} · {orderStatus(order.state, language, order.stripeLive)}</p>
             <p>{new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' })
               .format(new Date(order.requestedFor))}</p>
-            {order.completionReport && <p>{checkoutText(language)('reportLabel')} · {order.completionReport}</p>}
-            {order.totalCents > 0 && <dl>
-              {order.commissionCents > 0 && <>
-                <div><dt>{checkoutText(language)('basePrice')}</dt><dd>{orderMoney(order.supplierPriceCents, language, order.currency)}</dd></div>
-                <div><dt>{checkoutText(language)('fee')}</dt><dd>{orderMoney(order.commissionCents, language, order.currency)}</dd></div>
-              </>}
-              <div><dt>{text.total}</dt><dd>{orderMoney(order.totalCents, language, order.currency)}</dd></div>
-              {(order.refundStatus === 'processing' || order.refundStatus === 'failed' || order.refundStatus === 'review') &&
-                <div><dt>{checkoutText(language)(order.refundStatus === 'processing' ? 'refundProcessing' :
-                  order.refundStatus === 'failed' ? 'refundFailed' : 'refundReview')}</dt>
-                  <dd>{orderMoney(order.refundRequestedCents ?? 0, language, order.currency)}</dd></div>}
-              {order.refundCents > 0 && <div><dt>{text.refund}</dt><dd>{orderMoney(order.refundCents, language, order.currency)}</dd></div>}
-            </dl>}
-            <GuestSupplierCasePanel endpoint={endpoint} role="guest" language={language} order={order} />
+            <GuestSupplierOrderDetails endpoint={endpoint} order={order} language={language} now={now} busy={change.isPending}
+              onDispute={(complaint) => change.mutate({ suffix: `/${order.id}/dispute`, body: { text: complaint } })} />
             {(order.stripeSandbox || order.stripeLive) && (['Quoted', 'PaymentActionRequired', 'PaymentFailed', 'PaymentProcessing'].includes(order.state) || returnId === order.id) && (
               <GuestSupplierCheckout key={order.totalCents} endpoint={endpoint} order={order} language={language} returned={returnId === order.id} refresh={() => { void query.refetch(); }}
-                update={verified => client.setQueryData<Catalog>(['guest-supplier-orders', endpoint], previous =>
+                update={verified => client.setQueryData<Catalog>(guestSupplierCatalogKey(endpoint), previous =>
                   previous && { ...previous, orders: previous.orders.map(item => item.id === verified.id ? verified : item) })} />
             )}
             {!stripe && !order.stripeSandbox && !order.stripeLive && order.state === 'Quoted' && <button className="stay-action-primary" disabled={change.isPending} onClick={() => change.mutate({
               suffix: `/${order.id}/authorize`, body: { totalCents: order.totalCents },
             })}>{text.authorize}</button>}
-            {order.state === 'Completed' && order.completedAt && now < Date.parse(order.completedAt) + 24 * 3600000 && <form onSubmit={(event) => {
-              event.preventDefault();
-              const text = new FormData(event.currentTarget).get('complaint');
-              change.mutate({ suffix: `/${order.id}/dispute`, body: { text } });
-            }}>
-              <p>{checkoutText(language)('refundRule')}</p>
-              <label>{text.complaint}<textarea className="stay-supplier-input" name="complaint" required maxLength={2000} /></label>
-              <button disabled={change.isPending}>{text.dispute}</button>
-            </form>}
-            {order.complaint && <p>{text.report}: {order.complaint}</p>}
-            {order.decision && <p>{text.decision}: {order.decision}</p>}
           </article>
         );
       })}
       {change.isError && <p role="alert">{getProblemCode(isAxiosError(change.error) ? change.error.response?.data : change.error) === 'verify_fiscal_data' ? checkoutText(language)('billingError') : text.actionFailed}</p>}
     </div>
+  );
+}
+
+export function GuestSupplierOrderDetails({ endpoint, order, language, now, busy, onDispute }: {
+  endpoint: string; order: GuestSupplierOrder; language: string; now: number; busy: boolean; onDispute: (complaint: string) => void;
+}) {
+  const text = supplierOrderText(language);
+  return (
+  <>
+    {order.completionReport && <p>{checkoutText(language)('reportLabel')} · {order.completionReport}</p>}
+    {order.totalCents > 0 && <dl>
+      {order.commissionCents > 0 && <>
+        <div><dt>{checkoutText(language)('basePrice')}</dt><dd>{orderMoney(order.supplierPriceCents, language, order.currency)}</dd></div>
+        <div><dt>{checkoutText(language)('fee')}</dt><dd>{orderMoney(order.commissionCents, language, order.currency)}</dd></div>
+      </>}
+      <div><dt>{text.total}</dt><dd>{orderMoney(order.totalCents, language, order.currency)}</dd></div>
+      {(order.refundStatus === 'processing' || order.refundStatus === 'failed' || order.refundStatus === 'review') &&
+        <div><dt>{checkoutText(language)(order.refundStatus === 'processing' ? 'refundProcessing' :
+          order.refundStatus === 'failed' ? 'refundFailed' : 'refundReview')}</dt>
+          <dd>{orderMoney(order.refundRequestedCents ?? 0, language, order.currency)}</dd></div>}
+      {order.refundCents > 0 && <div><dt>{text.refund}</dt><dd>{orderMoney(order.refundCents, language, order.currency)}</dd></div>}
+    </dl>}
+    <GuestSupplierCasePanel endpoint={endpoint} role="guest" language={language} order={order} />
+    {order.state === 'Completed' && order.completedAt && now < Date.parse(order.completedAt) + 24 * 3600000 && <form onSubmit={(event) => {
+      event.preventDefault();
+      onDispute(String(new FormData(event.currentTarget).get('complaint')));
+    }}>
+      <p>{checkoutText(language)('refundRule')}</p>
+      <label>{text.complaint}<textarea className="stay-supplier-input" name="complaint" required maxLength={2000} /></label>
+      <button disabled={busy}>{text.dispute}</button>
+    </form>}
+    {order.complaint && <p>{text.report}: {order.complaint}</p>}
+    {order.decision && <p>{text.decision}: {order.decision}</p>}
+  </>
   );
 }
 
@@ -190,14 +173,7 @@ function OfferForm({ offer, language, endpoint, now, stripe, live, earliestDate,
   const [showErrors, setShowErrors] = useState(false);
   const needsBilling = live || (stripe && includeBilling);
   const selectedDay = !!day && day >= earliestDate && (!latestDate || day <= latestDate);
-  const availability = useQuery({
-    queryKey: ['guest-supplier-slots', endpoint, offer.id, day],
-    enabled: stripe && selectedDay,
-    queryFn: ({ signal }) => ApiClient.get<{ durationMinutes: number; slots: { startUtc: string; endUtc: string; remainingCapacity: number }[] }>(
-      `${endpoint}/${encodeURIComponent(offer.id)}/slots`, { day }, { public: true, signal }),
-    retry: false, gcTime: 0, refetchInterval: 30_000,
-  });
-  const slots = (availability.data?.slots ?? []).filter(item => item.remainingCapacity > 0 && Date.parse(item.startUtc) > now);
+  const { availability, slots } = useGuestSupplierSlots(endpoint, offer.id, day, stripe && selectedDay, now);
   const selected = slots.find(item => item.startUtc === slot);
   const formatTime = new Intl.DateTimeFormat(language, { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
   const [invalidTime, setInvalidTime] = useState(false);
@@ -219,7 +195,7 @@ function OfferForm({ offer, language, endpoint, now, stripe, live, earliestDate,
       ...(needsBilling && { fullName: String(data.get('fullName')).trim(), email: String(data.get('email')).trim(), billing: normalizeBilling(billing) }),
     });
   }
-  const price = offer.priceCents === null ? null : offer.priceCents + Math.round(offer.priceCents * offer.commissionBasisPoints / 10000);
+  const price = offerTotalCents(offer);
   return (
     <details className="stay-card stay-content">
       <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:ring-2">

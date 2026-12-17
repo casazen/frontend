@@ -1,21 +1,14 @@
 import { ServiceCatalog, type CatalogCard } from '@/components/shared/service-catalog/service-catalog';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, Clock3 } from 'lucide-react';
-import { ApiClient } from '@/api/client';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useHostExtraActions } from './use-host-extra-actions';
 import { StripeIntentPayment } from '@/features/public-booking/components/stripe-intent-payment';
 import { stripeLocale } from '@/lib/stripe-appearance';
 
 import { approvalProgress, canPayExtraOrder, extraLabels, extraStatusLabel, extraText, extraTone, formatDeadline, formatExtraPrice,
   hostExtraStatus, timeLeft, useGuestHostExtras, type HostExtraOrder, type Language } from './guest-host-extra-model';
-
-interface Payment {
-  clientSecret: string;
-  publishableKey: string;
-  stripeAccountId: string;
-}
 
 export function GuestHostExtras({ path, language, highlight, focusOffer, children }: {
   path: string; language: Language; highlight?: string; focusOffer?: string; children?: (items: CatalogCard[], action: (id: string) => ReactNode) => ReactNode;
@@ -24,38 +17,10 @@ export function GuestHostExtras({ path, language, highlight, focusOffer, childre
   const { flags } = useFeatureFlags();
   const redesign = Boolean(flags.guestPortalRedesign);
   const content = useGuestHostExtras(path, language, true, true);
-  const queryClient = useQueryClient();
   const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [activePayment, setActivePayment] = useState<{ id: string; session: Payment }>();
-  const [paymentError, setPaymentError] = useState('');
   const [sentRequest, setSentRequest] = useState('');
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['guest-host-extras', path, language] });
-  const reserve = useMutation({
-    mutationFn: ({ id, quantity }: { id: string; quantity: number }) => ApiClient.post<HostExtraOrder>(
-      `${path}/host-extras/${id}/orders`, { quantity, requestId: crypto.randomUUID() }, { public: true },
-    ),
-    onSuccess: (order) => {
-      void refresh();
-      if (canPayExtraOrder(order.status)) pay.mutate(order.id);
-      else if (order.status === 'Requested') setSentRequest(order.id);
-    },
-  });
-  const pay = useMutation({
-    mutationFn: async (id: string) => ({
-      id,
-      session: await ApiClient.post<Payment>(`${path}/host-extra-orders/${id}/payment`, undefined, { public: true }),
-    }),
-    onSuccess: (next) => { setActivePayment(next); setPaymentError(''); },
-    onError: refresh,
-  });
-  const confirmAuthorization = useMutation({
-    mutationFn: (id: string) => ApiClient.post(`${path}/host-extra-orders/${id}/authorization`, undefined, { public: true }),
-    onSettled: refresh,
-  });
-  const cancel = useMutation({
-    mutationFn: (id: string) => ApiClient.delete(`${path}/host-extra-orders/${id}`, { public: true }),
-    onSuccess: () => { setActivePayment(undefined); return refresh(); },
-  });
+  const { reserve, pay, cancel, activePayment, paymentError, setPaymentError, submitted, failed } =
+    useHostExtraActions(path, language, (order) => { if (order.status === 'Requested') setSentRequest(order.id); });
 
   const orders = content.data?.orders ?? [];
   const highlighted = highlight && orders.some((order) => order.id === highlight) ? highlight : undefined;
@@ -103,7 +68,7 @@ export function GuestHostExtras({ path, language, highlight, focusOffer, childre
   return (
     <div className="stay-stack" data-testid="guest-host-extras">
       {content.isPending && <p role="status">{labels[1]}</p>}
-      {(content.isError || reserve.isError || pay.isError || cancel.isError || confirmAuthorization.isError) && <p role="alert">{labels[8]}</p>}
+      {(content.isError || failed) && <p role="alert">{labels[8]}</p>}
       {sentRequest && orders.some((order) => order.id === sentRequest && order.status === 'Requested') && (
         <p role="status" className="stay-extra-sent"><Check aria-hidden="true" />{extraText(language, 'requested')}</p>
       )}
@@ -143,11 +108,7 @@ export function GuestHostExtras({ path, language, highlight, focusOffer, childre
               <StripeIntentPayment mode="payment" {...activePayment.session} locale={stripeLocale(language)}
                 returnUrl={returnUrl.href}
                 submitLabel={order.status === 'AwaitingAuthorization' ? labels[3] : undefined}
-                onSubmitted={() => {
-                  setActivePayment(undefined);
-                  if (order.status === 'AwaitingAuthorization') confirmAuthorization.mutate(order.id);
-                  else void refresh();
-                }} onError={setPaymentError} />
+                onSubmitted={() => submitted(order)} onError={setPaymentError} />
             )}
             {paymentError && activePayment?.id === order.id && <p role="alert">{paymentError}</p>}
             {(order.status === 'Requested' || canPayExtraOrder(order.status)) && <button type="button" className="stay-action-link" disabled={cancel.isPending}

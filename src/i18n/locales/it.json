@@ -2818,7 +2818,13 @@
       "applyDone": "Pubblicati {{published}} annunci. Dati di test scritti su {{filled}}.",
       "resetDone": "Vetrina ricreata: {{created}} annunci, {{removed}} precedenti rimossi.",
       "actionError": "Operazione non riuscita.",
-      "scenariosTitle": "Cosa mostra il template"
+      "scenariosTitle": "Cosa mostra il template",
+      "verification": "Crea una verifica con foto da validare",
+      "verificationCreating": "Creazione…",
+      "verificationHelp": "Sul prossimo soggiorno confermato di un ospite @example.com, in un immobile fuori dalla Svizzera e senza check-in, crea il caso di un check-in online con documento e selfie in cui il confronto automatico non è bastato. Lo trovi in Adempimenti › Verifiche dell'organizzazione.",
+      "verificationDone": "Verifica da validare creata: {{property}}, arrivo il {{date}}.",
+      "verificationNoStay": "Nessun soggiorno adatto: serve una prenotazione confermata e non conclusa di un ospite @example.com, in un immobile fuori dalla Svizzera e senza check-in.",
+      "verificationPhotosOff": "Il banco di verifica è spento: senza, le foto non vengono conservate. Attiva IdentityOperatorWorkbench."
     },
     "supplierInvite": {
       "newInvite": "Nuovo invito",
@@ -8746,7 +8752,9 @@
         "fromLink": "L'ospite la fa dal link di check-in, prima di inviare il modulo.",
         "linkClosed": "L'ospite ha già inviato il modulo senza verificare l'identità: richiedi una nuova foto e gli arriva un nuovo link per il documento e il selfie.",
         "linkClosedAsk": "L'ospite ha già inviato il modulo senza verificare l'identità: chi gestisce le verifiche può inviargli un nuovo link per il documento e il selfie.",
-        "openVerifications": "Apri le verifiche"
+        "openVerifications": "Apri le verifiche",
+        "verifyByHand": "Apri la verifica",
+        "verifyByHandHint": "Se l'ospite non riesce, verifica tu l'identità: con le foto che ti manda in chat o su WhatsApp, oppure di persona all'arrivo."
       },
       "notEligible": "Al momento non è possibile emettere un nuovo link per questa prenotazione.",
       "sendByEmail": "Invia link via email",
@@ -9647,6 +9655,23 @@
       "toBooking": "Torna alla prenotazione",
       "toBookings": "Vai alle prenotazioni",
       "guestsIntroSwiss": "Inserisci tutti gli ospiti che soggiornano: i loro dati servono per la notifica degli ospiti alla polizia del cantone."
+    },
+    "redesign": {
+      "eyebrow": "Check-in · {{property}}",
+      "back": "Torna al soggiorno",
+      "title_one": "Un passo e la casa è pronta",
+      "title_other": "{{count}} passi e la casa è pronta",
+      "done": "Fatto",
+      "current": "Adesso",
+      "next": "Dopo",
+      "privacy": "I dati vanno solo a {{host}}, che li trasmette alle autorità come richiede la legge.",
+      "count": "{{step}} di {{total}}",
+      "unlock": "Finito il check-in, qui compaiono il codice della porta e il Wi-Fi.",
+      "doneTitle": "Check-in completato. Ti aspettiamo!",
+      "doneText": "Abbiamo inviato i dati a {{host}}.",
+      "wifi": "Wi-Fi",
+      "copy": "Copia",
+      "copied": "Copiato"
     }
   },
   "cin": {
@@ -25801,7 +25826,7 @@
           "In Check-in degli ospiti, la sezione Documenti mostra il numero già registrato in forma mascherata. Lascia vuoto il campo per conservarlo. In Controlli trovi i dati da correggere per proseguire.",
           "Da fare apre la scheda Ospite quando si attende il selfie. Apri Verifiche per le identità che richiedono una decisione da parte di un operatore.",
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",
-          "Se è attiva la verifica dell’identità, nel dettaglio della prenotazione la scheda Check-in online mostra «Identità dell’ospite» con lo stesso stato della pagina Adempimenti: In regola, In corso o Da fare. Quando serve una decisione, chi può decidere trova «Confronta le foto» se sono state conservate le foto per la revisione, altrimenti «Apri le verifiche». In «Confronta le foto» vedi la foto del documento accanto ai selfie e scegli «Accetta», «Rifiuta» (con il motivo) o «Richiedi una nuova foto»: dopo la scelta le foto vengono cancellate, e comunque entro 48 ore. Se l’ospite ha inviato il modulo senza verificare l’identità, «Richiedi una nuova foto» gli manda un nuovo link per il documento e il selfie.",
+          "Se è attiva la verifica dell’identità, nel dettaglio della prenotazione la scheda Check-in online mostra «Identità dell’ospite» con lo stesso stato della pagina Adempimenti: In regola, In corso o Da fare. Quando serve una decisione, chi può decidere trova «Confronta le foto» se sono state conservate le foto per la revisione, altrimenti «Apri le verifiche». In «Confronta le foto» vedi la foto del documento accanto ai selfie e scegli «Accetta», «Rifiuta» (con il motivo) o «Richiedi una nuova foto»: dopo la scelta le foto vengono cancellate, e comunque entro 48 ore. Se l’ospite ha inviato il modulo senza verificare l’identità, «Richiedi una nuova foto» gli manda un nuovo link per il documento e il selfie. Dove il banco di verifica è attivo, chi può decidere trova sempre «Apri la verifica», anche se l’ospite non ha ancora fatto il check-in, per verificare a mano l’identità con le foto ricevute in chat o su WhatsApp, oppure di persona.",
           "Per un arrivo imminente con check-in incompleto, apri Check-in online nella prenotazione e scegli «Sollecita via email» oppure copia il link per contattare l’ospite. Se la funzione è attiva e hai i permessi, completa i dati e verifica l’identità dell’ospite. Nel riquadro «Completa il check-in dall’agenzia» puoi confermare la verifica, sbloccare il codice e mostrarlo nella prenotazione.",
           "Dall’orario di check-in, una prenotazione con identificazione o check-in ancora in sospeso compare in Da fare, nel gruppo Arrivi. Con Apri la verifica vai direttamente alla prenotazione in Verifiche. Se mancano il selfie o i dati, seleziona Gestisci identità e accesso per sollecitare l’ospite o avviare lo sblocco manuale. Dove attivo, l’invio automatico parte all’orario di check-in impostato per l’immobile. Contatta l’ospite per concludere l’identificazione e il check-in e chiudere l’attività.",
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",
@@ -25828,7 +25853,7 @@
           "Per un immobile in Svizzera anche il check-in guidato, Registra arrivo e il check-out guidato parlano della notifica degli ospiti alla polizia del cantone e non di Alloggiati Web: i dati degli ospiti sono giudicati completi su ciò che serve alla notifica e Conferma e invia non notifica nessuno. Nel check-out guidato il passo Notifica ospiti mostra lo stato della notifica del giorno di arrivo senza bloccare la chiusura; se non risulta fatta, il Prossimo passo e Cosa succede ora nella prenotazione ti rimandano alla notifica degli ospiti.",
           "Per un immobile in Svizzera il passo Imposta di soggiorno del check-in guidato calcola la tassa in franchi con le regole del cantone che CasaZen conosce (per ora il Ticino, dove chi ha meno di 14 anni non paga): non c’è una tariffa del comune da inserire né un motivo di esenzione da scegliere. Se manca il comune svizzero dell’immobile, o il cantone non ha ancora regole in CasaZen, non compare nessun importo e il passo ti dice perché. Lo stesso calcolo entra nel prezzo sul sito di prenotazione e in Nuova prenotazione, dove la riga della tassa porta il cantone, e il passo Imposta di soggiorno dell’attivazione mostra la regola del cantone o perché manca, senza bloccare l’attivazione.",
           "Nell’Archivio delle prove le righe Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in Svizzera, quando CasaZen segue l’obbligo del cantone, compare la riga Notifica al cantone: Apri la notifica del giorno porta alla notifica degli ospiti e la riga risulta provata solo con la ricevuta archiviata. Anche il riepilogo mensile degli adempimenti conta le notifiche svizzere ancora aperte.",
-          "In Adempimenti › Verifiche decidi le identità degli ospiti che aspettano una persona. Dove il banco di verifica è attivo, vedi documento e selfie affiancati, aggiungi le foto arrivate su WhatsApp o per email, approvi a mano indicando come hai verificato e i dati del documento, e mandi o mostri il codice di accesso. Una verifica per cui hai chiesto una nuova foto resta in «In attesa dell'ospite» finché non la concludi. Ogni passo resta nel Registro, che puoi esportare in CSV con il controllo di integrità."
+          "In Adempimenti › Verifiche decidi le identità degli ospiti che aspettano una persona. Dove il banco di verifica è attivo, vedi documento e selfie affiancati, aggiungi le foto arrivate su WhatsApp o per email, scrivi all'ospite nella chat di CasaZen e su WhatsApp con «Scrivi all'ospite», approvi a mano indicando come hai verificato e i dati del documento, e mandi o mostri il codice di accesso. Una verifica per cui hai chiesto una nuova foto resta in «In attesa dell'ospite» finché non la concludi. Ogni passo resta nel Registro, che puoi esportare in CSV con il controllo di integrità."
         ]
       },
       "payments": {
@@ -25851,7 +25876,7 @@
           "In Extra della casa, Nuovo extra e Gestisci aprono i passaggi per dettagli, prezzo, disponibilità e pubblicazione. In Fornitori di fiducia, scegli Aggiungi un nuovo fornitore, inserisci l’email, aggiungi eventuali identificativi e invia l’invito.",
           "Il portale mostra solo servizi con prezzo fisso per intervento, IVA inclusa, nella valuta della casa. In Portale ospiti apri Fornitori di fiducia, cerca per servizio o fornitore e usa i filtri. Apri Configura sulla scheda, scegli la commissione e salva per esporre il servizio nella casa. Le schede mostrano la foto del servizio o una copertina predefinita.",
           "Per scrivere a un ospite su WhatsApp, quando hai il suo numero, scegli «Scrivi su WhatsApp» nella scheda dell'ospite del soggiorno, nel dettaglio dell'ospite o nei dettagli del soggiorno accanto a una conversazione in Messaggi. Si apre in una nuova scheda la chat con il suo numero e un messaggio già pronto sul soggiorno, scritto nella lingua in cui usi CasaZen: lo modifichi e lo invii tu da WhatsApp o WhatsApp Business, poi torni a CasaZen. La conversazione resta solo in WhatsApp e non compare in Messaggi. Un numero senza prefisso internazionale è considerato italiano.",
-          "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate.",
+          "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate. In Messaggi la conversazione con il messaggio più recente è sempre in cima; per vedere solo quelle in attesa usa Da rispondere.",
           "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SdI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente.",
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi.",
@@ -38307,7 +38332,7 @@
         "title": "Confronto foto",
         "add": "Aggiungi foto",
         "none": "Nessuna foto disponibile",
-        "noneHint": "Aggiungi le foto ricevute per WhatsApp o per email, oppure verifica l'ospite di persona o in videochiamata e approva a mano.",
+        "noneHint": "Aggiungi le foto ricevute nella chat di CasaZen, su WhatsApp o per email, oppure verifica l'ospite di persona e approva a mano.",
         "face": "Volto",
         "document": "Documento",
         "missing": "Nessuna foto di questo tipo",
@@ -38361,13 +38386,14 @@
         "in_person": "Di persona",
         "in_personHint": "Hai visto il documento e l'ospite in struttura.",
         "video_call": "Videochiamata",
-        "video_callHint": "Hai visto ospite e documento in videochiamata.",
         "whatsapp": "WhatsApp",
         "whatsappHint": "Le foto sono arrivate su WhatsApp.",
         "email": "Email",
         "emailHint": "Le foto sono arrivate per email.",
         "other": "Altro",
-        "otherHint": "Spiega nella nota come hai verificato."
+        "otherHint": "Spiega nella nota come hai verificato.",
+        "chat": "Chat CasaZen",
+        "chatHint": "Hai ricevuto foto o conferme nella chat di CasaZen."
       },
       "document": {
         "title": "Dati del documento",
@@ -38410,7 +38436,8 @@
         "portal-chat": "Chat del portale",
         "whatsapp": "WhatsApp",
         "operator-shown": "Mostrato dall'operatore",
-        "other": "Altro canale"
+        "other": "Altro canale",
+        "chat": "Chat CasaZen"
       },
       "code": {
         "title": "Codice di accesso",
@@ -38488,11 +38515,26 @@
           "evidence_added": "Foto aggiunta",
           "access_code_sent": "Codice inviato",
           "access_code_shown": "Codice mostrato",
-          "other": "Altro evento"
+          "other": "Altro evento",
+          "guest_messaged": "Messaggio all'ospite"
         }
       },
       "approvedToast": "Verifica approvata e registrata.",
-      "rejectedToast": "Verifica rifiutata e registrata."
+      "rejectedToast": "Verifica rifiutata e registrata.",
+      "message": {
+        "open": "Scrivi all'ospite",
+        "title": "Scrivi a {{name}}",
+        "description": "Il messaggio parte nella chat di CasaZen della prenotazione e nelle conversazioni WhatsApp collegate. Resta nella conversazione; nel registro risulta che hai scritto e su quali canali.",
+        "label": "Messaggio",
+        "hint": "Puoi modificare il testo prima di inviarlo.",
+        "template": "Ciao {{name}}, per completare il check-in di {{property}} ci serve ancora una conferma della tua identità. Puoi mandarci qui una foto del documento e un selfie? Grazie!",
+        "send": "Invia",
+        "required": "Scrivi il messaggio.",
+        "failed": "Invio non riuscito. Riprova.",
+        "sentBy": "Messaggio inviato: {{channels}}.",
+        "noChannel": "Messaggio non inviato",
+        "noChannelHint": "L'ospite non ha una chat aperta e su WhatsApp si può scrivere solo entro 24 ore dal suo ultimo messaggio. Copia il testo e mandalo in un altro modo, per esempio dal telefono della struttura."
+      }
     }
   },
   "vetrina": {
