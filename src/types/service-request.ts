@@ -144,12 +144,18 @@ export interface ServiceRequestChecklistItem {
   doneAt?: string | null;
 }
 
+export type WorkProofKind = 'OnSite' | 'Delivery' | 'Handover' | 'GuestService' | 'Event';
+
 export interface WorkProofFields {
   workPhotos?: ServiceRequestWorkPhoto[];
   /** Empty when the job has no list (it is fixed when the supplier takes or starts it with the proof of work on). */
   checklist?: ServiceRequestChecklistItem[];
   /** Photos of the finished work needed to complete the job: 0 when none is required. */
   requiredAfterPhotos?: number;
+  /** Photos of the place on arrival needed to complete the job: 0 when none is required. */
+  requiredBeforePhotos?: number;
+  /** How the kind of service proves it was delivered: it names the steps. Null without a list. */
+  proofKind?: WorkProofKind | null;
   startedAt?: string | null;
   scheduledStart?: string | null;
 }

@@ -25752,7 +25752,7 @@
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Interventions, spot cleaning jobs requested by an AI routine and check who needs to reply by the stated deadline. Select Review quote to see the items and time before deciding. Guest orders needing a response come first.",
-          "If proof of work is on, the supplier ticks the job’s list and uploads before and after photos. In Interventions open the Proof of work card to see the items done, their time and the photos of the finished work. With a marketplace supplier paid in the app you can confirm all is fine or report a problem within the guarantee window; with your own supplier, complaints and refunds are agreed directly.",
+          "If proof of work is on, the category decides how the supplier closes the job: for cleaning, maintenance, plumbing, electrical work and gardening at least one photo of how it looked on arrival, the list and photos of the finished work; for laundry and linen the list and a photo of the delivery; for rentals the list and two photos of the vehicle at handover; for events the list and a photo of the set-up; for check-in and excursions only the list with its times, with no photos of the guests. In Interventions open the Proof of work card to see the items done, their time and the photos. With a marketplace supplier paid in the app you can confirm all is fine or report a problem within the guarantee window; with your own supplier, complaints and refunds are agreed directly.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
           "In Suppliers, open Settings to configure your business in one place: profile, external calendars, automatic answers to regular customers and payments; when online payments are on, your earnings are there too.",
           "With the optional module available from Smart, open Settings → AI assistant to check shared credit, top up via Stripe and prepare a draft. Review prices and terms before copying it. Your site, bookings and manual tools remain available when credit runs out.",
@@ -40002,8 +40002,6 @@
   },
   "workProof": {
     "title": "Proof of work",
-    "progress": "List {{done}} of {{total}} · Final photos {{photos}} of {{required}}",
-    "progressNoPhotos": "List {{done}} of {{total}}",
     "complete": "The supplier ticked the whole list.",
     "openItems": "Unticked items: {{items}}. The reason is in the report.",
     "before": "Before",
@@ -40014,13 +40012,22 @@
     "guaranteeOwn": "Complaints and refunds through CasaZen apply to marketplace suppliers paid in the app. With this supplier, agree directly: use WhatsApp or the phone on the Supplier card.",
     "supplier": {
       "list": "Tick what you did",
-      "afterPhotos": "Photos of the finished work",
-      "afterHint": "At least {{required}} photos of the finished work, taken after the start, are needed. You have {{count}}.",
+      "afterHint": "At least {{required}} photos are needed, taken after the start. You have {{count}}.",
       "addAfter": "Add final photos",
       "openItems": "Unticked items: {{items}}. Write in the report what you could not do.",
       "ready": "List complete and photos uploaded: you can finish the job.",
       "toggleError": "The item could not be saved. Try again.",
-      "reportOptional": "Report optional: add a note if there is something the host should know."
+      "reportOptional": "Report optional: add a note if there is something the host should know.",
+      "beforePhotos": "Photos of the place on arrival",
+      "beforeHint": "At least {{required}} photo of the place on arrival is needed. You have {{count}}.",
+      "addBefore": "Add arrival photos",
+      "afterPhotosKind": {
+        "OnSite": "Photos of the finished work",
+        "Delivery": "Photos of the delivery",
+        "Handover": "Photos of the vehicle at handover",
+        "Event": "Photos of the set-up",
+        "GuestService": "Photos"
+      }
     },
     "items": {
       "cleaning": {
@@ -40047,7 +40054,47 @@
         "delivered": "Linen delivered",
         "counted": "Items counted",
         "collected": "Dirty linen collected"
+      },
+      "rental": {
+        "handedOver": "Vehicle handed over to the guest",
+        "condition": "Condition, fuel or battery checked with the guest",
+        "documents": "Documents and contract signed",
+        "returnAgreed": "Return agreed"
+      },
+      "checkin": {
+        "met": "Guests welcomed",
+        "documents": "Guests’ documents checked",
+        "keys": "Keys handed over",
+        "house": "House and rules explained"
+      },
+      "excursion": {
+        "meeting": "Guests met at the meeting point",
+        "participants": "Participants as booked",
+        "done": "Excursion done",
+        "returned": "Guests brought back"
+      },
+      "events": {
+        "setup": "Set-up ready",
+        "held": "Event held",
+        "cleared": "Spaces cleared and cleaned"
       }
-    }
+    },
+    "progressList": "List {{done}} of {{total}}",
+    "progressBefore": "Arrival photos {{count}} of {{required}}",
+    "progressAfter": {
+      "OnSite": "Final photos {{count}} of {{required}}",
+      "Delivery": "Delivery photos {{count}} of {{required}}",
+      "Handover": "Vehicle photos {{count}} of {{required}}",
+      "Event": "Set-up photos {{count}} of {{required}}",
+      "GuestService": "Photos {{count}} of {{required}}"
+    },
+    "afterTitle": {
+      "OnSite": "After",
+      "Delivery": "Delivery",
+      "Handover": "Vehicle at handover",
+      "Event": "Set-up",
+      "GuestService": "Photos"
+    },
+    "guestNote": "Service to guests: no photos of people. The ticked items, with their time, are the proof."
   }
 }

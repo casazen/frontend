@@ -205,6 +205,7 @@ describe('the cards of an intervention (the page of the host)', () => {
       paymentMode: 'Manual',
       startedAt: '2026-12-01T09:30:00Z',
       requiredAfterPhotos: 2,
+      requiredBeforePhotos: 1,
       checklist: [
         { id: 'cleaning.rooms', done: true, doneAt: '2026-12-01T10:00:00Z' },
         { id: 'cleaning.amenities', done: false, doneAt: null },
@@ -218,11 +219,24 @@ describe('the cards of an intervention (the page of the host)', () => {
 
     const proof = card('Prova del lavoro');
     expect(hasCard('Foto del lavoro')).toBe(false);
-    expect(within(proof).getByTestId('intervention-proof-progress')).toHaveTextContent('Lista 1 di 2 · Foto finali 2 di 2');
+    expect(within(proof).getByTestId('intervention-proof-progress')).toHaveTextContent('Foto all’arrivo 1 di 1 · Lista 1 di 2 · Foto finali 2 di 2');
     expect(within(proof).getByTestId('intervention-proof-summary')).toHaveTextContent('Asciugamani e kit di cortesia pronti');
     expect(within(proof).getByText('Fatto alle 1 dic, 11:00')).toBeInTheDocument();
     expect(within(proof).getAllByTestId('intervention-photo')).toHaveLength(3);
     expect(within(proof).getByTestId('intervention-proof-own-supplier')).toBeInTheDocument();
+  });
+
+  it('InterventionCards_GuestService_ExplainsWhyThereAreNoPhotos', () => {
+    renderCards({
+      status: 'Completato',
+      proofKind: 'GuestService',
+      requiredAfterPhotos: 0,
+      checklist: [{ id: 'excursion.done', done: true, doneAt: '2026-12-01T10:00:00Z' }],
+    });
+
+    const proof = card('Prova del lavoro');
+    expect(within(proof).getByTestId('intervention-proof-progress')).toHaveTextContent('Lista 1 di 1');
+    expect(within(proof).getByTestId('intervention-proof-guest-note')).toHaveTextContent('niente foto delle persone');
   });
 
   it('InterventionCards_GuaranteedJob_DoesNotSendTheHostToTheSupplierForRefunds', () => {

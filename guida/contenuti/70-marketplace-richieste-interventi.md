@@ -136,7 +136,17 @@ Inviare la richiesta non addebita nulla: si paga a lavoro finito (stato «Comple
 ### La prova del lavoro e le contestazioni
 > **Su attivazione.**
 
-Per pulizie, giardinaggio, riparazioni, lavanderia e biancheria il fornitore spunta una lista di cose da fare e carica le foto del lavoro finito prima di poterlo chiudere. Nella pagina dell'intervento la scheda **«Prova del lavoro»** mostra il contatore («Lista 6 di 7 · Foto finali 2 di 2»), ogni voce con l'ora in cui è stata spuntata, le foto «Prima» e «Dopo» e, se qualcosa non è stato fatto, le voci aperte con il motivo nel resoconto del fornitore.
+Il fornitore chiude il lavoro con una prova diversa secondo la categoria della richiesta:
+
+| Categoria | Cosa serve per chiudere |
+|---|---|
+| Pulizie, manutenzione, idraulico, elettricista, giardinaggio | almeno 1 foto di com'era all'arrivo, la lista spuntata, almeno 2 foto del lavoro finito |
+| Lavanderia, biancheria | la lista e almeno 1 foto della consegna |
+| Noleggio | la lista (mezzo consegnato, stato controllato con l'ospite, contratto, riconsegna) e almeno 2 foto del mezzo alla consegna |
+| Eventi | la lista e almeno 1 foto dell'allestimento |
+| Check-in, escursioni | solo la lista, con l'ora di ogni voce: niente foto degli ospiti |
+
+Nella pagina dell'intervento la scheda **«Prova del lavoro»** mostra il contatore (per esempio «Foto all'arrivo 1 di 1 · Lista 6 di 7 · Foto finali 2 di 2»), ogni voce con l'ora in cui è stata spuntata, le foto «Prima» e «Dopo» e, se qualcosa non è stato fatto, le voci aperte con il motivo nel resoconto del fornitore.
 
 Se qualcosa non va, il **rimborso tramite CasaZen** vale solo per i fornitori del marketplace pagati online in CasaZen: dopo la fine del lavoro hai 24 ore per scegliere «Tutto a posto» o «Segnala un problema», e il pagamento resta trattenuto finché la segnalazione non è chiusa (vedi [[area-fornitore#segnalazioni-dei-clienti]]). Con un tuo fornitore pagato fuori da CasaZen la scheda te lo ricorda: l'accordo resta diretto con lui, per telefono o su WhatsApp.
 

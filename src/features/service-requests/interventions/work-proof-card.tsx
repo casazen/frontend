@@ -4,7 +4,7 @@ import { InfoCard } from '@/components/shared/calm';
 import { Progress } from '@/components/ui/progress';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { ServiceRequest } from '@/types/service-request';
-import { checklistItemKey, type WorkProofStatus } from '../lib/work-proof';
+import { checklistItemKey, workProofPercent, workProofProgress, type WorkProofStatus } from '../lib/work-proof';
 import { InterventionPhotos } from './intervention-parts';
 
 const CLOSED = new Set(['Completato', 'Pagato']);
@@ -15,14 +15,11 @@ const CLOSED = new Set(['Completato', 'Pagato']);
  */
 export function WorkProofCard({ request, status }: { request: ServiceRequest; status: WorkProofStatus }) {
   const { t, i18n } = useTranslation();
-  const total = status.items.length;
-  const shownPhotos = Math.min(status.countedAfter, status.requiredPhotos);
-  const progress = status.requiredPhotos > 0
-    ? t('workProof.progress', { done: status.done, total, photos: shownPhotos, required: status.requiredPhotos })
-    : t('workProof.progressNoPhotos', { done: status.done, total });
-  const steps = total + status.requiredPhotos;
-  const value = steps === 0 ? 0 : Math.round(((status.done + shownPhotos) / steps) * 100);
+  const progress = workProofProgress(status, t);
+  const value = workProofPercent(status);
   const closed = CLOSED.has(request.status);
+  const showBefore = status.requiredBefore > 0 || status.before.length > 0;
+  const showAfter = status.requiredPhotos > 0 || status.after.length > 0;
   const openLabels = status.openItems.map((item) => t(checklistItemKey(item.id)));
 
   return (
@@ -55,10 +52,18 @@ export function WorkProofCard({ request, status }: { request: ServiceRequest; st
         ))}
       </ul>
 
-      <div className="grid gap-3 border-t border-border pt-3 sm:grid-cols-2">
-        <PhotoGroup title={t('workProof.before')} request={request} photos={status.before} testId="intervention-proof-before" />
-        <PhotoGroup title={t('workProof.after')} request={request} photos={status.after} testId="intervention-proof-after" />
-      </div>
+      {showBefore || showAfter ? (
+        <div className="grid gap-3 border-t border-border pt-3 sm:grid-cols-2">
+          {showBefore ? <PhotoGroup title={t('workProof.before')} request={request} photos={status.before} testId="intervention-proof-before" /> : null}
+          {showAfter ? (
+            <PhotoGroup title={t(`workProof.afterTitle.${status.kind}`)} request={request} photos={status.after} testId="intervention-proof-after" />
+          ) : null}
+        </div>
+      ) : null}
+
+      {status.kind === 'GuestService' ? (
+        <p className="border-t border-border pt-3 text-sm text-muted-foreground" data-testid="intervention-proof-guest-note">{t('workProof.guestNote')}</p>
+      ) : null}
 
       {closed && !request.requiresPrepayment ? (
         <p className="flex items-start gap-2 border-t border-border pt-3 text-sm text-muted-foreground" data-testid="intervention-proof-own-supplier">

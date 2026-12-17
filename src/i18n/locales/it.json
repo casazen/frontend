@@ -25752,7 +25752,7 @@
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "In Interventi riconosci le pulizie richieste da una routine AI e vedi chi deve rispondere entro la scadenza indicata. Con Valuta preventivo controlli voci e orario prima della scelta. Negli ordini ospiti trovi prima le richieste che richiedono una risposta.",
-          "Se la prova del lavoro è attiva, il fornitore spunta la lista dell’intervento e carica le foto prima e dopo. In Interventi apri la scheda Prova del lavoro per vedere le voci fatte, l’orario e le foto del lavoro finito. Con un fornitore del marketplace pagato in app puoi confermare che è tutto a posto o segnalare un problema entro la finestra di garanzia; con un tuo fornitore contestazioni e rimborsi si concordano direttamente.",
+          "Se la prova del lavoro è attiva, la categoria decide come il fornitore chiude il lavoro: per pulizie, manutenzione, idraulica, elettricità e giardinaggio almeno una foto di com’era all’arrivo, la lista e le foto del lavoro finito; per lavanderia e biancheria la lista e una foto della consegna; per il noleggio la lista e due foto del mezzo alla consegna; per gli eventi la lista e una foto dell’allestimento; per check-in ed escursioni solo la lista con gli orari, senza foto degli ospiti. In Interventi apri la scheda Prova del lavoro per vedere le voci fatte, l’orario e le foto. Con un fornitore del marketplace pagato in app puoi confermare che è tutto a posto o segnalare un problema entro la finestra di garanzia; con un tuo fornitore contestazioni e rimborsi si concordano direttamente.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
           "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
           "Se hai attivato il modulo da Smart, apri Impostazioni → Assistente AI per controllare il saldo condiviso, ricaricarlo tramite Stripe e preparare una bozza. Controlla prezzi e condizioni prima di copiarla. Sito, prenotazioni e gestione manuale restano disponibili a credito esaurito.",
@@ -40002,8 +40002,6 @@
   },
   "workProof": {
     "title": "Prova del lavoro",
-    "progress": "Lista {{done}} di {{total}} · Foto finali {{photos}} di {{required}}",
-    "progressNoPhotos": "Lista {{done}} di {{total}}",
     "complete": "Il fornitore ha spuntato tutta la lista.",
     "openItems": "Voci non spuntate: {{items}}. Il motivo è nel resoconto.",
     "before": "Prima",
@@ -40014,13 +40012,22 @@
     "guaranteeOwn": "Contestazione e rimborso tramite CasaZen valgono per i fornitori del marketplace pagati in app. Con questo fornitore accordati direttamente: usa WhatsApp o il telefono nella scheda Fornitore.",
     "supplier": {
       "list": "Spunta cosa hai fatto",
-      "afterPhotos": "Foto del lavoro finito",
-      "afterHint": "Servono almeno {{required}} foto del lavoro finito, scattate dopo l’inizio. Ne hai {{count}}.",
+      "afterHint": "Servono almeno {{required}} foto, scattate dopo l’inizio. Ne hai {{count}}.",
       "addAfter": "Aggiungi foto finali",
       "openItems": "Voci non spuntate: {{items}}. Scrivi nel resoconto cosa non hai potuto fare.",
       "ready": "Lista completa e foto caricate: puoi chiudere il lavoro.",
       "toggleError": "Non è stato possibile salvare la voce. Riprova.",
-      "reportOptional": "Resoconto facoltativo: aggiungi una nota se c’è qualcosa da segnalare all’host."
+      "reportOptional": "Resoconto facoltativo: aggiungi una nota se c’è qualcosa da segnalare all’host.",
+      "beforePhotos": "Foto di com’era all’arrivo",
+      "beforeHint": "Serve almeno {{required}} foto di com’era all’arrivo. Ne hai {{count}}.",
+      "addBefore": "Aggiungi foto all’arrivo",
+      "afterPhotosKind": {
+        "OnSite": "Foto del lavoro finito",
+        "Delivery": "Foto della consegna",
+        "Handover": "Foto del mezzo alla consegna",
+        "Event": "Foto dell’allestimento",
+        "GuestService": "Foto"
+      }
     },
     "items": {
       "cleaning": {
@@ -40047,7 +40054,47 @@
         "delivered": "Biancheria consegnata",
         "counted": "Capi contati",
         "collected": "Biancheria sporca ritirata"
+      },
+      "rental": {
+        "handedOver": "Mezzo consegnato all’ospite",
+        "condition": "Stato, carburante o batteria controllati con l’ospite",
+        "documents": "Documenti e contratto firmati",
+        "returnAgreed": "Riconsegna concordata"
+      },
+      "checkin": {
+        "met": "Ospiti accolti",
+        "documents": "Documenti degli ospiti controllati",
+        "keys": "Chiavi consegnate",
+        "house": "Casa e regole spiegate"
+      },
+      "excursion": {
+        "meeting": "Ospiti incontrati al punto di ritrovo",
+        "participants": "Partecipanti come da prenotazione",
+        "done": "Escursione svolta",
+        "returned": "Ospiti riaccompagnati"
+      },
+      "events": {
+        "setup": "Allestimento pronto",
+        "held": "Evento svolto",
+        "cleared": "Spazi liberati e puliti"
       }
-    }
+    },
+    "progressList": "Lista {{done}} di {{total}}",
+    "progressBefore": "Foto all’arrivo {{count}} di {{required}}",
+    "progressAfter": {
+      "OnSite": "Foto finali {{count}} di {{required}}",
+      "Delivery": "Foto della consegna {{count}} di {{required}}",
+      "Handover": "Foto del mezzo {{count}} di {{required}}",
+      "Event": "Foto dell’allestimento {{count}} di {{required}}",
+      "GuestService": "Foto {{count}} di {{required}}"
+    },
+    "afterTitle": {
+      "OnSite": "Dopo",
+      "Delivery": "Consegna",
+      "Handover": "Mezzo alla consegna",
+      "Event": "Allestimento",
+      "GuestService": "Foto"
+    },
+    "guestNote": "Servizio agli ospiti: niente foto delle persone. Fanno fede le voci spuntate, con l’ora."
   }
 }

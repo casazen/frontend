@@ -42,7 +42,7 @@ export function CompleteDialog({ request, isPending, onCancel, onConfirm }: Prop
   ));
   const canAttach = request.allowsPhotoInsteadOfReport && !hasPhoto && (request.workPhotos?.length ?? 0) < MAX_WORK_PHOTOS;
   const valid = proof
-    ? proof.status.missingPhotos === 0 && (proof.status.openItems.length === 0 || hasReport(notes))
+    ? proof.status.missingPhotos === 0 && proof.status.missingBefore === 0 && (proof.status.openItems.length === 0 || hasReport(notes))
     : hasPhoto || file || hasReport(notes);
   const busy = isPending || upload.isPending || !!proof?.busy;
   const confirm = () => {

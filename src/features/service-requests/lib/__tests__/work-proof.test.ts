@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ServiceRequestWorkPhoto, WorkProofFields } from '@/types/service-request';
-import { checklistItemKey, workProofStatus } from '../work-proof';
+import type { TFunction } from 'i18next';
+import { checklistItemKey, workProofPercent, workProofProgress, workProofStatus } from '../work-proof';
 
 const photo = (id: string, uploadedAt: string, phase?: 'Before' | 'After'): ServiceRequestWorkPhoto => ({ id, url: `/p/${id}`, uploadedAt, phase });
 
@@ -53,6 +54,67 @@ describe('workProofStatus', () => {
 
     expect(status.countedAfter).toBe(1);
     expect(status.missingPhotos).toBe(1);
+  });
+
+  it('workProofStatus_ArrivalPhotoRequiredAndMissing_IsNotReady', () => {
+    const status = proofOf({
+      requiredBeforePhotos: 1,
+      checklist: [{ id: 'cleaning.rooms', done: true, doneAt: null }],
+      workPhotos: [photo('a', '2026-12-01T11:00:00Z', 'After'), photo('b', '2026-12-01T11:01:00Z', 'After')],
+    })!;
+
+    expect(status.missingBefore).toBe(1);
+    expect(status.ready).toBe(false);
+  });
+
+  it('workProofStatus_ArrivalPhotoBeforeTheStart_Counts', () => {
+    const status = proofOf({
+      requiredBeforePhotos: 1,
+      checklist: [{ id: 'cleaning.rooms', done: true, doneAt: null }],
+      workPhotos: [
+        photo('arrival', '2026-12-01T09:10:00Z', 'Before'),
+        photo('a', '2026-12-01T11:00:00Z', 'After'),
+        photo('b', '2026-12-01T11:01:00Z', 'After'),
+      ],
+    })!;
+
+    expect(status.countedBefore).toBe(1);
+    expect(status.ready).toBe(true);
+  });
+
+  it('workProofStatus_GuestServiceWithoutPhotos_IsReadyWithTheListAlone', () => {
+    const status = proofOf({
+      proofKind: 'GuestService',
+      requiredAfterPhotos: 0,
+      requiredBeforePhotos: 0,
+      checklist: [{ id: 'excursion.done', done: true, doneAt: null }],
+    })!;
+
+    expect(status.kind).toBe('GuestService');
+    expect(status.ready).toBe(true);
+  });
+
+  it('workProofProgress_PutsTheArrivalFirstAndNamesThePhotosOfTheKind', () => {
+    const t = ((key: string, values: Record<string, unknown>) => `${key}:${JSON.stringify(values)}`) as unknown as TFunction;
+    const status = proofOf({
+      proofKind: 'Handover',
+      requiredBeforePhotos: 1,
+      workPhotos: [photo('arrival', '2026-12-01T09:40:00Z', 'Before'), photo('car', '2026-12-01T10:00:00Z', 'After')],
+    })!;
+
+    expect(workProofProgress(status, t).split(' · ')).toEqual([
+      'workProof.progressBefore:{"count":1,"required":1}',
+      'workProof.progressList:{"done":1,"total":2}',
+      'workProof.progressAfter.Handover:{"count":1,"required":2}',
+    ]);
+    expect(workProofPercent(status)).toBe(60);
+  });
+
+  it('workProofProgress_NoPhotosRequired_ShowsOnlyTheList', () => {
+    const t = ((key: string) => key) as unknown as TFunction;
+    const status = proofOf({ proofKind: 'GuestService', requiredAfterPhotos: 0 })!;
+
+    expect(workProofProgress(status, t)).toBe('workProof.progressList');
   });
 
   it('checklistItemKey_IsTheNestedKeyOfTheItem', () => {

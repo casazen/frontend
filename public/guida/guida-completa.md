@@ -7084,7 +7084,13 @@ Commissioni. Come gestore non vedi nessun importo di commissione né sulle sched
 #### La prova del lavoro e le contestazioni
 
 Su attivazione.
-Per pulizie, giardinaggio, riparazioni, lavanderia e biancheria il fornitore spunta una lista di cose da fare e carica le foto del lavoro finito prima di poterlo chiudere. Nella pagina dell'intervento la scheda «Prova del lavoro» mostra il contatore («Lista 6 di 7 · Foto finali 2 di 2»), ogni voce con l'ora in cui è stata spuntata, le foto «Prima» e «Dopo» e, se qualcosa non è stato fatto, le voci aperte con il motivo nel resoconto del fornitore.
+Il fornitore chiude il lavoro con una prova diversa secondo la categoria della richiesta:
+Categoria: Pulizie, manutenzione, idraulico, elettricista, giardinaggio; Cosa serve per chiudere: almeno 1 foto di com'era all'arrivo, la lista spuntata, almeno 2 foto del lavoro finito
+Categoria: Lavanderia, biancheria; Cosa serve per chiudere: la lista e almeno 1 foto della consegna
+Categoria: Noleggio; Cosa serve per chiudere: la lista (mezzo consegnato, stato controllato con l'ospite, contratto, riconsegna) e almeno 2 foto del mezzo alla consegna
+Categoria: Eventi; Cosa serve per chiudere: la lista e almeno 1 foto dell'allestimento
+Categoria: Check-in, escursioni; Cosa serve per chiudere: solo la lista, con l'ora di ogni voce: niente foto degli ospiti
+Nella pagina dell'intervento la scheda «Prova del lavoro» mostra il contatore (per esempio «Foto all'arrivo 1 di 1 · Lista 6 di 7 · Foto finali 2 di 2»), ogni voce con l'ora in cui è stata spuntata, le foto «Prima» e «Dopo» e, se qualcosa non è stato fatto, le voci aperte con il motivo nel resoconto del fornitore.
 Se qualcosa non va, il rimborso tramite CasaZen vale solo per i fornitori del marketplace pagati online in CasaZen: dopo la fine del lavoro hai 24 ore per scegliere «Tutto a posto» o «Segnala un problema», e il pagamento resta trattenuto finché la segnalazione non è chiusa (vedi Segnalazioni dei clienti). Con un tuo fornitore pagato fuori da CasaZen la scheda te lo ricorda: l'accordo resta diretto con lui, per telefono o su WhatsApp.
 
 #### Fornitori fidati
@@ -7548,7 +7554,12 @@ Per i clienti acquisiti direttamente dal profilo, dal sito o dal widget la commi
 #### La prova del lavoro
 
 Su attivazione.
-Per pulizie, giardinaggio, manutenzione, idraulica, elettricità, lavanderia e biancheria, quando accetti o inizi il lavoro la richiesta riceve una lista di cose da fare (per le pulizie: stanze, bagni, cucina, letti, asciugamani e kit, rifiuti, chiusura). Sul posto, dal telefono, segui tre passi: «Com’era all’arrivo» (foto facoltative), «Cosa hai fatto» (tocchi ogni voce per spuntarla: si salva subito, con l’ora) e «Lavoro finito» (almeno 2 foto scattate dopo l’inizio; per lavanderia e biancheria basta la lista). In alto un contatore dice cosa manca. Se una voce non si può fare, lasciala aperta e scrivi il motivo nel resoconto. Puoi caricare fino a 12 foto per lavoro. Il cliente vede la lista spuntata e le foto prima e dopo: è la tua prova se ci sono contestazioni.
+Quando accetti o inizi il lavoro la richiesta riceve una lista di cose da fare adatta alla categoria (per le pulizie: stanze, bagni, cucina, letti, asciugamani e kit, rifiuti, chiusura). Dal telefono vedi solo i passi del tuo lavoro, e un contatore in alto dice cosa manca:
+- lavori sul posto (pulizie, manutenzione, idraulico, elettricista, giardinaggio): «Com’era all’arrivo» (almeno 1 foto, prima di iniziare), «Cosa hai fatto» (tocchi ogni voce per spuntarla: si salva subito, con l’ora) e «Lavoro finito» (almeno 2 foto scattate dopo l’inizio);
+- lavanderia e biancheria: la lista e almeno 1 foto della consegna;
+- noleggio: la lista e almeno 2 foto del mezzo alla consegna, che valgono anche per i danni alla riconsegna;
+- eventi: la lista e almeno 1 foto dell’allestimento;
+- check-in ed escursioni: solo la lista, con l’ora; niente foto degli ospiti. Se una voce non si può fare, lasciala aperta e scrivi il motivo nel resoconto. Puoi caricare fino a 12 foto per lavoro. Il cliente vede la lista spuntata e le foto prima e dopo: è la tua prova se ci sono contestazioni.
 
 #### Segnalazioni dei clienti
 
@@ -7626,7 +7637,7 @@ Se manca qualcosa, nel riepilogo «Prima di attivare» leggi cosa: la ragione so
    - «Accetta»: il lavoro è tuo; ora vedi indirizzo e contatti. Se il servizio è su preventivo, «Accetta senza preventivo» lo prende senza voci;
    - «Rifiuta»: scrivi il motivo (massimo 500 caratteri): il cliente lo legge e può scegliere un altro fornitore;
    - «Invia un preventivo» (vedi sotto).
-5. Dopo la fine prevista del lavoro, inserisci un resoconto di almeno 10 lettere o cifre oppure, quando previsto, una foto. Se la richiesta ha la lista della prova del lavoro, spunta tutte le voci e carica le foto finali: il resoconto serve solo per le voci rimaste aperte (La prova del lavoro). Premi «Segna come completato». Il cliente può verificare il lavoro e segnalare un problema.
+5. Dopo la fine prevista del lavoro, inserisci un resoconto di almeno 10 lettere o cifre oppure, quando previsto, una foto. Se la richiesta ha la lista della prova del lavoro, spunta tutte le voci e carica le foto richieste per il tuo tipo di lavoro: il resoconto serve solo per le voci rimaste aperte (La prova del lavoro). Premi «Segna come completato». Il cliente può verificare il lavoro e segnalare un problema.
 6. Per annullare un lavoro già accettato usa «Annulla il lavoro» e scrivi il motivo: il cliente è avvisato e il tuo orario torna libero.
 Per accettare più richieste insieme, nella scheda «Da rispondere» spunta le righe e premi «Accetta le selezionate»: le accetti così come sono, con il giorno e l'ora indicati. Le richieste che non si possono accettare (per esempio perché si sovrappongono a un lavoro già accettato) restano «da rispondere» e CasaZen te lo dice, con il motivo. Le richieste come riserva e quelle che vanno risposte con un'offerta non entrano nella scelta multipla.
 Dopo un rifiuto la richiesta è chiusa («Hai rifiutato la richiesta»); dopo un'accettazione puoi solo annullare il lavoro.

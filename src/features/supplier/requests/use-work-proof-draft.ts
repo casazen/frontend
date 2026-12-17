@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { markServiceRequestChecklistItem, uploadServiceRequestPhoto } from '@/api/service-requests.api';
 import { workProofStatus, type WorkProofStatus } from '@/features/service-requests/lib/work-proof';
-import type { ServiceRequestChecklistItem, SupplierServiceRequest } from '@/types/service-request';
+import type { ServiceRequestChecklistItem, SupplierServiceRequest, WorkPhotoPhase } from '@/types/service-request';
 
 export const MAX_WORK_PHOTOS = 12;
 
@@ -12,7 +12,7 @@ export interface WorkProofDraft {
   error: 'toggle' | 'photo' | null;
   canAddPhotos: boolean;
   toggle: (item: ServiceRequestChecklistItem) => void;
-  addAfterPhotos: (files: File[]) => void;
+  addPhotos: (files: File[], phase: WorkPhotoPhase) => void;
 }
 
 /**
@@ -22,7 +22,7 @@ export interface WorkProofDraft {
 export function useWorkProofDraft(request: SupplierServiceRequest): WorkProofDraft | null {
   const client = useQueryClient();
   const [items, setItems] = useState(request.checklist ?? []);
-  const [addedAfter, setAddedAfter] = useState(0);
+  const [added, setAdded] = useState({ Before: 0, After: 0 });
   const refresh = () => client.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
   const mark = useMutation({
     mutationFn: ({ id, done }: { id: string; done: boolean }) => markServiceRequestChecklistItem(request.id, id, done),
@@ -35,26 +35,35 @@ export function useWorkProofDraft(request: SupplierServiceRequest): WorkProofDra
     onSettled: refresh,
   });
   const upload = useMutation({
-    mutationFn: (files: File[]) => uploadServiceRequestPhoto(request.id, files, 'After'),
-    onSuccess: (_result, files) => setAddedAfter((count) => count + files.length),
+    mutationFn: ({ files, phase }: { files: File[]; phase: WorkPhotoPhase }) => uploadServiceRequestPhoto(request.id, files, phase),
+    onSuccess: (_result, { files, phase }) => setAdded((count) => ({ ...count, [phase]: count[phase] + files.length })),
     onSettled: refresh,
   });
 
   const base = workProofStatus({ ...request, checklist: items });
   if (!base) return null;
-  const countedAfter = base.countedAfter + addedAfter;
+  const countedAfter = base.countedAfter + added.After;
+  const countedBefore = base.countedBefore + added.Before;
   const missingPhotos = Math.max(base.requiredPhotos - countedAfter, 0);
-  const status = { ...base, countedAfter, missingPhotos, ready: base.openItems.length === 0 && missingPhotos === 0 };
-  const photoCount = (request.workPhotos?.length ?? 0) + addedAfter;
+  const missingBefore = Math.max(base.requiredBefore - countedBefore, 0);
+  const status = {
+    ...base,
+    countedAfter,
+    countedBefore,
+    missingPhotos,
+    missingBefore,
+    ready: base.openItems.length === 0 && missingPhotos === 0 && missingBefore === 0,
+  };
+  const photoCount = (request.workPhotos?.length ?? 0) + added.After + added.Before;
   return {
     status,
     busy: mark.isPending || upload.isPending,
     error: mark.isError ? 'toggle' : upload.isError ? 'photo' : null,
-    canAddPhotos: base.requiredPhotos > 0 && photoCount < MAX_WORK_PHOTOS,
+    canAddPhotos: photoCount < MAX_WORK_PHOTOS,
     toggle: (item) => mark.mutate({ id: item.id, done: !item.done }),
-    addAfterPhotos: (files) => {
+    addPhotos: (files, phase) => {
       const room = MAX_WORK_PHOTOS - photoCount;
-      if (room > 0 && files.length > 0) upload.mutate(files.slice(0, room));
+      if (room > 0 && files.length > 0) upload.mutate({ files: files.slice(0, room), phase });
     },
   };
 }

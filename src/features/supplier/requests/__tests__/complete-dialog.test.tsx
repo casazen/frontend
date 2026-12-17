@@ -75,6 +75,43 @@ describe('the completion of a job with a to-do list (supplier web)', () => {
     expect(onConfirm).toHaveBeenCalledWith(undefined);
   });
 
+  it('CompleteDialog_ArrivalPhotoRequired_StaysLockedUntilItIsThere', async () => {
+    const after = (id: string) => ({ id, url: `/p/${id}`, uploadedAt: '2026-12-01T10:30:00Z', phase: 'After' as const });
+    const { onConfirm } = renderDialog({
+      requiredBeforePhotos: 1,
+      checklist: [{ id: 'cleaning.rooms', done: true, doneAt: '2026-12-01T09:30:00Z' }],
+      workPhotos: [after('p1'), after('p2')],
+    });
+
+    expect(screen.getByText('Foto all’arrivo 0 di 1 · Lista 1 di 1 · Foto finali 2 di 2')).toBeInTheDocument();
+    expect(confirmButton()).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText('Aggiungi foto all’arrivo'), { target: { files: [photoFile('arrivo.jpg')] } });
+    await waitFor(() => expect(confirmButton()).toBeEnabled());
+    expect(api.uploadServiceRequestPhoto).toHaveBeenCalledWith('sr-1', expect.any(Array), 'Before');
+
+    fireEvent.click(confirmButton());
+    expect(onConfirm).toHaveBeenCalledWith(undefined);
+  });
+
+  it('CompleteDialog_GuestService_ClosesWithTheListAloneAndAsksNoPhotos', async () => {
+    const { onConfirm } = renderDialog({
+      category: 'excursions',
+      proofKind: 'GuestService',
+      requiredAfterPhotos: 0,
+      requiredBeforePhotos: 0,
+      checklist: [{ id: 'excursion.done', done: false, doneAt: null }],
+    });
+
+    expect(screen.queryByLabelText('Aggiungi foto finali')).toBeNull();
+    expect(screen.getByText(/niente foto delle persone/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Escursione svolta' }));
+    await waitFor(() => expect(confirmButton()).toBeEnabled());
+    fireEvent.click(confirmButton());
+    expect(onConfirm).toHaveBeenCalledWith(undefined);
+  });
+
   it('CompleteDialog_OpenItem_AsksForAReportInsteadOfTheTick', async () => {
     const after = (id: string) => ({ id, url: `/p/${id}`, uploadedAt: '2026-12-01T10:30:00Z', phase: 'After' as const });
     const { onConfirm } = renderDialog({ workPhotos: [after('p1'), after('p2')] });
