@@ -9,7 +9,7 @@ import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { cn } from '@/lib/utils';
 import type { ServiceRequestStatus } from '@/types/service-request';
 import type { SupplierConflictSeverity } from '@/types/supplier';
-import { requestPath } from '../requests/request-model';
+import { useSupplierPortal } from '../delegation/supplier-portal-context';
 import { DAY_STATE_LABEL_KEYS, type DayEvent, type DayEventKind, type DayState } from '../lib/supplier-agenda';
 
 // Each kind of entry has its icon, its color and its name, so that none is told apart by color alone.
@@ -68,6 +68,7 @@ interface AgendaEventItemProps {
 }
 
 export function AgendaEventItem({ event, layout }: AgendaEventItemProps) {
+  const { paths, delegation } = useSupplierPortal();
   const { t } = useTranslation();
   const meta = KINDS[event.kind];
   // The label of a request is its category code; the subtitle still names the kind.
@@ -94,7 +95,7 @@ export function AgendaEventItem({ event, layout }: AgendaEventItemProps) {
         </span>
       </span>
     );
-  const target = event.guestOrderId ? `/app/supplier/inbox#guest-order-${event.guestOrderId}` : event.requestId ? requestPath(event.requestId) : null;
+  const target = event.guestOrderId ? (delegation ? null : paths.guestOrder(event.guestOrderId)) : event.requestId ? paths.request(event.requestId) : null;
   const content = target ? (
     <Link
       to={target}

@@ -6963,6 +6963,7 @@ Funzionalità: Segna come pagato; Cosa fa: Registri che hai già pagato il forni
 Funzionalità: Annulla intervento; Cosa fa: Chiude la richiesta e avvisa il fornitore; Dove si trova: Pagina dell'intervento › menu «⋯»; Chi può usarla: gestore, amministratore (serve poter modificare gli immobili); Disponibilità: Disponibile; Come si usa: Annullare un intervento
 Funzionalità: Richiedi di nuovo; Cosa fa: Riparte dalla stessa richiesta dopo un rifiuto, un annullamento o un lavoro concluso; Dove si trova: Pagina dell'intervento; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Richiedere di nuovo un intervento
 Funzionalità: Fornitori fidati; Cosa fa: Elenco dei fornitori che inviti tu, con le case a cui sono assegnati; Dove si trova: Impostazioni › Fornitori fidati; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Invitare un fornitore di fiducia
+Funzionalità: Portale del fornitore per suo conto; Cosa fa: Crei i servizi, gestisci l'agenda e accetti le richieste della tua agenzia nel portale di un fornitore di fiducia; Dove si trova: Impostazioni › Fornitori fidati › «Apri portale fornitore»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Gestire il portale di un fornitore per suo conto
 Funzionalità: Pagina «Pagamento di un servizio»; Cosa fa: Il link che arriva per e-mail per pagare un lavoro finito; Dove si trova: Link ricevuto per e-mail; Chi può usarla: chi riceve il link; Disponibilità: Su attivazione; Come si usa: Pagare dal link ricevuto per e-mail
 Funzionalità: Partner esterni; Cosa fa: Aziende esterne a cui ti affidi fuori da CasaZen; Dove si trova: Marketplace › «Partner» e passo «Chi»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Richiedere un intervento
 Funzionalità: Richieste di assistenza degli affitti lunghi; Cosa fa: Stessa gestione, legata all'immobile e non al soggiorno; Dove si trova: Affitti lunghi › Interventi; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Vedi Affitti lunghi: panoramica e immobili
@@ -7058,6 +7059,11 @@ Commissioni. Come gestore non vedi nessun importo di commissione né sulle sched
 
 I fornitori fidati sono i professionisti con cui lavori già: li inviti tu e, accettato l'invito, compaiono tra le proposte quando richiedi un intervento, accanto a quelli del Marketplace. Puoi assegnarli a tutte le tue case o solo ad alcune. Sotto il nome di ogni fornitore leggi da dove arriva: «Fornitore di fiducia · Commissione all'host» (lo hai invitato tu) oppure «Fornitore marketplace · Commissione a CasaZen».
 Su attivazione. Questa voce compare solo se l'organizzazione è sul piano Agency e solo a chi amministra l'organizzazione (Cosa significa «Su attivazione»?). Se non la vedi, chiedi l'attivazione all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza» (Assistenza: come scrivere a CasaZen).
+
+#### Il portale del fornitore gestito dall'agenzia
+
+Molti fornitori abituali non hanno tempo di configurare il proprio profilo. Se la funzione è attiva, l'amministratore dell'agenzia può aprire il portale di un fornitore di fiducia e lavorare per suo conto. Può creare e modificare i servizi, gestire l'agenda (orari, giorni chiusi, assenze e blocchi) e accettare le richieste che la tua agenzia ha inviato a quel fornitore.
+Ciò che riguarda il fornitore e i suoi altri clienti resta riservato. Nel calendario gli altri lavori compaiono solo come impegni, senza il nome del cliente né il comune. Le note di assenze e blocchi sono nascoste. Le richieste di altri clienti non si aprono e non si accettano. Profilo, impostazioni, vetrina, collegamenti del calendario, incassi e fatturazione restano esclusi.
 
 #### Link di pagamento per e-mail
 
@@ -7228,6 +7234,18 @@ Ti serve: il piano Agency, l'e-mail del fornitore (la stessa con cui si registre
 5. Il rapporto inizia quando il titolare del profilo accetta: da quel momento il fornitore compare nell'elenco e tra le proposte delle tue richieste.
 L'e-mail con il link parte subito. Se dopo qualche minuto il fornitore non l'ha ricevuta, controlla che l'indirizzo sia giusto e la cartella dello spam. Il fornitore apre il link, crea l'account (o accede) con quella e-mail e accetta: i suoi passi sono in Registrarsi con un invito. Per scegliere un fornitore dal Marketplace usa invece «Cerca fornitori nel marketplace CasaZen».
 
+#### Gestire il portale di un fornitore per suo conto
+
+Su attivazione e solo per l'amministratore (Cosa significa «Su attivazione»?).
+1. Attiva l'opzione in uno di questi modi:
+   - nell'invito, spunta «Gestione del portale per conto del fornitore» prima di premere «Invia invito». L'opzione vale dal momento in cui il fornitore accetta;
+   - per un fornitore già nell'elenco, in Fornitori fidati premi «Modifica», accendi «Gestione del portale per conto del fornitore» e premi «Salva».
+2. Sulla scheda del fornitore leggi «Portale gestibile dall'agenzia per conto del fornitore» e premi «Apri portale fornitore».
+3. In alto compare «Stai operando per conto di…». Usa le schede «Servizi», «Agenda» e «Richieste della tua agenzia».
+4. In «Richieste della tua agenzia» premi «Accetta» sulla richiesta nuova. Compare «Richiesta accettata per conto del fornitore».
+5. Premi «Esci dal portale» per tornare a Fornitori fidati.
+Per smettere, premi «Modifica», spegni l'opzione e salva: il pulsante «Apri portale fornitore» sparisce. Anche rimuovere il fornitore chiude l'accesso.
+
 #### Rimuovere un fornitore di fiducia
 
 1. In Fornitori fidati premi «Rimuovi» sulla scheda del fornitore.
@@ -7280,6 +7298,7 @@ Se leggi «Questo link di pagamento non è valido o è stato sostituito da uno p
 - Annullare è sempre gratuito; l'intervento annullato non si riapre.
 - Permessi: chiedere un intervento e segnare un pagamento richiedono il permesso di richiedere interventi; sollecitare, rispondere a un orario, confermare l'importo, pagare con la carta e annullare richiedono il permesso di modificare gli immobili. Senza permesso il pulsante non compare e il «Prossimo passo» ti porta all'elenco.
 - Fornitori fidati: solo l'amministratore dell'organizzazione e solo dove la voce è attivata.
+- Portale per conto del fornitore: solo con l'opzione attiva sulla scheda del fornitore. Puoi accettare solo le richieste della tua agenzia. I nomi degli altri clienti, il profilo e la fatturazione del fornitore restano nascosti.
 - Dati degli ospiti: il fornitore non li vede mai.
 - Partner esterni: CasaZen non li gestisce né li segue in «Interventi».
 - Pagamento online: dipende dal fornitore; l'importo minimo è 0,50 €; il link di pagamento vale 30 giorni.

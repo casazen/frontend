@@ -79,7 +79,8 @@ export type FeatureFlagKey =
   | 'sdiSendMetering'
   | 'seoSignupCta'
   | 'supplierRequestAutoCancel'
-  | 'ticinoNotificationAlerts';
+  | 'ticinoNotificationAlerts'
+  | 'supplierDelegatedAccess';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -422,6 +423,11 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   seoSignupCta: false,
   supplierRequestAutoCancel: false,
   ticinoNotificationAlerts: false,
+  /**
+   * The agency's access to a trusted supplier's portal on its behalf (backend `SupplierDelegatedAccess`), off until the product owner turns it on.
+   * Off, the invite and the trusted-supplier settings hide the option and the delegated portal routes do not exist; the backend refuses the header anyway.
+   */
+  supplierDelegatedAccess: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

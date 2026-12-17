@@ -44,6 +44,22 @@ export function useUpdateSupplierAutoAccept() {
   });
 }
 
+export function useUpdateSupplierDelegatedAccess() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
+      trustedSuppliersApi.updateDelegatedAccess(id, enabled),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: [TRUSTED_SUPPLIERS_KEY] });
+      toast.success(i18n.t('supplier.trusted.settingsSaved'));
+    },
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('supplier.trusted.settingsError'));
+    },
+  });
+}
+
 export function useRemoveSupplier() {
   const queryClient = useQueryClient();
 

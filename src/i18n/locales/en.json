@@ -3346,7 +3346,8 @@
           "seoSignupCta": "Displays a prompt on public pages to sign up and list a property.",
           "supplierRequestAutoCancel": "Cancels requests that expire without a supplier response and notifies both parties.",
           "ticinoNotificationAlerts": "Sends reminders for upcoming and overdue guest registration deadlines in Ticino and other supported Swiss cantons.",
-          "onSiteRequestInlineLookup": "After verification of the email link, shows the outcome of a pay-at-property request and prefills its code when allowed."
+          "onSiteRequestInlineLookup": "After verification of the email link, shows the outcome of a pay-at-property request and prefills its code when allowed.",
+          "supplierDelegatedAccess": "Lets the agency manage services, schedule and its own requests in a trusted supplier’s portal, on the supplier’s behalf."
         }
       },
       "operations": {
@@ -25748,7 +25749,7 @@
       },
       "suppliers": {
         "title": "Suppliers and service requests",
-        "keywords": "cleaning maintenance availability quote whatsapp",
+        "keywords": "cleaning maintenance availability quote whatsapp trusted suppliers on behalf delegation portal",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Interventions, spot cleaning jobs requested by an AI routine and check who needs to reply by the stated deadline. Select Review quote to see the items and time before deciding. Guest orders needing a response come first.",
@@ -25762,7 +25763,8 @@
           "When the marketplace supplier accepts, pay with Stripe in CasaZen. For a €200 supplier fee the commission is €20 and you pay €220. The supplier provides evidence after the service. You have one day to report a problem. Funds are released automatically if there is no dispute. Unlink the stay to book outside it.",
           "With your trusted suppliers (the ones you invited yourself) you can also write on WhatsApp: use Message on WhatsApp in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list or in the contacts of their page. With CasaZen marketplace suppliers you communicate only inside CasaZen, so they have no such button. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
           "The automatic cleaning at check-out is created by a routine for the supplier set in the property page, under «Cleaning at check-out»: one of your trusted suppliers or a supplier of the CasaZen marketplace. Whoever cleans is always a supplier: even a member of your staff is registered as a supplier. The supplier works in the currency of the property (the agreed price, payments and commissions are in that currency and nothing is converted) and receives the request, which they must accept: until they accept it, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, who has switched on automatic acceptance and is free in their calendar at that time, the cleaning is accepted right away; a marketplace supplier must always answer. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange».",
-          "Open Invoices in the supplier menu or Settings at the bottom. Save your tax details in Settings › Invoicing. Open a paid request to check its invoice and download the XML when available. With submission enabled, you can correct eligible details and confirm resubmission after a rejection. Use New invoice in Invoices for sales without an order. Without the module, submit XML files through your own provider. Always check legal preservation."
+          "Open Invoices in the supplier menu or Settings at the bottom. Save your tax details in Settings › Invoicing. Open a paid request to check its invoice and download the XML when available. With submission enabled, you can correct eligible details and confirm resubmission after a rejection. Use New invoice in Invoices for sales without an order. Without the module, submit XML files through your own provider. Always check legal preservation.",
+          "If the feature is on, from the agency settings → Trusted suppliers you can manage a supplier’s portal on its behalf. Tick the option in the invite or turn it on with Edit, then use «Open supplier portal». You can create services, manage the schedule and accept only your agency’s requests. The supplier’s other jobs show as busy time without the customer’s name, and the profile and billing stay out of reach. Leave with «Leave the portal»."
         ]
       },
       "troubleshooting": {
@@ -35794,7 +35796,12 @@
       "directoryLoadError": "Could not load trusted suppliers.",
       "marketLoading": "Loading the marketplace…",
       "marketLoadError": "Could not load the marketplace.",
-      "marketEmpty": "No suppliers available at the moment."
+      "marketEmpty": "No suppliers available at the moment.",
+      "delegatedAccess": "Manage the portal on the supplier’s behalf",
+      "delegatedAccessHint": "The agency’s administrators can open this supplier’s portal to create services and manage the schedule. They do not see the names of other customers or the billing, and they can accept only your agency’s requests.",
+      "delegatedAccessOn": "The agency can manage the portal on the supplier’s behalf",
+      "delegatedAccessOff": "Portal managed by the supplier only",
+      "openPortal": "Open supplier portal"
     },
     "exportCalendar": "Show CasaZen jobs in your calendar",
     "exportInstructions": "In Google Calendar, Outlook or Apple Calendar, subscribe to a calendar by URL. The private link shows busy times for open jobs, manual blocks and time off without names or notes. “Sync now” only updates incoming events. Your external calendar controls how often it updates. Check both calendars before confirming a last-minute booking.",
@@ -35807,7 +35814,36 @@
     "exportCopied": "Link copied",
     "exportCopyManually": "Select and copy the link manually.",
     "exportConfirm": "The current link will stop working immediately. To keep receiving updates, subscribe again with a new link.",
-    "exportError": "Could not update the link. Try again."
+    "exportError": "Could not update the link. Try again.",
+    "delegation": {
+      "loading": "Opening the supplier’s portal…",
+      "loadError": "Could not open the supplier’s portal",
+      "unavailableTitle": "Supplier portal not available",
+      "unavailableDescription": "This supplier is not one of your trusted suppliers, or managing on its behalf is not turned on. You can turn it on from Trusted suppliers, with Edit.",
+      "back": "Back to trusted suppliers",
+      "banner": "You are working on behalf of {{name}}",
+      "bannerHint": "You can create services, manage the schedule and accept your agency’s requests. The names of other customers, the supplier’s personal details and the billing stay hidden.",
+      "exit": "Leave the portal",
+      "navLabel": "{{name}}’s portal",
+      "tabs": {
+        "services": "Services",
+        "availability": "Schedule",
+        "requests": "Your agency’s requests"
+      },
+      "requests": {
+        "title": "Your agency’s requests",
+        "description": "The open requests your agency sent to this supplier. The supplier’s other requests show in the schedule only as busy time.",
+        "loading": "Loading the requests…",
+        "loadError": "Could not load the requests",
+        "emptyTitle": "No open requests",
+        "emptyDescription": "When your agency sends a request to this supplier, you will find it here.",
+        "accept": "Accept",
+        "acceptAria": "Accept on the supplier’s behalf: {{title}}",
+        "accepted": "Request accepted on the supplier’s behalf",
+        "acceptError": "Could not accept the request",
+        "notAgencyRequest": "You can accept on the supplier’s behalf only your agency’s requests."
+      }
+    }
   },
   "supplierShowcase": {
     "notFound": "Supplier not found",
