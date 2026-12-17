@@ -43,6 +43,14 @@ export const EVENT_TEXTS: Record<NotificationEventType, { labelKey: string; hint
     labelKey: 'notificationPreferences.event.scheduledMessageIssue',
     hintKey: 'notificationPreferences.eventHint.scheduledMessageIssue',
   },
+  GuestExtraRequest: {
+    labelKey: 'notificationPreferences.event.guestExtraRequest',
+    hintKey: 'notificationPreferences.eventHint.guestExtraRequest',
+  },
+  GuestExtraOutcome: {
+    labelKey: 'notificationPreferences.event.guestExtraOutcome',
+    hintKey: 'notificationPreferences.eventHint.guestExtraOutcome',
+  },
 };
 
 export const CHANNEL_TEXTS: Record<NotificationChannel, { labelKey: string }> = {

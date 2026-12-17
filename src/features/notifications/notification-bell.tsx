@@ -19,7 +19,8 @@ import {
   useNotificationList,
   useUnreadNotificationCount,
 } from '@/queries/use-notifications';
-import { badgeText, notificationKind, notificationRoute } from './notification-model';
+import { GUEST_REQUESTS_PATH } from '@/features/guest-requests/guest-request-model';
+import { badgeText, isGuestExtraType, notificationKind, notificationRoute } from './notification-model';
 import type { NotificationsChange } from './realtime-client';
 import { useNotificationsRealtime } from './use-notifications-realtime';
 
@@ -226,6 +227,23 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
               </div>
             ) : null}
           </div>
+          {items.some((item) => isGuestExtraType(item.type)) ? (
+            <div className="border-t p-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="w-full font-semibold text-primary-text"
+                data-testid="notifications-guest-requests"
+                onClick={() => {
+                  setOpen(false);
+                  void navigate(GUEST_REQUESTS_PATH);
+                }}
+              >
+                {t('notifications.allGuestRequests')}
+              </Button>
+            </div>
+          ) : null}
         </PopoverContent>
       </Popover>
       <span role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="notifications-live">

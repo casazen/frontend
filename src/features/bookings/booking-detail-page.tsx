@@ -25,6 +25,8 @@ import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useBookingCheckInSession } from '@/queries/use-checkin';
 import { useBooking } from '@/queries/use-bookings';
 import { useBookingThread } from '@/queries/use-booking-messages';
+import { useGuestExtraRequests } from '@/queries/use-guest-extra-requests';
+import { BookingGuestRequestsBanner } from '@/features/guest-requests/components/booking-guest-requests-banner';
 import { BookingComplianceSection } from './booking-compliance-section';
 import { BookingGuestNotificationCard } from './components/booking-guest-notification-card';
 import { BookingGuestPortalPanel } from './components/booking-guest-portal-panel';
@@ -95,6 +97,9 @@ export function BookingDetailPage() {
   const unreadMessages = useBookingThread(id!, hasMessages).data?.unreadCount ?? 0;
   const hasPortal = !noShow && flags.guestPortal && hasPermission('short-rent', 'booking.write')
     && booking !== undefined && ['Confirmed', 'CheckedIn', 'CheckedOut'].includes(booking.status);
+  const canDecideExtras = flags.guestExtraRequestInbox && hasPermission('short-rent', 'booking.write');
+  const extraRequests = useGuestExtraRequests('todo', { bookingId: id, enabled: canDecideExtras && !noShow });
+  const pendingExtras = canDecideExtras ? (extraRequests.data?.items ?? []).filter((request) => request.bookingId === id) : [];
   const hiddenTab = (requestedTab === 'guest' && !identification && !compliance) || (requestedTab === 'messages' && !hasMessages) || (requestedTab === 'portal' && !hasPortal);
   const activeTab: BookingPanel = hiddenTab ? 'details' : requestedTab;
   const session = useBookingCheckInSession(!noShow && identification && flags.checkInFollowUp && activeTab === 'guest' ? id ?? '' : '');
@@ -215,7 +220,17 @@ export function BookingDetailPage() {
       : []),
     ...(identification || compliance ? [{ value: 'guest' as const, icon: ClipboardCheck, label: t('booking.detailPage.checkInOnline'), testId: 'booking-tab-guest' }] : []),
     { value: 'payment', icon: Wallet, label: t('booking.detailPage.tabs.payment'), testId: 'booking-tab-payment' },
-    ...(activeTab === 'portal' ? [{ value: 'portal' as const, icon: DoorOpen, label: t('guestPortal.host.title'), testId: 'booking-tab-portal' }] : []),
+    ...(activeTab === 'portal' || (hasPortal && pendingExtras.length > 0)
+      ? [{
+          value: 'portal' as const,
+          icon: DoorOpen,
+          label: t('guestPortal.host.title'),
+          testId: 'booking-tab-portal',
+          count: pendingExtras.length,
+          countLabel: t('guestRequests.banner.tabCount', { count: pendingExtras.length }),
+          solid: true,
+        }]
+      : []),
   ];
   const nextStep = noShow ? null : (
     <BookingNextStep
@@ -248,6 +263,8 @@ export function BookingDetailPage() {
         {canWrite && canReadFlow && flowSettings.isError && (canCheckIn || canOpenCheckOut(booking)) && (
           <BookingFlowError retry={() => void flowSettings.refetch()} />
         )}
+
+        <BookingGuestRequestsBanner requests={pendingExtras} />
 
         {activeTab !== 'details' && !showMessages && activeTab !== 'guest' ? <BookingHero booking={booking} /> : null}
 

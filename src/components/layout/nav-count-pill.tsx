@@ -18,6 +18,7 @@ const PILL_COLOR: Record<NavCountKey, string> = {
   verifications: 'bg-primary text-primary-foreground',
   messages: 'bg-primary text-primary-foreground',
   paymentsToCollect: 'bg-primary text-primary-foreground',
+  guestRequests: 'bg-destructive text-destructive-foreground',
 };
 
 export function NavCountPill({ entry, count, className }: NavCountPillProps) {

@@ -12,6 +12,7 @@ import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { usePendingApprovals } from '@/queries/approvalQueue';
 import { useActivities } from '@/queries/internalActivities';
+import { useGuestExtraRequestCount } from '@/queries/use-guest-extra-requests';
 import { useNavCounts, type NavCounts } from '@/hooks/use-nav-counts';
 import { getNavCountLabel, getNavLabel, getNavTabLabel } from '@/lib/nav-labels';
 
@@ -112,9 +113,11 @@ function DashboardSectionTabs({ section, className }: { section: RouteManifestEn
   const has = (key: keyof NavCounts) => section.some(page => page.navCount === key);
   const activities = useActivities({ enabled: has('activities') });
   const approvals = usePendingApprovals(has('approvals'), true);
+  const guestRequests = useGuestExtraRequestCount(has('guestRequests'));
   const counts = {
     activities: Array.isArray(activities.data) ? activities.data.length : undefined,
     approvals: Array.isArray(approvals.data) ? approvals.data.length : undefined,
+    guestRequests: typeof guestRequests.data === 'number' ? guestRequests.data : undefined,
   };
   return <SectionTabStrip section={section} counts={counts} className={className} />;
 }
@@ -129,7 +132,7 @@ function SectionTabStrip({ section, counts, className }: { section: RouteManifes
       label: getNavTabLabel(page, t),
       href: page.path,
       testId: `nav-section-tab-${page.path.slice(`/app/${page.context}/`.length).replace(/\//g, '-')}`,
-      ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t) } : {}),
+      ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t), solid: page.navCount === 'guestRequests' } : {}),
     };
   });
 
