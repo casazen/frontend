@@ -24,9 +24,11 @@ import { conflictSeverities } from './lib/agenda-conflicts';
 import { agendaParams, agendaRange, eachDay, readAgendaView, type AgendaView } from './lib/agenda-range';
 import { pendingFreeEventDates } from './lib/free-events';
 import { buildWorkingDays } from './lib/supplier-agenda';
+import { useSupplierPortal } from './delegation/supplier-portal-context';
 
 export function SupplierAvailabilityPage() {
   const { t } = useTranslation();
+  const { paths, delegation } = useSupplierPortal();
   const [params, setParams] = useSearchParams();
   const phone = useMediaQuery(PHONE_QUERY);
   const today = todayInRome();
@@ -40,8 +42,9 @@ export function SupplierAvailabilityPage() {
   const agendaQuery = useSupplierAgendaCalendar(from, to);
   const conflictsQuery = useSupplierConflicts();
   const hoursQuery = useSupplierHours();
-  const freeEventsQuery = usePendingFreeEvents();
-  const syncQuery = useCalendarSyncStatus(true);
+  // The calendar feeds are the supplier's own accounts: the agency working on its behalf neither reads nor answers them.
+  const freeEventsQuery = usePendingFreeEvents(!delegation);
+  const syncQuery = useCalendarSyncStatus(true, !delegation);
   const updateAvailability = useUpdateSupplierAvailability();
 
   const agenda = agendaQuery.data;
@@ -116,7 +119,7 @@ export function SupplierAvailabilityPage() {
         crumbs="auto"
       />
 
-      <AgendaCalendarSync query={syncQuery} />
+      {delegation ? null : <AgendaCalendarSync query={syncQuery} />}
 
       {notice}
 
@@ -144,7 +147,7 @@ export function SupplierAvailabilityPage() {
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="agenda-empty">
                 <p className="min-w-0 break-words text-sm text-foreground/70">{t('supplier.agenda.emptyRange')}</p>
                 <Button asChild variant="outline" size="sm">
-                  <Link to="/app/supplier/inbox">{t('supplier.agenda.emptyRangeCta')}</Link>
+                  <Link to={paths.inbox}>{t('supplier.agenda.emptyRangeCta')}</Link>
                 </Button>
               </div>
             ) : null}

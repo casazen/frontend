@@ -81,10 +81,11 @@ export function useUpdateSupplierAvailability() {
 }
 
 
-export function useCalendarSyncStatus(watchBackgroundSync = false) {
+export function useCalendarSyncStatus(watchBackgroundSync = false, enabled = true) {
   const queryClient = useQueryClient();
   return useQuery({
     queryKey: CALENDAR_SYNC_KEY,
+    enabled,
     refetchOnMount: 'always',
     queryFn: async () => {
       const previous = queryClient.getQueryData<CalendarSyncStatus>(CALENDAR_SYNC_KEY);
@@ -157,10 +158,11 @@ export function useSyncSupplierCalendarNow() {
 }
 
 
-export function usePendingFreeEvents() {
+export function usePendingFreeEvents(enabled = true) {
   return useQuery({
     queryKey: ['supplier', 'free-events'],
     queryFn: fetchPendingFreeEvents,
+    enabled,
   });
 }
 
