@@ -354,6 +354,7 @@
     "contact": "Contatto",
     "inviteRecorded": "Richiesta registrata. Dopo la verifica il fornitore riceverà il link per accettare.",
     "agreedTime": "Orario concordato",
+    "paymentDueBy": "In attesa del pagamento dell’ospite entro il {{date}}",
     "earlyTime": "Check-in anticipato",
     "lateTime": "Check-out posticipato",
     "timeRequired": "Inserisci l’orario concordato prima di approvare la richiesta."
@@ -3291,6 +3292,8 @@
           "marketingSocialHub": "Riunisce gli account collegati, i post e il calendario in un’unica pagina e guida la creazione di post e inserzioni.",
           "guestPortal": "Apre agli ospiti un’area personale con i dettagli del soggiorno, la guida della casa e la chat con l’host.",
           "guestPortalAutoReplies": "Usa la guida della casa per rispondere alle domande in chat o preparare bozze da rivedere, secondo le preferenze dell’host.",
+          "guestPortalRedesign": "Nel portale ospite mostra le foto dell’alloggio, la lista delle cose da fare e i promemoria sugli extra da pagare.",
+          "guestExtrasPayAfterApproval": "Gli extra che richiedono approvazione si pagano dopo il sì dell’host, entro una scadenza, con email e promemoria all’ospite.",
           "guestPortalSupplierServices": "Consente agli ospiti di ordinare i servizi dei fornitori dal portale e seguire lo stato degli ordini.",
           "complianceTrafficLight": "Mostra con un semaforo lo stato di ogni adempimento e permette di esportare il riepilogo delle prove archiviate per periodo.",
           "guestRegistrationRegimes": "Indica come registrare gli ospiti in base al Paese e, in Svizzera, al cantone dell’immobile. Segnala i dati mancanti per la notifica.",
@@ -25692,7 +25695,8 @@
           "Per scrivere a un ospite su WhatsApp, quando hai il suo numero, scegli «Scrivi su WhatsApp» nella scheda dell'ospite del soggiorno, nel dettaglio dell'ospite o nei dettagli del soggiorno accanto a una conversazione in Messaggi. Si apre in una nuova scheda la chat con il suo numero e un messaggio già pronto sul soggiorno, scritto nella lingua in cui usi CasaZen: lo modifichi e lo invii tu da WhatsApp o WhatsApp Business, poi torni a CasaZen. La conversazione resta solo in WhatsApp e non compare in Messaggi. Un numero senza prefisso internazionale è considerato italiano.",
           "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate.",
           "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SdI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
-          "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente."
+          "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente.",
+          "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi."
         ]
       },
       "owner-settlement": {
