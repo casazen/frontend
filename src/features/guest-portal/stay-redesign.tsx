@@ -9,6 +9,9 @@ import { ApiClient } from '@/api/client';
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { canPayExtraOrder, formatExtraPrice, useGuestHostExtras, type Language } from './guest-host-extra-model';
+import { extrasText } from './stay-extras-copy';
+import { boughtServices, type ExtraOrderView } from './stay-extras-model';
+import { useGuestSupplierCatalog } from './use-guest-supplier-catalog';
 import type { HouseGuide } from './house-guide-fields';
 import { languageNames, type RedesignText } from './stay-redesign-copy';
 import './stay-redesign.css';
@@ -147,7 +150,7 @@ interface Balance { amount: number; total: number; currency: string; canPay: boo
 
 const dayOf = (value: string) => new Date(`${value.slice(0, 10)}T12:00:00Z`);
 
-export function StayHome({ say, language, path, stay, brand, welcome, photos, phase, daysToArrival, checkInCompleted, identityRequested = false, payTax, extraToPay, href, photosDialog, onPhotos }: {
+export function StayHome({ say, language, path, stay, brand, welcome, photos, phase, daysToArrival, checkInCompleted, identityRequested = false, payTax, extraToPay, supplierServices = false, href, photosDialog, onPhotos }: {
   say: RedesignText;
   language: Language;
   path: string;
@@ -161,6 +164,7 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
   identityRequested?: boolean;
   payTax: boolean;
   extraToPay?: string;
+  supplierServices?: boolean;
   href: StayHref;
   photosDialog: ReactNode;
   onPhotos: () => void;
@@ -169,6 +173,8 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
   const queryClient = useQueryClient();
   const extras = useGuestHostExtras(path, language, !cancelled, true);
   const { flags } = useFeatureFlags();
+  const supplier = useGuestSupplierCatalog(`${path}/supplier-orders`, supplierServices && !cancelled);
+  const bought = cancelled ? [] : boughtServices(extras.data?.orders ?? [], supplier.data?.orders ?? []);
   const cart = flags.guestExtrasCart ? (extras.data?.orders ?? []).filter((item) => item.inCart && item.status === 'ReadyToPay') : [];
   const balance = useQuery({
     queryKey: ['guest-portal-payments', `${path}/payments`],
@@ -322,6 +328,8 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
             </section>
           )}
 
+          {bought.length > 0 && <BoughtServices say={say} language={language} orders={bought} href={href} />}
+
           {!cancelled && phase !== 'after' && (
             <section className="sz-house" aria-label={say('houseTitle')}>
               <Link to={href('guide')} className="sz-tile" data-tone="dark">
@@ -430,5 +438,39 @@ export function StayPhotos({ dialogRef, photos, say }: { dialogRef: RefObject<HT
         ))}
       </ul>
     </dialog>
+  );
+}
+
+function BoughtServices({ say, language, orders, href }: { say: RedesignText; language: Language; orders: readonly ExtraOrderView[]; href: StayHref }) {
+  const text = extrasText(language);
+  return (
+    <section className="sz-bought" aria-labelledby="sz-bought-title" data-testid="guest-stay-bought">
+      <div className="sz-section-head">
+        <h2 id="sz-bought-title">{say('boughtTitle')}</h2>
+        <Link to={href('extras')}>{say('boughtAll')}</Link>
+      </div>
+      <ul>
+        {orders.map((order) => {
+          const amount = formatExtraPrice(language, order.amount, order.currency);
+          const when = order.when && new Date(order.when).toLocaleString(language, {
+            weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome',
+          });
+          const detail = [order.seller ?? text('fromHouse'), when,
+            order.stage === 'done' && order.pill !== 'pillWithStay' ? text('paidAmount', { amount }) : amount].filter(Boolean).join(' · ');
+          return (
+            <li key={order.key} data-tone={order.tone}>
+              <Link to={href('extras', order.kind === 'host' ? { order: order.id } : {})} data-testid={`guest-stay-bought-${order.id}`}>
+                <ServiceCover name={order.name} className="sz-bought-cover" />
+                <span className="sz-bought-text">
+                  <strong>{order.quantity > 1 ? text('quantity', { name: order.name, n: order.quantity }) : order.name}</strong>
+                  <small>{detail}</small>
+                </span>
+                <span className="sz-bought-pill">{order.tone === 'green' && <Check aria-hidden="true" />}{text(order.pill)}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

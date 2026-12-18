@@ -110,9 +110,11 @@ export function hostOrderView(order: HostExtraOrder, settling = false): ExtraOrd
   }
   switch (order.status) {
     case 'Requested':
-      return { ...base, tone: 'blue', pill: 'pillWaiting', stage: 'sent', note: 'waitHost' };
-    case 'ReadyToPay':
+      return { ...base, tone: 'blue', pill: 'pillWaiting', stage: 'sent', note: order.cardHeld ? 'waitHostHeld' : 'waitHost' };
     case 'AwaitingAuthorization':
+      // The card is only held here: the guest is charged if the host accepts, so this completes the request rather than paying it.
+      return { ...base, tone: 'orange', pill: 'pillToComplete', stage: 'pay', action: 'authorize', note: 'cardHostNote' };
+    case 'ReadyToPay':
       return { ...base, tone: 'orange', pill: 'pillToPay', stage: 'pay', action: 'pay',
         steps: order.paymentDueAt ? hostSteps : null, reached: 2 };
     case 'CapturePending':
@@ -225,3 +227,10 @@ export const cartTotal = (lines: readonly CartLine[]) => Math.round(lines.reduce
 /** The earliest deadline among the approved extras in the cart: paying the cart after it loses them. */
 export const cartDeadline = (lines: readonly CartLine[]) =>
   lines.map((line) => line.order.paymentDueAt).filter((due): due is string => Boolean(due)).sort()[0] ?? null;
+
+/** What the guest has bought, as soon as the payment is submitted: confirmed services and those whose payment is being recorded. */
+export function boughtServices(hostOrders: readonly HostExtraOrder[], supplierOrders: readonly GuestSupplierOrder[]) {
+  return [...hostOrders.map((order) => hostOrderView(order)), ...supplierOrders.map(supplierOrderView)]
+    .filter((order) => order.stage === 'done' || (order.stage === 'processing' && order.kind === 'host'))
+    .sort((a, b) => (a.when ?? '').localeCompare(b.when ?? ''));
+}

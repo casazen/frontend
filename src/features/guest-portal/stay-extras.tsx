@@ -50,6 +50,8 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
   const [receipt, setReceipt] = useState<CartReceipt>();
   const wide = useMediaQuery('(width >= 900px)');
   const cartOn = flags.guestExtrasCart;
+  // Without pay-after-approval a request to the host holds the amount on the card first and is charged when the host accepts.
+  const holdsCard = !flags.guestExtrasPayAfterApproval;
   const endpoint = `${path}/supplier-orders`;
   const hostQuery = useGuestHostExtras(path, language, true, true);
   const supplierQuery = useGuestSupplierCatalog(endpoint, supplierServices);
@@ -173,8 +175,8 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
             <div className="sx-alert-head">
               <span className="sx-alert-icon"><Clock aria-hidden="true" /></span>
               <div>
-                <h2 id="sx-alert-title">{say(due.action === 'authorize' ? 'alertAuthorize' : 'alertPay', { name: due.name })}</h2>
-                <p>{due.action === 'authorize' ? say('alertNoCharge')
+                <h2 id="sx-alert-title">{say(due.action === 'pay' ? 'alertPay' : due.kind === 'host' ? 'alertCard' : 'alertAuthorize', { name: due.name })}</h2>
+                <p>{due.action === 'authorize' ? say(due.kind === 'host' ? 'alertNoChargeHost' : 'alertNoCharge')
                   : due.dueAt ? (timeLeft(language, due.dueAt)
                     ? say('alertHold', { date: deadline(language, due.dueAt), time: timeLeft(language, due.dueAt)! })
                     : say('lapsed'))
@@ -213,13 +215,13 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
           {!loading && cards.length === 0 && <p className="sx-empty">{say('empty')}</p>}
           <ul className="sx-offers">
             {visible.map((card) => (
-              <li key={card.key}><OfferCard say={say} language={language} card={card} hostName={hostName} categoryLabel={categoryLabel(card.category)}
+              <li key={card.key}><OfferCard say={say} language={language} card={card} hostName={hostName} categoryLabel={categoryLabel(card.category)} holdsCard={holdsCard}
                 onOpen={() => setOpen({ kind: 'offer', key: card.key })}
                 cart={cartOn ? { line: card.kind === 'host' ? cartByExtra.get(card.id) : undefined, toggle: () => addToCart(card), busy: host.cartBusy,
                   changeQuantity: (line, quantity) => host.changeQuantity.mutate({ id: line.order.id, quantity }) } : undefined} /></li>
             ))}
           </ul>
-          {cartOn && cards.some((card) => card.kind === 'host' && card.mode === 'request') && (
+          {cartOn && !holdsCard && cards.some((card) => card.kind === 'host' && card.mode === 'request') && (
             <p className="sx-cart-info"><Info aria-hidden="true" />{say('cartInfo')}</p>
           )}
         </section>
@@ -228,7 +230,7 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
           <section className="sx-how" aria-labelledby="sx-how-title">
             <h2 id="sx-how-title">{say('howTitle')}</h2>
             <ol>
-              {(['how1', 'how2', 'how3', 'how4'] as const).map((key, index) => <li key={key}><span aria-hidden="true">{index + 1}</span>{say(key)}</li>)}
+              {(holdsCard ? ['holdHow1', 'how2', 'holdHow3', 'holdHow4'] as const : ['how1', 'how2', 'how3', 'how4'] as const).map((key, index) => <li key={key}><span aria-hidden="true">{index + 1}</span>{say(key)}</li>)}
             </ol>
           </section>
         )}
@@ -247,7 +249,7 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
         host={{
           reserve: (id, quantity, note) => host.reserve.mutate({ id, quantity, note }, {
             onSuccess: (order) => { if (cartOn && order.status === 'ReadyToPay') { close(); if (!wide) setCartOpen(true); } },
-          }), acceptsNote: flags.guestExtraRequestInbox, cart: cartOn, pay: (id) => host.pay.mutate(id), cancel: (id) => host.cancel.mutate(id),
+          }), acceptsNote: flags.guestExtraRequestInbox, cart: cartOn, holdsCard, pay: (id) => host.pay.mutate(id), cancel: (id) => host.cancel.mutate(id),
           submitted: host.submitted, setPaymentError: host.setPaymentError, activePayment: host.activePayment, paymentError: host.paymentError,
           busy: host.reserve.isPending || host.pay.isPending || host.cancel.isPending || host.confirmAuthorization.isPending,
         }}
@@ -315,8 +317,8 @@ interface OfferCart {
   busy: boolean;
 }
 
-function OfferCard({ say, language, card, hostName, categoryLabel, onOpen, cart }: {
-  say: ExtrasText; language: Language; card: ExtraCard; hostName: string; categoryLabel: string; onOpen: () => void; cart?: OfferCart;
+function OfferCard({ say, language, card, hostName, categoryLabel, holdsCard, onOpen, cart }: {
+  say: ExtrasText; language: Language; card: ExtraCard; hostName: string; categoryLabel: string; holdsCard: boolean; onOpen: () => void; cart?: OfferCart;
 }) {
   const line = cart?.line;
   const cartable = Boolean(cart) && card.kind === 'host' && (card.mode === 'instant' || line?.approved);
@@ -380,7 +382,7 @@ function OfferCard({ say, language, card, hostName, categoryLabel, onOpen, cart 
           <button type="button" className={card.mode === 'instant' ? 'sx-primary' : 'sx-outline'} onClick={onOpen} disabled={unavailable}
             aria-label={`${say(action)} · ${card.name}`}>{say(action)}</button>
         )}
-        {card.mode === 'request' && !unavailable && !line && <p className="sx-offer-note">{say(card.kind === 'host' ? 'payAfterHost' : 'payAfterSupplier')}</p>}
+        {card.mode === 'request' && !unavailable && !line && <p className="sx-offer-note">{say(card.kind === 'host' ? (holdsCard ? 'cardAfterHost' : 'payAfterHost') : 'payAfterSupplier')}</p>}
       </div>
     </article>
   );
