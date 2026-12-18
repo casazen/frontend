@@ -83,11 +83,16 @@ export function AddonCard({ addon, mayBuy, planPath, disabled, goToPlan, base31,
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border pt-3">
         {available && mayBuy && !goToPlan ? (
-          <Button type="button" size="sm" disabled={disabled} onClick={() => onChoose(addon)} aria-label={t(addon.includedInPlan ? 'marketplace.addons.action.turnOnAria' : 'marketplace.addons.action.addAria', { name })} data-testid={`${testId}-action`}>
-            {t(addon.includedInPlan ? 'marketplace.addons.action.turnOn' : 'marketplace.addons.action.add')}
+          <Button type="button" size="sm" disabled={disabled} onClick={() => onChoose(addon)} aria-label={t(addon.includedInPlan || base31 ? 'marketplace.addons.action.turnOnAria' : 'marketplace.addons.action.addAria', { name })} data-testid={`${testId}-action`}>
+            {t(addon.includedInPlan || base31 ? 'marketplace.addons.action.turnOn' : 'marketplace.addons.action.add')}
           </Button>
         ) : null}
-        {mayBuy && (addon.state === 'unavailable' || (available && goToPlan) || (active && vatBased)) && planPath && addon.reason !== 'not_offered' ? (
+        {active && vatBased && mayBuy ? (
+          <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={() => onChoose(addon)} data-testid={`${testId}-vats`}>
+            {t('commercial.increaseVatCount')}
+          </Button>
+        ) : null}
+        {mayBuy && (addon.state === 'unavailable' || (available && goToPlan)) && planPath && addon.reason !== 'not_offered' ? (
           <Button asChild variant="outline" size="sm">
             <Link to={planPath} aria-label={t('marketplace.addons.action.goToPlanAria', { name })} data-testid={`${testId}-plan`}>
               {t('marketplace.addons.action.goToPlan')}
