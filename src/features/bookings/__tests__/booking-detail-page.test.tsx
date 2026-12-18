@@ -1129,6 +1129,27 @@ describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
     expect(screen.getByTestId('booking-tab-guests')).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('BookingDetailPage_WorkspacePayments_KeepsTheInvoiceDataBesideTheTwoColumns', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=payment`, undefined, { bookingWorkspace: true });
+
+    const payments = await screen.findByTestId('booking-payments-workspace', undefined, WAIT);
+    expect(await within(payments).findByTestId('booking-invoice-data', undefined, WAIT)).toBeInTheDocument();
+  });
+
+  it('BookingDetailPage_WorkspaceDetails_ShowsTheChannelAmountsAndWhatIsLeftToCollect', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ source: 'Airbnb', otaAmounts: { commission: 30, net: 432, paid: 200, balance: 262, currency: 'EUR' } }));
+
+    renderPage(undefined, undefined, { bookingWorkspace: true });
+
+    expect(await screen.findByTestId('booking-ota-amounts', undefined, WAIT)).toBeInTheDocument();
+    const glance = await screen.findByTestId('booking-payment-glance-money', undefined, WAIT);
+    expect(glance).toHaveTextContent(/Incassato\s*200,00\s*€/);
+    expect(glance).toHaveTextContent(/Da incassare\s*262,00\s*€/);
+    expect(glance).toHaveTextContent(/dall'ospite\s*262,00\s*€/);
+  });
+
   it('BookingDetailPage_WorkspaceWithoutPaymentRead_ShowsNoAmountsInTheHeader', async () => {
     denied.add('payment.read');
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());

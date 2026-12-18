@@ -25984,9 +25984,9 @@
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
           "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento.",
           "Dal Cruscotto apri «Richieste ospiti» per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola.",
-          "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti e Storico.",
+          "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; gli Importi del canale sono in Dettagli, e il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare.",
           "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi giorni. Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
-          "Se il Planner è attivo, il Calendario mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di immobili richiudibili e il codice breve di ogni immobile. Cerca per nome o codice, usa Arrivi oggi e Partenze oggi, Avvisi per le attività del periodo visibile e Schermo intero (tasto F). Per spostare una prenotazione aprila e scegli «Sposta»: chiede conferma."
+          "Se il Planner è attivo, il Calendario mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di immobili richiudibili e il codice breve di ogni immobile. Cerca per nome o codice, usa Arrivi oggi e Partenze oggi, Avvisi per le attività del periodo visibile e Schermo intero (tasto F). Per spostare una prenotazione aprila e scegli «Sposta»: chiede conferma. Il pannello della prenotazione mostra il saldo (Totale dovuto, Incassato, Da incassare dall'ospite e dal canale, con l'accredito atteso), i contatti dell'ospite e, per una richiesta da approvare, «Rispondi alla richiesta»; «Messaggio» indica i messaggi non letti."
         ]
       },
       "ical": {
@@ -41779,6 +41779,10 @@
       "channelWarning": "La prenotazione arriva da {{channel}}: fai la stessa modifica anche sul canale, altrimenti tornerà indietro alla prossima sincronizzazione.",
       "guestNotice": "Avvisa l'ospite dopo lo spostamento.",
       "confirm": "Continua"
+    },
+    "split": {
+      "fromGuest": "dall'ospite",
+      "fromChannel": "dal canale"
     }
   },
   "checkinQueue": {
@@ -41904,14 +41908,21 @@
     "drawer": {
       "total": "Totale",
       "toCollect": "Da incassare",
-      "fromGuest": "dall'ospite {{amount}}",
-      "fromChannel": "dal canale {{amount}}",
-      "payout": "Ti arriveranno {{amount}}",
-      "nothingToCollect": "Niente da incassare",
-      "open": "Apri la prenotazione",
+      "payout": "Accredito atteso dal canale {{amount}} al netto delle commissioni ({{commission}}).",
+      "open": "Apri scheda",
       "message": "Messaggio",
       "record": "Registra incasso",
-      "move": "Sposta"
+      "move": "Sposta",
+      "totalDue": "Totale dovuto",
+      "collected": "Incassato",
+      "fromChannelNamed": "dal canale · {{channel}}",
+      "payoutNoCommission": "Accredito atteso dal canale {{amount}}.",
+      "payoutOther": "Accredito atteso {{amount}}.",
+      "balanceTitle": "Saldo",
+      "paymentsLink": "Addebiti e pagamenti",
+      "guestTitle": "Ospite",
+      "escPlanner": "Esc chiude il pannello e torna allo stesso punto del planner.",
+      "esc": "Esc chiude il pannello."
     }
   }
 }

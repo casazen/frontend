@@ -35,13 +35,15 @@ vi.mock('@/queries/use-stay-journey', () => ({
 }));
 vi.mock('@/components/shared/detail-drawer/use-detail-drawer', () => ({ useDetailDrawer: () => ({ open: vi.fn(() => true) }) }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
-vi.mock('@/queries/use-bookings', () => ({ useBooking: () => ({ data: BOOKING, isLoading: false, isError: false }) }));
+const BOOKING_OVERRIDE = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
+vi.mock('@/queries/use-bookings', () => ({ useBooking: () => ({ data: { ...BOOKING, ...BOOKING_OVERRIDE.value }, isLoading: false, isError: false }) }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [] }) }));
 vi.mock('@/queries/use-booking-workspace', () => ({
   useBookingMoney: () => ({
     data: { currency: 'EUR', total: 500, collected: 200, toCollect: 300, toCollectFromGuest: 100, toCollectFromChannel: 200, collector: 'Host', channelCommission: null, expectedPayout: { amount: 450, expectedOn: null, source: 'Channel' }, lines: [] },
   }),
 }));
+vi.mock('@/queries/use-booking-messages', () => ({ useUnreadMessagesByBooking: () => ({ data: new Map([['b-1', 2]]) }) }));
 vi.mock('../../workspace/move-booking-dialog', () => ({ MoveBookingDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="move-dialog" /> : null) }));
 
 function Where() {
@@ -65,7 +67,10 @@ function wrap(children: ReactNode, flags: Partial<typeof DEFAULT_FEATURE_FLAGS>,
 beforeEach(async () => {
   await i18n.changeLanguage('it');
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  BOOKING_OVERRIDE.value = {};
+});
 
 describe('TimelineSection with PlannerCompact', () => {
   it('keeps the calendar as today with the flag off', () => {
@@ -97,13 +102,31 @@ describe('Booking drawer with PlannerCompact', () => {
     wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
     const money = screen.getByTestId('planner-drawer-money');
     expect(money).toHaveTextContent('Da incassare');
-    expect(money).toHaveTextContent(/dall'ospite\s+100,00\s€/);
-    expect(money).toHaveTextContent(/dal canale\s+200,00\s€/);
+    expect(money).toHaveTextContent(/Totale dovuto\s*500,00\s€/);
+    expect(money).toHaveTextContent(/Incassato\s*200,00\s€/);
+    expect(money).toHaveTextContent(/dall'ospite\s*100,00\s€/);
+    expect(money).toHaveTextContent(/dal canale · Airbnb\s*200,00\s€/);
+    expect(screen.getByTestId('planner-drawer-payout')).toHaveTextContent('Accredito atteso dal canale 450,00 €.');
     expect(screen.getByTestId('booking-workspace-sentence')).toHaveTextContent('HMTEST123');
     expect(screen.getByTestId('planner-drawer-open')).toHaveAttribute('href', '/app/short-rent/bookings/b-1');
+    expect(screen.getByTestId('planner-drawer-open')).toHaveTextContent('Apri scheda');
     expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('planner-drawer-move'));
     expect(screen.getByTestId('move-dialog')).toBeInTheDocument();
+  });
+
+  it('keeps the contacts of the guest, the initials and the unread messages', () => {
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    const drawer = screen.getByTestId('planner-booking-drawer');
+    expect(drawer.querySelector('[data-monogram]')).toHaveTextContent('GT');
+    expect(screen.getByRole('link', { name: 'giulia@example.com' })).toHaveAttribute('href', 'mailto:giulia@example.com');
+    expect(screen.getByTestId('planner-drawer-unread')).toHaveTextContent('2');
+  });
+
+  it('keeps the request that waits for the host as the next step', () => {
+    BOOKING_OVERRIDE.value = { status: 'Pending', onSiteRequestState: 'AwaitingHostApproval' };
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    expect(screen.getByTestId('booking-drawer-next')).toHaveTextContent('Rispondi alla richiesta');
   });
 
   it('keeps the old drawer with the flag off', () => {
