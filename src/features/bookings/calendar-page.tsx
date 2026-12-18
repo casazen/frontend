@@ -207,7 +207,10 @@ export function CalendarPage() {
   // «Blocca date» in sight, as the most frequent of the two.
   const phoneEditItems: PageHeaderMenuItem[] = !canEditDays ? [] : plannerPhone ? [bulkItem] : [manualBlockItem, bulkItem];
   const phoneItems = [...phoneEditItems, ...(legendInMenu ? [legendItem] : [])];
-  const headerMenu: PageHeaderMenuItem[] = !wideScreen && phoneItems.length > 0 ? [...phoneItems, { separator: true }, listView] : [listView];
+  // The planner puts «Vista elenco» beside the views on a computer, as the last of them; on a phone the views are a select and it stays in «⋯».
+  const showPeriod = view === 'timeline' || !isError;
+  const listBesideViews = flags.plannerCompact && wideScreen && showPeriod;
+  const headerMenu: PageHeaderMenuItem[] = !wideScreen && phoneItems.length > 0 ? [...phoneItems, { separator: true }, listView] : listBesideViews ? [] : [listView];
 
   return (
     <UnreadMessagesContext.Provider value={unreadMessages.data ?? NO_UNREAD}>
@@ -220,7 +223,7 @@ export function CalendarPage() {
         data-panel-open={selection && canInspect ? 'true' : undefined}
       >
         <PageHeader
-          title={flags.plannerCompact ? t('planner.pageTitle') : t('booking.calendar.pageTitle')}
+          title={flags.plannerCompact || flags.unifiedNavigation ? t('planner.pageTitle') : t('booking.calendar.pageTitle')}
           crumbs="auto"
           primary={
             canWriteBookings && propertyList.length > 0
@@ -289,8 +292,10 @@ export function CalendarPage() {
               onViewChange={(next: CalendarPageView) => setQuery({ view: next })}
               onZoomChange={(next: TimelineZoom) => setQuery({ zoom: String(next) })}
               onDateChange={handleDateChange}
-              showPeriod={view === 'timeline' || !isError}
+              showPeriod={showPeriod}
               viewSelect={plannerPhone}
+              planner={flags.plannerCompact}
+              listHref={listBesideViews ? BOOKINGS_PATH : undefined}
             />
 
             <CalendarActivityLayer

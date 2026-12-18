@@ -43,6 +43,8 @@ describe('the planner at 390 px', () => {
     renderPage({ plannerCompact: true });
 
     expect(screen.getByTestId('calendar-view-select')).toHaveValue('timeline');
+    expect(screen.getByRole('option', { name: 'Per unità' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Planner' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Blocca date' })).toBeInTheDocument();
     fireEvent.keyDown(screen.getByTestId('page-header-more'), { key: 'Enter' });
     expect(await screen.findByRole('menuitem', { name: 'Cambia più giorni' })).toBeInTheDocument();
@@ -54,10 +56,46 @@ describe('the planner at 390 px', () => {
   it('keeps the month and both actions in «⋯» with the flag off', async () => {
     renderPage({});
 
+    expect(screen.getByRole('heading', { level: 1, name: 'Calendario' })).toBeInTheDocument();
     expect(screen.queryByTestId('calendar-view-select')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mese' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.keyDown(screen.getByTestId('page-header-more'), { key: 'Enter' });
     expect(await screen.findByRole('menuitem', { name: 'Blocca date' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Legenda' })).not.toBeInTheDocument();
+  });
+
+  it('calls the page Planner when the menu already does, with the planner off', () => {
+    renderPage({ unifiedNavigation: true });
+    expect(screen.getByRole('heading', { level: 1, name: 'Planner' })).toBeInTheDocument();
+  });
+});
+
+describe('the planner on a computer', () => {
+  let shared: typeof window.matchMedia;
+  beforeEach(async () => {
+    await i18n.changeLanguage('it');
+    vi.mocked(useProperties).mockReturnValue({ data: [{ id: 'p1', name: 'Casa Test' }], isLoading: false } as unknown as ReturnType<typeof useProperties>);
+    shared = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+  });
+  afterEach(() => {
+    cleanup();
+    window.matchMedia = shared;
+  });
+
+  it('names the timeline «Per unità» and puts «Vista elenco» beside the views', () => {
+    renderPage({ plannerCompact: true });
+    expect(screen.getByRole('button', { name: 'Per unità' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('calendar-list-view')).toHaveAttribute('href', '/app/short-rent/bookings');
+    expect(screen.getByTestId('calendar-list-view')).toHaveTextContent('Vista elenco');
+    expect(screen.queryByTestId('page-header-more')).not.toBeInTheDocument();
+  });
+
+  it('keeps «Timeline» and «Vista elenco» in «⋯» with the flag off', async () => {
+    renderPage({});
+    expect(screen.getByRole('button', { name: 'Timeline' })).toBeInTheDocument();
+    expect(screen.queryByTestId('calendar-list-view')).not.toBeInTheDocument();
+    fireEvent.keyDown(screen.getByTestId('page-header-more'), { key: 'Enter' });
+    expect(await screen.findByRole('menuitem', { name: 'Vista elenco' })).toBeInTheDocument();
   });
 });

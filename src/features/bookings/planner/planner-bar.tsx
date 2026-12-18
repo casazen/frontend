@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, LogIn, LogOut, Maximize2, Minimize2, SlidersHorizontal } from 'lucide-react';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
+import { AlertTriangle, ChevronRight, LogIn, LogOut, Maximize2, Minimize2, SlidersHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import type { BookingListItem } from '@/types';
 import type { HostCalendarGroup } from '@/types/host-calendar.types';
+import type { StayTask } from '@/types/stay-journey.types';
+import { TASK_ICONS } from '@/features/stay-journey/stay-journey-model';
 import type { PlannerDensity, PlannerQuick } from './planner-model';
 import { PlannerSearch } from './planner-search';
 
@@ -22,6 +25,7 @@ interface PlannerBarProps {
   quickCounts: Record<PlannerQuick, number>;
   onQuickChange: (quick: PlannerQuick | null) => void;
   alerts: number | null;
+  alertTasks?: readonly StayTask[];
   period: { from: string; to: string };
   density: PlannerDensity;
   onDensityChange: (density: PlannerDensity) => void;
@@ -90,14 +94,16 @@ export function PlannerBar(props: PlannerBarProps) {
       ))}
     </select>
   ) : null;
-  const alertsLink = props.alerts !== null ? (
+  const alertsLink = props.alerts === null ? null : props.alerts > 0 && props.alertTasks?.length ? (
+    <PlannerAlerts count={props.alerts} tasks={props.alertTasks} period={props.period} allHref={alertsHref} />
+  ) : (
     <Button asChild variant="outline" className={cn('min-h-11', props.alerts > 0 && 'border-warning-border text-warning-foreground')}>
       <Link to={alertsHref} data-testid="planner-alerts">
         <AlertTriangle className="mr-1.5 size-4" aria-hidden="true" />
         {t('planner.alerts', { count: props.alerts })}
       </Link>
     </Button>
-  ) : null;
+  );
 
   if (props.phone) {
     const active = (props.groupId ? 1 : 0) + (props.quick ? 1 : 0);
@@ -172,5 +178,70 @@ export function PlannerBar(props: PlannerBarProps) {
         </Button>
       </div>
     </div>
+  );
+}
+
+const ALERTS_SHOWN = 8;
+
+/**
+ * «Avvisi (n)» opens the list of what is pending on the visible period, each item opening its task in Da fare. The panel is drawn
+ * beside the button and not in a portal, so that it stays on screen when the planner is full screen.
+ */
+function PlannerAlerts({ count, tasks, period, allHref }: { count: number; tasks: readonly StayTask[]; period: { from: string; to: string }; allHref: string }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const taskHref = (task: StayTask) =>
+    task.type === 'conflict' ? allHref : `${ACTIVITIES_PATH}?${new URLSearchParams({ ...period, task: task.type, booking: task.bookingId }).toString()}`;
+  return (
+    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+      <PopoverPrimitive.Trigger asChild>
+        <Button type="button" variant="outline" className="min-h-11 border-warning-border bg-warning-soft text-warning-foreground" data-testid="planner-alerts">
+          <AlertTriangle className="mr-1.5 size-4" aria-hidden="true" />
+          {t('planner.alerts', { count })}
+        </Button>
+      </PopoverPrimitive.Trigger>
+      <PopoverPrimitive.Content
+        align="start"
+        sideOffset={8}
+        collisionPadding={12}
+        aria-label={t('planner.alerts', { count })}
+        className="z-50 w-[25rem] max-w-[calc(100vw-1.5rem)] rounded-lg border bg-popover text-popover-foreground shadow-md outline-none"
+        data-testid="planner-alerts-panel"
+      >
+        <div className="flex items-center justify-between gap-2 border-b px-3.5 py-2">
+          <p className="font-semibold">{t('planner.alertsPanel.title', { count })}</p>
+          <PopoverPrimitive.Close asChild>
+            <Button type="button" variant="ghost" size="icon" aria-label={t('planner.alertsPanel.close')}>
+              <X className="size-4" aria-hidden="true" />
+            </Button>
+          </PopoverPrimitive.Close>
+        </div>
+        <ul className="max-h-80 divide-y overflow-y-auto">
+          {tasks.slice(0, ALERTS_SHOWN).map((task) => {
+            const Icon = TASK_ICONS[task.type];
+            const place = [task.propertyName, task.propertyShortCode ? `[${task.propertyShortCode}]` : ''].filter(Boolean).join(' ');
+            return (
+              <li key={task.id}>
+                <Link to={taskHref(task)} onClick={() => setOpen(false)} className="flex min-h-11 items-start gap-2.5 px-3.5 py-2 text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none" data-testid="planner-alert-item">
+                  <span className={cn('mt-0.5 inline-flex rounded-sm p-0.5', task.arrivalBlocked || task.type === 'conflict' ? 'bg-destructive/10 text-destructive' : 'bg-warning-soft text-warning-foreground')}>
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{t('planner.alertsPanel.itemTitle', { type: t(`stayJourney.taskType.${task.type}`), guest: task.guestName })}</span>
+                    <span className="block break-words text-muted-foreground">{[place, task.text].filter(Boolean).join(' · ')}</span>
+                  </span>
+                  <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="border-t px-3.5 py-2.5">
+          <Link to={allHref} onClick={() => setOpen(false)} className="text-sm font-semibold text-primary-text underline-offset-4 hover:underline" data-testid="planner-alerts-all">
+            {t('planner.alertsPanel.openAll')}
+          </Link>
+        </div>
+      </PopoverPrimitive.Content>
+    </PopoverPrimitive.Root>
   );
 }
