@@ -54,6 +54,34 @@ describe('StayHome', () => {
     expect(within(task).getByRole('link', { name: /Invia documento e selfie/ })).toHaveAttribute('href', '/?page=checkin');
   });
 
+  it('BoughtServices_AppearOnTheStayPageWithTheirStateAndLinkToTheExtra', async () => {
+    vi.mocked(ApiClient.get).mockImplementation(async (url: string) => {
+      if (url.endsWith('/payments')) return { amount: 0, total: 486, currency: 'EUR', canPay: false };
+      if (url.endsWith('/supplier-orders')) {
+        return { environment: 'stripe-sandbox', offers: [], orders: [
+          { id: 'boat', serviceName: 'Giro in barca', supplierName: 'Lario Boats', state: 'Accepted', requestedFor: '2027-12-21T09:00:00Z', totalCents: 12100, currency: 'EUR' },
+          { id: 'tour', serviceName: 'Tour', supplierName: 'Lario Outdoor', state: 'Authorized', requestedFor: '2027-12-22T09:00:00Z', totalCents: 4000, currency: 'EUR' },
+        ] };
+      }
+      return { offers: [], orders: [
+        { id: 'late', name: 'Check-in tardivo', quantity: 1, amount: 25, currency: 'EUR', status: 'Paid' },
+        { id: 'linen', name: 'Cambio biancheria', quantity: 1, amount: 15, currency: 'EUR', status: 'CapturePending' },
+        { id: 'wine', name: 'Prosecco', quantity: 1, amount: 25, currency: 'EUR', status: 'Requested', cardHeld: true },
+      ] };
+    });
+    renderHome({ supplierServices: true });
+
+    const bought = await screen.findByTestId('guest-stay-bought');
+    expect(within(bought).getByRole('heading', { name: 'I tuoi servizi' })).toBeInTheDocument();
+    expect(within(bought).getByTestId('guest-stay-bought-late')).toHaveTextContent('25,00 € pagati');
+    expect(within(bought).getByTestId('guest-stay-bought-late')).toHaveTextContent('Confermato');
+    expect(within(bought).getByTestId('guest-stay-bought-late')).toHaveAttribute('href', '/?page=extras&order=late');
+    expect(within(bought).getByTestId('guest-stay-bought-linen')).toHaveTextContent('Pagamento in corso');
+    expect(await within(bought).findByTestId('guest-stay-bought-boat')).toHaveTextContent('Lario Boats');
+    expect(within(bought).queryByTestId('guest-stay-bought-wine')).not.toBeInTheDocument();
+    expect(within(bought).queryByTestId('guest-stay-bought-tour')).not.toBeInTheDocument();
+  });
+
   it('BeforeArrival_GreetsTheGuestAndListsWhatIsLeftWithProgress', async () => {
     mockApi();
     renderHome({ extraToPay: 'kayak' });

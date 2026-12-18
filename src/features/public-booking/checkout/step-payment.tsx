@@ -12,6 +12,7 @@ import { ConsentCheckbox } from '@/features/public-booking/components/consent-ch
 import type { ClientPaymentStatus } from '@/features/public-booking/checkout-outcome';
 import type { CheckoutOutcomeLocationState } from '@/features/public-booking/checkout-outcome-page';
 import { useBooking } from '@/features/public-booking/booking/booking-context';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { quoteTotalCents } from '@/features/public-booking/booking/quote-helpers';
 import { PaymentPanel } from '@/features/public-booking/checkout/payment-panel';
 import { buildBookingPayload, checkoutExtraLines, type CheckoutDraft } from '@/features/public-booking/checkout/checkout-model';
@@ -47,6 +48,8 @@ interface StepPaymentProps {
  */
 export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEditDetails, onEditStay, booking, onBooked }: StepPaymentProps) {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const approvalNote = flags.guestExtrasPayAfterApproval ? 'publicCheckout.extras.approvalAfter' : 'publicCheckout.extras.approval';
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const model = useBooking();
@@ -290,7 +293,7 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
                   <span>{offer.name} · {formatPrice(Math.round(offer.unitPrice * 100), currency, locale, t)}</span>
                 </label>
                 {offer.description && <p>{offer.description}</p>}
-                {(offer.requiresApproval || request) && <p>{t(offer.requiresApproval ? 'publicCheckout.extras.approval' : 'publicCheckout.extras.portal')}</p>}
+                {(offer.requiresApproval || request) && <p>{t(offer.requiresApproval ? approvalNote : 'publicCheckout.extras.portal')}</p>}
                 {selected && offer.byQuantity && <label>{t('publicCheckout.extras.quantity')}
                   <input type="number" min={1} max={100} value={selected.quantity} onChange={(event) => {
                     const quantity = event.target.valueAsNumber;

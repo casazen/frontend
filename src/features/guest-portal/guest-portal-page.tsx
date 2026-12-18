@@ -521,7 +521,7 @@ function GuestPortalPage({ token }: { token: string }) {
           {home ? (
             <StayHome say={say} language={language} path={path} stay={stay} brand={brand} welcome={overview.welcome} photos={photos}
               phase={phase} daysToArrival={daysToArrival} checkInCompleted={overview.checkInCompleted} identityRequested={identityRequested} payTax={Boolean(shouldPayTax)}
-              extraToPay={extraToPay} href={href} onPhotos={openGallery}
+              extraToPay={extraToPay} supplierServices={Boolean(overview.features?.supplierServices)} href={href} onPhotos={openGallery}
               photosDialog={<StayPhotos dialogRef={gallery} photos={photos} say={say} />} />
           ) : services || extras || supplierOrders ? (
             <StayExtras path={path} language={language} stay={stay} photo={photos[0]} hostName={brand.name}

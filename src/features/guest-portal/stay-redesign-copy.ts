@@ -74,6 +74,8 @@ const redesignCopy = {
   departureBy: ['Partenza entro le {time}', 'Departure by {time}', 'Abreise bis {time}', 'Départ avant {time}', 'Salida antes de las {time}'],
   from: ['dalle {time}', 'from {time}', 'ab {time}', 'dès {time}', 'desde las {time}'],
   by: ['entro le {time}', 'by {time}', 'bis {time}', 'avant {time}', 'antes de las {time}'],
+  boughtTitle: ['I tuoi servizi', 'Your services', 'Deine Services', 'Vos services', 'Tus servicios'],
+  boughtAll: ['Vedi tutti', 'See all', 'Alle ansehen', 'Tout voir', 'Ver todos'],
   extrasTitle: ['Rendi speciale il soggiorno', 'Make your stay special', 'Mach deinen Aufenthalt besonders', 'Rendez votre séjour unique', 'Haz especial tu estancia'],
   allExtras: ['Tutti gli extra ({n})', 'All extras ({n})', 'Alle Extras ({n})', 'Tous les extras ({n})', 'Todos los extras ({n})'],
   all: ['Tutti', 'All', 'Alle', 'Tous', 'Todos'],
