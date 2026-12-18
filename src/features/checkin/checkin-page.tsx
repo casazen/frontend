@@ -46,7 +46,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next, f
 }) {
   const { t } = useTranslation();
   const {
-    context, isLoading, isFetching, refetch, invalidLink, completed, identityFirst, submitted, completedAccessCode, receiptHeading, searchParams,
+    context, isLoading, isFetching, refetch, invalidLink, completed, submitted, completedAccessCode, receiptHeading, searchParams,
     locale, chooseLanguage, languageNotSaved, languageNotLoaded,
     steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails,
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
@@ -218,12 +218,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next, f
                 onCannotPayChange={setTaxCannotPay}
               />
             )}
-            {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} reuseScannedDocument
-              onMissingDocument={identityFirst ? undefined : () => {
-                goToStep(STEP_SCAN);
-                returnToCamera(identity.problem === 'document_required' && identity.progress?.documentSideNeeded === 'back'
-                  && identity.progress.documentSidesTaken.includes('front'));
-              }} />}
+            {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} reuseScannedDocument />}
             {current === STEP_CONSENTS && (
               <CheckInConsentsStep
                 context={context}

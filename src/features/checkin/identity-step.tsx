@@ -10,14 +10,14 @@ import { IdentityDocumentCapture } from './components/identity-document-capture'
 import { PresenceSequenceCapture } from './components/presence-sequence-capture';
 import { IdentityResult } from './identity-result';
 import { resolveGuestLocale } from './lib/guest-locale';
-import { BIOMETRIC_CONSENT_KIND, TICINO_NOTICE_KIND, classifyIdentityError, guidanceKey, legalTextOf, listedGuidance, problemKey } from './lib/identity-model';
+import { BIOMETRIC_CONSENT_KIND, TICINO_NOTICE_KIND, classifyIdentityError, legalTextOf, problemKey } from './lib/identity-model';
 import type { IdentityVerificationController } from './use-identity-verification';
 
 interface IdentityStepProps {
   identity: IdentityVerificationController;
   token: string;
   reuseScannedDocument?: boolean;
-  onMissingDocument?: () => void;
+  autoStartPresence?: boolean;
 }
 
 /**
@@ -33,7 +33,7 @@ interface IdentityStepProps {
  * presence (E72/F02/US01/T01, NF-192): the guest follows the prompts of a challenge while the browser records a timestamped sequence of frames, sent once with a key made for the recording; the legacy selfie routes are never
  * called on this path.
  */
-export function IdentityStep({ identity, token, reuseScannedDocument, onMissingDocument }: IdentityStepProps) {
+export function IdentityStep({ identity, token, reuseScannedDocument, autoStartPresence = true }: IdentityStepProps) {
   const { t, i18n } = useTranslation();
   const { progress, openNotice } = identity;
   const stage = progress?.stage;
@@ -59,8 +59,10 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
 
   const [reusingPhoto, setReusingPhoto] = useState(false);
   const [sentSides, setSentSides] = useState<Partial<Record<'front' | 'back', boolean>>>({});
+  // Once the guest photographs the document here, every later side comes from this camera too: a front taken now and a back from the earlier scan could be two different documents.
+  const [photosTakenHere, setPhotosTakenHere] = useState(false);
   const needed = stage === 'document' ? progress?.documentSideNeeded : undefined;
-  const canReuseScan = Boolean(needed && reuseScannedDocument);
+  const canReuseScan = Boolean(needed && reuseScannedDocument && !photosTakenHere);
   const photoWasSent = Boolean(needed && canReuseScan && sentSides[needed]);
   const sendDocument = identity.sendDocument;
 
@@ -93,6 +95,8 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
   const needsDocument = stage === 'document' && !transferringPhoto;
   const problem = identity.problem;
   const retryableProblem = photoWasSent && (problem === 'network' || problem === 'too_many_requests' || problem === 'processing' || problem === 'failed') ? problem : null;
+  const scanNotEnough = needsDocument && !retryableProblem && !photosTakenHere && Boolean(reuseScannedDocument) && (sentSides.front === true || sentSides.back === true);
+  const takePhotosHere = () => setPhotosTakenHere(true);
   const assistedPathVisible = selfHosted && (progress.stage === 'selfie' || progress.stage === 'presence' || (progress.stage === 'document' && !progress.documentRefused));
 
   return (
@@ -128,33 +132,27 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
       {progress.stage === 'document' && transferringPhoto && (
         <p role="status" className="text-sm" data-testid="checkin-identity-reusing-document">{t('checkin.identity.document.sending')}</p>
       )}
-      {needsDocument && onMissingDocument && (
+      {needsDocument && retryableProblem && (
         <div className="space-y-3 rounded-xl border p-3" data-testid="checkin-identity-document-unavailable">
-          <p role="status" className="text-sm">
-            {retryableProblem
-              ? t(problemKey(retryableProblem))
-              : t(missingBack ? 'checkin.scanNeedSide.back'
-                : photoWasSent && identity.problem !== 'document_required' ? 'checkin.identity.document.notAcceptable'
-                  : 'checkin.identity.document.unavailableForSelfie')}
-          </p>
-          {photoWasSent && progress.guidanceCodes.length > 0 && (
-            <ul className="list-disc space-y-1 ps-5 text-sm">
-              {listedGuidance(progress.guidanceCodes).map(code => <li key={code}>{t(guidanceKey(code, progress.documentSideNeeded))}</li>)}
-            </ul>
-          )}
-          {retryableProblem && needed && (
+          <p role="status" className="text-sm">{t(problemKey(retryableProblem))}</p>
+          {needed && (
             <Button type="button" disabled={identity.busy}
               onClick={() => setSentSides(previous => ({ ...previous, [needed]: false }))}>
               {t('checkin.identity.presence.retry')}
             </Button>
           )}
           <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2"
-            disabled={identity.busy} onClick={onMissingDocument}>
-            {t('checkin.identity.document.backToDocument')}
+            disabled={identity.busy} onClick={takePhotosHere} data-testid="checkin-identity-document-take-here">
+            {t('checkin.identity.result.retry.againDocument')}
           </Button>
         </div>
       )}
-      {needsDocument && !onMissingDocument && (
+      {scanNotEnough && !progress.documentRefused && (
+        <p role="status" className="rounded-xl bg-muted/60 p-3 text-sm" data-testid="checkin-identity-scan-not-enough">
+          {t(missingBack ? 'checkin.scanNeedSide.back' : 'checkin.identity.document.unavailableForSelfie')}
+        </p>
+      )}
+      {needsDocument && !retryableProblem && (
         <IdentityDocumentCapture
           refused={progress.documentRefused}
           guidanceCodes={progress.guidanceCodes}
@@ -163,7 +161,10 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
           frontReceived={progress.documentSidesTaken.includes('front')}
           busy={identity.busy}
           selfHosted={selfHosted}
-          onPhoto={(file, fingerprint) => identity.sendDocument(file, fingerprint)}
+          onPhoto={(file, fingerprint) => {
+            takePhotosHere();
+            return identity.sendDocument(file, fingerprint);
+          }}
           looksLikeTheFront={identity.looksLikeTheFront}
           onRequestOperator={() => void identity.askOperator()}
         />
@@ -188,6 +189,7 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
           sendSequence={identity.sendPresence}
           cancelSequence={identity.cancelPresence}
           busy={identity.busy}
+          autoStart={autoStartPresence}
         />
       )}
 
@@ -209,7 +211,7 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
         />
       )}
 
-      {identity.problem && !(needsDocument && onMissingDocument && retryableProblem) && (
+      {identity.problem && !retryableProblem && !(scanNotEnough && (identity.problem === 'document_required' || identity.problem === 'document_photo')) && (
         <p role="alert" className="text-sm text-destructive" data-testid="checkin-identity-problem">
           {t(problemKey(identity.problem))}
         </p>

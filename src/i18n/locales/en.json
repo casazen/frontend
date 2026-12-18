@@ -8942,8 +8942,7 @@
         "title": "How would you like to be verified?"
       },
       "document": {
-        "unavailableForSelfie": "The document photo needed for the comparison is unavailable. Go back to the Document step to complete it.",
-        "backToDocument": "Back to document",
+        "unavailableForSelfie": "The face comparison needs a new photo of the document. Take it below: the details you already entered stay saved.",
         "back": {
           "fileLabel": "Photo of the back of the identity document",
           "illustration": "The back of an identity card: the lines of letters and numbers are at the bottom, inside the frame.",
@@ -9055,7 +9054,7 @@
         "example": "Example",
         "centreFace": "Centre your face in the oval",
         "guidedInstructions": "Follow one arrow at a time. Hold the position until the instruction changes.",
-        "instructions": "Stand somewhere well lit and keep your face inside the oval. Press “Start” and follow the instructions on the screen: you will turn your head and look up or down. It takes a few seconds.",
+        "instructions": "Stand somewhere well lit and keep your face inside the oval. The recording starts by itself: follow the instructions on the screen: you will turn your head and look up or down. It takes a few seconds.",
         "kept": {
           "offline": "No connection. We could not send your recording, but it is still here: when the connection is back press “Send again”.",
           "sendAgain": "Send again",
@@ -25859,7 +25858,7 @@
         "keywords": "documents gdpr export anonymise phone qr computer tablet switzerland canton",
         "steps": [
           "In Guests, search by name, email or phone and open the guest from the row. Online check-in shows the link status and automatic arrival when configured. In the guest portal open Payments to check the balance and download issued documents.",
-          "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. Without the AI module, CasaZen reads the document using OCR and a person verifies the guest’s identity. When AI and face matching are enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
+          "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. Without the AI module, CasaZen reads the document using OCR and a person verifies the guest’s identity. When AI and face matching are enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison; if it is not good enough, the guest retakes it within the verification step without going back. The face recording starts by itself as soon as the camera is ready. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
           "If the guest opens the check-in on a computer or a tablet, the Document step shows a QR code: scanning it with the phone camera opens the check-in on the phone from the first step, to photograph the document and, when asked, take the selfie. Details already typed on the other device do not move to the phone. The code opens the check-in just like the link, so the guest should not share it.",
           "In Settings › Properties and units, open House guide and choose the property. Select Add section to create instructions, for example for recycling. Format the instructions and paste images, videos or their links at the cursor, including in built-in sections. A YouTube, Vimeo or video file link on its own line becomes a video. Select Save guide. The Guest portal links to the property’s guide until it is complete.",
           "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
