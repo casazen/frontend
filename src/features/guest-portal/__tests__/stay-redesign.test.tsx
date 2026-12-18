@@ -43,6 +43,15 @@ function renderHome(props: Partial<Parameters<typeof StayHome>[0]> = {}) {
 describe('StayHome', () => {
   afterEach(() => vi.clearAllMocks());
 
+  it('IdentityAskedAgain_AfterACompletedCheckIn_ListsDocumentAndSelfieToSend', () => {
+    mockApi();
+    renderHome({ checkInCompleted: true, identityRequested: true, phase: 'during' });
+
+    const task = screen.getByTestId('guest-checklist-identity');
+    expect(task).toHaveTextContent('Conferma la tua identità');
+    expect(within(task).getByRole('link', { name: /Invia documento e selfie/ })).toHaveAttribute('href', '/?page=checkin');
+  });
+
   it('BeforeArrival_GreetsTheGuestAndListsWhatIsLeftWithProgress', async () => {
     mockApi();
     renderHome({ extraToPay: 'kayak' });

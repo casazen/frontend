@@ -1,5 +1,9 @@
 {
   "checkin": {
+    "identityRequested": {
+      "title": "Confirmez à nouveau votre identité",
+      "text": "Le logement demande une nouvelle vérification : photographiez votre pièce d’identité et prenez un selfie. Les données des voyageurs sont déjà enregistrées."
+    },
     "guestActions": {
       "documentTitle": "Corrigez le numéro du document",
       "documentText": "À l’étape Document, saisissez le numéro figurant sur le document original.",

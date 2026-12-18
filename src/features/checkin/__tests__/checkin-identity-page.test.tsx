@@ -292,6 +292,15 @@ describe('CheckInPage opened through the door of the property (E22/F02/US01/T01)
     expect(publicCheckinApi.getLegalTexts).toHaveBeenCalledWith(TOKEN, 'it');
   });
 
+  it('newPhotoAfterACompletedCheckIn_TheContextAsksTheIdentity_StartsAtTheIdentityStepAndSaysWhy', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...withIdentity, identityRequested: true });
+    renderPage();
+
+    await screen.findByTestId('checkin-identity-step');
+    expect(stepLabel()).toBe('Passo 2 di 3');
+    expect(screen.getByTestId('guest-identity-requested')).toHaveTextContent('Conferma di nuovo la tua identità');
+  });
+
   it('doorEntry_NoStepInTheAddress_StartsAtTheFirstStepAsItAlwaysDid', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     renderPage();
 

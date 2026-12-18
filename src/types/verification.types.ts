@@ -121,6 +121,7 @@ export type IdentityRegisterAction =
   | 'approved'
   | 'auto_approved'
   | 'rejected'
+  | 'reopened'
   | 'new_photo_requested'
   | 'video_call_proposed'
   | 'guest_messaged'
