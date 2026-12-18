@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import en from '@/i18n/locales/en.json';
 import it_ from '@/i18n/locales/it.json';
 import { ALERT_TYPES, type PendingAlert } from '@/types/alert';
-import { alertRoute, alertTypeKey, orderAlerts, REMIND_CHOICES, remindAtFor, remindOptions, upsertAlert } from '../alert-model';
+import { alertDoNowKey, alertRoute, alertTypeKey, orderAlerts, REMIND_CHOICES, remindAtFor, remindOptions, upsertAlert } from '../alert-model';
 
 const alert = (alertId: string, urgency: PendingAlert['urgency'] = 'Normal'): PendingAlert => ({
   alertId,
@@ -48,6 +48,7 @@ describe('alertRoute', () => {
     ['Booking', 'b-1', '/app/short-rent/bookings/b-1'],
     ['Property', 'p-1', '/app/short-rent/properties/p-1'],
     ['booking', 'b 2', '/app/short-rent/bookings/b%202'],
+    ['GuestExtraRequest', 'req-1', '/app/short-rent/guest-requests?request=req-1'],
   ])('alertRoute_%s%s_OpensThePageOfTheEntity', (entityType, entityId, expected) => {
     expect(alertRoute({ entityType, entityId })).toBe(expected);
   });
@@ -56,6 +57,19 @@ describe('alertRoute', () => {
     expect(alertRoute({ entityType: 'OtaConnection', entityId: 'c-1' })).toBeNull();
   });
 });
+
+describe('alertDoNowKey', () => {
+  it('alertDoNowKey_GuestExtraRequest_AsksToDecide', () => {
+    expect(alertDoNowKey('GuestExtraRequest')).toBe('alert.popup.decide');
+    expect(alertDoNowKey('ComplianceIssue')).toBe('alert.popup.doNow');
+    expect(lookupKey(it_, alertTypeKey('GuestExtraRequest'))).toBe('Nuova richiesta extra');
+    expect(lookupKey(en, alertTypeKey('GuestExtraRequest'))).toBe('New extra request');
+  });
+});
+
+function lookupKey(tree: unknown, key: string): unknown {
+  return key.split('.').reduce<unknown>((node, part) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined), tree);
+}
 
 describe('alertTypeKey', () => {
   it('alertTypeKey_KnownType_IsItsOwnSentence', () => {

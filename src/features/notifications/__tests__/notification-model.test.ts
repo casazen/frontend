@@ -44,8 +44,21 @@ describe('notification model', () => {
       'swiss-notification-due', 'swiss-notification-overdue', 'swiss-notification-declared',
       'domain-verified', 'owner-login-ready', 'owner-login-failed',
       'owner-f24-deadline', 'owner-f24-overdue', 'owner-cu-deadline', 'owner-cu-overdue', 'owner-close-reminder',
+      'guest-extra-requested', 'guest-extra-reminder', 'guest-extra-paid', 'guest-extra-lapsed', 'guest-extra-expired',
     ];
     for (const type of backend) expect(notificationKind(type).textKey, type).not.toBe('notifications.types.generic');
+  });
+
+  it.each([
+    ['guest-extra-requested', 'Richiesta extra da approvare'],
+    ['guest-extra-reminder', 'Richiesta extra ancora da decidere'],
+    ['guest-extra-paid', 'Extra pagato: confermato'],
+    ['guest-extra-lapsed', 'Extra non pagato: annullato'],
+    ['guest-extra-expired', 'Richiesta extra chiusa senza decisione'],
+  ] as const)('notificationRoute_%s_OpensTheRequestOnThePageOfTheGuestRequests', (type, sentence) => {
+    expect(lookup(it_, notificationKind(type).textKey)).toBe(sentence);
+    expect(notificationRoute({ type, entityId: 'req 1' }, 'short-rent')).toBe('/app/short-rent/guest-requests?request=req+1');
+    expect(notificationRoute({ type, entityId: 'req-1' }, null)).toBe('/app/short-rent/guest-requests?request=req-1');
   });
 
   it.each([

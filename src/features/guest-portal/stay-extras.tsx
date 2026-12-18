@@ -20,6 +20,7 @@ import {
 import { StayExtraSheet, type Environment } from './stay-extra-sheet';
 import { guestSupplierCatalogKey, orderableOffers, useGuestSupplierCatalog, type GuestSupplierCatalog } from './use-guest-supplier-catalog';
 import { useHostExtraActions } from './use-host-extra-actions';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import './stay-extras.css';
 
 type Open = { kind: 'offer'; key: string } | { kind: 'order'; key: string; returned?: boolean } | null;
@@ -36,6 +37,7 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
 }) {
   const say = extrasText(language);
   const { t } = useTranslation(undefined, { lng: language });
+  const { flags } = useFeatureFlags();
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [chosen, setOpen] = useState<Open | undefined>(undefined);
@@ -188,7 +190,7 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
         supplierOrder={openOrder?.kind === 'supplier' ? supplierOrders.find((item) => item.id === openOrder.id) : undefined}
         returned={open?.kind === 'order' && Boolean(open.returned)} stay={stay} hostName={hostName} chatHref={chatHref} error={sheetError}
         host={{
-          reserve: (id, quantity) => host.reserve.mutate({ id, quantity }), pay: (id) => host.pay.mutate(id), cancel: (id) => host.cancel.mutate(id),
+          reserve: (id, quantity, note) => host.reserve.mutate({ id, quantity, note }), acceptsNote: flags.guestExtraRequestInbox, pay: (id) => host.pay.mutate(id), cancel: (id) => host.cancel.mutate(id),
           submitted: host.submitted, setPaymentError: host.setPaymentError, activePayment: host.activePayment, paymentError: host.paymentError,
           busy: host.reserve.isPending || host.pay.isPending || host.cancel.isPending || host.confirmAuthorization.isPending,
         }}

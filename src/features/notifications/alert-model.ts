@@ -1,3 +1,4 @@
+import { guestRequestPath } from '@/features/guest-requests/guest-request-model';
 import { addDays, romeWallTimeToUtc, todayInRome } from '@/lib/stay-dates';
 import { ALERT_TYPES, type AlertType, type AlertUrgency, type PendingAlert } from '@/types/alert';
 
@@ -22,6 +23,8 @@ export function alertRoute(alert: Pick<PendingAlert, 'entityType' | 'entityId'>)
       return `/app/short-rent/bookings/${id}`;
     case 'property':
       return `/app/short-rent/properties/${id}`;
+    case 'guestextrarequest':
+      return guestRequestPath(alert.entityId);
     default:
       return null;
   }
@@ -33,6 +36,14 @@ function isKnownAlertType(alertType: string): alertType is AlertType {
 
 export function alertTypeKey(alertType: string): string {
   return `alert.popup.type.${isKnownAlertType(alertType) ? alertType : 'generic'}`;
+}
+
+const DO_NOW_TEXTS: Partial<Record<AlertType, { labelKey: string }>> = {
+  GuestExtraRequest: { labelKey: 'alert.popup.decide' },
+};
+
+export function alertDoNowKey(alertType: string): string {
+  return (isKnownAlertType(alertType) ? DO_NOW_TEXTS[alertType]?.labelKey : undefined) ?? 'alert.popup.doNow';
 }
 
 export const REMIND_CHOICES = ['15min', '1hour', '4hours', 'tomorrow'] as const;

@@ -9002,7 +9002,7 @@ Sì. Il tuo sito principale resta dov'è (per esempio www.latuaagenzia.it) e per
 
 ## Portale ospite
 
-Sezione: Sito e portali · Si trova in: Impostazioni › Portale ospiti · Prenotazioni › scheda di una prenotazione › «Accesso ospite» · Per: Ospite, Gestore, Amministratore
+Sezione: Sito e portali · Si trova in: Impostazioni › Portale ospiti · Prenotazioni › scheda di una prenotazione › «Accesso ospite» · Cruscotto › «Richieste ospiti» · Per: Ospite, Gestore, Amministratore
 
 ### In breve
 
@@ -9022,6 +9022,7 @@ Funzionalità: Guida della casa; Cosa fa: Istruzioni di arrivo, Wi-Fi, regole, c
 Funzionalità: Servizi ed extra; Cosa fa: Gli extra che offri, ordinabili e pagabili dal portale; Dove si trova: Portale › «Servizi e extra»; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Configurare il portale di una casa
 Funzionalità: Nuova pagina del soggiorno; Cosa fa: Foto della casa a tutta pagina, saluto con il nome dell'ospite, «Prima di partire» con le cose da fare e l'avanzamento, extra, guida e riepilogo della prenotazione; sezioni in alto sul computer e in basso sul telefono; Dove si trova: Portale › «Soggiorno»; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Extra pagati dopo l'approvazione; Cosa fa: Per un extra da approvare l'ospite non paga e non blocca la carta finché non approvi; dopo l'approvazione paga entro la scadenza; Dove si trova: Portale › «Extra dell'host» · Prenotazione › «Servizi e ordini»; Chi può usarla: ospite, gestore; Disponibilità: Su attivazione; Come si usa: Approvare un extra che l'ospite paga dopo
+Funzionalità: Richieste degli ospiti; Cosa fa: Gli extra chiesti dal portale da approvare o rifiutare, in quattro elenchi: da decidere, in attesa del pagamento, confermate, rifiutate o annullate; avviso, campanella, notifica sul telefono ed e-mail a ogni nuova richiesta; Dove si trova: Cruscotto › «Richieste ospiti» · in alto nella prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Decidere le richieste degli ospiti
 Funzionalità: Chat con l'host; Cosa fa: Messaggi tra ospite e host; risposte automatiche opzionali (funzione a parte, su attivazione); Dove si trova: Portale › «Chat con l'host»; Chi può usarla: ospite, gestore; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Pagamenti e documenti; Cosa fa: Saldo, tassa di soggiorno, ricevute e documenti in PDF; Dove si trova: Portale › «Pagamenti», «Documenti e ricevute»; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Modifica del soggiorno; Cosa fa: L'ospite chiede nuove date o ospiti, tu approvi o rifiuti; Dove si trova: Portale › «Informazioni sulla prenotazione»; Chi può usarla: ospite, gestore; Disponibilità: Su attivazione; Come si usa: Rispondere a una richiesta di modifica del soggiorno
@@ -9102,6 +9103,17 @@ La chat del portale arriva nella tua casella Messaggi (Messaggi, assistente e re
 - Recensione scritta dopo il soggiorno: in Messaggi › Recensioni e sul tuo sito.
 - Orario di arrivo salvato dall'ospite: è un'informazione per te, non una regola.
 
+#### Richieste degli ospiti
+
+Quando un ospite chiede dal portale un extra che vuoi approvare tu (per esempio un arrivo anticipato, una partenza posticipata o un cesto della colazione), la richiesta arriva nel Cruscotto › «Richieste ospiti». Il numero rosso accanto alla scheda dice quante aspettano una tua decisione. Nel portale l'ospite può aggiungere un breve messaggio per te («Messaggio per l'host»), che vedi sotto la richiesta.
+Ti avvisiamo subito con l'avviso e la campanella mentre usi CasaZen, con la notifica sull'app e con un'e-mail; se non decidi, ti mandiamo un promemoria dopo 12 ore. Scegli i canali in Profilo › Notifiche alle righe «Richieste extra degli ospiti» ed «Extra pagati o annullati». L'avviso non mostra il nome dell'ospite: lo vedi aprendo la richiesta.
+Ogni richiesta mostra ospite, casa, date del soggiorno, codice della prenotazione, il giorno del servizio, il prezzo e, prima di decidere, entro quando l'ospite dovrebbe pagare se approvi adesso. Le richieste sono divise in quattro elenchi:
+- Da decidere: aspettano «Approva» o «Rifiuta».
+- Aspettano il pagamento: le hai approvate e l'ospite deve ancora pagare. Vedi la scadenza e se gli abbiamo già mandato un promemoria.
+- Confermate: l'ospite ha pagato. L'importo è nei pagamenti della prenotazione.
+- Rifiutate o annullate: le hai rifiutate, l'ospite le ha annullate, non ha pagato in tempo o non hai deciso entro l'ora del servizio.
+Le stesse richieste da decidere compaiono anche in alto nella prenotazione, con «Approva» e «Rifiuta», e la scheda «Portale ospite» mostra quante sono.
+
 #### Il QR della porta e «I miei soggiorni»
 
 - Se l'immobile ha un QR sulla porta, l'ospite che arriva lo inquadra, scrive codice prenotazione (o cognome) e data di arrivo e prosegue fino alla verifica dell'identità (su attivazione): Ospiti e check-in online, Stampare il codice QR.
@@ -9168,10 +9180,20 @@ Cosa succede dopo: se approvi, le nuove date o i nuovi ospiti sostituiscono i ve
 #### Approvare un extra che l'ospite paga dopo
 
 Ti serve: la funzione «extra pagati dopo l'approvazione» attiva; i permessi sulle prenotazioni; una richiesta di extra fatta dall'ospite dal portale.
-1. Apri la prenotazione: nel riquadro dell'accesso ospite, sotto gli ordini degli extra, trovi la richiesta in stato «Richiesto».
+1. Apri la prenotazione: nel riquadro dell'accesso ospite, sotto gli ordini degli extra, trovi la richiesta in stato «Richiesto». Se le richieste degli ospiti sono attive, la trovi anche in alto nella prenotazione e in Cruscotto › «Richieste ospiti» ([[#decidere-le-richieste-degli-ospiti]]).
 2. Se l'extra ha un orario (ingresso anticipato o uscita posticipata), indica l'ora concordata.
 3. Premi «Approva» oppure «Rifiuta».
 Cosa succede dopo: se approvi, l'ordine passa a «Da pagare» e vedi la scadenza entro cui l'ospite deve pagare; l'ospite riceve un'e-mail con il link e, se serve, i promemoria. Quando paga, l'ordine diventa «Pagato». Se la scadenza passa senza pagamento, l'ordine si annulla da solo senza costi. Se rifiuti, l'ospite riceve un'e-mail e non paga nulla.
+
+#### Decidere le richieste degli ospiti
+
+Ti serve: la funzione attiva sul tuo account; il permesso di gestire le prenotazioni.
+1. Apri Cruscotto › «Richieste ospiti», oppure tocca la notifica o il pulsante dell'e-mail: si apre direttamente la richiesta.
+2. Nell'elenco «Da decidere» leggi la richiesta, il messaggio dell'ospite e entro quando pagherebbe.
+3. Se l'extra ha un orario, controlla o cambia l'«Orario di ingresso» o l'«Orario di uscita».
+4. Premi «Approva · …» con il prezzo, oppure «Rifiuta».
+5. Se rifiuti, scegli il motivo («Non è possibile in quella data», «L'alloggio non è pronto in tempo» o «Altro motivo»), scrivi se vuoi un messaggio per l'ospite e premi «Rifiuta la richiesta».
+Cosa succede dopo: se approvi, l'ospite riceve un'e-mail e paga dal portale entro 48 ore, o fino a 12 ore prima del servizio se è più vicino. Gli ricordiamo la scadenza 24 ore e 2 ore prima. L'extra è confermato solo quando ha pagato e ti avvisiamo; se non paga in tempo, la richiesta si annulla senza costi e ti avvisiamo. Finché non ha pagato puoi premere «Ritira l'approvazione»: l'ospite viene avvisato che il pagamento non serve più e la richiesta torna da decidere. Se rifiuti, l'ospite riceve un'e-mail nella sua lingua con il motivo e non paga nulla. Se non decidi entro l'ora del servizio, la richiesta si chiude da sola.
 
 #### Gestire una richiesta privacy dal portale
 
@@ -10174,9 +10196,9 @@ In Impostazioni › Consiglia CasaZen (voce in fondo al menu) puoi invitare un a
 
 Il Profilo mostra il tuo nome, l'email, il tuo ruolo, il tuo tipo di operatore («Modifica tipo») e il collegamento «Gestisci le notifiche». Il ruolo che vedi nel Profilo descrive il tuo tipo di utente; il ruolo nel team (Titolare, Amministratore…) lo vedi in Persone.
 Le Notifiche sono una tabella: per ogni evento scegli i canali. Le scelte valgono solo per te e si salvano da sole.
-- Eventi: Nuova prenotazione, Prenotazione annullata, Nuovo messaggio di un ospite, Messaggio urgente, Risposta da approvare, Scadenza di legge, Errore di sincronizzazione, Problema con un messaggio programmato.
+- Eventi: Nuova prenotazione, Prenotazione annullata, Nuovo messaggio di un ospite, Messaggio urgente, Risposta da approvare, Scadenza di legge, Errore di sincronizzazione, Problema con un messaggio programmato. Se le richieste degli ospiti sono attive sul tuo account compaiono anche «Richieste extra degli ospiti» (nuova richiesta da approvare, promemoria dopo 12 ore) ed «Extra pagati o annullati» (l'ospite ha pagato, oppure non ha pagato in tempo).
 - Canali: Campanella, Email, Notifica sul telefono, Notifica nel browser. Un canale che ancora non può consegnare è segnato «Non ancora disponibile».
-- Predefinito: finché non scegli, vale la scelta predefinita (con il bollino «Predefinito»). I valori predefiniti sono questi: «Nuova prenotazione», «Nuovo messaggio di un ospite», «Messaggio urgente» e «Risposta da approvare» avvisano con «Notifica sul telefono» e «Campanella»; «Scadenza di legge» con «Notifica sul telefono», «Campanella» e «Email»; «Prenotazione annullata», «Errore di sincronizzazione» e «Problema con un messaggio programmato» solo con la «Campanella». «Notifica nel browser» è segnata «Non ancora disponibile». La riga «Nuova prenotazione» non decide l'e-mail di avviso di una nuova prenotazione: vedi «Come ricevo un'e-mail quando arriva una prenotazione?».
+- Predefinito: finché non scegli, vale la scelta predefinita (con il bollino «Predefinito»). I valori predefiniti sono questi: «Nuova prenotazione», «Nuovo messaggio di un ospite», «Messaggio urgente» e «Risposta da approvare» avvisano con «Notifica sul telefono» e «Campanella»; «Scadenza di legge» con «Notifica sul telefono», «Campanella» e «Email»; «Prenotazione annullata», «Errore di sincronizzazione» e «Problema con un messaggio programmato» solo con la «Campanella». «Richieste extra degli ospiti» avvisa con «Notifica sul telefono», «Campanella» ed «Email»; «Extra pagati o annullati» solo con la «Campanella». «Notifica nel browser» è segnata «Non ancora disponibile». La riga «Nuova prenotazione» non decide l'e-mail di avviso di una nuova prenotazione: vedi «Come ricevo un'e-mail quando arriva una prenotazione?».
 - Scadenze di legge: non si possono spegnere del tutto. Lascia attivo almeno un canale.
 - Ore di silenzio: imposti «Dalle» e «Alle» (orario italiano). In quelle ore le notifiche sul telefono e le email aspettano la fine del silenzio; la campanella si aggiorna sempre; le scadenze di legge ti avvisano comunque. Inizio e fine uguali significano nessun silenzio.
 

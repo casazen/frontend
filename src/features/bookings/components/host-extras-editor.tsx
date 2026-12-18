@@ -9,6 +9,7 @@ import { isAxiosError } from 'axios';
 import { getHttpStatus, getProblemCode } from '@/lib/api-errors';
 import { ApiClient } from '@/api/client';
 import { BOOKINGS_KEY } from '@/queries/use-bookings';
+import { BOOKING_EXTRAS_KEY, GUEST_EXTRA_REQUESTS_KEY } from '@/queries/use-guest-extra-requests';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { formatDeadline, formatExtraPrice, hostExtraStatus, type HostExtraOrder, type HostExtraStatus } from '@/features/guest-portal/guest-host-extra-model';
@@ -25,7 +26,7 @@ export function HostExtrasEditor({ propertyId, bookingId, bookingStatus, suggest
   const orderPath = `/bookings/${bookingId}/guest-host-extras`;
   const catalog = useQuery({ queryKey: ['host-extras', propertyId], enabled: !bookingId, queryFn: () => ApiClient.get<Extra[]>(catalogPath) });
   const orders = useQuery({
-    queryKey: ['booking-extras', bookingId],
+    queryKey: [BOOKING_EXTRAS_KEY, bookingId],
     queryFn: () => ApiClient.get<HostExtraOrder[]>(orderPath),
     enabled: Boolean(bookingId),
   });
@@ -41,6 +42,7 @@ export function HostExtrasEditor({ propertyId, bookingId, bookingStatus, suggest
     onSuccess: () => Promise.all([
       orders.refetch(),
       queryClient.invalidateQueries({ queryKey: [BOOKINGS_KEY, bookingId] }),
+      queryClient.invalidateQueries({ queryKey: [GUEST_EXTRA_REQUESTS_KEY] }),
     ]),
   });
 

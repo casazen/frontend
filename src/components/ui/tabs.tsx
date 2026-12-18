@@ -17,6 +17,7 @@ export interface TabItem<T extends string = string> {
   countLabel?: string;
   /** How the number weighs: `warning` for what needs an answer, `danger` for what failed (UI-15). Without it, the accent of the app. */
   tone?: TabTone;
+  solid?: boolean;
   state?: TabStateMark;
   icon?: LucideIcon;
   testId?: string;
@@ -162,7 +163,7 @@ export function Tabs<T extends string>({
                 >
                   {Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
                   {item.label}
-                  <TabCount count={item.count} label={item.countLabel} tone={item.tone} />
+                  <TabCount count={item.count} label={item.countLabel} tone={item.tone} solid={item.solid} />
                   <TabState state={item.state} />
                 </Link>
               );

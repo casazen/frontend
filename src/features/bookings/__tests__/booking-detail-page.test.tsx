@@ -19,6 +19,8 @@ import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import * as serviceRequestsApi from '@/api/service-requests.api';
 import { fetchServiceCategories } from '@/api/service-categories.api';
 import { alloggiatiApi } from '@/api/alloggiati.api';
+import { guestExtraRequestsApi } from '@/api/guest-extra-requests.api';
+import { guestRequest } from '@/features/guest-requests/__tests__/guest-request-fixtures';
 import { fetchComplianceSummary } from '@/api/compliance.api';
 import { toast } from 'sonner';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
@@ -31,6 +33,9 @@ vi.mock('@/api/bookings.api', () => ({
   bookingsApi: { getById: vi.fn(), getTimeline: vi.fn(), approveRequest: vi.fn(), getCancellationQuote: vi.fn(), checkIn: vi.fn(), getCheckInSession: vi.fn(), confirmManualCheckIn: vi.fn() },
 }));
 vi.mock('@/api/alloggiati.api', () => ({ alloggiatiApi: { getStatus: vi.fn() } }));
+vi.mock('@/api/guest-extra-requests.api', () => ({
+  guestExtraRequestsApi: { list: vi.fn(), count: vi.fn(), get: vi.fn(), approve: vi.fn(), decline: vi.fn(), withdraw: vi.fn() },
+}));
 vi.mock('@/api/compliance.api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/compliance.api')>()),
   fetchComplianceSummary: vi.fn().mockResolvedValue({
@@ -183,6 +188,32 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     expect(review.getAttribute('href')).toContain('from=calendar');
     fireEvent.click(review);
     expect(await screen.findByTestId('booking-open-checkin-wizard')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}/check-in?return=documents`);
+  });
+
+  it('BookingDetailPage_ExtrasToDecide_ShowsTheBannerOnTopAndTheCountOnTheGuestPortalTab', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.mocked(guestExtraRequestsApi.list).mockResolvedValue({
+      items: [guestRequest({ bookingId: BOOKING_ID })],
+      counts: { todo: 1, pay: 0, done: 0, closed: 0 },
+    });
+
+    renderPage(undefined, undefined, { guestExtraRequestInbox: true, guestPortal: true });
+
+    const banner = await screen.findByTestId('booking-guest-requests-banner', undefined, WAIT);
+    expect(banner).toHaveTextContent('1 richiesta da decidere:');
+    expect(within(banner).getByTestId('guest-request-approve-req-lukas')).toBeInTheDocument();
+    expect(guestExtraRequestsApi.list).toHaveBeenCalledWith('todo', BOOKING_ID);
+    expect(screen.getByTestId('booking-tab-portal')).toHaveAccessibleName(/1 richiesta extra da decidere/);
+  });
+
+  it('BookingDetailPage_InboxOff_AsksNothingAndShowsNoBanner', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+
+    renderPage(undefined, undefined, { guestPortal: true });
+
+    await screen.findByTestId('booking-stay-reference', undefined, WAIT);
+    expect(guestExtraRequestsApi.list).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('booking-guest-requests-banner')).not.toBeInTheDocument();
   });
 
   it('BookingDetailPage_OtaStayToVerify_HasItsNoticeOnTheStayTabAndNotOnTheOthers', async () => {

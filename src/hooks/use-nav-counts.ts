@@ -4,6 +4,7 @@ import { useComplianceFineCount } from '@/features/compliance/use-compliance';
 import { useActivityCount } from '@/queries/internalActivities';
 import { totalUnread, useMessageHubUnread } from '@/queries/use-message-hub';
 import { useBookingCounts } from '@/queries/use-bookings';
+import { useGuestExtraRequestCount } from '@/queries/use-guest-extra-requests';
 import { usePaymentsToCollectCount } from '@/queries/use-payments';
 import { useSupplierInboxCounts } from '@/queries/supplier/use-inbox';
 import { usePendingVerifications } from '@/queries/verification';
@@ -20,6 +21,7 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const wantsMessages = entries.some((entry) => entry.navCount === 'messages');
   const wantsPayments = entries.some((entry) => entry.navCount === 'paymentsToCollect');
   const wantsVerifications = entries.some((entry) => entry.navCount === 'verifications');
+  const wantsGuestRequests = entries.some((entry) => entry.navCount === 'guestRequests');
 
   const bookingCounts = useBookingCounts({}, { enabled: wantsBookingRequests });
   const paymentsToCollect = usePaymentsToCollectCount(wantsPayments);
@@ -28,6 +30,7 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const activityCount = useActivityCount({ enabled: wantsActivities });
   const unreadMessages = useMessageHubUnread(wantsMessages);
   const verifications = usePendingVerifications(wantsVerifications, true);
+  const guestRequests = useGuestExtraRequestCount(wantsGuestRequests);
 
   const counts: NavCounts = {};
   if (wantsBookingRequests && bookingCounts.isSuccess && typeof bookingCounts.data?.toConfirm === 'number') {
@@ -53,6 +56,9 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   }
   if (wantsVerifications && Array.isArray(verifications.data)) {
     counts.verifications = toReview(verifications.data).length;
+  }
+  if (wantsGuestRequests && typeof guestRequests.data === 'number') {
+    counts.guestRequests = guestRequests.data;
   }
   return counts;
 }

@@ -6,6 +6,7 @@ export const ALERT_TYPES = [
   'IstatDeadline',
   'ComplianceIssue',
   'ChannelSyncError',
+  'GuestExtraRequest',
 ] as const;
 
 export type AlertType = (typeof ALERT_TYPES)[number];

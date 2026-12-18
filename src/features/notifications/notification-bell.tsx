@@ -19,11 +19,19 @@ import {
   useNotificationList,
   useUnreadNotificationCount,
 } from '@/queries/use-notifications';
-import { badgeText, notificationKind, notificationRoute } from './notification-model';
+import { useGuestRequestNotificationDetail } from '@/features/guest-requests/components/guest-request-notification-detail';
+import { GUEST_REQUESTS_PATH } from '@/features/guest-requests/guest-request-model';
+import { badgeText, guestExtraTone, isGuestExtraType, notificationKind, notificationRoute, type GuestExtraTone } from './notification-model';
 import type { NotificationsChange } from './realtime-client';
 import { useNotificationsRealtime } from './use-notifications-realtime';
 
 const NEW_NOTIFICATION_TOAST_MS = 8_000;
+
+const GUEST_EXTRA_TILE: Record<GuestExtraTone, string> = {
+  pending: 'bg-primary-soft text-primary-text',
+  paid: 'bg-success-soft text-success-foreground',
+  closed: 'bg-muted text-muted-foreground',
+};
 
 function relativeTime(createdAt: string, locale: string): string {
   const at = new Date(createdAt);
@@ -42,6 +50,9 @@ function NotificationRow({ notification, onOpen }: RowProps) {
   const { icon: Icon, textKey } = notificationKind(notification.type);
   const unread = notification.readAt === null;
   const when = relativeTime(notification.createdAt, i18n.language);
+  const tone = guestExtraTone(notification.type);
+  const detail = useGuestRequestNotificationDetail(notification.type, tone ? notification.entityId : null);
+  const tile = tone ? GUEST_EXTRA_TILE[tone] : unread ? 'bg-primary-soft text-primary-text' : 'bg-muted text-muted-foreground';
 
   return (
     <li>
@@ -55,12 +66,18 @@ function NotificationRow({ notification, onOpen }: RowProps) {
           unread && 'bg-primary-soft/40',
         )}
       >
-        <span className={cn("mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl", unread ? "bg-primary-soft text-primary-text" : "bg-muted text-muted-foreground")}>
+        <span className={cn("mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl", tile)}>
           <Icon aria-hidden="true" className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
           <span className={cn('block break-words', unread && 'font-semibold')}>{t(textKey)}</span>
-          {when ? <time dateTime={notification.createdAt} className="block text-xs text-foreground/70">{when}</time> : null}
+          {detail || when ? (
+            <span className="block text-xs text-foreground/70">
+              {detail}
+              {detail && when ? ' · ' : null}
+              {when ? <time dateTime={notification.createdAt}>{when}</time> : null}
+            </span>
+          ) : null}
         </span>
         {unread ? (
           <span className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-xs font-medium text-primary-text">
@@ -226,6 +243,23 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
               </div>
             ) : null}
           </div>
+          {items.some((item) => isGuestExtraType(item.type)) ? (
+            <div className="border-t p-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="w-full font-semibold text-primary-text"
+                data-testid="notifications-guest-requests"
+                onClick={() => {
+                  setOpen(false);
+                  void navigate(GUEST_REQUESTS_PATH);
+                }}
+              >
+                {t('notifications.allGuestRequests')}
+              </Button>
+            </div>
+          ) : null}
         </PopoverContent>
       </Popover>
       <span role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="notifications-live">
