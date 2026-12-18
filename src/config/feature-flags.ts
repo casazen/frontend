@@ -100,7 +100,8 @@ export type FeatureFlagKey =
   | 'longRentInternal'
   | 'bookingDeposits'
   | 'bookingDueDates'
-  | 'plannerDragMove';
+  | 'plannerDragMove'
+  | 'inboxTwoColumns';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -489,6 +490,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   bookingDueDates: false,
   // Moving a booking by dragging it in the planner stays off: today a booking moves with «Sposta», which asks for confirmation.
   plannerDragMove: false,
+  /**
+   * Messaggi on two columns (backend `InboxTwoColumns`): the list and the conversation side by side from the start, the views as pills with their
+   * counts, channel, property and booking in the filter menu, the status of the WhatsApp numbers with «Configura», and the context of the booking
+   * beside the conversation. Off, Messaggi is the page it always was. The counts are drawn only when the server sends them.
+   */
+  inboxTwoColumns: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

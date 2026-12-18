@@ -3492,7 +3492,8 @@
           "bookingDueDates": "Scadenze di pagamento della prenotazione. Per ora solo la sezione chiusa nella prenotazione, senza un nuovo flusso di incasso.",
           "plannerDragMove": "Spostamento delle prenotazioni trascinandole nel planner. Spento: si sposta dal pannello con conferma e avviso sul canale.",
           "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host.",
-          "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione."
+          "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione.",
+          "inboxTwoColumns": "Messaggi su due colonne: elenco e conversazione affiancati, viste a pillole con i conteggi, filtri nel menu, stato dei numeri WhatsApp con Configura e prenotazione accanto alla conversazione. Spento: la pagina Messaggi di oggi."
         }
       },
       "operations": {
@@ -9825,7 +9826,7 @@
       "booking": "Prenotazioni",
       "guest": "Ospiti",
       "guide": "Guida",
-      "invoice": "Documenti fiscali",
+      "invoice": "Fatture",
       "lease": "Contratti",
       "page": "Pagine",
       "property": "Immobili",
@@ -19399,7 +19400,7 @@
       "audioAlt": "Audio allegato al messaggio"
     },
     "bookingCard": {
-      "balance": "Ancora da pagare",
+      "balance": "Da incassare",
       "details": "Dettagli soggiorno",
       "children_one": "di cui {{count}} bambino",
       "children_other": "di cui {{count}} bambini",
@@ -19499,7 +19500,8 @@
       "property": "Immobile",
       "propertyAll": "Tutti gli immobili",
       "toRespond": "Da rispondere",
-      "unread": "Non lette"
+      "unread": "Non lette",
+      "guests": "Ospiti"
     },
     "inbox": {
       "description": "Messaggi dei portali, di CasaZen e dei numeri WhatsApp della tua organizzazione.",
@@ -19509,7 +19511,12 @@
         "description": "Apri una chat per rispondere o consultare le schede collegate.",
         "title": "Scegli una conversazione"
       },
-      "title": "Messaggi"
+      "title": "Messaggi",
+      "descriptionUnified": "Ospiti, recensioni e fornitori in una sola casella.",
+      "summary_one": "{{count}} conversazione",
+      "summary_other": "{{count}} conversazioni",
+      "summaryToRespond_one": "{{count}} da rispondere",
+      "summaryToRespond_other": "{{count}} da rispondere"
     },
     "loadError": "Non riesco a caricare i messaggi.",
     "problem": {
@@ -19590,6 +19597,12 @@
       "label": "Fornitore: {{name}}",
       "empty": "Nessuna chat con i fornitori",
       "emptyHint": "Apri una chat WhatsApp e collegala a un fornitore dal pannello «Collegamenti»: comparirà qui."
+    },
+    "whatsAppNumbers": {
+      "active_zero": "WhatsApp: nessun numero attivo",
+      "active_one": "WhatsApp: {{count}} numero attivo",
+      "active_other": "WhatsApp: {{count}} numeri attivi",
+      "configure": "Configura"
     }
   },
   "bookingFlow": {
@@ -26061,7 +26074,8 @@
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente.",
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta, sia dal portale sia durante la prenotazione diretta. Le richieste scelte nella prenotazione diretta arrivano in Richieste ospiti quando la prenotazione è confermata. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi. Se la funzione non è attiva, l’ospite inserisce la carta: l’importo resta bloccato e viene addebitato quando approvi, senza altri pagamenti. Gli extra pagati compaiono subito nella pagina Soggiorno del portale, in «I tuoi servizi».",
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
-          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi."
+          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi.",
+          "Se la casella su due colonne è attiva, Messaggi mostra l'elenco a sinistra e la conversazione scelta a destra; su uno schermo largo accanto trovi la prenotazione con soggiorno, percorso, importi da incassare e Apri la prenotazione. Le viste sono pillole (Tutte, Non lette, Da rispondere, Ospiti, Recensioni, Fornitori) con il numero di conversazioni da guardare, quando è disponibile; canale, immobile e Solo una prenotazione stanno nel menu Filtri, con Azzera i filtri. In alto vedi quanti numeri WhatsApp sono attivi e, se puoi cambiarli, Configura."
         ]
       },
       "owner-settlement": {

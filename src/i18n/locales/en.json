@@ -3492,7 +3492,8 @@
           "bookingDueDates": "Booking payment due dates. For now only the closed section in the booking, with no new collection flow.",
           "plannerDragMove": "Move bookings by dragging them in the planner. Off: moving happens from the panel with a confirmation and a channel warning.",
           "guestExtrasCart": "Collects the house extras to pay in the guest portal cart and charges them together, with one payment on the host's Stripe account.",
-          "serviceRequestWithoutProperty": "Service requests without a property: the host chooses “No property” and writes the address or meeting point in “Where”; only for people with access to the whole organization."
+          "serviceRequestWithoutProperty": "Service requests without a property: the host chooses “No property” and writes the address or meeting point in “Where”; only for people with access to the whole organization.",
+          "inboxTwoColumns": "Messages on two columns: list and conversation side by side, views as pills with their counts, filters in the menu, WhatsApp numbers status with Configure and the booking beside the conversation. Off: today's Messages page."
         }
       },
       "operations": {
@@ -9825,7 +9826,7 @@
       "booking": "Bookings",
       "guest": "Guests",
       "guide": "Guide",
-      "invoice": "Fiscal documents",
+      "invoice": "Invoices",
       "lease": "Leases",
       "page": "Pages",
       "property": "Properties",
@@ -19399,7 +19400,7 @@
       "audioAlt": "Audio attached to the message"
     },
     "bookingCard": {
-      "balance": "Still to pay",
+      "balance": "To collect",
       "details": "Stay details",
       "children_one": "including {{count}} child",
       "children_other": "including {{count}} children",
@@ -19499,7 +19500,8 @@
       "property": "Property",
       "propertyAll": "All properties",
       "toRespond": "To respond",
-      "unread": "Unread"
+      "unread": "Unread",
+      "guests": "Guests"
     },
     "inbox": {
       "description": "Messages from booking channels, CasaZen and your organization’s WhatsApp numbers.",
@@ -19509,7 +19511,12 @@
         "description": "Open a conversation to reply or view its linked records.",
         "title": "Choose a conversation"
       },
-      "title": "Messages"
+      "title": "Messages",
+      "descriptionUnified": "Guests, reviews and suppliers in one inbox.",
+      "summary_one": "{{count}} conversation",
+      "summary_other": "{{count}} conversations",
+      "summaryToRespond_one": "{{count}} to answer",
+      "summaryToRespond_other": "{{count}} to answer"
     },
     "loadError": "Messages could not be loaded.",
     "problem": {
@@ -19590,6 +19597,12 @@
       "label": "Supplier: {{name}}",
       "empty": "No chats with suppliers",
       "emptyHint": "Open a WhatsApp chat and link it to a supplier from the «Linked records» panel: it will show here."
+    },
+    "whatsAppNumbers": {
+      "active_zero": "WhatsApp: no active number",
+      "active_one": "WhatsApp: {{count}} active number",
+      "active_other": "WhatsApp: {{count}} active numbers",
+      "configure": "Configure"
     }
   },
   "bookingFlow": {
@@ -26061,7 +26074,8 @@
           "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization.",
           "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card, both in the portal and while booking directly. Requests chosen while booking directly reach Guest requests once the booking is confirmed. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost. When the feature is off, the guest adds a card: the amount is held and charged when you approve, with nothing else to pay. Paid extras appear straight away on the Stay page of the portal, under “Your services”.",
           "In the guest portal, when the extras cart is enabled, the guest adds the house extras with instant confirmation without paying for them, and also finds in the cart the ones you approved, with their deadline. They pay for all of them together in one payment from “View and pay” on a phone, from the right-hand column on a computer or from “Pay for all” on the stay page. They can change the quantity of instant extras and remove an extra before paying. Suppliers’ services are booked and paid separately.",
-          "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages."
+          "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages.",
+          "With the two-column inbox on, Messages shows the list on the left and the chosen conversation on the right; on a wide screen the booking sits beside it with the stay, its path, the amounts to collect and Open booking. Views are pills (All, Unread, To respond, Guests, Reviews, Suppliers) with the number of conversations to look at, when available; channel, property and One booking only are in the Filters menu, with Clear filters. At the top you see how many WhatsApp numbers are active and, if you may change them, Configure."
         ]
       },
       "owner-settlement": {

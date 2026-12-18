@@ -10,7 +10,7 @@ import { useListReturn } from '@/hooks/use-list-return';
 import { MESSAGES_PATH } from '@/lib/message-hub-routes';
 import { useMessageHubThreads } from '@/queries/use-message-hub';
 import { useProperties } from '@/queries/use-properties';
-import { inboxFilters, parseInboxState, withInboxState, type InboxState } from '../lib/inbox-state';
+import { inboxFilters, parseInboxState, viewCountsOf, withInboxState, type InboxState } from '../lib/inbox-state';
 import { InboxFilters, type InboxPropertyOption } from './inbox-filters';
 import { ThreadList } from './thread-list';
 
@@ -36,6 +36,8 @@ export function InboxPane({ selectedKey, compact = false, noConversation, canWri
 
   const threads = useMessageHubThreads(filters);
   const { flags } = useFeatureFlags();
+  const twoColumns = flags.inboxTwoColumns;
+  const counts = twoColumns ? viewCountsOf(threads.data) : null;
   const { hasPermission } = useWorkspace();
   const localDrafts = Boolean(flags.guestPortal && flags.guestPortalAutoReplies);
   const canDecide = !compact && canWrite && hasPermission('short-rent', 'approval.decide')
@@ -62,11 +64,13 @@ export function InboxPane({ selectedKey, compact = false, noConversation, canWri
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-testid="messages-inbox">
       <div className="shrink-0 space-y-2 border-b p-2 sm:p-3">
-        <div className="flex items-baseline gap-2">
-          <h2 className="font-semibold tracking-tight">{t('messages.inbox.listLabel')}</h2>
-          {threads.data && <span className="text-sm tabular-nums text-muted-foreground">({threads.data.totalCount})</span>}
-        </div>
-        <InboxFilters compact={compact} state={state} onChange={update} properties={propertyOptions} />
+        {twoColumns ? <h2 className="sr-only">{t('messages.inbox.listLabel')}</h2> : (
+          <div className="flex items-baseline gap-2">
+            <h2 className="font-semibold tracking-tight">{t('messages.inbox.listLabel')}</h2>
+            {threads.data && <span className="text-sm tabular-nums text-muted-foreground">({threads.data.totalCount})</span>}
+          </div>
+        )}
+        <InboxFilters compact={compact} state={state} onChange={update} properties={propertyOptions} counts={counts} />
       </div>
       <div className="min-h-0 min-w-0 flex-1 p-2 lg:overflow-y-auto lg:overscroll-contain">
         <ThreadList
@@ -85,6 +89,12 @@ export function InboxPane({ selectedKey, compact = false, noConversation, canWri
           propertyPhotos={propertyPhotos}
         />
       </div>
+      {twoColumns && threads.data ? (
+        <p className="shrink-0 border-t px-3.5 py-2.5 text-xs text-muted-foreground" data-testid="messages-inbox-summary">
+          {t('messages.inbox.summary', { count: threads.data.totalCount })}
+          {counts ? ` · ${t('messages.inbox.summaryToRespond', { count: counts.toRespond })}` : null}
+        </p>
+      ) : null}
     </div>
   );
 }

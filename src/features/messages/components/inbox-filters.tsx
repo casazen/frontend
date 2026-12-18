@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Segmented, type SegmentedOption } from '@/components/ui/segmented';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { MESSAGE_HUB_CHANNELS, type MessageHubChannel } from '@/types';
-import { DEFAULT_INBOX_VIEW, INBOX_SEARCH_MAX_LENGTH, type InboxState, type InboxView } from '../lib/inbox-state';
+import { MESSAGE_HUB_CHANNELS, type MessageHubChannel, type MessageHubViewCounts } from '@/types';
+import { DEFAULT_INBOX_VIEW, INBOX_SEARCH_MAX_LENGTH, viewCount, type InboxState, type InboxView } from '../lib/inbox-state';
 import { channelLabel } from '../lib/channels';
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -72,13 +72,57 @@ interface InboxFiltersProps {
   state: InboxState;
   onChange: (changes: Partial<InboxState>) => void;
   properties: readonly InboxPropertyOption[];
+  counts?: MessageHubViewCounts | null;
 }
 
-export function InboxFilters({ state, onChange, properties, compact = false }: InboxFiltersProps) {
+interface ViewPillsProps {
+  state: InboxState;
+  onChange: (changes: Partial<InboxState>) => void;
+  counts: MessageHubViewCounts | null;
+}
+
+function ViewPills({ state, onChange, counts }: ViewPillsProps) {
+  const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const pills: { view: InboxView; label: string }[] = [
+    { view: 'all', label: t('messages.filter.all') },
+    { view: 'unread', label: t('messages.filter.unread') },
+    { view: 'toRespond', label: t('messages.filter.toRespond') },
+    { view: 'guests', label: t('messages.filter.guests') },
+    { view: 'reviews', label: t('reviews.hub.filter') },
+    ...(flags.whatsAppHub ? [{ view: 'suppliers' as const, label: t('messages.suppliers.filter') }] : []),
+  ];
+  return (
+    <div role="group" aria-label={t('messages.filter.label')} className="flex flex-wrap gap-2" data-testid="messages-view-pills">
+      {pills.map(({ view, label }) => {
+        const count = viewCount(counts, view);
+        return (
+          <button
+            key={view}
+            type="button"
+            aria-pressed={state.view === view}
+            onClick={() => onChange({ view })}
+            className={cn(
+              'inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 pointer-coarse:min-h-11',
+              state.view === view ? 'border-[var(--ink-700)] bg-[var(--ink-700)] text-white' : 'border-border-strong bg-card text-foreground hover:bg-muted',
+            )}
+            data-testid={`messages-view-${view}`}
+          >
+            {label}
+            {count ? <span className="tabular-nums" data-testid={`messages-view-${view}-count`}>{count}</span> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function InboxFilters({ state, onChange, properties, compact = false, counts = null }: InboxFiltersProps) {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
   const filterId = useId();
-  const filterCount = Number(Boolean(state.channel)) + Number(Boolean(state.propertyId));
+  const twoColumns = flags.inboxTwoColumns;
+  const filterCount = Number(Boolean(state.channel)) + Number(Boolean(state.propertyId)) + Number(Boolean(twoColumns && state.bookingId));
   const [showFilters, setShowFilters] = useState(filterCount > 0);
   const commitSearch = useCallback((q: string) => onChange({ q }), [onChange]);
   const narrowed = state.channel !== null || state.propertyId !== null || state.q !== '';
@@ -89,6 +133,26 @@ export function InboxFilters({ state, onChange, properties, compact = false }: I
     { value: 'unread', label: t('messages.filter.unread'), testId: 'messages-view-unread' },
     { value: 'toRespond', label: t('messages.filter.toRespond'), testId: 'messages-view-toRespond' },
   ];
+
+  const bookingAndClear = (
+    <>
+      {state.bookingId ? (
+        <p className="flex flex-wrap items-center gap-2 text-sm" data-testid="messages-booking-filter">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 font-medium">{t('messages.filter.booking')}</span>
+          <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ bookingId: null })}>
+            <X className="size-4" aria-hidden="true" />
+            {t('messages.filter.bookingClear')}
+          </Button>
+        </p>
+      ) : null}
+
+      {narrowed ? (
+        <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => onChange({ channel: null, propertyId: null, q: '' })} data-testid="messages-clear-filters">
+          {t('messages.filter.clear')}
+        </Button>
+      ) : null}
+    </>
+  );
 
   return (
     <div className="space-y-3" role="search" aria-label={t('messages.search.label')} data-testid="messages-filters">
@@ -101,10 +165,10 @@ export function InboxFilters({ state, onChange, properties, compact = false }: I
             <SlidersHorizontal aria-hidden="true" className="size-4" />
           </Button>
         </div>
-        <Segmented label={t('messages.filter.label')} options={views} value={state.view} onValueChange={(view) => onChange({ view })} className="w-fit max-w-full" />
+        {twoColumns ? null : <Segmented label={t('messages.filter.label')} options={views} value={state.view} onValueChange={(view) => onChange({ view })} className="w-fit max-w-full" />}
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      {twoColumns ? <ViewPills state={state} onChange={onChange} counts={counts} /> : <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           variant={reviewsOn ? 'soft' : 'outline'}
@@ -129,7 +193,7 @@ export function InboxFilters({ state, onChange, properties, compact = false }: I
             {t('messages.suppliers.filter')}
           </Button>
         ) : null}
-      </div>
+      </div>}
 
       <div id={filterId} hidden={!showFilters}>
         <div className={cn('grid max-w-xl gap-2', properties.length >= 2 && !compact && 'sm:grid-cols-2')}>
@@ -164,23 +228,10 @@ export function InboxFilters({ state, onChange, properties, compact = false }: I
             </Select>
           ) : null}
         </div>
+        {twoColumns ? <div className="mt-3 space-y-2">{bookingAndClear}</div> : null}
       </div>
 
-      {state.bookingId ? (
-        <p className="flex flex-wrap items-center gap-2 text-sm" data-testid="messages-booking-filter">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 font-medium">{t('messages.filter.booking')}</span>
-          <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ bookingId: null })}>
-            <X className="size-4" aria-hidden="true" />
-            {t('messages.filter.bookingClear')}
-          </Button>
-        </p>
-      ) : null}
-
-      {narrowed ? (
-        <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => onChange({ channel: null, propertyId: null, q: '' })} data-testid="messages-clear-filters">
-          {t('messages.filter.clear')}
-        </Button>
-      ) : null}
+      {twoColumns ? null : bookingAndClear}
     </div>
   );
 }
