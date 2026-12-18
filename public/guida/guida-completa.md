@@ -3569,7 +3569,7 @@ Ti serve: il permesso di decidere le verifiche; il banco di verifica attivo (su 
 4. Confronta volto e documento. Spunta i tre «Controlli dell'operatore»: senza, «Approva…» resta spento.
 5. Premi «Approva…», scegli come hai verificato l'identità (foto del check-in online, di persona, chat di CasaZen, WhatsApp, email o altro), controlla o scrivi i dati del documento (nome, cognome, tipo e numero sono obbligatori) e scrivi una nota.
 6. Lascia spuntato «Invia subito il codice di accesso» e premi «Approva e registra».
-Se manca una foto puoi sempre chiedere una nuova foto con «Chiedi una nuova foto»: compare il link da mandare tu all'ospite se non ha email né chat. L'ospite può aprire la richiesta anche dal suo portale: nella pagina del soggiorno trova «Conferma la tua identità» e il check-in parte direttamente da documento e selfie, perché i dati degli ospiti sono già salvati. Per rifiutare premi «Rifiuta…» e scrivi il motivo.
+Se manca una foto puoi sempre chiedere una nuova foto con «Chiedi una nuova foto»: compare il link da mandare tu all'ospite se non ha email né chat. L'ospite può aprire la richiesta anche dal suo portale: nella pagina del soggiorno trova «Conferma la tua identità» e il check-in parte direttamente da documento e selfie, perché i dati degli ospiti sono già salvati. Finita la verifica l'ospite torna al soggiorno senza reinviare il check-in. Se nel frattempo approvi o rifiuti tu la verifica, la richiesta sparisce dal portale e l'ospite rivede il check-in completato. Per rifiutare premi «Rifiuta…» e scrivi il motivo.
 
 #### Riaprire una verifica rifiutata
 
