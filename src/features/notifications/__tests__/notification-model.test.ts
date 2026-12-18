@@ -289,4 +289,9 @@ describe('notification model', () => {
   it('badgeText_Above99_Is99Plus', () => {
     expect([1, 99, 100, 250].map(badgeText)).toEqual(['1', '99', '99+', '99+']);
   });
+
+  it('opens the identity to verify on the step Identità of the booking and the late check-in on its card in the queue', () => {
+    expect(notificationRoute({ type: 'checkin.identity_to_verify', entityId: 'b 1' }, 'short-rent')).toBe('/app/short-rent/bookings/b%201?step=identity');
+    expect(notificationRoute({ type: 'checkin.incomplete_48h', entityId: 'b1' }, 'short-rent')).toBe('/app/short-rent/check-ins?filter=awaitingGuest&task=checkin&booking=b1');
+  });
 });

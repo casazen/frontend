@@ -2335,15 +2335,19 @@ export type PermissionPredicate = (contextKey: AppContextKey, permission: string
 
 const UNIFIED_MANIFESTS = new Map<string, RouteManifestEntry[]>();
 
-/** The manifest as the menu sees it: `unifiedNavigation` regroups and renames the entries, `checkinQueue` renames the verifications. */
+/**
+ * The manifest as the menu sees it: `unifiedNavigation` regroups and renames the entries, `checkinQueue` renames the verifications,
+ * `dashboardQueues` with `stayJourney` gives the Cruscotto the counter of Da fare.
+ */
 export function navManifest(features?: Partial<FeatureFlags>): RouteManifestEntry[] {
   const unified = isFeatureEnabled(features, 'unifiedNavigation');
   const checkinQueue = isFeatureEnabled(features, 'checkinQueue');
-  if (!unified && !checkinQueue) return ROUTE_MANIFEST;
-  const key = `${unified}:${checkinQueue}`;
+  const dashboardCount = isFeatureEnabled(features, 'dashboardQueues') && isFeatureEnabled(features, 'stayJourney');
+  if (!unified && !checkinQueue && !dashboardCount) return ROUTE_MANIFEST;
+  const key = `${unified}:${checkinQueue}:${dashboardCount}`;
   let manifest = UNIFIED_MANIFESTS.get(key);
   if (!manifest) {
-    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, unified, checkinQueue));
+    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, unified, checkinQueue, dashboardCount));
     UNIFIED_MANIFESTS.set(key, manifest);
   }
   return manifest;

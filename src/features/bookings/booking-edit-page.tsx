@@ -11,7 +11,11 @@ import { BookingForm, type BookingFormSubmit } from './components/booking-form';
 import { BookingEditSettlement, BookingEditSettlementResult } from './components/booking-edit-settlement';
 import { BookingEditSync } from './components/booking-edit-sync';
 import { OtaChangeGuidance } from './components/ota-change-guidance';
+import { BookingAttendanceBadge } from './components/booking-attendance-badge';
+import { BOOKINGS_PATH } from './lib/booking-list-query';
+import { BookingSentence } from './workspace/booking-workspace-header';
 import { LoadingScreen } from '@/components/shared/loading-screen';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useBooking, useBookingEditQuote, useRetryOctorateSync, useUpdateBooking } from '@/queries/use-bookings';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
@@ -62,6 +66,7 @@ export function BookingEditPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
   const watch = useSyncWatch();
   const query = useBooking(id!, { fresh: true, refetchInterval: (current) => watch.interval(current?.octorateSync) });
   const { data: booking, isLoading, isError, error, refetch } = query;
@@ -199,12 +204,30 @@ export function BookingEditPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <PageHeader
-          title={t('booking.edit.title')}
-          description={t('booking.edit.description', { name: guestName })}
-        />
+        {flags.bookingWorkspace ? (
+          <div className="space-y-2">
+            <PageHeader
+              crumbs={[
+                { label: t('nav.bookings'), to: BOOKINGS_PATH },
+                { label: [guestName, booking.bookingCode].filter(Boolean).join(' · '), to: detailPath },
+                { label: t('booking.edit.title') },
+              ]}
+              title={t('booking.edit.title')}
+              description={t('booking.edit.workspaceDescription', { name: guestName })}
+            />
+            <div className="flex min-w-0 flex-wrap items-center gap-2" data-testid="booking-edit-head">
+              <BookingSentence booking={booking} />
+              <BookingAttendanceBadge booking={booking} />
+            </div>
+          </div>
+        ) : (
+          <PageHeader
+            title={t('booking.edit.title')}
+            description={t('booking.edit.description', { name: guestName })}
+          />
+        )}
 
-        {step.name !== 'saved' && (
+        {step.name !== 'saved' && !flags.bookingWorkspace && (
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border bg-muted/40 px-4 py-3 text-sm">
             {booking.propertyName && <span className="flex items-center gap-2 font-medium"><House aria-hidden className="size-4 text-primary-text" />{booking.propertyName}</span>}
             <span className="flex items-center gap-2"><CalendarDays aria-hidden className="size-4 text-primary-text" />{formatStayDate(booking.checkInDate, i18n.language)} → {formatStayDate(booking.checkOutDate, i18n.language)}</span>

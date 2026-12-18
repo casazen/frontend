@@ -9,7 +9,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { NOTIFICATION_PREFERENCES_PATH } from '@/features/profile/notification-preferences-model';
 import { useTaskPanelParams } from '@/features/stay-journey/task-panel-params';
 import { StayTaskPanel } from '@/features/stay-journey/task-panel/stay-task-panel';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { todayInRome } from '@/lib/stay-dates';
@@ -20,8 +19,6 @@ import { CHECKIN_QUEUE_FILTERS, type CheckinQueueItem } from '@/types/checkin-qu
 import { CheckinQueueCard } from './checkin-queue-card';
 import { ARRIVAL_WINDOWS, arrivalRange, arrivalWindowOf, queueFilterOf, queueTasks, taskTypeOf } from './checkin-queue-model';
 
-const SETTINGS_NOTIFICATIONS = '/app/settings/me/notifications';
-
 /**
  * Check-in e identità: the daily queue of the next arrivals, built like Richieste ospiti. The decision stays the case of the
  * verification desk, opened in the task panel above the list; the log of the decisions stays in Adempimenti › Registro verifiche.
@@ -30,7 +27,6 @@ export function CheckinQueuePage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const { hasPermission } = useWorkspace();
-  const { flags } = useFeatureFlags();
   const directBooking = useCommercialModule('direct-booking');
   const filter = queueFilterOf(params.get('filter'));
   const arrival = arrivalWindowOf(params.get('arrival'));
@@ -118,7 +114,8 @@ export function CheckinQueuePage() {
           ) : (
             items.map((item) => (
               <CheckinQueueCard key={item.bookingId} item={item} filter={filter} onOpen={open}
-                canWrite={hasPermission('short-rent', 'booking.write')} canMessage={directBooking && hasPermission('short-rent', 'booking.read')} />
+                canWrite={hasPermission('short-rent', 'booking.write')} canMessage={directBooking && hasPermission('short-rent', 'booking.read')}
+                canDecide={canDecide} />
             ))
           )}
         </section>
@@ -129,7 +126,7 @@ export function CheckinQueuePage() {
             <Channel icon={Bell} tile="bg-primary-soft text-primary-text" title={t('checkinQueue.side.app')} hint={t('checkinQueue.side.appHint')} />
             <Channel icon={Smartphone} tile="bg-[var(--salvia-100)] text-[var(--salvia-600)]" title={t('checkinQueue.side.push')} hint={t('checkinQueue.side.pushHint')} />
             <Channel icon={Mail} tile="bg-info-soft text-info-foreground" title={t('checkinQueue.side.email')} hint={t('checkinQueue.side.emailHint')} />
-            <Link to={flags.unifiedNavigation ? SETTINGS_NOTIFICATIONS : NOTIFICATION_PREFERENCES_PATH} className="min-h-11 content-center text-[13px] font-semibold text-primary-text hover:underline">
+            <Link to={NOTIFICATION_PREFERENCES_PATH} className="min-h-11 content-center text-[13px] font-semibold text-primary-text hover:underline">
               {t('checkinQueue.side.change')}
             </Link>
           </section>

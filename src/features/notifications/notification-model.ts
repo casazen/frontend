@@ -71,6 +71,10 @@ export const GUEST_EXTRA_NOTIFICATION_TYPES: readonly string[] = [
   'guest-extra-expired',
 ];
 
+export function isCheckinQueueType(type: string | null): boolean {
+  return type === 'checkin.identity_to_verify' || type === 'checkin.incomplete_48h';
+}
+
 export function isGuestExtraType(type: string | null): boolean {
   return type !== null && GUEST_EXTRA_NOTIFICATION_TYPES.includes(type);
 }
@@ -104,8 +108,8 @@ const KINDS: Record<string, NotificationKind> = {
   'guest-data-missing': { icon: ClipboardCheck, textKey: 'notifications.types.guestDataMissing', route: arrivalActionsPath },
   'checkin-link-failed': { icon: AlertTriangle, textKey: 'notifications.types.checkinLinkFailed', route: bookingTab('guest') },
   'scheduled-message-issue': { icon: AlertTriangle, textKey: 'notifications.types.scheduledMessageIssue', route: bookingRoute },
-  // The check-in queue alerts (flag CheckinQueue): the task opens in the panel above the queue, never a page of its own.
-  'checkin.identity_to_verify': { icon: ShieldCheck, textKey: 'notifications.types.checkinIdentityToVerify', route: (id) => `/app/short-rent/check-ins?task=identity&booking=${encodeURIComponent(id)}` },
+  // The check-in queue alerts (flag CheckinQueue): the identity opens the booking on its step Identità, the check-in the card in the queue.
+  'checkin.identity_to_verify': { icon: ShieldCheck, textKey: 'notifications.types.checkinIdentityToVerify', route: (id) => `/app/short-rent/bookings/${encodeURIComponent(id)}?step=identity` },
   'checkin.incomplete_48h': { icon: ClipboardCheck, textKey: 'notifications.types.checkinIncomplete48h', route: (id) => `/app/short-rent/check-ins?filter=awaitingGuest&task=checkin&booking=${encodeURIComponent(id)}` },
   'verification-required': { icon: ShieldCheck, textKey: 'notifications.types.verificationRequired', route: (id, _, can) => can && !can('short-rent', 'verification.decision') ? arrivalActionsPath(id) : verificationPath(id) },
   'assist-requested': { icon: LifeBuoy, textKey: 'notifications.types.assistRequested', route: () => ASSIST_QUEUE_ROUTE },

@@ -3491,6 +3491,7 @@
           "bookingDeposits": "Acconti della prenotazione. Per ora solo la sezione chiusa nella prenotazione, senza un nuovo flusso di incasso.",
           "bookingDueDates": "Scadenze di pagamento della prenotazione. Per ora solo la sezione chiusa nella prenotazione, senza un nuovo flusso di incasso.",
           "plannerDragMove": "Spostamento delle prenotazioni trascinandole nel planner. Spento: si sposta dal pannello con conferma e avviso sul canale.",
+          "dashboardQueues": "Cruscotto con titolo e riepilogo della giornata, avviso per l'arrivo bloccato, tessere delle code, numeri del mese sempre visibili con «Da incassare» e ricavi per valuta, e grafico dei ricavi per settimana.",
           "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host.",
           "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione.",
           "inboxTwoColumns": "Messaggi su due colonne: elenco e conversazione affiancati, viste a pillole con i conteggi, filtri nel menu, stato dei numeri WhatsApp con Configura e prenotazione accanto alla conversazione. Spento: la pagina Messaggi di oggi."
@@ -7353,7 +7354,8 @@
         "retry": "Riprova ora",
         "retryFailed": "Non siamo riusciti a rimandare la modifica. Riprova.",
         "waiting": "Il tuo channel manager non ha ancora risposto: la modifica è salvata in CasaZen, ma l'invio non risulta ancora concluso."
-      }
+      },
+      "workspaceDescription": "Aggiorna date, ospiti e note di {{name}}."
     },
     "amountSource": {
       "ChannelManager": "Channel manager",
@@ -11996,7 +11998,8 @@
         "pending": "Check-in da completare",
         "back": "Torna a Oggi",
         "openCheckIn": "Vedi check-in",
-        "registerDeparture": "Registra partenza"
+        "registerDeparture": "Registra partenza",
+        "recordPayment": "Registra incasso"
       },
       "arrivalLoadFailed": "Impossibile aprire la prenotazione. Riprova.",
       "filterLabel": "Mostra per tipo",
@@ -12028,7 +12031,8 @@
         "cleaningRoutine": "Routine pulizie attiva",
         "inProgress": "Check-in online in corso",
         "expired": "Link di check-in scaduto",
-        "unknown": "Stato del check-in non disponibile"
+        "unknown": "Stato del check-in non disponibile",
+        "balanceDue": "Saldo da incassare"
       },
       "title": "Oggi",
       "partial": "La Home mostra solo una parte delle attività di oggi.",
@@ -12045,6 +12049,47 @@
       "title": "Stato canali OTA",
       "description": "Stato sincronizzazione per piattaforma",
       "empty": "Nessuna integrazione OTA configurata."
+    },
+    "queues": {
+      "greeting": "Buongiorno {{name}}: oggi, {{date}}, {{summary}}.",
+      "greetingNoName": "Buongiorno: oggi, {{date}}, {{summary}}.",
+      "summary": {
+        "arrivals_one": "{{count}} arrivo",
+        "arrivals_other": "{{count}} arrivi",
+        "departures_one": "{{count}} partenza",
+        "departures_other": "{{count}} partenze",
+        "cleanings_one": "{{count}} pulizia",
+        "cleanings_other": "{{count}} pulizie",
+        "none": "nessun arrivo o partenza"
+      },
+      "openPlanner": "Apri il planner",
+      "createBooking": "Nuova prenotazione",
+      "blocked": {
+        "identity": "{{guest}} arriva oggi a {{property}} e l'identità non è verificata. Il codice d'accesso parte solo dopo.",
+        "checkin": "{{guest}} arriva oggi a {{property}} e il check-in online non è completo. Il codice d'accesso parte solo dopo.",
+        "other": "{{guest}} arriva oggi a {{property}}: {{text}}",
+        "openCase": "Apri la verifica"
+      },
+      "tilesHint": "Le tessere aprono la coda già filtrata.",
+      "seeAll": "Vedi tutto in Da fare · {{count}}",
+      "tile": {
+        "extraRequest_one": "{{count}} da rispondere · Richieste ospiti",
+        "extraRequest_other": "{{count}} da rispondere · Richieste ospiti",
+        "payment_one": "{{count}} da incassare · Incassi",
+        "payment_other": "{{count}} da incassare · Incassi"
+      }
+    },
+    "kpi": {
+      "occupancyIn": "Occupazione {{when}}",
+      "revenueIn": "Ricavi {{when}} · {{currency}}",
+      "revenuePeriod": "{{label}} · {{currency}}",
+      "bookings_one": "{{count}} prenotazione",
+      "bookings_other": "{{count}} prenotazioni",
+      "overdue_one": "{{count}} scaduta",
+      "overdue_other": "{{count}} scadute",
+      "ofWhichToCollect": "di cui {{amount}} da incassare",
+      "perCurrency": "Una card per valuta: le somme non mescolano euro e franchi.",
+      "openReport": "Apri Report"
     }
   },
   "dataView": {
@@ -20040,7 +20085,8 @@
       "checkinIdentityToVerify": "Identità da verificare",
       "checkinIncomplete48h": "Check-in non completato a 48 ore dall'arrivo"
     },
-    "allGuestRequests": "Vedi tutte le richieste degli ospiti"
+    "allGuestRequests": "Vedi tutte le richieste degli ospiti",
+    "allCheckIns": "Vedi check-in e identità"
   },
   "octorate": {
     "preparationFacts": {
@@ -25984,8 +26030,10 @@
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
           "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento.",
           "Dal Cruscotto apri «Richieste ospiti» per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola.",
-          "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; gli Importi del canale sono in Dettagli, e il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare.",
-          "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi giorni. Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
+          "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; gli Importi del canale sono in Dettagli, e il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare. In Altro trovi, secondo i permessi, Link di pagamento, Riepilogo PDF, Sposta e Vedi nel planner; da una prenotazione aperta Cerca (Ctrl+K) trova anche queste azioni. In Messaggi, se i messaggi programmati sono attivi, li vedi accanto alla conversazione; su schermi più piccoli si aprono da «Programmati». Se puoi configurare l’organizzazione, il nome del modello di un messaggio automatico porta alle routine in Impostazioni. Modifica prenotazione mostra la stessa riga della prenotazione e il percorso per tornare alla scheda.",
+          "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi 7 giorni (Prossimi giorni se arrivi dal Planner con un periodo). Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
+          "Nel pannello di un check-in online puoi sollecitare l'ospite, copiare un nuovo link con «Copia link» o completare a mano; sul telefono l'ultima azione è nel menu «…». Se la coda Check-in e identità è attiva, la card di un'identità da verificare offre «Chiedi nuova foto» e quella con una nuova foto chiesta offre «Invia di nuovo il link». La notifica «Identità da verificare» apre la prenotazione sulla tappa Identità e in fondo alle notifiche c'è «Vedi check-in e identità».",
+          "Se il cruscotto delle code è attivo, il Cruscotto riassume la giornata sotto il titolo e offre «Apri il planner» e «Nuova prenotazione». Un arrivo di oggi bloccato compare in un solo avviso in cima, con l'azione che apre il pannello dell'attività. Le tessere delle code aprono la coda già filtrata e «Vedi tutto in Da fare» apre l'elenco completo. I numeri del mese restano visibili in card, una per valuta, con il grafico dei ricavi per settimana e il collegamento al Report; «Da incassare» compare quando il server ne invia gli importi.",
           "Se il Planner è attivo, il Calendario mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di immobili richiudibili e il codice breve di ogni immobile. Cerca per nome o codice, usa Arrivi oggi e Partenze oggi, Avvisi per le attività del periodo visibile e Schermo intero (tasto F). Per spostare una prenotazione aprila e scegli «Sposta»: indica le nuove date (la partenza segue l'arrivo con le stesse notti) e «Continua» apre la modifica con quelle date, dove vedi cosa cambia nel prezzo prima di salvare. Il pannello della prenotazione mostra il saldo (Totale dovuto, Incassato, Da incassare dall'ospite e dal canale, con l'accredito atteso), il soggiorno (arrivo con l'orario da cui si entra e quello previsto, partenza con l'orario entro cui lasciare l'alloggio e, se il percorso del soggiorno è attivo, check-in online con «Invia promemoria», Alloggiati e pulizie), i contatti e il paese dell'ospite e, per una richiesta da approvare, «Rispondi alla richiesta»; «Messaggio» indica i messaggi non letti. La legenda spiega anche i pagamenti (Pagata, Incassata in parte, Da incassare), le pulizie e la freccia «Continua fuori dalla finestra». Sul telefono il Planner si apre sulle unità: la vista si sceglie da un elenco, «Blocca date» resta visibile, ricerca e filtri stanno in «Ricerca e filtri» e la Legenda nel menu ⋯."
         ]
       },
@@ -41588,7 +41636,8 @@
         "completed": "Il check-in è già completo.",
         "failed": "Non è stato possibile inviare il sollecito.",
         "byHand": "Completa a mano"
-      }
+      },
+      "moreActions": "Altre azioni"
     },
     "todo": {
       "title": "Da fare e avvisi",
@@ -41634,7 +41683,8 @@
       "actionFor": "{{action}}: {{guest}}",
       "loadError": "Non è stato possibile caricare le attività.",
       "emptyTitle": "Niente da fare",
-      "empty": "Nessuna attività nel periodo: le code sono in ordine."
+      "empty": "Nessuna attività nel periodo: le code sono in ordine.",
+      "nextWeek": "Prossimi 7 giorni"
     },
     "today": {
       "title": "Da fare oggi",
@@ -41664,11 +41714,11 @@
       "history": "Storico"
     },
     "menu": {
-      "paymentLink": "Invia link di pagamento",
-      "pdf": "Scarica riepilogo PDF",
+      "paymentLink": "Link di pagamento",
+      "pdf": "Riepilogo PDF",
       "editOnChannel": "Modifica su {{channel}}",
-      "move": "Sposta…",
-      "planner": "Apri nel planner",
+      "move": "Sposta",
+      "planner": "Vedi nel planner",
       "cancel": "Annulla prenotazione…"
     },
     "guests": {
@@ -41784,6 +41834,11 @@
     "split": {
       "fromGuest": "dall'ospite",
       "fromChannel": "dal canale"
+    },
+    "messages": {
+      "scheduled": "Programmati {{count}}",
+      "scheduledShort": "Programmati",
+      "scheduledHint": "I messaggi che le routine invieranno all'ospite di questa prenotazione."
     }
   },
   "checkinQueue": {
@@ -41834,7 +41889,9 @@
     "action": {
       "openCase": "Apri la verifica",
       "remind": "Sollecita check-in",
-      "message": "Scrivi all'ospite"
+      "message": "Scrivi all'ospite",
+      "newPhoto": "Chiedi nuova foto",
+      "resendLink": "Invia di nuovo il link"
     },
     "empty": {
       "toVerify": "Nessuna identità da verificare per questi arrivi.",
@@ -41851,7 +41908,7 @@
       "pushHint": "verifichi anche dal telefono",
       "email": "Email",
       "emailHint": "per ogni identità da verificare e ogni check-in incompleto",
-      "change": "Cambia in Impostazioni › Notifiche (Personali)",
+      "change": "Cambia in Profilo › Notifiche",
       "rulesTitle": "Le regole",
       "ruleCode": "Il codice d'accesso parte solo dopo che l'identità è verificata.",
       "ruleManual": "Una decisione manuale chiede sempre il metodo e una nota: restano nel registro.",

@@ -7,6 +7,7 @@ import {
   getNavMatchEntries,
   getPrimaryNavEntries,
   getVisibleNavEntries,
+  navManifest,
   type AppContextKey,
   type PermissionPredicate,
 } from '../route-manifest';
@@ -143,5 +144,16 @@ describe('unified navigation keeps who sees what', () => {
     for (const context of CONTEXTS) {
       expect(getFooterNavEntries(context, () => true, allOn).map((entry) => entry.path)).not.toContain(SETTINGS_ROOT);
     }
+  });
+});
+
+describe('the counter of the Cruscotto', () => {
+  const dashboard = (flags: Partial<FeatureFlags>) => navManifest({ ...DEFAULT_FEATURE_FLAGS, ...flags }).find((entry) => entry.path === '/app/short-rent');
+
+  it('counts Da fare only with dashboardQueues and stayJourney on', () => {
+    expect(dashboard({ unifiedNavigation: true, dashboardQueues: true, stayJourney: true })?.navCount).toBe('activities');
+    expect(dashboard({ dashboardQueues: true, stayJourney: true })?.navCount).toBe('activities');
+    expect(dashboard({ unifiedNavigation: true, dashboardQueues: true })?.navCount).toBeUndefined();
+    expect(dashboard({ unifiedNavigation: true, stayJourney: true })?.navCount).toBeUndefined();
   });
 });
