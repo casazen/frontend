@@ -96,7 +96,7 @@ describe('HostTimeline as a planner', () => {
     renderTimeline(view());
     expect(screen.getByTestId('planner-bar-lock')).toHaveAccessibleName('Arrivo bloccato');
     const bar = screen.getByRole('button', { name: /Giulia Test/ });
-    expect(bar.getAttribute('aria-label')).toMatch(/2 ospiti.*Pagata in parte.*Arrivo bloccato/);
+    expect(bar.getAttribute('aria-label')).toMatch(/2 ospiti.*Incassata in parte.*Arrivo bloccato/);
   });
 
   it('dims the stays that are not arrivals of today when that filter is on', () => {

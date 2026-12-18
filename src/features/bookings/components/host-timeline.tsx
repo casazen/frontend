@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Briefcase, CalendarX2, CheckCircle2, ChevronDown, CircleDashed, Coins, Lock, Sparkles, Undo2, Users, Wrench } from 'lucide-react';
+import { Briefcase, CalendarX2, ChevronDown, Lock, Sparkles, Users, Wrench } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyPath } from '@/features/properties/properties-paths';
@@ -35,11 +35,11 @@ import './host-calendar.css';
 import './host-timeline.css';
 import '../planner/planner.css';
 import { halfDayPlacement, matchesQuick, plannerNameOf, plannerSections, type PlannerView } from '../planner/planner-model';
+import { PAYMENT_ICONS } from '../planner/planner-legend';
 
 const percent = (days: number, total: number) => Math.round((days / total) * 100_000) / 1000;
 
 const SERVICE_ICONS = { Cleaning: Sparkles, Maintenance: Wrench, Other: Briefcase } as const;
-const PAYMENT_ICONS = { Paid: CheckCircle2, Partial: CircleDashed, None: Coins, Refunded: Undo2 } as const;
 
 type OpenItem = (item: HostCalendarItem, opener: HTMLElement) => void;
 

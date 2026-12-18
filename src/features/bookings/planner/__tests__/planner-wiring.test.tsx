@@ -72,7 +72,19 @@ afterEach(() => {
   BOOKING_OVERRIDE.value = {};
 });
 
+function wideScreen() {
+  const shared = window.matchMedia;
+  window.matchMedia = ((query: string) => ({ matches: true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+  return () => { window.matchMedia = shared; };
+}
+
 describe('TimelineSection with PlannerCompact', () => {
+  let restore: (() => void) | null = null;
+  afterEach(() => {
+    restore?.();
+    restore = null;
+  });
+
   it('keeps the calendar as today with the flag off', () => {
     wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, {});
     expect(screen.queryByTestId('planner-bar')).not.toBeInTheDocument();
@@ -80,6 +92,7 @@ describe('TimelineSection with PlannerCompact', () => {
   });
 
   it('draws the bar and the groups, and keeps the quick filter and the group in the address', () => {
+    restore = wideScreen();
     wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, { plannerCompact: true, stayJourney: true });
     expect(screen.getByTestId('host-timeline')).toHaveAttribute('data-planner');
     expect(screen.getByTestId('planner-alerts')).toHaveTextContent('Avvisi (3)');
@@ -89,6 +102,34 @@ describe('TimelineSection with PlannerCompact', () => {
     fireEvent.change(screen.getByTestId('planner-group-filter'), { target: { value: 'g1' } });
     expect(screen.getByTestId('where')).toHaveTextContent('group=g1');
     expect(screen.queryByText('Casa Centro')).not.toBeInTheDocument();
+  });
+
+  it('names payments as collections and explains them, with cleaning and the cut edge, in the legend', () => {
+    restore = wideScreen();
+    wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, { plannerCompact: true });
+    const legend = screen.getByTestId('calendar-legend-list');
+    for (const text of ['Confermata', 'Blocco manuale / Proprietario', 'Pagata', 'Incassata in parte', 'Da incassare', 'Pulizie', 'Continua fuori dalla finestra']) {
+      expect(legend).toHaveTextContent(text);
+    }
+  });
+
+  it('keeps the old legend with the flag off', () => {
+    wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, {});
+    expect(screen.getByTestId('calendar-legend-list')).toHaveTextContent('Prenotazione confermata');
+    expect(screen.getByTestId('calendar-legend-list')).not.toHaveTextContent('Incassata in parte');
+  });
+
+  it('puts search and filters in a sheet from the bottom on a phone', async () => {
+    wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, { plannerCompact: true, stayJourney: true });
+    expect(screen.getByTestId('planner-bar')).toHaveAttribute('data-phone');
+    expect(screen.getByTestId('planner-alerts')).toBeInTheDocument();
+    expect(screen.queryByTestId('planner-quick-arrivals')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('planner-fullscreen')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('planner-filters-open'));
+    fireEvent.click(await screen.findByTestId('planner-quick-arrivals'));
+    expect(screen.getByTestId('where')).toHaveTextContent('quick=arrivals');
+    fireEvent.click(screen.getByTestId('planner-filters-reset'));
+    expect(screen.getByTestId('where')).not.toHaveTextContent('quick=');
   });
 
   it('hides the alerts without the stay journey', () => {

@@ -8,9 +8,11 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { BlockDetails } from './components/block-details';
 import { BookingCalendar } from './components/booking-calendar';
 import { CalendarChangeStatus } from './components/calendar-change-status';
+import { CalendarLegendList } from './components/calendar-legend';
 import { CalendarActivityLayer } from './components/calendar-activities';
 import { CalendarToolbar } from './components/calendar-toolbar';
 import { DayLayerNotice } from './components/day-layer-notice';
@@ -20,7 +22,7 @@ import { useBookingCalendar } from '@/queries/use-bookings';
 import { useUnreadMessagesByBooking } from '@/queries/use-booking-messages';
 import { UnreadMessagesContext } from './lib/unread-messages-context';
 import { useProperties } from '@/queries/use-properties';
-import { CalendarDays, CalendarOff, CalendarRange, List, Loader2, Plus } from 'lucide-react';
+import { CalendarDays, CalendarOff, CalendarRange, Info, List, Loader2, Plus } from 'lucide-react';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -44,6 +46,7 @@ import {
   type TimelineZoom,
 } from './lib/host-timeline';
 import { useDayLayer } from './lib/use-day-layer';
+import { PLANNER_KINDS, PLANNER_MARKS } from './planner/planner-legend';
 
 const BOOKINGS_PATH = '/app/short-rent/bookings';
 const BULK_PATH = '/app/short-rent/bookings/calendar/bulk';
@@ -54,7 +57,7 @@ const NO_UNREAD: ReadonlyMap<string, number> = new Map();
  * in the address, so that a link (from the Home, from a property) lands on the right place and Back goes where it should:
  * `?view=timeline|month|week|day`, `?zoom=7|14|30` (Timeline), `?from=` (first day of the Timeline, or the day the month, week or
  * day is around), `?propertyId=` and `?focus=` (an item to bring into view). Without a view a screen with room opens the Timeline
- * and a phone the month.
+ * and a phone the month; with the planner a phone opens the Timeline too.
  */
 export function CalendarPage() {
   const { t } = useTranslation();
@@ -82,7 +85,9 @@ export function CalendarPage() {
   );
   const [focusPanel, setFocusPanel] = useState(false);
 
-  const view = parseCalendarView(searchParams.get('view'), wideScreen);
+  const plannerPhone = flags.plannerCompact && !wideScreen;
+  const [legendOpen, setLegendOpen] = useState(false);
+  const view = parseCalendarView(searchParams.get('view'), wideScreen || flags.plannerCompact);
   const zoom = parseTimelineZoom(searchParams.get('zoom'));
   const anchor = resolveCalendarAnchor(searchParams.get('from'), view, todayInRome());
   const focusId = searchParams.get('focus') ?? '';
@@ -194,16 +199,15 @@ export function CalendarPage() {
     setSelection(startSelection(startPropertyId, todayInRome()));
   };
   const listView: PageHeaderMenuItem = { label: t('booking.calendar.listView'), icon: List, to: BOOKINGS_PATH };
-  // On a phone the two buttons would take a row of their own and push the calendar under the fold, so there they are in "⋯".
-  const headerMenu: PageHeaderMenuItem[] =
-    canEditDays && !wideScreen
-      ? [
-          { label: t('booking.calendar.manualBlock.action'), icon: CalendarOff, onClick: openManualBlock, testId: 'manual-block-open' },
-          { label: t('booking.calendar.bulk.open'), icon: CalendarRange, to: BULK_PATH, testId: 'calendar-bulk-open' },
-          { separator: true },
-          listView,
-        ]
-      : [listView];
+  const manualBlockItem: PageHeaderMenuItem = { label: t('booking.calendar.manualBlock.action'), icon: CalendarOff, onClick: openManualBlock, testId: 'manual-block-open' };
+  const bulkItem: PageHeaderMenuItem = { label: t('booking.calendar.bulk.open'), icon: CalendarRange, to: BULK_PATH, testId: 'calendar-bulk-open' };
+  const legendItem: PageHeaderMenuItem = { label: t('booking.calendar.legend.summary'), icon: Info, onClick: () => setLegendOpen(true), testId: 'planner-legend-open' };
+  const legendInMenu = plannerPhone && view === 'timeline';
+  // On a phone the two buttons would take a row of their own and push the calendar under the fold, so there they are in "⋯"; the planner keeps
+  // «Blocca date» in sight, as the most frequent of the two.
+  const phoneEditItems: PageHeaderMenuItem[] = !canEditDays ? [] : plannerPhone ? [bulkItem] : [manualBlockItem, bulkItem];
+  const phoneItems = [...phoneEditItems, ...(legendInMenu ? [legendItem] : [])];
+  const headerMenu: PageHeaderMenuItem[] = !wideScreen && phoneItems.length > 0 ? [...phoneItems, { separator: true }, listView] : [listView];
 
   return (
     <UnreadMessagesContext.Provider value={unreadMessages.data ?? NO_UNREAD}>
@@ -226,7 +230,12 @@ export function CalendarPage() {
           secondary={headerMenu}
           mobilePrimary="none"
           action={
-            canEditDays && wideScreen ? (
+            canEditDays && plannerPhone ? (
+              <Button variant="outline" onClick={openManualBlock} data-testid="manual-block-open">
+                <CalendarOff className="mr-2 h-4 w-4" aria-hidden="true" />
+                {t('booking.calendar.manualBlock.action')}
+              </Button>
+            ) : canEditDays && wideScreen ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant="outline" onClick={openManualBlock} data-testid="manual-block-open">
                   <CalendarOff className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -281,6 +290,7 @@ export function CalendarPage() {
               onZoomChange={(next: TimelineZoom) => setQuery({ zoom: String(next) })}
               onDateChange={handleDateChange}
               showPeriod={view === 'timeline' || !isError}
+              viewSelect={plannerPhone}
             />
 
             <CalendarActivityLayer
@@ -302,6 +312,7 @@ export function CalendarPage() {
                 selection={selection}
                 onPressDay={canWriteProperty ? handlePressDay : canReadProperty ? inspectNight : undefined}
                 onClearSelection={handleClearSelection}
+                legendInMenu={legendInMenu}
               />
             ) : isError ? (
               <ErrorState title={t('booking.calendar.loadError')} error={error} onRetry={() => void refetch()} />
@@ -357,6 +368,16 @@ export function CalendarPage() {
           onClose={handleClearSelection}
           moveFocus={focusPanel}
         />
+      ) : null}
+      {legendInMenu ? (
+        <Sheet open={legendOpen} onOpenChange={setLegendOpen}>
+          <SheetContent side="bottom" aria-describedby={undefined} data-testid="planner-legend-sheet">
+            <SheetHeader className="px-5 pb-2 pr-14 pt-0">
+              <SheetTitle>{t('booking.calendar.legend.summary')}</SheetTitle>
+            </SheetHeader>
+            <CalendarLegendList kinds={PLANNER_KINDS} marks={PLANNER_MARKS} className="flex flex-col items-start overflow-y-auto px-5 pb-5" />
+          </SheetContent>
+        </Sheet>
       ) : null}
     </AppShell>
     </UnreadMessagesContext.Provider>

@@ -27,6 +27,7 @@ interface CalendarToolbarProps {
   onZoomChange: (zoom: TimelineZoom) => void;
   onDateChange: (date: string) => void;
   showPeriod: boolean;
+  viewSelect?: boolean;
 }
 
 export function CalendarToolbar({
@@ -40,6 +41,7 @@ export function CalendarToolbar({
   onZoomChange,
   onDateChange,
   showPeriod,
+  viewSelect = false,
 }: CalendarToolbarProps) {
   const { t, i18n } = useTranslation();
   const timeline = view === 'timeline';
@@ -70,13 +72,24 @@ export function CalendarToolbar({
 
       {showPeriod && (
         <>
-          <Segmented
-            className="w-full justify-between gap-1 rounded-none border-b bg-transparent p-0 sm:w-auto sm:gap-3 *:min-h-11 *:rounded-none *:border-b-2 *:border-transparent *:px-1 *:aria-pressed:border-(--ink-700) *:aria-pressed:bg-transparent *:aria-pressed:shadow-none"
-            label={t('booking.calendar.filters.view')}
-            value={view}
-            onValueChange={onViewChange}
-            options={CALENDAR_PAGE_VIEWS.map((value) => ({ value, label: t(`booking.calendar.toolbar.${value}`) }))}
-          />
+          {viewSelect ? (
+            <label className="flex min-w-0 items-center gap-2 text-sm font-medium">
+              <span>{t('booking.calendar.filters.view')}</span>
+              <Select value={view} className="min-h-11 w-auto" onChange={(event) => onViewChange(event.target.value as CalendarPageView)} data-testid="calendar-view-select">
+                {CALENDAR_PAGE_VIEWS.map((value) => (
+                  <option key={value} value={value}>{t(`booking.calendar.toolbar.${value}`)}</option>
+                ))}
+              </Select>
+            </label>
+          ) : (
+            <Segmented
+              className="w-full justify-between gap-1 rounded-none border-b bg-transparent p-0 sm:w-auto sm:gap-3 *:min-h-11 *:rounded-none *:border-b-2 *:border-transparent *:px-1 *:aria-pressed:border-(--ink-700) *:aria-pressed:bg-transparent *:aria-pressed:shadow-none"
+              label={t('booking.calendar.filters.view')}
+              value={view}
+              onValueChange={onViewChange}
+              options={CALENDAR_PAGE_VIEWS.map((value) => ({ value, label: t(`booking.calendar.toolbar.${value}`) }))}
+            />
+          )}
           {timeline ? (
             <Segmented
               className="sm:ml-auto"
