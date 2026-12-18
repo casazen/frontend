@@ -18,6 +18,18 @@ export interface HostCalendarProperty {
   baseRateCents: number;
   weekendSurchargePercent: number;
   cleaningFeeCents: number;
+  shortCode?: string | null;
+  plannerName?: string | null;
+  groupId?: string | null;
+  currency?: string | null;
+}
+
+export interface HostCalendarGroup {
+  id: string;
+  name: string;
+  color: string;
+  sortOrder: number;
+  propertyCount: number;
 }
 
 interface HostCalendarItemBase {
@@ -43,6 +55,9 @@ interface HostCalendarBookingItem extends HostCalendarItemBase {
   icalFeedId?: string;
   channelLabel?: string;
   otaReviewReason?: OtaReviewReason;
+  bookingCode?: string;
+  externalCode?: string | null;
+  arrivalBlocked?: boolean;
 }
 
 export interface HostCalendarIcalItem extends HostCalendarItemBase {
@@ -86,6 +101,7 @@ export interface HostCalendarResponse {
   propertiesTotal: number;
   properties: HostCalendarProperty[];
   items: HostCalendarItem[];
+  groups?: HostCalendarGroup[];
 }
 
 export interface HostCalendarQuery {

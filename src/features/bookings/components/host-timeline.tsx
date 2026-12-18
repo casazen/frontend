@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Briefcase, CalendarX2, Sparkles, Wrench } from 'lucide-react';
+import { Briefcase, CalendarX2, CheckCircle2, ChevronDown, CircleDashed, Coins, Lock, Sparkles, Undo2, Users, Wrench } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyPath } from '@/features/properties/properties-paths';
@@ -33,10 +33,13 @@ import { ChannelLogo } from './channel-logo';
 import { DayCellContent } from './day-cell-content';
 import './host-calendar.css';
 import './host-timeline.css';
+import '../planner/planner.css';
+import { halfDayPlacement, matchesQuick, plannerNameOf, plannerSections, type PlannerView } from '../planner/planner-model';
 
 const percent = (days: number, total: number) => Math.round((days / total) * 100_000) / 1000;
 
 const SERVICE_ICONS = { Cleaning: Sparkles, Maintenance: Wrench, Other: Briefcase } as const;
+const PAYMENT_ICONS = { Paid: CheckCircle2, Partial: CircleDashed, None: Coins, Refunded: Undo2 } as const;
 
 type OpenItem = (item: HostCalendarItem, opener: HTMLElement) => void;
 
@@ -46,9 +49,10 @@ interface BarProps {
   days: number;
   focused: boolean;
   onOpen: OpenItem;
+  planner?: PlannerView;
 }
 
-function StayBar({ bar, propertyName, days, focused, onOpen }: BarProps) {
+function StayBar({ bar, propertyName, days, focused, onOpen, planner }: BarProps) {
   const { t, i18n } = useTranslation();
   const { item, span, lane, kind, conflict } = bar;
   const info = calendarKindInfo(kind);
@@ -62,10 +66,52 @@ function StayBar({ bar, propertyName, days, focused, onOpen }: BarProps) {
   const agencyLogo = useAgencyLogo();
   const hasLogo = brandLogoFor(portal) !== null || siteLogoOf(origin, agencyLogo) !== null;
   const titleIsPortal = item.type === 'Ical' && hasLogo && !item.feedLabel?.trim();
-  const label = [title, propertyName, itemRangeText(item, t, i18n.language), t(info.labelKey), channel, conflict ? t('booking.calendar.timeline.conflict') : '', unread > 0 ? t('booking.messages.unread', { count: unread }) : '']
+  const booking = item.type === 'Booking' ? item : null;
+  const payment = planner && booking?.paymentState ? booking.paymentState : null;
+  const PaymentIcon = payment ? PAYMENT_ICONS[payment] : null;
+  const blocked = planner !== undefined && booking?.arrivalBlocked === true;
+  const label = [
+    title, propertyName, itemRangeText(item, t, i18n.language), t(info.labelKey), channel,
+    planner && booking?.numberOfGuests ? t('planner.bar.guests', { count: booking.numberOfGuests }) : '',
+    payment ? t(`planner.payment.${payment}`) : '',
+    blocked ? t('stayJourney.strip.blocked') : '',
+    conflict ? t('booking.calendar.timeline.conflict') : '', unread > 0 ? t('booking.messages.unread', { count: unread }) : '',
+  ]
     .filter(Boolean)
     .join(', ');
-  const style = { left: `${percent(span.index, days)}%`, width: `${percent(span.length, days)}%`, '--lane': lane } as CSSProperties;
+  const place = planner ? halfDayPlacement(span, days) : { left: span.index, width: span.length };
+  const dimmed = planner ? !matchesQuick(item, planner.quick, planner.today) : false;
+  const style = { left: `${percent(place.left, days)}%`, width: `${percent(place.width, days)}%`, '--lane': lane } as CSSProperties;
+
+  if (planner) {
+    return (
+      <li style={style} data-dimmed={dimmed || undefined}>
+        <button
+          type="button"
+          className={cn('host-timeline-item planner-bar', `host-calendar-event--${kind}`)}
+          data-testid="timeline-bar"
+          data-kind={kind}
+          data-item-id={item.id}
+          data-conflict={conflict || undefined}
+          data-focus={focused || undefined}
+          data-blocked={blocked || undefined}
+          data-clipped-start={span.clippedStart || undefined}
+          data-clipped-end={span.clippedEnd || undefined}
+          aria-label={label}
+          title={label}
+          onClick={(event) => onOpen(item, event.currentTarget)}
+        >
+          <Icon className={cn('host-timeline-item__icon', conflict && 'host-timeline-item__flag')} aria-hidden="true" />
+          {ChannelIcon ? <ChannelIcon className="planner-bar__channel" aria-hidden="true" /> : null}
+          {booking?.numberOfGuests ? <span className="planner-bar__guests"><Users aria-hidden="true" />{booking.numberOfGuests}</span> : null}
+          {PaymentIcon ? <PaymentIcon className="planner-bar__payment" data-payment={payment} aria-hidden="true" /> : null}
+          <span className="host-timeline-item__title" data-portal-name={titleIsPortal || undefined}>{title}</span>
+          <UnreadMessagesBadge count={unread} />
+          {blocked ? <Lock className="planner-bar__lock" data-testid="planner-bar-lock" role="img" aria-label={t('stayJourney.strip.blocked')} /> : null}
+        </button>
+      </li>
+    );
+  }
 
   return (
     <li style={style}>
@@ -151,6 +197,7 @@ function ServiceChip({ chip, propertyName, days, focused, onOpen }: ChipProps) {
 }
 
 interface HostTimelineProps {
+  planner?: PlannerView;
   rows: readonly TimelineRow[];
   photosByProperty?: ReadonlyMap<string, readonly string[]>;
   days: readonly string[];
@@ -171,7 +218,7 @@ interface HostTimelineProps {
  * Its structure is a list of buttons per property, in the order of the days, so that Tab and a screen reader go through it
  * property by property.
  */
-export function HostTimeline({ rows, photosByProperty, days, today, focusId, busy, onOpen, dayLayer, selection = null, onPressDay, onClearSelection }: HostTimelineProps) {
+export function HostTimeline({ planner, rows, photosByProperty, days, today, focusId, busy, onOpen, dayLayer, selection = null, onPressDay, onClearSelection }: HostTimelineProps) {
   const { t, i18n } = useTranslation();
   const style = { '--n': days.length } as CSSProperties;
   const selectable = onPressDay !== undefined;
@@ -244,7 +291,7 @@ export function HostTimeline({ rows, photosByProperty, days, today, focusId, bus
   };
 
   return (
-    <div className="host-timeline" style={style} data-single={rows.length === 1 || undefined} data-zoom={days.length} data-testid="host-timeline" aria-busy={busy}>
+    <div className="host-timeline" style={style} data-single={rows.length === 1 || undefined} data-zoom={days.length} data-density={planner?.density} data-planner={planner ? '' : undefined} data-testid="host-timeline" aria-busy={busy}>
       <div className="host-timeline__scroll" role="region" aria-label={t('booking.calendar.timeline.label')}>
         <div className="host-timeline__grid">
           <div className="host-timeline__head" aria-hidden="true">
@@ -262,7 +309,29 @@ export function HostTimeline({ rows, photosByProperty, days, today, focusId, bus
             </div>
           </div>
 
-          {rows.map(({ property, bars, lanes, chips, slots }) => {
+          {(planner ? plannerSections(rows, planner.groups) : [{ group: null, rows: [...rows], currencies: [] }]).map((section) => {
+            const group = section.group;
+            const collapsed = group !== null && planner !== undefined && planner.collapsed.has(group.id);
+            return [
+              planner && group ? (
+                <div key={`group-${group.id}`} className="planner-group" data-testid="planner-group">
+                  <button
+                    type="button"
+                    className="planner-group__toggle"
+                    aria-expanded={!collapsed}
+                    onClick={() => planner.onToggleGroup(group.id)}
+                    data-testid={`planner-group-${group.id}`}
+                  >
+                    <ChevronDown aria-hidden="true" className="planner-group__chevron" />
+                    <span aria-hidden="true" className="planner-group__dot" style={{ background: group.color }} />
+                    <span className="planner-group__name">{group.name}</span>
+                    <span className="planner-group__meta">
+                      {[t('planner.group.units', { count: section.rows.length }), section.currencies.join(' · ')].filter(Boolean).join(' · ')}
+                    </span>
+                  </button>
+                </div>
+              ) : null,
+              ...(collapsed ? [] : section.rows.map(({ property, bars, lanes, chips, slots }) => {
             const paused = property.status === 'Paused';
             const rowStyle = { '--lanes': lanes, '--slots': slots } as CSSProperties;
             const rowLayer = dayLayer?.get(property.id);
@@ -282,7 +351,8 @@ export function HostTimeline({ rows, photosByProperty, days, today, focusId, bus
                   {photosByProperty ? <PropertyThumb hideFallback photoUrls={photosByProperty.get(property.id)} className="host-timeline__thumb h-8 w-10 rounded-md [&_svg]:size-4" /> : null}
                   <div className="host-timeline__label-text">
                     <Link to={propertyPath(property.id)} className="host-timeline__name" title={property.name}>
-                      {property.name}
+                      {planner && property.shortCode ? <span className="planner-code" data-testid="planner-short-code">{property.shortCode}</span> : null}
+                      {planner ? plannerNameOf(property) : property.name}
                     </Link>
                     <span className="host-timeline__city">
                       {[property.city, paused ? t('booking.calendar.timeline.paused') : ''].filter(Boolean).join(' · ')}
@@ -360,6 +430,7 @@ export function HostTimeline({ rows, photosByProperty, days, today, focusId, bus
                           days={days.length}
                           focused={bar.item.id === focusId}
                           onOpen={onOpen}
+                          planner={planner}
                         />
                       ))}
                     </ul>
@@ -381,6 +452,8 @@ export function HostTimeline({ rows, photosByProperty, days, today, focusId, bus
                 </div>
               </div>
             );
+          })),
+            ];
           })}
         </div>
       </div>

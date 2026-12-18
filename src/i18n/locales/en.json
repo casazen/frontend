@@ -41573,5 +41573,62 @@
       "ruleTicino": "In Ticino guest notification follows the Canton's rules: no Alloggiati.",
       "ruleLog": "Log and exports stay in Compliance ›"
     }
+  },
+  "planner": {
+    "pageTitle": "Planner",
+    "bar": {
+      "guests_one": "{{count}} guest",
+      "guests_other": "{{count}} guests"
+    },
+    "payment": {
+      "Paid": "Paid",
+      "Partial": "Partly paid",
+      "None": "To be paid",
+      "Refunded": "Refunded"
+    },
+    "group": {
+      "units_one": "{{count}} unit",
+      "units_other": "{{count}} units",
+      "filter": "Group of units",
+      "all_one": "All groups ({{count}})",
+      "all_other": "All groups ({{count}})",
+      "option_one": "{{name}} ({{count}})",
+      "option_other": "{{name}} ({{count}})"
+    },
+    "search": {
+      "label": "Search a booking in the planner",
+      "placeholder": "Name, code or channel code",
+      "searching": "Searching…",
+      "none": "No booking found"
+    },
+    "quick": {
+      "arrivals_one": "Arrivals today ({{count}})",
+      "arrivals_other": "Arrivals today ({{count}})",
+      "departures_one": "Departures today ({{count}})",
+      "departures_other": "Departures today ({{count}})"
+    },
+    "alerts_one": "Alerts ({{count}})",
+    "alerts_other": "Alerts ({{count}})",
+    "density": {
+      "label": "Planner density",
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "fullscreen": {
+      "enter": "Full screen",
+      "exit": "Exit full screen"
+    },
+    "drawer": {
+      "total": "Total",
+      "toCollect": "To collect",
+      "fromGuest": "from the guest {{amount}}",
+      "fromChannel": "from the channel {{amount}}",
+      "payout": "You will receive {{amount}}",
+      "nothingToCollect": "Nothing to collect",
+      "open": "Open the booking",
+      "message": "Message",
+      "record": "Record payment",
+      "move": "Move"
+    }
   }
 }

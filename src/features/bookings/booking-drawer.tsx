@@ -8,6 +8,7 @@ import { Monogram } from '@/components/shared/monogram';
 import { BookingAttendanceBadge } from './components/booking-attendance-badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { formatStayDate } from '@/lib/stay-dates';
 import { useBooking } from '@/queries/use-bookings';
@@ -19,6 +20,7 @@ import { ChannelOriginBadge } from './components/booking-origin-badge';
 import { bookingHasMessages } from './lib/booking-messages';
 import { bookingNights, stayDateOf } from './lib/booking-price';
 import { bookingSourceName, CHANNEL_ICONS, channelOf } from './lib/ota-stay';
+import { PlannerBookingDrawer } from './planner/planner-drawer';
 
 const LINK = 'inline-flex min-h-11 min-w-0 items-center gap-2 break-all text-sm hover:underline';
 
@@ -36,9 +38,11 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
   const { data: booking, isLoading, isError, error, refetch } = useBooking(id);
   const { data: properties } = useProperties({ mode: 'short' });
   const [params] = useSearchParams();
+  const plannerOn = useFeatureFlags().flags.plannerCompact;
 
   if (isLoading) return <SkeletonLine lines={5} />;
   if (isError || !booking) return <ErrorState title={t('detailDrawer.booking.loadError')} error={error} onRetry={() => void refetch()} />;
+  if (plannerOn) return <PlannerBookingDrawer booking={booking} />;
 
   const locale = i18n.language;
   const showMessages = bookingHasMessages(booking) && hasPermission('short-rent', 'booking.read');

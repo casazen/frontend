@@ -1,0 +1,114 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import i18n from '@/i18n/config';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import type { Booking } from '@/types';
+import type { HostCalendarResponse } from '@/types/host-calendar.types';
+import { TimelineSection } from '../../components/timeline-section';
+import { BookingDrawerContent } from '../../booking-drawer';
+
+const CALENDAR: HostCalendarResponse = {
+  timezone: 'Europe/Rome', utcOffsetMinutes: 120, today: '2026-09-12', from: '2026-09-10', to: '2026-09-16', propertiesTotal: 2,
+  properties: [
+    { id: 'p1', name: 'Casa Lago', city: 'Como', rentalMode: 'Short', status: 'Active', minNights: 1, baseRateCents: 10000, weekendSurchargePercent: 0, cleaningFeeCents: 0, groupId: 'g1', shortCode: 'LG1' },
+    { id: 'p2', name: 'Casa Centro', city: 'Como', rentalMode: 'Short', status: 'Active', minNights: 1, baseRateCents: 10000, weekendSurchargePercent: 0, cleaningFeeCents: 0 },
+  ],
+  groups: [{ id: 'g1', name: 'Lago', color: '#2f855a', sortOrder: 1, propertyCount: 1 }],
+  items: [{ type: 'Booking', id: 'b-1', propertyId: 'p1', from: '2026-09-12', to: '2026-09-14', status: 'Confirmed', guestName: 'Giulia Test', channel: 'Direct' }],
+};
+
+const BOOKING = {
+  id: 'b-1', bookingCode: 'CZ-TEST-1', propertyId: 'p1', propertyName: 'Casa Lago', propertyShortCode: 'LG1', checkInDate: '2026-09-12', checkOutDate: '2026-09-14',
+  numberOfGuests: 2, status: 'Confirmed', source: 'Airbnb', origin: 'Portal', originChannel: 'Airbnb', externalCode: 'HMTEST123', paymentState: 'Partial',
+  guest: { firstName: 'Giulia', lastName: 'Test', email: 'giulia@example.com' },
+  canEdit: { allowed: true }, changeOptions: { canChangeDates: true },
+} as unknown as Booking;
+
+vi.mock('@/queries/use-host-calendar', () => ({ useHostCalendar: () => ({ data: CALENDAR, isError: false, error: null, refetch: vi.fn(), isPlaceholderData: false }) }));
+vi.mock('@/queries/use-stay-journey', () => ({
+  useStayTasks: () => ({ data: { counts: { all: 3 } } }),
+  useStayJourney: () => ({ data: undefined }),
+}));
+vi.mock('@/components/shared/detail-drawer/use-detail-drawer', () => ({ useDetailDrawer: () => ({ open: vi.fn(() => true) }) }));
+vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
+vi.mock('@/queries/use-bookings', () => ({ useBooking: () => ({ data: BOOKING, isLoading: false, isError: false }) }));
+vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [] }) }));
+vi.mock('@/queries/use-booking-workspace', () => ({
+  useBookingMoney: () => ({
+    data: { currency: 'EUR', total: 500, collected: 200, toCollect: 300, toCollectFromGuest: 100, toCollectFromChannel: 200, collector: 'Host', channelCommission: null, expectedPayout: { amount: 450, expectedOn: null, source: 'Channel' }, lines: [] },
+  }),
+}));
+vi.mock('../../workspace/move-booking-dialog', () => ({ MoveBookingDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="move-dialog" /> : null) }));
+
+function Where() {
+  const location = useLocation();
+  return <output data-testid="where">{location.search}</output>;
+}
+
+function wrap(children: ReactNode, flags: Partial<typeof DEFAULT_FEATURE_FLAGS>, search = '') {
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false }}>
+        <MemoryRouter initialEntries={[`/app/short-rent/calendar${search}`]}>
+          {children}
+          <Where />
+        </MemoryRouter>
+      </FeatureFlagsContext.Provider>
+    </QueryClientProvider>,
+  );
+}
+
+beforeEach(async () => {
+  await i18n.changeLanguage('it');
+});
+afterEach(cleanup);
+
+describe('TimelineSection with PlannerCompact', () => {
+  it('keeps the calendar as today with the flag off', () => {
+    wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, {});
+    expect(screen.queryByTestId('planner-bar')).not.toBeInTheDocument();
+    expect(screen.getByTestId('host-timeline')).not.toHaveAttribute('data-planner');
+  });
+
+  it('draws the bar and the groups, and keeps the quick filter and the group in the address', () => {
+    wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, { plannerCompact: true, stayJourney: true });
+    expect(screen.getByTestId('host-timeline')).toHaveAttribute('data-planner');
+    expect(screen.getByTestId('planner-alerts')).toHaveTextContent('Avvisi (3)');
+    expect(screen.getByTestId('planner-quick-arrivals')).toHaveTextContent('Arrivi oggi (1)');
+    fireEvent.click(screen.getByTestId('planner-quick-arrivals'));
+    expect(screen.getByTestId('where')).toHaveTextContent('quick=arrivals');
+    fireEvent.change(screen.getByTestId('planner-group-filter'), { target: { value: 'g1' } });
+    expect(screen.getByTestId('where')).toHaveTextContent('group=g1');
+    expect(screen.queryByText('Casa Centro')).not.toBeInTheDocument();
+  });
+
+  it('hides the alerts without the stay journey', () => {
+    wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, { plannerCompact: true });
+    expect(screen.queryByTestId('planner-alerts')).not.toBeInTheDocument();
+  });
+});
+
+describe('Booking drawer with PlannerCompact', () => {
+  it('shows one amount to collect split between guest and channel, and moves only after the dialog', () => {
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    const money = screen.getByTestId('planner-drawer-money');
+    expect(money).toHaveTextContent('Da incassare');
+    expect(money).toHaveTextContent(/dall'ospite\s+100,00\s€/);
+    expect(money).toHaveTextContent(/dal canale\s+200,00\s€/);
+    expect(screen.getByTestId('booking-workspace-sentence')).toHaveTextContent('HMTEST123');
+    expect(screen.getByTestId('planner-drawer-open')).toHaveAttribute('href', '/app/short-rent/bookings/b-1');
+    expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('planner-drawer-move'));
+    expect(screen.getByTestId('move-dialog')).toBeInTheDocument();
+  });
+
+  it('keeps the old drawer with the flag off', () => {
+    wrap(<BookingDrawerContent id="b-1" />, {});
+    expect(screen.getByTestId('booking-drawer')).toBeInTheDocument();
+    expect(screen.queryByTestId('planner-booking-drawer')).not.toBeInTheDocument();
+  });
+});

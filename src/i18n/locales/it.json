@@ -41573,5 +41573,62 @@
       "ruleTicino": "In Ticino la notifica degli ospiti segue le regole del Cantone: niente Alloggiati.",
       "ruleLog": "Registro ed esportazioni restano in Adempimenti ›"
     }
+  },
+  "planner": {
+    "pageTitle": "Planner",
+    "bar": {
+      "guests_one": "{{count}} ospite",
+      "guests_other": "{{count}} ospiti"
+    },
+    "payment": {
+      "Paid": "Pagata",
+      "Partial": "Pagata in parte",
+      "None": "Da pagare",
+      "Refunded": "Rimborsata"
+    },
+    "group": {
+      "units_one": "{{count}} alloggio",
+      "units_other": "{{count}} alloggi",
+      "filter": "Gruppo di alloggi",
+      "all_one": "Tutti i gruppi ({{count}})",
+      "all_other": "Tutti i gruppi ({{count}})",
+      "option_one": "{{name}} ({{count}})",
+      "option_other": "{{name}} ({{count}})"
+    },
+    "search": {
+      "label": "Cerca una prenotazione nel planner",
+      "placeholder": "Nome, codice o codice del canale",
+      "searching": "Ricerca in corso…",
+      "none": "Nessuna prenotazione trovata"
+    },
+    "quick": {
+      "arrivals_one": "Arrivi oggi ({{count}})",
+      "arrivals_other": "Arrivi oggi ({{count}})",
+      "departures_one": "Partenze oggi ({{count}})",
+      "departures_other": "Partenze oggi ({{count}})"
+    },
+    "alerts_one": "Avvisi ({{count}})",
+    "alerts_other": "Avvisi ({{count}})",
+    "density": {
+      "label": "Densità del planner",
+      "comfortable": "Comoda",
+      "compact": "Compatta"
+    },
+    "fullscreen": {
+      "enter": "Schermo intero",
+      "exit": "Esci dallo schermo intero"
+    },
+    "drawer": {
+      "total": "Totale",
+      "toCollect": "Da incassare",
+      "fromGuest": "dall'ospite {{amount}}",
+      "fromChannel": "dal canale {{amount}}",
+      "payout": "Ti arriveranno {{amount}}",
+      "nothingToCollect": "Niente da incassare",
+      "open": "Apri la prenotazione",
+      "message": "Messaggio",
+      "record": "Registra incasso",
+      "move": "Sposta"
+    }
   }
 }
