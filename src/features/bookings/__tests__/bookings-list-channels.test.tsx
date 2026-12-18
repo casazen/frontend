@@ -393,9 +393,11 @@ describe('booking list with the booking workspace', () => {
     return render(<MemoryRouter>{column.render(row, { open: (node: ReactNode) => node } as never)}</MemoryRouter>);
   };
 
-  it('offers check-in, check-out and guests as columns to add', () => {
+  it('shows the payment as a sixth column by default, before the total, and offers check-in, check-out and guests', () => {
     const columns = columnsOf(true);
     const ids = columns.map((column) => column.id);
+    expect(columns.filter((column) => column.default || column.always).map((column) => column.id)).toEqual(['guest', 'dates', 'channel', 'status', 'payment', 'total']);
+    expect(columns.find((column) => column.id === 'payment')?.always).toBeFalsy();
     expect(ids).toEqual(expect.arrayContaining(['checkIn', 'checkOut', 'guests']));
     expect(columns.filter((column) => ['checkIn', 'checkOut', 'guests'].includes(column.id)).every((column) => !column.default)).toBe(true);
   });
@@ -410,12 +412,31 @@ describe('booking list with the booking workspace', () => {
     cleanup();
     cell(true, 'checkIn', row);
     expect(screen.getByText('1 ott 2027')).toBeInTheDocument();
+    cleanup();
+    cell(true, 'payment', row);
+    expect(screen.getByTestId('booking-row-payment')).toHaveTextContent('Incassato in parte');
+    cleanup();
+    cell(true, 'total', row);
+    expect(screen.queryByText('Incassato in parte')).not.toBeInTheDocument();
+  });
+
+  it('keeps the phone cards as they are: they do not follow the columns', () => {
+    const definitionOf = (workspace: boolean) => renderHook(() => useBookingsList({ canWrite: true, properties: [], handlers, workspace })).result.current;
+    const row = item({ propertyShortCode: 'TST' });
+    const cardOf = (workspace: boolean) => {
+      const content = definitionOf(workspace).card?.(row, []);
+      return { title: content?.title, sub: content?.sub, meta: content?.meta?.map((entry) => entry.label) };
+    };
+    expect(cardOf(true)).toEqual(cardOf(false));
+    expect(definitionOf(true).cardsUntil).toBe('xl');
   });
 
   it('keeps the list as today without the flag', () => {
     const columns = columnsOf(false);
     const ids = columns.map((column) => column.id);
     expect(ids).not.toContain('checkIn');
+    expect(columns.filter((column) => column.default || column.always)).toHaveLength(5);
+    expect(columns.find((column) => column.id === 'payment')?.default).toBe(false);
     const row = item({ paymentState: 'Partial' });
     cell(false, 'guest', row);
     expect(screen.queryByTestId('booking-row-codes')).not.toBeInTheDocument();

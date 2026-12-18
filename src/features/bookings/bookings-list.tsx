@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { CalendarDays, Check, Clock, DoorClosed, DoorOpen, Send, Users, X, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
-import type { ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
+import type { ListColumn, ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
 import { Link } from 'react-router-dom';
 import { BookingAttendanceBadge } from './components/booking-attendance-badge';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
@@ -58,7 +58,7 @@ const PAYMENT_TEXT: Record<BookingListItem['paymentState'], string> = {
  * to answer) and the total. The e-mail, the payment and the code are there for who asks for them. The online check-in has no
  * column: the rows do not carry it, and it is not made up (the filter on it exists, the API narrows by it).
  * With the booking workspace the guest cell carries the short code and the booking code, the dates carry nights and guests, the
- * payment stays under the total (the list shows at most five columns by default), and check-in, check-out and guests can be added.
+ * payment is a sixth column shown by default before the total, and check-in, check-out and guests can be added.
  *
  * The chips are the views of the API: their ids travel in the address (`?chip=toConfirm`) and in the request (`view=toConfirm`).
  */
@@ -111,6 +111,20 @@ export function useBookingsList({ canWrite, properties, handlers, flow, workspac
       return null;
     };
 
+    // With the booking workspace the payment is a column of its own, shown by default before the total, as in the mockup.
+    const paymentColumn: ListColumn<BookingListItem> = {
+      id: 'payment',
+      label: t('booking.list.columns.payment'),
+      default: workspace,
+      render: (booking) => (
+        <div className="min-w-0" data-testid="booking-row-payment">
+          <span className={cn(workspace && 'font-medium', workspace && PAYMENT_TEXT[booking.paymentState])}>{t(`booking.list.payment.${booking.paymentState}`)}</span>
+          {booking.paidAmount ? <span className="block text-sm text-foreground/70">{formatCurrency(booking.paidAmount, booking.currency)}</span> : null}
+        </div>
+      ),
+      csv: (booking) => t(`booking.list.payment.${booking.paymentState}`),
+    };
+
     const channelCell = (booking: BookingListItem) => {
       const detail = bookingChannelText(booking, t);
       return (
@@ -147,6 +161,7 @@ export function useBookingsList({ canWrite, properties, handlers, flow, workspac
 
     return defineList<BookingListItem>({
       key: 'bookings',
+      wideDefaultColumns: workspace,
       title: t('booking.list.title'),
       rowKey: (booking) => booking.id,
       rowLabel: guestName,
@@ -219,6 +234,7 @@ export function useBookingsList({ canWrite, properties, handlers, flow, workspac
           ),
           csv: (booking) => isNoShow(booking) ? t('checkin.wizard.notExpected.NoShow.title') : getBookingStatusLabel(booking.status, t),
         },
+        ...(workspace ? [paymentColumn] : []),
         {
           id: 'total',
           label: t('booking.list.columns.total'),
@@ -228,7 +244,7 @@ export function useBookingsList({ canWrite, properties, handlers, flow, workspac
           render: (booking) => (
             <span className="flex flex-col items-end gap-0.5">
               <span className="whitespace-nowrap font-semibold tabular-nums">{formatCurrency(booking.totalPrice, booking.currency)}</span>
-              {booking.paymentState && booking.status !== 'Cancelled' ? (
+              {!workspace && booking.paymentState && booking.status !== 'Cancelled' ? (
                 <span className={cn('whitespace-nowrap text-xs font-medium', PAYMENT_TEXT[booking.paymentState])}>{t(`booking.list.payment.${booking.paymentState}`)}</span>
               ) : null}
             </span>
@@ -236,17 +252,7 @@ export function useBookingsList({ canWrite, properties, handlers, flow, workspac
           csv: (booking) => booking.totalPrice,
         },
         { id: 'email', label: t('booking.list.columns.email'), render: (booking) => booking.guest?.email || '—', csv: (booking) => booking.guest?.email },
-        {
-          id: 'payment',
-          label: t('booking.list.columns.payment'),
-          render: (booking) => (
-            <div className="min-w-0">
-              <span>{t(`booking.list.payment.${booking.paymentState}`)}</span>
-              {booking.paidAmount ? <span className="block text-sm text-foreground/70">{formatCurrency(booking.paidAmount, booking.currency)}</span> : null}
-            </div>
-          ),
-          csv: (booking) => t(`booking.list.payment.${booking.paymentState}`),
-        },
+        ...(workspace ? [] : [paymentColumn]),
         { id: 'code', label: t('booking.list.columns.code'), render: (booking) => <code className="text-sm">{booking.bookingCode}</code>, csv: (booking) => booking.bookingCode },
         ...(workspace
           ? [
