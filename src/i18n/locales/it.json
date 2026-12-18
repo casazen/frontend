@@ -25876,7 +25876,7 @@
       },
       "payments": {
         "title": "Pagamenti e comunicazioni agli ospiti",
-        "keywords": "stripe rimborsi incassi messaggi whatsapp assistente invio automatico soglia fonti discordanti",
+        "keywords": "stripe rimborsi incassi messaggi whatsapp assistente invio automatico soglia fonti discordanti carrello extra",
         "steps": [
           "In Account, apri Fatturazione e piano per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SdI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
@@ -25898,6 +25898,7 @@
           "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SdI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente.",
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi.",
+          "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
           "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi."
         ]
       },
