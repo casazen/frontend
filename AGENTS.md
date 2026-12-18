@@ -84,6 +84,8 @@ Regole editoriali: (1) descrivi azioni e risultati disponibili nell'app, con i n
 
 Branch `feature/<nome>`, `fix/<nome>` o simili **da `develop`**; commit in Conventional Commits **senza** riga `Co-Authored-By`; **mai push o merge diretto su `develop` o `main`**; PR verso `develop` con Riepilogo, come verificare e `Closes #N`; non si fa force-push su rami condivisi. Ogni funzione visibile a host, ospite, fornitore o staff aggiorna anche la demo del backend (`DemoShowcaseCatalog`, regola in `backend/.claude/rules/demo-seed.md`).
 
+**Flag in test.** Ogni rilascio sull'ambiente di test (merge in `develop`) accende sul backend di test, su Railway, i flag `Features__<Nome>` delle funzioni rilasciate, perché vanno provate. Restano spenti solo i flag dichiarati senza un flusso completo. In produzione i flag restano spenti finché l'utente non ne approva l'attivazione. La regola completa è nell'`AGENTS.md` del backend.
+
 ## Documentazione: tienila pulita e aggiornata
 
 La documentazione di progetto sta nella cartella **`docs/` del workspace CasaZen** (la cartella che contiene `backend/`, `frontend/` e `mobile/`; **non** la cartella `docs/` di questo repository, che ha solo un `README.md` di indirizzamento), **fuori dai repository** di proposito. `01-documenti-ufficiali/` è scritta o approvata dall'utente o da professionisti; `03-documenti-ai/` è scritta dall'AI (requisiti, punti aperti, decisioni, revisioni, integrazioni, ADR, consegne, guide tecniche). Regole:
