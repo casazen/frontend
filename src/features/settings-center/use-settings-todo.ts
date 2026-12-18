@@ -25,7 +25,7 @@ export function useSettingsTodo(): { items: SettingsTodoItem[] } {
   const org = useOrgSettings(admin && listed('agency'));
   const payments = useConnectPayments(admin && listed('payments.online'));
   const items: SettingsTodoItem[] = [];
-  if (org.data && isOrgProfileIncomplete(org.data)) {
+  if (org.data && isOrgProfileIncomplete({ name: org.data.name ?? '', slug: org.data.slug ?? '' })) {
     items.push({
       id: 'agency',
       title: t('settingsCenter.todo.agency.title'),
