@@ -33,6 +33,7 @@ interface BookingsListOptions {
   flow?: Pick<BookingFlowSettings, 'arrivalMode' | 'departureMode'>;
   properties: readonly { id: string; name: string; photoUrls?: readonly string[] }[];
   handlers: BookingRowHandlers;
+  workspace?: boolean;
 }
 
 const CHANNELS: readonly BookingChannel[] = ['Direct', 'Manual', 'Airbnb', 'BookingCom', 'Expedia', 'Vrbo', 'TripAdvisor', 'Agoda', 'Other'];
@@ -56,10 +57,12 @@ const PAYMENT_TEXT: Record<BookingListItem['paymentState'], string> = {
  * Five columns: the guest with the property, the dates with the nights, the channel, the state (and, for a request, until when
  * to answer) and the total. The e-mail, the payment and the code are there for who asks for them. The online check-in has no
  * column: the rows do not carry it, and it is not made up (the filter on it exists, the API narrows by it).
+ * With the booking workspace the guest cell carries the short code and the booking code, the dates carry nights and guests, the
+ * payment stays under the total (the list shows at most five columns by default), and check-in, check-out and guests can be added.
  *
  * The chips are the views of the API: their ids travel in the address (`?chip=toConfirm`) and in the request (`view=toConfirm`).
  */
-export function useBookingsList({ canWrite, properties, handlers, flow }: BookingsListOptions) {
+export function useBookingsList({ canWrite, properties, handlers, flow, workspace = false }: BookingsListOptions) {
   const { t, i18n } = useTranslation();
 
   return useMemo(() => {
@@ -160,10 +163,18 @@ export function useBookingsList({ canWrite, properties, handlers, flow }: Bookin
               {cover(booking)}
               <div className="min-w-0">
                 {cell.open(<span className="font-semibold">{guestName(booking) || t('compliance.checkout.guestFallback')}</span>)}
-                <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
-                  {propertyOf(booking)}
-                  <span className="whitespace-nowrap">{booking.propertyName ? '· ' : ''}{t('booking.list.guestCount', { count: booking.numberOfGuests })}</span>
-                </span>
+                {workspace ? (
+                  <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70" data-testid="booking-row-codes">
+                    {booking.propertyShortCode ? <span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs font-semibold text-foreground">{booking.propertyShortCode}</span> : null}
+                    {propertyOf(booking)}
+                    <code className="whitespace-nowrap text-xs">{booking.propertyName ? '· ' : ''}{booking.bookingCode}</code>
+                  </span>
+                ) : (
+                  <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
+                    {propertyOf(booking)}
+                    <span className="whitespace-nowrap">{booking.propertyName ? '· ' : ''}{t('booking.list.guestCount', { count: booking.numberOfGuests })}</span>
+                  </span>
+                )}
               </div>
             </div>
           ),
@@ -174,7 +185,14 @@ export function useBookingsList({ canWrite, properties, handlers, flow }: Bookin
           label: t('booking.list.columns.dates'),
           default: true,
           sort: (booking) => stayDateOf(booking.checkInDate),
-          render: (booking) => (
+          render: (booking) => workspace ? (
+            <div className="min-w-0">
+              {range(booking)}
+              <span className="block text-sm text-foreground/70" data-testid="booking-row-stay">
+                {nights(booking)} · {t('booking.list.guestCount', { count: booking.numberOfGuests })}
+              </span>
+            </div>
+          ) : (
             <div className="min-w-0">
               {range(booking)}
               <span className="ml-2 text-sm text-foreground/70">{nights(booking)}</span>
@@ -230,6 +248,13 @@ export function useBookingsList({ canWrite, properties, handlers, flow }: Bookin
           csv: (booking) => t(`booking.list.payment.${booking.paymentState}`),
         },
         { id: 'code', label: t('booking.list.columns.code'), render: (booking) => <code className="text-sm">{booking.bookingCode}</code>, csv: (booking) => booking.bookingCode },
+        ...(workspace
+          ? [
+            { id: 'checkIn', label: t('booking.list.columns.checkIn'), render: (booking: BookingListItem) => day(booking.checkInDate), csv: (booking: BookingListItem) => stayDateOf(booking.checkInDate) },
+            { id: 'checkOut', label: t('booking.list.columns.checkOut'), render: (booking: BookingListItem) => day(booking.checkOutDate), csv: (booking: BookingListItem) => stayDateOf(booking.checkOutDate) },
+            { id: 'guests', label: t('booking.list.columns.guests'), align: 'end' as const, render: (booking: BookingListItem) => booking.numberOfGuests, csv: (booking: BookingListItem) => booking.numberOfGuests },
+          ]
+          : []),
       ],
 
       search: { label: t('booking.list.searchLabel'), placeholder: t('booking.list.searchPlaceholder') },
@@ -329,5 +354,5 @@ export function useBookingsList({ canWrite, properties, handlers, flow }: Bookin
       noResults: { title: t('booking.list.noResultsTitle'), description: t('booking.list.noResultsDescription') },
       countLabel: (count) => t('booking.list.count', { count }),
     });
-  }, [t, i18n.language, canWrite, properties, handlers, flow]);
+  }, [t, i18n.language, canWrite, properties, handlers, flow, workspace]);
 }
