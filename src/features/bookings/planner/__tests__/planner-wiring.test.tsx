@@ -29,15 +29,19 @@ const BOOKING = {
 } as unknown as Booking;
 
 vi.mock('@/queries/use-host-calendar', () => ({ useHostCalendar: () => ({ data: CALENDAR, isError: false, error: null, refetch: vi.fn(), isPlaceholderData: false }) }));
+const JOURNEY = vi.hoisted(() => ({ value: undefined as unknown }));
 vi.mock('@/queries/use-stay-journey', () => ({
   useStayTasks: () => ({ data: { counts: { all: 3 } } }),
-  useStayJourney: () => ({ data: undefined }),
+  useStayJourney: () => ({ data: JOURNEY.value }),
 }));
 vi.mock('@/components/shared/detail-drawer/use-detail-drawer', () => ({ useDetailDrawer: () => ({ open: vi.fn(() => true) }) }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
 const BOOKING_OVERRIDE = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock('@/queries/use-bookings', () => ({ useBooking: () => ({ data: { ...BOOKING, ...BOOKING_OVERRIDE.value }, isLoading: false, isError: false }) }));
-vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [] }) }));
+vi.mock('@/queries/use-properties', () => ({
+  useProperties: () => ({ data: [] }),
+  useProperty: () => ({ data: { id: 'p1', checkInFrom: '15:00:00', checkOutBy: '10:00:00' } }),
+}));
 vi.mock('@/queries/use-booking-workspace', () => ({
   useBookingMoney: () => ({
     data: { currency: 'EUR', total: 500, collected: 200, toCollect: 300, toCollectFromGuest: 100, toCollectFromChannel: 200, collector: 'Host', channelCommission: null, expectedPayout: { amount: 450, expectedOn: null, source: 'Channel' }, lines: [] },
@@ -70,6 +74,7 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   BOOKING_OVERRIDE.value = {};
+  JOURNEY.value = undefined;
 });
 
 function wideScreen() {
@@ -162,6 +167,25 @@ describe('Booking drawer with PlannerCompact', () => {
     expect(drawer.querySelector('[data-monogram]')).toHaveTextContent('GT');
     expect(screen.getByRole('link', { name: 'giulia@example.com' })).toHaveAttribute('href', 'mailto:giulia@example.com');
     expect(screen.getByTestId('planner-drawer-unread')).toHaveTextContent('2');
+  });
+
+  it('tells the stay: times of arrival and departure and, with the stay journey, check-in, Alloggiati and cleaning', () => {
+    BOOKING_OVERRIDE.value = { expectedArrivalTime: '17:30', guest: { firstName: 'Giulia', lastName: 'Test', email: 'giulia@example.com', country: 'SE' } };
+    JOURNEY.value = {
+      bookingId: 'b-1', arrivalBlocked: false, blockedReason: null, blockedThresholdHours: 48, nextAction: null, pendingDecisions: 0,
+      steps: [
+        { key: 'checkin', label: 'Check-in online', state: 'GuestTurn', actor: 'Guest', dueAt: null, text: '1 di 2 ospiti registrati', task: 'checkin' },
+        { key: 'alloggiati', label: 'Alloggiati', state: 'YourTurn', actor: 'Host', dueAt: null, text: 'da inviare', task: 'alloggiati' },
+        { key: 'cleaning', label: 'Pulizie', state: 'NotRequired', actor: null, dueAt: null, text: '', task: null },
+      ],
+    };
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true, stayJourney: true });
+    expect(screen.getByTestId('planner-drawer-arrival')).toHaveTextContent('dalle 15:00 · previsto 17:30');
+    expect(screen.getByTestId('planner-drawer-departure')).toHaveTextContent('entro le 10:00');
+    expect(screen.getByTestId('planner-drawer-step-checkin')).toHaveTextContent("Check-in online: 1 di 2 ospiti registrati");
+    expect(screen.getByTestId('planner-drawer-step-alloggiati')).toHaveTextContent('tocca a te');
+    expect(screen.queryByTestId('planner-drawer-step-cleaning')).not.toBeInTheDocument();
+    expect(screen.getByTestId('planner-drawer-guest')).toHaveTextContent('Svezia');
   });
 
   it('keeps the request that waits for the host as the next step', () => {

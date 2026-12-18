@@ -25986,7 +25986,7 @@
           "Dal Cruscotto apri «Richieste ospiti» per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola.",
           "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; gli Importi del canale sono in Dettagli, e il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare.",
           "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi giorni. Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
-          "Se il Planner è attivo, il Calendario mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di immobili richiudibili e il codice breve di ogni immobile. Cerca per nome o codice, usa Arrivi oggi e Partenze oggi, Avvisi per le attività del periodo visibile e Schermo intero (tasto F). Per spostare una prenotazione aprila e scegli «Sposta»: chiede conferma. Il pannello della prenotazione mostra il saldo (Totale dovuto, Incassato, Da incassare dall'ospite e dal canale, con l'accredito atteso), i contatti dell'ospite e, per una richiesta da approvare, «Rispondi alla richiesta»; «Messaggio» indica i messaggi non letti. La legenda spiega anche i pagamenti (Pagata, Incassata in parte, Da incassare), le pulizie e la freccia «Continua fuori dalla finestra». Sul telefono il Planner si apre sulle unità: la vista si sceglie da un elenco, «Blocca date» resta visibile, ricerca e filtri stanno in «Ricerca e filtri» e la Legenda nel menu ⋯."
+          "Se il Planner è attivo, il Calendario mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di immobili richiudibili e il codice breve di ogni immobile. Cerca per nome o codice, usa Arrivi oggi e Partenze oggi, Avvisi per le attività del periodo visibile e Schermo intero (tasto F). Per spostare una prenotazione aprila e scegli «Sposta»: chiede conferma. Il pannello della prenotazione mostra il saldo (Totale dovuto, Incassato, Da incassare dall'ospite e dal canale, con l'accredito atteso), il soggiorno (arrivo con l'orario da cui si entra e quello previsto, partenza con l'orario entro cui lasciare l'alloggio e, se il percorso del soggiorno è attivo, check-in online con «Invia promemoria», Alloggiati e pulizie), i contatti e il paese dell'ospite e, per una richiesta da approvare, «Rispondi alla richiesta»; «Messaggio» indica i messaggi non letti. La legenda spiega anche i pagamenti (Pagata, Incassata in parte, Da incassare), le pulizie e la freccia «Continua fuori dalla finestra». Sul telefono il Planner si apre sulle unità: la vista si sceglie da un elenco, «Blocca date» resta visibile, ricerca e filtri stanno in «Ricerca e filtri» e la Legenda nel menu ⋯."
         ]
       },
       "ical": {
@@ -41922,7 +41922,11 @@
       "paymentsLink": "Addebiti e pagamenti",
       "guestTitle": "Ospite",
       "escPlanner": "Esc chiude il pannello e torna allo stesso punto del planner.",
-      "esc": "Esc chiude il pannello."
+      "esc": "Esc chiude il pannello.",
+      "stayTitle": "Soggiorno",
+      "expectedAt": "previsto {{time}}",
+      "stepLine": "{{step}}: {{text}}",
+      "checkinReminder": "Invia promemoria"
     },
     "legend": {
       "confirmed": "Confermata",

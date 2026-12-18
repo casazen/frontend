@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRightLeft, ExternalLink, HandCoins, Mail, MessageSquare, Phone } from 'lucide-react';
+import { ArrowRightLeft, ExternalLink, Flag, HandCoins, Mail, MessageSquare, Phone } from 'lucide-react';
 import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
 import { canRecordPayment } from '@/features/payments/lib/record-payment';
@@ -21,6 +21,7 @@ import { BOOKINGS_PATH } from '../lib/booking-list-query';
 import { bookingSourceName } from '../lib/ota-stay';
 import { BookingSentence } from '../workspace/booking-workspace-header';
 import { MoveBookingDialog } from '../workspace/move-booking-dialog';
+import { PlannerStayCard } from './planner-stay-card';
 
 const CONTACT_LINK = 'inline-flex min-h-11 min-w-0 items-center gap-2 break-all text-sm hover:underline';
 
@@ -100,6 +101,8 @@ export function PlannerBookingDrawer({ booking }: { booking: Booking }) {
 
       {money.data ? <BalanceCard booking={booking} money={money.data} paymentsHref={`${page}?tab=payment`} /> : null}
 
+      <PlannerStayCard booking={booking} />
+
       <GuestCard booking={booking} />
 
       <p className="hidden text-xs text-muted-foreground md:block" data-testid="planner-drawer-esc">
@@ -157,9 +160,10 @@ function BalanceCard({ booking, money, paymentsHref }: { booking: Booking; money
 }
 
 function GuestCard({ booking }: { booking: Booking }) {
-  const { t } = useTranslation();
-  const { email, phone } = booking.guest;
-  if (!email && !phone) return null;
+  const { t, i18n } = useTranslation();
+  const { email, phone, country: code } = booking.guest;
+  const country = code && /^[a-z]{2}$/i.test(code) ? new Intl.DisplayNames([i18n.language], { type: 'region' }).of(code.toUpperCase()) : code;
+  if (!email && !phone && !country) return null;
   return (
     <section className="rounded-lg border bg-card p-3" aria-labelledby="planner-drawer-guest" data-testid="planner-drawer-guest">
       <h3 id="planner-drawer-guest" className="text-sm font-semibold">{t('planner.drawer.guestTitle')}</h3>
@@ -173,6 +177,12 @@ function GuestCard({ booking }: { booking: Booking }) {
           <a href={`tel:${phone}`} className={CONTACT_LINK}>
             <Phone aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />{phone}
           </a>
+        ) : null}
+        {country ? (
+          <p className="flex min-h-11 items-center gap-2 text-sm">
+            <Flag aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <span><span className="sr-only">{t('booking.detail.guestCountry')} </span>{country}</span>
+          </p>
         ) : null}
       </div>
     </section>
