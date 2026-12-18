@@ -1,6 +1,6 @@
 import { CalendarDays, House } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
@@ -15,9 +15,9 @@ import { LoadingScreen } from '@/components/shared/loading-screen';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useBooking, useBookingEditQuote, useRetryOctorateSync, useUpdateBooking } from '@/queries/use-bookings';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
-import { formatStayDate } from '@/lib/stay-dates';
+import { formatStayDate, isStayDate } from '@/lib/stay-dates';
 import { cn, formatCurrency } from '@/lib/utils';
-import type { BookingEditQuote, BookingEditSettlement as SavedSettlement, UpdateBookingDto } from '@/types';
+import type { Booking, BookingEditQuote, BookingEditSettlement as SavedSettlement, UpdateBookingDto } from '@/types';
 import { channelGuidanceOf, channelVersionChange, settlementHasMoney, stayChanged, stayLockOf } from './lib/booking-change';
 import { useSyncWatch } from './lib/use-sync-watch';
 
@@ -37,6 +37,19 @@ function changeOf(data: BookingFormSubmit): UpdateBookingDto {
   };
 }
 
+/** The dates proposed by «Sposta»: they open the form, and the host still reads what they do to the money before saving. */
+function movedStayOf(booking: Booking, checkIn: string | null, checkOut: string | null): BookingFormSubmit | undefined {
+  if (!checkIn || !checkOut || !isStayDate(checkIn) || !isStayDate(checkOut) || checkOut <= checkIn) return undefined;
+  return {
+    propertyId: booking.propertyId,
+    checkInDate: checkIn,
+    checkOutDate: checkOut,
+    numberOfGuests: booking.numberOfGuests,
+    numberOfChildren: booking.numberOfChildren ?? 0,
+    specialRequests: booking.specialRequests ?? '',
+  };
+}
+
 /**
  * `/app/short-rent/bookings/:id/edit` (PC-07, E08/F03/US02): dates, guests and notes of a booking. Only a booking the API says may be changed shows the form; one of a
  * channel that is closed for the change shows the one sentence that says how to ask the guest or the channel, and no form. For a confirmed booking of the booking site the
@@ -46,6 +59,7 @@ function changeOf(data: BookingFormSubmit): UpdateBookingDto {
 export function BookingEditPage() {
   const { t, i18n } = useTranslation();
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { hasPermission } = useWorkspace();
   const watch = useSyncWatch();
@@ -112,6 +126,7 @@ export function BookingEditPage() {
 
   const guestName = `${booking.guest.firstName} ${booking.guest.lastName}`;
   const stayLock = stayLockOf(booking);
+  const proposed = stayLock === null ? movedStayOf(booking, searchParams.get('checkIn'), searchParams.get('checkOut')) : undefined;
   const modifyGuidance = channelGuidanceOf(booking.changeOptions, 'modify');
   // The money of an edit is the business of who may read payments: the quote is asked only for them (the API refuses it otherwise), and so is what the save did with it.
   const canReadPayments = hasPermission('short-rent', 'payment.read');
@@ -249,7 +264,7 @@ export function BookingEditPage() {
                   key={formKey}
                   booking={booking}
                   stayLock={stayLock}
-                  initialValues={formValues}
+                  initialValues={formValues ?? proposed}
                   onSubmit={handleSubmit}
                   onCancel={() => navigate(detailPath)}
                   isLoading={updateBooking.isPending || editQuote.isPending}
