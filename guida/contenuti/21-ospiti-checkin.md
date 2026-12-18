@@ -7,7 +7,7 @@ riassunto: L'anagrafica degli ospiti e il check-in online: come l'ospite compila
 chi: [gestore, amministratore, ospite]
 dove: Affitti brevi › Prenotazioni › Ospiti · scheda «Check-in online» di una prenotazione
 parole_chiave: [identificazione ospiti, NFC, ospiti, anagrafica, check-in online, check-in guidato, link, sollecito, documento, carta d'identità, passaporto, Questura, polizia, schedina, Alloggiati, no-show, tassa di soggiorno, privacy, GDPR, QR, codice serratura, verifica identità, selfie, ospite non ha fatto il check-in, consenso marketing, cancellare dati ospite]
-copre: [/app/short-rent/guests, /app/short-rent/guests/:id, /app/short-rent/bookings/:id/check-in, /checkin/:token, /checkin/porta/:doorToken]
+copre: [/app/short-rent/guests, /app/short-rent/check-ins, /app/short-rent/guests/:id, /app/short-rent/bookings/:id/check-in, /checkin/:token, /checkin/porta/:doorToken]
 stato: disponibile
 fonte_codice: [frontend/src/features/guests/guests-page.tsx, frontend/src/features/guests/guests-list.ts, frontend/src/features/guests/guest-detail-page.tsx, frontend/src/features/guests/components/gdpr-tab.tsx, frontend/src/features/bookings/components/checkin-link-panel.tsx, frontend/src/features/checkin/checkin-page.tsx, frontend/src/features/checkin/wizard/checkin-wizard.tsx, frontend/src/features/checkin/wizard/steps/send-step.tsx, frontend/src/features/checkin/wizard/steps/checkin-wizard-done.tsx, backend/Casazen.Web/Controllers/BookingCheckInLinkController.cs, backend/Casazen.Web/Controllers/PublicGuestCheckInController.cs, backend/Casazen.Web/Controllers/GdprController.cs, backend/Casazen.Web/Controllers/GuestsController.cs, backend/Casazen.Infrastructure/Services/GuestCheckInAccessRules.cs, backend/Casazen.Infrastructure/Services/CheckInWizardService.cs, backend/Casazen.Infrastructure/Services/AccessCodeService.cs, backend/Casazen.Core/Options/GuestCheckInOptions.cs, backend/Casazen.Core/Regulatory/CheckInReadinessRules.cs]
 ---
@@ -34,6 +34,7 @@ Il **check-in online** è un modulo che l'ospite compila dal telefono, con un li
 | Codice della serratura | Mostra o manda all'ospite il codice che hai scritto tu nell'immobile, solo dopo la verifica dell'identità | Portale ospite · e-mail · routine | ospite | Su attivazione | Come funziona |
 | Check-in all'ingresso con QR | L'ospite apre la pagina del QR della porta e cerca il suo soggiorno | QR dell'immobile | ospite | Su attivazione | Come funziona |
 | Esporta, anonimizza, cancella dati | Diritti dell'ospite sui suoi dati, esercitati da te per lui | Scheda ospite › «Privacy» | amministratore (o chi può gestire gli ospiti) | Disponibile | Esportare, anonimizzare o cancellare i dati di un ospite |
+| Check-in e identità | La coda di verifiche, check-in da completare e arrivi pronti, con filtri per stato, immobile e giorni d'arrivo | Soggiorni › Check-in e identità | gestore, amministratore | Su attivazione | Lavorare la coda Check-in e identità |
 
 ## Come funziona
 
@@ -197,6 +198,14 @@ Senza il modulo AI, CasaZen legge il documento con OCR. L’ospite conferma o co
 3. Controlla lo stato del segmento. **«Qualificato»** vuol dire che gli amministratori di CasaZen hanno qualificato quella combinazione. La qualificazione non si fa da questa pagina.
 4. Quando il segmento è qualificato, scegli la modalità **«Automatica»** e conferma con **«Attiva l'approvazione automatica»**. Da quel momento, se tutte le condizioni sono soddisfatte, il sistema approva da solo l'identità degli ospiti di quel segmento.
 5. Per tornare indietro scegli **«Osservazione»** (il sistema calcola la decisione, ma decide sempre una persona) oppure premi **«Sospendi il segmento»**: scrivi il motivo, al massimo 200 caratteri.
+
+### Lavorare la coda Check-in e identità
+**Ti serve:** la coda Check-in e identità attiva per la tua organizzazione.
+1. Apri **Soggiorni › Check-in e identità**. In alto scegli Da verificare, Aspettano l'ospite, Pronti o Chiusi; ogni scelta mostra quante prenotazioni contiene.
+2. Restringi per immobile e per arrivi di oggi, di domani o dei prossimi 7 giorni.
+3. Ogni scheda dice cosa manca a parole (check-in, identità, Alloggiati, codice d'accesso), quando arriva l'ospite e, se c'è, il motivo della verifica. «Arrivo bloccato» compare quando, alla soglia scelta dall'agenzia (24, 48 o 72 ore prima), check-in o identità non sono completi.
+4. «Apri la verifica» apre il pannello laterale dell'identità; per un check-in non completo puoi sollecitare l'ospite. Il codice d'accesso parte solo dopo che l'identità è approvata.
+5. Le tappe facoltative, la soglia e i solleciti si scelgono in **Impostazioni › Ospiti e soggiorno › Percorso del soggiorno**. Il registro e le esportazioni restano in **Adempimenti › Registro verifiche**.
 
 ## Flussi completi
 
