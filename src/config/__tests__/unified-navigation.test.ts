@@ -49,7 +49,7 @@ const placements = (context: AppContextKey, hasPermission: PermissionPredicate, 
 const reachable = (context: AppContextKey, hasPermission: PermissionPredicate, flags: Partial<FeatureFlags>) =>
   getNavMatchEntries(context, hasPermission, flags).map((entry) => entry.path);
 
-/** What the unified navigation may add to the menus of today: Impostazioni where the settings were, the queue of the check-ins. */
+/** What the unified navigation may add to the menus of today: Impostazioni in the administration, the queue of the check-ins. */
 function expectedWithUnified(context: AppContextKey, hasPermission: PermissionPredicate, flags: Partial<FeatureFlags>) {
   const expected = placements(context, hasPermission, flags);
   const before = reachable(context, hasPermission, flags);
@@ -57,7 +57,6 @@ function expectedWithUnified(context: AppContextKey, hasPermission: PermissionPr
     delete expected['/app/account/settings'];
     expected[SETTINGS_ROOT] = 'footer';
   }
-  if (context === 'short-rent' && before.includes('/app/short-rent/settings')) expected[SETTINGS_ROOT] = 'footer';
   if (context === 'short-rent' && before.includes(CHECK_INS)) expected[CHECK_INS] = 'primary';
   return expected;
 }
@@ -100,9 +99,9 @@ describe('unified navigation keeps who sees what', () => {
     expect(getContextNav('short-rent', () => true, { ...allOn, unifiedNavigation: true }).more).toEqual([]);
   });
 
-  it('shows Impostazioni to the agency admin only, in the short-rent sidebar and in the administration', () => {
+  it('shows Impostazioni to the agency admin only, in the administration and never in the short-rent sidebar', () => {
     const unified = { ...allOn, unifiedNavigation: true };
-    expect(getFooterNavEntries('short-rent', () => true, unified).map((entry) => entry.path)).toEqual([SETTINGS_ROOT]);
+    expect(getFooterNavEntries('short-rent', () => true, unified).map((entry) => entry.path)).not.toContain(SETTINGS_ROOT);
     expect(getFooterNavEntries('account', () => true, unified).map((entry) => entry.path)).toEqual(['/app/account/billing', SETTINGS_ROOT]);
     for (const [role, hasPermission] of ROLES.slice(1)) {
       for (const context of CONTEXTS) {
