@@ -68,7 +68,8 @@ export function isSettingsHubPath(path: string): boolean {
  */
 export type NavCountKey = 'bookingRequests' | 'supplierRequests' | 'compliance' | 'activities' | 'messages' | 'approvals' | 'verifications' | 'paymentsToCollect' | 'guestRequests';
 
-export const MAX_PRIMARY_NAV_ENTRIES = 11;
+// Twelve since the guests and the marketing are two entries (the product owner, 2026-12-18): the four groups of the sidebar hold them.
+export const MAX_PRIMARY_NAV_ENTRIES = 12;
 
 export const MAX_BOTTOM_NAV_ENTRIES = 4;
 

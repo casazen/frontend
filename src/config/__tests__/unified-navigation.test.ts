@@ -5,6 +5,7 @@ import {
   getContextNav,
   getFooterNavEntries,
   getNavMatchEntries,
+  getNavSection,
   getPrimaryNavEntries,
   getVisibleNavEntries,
   navManifest,
@@ -14,9 +15,13 @@ import {
 import { SETTINGS_ROOT } from '../unified-navigation';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '../feature-flags';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
+import { resolveActiveNavEntry } from '@/lib/nav-active';
 
 const CONTEXTS: AppContextKey[] = ['short-rent', 'long-rent', 'account', 'supplier', 'admin'];
 const CHECK_INS = '/app/short-rent/check-ins';
+const GUESTS = '/app/short-rent/guests';
+const CRM = '/app/short-rent/crm/guests';
+const MERGE = '/app/short-rent/crm/merge';
 
 const only = (...granted: string[]): PermissionPredicate => (_ctx, permission) => granted.includes(permission);
 const without = (...denied: string[]): PermissionPredicate => (_ctx, permission) => !denied.includes(permission);
@@ -50,7 +55,11 @@ const placements = (context: AppContextKey, hasPermission: PermissionPredicate, 
 const reachable = (context: AppContextKey, hasPermission: PermissionPredicate, flags: Partial<FeatureFlags>) =>
   getNavMatchEntries(context, hasPermission, flags).map((entry) => entry.path);
 
-/** What the unified navigation may add to the menus of today: Impostazioni in the administration, the queue of the check-ins. */
+/**
+ * What the unified navigation may add to the menus of today: Impostazioni in the administration, and two pages that hung from an
+ * entry and are entries of their own: the queue of the check-ins and the guests. The duplicate cards hang from the guests, so they
+ * are a tab of them; who cannot open the guests finds them in «Altro».
+ */
 function expectedWithUnified(context: AppContextKey, hasPermission: PermissionPredicate, flags: Partial<FeatureFlags>) {
   const expected = placements(context, hasPermission, flags);
   const before = reachable(context, hasPermission, flags);
@@ -59,6 +68,11 @@ function expectedWithUnified(context: AppContextKey, hasPermission: PermissionPr
     expected[SETTINGS_ROOT] = 'footer';
   }
   if (context === 'short-rent' && before.includes(CHECK_INS)) expected[CHECK_INS] = 'primary';
+  if (context === 'short-rent' && before.includes(GUESTS)) expected[GUESTS] = 'primary';
+  if (context === 'short-rent' && before.includes(MERGE)) {
+    if (before.includes(GUESTS)) delete expected[MERGE];
+    else expected[MERGE] = 'secondary';
+  }
   return expected;
 }
 
@@ -131,13 +145,49 @@ describe('unified navigation keeps who sees what', () => {
       '/app/short-rent/messages',
       CHECK_INS,
       '/app/short-rent/compliance',
-      '/app/short-rent/crm/guests',
+      GUESTS,
+      CRM,
       '/app/short-rent/properties',
       '/app/short-rent/vetrina',
       '/app/short-rent/marketplace',
       '/app/short-rent/payments',
     ]);
     expect(primary[1].navKey).toBe('nav.planner');
+  });
+
+  it('splits «Ospiti» and «CRM e marketing», with the duplicates among the guests and the reviews under Prenotazioni', () => {
+    const unified = { ...allOn, unifiedNavigation: true };
+    const primary = getPrimaryNavEntries('short-rent', () => true, unified);
+    const guests = primary.find((entry) => entry.path === GUESTS);
+    const crm = primary.find((entry) => entry.path === CRM);
+    expect([guests?.navGroup, guests?.navKey, guests?.icon]).toEqual(['stays', 'nav.guests', 'Users']);
+    expect([crm?.navGroup, crm?.navKey, crm?.navTabKey, crm?.icon]).toEqual(['stays', 'nav.crmMarketing', 'nav.crmContactsTab', 'Megaphone']);
+    const section = (path: string) => getNavSection(path, () => true, unified).map((entry) => entry.path);
+    expect(section(MERGE)).toEqual([GUESTS, MERGE]);
+    expect(section('/app/short-rent/crm/segments')).toEqual([CRM, '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/social']);
+    expect(section('/app/short-rent/reviews')).toEqual(['/app/short-rent/bookings', '/app/short-rent/reviews']);
+  });
+
+  it('lights «Ospiti» on the guest pages and «CRM e marketing» on the marketing pages', () => {
+    const unified = { ...allOn, unifiedNavigation: true };
+    const entries = getNavMatchEntries('short-rent', () => true, unified);
+    const active = (pathname: string) => resolveActiveNavEntry(pathname, entries)?.path;
+    expect(active(GUESTS)).toBe(GUESTS);
+    expect(active('/app/short-rent/guests/g1')).toBe(GUESTS);
+    expect(active(MERGE)).toBe(GUESTS);
+    expect(active(CRM)).toBe(CRM);
+    expect(active('/app/short-rent/crm/guests/g1')).toBe(CRM);
+    expect(active('/app/short-rent/crm/campaigns')).toBe(CRM);
+    expect(active('/app/short-rent/crm/social')).toBe(CRM);
+  });
+
+  it('keeps «Ospiti» without the marketing flag and «Ospiti e marketing» as one entry while the flag is off', () => {
+    const primary = (flags: Partial<FeatureFlags>) => getPrimaryNavEntries('short-rent', () => true, flags).map((entry) => entry.path);
+    expect(primary({ ...allOn, crmMarketing: false, unifiedNavigation: true })).toContain(GUESTS);
+    expect(primary({ ...allOn, crmMarketing: false, unifiedNavigation: true })).not.toContain(CRM);
+    expect(primary(allOn)).not.toContain(GUESTS);
+    expect(getPrimaryNavEntries('short-rent', () => true, allOn).find((entry) => entry.path === CRM)?.navKey).toBe('nav.crm');
+    expect(getNavSection(MERGE, () => true, allOn).map((entry) => entry.path)[0]).toBe(CRM);
   });
 
   it('leaves the menus alone while the flag is off', () => {

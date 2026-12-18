@@ -11614,6 +11614,9 @@
       "count_one": "{{count}} guest",
       "count_other": "{{count}} guests",
       "description": "Everyone who has stayed with you. From here you choose who to write to.",
+      "marketingTitle": "CRM & marketing",
+      "marketingDescription": "The same guests as in «Guests», seen for marketing: consents, groups and who you can write to.",
+      "openGuests": "Open in Guests",
       "empty": {
         "description": "Guests arrive with their bookings: as soon as someone stays with you, you will find them here. If you already have a list, you can also load it from a file.",
         "help": "How it works",
@@ -13554,6 +13557,7 @@
   },
   "guests": {
     "title": "Guests",
+    "crmLink": "Groups and campaigns in CRM & marketing",
     "search": "Search by name, email or phone",
     "empty": "No guests found",
     "anagrafica": "Personal Info",
@@ -19849,8 +19853,10 @@
     "compliance": "Compliance",
     "complianceAudit": "Compliance audit",
     "crm": "Guests & marketing",
+    "crmMarketing": "CRM & marketing",
     "crmAutomations": "Automations",
     "crmCampaigns": "Campaigns",
+    "crmContactsTab": "Contacts",
     "crmGuestsTab": "Guests",
     "crmMerge": "Duplicate cards",
     "crmSegments": "Groups",

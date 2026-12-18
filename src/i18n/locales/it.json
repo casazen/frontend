@@ -11614,6 +11614,9 @@
       "count_one": "{{count}} ospite",
       "count_other": "{{count}} ospiti",
       "description": "Tutte le persone che hanno soggiornato da te. Da qui scegli a chi scrivere.",
+      "marketingTitle": "CRM e marketing",
+      "marketingDescription": "Gli stessi ospiti di «Ospiti», visti per il marketing: consensi, gruppi e a chi puoi scrivere.",
+      "openGuests": "Apri in Ospiti",
       "empty": {
         "description": "Gli ospiti arrivano da soli con le prenotazioni: appena qualcuno soggiorna da te, lo trovi qui. Se hai già un elenco, puoi anche caricarlo da un file.",
         "help": "Come funziona",
@@ -13554,6 +13557,7 @@
   },
   "guests": {
     "title": "Ospiti",
+    "crmLink": "Gruppi e campagne in CRM e marketing",
     "search": "Cerca per nome, email o telefono",
     "empty": "Nessun ospite trovato",
     "anagrafica": "Anagrafica",
@@ -19849,8 +19853,10 @@
     "compliance": "Adempimenti",
     "complianceAudit": "Conformità",
     "crm": "Ospiti e marketing",
+    "crmMarketing": "CRM e marketing",
     "crmAutomations": "Automazioni",
     "crmCampaigns": "Campagne",
+    "crmContactsTab": "Contatti",
     "crmGuestsTab": "Ospiti",
     "crmMerge": "Schede doppie",
     "crmSegments": "Gruppi",
