@@ -782,6 +782,13 @@
       "hint": "Une seule plaque pour tout le séjour, si vous venez en voiture. Lettres, chiffres et tirets.",
       "label": "Plaque de votre voiture (facultatif)"
     },
+    "doorCode": {
+      "pending": "Le code de la porte n’est pas encore disponible. Il s’affichera ici dès que votre hôte le rendra disponible, par exemple après la vérification de votre identité ou à l’heure d’arrivée.",
+      "heldTouristTax": "Le code de la porte s’affichera ici une fois la taxe de séjour payée.",
+      "pendingLink": "Le code de la porte n’est pas encore disponible. Il s’affichera ici après la vérification de votre identité ; si votre hôte l’envoie le jour de l’arrivée, vous le recevrez par e-mail ou dans le chat.",
+      "error": "Nous n’avons pas pu charger le code de la porte.",
+      "retry": "Réessayer"
+    },
     "redesign": {
       "eyebrow": "Check-in · {{property}}",
       "back": "Retour au séjour",
