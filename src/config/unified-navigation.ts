@@ -38,9 +38,15 @@ const CHECKIN_QUEUE_PATCHES: Record<string, NavPatch> = {
   '/app/short-rent/verifications': { navKey: 'nav.verificationLog', navCount: undefined },
 };
 
-export function unifiedNavEntry(entry: RouteManifestEntry, unified: boolean, checkinQueue: boolean): RouteManifestEntry {
+// The Cruscotto counts what is up to the person in Da fare, as its tab does.
+const DASHBOARD_QUEUES_PATCHES: Record<string, NavPatch> = {
+  '/app/short-rent': { navCount: 'activities' },
+};
+
+export function unifiedNavEntry(entry: RouteManifestEntry, unified: boolean, checkinQueue: boolean, dashboardCount = false): RouteManifestEntry {
   let patched = entry;
   if (unified && PATCHES[entry.path]) patched = { ...patched, ...PATCHES[entry.path] };
   if (checkinQueue && CHECKIN_QUEUE_PATCHES[entry.path]) patched = { ...patched, ...CHECKIN_QUEUE_PATCHES[entry.path] };
+  if (dashboardCount && DASHBOARD_QUEUES_PATCHES[entry.path]) patched = { ...patched, ...DASHBOARD_QUEUES_PATCHES[entry.path] };
   return patched;
 }

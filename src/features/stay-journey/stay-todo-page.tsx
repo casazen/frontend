@@ -14,8 +14,9 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { formatRomeDateTime, formatStayDate, isStayDate, todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useStayTasks } from '@/queries/use-stay-journey';
-import { STAY_TASK_TYPES, type StayTask, type StayTaskWho } from '@/types/stay-journey.types';
-import { TASK_ICONS, actorKey, flattenTasks, groupTasksByDay, plannerPathOf, queuePathOf } from './stay-journey-model';
+import type { StayTask, StayTaskWho } from '@/types/stay-journey.types';
+import { TASK_ICONS, actorKey, flattenTasks, groupTasksByDay, plannerPathOf } from './stay-journey-model';
+import { StayQueueTiles } from './stay-queue-tiles';
 import { useTaskPanelParams } from './task-panel-params';
 import { StayTaskPanel } from './task-panel/stay-task-panel';
 
@@ -33,7 +34,6 @@ function whoOf(value: string | null): StayTaskWho {
 export function StayTodoPage() {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
-  const { flags } = useFeatureFlags();
   const who = whoOf(params.get('who'));
   const from = params.get('from');
   const to = params.get('to');
@@ -75,24 +75,7 @@ export function StayTodoPage() {
           </div>
         )}
 
-        {counts && (
-          <ul className="flex flex-wrap gap-2" aria-label={t('stayJourney.todo.queues')}>
-            {STAY_TASK_TYPES.filter((type) => (counts.byType[type] ?? 0) > 0).map((type) => {
-              const Icon = TASK_ICONS[type];
-              const path = queuePathOf(type, flags.checkinQueue);
-              const label = t(`stayJourney.todo.tile.${type}`, { count: counts.byType[type] ?? 0 });
-              return (
-                <li key={type}>
-                  {path ? (
-                    <Link to={path} className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-card px-3 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-testid={`stay-todo-tile-${type}`}>
-                      <Icon aria-hidden="true" className="size-4 shrink-0" />{label}
-                    </Link>
-                  ) : <span className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm"><Icon aria-hidden="true" className="size-4" />{label}</span>}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        {counts && <StayQueueTiles counts={counts} testIdPrefix="stay-todo-tile" />}
 
         <div role="group" aria-label={t('stayJourney.todo.whoLabel')} className="flex flex-wrap gap-2" data-testid="stay-todo-who">
           {WHO.map((value) => (

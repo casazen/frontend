@@ -3,7 +3,8 @@ import { useUiStore } from '@/store/ui-store';
 import { useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Building2, ChartNoAxesColumn, Plus, Workflow, Wrench } from 'lucide-react';
+import { Building2, CalendarRange, ChartNoAxesColumn, Plus, Workflow, Wrench } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { FocusBlock } from '@/components/shared/calm';
@@ -32,13 +33,15 @@ import { useCurrentUser } from '@/queries/use-users';
 import { planResumeHref } from '@/features/onboarding/plan-resume';
 import { usePlanResume } from '@/features/onboarding/use-plan-resume';
 import { HomeFilterBar } from './components/home-filter-bar';
+import { HomeKpis } from './components/home-kpis';
 import { HomeNumbers } from './components/home-numbers';
+import { HomeQueues } from './components/home-queues';
 import { OtaStatusCard } from './components/ota-status-card';
 import { RevenueChart } from './components/revenue-chart';
 import { TodayCard } from './components/today-card';
 import { TodoSection } from './components/todo-section';
 import { StayTodayCard } from '@/features/stay-journey/stay-today-card';
-import { buildTodayRows, buildTodoRows, organizeDay } from './lib/home-model';
+import { buildTodayRows, buildTodoRows, daySummary, organizeDay } from './lib/home-model';
 import { HOME_PERIODS, overviewQueryFor, parseHomePeriod } from './lib/home-period';
 
 function ResumeOnboardingLink({ userId, orgId }: { userId?: string; orgId?: string }) {
@@ -66,6 +69,8 @@ export function DashboardPage() {
 
   const { flags } = useFeatureFlags();
   const otaEnabled = flags.otaPartnerApi;
+  const queuesLook = flags.dashboardQueues;
+  const queueTiles = queuesLook && flags.stayJourney;
   const canWrite = hasPermission('short-rent', 'booking.write');
   const canReadBookings = hasPermission('short-rent', 'booking.read');
   const canWriteProperty = hasPermission('short-rent', 'property.write');
@@ -117,8 +122,11 @@ export function DashboardPage() {
   );
 
   const todayRows = useMemo(
-    () => (today.data ? buildTodayRows(today.data, { propertyId, canWrite, routines: showRoutineStatus && routines.isSuccess ? routines.data : undefined }, { t, locale }) : []),
-    [today.data, propertyId, canWrite, showRoutineStatus, routines.isSuccess, routines.data, t, locale],
+    () => (today.data ? buildTodayRows(today.data, {
+      propertyId, canWrite, routines: showRoutineStatus && routines.isSuccess ? routines.data : undefined,
+      recordPayment: queuesLook && hasPermission('short-rent', 'payment.write'),
+    }, { t, locale }) : []),
+    [today.data, propertyId, canWrite, showRoutineStatus, routines.isSuccess, routines.data, queuesLook, hasPermission, t, locale],
   );
   const todoRows = useMemo(
     () => (today.data ? buildTodoRows(today.data, feedList, {
@@ -133,15 +141,24 @@ export function DashboardPage() {
   const priorities = onlyCheckIn ? todoRows : day.tasks;
   const incomplete = threads.isError || (canReview && reviews.isError) || (canReadProperties && feeds.isError);
   const loading = threads.isLoading || reviews.isLoading || (canReadProperties && feeds.isLoading);
-  const sections = onlyCheckIn ? ['tasks'] : !priorities.length && !loading && !incomplete
+  // The card of the stay tasks has its own «Tutto in ordine»: with the tiles it stays, so the blocked arrival can open its panel.
+  const sections = onlyCheckIn ? ['tasks'] : !priorities.length && !loading && !incomplete && !queueTiles
     ? ['today'] : tasksFirst ? ['tasks', 'today'] : ['today', 'tasks'];
 
   const createBooking = canWrite
-    ? { label: t('dashboard.actions.createBooking'), icon: Plus, to: '/app/short-rent/bookings/create', testId: 'home-create-booking' }
+    ? { label: t(queuesLook ? 'dashboard.queues.createBooking' : 'dashboard.actions.createBooking'), icon: Plus, to: '/app/short-rent/bookings/create', testId: 'home-create-booking' }
     : undefined;
   const firstName = user?.firstName?.includes('@') ? undefined : user?.firstName?.trim();
   const noActiveProperty = canReadBookings && overview.data?.propertyCount === 0 && !propertyId && canWriteProperty;
   const pendingActivation = today.data?.todo.items.find((item) => item.action === 'ActivateProperty');
+  const dayLine = canReadBookings && today.data && !today.isError && !noActiveProperty
+    ? t(firstName ? 'dashboard.queues.greeting' : 'dashboard.queues.greetingNoName', {
+        name: firstName,
+        date: formatStayDate(today.data.today, locale, { weekday: 'long', day: 'numeric', month: 'long' }),
+        summary: daySummary(today.data, { t, locale }),
+      })
+    : undefined;
+  const dailyKpis = queuesLook && !analytics;
   const activationRoute = pendingActivation
     ? complianceActionRoute({ action: 'ActivateProperty', propertyId: pendingActivation.propertyId, bookingId: null }, hasPermission)
     : null;
@@ -151,12 +168,17 @@ export function DashboardPage() {
       <div className="space-y-3 md:space-y-6" data-testid="sr-home">
         <div className="space-y-4">
           <PageHeader
-            title={firstName ? t('dashboard.title', { name: firstName }) : t('dashboard.titleNoName')}
-            description={canReadBookings && today.data && !today.isError && !noActiveProperty && !flags.checkInFollowUp ? formatStayDate(today.data.today, locale, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined}
-            primary={phone ? undefined : createBooking}
+            title={queuesLook ? t('nav.dashboard') : firstName ? t('dashboard.title', { name: firstName }) : t('dashboard.titleNoName')}
+            description={queuesLook ? dayLine : canReadBookings && today.data && !today.isError && !noActiveProperty && !flags.checkInFollowUp ? formatStayDate(today.data.today, locale, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined}
+            action={queuesLook && canReadBookings ? (
+              <Button asChild variant="outline" className="max-md:min-h-11">
+                <Link to="/app/short-rent/bookings/calendar" data-testid="home-open-planner"><CalendarRange aria-hidden="true" />{t('dashboard.queues.openPlanner')}</Link>
+              </Button>
+            ) : undefined}
+            primary={phone && !queuesLook ? undefined : createBooking}
             secondary={[
               ...(canReadBookings ? [{ label: t(analytics ? 'nav.dashboard' : 'dashboard.numbers.label'), icon: ChartNoAxesColumn, onClick: () => setQuery({ view: analytics ? null : 'analytics', period: null }) }] : []),
-              ...(phone && createBooking ? [createBooking] : []),
+              ...(phone && createBooking && !queuesLook ? [createBooking] : []),
               ...(canWriteProperty ? [{ label: t('dashboard.actions.addProperty'), icon: Building2, to: '/app/short-rent/properties/create' }] : []),
               ...(canRequestService
                 ? [{ label: t('dashboard.actions.requestService'), icon: Wrench, to: requestInterventionPath(propertyId || undefined), testId: 'home-request-service' }]
@@ -183,6 +205,8 @@ export function DashboardPage() {
             onReset={() => setQuery({ propertyId: null, period: null, today: null, currency: null })}
           />
         ) : null}
+
+        {queueTiles && canReadBookings && !noActiveProperty && !analytics && today.data ? <HomeQueues today={today.data.today} /> : null}
 
         {noActiveProperty ? (
           <FocusBlock
@@ -243,7 +267,17 @@ export function DashboardPage() {
           </div>
         ) : null}
 
-        {canReadBookings && !noActiveProperty && (
+        {canReadBookings && !noActiveProperty && dailyKpis ? (
+          overview.data && !overview.isError && !overview.isPlaceholderData ? (
+            <HomeKpis overview={overview.data} period={period} canOpenReports={hasPermission('short-rent', 'payment.read') && canOpenPath('/app/short-rent/reports')} />
+          ) : overview.isError ? (
+            today.isError ? null : <ErrorState title={t('dashboard.error.overview')} error={overview.error} onRetry={() => void overview.refetch()} />
+          ) : (
+            <SkeletonLine lines={3} />
+          )
+        ) : null}
+
+        {canReadBookings && !noActiveProperty && !dailyKpis && (
           <Accordion type="single" collapsible key={analytics || flags.checkInFollowUp ? 'expanded' : 'daily'} defaultValue={analytics || flags.checkInFollowUp ? 'performance' : undefined}
             className="border-y" data-testid="home-performance">
             <AccordionItem value="performance">
