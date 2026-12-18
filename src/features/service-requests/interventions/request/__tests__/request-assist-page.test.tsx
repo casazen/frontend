@@ -222,8 +222,8 @@ describe('RequestInterventionPage, «Descrivi di cosa hai bisogno» (WIZ-AI-REQU
 
     await describeTheJob('Serve una pulizia di fine soggiorno per sabato');
     const result = await screen.findByTestId('request-assist-result', undefined, WAIT);
-    expect(within(result).getByTestId('request-assist-who')).toHaveTextContent('Un partner esterno');
-    expect(screen.getByTestId('request-assist-use')).toHaveTextContent('Vedi i partner');
+    expect(within(result).getByTestId('request-assist-who')).toHaveTextContent('Un servizio esterno');
+    expect(screen.getByTestId('request-assist-use')).toHaveTextContent('Vedi i servizi esterni');
 
     fireEvent.click(screen.getByTestId('request-assist-use'));
 
@@ -240,7 +240,7 @@ describe('RequestInterventionPage, «Descrivi di cosa hai bisogno» (WIZ-AI-REQU
     await describeTheJob();
 
     const result = await screen.findByTestId('request-assist-result', undefined, WAIT);
-    expect(within(result).getByTestId('request-assist-who')).toHaveTextContent('Un partner esterno');
+    expect(within(result).getByTestId('request-assist-who')).toHaveTextContent('Un servizio esterno');
     expect(screen.queryByTestId('request-assist-use')).not.toBeInTheDocument();
     expect(within(result).getByTestId('request-assist-no-partners')).toHaveTextContent("non c'è ancora nessun servizio esterno");
     expect(screen.getByTestId('request-assist-edit')).toBeInTheDocument();
