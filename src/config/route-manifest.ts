@@ -488,12 +488,11 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     icon: 'Gift',
     component: async () => ({ default: (await import('@/features/guest-requests/guest-requests-page')).GuestRequestsPage }),
   },
-  ...([
-    { context: 'short-rent', requiredPermissions: [], orgBillingAdmin: true, adminOnly: true },
-    { context: 'account', requiredPermissions: ['org.settings.manage'] },
-  ] as const).map((access): RouteManifestEntry => ({
-    ...access,
-    requiredPermissions: [...access.requiredPermissions],
+  {
+    // Only in the administration: the short-rent sidebar has no Impostazioni (the product owner, 2026-12-18); the agency admin
+    // still reaches the settings from the profile menu (Organizzazione), as before.
+    context: 'account',
+    requiredPermissions: ['org.settings.manage'],
     path: SETTINGS_ROOT,
     featureFlag: 'unifiedNavigation',
     navOnly: true,
@@ -502,7 +501,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navOrder: 50,
     icon: 'Settings',
     component: async () => ({ default: (await import('@/features/settings-center/settings-hub-page')).SettingsHubPage }),
-  })),
+  },
   {
     path: '/app/short-rent/activities',
     context: 'short-rent',

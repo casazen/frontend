@@ -13,7 +13,7 @@ const primary = (navGroup: NavGroup, navOrder: number, extra: NavPatch = {}): Na
  * The unified navigation changes how the menus look, never who sees what: every entry keeps its area, its placement and its
  * permissions, so the sidebar groups and names the same pages the user had. The one new entry is «Check-in e identità», which
  * already hangs from the Cruscotto. Impostazioni (`/app/settings`) takes the place of the agency settings at the foot of the
- * administration and is the admin's way in from the short-rent sidebar, with the permissions of the settings it opens.
+ * administration, the only sidebar that shows it.
  */
 const PATCHES: Record<string, NavPatch> = {
   '/app/short-rent': primary('everyday', 1, { navBottom: 1 }),
