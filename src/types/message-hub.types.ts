@@ -94,6 +94,9 @@ export interface MessageHubMessage {
   origin: MessageHubOrigin;
   ruleCode?: string | null;
   senderName?: string | null;
+  authorKind?: 'Guest' | 'Person' | 'Automatic' | 'Assistant';
+  authorName?: string | null;
+  template?: { id: string; name: string } | null;
   text: string;
   sentAt: string;
   readAt?: string | null;

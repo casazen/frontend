@@ -3,7 +3,7 @@ import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useRef, useState } from 'react';
 import { verificationPath } from '@/lib/arrival-routes';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, Phone, MessageSquare, Pencil, Settings2, Smartphone, Wallet, XCircle } from 'lucide-react';
+import { ArrowRightLeft, BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, FileDown, History, Link2, NotebookPen, Phone, MessageSquare, Pencil, Settings2, Smartphone, Users, Wallet, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
@@ -48,9 +48,23 @@ import { OtaReviewNotice } from './components/ota-review-notice';
 import { bookingNights, stayDateOf } from './lib/booking-price';
 import { BOOKINGS_PATH } from './lib/booking-list-query';
 import { bookingHasMessages } from './lib/booking-messages';
+import { bookingOriginName } from './lib/ota-stay';
 import { bookingCanCancel, bookingCanEdit } from './lib/booking-change';
 import { bookingPanelOf, type BookingPanel } from './lib/booking-tabs';
 import { canOpenCheckOut, canRegisterArrival, checkInWizardPath, isNoShow } from './lib/stay-actions';
+import { workspaceTabOf, type WorkspaceTab } from './lib/booking-workspace-tabs';
+import { RecordPaymentDialog } from '@/features/payments/components/record-payment-dialog';
+import { balanceOf, canRecordPayment } from '@/features/payments/lib/record-payment';
+import { useBookingMoney } from '@/queries/use-booking-workspace';
+import { channelGuidanceOf } from './lib/booking-change';
+import { BookingWorkspaceHeader } from './workspace/booking-workspace-header';
+import { BookingPaymentsWorkspace } from './workspace/booking-payments-workspace';
+import { BookingNotesTab } from './workspace/booking-notes-tab';
+import { BookingHistoryTab } from './workspace/booking-history-tab';
+import { BookingChannelNotes } from './workspace/booking-channel-notes';
+import { MoveBookingDialog } from './workspace/move-booking-dialog';
+import { BookingGuestsSummary } from './workspace/booking-guests-summary';
+import { useBookingSummaryPdf } from './workspace/use-booking-summary-pdf';
 
 function BookingDetailSkeleton({ label }: { label: string }) {
   return (
@@ -83,8 +97,14 @@ export function BookingDetailPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [declineOpen, setDeclineOpen] = useState(false);
   const [arrivalOpen, setArrivalOpen] = useState(false);
+  const [recordOpen, setRecordOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
+  const workspace = flags.bookingWorkspace;
+  const workspaceTab = workspaceTabOf(tabParam);
+  const panelAsked: BookingPanel = !workspace ? requestedTab
+    : workspaceTab === 'guests' ? 'guest' : workspaceTab === 'notes' || workspaceTab === 'history' ? 'details' : workspaceTab;
   const { data: booking, isLoading, isError, error, refetch } = useBooking(id!, { fresh: true });
   const noShow = !!booking && isNoShow(booking);
   const canReadFlow = !noShow && hasPermission('short-rent', 'booking.read') && (booking?.status === 'Confirmed' || booking?.status === 'CheckedIn');
@@ -100,8 +120,13 @@ export function BookingDetailPage() {
   const canDecideExtras = flags.guestExtraRequestInbox && hasPermission('short-rent', 'booking.write');
   const extraRequests = useGuestExtraRequests('todo', { bookingId: id, enabled: canDecideExtras && !noShow });
   const pendingExtras = canDecideExtras ? (extraRequests.data?.items ?? []).filter((request) => request.bookingId === id) : [];
-  const hiddenTab = (requestedTab === 'guest' && !identification && !compliance) || (requestedTab === 'messages' && !hasMessages) || (requestedTab === 'portal' && !hasPortal);
-  const activeTab: BookingPanel = hiddenTab ? 'details' : requestedTab;
+  const hiddenTab = (panelAsked === 'guest' && !identification && !compliance && !workspace) || (panelAsked === 'messages' && !hasMessages) || (panelAsked === 'portal' && !hasPortal);
+  const activeTab: BookingPanel = hiddenTab ? 'details' : panelAsked;
+  const activeWorkspaceTab: WorkspaceTab = hiddenTab ? 'details' : workspaceTab;
+  const showDetails = activeTab === 'details' && (!workspace || activeWorkspaceTab === 'details');
+  const canReadPayments = hasPermission('short-rent', 'payment.read');
+  const money = useBookingMoney(id!, workspace && canReadPayments && booking !== undefined);
+  const summaryPdf = useBookingSummaryPdf(id!, booking?.bookingCode);
   const session = useBookingCheckInSession(!noShow && identification && flags.checkInFollowUp && activeTab === 'guest' ? id ?? '' : '');
   const showMessages = activeTab === 'messages';
 
@@ -203,6 +228,42 @@ export function BookingDetailPage() {
       : []),
   ];
 
+  const balance = balanceOf(booking);
+  const stillDue = workspace && money.data
+    ? money.data.toCollectFromGuest > 0
+    : Boolean(booking.paymentState) && booking.paymentState !== 'Paid' && booking.paymentState !== 'Refunded' && (balance === null || balance > 0);
+  const canRecord = stillDue && canRecordPayment(booking) && hasPermission('short-rent', 'payment.write');
+  const modifyOnChannel = canWrite ? channelGuidanceOf(booking.changeOptions, 'modify') : null;
+  const workspaceMenu: PageHeaderMenuItem[] = [
+    ...(canRecord || hasPermission('short-rent', 'payment.write') ? [{ label: t('bookingWorkspace.menu.paymentLink'), icon: Link2, to: `${BOOKINGS_PATH}/${booking.id}?tab=payment`, testId: 'booking-menu-payment-link' }] : []),
+    { label: t('bookingWorkspace.menu.pdf'), icon: FileDown, onClick: () => summaryPdf.mutate(), disabled: summaryPdf.isPending, testId: 'booking-menu-pdf' },
+    ...(modifyOnChannel ? [{ label: t('bookingWorkspace.menu.editOnChannel', { channel: bookingOriginName(booking, t) ?? '' }), icon: Pencil, to: `${BOOKINGS_PATH}/${booking.id}?tab=details` }] : []),
+    ...(canEdit ? [{ label: t('booking.detailPage.editBooking'), icon: Pencil, to: `${BOOKINGS_PATH}/${booking.id}/edit`, testId: 'edit-booking' }] : []),
+    ...(hasPortal ? [{ label: t('guestPortal.host.title'), icon: Settings2, to: `${BOOKINGS_PATH}/${booking.id}?tab=portal` }] : []),
+    ...(canCheckIn && (noShow || flow?.arrivalMode === 'Manual')
+      ? [{ label: t('booking.arrival.action'), icon: DoorOpen, onClick: () => setArrivalOpen(true), testId: 'open-register-arrival' }] : []),
+    ...(canWrite && canOpenCheckOut(booking) && flow?.departureMode === 'Manual'
+      ? [{ label: t('booking.list.actions.departure'), icon: CalendarDays, to: `${BOOKINGS_PATH}/${booking.id}/checkout`, testId: 'open-checkout-wizard' }] : []),
+    ...(canEdit ? [{ label: t('bookingWorkspace.menu.move'), icon: ArrowRightLeft, onClick: () => setMoveOpen(true), testId: 'booking-menu-move' }] : []),
+    { label: t('bookingWorkspace.menu.planner'), icon: CalendarDays, to: `${BOOKINGS_PATH}/calendar?${new URLSearchParams({ view: 'timeline', from: stayDateOf(booking.checkInDate), propertyId: booking.propertyId })}` },
+    ...(hasPermission('short-rent', 'property.read') ? [{ label: t('booking.detailPage.openProperty'), icon: Building2, to: `/app/short-rent/properties/${booking.propertyId}`, testId: 'booking-open-property' }] : []),
+    ...(canCancel
+      ? [{ separator: true as const }, { label: t('bookingWorkspace.menu.cancel'), icon: XCircle, danger: true, onClick: () => setCancelOpen(true), testId: 'open-cancel-booking' }]
+      : []),
+  ];
+
+  const workspaceTabs: TabItem<WorkspaceTab>[] = [
+    { value: 'details', icon: BedDouble, label: t('bookingWorkspace.tabs.details'), testId: 'booking-tab-details' },
+    { value: 'guests', icon: Users, label: t('bookingWorkspace.tabs.guests'), testId: 'booking-tab-guests' },
+    { value: 'payment', icon: Wallet, label: t('bookingWorkspace.tabs.payment'), testId: 'booking-tab-payment' },
+    ...(hasMessages ? [{ value: 'messages' as const, icon: MessageSquare, label: t('booking.detailPage.tabs.messages'), testId: 'booking-tab-messages',
+      count: unreadMessages, countLabel: t('booking.messages.unread', { count: unreadMessages }), tone: 'warning' as const }] : []),
+    ...(hasPortal ? [{ value: 'portal' as const, icon: DoorOpen, label: t('guestPortal.host.title'), testId: 'booking-tab-portal',
+      count: pendingExtras.length, countLabel: t('guestRequests.banner.tabCount', { count: pendingExtras.length }) }] : []),
+    { value: 'notes', icon: NotebookPen, label: t('bookingWorkspace.tabs.notes'), testId: 'booking-tab-notes' },
+    { value: 'history', icon: History, label: t('bookingWorkspace.tabs.history'), testId: 'booking-tab-history' },
+  ];
+
   const tabs: TabItem<BookingPanel>[] = [
     { value: 'details', icon: BedDouble, label: t('booking.detailPage.tabs.details'), testId: 'booking-tab-details' },
     ...(hasMessages
@@ -249,7 +310,19 @@ export function BookingDetailPage() {
         className={showMessages ? 'flex min-w-0 flex-1 flex-col gap-6 lg:min-h-0' : 'min-w-0 space-y-6'}
         data-app-viewport={showMessages ? '' : undefined}
       >
-        <PageHeader
+        {workspace ? (
+          <BookingWorkspaceHeader
+            booking={booking}
+            guestName={guestName}
+            money={money.data}
+            messagesTo={hasMessages ? `${BOOKINGS_PATH}/${booking.id}?tab=messages` : undefined}
+            onRecordPayment={canRecord ? () => setRecordOpen(true) : undefined}
+            menu={workspaceMenu}
+            backTo={typeof state?.arrivalsSearch === 'string'
+              ? { label: t('dashboard.today.arrivalsLabel'), to: `/app/short-rent?${new URLSearchParams(state.arrivalsSearch)}` }
+              : undefined}
+          />
+        ) : <PageHeader
           crumbs={typeof state?.arrivalsSearch === 'string'
             ? [{ label: t('dashboard.today.arrivalsLabel'), to: `/app/short-rent?${new URLSearchParams(state.arrivalsSearch)}` }, { label: guestName }]
             : 'auto'}
@@ -258,28 +331,29 @@ export function BookingDetailPage() {
           status={<BookingAttendanceBadge booking={booking} testId="booking-detail-status" />}
           description={showMessages || activeTab === 'guest' ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
           secondary={menu}
-        />
+        />}
 
         {canWrite && canReadFlow && flowSettings.isError && (canCheckIn || canOpenCheckOut(booking)) && (
           <BookingFlowError retry={() => void flowSettings.refetch()} />
         )}
 
-        <BookingGuestRequestsBanner requests={pendingExtras} />
+        {!workspace && <BookingGuestRequestsBanner requests={pendingExtras} />}
 
-        {activeTab !== 'details' && !showMessages && activeTab !== 'guest' ? <BookingHero booking={booking} /> : null}
+        {!workspace && activeTab !== 'details' && !showMessages && activeTab !== 'guest' ? <BookingHero booking={booking} /> : null}
 
-        <Tabs
+        <Tabs<string>
           label={t('booking.detailPage.tabsLabel')}
-          items={tabs}
+          items={workspace ? workspaceTabs : tabs}
           defaultValue="details"
-          value={activeTab}
+          value={workspace ? activeWorkspaceTab : activeTab}
           selectTestId="booking-tabs-select"
           className={showMessages ? 'lg:flex lg:min-h-[26rem] lg:flex-1 lg:flex-col' : undefined}
           panelClassName={showMessages ? 'lg:flex lg:min-h-0 lg:flex-1 lg:flex-col' : undefined}
         >
-          {activeTab === 'details' && (
+          {showDetails && (
             <div className="space-y-6">
               <OtaReviewNotice booking={booking} canWrite={canWrite} />
+              {workspace && <BookingChannelNotes booking={booking} />}
               <BookingStayTab booking={booking} nextStep={nextStep} flow={flow} />
             </div>
           )}
@@ -289,6 +363,8 @@ export function BookingDetailPage() {
               <BookingMessagesSection booking={booking} expanded />
             </PlainSection>
           )}
+
+          {workspace && activeTab === 'guest' && <BookingGuestsSummary booking={booking} guestName={guestName} />}
 
           {activeTab === 'guest' && (
             <div className="@container min-w-0">
@@ -372,7 +448,13 @@ export function BookingDetailPage() {
               onStayChanged={() => { void refetch(); }} />
           )}
 
-          {activeTab === 'payment' && <BookingPaymentTab booking={booking} />}
+          {activeTab === 'payment' && (workspace && money.data
+            ? <BookingPaymentsWorkspace booking={booking} money={money.data} onRecordPayment={canRecord ? () => setRecordOpen(true) : undefined} />
+            : <BookingPaymentTab booking={booking} />)}
+
+          {workspace && activeWorkspaceTab === 'notes' && <BookingNotesTab bookingId={booking.id} />}
+
+          {workspace && activeWorkspaceTab === 'history' && <BookingHistoryTab booking={booking} />}
 
         </Tabs>
       </div>
@@ -383,6 +465,8 @@ export function BookingDetailPage() {
         <DeclineBookingDialog booking={declineOpen ? booking : null} open={declineOpen} onOpenChange={setDeclineOpen} />
       )}
       {(canCheckIn || arrivalOpen) && <CheckInDialog booking={booking} open={arrivalOpen} onOpenChange={setArrivalOpen} />}
+      {workspace && canRecord && <RecordPaymentDialog bookingId={booking.id} balance={balance} currency={booking.currency} open={recordOpen} onOpenChange={setRecordOpen} />}
+      {workspace && canEdit && <MoveBookingDialog booking={booking} open={moveOpen} onOpenChange={setMoveOpen} />}
     </AppShell>
   );
 }

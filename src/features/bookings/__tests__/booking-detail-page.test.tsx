@@ -1088,3 +1088,50 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     expect(screen.queryByTestId('booking-request-cleaning')).not.toBeInTheDocument();
   });
 });
+
+describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
+  const money = {
+    currency: 'EUR', total: 462, collected: 200, toCollect: 262, toCollectFromGuest: 262, toCollectFromChannel: 0, collector: 'Host' as const,
+    channelCommission: null, expectedPayout: null, lines: [],
+  };
+
+  beforeEach(async () => {
+    const { bookingWorkspaceApi } = await import('@/api/booking-workspace.api');
+    vi.spyOn(bookingWorkspaceApi, 'money').mockResolvedValue(money);
+    vi.spyOn(bookingWorkspaceApi, 'notes').mockResolvedValue([]);
+    vi.spyOn(bookingWorkspaceApi, 'ownerNet').mockResolvedValue(null);
+  });
+
+  it('BookingDetailPage_Workspace_ShowsTheSlimHeaderWithWhatIsLeftToCollectAndTheTabsInTheFixedOrder', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ bookingCode: 'ABCDE-12345' }));
+
+    renderPage(undefined, undefined, { bookingWorkspace: true });
+
+    const header = await screen.findByTestId('booking-workspace-header', undefined, WAIT);
+    expect(within(header).getByRole('heading', { name: 'Mario Rossi' })).toBeInTheDocument();
+    expect(await within(header).findByTestId('booking-workspace-money', undefined, WAIT)).toHaveTextContent(/Da incassare\s*262,00\s*€/);
+    expect(within(header).getByTestId('booking-workspace-record-payment')).toBeInTheDocument();
+    const tabs = screen.getAllByRole('tab').map((tab) => tab.getAttribute('data-testid'));
+    expect(tabs).toEqual(['booking-tab-details', 'booking-tab-guests', 'booking-tab-payment', 'booking-tab-notes', 'booking-tab-history']);
+    expect(screen.queryByTestId('page-header-media')).not.toBeInTheDocument();
+  });
+
+  it('BookingDetailPage_Workspace_OldGuestTabOpensOspiti', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`, undefined, { bookingWorkspace: true });
+
+    expect(await screen.findByTestId('booking-guests-summary', undefined, WAIT)).toHaveTextContent('2 adulti');
+    expect(screen.getByTestId('booking-tab-guests')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('BookingDetailPage_WorkspaceWithoutPaymentRead_ShowsNoAmountsInTheHeader', async () => {
+    denied.add('payment.read');
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+
+    renderPage(undefined, undefined, { bookingWorkspace: true });
+
+    await screen.findByTestId('booking-workspace-header', undefined, WAIT);
+    expect(screen.queryByTestId('booking-workspace-money')).not.toBeInTheDocument();
+  });
+});
