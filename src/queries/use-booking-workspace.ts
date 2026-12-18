@@ -49,13 +49,6 @@ export function useBookingOwnerNet(bookingId: string, enabled = true) {
   });
 }
 
-export function invalidateBookingMoney(client: ReturnType<typeof useQueryClient>, bookingId: string) {
-  return Promise.all([
-    client.invalidateQueries({ queryKey: [MONEY_KEY, bookingId] }),
-    client.invalidateQueries({ queryKey: [OWNER_NET_KEY, bookingId] }),
-  ]);
-}
-
 /** A payment link of a chosen amount: the link is a credential, so the mutation is not kept (`gcTime: 0`). */
 export function useBookingPaymentLink(bookingId: string) {
   const client = useQueryClient();

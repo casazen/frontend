@@ -45,10 +45,6 @@ export function withoutTask(params: URLSearchParams): URLSearchParams {
   return next;
 }
 
-export function taskHref(pathname: string, type: StayTaskType, bookingId: string): string {
-  return `${pathname}?${withTask(new URLSearchParams(), type, bookingId)}`;
-}
-
 export function useTaskPanelParams(bookingOfPage?: string) {
   const [params, setParams] = useSearchParams();
   const open = readOpenTask(params, bookingOfPage);

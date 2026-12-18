@@ -62,9 +62,6 @@ export interface StayTaskQuery {
   propertyId?: string;
 }
 
-export const STAY_THRESHOLDS = [24, 48, 72] as const;
-export type StayThreshold = (typeof STAY_THRESHOLDS)[number];
-
 export interface StayGuestReminders {
   sevenDaysBefore: boolean;
   twoDaysBefore: boolean;

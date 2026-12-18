@@ -153,11 +153,6 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   page('subscription', 'referrals', { source: '/app/short-rent/settings/invitations' }),
 ];
 
-export const PERSONAL_PAGES = [
-  { id: 'me', path: `${SETTINGS_ROOT}/me` },
-  { id: 'notifications', path: `${SETTINGS_ROOT}/me/notifications` },
-] as const;
-
 export function settingsPagePath(def: Pick<SettingsPageDef, 'section' | 'slug'>): string {
   return def.slug ? `${SETTINGS_ROOT}/${def.section}/${def.slug}` : `${SETTINGS_ROOT}/${def.section}`;
 }

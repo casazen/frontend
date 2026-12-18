@@ -29,26 +29,6 @@ export function propertySheetPath(propertyId: string, section: SheetSectionSlug 
   return `${SETTINGS_ROOT}/properties/${encodeURIComponent(propertyId)}/${section}`;
 }
 
-/** The steps of the first-configuration wizard, opened again for a property that is already live, land on their section. */
-export const WIZARD_STEP_SECTIONS: Record<string, SheetSectionSlug> = {
-  base: 'general',
-  descriptions: 'texts',
-  rules: 'house-rules',
-  amenities: 'amenities',
-  prices: 'pricing',
-  photos: 'photos',
-  channels: 'channels',
-};
-
-/** The tabs of the operational page of a property that were configuration. */
-export const DETAIL_TAB_SECTIONS: Record<string, SheetSectionSlug> = {
-  info: 'general',
-  photos: 'photos',
-  ical: 'channels',
-  ota: 'channels',
-  documents: 'compliance',
-};
-
 /** Where today's editor of a section is, until the section is edited in the sheet itself. */
 export const SECTION_EDITORS: Partial<Record<SheetSectionSlug, (propertyId: string) => string>> = {
   texts: (id) => wizard(id, 'descriptions'),
