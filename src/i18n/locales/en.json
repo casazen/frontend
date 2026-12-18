@@ -36864,7 +36864,7 @@
         "withdraw": "Withdraw the report",
         "replyTitle": "{{name}}’s reply",
         "supplierPhotos": "{{name}}’s photos",
-        "closeRule": "If CasaZen has not decided within {{close}} of the report, you get the price of the service back. The CasaZen guarantee is not refunded."
+        "closeRule": "If CasaZen has not decided within {{close}} of the report, you get the price of the service back."
       },
       "errors": {
         "authorizationExpired": "The block on your card has expired: the request cannot be accepted this way. Nothing was charged.",

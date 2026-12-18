@@ -217,7 +217,7 @@ Indirizzo e telefono arrivano al professionista **solo dopo che accetta**.
 3. **Su attivazione** scegli anche cosa chiedi («Che torni a sistemare», «Un rimborso parziale» o «Un rimborso totale») e aggiungi fino a 3 foto. Premi «Invia la segnalazione»: il pagamento al professionista si ferma. Se una foto non si carica, la pagina dice quale e puoi aggiungerla dopo.
 4. Segui la segnalazione nella stessa pagina, che si aggiorna da sola ogni minuto: leggi la risposta del professionista e le sue foto. Se propone di tornare a sistemare, scegli «Va bene, torni pure» (concordate l'orario nei messaggi) o «No, preferisco il rimborso» (decide CasaZen).
 5. **Su attivazione** compare la valutazione dell'AI con i motivi: se non sei d'accordo, premi «Chiedi che la riveda una persona» prima della data indicata. La pagina dice entro quando decide una persona.
-6. Se il professionista torna e poi è tutto a posto, premi «Ritira la segnalazione». Il rimborso arriva al massimo al prezzo del professionista: la garanzia CasaZen non si rimborsa.
+6. Se il professionista torna e poi è tutto a posto, premi «Ritira la segnalazione». Il rimborso arriva al massimo a quanto hai pagato. Chi prenota dalla vetrina non paga commissioni né garanzia a CasaZen.
 
 ## Flussi completi
 

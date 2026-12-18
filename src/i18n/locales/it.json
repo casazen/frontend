@@ -36864,7 +36864,7 @@
         "withdraw": "Ritira la segnalazione",
         "replyTitle": "La risposta di {{name}}",
         "supplierPhotos": "Le foto di {{name}}",
-        "closeRule": "Se CasaZen non decide entro {{close}} dalla segnalazione, ti torna il prezzo del servizio. La garanzia CasaZen non si rimborsa."
+        "closeRule": "Se CasaZen non decide entro {{close}} dalla segnalazione, ti torna il prezzo del servizio."
       },
       "errors": {
         "authorizationExpired": "Il blocco sulla carta è scaduto: la richiesta non si può accettare così. Non ti abbiamo addebitato nulla.",
