@@ -54,6 +54,15 @@ describe('StayHome', () => {
     expect(within(task).getByRole('link', { name: /Invia documento e selfie/ })).toHaveAttribute('href', '/?page=checkin');
   });
 
+  it('DoorCodeReady_DuringTheStay_IsShownInTheHouseNotCountedAsAStepLeft', () => {
+    mockApi();
+    renderHome({ checkInCompleted: true, phase: 'during', stay: { ...stay, accessCodeAvailable: true } });
+
+    expect(screen.queryByTestId('guest-checklist-code')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Manca un passaggio|Ancora \d+ passaggi/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Codice porta.*Pronto: mostralo/ })).toHaveAttribute('href', '/?page=guide');
+  });
+
   it('BeforeArrival_GreetsTheGuestAndListsWhatIsLeftWithProgress', async () => {
     mockApi();
     renderHome({ extraToPay: 'kayak' });
