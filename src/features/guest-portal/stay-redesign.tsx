@@ -124,7 +124,7 @@ export function StayShell({ say, language, onLanguage, brand, tabs, overHero, ph
   );
 }
 
-function BrandMark({ brand }: { brand: StayRedesignBrand }) {
+export function BrandMark({ brand }: { brand: StayRedesignBrand }) {
   return brand.logoUrl
     ? <img className="sz-logo" src={brand.logoUrl} alt="" referrerPolicy="no-referrer" />
     : <span className="sz-mark" aria-hidden="true">{initials(brand.name)}</span>;
