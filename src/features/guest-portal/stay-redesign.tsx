@@ -3,10 +3,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
   BookOpen, CalendarClock, Check, ChevronRight, Clock, Compass, CreditCard, FileText, Gift, House, IdCard, Images,
-  KeyRound, Landmark, Lock, MapPin, MessageCircle, Phone, Plus, Star, UsersRound, Wifi, X,
+  KeyRound, Landmark, Lock, MapPin, MessageCircle, Phone, Plus, ShoppingCart, Star, UsersRound, Wifi, X,
 } from 'lucide-react';
 import { ApiClient } from '@/api/client';
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { canPayExtraOrder, formatExtraPrice, useGuestHostExtras, type Language } from './guest-host-extra-model';
 import type { HouseGuide } from './house-guide-fields';
 import { languageNames, type RedesignText } from './stay-redesign-copy';
@@ -167,6 +168,8 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
   const cancelled = stay.status === 'cancelled';
   const queryClient = useQueryClient();
   const extras = useGuestHostExtras(path, language, !cancelled, true);
+  const { flags } = useFeatureFlags();
+  const cart = flags.guestExtrasCart ? (extras.data?.orders ?? []).filter((item) => item.inCart && item.status === 'ReadyToPay') : [];
   const balance = useQuery({
     queryKey: ['guest-portal-payments', `${path}/payments`],
     queryFn: ({ signal }) => ApiClient.get<Balance>(`${path}/payments`, undefined, { public: true, signal }),
@@ -214,7 +217,19 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
   if (!cancelled && phase === 'during' && stay.accessCodeAvailable) {
     todo.push({ key: 'code', tone: 'green', icon: KeyRound, title: say('doorCode'), hint: say('codeReady'), action: { href: href('guide'), label: say('codeReady'), short: say('start'), primary: true } });
   }
-  if (!cancelled && phase !== 'after' && extraToPay && extraDue) {
+  const when = (iso: string) => new Date(iso).toLocaleString(language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
+  if (!cancelled && phase !== 'after' && cart.length > 0) {
+    const total = Math.round(cart.reduce((sum, item) => sum + item.amount, 0) * 100) / 100;
+    const due = cart.map((item) => item.paymentDueAt).filter((value): value is string => Boolean(value)).sort()[0];
+    const names = cart.map((item) => item.name).join(', ');
+    const amount = price(total, cart[0].currency);
+    todo.push({
+      key: 'cart', tone: 'orange', icon: ShoppingCart,
+      title: cart.length === 1 ? say('cartTaskOne', { amount }) : say('cartTaskMany', { n: cart.length, amount }),
+      hint: due ? say('cartHintDue', { names, date: when(due) }) : say('cartHint', { names }),
+      action: { href: href('extras', { cart: '1' }), label: say('payAll'), short: say('pay') },
+    });
+  } else if (!cancelled && phase !== 'after' && extraToPay && extraDue) {
     todo.push({
       key: 'extra', tone: 'amber', icon: CreditCard,
       title: order ? `${order.name} · ${price(order.amount, order.currency)}` : say('tabExtras'),

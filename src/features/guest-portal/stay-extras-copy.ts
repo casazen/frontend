@@ -107,6 +107,32 @@ const extrasCopy = {
   disputeTitle: ['Segnalazione in verifica', 'Report under review', 'Meldung in Prüfung', 'Signalement en vérification', 'Reclamación en revisión'],
   addCalendar: ['Aggiungi al calendario', 'Add to calendar', 'Zum Kalender hinzufügen', 'Ajouter au calendrier', 'Añadir al calendario'],
   writeHost: ['Scrivi a chi ti ospita', 'Message your host', 'Gastgeber schreiben', 'Écrire à votre hôte', 'Escribir a tu anfitrión'],
+  addToCart: ['Aggiungi', 'Add', 'Hinzufügen', 'Ajouter', 'Añadir'],
+  added: ['Aggiunto', 'Added', 'Hinzugefügt', 'Ajouté', 'Añadido'],
+  removeFromCart: ['Togli {name} dal carrello', 'Remove {name} from the cart', '{name} aus dem Warenkorb entfernen', 'Retirer {name} du panier', 'Quitar {name} del carrito'],
+  inCart: ['Nel carrello', 'In your cart', 'Im Warenkorb', 'Dans le panier', 'En el carrito'],
+  approvedInCart: ['Approvato · nel carrello', 'Approved · in your cart', 'Angenommen · im Warenkorb', 'Accepté · dans le panier', 'Aprobado · en el carrito'],
+  cartInfo: ['Gli extra su richiesta entrano nel carrello appena chi ti ospita li approva. Paghi tutto insieme, con un solo pagamento.', 'Extras on request join your cart as soon as your host approves them. You pay for everything together, in one payment.', 'Extras auf Anfrage kommen in den Warenkorb, sobald dein Gastgeber sie annimmt. Du bezahlst alles zusammen mit einer einzigen Zahlung.', 'Les extras sur demande entrent dans le panier dès que votre hôte les accepte. Vous payez tout ensemble, en un seul paiement.', 'Los extras bajo solicitud entran en el carrito en cuanto tu anfitrión los aprueba. Pagas todo junto, con un solo pago.'],
+  supplierApart: ['Servizio di un fornitore: si prenota e si paga a parte, la carta è bloccata finché conferma.', 'A supplier’s service: booked and paid separately, the amount is held on your card until they confirm.', 'Leistung eines Anbieters: wird separat gebucht und bezahlt, der Betrag bleibt bis zur Bestätigung auf der Karte reserviert.', 'Service d’un prestataire : réservé et payé à part, le montant reste bloqué sur la carte jusqu’à sa confirmation.', 'Servicio de un proveedor: se reserva y se paga aparte, el importe queda retenido en la tarjeta hasta que confirme.'],
+  cartTitle: ['Il tuo carrello', 'Your cart', 'Dein Warenkorb', 'Votre panier', 'Tu carrito'],
+  closeCart: ['Chiudi il carrello', 'Close the cart', 'Warenkorb schließen', 'Fermer le panier', 'Cerrar el carrito'],
+  cartBar: ['Carrello · {count}', 'Cart · {count}', 'Warenkorb · {count}', 'Panier · {count}', 'Carrito · {count}'],
+  countOne: ['1 extra', '1 extra', '1 Extra', '1 extra', '1 extra'],
+  countMany: ['{n} extra', '{n} extras', '{n} Extras', '{n} extras', '{n} extras'],
+  viewAndPay: ['Vedi e paga', 'View and pay', 'Ansehen und bezahlen', 'Voir et payer', 'Ver y pagar'],
+  cartEmpty: ['Il carrello è vuoto.', 'Your cart is empty.', 'Dein Warenkorb ist leer.', 'Votre panier est vide.', 'Tu carrito está vacío.'],
+  times: ['{name} × {n}', '{name} × {n}', '{name} × {n}', '{name} × {n}', '{name} × {n}'],
+  cartInstantNote: ['Confermato appena paghi', 'Confirmed as soon as you pay', 'Bestätigt, sobald du bezahlst', 'Confirmé dès que vous payez', 'Confirmado en cuanto pagues'],
+  cartApprovedNote: ['Approvato · paga entro {date}', 'Approved · pay by {date}', 'Angenommen · zahlen bis {date}', 'Accepté · payez avant le {date}', 'Aprobado · paga antes del {date}'],
+  removeLine: ['Togli', 'Remove', 'Entfernen', 'Retirer', 'Quitar'],
+  cancelLine: ['Annulla richiesta', 'Cancel request', 'Anfrage stornieren', 'Annuler la demande', 'Cancelar solicitud'],
+  lineLabel: ['{action}: {name}', '{action}: {name}', '{action}: {name}', '{action} : {name}', '{action}: {name}'],
+  payCart: ['Paga {amount} e conferma {count}', 'Pay {amount} and confirm {count}', '{amount} zahlen und {count} bestätigen', 'Payer {amount} et confirmer {count}', 'Paga {amount} y confirma {count}'],
+  cartSecure: ['Un solo addebito, pagamento sicuro con Stripe', 'One charge, paid securely with Stripe', 'Eine einzige Belastung, sichere Zahlung mit Stripe', 'Un seul débit, paiement sécurisé avec Stripe', 'Un solo cargo, pago seguro con Stripe'],
+  cartDoneOne: ['Extra confermato', 'Extra confirmed', 'Extra bestätigt', 'Extra confirmé', 'Extra confirmado'],
+  cartDoneMany: ['{n} extra confermati', '{n} extras confirmed', '{n} Extras bestätigt', '{n} extras confirmés', '{n} extras confirmados'],
+  cartPaid: ['Pagati', 'Paid', 'Bezahlt', 'Payé', 'Pagado'],
+  cartDoneText: ['Li trovi in «I tuoi extra» appena il pagamento è registrato.', 'You will find them in “Your extras” as soon as the payment is recorded.', 'Du findest sie unter „Deine Extras“, sobald die Zahlung verbucht ist.', 'Vous les retrouverez dans « Vos extras » dès que le paiement est enregistré.', 'Los encontrarás en «Tus extras» en cuanto se registre el pago.'],
 } satisfies Record<string, readonly [string, string, string, string, string]>;
 
 export type ExtrasKey = keyof typeof extrasCopy;
@@ -119,3 +145,5 @@ export function extrasText(language: ExtrasLanguage): ExtrasText {
     extrasCopy[key][index] as string,
   );
 }
+
+export const countLabel = (say: ExtrasText, n: number) => n === 1 ? say('countOne') : say('countMany', { n });
