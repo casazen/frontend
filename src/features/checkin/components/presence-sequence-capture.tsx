@@ -33,6 +33,8 @@ interface PresenceSequenceCaptureProps {
    */
   cancelSequence: () => Promise<PresenceCancelResult>;
   busy: boolean;
+  /** The guest already chose the automatic check, or sent the document just now: the first recording starts as soon as camera and challenge are ready. */
+  autoStart?: boolean;
 }
 
 const CAMERA_CONSTRAINTS: MediaStreamConstraints = { video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false };
@@ -255,7 +257,7 @@ function outlivesTheRecording(challenge: PresenceChallenge): boolean {
 }
 
 // Pose feedback guides the guest. The decision always uses the complete recording, checked again by the server.
-export function PresenceSequenceCapture({ startChallenge, probePose, sendSequence, cancelSequence, busy }: PresenceSequenceCaptureProps) {
+export function PresenceSequenceCapture({ startChallenge, probePose, sendSequence, cancelSequence, busy, autoStart = false }: PresenceSequenceCaptureProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const online = useIsOnline();
@@ -273,6 +275,7 @@ export function PresenceSequenceCapture({ startChallenge, probePose, sendSequenc
   const landscapeAtStartRef = useRef(true);
   const startingRef = useRef(false);
   const resumeGuidance = useRef(false);
+  const startWhenFirstReady = useRef(autoStart);
   const uploadingRef = useRef(false);
   const cancellingRef = useRef(false);
   const hiddenRef = useRef(false);
@@ -648,9 +651,11 @@ export function PresenceSequenceCapture({ startChallenge, probePose, sendSequenc
   };
 
   const resumeWhenReady = useEffectEvent(() => {
-    if (!resumeGuidance.current) return;
+    const firstStart = startWhenFirstReady.current;
+    const resume = resumeGuidance.current && state.guided;
+    startWhenFirstReady.current = false;
     resumeGuidance.current = false;
-    if (!document.hidden && state.guided) void start();
+    if ((firstStart || resume) && !document.hidden) void start();
   });
   useEffect(() => {
     if (state.phase === 'ready') resumeWhenReady();

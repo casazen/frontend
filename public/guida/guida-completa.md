@@ -2390,8 +2390,8 @@ Senza il modulo AI, CasaZen legge il documento con OCR. L’ospite conferma o co
 #### Flusso: verifica automatica dell'identità
 
 1. L'ospite sceglie «Verifica automatica» e dà il consenso al controllo del volto. Se non lo dà, o sceglie «Passa alla verifica con una persona», a verificare è una persona.
-2. L'ospite fotografa il fronte e il retro del documento. Il retro è quello con le righe di lettere e numeri in basso. Durante la lettura compare un indicatore di attesa. Se la connessione si interrompe, l’ospite può premere «Invia di nuovo» per riprovare con la stessa foto.
-3. L'ospite preme «Inizia» e segue a schermo le indicazioni: gira la testa a sinistra e a destra, alza e abbassa lo sguardo. Dura pochi secondi.
+2. L'ospite fotografa il fronte e il retro del documento. Il retro è quello con le righe di lettere e numeri in basso. Durante la lettura compare un indicatore di attesa. Se la connessione si interrompe, l’ospite può premere «Invia di nuovo» per riprovare con la stessa foto. Se la foto acquisita nel primo passo non basta per il confronto, l'ospite la rifà nello stesso passo di verifica: i dati già inseriti restano e non deve ripartire dall'inizio.
+3. L'ospite segue a schermo le indicazioni: la ripresa parte da sola appena la fotocamera è pronta. Gira la testa a sinistra e a destra, alza e abbassa lo sguardo. Dura pochi secondi.
 4. CasaZen approva da solo se il segmento è in modalità «Automatica» e tutti i controlli riescono. Se qualcosa non va, l'ospite può riprovare: la pagina dice quanti tentativi restano.
 5. Tu trovi in Adempimenti › Verifiche i casi che passano a una persona e decidi come descritto sopra.
 
@@ -8128,7 +8128,7 @@ Ti serve: un lavoro pagato online e finito da meno del tempo indicato nella pagi
 3. Su attivazione scegli anche cosa chiedi («Che torni a sistemare», «Un rimborso parziale» o «Un rimborso totale») e aggiungi fino a 3 foto. Premi «Invia la segnalazione»: il pagamento al professionista si ferma. Se una foto non si carica, la pagina dice quale e puoi aggiungerla dopo.
 4. Segui la segnalazione nella stessa pagina, che si aggiorna da sola ogni minuto: leggi la risposta del professionista e le sue foto. Se propone di tornare a sistemare, scegli «Va bene, torni pure» (concordate l'orario nei messaggi) o «No, preferisco il rimborso» (decide CasaZen).
 5. Su attivazione compare la valutazione dell'AI con i motivi: se non sei d'accordo, premi «Chiedi che la riveda una persona» prima della data indicata. La pagina dice entro quando decide una persona.
-6. Se il professionista torna e poi è tutto a posto, premi «Ritira la segnalazione». Il rimborso arriva al massimo al prezzo del professionista: la garanzia CasaZen non si rimborsa.
+6. Se il professionista torna e poi è tutto a posto, premi «Ritira la segnalazione». Il rimborso arriva al massimo a quanto hai pagato. Chi prenota dalla vetrina non paga commissioni né garanzia a CasaZen.
 
 ### Flussi completi
 
@@ -9165,7 +9165,7 @@ Ti serve: il link del tuo soggiorno (lo trovi nell'e-mail di conferma, nell'e-ma
 2. Premi «Fai il check-in» (oppure apri direttamente il link del check-in).
 3. Se hai aperto il link da un computer o da un tablet, il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre lì, dal primo passo. Altrimenti, nel passo Documento, scegli il tipo di documento e autorizza la fotocamera. Tieni i quattro bordi dentro la cornice. Se lo scatto automatico non parte, usa il pulsante della fotocamera. Acquisisci anche il retro se richiesto. Puoi scegliere «Inserisci i dati a mano».
 4. Nello stesso passo, controlla e correggi i dati letti. Completa i campi mancanti e le anagrafiche di tutti i componenti, minori compresi. In modalità gruppo o famiglia gli estremi del documento sono richiesti solo per il capogruppo o il capofamiglia. Con «Ognuno per sé» sono richiesti per ogni ospite singolo.
-5. Se compare Verifica dell’identità, dai il consenso e scatta il selfie con la fotocamera anteriore. CasaZen riusa il documento acquisito nel passo precedente. Se compare Tassa di soggiorno, puoi pagarla con carta o leggere come saldarla in struttura.
+5. Se compare Verifica dell’identità, dai il consenso e segui le indicazioni davanti alla fotocamera anteriore: la ripresa parte da sola. CasaZen riusa il documento acquisito nel passo precedente; se quella foto non basta per il confronto, la rifai lì, senza tornare indietro. Se compare Tassa di soggiorno, puoi pagarla con carta o leggere come saldarla in struttura.
 6. In Informativa e consensi, spunta «Ho preso visione dell’informativa» e accetta le regole della casa quando richiesto. Premi «Invia check-in».
 Se la struttura ha attivato l’invio diretto, al termine del check-in CasaZen programma la comunicazione ad Alloggiati Web per il giorno di arrivo. La verifica dei documenti di tutti gli ospiti all’arrivo è separata dalla comunicazione. Da quel momento il portale ti mostra l'indirizzo preciso, le istruzioni di accesso e il Wi-Fi; il codice di accesso arriva solo dopo la verifica dell'identità, se l'host la usa, e dopo il pagamento della tassa se l'host la chiede prima. Se riapri il link i dati non si rivedono (per la tua privacy): per correggerli scrivi all'host. Non c'è nessuna firma da fare.
 

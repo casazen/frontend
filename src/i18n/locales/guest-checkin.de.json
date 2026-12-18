@@ -423,8 +423,7 @@
         "title": "Wie möchten Sie überprüft werden?"
       },
       "document": {
-        "unavailableForSelfie": "Das für den Abgleich erforderliche Ausweisfoto ist nicht verfügbar. Kehren Sie zum Schritt Dokument zurück.",
-        "backToDocument": "Zurück zum Dokument",
+        "unavailableForSelfie": "Für den Abgleich mit Ihrem Gesicht brauchen wir ein neues Foto des Ausweises. Nehmen Sie es hier unten auf: Ihre bereits eingegebenen Daten bleiben gespeichert.",
         "back": {
           "fileLabel": "Foto der Rückseite des Ausweisdokuments",
           "illustration": "Die Rückseite einer Ausweiskarte: Die Zeilen mit Buchstaben und Zahlen sind unten, im Rahmen.",
@@ -536,7 +535,7 @@
         "example": "Beispiel",
         "centreFace": "Halte dein Gesicht in die Mitte des Ovals",
         "guidedInstructions": "Folge einem Pfeil nach dem anderen. Halte die Position bis zum nächsten Hinweis.",
-        "instructions": "Stellen Sie sich an einen hellen Ort und halten Sie Ihr Gesicht im Oval. Drücken Sie „Start“ und folgen Sie den Anweisungen auf dem Bildschirm: Sie drehen den Kopf und schauen nach oben oder unten. Das dauert nur wenige Sekunden.",
+        "instructions": "Stellen Sie sich an einen hellen Ort und halten Sie Ihr Gesicht im Oval. Die Aufnahme startet von selbst: Folgen Sie den Anweisungen auf dem Bildschirm: Sie drehen den Kopf und schauen nach oben oder unten. Das dauert nur wenige Sekunden.",
         "kept": {
           "offline": "Keine Verbindung. Wir konnten Ihre Aufnahme nicht senden, sie ist aber noch da: Wenn die Verbindung wieder da ist, drücken Sie „Erneut senden“.",
           "sendAgain": "Erneut senden",

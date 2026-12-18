@@ -208,6 +208,28 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
+it('starts the first recording by itself when asked to, with no tap on Start', async () => {
+  stubCamera();
+  const { sendSequence, sent } = renderCapture({ autoStart: true });
+
+  await settle();
+  await advanceUntil(() => sendSequence.mock.calls.length > 0);
+
+  expect(sent).toHaveLength(1);
+  expect(sent[0].frames.length).toBeGreaterThan(0);
+});
+
+it('waits for Start when the recording is not asked to start by itself', async () => {
+  stubCamera();
+  const { sendSequence } = renderCapture();
+
+  await waitForTheStart();
+  await advance(5_000);
+
+  expect(phase()).toBe('ready');
+  expect(sendSequence).not.toHaveBeenCalled();
+});
+
 it('waits after a wrong turn and advances only when it sees the requested movement', async () => {
   stubCamera();
   const challenge = challengeBody({ guided: true, turnMinYawDegrees: 8, steps: ['turn_left', 'turn_right'], leadInMs: 2100, targetFps: 3 });
@@ -746,7 +768,7 @@ describe('presence-sequence-capture: frames only in memory and dropped after upl
 describe('presence-sequence-capture: the legacy selfie stays for the legacy path (AC1)', () => {
   const Harness = ({ initial }: { initial: IdentityVerificationState }) => {
     const identity = useIdentityVerification(TOKEN, initial);
-    return <IdentityStep identity={identity} token={TOKEN} />;
+    return <IdentityStep identity={identity} token={TOKEN} autoStartPresence={false} />;
   };
 
   function renderStep(initial: IdentityVerificationState) {
@@ -779,6 +801,25 @@ describe('presence-sequence-capture: the legacy selfie stays for the legacy path
     expect(screen.queryByTestId('selfie-take')).not.toBeInTheDocument();
     expect(screen.getByTestId('checkin-identity-assisted-path')).toBeEnabled();
     expect(publicCheckinApi.startSelfieChallenge).not.toHaveBeenCalled();
+  });
+
+  it('IdentityStep_TheGuestChoseTheAutomaticCheck_TheRecordingStartsWithoutPressingStart', async () => {
+    stubCamera();
+    const AutoHarness = ({ initial }: { initial: IdentityVerificationState }) => {
+      const identity = useIdentityVerification(TOKEN, initial);
+      return <IdentityStep identity={identity} token={TOKEN} />;
+    };
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
+        <AutoHarness initial={state()} />
+      </QueryClientProvider>,
+    );
+
+    await settle();
+    await advanceUntil(() => vi.mocked(publicCheckinApi.postPresence).mock.calls.length > 0);
+
+    expect(publicCheckinApi.postPresence).toHaveBeenCalledTimes(1);
+    expect(publicCheckinApi.postSelfie).not.toHaveBeenCalled();
   });
 
   it('IdentityStep_TheSelfieOfTheLegacyPath_IsTheScreenItAlwaysWasAndNoPresenceIsAsked', async () => {

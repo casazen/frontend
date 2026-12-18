@@ -64,15 +64,14 @@ const withQueries = (children: ReactNode) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>{children}</QueryClientProvider>
 );
 
-function Harness({ initial, onMissingDocument, reuseScannedDocument }: {
+function Harness({ initial, reuseScannedDocument }: {
   initial: IdentityVerificationState;
-  onMissingDocument?: () => void;
   reuseScannedDocument?: boolean;
 }) {
   const identity = useIdentityVerification(TOKEN, initial);
   return (
     <>
-      <IdentityStep identity={identity} token={TOKEN} onMissingDocument={onMissingDocument} reuseScannedDocument={reuseScannedDocument} />
+      <IdentityStep identity={identity} token={TOKEN} reuseScannedDocument={reuseScannedDocument} />
       <span data-testid="harness-concluded">{String(identity.concluded)}</span>
       <span data-testid="harness-busy">{String(identity.busy)}</span>
     </>
@@ -81,15 +80,42 @@ function Harness({ initial, onMissingDocument, reuseScannedDocument }: {
 
 const renderStep = (initial: IdentityVerificationState = state()) => render(withQueries(<Harness initial={initial} />));
 
-it('keeps the document camera out of the selfie step when an earlier photo is unavailable', () => {
-  const backToDocument = vi.fn();
-  render(withQueries(<Harness initial={state({ step: 'document', consentRecorded: true })} onMissingDocument={backToDocument} />));
+it('asks for new document photos inside the identity step when the scanned document cannot be compared', async () => {
+  stubCamera();
+  vi.mocked(publicCheckinApi.postDocument)
+    .mockResolvedValueOnce({ success: false, acceptable: false, guidanceCodes: ['avoid_glare'], documentStored: false, documentNotArchived: false })
+    .mockResolvedValueOnce({ success: true, acceptable: true, guidanceCodes: [], documentStored: true, documentNotArchived: false });
+  render(withQueries(<Harness initial={state({ step: 'document', consentRecorded: true })} reuseScannedDocument />));
 
-  expect(screen.getByTestId('checkin-identity-document-unavailable')).toBeVisible();
-  expect(screen.queryByTestId('checkin-identity-document')).not.toBeInTheDocument();
-  expect(screen.queryByTestId('checkin-identity-document-file')).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Torna al documento' }));
-  expect(backToDocument).toHaveBeenCalledOnce();
+  const guidance = await screen.findByTestId('checkin-identity-document-guidance');
+  expect(within(guidance).getByText(i18n.t('checkin.identity.guidance.avoid_glare'))).toBeInTheDocument();
+  expect(publicCheckinApi.postDocument).toHaveBeenNthCalledWith(1, TOKEN, null, 'front');
+  expect(screen.queryByRole('button', { name: 'Torna al documento' })).not.toBeInTheDocument();
+
+  pickDocument();
+
+  await waitFor(() => expect(stage()).toBe('selfie'));
+  expect(publicCheckinApi.postDocument).toHaveBeenCalledTimes(2);
+  expect(vi.mocked(publicCheckinApi.postDocument).mock.calls[1][1]).toBeInstanceOf(Blob);
+});
+
+it('says the scanned photo is not enough and opens the document camera in the step when the server has no scan', async () => {
+  vi.mocked(publicCheckinApi.postDocument).mockRejectedValueOnce(httpError(409, { code: 'document_check_required' }));
+  render(withQueries(<Harness initial={state({ step: 'document', consentRecorded: true })} reuseScannedDocument />));
+
+  expect(await screen.findByTestId('checkin-identity-scan-not-enough')).toHaveTextContent(i18n.t('checkin.identity.document.unavailableForSelfie'));
+  expect(screen.getByTestId('checkin-identity-document')).toBeVisible();
+  expect(screen.queryByTestId('checkin-identity-problem')).not.toBeInTheDocument();
+});
+
+it('lets the guest take new document photos here after the scanned one could not be sent', async () => {
+  vi.mocked(publicCheckinApi.postDocument).mockRejectedValue(httpError(undefined, undefined, AxiosError.ERR_NETWORK));
+  render(withQueries(<Harness initial={state({ step: 'document', consentRecorded: true })} reuseScannedDocument />));
+
+  fireEvent.click(await screen.findByTestId('checkin-identity-document-take-here'));
+
+  expect(screen.getByTestId('checkin-identity-document')).toBeVisible();
+  expect(publicCheckinApi.postDocument).toHaveBeenCalledTimes(1);
 });
 
 
@@ -437,7 +463,7 @@ describe('IdentityStep: the document (AC-NF51-1, AC-NF51-2)', () => {
     vi.mocked(publicCheckinApi.postDocument)
       .mockRejectedValueOnce(httpError(undefined, undefined, AxiosError.ERR_NETWORK))
       .mockResolvedValueOnce({ success: true, acceptable: true, guidanceCodes: [], documentStored: true, documentNotArchived: false });
-    render(withQueries(<Harness initial={documentState} reuseScannedDocument onMissingDocument={vi.fn()} />));
+    render(withQueries(<Harness initial={documentState} reuseScannedDocument />));
 
     const retry = await screen.findByRole('button', { name: 'Riprova' });
     expect(screen.getByTestId('checkin-identity-document-unavailable')).toHaveTextContent(i18n.t('checkin.identity.problem.network'));

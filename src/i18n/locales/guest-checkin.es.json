@@ -423,8 +423,7 @@
         "title": "¿Cómo quiere que verifiquemos su identidad?"
       },
       "document": {
-        "unavailableForSelfie": "La foto del documento necesaria para la comparación no está disponible. Vuelve al paso Documento para completarla.",
-        "backToDocument": "Volver al documento",
+        "unavailableForSelfie": "Para la comparación con tu cara necesitamos una nueva foto del documento. Hazla aquí abajo: los datos que ya has introducido se mantienen guardados.",
         "back": {
           "fileLabel": "Foto del reverso del documento de identidad",
           "illustration": "El reverso de un documento de identidad: las líneas de letras y números están abajo, dentro del recuadro.",
@@ -536,7 +535,7 @@
         "example": "Ejemplo",
         "centreFace": "Centra la cara en el óvalo",
         "guidedInstructions": "Sigue una flecha cada vez, sin prisa. Mantén la posición hasta la siguiente indicación.",
-        "instructions": "Colóquese en un lugar bien iluminado y mantenga el rostro dentro del óvalo. Pulse «Empezar» y siga las indicaciones de la pantalla: tendrá que girar la cabeza y subir o bajar la mirada. Dura unos segundos.",
+        "instructions": "Colóquese en un lugar bien iluminado y mantenga el rostro dentro del óvalo. La grabación empieza sola: siga las indicaciones de la pantalla: tendrá que girar la cabeza y subir o bajar la mirada. Dura unos segundos.",
         "kept": {
           "offline": "Sin conexión. No hemos podido enviar su grabación, pero sigue aquí: cuando vuelva la conexión pulse «Enviar de nuevo».",
           "sendAgain": "Enviar de nuevo",
