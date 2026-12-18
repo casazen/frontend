@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import type { AppContextKey } from '@/config/route-manifest';
 import { AgencyLogoProvider } from '@/features/bookings/components/agency-logo-provider';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { WorkspaceFeatureFlags } from '@/contexts/workspace-feature-flags';
 import { AppShellLayout } from './app-shell-layout';
@@ -15,7 +14,6 @@ export function ContextLayout() {
   const { context } = useParams();
   const location = useLocation();
   const { isReady, contexts, hasPermission } = useWorkspace();
-  const { flags } = useFeatureFlags();
   const contextFromPath = location.pathname.split('/')[2] as AppContextKey | undefined;
   const contextKey = (context ?? contextFromPath) as AppContextKey | undefined;
 
@@ -29,9 +27,7 @@ export function ContextLayout() {
 
   const agencyNavigation = new URLSearchParams(location.search).get('from') === 'agency-settings'
     && contexts.some(item => item.contextKey === 'account') && hasPermission('account', 'org.settings.manage');
-  // One sidebar: with the unified navigation the administration pages of an agency that rents short stays keep the short-rent menu.
-  const unifiedAccount = flags.unifiedNavigation && contextKey === 'account' && contexts.some((item) => item.contextKey === 'short-rent');
-  const navigationContext = unifiedAccount ? 'short-rent' : agencyNavigation ? 'account' : contextKey;
+  const navigationContext = agencyNavigation ? 'account' : contextKey;
   return (
     <>
       <WorkspaceFeatureFlags area={contextKey}>

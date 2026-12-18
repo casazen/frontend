@@ -6,7 +6,6 @@ import {
   getBottomNavEntries,
   getContextNav,
   getFooterNavEntries,
-  getMaxPrimaryNavEntries,
   getNavChildren,
   getNavMatchEntries,
   getNavSection,
@@ -22,7 +21,6 @@ import {
   type PermissionPredicate,
   type RouteManifestEntry,
 } from '../route-manifest';
-import { navContextOf } from '../unified-navigation';
 import { DEFAULT_FEATURE_FLAGS, parseFeatureFlags, type FeatureFlags } from '../feature-flags';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { NAV_ICONS } from '@/lib/nav-icons';
@@ -324,7 +322,7 @@ describe('route-manifest main menu (UI-04a)', () => {
   it.each(CONTEXTS)('%s: stays within the primary navigation limit for every role and flag', (contextKey) => {
     for (const { label, hasPermission, features } of userVariants(contextKey)) {
       const primary = getPrimaryNavEntries(contextKey, hasPermission, features);
-      expect(primary.length, `${contextKey} for ${label}`).toBeLessThanOrEqual(getMaxPrimaryNavEntries(features));
+      expect(primary.length, `${contextKey} for ${label}`).toBeLessThanOrEqual(MAX_PRIMARY_NAV_ENTRIES);
     }
   });
 
@@ -725,10 +723,9 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
   it.each(CONTEXTS)('%s: every page of the menus is in a menu or hangs from an entry in a menu', (contextKey) => {
     for (const { label, hasPermission, features } of userVariants(contextKey)) {
       const visible = paths(getVisibleNavEntries(contextKey, hasPermission, features));
-      // With the unified navigation the menus come from the patched manifest, where an administration page can live in the short-rent menu.
       const reachable = navManifest(features).filter(
         (entry) =>
-          navContextOf(entry) === contextKey &&
+          entry.context === contextKey &&
           (entry.navPlacement !== undefined || entry.navParent !== undefined) &&
           hasEntryPermission(entry, hasPermission) &&
           isEntryFeatureEnabled(entry, features),

@@ -85,6 +85,7 @@ test('Settings hub is in the sidebar and an old settings address lands on its ne
   await mockNewScreens(page);
   await page.goto(demoUrl('/app/settings', 'short-stay'));
   await expect(page.getByTestId('settings-hub')).toBeVisible();
+  await expect(page.getByTestId('nav-footer').getByRole('link', { name: 'Impostazioni' })).toHaveAttribute('href', '/app/settings');
   await shot(page, 'settings-hub-1440');
 
   await page.goto(demoUrl('/app/short-rent/settings/payments', 'short-stay'));
