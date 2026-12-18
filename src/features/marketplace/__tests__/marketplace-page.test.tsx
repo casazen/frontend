@@ -236,7 +236,7 @@ describe('MarketplacePage · Scopri', () => {
     expect(within(portal).getByRole('heading', { level: 3 })).toHaveTextContent('TEST Portal');
     expect(within(portal).getByRole('img', { name: 'Logo di TEST Portal' })).toHaveAttribute('src', 'https://example.com/portal.png');
     expect(portal).toHaveTextContent('Sell on the test portal.');
-    expect(within(portal).getByTestId('marketplace-entry-Channel-PORTAL1-cost')).toHaveTextContent('Costo: 2% per booking (fatturato dal channel manager)');
+    expect(within(portal).getByTestId('marketplace-entry-Channel-PORTAL1-cost')).toHaveTextContent('Costo: 2% per booking (fatturato dal tuo channel manager)');
     expect(within(portal).getByTestId('marketplace-entry-Channel-PORTAL1-status')).toHaveTextContent('Non attivo');
     expect(within(screen.getByTestId('marketplace-group-salesChannels')).getByTestId('marketplace-entry-Channel-PORTAL1')).toBe(portal);
   });

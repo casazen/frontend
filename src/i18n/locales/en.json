@@ -18761,7 +18761,7 @@
       "fixAria": "Fix {{name}}",
       "invoicedBy": {
         "CasaZen": "invoiced by CasaZen",
-        "ChannelManager": "invoiced by the channel manager",
+        "ChannelManager": "invoiced by your channel manager",
         "Partner": "invoiced by the external service",
         "Unknown": "who invoices is not specified"
       },

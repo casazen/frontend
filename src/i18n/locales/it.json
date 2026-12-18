@@ -18761,7 +18761,7 @@
       "fixAria": "Correggi {{name}}",
       "invoicedBy": {
         "CasaZen": "fatturato da CasaZen",
-        "ChannelManager": "fatturato dal channel manager",
+        "ChannelManager": "fatturato dal tuo channel manager",
         "Partner": "fatturato dal servizio esterno",
         "Unknown": "chi fattura non è specificato"
       },
