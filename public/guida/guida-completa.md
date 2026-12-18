@@ -8178,7 +8178,7 @@ Ti serve: un lavoro pagato online e finito da meno del tempo indicato nella pagi
 3. Su attivazione scegli anche cosa chiedi («Che torni a sistemare», «Un rimborso parziale» o «Un rimborso totale») e aggiungi fino a 3 foto. Premi «Invia la segnalazione»: il pagamento al professionista si ferma. Se una foto non si carica, la pagina dice quale e puoi aggiungerla dopo.
 4. Segui la segnalazione nella stessa pagina, che si aggiorna da sola ogni minuto: leggi la risposta del professionista e le sue foto. Se propone di tornare a sistemare, scegli «Va bene, torni pure» (concordate l'orario nei messaggi) o «No, preferisco il rimborso» (decide CasaZen).
 5. Su attivazione compare la valutazione dell'AI con i motivi: se non sei d'accordo, premi «Chiedi che la riveda una persona» prima della data indicata. La pagina dice entro quando decide una persona.
-6. Se il professionista torna e poi è tutto a posto, premi «Ritira la segnalazione». Il rimborso arriva al massimo al prezzo del professionista: la garanzia CasaZen non si rimborsa.
+6. Se il professionista torna e poi è tutto a posto, premi «Ritira la segnalazione». Il rimborso arriva al massimo a quanto hai pagato. Chi prenota dalla vetrina non paga commissioni né garanzia a CasaZen.
 
 ### Flussi completi
 
@@ -9320,7 +9320,7 @@ Ti serve: il permesso di gestire gli ospiti.
 
 #### Ho aperto il check-in dal computer: posso finirlo dal telefono?
 
-Sì. Su un computer o un tablet il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre sul telefono, dal primo passo, dove fotografare il documento e fare il selfie è più semplice. I dati già scritti sul computer non passano sul telefono. Il codice apre il tuo check-in come il link: non condividerlo. Sul telefono il codice non compare.
+Sì. Su un computer o un tablet il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre sul telefono, dal primo passo, dove fotografare il documento e fare il selfie è più semplice. I dati già scritti sul computer non passano sul telefono. Anche il passo Verifica dell'identità mostra lo stesso codice quando la struttura ti chiede una nuova verifica dopo il check-in o quando arrivi dal QR della porta: lì il telefono si apre direttamente sulla verifica, perché i dati sono già salvati. Il codice apre il tuo check-in come il link: non condividerlo. Sul telefono il codice non compare.
 
 #### Il link del portale è lo stesso del check-in?
 
