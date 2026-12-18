@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRightLeft, Building2, CircleCheck, Expand, Home, Settings2, Sun, Trash2, UserCheck, Users } from 'lucide-react';
+import { ArrowRightLeft, BookOpen, Building2, CircleCheck, Expand, Home, Settings2, Sun, Trash2, UserCheck, Users } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListEmpty, ListMenuEntry, ListRowAction, ListSwipeAction } from '@/components/shared/list-view/list-types';
 import { StatusBadge } from '@/components/shared/status/status-badge';
@@ -30,6 +30,7 @@ export interface AccountPropertiesListOptions {
 
 export interface AccountPropertyConfigure {
   sheet: (propertyId: string) => string;
+  houseGuide: ((propertyId: string) => string) | null;
 }
 
 const STATE_RANK: Record<AccountPropertyState['kind'], Record<string, number>> = {
@@ -208,6 +209,9 @@ export function useAccountPropertiesList({
           { id: 'who', label: t('accountProperties.list.actions.who'), icon: Users, onSelect: () => onWho(row), testId: 'account-property-who' },
           configure && row.mode === 'Short'
             ? { id: 'configure', label: t('accountProperties.list.actions.configure'), icon: Settings2, href: configure.sheet(row.property.id), testId: 'account-property-configure' }
+            : null,
+          configure?.houseGuide && row.mode === 'Short'
+            ? { id: 'house-guide', label: t('accountProperties.list.actions.houseGuide'), icon: BookOpen, href: configure.houseGuide(row.property.id), testId: 'account-property-house-guide' }
             : null,
           canWrite(row) && row.mode === 'Long'
             ? {

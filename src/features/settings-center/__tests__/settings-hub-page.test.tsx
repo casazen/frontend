@@ -64,10 +64,11 @@ describe('SettingsHubPage', () => {
     expect(agency.getByRole('link', { name: 'Amministrazione › Persone' })).toHaveAttribute('href', '/app/account/people');
   });
 
-  it('points to the list of the properties in Amministrazione', () => {
+  it('points to the list of the properties in Amministrazione and to the house guide', () => {
     renderHub();
     const properties = within(screen.getByTestId('settings-section-properties'));
     expect(properties.getByRole('link', { name: 'Amministrazione › Immobili' })).toHaveAttribute('href', '/app/account/properties');
+    expect(properties.getByTestId('settings-properties-house-guide')).toHaveAttribute('href', '/app/settings/guests/house-guide');
     expect(properties.queryByRole('link', { name: 'Immobili e annunci' })).not.toBeInTheDocument();
   });
 

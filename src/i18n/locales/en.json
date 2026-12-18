@@ -1388,6 +1388,7 @@
         "delete": "Delete the property",
         "page": "Open the property page",
         "configure": "Configure",
+        "houseGuide": "House guide",
         "toLong": "Switch to long-term rental",
         "toShort": "Switch to short-term rental",
         "who": "Who has access"
@@ -41180,6 +41181,11 @@
         "description": "Content and access",
         "synonyms": "guest area, house guide, online check-in"
       },
+      "guests_house_guide": {
+        "title": "House guide",
+        "description": "What guests read for each property",
+        "synonyms": "guide, wifi, instructions, access and instructions, house rules, house manual"
+      },
       "guests_journey": {
         "title": "Stay journey",
         "description": "Steps, thresholds and reminders",
@@ -41301,6 +41307,7 @@
     "loading": "Loading the sheet",
     "loadError": "We cannot load the property sheet.",
     "menuLabel": "Sheet sections",
+    "houseGuide": "House guide",
     "overview": "Property overview",
     "planner": "See in the planner",
     "shortCode": "Short code",

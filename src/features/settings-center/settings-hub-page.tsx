@@ -17,6 +17,8 @@ export function SettingsHubPage() {
   const { t } = useTranslation();
   const center = useSettingsCenter();
   const todo = useSettingsTodo();
+  // The house guide is a setting of the guests' stay, but the agency looks for it among the properties too.
+  const houseGuide = center.sections.find((section) => section.id === 'guests')?.pages.find((page) => page.def.id === 'guests.house-guide');
   const [query, setQuery] = useState('');
   const searchId = useId();
   const results = useMemo(
@@ -118,7 +120,7 @@ export function SettingsHubPage() {
                   ))}
                 </ul>
               )}
-              <SectionExtras section={section} />
+              <SectionExtras section={section} houseGuide={section.id === 'properties' ? houseGuide : undefined} />
             </li>
           ))}
         </ul>
@@ -173,10 +175,15 @@ export function NotIncludedPill() {
   return <StatusPill tone="neutral" icon={Lock} aria-label={t('settingsCenter.notIncluded.aria')}>{t('settingsCenter.notIncluded.badge')}</StatusPill>;
 }
 
-export function SectionExtras({ section }: { section: Pick<SettingsSectionView, 'id' | 'administration'> }) {
-  if (!section.administration) return null;
+export function SectionExtras({ section, houseGuide }: { section: Pick<SettingsSectionView, 'id' | 'administration'>; houseGuide?: SettingsPageView }) {
+  if (!section.administration && !houseGuide) return null;
   return (
     <div className="mt-2 space-y-1 text-sm">
+      {houseGuide && (
+        <Link to={houseGuide.path} className="flex min-h-10 items-center rounded-md px-1 font-medium text-primary-text hover:underline pointer-coarse:min-h-11" data-testid="settings-properties-house-guide">
+          {houseGuide.title}
+        </Link>
+      )}
       {section.administration && <AdministrationLine sectionId={section.id} link={section.administration} />}
     </div>
   );

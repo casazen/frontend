@@ -1,5 +1,6 @@
 import {
   BedDouble,
+  BookOpen,
   Megaphone,
   Building2,
   Workflow,
@@ -125,6 +126,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   Clock,
   Tags,
   Megaphone,
+  BookOpen,
 };
 
 export function getNavIcon(iconName?: string): LucideIcon {

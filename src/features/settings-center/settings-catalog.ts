@@ -86,6 +86,7 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   page('bookings', 'flow', { source: '/app/short-rent/bookings/flow' }),
 
   page('guests', 'portal', { source: '/app/short-rent/settings/guest-portal' }),
+  page('guests', 'house-guide', { source: '/app/short-rent/settings/house-guide' }),
   page('guests', 'journey', {
     billingAdmin: true,
     flag: 'stayJourney',

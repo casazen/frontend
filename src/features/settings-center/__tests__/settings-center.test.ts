@@ -65,6 +65,15 @@ describe('settings center', () => {
     expect(website?.pages[0]?.path).toBe('/app/short-rent/vetrina');
   });
 
+  it('lists the house guide among the guests and finds it by its words', () => {
+    const built = center(owner, allAddons, { unifiedNavigation: true, guestPortal: true });
+    expect(allPaths(built)).toContain('/app/settings/guests/house-guide');
+    expect(allPaths(center(owner, allAddons, { unifiedNavigation: true, guestPortal: false }))).not.toContain('/app/settings/guests/house-guide');
+    for (const term of ['guida della casa', 'guida', 'wifi', 'istruzioni']) {
+      expect(searchSettings(term, built, () => '').map((result) => result.path), term).toContain('/app/settings/guests/house-guide');
+    }
+  });
+
   it('never shows a long-rent page to a customer', () => {
     expect(allPaths(center(owner)).some((path) => path.includes('long-rent'))).toBe(false);
   });
@@ -160,7 +169,7 @@ describe('old addresses of Impostazioni of the pages of Amministrazione', () => 
   });
 
   it('leaves the settings and the property sheets in Impostazioni', () => {
-    for (const path of ['/app/settings', '/app/settings/agency', '/app/settings/agency/privacy', '/app/settings/properties/p1/general']) {
+    for (const path of ['/app/settings', '/app/settings/agency', '/app/settings/agency/privacy', '/app/settings/properties/p1/general', '/app/settings/guests/house-guide']) {
       expect(administrationPathForSettings(path, '', ['short-rent', 'account']), path).toBeNull();
     }
   });

@@ -1388,6 +1388,7 @@
         "delete": "Elimina l'immobile",
         "page": "Apri la scheda",
         "configure": "Configura",
+        "houseGuide": "Guida della casa",
         "toLong": "Passa ad affitto lungo",
         "toShort": "Passa ad affitto breve",
         "who": "Chi può accedere"
@@ -41180,6 +41181,11 @@
         "description": "Contenuti e accesso",
         "synonyms": "area ospite, guida della casa, check-in online"
       },
+      "guests_house_guide": {
+        "title": "Guida della casa",
+        "description": "Cosa leggono gli ospiti di ogni immobile",
+        "synonyms": "guida, wifi, istruzioni, accesso e istruzioni, regole della casa, manuale della casa"
+      },
       "guests_journey": {
         "title": "Percorso del soggiorno",
         "description": "Tappe, soglie e solleciti",
@@ -41301,6 +41307,7 @@
     "loading": "Caricamento della scheda",
     "loadError": "Non riusciamo a caricare la scheda dell'immobile.",
     "menuLabel": "Sezioni della scheda",
+    "houseGuide": "Guida della casa",
     "overview": "Panoramica dell'immobile",
     "planner": "Vedi nel planner",
     "shortCode": "Codice breve",
