@@ -99,12 +99,15 @@ export function categoriesOf(cards: readonly ExtraCard[]) {
 const hostSteps = ['stepRequested', 'stepApproved', 'stepPayment', 'stepConfirmed'] as const;
 const supplierSteps = ['stepRequested', 'stepCard', 'stepConfirmed', 'stepDone'] as const;
 
-export function hostOrderView(order: HostExtraOrder): ExtraOrderView {
+export function hostOrderView(order: HostExtraOrder, settling = false): ExtraOrderView {
   const base = {
     key: `host:${order.id}`, kind: 'host' as const, id: order.id, name: order.name, quantity: order.quantity, seller: null,
     when: null, end: null, amount: order.amount, currency: order.currency, dueAt: order.paymentDueAt ?? null,
     steps: null, reached: 0, note: null, action: null,
   };
+  if (settling && (order.status === 'ReadyToPay' || order.status === 'AwaitingAuthorization')) {
+    return { ...base, tone: 'blue', pill: 'pillProcessing', stage: 'processing', note: 'waitPayment' };
+  }
   switch (order.status) {
     case 'Requested':
       return { ...base, tone: 'blue', pill: 'pillWaiting', stage: 'sent', note: 'waitHost' };
