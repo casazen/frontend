@@ -1135,3 +1135,30 @@ describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
     expect(screen.queryByTestId('booking-workspace-money')).not.toBeInTheDocument();
   });
 });
+
+describe('BookingDetailPage with StayJourney', { timeout: 20000 }, () => {
+  it('BookingDetailPage_StayJourney_ShowsTheStripAndToDecideOpensTheStepPanel', async () => {
+    const { stayJourneyApi } = await import('@/api/stay-journey.api');
+    vi.spyOn(stayJourneyApi, 'journey').mockResolvedValue({
+      bookingId: BOOKING_ID, arrivalBlocked: true, blockedReason: 'identity', blockedThresholdHours: 48, pendingDecisions: 1,
+      nextAction: { step: 'identity', actor: 'Host', dueAt: null, text: "Decidi sull'identità prima delle 17:30" },
+      steps: [
+        { key: 'checkin', label: 'Check-in online', state: 'GuestTurn', actor: 'Guest', dueAt: null, text: '1 di 3', task: 'checkin' },
+        { key: 'identity', label: 'Identità', state: 'YourTurn', actor: 'Host', dueAt: null, text: 'Da verificare', task: 'identity' },
+        { key: 'accessCode', label: "Codice d'accesso", state: 'Waiting', actor: null, dueAt: null, text: "Dopo l'identità", task: null },
+      ],
+    });
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+
+    renderPage(undefined, undefined, { stayJourney: true });
+
+    const strip = await screen.findByTestId('stay-path-strip', undefined, WAIT);
+    expect(strip).toHaveTextContent('Arrivo bloccato');
+    expect(strip).toHaveTextContent("Tocca a te: Decidi sull'identità prima delle 17:30");
+    expect(within(strip).getByTestId('stay-step-accessCode')).toHaveAccessibleName("Codice d'accesso: in attesa. Dopo l'identità");
+    fireEvent.click(within(strip).getByTestId('stay-path-pending'));
+    const panel = await screen.findByTestId('stay-task-panel');
+    expect(panel).toHaveAttribute('data-task', 'identity');
+    expect(within(panel).getByTestId('stay-task-position')).toHaveTextContent('Attività 2 di 2');
+  });
+});

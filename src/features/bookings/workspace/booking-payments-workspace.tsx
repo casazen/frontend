@@ -197,7 +197,7 @@ export function OwnerNetCascade({ net }: { net: BookingOwnerNet }) {
 
 const OWNER_ISSUES = ['owner_mandate_missing', 'ownership_missing', 'channel_commission_missing'];
 
-function PaymentLinkPanel({ booking, money }: { booking: Booking; money: BookingMoney }) {
+export function PaymentLinkPanel({ booking, money }: { booking: Booking; money: BookingMoney }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const directBooking = useCommercialModule('direct-booking');

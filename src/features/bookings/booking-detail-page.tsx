@@ -64,6 +64,11 @@ import { BookingHistoryTab } from './workspace/booking-history-tab';
 import { BookingChannelNotes } from './workspace/booking-channel-notes';
 import { MoveBookingDialog } from './workspace/move-booking-dialog';
 import { BookingGuestsSummary } from './workspace/booking-guests-summary';
+import { StayPathStrip } from '@/features/stay-journey/stay-path-strip';
+import { StayTaskPanel } from '@/features/stay-journey/task-panel/stay-task-panel';
+import { stepOfTask, tasksFromJourney } from '@/features/stay-journey/stay-journey-model';
+import { useTaskPanelParams } from '@/features/stay-journey/task-panel-params';
+import { useStayJourney } from '@/queries/use-stay-journey';
 import { useBookingSummaryPdf } from './workspace/use-booking-summary-pdf';
 
 function BookingDetailSkeleton({ label }: { label: string }) {
@@ -127,6 +132,9 @@ export function BookingDetailPage() {
   const canReadPayments = hasPermission('short-rent', 'payment.read');
   const money = useBookingMoney(id!, workspace && canReadPayments && booking !== undefined);
   const summaryPdf = useBookingSummaryPdf(id!, booking?.bookingCode);
+  const stayJourneyOn = flags.stayJourney && !noShow;
+  const journey = useStayJourney(id ?? '', stayJourneyOn && booking !== undefined);
+  const taskPanel = useTaskPanelParams(id);
   const session = useBookingCheckInSession(!noShow && identification && flags.checkInFollowUp && activeTab === 'guest' ? id ?? '' : '');
   const showMessages = activeTab === 'messages';
 
@@ -304,6 +312,16 @@ export function BookingDetailPage() {
     />
   );
 
+  const stayTasks = stayJourneyOn
+    ? tasksFromJourney(journey.data, {
+      id: booking.id, bookingCode: booking.bookingCode, guestName, propertyId: booking.propertyId, propertyName: booking.propertyName,
+      propertyShortCode: booking.propertyShortCode, arrival: stayDateOf(booking.checkInDate),
+    }, (type) => hasPermission('short-rent', type === 'identity' ? 'verification.decision' : 'booking.write'))
+    : [];
+  const stayStrip = stayJourneyOn
+    ? <StayPathStrip bookingId={booking.id} selected={taskPanel.open?.step ?? (taskPanel.open?.type ? stepOfTask(taskPanel.open.type) : null)} onOpenStep={taskPanel.openStep} />
+    : null;
+
   return (
     <AppShell>
       <div
@@ -321,7 +339,9 @@ export function BookingDetailPage() {
             backTo={typeof state?.arrivalsSearch === 'string'
               ? { label: t('dashboard.today.arrivalsLabel'), to: `/app/short-rent?${new URLSearchParams(state.arrivalsSearch)}` }
               : undefined}
-          />
+          >
+            {stayStrip}
+          </BookingWorkspaceHeader>
         ) : <PageHeader
           crumbs={typeof state?.arrivalsSearch === 'string'
             ? [{ label: t('dashboard.today.arrivalsLabel'), to: `/app/short-rent?${new URLSearchParams(state.arrivalsSearch)}` }, { label: guestName }]
@@ -332,6 +352,7 @@ export function BookingDetailPage() {
           description={showMessages || activeTab === 'guest' ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
           secondary={menu}
         />}
+        {!workspace && stayStrip}
 
         {canWrite && canReadFlow && flowSettings.isError && (canCheckIn || canOpenCheckOut(booking)) && (
           <BookingFlowError retry={() => void flowSettings.refetch()} />
@@ -465,7 +486,8 @@ export function BookingDetailPage() {
         <DeclineBookingDialog booking={declineOpen ? booking : null} open={declineOpen} onOpenChange={setDeclineOpen} />
       )}
       {(canCheckIn || arrivalOpen) && <CheckInDialog booking={booking} open={arrivalOpen} onOpenChange={setArrivalOpen} />}
-      {workspace && canRecord && <RecordPaymentDialog bookingId={booking.id} balance={balance} currency={booking.currency} open={recordOpen} onOpenChange={setRecordOpen} />}
+      {workspace && canRecord && <RecordPaymentDialog bookingId={booking.id} balance={money.data?.toCollectFromGuest ?? balance} currency={booking.currency} open={recordOpen} onOpenChange={setRecordOpen} />}
+      {stayJourneyOn && <StayTaskPanel tasks={stayTasks} bookingOfPage={booking.id} />}
       {workspace && canEdit && <MoveBookingDialog booking={booking} open={moveOpen} onOpenChange={setMoveOpen} />}
     </AppShell>
   );

@@ -41230,6 +41230,130 @@
         "threshold": "Scegli 24, 48 o 72 ore.",
         "generic": "Non siamo riusciti a salvare. Riprova."
       }
+    },
+    "actor": {
+      "host": "Tocca a te",
+      "guest": "Tocca all'ospite",
+      "supplier": "Tocca al fornitore",
+      "system": "In automatico"
+    },
+    "state": {
+      "Done": "fatto",
+      "YourTurn": "tocca a te",
+      "GuestTurn": "tocca all'ospite",
+      "InProgress": "in corso",
+      "Waiting": "in attesa",
+      "Blocked": "bloccato",
+      "Scheduled": "in programma",
+      "NotRequired": "non richiesto"
+    },
+    "taskType": {
+      "identity": "Identità",
+      "extraRequest": "Richiesta extra",
+      "checkin": "Check-in online",
+      "alloggiati": "Alloggiati",
+      "payment": "Pagamento",
+      "accessCode": "Codice d'accesso",
+      "cleaning": "Pulizie",
+      "conflict": "Conflitto"
+    },
+    "taskTitle": {
+      "identity": "Verifica dell'identità",
+      "extraRequest": "Richiesta extra",
+      "checkin": "Check-in online",
+      "alloggiati": "Schedine Alloggiati",
+      "payment": "Pagamento",
+      "accessCode": "Codice d'accesso",
+      "cleaning": "Pulizie",
+      "conflict": "Conflitto nel planner"
+    },
+    "taskAction": {
+      "identity": "Verifica",
+      "extraRequest": "Decidi",
+      "checkin": "Sollecita",
+      "alloggiati": "Invia",
+      "payment": "Incassa",
+      "accessCode": "Invia il codice",
+      "cleaning": "Assegna",
+      "conflict": "Apri nel planner"
+    },
+    "strip": {
+      "title": "Percorso del soggiorno",
+      "steps": "Tappe del soggiorno",
+      "blocked": "Arrivo bloccato",
+      "due": "entro {{when}}",
+      "nothingToDo": "Nessuna azione da fare adesso.",
+      "pending_one": "{{count}} da decidere",
+      "pending_other": "{{count}} da decidere",
+      "stepLabel": "{{step}}: {{state}}. {{text}}"
+    },
+    "panel": {
+      "position": "Attività {{index}} di {{total}}",
+      "previous": "Precedente",
+      "next": "Successiva",
+      "openBooking": "Apri la prenotazione",
+      "nothingToDo": "In questa tappa non c'è nulla da fare adesso.",
+      "nextAfterDone": "Fatto. Successiva: {{guest}} · {{task}}",
+      "allDone": "Fatto. Non ci sono altre attività in lista.",
+      "checkin": {
+        "reminded": "Sollecito inviato all'ospite",
+        "tooSoon": "Hai già sollecitato nelle ultime 12 ore.",
+        "completed": "Il check-in è già completo.",
+        "failed": "Non è stato possibile inviare il sollecito.",
+        "byHand": "Completa a mano"
+      }
+    },
+    "todo": {
+      "title": "Da fare e avvisi",
+      "description": "Le attività delle code per giorno di arrivo: si risolvono qui, una alla volta.",
+      "period": "Filtrato su {{from}} – {{to}}",
+      "clearPeriod": "Rimuovi il filtro",
+      "queues": "Code",
+      "whoLabel": "Chi deve agire",
+      "who": {
+        "all": "Tutto",
+        "me": "Tocca a me",
+        "guest": "Tocca all'ospite"
+      },
+      "tile": {
+        "identity_one": "{{count}} da verificare · Check-in e identità",
+        "identity_other": "{{count}} da verificare · Check-in e identità",
+        "extraRequest_one": "{{count}} da decidere · Richieste ospiti",
+        "extraRequest_other": "{{count}} da decidere · Richieste ospiti",
+        "checkin_one": "{{count}} check-in da completare",
+        "checkin_other": "{{count}} check-in da completare",
+        "alloggiati_one": "{{count}} schedina da inviare · Alloggiati",
+        "alloggiati_other": "{{count}} schedine da inviare · Alloggiati",
+        "payment_one": "{{count}} incasso scaduto · Incassi",
+        "payment_other": "{{count}} incassi scaduti · Incassi",
+        "accessCode_one": "{{count}} codice da inviare",
+        "accessCode_other": "{{count}} codici da inviare",
+        "cleaning_one": "{{count}} pulizia da assegnare",
+        "cleaning_other": "{{count}} pulizie da assegnare",
+        "conflict_one": "{{count}} conflitto · Planner",
+        "conflict_other": "{{count}} conflitti · Planner"
+      },
+      "today": "Oggi, {{date}}",
+      "tomorrow": "Domani, {{date}}",
+      "later": "Prossimi giorni",
+      "col": {
+        "arrival": "Arrivo",
+        "booking": "Prenotazione",
+        "what": "Cosa",
+        "who": "Chi deve agire",
+        "due": "Scadenza",
+        "action": "Azione"
+      },
+      "actionFor": "{{action}}: {{guest}}",
+      "loadError": "Non è stato possibile caricare le attività.",
+      "emptyTitle": "Niente da fare",
+      "empty": "Nessuna attività nel periodo: le code sono in ordine."
+    },
+    "today": {
+      "title": "Da fare oggi",
+      "seeAll_one": "Vedi {{count}} attività",
+      "seeAll_other": "Vedi tutte le {{count}} attività",
+      "empty": "Nessuna attività tocca a te adesso."
     }
   },
   "bookingWorkspace": {

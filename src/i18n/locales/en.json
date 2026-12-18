@@ -41230,6 +41230,130 @@
         "threshold": "Choose 24, 48 or 72 hours.",
         "generic": "We could not save. Try again."
       }
+    },
+    "actor": {
+      "host": "Your turn",
+      "guest": "Guest's turn",
+      "supplier": "Supplier's turn",
+      "system": "Automatic"
+    },
+    "state": {
+      "Done": "done",
+      "YourTurn": "your turn",
+      "GuestTurn": "guest's turn",
+      "InProgress": "in progress",
+      "Waiting": "waiting",
+      "Blocked": "blocked",
+      "Scheduled": "scheduled",
+      "NotRequired": "not required"
+    },
+    "taskType": {
+      "identity": "Identity",
+      "extraRequest": "Extra request",
+      "checkin": "Online check-in",
+      "alloggiati": "Alloggiati",
+      "payment": "Payment",
+      "accessCode": "Access code",
+      "cleaning": "Cleaning",
+      "conflict": "Conflict"
+    },
+    "taskTitle": {
+      "identity": "Identity check",
+      "extraRequest": "Extra request",
+      "checkin": "Online check-in",
+      "alloggiati": "Alloggiati records",
+      "payment": "Payment",
+      "accessCode": "Access code",
+      "cleaning": "Cleaning",
+      "conflict": "Planner conflict"
+    },
+    "taskAction": {
+      "identity": "Verify",
+      "extraRequest": "Decide",
+      "checkin": "Remind",
+      "alloggiati": "Send",
+      "payment": "Collect",
+      "accessCode": "Send the code",
+      "cleaning": "Assign",
+      "conflict": "Open in planner"
+    },
+    "strip": {
+      "title": "Stay journey",
+      "steps": "Stay steps",
+      "blocked": "Arrival blocked",
+      "due": "by {{when}}",
+      "nothingToDo": "Nothing to do right now.",
+      "pending_one": "{{count}} to decide",
+      "pending_other": "{{count}} to decide",
+      "stepLabel": "{{step}}: {{state}}. {{text}}"
+    },
+    "panel": {
+      "position": "Task {{index}} of {{total}}",
+      "previous": "Previous",
+      "next": "Next",
+      "openBooking": "Open the booking",
+      "nothingToDo": "Nothing to do in this step right now.",
+      "nextAfterDone": "Done. Next: {{guest}} · {{task}}",
+      "allDone": "Done. No more tasks in the list.",
+      "checkin": {
+        "reminded": "Reminder sent to the guest",
+        "tooSoon": "You already sent a reminder in the last 12 hours.",
+        "completed": "The check-in is already complete.",
+        "failed": "The reminder could not be sent.",
+        "byHand": "Complete manually"
+      }
+    },
+    "todo": {
+      "title": "To do and alerts",
+      "description": "The tasks of every queue by arrival day: handle them here, one at a time.",
+      "period": "Filtered on {{from}} – {{to}}",
+      "clearPeriod": "Remove the filter",
+      "queues": "Queues",
+      "whoLabel": "Who must act",
+      "who": {
+        "all": "All",
+        "me": "My turn",
+        "guest": "Guest's turn"
+      },
+      "tile": {
+        "identity_one": "{{count}} to verify · Check-in and identity",
+        "identity_other": "{{count}} to verify · Check-in and identity",
+        "extraRequest_one": "{{count}} to decide · Guest requests",
+        "extraRequest_other": "{{count}} to decide · Guest requests",
+        "checkin_one": "{{count}} check-in to complete",
+        "checkin_other": "{{count}} check-ins to complete",
+        "alloggiati_one": "{{count}} record to send · Alloggiati",
+        "alloggiati_other": "{{count}} records to send · Alloggiati",
+        "payment_one": "{{count}} overdue payment · Payments",
+        "payment_other": "{{count}} overdue payments · Payments",
+        "accessCode_one": "{{count}} code to send",
+        "accessCode_other": "{{count}} codes to send",
+        "cleaning_one": "{{count}} cleaning to assign",
+        "cleaning_other": "{{count}} cleanings to assign",
+        "conflict_one": "{{count}} conflict · Planner",
+        "conflict_other": "{{count}} conflicts · Planner"
+      },
+      "today": "Today, {{date}}",
+      "tomorrow": "Tomorrow, {{date}}",
+      "later": "Next days",
+      "col": {
+        "arrival": "Arrival",
+        "booking": "Booking",
+        "what": "What",
+        "who": "Who must act",
+        "due": "Due",
+        "action": "Action"
+      },
+      "actionFor": "{{action}}: {{guest}}",
+      "loadError": "The tasks could not be loaded.",
+      "emptyTitle": "Nothing to do",
+      "empty": "No tasks in the period: the queues are clear."
+    },
+    "today": {
+      "title": "To do today",
+      "seeAll_one": "See {{count}} task",
+      "seeAll_other": "See all {{count}} tasks",
+      "empty": "Nothing is your turn right now."
     }
   },
   "bookingWorkspace": {
