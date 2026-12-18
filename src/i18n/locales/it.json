@@ -3476,7 +3476,8 @@
           "serviceDisputeAiTriage": "Una prima valutazione AI delle contestazioni sui servizi: propone una decisione allo staff e, se attivata nelle impostazioni, decide da sola sopra la soglia di fiducia.",
           "serviceDisputeEvidence": "Nelle contestazioni sui servizi il cliente indica cosa chiede ed entrambe le parti possono aggiungere fino a 3 foto; il fornitore può offrirsi di tornare a sistemare.",
           "serviceWorkProof": "La prova del lavoro dei fornitori: lista delle cose da fare con gli orari e foto all’arrivo e a lavoro finito.",
-          "guestExtraRequestInbox": "Mostra agli host la pagina Richieste degli ospiti, gli avvisi e il banner nella prenotazione per approvare o rifiutare gli extra chiesti dal portale ospite."
+          "guestExtraRequestInbox": "Mostra agli host la pagina Richieste degli ospiti, gli avvisi e il banner nella prenotazione per approvare o rifiutare gli extra chiesti dal portale ospite.",
+          "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host."
         }
       },
       "operations": {

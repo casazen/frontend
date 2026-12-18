@@ -3476,7 +3476,8 @@
           "serviceDisputeAiTriage": "A first AI assessment of service disputes: it proposes a decision to the staff and, if turned on in the settings, decides on its own above the confidence threshold.",
           "serviceDisputeEvidence": "In service disputes the customer says what they ask for and both sides can add up to 3 photos; the supplier can offer to come back and fix it.",
           "serviceWorkProof": "The suppliers’ work proof: the to-do list with its times and photos on arrival and of the finished job.",
-          "guestExtraRequestInbox": "Shows hosts the Guest requests page, the alerts and the banner in the booking to approve or decline the extras requested from the guest portal."
+          "guestExtraRequestInbox": "Shows hosts the Guest requests page, the alerts and the banner in the booking to approve or decline the extras requested from the guest portal.",
+          "guestExtrasCart": "Collects the house extras to pay in the guest portal cart and charges them together, with one payment on the host's Stripe account."
         }
       },
       "operations": {
