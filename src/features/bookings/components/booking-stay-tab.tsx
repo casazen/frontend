@@ -30,12 +30,13 @@ import { channelGuidanceOf } from '../lib/booking-change';
 import { bookingChannelText } from '../lib/ota-stay';
 import { BookingScheduledMessages } from './booking-scheduled-messages';
 import { BookingSourceValue, FACT_LINK } from './booking-facts';
+import { clockOf } from '../lib/clock-of';
+import { BookingOtaAmounts } from './booking-ota-amounts';
 import { BookingPaymentGlance } from './booking-payment-glance';
 import { OriginBadgeBesideLogo } from './booking-origin-badge';
 import { BookingReviewsSection } from './booking-reviews-section';
 import { OtaChangeGuidance } from './ota-change-guidance';
 
-const clockOf = (value: string | null | undefined) => (value && /^\d{1,2}:\d{2}/.test(value) ? value.slice(0, value.indexOf(':') + 3) : '');
 
 interface BookingStayTabProps {
   booking: Booking;
@@ -236,6 +237,8 @@ export function BookingStayTab({ booking, nextStep, flow }: BookingStayTabProps)
               />
             </section>
           ) : null}
+
+          {flags.bookingWorkspace && <BookingOtaAmounts booking={booking} />}
 
           <InfoCard icon={Ticket} title={t('booking.detailPage.referenceDetails')} data-testid="booking-stay-reference">
             {booking.bookingCode ? (

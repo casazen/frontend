@@ -10,6 +10,7 @@ import { PROPERTIES_PATH, propertyTabPath } from '@/features/properties/properti
 import { todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useHostCalendar } from '@/queries/use-host-calendar';
 import { useStayTasks } from '@/queries/use-stay-journey';
 import type { BookingListItem } from '@/types';
@@ -25,6 +26,7 @@ import { HostTimeline } from './host-timeline';
 import { stayDateOf } from '../lib/booking-price';
 import { quickCounts, quickOf, type PlannerQuick, type PlannerView } from '../planner/planner-model';
 import { PlannerBar } from '../planner/planner-bar';
+import { PLANNER_KINDS, PLANNER_MARKS } from '../planner/planner-legend';
 import { useCollapsedGroups, usePlannerDensity } from '../planner/planner-prefs';
 
 const BOOKINGS_PATH = '/app/short-rent/bookings';
@@ -41,6 +43,7 @@ interface TimelineSectionProps {
   selection?: DaySelection | null;
   onPressDay?: (propertyId: string, day: string, shift: boolean, origin?: string) => void;
   onClearSelection?: () => void;
+  legendInMenu?: boolean;
 }
 
 /**
@@ -60,6 +63,7 @@ export function TimelineSection({
   selection,
   onPressDay,
   onClearSelection,
+  legendInMenu = false,
 }: TimelineSectionProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -69,6 +73,7 @@ export function TimelineSection({
   const openedFocus = useRef('');
   const { flags } = useFeatureFlags();
   const plannerOn = flags.plannerCompact;
+  const wideScreen = useMediaQuery(FROM_TABLET_QUERY);
   const [searchParams, setSearchParams] = useSearchParams();
   const quick = plannerOn ? quickOf(searchParams.get('quick')) : null;
   const groupId = plannerOn ? (searchParams.get('group') ?? '') : '';
@@ -200,6 +205,7 @@ export function TimelineSection({
           fullscreen={fullscreen}
           onToggleFullscreen={toggleFullscreen}
           onPickBooking={pickBooking}
+          phone={!wideScreen}
         />
       ) : null}
       {data.propertiesTotal > data.properties.length ? (
@@ -232,7 +238,7 @@ export function TimelineSection({
           </Button>
         </div>
       ) : null}
-      <CalendarLegend kinds={TIMELINE_KINDS} />
+      {legendInMenu ? null : planner ? <CalendarLegend kinds={PLANNER_KINDS} marks={PLANNER_MARKS} /> : <CalendarLegend kinds={TIMELINE_KINDS} />}
     </div>
   );
 }

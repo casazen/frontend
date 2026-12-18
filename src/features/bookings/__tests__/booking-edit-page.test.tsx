@@ -108,11 +108,11 @@ function problem(status: number, data: unknown): AxiosError {
 
 const conflict = (data: unknown) => problem(409, data);
 
-function renderPage(client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })) {
+function renderPage(client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }), search = '') {
   return render(
     createElement(I18nextProvider, { i18n },
       createElement(QueryClientProvider, { client },
-        createElement(MemoryRouter, { initialEntries: [`/app/short-rent/bookings/${BOOKING_ID}/edit`] },
+        createElement(MemoryRouter, { initialEntries: [`/app/short-rent/bookings/${BOOKING_ID}/edit${search}`] },
           createElement(Routes, null,
             createElement(Route, { path: '/app/short-rent/bookings/:id/edit', element: createElement(BookingEditPage) }),
             createElement(Route, { path: '/app/short-rent/bookings/:id', element: createElement('p', null, 'booking-detail') }),
@@ -146,6 +146,22 @@ beforeEach(async () => {
 });
 
 describe('BookingEditPage', { timeout: 20000 }, () => {
+  it('BookingEditPage_DatesFromMove_OpenTheFormWithTheProposedDates', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    renderPage(undefined, '?checkIn=2027-10-03&checkOut=2027-10-07');
+
+    expect(await screen.findByLabelText(i18n.t('booking.form.checkInDate'), undefined, WAIT)).toHaveValue('2027-10-03');
+    expect(screen.getByLabelText(i18n.t('booking.form.checkOutDate'))).toHaveValue('2027-10-07');
+    expect(bookingsApi.update).not.toHaveBeenCalled();
+  });
+
+  it('BookingEditPage_InvalidDatesFromMove_KeepTheDatesOfTheBooking', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    renderPage(undefined, '?checkIn=2027-10-07&checkOut=2027-10-03');
+
+    expect(await screen.findByLabelText(i18n.t('booking.form.checkInDate'), undefined, WAIT)).toHaveValue('2027-10-01');
+  });
+
   it('BookingEditPage_ManualBooking_SendsOnlyDatesGuestsAndNotesAndGoesBackToTheDetail', async () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
     vi.mocked(bookingsApi.update).mockResolvedValue(saved());

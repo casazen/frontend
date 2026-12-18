@@ -25984,9 +25984,9 @@
           "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
           "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event.",
           "From the Dashboard open «Guest requests» to decide the extras guests ask for from the portal, such as early arrival, late departure or breakfast. For a time, check the agreed one, then choose «Approve» or «Decline» with a reason and, if you like, a message. The guest gets an email: if you approve they pay from the portal within 48 hours, or up to 12 hours before the service, and the extra is confirmed only once paid. The same requests appear at the top of the booking. If you do not decide by the time of the service, the request closes on its own.",
-          "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Guest portal, Notes and documents and History.",
+          "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Guest portal, Notes and documents and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; the channel amounts are in Details, and the Payment box in Details shows Total, Collected and To collect.",
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next days. A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
-          "With the Planner on, the Calendar draws bars from the middle of the arrival day to the middle of the departure day, collapsible groups of properties and the short code of each property. Search by name or code, use Arrivals today and Departures today, Alerts for the tasks of the visible period and Full screen (F key). To move a booking open it and choose «Move»: it asks for confirmation."
+          "With the Planner on, the Calendar draws bars from the middle of the arrival day to the middle of the departure day, collapsible groups of properties and the short code of each property. Search by name or code, use Arrivals today and Departures today, Alerts for the tasks of the visible period and Full screen (F key). To move a booking open it and choose «Move»: set the new dates (the departure follows the arrival with the same nights) and «Continue» opens the edit with those dates, where you see what changes in the price before saving. The booking panel shows the balance (Total due, Collected, To collect from the guest and from the channel, with the expected payout), the stay (arrival with the check-in time and the expected time, departure with the check-out time and, with the stay path on, online check-in with «Send reminder», Alloggiati and cleaning), the guest's contacts and country and, for a request to approve, «Answer the request»; «Message» shows the unread messages. The legend also explains the payments (Paid, Partly collected, To collect), cleaning and the «Continues outside the window» arrow. On a phone the Planner opens on the units: the view is picked from a list, «Block dates» stays in sight, search and filters are in «Search and filters» and the Legend is in the ⋯ menu."
         ]
       },
       "ical": {
@@ -41778,7 +41778,12 @@
       "description": "You will change dates or unit in the booking edit. Guest and payments stay linked.",
       "channelWarning": "This booking comes from {{channel}}: make the same change on the channel, otherwise it will revert at the next sync.",
       "guestNotice": "Let the guest know after the move.",
-      "confirm": "Continue"
+      "confirm": "Continue",
+      "unit": "Unit:"
+    },
+    "split": {
+      "fromGuest": "from the guest",
+      "fromChannel": "from the channel"
     }
   },
   "checkinQueue": {
@@ -41865,8 +41870,8 @@
     },
     "payment": {
       "Paid": "Paid",
-      "Partial": "Partly paid",
-      "None": "To be paid",
+      "Partial": "Partly collected",
+      "None": "To collect",
       "Refunded": "Refunded"
     },
     "group": {
@@ -41904,14 +41909,44 @@
     "drawer": {
       "total": "Total",
       "toCollect": "To collect",
-      "fromGuest": "from the guest {{amount}}",
-      "fromChannel": "from the channel {{amount}}",
-      "payout": "You will receive {{amount}}",
-      "nothingToCollect": "Nothing to collect",
-      "open": "Open the booking",
+      "payout": "Expected payout from the channel {{amount}}, net of commissions ({{commission}}).",
+      "open": "Open booking",
       "message": "Message",
       "record": "Record payment",
-      "move": "Move"
+      "move": "Move",
+      "totalDue": "Total due",
+      "collected": "Collected",
+      "fromChannelNamed": "from the channel · {{channel}}",
+      "payoutNoCommission": "Expected payout from the channel {{amount}}.",
+      "payoutOther": "Expected payout {{amount}}.",
+      "balanceTitle": "Balance",
+      "paymentsLink": "Charges and payments",
+      "guestTitle": "Guest",
+      "escPlanner": "Esc closes the panel and takes you back to the same spot in the planner.",
+      "esc": "Esc closes the panel.",
+      "stayTitle": "Stay",
+      "expectedAt": "expected {{time}}",
+      "stepLine": "{{step}}: {{text}}",
+      "checkinReminder": "Send reminder"
+    },
+    "legend": {
+      "confirmed": "Confirmed",
+      "pending": "Pending",
+      "pendingPayment": "Awaiting payment",
+      "checkedIn": "Checked in",
+      "checkedOut": "Completed",
+      "toReview": "To check / Conflict",
+      "block": "iCal block",
+      "manualBlock": "Manual block / Owner",
+      "cleaning": "Cleaning",
+      "clipped": "Continues outside the window"
+    },
+    "filters": {
+      "open": "Search and filters",
+      "title": "Search and filters",
+      "quick": "Quick filters",
+      "reset": "Reset",
+      "apply": "Apply"
     }
   }
 }
