@@ -6,8 +6,9 @@ import { getProblemCode } from '@/lib/api-errors';
 import { isStayDate, romeWallClock, romeWallTimeToUtc, todayInRome } from '@/lib/stay-dates';
 import type { Booking } from '@/types';
 import type { HostSupplierSlot } from '@/types/host-supplier-catalog';
-import type { CreateServiceRequestDto, ServiceRequestUrgency } from '@/types/service-request';
+import type { CreateServiceRequestDto, ServiceRequestUrgency, WorkProofKind } from '@/types/service-request';
 import type { ServiceRequestAssist } from '@/types/service-request-assist';
+import { NO_PROPERTY } from '../paths';
 
 export const REQUEST_WIZARD_ID = 'intervention-request';
 
@@ -22,6 +23,24 @@ export function channelOf(search: URLSearchParams): RequestChannel {
 }
 
 export const REQUEST_NOTES_MAX = 1000;
+
+export const LOCATION_MAX = 200;
+
+export const withoutProperty = (propertyId: string): boolean => propertyId === NO_PROPERTY;
+
+/** The property the API calls are about: `null` for a request without one (the server answers for the organization), `''` while none is chosen. */
+export const propertyScopeOf = (propertyId: string): string | null => (withoutProperty(propertyId) ? null : propertyId);
+
+export const realPropertyId = (propertyId: string): string | undefined => (propertyId === '' || withoutProperty(propertyId) ? undefined : propertyId);
+
+/**
+ * Without a property the supplier needs to know where to go: the address or meeting point is required for the work done on a place
+ * (`OnSite`), a delivery and a handover, and optional for a service to the guests and an event (the same rule as the server). A kind not
+ * known yet asks for it: the server would refuse the request without it.
+ */
+export function locationRequired(proofKind: WorkProofKind | null | undefined): boolean {
+  return proofKind !== 'GuestService' && proofKind !== 'Event';
+}
 
 export const DURATIONS = [30, 60, 90, 120, 180, 240, 360] as const;
 export const DURATION_OTHER = 'other';
@@ -66,6 +85,8 @@ export interface RequestValues {
   urgency: ServiceRequestUrgency;
   notes: string;
   bookingId: string;
+  /** The address or meeting point of a request without a property; not sent with a property. */
+  location?: string;
   /**
    * SP-BKP: also send the request to up to three backup suppliers, declared as such (the choice of the last step, offered while the server
    * has the rule on). On unless it says `false`; only a «no» is sent, so a request made without the choice follows the org's.
@@ -130,6 +151,7 @@ export function startsInThePast(day: string, time: string, now: Date = new Date(
 export function requestStepSchemas(
   clock: () => Date = () => new Date(),
   lookupStay?: (propertyId: string, bookingId: string) => Pick<Booking, 'checkInDate' | 'checkOutDate' | 'status'> | undefined,
+  lookupProofKind?: (category: string) => WorkProofKind | null | undefined,
 ): {
   property: StepSchema;
   service: StepSchema;
@@ -145,6 +167,8 @@ export function requestStepSchemas(
         serviceId: z.string().min(1, 'requestWizard.errors.serviceRequired'),
         serviceMinutes: z.number().nullable(),
         propertyId: z.string(),
+        category: z.string().optional(),
+        location: z.string().max(LOCATION_MAX, 'requestWizard.errors.locationTooLong').optional(),
         bookingId: z.string().optional(),
         day: z
           .string()
@@ -157,6 +181,9 @@ export function requestStepSchemas(
         notes: z.string().max(REQUEST_NOTES_MAX, 'requestWizard.errors.notesTooLong'),
       })
       .superRefine((values, context) => {
+        if (withoutProperty(values.propertyId) && (values.location ?? '').trim() === '' && locationRequired(lookupProofKind?.(values.category ?? ''))) {
+          context.addIssue({ code: 'custom', path: ['location'], message: 'requestWizard.errors.locationRequired' });
+        }
         if (values.bookingId && lookupStay) {
           const stay = lookupStay(values.propertyId, values.bookingId);
           if (!stay || stay.status === 'Cancelled') {
@@ -197,7 +224,7 @@ export function requestDefaults(search: URLSearchParams, categories: readonly st
   const date = search.get('date')?.trim() ?? '';
 
   const values: RequestValues = {
-    propertyId: id('propertyId'),
+    propertyId: search.get('propertyId') === NO_PROPERTY ? NO_PROPERTY : id('propertyId'),
     assistText: '',
     aiCategory: '',
     aiExplanation: '',
@@ -219,11 +246,16 @@ export function requestDefaults(search: URLSearchParams, categories: readonly st
     urgency: 'Normal',
     notes: '',
     bookingId: id('bookingId'),
+    location: '',
     useBackups: true,
     checklistExtras: [],
   };
   const prefilled = ['propertyId', 'bookingId', 'type', 'date', 'supplierOrgId', 'serviceId'].some((name) => search.has(name));
   return { values, prefilled };
+}
+
+export function isDirectRequest(search: URLSearchParams): boolean {
+  return channelOf(search) === 'casazen' && UUID.test(search.get('supplierOrgId')?.trim() ?? '') && UUID.test(search.get('serviceId')?.trim() ?? '');
 }
 
 export function openingStepFor(values: Pick<RequestValues, 'propertyId' | 'category' | 'supplierOrgId'>, channel: RequestChannel): RequestStepId {
@@ -356,15 +388,18 @@ export function normalizeChecklistExtras(extras: readonly string[]): string[] {
 
 export function toCreateRequest(values: RequestValues): CreateServiceRequestDto {
   const scheduledStartUtc = startInstant(values.day, values.startTime) ?? undefined;
+  const none = withoutProperty(values.propertyId);
   const request: CreateServiceRequestDto = {
-    propertyId: values.propertyId,
+    ...(none ? {} : { propertyId: values.propertyId }),
     supplierOrgId: values.supplierOrgId,
     category: values.category,
     urgency: values.urgency,
     notes: values.notes.trim() || undefined,
-    bookingId: values.bookingId || undefined,
+    bookingId: none ? undefined : values.bookingId || undefined,
     scheduledStartUtc,
   };
+  const location = (values.location ?? '').trim();
+  if (none && location) request.location = location;
   if (isCatalogService(values.serviceId)) request.serviceListingId = values.serviceId;
   if (timedByHost(values)) request.durationMinutes = typedDuration(values) ?? undefined;
   if (values.useBackups === false) request.useBackupSuppliers = false;
@@ -382,11 +417,13 @@ export type RequestProblemKind =
   | 'timeInvalid'
   | 'outsideStay'
   | 'stayMismatch'
-  | 'checklistExtras';
+  | 'checklistExtras'
+  | 'locationRequired'
+  | 'bookingRequiresProperty';
 
 export interface RequestProblem {
   kind: RequestProblemKind;
-  step: 'proposals' | 'details';
+  step: 'property' | 'proposals' | 'details';
 }
 
 const PROBLEMS: Readonly<Record<string, RequestProblem>> = {
@@ -403,6 +440,8 @@ const PROBLEMS: Readonly<Record<string, RequestProblem>> = {
   service_request_booking_mismatch: { kind: 'stayMismatch', step: 'details' },
   service_request_booking_not_allowed: { kind: 'stayMismatch', step: 'details' },
   service_request_checklist_extras_invalid: { kind: 'checklistExtras', step: 'details' },
+  service_request_location_required: { kind: 'locationRequired', step: 'details' },
+  service_request_booking_requires_property: { kind: 'bookingRequiresProperty', step: 'property' },
 };
 
 export function requestProblemOf(error: unknown): RequestProblem | null {

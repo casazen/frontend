@@ -80,8 +80,10 @@ export interface DashboardTodayService {
   scheduledEnd: string | null;
   status: string;
   supplierName: string;
-  propertyId: string;
-  propertyName: string;
+  /** `null` for a service requested without a property; `location` then says where it is. */
+  propertyId: string | null;
+  propertyName: string | null;
+  location?: string | null;
   bookingId: string | null;
 }
 

@@ -17,6 +17,7 @@ import { INBOX_PATH, phaseOf, requestTitle } from './requests/request-model';
 import { RequestChecklistPreview } from './requests/request-checklist-preview';
 import { RequestDetails, RequestFacts, RequestNow } from './requests/request-parts';
 import { useRequestActions } from './requests/use-request-actions';
+import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
 /**
  * One request of the supplier (SU-08, UI-16): where it is on its way, what to do now (the one highlighted block, with the buttons of
@@ -65,7 +66,7 @@ export function SupplierRequestDetailPage() {
       <ServicePageHeader
         icon={categoryIcon(request.category)}
         title={requestTitle(request, t)}
-        description={[request.clientName, request.postalCode ? `${request.city} (${request.postalCode})` : request.city].filter(Boolean).join(' · ')}
+        description={[request.clientName, supplierPlaceLabel(request, t)].filter(Boolean).join(' · ')}
         crumbs="auto"
       />
       <StatusPipeline kind="request" status={request.status} perspective="supplier" />

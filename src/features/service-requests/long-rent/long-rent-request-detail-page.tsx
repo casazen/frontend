@@ -93,7 +93,7 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
   const basisKey = basis && Object.prototype.hasOwnProperty.call(PRICE_BASIS_KEYS, basis) ? PRICE_BASIS_KEYS[basis] : null;
   const paymentMode = PAYMENT_MODE_KNOWN.has(request.status) && request.paymentMode ? PAYMENT_MODE_KEYS[request.paymentMode] : undefined;
   const urgency = URGENCY_KEYS[request.urgency];
-  const propertyPath = longRentPropertyPath(request.propertyId);
+  const propertyPath = longRentPropertyPath(request.propertyId ?? '');
   const supplierName = request.supplierName?.trim();
 
   const menu: PageHeaderMenuItem[] = [
@@ -226,7 +226,7 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
 
       {dialog === 'again' ? (
         <ServiceRequestForm
-          propertyId={request.propertyId}
+          propertyId={request.propertyId ?? ''}
           context="long-rent"
           preselectedCategory={request.category}
           initialNotes={request.notes ?? undefined}

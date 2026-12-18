@@ -11,6 +11,7 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { useAcceptSupplierRequests, useSupplierInbox } from '@/queries/supplier/use-inbox';
 import type { SupplierServiceRequest } from '@/types/service-request';
 import { canBulkAccept, requestTitle, requestWhen } from '../requests/request-model';
+import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
 const T = 'supplier.delegation.requests';
 const NOT_AGENCY_REQUEST = 'supplier_delegation_not_agency_request';
@@ -24,7 +25,7 @@ function RequestRow({ request, busy, onAccept }: { request: SupplierServiceReque
       <div className="min-w-0 flex-1 space-y-1">
         <p className="break-words font-medium first-letter:uppercase">{title}</p>
         <p className="break-words text-sm text-foreground/70">
-          {[request.propertyName, when.day, when.time].filter(Boolean).join(' · ')}
+          {[request.propertyName || (request.propertyId ? null : supplierPlaceLabel(request, t)), when.day, when.time].filter(Boolean).join(' · ')}
         </p>
         <StatusBadge kind="request" status={request.status} perspective="supplier" />
       </div>

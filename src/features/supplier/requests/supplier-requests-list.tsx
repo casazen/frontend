@@ -16,6 +16,7 @@ import { DisputeListBadge } from '@/features/service-requests/guarantee/dispute-
 import { RequestStateBadge } from './request-parts';
 import { requestStateText } from './request-state';
 import type { RequestActions } from './use-request-actions';
+import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
 export const CHIP_ALL = 'tutte';
 const CHIP_TO_ANSWER: SupplierInboxTab = 'da-rispondere';
@@ -162,7 +163,7 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
           default: true,
           priority: 3,
           render: (request) => <WhereCell request={request} />,
-          csv: (request) => (request.postalCode ? `${request.city} (${request.postalCode})` : request.city),
+          csv: (request) => supplierPlaceLabel(request, t),
         },
         {
           id: 'state',

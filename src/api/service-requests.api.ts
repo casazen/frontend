@@ -165,6 +165,11 @@ export async function fetchSuppliersByProperty(propertyId: string, category?: st
   return ApiClient.get<SupplierListResponse>('/suppliers', { propertyId, category, includeTrusted: true });
 }
 
+/** The suppliers a request without a property can go to: the host's own and the marketplace's, for the whole organization. */
+export async function fetchSuppliersForOrganization(category?: string): Promise<SupplierListResponse> {
+  return ApiClient.get<SupplierListResponse>('/suppliers', { accountScope: true, category, includeTrusted: true });
+}
+
 export async function fetchMarketplaceSuppliers(params: {
   includeTrusted?: boolean;
   propertyId?: string;

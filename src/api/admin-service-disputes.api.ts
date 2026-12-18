@@ -36,6 +36,8 @@ export interface AdminServiceDispute {
   ask?: ServiceDisputeAsk | null;
   ai?: ServiceDisputeAi | null;
   propertyName?: string | null;
+  /** The address or meeting point of a host's request without a property. */
+  location?: string | null;
   payerKind?: 'host' | 'private' | (string & {});
   payerName?: string | null;
   currency?: string;

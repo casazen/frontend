@@ -26,6 +26,7 @@ import {
   fetchServiceRequestPhoto,
   fetchServiceRequests,
   fetchSuppliersByProperty,
+  fetchSuppliersForOrganization,
   fetchWorkProofTemplate,
   markLongRentServiceRequestPaid,
   markServiceRequestPaid,
@@ -197,9 +198,11 @@ export function useLatestInterventions() {
   });
 }
 
+export const interventionDetailKey = (id: string) => [SERVICE_REQUESTS_KEY, 'host', 'detail', id] as const;
+
 export function useIntervention(id: string, options: { poll?: boolean } = {}) {
   return useQuery({
-    queryKey: [SERVICE_REQUESTS_KEY, 'host', 'detail', id],
+    queryKey: interventionDetailKey(id),
     queryFn: () => fetchIntervention(id),
     enabled: id !== '',
     refetchOnMount: 'always',
@@ -207,9 +210,12 @@ export function useIntervention(id: string, options: { poll?: boolean } = {}) {
   });
 }
 
+export const workProofTemplateKey = (category: string, context: ServiceRequestContextKey = 'short-rent') =>
+  [SERVICE_REQUESTS_KEY, 'work-proof-template', context, category] as const;
+
 export function useWorkProofTemplate(category: string, context: ServiceRequestContextKey = 'short-rent') {
   return useQuery({
-    queryKey: [SERVICE_REQUESTS_KEY, 'work-proof-template', context, category],
+    queryKey: workProofTemplateKey(category, context),
     queryFn: () => fetchWorkProofTemplate(category, context),
     enabled: category !== '',
     staleTime: Infinity,
@@ -296,6 +302,18 @@ export function useSuppliersByProperty(propertyId?: string, category?: string, o
     queryFn: () => fetchSuppliersByProperty(propertyId!, category),
     enabled: !!propertyId,
     ...(options.fresh ? { refetchOnMount: 'always' as const, staleTime: 0 } : {}),
+  });
+}
+
+/**
+ * The suppliers a short-rent request can go to: those of the property, or, with `null`, those of the whole organization for a request
+ * without a property. `''` is a property not chosen yet: nothing is read. The key of a property is the one of `useSuppliersByProperty`.
+ */
+export function useRequestSuppliers(propertyId: string | null, category?: string) {
+  return useQuery({
+    queryKey: propertyId === null ? ['suppliers', 'organization', category] : ['suppliers', 'property', propertyId, category],
+    queryFn: () => (propertyId === null ? fetchSuppliersForOrganization(category) : fetchSuppliersByProperty(propertyId, category)),
+    enabled: propertyId !== '',
   });
 }
 

@@ -85,7 +85,8 @@ export function calendarActivities(
   }
 
   for (const request of requests) {
-    if (!request.scheduledStart || request.status === 'Annullato' || request.status === 'Rifiutato') continue;
+    // A request without a property has no place in a property's calendar.
+    if (!request.scheduledStart || !request.propertyId || request.status === 'Annullato' || request.status === 'Rifiutato') continue;
     if (request.category !== 'cleaning' && !maintenance.has(request.category)) continue;
     add({
       id: request.id, kind: request.category === 'cleaning' ? 'cleaning' : 'maintenance',

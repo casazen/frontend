@@ -3477,7 +3477,8 @@
           "serviceDisputeEvidence": "Nelle contestazioni sui servizi il cliente indica cosa chiede ed entrambe le parti possono aggiungere fino a 3 foto; il fornitore può offrirsi di tornare a sistemare.",
           "serviceWorkProof": "La prova del lavoro dei fornitori: lista delle cose da fare con gli orari e foto all’arrivo e a lavoro finito.",
           "guestExtraRequestInbox": "Mostra agli host la pagina Richieste degli ospiti, gli avvisi e il banner nella prenotazione per approvare o rifiutare gli extra chiesti dal portale ospite.",
-          "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host."
+          "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host.",
+          "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione."
         }
       },
       "operations": {
@@ -8395,6 +8396,13 @@
       "showCode": "Mostra il codice",
       "unavailable": "Il codice di accesso non è disponibile.",
       "error": "Non siamo riusciti a caricare il codice. Riprova."
+    },
+    "doorCode": {
+      "pending": "Il codice porta non è ancora disponibile. Comparirà qui appena l’host lo renderà disponibile, per esempio dopo la verifica dell’identità o all’orario di arrivo.",
+      "heldTouristTax": "Il codice porta comparirà qui dopo il pagamento della tassa di soggiorno.",
+      "pendingLink": "Il codice porta non è ancora disponibile. Comparirà qui dopo la verifica dell’identità; se l’host lo invia il giorno dell’arrivo, ti arriva per e-mail o in chat.",
+      "error": "Non siamo riusciti a caricare il codice porta.",
+      "retry": "Riprova"
     },
     "copyLink": "Copia link",
     "documentType": {
@@ -25861,7 +25869,7 @@
           "Durante la lettura attendi il messaggio sullo schermo. Se la connessione si interrompe, usa «Invia di nuovo» per riprovare con la stessa foto. Senza il modulo AI, CasaZen legge il documento con OCR e un operatore verifica l’identità. Se il modulo AI e il confronto del volto sono attivi, dopo il consenso l’ospite guarda la fotocamera anteriore e segue una freccia alla volta. Se il viso esce dall’inquadratura, la guida aiuta a riposizionarlo. Nel modulo puoi raggiungere il primo campo da correggere e confermare i dati nello stesso passaggio. Per la patente fotografa fronte e retro. Per il passaporto basta la pagina con la foto. Durante il selfie un’illustrazione accompagna la freccia. CasaZen riusa la foto acquisita per il confronto con il selfie; se non basta, l’ospite la rifà nello stesso passo di verifica, senza tornare indietro. La ripresa del viso parte da sola appena la fotocamera è pronta. Le indicazioni compaiono sotto il video sul telefono e accanto al video quando c’è spazio. Nel check-in guidato, dopo i consensi e il confronto riuscito, il portale invia il check-in e mostra la conferma.",
           "Se l’ospite apre il check-in da un computer o da un tablet, il passo Documento mostra un codice QR: inquadrandolo con la fotocamera del telefono, il check-in si apre sul telefono dal primo passo, per fotografare il documento e, quando richiesto, scattare il selfie. I dati già scritti sull’altro dispositivo non passano sul telefono. Il codice apre il check-in come il link: l’ospite non deve condividerlo.",
           "In Impostazioni › Immobili e unità apri Guida della casa e scegli l’immobile. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Un link YouTube, Vimeo o a un file video su una riga a sé diventa un video. Premi Salva guida. Il Portale ospiti rimanda alla guida dell’alloggio finché non è completa.",
-          "Dopo il check-in, l’ospite può aprire la Guida della casa e premere Mostra il codice di accesso nella sezione Codice di ingresso, quando il codice è disponibile.",
+          "Quando il codice è disponibile, l’ospite lo vede subito nella schermata Check-in completato, con il pulsante Copia. Se non è ancora disponibile, la schermata spiega quando comparirà. Nella pagina del soggiorno, il riquadro Codice porta ha il pulsante Mostra il codice, che mostra il codice sul posto.",
           "Nel check-in di un gruppo o di una famiglia si compila l’anagrafica di tutti, minori compresi. Per la schedina Alloggiati Web si registrano gli estremi del documento del capogruppo, del capofamiglia e di ogni ospite singolo. La verifica dei documenti di tutti gli ospiti all’arrivo è un passaggio separato.",
           "In Check-in degli ospiti, la sezione Documenti mostra il numero già registrato in forma mascherata. Lascia vuoto il campo per conservarlo. In Controlli trovi i dati da correggere per proseguire.",
           "Da fare apre la scheda Ospite quando si attende il selfie. Apri Verifiche per le identità che richiedono una decisione da parte di un operatore.",
@@ -25973,9 +25981,12 @@
       },
       "suppliers": {
         "title": "Fornitori e richieste di servizio",
-        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare colazione etichetta problema segnalato vetrina la mia richiesta torni pure revisione entro",
+        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare colazione etichetta problema segnalato vetrina la mia richiesta torni pure revisione entro richiedi il servizio prenota e paga riprova il pagamento servizio prenotato senza immobile nessun immobile dove punto d’incontro",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
+          "Nel Marketplace, «Richiedi» sulla scheda di un servizio apre «Richiedi il servizio», una sola pagina: in cima vedi il servizio scelto con foto, fornitore, prezzo e durata, e la garanzia CasaZen quando il servizio si paga in app. Compili solo quello che serve al fornitore: per quale immobile, il giorno e un orario libero, le note e la lista delle cose da fare; con un immobile puoi anche collegare un soggiorno (facoltativo). Poi premi «Invia la richiesta». Per scegliere categoria e fornitore passo per passo usa «Richiedi un intervento» in Interventi.",
+          "Se il servizio ha un prezzo fisso e lo paghi in app a un fornitore del marketplace, il pulsante è «Prenota e paga»: la richiesta viene registrata e si apre subito il pagamento con carta. L’importo viene solo autorizzato: si addebita quando il fornitore accetta e, se il fornitore rifiuta, si sblocca sulla carta. Dopo l’autorizzazione vedi «Servizio prenotato» con il termine entro cui il fornitore conferma; «Vedi il servizio» apre la richiesta. Se chiudi il pagamento o la carta non viene autorizzata, la richiesta resta registrata: scegli «Riprova il pagamento», che paga la stessa richiesta senza crearne un’altra. Il fornitore può confermare solo dopo l’autorizzazione. I servizi su preventivo, senza prezzo fisso o con un tuo fornitore seguono l’invio normale della richiesta.",
+          "Se la funzione è attiva puoi chiedere un servizio anche senza immobile, per esempio un’escursione, una consegna o un evento: scegli «Nessun immobile» nel primo passo della richiesta o nell’elenco «Per quale immobile?» e scrivi in «Dove» l’indirizzo o il punto d’incontro. «Dove» è obbligatorio per i lavori sul posto, le consegne e i noleggi, facoltativo per i servizi agli ospiti (check-in, escursioni) e per gli eventi. Senza immobile non colleghi un soggiorno e la richiesta non va a fornitori di riserva. Solo chi ha accesso a tutta l’organizzazione può chiedere e vedere queste richieste. In Interventi, nella Home e per il fornitore compaiono come «Senza immobile», con il luogo indicato.",
           "In Interventi riconosci le pulizie richieste da una routine AI e vedi chi deve rispondere entro la scadenza indicata. Con Valuta preventivo controlli voci e orario prima della scelta. Negli ordini ospiti trovi prima le richieste che richiedono una risposta.",
           "Se la prova del lavoro è attiva, la categoria decide come il fornitore chiude il lavoro: per pulizie, manutenzione, idraulica, elettricità e giardinaggio almeno una foto di com’era all’arrivo, la lista e le foto del lavoro finito; per lavanderia, biancheria e colazione la lista e una foto della consegna; per il noleggio la lista e due foto del mezzo alla consegna; per gli eventi la lista e una foto dell’allestimento; per check-in ed escursioni solo la lista con gli orari, senza foto degli ospiti. Quando chiedi il servizio, anche negli affitti lunghi, vedi la lista predefinita della categoria e puoi aggiungere fino a 8 punti tuoi, per esempio «bagna le piante del terrazzo». Il fornitore legge la lista prima di accettare: codici e indirizzi vanno nelle note. In Interventi apri la scheda Prova del lavoro per vedere le voci fatte, l’orario e le foto. Con un fornitore del marketplace pagato in app puoi confermare che è tutto a posto o segnalare un problema entro la finestra di garanzia; con un tuo fornitore contestazioni e rimborsi si concordano direttamente.",
           "Con un fornitore del marketplace pagato in app, nel riepilogo della richiesta vedi cosa succede ai soldi: l’importo viene solo bloccato sulla carta e si addebita quando il fornitore accetta, e l’autorizzazione resta valida per il tempo indicato nel riepilogo (di norma 48 ore). Da quel momento CasaZen trattiene il pagamento; a lavoro finito hai il tempo indicato nel pannello (di norma 24 ore) per scegliere «Tutto a posto» o «Segnala un problema», poi il fornitore riceve il suo compenso.",
@@ -29682,7 +29693,10 @@
       "timeRequired": "Scrivi l'ora di inizio.",
       "urgencyRequired": "Scegli quanto è urgente.",
       "outsideStay": "Scegli un orario compreso tra il giorno di arrivo e quello di partenza, oppure seleziona «Richiesta libera» per scollegare il soggiorno.",
-      "checklistExtras": "Controlla i punti che hai aggiunto alla lista: sono troppi o troppo lunghi."
+      "checklistExtras": "Controlla i punti che hai aggiunto alla lista: sono troppi o troppo lunghi.",
+      "locationRequired": "Scrivi dove: un indirizzo o un punto d'incontro.",
+      "locationTooLong": "Al massimo 200 caratteri.",
+      "bookingRequiresProperty": "Un soggiorno si può collegare solo a una richiesta per un immobile."
     },
     "finish": "Invia la richiesta",
     "finishExternal": "Ho scelto un partner",
@@ -29697,7 +29711,11 @@
       "how": "Il lavoro si organizza sul sito del partner: CasaZen non lo gestisce e non lo trovi in Interventi. Controlla che il partner serva la tua zona."
     },
     "property": {
-      "legend": "Immobile"
+      "legend": "Immobile",
+      "none": {
+        "title": "Nessun immobile",
+        "text": "Per un servizio che non riguarda una casa, come un'escursione, una consegna o un evento. Nei dettagli scrivi dove."
+      }
     },
     "proposals": {
       "noPartners": "Per questo tipo di lavoro non c'è ancora nessun servizio esterno: prova un altro servizio.",
@@ -29732,7 +29750,8 @@
           "when": "il giorno e l'orario",
           "where": "il comune e il CAP dell'immobile, non l'indirizzo",
           "who": "il nome della tua organizzazione e il prezzo previsto",
-          "checklist": "la lista delle cose da fare, con i tuoi punti"
+          "checklist": "la lista delle cose da fare, con i tuoi punti",
+          "whereLocation": "il luogo che hai scritto in «Dove»"
         },
         "beforeTitle": "Prima che accetti, vede",
         "never": "Non vede mai i dati dei tuoi ospiti: se colleghi un soggiorno, ne conosce solo le date.",
@@ -29887,6 +29906,11 @@
       "proofAfter_one": "Per chiudere il lavoro il fornitore manda {{count}} foto a lavoro finito.",
       "proofAfter_other": "Per chiudere il lavoro il fornitore manda {{count}} foto a lavoro finito.",
       "proofGuest": "Qui non servono foto: il servizio riguarda gli ospiti. Il fornitore chiude il lavoro spuntando la lista."
+    },
+    "location": {
+      "label": "Dove",
+      "hintRequired": "Indirizzo o punto d'incontro: il fornitore lo legge per sapere dove andare.",
+      "hintOptional": "Indirizzo o punto d'incontro, se serve al fornitore."
     }
   },
   "revenue": {
@@ -30632,6 +30656,10 @@
       "irreversible": "L'operazione non si può annullare e il fornitore riceverà una notifica.",
       "cancel": "Annulla",
       "confirm": "Sì, ho pagato"
+    },
+    "place": {
+      "none": "Senza immobile",
+      "where": "Dove"
     }
   },
   "settings": {
@@ -40728,6 +40756,49 @@
     },
     "alert": {
       "toDecide": "{{name}} da approvare"
+    }
+  },
+  "requestService": {
+    "title": "Richiedi il servizio",
+    "chosen": "Servizio scelto",
+    "by": "di {{supplier}}",
+    "where": "Dove serve",
+    "property": "Per quale immobile?",
+    "chooseProperty": "Scegli l'immobile",
+    "noPropertyText": "Il servizio non riguarda una casa: scrivi dove deve andare il fornitore.",
+    "linkStay": "Collega a un soggiorno (facoltativo)",
+    "pickPropertyFirst": "Scegli prima l'immobile: gli orari liberi dipendono dal posto.",
+    "unavailable": "Il fornitore non offre questo servizio per il posto scelto. Scegli un altro immobile o torna al Marketplace.",
+    "send": "Invia la richiesta",
+    "bookAndPay": "Prenota e paga",
+    "errors": {
+      "unknown": "CasaZen non ha ricevuto la conferma. Controlla i servizi richiesti prima di inviare di nuovo.",
+      "checkList": "Controlla i servizi richiesti"
+    },
+    "booking": {
+      "loading": "Preparo il pagamento…",
+      "loadError": "Non riesco a leggere il servizio prenotato.",
+      "opening": "Apro il pagamento…",
+      "closed": "Questo servizio non è più attivo",
+      "closedText": "È stato annullato o rifiutato: trovi i dettagli nella sua pagina.",
+      "see": "Vedi il servizio",
+      "notPaidTitle": "Pagamento non completato",
+      "failed": "La carta non è stata autorizzata. Controlla i dati o prova con un'altra carta.",
+      "closedPayment": "Hai chiuso il pagamento prima di autorizzarlo.",
+      "sessionFailed": "Non siamo riusciti ad aprire il pagamento. Riprova tra poco.",
+      "retry": "Riprova il pagamento",
+      "supplierWaits": "Il servizio è registrato, ma il fornitore può confermarlo solo dopo l'autorizzazione del pagamento. Riprovando paghi questo stesso servizio, senza crearne un altro."
+    },
+    "booked": {
+      "title": "Servizio prenotato",
+      "description": "Il pagamento è autorizzato sulla carta.",
+      "descriptionSupplier": "Il pagamento per {{supplier}} è autorizzato sulla carta.",
+      "processing": "Stripe sta confermando l'autorizzazione: la pagina si aggiorna da sola.",
+      "confirmBy": "Il fornitore conferma entro {{when}}.",
+      "confirmSoon": "Il fornitore conferma a breve.",
+      "charge": "L'addebito avviene quando il fornitore accetta.",
+      "release": "Se il fornitore rifiuta, l'importo si sblocca sulla carta.",
+      "see": "Vedi il servizio"
     }
   }
 }

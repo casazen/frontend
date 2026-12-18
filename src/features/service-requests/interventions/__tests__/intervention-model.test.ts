@@ -141,8 +141,15 @@ describe('what the cards of the page say', () => {
   it('placeLabel_NameAndCity_OrAWordForAPropertyWithoutName', () => {
     const t = i18n.t.bind(i18n);
 
-    expect(placeLabel({ propertyName: ' Casa Mare ', propertyCity: 'Rimini' }, t)).toBe('Casa Mare · Rimini');
-    expect(placeLabel({ propertyName: null, propertyCity: null }, t)).toBe("Vedi l'immobile");
+    expect(placeLabel({ propertyId: 'p-1', propertyName: ' Casa Mare ', propertyCity: 'Rimini' }, t)).toBe('Casa Mare · Rimini');
+    expect(placeLabel({ propertyId: 'p-1', propertyName: null, propertyCity: null }, t)).toBe("Vedi l'immobile");
+  });
+
+  it('placeLabel_WithoutAProperty_SaysSoWithWhereTheHostWrote', () => {
+    const t = i18n.t.bind(i18n);
+
+    expect(placeLabel({ propertyId: null, propertyName: null, location: 'Darsena, pontile B' }, t)).toBe('Senza immobile · Darsena, pontile B');
+    expect(placeLabel({ propertyId: null }, t)).toBe('Senza immobile');
   });
 
   it('stayLabel_TheGuestAndTheDatesOfTheStay', () => {

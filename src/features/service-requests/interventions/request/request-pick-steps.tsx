@@ -1,10 +1,10 @@
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, type ChangeEvent, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Globe, Home, ShieldCheck, Sparkles } from 'lucide-react';
+import { Globe, Home, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import { FormFieldError } from '@/components/shared/form-field-error';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -26,11 +26,13 @@ import { displayableMediaUrls } from '@/lib/media-url';
 import { usePartnersByServiceCategory } from '@/queries/use-marketplace';
 import { useProperties } from '@/queries/use-properties';
 import { useServiceCategories } from '@/queries/use-service-categories';
-import { useMarketplaceSuppliers, useSuppliersByProperty } from '@/queries/use-service-requests';
+import { useMarketplaceSuppliers, useRequestSuppliers } from '@/queries/use-service-requests';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { NO_PROPERTY } from '../paths';
 import type { SupplierPicker } from '@/types/service-request';
 import { AssistChoiceLine, RequestAssistCard } from './request-assist-card';
 import { assign, NO_SUPPLIER } from './request-form';
-import type { RequestChannel, RequestValues } from './request-model';
+import { propertyScopeOf, withoutProperty, type RequestChannel, type RequestValues } from './request-model';
 
 export type ChangeChannel = (channel: RequestChannel, goToStep?: string) => void;
 
@@ -49,10 +51,17 @@ function coveredByPartners(catalog: readonly string[], partnersFor: (serviceCate
 
 export function PropertyStep() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const allowWithoutProperty = isFeatureEnabled(flags, 'serviceRequestWithoutProperty');
   const { register, setValue, formState } = useFormContext<RequestValues>();
   const properties = useProperties({ mode: 'short' });
   const list = Array.isArray(properties.data) ? properties.data : [];
   const field = register('propertyId');
+  const choose = (event: ChangeEvent<HTMLInputElement>) => {
+    void field.onChange(event);
+    setValue('bookingId', '', { shouldDirty: true });
+    assign(setValue, NO_SUPPLIER);
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -67,13 +76,20 @@ export function PropertyStep() {
             value={property.id}
             data-testid={`request-property-${property.id}`}
             {...field}
-            onChange={(event) => {
-              void field.onChange(event);
-              setValue('bookingId', '', { shouldDirty: true });
-              assign(setValue, NO_SUPPLIER);
-            }}
+            onChange={choose}
           />
         ))}
+        {allowWithoutProperty ? (
+          <ChoiceCard
+            icon={MapPin}
+            title={t('requestWizard.property.none.title')}
+            description={t('requestWizard.property.none.text')}
+            value={NO_PROPERTY}
+            data-testid="request-property-none"
+            {...field}
+            onChange={choose}
+          />
+        ) : null}
       </ChoiceGroup>
       <FormFieldError error={formState.errors.propertyId} />
     </div>
@@ -97,9 +113,11 @@ export function ChannelStep({ channel, explicit, onChannel }: ChannelStepProps) 
   const { control } = useFormContext<RequestValues>();
   const propertyId = useWatch({ control, name: 'propertyId' });
   const property = useWizardProperty(propertyId);
+  const none = withoutProperty(propertyId);
   const hasComune = !!property?.comuneIstatCode;
-  const suppliers = useMarketplaceSuppliers({ includeTrusted: true, propertyId: hasComune ? propertyId : undefined });
-  const noNetwork = !hasComune || (suppliers.isSuccess && suppliers.data.items.length === 0);
+  // Without a property there is no comune to look in: the suppliers are those of the whole organization.
+  const suppliers = useMarketplaceSuppliers(none ? { includeTrusted: true, accountScope: true } : { includeTrusted: true, propertyId: hasComune ? propertyId : undefined });
+  const noNetwork = (!none && !hasComune) || (suppliers.isSuccess && suppliers.data.items.length === 0);
   // The external channel is offered while a partner of the catalog covers a kind of work the wizard offers (or the catalog is being read)
   // and not otherwise: a way nobody can follow. A partner that lists no such kind has no tile on the service step, so with it alone (and
   // CasaZen out) the request would have no way out. The one the address names stays, so that the choice the wizard is on does not
@@ -172,7 +190,10 @@ export function ServiceStep({ channel }: { channel: RequestChannel }) {
   const { partnersFor } = usePartnersByServiceCategory();
   const propertyId = useWatch({ control, name: 'propertyId' });
   const property = useWizardProperty(propertyId);
-  const suppliers = useMarketplaceSuppliers({ includeTrusted: true, propertyId: channel === 'casazen' && property?.comuneIstatCode ? propertyId : undefined });
+  const none = withoutProperty(propertyId);
+  const suppliers = useMarketplaceSuppliers(none
+    ? { includeTrusted: true, accountScope: channel === 'casazen' }
+    : { includeTrusted: true, propertyId: channel === 'casazen' && property?.comuneIstatCode ? propertyId : undefined });
   const counts = useMemo(() => countByCategory(suppliers.data?.items ?? []), [suppliers.data]);
   const field = register('category');
 
@@ -182,7 +203,7 @@ export function ServiceStep({ channel }: { channel: RequestChannel }) {
   const shown = channel === 'external' ? coveredByPartners(catalog, partnersFor) : catalog;
   const describe = (code: string): string | undefined => {
     if (channel === 'external') return partnersFor(code).map((partner) => partner.name).join(', ');
-    if (suppliers.isPending && property?.comuneIstatCode) return undefined;
+    if (suppliers.isPending && (none || property?.comuneIstatCode)) return undefined;
     const count = counts.get(code) ?? 0;
     return count > 0 ? t('marketplace.categories.count', { count }) : t('marketplace.categories.none');
   };
@@ -249,7 +270,7 @@ export function ProposalsStep({ onChannel, goTo }: { onChannel: ChangeChannel; g
   const { t, i18n } = useTranslation();
   const { control, setValue, formState } = useFormContext<RequestValues>();
   const [propertyId, category, chosen] = useWatch({ control, name: ['propertyId', 'category', 'supplierOrgId'] });
-  const suppliers = useSuppliersByProperty(propertyId, category);
+  const suppliers = useRequestSuppliers(propertyScopeOf(propertyId), category);
   const { partnersFor } = usePartnersByServiceCategory();
   const partners = partnersFor(category);
 

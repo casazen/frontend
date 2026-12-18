@@ -7,16 +7,16 @@ ordine: 70
 riassunto: Come trovi un fornitore nella tua zona (pulizie, idraulico, elettricista…), come gli chiedi un intervento, lo segui, lo paghi e lo annulli, e come inviti i tuoi fornitori di fiducia.
 chi: [gestore, amministratore]
 dove: Affitti brevi › Marketplace; Affitti brevi › Immobili › Interventi; Affitti brevi › Impostazioni › Fornitori fidati
-parole_chiave: [marketplace, whatsapp, scrivere al fornitore, fornitori, intervento, richiedere un intervento, pulizie, idraulico, elettricista, manutenzione, perdita d'acqua, guasto urgente, emergenza, pronto intervento, preventivo, sollecito, fornitore non risponde, pagamento fornitore, fornitori fidati, portale del fornitore, per conto del fornitore, riserva, partner, verificato, link di pagamento, annullare un intervento, prova del lavoro, foto prima e dopo, lista delle cose da fare, contestazione, rimborso, autorizzare la carta, cosa chiedi, segnalare un problema, valutazione AI, revisione di una persona, torni pure, preferisco il rimborso, problema segnalato, contestazione chiusa, colazione]
+parole_chiave: [marketplace, richiedi il servizio, prenota e paga, servizio prenotato, riprova il pagamento, senza immobile, nessun immobile, dove, punto d'incontro, escursione, whatsapp, scrivere al fornitore, fornitori, intervento, richiedere un intervento, pulizie, idraulico, elettricista, manutenzione, perdita d'acqua, guasto urgente, emergenza, pronto intervento, preventivo, sollecito, fornitore non risponde, pagamento fornitore, fornitori fidati, portale del fornitore, per conto del fornitore, riserva, partner, verificato, link di pagamento, annullare un intervento, prova del lavoro, foto prima e dopo, lista delle cose da fare, contestazione, rimborso, autorizzare la carta, cosa chiedi, segnalare un problema, valutazione AI, revisione di una persona, torni pure, preferisco il rimborso, problema segnalato, contestazione chiusa, colazione]
 copre: [/app/short-rent/marketplace, /app/short-rent/marketplace/categories, /app/short-rent/marketplace/categories/:category, /app/short-rent/marketplace/search, /app/short-rent/marketplace/mine, /app/short-rent/marketplace/suppliers/:orgId, /app/short-rent/interventions, /app/short-rent/interventions/request, /app/short-rent/interventions/:id, /app/short-rent/trusted-suppliers, /app/short-rent/trusted-suppliers/:trustedSupplierId/portal/services, /app/short-rent/trusted-suppliers/:trustedSupplierId/portal/services/new, /app/short-rent/trusted-suppliers/:trustedSupplierId/portal/services/:id, /app/short-rent/trusted-suppliers/:trustedSupplierId/portal/availability, /app/short-rent/trusted-suppliers/:trustedSupplierId/portal/requests, /service/pay/:paymentId]
 stato: disponibile
-fonte_codice: [frontend/src/features/marketplace/marketplace-page.tsx, frontend/src/features/marketplace/category-page.tsx, frontend/src/features/marketplace/search-page.tsx, frontend/src/features/marketplace/mine-page.tsx, frontend/src/features/marketplace/supplier-page.tsx, frontend/src/features/marketplace/marketplace-supplier-drawer.tsx, frontend/src/features/marketplace/components/supplier-card.tsx, frontend/src/features/marketplace/components/supplier-sections.tsx, frontend/src/features/service-requests/interventions/interventions-page.tsx, frontend/src/features/service-requests/interventions/intervention-page.tsx, frontend/src/features/service-requests/interventions/intervention-now.tsx, frontend/src/features/service-requests/interventions/intervention-model.ts, frontend/src/features/service-requests/interventions/use-intervention-actions.tsx, frontend/src/features/service-requests/interventions/request/request-page.tsx, frontend/src/features/service-requests/interventions/request/request-model.ts, frontend/src/features/service-requests/interventions/request/request-pick-steps.tsx, frontend/src/features/service-requests/interventions/request/request-steps.tsx, frontend/src/features/service-requests/interventions/request/request-assist-card.tsx, frontend/src/pages/TrustedSuppliersPage.tsx, frontend/src/features/supplier/delegation/supplier-delegation-scope.tsx, frontend/src/features/supplier/delegation/delegated-requests-page.tsx, backend/Casazen.Web/Authorization/SupplierAccessAuthorizationHandler.cs, frontend/src/features/public-service-payment/service-payment-page.tsx, frontend/src/features/host-tracking/host-tracking.tsx, frontend/src/features/service-requests/long-rent/long-rent-requests-page.tsx, backend/Casazen.Core/Suppliers/HostServiceRequestActions.cs, backend/Casazen.Core/Options/ServiceRequestOptions.cs, backend/Casazen.Core/Options/SupplierPaymentsOptions.cs, backend/Casazen.Web/Controllers/TrustedSuppliersController.cs, frontend/src/features/service-requests/interventions/work-proof-card.tsx, backend/Casazen.Core/ServiceRequests/WorkChecklist.cs]
+fonte_codice: [frontend/src/features/marketplace/marketplace-page.tsx, frontend/src/features/marketplace/category-page.tsx, frontend/src/features/marketplace/search-page.tsx, frontend/src/features/marketplace/mine-page.tsx, frontend/src/features/marketplace/supplier-page.tsx, frontend/src/features/marketplace/marketplace-supplier-drawer.tsx, frontend/src/features/marketplace/components/supplier-card.tsx, frontend/src/features/marketplace/components/supplier-sections.tsx, frontend/src/features/service-requests/interventions/interventions-page.tsx, frontend/src/features/service-requests/interventions/intervention-page.tsx, frontend/src/features/service-requests/interventions/intervention-now.tsx, frontend/src/features/service-requests/interventions/intervention-model.ts, frontend/src/features/service-requests/interventions/use-intervention-actions.tsx, frontend/src/features/service-requests/interventions/request/request-page.tsx, frontend/src/features/service-requests/interventions/request/request-model.ts, frontend/src/features/service-requests/interventions/request/request-pick-steps.tsx, frontend/src/features/service-requests/interventions/request/request-steps.tsx, frontend/src/features/service-requests/interventions/request/request-assist-card.tsx, frontend/src/features/service-requests/interventions/request/request-direct.tsx, frontend/src/features/service-requests/interventions/request/request-booking.tsx, frontend/src/features/service-requests/lib/place.ts, frontend/src/pages/TrustedSuppliersPage.tsx, frontend/src/features/supplier/delegation/supplier-delegation-scope.tsx, frontend/src/features/supplier/delegation/delegated-requests-page.tsx, backend/Casazen.Web/Authorization/SupplierAccessAuthorizationHandler.cs, frontend/src/features/public-service-payment/service-payment-page.tsx, frontend/src/features/host-tracking/host-tracking.tsx, frontend/src/features/service-requests/long-rent/long-rent-requests-page.tsx, backend/Casazen.Core/Suppliers/HostServiceRequestActions.cs, backend/Casazen.Core/Options/ServiceRequestOptions.cs, backend/Casazen.Core/Options/SupplierPaymentsOptions.cs, backend/Casazen.Web/Controllers/TrustedSuppliersController.cs, frontend/src/features/service-requests/interventions/work-proof-card.tsx, backend/Casazen.Core/ServiceRequests/WorkChecklist.cs]
 ---
 
 ## In breve
 
 Da Marketplace puoi aprire «Interventi» o iniziare una richiesta se hai il permesso. La dicitura «Routine AI · Pulizie» identifica le richieste create dalla routine. Lo stato accanto indica se il fornitore ha accettato. Se è disponibile un preventivo, «Valuta preventivo» apre la scheda prima di ogni decisione. La scadenza, quando presente, indica chi deve rispondere.
-Nel **Marketplace** trovi i fornitori CasaZen che lavorano nei comuni dei tuoi immobili: pulizie, idraulico, elettricista, manutenzione e altri lavori. Quando ti serve un lavoro apri **Interventi** e premi «Richiedi un intervento»: scegli la casa, il servizio, il fornitore e l'orario, e la richiesta parte solo quando premi «Invia la richiesta».
+Nel **Marketplace** trovi i fornitori CasaZen che lavorano nei comuni dei tuoi immobili: pulizie, idraulico, elettricista, manutenzione e altri lavori. Quando ti serve un lavoro apri **Interventi** e premi «Richiedi un intervento»: scegli la casa, il servizio, il fornitore e l'orario, e la richiesta parte solo quando premi «Invia la richiesta». Se hai già trovato il servizio nel Marketplace, «Richiedi» sulla sua scheda apre «Richiedi il servizio»: una sola pagina con quello che serve al fornitore. Un servizio a prezzo fisso pagato in app si prenota e si paga subito, con «Prenota e paga».
 
 Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, rifiuta o propone un altro orario; a lavoro finito paghi con la carta dentro CasaZen (quando è attivo) oppure segni tu che hai pagato. Annullare è sempre gratuito.
 
@@ -31,6 +31,9 @@ Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, 
 | Scheda del fornitore | Foto, servizi con prezzi, zone, contatti («Scrivi su WhatsApp» solo per i tuoi fornitori di fiducia) e vetrina del fornitore | Marketplace › tocca un fornitore | gestore, amministratore | Disponibile | Aprire la scheda di un fornitore |
 | Attivi | Mostra le integrazioni attive e i fornitori CasaZen a cui hai già chiesto un lavoro | Marketplace › «Attivi» | gestore, amministratore | Disponibile | Ritrovare i fornitori già usati |
 | Richiedi un intervento | Guida in sei passi che manda la richiesta a un fornitore | Immobili › Interventi › «Richiedi un intervento» | gestore, amministratore (serve il permesso di richiedere interventi) | Disponibile | Richiedere un intervento |
+| Richiedi il servizio | Una sola pagina per chiedere il servizio scelto nel Marketplace: immobile, giorno e orario, note e lista | Marketplace › scheda del fornitore › «Servizi» › «Richiedi» | gestore, amministratore (serve il permesso di richiedere interventi) | Disponibile | Richiedere un servizio dal Marketplace |
+| Prenota e paga | Per un servizio a prezzo fisso pagato in app: registra la richiesta e apre subito il pagamento con carta | «Richiedi il servizio» › «Prenota e paga» | gestore, amministratore | Su attivazione | Prenotare e pagare un servizio a prezzo fisso |
+| Richiesta senza immobile | Chiede un servizio che non riguarda una casa (escursione, consegna, evento) con il luogo scritto in «Dove» | Richiedi un intervento › «Nessun immobile»; Richiedi il servizio › «Per quale immobile?» | amministratore e chi ha accesso a tutta l'organizzazione | Su attivazione | Chiedere un servizio senza immobile |
 | Descrivi a parole | L'AI propone servizio, urgenza e chi chiamare da poche righe di testo | Richiedi un intervento › passo «Chi» | gestore, amministratore | Su attivazione | Descrivere il lavoro a parole |
 | Invio anche alle riserve | La richiesta va anche ad altri fornitori, che subentrano se il primo non risponde | Richiedi un intervento › «Riepilogo» | gestore, amministratore | Su attivazione | Inviare le richieste anche ai fornitori di riserva |
 | Elenco Interventi | Tutte le richieste fatte, con stato, prezzo e azione da fare | Immobili › Interventi | gestore, amministratore | Disponibile | Seguire un intervento |
@@ -79,9 +82,11 @@ Il Marketplace serve a **conoscere** i fornitori; la richiesta si fa da **Interv
 ### La richiesta è per la casa
 Una richiesta riguarda **l'immobile**. Un soggiorno si può collegare alla fine, se vuoi (per esempio le pulizie del giorno in cui gli ospiti partono). Senza soggiorno la richiesta riguarda solo la casa.
 
+Dove è attiva ([[per-iniziare#cosa-significa-su-attivazione]]), una richiesta può anche non riguardare nessuna casa: un'escursione, una consegna, un evento. Scegli «Nessun immobile» e scrivi in «Dove» l'indirizzo o il punto d'incontro. Una richiesta così è dell'organizzazione: la chiede e la vede solo chi ha accesso a tutta l'organizzazione, non si collega a un soggiorno e non va ai fornitori di riserva. In **Interventi**, nella Home e per il fornitore compare come «Senza immobile», seguito dal luogo.
+
 ### Cosa vede il fornitore
 Nel riepilogo, prima di inviare, CasaZen ti dice cosa vedrà il fornitore:
-- **Prima che accetti**: che tipo di intervento è e quanto è urgente, il giorno e l'orario, il comune e il CAP dell'immobile (non l'indirizzo), il nome della tua organizzazione e il prezzo previsto.
+- **Prima che accetti**: che tipo di intervento è e quanto è urgente, il giorno e l'orario, il comune e il CAP dell'immobile (non l'indirizzo), il nome della tua organizzazione e il prezzo previsto. Per una richiesta senza immobile, al posto del comune vede il luogo che hai scritto in «Dove».
 - **Quando accetta**: anche il nome e l'indirizzo dell'immobile, le tue note e i tuoi contatti (e-mail e telefono).
 - **Mai** i dati dei tuoi ospiti: se colleghi un soggiorno, il fornitore ne conosce solo le date.
 
@@ -239,6 +244,41 @@ Errori comuni:
 - «CasaZen non ha ricevuto la conferma. Controlla gli interventi prima di inviare di nuovo la richiesta»: apri **Interventi** per vedere se la richiesta c'è già, così non la mandi due volte.
 
 > **Nota:** se scegli «Un servizio esterno», il percorso finisce con «Ho scelto un partner»: **CasaZen non invia nulla**. Il lavoro si organizza sul sito del partner e non lo trovi in Interventi.
+
+### Richiedere un servizio dal Marketplace
+**Ti serve:** il permesso di richiedere interventi e un fornitore del Marketplace con il servizio che ti serve.
+1. In **Marketplace** apri la scheda del fornitore e, in «Servizi», premi «Richiedi» sul servizio.
+2. Si apre **«Richiedi il servizio»**. In cima vedi il servizio scelto: foto, nome, fornitore, prezzo e durata e, se lo paghi in app, «Garanzia CasaZen compresa».
+3. In «Dove serve», scegli **«Per quale immobile?»**. Con un immobile puoi aprire «Collega a un soggiorno (facoltativo)»: il giorno resta tra arrivo e partenza. Se il fornitore non offre il servizio per quella casa, la pagina lo dice: scegli un altro immobile o torna al Marketplace.
+4. In «Quando» scegli il **giorno** e uno degli **orari liberi** del fornitore. Se il servizio non ha una durata, scrivi tu l'ora di inizio e la durata.
+5. Scrivi le **note** (facoltative) e controlla la lista «Cosa deve fare il fornitore», con i tuoi punti.
+6. Premi **«Invia la richiesta»**. Compare «Richiesta inviata a [fornitore]», come per «Richiedi un intervento». Per un servizio a prezzo fisso pagato in app il pulsante è invece «Prenota e paga» ([[marketplace#prenotare-e-pagare-un-servizio-a-prezzo-fisso]]).
+
+Errori comuni:
+- «Scegli uno degli orari liberi.»: manca l'orario; sceglilo e premi di nuovo il pulsante.
+- «CasaZen non ha ricevuto la conferma. Controlla i servizi richiesti prima di inviare di nuovo.»: apri **Interventi** per vedere se la richiesta c'è già.
+
+### Prenotare e pagare un servizio a prezzo fisso
+> **Su attivazione:** solo per i fornitori del Marketplace che ricevono pagamenti online da CasaZen.
+
+**Ti serve:** una carta e un servizio a prezzo fisso, non su preventivo.
+1. In «Richiedi il servizio» compila immobile, giorno e orario e premi **«Prenota e paga»**: CasaZen registra la richiesta e apre subito il pagamento.
+2. Inserisci i dati della carta e autorizza l'importo. La banca può chiederti una conferma (3-D Secure): dopo ritorni alla stessa pagina.
+3. Compare **«Servizio prenotato»**: il pagamento è autorizzato sulla carta, il fornitore conferma entro l'orario indicato, l'addebito avviene quando accetta e, se rifiuta, l'importo si sblocca sulla carta. Se Stripe sta ancora confermando, la pagina si aggiorna da sola.
+4. Premi «Vedi il servizio» per seguirlo in **Interventi**.
+
+Se chiudi il pagamento o la carta non viene autorizzata, compare «Pagamento non completato»: il servizio è registrato, ma il fornitore può confermarlo solo dopo l'autorizzazione. Premi **«Riprova il pagamento»**: paghi lo stesso servizio, senza crearne un altro. Puoi autorizzare anche più tardi dalla pagina dell'intervento.
+
+### Chiedere un servizio senza immobile
+> **Su attivazione:** la scelta «Nessun immobile» compare solo dove è attiva e a chi ha accesso a tutta l'organizzazione.
+
+1. In «Richiedi un intervento» scegli **«Nessun immobile»** nel passo «Immobile»; in «Richiedi il servizio» scegli «Nessun immobile» in «Per quale immobile?».
+2. Scrivi in **«Dove»** l'indirizzo o il punto d'incontro (al massimo 200 caratteri). È obbligatorio per i lavori sul posto, le consegne e i noleggi; per i servizi agli ospiti (check-in, escursioni) e per gli eventi è facoltativo.
+3. Scegli il fornitore, il giorno e l'orario come per una casa e invia. Il soggiorno non si collega e la richiesta non va ai fornitori di riserva.
+
+Errori comuni:
+- «Scrivi dove: un indirizzo o un punto d'incontro.»: «Dove» è vuoto per un servizio che lo richiede.
+- «Un soggiorno si può collegare solo a una richiesta per un immobile.»: scegli un immobile o togli il soggiorno.
 
 ### Descrivere il lavoro a parole
 > **Su attivazione:** il riquadro compare solo dove CasaZen ha l'assistente AI attivo.
@@ -415,7 +455,7 @@ Se leggi «Questo link di pagamento non è valido o è stato sostituito da uno p
 - **Sollecito**: una volta ogni 6 ore (impostazione predefinita).
 - **Importo finale**: oltre il 20 % sopra il preventivo serve la tua conferma prima di pagare (impostazione predefinita).
 - **Riserve**: fino a tre, scelte tra i fornitori liberi della zona e della categoria.
-- **Note**: al massimo 1000 caratteri. **Descrizione per l'AI**: da 8 a 600 caratteri.
+- **Note**: al massimo 1000 caratteri. **Descrizione per l'AI**: da 8 a 600 caratteri. **Dove** (richiesta senza immobile): al massimo 200 caratteri.
 - **Durata** di un lavoro scelto da te: da 5 minuti a 24 ore. Il giorno e l'ora non possono essere nel passato.
 - **Annullare** è sempre gratuito; l'intervento annullato non si riapre.
 - **Permessi**: chiedere un intervento e segnare un pagamento richiedono il permesso di richiedere interventi; sollecitare, rispondere a un orario, confermare l'importo, pagare con la carta e annullare richiedono il permesso di modificare gli immobili. Senza permesso il pulsante non compare e il «Prossimo passo» ti porta all'elenco.
@@ -432,6 +472,12 @@ Quasi sempre manca il comune dell'immobile: aggiungilo dalla scheda dell'immobil
 
 ### Posso chiedere un intervento senza un soggiorno?
 Sì. La richiesta riguarda la casa; il soggiorno si collega solo se vuoi, nel passo «Dettagli».
+
+### Posso chiedere un servizio che non riguarda una casa?
+Sì, dove la funzione è attiva e se hai accesso a tutta l'organizzazione: scegli «Nessun immobile» e scrivi in «Dove» l'indirizzo o il punto d'incontro ([[marketplace#chiedere-un-servizio-senza-immobile]]).
+
+### Con «Prenota e paga» il servizio è già confermato?
+No. L'importo è solo autorizzato sulla carta: il servizio è confermato quando il fornitore accetta, e solo allora avviene l'addebito. Se il fornitore rifiuta, l'importo si sblocca.
 
 ### Il fornitore vede i dati dei miei ospiti?
 No. Vede il comune e il CAP prima di accettare e l'indirizzo dopo; se colleghi un soggiorno vede solo le date.

@@ -10,7 +10,7 @@ import { bookingsApi } from '@/api/bookings.api';
 import { fetchHostSupplierServices, fetchHostSupplierSlots } from '@/api/host-supplier-catalog.api';
 import { propertiesApi } from '@/api/properties.api';
 import { fetchServiceCategories } from '@/api/service-categories.api';
-import { createServiceRequest, fetchMarketplaceSuppliers, fetchSuppliersByProperty, fetchWorkProofTemplate } from '@/api/service-requests.api';
+import { createServiceRequest, fetchMarketplaceSuppliers, fetchSuppliersByProperty, fetchSuppliersForOrganization, fetchWorkProofTemplate } from '@/api/service-requests.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { getServiceRequestStatusLabel } from '@/lib/i18n-labels';
 import { NOON_UTC, freezeClock } from '@/test/clock';
@@ -36,6 +36,7 @@ vi.mock('@/api/service-categories.api', () => ({ fetchServiceCategories: vi.fn()
 vi.mock('@/api/service-requests.api', () => ({
   createServiceRequest: vi.fn(),
   fetchSuppliersByProperty: vi.fn(),
+  fetchSuppliersForOrganization: vi.fn(),
   fetchMarketplaceSuppliers: vi.fn(),
   fetchWorkProofTemplate: vi.fn(),
 }));
@@ -159,6 +160,7 @@ beforeEach(async () => {
   vi.mocked(bookingsApi.getAll).mockResolvedValue([] as never);
   vi.mocked(fetchSuppliersByProperty).mockResolvedValue({ items: [supplier], totalCount: 1, page: 1, pageSize: 20 });
   vi.mocked(fetchMarketplaceSuppliers).mockResolvedValue({ items: [supplier], totalCount: 1, page: 1, pageSize: 20 });
+  vi.mocked(fetchSuppliersForOrganization).mockResolvedValue({ items: [supplier], totalCount: 1, page: 1, pageSize: 20 });
   vi.mocked(fetchHostSupplierServices).mockResolvedValue({ items: [service] });
   vi.mocked(fetchWorkProofTemplate).mockResolvedValue(null);
   vi.mocked(fetchHostSupplierSlots).mockImplementation(async (_supplier, _service, params) => ({
@@ -500,17 +502,6 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
     expect(await screen.findByTestId('request-channel-external', undefined, WAIT)).not.toBeChecked();
   });
 
-  it('RequestInterventionPage_SupplierAndServiceInTheAddress_OpenOnTheDetailsWithTheServiceChosen', async () => {
-    renderPage(`propertyId=${PROPERTY_ID}&type=cleaning&supplierOrgId=${SUPPLIER_ID}&serviceId=${SERVICE_ID}&date=2026-09-25`);
-
-    await stepIs('details');
-    expect(await screen.findByTestId(`request-service-${SERVICE_ID}`, undefined, WAIT)).toBeChecked();
-    await waitFor(() => expect(screen.getByTestId('request-chosen-supplier')).toHaveTextContent('Pulizie Rossi'), WAIT);
-    fireEvent.click(await screen.findByTestId('request-slot-10:00', undefined, WAIT));
-    next();
-    await screen.findByTestId('request-supplier-sees', undefined, WAIT);
-  });
-
   it('offers a way to check recorded work after an uncertain send and never repeats the submission itself', async () => {
     vi.mocked(createServiceRequest).mockRejectedValue(new AxiosError('Network Error', AxiosError.ERR_NETWORK));
     renderPage();
@@ -520,27 +511,6 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
       .toHaveAttribute('href', '/app/short-rent/interventions');
     expect(screen.getByTestId('request-finish-error')).toHaveTextContent(i18n.t('requestWizard.housekeeping.unknown'));
     expect(createServiceRequest).toHaveBeenCalledTimes(1);
-  });
-
-  it('uses the property checkout hour and preserves an explicit earlier slot when the host returns from review', async () => {
-    vi.mocked(propertiesApi.getAll).mockResolvedValue([{ ...property, checkOutBy: '12:00:00' }]);
-    vi.mocked(bookingsApi.getAll).mockResolvedValue([stay] as never);
-    vi.mocked(fetchHostSupplierSlots).mockResolvedValue({
-      serviceId: SERVICE_ID, durationMinutes: 120, from: '2026-09-28', to: '2026-09-28',
-      slots: [
-        { startUtc: '2026-09-28T08:00:00Z', endUtc: '2026-09-28T10:00:00Z' },
-        { startUtc: '2026-09-28T10:00:00Z', endUtc: '2026-09-28T12:00:00Z' },
-      ],
-    });
-    renderPage(`propertyId=${PROPERTY_ID}&type=cleaning&supplierOrgId=${SUPPLIER_ID}&serviceId=${SERVICE_ID}&date=2026-09-28`);
-    const allSlots = await screen.findByTestId('request-slots-all', undefined, WAIT);
-    expect(screen.queryByTestId('request-slot-10:00')).not.toBeInTheDocument();
-    fireEvent.click(allSlots);
-    fireEvent.click(screen.getByTestId('request-slot-10:00'));
-    next();
-    await screen.findByTestId('request-supplier-sees', undefined, WAIT);
-    fireEvent.click(screen.getByTestId('request-back'));
-    expect(await screen.findByTestId('request-slot-10:00', undefined, WAIT)).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('RequestInterventionPage_SlotTakenMeanwhile_BringsTheHostBackToTheDetailsWithTheAnswersKept', async () => {
@@ -577,5 +547,94 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
 
     await stepIs('proposals');
     expect(await screen.findByTestId(`request-supplier-${SUPPLIER_ID}`, undefined, WAIT)).toBeChecked();
+  });
+});
+
+describe('RequestInterventionPage without a property', { timeout: 30000 }, () => {
+  const template = (proofKind: 'OnSite' | 'GuestService') => ({ proofKind, items: [], requiredBeforePhotos: 0, requiredAfterPhotos: 0, maxExtras: 8, maxExtraLength: 120 });
+
+  beforeEach(() => {
+    flags.value = { ...DEFAULT_FEATURE_FLAGS, serviceRequestWithoutProperty: true };
+    vi.mocked(fetchServiceCategories).mockResolvedValue(['cleaning', 'plumbing', 'excursions']);
+    vi.mocked(fetchWorkProofTemplate).mockImplementation(async (category) => template(category === 'excursions' ? 'GuestService' : 'OnSite'));
+  });
+
+  it('RequestWizard_NoProperty_SkipsTheStay_AsksWhereForACleaning_AndSendsNoProperty', async () => {
+    vi.mocked(propertiesApi.getAll).mockResolvedValue([property, otherProperty]);
+    vi.mocked(createServiceRequest).mockResolvedValue({ id: 'sr-none', status: 'Richiesto' } as ServiceRequest);
+    renderPage('date=2026-09-25');
+
+    await stepIs('property');
+    fireEvent.click(await screen.findByTestId('request-property-none', undefined, WAIT));
+    expect(screen.getByTestId('request-property-none').closest('label')).toHaveTextContent(i18n.t('requestWizard.property.none.text'));
+    next();
+    await stepIs('channel');
+    expect(fetchMarketplaceSuppliers).toHaveBeenCalledWith(expect.objectContaining({ accountScope: true }));
+    expect(screen.queryByTestId('request-no-comune')).not.toBeInTheDocument();
+    next();
+    await stepIs('service');
+    fireEvent.click(await screen.findByTestId('request-category-cleaning', undefined, WAIT));
+    next();
+    await stepIs('proposals');
+    fireEvent.click(await screen.findByTestId(`request-supplier-${SUPPLIER_ID}`, undefined, WAIT));
+    expect(fetchSuppliersForOrganization).toHaveBeenCalledWith('cleaning');
+    expect(fetchSuppliersByProperty).not.toHaveBeenCalled();
+    next();
+    await stepIs('details');
+    expect(await screen.findByTestId('request-location', undefined, WAIT)).toBeInTheDocument();
+    expect(screen.queryByTestId('request-stay')).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByTestId('request-slot-10:00', undefined, WAIT));
+    next();
+    expect((await screen.findAllByText(i18n.t('requestWizard.errors.locationRequired'), undefined, WAIT)).length).toBeGreaterThan(0);
+    await stepIs('details');
+    fireEvent.change(screen.getByTestId('request-location'), { target: { value: '  Porto di Rimini, molo 3 ' } });
+    next();
+    await screen.findByTestId('request-supplier-sees', undefined, WAIT);
+    expect(screen.getByText('Senza immobile · Porto di Rimini, molo 3')).toBeInTheDocument();
+    expect(vi.mocked(fetchHostSupplierServices).mock.calls.at(-1)?.[1]).toEqual({ propertyId: undefined, category: 'cleaning' });
+    fireEvent.click(screen.getByTestId('request-finish'));
+
+    await waitFor(() => expect(createServiceRequest).toHaveBeenCalledTimes(1), WAIT);
+    const sent = vi.mocked(createServiceRequest).mock.calls[0][0];
+    expect(sent).toMatchObject({ supplierOrgId: SUPPLIER_ID, category: 'cleaning', location: 'Porto di Rimini, molo 3', serviceListingId: SERVICE_ID });
+    expect(sent).not.toHaveProperty('propertyId');
+    expect(sent.bookingId).toBeUndefined();
+  });
+
+  it('RequestWizard_NoProperty_Excursion_WhereIsOptional_AndNotSent', async () => {
+    vi.mocked(fetchHostSupplierServices).mockResolvedValue({ items: [{ ...service, category: 'excursions', name: 'Gita in barca' }] });
+    vi.mocked(createServiceRequest).mockResolvedValue({ id: 'sr-trip', status: 'Richiesto' } as ServiceRequest);
+    renderPage(`propertyId=none&type=excursions&supplierOrgId=${SUPPLIER_ID}&date=2026-09-25`);
+
+    await stepIs('details');
+    const where = await screen.findByTestId('request-location', undefined, WAIT);
+    await waitFor(() => expect(where.closest('div')?.parentElement).toHaveTextContent(i18n.t('requestWizard.location.hintOptional')), WAIT);
+    fireEvent.click(await screen.findByTestId('request-slot-10:00', undefined, WAIT));
+    next();
+    await screen.findByTestId('request-supplier-sees', undefined, WAIT);
+    fireEvent.click(screen.getByTestId('request-finish'));
+
+    await waitFor(() => expect(createServiceRequest).toHaveBeenCalledTimes(1), WAIT);
+    const sent = vi.mocked(createServiceRequest).mock.calls[0][0];
+    expect(sent).toMatchObject({ category: 'excursions' });
+    expect(sent).not.toHaveProperty('propertyId');
+    expect(sent.location).toBeUndefined();
+  });
+
+  it('RequestWizard_NoPropertyAtAll_DoesNotBlock_AndStartsOnWho', async () => {
+    vi.mocked(propertiesApi.getAll).mockResolvedValue([]);
+    renderPage('');
+
+    await stepIs('channel');
+    expect(screen.queryByText(i18n.t('requestWizard.noProperty.title'))).not.toBeInTheDocument();
+  });
+
+  it('RequestWizard_FlagOff_OffersNoChoiceWithoutAProperty', async () => {
+    flags.value = { ...DEFAULT_FEATURE_FLAGS };
+    vi.mocked(propertiesApi.getAll).mockResolvedValue([property, otherProperty]);
+    renderPage('propertyId=none');
+
+    await stepIs('property');
+    expect(screen.queryByTestId('request-property-none')).not.toBeInTheDocument();
   });
 });

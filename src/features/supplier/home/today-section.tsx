@@ -19,6 +19,7 @@ import type { RequestActions } from '../requests/use-request-actions';
 import { formatMoney } from '../services/lib/service-money';
 import { NEW_SERVICE_PATH } from '../services/lib/service-paths';
 import { AVAILABILITY_PATH, HOME_DAYS, hasNotBegun, todayRows } from './home-model';
+import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
 const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
 const NO_DAY = '—';
@@ -202,7 +203,7 @@ function requestRow(request: SupplierServiceRequest, { t, locale, today, actions
     ...whenOf(request, today, locale),
     title: name,
     icon: categoryIcon(request.category),
-    subtitle: [requestWhen(request, locale).time, request.clientName, request.city, price === null || price === undefined ? null : formatMoney(price, locale, request.price?.currency)]
+    subtitle: [requestWhen(request, locale).time, request.clientName, supplierPlaceLabel({ location: request.location, city: request.city }, t), price === null || price === undefined ? null : formatMoney(price, locale, request.price?.currency)]
       .filter(Boolean)
       .join(' · '),
     meta: respond ?? undefined,
@@ -232,7 +233,7 @@ function jobRow(job: SupplierServiceRequest, { t, locale, today, open }: RowCont
     ...whenOf(job, today, locale),
     title: job.propertyName || name,
     icon: categoryIcon(job.category),
-    subtitle: [job.propertyName ? name : job.clientName, job.city].filter(Boolean).join(' · '),
+    subtitle: [job.propertyName ? name : job.clientName, supplierPlaceLabel({ location: job.location, city: job.city }, t)].filter(Boolean).join(' · '),
     ...(dispute ? { meta: dispute.text, tone: dispute.tone } : note),
     onOpen: () => void open(job.id),
   };
