@@ -72,6 +72,9 @@ export const verificationApi = {
   addWhatsAppEvidence: (bookingId: string, threadId: string, messageId: string, kind: IdentityEvidenceUploadKind) =>
     ApiClient.post<IdentityEvidenceItem>(`/verification/${encodeURIComponent(bookingId)}/evidence/whatsapp`, { threadId, messageId, kind }),
 
+  reopen: (bookingId: string, note: string) =>
+    ApiClient.post<void>(`/verification/${encodeURIComponent(bookingId)}/reopen`, { note }),
+
   messageGuest: (bookingId: string, text: string) =>
     ApiClient.post<GuestMessageSent>(`/verification/${encodeURIComponent(bookingId)}/message`, { text }),
 

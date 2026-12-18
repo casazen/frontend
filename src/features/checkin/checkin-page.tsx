@@ -105,6 +105,11 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next, f
 
   const body = (
     <>
+      {context.identityRequested && (
+        <Alert variant="info" className="mb-4" title={t('checkin.identityRequested.title')} data-testid="guest-identity-requested">
+          {t('checkin.identityRequested.text')}
+        </Alert>
+      )}
       {context.documentCorrectionNeeded && (
         <Alert variant="warning" className="mb-4" title={t('checkin.guestActions.documentTitle')} data-testid="guest-document-correction">
           {t('checkin.guestActions.documentText')}

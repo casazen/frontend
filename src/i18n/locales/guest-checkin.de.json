@@ -1,5 +1,9 @@
 {
   "checkin": {
+    "identityRequested": {
+      "title": "Bestätige deine Identität erneut",
+      "text": "Die Unterkunft bittet um eine neue Prüfung: Fotografiere deinen Ausweis und mach ein Selfie. Die Daten der Gäste sind bereits gespeichert."
+    },
     "guestActions": {
       "documentTitle": "Dokumentnummer korrigieren",
       "documentText": "Geben Sie im Schritt Dokument die Nummer des Originaldokuments ein.",

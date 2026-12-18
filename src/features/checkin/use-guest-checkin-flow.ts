@@ -72,12 +72,14 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     hasData: taxRead.data !== undefined,
   });
   const taxView = taxAvailability === 'ready' ? (taxRead.data ?? null) : null;
-  const finishWithIdentity = identity.progress?.selfHosted === true && searchParams.get('step') !== IDENTITY_STEP_PARAM;
+  // The door and a new photo asked after a completed check-in open on the identity: the data of the guests are already on file.
+  const identityFirst = searchParams.get('step') === IDENTITY_STEP_PARAM || context?.identityRequested === true;
+  const finishWithIdentity = identity.progress?.selfHosted === true && !identityFirst;
   const steps = stepsOf(identity.progress !== null, taxAvailability === 'ready' || taxAvailability === 'failed', finishWithIdentity);
   const [resumed] = useState(() => searchParams.get('resume') === 'guests');
   const [showDetails, setShowDetails] = useState(resumed);
   const [step, setStep] = useState<number | null>(null);
-  const doorIdentity = searchParams.get('step') === IDENTITY_STEP_PARAM && steps.includes(STEP_IDENTITY);
+  const doorIdentity = identityFirst && steps.includes(STEP_IDENTITY);
   const startStep = doorIdentity ? STEP_IDENTITY : STEP_SCAN;
   const wantedStep = step ?? startStep;
   const current = steps.includes(wantedStep) ? wantedStep : stepAfterGone(wantedStep, steps);
@@ -534,7 +536,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   }, [finishWithIdentity, current, identity.progress?.stage, sessionOpen, consentsGiven, context?.sessionId]);
 
   return {
-    context, isLoading, isFetching, refetch, invalidLink, completed, submitted, completedAccessCode, receiptHeading, searchParams,
+    context, isLoading, isFetching, refetch, invalidLink, completed, identityFirst, submitted, completedAccessCode, receiptHeading, searchParams,
     locale, chooseLanguage, languageNotSaved, languageNotLoaded,
     steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails, setShowDetails,
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,

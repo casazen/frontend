@@ -7,7 +7,7 @@ ordine: 31
 riassunto: Dove chiedere, inserire e controllare il CIN (e cosa succede senza), come funziona la verifica dell'identità degli ospiti e il codice della serratura, e come notificare gli ospiti alla polizia del Canton Ticino o all'autorità di un altro cantone (solo per immobili in Svizzera).
 chi: [gestore, amministratore, ospite]
 dove: Affitti brevi › Adempimenti › CIN, Verifiche · Impostazioni › Identificazione
-parole_chiave: [verifiche, registro delle verifiche, approvazione manuale, nuova foto, codice di accesso, WhatsApp, CIN, codice identificativo nazionale, non ho il CIN, richiedere il CIN, BDSR, Ministero del Turismo, sanzione CIN, codice regionale, CIR, identificazione, verifica identità, selfie, documento ospite, codice serratura, QR di ingresso, Svizzera, Ticino, ospiti svizzeri, polizia cantonale, notifica ospiti, numero identificativo struttura, LEAR]
+parole_chiave: [verifiche, registro delle verifiche, riaprire una verifica, verifica rifiutata, approvazione manuale, nuova foto, codice di accesso, WhatsApp, CIN, codice identificativo nazionale, non ho il CIN, richiedere il CIN, BDSR, Ministero del Turismo, sanzione CIN, codice regionale, CIR, identificazione, verifica identità, selfie, documento ospite, codice serratura, QR di ingresso, Svizzera, Ticino, ospiti svizzeri, polizia cantonale, notifica ospiti, numero identificativo struttura, LEAR]
 copre: [/app/short-rent/compliance/cin, /app/short-rent/verifications, /app/short-rent/compliance/identification, /app/short-rent/compliance/ticino]
 stato: disponibile
 fonte_codice: [frontend/src/features/cin/cin-compliance-page.tsx, frontend/src/features/cin/cin-deadline.ts, frontend/src/features/compliance/identification/identification-page.tsx, frontend/src/pages/SwissCompliancePage.tsx, frontend/src/features/compliance/ticino, frontend/src/features/compliance/swiss, backend/Casazen.Core/Regulatory/CinFormat.cs, backend/Casazen.Infrastructure/Services/IdentityVerificationFlowService.cs, backend/Casazen.Infrastructure/Services/AccessCodeService.cs, backend/Casazen.Infrastructure/Services/DocumentOcrService.cs, backend/Casazen.Infrastructure/Identity/LocalCheckInDocumentReader.cs, backend/Casazen.Infrastructure/Services/TicinoNotificationService.cs, backend/docs/runbooks/cin-format.md, backend/docs/runbooks/guest-notification-switzerland.md]
@@ -26,7 +26,7 @@ Il **CIN** (codice identificativo nazionale) è il codice che ogni alloggio in a
 | Inserimento del CIN | Salva il codice e ne controlla il formato | Scheda immobile › Modifica, oppure passo «Codice CIN» dell'attivazione | chi può modificare gli immobili | Disponibile | Inserire o correggere il CIN |
 | Identificazione e accesso | Imposta il codice della serratura di ogni immobile e apre il QR di ingresso | Impostazioni › Identificazione | chi può modificare gli immobili | Disponibile | Impostare il codice della serratura |
 | Verifica dell'identità dell'ospite | L'ospite fotografa il documento e scatta un selfie; il volto è confrontato con il documento | Check-in online dell'ospite | ospite | Su attivazione | Capire la verifica dell'identità |
-| Decisione dell'operatore | Una persona approva, rifiuta o chiede una nuova foto | Adempimenti › Verifiche | chi può decidere le verifiche | Disponibile | Registrare la decisione su una verifica d'identità |
+| Decisione dell'operatore | Una persona approva, rifiuta, chiede una nuova foto o riapre una verifica rifiutata finché il soggiorno è attivo | Adempimenti › Verifiche | chi può decidere le verifiche | Disponibile | Registrare la decisione su una verifica d'identità |
 | Banco di verifica | Mostra documento e selfie affiancati, tiene la verifica aperta mentre aspetti una nuova foto, permette di aggiungere foto arrivate su WhatsApp o per email e di approvare a mano con i dati del documento | Adempimenti › Verifiche | chi può decidere le verifiche | Su attivazione | Verificare un ospite a mano |
 | Codice di accesso dopo la verifica | Invia il codice per email, chat del portale o WhatsApp; se l'ospite non ha canali te lo mostra da comunicare tu | Adempimenti › Verifiche, verifica approvata › «Codice di accesso» | chi può decidere le verifiche | Su attivazione | Dare il codice a un ospite senza email |
 | Registro delle verifiche | Elenco in ordine e concatenato di decisioni, richieste e invii del codice, con controllo di integrità ed esportazione CSV | Adempimenti › Verifiche › «Registro» | chi può decidere le verifiche | Su attivazione | Esportare il registro delle verifiche |
@@ -166,7 +166,16 @@ Se il salvataggio non riesce compare «Non siamo riusciti a salvare il codice. Q
 5. Premi «Approva…», scegli come hai verificato l'identità (foto del check-in online, di persona, chat di CasaZen, WhatsApp, email o altro), controlla o scrivi i dati del documento (nome, cognome, tipo e numero sono obbligatori) e scrivi una nota.
 6. Lascia spuntato «Invia subito il codice di accesso» e premi «Approva e registra».
 
-Se manca una foto puoi sempre chiedere una nuova foto con «Chiedi una nuova foto»: compare il link da mandare tu all'ospite se non ha email né chat. Per rifiutare premi «Rifiuta…» e scrivi il motivo.
+Se manca una foto puoi sempre chiedere una nuova foto con «Chiedi una nuova foto»: compare il link da mandare tu all'ospite se non ha email né chat. L'ospite può aprire la richiesta anche dal suo portale: nella pagina del soggiorno trova «Conferma la tua identità» e il check-in parte direttamente da documento e selfie, perché i dati degli ospiti sono già salvati. Per rifiutare premi «Rifiuta…» e scrivi il motivo.
+
+### Riaprire una verifica rifiutata
+**Ti serve:** il permesso di decidere le verifiche; il banco di verifica attivo (su attivazione); un soggiorno ancora attivo (non cancellato e con l'ospite non ancora partito).
+1. Apri la verifica rifiutata da **Adempimenti › Verifiche**, oppure dalla prenotazione con «Apri la verifica».
+2. Nel riquadro «Verifica rifiutata» premi «Riapri la verifica».
+3. Scrivi perché la riapri (per esempio «l'ospite ha mandato un documento leggibile su WhatsApp») e premi «Riapri».
+4. La verifica torna in «Da verificare»: puoi chiedere una nuova foto, scrivere all'ospite, aggiungere foto e approvarla o rifiutarla di nuovo. Il rifiuto e la riapertura con il motivo restano nel registro.
+
+Una verifica approvata non si riapre. Le foto viste prima del rifiuto sono già state cancellate: per decidere di nuovo servono foto nuove o una verifica di persona.
 
 ### Dare il codice a un ospite senza email
 1. Dopo l'approvazione si apre «Codice di accesso». Se l'ospite non ha email, chat o WhatsApp leggi «Nessun canale per inviare il codice».

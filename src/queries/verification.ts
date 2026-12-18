@@ -274,6 +274,23 @@ export function useAddIdentityEvidence() {
   });
 }
 
+export function useReopenVerification() {
+  const refresh = useRefreshAfterDecision();
+
+  return useMutation({
+    ...DECISION_MUTATION_OPTIONS,
+    mutationKey: [VERIFICATION_KEY, 'reopen'],
+    mutationFn: async ({ bookingId, note }: { bookingId: string; note: string }) => {
+      try {
+        return await verificationApi.reopen(bookingId, note);
+      } catch (error) {
+        throw withoutRequest(error);
+      }
+    },
+    onSettled: () => refresh(),
+  });
+}
+
 export function useMessageGuest() {
   const refresh = useRefreshCase();
 
