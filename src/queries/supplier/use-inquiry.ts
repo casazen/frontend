@@ -14,6 +14,7 @@ import {
 } from '@/api/supplier-inquiry.api';
 import i18n from '@/i18n/config';
 import { getHttpStatus, getProblemCode, getProblemMessage } from '@/lib/api-errors';
+import { isOpenServiceDispute, OPEN_DISPUTE_REFRESH_MS } from '@/types/service-dispute';
 import type { ReplySupplierDisputeBody, SendSupplierOfferBody, SupplierOfferResponse, SupplierRequestMessage, SupplierRequestThread, SupplierServiceDispute } from '@/types/supplier-inquiry';
 
 const POLL_MS = 30_000;
@@ -119,6 +120,7 @@ export function useSupplierDispute(id: string | undefined, enabled: boolean) {
       }
     },
     refetchOnMount: true,
+    refetchInterval: (query) => (isOpenServiceDispute(query.state.data?.status) ? OPEN_DISPUTE_REFRESH_MS : false),
   });
 }
 

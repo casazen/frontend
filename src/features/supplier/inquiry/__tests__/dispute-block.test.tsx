@@ -190,4 +190,21 @@ describe('The reply of the supplier to a dispute', () => {
 
     await waitFor(() => expect(requestSupplierDisputeReview).toHaveBeenCalledWith('sr-1'));
   });
+
+  it('Dispute_RedoAnswered_TellsTheSupplierWhatTheCustomerChose', async () => {
+    vi.mocked(fetchSupplierDispute).mockResolvedValue({ ...dispute, status: 'AwaitingDecision', canReply: false, supplierOffer: 'redo', redoAnswer: 'accepted', redoAnsweredAt: '2026-12-17T15:00:00Z' });
+    renderBlock();
+
+    const answer = await screen.findByTestId('supplier-dispute-redo-answer');
+    expect(answer).toHaveTextContent(i18n.t('serviceDispute.redo.supplierAccepted'));
+    expect(answer).toHaveAttribute('data-answer', 'accepted');
+  });
+
+  it('Dispute_RedoNotAnsweredYet_SaysNothingOfAnAnswer', async () => {
+    vi.mocked(fetchSupplierDispute).mockResolvedValue({ ...dispute, status: 'AwaitingDecision', canReply: false, supplierOffer: 'redo', redoAnswer: 'none' });
+    renderBlock();
+
+    await screen.findByTestId('supplier-dispute-redo');
+    expect(screen.queryByTestId('supplier-dispute-redo-answer')).not.toBeInTheDocument();
+  });
 });

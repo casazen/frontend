@@ -21,7 +21,9 @@ export type Environment = 'stripe-live' | 'stripe-sandbox' | 'simulation' | 'cat
 
 export interface SheetHostActions {
   reserve: (id: string, quantity: number, note?: string) => void;
-    acceptsNote: boolean;
+  acceptsNote: boolean;
+  /** An instant extra goes to the cart instead of being paid on its own. */
+  cart?: boolean;
   pay: (id: string) => void;
   cancel: (id: string) => void;
   submitted: (order: HostExtraOrder) => void;
@@ -144,9 +146,9 @@ function HostRequest({ say, language, card, host }: { say: ExtrasText; language:
       )}
       <div className="sx-total"><span>{say('total')}</span><strong>{price(language, total, card.currency)}</strong></div>
       <button type="button" className="sx-primary" disabled={host.busy} onClick={() => host.reserve(card.id, quantity, withNote ? note.trim() : undefined)}>
-        {say(request ? 'sendRequest' : 'addAndPay')}
+        {say(request ? 'sendRequest' : host.cart ? 'addToCart' : 'addAndPay')}
       </button>
-      <p className="sx-lock"><Lock aria-hidden="true" />{say(request ? 'noChargeNow' : 'instantNote')}</p>
+      <p className="sx-lock"><Lock aria-hidden="true" />{say(request ? 'noChargeNow' : host.cart ? 'cartInstantNote' : 'instantNote')}</p>
     </div>
   );
 }

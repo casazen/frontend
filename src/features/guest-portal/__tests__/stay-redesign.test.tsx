@@ -3,6 +3,8 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { StayHome, StayShell, type StayRedesignStay, type StayTab } from '../stay-redesign';
 import { redesignText } from '../stay-redesign-copy';
 
@@ -18,13 +20,13 @@ const stay: StayRedesignStay = {
   canEditArrival: true, checkInAvailable: true, accessCodeAvailable: false, reviewAvailable: false,
 };
 
-function mockApi({ balance = { amount: 0, total: 486, currency: 'EUR', canPay: false } } = {}) {
+function mockApi({ balance = { amount: 0, total: 486, currency: 'EUR', canPay: false }, kayak = 'ReadyToPay' } = {}) {
   vi.mocked(ApiClient.get).mockImplementation(async (url: string) => url.endsWith('/payments') ? balance : {
     offers: [
       { id: 'breakfast', name: 'Colazione', description: 'Ogni mattina', unitPrice: 14, currency: 'EUR', byQuantity: true, requiresApproval: false },
       { id: 'transfer', name: 'Transfer', description: 'Da Malpensa', unitPrice: 120, currency: 'EUR', byQuantity: false, requiresApproval: true },
     ],
-    orders: [{ id: 'kayak', name: 'Kayak', quantity: 1, amount: 90, currency: 'EUR', status: 'ReadyToPay', paymentDueAt: '2027-12-19T11:00:00Z' }],
+    orders: [{ id: 'kayak', name: 'Kayak', quantity: 1, amount: 90, currency: 'EUR', status: kayak, paymentDueAt: '2027-12-19T11:00:00Z' }],
   });
 }
 
@@ -56,6 +58,49 @@ describe('StayHome', () => {
     expect(await within(checklist).findByText('Soggiorno pagato · 486,00 €')).toBeInTheDocument();
     expect(within(checklist).getByText('Orario di arrivo indicato · 16:30')).toBeInTheDocument();
     expect(within(checklist).getByRole('img', { name: '2 attività su 4 completate' })).toBeInTheDocument();
+  });
+
+  it('ExtraAlreadyPaid_IsNoLongerAskedEvenIfTheOverviewStillNamesIt', async () => {
+    mockApi({ kayak: 'Paid' });
+    renderHome({ extraToPay: 'kayak' });
+
+    expect(await screen.findByRole('link', { name: 'Aggiungi Colazione' })).toBeInTheDocument();
+    expect(screen.queryByTestId('guest-checklist-extra')).not.toBeInTheDocument();
+  });
+
+  it('ExtrasInTheCart_AreAskedOnceWithTheirTotalAndLeadToTheCart', async () => {
+    vi.mocked(ApiClient.get).mockImplementation(async (url: string) => url.endsWith('/payments') ? { amount: 0, total: 486, currency: 'EUR', canPay: false } : {
+      offers: [],
+      orders: [
+        { id: 'late', extraId: 'late', inCart: true, name: 'Late check-out', quantity: 1, amount: 30, currency: 'EUR', status: 'ReadyToPay', paymentDueAt: '2027-12-20T09:25:00Z' },
+        { id: 'breakfast', extraId: 'breakfast', inCart: true, name: 'Colazione', quantity: 2, amount: 24, currency: 'EUR', status: 'ReadyToPay' },
+      ],
+    });
+    render(
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, guestExtrasCart: true }, isLoading: false }}>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <MemoryRouter>
+            <StayHome say={say} language="it" path={path} stay={stay} brand={brand} photos={[]} phase="before" daysToArrival={3}
+              checkInCompleted={false} payTax={false} href={href} photosDialog={null} onPhotos={() => undefined} extraToPay="late" />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </FeatureFlagsContext.Provider>,
+    );
+
+    const task = await screen.findByTestId('guest-checklist-cart');
+    expect(task).toHaveTextContent('2 extra da pagare · 54,00 €');
+    expect(task).toHaveTextContent('Late check-out, Colazione · paga entro');
+    expect(within(task).getByRole('link')).toHaveAttribute('href', '/?page=extras&cart=1');
+    expect(screen.queryByTestId('guest-checklist-extra')).not.toBeInTheDocument();
+  });
+
+  it('HostLogo_IsShownWholeNotCroppedToInitials', () => {
+    mockApi();
+    renderHome({ brand: { ...brand, logoUrl: 'https://example.com/logo.svg' } });
+
+    const host = screen.getByRole('region', { name: 'Chi ti ospita' });
+    expect(host.querySelector('img.sz-logo')).toHaveAttribute('src', 'https://example.com/logo.svg');
+    expect(host.querySelector('.sz-mark')).toBeNull();
   });
 
   it('HoursOfTheHouse_AreShownInTheBookingSummary', () => {

@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import type { PublicBookingView } from '@/api/public-supplier-booking.api';
 import { RequestView } from '../request-view';
+
+vi.mock('@/api/service-payment-terms.api', () => ({ fetchServicePaymentTerms: () => Promise.reject(new Error('offline')) }));
 
 const none = { canCancel: false, canReschedule: false, canRespondToProposal: false, canRespondToQuote: false, canConfirmOk: false, canReportProblem: false, canWithdrawProblem: false };
 
@@ -26,11 +29,13 @@ const heldView: PublicBookingView = {
 
 function renderView(view: PublicBookingView, act = vi.fn().mockResolvedValue(true), quiet = vi.fn().mockResolvedValue({ ok: true })) {
   render(
-    <I18nextProvider i18n={i18n}>
-      <MemoryRouter>
-        <RequestView view={view} failure={null} pending={false} act={act} quiet={quiet} />
-      </MemoryRouter>
-    </I18nextProvider>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter>
+          <RequestView view={view} failure={null} pending={false} act={act} quiet={quiet} />
+        </MemoryRouter>
+      </I18nextProvider>
+    </QueryClientProvider>,
   );
   return act;
 }

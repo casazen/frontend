@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, CalendarX2, Check, ChevronLeft, Clock, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowRight, CalendarX2, Check, ChevronLeft, Clock, Info, Minus, Plus, ShieldCheck, Zap } from 'lucide-react';
 import { ApiClient } from '@/api/client';
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { getProblemCode, getHttpStatus } from '@/lib/api-errors';
@@ -14,13 +14,15 @@ import { supplierOrderText } from './guest-supplier-order-copy';
 import type { GuestSupplierOrder } from './guest-supplier-order-model';
 import { extrasText, type ExtrasText } from './stay-extras-copy';
 import {
-  HOUSE_CATEGORY, bookableFirst, categoriesOf, deadline, hostCard, hostOrderView, orderToPay, publishedCard, sortOrders, supplierCard, supplierOrderView, unavailableInStay,
-  type ExtraCard, type ExtraOrderView,
+  HOUSE_CATEGORY, bookableFirst, cartLines, cartTotal, categoriesOf, deadline, hostCard, hostOrderView, orderToPay, publishedCard, sortOrders, supplierCard,
+  supplierOrderView, unavailableInStay, type CartLine, type ExtraCard, type ExtraOrderView,
 } from './stay-extras-model';
+import { CartBar, CartPanel, CartSheet, type CartActions, type CartReceipt } from './stay-extras-cart';
 import { StayExtraSheet, type Environment } from './stay-extra-sheet';
 import { guestSupplierCatalogKey, orderableOffers, useGuestSupplierCatalog, type GuestSupplierCatalog } from './use-guest-supplier-catalog';
 import { useHostExtraActions } from './use-host-extra-actions';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import './stay-extras.css';
 
 type Open = { kind: 'offer'; key: string } | { kind: 'order'; key: string; returned?: boolean } | null;
@@ -42,10 +44,15 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
   const queryClient = useQueryClient();
   const [chosen, setOpen] = useState<Open | undefined>(undefined);
   const [category, setCategory] = useState<string>();
+  // «Pay for all» on the home page and a card payment coming back both open the cart.
+  const [cartOpen, setCartOpen] = useState(() => params.get('cart') === '1');
+  const [receipt, setReceipt] = useState<CartReceipt>();
+  const wide = useMediaQuery('(width >= 900px)');
+  const cartOn = flags.guestExtrasCart;
   const endpoint = `${path}/supplier-orders`;
   const hostQuery = useGuestHostExtras(path, language, true, true);
   const supplierQuery = useGuestSupplierCatalog(endpoint, supplierServices);
-  const host = useHostExtraActions(path, language, (order) => setOpen({ kind: 'order', key: `host:${order.id}` }));
+  const host = useHostExtraActions(path, language, (order) => setOpen({ kind: 'order', key: `host:${order.id}` }), cartOn);
   const place = useMutation({
     gcTime: 0,
     mutationFn: (args: { suffix: string; body: object }) => ApiClient.post<GuestSupplierOrder>(`${endpoint}${args.suffix}`, args.body, { public: true }),
@@ -66,7 +73,13 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
   ]);
   const hostOrders = hostQuery.data?.orders ?? [];
   const supplierOrders = catalog?.orders ?? [];
-  const orders = sortOrders([...hostOrders.map(hostOrderView), ...supplierOrders.map(supplierOrderView)]);
+  const lines = cartOn ? cartLines(hostOrders, cards, host.isSettling) : [];
+  const inCart = new Set(lines.map((line) => line.order.id));
+  const cartByExtra = new Map(lines.map((line) => [line.order.extraId, line]));
+  const orders = sortOrders([
+    ...hostOrders.filter((order) => !inCart.has(order.id)).map((order) => hostOrderView(order, host.isSettling(order.id))),
+    ...supplierOrders.map(supplierOrderView),
+  ]);
   const due = orderToPay(orders);
   const categories = categoriesOf(cards);
   const visible = category ? cards.filter((card) => card.category === category) : cards;
@@ -80,7 +93,41 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
     const cleaned = withoutPaymentReturn(params);
     if (cleaned) setParams(cleaned, { replace: true });
   }, [params, setParams]);
-  const open = chosen !== undefined ? chosen : loading ? null : linkedSheet(params, cards, hostOrders.map((item) => item.id), supplierOrders.map((item) => item.id));
+  useEffect(() => {
+    if (!params.has('cart')) return;
+    const next = new URLSearchParams(params);
+    next.delete('cart');
+    setParams(next, { replace: true });
+  }, [params, setParams]);
+  const open = chosen !== undefined ? chosen : loading ? null
+    : linkedSheet(params, cards.filter((card) => card.kind !== 'host' || !cartByExtra.has(card.id)),
+      hostOrders.filter((item) => !inCart.has(item.id)).map((item) => item.id), supplierOrders.map((item) => item.id));
+  const cart: CartActions = {
+    pay: (ids) => host.payCart.mutate(ids),
+    changeQuantity: (id, quantity) => host.changeQuantity.mutate({ id, quantity }),
+    remove: (id) => host.cancel.mutate(id),
+    submitted: (ids) => {
+      setReceipt({ lines: lines.filter((line) => ids.includes(line.order.id)), total: cartTotal(lines), currency: lines[0]?.order.currency ?? 'EUR' });
+      setCartOpen(true);
+      host.cartSubmitted(ids);
+    },
+    setPaymentError: host.setPaymentError,
+    payment: host.cartPayment,
+    paymentError: host.paymentError,
+    busy: host.cartBusy,
+    error: host.cartFailed ? say('actionFailed') : '',
+  };
+
+  function closeCart() {
+    setCartOpen(false);
+    setReceipt(undefined);
+  }
+
+  function addToCart(card: ExtraCard) {
+    const line = cartByExtra.get(card.id);
+    if (line) host.cancel.mutate(line.order.id);
+    else host.reserve.mutate({ id: card.id, quantity: 1 });
+  }
 
   function close() {
     setOpen(null);
@@ -107,7 +154,7 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
     .formatRange(new Date(`${stay.checkIn.slice(0, 10)}T12:00:00Z`), new Date(`${stay.checkOut.slice(0, 10)}T12:00:00Z`));
 
   return (
-    <main className="sx-page" data-testid="guest-stay-extras">
+    <main className="sx-page" data-testid="guest-stay-extras" data-cart={cartOn && lines.length > 0 ? true : undefined}>
       <header className="sx-head" data-photo={photo ? true : undefined}>
         {photo && <img src={photo} alt="" referrerPolicy="no-referrer" decoding="async" />}
         <div className="sx-head-inner">
@@ -122,6 +169,12 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
       <div className="sx-body">
         {loading && <p role="status" className="sx-status">{say('loading')}</p>}
         {failed && <p role="alert" className="sx-status">{say('failed')}</p>}
+
+        {cartOn && wide && lines.length > 0 && (
+          <aside className="sx-cart" aria-labelledby="sx-cart-aside-title" data-testid="guest-cart-aside">
+            <CartPanel say={say} language={language} lines={lines} cart={cart} titleId="sx-cart-aside-title" />
+          </aside>
+        )}
 
         {due && (
           <section className="sx-alert" aria-labelledby="sx-alert-title" data-testid="guest-extra-pay-banner">
@@ -169,9 +222,14 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
           <ul className="sx-offers">
             {visible.map((card) => (
               <li key={card.key}><OfferCard say={say} language={language} card={card} hostName={hostName} categoryLabel={categoryLabel(card.category)}
-                onOpen={() => setOpen({ kind: 'offer', key: card.key })} /></li>
+                onOpen={() => setOpen({ kind: 'offer', key: card.key })}
+                cart={cartOn ? { line: card.kind === 'host' ? cartByExtra.get(card.id) : undefined, toggle: () => addToCart(card), busy: host.cartBusy,
+                  changeQuantity: (line, quantity) => host.changeQuantity.mutate({ id: line.order.id, quantity }) } : undefined} /></li>
             ))}
           </ul>
+          {cartOn && cards.some((card) => card.kind === 'host' && card.mode === 'request') && (
+            <p className="sx-cart-info"><Info aria-hidden="true" />{say('cartInfo')}</p>
+          )}
         </section>
 
         {onRequest && (
@@ -184,13 +242,20 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
         )}
       </div>
 
+      {cartOn && !wide && lines.length > 0 && !cartOpen && <CartBar say={say} language={language} lines={lines} onOpen={() => setCartOpen(true)} />}
+      {cartOn && (
+        <CartSheet say={say} language={language} open={cartOpen && (Boolean(receipt) || (!wide && lines.length > 0))} onClose={closeCart} lines={lines} cart={cart} receipt={receipt} />
+      )}
+
       <StayExtraSheet say={say} language={language} open={Boolean(openCard || openOrder)} onClose={close}
         card={openCard ?? coverCard} order={openOrder}
         hostOrder={openOrder?.kind === 'host' ? hostOrders.find((item) => item.id === openOrder.id) : undefined}
         supplierOrder={openOrder?.kind === 'supplier' ? supplierOrders.find((item) => item.id === openOrder.id) : undefined}
         returned={open?.kind === 'order' && Boolean(open.returned)} stay={stay} hostName={hostName} chatHref={chatHref} error={sheetError}
         host={{
-          reserve: (id, quantity, note) => host.reserve.mutate({ id, quantity, note }), acceptsNote: flags.guestExtraRequestInbox, pay: (id) => host.pay.mutate(id), cancel: (id) => host.cancel.mutate(id),
+          reserve: (id, quantity, note) => host.reserve.mutate({ id, quantity, note }, {
+            onSuccess: (order) => { if (cartOn && order.status === 'ReadyToPay') { close(); if (!wide) setCartOpen(true); } },
+          }), acceptsNote: flags.guestExtraRequestInbox, cart: cartOn, pay: (id) => host.pay.mutate(id), cancel: (id) => host.cancel.mutate(id),
           submitted: host.submitted, setPaymentError: host.setPaymentError, activePayment: host.activePayment, paymentError: host.paymentError,
           busy: host.reserve.isPending || host.pay.isPending || host.cancel.isPending || host.confirmAuthorization.isPending,
         }}
@@ -251,10 +316,20 @@ function OrderCard({ say, language, order, photo, onOpen }: {
   );
 }
 
-function OfferCard({ say, language, card, hostName, categoryLabel, onOpen }: {
-  say: ExtrasText; language: Language; card: ExtraCard; hostName: string; categoryLabel: string; onOpen: () => void;
+interface OfferCart {
+  line?: CartLine;
+  toggle: () => void;
+  changeQuantity: (line: CartLine, quantity: number) => void;
+  busy: boolean;
+}
+
+function OfferCard({ say, language, card, hostName, categoryLabel, onOpen, cart }: {
+  say: ExtrasText; language: Language; card: ExtraCard; hostName: string; categoryLabel: string; onOpen: () => void; cart?: OfferCart;
 }) {
-  const badge = card.mode === 'instant' ? { tone: 'green', icon: Zap, label: say('instant') }
+  const line = cart?.line;
+  const cartable = Boolean(cart) && card.kind === 'host' && (card.mode === 'instant' || line?.approved);
+  const badge = line ? { tone: 'green', icon: Check, label: say(line.approved ? 'stepApproved' : 'inCart') }
+    : card.mode === 'instant' ? { tone: 'green', icon: Zap, label: say('instant') }
     : card.mode === 'request' ? { tone: 'blue', icon: Clock, label: say('onRequest') }
     : card.mode === 'quote' ? { tone: 'amber', icon: Clock, label: say('onQuote') } : null;
   const action = card.mode === 'instant' ? 'addAndPay' : card.mode === 'quote' ? 'askQuote' : card.mode === 'view' ? 'details'
@@ -263,7 +338,7 @@ function OfferCard({ say, language, card, hostName, categoryLabel, onOpen }: {
   const unavailable = unavailableInStay(card);
   const initials = (card.seller ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
   return (
-    <article className="sx-offer" data-unavailable={unavailable || undefined} data-testid={`guest-extra-offer-${card.id}`}>
+    <article className="sx-offer" data-unavailable={unavailable || undefined} data-in-cart={line ? true : undefined} data-testid={`guest-extra-offer-${card.id}`}>
       <div className="sx-offer-photo">
         <ServiceCover name={card.name} category={card.category} photo={card.photo} />
         {badge && <span className="sx-badge" data-tone={badge.tone}><badge.icon aria-hidden="true" />{badge.label}</span>}
@@ -287,9 +362,33 @@ function OfferCard({ say, language, card, hostName, categoryLabel, onOpen }: {
           </div>
         )}
         {unavailable && <p className="sx-unavailable" role="note"><CalendarX2 aria-hidden="true" />{say('unavailable')}</p>}
-        <button type="button" className={card.mode === 'instant' ? 'sx-primary' : 'sx-outline'} onClick={onOpen} disabled={unavailable}
-          aria-label={`${say(action)} · ${card.name}`}>{say(action)}</button>
-        {card.mode === 'request' && !unavailable && <p className="sx-offer-note">{say(card.kind === 'host' ? 'payAfterHost' : 'payAfterSupplier')}</p>}
+        {cart && card.kind === 'supplier' && card.mode !== 'view' && !unavailable && <p className="sx-cart-apart" role="note">{say('supplierApart')}</p>}
+        {cartable && cart ? (
+          line?.approved ? (
+            <p className="sx-in-cart"><Check aria-hidden="true" />{say('approvedInCart')}</p>
+          ) : line ? (
+            <div className="sx-offer-cart">
+              {line.byQuantity && (
+                <div className="sx-cart-stepper" role="group" aria-label={`${say('quantityLabel')} · ${card.name}`}>
+                  <button type="button" aria-label={say('less')} disabled={cart.busy || line.order.quantity <= 1}
+                    onClick={() => cart.changeQuantity(line, line.order.quantity - 1)}><Minus aria-hidden="true" /></button>
+                  <output aria-live="polite">{line.order.quantity}</output>
+                  <button type="button" aria-label={say('more')} disabled={cart.busy || line.order.quantity >= 100}
+                    onClick={() => cart.changeQuantity(line, line.order.quantity + 1)}><Plus aria-hidden="true" /></button>
+                </div>
+              )}
+              <button type="button" className="sx-added" aria-pressed="true" disabled={cart.busy} onClick={cart.toggle}
+                aria-label={say('removeFromCart', { name: card.name })}><Check aria-hidden="true" />{say(line.byQuantity ? 'inCart' : 'added')}</button>
+            </div>
+          ) : (
+            <button type="button" className="sx-outline" aria-pressed="false" disabled={unavailable || cart.busy} onClick={cart.toggle}
+              aria-label={`${say('addToCart')} · ${card.name}`}>{say('addToCart')}</button>
+          )
+        ) : (
+          <button type="button" className={card.mode === 'instant' ? 'sx-primary' : 'sx-outline'} onClick={onOpen} disabled={unavailable}
+            aria-label={`${say(action)} · ${card.name}`}>{say(action)}</button>
+        )}
+        {card.mode === 'request' && !unavailable && !line && <p className="sx-offer-note">{say(card.kind === 'host' ? 'payAfterHost' : 'payAfterSupplier')}</p>}
       </div>
     </article>
   );

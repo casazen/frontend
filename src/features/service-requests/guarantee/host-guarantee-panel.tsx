@@ -9,9 +9,12 @@ import { isFeatureEnabled } from '@/config/feature-flags';
 import { Fact, Facts } from '@/features/bookings/components/booking-facts';
 import { formatMoney } from '@/features/supplier/services/lib/service-money';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useNow } from '@/hooks/use-now';
 import { formatRomeDateTime } from '@/lib/stay-dates';
+import { useServicePaymentTerms, type ServicePaymentTermTexts } from '@/queries/use-service-payment-terms';
 import {
   useAddHostServiceProblemPhoto,
+  useAnswerHostServiceRedo,
   useConfirmHostServiceOk,
   useHostServicePayment,
   useHostServiceProblem,
@@ -30,18 +33,30 @@ interface HostGuaranteePanelProps {
   canAct: boolean;
 }
 
+const UNDER_WAY = new Set(['PresoInCarico', 'InCorso']);
+
+// A job taken but never closed may have a no-show dispute that CasaZen opened once its end passed: the host has to see it to act on it.
+function guaranteeMayExist(request: ServiceRequest, now: number): boolean {
+  if (request.status === 'Completato' || request.status === 'Pagato' || request.dispute) return true;
+  const end = request.scheduledEnd ? Date.parse(request.scheduledEnd) : Number.NaN;
+  return UNDER_WAY.has(request.status) && !Number.isNaN(end) && end <= now;
+}
+
 export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePanelProps) {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
+  const now = useNow();
+  const terms = useServicePaymentTerms();
   const withEvidence = isFeatureEnabled(flags, 'serviceDisputeEvidence');
   const withAi = isFeatureEnabled(flags, 'serviceDisputeAiTriage');
-  const settled = request.status === 'Completato' || request.status === 'Pagato';
+  const settled = guaranteeMayExist(request, now);
   const payment = useHostServicePayment(context, request.id, settled).data ?? null;
   const problem = useHostServiceProblem(context, request.id, settled && payment !== null).data ?? null;
   const confirm = useConfirmHostServiceOk(context, request.id);
   const report = useReportHostServiceProblem(context, request.id);
   const withdraw = useWithdrawHostServiceProblem(context, request.id);
   const review = useRequestHostServiceProblemReview(context, request.id);
+  const redo = useAnswerHostServiceRedo(context, request.id);
   const addPhoto = useAddHostServiceProblemPhoto(context, request.id);
   const [dialog, setDialog] = useState<'confirm' | 'report' | null>(null);
   const [sending, setSending] = useState(false);
@@ -49,10 +64,10 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
 
   if (!payment || (!payment.guaranteed && !problem && !payment.canReportProblem)) return null;
 
-  const money = (cents: number) => formatMoney(cents, i18n.language, request.price?.currency);
+  const money = (cents: number) => formatMoney(cents, i18n.language, payment.currency ?? problem?.currency ?? request.price?.currency);
   const until = payment.releaseAt ? formatRomeDateTime(payment.releaseAt, i18n.language) : null;
   const mayAct = canAct && (payment.canConfirmOk || payment.canReportProblem);
-  const busy = confirm.isPending || report.isPending || withdraw.isPending || review.isPending || sending;
+  const busy = confirm.isPending || report.isPending || withdraw.isPending || review.isPending || redo.isPending || sending;
 
   // The photos can only follow the report: they belong to the dispute it opens. Each one goes on its own, so one that fails does not
   // stop the others, and the dialog stays open to say which did not go.
@@ -95,7 +110,7 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
           {payment.guaranteed ? <Fact label={t('serviceGuarantee.guarantee')}>{money(payment.guaranteeCents)}</Fact> : null}
           {payment.refundedCents > 0 ? <Fact label={t('serviceGuarantee.refunded')}>{money(payment.refundedCents)}</Fact> : null}
         </Facts>
-        <PaymentText payment={payment} until={until} />
+        <PaymentText payment={payment} until={until} terms={terms} />
         {problem ? (
           <HostProblemCard
             problem={problem}
@@ -106,9 +121,11 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
             withAi={withAi}
             busy={busy}
             reviewBusy={review.isPending}
+            redoBusy={redo.isPending}
             onWithdraw={() => withdraw.mutate(undefined)}
             onRequestReview={() => review.mutate(undefined)}
             onAddPhoto={(file) => addPhoto.mutateAsync(file)}
+            onAnswerRedo={(accept) => redo.mutate(accept)}
           />
         ) : null}
         {mayAct ? (
@@ -139,6 +156,7 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
         <ReportProblemDialog
           request={request}
           deadline={until}
+          terms={terms}
           withEvidence={withEvidence}
           busy={sending}
           sentWithFailures={photoFailures}
@@ -150,11 +168,11 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
   );
 }
 
-function PaymentText({ payment, until }: { payment: HostServicePayment; until: string | null }) {
+function PaymentText({ payment, until, terms }: { payment: HostServicePayment; until: string | null; terms: ServicePaymentTermTexts }) {
   const { t } = useTranslation();
   const lines: string[] = [];
   if (payment.status === 'Requested' || payment.status === 'Processing') {
-    if (payment.guaranteed) lines.push(t('serviceGuarantee.beforePayment'));
+    if (payment.guaranteed) lines.push(t('serviceGuarantee.beforePayment', { window: terms.guarantee }));
   } else if (until && (payment.canConfirmOk || payment.canReportProblem)) {
     lines.push(t('serviceGuarantee.heldUntil', { when: until }));
     if (payment.guaranteed) lines.push(t('serviceGuarantee.refundRule'));
