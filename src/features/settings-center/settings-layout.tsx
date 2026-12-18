@@ -10,6 +10,7 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { pickSettingsContext } from './settings-context';
 import { canManageSettings, settingsFrameContext, settingsPathOutsideHub } from './settings-access';
+import { administrationPathForSettings } from './legacy-settings-redirects';
 
 /**
  * `/app/settings` is drawn in the shell of the administration, whatever area the user came from. With `unifiedNavigation` off
@@ -27,6 +28,8 @@ export function SettingsLayout() {
   if (!flags.unifiedNavigation) {
     return <Navigate to={workArea === 'account' ? '/app/account/settings' : `/app/${workArea}/settings`} replace />;
   }
+  const administration = administrationPathForSettings(pathname, search, available);
+  if (administration) return <Navigate to={administration} replace />;
   if (!canManageSettings(hasPermission)) {
     const elsewhere = settingsPathOutsideHub(pathname, search, workArea, available);
     if (elsewhere) return <Navigate to={elsewhere} replace />;

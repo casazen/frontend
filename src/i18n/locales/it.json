@@ -1387,6 +1387,7 @@
         "complete": "Completa",
         "delete": "Elimina l'immobile",
         "page": "Apri la scheda",
+        "configure": "Configura",
         "toLong": "Passa ad affitto lungo",
         "toShort": "Passa ad affitto breve",
         "who": "Chi può accedere"
@@ -19763,6 +19764,7 @@
     "integrationSettings": "Integrazione",
     "plan": "Piano",
     "billing": "Fatturazione",
+    "billingSummary": "Riepilogo",
     "bookings": "Prenotazioni",
     "marketplace": "Marketplace",
     "calendar": "Calendario",
@@ -41009,6 +41011,42 @@
     "title": "Impostazioni",
     "description": "Tutto ciò che si imposta una volta e poi si ritocca: agenzia, immobili, ospiti, adempimenti, incassi. Il lavoro di ogni giorno resta nel menu a sinistra.",
     "sectionsLabel": "Sezioni delle impostazioni",
+    "administration": {
+      "title": "Pagine in Amministrazione",
+      "description": "Qui si configura soltanto: elenchi e documenti hanno la loro pagina.",
+      "place": "Amministrazione",
+      "lines": {
+        "people": "Persone, ruoli, accesso agli immobili e registro attività sono in <page>Amministrazione › Persone</page>.",
+        "properties": "L'elenco degli immobili è in <page>Amministrazione › Immobili</page>: «Configura» apre la scheda di ogni immobile."
+      },
+      "links": {
+        "people": {
+          "title": "Persone e ruoli",
+          "description": "Persone e inviti · Ruoli e permessi · Accesso agli immobili",
+          "synonyms": "utenti, collaboratori, team, inviti, permessi, autorizzazioni, profili utente, visibilità immobili, assegnazione immobili"
+        },
+        "properties": {
+          "title": "Immobili",
+          "description": "Elenco, completezza e responsabili · «Configura» apre la scheda",
+          "synonyms": "schede degli immobili, campi aggiuntivi, strutture, appartamenti, unità, annunci"
+        },
+        "activity": {
+          "title": "Registro attività",
+          "description": "Chi ha fatto cosa",
+          "synonyms": "log, storico operazioni, audit"
+        },
+        "subscription": {
+          "title": "Abbonamento CasaZen",
+          "description": "Piano e moduli · Fatture di CasaZen · Metodo di pagamento · Consiglia CasaZen",
+          "synonyms": "abbonamento, piano, moduli, fatture CasaZen, inviti, presenta un amico"
+        },
+        "invoices": {
+          "title": "Fatture emesse",
+          "description": "Le fatture che l'agenzia emette ai clienti",
+          "synonyms": "fatture, documenti emessi"
+        }
+      }
+    },
     "wholeAgency": "Per tutta l'agenzia",
     "search": {
       "label": "Cerca un'impostazione",
@@ -41048,22 +41086,16 @@
       "state": "Non incluso nel tuo piano",
       "seePlan": "Vedi il piano",
       "module": "Fa parte del modulo «{{module}}».",
-      "adminOnly": "Questa pagina la vedono solo gli amministratori della fatturazione. Prezzo e condizioni sono in Abbonamento CasaZen › Piano e moduli."
-    },
-    "propertySheets": {
-      "loading": "Caricamento degli immobili",
-      "loadError": "Non riusciamo a caricare gli immobili.",
-      "open": "Apri la scheda",
-      "create": "Aggiungi immobile"
+      "adminOnly": "Questa pagina la vedono solo gli amministratori della fatturazione. Prezzo e condizioni sono in Amministrazione › Abbonamento CasaZen."
     },
     "sections": {
       "agency": {
-        "title": "Agenzia e team",
-        "description": "Chi siete, chi lavora con voi e cosa può fare."
+        "title": "Agenzia",
+        "description": "Chi siete, con quali mandati lavorate e come trattate i dati."
       },
       "properties": {
         "title": "Immobili e annunci",
-        "description": "Le schede degli immobili, i gruppi e i valori di partenza."
+        "description": "Le schede di ogni immobile, aperte da «Configura» nell'elenco degli immobili."
       },
       "channels": {
         "title": "Canali e calendari",
@@ -41100,10 +41132,6 @@
       "website": {
         "title": "Sito di prenotazione",
         "description": "Il tuo canale diretto."
-      },
-      "subscription": {
-        "title": "Abbonamento CasaZen",
-        "description": "Cosa paghi a CasaZen, non le fatture ai tuoi clienti."
       }
     },
     "pages": {
@@ -41111,26 +41139,6 @@
         "title": "Dati dell'agenzia",
         "description": "Nome, contatti, indirizzo pubblico, lingua e valuta",
         "synonyms": "organizzazione, azienda, dati aziendali, ragione sociale"
-      },
-      "agency_people": {
-        "title": "Persone",
-        "description": "Chi accede e gli inviti",
-        "synonyms": "utenti, collaboratori, team, inviti"
-      },
-      "agency_roles": {
-        "title": "Ruoli e permessi",
-        "description": "Cosa può fare ogni ruolo",
-        "synonyms": "permessi, autorizzazioni, profili utente"
-      },
-      "agency_property_access": {
-        "title": "Accesso agli immobili",
-        "description": "Quali immobili vede ogni persona",
-        "synonyms": "visibilità immobili, assegnazione immobili"
-      },
-      "agency_activity": {
-        "title": "Registro attività",
-        "description": "Chi ha fatto cosa",
-        "synonyms": "log, storico operazioni, audit"
       },
       "agency_mandates": {
         "title": "Mandati e rappresentanza",
@@ -41141,11 +41149,6 @@
         "title": "Privacy e dati",
         "description": "Esporta o cancella i dati",
         "synonyms": "GDPR, esportazione dati, cancellazione"
-      },
-      "properties": {
-        "title": "Schede degli immobili",
-        "description": "Completezza e modifica di ogni immobile",
-        "synonyms": "campi aggiuntivi, strutture, appartamenti, unità, annunci, accesso e istruzioni, wifi"
       },
       "channels": {
         "title": "Canali e calendari",
@@ -41291,16 +41294,6 @@
         "title": "Documenti del sito",
         "description": "Termini e privacy",
         "synonyms": "termini e condizioni, informativa privacy"
-      },
-      "subscription": {
-        "title": "Piano e moduli",
-        "description": "Piano, moduli e immobili in abbonamento",
-        "synonyms": "abbonamento, piano, moduli, fatture CasaZen"
-      },
-      "subscription_referrals": {
-        "title": "Consiglia CasaZen",
-        "description": "Invita altri host",
-        "synonyms": "inviti, presenta un amico"
       }
     }
   },

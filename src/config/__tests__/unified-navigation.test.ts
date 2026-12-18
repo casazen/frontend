@@ -22,6 +22,7 @@ const CHECK_INS = '/app/short-rent/check-ins';
 const GUESTS = '/app/short-rent/guests';
 const CRM = '/app/short-rent/crm/guests';
 const MERGE = '/app/short-rent/crm/merge';
+const REFERRALS = '/app/account/billing/referrals';
 
 const only = (...granted: string[]): PermissionPredicate => (_ctx, permission) => granted.includes(permission);
 const without = (...denied: string[]): PermissionPredicate => (_ctx, permission) => !denied.includes(permission);
@@ -94,6 +95,11 @@ describe('unified navigation keeps who sees what', () => {
         const after = new Set(reachable(context, hasPermission, { ...flags, unifiedNavigation: true }));
         after.delete(SETTINGS_ROOT);
         if (context === 'account' && before.has('/app/account/settings')) after.add('/app/account/settings');
+        // «Consiglia CasaZen» moves from the settings of short rent to the subscription in Amministrazione.
+        if (context === 'account' && after.has(REFERRALS)) {
+          expect(after.has('/app/account/billing'), `${role}, ${flagLabel}`).toBe(true);
+          after.delete(REFERRALS);
+        }
         expect([...after].sort(), `${context}, ${role}, ${flagLabel}`).toEqual([...before].sort());
       }
     }
@@ -188,6 +194,13 @@ describe('unified navigation keeps who sees what', () => {
     expect(primary(allOn)).not.toContain(GUESTS);
     expect(getPrimaryNavEntries('short-rent', () => true, allOn).find((entry) => entry.path === CRM)?.navKey).toBe('nav.crm');
     expect(getNavSection(MERGE, () => true, allOn).map((entry) => entry.path)[0]).toBe(CRM);
+  });
+
+  it('puts «Consiglia CasaZen» among the tabs of the subscription, after its summary', () => {
+    const tabs = getNavSection(REFERRALS, () => true, { ...allOn, unifiedNavigation: true });
+    expect(tabs.map((entry) => entry.path)).toEqual(['/app/account/billing', REFERRALS]);
+    expect(tabs.map((entry) => entry.navTabKey ?? entry.navKey)).toEqual(['nav.billingSummary', 'nav.hostInvites']);
+    expect(getNavSection(REFERRALS, () => true, allOn)).toEqual([]);
   });
 
   it('leaves the menus alone while the flag is off', () => {

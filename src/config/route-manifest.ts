@@ -1690,10 +1690,25 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: [],
     orgBillingAdmin: true,
     navKey: 'nav.billing',
+    navTabKey: 'nav.billingSummary',
     navPlacement: 'footer',
     navOrder: 40,
     icon: 'CreditCard',
     component: async () => ({ default: (await import('@/features/account/billing/account-billing-page')).AccountBillingPage }),
+  },
+  {
+    // «Consiglia CasaZen», a tab of «Abbonamento CasaZen»: the subscription is a page of Amministrazione, not a setting (the product
+    // owner, 2026-12-18). With the unified navigation only: without it the page stays among the settings of short rent.
+    path: '/app/account/billing/referrals',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: 'unifiedNavigation',
+    navKey: 'nav.hostInvites',
+    navParent: '/app/account/billing',
+    navOrder: 1,
+    icon: 'Gift',
+    component: async () => ({ default: (await import('@/features/invites/host-invites-page')).HostInvitesPage }),
   },
   {
     path: '/app/account/profile',

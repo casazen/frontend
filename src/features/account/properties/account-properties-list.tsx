@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRightLeft, Building2, CircleCheck, Expand, Home, Sun, Trash2, UserCheck, Users } from 'lucide-react';
+import { ArrowRightLeft, Building2, CircleCheck, Expand, Home, Settings2, Sun, Trash2, UserCheck, Users } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListEmpty, ListMenuEntry, ListRowAction, ListSwipeAction } from '@/components/shared/list-view/list-types';
 import { StatusBadge } from '@/components/shared/status/status-badge';
@@ -25,6 +25,11 @@ export interface AccountPropertiesListOptions {
   onDelete: (row: AccountPropertyRow) => void;
   onWho: (row: AccountPropertyRow) => void;
   onAdd: (() => void) | undefined;
+  configure?: AccountPropertyConfigure | null;
+}
+
+export interface AccountPropertyConfigure {
+  sheet: (propertyId: string) => string;
 }
 
 const STATE_RANK: Record<AccountPropertyState['kind'], Record<string, number>> = {
@@ -58,6 +63,7 @@ export function useAccountPropertiesList({
   onDelete,
   onWho,
   onAdd,
+  configure = null,
 }: AccountPropertiesListOptions) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -200,6 +206,9 @@ export function useAccountPropertiesList({
             ? { id: 'page', label: t('accountProperties.list.actions.page'), icon: Expand, href: propertyDetailPath(area, row.property.id), testId: 'account-property-page' }
             : null,
           { id: 'who', label: t('accountProperties.list.actions.who'), icon: Users, onSelect: () => onWho(row), testId: 'account-property-who' },
+          configure && row.mode === 'Short'
+            ? { id: 'configure', label: t('accountProperties.list.actions.configure'), icon: Settings2, href: configure.sheet(row.property.id), testId: 'account-property-configure' }
+            : null,
           canWrite(row) && row.mode === 'Long'
             ? {
                 id: 'mode',
@@ -265,5 +274,5 @@ export function useAccountPropertiesList({
       noResults: { title: t('accountProperties.list.noResults.title'), description: t('accountProperties.list.noResults.description') },
       countLabel: (count) => t('accountProperties.list.count', { count }),
     });
-  }, [t, i18n, language, shortRead, shortWrite, longRead, longWrite, membersKnown, peopleKnown, onAssignOne, onAssignMany, onRestore, onDelete, onWho, onAdd]);
+  }, [t, i18n, language, shortRead, shortWrite, longRead, longWrite, membersKnown, peopleKnown, onAssignOne, onAssignMany, onRestore, onDelete, onWho, onAdd, configure]);
 }

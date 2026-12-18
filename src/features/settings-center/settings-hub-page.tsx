@@ -1,14 +1,15 @@
 import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ChevronRight, Lock, Search, UserRound } from 'lucide-react';
+import { Trans, useTranslation } from 'react-i18next';
+import { AlertTriangle, ChevronRight, Lock, Search, Shield, UserRound } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { NavIcon } from '@/components/layout/nav-icon';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Input } from '@/components/ui/input';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
 import { SETTINGS_SECTION_ICONS, type SettingsSectionId } from './settings-catalog';
-import { searchSettings, useSettingsCenter, type SettingsPageView } from './use-settings-center';
+import { searchSettings, useSettingsCenter, type AdministrationLinkView, type SettingsPageView, type SettingsSectionView } from './use-settings-center';
+import { useSeePlanPath } from './use-see-plan-path';
 import { useSettingsTodo } from './use-settings-todo';
 import { WorkspaceViewLink } from './workspace-view-link';
 
@@ -19,7 +20,7 @@ export function SettingsHubPage() {
   const [query, setQuery] = useState('');
   const searchId = useId();
   const results = useMemo(
-    () => searchSettings(query, center, (id: SettingsSectionId) => t(`settingsCenter.sections.${id}.title`)),
+    () => searchSettings(query, center, (id: SettingsSectionId) => t(`settingsCenter.sections.${id}.title`), t('settingsCenter.administration.place')),
     [query, center, t],
   );
 
@@ -47,17 +48,17 @@ export function SettingsHubPage() {
               {t('settingsCenter.search.count', { count: results.length })}
             </p>
             <ul>
-              {results.map(({ page, sectionTitle: section, matchedSynonym }) => (
-                <li key={page.def.id}>
-                  <Link to={page.path} className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              {results.map((result) => (
+                <li key={result.key}>
+                  <Link to={result.path} className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">{page.title}</span>
+                      <span className="block font-semibold">{result.title}</span>
                       <span className="block text-sm text-muted-foreground">
-                        {section} · {page.description}
-                        {matchedSynonym ? ` · ${t('settingsCenter.search.foundAs', { term: matchedSynonym })}` : ''}
+                        {result.place} · {result.description}
+                        {result.matchedSynonym ? ` · ${t('settingsCenter.search.foundAs', { term: result.matchedSynonym })}` : ''}
                       </span>
                     </span>
-                    {page.state === 'notIncluded' && <NotIncludedPill />}
+                    {result.notIncluded && <NotIncludedPill />}
                   </Link>
                 </li>
               ))}
@@ -98,21 +99,26 @@ export function SettingsHubPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <h2 className="text-base font-semibold">
-                    <Link to={`${SETTINGS_ROOT}/${section.id}`} className="hover:underline">{section.title}</Link>
+                    {section.pages.length > 0
+                      ? <Link to={`${SETTINGS_ROOT}/${section.id}`} className="hover:underline">{section.title}</Link>
+                      : section.title}
                   </h2>
                   <p className="text-sm text-muted-foreground">{section.description}</p>
                 </div>
               </div>
               <p className="mt-2 text-xs font-medium text-muted-foreground">{t('settingsCenter.wholeAgency')}</p>
-              <ul className="mt-2 space-y-0.5">
-                {section.pages.map((page) => (
-                  <li key={page.def.id}>
-                    <Link to={page.path} className="flex min-h-10 items-center rounded-md px-1 text-sm font-medium text-primary-text hover:underline pointer-coarse:min-h-11">
-                      {page.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              {section.pages.length > 0 && (
+                <ul className="mt-2 space-y-0.5">
+                  {section.pages.map((page) => (
+                    <li key={page.def.id}>
+                      <Link to={page.path} className="flex min-h-10 items-center rounded-md px-1 text-sm font-medium text-primary-text hover:underline pointer-coarse:min-h-11">
+                        {page.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <SectionExtras section={section} />
             </li>
           ))}
         </ul>
@@ -133,6 +139,8 @@ export function SettingsHubPage() {
           </ul>
         </section>
       </div>
+
+      {center.administration.length > 0 && <AdministrationStrip links={center.administration} labelId={`${searchId}-administration`} />}
 
       {center.notIncluded.length > 0 && (
         <section aria-labelledby={`${searchId}-not-included`} className="rounded-xl border border-dashed bg-card p-4" data-testid="settings-not-included">
@@ -165,8 +173,54 @@ export function NotIncludedPill() {
   return <StatusPill tone="neutral" icon={Lock} aria-label={t('settingsCenter.notIncluded.aria')}>{t('settingsCenter.notIncluded.badge')}</StatusPill>;
 }
 
+export function SectionExtras({ section }: { section: Pick<SettingsSectionView, 'id' | 'administration'> }) {
+  if (!section.administration) return null;
+  return (
+    <div className="mt-2 space-y-1 text-sm">
+      {section.administration && <AdministrationLine sectionId={section.id} link={section.administration} />}
+    </div>
+  );
+}
+
+export function AdministrationLine({ sectionId, link }: { sectionId: string; link: AdministrationLinkView }) {
+  return (
+    <p className="px-1 text-muted-foreground" data-testid={`settings-administration-line-${sectionId}`}>
+      <Trans
+        i18nKey={`settingsCenter.administration.lines.${link.def.id}`}
+        components={{ page: <Link to={link.path} className="font-medium text-primary-text underline-offset-4 hover:underline" /> }}
+      />
+    </p>
+  );
+}
+
+function AdministrationStrip({ links, labelId }: { links: AdministrationLinkView[]; labelId: string }) {
+  const { t } = useTranslation();
+  return (
+    <section aria-labelledby={labelId} className="rounded-xl border bg-card p-4" data-testid="settings-administration">
+      <h2 id={labelId} className="flex items-center gap-2 text-base font-semibold">
+        <Shield aria-hidden="true" className="size-4" />{t('settingsCenter.administration.title')}
+      </h2>
+      <p className="text-sm text-muted-foreground">{t('settingsCenter.administration.description')}</p>
+      <ul className="mt-2 grid gap-1 md:grid-cols-2 2xl:grid-cols-3">
+        {links.map((link) => (
+          <li key={link.def.id}>
+            <Link to={link.path} className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">{link.title}</span>
+                <span className="block text-sm text-muted-foreground">{link.description}</span>
+              </span>
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function NotIncludedRow({ page }: { page: SettingsPageView }) {
   const { t } = useTranslation();
+  const seePlan = useSeePlanPath();
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
       <Link to={page.path} className="min-w-0 flex-1 hover:underline">
@@ -174,7 +228,7 @@ function NotIncludedRow({ page }: { page: SettingsPageView }) {
         <span className="block text-muted-foreground">{t(`settingsCenter.sections.${page.def.section}.title`)} · {page.description}</span>
       </Link>
       <NotIncludedPill />
-      <Link to={`${SETTINGS_ROOT}/subscription`} className="inline-flex min-h-11 items-center font-semibold text-primary-text hover:underline">
+      <Link to={seePlan} className="inline-flex min-h-11 items-center font-semibold text-primary-text hover:underline">
         {t('settingsCenter.notIncluded.seePlan')}
       </Link>
     </li>

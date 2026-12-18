@@ -28,7 +28,9 @@ export function ManifestRoute({ entry }: { entry: RouteManifestEntry }) {
   const { contexts, hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   // Impostazioni is for the agency admin only: anyone else keeps the page at its own address, as before the move.
-  const canonical = flags.unifiedNavigation && canManageSettings(hasPermission) ? canonicalSettingsPath(pathname, search) : null;
+  const canonical = flags.unifiedNavigation && canManageSettings(hasPermission)
+    ? canonicalSettingsPath(pathname, search, contexts.map((context) => context.contextKey))
+    : null;
   if (canonical) return <Navigate to={canonical} replace />;
   if (!commercialRouteAllowed(user, pathname)) {
     const billingPath = !hasAccountBillingPage(contexts) && isBillingContext(entry.context)

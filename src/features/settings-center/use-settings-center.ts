@@ -11,10 +11,12 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import type { UserDetail } from '@/types';
 import {
+  ADMINISTRATION_LINKS,
   SETTINGS_PAGES,
   SETTINGS_SECTION_IDS,
   settingsPageKeys,
   settingsPagePath,
+  type AdministrationLinkDef,
   type SettingsPageDef,
   type SettingsSectionId,
 } from './settings-catalog';
@@ -36,11 +38,20 @@ export interface SettingsPageView {
   module: string | null;
 }
 
+export interface AdministrationLinkView {
+  def: AdministrationLinkDef;
+  path: string;
+  title: string;
+  description: string;
+  synonyms: string[];
+}
+
 export interface SettingsSectionView {
   id: SettingsSectionId;
   title: string;
   description: string;
   pages: SettingsPageView[];
+  administration?: AdministrationLinkView;
 }
 
 interface Reach {
@@ -87,9 +98,26 @@ function splitSynonyms(t: TFunction, key: string): string[] {
   return t(key).split(',').map((term) => term.trim()).filter(Boolean);
 }
 
+function canOpenAdministrationPage(def: AdministrationLinkDef, reach: Reach): boolean {
+  const entry = getManifestEntry(def.path);
+  return !!entry && hasContext(reach, entry.context) && hasEntryPermission(entry, reach.hasPermission)
+    && isEntryFeatureEnabled(entry, reach.flags) && commercialRouteAllowed(reach.profile, entry.path);
+}
+
+export function buildAdministrationLinks(t: TFunction, reach: Reach): AdministrationLinkView[] {
+  return ADMINISTRATION_LINKS.filter((def) => canOpenAdministrationPage(def, reach)).map((def) => ({
+    def,
+    path: def.path,
+    title: t(`settingsCenter.administration.links.${def.id}.title`),
+    description: t(`settingsCenter.administration.links.${def.id}.description`),
+    synonyms: splitSynonyms(t, `settingsCenter.administration.links.${def.id}.synonyms`),
+  }));
+}
+
 export function buildSettingsCenter(t: TFunction, reach: Reach) {
   const sections: SettingsSectionView[] = [];
   const notIncluded: SettingsPageView[] = [];
+  const administration = buildAdministrationLinks(t, reach);
   for (const id of SETTINGS_SECTION_IDS) {
     const pages: SettingsPageView[] = [];
     for (const def of SETTINGS_PAGES.filter((item) => item.section === id)) {
@@ -108,11 +136,18 @@ export function buildSettingsCenter(t: TFunction, reach: Reach) {
       if (state === 'notIncluded') notIncluded.push(view);
       else pages.push(view);
     }
-    if (pages.length > 0) {
-      sections.push({ id, title: t(`settingsCenter.sections.${id}.title`), description: t(`settingsCenter.sections.${id}.description`), pages });
+    const link = administration.find((item) => item.def.section === id);
+    if (pages.length > 0 || link) {
+      sections.push({
+        id,
+        title: t(`settingsCenter.sections.${id}.title`),
+        description: t(`settingsCenter.sections.${id}.description`),
+        pages,
+        ...(link ? { administration: link } : {}),
+      });
     }
   }
-  return { sections, notIncluded };
+  return { sections, notIncluded, administration };
 }
 
 export function useSettingsCenter() {
@@ -124,24 +159,44 @@ export function useSettingsCenter() {
 }
 
 export interface SettingsSearchResult {
-  page: SettingsPageView;
-  sectionTitle: string;
+  key: string;
+  path: string;
+  title: string;
+  description: string;
+  place: string;
+  notIncluded: boolean;
   matchedSynonym: string | null;
 }
 
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-/** Title, section and description first; the words of other software are a match of their own, so the result can say what was found. */
-export function searchSettings(query: string, center: ReturnType<typeof buildSettingsCenter>, sectionTitle: (id: SettingsSectionId) => string): SettingsSearchResult[] {
+/**
+ * Title, section and description first; the words of other software are a match of their own, so the result can say what was found.
+ * The pages of Amministrazione are found too, under their own place, so the words of the previous software still lead somewhere.
+ */
+export function searchSettings(
+  query: string,
+  center: ReturnType<typeof buildSettingsCenter>,
+  sectionTitle: (id: SettingsSectionId) => string,
+  administrationTitle = '',
+): SettingsSearchResult[] {
   const needle = normalize(query);
   if (needle.length < 2) return [];
-  const pages = [...center.sections.flatMap((section) => section.pages), ...center.notIncluded];
+  const candidates = [
+    ...[...center.sections.flatMap((section) => section.pages), ...center.notIncluded].map((page) => ({
+      key: page.def.id, path: page.path, title: page.title, description: page.description, synonyms: page.synonyms,
+      place: sectionTitle(page.def.section), notIncluded: page.state === 'notIncluded',
+    })),
+    ...center.administration.map((link) => ({
+      key: `administration.${link.def.id}`, path: link.path, title: link.title, description: link.description, synonyms: link.synonyms,
+      place: administrationTitle, notIncluded: false,
+    })),
+  ];
   const results: SettingsSearchResult[] = [];
-  for (const page of pages) {
-    const section = sectionTitle(page.def.section);
-    const direct = [page.title, section, page.description].some((text) => normalize(text).includes(needle));
-    const synonym = direct ? null : page.synonyms.find((term) => normalize(term).includes(needle));
-    if (direct || synonym) results.push({ page, sectionTitle: section, matchedSynonym: synonym ?? null });
+  for (const { synonyms, ...candidate } of candidates) {
+    const direct = [candidate.title, candidate.place, candidate.description].some((text) => text && normalize(text).includes(needle));
+    const synonym = direct ? null : synonyms.find((term) => normalize(term).includes(needle));
+    if (direct || synonym) results.push({ ...candidate, matchedSynonym: synonym ?? null });
   }
   return results;
 }

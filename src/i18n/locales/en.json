@@ -1387,6 +1387,7 @@
         "complete": "Complete",
         "delete": "Delete the property",
         "page": "Open the property page",
+        "configure": "Configure",
         "toLong": "Switch to long-term rental",
         "toShort": "Switch to short-term rental",
         "who": "Who has access"
@@ -19763,6 +19764,7 @@
     "integrationSettings": "Integration",
     "plan": "Plan",
     "billing": "Billing",
+    "billingSummary": "Summary",
     "bookings": "Bookings",
     "marketplace": "Marketplace",
     "calendar": "Calendar",
@@ -41009,6 +41011,42 @@
     "title": "Settings",
     "description": "Everything you set once and then adjust: agency, properties, guests, compliance, payments. Daily work stays in the menu on the left.",
     "sectionsLabel": "Settings sections",
+    "administration": {
+      "title": "Pages in Administration",
+      "description": "Here you only configure: lists and documents have their own page.",
+      "place": "Administration",
+      "lines": {
+        "people": "People, roles, property access and the activity log are in <page>Administration › People</page>.",
+        "properties": "The property list is in <page>Administration › Properties</page>: «Configure» opens the sheet of each property."
+      },
+      "links": {
+        "people": {
+          "title": "People and roles",
+          "description": "People and invitations · Roles and permissions · Property access",
+          "synonyms": "users, collaborators, team, invitations, permissions, authorisations, user profiles, property visibility, property assignment"
+        },
+        "properties": {
+          "title": "Properties",
+          "description": "List, completeness and people in charge · «Configure» opens the sheet",
+          "synonyms": "property sheets, custom fields, additional fields, units, apartments, listings"
+        },
+        "activity": {
+          "title": "Activity log",
+          "description": "Who did what",
+          "synonyms": "log, operation history, audit"
+        },
+        "subscription": {
+          "title": "CasaZen subscription",
+          "description": "Plan and modules · CasaZen invoices · Payment method · Recommend CasaZen",
+          "synonyms": "subscription, plan, modules, CasaZen invoices, invitations, refer a friend"
+        },
+        "invoices": {
+          "title": "Issued invoices",
+          "description": "The invoices the agency issues to its customers",
+          "synonyms": "invoices, issued documents"
+        }
+      }
+    },
     "wholeAgency": "For the whole agency",
     "search": {
       "label": "Search a setting",
@@ -41048,22 +41086,16 @@
       "state": "Not included in your plan",
       "seePlan": "See the plan",
       "module": "Part of the «{{module}}» module.",
-      "adminOnly": "Only billing administrators see this page. Price and terms are in CasaZen subscription › Plan and modules."
-    },
-    "propertySheets": {
-      "loading": "Loading properties",
-      "loadError": "We cannot load the properties.",
-      "open": "Open the sheet",
-      "create": "Add property"
+      "adminOnly": "Only billing administrators see this page. Price and terms are in Administration › CasaZen subscription."
     },
     "sections": {
       "agency": {
-        "title": "Agency and team",
-        "description": "Who you are, who works with you and what they can do."
+        "title": "Agency",
+        "description": "Who you are, under which mandates you work and how you handle data."
       },
       "properties": {
         "title": "Properties and listings",
-        "description": "Property sheets, groups and starting values."
+        "description": "The sheet of each property, opened from «Configure» in the property list."
       },
       "channels": {
         "title": "Channels and calendars",
@@ -41100,10 +41132,6 @@
       "website": {
         "title": "Booking website",
         "description": "Your direct channel."
-      },
-      "subscription": {
-        "title": "CasaZen subscription",
-        "description": "What you pay CasaZen, not your customers' invoices."
       }
     },
     "pages": {
@@ -41111,26 +41139,6 @@
         "title": "Agency details",
         "description": "Name, contacts, public address, language and currency",
         "synonyms": "organisation, company, company details, legal name"
-      },
-      "agency_people": {
-        "title": "People",
-        "description": "Who has access and the invitations",
-        "synonyms": "users, collaborators, team, invitations"
-      },
-      "agency_roles": {
-        "title": "Roles and permissions",
-        "description": "What each role can do",
-        "synonyms": "permissions, authorisations, user profiles"
-      },
-      "agency_property_access": {
-        "title": "Property access",
-        "description": "Which properties each person sees",
-        "synonyms": "property visibility, property assignment"
-      },
-      "agency_activity": {
-        "title": "Activity log",
-        "description": "Who did what",
-        "synonyms": "log, operation history, audit"
       },
       "agency_mandates": {
         "title": "Mandates and representation",
@@ -41141,11 +41149,6 @@
         "title": "Privacy and data",
         "description": "Export or delete data",
         "synonyms": "GDPR, data export, deletion"
-      },
-      "properties": {
-        "title": "Property sheets",
-        "description": "Completeness and editing of each property",
-        "synonyms": "custom fields, additional fields, units, apartments, listings, access and instructions, wifi"
       },
       "channels": {
         "title": "Channels and calendars",
@@ -41291,16 +41294,6 @@
         "title": "Website documents",
         "description": "Terms and privacy",
         "synonyms": "terms and conditions, privacy notice"
-      },
-      "subscription": {
-        "title": "Plan and modules",
-        "description": "Plan, modules and subscribed properties",
-        "synonyms": "subscription, plan, modules, CasaZen invoices"
-      },
-      "subscription_referrals": {
-        "title": "Recommend CasaZen",
-        "description": "Invite other hosts",
-        "synonyms": "invitations, refer a friend"
       }
     }
   },
