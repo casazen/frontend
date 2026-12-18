@@ -185,6 +185,7 @@ const SUPPLIER_CATEGORY_KEYS = [
   'categoryEvents',
   'categoryRental',
   'categoryExcursions',
+  'categoryBreakfast',
 ] as const;
 
 const CATEGORY_CHIP = [

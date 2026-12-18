@@ -7,22 +7,33 @@ import type { ServiceRequest } from '@/types/service-request';
 import { InterventionPhotos } from '../interventions/intervention-parts';
 import type { PhotoFailure } from './dispute-photo-upload';
 
+// The vitrine draws its own buttons: `site` gives them its classes.
+type Skin = 'app' | 'site';
+
 interface PhotoPickButtonProps {
   label: string;
   disabled?: boolean;
   loading?: boolean;
   onFiles: (files: File[]) => void;
   testId: string;
+  skin?: Skin;
 }
 
-export function PhotoPickButton({ label, disabled, loading, onFiles, testId }: PhotoPickButtonProps) {
+export function PhotoPickButton({ label, disabled, loading, onFiles, testId, skin = 'app' }: PhotoPickButtonProps) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <Button type="button" variant="outline" className="min-h-11" disabled={disabled} loading={loading} onClick={() => input.current?.click()} data-testid={`${testId}-button`}>
-        <Camera aria-hidden="true" />
-        {label}
-      </Button>
+      {skin === 'site' ? (
+        <button type="button" className="vz-btn vz-btn--secondary" disabled={disabled || loading} onClick={() => input.current?.click()} data-testid={`${testId}-button`}>
+          <Camera aria-hidden="true" />
+          {label}
+        </button>
+      ) : (
+        <Button type="button" variant="outline" className="min-h-11" disabled={disabled} loading={loading} onClick={() => input.current?.click()} data-testid={`${testId}-button`}>
+          <Camera aria-hidden="true" />
+          {label}
+        </Button>
+      )}
       <input
         ref={input}
         type="file"
@@ -55,7 +66,7 @@ export function PhotoFailures({ failures, testId }: { failures: PhotoFailure[]; 
   );
 }
 
-export function PickedPhotos({ files, onRemove, testId }: { files: File[]; onRemove: (index: number) => void; testId: string }) {
+export function PickedPhotos({ files, onRemove, testId, skin = 'app' }: { files: File[]; onRemove: (index: number) => void; testId: string; skin?: Skin }) {
   const { t } = useTranslation();
   if (files.length === 0) return null;
   return (
@@ -63,9 +74,15 @@ export function PickedPhotos({ files, onRemove, testId }: { files: File[]; onRem
       {files.map((file, index) => (
         <li key={`${index}-${file.name}`} className="flex min-w-0 items-center justify-between gap-2 rounded-md bg-muted/50 px-3 py-1 text-sm">
           <span className="min-w-0 break-all">{file.name}</span>
-          <Button type="button" variant="ghost" size="sm" className="min-h-11 shrink-0" onClick={() => onRemove(index)} aria-label={t('serviceDispute.photos.remove', { name: file.name })}>
-            <X aria-hidden="true" />
-          </Button>
+          {skin === 'site' ? (
+            <button type="button" className="vz-linkbtn min-h-11 shrink-0" onClick={() => onRemove(index)} aria-label={t('serviceDispute.photos.remove', { name: file.name })}>
+              <X aria-hidden="true" />
+            </button>
+          ) : (
+            <Button type="button" variant="ghost" size="sm" className="min-h-11 shrink-0" onClick={() => onRemove(index)} aria-label={t('serviceDispute.photos.remove', { name: file.name })}>
+              <X aria-hidden="true" />
+            </Button>
+          )}
         </li>
       ))}
     </ul>

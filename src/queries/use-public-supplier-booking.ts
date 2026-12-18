@@ -181,7 +181,29 @@ export function useBookingRequest(slug: string) {
     }
   }, [session, show]);
 
+  // A call whose own error the caller shows next to what it is about (a photo that did not go): the answer is shown, the error is thrown.
+  const send = useCallback(
+    async (call: (access: PublicBookingAccess) => Promise<PublicBookingView>): Promise<void> => {
+      if (!session) throw new Error('No booking is open.');
+      const { access } = session;
+      calls.current.started += 1;
+      calls.current.running += 1;
+      try {
+        show(access, await call(access));
+      } finally {
+        calls.current.running -= 1;
+      }
+    },
+    [session, show],
+  );
+
+  // A reading that changes nothing on the page (a photo of the booking): only the credentials in memory go with it.
+  const read = useCallback(
+    <T,>(call: (access: PublicBookingAccess) => Promise<T>): Promise<T> => (session ? call(session.access) : Promise.reject(new Error('No booking is open.'))),
+    [session],
+  );
+
   const clearFailure = useCallback(() => setFailure(null), []);
 
-  return { session, failure, pending, find, act, quiet, refresh, clearFailure };
+  return { session, failure, pending, find, act, quiet, send, read, refresh, clearFailure };
 }

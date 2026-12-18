@@ -1,14 +1,14 @@
 import { ApiClient } from '@/api/client';
-import type { ServiceDisputeAi, ServiceDisputeAsk, ServiceDisputeOffer, ServiceDisputeOutcome, ServiceDisputePhoto, ServiceDisputeStatus } from '@/types/service-dispute';
+import type { ServiceDisputeAi, ServiceDisputeAsk, ServiceDisputeOffer, ServiceDisputeOutcome, ServiceDisputePhoto, ServiceDisputeRedoAnswer, ServiceDisputeStatus } from '@/types/service-dispute';
 import type { ServiceRequestChecklistItem, ServiceRequestWorkPhoto, WorkProofKind } from '@/types/service-request';
 
 export type AdminServiceDisputeStatus = ServiceDisputeStatus;
 
 export type AdminServiceDisputeOutcome = ServiceDisputeOutcome;
 
-export type AdminServiceDisputeView = 'to_decide' | 'ai' | 'all';
+export type AdminServiceDisputeView = 'to_decide' | 'awaiting_supplier' | 'ai' | 'all';
 
-export const ADMIN_SERVICE_DISPUTE_VIEWS: readonly AdminServiceDisputeView[] = ['to_decide', 'ai', 'all'];
+export const ADMIN_SERVICE_DISPUTE_VIEWS: readonly AdminServiceDisputeView[] = ['to_decide', 'awaiting_supplier', 'ai', 'all'];
 
 export interface AdminServiceDispute {
   id: string;
@@ -35,6 +35,10 @@ export interface AdminServiceDispute {
   guaranteed: boolean;
   ask?: ServiceDisputeAsk | null;
   ai?: ServiceDisputeAi | null;
+  propertyName?: string | null;
+  payerKind?: 'host' | 'private' | (string & {});
+  payerName?: string | null;
+  currency?: string;
 }
 
 export interface AdminServiceDisputeWorkProof {
@@ -58,6 +62,8 @@ export interface AdminServiceDisputeDetail extends AdminServiceDispute {
   resolvedByUserId: string | null;
   category?: string | null;
   supplierOffer?: ServiceDisputeOffer | null;
+  redoAnswer?: ServiceDisputeRedoAnswer | null;
+  redoAnsweredAt?: string | null;
   photos?: ServiceDisputePhoto[];
   workProof?: AdminServiceDisputeWorkProof | null;
 }
@@ -77,6 +83,7 @@ export interface AdminServiceDisputeQuery {
 
 export interface AdminServiceDisputeCounts {
   toDecide: number;
+  awaitingSupplier?: number;
   ai: number;
   all: number;
 }

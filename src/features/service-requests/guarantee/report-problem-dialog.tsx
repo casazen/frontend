@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { DISPUTE_PHOTO_MAX, SERVICE_DISPUTE_ASKS, SERVICE_DISPUTE_REASONS, type ServiceDisputeAsk } from '@/types/service-dispute';
+import type { ServicePaymentTermTexts } from '@/queries/use-service-payment-terms';
 import type { ServiceRequest } from '@/types/service-request';
 import { attachedProof, attachedProofText } from '../lib/work-proof';
 import { sortPickedPhotos, type PhotoFailure } from './dispute-photo-upload';
@@ -22,6 +23,7 @@ export interface ProblemReport {
 interface ReportProblemDialogProps {
   request: ServiceRequest;
   deadline: string | null;
+  terms: ServicePaymentTermTexts;
   withEvidence: boolean;
   busy: boolean;
   // Set once the report went but some photos did not: the dialog then shows only what is left to know.
@@ -30,7 +32,7 @@ interface ReportProblemDialogProps {
   onConfirm: (report: ProblemReport) => void;
 }
 
-export function ReportProblemDialog({ request, deadline, withEvidence, busy, sentWithFailures, onCancel, onConfirm }: ReportProblemDialogProps) {
+export function ReportProblemDialog({ request, deadline, terms, withEvidence, busy, sentWithFailures, onCancel, onConfirm }: ReportProblemDialogProps) {
   const { t } = useTranslation();
   const textId = useId();
   const hintId = useId();
@@ -81,7 +83,7 @@ export function ReportProblemDialog({ request, deadline, withEvidence, busy, sen
       <DialogContent className="max-h-[92vh] overflow-y-auto" data-testid="host-guarantee-report-dialog">
         <DialogHeader>
           <DialogTitle>{t('serviceGuarantee.report.title')}</DialogTitle>
-          <DialogDescription>{t('serviceGuarantee.report.text')}</DialogDescription>
+          <DialogDescription>{t('serviceGuarantee.report.text', { reply: terms.supplierReply, close: terms.close })}</DialogDescription>
         </DialogHeader>
         {deadline ? <p className="text-sm text-muted-foreground">{t('serviceGuarantee.report.deadline', { when: deadline })}</p> : null}
 

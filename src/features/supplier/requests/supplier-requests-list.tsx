@@ -12,6 +12,7 @@ import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { isInquiry } from '../inquiry/inquiry-model';
 import { PriceCell, RequestWho, SourceCell, WhenCell, WhereCell } from './request-cells';
 import { allowsManualPayment, awaitingAuthorization, hasNoPrice, isBackup, mapHref, phaseOf, REQUEST_DRAWER_KIND, requestPath, requestTitle, requestWhen, telHref } from './request-model';
+import { DisputeListBadge } from '@/features/service-requests/guarantee/dispute-list-badge';
 import { RequestStateBadge } from './request-parts';
 import { requestStateText } from './request-state';
 import type { RequestActions } from './use-request-actions';
@@ -168,7 +169,12 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
           label: t('supplier.requests.list.columns.state'),
           default: true,
           cardStatus: true,
-          render: (request) => <RequestStateBadge request={request} />,
+          render: (request) => (
+            <span className="flex min-w-0 flex-col items-start gap-1">
+              <RequestStateBadge request={request} />
+              <DisputeListBadge dispute={request.dispute} perspective="supplier" />
+            </span>
+          ),
           csv: (request) => requestStateText(request, t, i18n),
         },
         {
