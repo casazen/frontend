@@ -25937,7 +25937,7 @@
           "In the dashboard, select Open check-in on an arrival to complete the guest details. When arrivals are hidden, the task appears under priorities.",
           "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks.",
           "In the mobile app preview, tap the current area at the top to switch between your available roles. Hosts can use Today in the calendar to see stays and blocks for the day. Suppliers see work in progress first, and tenants see their next due payment. Guests can search for homes without signing in.",
-          "With the new navigation on, Settings is a fixed entry of the sidebar: sections are grouped and shown according to your permissions, each property has its sheet in Settings › Properties and the old settings addresses lead to the new page."
+          "With the new navigation on, Settings is reserved to the agency owner and administrators: it sits at the foot of the Administration menu and always opens there, even when you come from Short rentals through Profile › Organization. Sections are grouped by modules and permissions, each property has its sheet in Settings › Properties and the old settings addresses lead to the new page. A collaborator keeps finding their profile, notifications and work pages at their own addresses."
         ]
       },
       "properties": {

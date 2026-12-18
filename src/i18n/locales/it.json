@@ -25937,7 +25937,7 @@
           "Nel Cruscotto, premi «Apri check-in» sulla riga dell’arrivo per completare i dati. Se nascondi gli arrivi, ritrovi il compito tra le priorità.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza.",
           "Nell’app mobile in prova, tocca il nome dell’area in alto per passare tra i profili disponibili. Da gestore usa «Oggi» nel Calendario per vedere i soggiorni e i blocchi della giornata. Da fornitore trovi prima i lavori in corso, da inquilino la prossima scadenza. Da ospite puoi cercare una casa anche senza accedere.",
-          "Se la nuova navigazione è attiva, Impostazioni è una voce fissa della barra laterale: le sezioni sono raggruppate e mostrate secondo i tuoi permessi, ogni immobile ha la sua scheda in Impostazioni › Immobili e i vecchi indirizzi delle impostazioni portano alla pagina nuova."
+          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, ogni immobile ha la sua scheda in Impostazioni › Immobili e i vecchi indirizzi delle impostazioni portano alla pagina nuova. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi."
         ]
       },
       "properties": {

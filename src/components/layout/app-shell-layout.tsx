@@ -14,7 +14,7 @@ import { DemoBanner } from '@/components/shared/demo-banner';
 import { DetailDrawerHost } from '@/components/shared/detail-drawer/detail-drawer-host';
 import { ComplianceDrawerReturn } from '@/features/compliance/compliance-drawer/compliance-drawer-welcome';
 import { SupplierSuspendedBanner } from '@/features/supplier/components/supplier-suspended-banner';
-import { AppShellContext } from './app-shell-context';
+import { AppShellContext, workspaceViewKey } from './app-shell-context';
 import { BottomNav } from './bottom-nav';
 import { ContextSidebar } from './context-sidebar';
 import { FirstRunWizard } from '@/features/guide/first-run-wizard';
@@ -56,7 +56,7 @@ export function AppShellLayout({ contextKey, navigationContext: requestedNavigat
   const navigationContext = staff ? contextKey : requestedNavigation ?? contextKey;
   const organizationName = staff ? null : org?.name ?? null;
   const orgId = staff ? null : org?.id ?? null;
-  const viewKey = user?.id ? JSON.stringify([user.id, orgId, contextKey]) : undefined;
+  const viewKey = user?.id ? workspaceViewKey(user.id, orgId, contextKey) : undefined;
   const compact = useUiStore(state => viewKey ? state.workspaceViews[viewKey]?.compact : false);
   const shell = useMemo(() => ({ contextKey, viewKey }), [contextKey, viewKey]);
   const mobilePrimaryVisible = useUiStore((state) => state.mobilePrimaryVisible);
