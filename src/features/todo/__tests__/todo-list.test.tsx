@@ -131,7 +131,7 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
       'Check-in da completare',
       'Ricevuta da recuperare',
       'Alloggiati Web in scadenza',
-      'Riconnetti il gestionale dei canali',
+      'Riconnetti il tuo channel manager',
     ]);
   });
 
@@ -148,7 +148,7 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
     expect(within(checkIn).queryByTestId('todo-deadline')).not.toBeInTheDocument();
     // Why, in one line: the words of the server when it wrote a sentence, the words of the type otherwise.
     expect(within(checkIn).getByTestId('todo-why')).toHaveTextContent('Ospite in arrivo senza documenti');
-    expect(within(channels).getByTestId('todo-why')).toHaveTextContent('Il collegamento con il gestionale dei canali si è interrotto.');
+    expect(within(channels).getByTestId('todo-why')).toHaveTextContent('Il collegamento con il tuo channel manager si è interrotto.');
   });
 
   it('TodoListPage_Urgency_OnlyTheUrgentItemsSaySo_WithAWordAndNotWithColorAlone', () => {
@@ -247,7 +247,7 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
     ]);
 
     fireEvent.change(screen.getByTestId('todo-filter-property'), { target: { value: 'account' } });
-    expect(cards().map((card) => within(card).getByTestId('todo-title').textContent)).toEqual(['Riconnetti il gestionale dei canali']);
+    expect(cards().map((card) => within(card).getByTestId('todo-title').textContent)).toEqual(['Riconnetti il tuo channel manager']);
   });
 
   it('TodoListPage_FiltersThatMatchNothing_SayItAndOfferToShowEverything', () => {

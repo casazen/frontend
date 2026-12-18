@@ -660,7 +660,7 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
         expect(within(screen.getByTestId('booking-conflict-casazen')).getByText(/1 ott 2027 → 5 ott 2027/)).toBeInTheDocument();
         expect(within(screen.getByTestId('booking-conflict-channel')).getByText(/3 ott 2027 → 8 ott 2027/)).toBeInTheDocument();
         expect(within(alert).getByRole('button', { name: 'Tieni la versione di CasaZen' })).toBeInTheDocument();
-        expect(within(alert).getByRole('button', { name: 'Usa la versione del channel manager' })).toBeInTheDocument();
+        expect(within(alert).getByRole('button', { name: 'Usa la versione del tuo channel manager' })).toBeInTheDocument();
       });
 
       it('BookingEditPage_KeepTheCasazenVersion_AsksTheServerToWriteItOverTheOtherOne', async () => {
@@ -684,7 +684,7 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
         const failed = await screen.findByTestId('booking-sync-failed', undefined, WAIT);
         expect(failed).toHaveTextContent(i18n.t('booking.syncReason.datesUnavailable'));
         expect(screen.queryByTestId('booking-sync-conflict')).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Usa la versione del channel manager' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Usa la versione del tuo channel manager' })).not.toBeInTheDocument();
 
         fireEvent.click(within(failed).getByRole('button', { name: 'Riprova ora' }));
 
@@ -707,14 +707,14 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
 
         const alert = await screen.findByTestId('booking-sync-conflict', undefined, WAIT);
         expect(within(alert).getByRole('button', { name: 'Tieni la versione di CasaZen' })).toBeInTheDocument();
-        expect(within(alert).queryByRole('button', { name: 'Usa la versione del channel manager' })).not.toBeInTheDocument();
+        expect(within(alert).queryByRole('button', { name: 'Usa la versione del tuo channel manager' })).not.toBeInTheDocument();
       });
 
       it('BookingEditPage_UseTheChannelManagerVersion_OpensTheFormWithItsDatesAndGuestsAndSavesNothing', async () => {
         vi.mocked(bookingsApi.getById).mockResolvedValue(conflicted());
         renderPage();
 
-        fireEvent.click(await screen.findByRole('button', { name: 'Usa la versione del channel manager' }, WAIT));
+        fireEvent.click(await screen.findByRole('button', { name: 'Usa la versione del tuo channel manager' }, WAIT));
 
         expect(await screen.findByLabelText(i18n.t('booking.form.checkInDate'), undefined, WAIT)).toHaveValue('2027-10-03');
         expect(screen.getByLabelText(i18n.t('booking.form.checkOutDate'))).toHaveValue('2027-10-08');

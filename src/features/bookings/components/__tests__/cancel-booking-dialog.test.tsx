@@ -284,7 +284,7 @@ describe('CancelBookingDialog (BK-02)', { timeout: 20000 }, () => {
       ['Synced', sync({ state: 'Synced', lastOperation: 'Cancel' }), /Annullata anche nel tuo channel manager/],
       ['an older operation still on the row', sync({ state: 'Synced', lastOperation: 'Update' }), /non ha ancora confermato l'annullamento/],
       ['another operation under way', sync({ state: 'Pending', lastOperation: 'Update' }), /non ha ancora confermato l'annullamento/],
-      ['not allowed by the channel', sync({ state: 'NotAllowedByChannel', lastOperation: 'Cancel' }), /al channel manager non è stato inviato nulla/],
+      ['not allowed by the channel', sync({ state: 'NotAllowedByChannel', lastOperation: 'Cancel' }), /al tuo channel manager non è stato inviato nulla/],
     ])('confirm_ChannelManagerLine_%s', async (_name, row, text) => {
       vi.mocked(bookingsApi.getById).mockResolvedValue(mirrored());
       vi.mocked(bookingsApi.getCancellationQuote).mockResolvedValue(quote());
@@ -315,7 +315,7 @@ describe('CancelBookingDialog (BK-02)', { timeout: 20000 }, () => {
       const failed = await screen.findByTestId('booking-cancel-sync-failed', undefined, WAIT);
       expect(failed).toHaveAttribute('role', 'alert');
       expect(failed).toHaveTextContent('Annullata in CasaZen, non ancora nel tuo channel manager');
-      expect(failed).toHaveTextContent('Il channel manager non ha risposto.');
+      expect(failed).toHaveTextContent('Il tuo channel manager non ha risposto.');
       fireEvent.click(within(failed).getByRole('button', { name: 'Riprova ora' }));
 
       await waitFor(() => expect(bookingsApi.retryOctorateSync).toHaveBeenCalledWith(BOOKING_ID, undefined), WAIT);

@@ -276,7 +276,7 @@ describe('DayPanel (E08/F05/US03/T02)', () => {
     fireEvent.change(screen.getByTestId('day-price-input'), { target: { value: '99' } });
     fireEvent.click(screen.getByTestId('day-rules-submit'));
 
-    expect(await screen.findByTestId('calendar-change-reason')).toHaveTextContent('Il channel manager non ha risposto');
+    expect(await screen.findByTestId('calendar-change-reason')).toHaveTextContent('Il tuo channel manager non ha risposto');
     expect(screen.getByTestId('calendar-change-property')).toHaveAttribute('data-state', 'failed');
     fireEvent.click(screen.getByTestId('calendar-change-retry'));
     await waitFor(() => expect(calendarChangesApi.retry).toHaveBeenCalledWith('c1'));
