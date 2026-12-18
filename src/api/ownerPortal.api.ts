@@ -7,6 +7,9 @@ import { ApiClient } from './client';
 import type { DownloadedFile } from './file.api';
 import type {
   InviteOwnerContactBody,
+  OwnerBookingList,
+  OwnerBookingNet,
+  OwnerBookingQuery,
   OwnerCalendar,
   OwnerContact,
   OwnerContactAccepted,
@@ -213,6 +216,16 @@ export const ownerPortalApi = {
       `${BASE}/calendar`,
       await ApiClient.get<unknown>(`${BASE}/calendar`, { propertyId, ...(from ? { from } : {}), ...(to ? { to } : {}) }),
     ),
+
+  listBookings: async (query: OwnerBookingQuery): Promise<OwnerBookingList> => {
+    const params: Record<string, string> = { from: query.from, to: query.to, countBy: query.countBy };
+    if (query.propertyId) params.propertyId = query.propertyId;
+    const list = asReport<Partial<OwnerBookingList>>(`${BASE}/bookings`, await ApiClient.get<unknown>(`${BASE}/bookings`, params));
+    if (!Array.isArray(list.currencies) || !list.currencies.every((group) => Array.isArray(group?.rows))) throw new UnexpectedApiResponseError(`${BASE}/bookings`);
+    return list as OwnerBookingList;
+  },
+
+  getBookingNet: (bookingRef: string) => ApiClient.get<OwnerBookingNet>(`${BASE}/bookings/${encodeURIComponent(bookingRef)}/net`),
 
   listStays: async () => asList<OwnerStay>(`${BASE}/stays`, await ApiClient.get<unknown>(`${BASE}/stays`)),
 

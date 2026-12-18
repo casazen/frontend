@@ -74,7 +74,7 @@ function StayBar({ bar, propertyName, days, focused, onOpen, planner }: BarProps
     title, propertyName, itemRangeText(item, t, i18n.language), t(info.labelKey), channel,
     planner && booking?.numberOfGuests ? t('planner.bar.guests', { count: booking.numberOfGuests }) : '',
     payment ? t(`planner.payment.${payment}`) : '',
-    blocked ? t('stayJourney.strip.blocked') : '',
+    blocked ? [t('stayJourney.strip.blocked'), booking?.arrivalBlockedText].filter(Boolean).join(': ') : '',
     conflict ? t('booking.calendar.timeline.conflict') : '', unread > 0 ? t('booking.messages.unread', { count: unread }) : '',
   ]
     .filter(Boolean)

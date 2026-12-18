@@ -75,6 +75,11 @@ export function CheckinQueueCard({ item, filter, canWrite, canMessage, onOpen }:
         })}
       </ul>
 
+      {item.caseReason?.text && (
+        <p className="text-sm" data-testid="checkin-queue-reason">
+          <span className="font-medium">{t('checkinQueue.reason')}</span> {item.caseReason.text}
+        </p>
+      )}
       <p className={cn('text-sm', item.arrivalBlocked && 'font-medium text-destructive')} data-testid="checkin-queue-deadline">
         {item.arrivalAt ? t('checkinQueue.arrives', { when: formatRomeDateTime(item.arrivalAt, i18n.language, WHEN) }) : t('checkinQueue.arrivesDay', { day: formatStayDate(item.arrival, i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }) })}
         {item.decideBy && !guestTurn ? ` ${t('checkinQueue.decideBy', { when: formatRomeDateTime(item.decideBy, i18n.language, WHEN) })}` : ''}

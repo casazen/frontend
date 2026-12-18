@@ -58,6 +58,9 @@ interface HostCalendarBookingItem extends HostCalendarItemBase {
   bookingCode?: string;
   externalCode?: string | null;
   arrivalBlocked?: boolean;
+  arrivalBlockedReason?: 'identity' | 'checkin' | 'payment' | null;
+  arrivalBlockedText?: string | null;
+  expectedArrivalTime?: string | null;
 }
 
 export interface HostCalendarIcalItem extends HostCalendarItemBase {

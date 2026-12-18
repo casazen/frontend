@@ -511,7 +511,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navOrder: 1,
     navCount: 'activities',
     icon: 'ListChecks',
-    component: async () => ({ default: (await import('@/features/stay-journey/activities-route')).ActivitiesRoute }),
+    component: async () => ({ default: (await import('@/features/stay-journey/stay-todo-page')).ActivitiesRoute }),
   },
   {
     path: '/app/short-rent/settings/domain',

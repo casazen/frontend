@@ -24393,6 +24393,98 @@
       },
       "version": "Versione {{number}}"
     },
+    "bookings": {
+      "allProperties_one": "Tutti i tuoi immobili ({{count}})",
+      "allProperties_other": "Tutti i tuoi immobili ({{count}})",
+      "channel": {
+        "Airbnb": "Airbnb",
+        "BookingCom": "Booking.com",
+        "Direct": "Sito diretto",
+        "Other": "Altro canale"
+      },
+      "column": {
+        "actions": "Azioni",
+        "arrival": "Check-in",
+        "channel": "Canale",
+        "departure": "Check-out",
+        "gross": "Lordo proprietario",
+        "net": "Netto proprietario",
+        "nights": "Notti",
+        "property": "Immobile",
+        "status": "Stato"
+      },
+      "countBy": {
+        "arrival": "Data di arrivo",
+        "departure": "Data di partenza",
+        "label": "Conta per",
+        "nights": "Notti nel periodo"
+      },
+      "csv": {
+        "agencyCommission": "Commissione dell'agenzia",
+        "arrival": "Arrivo",
+        "channel": "Canale",
+        "channelCommission": "Commissioni del canale",
+        "costs": "Costi addebitati",
+        "currency": "Valuta",
+        "departure": "Partenza",
+        "fileName": "prenotazioni-{{from}}-{{to}}.csv",
+        "net": "Netto proprietario",
+        "nights": "Notti",
+        "nightsInPeriod": "Notti nel periodo",
+        "property": "Immobile",
+        "ref": "Codice prenotazione",
+        "shortCode": "Codice immobile",
+        "status": "Stato del netto",
+        "stay": "Lordo proprietario"
+      },
+      "description": "I soggiorni nei tuoi immobili e quanto ti spetta per ciascuno. Per rispetto della privacy degli ospiti non mostriamo nomi né contatti.",
+      "detail": "Dettaglio",
+      "detailAria": "Come si calcola il netto di {{property}}, {{from}} – {{to}}",
+      "empty": "Nessun soggiorno in questo periodo",
+      "emptyHint": "Cambia il periodo, l'immobile o lo stato del netto.",
+      "estimateHint": "il netto può cambiare fino alla chiusura del mese (addebiti, correzioni, cancellazioni).",
+      "export": "Esporta CSV",
+      "finalHint": "il netto è nella distinta emessa: lo trovi in Distinte e rendiconti.",
+      "how": {
+        "amount": "Importo",
+        "close": "Chiudi il dettaglio",
+        "loadError": "Non riusciamo a leggere il calcolo del netto",
+        "step": "Passaggio",
+        "title": "Come si calcola il netto · {{property}}, {{dates}}",
+        "withholding": "La ritenuta si applica nella distinta mensile, non sulla singola prenotazione."
+      },
+      "loadError": "Non riusciamo a leggere le prenotazioni",
+      "loading": "Carico le prenotazioni…",
+      "netStatus": "Stato del netto",
+      "nextMonth": "Mese successivo",
+      "ofTheMonth": "Prenotazioni del mese",
+      "period": "Periodo",
+      "previousMonth": "Mese precedente",
+      "privacy": "Privacy degli ospiti: il portale mostra date, notti, canale e importi. Nomi, numero di ospiti, documenti e contatti restano all'agenzia.",
+      "property": "Immobile",
+      "status": {
+        "Estimate": "Stima",
+        "Final": "Definitivo"
+      },
+      "statusFilter": {
+        "Estimate": "Stima",
+        "Final": "Definitivo",
+        "all": "Tutti"
+      },
+      "staysCount_one": "{{count}} soggiorno",
+      "staysCount_other": "{{count}} soggiorni",
+      "summary": {
+        "net": "Netto proprietario in {{currency}}",
+        "nights": "Notti affittate",
+        "nightsAt_one": "{{count}} a {{name}}",
+        "nightsAt_other": "{{count}} a {{name}}",
+        "ofWhichEstimate": "di cui stima {{amount}}",
+        "stays": "Soggiorni"
+      },
+      "tableTitle": "Soggiorni in {{currency}}",
+      "title": "Prenotazioni",
+      "total": "Totale"
+    },
     "calendar": {
       "description": "Vedi le notti libere, occupate e bloccate dei tuoi immobili e chiedi i tuoi soggiorni. Per la privacy degli ospiti vedi solo le date.",
       "empty": "Nessuna data di questo periodo rientra nel tuo periodo di proprietà: non c’è nulla da mostrare.",
@@ -24707,13 +24799,15 @@
     "shell": {
       "nav": {
         "accounting": "Contabilità",
+        "bookings": "Prenotazioni",
         "calendar": "Immobili e calendario",
         "contacts": "Contatti",
         "documents": "Documenti",
         "home": "Panoramica",
         "issuedDocuments": "Documenti emessi",
         "label": "Portale proprietari",
-        "messages": "Messaggi"
+        "messages": "Messaggi",
+        "statements": "Distinte e rendiconti"
       },
       "pageTitle": "Portale proprietari - CasaZen",
       "signOut": "Esci",
@@ -41235,7 +41329,8 @@
         "required": "Questa tappa non si può spegnere.",
         "threshold": "Scegli 24, 48 o 72 ore.",
         "generic": "Non siamo riusciti a salvare. Riprova."
-      }
+      },
+      "remindersHelp": "Scegli quando sollecitare l'ospite. Oggi CasaZen gli ricorda di completare il check-in prima dell'arrivo con il promemoria dei dati mancanti; gli orari scelti qui si applicano quando l'invio programmato sarà attivo."
     },
     "actor": {
       "host": "Tocca a te",
@@ -41534,7 +41629,8 @@
       "newPhoto": "Nuova foto chiesta all'ospite",
       "awaitingGuest": "Aspetta l'ospite",
       "ready": "Pronto all'arrivo",
-      "closed": "Soggiorno chiuso"
+      "closed": "Soggiorno chiuso",
+      "manualApproval": "Approvazione manuale"
     },
     "nights_one": "{{count}} notte",
     "nights_other": "{{count}} notti",
@@ -41563,16 +41659,17 @@
       "push": "Push sull'app",
       "pushHint": "verifichi anche dal telefono",
       "email": "Email",
-      "emailHint": "e un riepilogo degli arrivi alle 8:00",
+      "emailHint": "per ogni identità da verificare e ogni check-in incompleto",
       "change": "Cambia in Impostazioni › Notifiche (Personali)",
       "rulesTitle": "Le regole",
       "ruleCode": "Il codice d'accesso parte solo dopo che l'identità è verificata.",
       "ruleManual": "Una decisione manuale chiede sempre il metodo e una nota: restano nel registro.",
       "rulePhotos": "Le foto si vedono finché la verifica è aperta e si cancellano alla decisione.",
-      "ruleReminder": "Se il check-in non è completo 48 ore prima dell'arrivo, ti avvisiamo e sollecitiamo l'ospite.",
+      "ruleReminder": "Se il check-in non è completo 48 ore prima dell'arrivo ti avvisiamo; all'ospite ricordiamo di completarlo prima dell'arrivo.",
       "ruleTicino": "In Ticino la notifica degli ospiti segue le regole del Cantone: niente Alloggiati.",
       "ruleLog": "Registro ed esportazioni restano in Adempimenti ›"
-    }
+    },
+    "reason": "Motivo:"
   },
   "planner": {
     "pageTitle": "Planner",

@@ -27,6 +27,9 @@ export interface CheckinQueueItem {
   steps: CheckinQueueStep[];
   nextReminderAt: string | null;
   lastReminderAt: string | null;
+  timezone?: string;
+  caseKind?: 'Verification' | 'ManualApproval' | 'PhotoRequested' | null;
+  caseReason?: { code: string; text: string } | null;
 }
 
 export interface CheckinQueue {

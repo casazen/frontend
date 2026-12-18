@@ -1,3 +1,4 @@
+import { TodoListPage } from '@/features/todo/todo-list';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -211,4 +212,9 @@ function TaskRow({ task }: { task: StayTask }) {
       </span>
     </li>
   );
+}
+
+export function ActivitiesRoute() {
+  const { flags } = useFeatureFlags();
+  return flags.stayJourney ? <StayTodoPage /> : <TodoListPage />;
 }

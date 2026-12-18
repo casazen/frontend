@@ -65,10 +65,11 @@ beforeEach(async () => {
 
 describe('CheckinQueuePage', { timeout: 20000 }, () => {
   it('CheckinQueuePage_ToVerify_ShowsCountsStepsWithTextAndOpensTheCaseInThePanel', async () => {
-    vi.mocked(checkinQueueApi.list).mockResolvedValue(queue([item({})]));
+    vi.mocked(checkinQueueApi.list).mockResolvedValue(queue([item({ caseKind: 'Verification', caseReason: { code: 'document_unreadable', text: 'Documento poco leggibile' } })]));
     renderPage();
 
     const card = await screen.findByTestId('checkin-queue-card');
+    expect(within(card).getByTestId('checkin-queue-reason')).toHaveTextContent('Motivo: Documento poco leggibile');
     expect(screen.getByTestId('checkin-queue-filter-toVerify')).toHaveTextContent('Da verificare · 1');
     expect(screen.getByTestId('checkin-queue-filter-toVerify')).toHaveAttribute('aria-pressed', 'true');
     expect(card).toHaveTextContent('Verifica dell\'identità');
@@ -114,5 +115,12 @@ describe('checkin queue model', () => {
     expect(cardKindOf(photo, 'awaitingGuest')).toBe('newPhoto');
     expect(taskTypeOf(photo, 'awaitingGuest')).toBe('identity');
     expect(taskTypeOf(item({}), 'awaitingGuest')).toBe('checkin');
+  });
+
+  it('cardKindOf_ManualApproval_IsTheManualApprovalCaseOfTheIdentity', () => {
+    const manual = item({ caseKind: 'ManualApproval' });
+    expect(cardKindOf(manual, 'toVerify')).toBe('manualApproval');
+    expect(taskTypeOf(manual, 'toVerify')).toBe('identity');
+    expect(cardKindOf(item({ caseKind: 'Verification' }), 'toVerify')).toBe('identity');
   });
 });

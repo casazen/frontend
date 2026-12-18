@@ -23,10 +23,10 @@ export function arrivalRange(window: ArrivalWindow, today: string): { from: stri
 export function cardKindOf(item: CheckinQueueItem, filter: CheckinQueueFilter): string {
   const checkin = item.steps.find((step) => step.key === 'checkin');
   const identity = item.steps.find((step) => step.key === 'identity');
-  if (filter === 'toVerify') return 'identity';
+  if (filter === 'toVerify') return item.caseKind === 'ManualApproval' ? 'manualApproval' : 'identity';
   if (filter === 'awaitingGuest') {
     if (checkin && checkin.state !== 'Done') return item.guestsCompleted === 0 ? 'checkinNotStarted' : 'checkinIncomplete';
-    if (identity?.state === 'GuestTurn') return 'newPhoto';
+    if (identity?.state === 'GuestTurn' || item.caseKind === 'PhotoRequested') return 'newPhoto';
     return 'awaitingGuest';
   }
   return filter;
@@ -35,7 +35,7 @@ export function cardKindOf(item: CheckinQueueItem, filter: CheckinQueueFilter): 
 /** The task the card opens in the panel: the case of the identity when it is ours or a photo is awaited, else the check-in. */
 export function taskTypeOf(item: CheckinQueueItem, filter: CheckinQueueFilter): StayTaskType {
   const kind = cardKindOf(item, filter);
-  return kind === 'identity' || kind === 'newPhoto' ? 'identity' : 'checkin';
+  return kind === 'identity' || kind === 'manualApproval' || kind === 'newPhoto' ? 'identity' : 'checkin';
 }
 
 export function queueTasks(items: readonly CheckinQueueItem[], filter: CheckinQueueFilter, canDecide: boolean): StayTask[] {

@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ReceiptText, ArrowLeft, MessageSquare } from 'lucide-react';
+import { ReceiptText, ArrowLeft, BedDouble, MessageSquare } from 'lucide-react';
 import { ownerPortalApi } from '@/api/ownerPortal.api';
 import { FocusBlock } from '@/components/shared/calm';
 import { Alert } from '@/components/ui/alert';
@@ -22,6 +22,9 @@ import {
 import { useOwnerDownload } from '@/features/owner-portal/use-owner-download';
 import { formatStayDate, romeDateOf } from '@/lib/stay-dates';
 import { useOwnerStatement } from '@/queries/ownerPortal';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { monthOf } from '@/features/owner-portal/owner-bookings-model';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 
@@ -37,6 +40,8 @@ export function OwnerStatementDetail() {
   const { statementId } = useParams<{ statementId: string }>();
   const read = useOwnerStatement(statementId);
   const { download, busyKey } = useOwnerDownload();
+  const { flags } = useFeatureFlags();
+  const bookingsOpen = isFeatureEnabled(flags, 'ownerBookingNet') && isFeatureEnabled(flags, 'agencyTier');
   const language = i18n.language;
 
   const back = (
@@ -114,6 +119,14 @@ export function OwnerStatementDetail() {
                   }
                   testId="owner-statement-pdf"
                 />
+              ) : null}
+              {bookingsOpen ? (
+                <Button asChild variant="outline" className={TOUCH}>
+                  <Link to={`${ownerPortalPaths.bookings}?${new URLSearchParams(monthOf(`${statement.year}-${month}-01`)).toString()}`} data-testid="owner-statement-bookings">
+                    <BedDouble aria-hidden="true" className="h-4 w-4" />
+                    {t('ownerPortal.bookings.ofTheMonth')}
+                  </Link>
+                </Button>
               ) : null}
               <Button asChild variant="outline" className={TOUCH}>
                 <Link to={`${ownerPortalPaths.messages}?topic=statementVersion&statementVersionId=${encodeURIComponent(statement.statementId)}`}>

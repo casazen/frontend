@@ -24393,6 +24393,98 @@
       },
       "version": "Version {{number}}"
     },
+    "bookings": {
+      "allProperties_one": "All your properties ({{count}})",
+      "allProperties_other": "All your properties ({{count}})",
+      "channel": {
+        "Airbnb": "Airbnb",
+        "BookingCom": "Booking.com",
+        "Direct": "Direct website",
+        "Other": "Other channel"
+      },
+      "column": {
+        "actions": "Actions",
+        "arrival": "Check-in",
+        "channel": "Channel",
+        "departure": "Check-out",
+        "gross": "Owner gross",
+        "net": "Owner net",
+        "nights": "Nights",
+        "property": "Property",
+        "status": "Status"
+      },
+      "countBy": {
+        "arrival": "Arrival date",
+        "departure": "Departure date",
+        "label": "Count by",
+        "nights": "Nights in the period"
+      },
+      "csv": {
+        "agencyCommission": "Agency commission",
+        "arrival": "Arrival",
+        "channel": "Channel",
+        "channelCommission": "Channel commission",
+        "costs": "Costs charged",
+        "currency": "Currency",
+        "departure": "Departure",
+        "fileName": "bookings-{{from}}-{{to}}.csv",
+        "net": "Owner net",
+        "nights": "Nights",
+        "nightsInPeriod": "Nights in the period",
+        "property": "Property",
+        "ref": "Booking code",
+        "shortCode": "Property code",
+        "status": "Net status",
+        "stay": "Owner gross"
+      },
+      "description": "The stays in your properties and what is due to you for each. To respect the guests' privacy we show no names or contacts.",
+      "detail": "Detail",
+      "detailAria": "How the net of {{property}}, {{from}} – {{to}} is worked out",
+      "empty": "No stay in this period",
+      "emptyHint": "Change the period, the property or the net status.",
+      "estimateHint": "the net can change until the month is closed (charges, corrections, cancellations).",
+      "export": "Export CSV",
+      "finalHint": "the net is in the issued statement: you find it in Statements and reports.",
+      "how": {
+        "amount": "Amount",
+        "close": "Close the detail",
+        "loadError": "We cannot read how the net is worked out",
+        "step": "Step",
+        "title": "How the net is worked out · {{property}}, {{dates}}",
+        "withholding": "The withholding is applied in the monthly statement, not to the single booking."
+      },
+      "loadError": "We cannot read the bookings",
+      "loading": "Loading the bookings…",
+      "netStatus": "Net status",
+      "nextMonth": "Next month",
+      "ofTheMonth": "Bookings of the month",
+      "period": "Period",
+      "previousMonth": "Previous month",
+      "privacy": "Guests' privacy: the portal shows dates, nights, channel and amounts. Names, number of guests, documents and contacts stay with the agency.",
+      "property": "Property",
+      "status": {
+        "Estimate": "Estimate",
+        "Final": "Final"
+      },
+      "statusFilter": {
+        "Estimate": "Estimate",
+        "Final": "Final",
+        "all": "All"
+      },
+      "staysCount_one": "{{count}} stay",
+      "staysCount_other": "{{count}} stays",
+      "summary": {
+        "net": "Owner net in {{currency}}",
+        "nights": "Nights let",
+        "nightsAt_one": "{{count}} at {{name}}",
+        "nightsAt_other": "{{count}} at {{name}}",
+        "ofWhichEstimate": "of which estimate {{amount}}",
+        "stays": "Stays"
+      },
+      "tableTitle": "Stays in {{currency}}",
+      "title": "Bookings",
+      "total": "Total"
+    },
     "calendar": {
       "description": "See the free, occupied and blocked nights of your properties and ask for your own stays. To protect guests’ privacy you only see dates.",
       "empty": "No date of this period falls within your period of ownership: there is nothing to show.",
@@ -24707,13 +24799,15 @@
     "shell": {
       "nav": {
         "accounting": "Accounting",
+        "bookings": "Bookings",
         "calendar": "Properties and calendar",
         "contacts": "Contacts",
         "documents": "Documents",
         "home": "Overview",
         "issuedDocuments": "Issued documents",
         "label": "Owner portal",
-        "messages": "Messages"
+        "messages": "Messages",
+        "statements": "Statements and reports"
       },
       "pageTitle": "Owner portal - CasaZen",
       "signOut": "Sign out",
@@ -41235,7 +41329,8 @@
         "required": "This step cannot be turned off.",
         "threshold": "Choose 24, 48 or 72 hours.",
         "generic": "We could not save. Try again."
-      }
+      },
+      "remindersHelp": "Choose when to remind the guest. Today CasaZen reminds them to complete the check-in before arrival with the missing-data reminder; the times chosen here apply once scheduled sending is active."
     },
     "actor": {
       "host": "Your turn",
@@ -41534,7 +41629,8 @@
       "newPhoto": "New photo requested from the guest",
       "awaitingGuest": "Waiting for the guest",
       "ready": "Ready for arrival",
-      "closed": "Stay closed"
+      "closed": "Stay closed",
+      "manualApproval": "Manual approval"
     },
     "nights_one": "{{count}} night",
     "nights_other": "{{count}} nights",
@@ -41563,16 +41659,17 @@
       "push": "App push",
       "pushHint": "verify from your phone too",
       "email": "Email",
-      "emailHint": "plus a summary of arrivals at 8:00",
+      "emailHint": "for each identity to verify and each incomplete check-in",
       "change": "Change in Settings › Notifications (Personal)",
       "rulesTitle": "The rules",
       "ruleCode": "The access code is sent only after the identity is verified.",
       "ruleManual": "A manual decision always asks for the method and a note: both stay in the log.",
       "rulePhotos": "Photos are visible while the check is open and are deleted at the decision.",
-      "ruleReminder": "If the check-in is not complete 48 hours before arrival, we alert you and remind the guest.",
+      "ruleReminder": "If the check-in is not complete 48 hours before arrival we alert you; we remind the guest to complete it before arrival.",
       "ruleTicino": "In Ticino guest notification follows the Canton's rules: no Alloggiati.",
       "ruleLog": "Log and exports stay in Compliance ›"
-    }
+    },
+    "reason": "Reason:"
   },
   "planner": {
     "pageTitle": "Planner",

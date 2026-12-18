@@ -87,6 +87,7 @@ function StayJourneyForm({ settings }: { settings: StayJourneySettings }) {
 
       <fieldset className="space-y-2">
         <legend className="text-base font-semibold">{t('stayJourney.settings.remindersTitle')}</legend>
+        <p className="text-sm text-muted-foreground" data-testid="journey-reminders-help">{t('stayJourney.settings.remindersHelp')}</p>
         <ul className="divide-y rounded-lg border">
           {REMINDERS.map((key) => {
             const id = `journey-reminder-${key}`;
