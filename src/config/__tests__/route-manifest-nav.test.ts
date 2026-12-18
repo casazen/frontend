@@ -6,6 +6,7 @@ import {
   getBottomNavEntries,
   getContextNav,
   getFooterNavEntries,
+  getMaxPrimaryNavEntries,
   getNavChildren,
   getNavMatchEntries,
   getNavSection,
@@ -16,10 +17,12 @@ import {
   hasEntryPermission,
   isEntryFeatureEnabled,
   isSettingsHubPath,
+  navManifest,
   type AppContextKey,
   type PermissionPredicate,
   type RouteManifestEntry,
 } from '../route-manifest';
+import { navContextOf } from '../unified-navigation';
 import { DEFAULT_FEATURE_FLAGS, parseFeatureFlags, type FeatureFlags } from '../feature-flags';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { NAV_ICONS } from '@/lib/nav-icons';
@@ -56,6 +59,7 @@ function userVariants(contextKey: AppContextKey) {
     ['otaPartnerApi on', { otaPartnerApi: true }],
     ['agencyTier on', { agencyTier: true }],
     ['crmMarketing on', { crmMarketing: true }],
+    ['unifiedNavigation on', { unifiedNavigation: true, agencyTier: true, crmMarketing: true, otaPartnerApi: true, guestExtraRequestInbox: true }],
   ];
   return predicates.flatMap(([userLabel, hasPermission]) =>
     flagSets.map(([flagLabel, features]) => ({ label: `${userLabel}, ${flagLabel}`, hasPermission, features })),
@@ -320,7 +324,7 @@ describe('route-manifest main menu (UI-04a)', () => {
   it.each(CONTEXTS)('%s: stays within the primary navigation limit for every role and flag', (contextKey) => {
     for (const { label, hasPermission, features } of userVariants(contextKey)) {
       const primary = getPrimaryNavEntries(contextKey, hasPermission, features);
-      expect(primary.length, `${contextKey} for ${label}`).toBeLessThanOrEqual(MAX_PRIMARY_NAV_ENTRIES);
+      expect(primary.length, `${contextKey} for ${label}`).toBeLessThanOrEqual(getMaxPrimaryNavEntries(features));
     }
   });
 
@@ -718,9 +722,10 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
   it.each(CONTEXTS)('%s: every page of the menus is in a menu or hangs from an entry in a menu', (contextKey) => {
     for (const { label, hasPermission, features } of userVariants(contextKey)) {
       const visible = paths(getVisibleNavEntries(contextKey, hasPermission, features));
-      const reachable = ROUTE_MANIFEST.filter(
+      // With the unified navigation the menus come from the patched manifest, where an administration page can live in the short-rent menu.
+      const reachable = navManifest(features).filter(
         (entry) =>
-          entry.context === contextKey &&
+          navContextOf(entry) === contextKey &&
           (entry.navPlacement !== undefined || entry.navParent !== undefined) &&
           hasEntryPermission(entry, hasPermission) &&
           isEntryFeatureEnabled(entry, features),
@@ -732,7 +737,7 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
         }
         const inMenu = visible.includes(entry.path);
         const hangsFromVisible = entry.navParent !== undefined && visible.includes(entry.navParent);
-        const hangsFromProfile = entry.navParent !== undefined && (entry.navParent === profilePathForContext(contextKey) || entryOf(entry.navParent).navParent === profilePathForContext(contextKey));
+        const hangsFromProfile = entry.navParent !== undefined && (entry.navParent === profilePathForContext(contextKey) || navManifest(features).find((candidate) => candidate.path === entry.navParent)?.navParent === profilePathForContext(contextKey));
         expect(inMenu || hangsFromVisible || hangsFromProfile, `${entry.path} for ${contextKey} user with ${label}`).toBe(true);
       }
     }

@@ -3458,7 +3458,18 @@
           "serviceDisputeAiTriage": "A first AI assessment of service disputes: it proposes a decision to the staff and, if turned on in the settings, decides on its own above the confidence threshold.",
           "serviceDisputeEvidence": "In service disputes the customer says what they ask for and both sides can add up to 3 photos; the supplier can offer to come back and fix it.",
           "serviceWorkProof": "The suppliers’ work proof: the to-do list with its times and photos on arrival and of the finished job.",
-          "guestExtraRequestInbox": "Shows hosts the Guest requests page, the alerts and the banner in the booking to approve or decline the extras requested from the guest portal."
+          "guestExtraRequestInbox": "Shows hosts the Guest requests page, the alerts and the banner in the booking to approve or decline the extras requested from the guest portal.",
+          "unifiedNavigation": "A single sidebar with 13 entries in four groups and Settings as the one configuration centre, with property sheets and redirects from historical addresses.",
+          "plannerCompact": "Planner with compact view, collapsible groups, property short codes, search, today's arrivals and departures and a two-row side panel.",
+          "bookingWorkspace": "Slim booking header, tabs in a fixed order, charges and payments in two columns, notes per audience and a PDF summary.",
+          "stayJourney": "Eight-step stay journey, a single panel for the tasks to do with inline decisions and an arrival-blocked threshold.",
+          "checkinQueue": "Daily queue of online check-ins and identity checks, with filters, alerts and the verification log under compliance.",
+          "ownerBookingNet": "Owner's net per booking, estimated or final, in the booking and in the owner portal without guest data.",
+          "propertyAccessFields": "Typed access fields per property: write-only secrets, visibility per field, placeholders for automatic messages.",
+          "longRentInternal": "Long rent stays for internal use only: no entry, section, sign-up choice or synonym for customer organisations.",
+          "bookingDeposits": "Booking deposits. For now only the closed section in the booking, with no new collection flow.",
+          "bookingDueDates": "Booking payment due dates. For now only the closed section in the booking, with no new collection flow.",
+          "plannerDragMove": "Move bookings by dragging them in the planner. Off: moving happens from the panel with a confirmation and a channel warning."
         }
       },
       "operations": {
@@ -19527,7 +19538,8 @@
       },
       "title": "Conversation",
       "translate": "Translate",
-      "unassigned": "Property to link"
+      "unassigned": "Property to link",
+      "template": "template “{{name}}”"
     },
     "translate": {
       "error": "I cannot translate right now. Try again.",
@@ -19726,7 +19738,10 @@
       "portfolio": "Portfolio",
       "support": "Support",
       "system": "System",
-      "work": "Work"
+      "work": "Work",
+      "stays": "Stays",
+      "propertiesServices": "Properties and services",
+      "administration": "Administration"
     },
     "istatRegions": "ISTAT regions",
     "ltrReferenceData": "LTR reference data",
@@ -19804,7 +19819,11 @@
     "adminWorkspaces": "Workspaces",
     "organizationInvoices": "Issued invoices",
     "guestRequests": "Guest requests",
-    "guestRequestsTab": "Guest requests"
+    "guestRequestsTab": "Guest requests",
+    "planner": "Planner",
+    "checkIns": "Check-in and identity",
+    "interventionsSuppliers": "Jobs and suppliers",
+    "verificationLog": "Verification log"
   },
   "notFound": {
     "title": "Page not found",
@@ -40643,6 +40662,712 @@
     },
     "alert": {
       "toDecide": "{{name}} to approve"
+    }
+  },
+  "settingsCenter": {
+    "title": "Settings",
+    "description": "Everything you set once and then adjust: agency, properties, guests, compliance, payments. Daily work stays in the menu on the left.",
+    "sectionsLabel": "Settings sections",
+    "wholeAgency": "For the whole agency",
+    "search": {
+      "label": "Search a setting",
+      "placeholder": "Search a setting (also: guest registration, custom fields, statements…)",
+      "count_one": "{{count}} result",
+      "count_other": "{{count}} results",
+      "foundAs": "found as «{{term}}»"
+    },
+    "todo": {
+      "title": "To complete ({{count}})",
+      "agency": {
+        "title": "Agency details incomplete",
+        "detail": "Some details needed for documents and messages are missing."
+      },
+      "payments": {
+        "title": "Online payments to connect",
+        "detail": "Connect the Stripe account to collect from guests."
+      }
+    },
+    "personal": {
+      "title": "Personal",
+      "description": "Only for you: nothing changes for your colleagues.",
+      "profile": "My profile",
+      "profileHint": "Name, email, API tokens",
+      "notifications": "Notifications",
+      "notificationsHint": "What you receive and where, quiet hours",
+      "language": "Language",
+      "languageHint": "Interface language",
+      "workspace": "Customise workspace",
+      "workspaceHint": "Planner view, pinned entries, start page"
+    },
+    "notIncluded": {
+      "title": "Not included in your plan ({{count}})",
+      "onlyAdmins": "Only billing administrators see them.",
+      "badge": "Not included",
+      "aria": "Not included in your plan",
+      "state": "Not included in your plan",
+      "seePlan": "See the plan",
+      "module": "Part of the «{{module}}» module.",
+      "adminOnly": "Only billing administrators see this page. Price and terms are in CasaZen subscription › Plan and modules."
+    },
+    "propertySheets": {
+      "loading": "Loading properties",
+      "loadError": "We cannot load the properties.",
+      "open": "Open the sheet",
+      "create": "Add property"
+    },
+    "sections": {
+      "agency": {
+        "title": "Agency and team",
+        "description": "Who you are, who works with you and what they can do."
+      },
+      "properties": {
+        "title": "Properties and listings",
+        "description": "Property sheets, groups and starting values."
+      },
+      "channels": {
+        "title": "Channels and calendars",
+        "description": "Where you sell and how availability syncs."
+      },
+      "bookings": {
+        "title": "Bookings and prices",
+        "description": "How you accept a booking and what it costs."
+      },
+      "guests": {
+        "title": "Guests and stay",
+        "description": "What the guest goes through from booking to departure."
+      },
+      "compliance": {
+        "title": "Compliance",
+        "description": "Police, ISTAT, tourist tax and CIN."
+      },
+      "payments": {
+        "title": "Payments and customer invoices",
+        "description": "How you collect from guests and which documents you issue."
+      },
+      "owners": {
+        "title": "Owners and statements",
+        "description": "How the owner's net is reached."
+      },
+      "operations": {
+        "title": "Operations and suppliers",
+        "description": "Cleaning, jobs and recurring activities."
+      },
+      "communication": {
+        "title": "Communication and AI",
+        "description": "What and how you write to guests."
+      },
+      "website": {
+        "title": "Booking website",
+        "description": "Your direct channel."
+      },
+      "subscription": {
+        "title": "CasaZen subscription",
+        "description": "What you pay CasaZen, not your customers' invoices."
+      }
+    },
+    "pages": {
+      "agency": {
+        "title": "Agency details",
+        "description": "Name, contacts, public address, language and currency",
+        "synonyms": "organisation, company, company details, legal name"
+      },
+      "agency_people": {
+        "title": "People",
+        "description": "Who has access and the invitations",
+        "synonyms": "users, collaborators, team, invitations"
+      },
+      "agency_roles": {
+        "title": "Roles and permissions",
+        "description": "What each role can do",
+        "synonyms": "permissions, authorisations, user profiles"
+      },
+      "agency_property_access": {
+        "title": "Property access",
+        "description": "Which properties each person sees",
+        "synonyms": "property visibility, property assignment"
+      },
+      "agency_activity": {
+        "title": "Activity log",
+        "description": "Who did what",
+        "synonyms": "log, operation history, audit"
+      },
+      "agency_mandates": {
+        "title": "Mandates and representation",
+        "description": "Owners' mandates",
+        "synonyms": "delegation, power of attorney, mandate"
+      },
+      "agency_privacy": {
+        "title": "Privacy and data",
+        "description": "Export or delete data",
+        "synonyms": "GDPR, data export, deletion"
+      },
+      "properties": {
+        "title": "Property sheets",
+        "description": "Completeness and editing of each property",
+        "synonyms": "custom fields, additional fields, units, apartments, listings, access and instructions, wifi"
+      },
+      "channels": {
+        "title": "Channels and calendars",
+        "description": "Connected portals and iCal",
+        "synonyms": "iCal, calendar sync, portals"
+      },
+      "channels_channel_manager": {
+        "title": "Channel manager",
+        "description": "Connection and status",
+        "synonyms": "sync, portal connection"
+      },
+      "channels_ota": {
+        "title": "Portal APIs",
+        "description": "Direct connections",
+        "synonyms": "OTA, direct connection, Booking.com, Airbnb"
+      },
+      "channels_commissions": {
+        "title": "Channel commissions",
+        "description": "Percentages used in statements",
+        "synonyms": "fees, OTA commissions"
+      },
+      "bookings_flow": {
+        "title": "Booking flow",
+        "description": "Instant or on request",
+        "synonyms": "booking confirmation, instant booking, booking request"
+      },
+      "guests_portal": {
+        "title": "Guest portal",
+        "description": "Content and access",
+        "synonyms": "guest area, house guide, online check-in"
+      },
+      "guests_journey": {
+        "title": "Stay journey",
+        "description": "Steps, thresholds and reminders",
+        "synonyms": "arrival blocked, check-in reminders, guest reminders"
+      },
+      "guests_identity": {
+        "title": "Identity verification",
+        "description": "Mode, biometrics, Ticino rules",
+        "synonyms": "face recognition, documents, selfie, biometrics"
+      },
+      "guests_access_codes": {
+        "title": "Access codes",
+        "description": "Code status of each property",
+        "synonyms": "smart lock, keybox, key box, door code"
+      },
+      "compliance_portals": {
+        "title": "Institutional portals",
+        "description": "Alloggiati, ISTAT and tax per property",
+        "synonyms": "guest registration, police registration, Alloggiati Web, ISTAT, Ross1000, credentials"
+      },
+      "compliance_sender": {
+        "title": "Default sender",
+        "description": "Who transmits for the agency",
+        "synonyms": "guest registration, sender, transmission"
+      },
+      "compliance_cin": {
+        "title": "CIN",
+        "description": "Code of each property",
+        "synonyms": "national identification code, CIR, property code"
+      },
+      "payments_online": {
+        "title": "Online payments",
+        "description": "Stripe account and payouts",
+        "synonyms": "Stripe, payments, cards, payouts"
+      },
+      "payments_tax_profile": {
+        "title": "Tax profile",
+        "description": "Tax regime and details",
+        "synonyms": "tax regime, flat tax, VAT number"
+      },
+      "payments_invoicing": {
+        "title": "Customer invoicing",
+        "description": "VAT, numbering, issuer",
+        "synonyms": "invoices, receipts, numbering, issuer"
+      },
+      "owners_settlement_rules": {
+        "title": "Statement rules",
+        "description": "Split down to the owner's net",
+        "synonyms": "statements, owner ledgers, owner statement"
+      },
+      "owners_companies": {
+        "title": "Companies and numbering",
+        "description": "Companies that settle",
+        "synonyms": "statements, management companies, statement numbering"
+      },
+      "operations_suppliers": {
+        "title": "Trusted suppliers",
+        "description": "Suppliers for jobs and cleaning",
+        "synonyms": "turnover, cleaning, maintenance, cleaning companies"
+      },
+      "operations_backups": {
+        "title": "Job backups",
+        "description": "Copies of the requests",
+        "synonyms": "request copy, backup supplier"
+      },
+      "operations_routines": {
+        "title": "AI routines",
+        "description": "Automatic recurring activities and automatic messages",
+        "synonyms": "automatic messages, automations, message templates"
+      },
+      "communication_whatsapp": {
+        "title": "WhatsApp Business",
+        "description": "Number and connection",
+        "synonyms": "WhatsApp, messaging"
+      },
+      "communication_ai": {
+        "title": "AI",
+        "description": "Artificial intelligence features",
+        "synonyms": "artificial intelligence, assistant"
+      },
+      "communication_assistant": {
+        "title": "Message assistant",
+        "description": "Tone and suggested replies",
+        "synonyms": "automatic replies, tone of voice"
+      },
+      "communication_marketing": {
+        "title": "Marketing",
+        "description": "Consents and campaign sender",
+        "synonyms": "newsletter, campaigns, consents"
+      },
+      "website": {
+        "title": "Published properties",
+        "description": "What is on the website and preview",
+        "synonyms": "showcase, website, direct booking"
+      },
+      "website_appearance": {
+        "title": "Appearance",
+        "description": "Logo, colours and cover",
+        "synonyms": "logo, colours, brand, theme"
+      },
+      "website_domain": {
+        "title": "Domain",
+        "description": "Address and DNS",
+        "synonyms": "DNS, web address, URL"
+      },
+      "website_embed": {
+        "title": "Embed in your website",
+        "description": "Widget and WordPress",
+        "synonyms": "widget, WordPress, booking engine"
+      },
+      "website_documents": {
+        "title": "Website documents",
+        "description": "Terms and privacy",
+        "synonyms": "terms and conditions, privacy notice"
+      },
+      "subscription": {
+        "title": "Plan and modules",
+        "description": "Plan, modules and subscribed properties",
+        "synonyms": "subscription, plan, modules, CasaZen invoices"
+      },
+      "subscription_referrals": {
+        "title": "Recommend CasaZen",
+        "description": "Invite other hosts",
+        "synonyms": "invitations, refer a friend"
+      }
+    }
+  },
+  "propertySheet": {
+    "loading": "Loading the sheet",
+    "loadError": "We cannot load the property sheet.",
+    "menuLabel": "Sheet sections",
+    "overview": "Property overview",
+    "planner": "See in the planner",
+    "shortCode": "Short code",
+    "groupLabel": "Group {{name}}",
+    "maxGuests_one": "max {{count}} guest",
+    "maxGuests_other": "max {{count}} guests",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "missingTitle": "To complete",
+    "notIncludedHelp": "This section is part of a module not included in the plan.",
+    "openEditor": "Open the editor",
+    "status": {
+      "complete": "Complete",
+      "toComplete_one": "{{count}} to complete",
+      "toComplete_other": "{{count}} to complete",
+      "notIncluded": "Not included"
+    },
+    "sections": {
+      "general": "General",
+      "texts": "Texts and languages",
+      "photos": "Photos",
+      "spaces": "Rooms and beds",
+      "amenities": "Amenities",
+      "pricing": "Prices",
+      "house_rules": "Rules and times",
+      "access": "Access and instructions",
+      "owner": "Owner",
+      "compliance": "Compliance",
+      "cleaning": "Cleaning and jobs",
+      "messages": "Automatic messages",
+      "channels": "Channels and calendars",
+      "history": "Change history"
+    },
+    "sectionHelp": {
+      "general": "Name, short code, CIN, guests, times and location.",
+      "texts": "Listing title and description in the guests' languages.",
+      "photos": "Listing photos and cover.",
+      "spaces": "Bedrooms, bathrooms and beds.",
+      "amenities": "The amenities shown to guests.",
+      "pricing": "Nightly rate, minimum stay and extras.",
+      "house_rules": "House rules, pets, parties and children.",
+      "access": "Codes, Wi‑Fi and directions to get in.",
+      "owner": "Who owns the property and how statements work.",
+      "compliance": "CIN, Alloggiati, ISTAT and tourist tax of this property.",
+      "cleaning": "Who cleans and who handles jobs in this property.",
+      "messages": "The automatic messages the guests of this property receive.",
+      "channels": "Connected portals and iCal calendars of this property.",
+      "history": "Who changed what in the sheet."
+    },
+    "missing": {
+      "name": "Property name",
+      "address": "Address",
+      "max_guests": "Maximum number of guests",
+      "short_code": "Short code for the planner",
+      "description": "Listing description",
+      "photos_min_5": "At least 5 photos",
+      "rooms": "Rooms and beds",
+      "amenities": "Amenities",
+      "nightly_rate": "Nightly rate",
+      "check_in_time": "Arrival time",
+      "check_out_time": "Departure time",
+      "access_fields": "Access instructions",
+      "owner": "Owner",
+      "cin": "CIN",
+      "alloggiati_credentials": "Alloggiati credentials",
+      "cleaning_setup": "Cleaning",
+      "channel_connected": "A connected channel",
+      "other": "A detail to complete"
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "description": "You have unsaved changes: {{changes}}.",
+      "stay": "Stay in the sheet",
+      "discard": "Leave without saving"
+    },
+    "save": {
+      "unsaved": "Unsaved changes",
+      "allSaved": "All saved",
+      "failed": "We could not save. Try again."
+    },
+    "general": {
+      "identityTitle": "Identity",
+      "name": "Property name",
+      "shortCodeHint": "2 to 4 letters or digits, unique in the agency: you see it in the planner and in bookings.",
+      "plannerName": "Name in the planner",
+      "plannerNameHint": "Optional, up to 24 characters.",
+      "group": "Group",
+      "groupHint": "The planner gathers properties by group.",
+      "manageGroups": "Manage groups",
+      "noGroup": "No group",
+      "cinTitle": "National identification code",
+      "cin": "CIN",
+      "cinHint": "You find it in the national database of accommodation facilities.",
+      "guestsTitle": "Guests",
+      "maxGuests": "Maximum number of guests",
+      "timesTitle": "Times",
+      "checkInFrom": "Arrival from",
+      "checkOutBy": "Departure by",
+      "agencyValue": "Agency value",
+      "customize": "Customise",
+      "customized": "Customised",
+      "backToAgency": "Back to the agency value",
+      "positionTitle": "Location",
+      "address": "Address",
+      "comune": "Municipality",
+      "timezone": "Time zone",
+      "editAddress": "Edit address",
+      "editAddressHint": "Before saving we tell you what changes with the new address.",
+      "errors": {
+        "nameRequired": "Enter the property name.",
+        "shortCodeInvalid": "Use 2 to 4 letters or digits.",
+        "shortCodeTaken": "This short code is already used by another property.",
+        "plannerNameTooLong": "The planner name can have at most 24 characters.",
+        "groupNotFound": "The chosen group no longer exists. Choose another one.",
+        "maxGuests": "Enter at least one guest."
+      }
+    },
+    "address": {
+      "title": "Edit address",
+      "postalCode": "Postcode",
+      "city": "Municipality",
+      "whatChanges": "What changes",
+      "comuneCleared": "The ISTAT municipality must be chosen again: Alloggiati and ISTAT use it.",
+      "touristTax": "The tourist tax will follow the rates of the new municipality.",
+      "cinCheck": "Check that the CIN is still the right one: the CIN does not change with the address.",
+      "sameComune": "The municipality stays the same: only the address and postcode shown to guests change.",
+      "review": "Check what changes",
+      "back": "Back",
+      "confirm": "Save the new address"
+    },
+    "compliance": {
+      "agencyHint": "Credentials, sender and channels apply to the whole agency.",
+      "configure": "Configure in Settings"
+    },
+    "texts": {
+      "current": "Current description",
+      "empty": "The description has not been written yet."
+    },
+    "access": {
+      "title": "Access and instructions",
+      "subtitle": "Codes, Wi‑Fi and instructions: each field says who sees it.",
+      "add": "Add field",
+      "empty": "No fields yet. Add the key box code, the Wi‑Fi or the arrival directions.",
+      "columns": {
+        "field": "Field",
+        "type": "Type",
+        "value": "Value",
+        "visibility": "Who sees it",
+        "languages": "Languages",
+        "actions": "Actions"
+      },
+      "types": {
+        "Secret": "Secret",
+        "Text": "Text",
+        "Link": "Link",
+        "Number": "Number"
+      },
+      "visibility": {
+        "Internal": "Internal",
+        "VerifiedGuest": "Verified guest",
+        "Public": "Public"
+      },
+      "translation": {
+        "ToReview": "to review",
+        "Missing": "missing"
+      },
+      "noTranslations": "No translations",
+      "secretSetAt": "Set on {{date}} ·",
+      "secretNotSet": "Not set ·",
+      "replace": "Replace",
+      "set": "Set",
+      "looksLikeCode": "Looks like a code in a Public field: anyone reading the listing would see it.",
+      "moveToDoorCode": "Move it to «Door code»",
+      "editLabel": "Edit {{label}}",
+      "deleteLabel": "Delete {{label}}",
+      "deleteTitle": "Delete «{{label}}»?",
+      "deleteDescription": "The field disappears from the portal and from the automatic messages that use it.",
+      "delete": "Delete",
+      "addTitle": "New field",
+      "editTitle": "Edit field",
+      "replaceTitle": "Replace «{{label}}»",
+      "fieldHelp": "The value is translated like the listing texts.",
+      "secretHelp": "The saved value cannot be read: you can only replace it. Each time a guest sees it, it is logged.",
+      "key": "Key",
+      "keyHint": "In automatic messages it becomes {{placeholder}}.",
+      "newSecret": "New value",
+      "save": "Save",
+      "saved": "Field saved",
+      "doorCode": "Door code",
+      "moveTitle": "Move the code to «Door code»?",
+      "moveDescription": "The code found in «{{field}}» becomes a Secret field, visible only to the verified guest. The public text keeps the placeholder, which leads to the portal.",
+      "moveNoCandidate": "We cannot find a code to move: edit the text by hand.",
+      "moveConfirm": "Move the code",
+      "moved": "Code moved to «Door code»",
+      "copied": "{{placeholder}} copied",
+      "copyFailed": "Copy failed",
+      "errors": {
+        "keyFormat": "Use 2 to 40 lowercase letters, digits or underscores.",
+        "keyTaken": "This key is already used in this property.",
+        "secretNotPrivate": "A Secret field cannot be Public.",
+        "invalid": "Check the field details.",
+        "generic": "We could not save the field. Try again."
+      },
+      "who": {
+        "title": "Who sees what",
+        "Internal": "Only staff and assigned suppliers.",
+        "VerifiedGuest": "The guest in the portal, after identity verification and only during the stay.",
+        "Public": "Anyone: listing, website, house guide.",
+        "secrets": "Secret fields are never shown again: they can only be replaced. Each time a code is shown to a guest, it is logged."
+      },
+      "placeholders": {
+        "title": "Use them in automatic messages",
+        "secret": "In the message it becomes the portal link, never the code.",
+        "copy": "Copy {{placeholder}}",
+        "empty": "Placeholders appear when you add a field.",
+        "configure": "Automatic message templates: configure in Settings"
+      },
+      "preview": {
+        "title": "How the guest sees it",
+        "before": "Before verification",
+        "during": "Verified, during the stay",
+        "always": "Always visible",
+        "afterVerification": "Appears after identity verification.",
+        "showCode": "«Show code» button · each view is logged",
+        "nothing": "No fields."
+      }
+    }
+  },
+  "stayJourney": {
+    "steps": {
+      "payment": "Payment",
+      "checkin": "Online check-in",
+      "identity": "Identity",
+      "alloggiati": "Alloggiati",
+      "accessCode": "Access code",
+      "arrival": "Arrival",
+      "cleaning": "Cleaning",
+      "departure": "Departure"
+    },
+    "settings": {
+      "title": "Stay journey",
+      "description": "The steps CasaZen follows for each booking, from confirmation to departure.",
+      "loadError": "We cannot load the stay journey.",
+      "stepsTitle": "Steps",
+      "stepsHelp": "A step of an inactive module does not appear. Check-in, identity, Alloggiati, arrival and departure always stay.",
+      "required": "Always on",
+      "thresholdTitle": "When an arrival is blocked",
+      "thresholdHelp": "If check-in or identity is not complete this long before arrival, the booking shows as «Arrival blocked».",
+      "hours_one": "{{count}} hour before",
+      "hours_other": "{{count}} hours before",
+      "remindersTitle": "Guest reminders",
+      "reminders": {
+        "sevenDaysBefore": "7 days before arrival",
+        "twoDaysBefore": "2 days before arrival",
+        "arrivalDayAt10": "On arrival day at 10:00"
+      },
+      "save": "Save",
+      "saved": "Stay journey saved",
+      "errors": {
+        "required": "This step cannot be turned off.",
+        "threshold": "Choose 24, 48 or 72 hours.",
+        "generic": "We could not save. Try again."
+      }
+    }
+  },
+  "bookingWorkspace": {
+    "back": "Back to bookings",
+    "message": "Message",
+    "recordPayment": "Record payment",
+    "toCollect": "To collect",
+    "ofTotal": "of {{total}}",
+    "collectedAll": "Fully collected: {{total}}",
+    "codeCopied": "Code copied",
+    "copyFailed": "Copy failed: select the text and copy it manually",
+    "copyCode": "Copy channel code {{code}}",
+    "more": "More",
+    "pdfFileName": "booking",
+    "pdfError": "The PDF could not be created. Try again shortly.",
+    "tabs": {
+      "details": "Details",
+      "guests": "Guests",
+      "payment": "Charges and payments",
+      "notes": "Notes and documents",
+      "history": "History"
+    },
+    "menu": {
+      "paymentLink": "Send payment link",
+      "pdf": "Download PDF summary",
+      "editOnChannel": "Edit on {{channel}}",
+      "move": "Move…",
+      "planner": "Open in planner",
+      "cancel": "Cancel booking…"
+    },
+    "guests": {
+      "expected": "Expected guests",
+      "adults_one": "{{count}} adult",
+      "adults_other": "{{count}} adults",
+      "minors_one": "{{count}} minor",
+      "minors_other": "{{count}} minors",
+      "from": "Received from {{channel}}",
+      "holder": "Booking holder"
+    },
+    "channelNotes": {
+      "title": "Notes from the channel",
+      "readOnly": "Read only: they come from the channel and cannot be edited here.",
+      "from": "From {{channel}}",
+      "fromGuest": "From the guest"
+    },
+    "payments": {
+      "owedTitle": "What the guest owes",
+      "charges": "Charges",
+      "item": "Item",
+      "amount": "Amount",
+      "collector": "Collected by",
+      "payer": {
+        "Guest": "Guest",
+        "Channel": "Channel"
+      },
+      "total": "Stay total",
+      "split": "Channel collects {{channel}} · you collect {{guest}}",
+      "commissionTitle": "Channel commission",
+      "commission": "Commission",
+      "payout": "Expected payout from the channel",
+      "payoutOn": "Expected on {{date}}",
+      "collectedTitle": "Payments",
+      "balance": "Total due",
+      "collected": "Collected",
+      "fromGuest": "To collect from the guest",
+      "fromChannel": "To receive from the channel",
+      "ledger": "Recorded movements",
+      "deposit": "Security deposit",
+      "noDeposit": "No deposit requested for this booking.",
+      "dueDates": "Payment due dates",
+      "noDueDates": "No due dates scheduled."
+    },
+    "ownerNet": {
+      "loadError": "The owner net could not be calculated.",
+      "title": "Owner net",
+      "status": {
+        "Estimate": "Estimate",
+        "Final": "Final"
+      },
+      "period": "Statement for {{month}}",
+      "owner": "{{name}} · share {{share}}%",
+      "issues": {
+        "owner_mandate_missing": "The owner mandate is missing: the net stays an estimate.",
+        "ownership_missing": "The property has no linked owners.",
+        "channel_commission_missing": "The channel commission is missing: the figure may change.",
+        "other": "Some data is missing: the net stays an estimate."
+      },
+      "explain": {
+        "Estimate": "This is an estimate: it becomes final when you issue the monthly statement.",
+        "Final": "Final: included in the issued statement."
+      }
+    },
+    "paymentLink": {
+      "title": "Payment link",
+      "notIncluded": "Payment links are part of direct bookings, not included in your plan.",
+      "help": "Create a link to collect what is still due from the guest, even just part of it.",
+      "amount": "Amount",
+      "description": "Reference",
+      "create": "Create link",
+      "sent": "Link sent to the guest",
+      "created": "Link created",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "errors": {
+        "amount": "Invalid amount.",
+        "amountMax": "You can request at most {{max}}.",
+        "unavailable": "Online payments are not active: set them up in Settings › Payments.",
+        "generic": "The link could not be created. Try again shortly."
+      }
+    },
+    "notes": {
+      "add": "Add a note",
+      "audienceLabel": "For whom",
+      "audience": {
+        "Staff": "Staff",
+        "Owner": "Owner",
+        "Cleaning": "Cleaning"
+      },
+      "audienceHelp": {
+        "Staff": "Only your team sees it.",
+        "Owner": "The owner also sees it in their portal.",
+        "Cleaning": "The cleaner sees it in the linked job."
+      },
+      "text": "Note text",
+      "save": "Save note",
+      "saveError": "The note could not be saved.",
+      "title": "Notes",
+      "loadError": "The notes could not be loaded.",
+      "empty": "No notes yet.",
+      "delete": "Delete note",
+      "by": "{{name}} · {{date}}"
+    },
+    "move": {
+      "title": "Move the booking?",
+      "description": "You will change dates or unit in the booking edit. Guest and payments stay linked.",
+      "channelWarning": "This booking comes from {{channel}}: make the same change on the channel, otherwise it will revert at the next sync.",
+      "guestNotice": "Let the guest know after the move.",
+      "confirm": "Continue"
     }
   }
 }
