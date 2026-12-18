@@ -48,7 +48,7 @@
     "@tiptap/extension-placeholder": "~3.35.1",
     "@tiptap/pm": "~3.35.1",
     "@tiptap/react": "~3.35.1",
-    "@vercel/functions": "^3.12.1",
+    "@vercel/functions": "^4.0.0",
     "axios": "^1.22.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
