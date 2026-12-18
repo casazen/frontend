@@ -93,7 +93,7 @@ Dopo aver confermato i dati, le **date restano riservate all'ospite per 30 minut
 Importi, commissioni di Stripe, rimborsi e stati dei pagamenti sono spiegati in [[incassi]]: CasaZen non trattiene i tuoi incassi.
 
 ### Cosa succede dopo una prenotazione dal sito
-- La prenotazione compare in **Prenotazioni** con origine **«Sito diretto»** (se l'ospite è arrivato da un link creato per il sito della tua agenzia, **«Sito dell'agenzia»**). Le date risultano subito occupate sul sito e nel calendario che esporti ai canali ([[canali-octorate]]).
+- La prenotazione compare in **Prenotazioni** con origine **«Sito diretto»** (se l'ospite è arrivato da un link creato per il sito della tua agenzia, **«Sito dell'agenzia»**). Le date risultano subito occupate sul sito e nel calendario che esporti ai canali ([[canali-channel-manager]]).
 - L'ospite riceve l'e-mail di conferma con il codice. Se vuoi, puoi poi mandargli il portale con il suo soggiorno: [[portale-ospite]].
 - A fine soggiorno l'ospite può scrivere una **recensione verificata**, pubblicata subito sul sito: puoi rispondere ma non toglierla. Vedi [[messaggi-recensioni#le-recensioni]].
 

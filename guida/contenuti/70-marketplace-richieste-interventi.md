@@ -62,7 +62,7 @@ Il **Marketplace** (**Affitti brevi › Marketplace**) ha due schede: «Scopri»
 
 Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepari il testo da inviare al channel manager. Con «Apri sito» controlli i dati da fornire al servizio esterno prima di continuare sul suo sito. Al ritorno verifica lo stato in «Attivi».
 - «Strumenti collegati» ti permette di collegare Stripe e verificare lo stato degli incassi con carta.
-- «Canali di vendita» e «Funzioni del channel manager» sono spiegati in [[canali-octorate]].
+- «Canali di vendita» e «Funzioni del channel manager» sono spiegati in [[canali-channel-manager]].
 - **«Servizi per la casa»**: i fornitori CasaZen della tua zona per pulizie, manutenzione e altri lavori. È la parte di cui parla questa pagina.
 - **«Servizi esterni»**: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
 
@@ -518,7 +518,7 @@ Sì, se la tua organizzazione ha «Fornitori fidati»: invitalo con la sua e-mai
 - [[vetrina-fornitore]]: la pagina pubblica di un fornitore.
 - [[immobili]]: il comune e gli orari di check-in e check-out dell'immobile.
 - [[prenotazioni]]: le pulizie dal soggiorno.
-- [[canali-octorate]]: gli altri gruppi del Marketplace (canali e funzioni).
+- [[canali-channel-manager]]: gli altri gruppi del Marketplace (canali e funzioni).
 - [[affitti-lunghi]]: gli interventi negli affitti lunghi.
 - [[dominio-incorpora]]: Google Tag Manager sul tuo dominio.
 

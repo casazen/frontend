@@ -86,7 +86,7 @@ Il benvenuto riassume i passaggi completati e mostra la prossima attività. Puoi
 La Guida mostra uno di due percorsi, secondo la tua organizzazione.
 Checklist «Attiva il tuo sito di prenotazione». I primi passi sono «Account e consensi», «Nome e indirizzo dell’organizzazione», «Primo immobile» e «CIN degli immobili». Solo con le prenotazioni dirette attive compaiono anche «Pagamenti con Stripe», «Sito pubblicato e prenotabile» e «Prima prenotazione diretta».
 Percorso «Inizia con CasaZen» (su attivazione). Sei passi: «Collega i canali», «Controlla gli annunci», «Prezzi e calendario», «Check-in online e adempimenti», «Fatturazione», «Messaggi e AI». Dietro i passi c'è un piano in parti. Per ogni parte vedi lo stato: Da fare, Fatto, Rimandato, In attesa (un'altra parte viene prima) o Non disponibile.
-Le parti del piano sono: «Collega Octorate», «I tuoi immobili», «I tuoi canali», «Controlla gli annunci», «Prezzi e regole», «Adempimenti», «Identificazione e accesso», «Fatturazione», «Messaggi e AI», «Servizi collegati», «Notifica degli ospiti (Svizzera)» e, per ultima, «Riepilogo e attivazione». Quelle che non servono alla tua situazione non compaiono. Per i canali e Octorate vedi Canali, calendari e Octorate.
+Le parti del piano sono: «Collega il tuo channel manager», «I tuoi immobili», «I tuoi canali», «Controlla gli annunci», «Prezzi e regole», «Adempimenti», «Identificazione e accesso», «Fatturazione», «Messaggi e AI», «Servizi collegati», «Notifica degli ospiti (Svizzera)» e, per ultima, «Riepilogo e attivazione». Quelle che non servono alla tua situazione non compaiono. Per i canali e il tuo channel manager vedi Canali, calendari e channel manager.
 - Mittente. Con gli adempimenti attivi, l’amministratore sceglie chi invia i dati degli ospiti.
 - Fatturazione. La preparazione dei documenti fiscali è inclusa nel Base. Dove disponibile, la procedura guidata ti aiuta a impostare i dati dell’emittente. Per inviare tramite SDI occorre attivare il relativo servizio.
 - Prossimo passo. In alto vedi una carta con il perché e due pulsanti: «Continua» e «Più tardi». Con «Più tardi» il passo finisce in Da fare e lo ritrovi lì.
@@ -136,7 +136,7 @@ Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Ammin
 
 Dal menu digita una parola per cercare una pagina. Con «Cerca anche nei dati e nella guida» apri la ricerca generale senza ridigitare il testo. I risultati dipendono dai tuoi permessi. In Guida apri «Percorsi di avvio» per scegliere le istruzioni del tuo ruolo o quelle per il telefono.
 - «Cerca» è la barra in alto («Cerca ospiti, prenotazioni, fatture, immobili, pagine…»; su telefono è la lente). Da computer si apre anche con Ctrl + K (su Mac Cmd + K). I risultati sono divisi in Azioni, Pagine, Immobili, Prenotazioni, Ospiti, Contratti, Interventi e richieste, Fornitori, Documenti fiscali, Guida (gli argomenti del manuale, che si aprono in una nuova scheda) e Recenti.
-- «Cerca» guarda in tutti i dati che il tuo ruolo ti fa vedere, anche quelli che non hai ancora aperto. Trova una prenotazione dal nome dell'ospite o dal suo codice (per esempio «7K3M9-PQ2XV», con o senza trattino), un ospite dal nome, dal cognome o dall'email, un documento fiscale emesso dal suo numero (per esempio «2026/12»: si apre il dettaglio in «Documenti fiscali»). Le parole si cercano dall'inizio: «ros» trova Rossi, «oss» no. Servono almeno due caratteri. I documenti fiscali compaiono solo se puoi vedere gli incassi e la pagina «Documenti fiscali» è attiva per te; un collaboratore con accesso solo ad alcuni immobili trova i documenti delle prenotazioni di quegli immobili. Le bozze, che non hanno ancora un numero, non si trovano per numero. Scegli con le frecce, apri con Invio, chiudi con Esc. Fra le azioni ci sono «Aggiungi un immobile», «Crea una prenotazione», «Registra un pagamento», «Nuovo contratto», «Cambia area: [nome dell'area]», il cambio di lingua, «Esci» e, solo se la tua installazione ha un indirizzo di assistenza, «Scrivi all'assistenza». L'azione «Collega Airbnb o Booking.com» compare solo se il collegamento diretto con i portali è attivo (su attivazione): per collegare un calendario usa i calendari iCal (Canali, calendari e Octorate). Vedi solo ciò che il tuo ruolo permette.
+- «Cerca» guarda in tutti i dati che il tuo ruolo ti fa vedere, anche quelli che non hai ancora aperto. Trova una prenotazione dal nome dell'ospite o dal suo codice (per esempio «7K3M9-PQ2XV», con o senza trattino), un ospite dal nome, dal cognome o dall'email, un documento fiscale emesso dal suo numero (per esempio «2026/12»: si apre il dettaglio in «Documenti fiscali»). Le parole si cercano dall'inizio: «ros» trova Rossi, «oss» no. Servono almeno due caratteri. I documenti fiscali compaiono solo se puoi vedere gli incassi e la pagina «Documenti fiscali» è attiva per te; un collaboratore con accesso solo ad alcuni immobili trova i documenti delle prenotazioni di quegli immobili. Le bozze, che non hanno ancora un numero, non si trovano per numero. Scegli con le frecce, apri con Invio, chiudi con Esc. Fra le azioni ci sono «Aggiungi un immobile», «Crea una prenotazione», «Registra un pagamento», «Nuovo contratto», «Cambia area: [nome dell'area]», il cambio di lingua, «Esci» e, solo se la tua installazione ha un indirizzo di assistenza, «Scrivi all'assistenza». L'azione «Collega Airbnb o Booking.com» compare solo se il collegamento diretto con i portali è attivo (su attivazione): per collegare un calendario usa i calendari iCal (Canali, calendari e channel manager). Vedi solo ciò che il tuo ruolo permette.
 - «Cerca nel menu» è il campo in cima al menu: trova le pagine e le loro schede per nome. Se non trova nulla vedi «Nessuna pagina trovata».
 - Accanto a «Cerca» c'è il pulsante «Chiedi a CasaZen»: lo trovi in Chiedi a CasaZen. Quello che scrivi in «Cerca» viene cercato anche nel manuale; «Chiedi a CasaZen» invece ti risponde con il punto dell'app in cui farlo e, per alcune sezioni della guida della casa, può preparartele.
 
@@ -328,7 +328,7 @@ Le preferenze si salvano su questo dispositivo, per il tuo profilo e per l'area 
 2. Attivazione. Confermi i documenti e paghi su Stripe. Se il pagamento online è indisponibile, invii la richiesta al referente CasaZen e attendi la conferma di attivazione.
 3. CasaZen: crea la tua organizzazione e ti porta sulla Home di Affitti brevi; se non hai immobili ti apre «Aggiungi il tuo primo immobile» (con il percorso guidato, se attivo, apre «Inizia con CasaZen»).
 4. Tu: completi l'immobile (Immobili) e segui la checklist di avvio del Cruscotto.
-5. Tu: colleghi i calendari e imposti prezzi (Canali, calendari e Octorate, Prezzi e tariffe).
+5. Tu: colleghi i calendari e imposti prezzi (Canali, calendari e channel manager, Prezzi e tariffe).
 6. Tu: controlli ogni giorno Cruscotto e Da fare (Cruscotto, Da fare, notifiche e assistente).
 
 #### Flusso: entrare in un team
@@ -347,7 +347,7 @@ Il primo giorno non basta mezz'ora. Account e prima casa richiedono di solito ci
 1. Registrazione. Crea l'account e la tua attività come in «Creare il tuo account e la tua attività». Tieni pronti i dati della prima casa.
 2. La prima casa. In «Aggiungi il tuo primo immobile» inserisci nome, indirizzo con civico, comune, ospiti, camere, letti e bagni; foto e testi puoi aggiungerli dopo (Immobili).
 3. Chiedi subito il CIN, se non ce l'hai. Il CIN è il codice nazionale che identifica ogni casa in affitto breve in Italia: va esposto fuori dalla casa e scritto in ogni annuncio. Apri Adempimenti › CIN e premi «Richiedi il CIN sul portale»: si apre il sito del Ministero del Turismo (BDSR), dove segui la procedura (nella richiesta dichiari anche i requisiti di sicurezza della casa). Il rilascio non dipende da CasaZen e i tempi li decide il Ministero. Per le case in Svizzera il CIN non serve (CIN, identificazione degli ospiti e notifiche in Svizzera).
-4. Collega i calendari. Se affitti anche su Airbnb o Booking.com, collega i calendari iCal dalla scheda dell'immobile (non dalla barra «Cerca») e incolla il link di CasaZen sui portali, così le date restano allineate. Se non usi portali, inserisci a mano le prenotazioni (Canali, calendari e Octorate, Prenotazioni e calendario).
+4. Collega i calendari. Se affitti anche su Airbnb o Booking.com, collega i calendari iCal dalla scheda dell'immobile (non dalla barra «Cerca») e incolla il link di CasaZen sui portali, così le date restano allineate. Se non usi portali, inserisci a mano le prenotazioni (Canali, calendari e channel manager, Prenotazioni e calendario).
 5. Imposta il prezzo. Prezzo per notte, pulizie e soggiorno minimo si impostano dalla scheda dell'immobile (Prezzi e tariffe).
 6. Attiva la casa. In Immobili premi «Completa», leggi «Cosa manca» e correggi punto per punto; poi accetta i Termini e premi «Attiva l'immobile». Finché non è «Attivo» la casa non riceve prenotazioni; se «Mostra la casa sul sito» è spento gli ospiti non la prenotano dal tuo sito (Immobili).
 7. Se vuoi le prenotazioni dirette: collega Stripe (Impostazioni › Stripe Connect: Stripe ti guida nella verifica dei dati dell'attività e del conto su cui ricevere i pagamenti) e pubblica l'informativa privacy e i termini del tuo sito (Incassi e pagamenti, Sito di prenotazione).
@@ -824,7 +824,7 @@ Sezione: Per iniziare · Si trova in: Guida CasaZen › Inizia qui · Per: Gesto
 
 CasaZen è il gestionale per chi affitta case in Italia, a breve o a lungo termine: calendario, prenotazioni, ospiti, adempimenti di legge, incassi e documenti in un posto solo, più un sito dove gli ospiti prenotano direttamente da te. Ci lavorano insieme a te fornitori (pulizie, idraulico, manutenzione), proprietari che si affidano a un'agenzia, ospiti e inquilini.
 Cosa non fa:
-- Non sostituisce Airbnb e Booking.com: li affianca. Con i calendari iCal allinea le date, non i prezzi. Il collegamento a un channel manager (Octorate) è su attivazione (Canali, calendari e Octorate).
+- Non sostituisce Airbnb e Booking.com: li affianca. Con i calendari iCal allinea le date, non i prezzi. Il collegamento a il tuo channel manager è su attivazione (Canali, calendari e channel manager).
 - Non è una banca. I pagamenti con carta del tuo sito passano da Stripe e arrivano sul tuo conto (Incassi e pagamenti).
 - Non è consulenza legale o fiscale. Ti ricorda le scadenze e prepara i dati; gli obblighi di legge restano tuoi.
 - Non è un pronto intervento. Con acqua che allaga, odore di gas o scintille chiama subito un tecnico o i soccorsi.
@@ -1112,7 +1112,7 @@ Ti serve: il permesso di modifica degli immobili e l'indirizzo con numero civico
 11. Testi. Scrivi «Titolo (Italiano)» (fino a 60 caratteri) e «Descrizione (Italiano)» (fino a 10.000), poi gli stessi in inglese. Le altre lingue sono facoltative. Con «Suggerisci con l'AI» l'AI scrive una bozza guardando fino a 6 foto, il comune (non l'indirizzo) e gli annunci simili della zona; «Rigenera» ne chiede un'altra, «Annulla» torna al testo di prima. Rileggi sempre il testo. Se l'AI non è disponibile CasaZen compone il testo con i dati inseriti.
 12. Regole. Scegli «Check-in dalle» e «Check-out entro le» (già impostati alle 15:00 e alle 10:00), le regole su «Fumare», «Animali», «Feste ed eventi» e «Bambini», gli «Orari di silenzio» (vanno indicati tutti e due o nessuno), il «Supplemento per ospite in più (€ a notte)» (lascia vuoto se non accetti ospiti in più), la politica «Se l'ospite cancella» (vedi Impostare la politica di cancellazione; se non ne scegli una, un ospite che cancella da solo riceve indietro soltanto l'imposta di soggiorno già pagata e il sito non promette nessuna cancellazione gratuita) e «Altre regole» (fino a 1000 caratteri).
 13. Prezzi. Scrivi il «Prezzo base per notte (€)». Senza prezzo la casa resta «Da completare». Il resto (weekend, pulizia, soggiorno minimo, sconti, calcolo con l'AI) è spiegato in Prezzi e tariffe.
-14. Canali, Adempimenti, Fatturazione. Compaiono solo dove la funzione è attiva. In «Adempimenti» devi confermare chi invia i dati degli ospiti a Polizia e ISTAT: per legge ogni ospite va comunicato alla Polizia con il portale Alloggiati Web, e i dati statistici vanno ai portali regionali. Alla domanda «Chi invia i dati alla Polizia?» le scelte sono tre: «Lo faccio io, con il file» (scarichi tu da CasaZen i file dei soggiorni e li carichi sul portale della Polizia; CasaZen ti ricorda le scadenze), «Il tuo channel manager» (Octorate: invia lui, dopo il collegamento e la verifica di ogni immobile) e «CasaZen», che compare nell'elenco ma non si sceglie da qui: la scheda dice «Non si sceglie da qui: dove è disponibile, l'invio diretto si attiva dalla scheda dell'immobile». La scelta di partenza è il channel manager se la casa è collegata a Octorate (annuncio abbinato e confermato), altrimenti «Lo faccio io»: una scelta di partenza non vale come conferma, quindi devi confermarla tu. Attenzione: anche con Octorate collegato l'invio automatico degli ospiti è spento di partenza, quindi non dare per scontato che Octorate comunichi gli ospiti alla Polizia: controlla «Chi invia» e lo stato dell'invio. Puoi cambiare scelta quando vuoi. Scadenze, cosa fa CasaZen e cosa resta a te: Comunicare gli ospiti alla Questura (Alloggiati Web).
+14. Canali, Adempimenti, Fatturazione. Compaiono solo dove la funzione è attiva. In «Adempimenti» devi confermare chi invia i dati degli ospiti a Polizia e ISTAT: per legge ogni ospite va comunicato alla Polizia con il portale Alloggiati Web, e i dati statistici vanno ai portali regionali. Alla domanda «Chi invia i dati alla Polizia?» le scelte sono tre: «Lo faccio io, con il file» (scarichi tu da CasaZen i file dei soggiorni e li carichi sul portale della Polizia; CasaZen ti ricorda le scadenze), «Il tuo channel manager» (invia lui, dopo il collegamento e la verifica di ogni immobile) e «CasaZen», che compare nell'elenco ma non si sceglie da qui: la scheda dice «Non si sceglie da qui: dove è disponibile, l'invio diretto si attiva dalla scheda dell'immobile». La scelta di partenza è il channel manager se la casa è collegata al tuo channel manager (annuncio abbinato e confermato), altrimenti «Lo faccio io»: una scelta di partenza non vale come conferma, quindi devi confermarla tu. Attenzione: anche con il tuo channel manager collegato l'invio automatico degli ospiti è spento di partenza, quindi non dare per scontato che il tuo channel manager comunichi gli ospiti alla Polizia: controlla «Chi invia» e lo stato dell'invio. Puoi cambiare scelta quando vuoi. Scadenze, cosa fa CasaZen e cosa resta a te: Comunicare gli ospiti alla Questura (Alloggiati Web).
 15. Attivazione. Nell'ultimo passo trovi: «Collega i calendari» (consigliato: le date prenotate su Airbnb o Booking.com risultano occupate anche da te, vedi Collegare un calendario iCal), «Codice CIN» con «Salva il CIN», i «Documenti richiesti», il «Riepilogo» (ogni sezione ha «Modifica») e «Cosa manca».
 16. Decidi «Mostra la casa sul sito»: di partenza è acceso. Acceso, gli ospiti possono prenotare dal tuo sito; spento, la casa sarà attiva ma non comparirà.
 17. Se non c'è nessun blocco, accetta i Termini (e conferma di sapere che documenti e scheda di sicurezza ancora aperti sono tuoi obblighi) e premi «Attiva l'immobile».
@@ -1130,7 +1130,7 @@ Nota: in ogni passo c'è «Salva e chiudi»: salva ciò che hai scritto e ti rip
 1. Dall'elenco premi il nome e poi «Scheda completa», oppure apri il menu «⋯» della riga.
 2. In alto vedi il nome, lo stato e l'indirizzo. Sotto, una striscia con la foto di copertina e i numeri della casa, ognuno con la sua icona colorata: camere, bagni, ospiti al massimo, tariffa a notte e prossimo arrivo. La striscia resta uguale in tutte le schede.
 3. «Cosa fare ora», in cima a Panoramica su uno sfondo del suo colore, è il riquadro che ti dice il prossimo passo: «Completa l'attivazione» (con «Mancano:» e l'elenco), «Manca il codice CIN», «Il CIN non è nel formato ufficiale», «Aggiungi le foto», «L'immobile è in pausa», «L'immobile è sospeso» oppure «Tutto in ordine» con il prossimo arrivo.
-4. Le schede sono in fila sotto la striscia e il loro contenuto occupa tutta la larghezza: Panoramica (a sinistra la galleria delle foto, con la foto grande e le successive accanto, poi «Descrizione» con le regole della casa e «Servizi»; a destra «Dati dell'immobile», «Prezzi», «Canali», «Invio a Polizia e ISTAT» e «QR di benvenuto»), Foto, Prenotazioni e interventi (i numeri delle prenotazioni, «Prossimi soggiorni» con chi arriva, le date, le notti e il canale, «Richieste fornitore» e «Pulizie al check-out»), Calendari iCal (si chiama «Canali OTA» dove è attiva l'integrazione diretta; vedi Canali, calendari e Octorate) e Documenti e adempimenti (CIN o, per le case in Svizzera, la notifica degli ospiti; i documenti; per le case in Italia anche i portali di Alloggiati Web, ISTAT e imposta di soggiorno).
+4. Le schede sono in fila sotto la striscia e il loro contenuto occupa tutta la larghezza: Panoramica (a sinistra la galleria delle foto, con la foto grande e le successive accanto, poi «Descrizione» con le regole della casa e «Servizi»; a destra «Dati dell'immobile», «Prezzi», «Canali», «Invio a Polizia e ISTAT» e «QR di benvenuto»), Foto, Prenotazioni e interventi (i numeri delle prenotazioni, «Prossimi soggiorni» con chi arriva, le date, le notti e il canale, «Richieste fornitore» e «Pulizie al check-out»), Calendari iCal (si chiama «Canali OTA» dove è attiva l'integrazione diretta; vedi Canali, calendari e channel manager) e Documenti e adempimenti (CIN o, per le case in Svizzera, la notifica degli ospiti; i documenti; per le case in Italia anche i portali di Alloggiati Web, ISTAT e imposta di soggiorno).
 5. Ogni riquadro ha un'icona, un titolo e i dati che contano: niente paragrafi. Il «?» accanto al titolo apre una frase di spiegazione e il link «Apri nel manuale», che porta alla sezione di questa guida che racconta tutto.
 6. Se la casa è pubblicata, «Vedi sul sito pubblico» apre la sua pagina sul tuo sito di prenotazione.
 Gestire le foto dalla scheda
@@ -1155,7 +1155,7 @@ Ti serve: il permesso di modifica degli immobili, il prezzo base, il CIN (se la 
 3. Quando «Cosa manca» dice «Tutto a posto: manca solo la conferma finale», accetta i Termini e premi «Attiva l'immobile».
 4. Se il servizio rifiuta l'attivazione leggi «Non si può ancora attivare: il servizio segnala questi punti» e correggi quelli.
 5. Dopo l'attivazione la casa è «Attivo». Se hai spento «Mostra la casa sul sito» gli ospiti non possono prenotarla dal tuo sito finché non lo accendi.
-La pagina Immobili › Attivazione raccoglie tutte le case da seguire in un unico punto. Scegli una casa dall'elenco «Immobili da seguire» (con «Cerca per nome o città»): vedi «Controllo dei dati e pubblicazione» con il pulsante «Rivedi la scheda» o «Apri la scheda», lo stato del «Collegamento della struttura a Octorate» (il collegamento è completo quando la casa è sincronizzata con Octorate: «Collegamento completato»), i «Canali OTA» con «Collega» o «Riprendi», che compaiono a collegamento completato (porta alle procedure di Canali, calendari e Octorate) e gli «Adempimenti» (Alloggiati e ISTAT), dove puoi chiedere allo staff CasaZen di configurarli. Per un annuncio importato da un channel manager la pagina elenca i campi da rivedere («Da compilare», «Da confermare», «Da mappare»).
+La pagina Immobili › Attivazione raccoglie tutte le case da seguire in un unico punto. Scegli una casa dall'elenco «Immobili da seguire» (con «Cerca per nome o città»): vedi «Controllo dei dati e pubblicazione» con il pulsante «Rivedi la scheda» o «Apri la scheda», lo stato del «Collegamento della struttura al tuo channel manager» (il collegamento è completo quando la casa è sincronizzata con il tuo channel manager: «Collegamento completato»), i «Canali OTA» con «Collega» o «Riprendi», che compaiono a collegamento completato (porta alle procedure di Canali, calendari e channel manager) e gli «Adempimenti» (Alloggiati e ISTAT), dove puoi chiedere allo staff CasaZen di configurarli. Per un annuncio importato da un channel manager la pagina elenca i campi da rivedere («Da compilare», «Da confermare», «Da mappare»).
 Nota: la procedura guidata degli adempimenti di un immobile («Chi invia a Polizia e ISTAT?», credenziali, deleghe) è spiegata in Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili.
 
 #### Mettere in pausa e riattivare un immobile
@@ -1207,7 +1207,7 @@ Su attivazione (Cosa significa «Su attivazione»?). Ti serve: il permesso di mo
 
 1. Dopo la registrazione compili il modulo breve «Aggiungi il tuo primo immobile» (Aggiungere il primo immobile). Se non hai ancora il CIN, chiedilo subito sul portale del Ministero del Turismo (CIN, identificazione degli ospiti e notifiche in Svizzera).
 2. Completi la procedura: foto, dotazioni, testi, regole, prezzo (Aggiungere un immobile con la procedura guidata, Prezzi e tariffe).
-3. Colleghi i calendari di Airbnb e Booking.com o il tuo channel manager (Canali, calendari e Octorate).
+3. Colleghi i calendari di Airbnb e Booking.com o il tuo channel manager (Canali, calendari e channel manager).
 4. Inserisci il CIN e carichi i documenti richiesti (CIN, identificazione degli ospiti e notifiche in Svizzera), scegli chi invia i dati degli ospiti (Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili).
 5. Accetti i Termini e premi «Attiva l'immobile»: la casa è «Attivo» (Completare l'attivazione di un immobile).
 6. Accendi «Mostra la casa sul sito» (di partenza è già acceso) e condividi il tuo sito di prenotazione (Sito di prenotazione). Le prenotazioni si gestiscono in Prenotazioni e calendario.
@@ -1289,21 +1289,21 @@ Sì, fino al giorno prima, con «Annulla il passaggio».
 ### Vedi anche
 
 - Prezzi e tariffe: prezzo base, weekend, pulizia, sconti e prezzi per data.
-- Canali, calendari e Octorate: calendari iCal, channel manager e canali.
+- Canali, calendari e channel manager: calendari iCal, channel manager e canali.
 - Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili: chi invia i dati degli ospiti e la procedura di attivazione degli adempimenti.
 - CIN, identificazione degli ospiti e notifiche in Svizzera: CIN e regole per il Ticino.
 - Prenotazioni e calendario: calendario e prenotazioni della casa.
 - Affitti lunghi: panoramica e immobili: gestione degli immobili in affitto lungo.
 
-## Canali, calendari e Octorate
+## Canali, calendari e channel manager
 
 Sezione: Affitti brevi · Si trova in: Affitti brevi › Impostazioni › Canali e calendari · Per: Gestore, Amministratore
 
 ### In breve
 
-Se affitti la stessa casa su più portali (per esempio Airbnb e Booking.com), le date occupate devono parlarsi, altrimenti rischi una doppia prenotazione: due ospiti sulla stessa notte. CasaZen ti dà due strade: i calendari iCal (per tutti, semplici ma con un ritardo di minuti o ore) e il channel manager Octorate (su attivazione, vedi Cosa significa «Su attivazione»?; più completo). Per configurare un portale tramite Octorate parti dall’immobile in CasaZen.
+Se affitti la stessa casa su più portali (per esempio Airbnb e Booking.com), le date occupate devono parlarsi, altrimenti rischi una doppia prenotazione: due ospiti sulla stessa notte. CasaZen ti dà due strade: i calendari iCal (per tutti, semplici ma con un ritardo di minuti o ore) e il channel manager (su attivazione, vedi Cosa significa «Su attivazione»?; più completo). Per configurare un portale tramite il tuo channel manager parti dall’immobile in CasaZen.
 Con i soli calendari iCal CasaZen non fa da ponte tra i portali. CasaZen legge le date occupate di ogni portale (circa ogni 15 minuti) e ti dà un suo link da incollare sui portali, ma quel link contiene solo ciò che si prenota su CasaZen: le prenotazioni del tuo sito, quelle che inserisci tu e i tuoi blocchi manuali. Non contiene le prenotazioni di Airbnb né quelle di Booking.com. Quindi una prenotazione di Airbnb non chiude le date su Booking.com passando da CasaZen. Per non avere due prenotazioni sulla stessa notte devi anche far leggere a ogni portale il calendario degli altri: su Airbnb quello di Booking.com e su Booking.com quello di Airbnb. I passi sono in Evitare le doppie prenotazioni tra portali con i calendari iCal. Anche così resta un ritardo di minuti o ore.
-Con iCal le prenotazioni dei portali arrivano come date occupate, senza nome dell'ospite e senza prezzi: per mandargli il check-in online e preparare la comunicazione degli ospiti alla Questura trasforma il blocco in soggiorno (Creare un soggiorno da un blocco di un altro canale). Con Octorate arrivano le prenotazioni complete.
+Con iCal le prenotazioni dei portali arrivano come date occupate, senza nome dell'ospite e senza prezzi: per mandargli il check-in online e preparare la comunicazione degli ospiti alla Questura trasforma il blocco in soggiorno (Creare un soggiorno da un blocco di un altro canale). Con il tuo channel manager arrivano le prenotazioni complete.
 
 ### Funzionalità
 
@@ -1314,7 +1314,7 @@ Funzionalità: Calendari incrociati tra portali; Cosa fa: Fa leggere ad Airbnb l
 Funzionalità: Sincronizza ora; Cosa fa: Rilegge subito un calendario; Dove si trova: Canali e calendari; scheda immobile; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Disponibile; Come si usa: Sincronizzare un calendario subito
 Funzionalità: Scollega; Cosa fa: Toglie un calendario e libera le sue date; Dove si trova: Scheda immobile › Calendari iCal; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Disponibile; Come si usa: Scollegare un calendario
 Funzionalità: Rigenera link; Cosa fa: Crea un nuovo link di esportazione e spegne il vecchio; Dove si trova: Scheda immobile › Calendari iCal; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Disponibile; Come si usa: Rigenerare il link di esportazione
-Funzionalità: Collega i tuoi canali (Octorate); Cosa fa: Procedura guidata che collega il channel manager e abbina gli annunci agli immobili; Dove si trova: Si apre dall'attivazione degli immobili, dal Marketplace e dalla procedura «Aggiungi immobile»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Collegare Octorate a CasaZen
+Funzionalità: Collega i tuoi canali; Cosa fa: Procedura guidata che collega il channel manager e abbina gli annunci agli immobili; Dove si trova: Si apre dall'attivazione degli immobili, dal Marketplace e dalla procedura «Aggiungi immobile»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Collegare il tuo channel manager a CasaZen
 Funzionalità: Abbinamento degli annunci; Cosa fa: Dice a quale immobile CasaZen corrisponde ogni annuncio; Dove si trova: Dentro «Collega i tuoi canali»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Abbinare gli annunci ai tuoi immobili
 Funzionalità: Attiva un canale; Cosa fa: Collega un portale al tuo channel manager, immobile per immobile; Dove si trova: Marketplace › scheda › «Attiva»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Attivare un canale dal Marketplace
 Funzionalità: Richiedi una funzione; Cosa fa: Prepara la richiesta di una funzione che fa parte della licenza del channel manager, una volta sola per tutti gli immobili collegati; Dove si trova: Marketplace › «Prepara richiesta»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Richiedere una funzione del channel manager
@@ -1323,10 +1323,10 @@ Funzionalità: OTA Sync; Cosa fa: Configurazione separata per piattaforma, dispo
 
 ### Come funziona
 
-: Cosa puoi gestire; Calendari iCal: Date occupate; Octorate: Annunci, prenotazioni, calendario e prezzi per i portali attivati
-: Da dove inizi; Calendari iCal: Scheda immobile › Calendari iCal; Octorate: Affitti brevi › Immobili › Attivazione
-: Disponibilità; Calendari iCal: Disponibile; Octorate: Su attivazione
-Per scambiare solo le date puoi usare iCal. Per gestire i portali tramite Octorate, associa prima ogni immobile alla sua struttura. La scheda di attivazione indica chi segue il collegamento.
+: Cosa puoi gestire; Calendari iCal: Date occupate; Il tuo channel manager: Annunci, prenotazioni, calendario e prezzi per i portali attivati
+: Da dove inizi; Calendari iCal: Scheda immobile › Calendari iCal; Il tuo channel manager: Affitti brevi › Immobili › Attivazione
+: Disponibilità; Calendari iCal: Disponibile; Il tuo channel manager: Su attivazione
+Per scambiare solo le date puoi usare iCal. Per gestire i portali tramite il tuo channel manager, associa prima ogni immobile alla sua struttura. La scheda di attivazione indica chi segue il collegamento.
 Come funziona iCal. iCal è un link a un calendario che contiene solo le date occupate. Funziona in due direzioni, separate:
 Direzione: Dal portale a CasaZen: tu incolli in CasaZen il link iCal del portale; Cosa passa: Le date occupate di quel calendario. CasaZen lo legge circa ogni 15 minuti e le mostra nel calendario come blocchi con il logo o il nome del canale; occupano le notti anche sul tuo sito; Cosa non passa: Il nome dell'ospite, i prezzi, i pagamenti, i messaggi: solo «occupato»
 Direzione: Da CasaZen al portale: tu incolli sul portale il link di CasaZen; Cosa passa: Le prenotazioni arrivate dal tuo sito, i soggiorni che inserisci tu e i tuoi blocchi manuali, sempre come «Occupato». Il portale rilegge il link ogni tanto (non subito) e chiude quelle date; Cosa non passa: Le prenotazioni dei portali (anche quelle che hai trasformato in soggiorno), le date importate dai calendari dei portali, prezzi, nomi, e-mail e note. Restano fuori anche le prenotazioni annullate e le richieste «Paga in struttura» finché non le accetti
@@ -1336,25 +1336,25 @@ Direzione: Da CasaZen al portale: tu incolli sul portale il link di CasaZen; Cos
 - Un evento termina il giorno della partenza: quel giorno resta libero per un nuovo arrivo. Gli eventi annullati non bloccano nulla.
 Limite reale di iCal: la finestra di ritardo. Tra la prenotazione su un portale e il momento in cui gli altri portali la vedono passa del tempo (CasaZen circa 15 minuti, i portali anche alcune ore). Se due ospiti prenotano la stessa notte in quella finestra, nessuno può impedirlo, nemmeno con i link incrociati. CasaZen rifiuta invece una prenotazione che inserisci tu su notti già occupate. Per ridurre il rischio usa un channel manager.
 Quando un calendario è «da ricontrollare». In Canali e calendari compare «Da ricontrollare» se l'ultimo tentativo è fallito o se non viene letto da più di 2 ore.
-Perché Octorate. Octorate è un channel manager: un servizio a parte, con il suo account e le sue condizioni di abbonamento, che gestisce annunci, calendari, prenotazioni e prezzi su molti portali e fa da punto unico anche per le date. Collegandolo, CasaZen diventa il punto da cui lavori; non servono i link incrociati tra i portali collegati a Octorate. CasaZen non vede mai la tua password: la inserisci solo sul sito di Octorate e dai il consenso lì.
-Come si ottiene Octorate in CasaZen. Questa parte è su attivazione: non si accende da un'impostazione del tuo account, la abilita CasaZen per l'installazione. Se non vedi «Collega i tuoi canali» o le schede del Marketplace per i collegamenti, scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza») e chiedi di attivare il collegamento con Octorate. Se il collegamento è gestito dallo staff puoi seguirne l’avanzamento dalla scheda dell’immobile. Se usi il tuo account Octorate, autorizza CasaZen ad accedere. Consulta «Costo e chi fattura» nelle schede del Marketplace.
-Cosa si sincronizza con Octorate (verificato per ogni voce):
-Cosa: Prenotazioni dei portali (nuove, cambiate, cancellate); Verso: Octorate → CasaZen; Quando: Quando Octorate le segnala; ogni 6 ore CasaZen ricontrolla ciò che è cambiato; ogni notte alle 02:00 importa le prenotazioni delle case collegate
-Cosa: Date occupate (calendario); Verso: Octorate → CasaZen; Quando: Ogni 15 minuti, per i prossimi 365 giorni. Le notti chiuse diventano blocchi «Octorate» nel calendario: non si tolgono da CasaZen, le riapri in Octorate
-Cosa: Prezzi e restrizioni dei giorni; Verso: CasaZen → Octorate; Quando: Quando li cambi dal calendario o con «Cambia più giorni» (vedi Prezzi e tariffe); lo stato dell'invio è visibile
+Perché il tuo channel manager. Il channel manager è un servizio a parte, con il suo account e le sue condizioni di abbonamento, che gestisce annunci, calendari, prenotazioni e prezzi su molti portali e fa da punto unico anche per le date. Collegandolo, CasaZen diventa il punto da cui lavori; non servono i link incrociati tra i portali collegati al tuo channel manager. CasaZen non vede mai la tua password: la inserisci solo sul sito del tuo channel manager e dai il consenso lì.
+Come si ottiene il tuo channel manager in CasaZen. Questa parte è su attivazione: non si accende da un'impostazione del tuo account, la abilita CasaZen per l'installazione. Se non vedi «Collega i tuoi canali» o le schede del Marketplace per i collegamenti, scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza») e chiedi di attivare il collegamento con il tuo channel manager. Se il collegamento è gestito dallo staff puoi seguirne l’avanzamento dalla scheda dell’immobile. Se usi il tuo account del tuo channel manager, autorizza CasaZen ad accedere. Consulta «Costo e chi fattura» nelle schede del Marketplace.
+Cosa si sincronizza con il tuo channel manager (verificato per ogni voce):
+Cosa: Prenotazioni dei portali (nuove, cambiate, cancellate); Verso: Il tuo channel manager → CasaZen; Quando: Quando il tuo channel manager le segnala; ogni 6 ore CasaZen ricontrolla ciò che è cambiato; ogni notte alle 02:00 importa le prenotazioni delle case collegate
+Cosa: Date occupate (calendario); Verso: Il tuo channel manager → CasaZen; Quando: Ogni 15 minuti, per i prossimi 365 giorni. Le notti chiuse diventano blocchi del tuo channel manager nel calendario: non si tolgono da CasaZen, le riapri nel tuo channel manager
+Cosa: Prezzi e restrizioni dei giorni; Verso: CasaZen → il tuo channel manager; Quando: Quando li cambi dal calendario o con «Cambia più giorni» (vedi Prezzi e tariffe); lo stato dell'invio è visibile
 Cosa: Testi, foto e dotazioni dell'annuncio; Verso: CasaZen → canali; Quando: Quando premi «Pubblica» nel passo «Canali» della procedura «Aggiungi immobile»
 Cosa: Messaggi degli ospiti; Verso: portali ↔ CasaZen; Quando: Vedi Messaggi, assistente e recensioni
-Cosa: Documenti fiscali; Verso: Octorate → CasaZen; Quando: Funzione separata, su attivazione: vedi Regime fiscale e documenti fiscali
-Prenotazioni e date che registri tu in CasaZen vengono comunicate a Octorate perché le date si chiudano anche sui portali.
-Octorate al posto di iCal. Quando una casa ha un annuncio confermato su Octorate e il suo calendario è stato letto una volta, per i canali Airbnb e Booking.com il calendario arriva da Octorate e CasaZen smette di leggere in automatico il link iCal di quel canale (il link resta, e «Sincronizza ora» funziona ancora). Un calendario del tipo «Altro» non viene mai sostituito. Se scolleghi il channel manager, i link iCal tornano a essere letti.
-Abbinamento: un annuncio, un immobile. In CasaZen un immobile è una sola unità. Per ogni annuncio di Octorate dici a quale tuo immobile corrisponde e, se l'annuncio ha più camere, quale camera. CasaZen non scrive nulla su un immobile finché non confermi.
+Cosa: Documenti fiscali; Verso: Il tuo channel manager → CasaZen; Quando: Funzione separata, su attivazione: vedi Regime fiscale e documenti fiscali
+Prenotazioni e date che registri tu in CasaZen vengono comunicate al tuo channel manager perché le date si chiudano anche sui portali.
+Il tuo channel manager al posto di iCal. Quando una casa ha un annuncio confermato sul tuo channel manager e il suo calendario è stato letto una volta, per i canali Airbnb e Booking.com il calendario arriva dal tuo channel manager e CasaZen smette di leggere in automatico il link iCal di quel canale (il link resta, e «Sincronizza ora» funziona ancora). Un calendario del tipo «Altro» non viene mai sostituito. Se scolleghi il channel manager, i link iCal tornano a essere letti.
+Abbinamento: un annuncio, un immobile. In CasaZen un immobile è una sola unità. Per ogni annuncio del tuo channel manager dici a quale tuo immobile corrisponde e, se l'annuncio ha più camere, quale camera. CasaZen non scrive nulla su un immobile finché non confermi.
 Il Marketplace dei collegamenti. Il Marketplace ha quattro tipi di schede per i collegamenti (i fornitori di servizi sono spiegati in Marketplace dei servizi, interventi e fornitori fidati):
 - Add-on dell'abbonamento: una funzione di CasaZen che aggiungi a tutta l'organizzazione e il cui costo si somma all'abbonamento (vedi Aggiungere un add-on di CasaZen).
 - Attiva: un canale che CasaZen collega al tuo channel manager per te.
 - Prepara richiesta apre la procedura per chiedere una funzione della licenza del channel manager. Controlli il testo e lo invii personalmente.
 - Apri sito ti guida nella preparazione dei dati per il partner. Completa la registrazione sul sito esterno e al ritorno indica se l’hai conclusa.
-Pagina OTA. Alcune installazioni mostrano anche il modulo «OTA Sync», con configurazioni specifiche per piattaforma. Per gli immobili gestiti tramite Octorate usa la scheda di attivazione dell’immobile.
-Chi può fare cosa. Vedere Canali e calendari richiede il permesso di lettura degli immobili. Collegare, sincronizzare, scollegare, copiare o rigenerare il link richiede il permesso di modifica degli immobili: senza, vedi lo stato e nessun pulsante. Collegare Octorate e attivare canali e funzioni richiede il permesso di gestire i canali (OTA); alcuni passaggi sul pannello del channel manager li può fare solo l'amministratore dell'organizzazione.
+Pagina OTA. Alcune installazioni mostrano anche il modulo «OTA Sync», con configurazioni specifiche per piattaforma. Per gli immobili gestiti tramite il tuo channel manager usa la scheda di attivazione dell’immobile.
+Chi può fare cosa. Vedere Canali e calendari richiede il permesso di lettura degli immobili. Collegare, sincronizzare, scollegare, copiare o rigenerare il link richiede il permesso di modifica degli immobili: senza, vedi lo stato e nessun pulsante. Collegare il tuo channel manager e attivare canali e funzioni richiede il permesso di gestire i canali (OTA); alcuni passaggi sul pannello del channel manager li può fare solo l'amministratore dell'organizzazione.
 
 ### Come fare
 
@@ -1362,7 +1362,7 @@ Chi può fare cosa. Vedere Canali e calendari richiede il permesso di lettura de
 
 1. Apri Affitti brevi › Impostazioni › Canali e calendari (solo titolare e amministratori).
 2. Le case e i calendari da ricontrollare vengono prima. Ogni riga indica la direzione dello scambio. Per esempio, Airbnb → CasaZen riporta l’esito e l’ultimo tentativo di lettura del calendario Airbnb.
-3. Con «Da ricontrollare» puoi usare «Controlla link» per aprire la scheda Calendari iCal della casa oppure «Sincronizza ora» per riprovare. «iCal sospeso · gestito da Octorate» indica che Octorate ha sostituito la lettura automatica di quel calendario. Vedi Risolvere gli errori dei calendari.
+3. Con «Da ricontrollare» puoi usare «Controlla link» per aprire la scheda Calendari iCal della casa oppure «Sincronizza ora» per riprovare. «iCal sospeso · gestito dal tuo channel manager» indica che il tuo channel manager ha sostituito la lettura automatica di quel calendario. Vedi Risolvere gli errori dei calendari.
 4. Una casa senza calendari mostra «Nessun calendario collegato: le date non si aggiornano da sole» e il pulsante «Collega».
 5. Se non hai nessun immobile vedi «Nessun immobile da collegare» e il pulsante «Vai agli immobili».
 
@@ -1390,13 +1390,13 @@ Attenzione: chi ha il link vede le date occupate. Incollalo solo sui portali che
 
 #### Evitare le doppie prenotazioni tra portali con i calendari iCal
 
-Serve quando la stessa casa è su due o più portali (per esempio Airbnb e Booking.com) e non usi Octorate. CasaZen non passa le prenotazioni da un portale all'altro: devono leggere l'uno il calendario dell'altro. Ti serve: la casa già in CasaZen, l'accesso a tutti i portali dove è pubblicata e il permesso di modifica degli immobili.
+Serve quando la stessa casa è su due o più portali (per esempio Airbnb e Booking.com) e non usi il tuo channel manager. CasaZen non passa le prenotazioni da un portale all'altro: devono leggere l'uno il calendario dell'altro. Ti serve: la casa già in CasaZen, l'accesso a tutti i portali dove è pubblicata e il permesso di modifica degli immobili.
 1. Per ogni portale collega in CasaZen il suo calendario: Collegare un calendario iCal. Così le prenotazioni di quel portale chiudono le date sul tuo sito e nel calendario di CasaZen.
 2. Per ogni portale incolla il link di CasaZen: Incollare il link di CasaZen sui portali. Così le prenotazioni del tuo sito e quelle che inserisci tu chiudono le date sui portali.
 3. Su ogni portale importa anche il calendario degli altri portali. Con Airbnb e Booking.com: sul portale di Booking.com copia il link iCal di esportazione e incollalo su Airbnb (nella stessa funzione di importazione in cui hai incollato il link di CasaZen); poi fai il contrario, copiando il link di esportazione di Airbnb e incollandolo su Booking.com. Con tre portali ognuno importa gli altri due. Il link di esportazione di un portale lo copi come al passo 1 di Collegare un calendario iCal.
 4. Controlla ogni tanto Canali e calendari: se vedi «Da ricontrollare» agisci subito.
 5. Quando arriva una prenotazione da un portale, nel calendario trovi un blocco: trasformalo in soggiorno per fare il check-in dell'ospite (Creare un soggiorno da un blocco di un altro canale).
-Attenzione: senza il passo 3, una prenotazione di Airbnb non blocca mai le date su Booking.com, e viceversa: rischi due prenotazioni sulla stessa notte. Nota: anche con tutti i passi resta un ritardo di minuti o ore. Se due ospiti prenotano la stessa notte in quel ritardo, nessuno può impedirlo. Per ridurre il rischio usa un channel manager come Octorate (su attivazione).
+Attenzione: senza il passo 3, una prenotazione di Airbnb non blocca mai le date su Booking.com, e viceversa: rischi due prenotazioni sulla stessa notte. Nota: anche con tutti i passi resta un ritardo di minuti o ore. Se due ospiti prenotano la stessa notte in quel ritardo, nessuno può impedirlo. Per ridurre il rischio collega il tuo channel manager (su attivazione).
 
 #### Sincronizzare un calendario subito
 
@@ -1419,20 +1419,20 @@ Ti serve se il link è finito a chi non dovrebbe averlo.
 3. Incolla il nuovo link su ogni portale dove avevi il vecchio.
 Attenzione: il vecchio link smette di funzionare subito. Fino a quando non aggiorni i portali, vedono le date occupate di CasaZen come libere.
 
-#### Collegare Octorate a CasaZen
+#### Collegare il tuo channel manager a CasaZen
 
 Apri Affitti brevi › Immobili › Attivazione e seleziona l’appartamento. Se la funzione è assente, in Guida scegli «Scrivi all’assistenza».
 1. Individua l’immobile. Se è già in CasaZen, usa la scheda esistente, anche se il suo annuncio è già su Booking.com o Airbnb. Crea una scheda CasaZen solo se l’immobile manca.
-2. Collega la struttura Octorate. Se lo staff gestisce l’associazione, segui la preparazione dell’appartamento. CasaZen verifica automaticamente via API le strutture che crea su Octorate. Per ogni ID controlla l’accesso, la licenza e la camera. Se gestisci un tuo account Octorate, autorizza CasaZen, controlla gli annunci trovati e conferma l’abbinamento con l’immobile. Se ci sono più camere, scegli quella corrispondente.
-3. Controlla lo stato dell’appartamento. Quando l’associazione attende la licenza, la scheda mostra l’ultima verifica di accesso e, se disponibili, il piano, la scadenza, il limite di camere e il numero di camere trovate. Lo staff verifica con Octorate che la licenza consenta di proseguire. Se Octorate rifiuta l’accesso, lo staff controlla il passaggio interrotto. Se serve un nuovo consenso per l’agenzia, il super admin sceglie Autorizza l’accesso alle strutture nella console CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia. Se compare «Solo gli utenti finali…», chiedi al referente Octorate quale profilo usare. Dopo il consenso CasaZen riprende la verifica. Nel frattempo puoi proseguire con un appartamento già collegato.
-4. Aspetta «Collegamento completato». La struttura è collegata quando CasaZen e Octorate sono sincronizzati. Nei «Passi del collegamento» CasaZen collega struttura e camera, invia la disponibilità (per le strutture preparate da CasaZen) e importa le prenotazioni di Octorate. Le prenotazioni dirette future già presenti in CasaZen vengono inviate a Octorate al momento del collegamento. Non devi fare nulla: finché i passi non sono completati la scheda mostra «Collegamento in corso».
-5. Configura i canali OTA. A collegamento completato, nella sezione «Canali OTA» della scheda di attivazione apri il canale, per esempio Booking.com, e premi «Collega». CasaZen usa la struttura collegata per configurare il canale tramite Octorate. Se il canale richiede un consenso esterno, segui l’indicazione e torna alla procedura. Ogni canale ha il proprio esito. Vedi Attivare un canale dal Marketplace.
+2. Collega la struttura del tuo channel manager. Se lo staff gestisce l’associazione, segui la preparazione dell’appartamento. CasaZen verifica automaticamente via API le strutture che crea sul tuo channel manager. Per ogni ID controlla l’accesso, la licenza e la camera. Se gestisci un tuo account del tuo channel manager, autorizza CasaZen, controlla gli annunci trovati e conferma l’abbinamento con l’immobile. Se ci sono più camere, scegli quella corrispondente.
+3. Controlla lo stato dell’appartamento. Quando l’associazione attende la licenza, la scheda mostra l’ultima verifica di accesso e, se disponibili, il piano, la scadenza, il limite di camere e il numero di camere trovate. Lo staff verifica con il tuo channel manager che la licenza consenta di proseguire. Se il tuo channel manager rifiuta l’accesso, lo staff controlla il passaggio interrotto. Se serve un nuovo consenso per l’agenzia, il super admin sceglie Autorizza l’accesso alle strutture nella console CasaZen. Su il tuo channel manager serve un utente finale con accesso a tutte le strutture dell’agenzia. Se compare «Solo gli utenti finali…», chiedi al referente del tuo channel manager quale profilo usare. Dopo il consenso CasaZen riprende la verifica. Nel frattempo puoi proseguire con un appartamento già collegato.
+4. Aspetta «Collegamento completato». La struttura è collegata quando CasaZen e il tuo channel manager sono sincronizzati. Nei «Passi del collegamento» CasaZen collega struttura e camera, invia la disponibilità (per le strutture preparate da CasaZen) e importa le prenotazioni del tuo channel manager. Le prenotazioni dirette future già presenti in CasaZen vengono inviate al tuo channel manager al momento del collegamento. Non devi fare nulla: finché i passi non sono completati la scheda mostra «Collegamento in corso».
+5. Configura i canali OTA. A collegamento completato, nella sezione «Canali OTA» della scheda di attivazione apri il canale, per esempio Booking.com, e premi «Collega». CasaZen usa la struttura collegata per configurare il canale tramite il tuo channel manager. Se il canale richiede un consenso esterno, segui l’indicazione e torna alla procedura. Ogni canale ha il proprio esito. Vedi Attivare un canale dal Marketplace.
 
 #### Abbinare gli annunci ai tuoi immobili
 
 1. Nel passo «Abbinamento» ogni annuncio ha una proposta di CasaZen («Proponiamo») o dice «Non abbiamo trovato un immobile uguale in CasaZen».
 2. Per ogni annuncio scegli una sola cosa in «Cosa vuoi fare con …?»: «Conferma questo immobile», «Scegli un altro immobile», «Importa come nuovo immobile», «Non è un mio immobile» oppure «Lo faccio dopo».
-3. Se l’annuncio ha più camere puoi scegliere direttamente la camera accanto alla casa proposta. La scelta seleziona anche la proposta. Controlla indirizzo e capienza, poi conferma nel riepilogo. Per gli annunci già abbinati, «Aggiorna stato iCal» rilegge lo stato dei calendari delle case visibili. Fino alla prima lettura riuscita da Octorate rimane attiva la lettura iCal. Solo i portali sostituiti passano a Octorate.
+3. Se l’annuncio ha più camere puoi scegliere direttamente la camera accanto alla casa proposta. La scelta seleziona anche la proposta. Controlla indirizzo e capienza, poi conferma nel riepilogo. Per gli annunci già abbinati, «Aggiorna stato iCal» rilegge lo stato dei calendari delle case visibili. Fino alla prima lettura riuscita dal tuo channel manager rimane attiva la lettura iCal. Solo i portali sostituiti passano al tuo channel manager.
 4. Per le proposte chiare puoi premere «Conferma le proposte chiare» in una volta sola.
 5. Un immobile corrisponde a un solo annuncio: se lo scegli due volte CasaZen te lo segnala.
 6. Prosegui con «Controlla e conferma» e poi «Conferma e concludi».
@@ -1445,7 +1445,7 @@ Su attivazione. Serve che il channel manager sia collegato e che gli immobili si
 2. Immobili. Scegli gli immobili da collegare. Quelli non ancora collegati al channel manager sono elencati come «Non ancora collegati», con il link «Collega gli immobili».
 3. Accesso. CasaZen ti chiede solo ciò che serve a quel canale: nome utente e password (usati una sola volta, CasaZen non li conserva e valgono per tutti gli immobili scelti), oppure l'identificativo dell'immobile sul canale, oppure il consenso sul pannello del channel manager. Il consenso sul pannello lo dà l'amministratore dell'organizzazione; dopo premi «Controlla di nuovo». Se non serve altro leggi «Per collegare … non serve altro: puoi andare avanti».
 4. Collegamento. CasaZen crea il collegamento nel channel manager, un immobile alla volta: «In attesa», «Collego…», «Collegato». Se un immobile non va, leggi il motivo e premi «Correggi i dati di accesso» o «Riprova».
-5. Importazione. CasaZen legge tramite Octorate le camere disponibili sul canale.
+5. Importazione. CasaZen legge tramite il tuo channel manager le camere disponibili sul canale.
 6. Camere. Per ogni camera del canale scegli la camera corrispondente o «Non collegare questa camera». Le camere che non si possono gestire da CasaZen restano fuori. Premi «Salva e continua».
 7. Attivazione. Rileggi il riepilogo e premi «Attiva …». Dopo l’abbinamento, CasaZen completa le operazioni previste per il portale, comprese prenotazioni ed eventuale calendario, e controlla l’esito.
 8. Il risultato è «Attivazione completata», «Attivazione quasi completata» o «Non siamo riusciti ad attivare», con «Correggi» per le case da sistemare. CasaZen controlla il collegamento ogni 30 minuti e, se qualcosa non va, te lo segnala in «Da fare».
@@ -1481,7 +1481,7 @@ Quello che imposti resta sul sito del partner: CasaZen non lo cambia. Se un gior
 #### Usare la pagina OTA
 
 1. Se CasaZen ha abilitato il modulo, apri Affitti brevi › Impostazioni › OTA. Le funzioni disponibili dipendono dalla piattaforma.
-2. Per vedere quali portali sono collegati alla struttura Octorate e attivarli, apri Immobili › Attivazione e seleziona l’immobile.
+2. Per vedere quali portali sono collegati alla struttura del tuo channel manager e attivarli, apri Immobili › Attivazione e seleziona l’immobile.
 
 #### Risolvere gli errori dei calendari
 
@@ -1501,7 +1501,7 @@ Cosa vedi: Una prenotazione dal portale non compare; Cosa significa: iCal porta 
 Cosa vedi: Una prenotazione di Airbnb non chiude le date su Booking.com (o il contrario); Cosa significa: CasaZen non fa da ponte tra i portali; Cosa fare: Fai leggere a ogni portale il calendario degli altri: Evitare le doppie prenotazioni tra portali con i calendari iCal
 Cosa vedi: Una modifica a prezzo o restrizioni risulta «Non inviata»; Cosa significa: Il channel manager non l'ha accettata; Cosa fare: Premi «Riprova ora» sulla riga; finché non va, il channel manager non ha quella modifica
 Cosa vedi: «La camera non ha una licenza attiva nel tuo channel manager»; Cosa significa: Manca la licenza della camera; Cosa fare: Attivala nel channel manager, poi riprova
-Cosa vedi: «Il tuo channel manager non ha accettato l'accesso di CasaZen: ricollega l'account e riprova»; Cosa significa: Il consenso non vale più; Cosa fare: Rifai «Collegare Octorate a CasaZen»
+Cosa vedi: «Il tuo channel manager non ha accettato l'accesso di CasaZen: ricollega l'account e riprova»; Cosa significa: Il consenso non vale più; Cosa fare: Rifai «Collegare il tuo channel manager a CasaZen»
 Cosa vedi: «Il tuo channel manager ha quasi esaurito le richieste consentite»; Cosa significa: Limite di richieste del channel manager; Cosa fare: Non fare nulla: l'invio riprende da solo più tardi
 
 ### Flussi completi
@@ -1516,12 +1516,12 @@ Cosa vedi: «Il tuo channel manager ha quasi esaurito le richieste consentite»;
 6. Controlli ogni tanto «Canali e calendari»: se vedi «Da ricontrollare» agisci subito.
 7. Quando arriva una prenotazione da un portale, nel calendario trovi un blocco: trasformalo in soggiorno per fare il check-in dell'ospite (Prenotazioni e calendario, Ospiti e check-in online).
 
-#### Flusso: dai calendari iCal a Octorate
+#### Flusso: dai calendari iCal al tuo channel manager
 
-1. Colleghi Octorate (Collegare Octorate a CasaZen) e abbini gli annunci agli immobili.
-2. CasaZen legge il calendario di Octorate e, per Airbnb e Booking.com, non legge più i link iCal di quei canali.
+1. Colleghi il tuo channel manager (Collegare il tuo channel manager a CasaZen) e abbini gli annunci agli immobili.
+2. CasaZen legge il calendario del tuo channel manager e, per Airbnb e Booking.com, non legge più i link iCal di quei canali.
 3. Togli dal portale il link iCal di CasaZen, come ti dice il riepilogo.
-4. Da qui prezzi e restrizioni cambiati in CasaZen partono anche verso Octorate (Cambiare prezzo e regole di più giorni e immobili).
+4. Da qui prezzi e restrizioni cambiati in CasaZen partono anche verso il tuo channel manager (Cambiare prezzo e regole di più giorni e immobili).
 
 ### Regole e limiti
 
@@ -1531,28 +1531,28 @@ Cosa vedi: «Il tuo channel manager ha quasi esaurito le richieste consentite»;
 - Il link di esportazione di CasaZen contiene solo prenotazioni del tuo sito, soggiorni inseriti da te e blocchi manuali; non contiene prenotazioni dai portali né date importate. Mostra solo «Occupato».
 - CasaZen non fa da ponte tra i portali: con i soli calendari iCal serve il collegamento incrociato fatto sui portali.
 - Un file non valido lascia le date com'erano; un calendario valido ma vuoto le libera.
-- Con Octorate: calendario letto ogni 15 minuti per 365 giorni; le notti chiuse in Octorate sono blocchi che non si tolgono da CasaZen.
-- Un canale iCal «Altro» non viene mai sostituito da Octorate.
-- Le funzioni di Octorate sono su attivazione e dipendono dalla tua licenza e dal tuo piano con Octorate (prezzi e condizioni li vedi nelle schede del Marketplace: «Costo e chi fattura»).
-- Le credenziali dei portali le inserisci solo su Octorate o sul portale; in CasaZen l'accesso di un canale (nome utente e password) viene usato una volta e non conservato.
+- Con il tuo channel manager: calendario letto ogni 15 minuti per 365 giorni; le notti chiuse nel tuo channel manager sono blocchi che non si tolgono da CasaZen.
+- Un canale iCal «Altro» non viene mai sostituito dal tuo channel manager.
+- Le funzioni del tuo channel manager sono su attivazione e dipendono dalla tua licenza e dal tuo piano con il tuo channel manager (prezzi e condizioni li vedi nelle schede del Marketplace: «Costo e chi fattura»).
+- Le credenziali dei portali le inserisci solo sul tuo channel manager o sul portale; in CasaZen l'accesso di un canale (nome utente e password) viene usato una volta e non conservato.
 
 ### Domande frequenti
 
 #### Come evito le doppie prenotazioni tra Airbnb e Booking.com?
 
-Con i calendari iCal: collega in CasaZen il calendario di ogni portale, incolla su ogni portale il link di CasaZen e, su Airbnb, importa anche il link di esportazione di Booking.com (e su Booking.com quello di Airbnb): CasaZen non fa da ponte tra i due portali. Resta un ritardo di minuti o ore; per ridurlo usa un channel manager (Octorate, su attivazione). Passi: Evitare le doppie prenotazioni tra portali con i calendari iCal.
+Con i calendari iCal: collega in CasaZen il calendario di ogni portale, incolla su ogni portale il link di CasaZen e, su Airbnb, importa anche il link di esportazione di Booking.com (e su Booking.com quello di Airbnb): CasaZen non fa da ponte tra i due portali. Resta un ritardo di minuti o ore; per ridurlo usa un channel manager (su attivazione). Passi: Evitare le doppie prenotazioni tra portali con i calendari iCal.
 
 #### Cosa significa iCal? E cosa vuol dire channel manager?
 
-iCal è il link a un calendario che un portale ti dà: contiene solo le date occupate, non nomi né prezzi. Un channel manager è un programma che tiene allineati prezzi, date e prenotazioni su tutti i portali; quello che CasaZen sa collegare è Octorate.
+iCal è il link a un calendario che un portale ti dà: contiene solo le date occupate, non nomi né prezzi. Un channel manager è un programma che tiene allineati prezzi, date e prenotazioni su tutti i portali; CasaZen si collega al tuo channel manager (su attivazione).
 
-#### Devo scegliere tra iCal e Octorate? Quale uso?
+#### Devo scegliere tra iCal e il tuo channel manager? Quale uso?
 
-Per cominciare bastano i calendari iCal. Octorate serve se vuoi gestire da un solo punto prezzi, date e prenotazioni complete su più portali: è un servizio a parte, con il suo abbonamento, e in CasaZen è su attivazione. Puoi usare prima iCal e passare a Octorate dopo (dai calendari iCal a Octorate).
+Per cominciare bastano i calendari iCal. Il tuo channel manager serve se vuoi gestire da un solo punto prezzi, date e prenotazioni complete su più portali: è un servizio a parte, con il suo abbonamento, e in CasaZen è su attivazione. Puoi usare prima iCal e passare al tuo channel manager dopo (dai calendari iCal al tuo channel manager).
 
 #### Le prenotazioni dei portali arrivano con il nome dell'ospite?
 
-Con iCal no: arrivano solo come date occupate, senza nome, prezzi e messaggi. Per gestire l'ospite trasforma il blocco in soggiorno (Creare un soggiorno da un blocco di un altro canale). Con Octorate arrivano le prenotazioni complete.
+Con iCal no: arrivano solo come date occupate, senza nome, prezzi e messaggi. Per gestire l'ospite trasforma il blocco in soggiorno (Creare un soggiorno da un blocco di un altro canale). Con il tuo channel manager arrivano le prenotazioni complete.
 
 #### Perché Airbnb non vede le prenotazioni di Booking.com?
 
@@ -1564,19 +1564,19 @@ Dipende dal portale: rilegge il link ogni tanto, spesso dopo alcune ore. Il tuo 
 
 #### I prezzi che imposto in CasaZen arrivano su Airbnb e Booking.com?
 
-Con i soli calendari iCal no: ai portali passano solo le date occupate e i prezzi li imposti ancora sui portali. Con Octorate prezzi e restrizioni dei giorni che cambi in CasaZen partono verso Octorate (Prezzi e tariffe).
+Con i soli calendari iCal no: ai portali passano solo le date occupate e i prezzi li imposti ancora sui portali. Con il tuo channel manager prezzi e restrizioni dei giorni che cambi in CasaZen partono verso il tuo channel manager (Prezzi e tariffe).
 
 #### Cosa succede se rigenero il link?
 
 Il vecchio smette di funzionare subito. Aggiorna tutti i portali.
 
-#### Posso usare sia iCal sia Octorate?
+#### Posso usare sia iCal sia il tuo channel manager?
 
-Sì: finché Octorate non ha letto il calendario CasaZen continua con iCal; poi per Airbnb e Booking.com il calendario arriva da Octorate.
+Sì: finché il tuo channel manager non ha letto il calendario CasaZen continua con iCal; poi per Airbnb e Booking.com il calendario arriva dal tuo channel manager.
 
 #### Perché non vedo «Collega i tuoi canali» o il Marketplace dei canali?
 
-Sono funzioni su attivazione: compaiono solo se CasaZen le ha attivate. Scrivi all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza», e chiedi di attivare il collegamento con Octorate. Se usi un tuo account Octorate, tieni pronto l’accesso per autorizzare CasaZen. Per le strutture gestite dallo staff segui lo stato dell’immobile in Attivazione.
+Sono funzioni su attivazione: compaiono solo se CasaZen le ha attivate. Scrivi all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza», e chiedi di attivare il collegamento con il tuo channel manager. Se usi un tuo account del tuo channel manager, tieni pronto l’accesso per autorizzare CasaZen. Per le strutture gestite dallo staff segui lo stato dell’immobile in Attivazione.
 
 #### Perché «Attiva» mi chiede di collegare prima il channel manager?
 
@@ -1588,7 +1588,7 @@ Perché i canali si collegano tramite il tuo channel manager: senza collegamento
 - Link di esportazione: il link che CasaZen ti dà e che incolli nei portali.
 - Blocco: periodo occupato importato da un calendario o chiuso da te.
 - Doppia prenotazione (overbooking): due prenotazioni sulla stessa notte, perché due portali non si sono parlati in tempo.
-- Channel manager: servizio (qui Octorate) che gestisce annunci, prenotazioni, calendari e prezzi su più portali.
+- Channel manager: il servizio che gestisce annunci, prenotazioni, calendari e prezzi su più portali.
 - Abbinamento: scelta di quale immobile di CasaZen corrisponde a un annuncio.
 - OTA: portale di prenotazione online (Airbnb, Booking.com, Expedia…).
 
@@ -1599,7 +1599,7 @@ Perché i canali si collegano tramite il tuo channel manager: senza collegamento
 - Prenotazioni e calendario: calendario, blocchi e soggiorni creati dalle date dei portali.
 - Messaggi, assistente e recensioni: messaggi e recensioni dei portali.
 - Marketplace dei servizi, interventi e fornitori fidati: fornitori di servizi per la tua casa.
-- Regime fiscale e documenti fiscali: documenti fiscali, anche quelli emessi da Octorate.
+- Regime fiscale e documenti fiscali: documenti fiscali, anche quelli emessi dal tuo channel manager.
 
 ## Prezzi e tariffe
 
@@ -1609,7 +1609,7 @@ Sezione: Affitti brevi · Si trova in: Affitti brevi › Immobili › scheda ›
 
 Il prezzo di una notte parte dal prezzo base della casa. Su quello CasaZen applica, in ordine, un eventuale prezzo scelto da te per quella data, il supplemento weekend e, sull'intero soggiorno, uno sconto per soggiorni lunghi. La pulizia si aggiunge una volta a soggiorno. Il prezzo base e le regole fisse si impostano nella procedura della casa. Per le singole date, per i periodi e per più case insieme c'è «Cambia più giorni». I suggerimenti stagionali e il calcolo con l'AI ti propongono dei prezzi: non cambiano nulla finché non li confermi.
 Dove sono i prezzi? Nel menu non c'è una voce «Prezzi»: il prezzo base sta nei dati della casa (Affitti brevi › Immobili, passo «Prezzi»), i prezzi di singole date o periodi stanno nel Calendario e in «Cambia più giorni».
-E sui portali? Con i soli calendari iCal ai portali passano solo le date occupate: i prezzi li imposti ancora sui portali. I prezzi e le restrizioni dei giorni che cambi dal Calendario o da «Cambia più giorni» partono verso Octorate, se l'hai collegato (su attivazione, vedi Cosa significa «Su attivazione»? e Canali, calendari e Octorate). La politica di cancellazione di CasaZen vale per le prenotazioni fatte dal tuo sito; una prenotazione arrivata da un portale si annulla sul portale, con le sue regole.
+E sui portali? Con i soli calendari iCal ai portali passano solo le date occupate: i prezzi li imposti ancora sui portali. I prezzi e le restrizioni dei giorni che cambi dal Calendario o da «Cambia più giorni» partono verso il tuo channel manager, se l'hai collegato (su attivazione, vedi Cosa significa «Su attivazione»? e Canali, calendari e channel manager). La politica di cancellazione di CasaZen vale per le prenotazioni fatte dal tuo sito; una prenotazione arrivata da un portale si annulla sul portale, con le sue regole.
 
 ### Funzionalità
 
@@ -1638,7 +1638,7 @@ Cosa: Prezzo per notte e pulizie (e deposito cauzionale); Dove lo imposti: Sched
 Cosa: Prezzo di una data o di un periodo, soggiorno minimo e massimo, arrivi e partenze chiusi, anticipo; Dove lo imposti: Calendario (pannello del giorno) e «Cambia più giorni»
 Cosa: Stagioni e festività; Dove lo imposti: «Suggerimenti stagionali»
 Cosa: Cosa rimborsi; Dove lo imposti: Passo «Regole», «Se l'ospite cancella»
-Cosa arriva ai portali. Con i calendari iCal passano ai portali solo le date occupate (Canali, calendari e Octorate): prezzi, sconti e regole non partono. Con Octorate (su attivazione) i prezzi e le restrizioni dei giorni che cambi in CasaZen partono anche verso Octorate, e lo stato di ogni invio è visibile sopra il calendario («Ultime modifiche»).
+Cosa arriva ai portali. Con i calendari iCal passano ai portali solo le date occupate (Canali, calendari e channel manager): prezzi, sconti e regole non partono. Con il tuo channel manager (su attivazione) i prezzi e le restrizioni dei giorni che cambi in CasaZen partono anche verso il tuo channel manager, e lo stato di ogni invio è visibile sopra il calendario («Ultime modifiche»).
 Sconti. Gli unici sconti che CasaZen applica da solo sono quelli per soggiorni lunghi. Non ci sono sconti last minute né codici promozionali: se vuoi un prezzo più basso per certe date, scrivilo tu per quelle date nel Calendario o con «Cambia più giorni».
 Soggiorno minimo. Nella procedura va da 1 a 30 notti (1 = nessun minimo) e vale per le prenotazioni dal tuo sito: non limita le prenotazioni che inserisci tu. Per date particolari puoi impostare un minimo (da 1 a 365 notti) con «Cambia più giorni».
 Supplemento per ospite in più. In «Regole» scrivi quanto chiedi a notte per ogni ospite oltre la capienza (da 0 a 1.000 €; vuoto = non accetti ospiti in più). Per ora gli ospiti lo leggono tra le regole: non viene aggiunto da solo al prezzo del soggiorno.
@@ -1761,7 +1761,7 @@ Nota: se i pagamenti online sono attivi, gli ospiti possono anche chiedere di pa
 1. Attivi i suggerimenti stagionali per ogni casa e controlli le notti proposte.
 2. Per le date che ti convincono premi «Applica»; per le altre scrivi un altro prezzo.
 3. Per un periodo uguale su più case (per esempio Ferragosto) usi «Cambia più giorni».
-4. Se le case sono collegate al channel manager, controlli le «Ultime modifiche» finché non sono «Accettate» (Canali, calendari e Octorate).
+4. Se le case sono collegate al channel manager, controlli le «Ultime modifiche» finché non sono «Accettate» (Canali, calendari e channel manager).
 
 ### Regole e limiti
 
@@ -1775,7 +1775,7 @@ Nota: se i pagamenti online sono attivi, gli ospiti possono anche chiedere di pa
 - Moltiplicatore dei suggerimenti stagionali: da 0,1 a 5. I suggerimenti coprono i prossimi 90 giorni e si aggiornano ogni giorno o ogni settimana.
 - Il calcolo con l'AI usa i prezzi delle case simili solo se ne esistono almeno 3 nello stesso comune. Non usa mai l'indirizzo né i dati di altri gestori.
 - Il supplemento per ospite in più e il deposito cauzionale sono dati della casa: CasaZen non li somma da solo al prezzo del soggiorno.
-- Con i soli calendari iCal i prezzi non arrivano ai portali; con Octorate partono i prezzi e le restrizioni dei giorni cambiati in CasaZen.
+- Con i soli calendari iCal i prezzi non arrivano ai portali; con il tuo channel manager partono i prezzi e le restrizioni dei giorni cambiati in CasaZen.
 - Senza politica di cancellazione, chi annulla da solo dal sito riceve indietro solo l'imposta di soggiorno.
 
 ### Domande frequenti
@@ -1786,7 +1786,7 @@ Nel menu non c'è una voce «Prezzi». Il prezzo base lo scrivi al passo «Prezz
 
 #### I prezzi che imposto in CasaZen arrivano su Airbnb e Booking.com?
 
-Con i soli calendari iCal no: ai portali passano solo le date occupate. Con Octorate (su attivazione) arrivano i prezzi e le restrizioni dei giorni che cambi dal Calendario o da «Cambia più giorni».
+Con i soli calendari iCal no: ai portali passano solo le date occupate. Con il tuo channel manager (su attivazione) arrivano i prezzi e le restrizioni dei giorni che cambi dal Calendario o da «Cambia più giorni».
 
 #### Come imposto la cancellazione gratuita?
 
@@ -1855,7 +1855,7 @@ Può non essere attivo per la tua organizzazione, essere sospeso per il mese, o 
 ### Vedi anche
 
 - Immobili: procedura «Aggiungi immobile», scheda e attivazione.
-- Canali, calendari e Octorate: come prezzi e restrizioni arrivano al channel manager.
+- Canali, calendari e channel manager: come prezzi e restrizioni arrivano al channel manager.
 - Prenotazioni e calendario: calendario e prezzo di un singolo giorno.
 - Imposta di soggiorno, archivio documenti e check-out: imposta di soggiorno.
 - Politiche di cancellazione e importi: elenco delle politiche e importi di rimborso.
@@ -1937,7 +1937,7 @@ Il check-out guidato non è obbligatorio e non è bloccato da Alloggiati o dalla
 #### Il calendario: cosa vedi
 
 Sul calendario le icone indicano pulizie, manutenzioni ed esperienze con una data. Un’attività da sola apre il dettaglio, più attività nello stesso giorno portano all’agenda sotto la griglia. Le frecce accanto alla data passano ai giorni con attività. Un intervento da solo non blocca la vendita di una notte.
-Quando puoi modificare prenotazioni e immobili, scegli una notte dalla griglia e apri Disponibilità. Puoi controllare anche la prima notte ancora utile dal dettaglio di un blocco. Se più vincoli coincidono, rivedili tutti. Per iCal e Octorate intervieni alla fonte e poi ricontrolla. Lo stato degli invii recenti per il periodo riguarda le modifiche al calendario. Un invio fallito da solo non dimostra che la notte sia chiusa.
+Quando puoi modificare prenotazioni e immobili, scegli una notte dalla griglia e apri Disponibilità. Puoi controllare anche la prima notte ancora utile dal dettaglio di un blocco. Se più vincoli coincidono, rivedili tutti. Per iCal e il tuo channel manager intervieni alla fonte e poi ricontrolla. Lo stato degli invii recenti per il periodo riguarda le modifiche al calendario. Un invio fallito da solo non dimostra che la notte sia chiusa.
 La vista attiva è sottolineata. Il periodo e i comandi di navigazione sono sopra le date. La legenda è sotto il calendario. Nelle celle strette il nome dell’ospite ha precedenza sul canale, consultabile aprendo il soggiorno.
 Nell’elenco prenotazioni, leggi le date in blu da sinistra a destra, dall’arrivo alla partenza. Sulla scheda del soggiorno trovi il riepilogo del pagamento prima dei riferimenti della prenotazione.
 Quando la Timeline mostra un solo immobile, il nome passa sopra le date e la griglia usa tutta la larghezza. Scorri orizzontalmente sui telefoni. Con più immobili, i nomi rimangono a sinistra. Il calendario ha quattro viste: Timeline (tutti gli immobili, un giorno per colonna), Mese, Settimana e Giorno (un immobile alla volta). Su uno schermo largo si apre la Timeline: accanto al nome di ogni immobile c'è la sua foto di copertina, e le prenotazioni e le date bloccate dei portali mostrano il logo del portale quando la barra è abbastanza larga; aprendo la barra leggi sempre il nome del canale. Apri Legenda per vedere il significato dei colori e dei simboli.
@@ -2134,7 +2134,7 @@ I passaggi che lasci in automatico non finiscono più nella tua lista «Da fare�
 
 #### Flusso: prenotazione da un portale
 
-1. La prenotazione arriva dal channel manager già confermata, con l'icona del canale e il segno «OTA» (Canali, calendari e Octorate).
+1. La prenotazione arriva dal channel manager già confermata, con l'icona del canale e il segno «OTA» (Canali, calendari e channel manager).
 2. L'incasso lo fa il portale: tu controlli gli «Importi del canale».
 3. CasaZen manda il link per il check-in online (per email o nella chat del portale, se il canale lo permette). Se non riesce, la scheda dice perché e ti offre «Copia link» per mandarlo tu.
 4. Se l'ospite cambia o cancella sul portale, il soggiorno compare «Da verificare»: lo controlli come descritto sopra.
@@ -2213,12 +2213,12 @@ Solo dove il portale lo permette, tramite il tuo channel manager («Chiedi l'ann
 
 #### Posso importare le prenotazioni da un file Excel?
 
-No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o da Octorate, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare in CSV.
+No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o dal tuo channel manager, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare in CSV.
 
 ### Glossario
 
 - Canale: da dove arriva la prenotazione (il tuo sito, un portale, tu).
-- Channel manager: il programma che collega CasaZen ai portali (Octorate). Vedi Canali, calendari e Octorate.
+- Channel manager: il programma che collega CasaZen ai portali . Vedi Canali, calendari e channel manager.
 - Check-in online: il modulo con i dati e i documenti che l'ospite compila prima di arrivare.
 - Check-in effettuato: stato della prenotazione quando l'arrivo è registrato.
 - Check-out guidato: la procedura in cinque passi con cui chiudi il soggiorno dichiarando imposta di soggiorno, pulizie e casa pronta.
@@ -2234,7 +2234,7 @@ No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni a
 - Messaggi, assistente e recensioni: scrivere agli ospiti e rispondere alle recensioni.
 - Incassi e pagamenti: registrare incassi e rimborsi.
 - Prezzi e tariffe: prezzi e restrizioni per notte dal calendario.
-- Canali, calendari e Octorate: collegare i portali.
+- Canali, calendari e channel manager: collegare i portali.
 - Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili: comunicazione degli ospiti alla Questura.
 - Imposta di soggiorno, archivio documenti e check-out: tassa di soggiorno, check-out guidato e documenti.
 
@@ -2356,29 +2356,29 @@ Ti serve: il permesso di inviare i dati degli ospiti (lo stesso di Alloggiati We
 2. Documenti: serve il documento dell'ospite singolo o del capofamiglia o capogruppo. Puoi premere «Fotografa il documento»: CasaZen legge i dati e li propone, e la foto non viene salvata. Se la lettura dà risultati diversi da quelli già scritti, scegli «Usa i dati della foto» o «Tieni i miei».
 3. Controlli: i problemi in rosso (per esempio documento scaduto prima dell'arrivo, un dato mancante, un numero di ospiti diverso da quello della prenotazione) vanno risolti con «Correggi» per poter proseguire. Gli avvisi puoi lasciarli e premere «Prosegui comunque».
 4. Imposta di soggiorno: vedi il calcolo ospite per ospite. Scegli le esenzioni dove spettano. Per una prenotazione di un portale, se CasaZen non sa chi ha incassato l'imposta, ti chiede «Chi ha incassato l'imposta di soggiorno?»: scegli «La incasso io in struttura» (la riscuoti tu dall'ospite) oppure «L'ha incassata il canale» (il portale l'ha già incassata e la versa al comune: non devi incassarla di nuovo). Se mancano le tariffe del comune, puoi inserire tu l'importo («Inserisci l'imposta del tuo comune»): resta tuo.
-5. Invio: leggi «Cosa viene inviato e come». La schermata ti dice, per il mittente scelto per quell'immobile, cosa parte e cosa resta a te. Non parte nulla finché non premi «Conferma e invia». E nemmeno dopo arriva qualcosa alla Questura: il pulsante conferma l'imposta di soggiorno e, dove serve, passa gli ospiti a Octorate. I dati degli ospiti sono già salvati nei passi precedenti.
+5. Invio: leggi «Cosa viene inviato e come». La schermata ti dice, per il mittente scelto per quell'immobile, cosa parte e cosa resta a te. Non parte nulla finché non premi «Conferma e invia». E nemmeno dopo arriva qualcosa alla Questura: il pulsante conferma l'imposta di soggiorno e, dove serve, passa gli ospiti al tuo channel manager. I dati degli ospiti sono già salvati nei passi precedenti.
 6. Nella schermata «Check-in registrato» vedi, riga per riga, cosa è andato a buon fine e cosa resta da fare, compresa la riga sulla Questura. Da lì puoi premere «Registra arrivo», «Torna alla prenotazione» o «Vai agli adempimenti».
 Il riquadro «Incasso della tassa di soggiorno» (su attivazione). Se è attivo il pagamento online dell'imposta (Cosa significa «Su attivazione»?), nel passo «Imposta di soggiorno» compare un riquadro che dice a che punto è l'incasso: «Da incassare», «Pagata online» (anche «in parte»: ti dice quanto resta da incassare in struttura), «Pagata in struttura», «Incassata dal portale», «Compresa nel pagamento della prenotazione» oppure «Non dovuta». Finché è «Da incassare» l'ospite può ancora pagarla online dal suo check-in. Se te l'ha pagata in struttura, premi «Segna come pagata in struttura» (serve il permesso di gestire i pagamenti): da quel momento l'ospite non può più pagarla online, così non la paga due volte. Se risulta una somma da restituire all'ospite compare «Da restituire all'ospite»: CasaZen non rimborsa da sola, ti crea un'attività «Da fare» e la restituzione la fai tu. I calcoli e i rendiconti per comune sono in Imposta di soggiorno, archivio documenti e check-out.
-Cosa succede alla Questura dopo «Conferma e invia», secondo chi invia. Il mittente è quello scelto per l'immobile nella procedura «Chi invia» (Scegliere chi invia i dati degli ospiti). Di norma di partenza è «Lo faccio io, con il file»; per un immobile già collegato a Octorate può essere il channel manager; dove l'invio diretto è attivo è «CasaZen». Cosa fa ogni pulsante dell'invio, uno per uno, è nella tabella «Cosa fanno davvero i pulsanti» di Comunicare gli ospiti alla Questura (Alloggiati Web).
-Chi invia: «Lo faccio io, con il file»; Cosa fa «Conferma e invia»: Salva l'imposta di soggiorno. Non manda nulla a Octorate. Compare il collegamento «Apri la guida per la comunicazione sul portale Alloggiati Web»; Alla Questura: Non parte nulla. La schermata dice «La comunicazione alla Questura la fai tu sul portale Alloggiati Web». Poi la registri con «Segna come inviato manualmente» (non invia nulla: registra solo che l'hai fatto tu)
-Chi invia: «Il tuo channel manager», prenotazione collegata a Octorate; Cosa fa «Conferma e invia»: Passa gli ospiti a Octorate. Se qualcosa non arriva compare «Qualcosa non è arrivato a Octorate» con «Riprova adesso»; Alla Questura: Li invia Octorate, quando registri l'arrivo («Octorate invia la comunicazione alla Questura quando registri l'arrivo»). CasaZen non mostra il verde finché non c'è la ricevuta
-Chi invia: «Il tuo channel manager», ma prenotazione non collegata a Octorate; Cosa fa «Conferma e invia»: Non manda nulla (la schermata lo dice); Alla Questura: Non parte nulla: la comunicazione va fatta sul portale Alloggiati Web
-Chi invia: «CasaZen» (invio diretto, su attivazione); Cosa fa «Conferma e invia»: Non manda nulla a Octorate: la schermata dice «Il mittente è CasaZen (invio diretto): non mandiamo nulla a Octorate e questo pulsante non invia nulla alla Questura»; Alla Questura: L'invio diretto non parte da questo pulsante: è un processo automatico di CasaZen, attivo solo per gli immobili in cui lo hai attivato (per i soggiorni dalla data di attivazione). In «Check-in registrato» la riga sulla Questura dice «Con l'invio diretto la comunicazione alla Questura la trasmette CasaZen, non questo pulsante: controlla lo stato in Adempimenti › Alloggiati», e non c'è il collegamento alla guida per il portale: finché lì non vedi «Inviato» con la ricevuta, consideralo ancora da fare
+Cosa succede alla Questura dopo «Conferma e invia», secondo chi invia. Il mittente è quello scelto per l'immobile nella procedura «Chi invia» (Scegliere chi invia i dati degli ospiti). Di norma di partenza è «Lo faccio io, con il file»; per un immobile già collegato al tuo channel manager può essere il channel manager; dove l'invio diretto è attivo è «CasaZen». Cosa fa ogni pulsante dell'invio, uno per uno, è nella tabella «Cosa fanno davvero i pulsanti» di Comunicare gli ospiti alla Questura (Alloggiati Web).
+Chi invia: «Lo faccio io, con il file»; Cosa fa «Conferma e invia»: Salva l'imposta di soggiorno. Non manda nulla al tuo channel manager. Compare il collegamento «Apri la guida per la comunicazione sul portale Alloggiati Web»; Alla Questura: Non parte nulla. La schermata dice «La comunicazione alla Questura la fai tu sul portale Alloggiati Web». Poi la registri con «Segna come inviato manualmente» (non invia nulla: registra solo che l'hai fatto tu)
+Chi invia: «Il tuo channel manager», prenotazione collegata; Cosa fa «Conferma e invia»: Passa gli ospiti al tuo channel manager. Se qualcosa non arriva compare «Qualcosa non è arrivato al tuo channel manager» con «Riprova adesso»; Alla Questura: Li invia il tuo channel manager, quando registri l'arrivo («Il tuo channel manager invia la comunicazione alla Questura quando registri l'arrivo»). CasaZen non mostra il verde finché non c'è la ricevuta
+Chi invia: «Il tuo channel manager», ma prenotazione non collegata; Cosa fa «Conferma e invia»: Non manda nulla (la schermata lo dice); Alla Questura: Non parte nulla: la comunicazione va fatta sul portale Alloggiati Web
+Chi invia: «CasaZen» (invio diretto, su attivazione); Cosa fa «Conferma e invia»: Non manda nulla al tuo channel manager: la schermata dice «Il mittente è CasaZen (invio diretto): non mandiamo nulla al tuo channel manager e questo pulsante non invia nulla alla Questura»; Alla Questura: L'invio diretto non parte da questo pulsante: è un processo automatico di CasaZen, attivo solo per gli immobili in cui lo hai attivato (per i soggiorni dalla data di attivazione). In «Check-in registrato» la riga sulla Questura dice «Con l'invio diretto la comunicazione alla Questura la trasmette CasaZen, non questo pulsante: controlla lo stato in Adempimenti › Alloggiati», e non c'è il collegamento alla guida per il portale: finché lì non vedi «Inviato» con la ricevuta, consideralo ancora da fare
 Chi invia: Soggiorno che non richiede la comunicazione (per esempio ospite non arrivato); Cosa fa «Conferma e invia»: —; Alla Questura: La schermata dice «Per questo soggiorno non c'è nessuna comunicazione alla Questura da fare»
-Chi invia: Immobile in Svizzera; Cosa fa «Conferma e invia»: Non manda nulla a Octorate e non notifica nessuno alla polizia (la schermata lo dice); Alla Questura: Non c'è Alloggiati Web: «Check-in registrato» ricorda la notifica degli ospiti alla polizia del cantone (in Ticino su notifiche.ti.ch, dove carichi tu il file che prepara CasaZen) e ha il collegamento «Apri la notifica degli ospiti». Vedi CIN, identificazione degli ospiti e notifiche in Svizzera
-Chi invia: Immobile in un altro paese; Cosa fa «Conferma e invia»: Non manda nulla a Octorate (la schermata dice che l'immobile non è in Italia); Alla Questura: La schermata dice «Per questo soggiorno non c'è nessuna comunicazione alla Questura da fare»
+Chi invia: Immobile in Svizzera; Cosa fa «Conferma e invia»: Non manda nulla al tuo channel manager e non notifica nessuno alla polizia (la schermata lo dice); Alla Questura: Non c'è Alloggiati Web: «Check-in registrato» ricorda la notifica degli ospiti alla polizia del cantone (in Ticino su notifiche.ti.ch, dove carichi tu il file che prepara CasaZen) e ha il collegamento «Apri la notifica degli ospiti». Vedi CIN, identificazione degli ospiti e notifiche in Svizzera
+Chi invia: Immobile in un altro paese; Cosa fa «Conferma e invia»: Non manda nulla al tuo channel manager (la schermata dice che l'immobile non è in Italia); Alla Questura: La schermata dice «Per questo soggiorno non c'è nessuna comunicazione alla Questura da fare»
 Se la comunicazione era già stata inviata (la schermata dice «La comunicazione alla Questura è già stata fatta»), una correzione dei dati va fatta sul portale Alloggiati Web: compare l'avviso «I dati già inviati alla Questura potrebbero richiedere una correzione sul portale Alloggiati Web».
 Suggerimento: con «Salva ed esci» puoi interrompere e riprendere dopo, ma per salvare servono i dati completi degli ospiti e il documento dell'ospite singolo o del capofamiglia.
 
 #### Segnare che l'ospite non è arrivato
 
 Ti serve il permesso di modificare le prenotazioni e di aprire il check-in guidato. Segnala il mancato arrivo dal giorno di check-in, prima dell’invio della comunicazione alle autorità.
-Se CasaZen ha registrato l’arrivo in automatico, puoi ancora correggerlo il giorno dell’arrivo se compare il comando. CasaZen verifica che l’arrivo sia automatico, che non siano stati convalidati gli ospiti e che non siano già in corso comunicazioni, una partenza o altre operazioni incompatibili. Non puoi usare questa correzione per un arrivo registrato a mano. Il comando resta indisponibile, per esempio, se è già stato rilasciato un codice di accesso, se è stato pagato un extra come l’ingresso anticipato o se la prenotazione è collegata a Octorate.
+Se CasaZen ha registrato l’arrivo in automatico, puoi ancora correggerlo il giorno dell’arrivo se compare il comando. CasaZen verifica che l’arrivo sia automatico, che non siano stati convalidati gli ospiti e che non siano già in corso comunicazioni, una partenza o altre operazioni incompatibili. Non puoi usare questa correzione per un arrivo registrato a mano. Il comando resta indisponibile, per esempio, se è già stato rilasciato un codice di accesso, se è stato pagato un extra come l’ingresso anticipato o se la prenotazione è collegata al tuo channel manager.
 1. Apri Prenotazioni, seleziona il soggiorno e scegli Check-in online › Apri il check-in guidato.
 2. Premi «L'ospite non è arrivato» e controlla «Cosa succede». Per un mancato arrivo non occorre comunicare gli ospiti alla Questura o alla polizia del cantone.
 3. Premi «Segna come non arrivato». In caso di conflitto leggi il messaggio e premi «Aggiorna soggiorno» per verificare lo stato. Il comando non invia una nuova segnalazione.
 Dopo la conferma vedi «Ospite non arrivato» nella lista e nella scheda. Nello storico puoi distinguere la registrazione automatica dalla correzione. Il soggiorno non riceve inviti alla recensione e non ha il link del portale ospite. Se l’ospite arriva in ritardo, puoi usare «Registra arrivo» fino al giorno della partenza incluso. La registrazione rimuove il mancato arrivo.
-Cosa cambia per i soldi e per i documenti. Segnare il mancato arrivo non rimborsa e non addebita nulla: i pagamenti già fatti restano come sono e li gestisci tu (Incassi e pagamenti). Se la prenotazione è collegata a Octorate, CasaZen lo mette in coda anche per il channel manager. È anche l'unico modo per dire a CasaZen di non trattare il soggiorno come avvenuto: il controllo giornaliero che prepara (o, con «Emetti in automatico», emette) i documenti fiscali dei soggiorni finiti salta solo quelli già segnati «non arrivato» e guarda gli ultimi 31 giorni; scartare una bozza non basta a escluderlo. Dettagli e cautele in Regime fiscale e documenti fiscali.
+Cosa cambia per i soldi e per i documenti. Segnare il mancato arrivo non rimborsa e non addebita nulla: i pagamenti già fatti restano come sono e li gestisci tu (Incassi e pagamenti). Se la prenotazione è collegata al tuo channel manager, CasaZen lo mette in coda anche per il channel manager. È anche l'unico modo per dire a CasaZen di non trattare il soggiorno come avvenuto: il controllo giornaliero che prepara (o, con «Emetti in automatico», emette) i documenti fiscali dei soggiorni finiti salta solo quelli già segnati «non arrivato» e guarda gli ultimi 31 giorni; scartare una bozza non basta a escluderlo. Dettagli e cautele in Regime fiscale e documenti fiscali.
 
 #### Esportare, anonimizzare o cancellare i dati di un ospite
 
@@ -2469,7 +2469,7 @@ Il check-in online raccoglie i dati: non li invia. La comunicazione alla Questur
 
 #### Dopo «Conferma e invia» è partito qualcosa verso la Questura?
 
-No. «Conferma e invia» salva l'imposta di soggiorno e, se il mittente è il tuo channel manager e la prenotazione è collegata, passa gli ospiti a Octorate. La schermata «Check-in registrato» dice cosa deve fare ancora chi invia.
+No. «Conferma e invia» salva l'imposta di soggiorno e, se il mittente è il tuo channel manager e la prenotazione è collegata, passa gli ospiti al tuo channel manager. La schermata «Check-in registrato» dice cosa deve fare ancora chi invia.
 
 #### Per quanto tempo vale il link del check-in?
 
@@ -2528,7 +2528,7 @@ Sezione: Affitti brevi · Si trova in: Affitti brevi › Messaggi · Affitti bre
 ### In breve
 
 In Messaggi trovi prima le conversazioni da gestire tra quelle caricate. Se la conversazione aperta attende risposta e hai il permesso di decidere, puoi modificare, rifiutare o approvare la bozza disponibile dalla lista. In Recensioni quelle del sito senza risposta precedono le altre già caricate.
-Messaggi raccoglie in un solo elenco le conversazioni con i tuoi ospiti: quelle dei portali (Airbnb, Booking.com e altri, tramite il channel manager Octorate) e quelle dirette del tuo sito. Rispondi senza uscire da CasaZen, con modelli di testo e traduzione. Se attivi l'assistente, CasaZen prepara una bozza di risposta: non parte mai da sola, la approvi tu con «Approva e invia». Puoi provarlo senza rischi: apri una conversazione e premi «Chiedi una bozza all'assistente»; non parte nulla finché non premi «Approva e invia». Le recensioni (del tuo sito e dei portali) si leggono nella scheda «Recensioni» e nel filtro «Recensioni» di Messaggi: puoi rispondere una sola volta a ognuna.
+Messaggi raccoglie in un solo elenco le conversazioni con i tuoi ospiti: quelle dei portali (Airbnb, Booking.com e altri, tramite il tuo channel manager) e quelle dirette del tuo sito. Rispondi senza uscire da CasaZen, con modelli di testo e traduzione. Se attivi l'assistente, CasaZen prepara una bozza di risposta: non parte mai da sola, la approvi tu con «Approva e invia». Puoi provarlo senza rischi: apri una conversazione e premi «Chiedi una bozza all'assistente»; non parte nulla finché non premi «Approva e invia». Le recensioni (del tuo sito e dei portali) si leggono nella scheda «Recensioni» e nel filtro «Recensioni» di Messaggi: puoi rispondere una sola volta a ognuna.
 
 ### Funzionalità
 
@@ -2549,7 +2549,7 @@ Funzionalità: Richiesta di recensione; Cosa fa: Manda una email all'ospite con 
 
 #### Le conversazioni
 
-- Quali vedi. Le conversazioni dei portali arrivano dal tuo channel manager (Octorate): senza Octorate collegato non ci sono (Canali, calendari e Octorate). Per leggere e rispondere a quelle di un annuncio devi aver dato il permesso alla chat nel channel manager: finché non è attivo, in cima all'elenco vedi «Per N annunci la chat dei portali non è ancora attiva», con la lista degli annunci. Le conversazioni dirette sono quelle dei soggiorni prenotati dal tuo sito. Chi ha accesso solo ad alcuni immobili vede solo le loro conversazioni.
+- Quali vedi. Le conversazioni dei portali arrivano dal tuo channel manager : senza il tuo channel manager collegato non ci sono (Canali, calendari e channel manager). Per leggere e rispondere a quelle di un annuncio devi aver dato il permesso alla chat nel channel manager: finché non è attivo, in cima all'elenco vedi «Per N annunci la chat dei portali non è ancora attiva», con la lista degli annunci. Le conversazioni dirette sono quelle dei soggiorni prenotati dal tuo sito. Chi ha accesso solo ad alcuni immobili vede solo le loro conversazioni.
 - Come si presenta l'elenco. Si apre su «Tutte». Sono disponibili anche «Non lette», «Da rispondere» e «Recensioni» e, se WhatsApp Business è attivo, «Fornitori». Puoi filtrare per «Canale», «Immobile» o per una sola prenotazione, e cercare per ospite, codice o immobile. Il numero dei messaggi non letti compare accanto alla voce Messaggi e nella scheda «Messaggi» della prenotazione. Su telefono l'elenco porta alla conversazione; su schermo largo li vedi affiancati, con la prenotazione accanto. Ogni riga mostra il canale con il logo del portale (Airbnb, Booking.com, Vrbo, Expedia) e l'immobile con la sua foto di copertina; le conversazioni dirette, della vetrina e di WhatsApp hanno un'icona e il nome del canale. In cima c'è sempre la conversazione con il messaggio più recente; per vedere solo quelle che aspettano una tua risposta usa «Da rispondere».
 - Casella su due colonne (se attiva). L'elenco resta a sinistra e la conversazione scelta si apre a destra, anche prima di sceglierne una. Le viste sono pillole: «Tutte», «Non lette», «Da rispondere», «Ospiti», «Recensioni» e, con WhatsApp Business, «Fornitori», con il numero di conversazioni da guardare quando è disponibile. «Canale», «Immobile» e «Solo una prenotazione» sono nel menu Filtri, con «Azzera i filtri». In fondo all'elenco leggi quante conversazioni ci sono e quante aspettano risposta. Su schermo largo accanto alla conversazione c'è la prenotazione: soggiorno, percorso del soggiorno, importi con «Da incassare» e «Apri la prenotazione». Al posto di «Gestisci numeri» vedi quanti numeri WhatsApp sono attivi e, se puoi cambiarli, «Configura».
 - Cosa vedi nella conversazione. I messaggi con chi li ha scritti: «Ospite», «Tu», «Messaggio automatico» (mandato da una routine) o «Assistente CasaZen». Accanto, la scheda «Prenotazione»: soggiorno, persone, totale, già pagato, ancora da pagare, e per i portali commissione del canale e netto per te. Con «Apri la prenotazione» e «Apri il profilo dell'ospite» vai alle schede. Se l'ospite ha scritto prima di prenotare, la conversazione è una «Richiesta» e non c'è ancora una prenotazione.
@@ -2604,7 +2604,7 @@ Su attivazione (Cosa significa «Su attivazione»?). Le routine (Routine AI, osp
 
 #### Rispondere a un messaggio di un ospite
 
-Ti serve: il permesso di modificare «Prenotazioni e calendario». Per le conversazioni di Airbnb, Booking.com e degli altri portali: Octorate collegato, la chat attivata nel channel manager per quell'annuncio e l'annuncio collegato a un tuo immobile. Per i soggiorni del tuo sito non serve altro.
+Ti serve: il permesso di modificare «Prenotazioni e calendario». Per le conversazioni di Airbnb, Booking.com e degli altri portali: Il tuo channel manager collegato, la chat attivata nel channel manager per quell'annuncio e l'annuncio collegato a un tuo immobile. Per i soggiorni del tuo sito non serve altro.
 1. Apri Affitti brevi › Messaggi. Sei su «Da rispondere».
 2. Scegli la conversazione.
 3. Scrivi nella casella «Scrivi la tua risposta…». «Invio» manda il messaggio, «Maiusc+Invio» va a capo.
@@ -2733,7 +2733,7 @@ Si scrive una volta sola. Se il portale non conferma l'invio, compare «Da verif
 
 #### Perché non vedo i messaggi di Airbnb o Booking.com?
 
-La chat dei portali si attiva dal tuo channel manager (permesso alla chat) e richiede Octorate collegato. Finché non è attiva, CasaZen non riceve quei messaggi: l'avviso in cima a Messaggi elenca gli annunci interessati. Vedi Canali, calendari e Octorate.
+La chat dei portali si attiva dal tuo channel manager (permesso alla chat) e richiede il tuo channel manager collegato. Finché non è attiva, CasaZen non riceve quei messaggi: l'avviso in cima a Messaggi elenca gli annunci interessati. Vedi Canali, calendari e channel manager.
 
 #### L'assistente può rispondere da solo agli ospiti?
 
@@ -2773,7 +2773,7 @@ Su WhatsApp sì: quando hai il numero dell'ospite premi «Scrivi su WhatsApp» (
 - Ospiti e check-in online: il link per il check-in online, spesso mandato per messaggio.
 - Routine AI, ospiti e marketing: routine che mandano messaggi e richiedono recensioni.
 - Cruscotto, Da fare, notifiche e assistente: la coda «Da approvare».
-- Canali, calendari e Octorate: collegare i portali e attivare la chat.
+- Canali, calendari e channel manager: collegare i portali e attivare la chat.
 - Portale ospite: la chat del portale ospite.
 
 ## Routine AI, ospiti e marketing
@@ -3135,7 +3135,7 @@ Sezione: Adempimenti · Si trova in: Affitti brevi › Adempimenti · Per: Gesto
 ### In breve
 
 Quando sono presenti più stati, seleziona un conteggio per vedere solo le attività corrispondenti. Premi di nuovo lo stesso conteggio per tornare a tutte. «Prove» apre direttamente i file archiviati. Un invio in corso non equivale a una ricevuta. I collegamenti a invii e identificazione dipendono dai tuoi permessi. Adempimenti è la pagina che risponde alla domanda «sono in regola?». Mette in cima le cose con una scadenza di legge (soprattutto la comunicazione degli ospiti alla Questura, Alloggiati Web, entro 24 ore dall'arrivo), poi gli immobili da attivare e le cose da chiudere dopo un soggiorno.
-Alloggiati Web: CasaZen non avvisa la Questura da sola. Raccoglie i dati degli ospiti, controlla che siano completi, prepara il file e ti ricorda la scadenza. A trasmettere è chi hai scelto in «Chi invia»: tu, caricando il file sul portale della Questura con le tue credenziali di Alloggiati Web (CasaZen non le crea); oppure il tuo channel manager (Octorate); oppure CasaZen, ma solo dove l'invio diretto è stato attivato. Nessun pulsante «Scarica il file», «Conferma e invia» o «Segna come inviato manualmente» trasmette alla Questura (vedi «Cosa fanno davvero i pulsanti»). Per CasaZen una comunicazione è in regola solo con la ricevuta del portale.
+Alloggiati Web: CasaZen non avvisa la Questura da sola. Raccoglie i dati degli ospiti, controlla che siano completi, prepara il file e ti ricorda la scadenza. A trasmettere è chi hai scelto in «Chi invia»: tu, caricando il file sul portale della Questura con le tue credenziali di Alloggiati Web (CasaZen non le crea); oppure il tuo channel manager ; oppure CasaZen, ma solo dove l'invio diretto è stato attivato. Nessun pulsante «Scarica il file», «Conferma e invia» o «Segna come inviato manualmente» trasmette alla Questura (vedi «Cosa fanno davvero i pulsanti»). Per CasaZen una comunicazione è in regola solo con la ricevuta del portale.
 
 ### Funzionalità
 
@@ -3145,7 +3145,7 @@ Funzionalità: Elenco Alloggiati; Cosa fa: Una riga per ogni soggiorno con stato
 Funzionalità: Sezione «Alloggiati Web» della prenotazione; Cosa fa: Dati di ogni ospite da copiare, file per il portale, stato e scadenza; Dove si trova: Prenotazioni › una prenotazione › scheda «Documenti»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Comunicare gli ospiti alla Questura (Alloggiati Web)
 Funzionalità: «Modifica ospiti»; Cosa fa: Inserisce o corregge gli ospiti del soggiorno; Dove si trova: Scheda «Documenti» della prenotazione; Chi può usarla: chi può inviare i dati degli ospiti; Disponibilità: Disponibile; Come si usa: Completare i dati degli ospiti
 Funzionalità: «Segna come inviato manualmente»; Cosa fa: Registra che hai inviato tu la comunicazione sul portale (non trasmette nulla); Dove si trova: Elenco Alloggiati e scheda della prenotazione; Chi può usarla: chi può inviare i dati degli ospiti; Disponibilità: Disponibile; Come si usa: Comunicare gli ospiti alla Questura (Alloggiati Web)
-Funzionalità: Invio tramite channel manager; Cosa fa: Gli ospiti passano al tuo channel manager (Octorate), che li invia alla Questura; Dove si trova: Scelta in «Chi invia»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Scegliere chi invia i dati degli ospiti
+Funzionalità: Invio tramite channel manager; Cosa fa: Gli ospiti passano al tuo channel manager , che li invia alla Questura; Dove si trova: Scelta in «Chi invia»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Scegliere chi invia i dati degli ospiti
 Funzionalità: Invio diretto da CasaZen; Cosa fa: CasaZen invia con le credenziali Alloggiati Web dell'immobile; Dove si trova: Scheda immobile › «Portali istituzionali»; Chi può usarla: chi può modificare gli immobili; Disponibilità: Su attivazione; Come si usa: Attivare l'invio diretto
 Funzionalità: Chi invia (procedura guidata); Cosa fa: Sceglie e verifica chi trasmette i dati degli ospiti; Dove si trova: Adempimenti › Alloggiati o scheda immobile; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Scegliere chi invia i dati degli ospiti
 Funzionalità: Archivio delle prove (Report Alloggiati); Cosa fa: Conserva ricevute Alloggiati, prove ISTAT e ricevute dell'imposta di soggiorno; Dove si trova: Adempimenti › Report Alloggiati; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Caricare una ricevuta o una prova
@@ -3166,7 +3166,7 @@ Il titolo della pagina è «Sono in regola?». Le voci sono divise in tre livell
 Sotto trovi due elenchi chiusi: «N adempimenti in regola» e «N case in regola». Ogni riga ha un pulsante che ti porta dove si risolve (la scheda della prenotazione, la procedura di attivazione, l'archivio delle prove). Se non hai il permesso per fare l'azione, il pulsante diventa «Apri»: puoi guardare ma non modificare.
 Attenzione: una voce che non c'è non vuol dire che non ci sia niente da fare. Alcune voci compaiono solo quando CasaZen conosce i dati che servono: la voce ISTAT solo se conosce la scadenza della tua Regione (vedi «ISTAT»), la voce dell'imposta di soggiorno solo per i mesi già chiusi in cui c'è un'imposta.
 Il semaforo dà a ogni voce uno stato: «Da fare», «In corso», «In regola» o «Da verificare». È su attivazione (Cosa significa «Su attivazione»?): lo accende CasaZen per la tua organizzazione, chiedilo all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»). Il verde compare solo quando CasaZen ha la prova (per esempio la ricevuta archiviata). Senza la prova la voce resta gialla o «Da verificare», anche se hai già inviato.
-Il pulsante «Verifica nel tuo Cassetto Compliance» compare, con il semaforo, accanto alle voci il cui esito si vede solo nell'area del channel manager (Octorate). CasaZen non legge quell'esito e non lo registra come prova: ti porta nella sezione giusta e ti dice cosa controllare.
+Il pulsante «Verifica nel tuo Cassetto Compliance» compare, con il semaforo, accanto alle voci il cui esito si vede solo nell'area del channel manager . CasaZen non legge quell'esito e non lo registra come prova: ti porta nella sezione giusta e ti dice cosa controllare.
 
 #### Alloggiati Web: la regola, il termine, il portale
 
@@ -3187,16 +3187,16 @@ In CasaZen i tre campi delle credenziali («Nome utente», «Password», «Chiav
 
 Chi trasmette si sceglie immobile per immobile, nella procedura «Chi invia»:
 - Lo faccio io, con il file (invio manuale). CasaZen prepara i dati e il file; lo carichi tu sul portale Alloggiati Web e poi premi «Segna come inviato manualmente». CasaZen non riceve la ricevuta: registra la tua dichiarazione. Lo stato è «Inviato manualmente».
-- Il tuo channel manager. Se l'immobile è collegato a Octorate, i dati degli ospiti passano al channel manager, che li invia alla Questura ogni giorno. Lo stato è «Affidato al channel manager, in attesa della ricevuta». Per CasaZen la comunicazione è fatta (verde) solo quando la ricevuta è archiviata. Su attivazione.
+- Il tuo channel manager. Se l'immobile è collegato al tuo channel manager, i dati degli ospiti passano al channel manager, che li invia alla Questura ogni giorno. Lo stato è «Affidato al channel manager, in attesa della ricevuta». Per CasaZen la comunicazione è fatta (verde) solo quando la ricevuta è archiviata. Su attivazione.
 - CasaZen (invio diretto). Su attivazione, solo per gli immobili per cui è stato predisposto. Nella procedura «Chi invia» la voce «CasaZen» compare ma non si sceglie da lì: sotto la voce leggi «Non si sceglie da qui: dove è disponibile, l'invio diretto si attiva dalla scheda dell'immobile» (vedi «Attivare l'invio diretto»). Quando il diretto è già attivo, l’amministratore può cambiare mittente da Impostazioni → Organizzazione → Mittente degli adempimenti.
-Cosa succede se non hai mai scelto. Per un immobile non collegato a Octorate vale «Lo faccio io, con il file». Per un immobile già collegato a Octorate (annuncio abbinato e confermato) CasaZen parte da «Il tuo channel manager»: aprilo in «Chi invia» e controlla che lo stato sia «Attivo». È «Attivo» solo se Octorate conferma che invia davvero. Se l'invio automatico degli ospiti è spento, sotto «Adesso» la procedura aggiunge «Di partenza non parte nulla da solo: gli ospiti vanno al tuo channel manager solo quando confermi tu il check-in. Controlla lo stato in Adempimenti.» In ogni caso una prenotazione resta «Da inviare manualmente» dal giorno di arrivo finché gli ospiti non risultano passati al channel manager o tu non dichiari l'invio: CasaZen non considera mai fatta una comunicazione senza motivo.
+Cosa succede se non hai mai scelto. Per un immobile non collegato al tuo channel manager vale «Lo faccio io, con il file». Per un immobile già collegato al tuo channel manager (annuncio abbinato e confermato) CasaZen parte da «Il tuo channel manager»: aprilo in «Chi invia» e controlla che lo stato sia «Attivo». È «Attivo» solo se il tuo channel manager conferma che invia davvero. Se l'invio automatico degli ospiti è spento, sotto «Adesso» la procedura aggiunge «Di partenza non parte nulla da solo: gli ospiti vanno al tuo channel manager solo quando confermi tu il check-in. Controlla lo stato in Adempimenti.» In ogni caso una prenotazione resta «Da inviare manualmente» dal giorno di arrivo finché gli ospiti non risultano passati al channel manager o tu non dichiari l'invio: CasaZen non considera mai fatta una comunicazione senza motivo.
 Nota: CasaZen non ti toglie la responsabilità della comunicazione: restano tue la correttezza dei dati e il rispetto della scadenza. Se scegli un invio automatico, lo dichiari in una delega che ti viene mostrata e che devi accettare.
 
 #### Cosa fanno davvero i pulsanti
 
 Nessun pulsante di CasaZen avvisa la Questura per te, tranne l'invio diretto attivato. Se il pulsante dice «invia» non vuol dire che la Questura sia stata avvisata.
 Pulsante: «Scarica il file» (scheda «Documenti» della prenotazione); Cosa fa: Prepara il file con i dati degli ospiti, da caricare sul portale; Cosa non fa: Non invia nulla e non cambia nessuno stato
-Pulsante: «Conferma e invia» (check-in guidato, vedi Ospiti e check-in online); Cosa fa: Salva i dati confermati in CasaZen. Se il mittente è il channel manager e la prenotazione è collegata a Octorate, manda gli ospiti a Octorate; Cosa non fa: Non avvisa la Questura: lo fa Octorate, con i suoi tempi. Se il mittente sei tu, non manda niente neanche a Octorate
+Pulsante: «Conferma e invia» (check-in guidato, vedi Ospiti e check-in online); Cosa fa: Salva i dati confermati in CasaZen. Se il mittente è il tuo channel manager e la prenotazione è collegata, gli manda gli ospiti; Cosa non fa: Non avvisa la Questura: lo fa il tuo channel manager, con i suoi tempi. Se il mittente sei tu, non manda niente neanche al tuo channel manager
 Pulsante: «Segna come inviato manualmente»; Cosa fa: Registra che hai già caricato i dati sul portale, con la data che scegli e il tuo nome utente. Spegne gli avvisi su quel soggiorno e chiude il check-in online dell'ospite (il link non gli viene più mandato); Cosa non fa: Non trasmette nulla, non riceve la ricevuta e non rende verde la voce. Da questa schermata non si annulla
 Pulsante: «Carica la prova» (Report Alloggiati); Cosa fa: Archivia la ricevuta che hai scaricato dal portale; Cosa non fa: Non invia nulla
 Pulsante: «Gestisci con AI»; Cosa fa: Chiede i dati agli ospiti e chiude le partenze; Cosa non fa: Non invia nulla ad Alloggiati Web o all'ISTAT
@@ -3301,7 +3301,7 @@ Attenzione: se un ospite era già stato trasmesso e i suoi dati cambiano, quello
 
 #### Scegliere chi invia i dati degli ospiti
 
-Ti serve: il permesso di modificare gli immobili; per il channel manager, l'immobile collegato a Octorate (vedi Canali, calendari e Octorate); se vuoi le ricevute automatiche, le credenziali di Alloggiati Web.
+Ti serve: il permesso di modificare gli immobili; per il channel manager, l'immobile collegato al tuo channel manager (vedi Canali, calendari e channel manager); se vuoi le ricevute automatiche, le credenziali di Alloggiati Web.
 L'invio si sceglie immobile per immobile (non vale per le case fuori Italia).
 1. Apri Affitti brevi › Adempimenti e premi «Controlla l'invio» sulla voce «Attiva l'invio automatico alla Questura», oppure apri la scheda immobile › «Portali istituzionali» › «Configura mittente e invio». Se l'immobile non è già scelto, scegline uno.
 2. Nel passo Chi invia scegli una delle voci: «Il tuo channel manager» (consigliata se l'immobile è collegato), «Lo faccio io, con il file», oppure «CasaZen» se disponibile. Per un invio automatico leggi il testo della delega e spunta «Ho letto il testo e affido la trasmissione dei dati degli ospiti.»
@@ -3310,7 +3310,7 @@ L'invio si sceglie immobile per immobile (non vale per le case fuori Italia).
 5. Passo Pannello (solo channel manager, su attivazione): segui le istruzioni nel pannello del channel manager e premi «Vai alla verifica». Il channel manager può chiedere un suo modulo di gestione, di solito a pagamento: controlla il tuo abbonamento.
 6. Passo Verifica: «Controlla ora». Lo stato è «Attivo» solo se il channel manager lo conferma. Se non lo dice, la procedura ti chiede «Hai visto lo stato «Attivato»?»: rispondi «Sì, l'ho visto» solo se lo vedi nel pannello del channel manager. Lo stato diventa «Dichiarato attivo»: è una tua dichiarazione, CasaZen non può verificarla.
 7. Premi «Conferma e concludi». Puoi uscire e riprendere dopo con «Salva ed esci»: la bozza resta. Le credenziali non vengono mai salvate nella bozza.
-Attenzione: se dichiari «Attivato» senza averlo visto e il channel manager in realtà non sta inviando, nessuno comunica gli ospiti alla Questura e la responsabilità resta tua. Quando Octorate non permette di verificare, la tua dichiarazione fa anche sparire da Adempimenti l'avviso giallo su questo punto. Dichiaralo solo se lo hai controllato.
+Attenzione: se dichiari «Attivato» senza averlo visto e il channel manager in realtà non sta inviando, nessuno comunica gli ospiti alla Questura e la responsabilità resta tua. Quando il tuo channel manager non permette di verificare, la tua dichiarazione fa anche sparire da Adempimenti l'avviso giallo su questo punto. Dichiaralo solo se lo hai controllato.
 Se passi da un invio automatico a un altro o a quello manuale, spegni anche l'invio automatico nel pannello del vecchio sistema: altrimenti i dati partirebbero due volte. Finché lo stato del nuovo invio non è «Attivo», continui a inviare tu.
 L'impostazione «Invia gli ospiti da solo quando i dati sono completi e l'identità è verificata» vale per tutta l'organizzazione e la può cambiare solo il titolare o un amministratore. Spenta (impostazione di partenza), gli ospiti vanno al channel manager solo quando confermi tu il check-in.
 
@@ -3318,12 +3318,12 @@ L'impostazione «Invia gli ospiti da solo quando i dati sono completi e l'identi
 
 Ti serve: una struttura italiana, il permesso di modificarla e il servizio di invio diretto abilitato. Per ROSS1000 serve una struttura della provincia di Como con credenziali e codice struttura.
 1. In Impostazioni → Organizzazione → Mittente degli adempimenti seleziona la struttura. Usa «Gestisci le credenziali della struttura» per inserire quelle del portale. Per Alloggiati Web servono nome utente, password e chiave web service (WSKey).
-2. Scegli CasaZen e seleziona Alloggiati Web o ROSS1000. Nel riepilogo della struttura confronta Adesso e Dopo la conferma per entrambi i servizi. Se invia Octorate per entrambi e attivi solo Alloggiati Web, l’ISTAT passa a Manuale. Dalla scheda Immobili → Documenti → Portali istituzionali trovi anche «Configura invio diretto».
+2. Scegli CasaZen e seleziona Alloggiati Web o ROSS1000. Nel riepilogo della struttura confronta Adesso e Dopo la conferma per entrambi i servizi. Se invia il tuo channel manager per entrambi e attivi solo Alloggiati Web, l’ISTAT passa a Manuale. Dalla scheda Immobili → Documenti → Portali istituzionali trovi anche «Configura invio diretto».
 3. Spunta «Ho disattivato gli invii automatici precedenti, compreso l'eventuale inoltro alla Questura da ROSS1000» e «Ho riconciliato i giorni precedenti. I dati di oggi di questo servizio devono ancora essere trasmessi.»
 4. Per Alloggiati Web accetta la delega.
 5. Conferma con «Attiva Alloggiati Web da oggi» oppure «Attiva ROSS1000 da oggi». Per Alloggiati Web, CasaZen verifica le credenziali con la Questura durante l’attivazione. Per ROSS1000 la schermata indica se credenziali e codice struttura sono salvati. L’invio di una giornata richiede la conferma della sua anteprima.
 6. Controlla con «Verifica le credenziali Questura»: deve rispondere «Autenticazione confermata dalla Questura.»
-Da quel giorno compare «CasaZen invia direttamente dal {data}». Il passaggio interrompe tutti gli invii istituzionali tramite il channel manager per quell'immobile; l'altro adempimento (ISTAT o Alloggiati) resta manuale finché non lo attivi a sua volta. Da allora «Segna come inviato manualmente» non è più disponibile per i soggiorni dalla data di attivazione in poi. Per passare a Manuale o Octorate, apri Impostazioni → Organizzazione → Mittente degli adempimenti, scegli la struttura e controlla nel riepilogo l’effetto su entrambi i servizi.
+Da quel giorno compare «CasaZen invia direttamente dal {data}». Il passaggio interrompe tutti gli invii istituzionali tramite il channel manager per quell'immobile; l'altro adempimento (ISTAT o Alloggiati) resta manuale finché non lo attivi a sua volta. Da allora «Segna come inviato manualmente» non è più disponibile per i soggiorni dalla data di attivazione in poi. Per passare a Manuale o il tuo channel manager, apri Impostazioni → Organizzazione → Mittente degli adempimenti, scegli la struttura e controlla nel riepilogo l’effetto su entrambi i servizi.
 
 #### Caricare una ricevuta o una prova
 
@@ -3385,7 +3385,7 @@ Se resta qualcosa di consigliato (per esempio la checklist di sicurezza o i docu
 
 - Termine di legge: 24 ore dall'arrivo; 6 ore se il soggiorno non supera le 24 ore. CasaZen applica le 6 ore ai soggiorni di una notte o meno. Il conteggio parte dall'arrivo registrato o, in mancanza, dalle 00:00 del giorno di arrivo (ora italiana).
 - Regola del portale: accetta solo schedine con data di arrivo di oggi o di ieri. Non si invia in anticipo; una comunicazione più vecchia di ieri si gestisce con la Questura.
-- Cosa non parte da solo: nessun pulsante di CasaZen avvisa la Questura (salvo l'invio diretto attivato). «Conferma e invia» manda al massimo gli ospiti a Octorate; «Segna come inviato manualmente» registra solo la tua dichiarazione.
+- Cosa non parte da solo: nessun pulsante di CasaZen avvisa la Questura (salvo l'invio diretto attivato). «Conferma e invia» manda al massimo gli ospiti al tuo channel manager; «Segna come inviato manualmente» registra solo la tua dichiarazione.
 - Credenziali: quelle di Alloggiati Web le rilascia la Questura; CasaZen non le crea. Servono per caricare il file sul portale; in CasaZen servono (facoltative) per le ricevute automatiche e per l'invio diretto.
 - Notti: da 1 a 30 per schedina. Oltre 30 notti CasaZen non prepara il file.
 - Nomi: nel file i nomi si scrivono con le sole lettere A-Z (accenti tolti): un nome in caratteri cirillici o cinesi non è accettato, scrivi la traslitterazione del documento.
@@ -3401,7 +3401,7 @@ Se resta qualcosa di consigliato (per esempio la checklist di sicurezza o i docu
 
 #### Ho premuto «Conferma e invia»: la Questura è stata avvisata?
 
-No. «Conferma e invia» (nel check-in guidato) salva i dati in CasaZen e, solo se il mittente è il tuo channel manager e la prenotazione è collegata a Octorate, manda gli ospiti a Octorate, che poi li invia alla Questura. Se il mittente sei tu non parte niente: devi caricare il file sul portale Alloggiati Web e poi premere «Segna come inviato manualmente». Controlla lo stato in Adempimenti › Alloggiati.
+No. «Conferma e invia» (nel check-in guidato) salva i dati in CasaZen e, solo se il mittente è il tuo channel manager e la prenotazione è collegata, manda gli ospiti al tuo channel manager, che poi li invia alla Questura. Se il mittente sei tu non parte niente: devi caricare il file sul portale Alloggiati Web e poi premere «Segna come inviato manualmente». Controlla lo stato in Adempimenti › Alloggiati.
 
 #### CasaZen invia davvero i dati alla Questura?
 
@@ -3431,9 +3431,9 @@ Invia appena puoi. Se la data di arrivo è più vecchia di ieri il portale rifiu
 
 Apri Impostazioni → Organizzazione → Mittente degli adempimenti e scegli la struttura. La sezione è disponibile agli amministratori abilitati. Controlla il mittente indicato per Alloggiati Web e ISTAT prima di cambiare.
 - Manuale ti assegna entrambi gli invii sui portali competenti.
-- Octorate richiede una struttura collegata e la delega. Verifica nel pannello Octorate gli automatismi attivi e la copertura ISTAT regionale.
+- Il tuo channel manager richiede una struttura collegata e la delega. Verifica nel pannello del tuo channel manager gli automatismi attivi e la copertura ISTAT regionale.
 - CasaZen si attiva separatamente per Alloggiati Web e per ROSS1000 in provincia di Como. Inserisci le credenziali dalla scheda della struttura. Alla prima attivazione, l'altro adempimento passa in gestione manuale fino alla sua eventuale attivazione.
-Prima del passaggio, confronta le ricevute e disattiva gli automatismi esterni del vecchio mittente. Puoi tornare a Manuale o Octorate dalla stessa schermata. La scelta vale per la struttura selezionata. Per l'imposta di soggiorno segui la procedura del Comune.
+Prima del passaggio, confronta le ricevute e disattiva gli automatismi esterni del vecchio mittente. Puoi tornare a Manuale o il tuo channel manager dalla stessa schermata. La scelta vale per la struttura selezionata. Per l'imposta di soggiorno segui la procedura del Comune.
 
 #### Ho dichiarato «Attivato» ma non sono sicuro che il channel manager invii. Cosa rischio?
 
@@ -3455,7 +3455,7 @@ No. L'e-mail con il link parte da CasaZen; i messaggi WhatsApp e SMS li invii tu
 - Questura: l'ufficio della Polizia di Stato che riceve la comunicazione degli ospiti e rilascia le credenziali di Alloggiati Web.
 - WSKey (chiave web service): chiave del servizio web del portale Alloggiati Web, diversa dalla password.
 - Gestione Appartamenti: profilo del portale Alloggiati Web per chi gestisce appartamenti (si sceglie l'appartamento prima di caricare il file).
-- Channel manager: il servizio collegato (Octorate) che gestisce i canali e può inviare i dati.
+- Channel manager: il servizio collegato  che gestisce i canali e può inviare i dati.
 - ISTAT: la statistica regionale sul movimento dei clienti (arrivi e presenze).
 - ROSS1000: il portale della Regione Lombardia per la comunicazione ISTAT.
 - Prova: il file (per esempio la ricevuta) che CasaZen conserva come dimostrazione.
@@ -3469,7 +3469,7 @@ No. L'e-mail con il link parte da CasaZen; i messaggi WhatsApp e SMS li invii tu
 - CIN, identificazione degli ospiti e notifiche in Svizzera: CIN, identificazione degli ospiti e Svizzera.
 - Imposta di soggiorno, archivio documenti e check-out: imposta di soggiorno, archivio documenti e check-out.
 - Ospiti e check-in online: il check-in online dell'ospite.
-- Canali, calendari e Octorate: il collegamento con il channel manager.
+- Canali, calendari e channel manager: il collegamento con il channel manager.
 
 ## CIN, identificazione degli ospiti e notifiche in Svizzera
 
@@ -4458,7 +4458,7 @@ Funzionalità: Scarto di una bozza; Cosa fa: Elimina una bozza che non serve; Do
 Funzionalità: Invio allo SDI; Cosa fa: Invia la fattura elettronica e ne segue l'esito; Dove si trova: Dettaglio del documento › «Invio allo SDI»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Inviare una fattura allo SDI o dichiarare l'invio a mano
 Funzionalità: Correzione di una fattura scartata; Cosa fa: Rifà la fattura scartata con lo stesso numero; Dove si trova: Dettaglio del documento › «Correggi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Correggere una fattura scartata dallo SDI
 Funzionalità: Scaricare PDF, XML ed elenco; Cosa fa: PDF e XML di ogni documento; CSV ed Excel dell'elenco; Dove si trova: Documenti fiscali; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Scaricare PDF, XML e l'elenco
-Funzionalità: Documenti dal channel manager; Cosa fa: Mostra in sola lettura i documenti emessi dal tuo channel manager (Octorate); Dove si trova: Documenti fiscali, filtro «Emesso da»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Capire i documenti «Dal tuo channel manager»
+Funzionalità: Documenti dal channel manager; Cosa fa: Mostra in sola lettura i documenti emessi dal tuo channel manager; Dove si trova: Documenti fiscali, filtro «Emesso da»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Capire i documenti «Dal tuo channel manager»
 
 ### Come funziona
 
@@ -4795,7 +4795,7 @@ No. CasaZen stima l'imposta solo per la cedolare secca e solo come dato per il c
 - Imposta di soggiorno, archivio documenti e check-out: l'imposta di soggiorno sul documento e i suoi versamenti.
 - Prenotazioni e calendario: il fine soggiorno che fa partire la bozza.
 - Agenzie e proprietari, dati finanziari e portale del proprietario e Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari: fatture ai proprietari, autofatture e rendiconti delle agenzie.
-- Canali, calendari e Octorate: il channel manager da cui arrivano i documenti in sola lettura.
+- Canali, calendari e channel manager: il channel manager da cui arrivano i documenti in sola lettura.
 
 ## Report e pacchetto per il commercialista
 
@@ -7069,7 +7069,7 @@ Funzionalità: Richieste di assistenza degli affitti lunghi; Cosa fa: Stessa ges
 Il Marketplace (Affitti brevi › Marketplace) ha due schede: «Scopri» e «Attivi». In «Scopri» scegli una categoria nel menu laterale o nella barra sopra l’elenco sul telefono. Premi il nome di un canale, una funzione o un servizio esterno per leggere i dettagli. La riga mostra il costo quando è disponibile. L’azione a destra apre direttamente il percorso previsto.
 Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepari il testo da inviare al channel manager. Con «Apri sito» controlli i dati da fornire al servizio esterno prima di continuare sul suo sito. Al ritorno verifica lo stato in «Attivi».
 - «Strumenti collegati» ti permette di collegare Stripe e verificare lo stato degli incassi con carta.
-- «Canali di vendita» e «Funzioni del channel manager» sono spiegati in Canali, calendari e Octorate.
+- «Canali di vendita» e «Funzioni del channel manager» sono spiegati in Canali, calendari e channel manager.
 - «Servizi per la casa»: i fornitori CasaZen della tua zona per pulizie, manutenzione e altri lavori. È la parte di cui parla questa pagina.
 - «Servizi esterni»: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
 
@@ -7533,7 +7533,7 @@ Sì, se la tua organizzazione ha «Fornitori fidati»: invitalo con la sua e-mai
 - La vetrina del fornitore, pagina pubblica, prenotazioni e richieste su misura: la pagina pubblica di un fornitore.
 - Immobili: il comune e gli orari di check-in e check-out dell'immobile.
 - Prenotazioni e calendario: le pulizie dal soggiorno.
-- Canali, calendari e Octorate: gli altri gruppi del Marketplace (canali e funzioni).
+- Canali, calendari e channel manager: gli altri gruppi del Marketplace (canali e funzioni).
 - Affitti lunghi: panoramica e immobili: gli interventi negli affitti lunghi.
 - Dominio, widget e plugin WordPress: Google Tag Manager sul tuo dominio.
 
@@ -8628,7 +8628,7 @@ Importi, commissioni di Stripe, rimborsi e stati dei pagamenti sono spiegati in 
 
 #### Cosa succede dopo una prenotazione dal sito
 
-- La prenotazione compare in Prenotazioni con origine «Sito diretto» (se l'ospite è arrivato da un link creato per il sito della tua agenzia, «Sito dell'agenzia»). Le date risultano subito occupate sul sito e nel calendario che esporti ai canali (Canali, calendari e Octorate).
+- La prenotazione compare in Prenotazioni con origine «Sito diretto» (se l'ospite è arrivato da un link creato per il sito della tua agenzia, «Sito dell'agenzia»). Le date risultano subito occupate sul sito e nel calendario che esporti ai canali (Canali, calendari e channel manager).
 - L'ospite riceve l'e-mail di conferma con il codice. Se vuoi, puoi poi mandargli il portale con il suo soggiorno: Portale ospite.
 - A fine soggiorno l'ospite può scrivere una recensione verificata, pubblicata subito sul sito: puoi rispondere ma non toglierla. Vedi Le recensioni.
 
@@ -10593,7 +10593,7 @@ Scrivi all'assistenza dalla pagina Privacy e dati.
 
 #### Come ricevo un'e-mail quando arriva una prenotazione?
 
-Non devi accendere niente: quando un ospite prenota dal tuo sito e paga online («Paga ora») oppure sceglie «Paga alla scadenza», CasaZen ti manda subito un'e-mail di avviso. Va all'«Email di contatto» dell'organizzazione e, se sono persone diverse, anche al responsabile dell'immobile e agli amministratori. Per cambiare l'indirizzo cambia l'«Email di contatto» (Modificare i dati dell'organizzazione). L'avviso non dipende dall'interruttore «Email» della riga «Nuova prenotazione» in Profilo › Notifiche e non aspetta le ore di silenzio. Con «Paga in struttura» non parte alla conferma, perché la richiesta l'hai accettata tu. Se la prenotazione arriva da Airbnb o Booking.com tramite un channel manager (Octorate), CasaZen non manda nessuna e-mail: la trovi in Prenotazioni.
+Non devi accendere niente: quando un ospite prenota dal tuo sito e paga online («Paga ora») oppure sceglie «Paga alla scadenza», CasaZen ti manda subito un'e-mail di avviso. Va all'«Email di contatto» dell'organizzazione e, se sono persone diverse, anche al responsabile dell'immobile e agli amministratori. Per cambiare l'indirizzo cambia l'«Email di contatto» (Modificare i dati dell'organizzazione). L'avviso non dipende dall'interruttore «Email» della riga «Nuova prenotazione» in Profilo › Notifiche e non aspetta le ore di silenzio. Con «Paga in struttura» non parte alla conferma, perché la richiesta l'hai accettata tu. Se la prenotazione arriva da Airbnb o Booking.com tramite il tuo channel manager, CasaZen non manda nessuna e-mail: la trovi in Prenotazioni.
 
 ### Glossario
 
