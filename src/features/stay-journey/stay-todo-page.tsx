@@ -107,7 +107,7 @@ export function StayTodoPage() {
             <section key={`${group.group}-${group.day}`} aria-labelledby={`stay-day-${group.day}`} className="space-y-2" data-testid={`stay-todo-group-${group.group}`}>
               <h2 id={`stay-day-${group.day}`} className="font-display text-base font-semibold">
                 {group.group === 'later'
-                  ? t('stayJourney.todo.later')
+                  ? t(period ? 'stayJourney.todo.later' : 'stayJourney.todo.nextWeek')
                   : t(`stayJourney.todo.${group.group}`, { date: formatStayDate(group.day, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }) })}
                 <span className="ms-2 text-sm font-normal text-muted-foreground">{group.tasks.length}</span>
               </h2>
