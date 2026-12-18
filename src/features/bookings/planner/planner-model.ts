@@ -1,0 +1,64 @@
+import type { HostCalendarGroup, HostCalendarItem, HostCalendarProperty } from '@/types/host-calendar.types';
+import type { DaySpan, TimelineRow } from '../lib/host-timeline';
+
+export type PlannerDensity = 'comfortable' | 'compact';
+export type PlannerQuick = 'arrivals' | 'departures';
+
+export function quickOf(value: string | null): PlannerQuick | null {
+  return value === 'arrivals' || value === 'departures' ? value : null;
+}
+
+/**
+ * Arrival in the afternoon and departure in the morning: a bar starts in the middle of its first day and ends in the middle of the
+ * day after its last night, so a turnover shows the gap where the cleaning goes. A stay cut by the window keeps its edge on the border.
+ */
+export function halfDayPlacement(span: DaySpan, days: number): { left: number; width: number } {
+  const left = span.index + (span.clippedStart ? 0 : 0.5);
+  const right = Math.min(days, span.index + span.length + (span.clippedEnd ? 0 : 0.5));
+  return { left, width: Math.max(0.5, right - left) };
+}
+
+export interface PlannerSection {
+  group: HostCalendarGroup | null;
+  rows: TimelineRow[];
+  currencies: string[];
+}
+
+/** Groups in their order, then the properties without a group; a group with no property in the window is not drawn. */
+export function plannerSections(rows: readonly TimelineRow[], groups: readonly HostCalendarGroup[]): PlannerSection[] {
+  const sorted = [...groups].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+  const sections: PlannerSection[] = sorted.map((group) => ({ group, rows: rows.filter((row) => row.property.groupId === group.id), currencies: [] }));
+  const known = new Set(sorted.map((group) => group.id));
+  const loose = rows.filter((row) => !row.property.groupId || !known.has(row.property.groupId));
+  if (loose.length > 0) sections.push({ group: null, rows: loose, currencies: [] });
+  return sections
+    .filter((section) => section.rows.length > 0)
+    .map((section) => ({ ...section, currencies: [...new Set(section.rows.map((row) => row.property.currency).filter((value): value is string => !!value))] }));
+}
+
+export function plannerNameOf(property: HostCalendarProperty): string {
+  return property.plannerName?.trim() || property.name;
+}
+
+export function quickCounts(items: readonly HostCalendarItem[], today: string): Record<PlannerQuick, number> {
+  const bookings = items.filter((item) => item.type === 'Booking');
+  return {
+    arrivals: bookings.filter((item) => item.from === today).length,
+    departures: bookings.filter((item) => item.to === today).length,
+  };
+}
+
+export function matchesQuick(item: HostCalendarItem, quick: PlannerQuick | null, today: string): boolean {
+  if (!quick) return true;
+  if (item.type !== 'Booking') return false;
+  return quick === 'arrivals' ? item.from === today : item.to === today;
+}
+
+export interface PlannerView {
+  density: PlannerDensity;
+  groups: readonly HostCalendarGroup[];
+  collapsed: ReadonlySet<string>;
+  onToggleGroup: (groupId: string) => void;
+  quick: PlannerQuick | null;
+  today: string;
+}

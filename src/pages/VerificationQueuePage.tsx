@@ -23,6 +23,7 @@ export function VerificationQueuePage() {
 
 function VerificationQueueList() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const { data: verifications, isLoading, error, refetch, isFetching } = usePendingVerifications();
 
   const [params, setParams] = useSearchParams();
@@ -70,7 +71,7 @@ function VerificationQueueList() {
 
   return (
     <div className="workspace-page space-y-6">
-      <PageHeader title={t('verification.queue.title')} description={t('verification.queue.description')} />
+      <PageHeader title={t(flags.checkinQueue ? 'nav.verificationLog' : 'verification.queue.title')} description={t('verification.queue.description')} />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-4">

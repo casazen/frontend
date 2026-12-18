@@ -8,6 +8,7 @@ import type {
   InviteOwnerContactBody,
   OwnerInboxPreferences,
   OwnerPortalPermission,
+  OwnerBookingQuery,
   OwnerPortalReportQuery,
   OwnerStayRequestBody,
   StartOwnerConversationBody,
@@ -80,6 +81,25 @@ export function useOwnerCalendar(propertyId: string | undefined, from: string, t
     queryKey: [OWNER_PORTAL_KEY, 'calendar', propertyId ?? null, from, to],
     queryFn: () => ownerPortalApi.getCalendar(propertyId ?? '', from, to),
     enabled: Boolean(propertyId),
+    ...PERSONAL,
+  });
+}
+
+export function useOwnerBookings(query: OwnerBookingQuery, enabled = true) {
+  return useQuery({
+    queryKey: [OWNER_PORTAL_KEY, 'bookings', query],
+    queryFn: () => ownerPortalApi.listBookings(query),
+    enabled,
+    placeholderData: keepPreviousData,
+    ...PERSONAL,
+  });
+}
+
+export function useOwnerBookingNet(bookingRef: string | null) {
+  return useQuery({
+    queryKey: [OWNER_PORTAL_KEY, 'booking-net', bookingRef],
+    queryFn: () => ownerPortalApi.getBookingNet(bookingRef ?? ''),
+    enabled: bookingRef !== null,
     ...PERSONAL,
   });
 }

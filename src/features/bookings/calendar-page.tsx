@@ -73,7 +73,8 @@ export function CalendarPage() {
   const canWriteBookings = workspace?.hasPermission('short-rent', 'booking.write') ?? false;
   const canWriteProperty = workspace?.hasPermission('short-rent', 'property.write') ?? false;
   const canReadProperty = workspace?.hasPermission('short-rent', 'property.read') ?? false;
-  const connectorOn = useFeatureFlags().flags.octorateConnector;
+  const { flags } = useFeatureFlags();
+  const connectorOn = flags.octorateConnector;
   const unreadMessages = useUnreadMessagesByBooking(workspace?.hasPermission('short-rent', 'booking.read') ?? false);
   const openPrice = searchParams.get('night');
   const [selection, setSelection] = useState<DaySelection | null>(() =>
@@ -215,7 +216,7 @@ export function CalendarPage() {
         data-panel-open={selection && canInspect ? 'true' : undefined}
       >
         <PageHeader
-          title={t('booking.calendar.pageTitle')}
+          title={flags.plannerCompact ? t('planner.pageTitle') : t('booking.calendar.pageTitle')}
           crumbs="auto"
           primary={
             canWriteBookings && propertyList.length > 0

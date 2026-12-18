@@ -3477,6 +3477,17 @@
           "serviceDisputeEvidence": "Nelle contestazioni sui servizi il cliente indica cosa chiede ed entrambe le parti possono aggiungere fino a 3 foto; il fornitore può offrirsi di tornare a sistemare.",
           "serviceWorkProof": "La prova del lavoro dei fornitori: lista delle cose da fare con gli orari e foto all’arrivo e a lavoro finito.",
           "guestExtraRequestInbox": "Mostra agli host la pagina Richieste degli ospiti, gli avvisi e il banner nella prenotazione per approvare o rifiutare gli extra chiesti dal portale ospite.",
+          "unifiedNavigation": "Una sola barra laterale con 13 voci in quattro gruppi e Impostazioni come centro unico, con le schede degli immobili e i reindirizzamenti dagli indirizzi storici.",
+          "plannerCompact": "Planner con vista compatta, gruppi richiudibili, codice breve degli immobili, ricerca, arrivi e partenze di oggi e pannello laterale in due righe.",
+          "bookingWorkspace": "Testata della prenotazione snella, schede in ordine fisso, addebiti e pagamenti su due colonne, note per destinatario e riepilogo PDF.",
+          "stayJourney": "Percorso del soggiorno in otto tappe, pannello unico delle attività da fare con le decisioni in linea e soglia di arrivo bloccato.",
+          "checkinQueue": "Coda quotidiana dei check-in online e delle verifiche d'identità, con filtri, avvisi e il registro verifiche negli adempimenti.",
+          "ownerBookingNet": "Netto del proprietario per prenotazione, stimato o definitivo, nella prenotazione e nel portale proprietari senza dati degli ospiti.",
+          "propertyAccessFields": "Campi di accesso tipizzati per immobile: segreti in sola scrittura, visibilità per campo, segnaposto per i messaggi automatici.",
+          "longRentInternal": "Gli affitti lunghi restano solo per uso interno: nessuna voce, sezione, scelta in iscrizione o sinonimo per le organizzazioni clienti.",
+          "bookingDeposits": "Acconti della prenotazione. Per ora solo la sezione chiusa nella prenotazione, senza un nuovo flusso di incasso.",
+          "bookingDueDates": "Scadenze di pagamento della prenotazione. Per ora solo la sezione chiusa nella prenotazione, senza un nuovo flusso di incasso.",
+          "plannerDragMove": "Spostamento delle prenotazioni trascinandole nel planner. Spento: si sposta dal pannello con conferma e avviso sul canale.",
           "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host."
         }
       },
@@ -19549,7 +19560,8 @@
       },
       "title": "Conversazione",
       "translate": "Traduci",
-      "unassigned": "Immobile da collegare"
+      "unassigned": "Immobile da collegare",
+      "template": "modello «{{name}}»"
     },
     "translate": {
       "error": "Non riesco a tradurre adesso. Riprova.",
@@ -19748,7 +19760,10 @@
       "portfolio": "Patrimonio",
       "support": "Supporto",
       "system": "Sistema",
-      "work": "Lavoro"
+      "work": "Lavoro",
+      "stays": "Soggiorni",
+      "propertiesServices": "Immobili e servizi",
+      "administration": "Amministrazione"
     },
     "istatRegions": "Regioni ISTAT",
     "ltrReferenceData": "Dati normativi LTR",
@@ -19826,7 +19841,11 @@
     "adminWorkspaces": "Workspace",
     "organizationInvoices": "Fatture emesse",
     "guestRequests": "Richieste degli ospiti",
-    "guestRequestsTab": "Richieste ospiti"
+    "guestRequestsTab": "Richieste ospiti",
+    "planner": "Planner",
+    "checkIns": "Check-in e identità",
+    "interventionsSuppliers": "Interventi e fornitori",
+    "verificationLog": "Registro verifiche"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -19857,7 +19876,9 @@
       "syncError": "Errore di sincronizzazione",
       "urgentGuestMessage": "Messaggio urgente",
       "guestExtraRequest": "Richieste extra degli ospiti",
-      "guestExtraOutcome": "Extra pagati o annullati"
+      "guestExtraOutcome": "Extra pagati o annullati",
+      "identityToVerify": "Identità da verificare",
+      "checkInIncompleteBeforeArrival": "Check-in non completato a 48 ore dall'arrivo"
     },
     "eventColumn": "Cosa succede",
     "eventHint": {
@@ -19870,7 +19891,9 @@
       "syncError": "Un portale non riesce a scambiare i dati con CasaZen.",
       "urgentGuestMessage": "Un ospite scrive di qualcosa che non può aspettare.",
       "guestExtraRequest": "Nuova richiesta da approvare, promemoria dopo 12 ore.",
-      "guestExtraOutcome": "L'ospite ha pagato, oppure non ha pagato in tempo."
+      "guestExtraOutcome": "L'ospite ha pagato, oppure non ha pagato in tempo.",
+      "identityToVerify": "Un documento o un selfie aspetta la tua decisione prima dell'arrivo.",
+      "checkInIncompleteBeforeArrival": "Mancano i dati degli ospiti quando l'arrivo è vicino."
     },
     "legalNeverOff": "Le scadenze di legge non si possono spegnere del tutto: lascia attivo almeno un canale.",
     "loadFailed": "Non riusciamo a caricare le tue notifiche.",
@@ -19985,7 +20008,9 @@
       "guestExtraReminder": "Richiesta extra ancora da decidere",
       "guestExtraPaid": "Extra pagato: confermato",
       "guestExtraLapsed": "Extra non pagato: annullato",
-      "guestExtraExpired": "Richiesta extra chiusa senza decisione"
+      "guestExtraExpired": "Richiesta extra chiusa senza decisione",
+      "checkinIdentityToVerify": "Identità da verificare",
+      "checkinIncomplete48h": "Check-in non completato a 48 ore dall'arrivo"
     },
     "allGuestRequests": "Vedi tutte le richieste degli ospiti"
   },
@@ -24390,6 +24415,98 @@
       },
       "version": "Versione {{number}}"
     },
+    "bookings": {
+      "allProperties_one": "Tutti i tuoi immobili ({{count}})",
+      "allProperties_other": "Tutti i tuoi immobili ({{count}})",
+      "channel": {
+        "Airbnb": "Airbnb",
+        "BookingCom": "Booking.com",
+        "Direct": "Sito diretto",
+        "Other": "Altro canale"
+      },
+      "column": {
+        "actions": "Azioni",
+        "arrival": "Check-in",
+        "channel": "Canale",
+        "departure": "Check-out",
+        "gross": "Lordo proprietario",
+        "net": "Netto proprietario",
+        "nights": "Notti",
+        "property": "Immobile",
+        "status": "Stato"
+      },
+      "countBy": {
+        "arrival": "Data di arrivo",
+        "departure": "Data di partenza",
+        "label": "Conta per",
+        "nights": "Notti nel periodo"
+      },
+      "csv": {
+        "agencyCommission": "Commissione dell'agenzia",
+        "arrival": "Arrivo",
+        "channel": "Canale",
+        "channelCommission": "Commissioni del canale",
+        "costs": "Costi addebitati",
+        "currency": "Valuta",
+        "departure": "Partenza",
+        "fileName": "prenotazioni-{{from}}-{{to}}.csv",
+        "net": "Netto proprietario",
+        "nights": "Notti",
+        "nightsInPeriod": "Notti nel periodo",
+        "property": "Immobile",
+        "ref": "Codice prenotazione",
+        "shortCode": "Codice immobile",
+        "status": "Stato del netto",
+        "stay": "Lordo proprietario"
+      },
+      "description": "I soggiorni nei tuoi immobili e quanto ti spetta per ciascuno. Per rispetto della privacy degli ospiti non mostriamo nomi né contatti.",
+      "detail": "Dettaglio",
+      "detailAria": "Come si calcola il netto di {{property}}, {{from}} – {{to}}",
+      "empty": "Nessun soggiorno in questo periodo",
+      "emptyHint": "Cambia il periodo, l'immobile o lo stato del netto.",
+      "estimateHint": "il netto può cambiare fino alla chiusura del mese (addebiti, correzioni, cancellazioni).",
+      "export": "Esporta CSV",
+      "finalHint": "il netto è nella distinta emessa: lo trovi in Distinte e rendiconti.",
+      "how": {
+        "amount": "Importo",
+        "close": "Chiudi il dettaglio",
+        "loadError": "Non riusciamo a leggere il calcolo del netto",
+        "step": "Passaggio",
+        "title": "Come si calcola il netto · {{property}}, {{dates}}",
+        "withholding": "La ritenuta si applica nella distinta mensile, non sulla singola prenotazione."
+      },
+      "loadError": "Non riusciamo a leggere le prenotazioni",
+      "loading": "Carico le prenotazioni…",
+      "netStatus": "Stato del netto",
+      "nextMonth": "Mese successivo",
+      "ofTheMonth": "Prenotazioni del mese",
+      "period": "Periodo",
+      "previousMonth": "Mese precedente",
+      "privacy": "Privacy degli ospiti: il portale mostra date, notti, canale e importi. Nomi, numero di ospiti, documenti e contatti restano all'agenzia.",
+      "property": "Immobile",
+      "status": {
+        "Estimate": "Stima",
+        "Final": "Definitivo"
+      },
+      "statusFilter": {
+        "Estimate": "Stima",
+        "Final": "Definitivo",
+        "all": "Tutti"
+      },
+      "staysCount_one": "{{count}} soggiorno",
+      "staysCount_other": "{{count}} soggiorni",
+      "summary": {
+        "net": "Netto proprietario in {{currency}}",
+        "nights": "Notti affittate",
+        "nightsAt_one": "{{count}} a {{name}}",
+        "nightsAt_other": "{{count}} a {{name}}",
+        "ofWhichEstimate": "di cui stima {{amount}}",
+        "stays": "Soggiorni"
+      },
+      "tableTitle": "Soggiorni in {{currency}}",
+      "title": "Prenotazioni",
+      "total": "Totale"
+    },
     "calendar": {
       "description": "Vedi le notti libere, occupate e bloccate dei tuoi immobili e chiedi i tuoi soggiorni. Per la privacy degli ospiti vedi solo le date.",
       "empty": "Nessuna data di questo periodo rientra nel tuo periodo di proprietà: non c’è nulla da mostrare.",
@@ -24704,13 +24821,15 @@
     "shell": {
       "nav": {
         "accounting": "Contabilità",
+        "bookings": "Prenotazioni",
         "calendar": "Immobili e calendario",
         "contacts": "Contatti",
         "documents": "Documenti",
         "home": "Panoramica",
         "issuedDocuments": "Documenti emessi",
         "label": "Portale proprietari",
-        "messages": "Messaggi"
+        "messages": "Messaggi",
+        "statements": "Distinte e rendiconti"
       },
       "pageTitle": "Portale proprietari - CasaZen",
       "signOut": "Esci",
@@ -25802,7 +25921,8 @@
           "Chiedi a CasaZen ti dice dove si fa una cosa, con il percorso nel menu e il pulsante per arrivarci, e apre le pagine accessibili per nome. Spiega anche cosa fa CasaZen in aree come calendari iCal, Alloggiati, imposta di soggiorno, incassi online, contratti, interventi, CIN, foto e prezzi. Quando la funzione è attiva propone di preparare alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell’annuncio) e alcuni extra per gli ospiti: li salva solo se premi «Approva e salva» (gli extra restano non pubblicati finché non li pubblichi tu); con «Non va bene» puoi chiedergli di riprovare o farlo tu. In Affitti brevi puoi chiedere quali arrivi di oggi hanno il check-in incompleto. Per leggere il manuale usa la ricerca della Guida. In demo i dati sono di esempio.",
           "Nel Cruscotto, premi «Apri check-in» sulla riga dell’arrivo per completare i dati. Se nascondi gli arrivi, ritrovi il compito tra le priorità.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza.",
-          "Nell’app mobile in prova, tocca il nome dell’area in alto per passare tra i profili disponibili. Da gestore usa «Oggi» nel Calendario per vedere i soggiorni e i blocchi della giornata. Da fornitore trovi prima i lavori in corso, da inquilino la prossima scadenza. Da ospite puoi cercare una casa anche senza accedere."
+          "Nell’app mobile in prova, tocca il nome dell’area in alto per passare tra i profili disponibili. Da gestore usa «Oggi» nel Calendario per vedere i soggiorni e i blocchi della giornata. Da fornitore trovi prima i lavori in corso, da inquilino la prossima scadenza. Da ospite puoi cercare una casa anche senza accedere.",
+          "Se la nuova navigazione è attiva, Impostazioni è una voce fissa della barra laterale: le sezioni sono raggruppate e mostrate secondo i tuoi permessi, ogni immobile ha la sua scheda in Impostazioni › Immobili e i vecchi indirizzi delle impostazioni portano alla pagina nuova."
         ]
       },
       "properties": {
@@ -25823,7 +25943,7 @@
       },
       "bookings": {
         "title": "Prenotazioni e calendario",
-        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare",
+        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario",
         "steps": [
           "In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione.",
           "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
@@ -25835,7 +25955,10 @@
           "Con la partenza manuale scegli «Registra partenza» nel menu della prenotazione. Dal giorno di partenza puoi farlo anche dalla riga. Verifica separatamente lo stato del soggiorno e dei pagamenti.",
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
           "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento.",
-          "Dal Cruscotto apri «Richieste ospiti» per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola."
+          "Dal Cruscotto apri «Richieste ospiti» per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola.",
+          "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti e Storico.",
+          "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi giorni. Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
+          "Se il Planner è attivo, il Calendario mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di immobili richiudibili e il codice breve di ogni immobile. Cerca per nome o codice, usa Arrivi oggi e Partenze oggi, Avvisi per le attività del periodo visibile e Schermo intero (tasto F). Per spostare una prenotazione aprila e scegli «Sposta»: chiede conferma."
         ]
       },
       "ical": {
@@ -25877,6 +26000,7 @@
           "Per un immobile in Svizzera il check-in chiede solo i dati della registrazione degli ospiti richiesta dal cantone: nome, cognome, data di nascita, cittadinanza, indirizzo di casa (facoltativo) e tipo e numero del documento dell’ospite singolo, del capofamiglia o del capogruppo (in Ticino di ogni adulto). Non chiede sesso, luogo di nascita né luogo di rilascio del documento, e l’informativa descrive la registrazione richiesta dal cantone, non la comunicazione alla Questura.",
           "Nella rubrica seleziona un conteggio per vedere il gruppo corrispondente. Controlla il pubblico effettivamente raggiungibile nella campagna prima di approvarla.",
           "Se abilitati, apri il dettaglio di un gruppo per verificare chi riceve le e-mail e quello di una campagna per controllare anteprima e stato. In Social puoi scegliere Elenco o Calendario. Al rientro da Facebook conferma la Pagina della struttura se richiesto e controlla l’esito prima di riprovare.",
+          "Se la coda Check-in e identità è attiva, la trovi in Soggiorni: filtra per Da verificare, Aspettano l'ospite, Pronti o Chiusi, per immobile e per giorni d'arrivo. «Arrivo bloccato» compare quando, alla soglia scelta (24, 48 o 72 ore), check-in o identità non sono completi; il codice d'accesso parte solo dopo l'identità approvata. Tappe, soglia e solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno.",
           "Con la nuova grafica del portale ospite, la Guida della casa mostra in alto Codice di ingresso (Mostra il codice e Copia), Wi-Fi con Copia, indirizzo con Apri in Mappe e orari; sotto, In questa guida elenca le sezioni che hai scritto e le Regole della casa. In Messaggi l’ospite vede la conversazione divisa per giorno, scrive in basso e con Voglio parlare con l’host fa arrivare a te il messaggio anche se le risposte automatiche sono attive. La tua prenotazione raccoglie date, orario di arrivo, Pagamenti, Documenti e ricevute, Privacy e I miei soggiorni."
         ]
       },
@@ -25942,7 +26066,8 @@
           "Quando registri un pagamento al proprietario, la distinta prende il numero successivo della sua società. Nell’elenco dei pagamenti del rendiconto trovi «Distinta n.» e «Scarica distinta» (PDF nella lingua dell’app). Scaricare la distinta non esegue il bonifico.",
           "Nella regola fiscale del proprietario, con la ritenuta, puoi scegliere di arrotondare la ritenuta per singolo soggiorno, come nella distinta.",
           "Nell’area personale del proprietario, apri Contabilità. Scegli Rendiconti e distinte o Fatture, quindi Anteprima per leggere il PDF o il pulsante di download per salvarlo. In Amministrazione, apri Fatture ai proprietari e scegli Distinte di pagamento per filtrare per proprietario e mese di pagamento.",
-          "In Proprietari apri il nome per controllare le quote valide oggi e lo stato del portale, oppure vai direttamente al mandato. Da Chiusura mensile apri i movimenti, i documenti, le ritenute o il pacchetto del commercialista per lo stesso mese. Nel rendiconto filtra le righe per origine senza cambiare i totali della versione."
+          "In Proprietari apri il nome per controllare le quote valide oggi e lo stato del portale, oppure vai direttamente al mandato. Da Chiusura mensile apri i movimenti, i documenti, le ritenute o il pacchetto del commercialista per lo stesso mese. Nel rendiconto filtra le righe per origine senza cambiare i totali della versione.",
+          "Se l'agenzia lo attiva, il proprietario trova nel portale la voce Prenotazioni: ogni soggiorno con il netto proprietario, «Stima» finché la distinta del mese non è emessa e poi «Definitivo», una tabella per valuta e nessun dato degli ospiti. «Dettaglio» mostra il calcolo in sola lettura; la ritenuta resta nella distinta."
         ]
       },
       "team": {
@@ -40729,6 +40854,970 @@
     },
     "alert": {
       "toDecide": "{{name}} da approvare"
+    }
+  },
+  "settingsCenter": {
+    "title": "Impostazioni",
+    "description": "Tutto ciò che si imposta una volta e poi si ritocca: agenzia, immobili, ospiti, adempimenti, incassi. Il lavoro di ogni giorno resta nel menu a sinistra.",
+    "sectionsLabel": "Sezioni delle impostazioni",
+    "wholeAgency": "Per tutta l'agenzia",
+    "search": {
+      "label": "Cerca un'impostazione",
+      "placeholder": "Cerca un'impostazione (anche: invio schedine, campi aggiuntivi, distinte…)",
+      "count_one": "{{count}} risultato",
+      "count_other": "{{count}} risultati",
+      "foundAs": "trovato come «{{term}}»"
+    },
+    "todo": {
+      "title": "Da completare ({{count}})",
+      "agency": {
+        "title": "Dati dell'agenzia incompleti",
+        "detail": "Mancano dati che servono per documenti e comunicazioni."
+      },
+      "payments": {
+        "title": "Incassi online da collegare",
+        "detail": "Collega il conto Stripe per incassare dagli ospiti."
+      }
+    },
+    "personal": {
+      "title": "Personali",
+      "description": "Solo per te: non cambiano nulla per i colleghi.",
+      "profile": "Il mio profilo",
+      "profileHint": "Nome, email, token API",
+      "notifications": "Notifiche",
+      "notificationsHint": "Cosa ricevi e dove, ore di silenzio",
+      "language": "Lingua",
+      "languageHint": "Lingua dell'interfaccia",
+      "workspace": "Personalizza area di lavoro",
+      "workspaceHint": "Vista del planner, voci in primo piano, pagina iniziale"
+    },
+    "notIncluded": {
+      "title": "Non incluse nel tuo piano ({{count}})",
+      "onlyAdmins": "Le vedono solo gli amministratori della fatturazione.",
+      "badge": "Non incluso",
+      "aria": "Non incluso nel tuo piano",
+      "state": "Non incluso nel tuo piano",
+      "seePlan": "Vedi il piano",
+      "module": "Fa parte del modulo «{{module}}».",
+      "adminOnly": "Questa pagina la vedono solo gli amministratori della fatturazione. Prezzo e condizioni sono in Abbonamento CasaZen › Piano e moduli."
+    },
+    "propertySheets": {
+      "loading": "Caricamento degli immobili",
+      "loadError": "Non riusciamo a caricare gli immobili.",
+      "open": "Apri la scheda",
+      "create": "Aggiungi immobile"
+    },
+    "sections": {
+      "agency": {
+        "title": "Agenzia e team",
+        "description": "Chi siete, chi lavora con voi e cosa può fare."
+      },
+      "properties": {
+        "title": "Immobili e annunci",
+        "description": "Le schede degli immobili, i gruppi e i valori di partenza."
+      },
+      "channels": {
+        "title": "Canali e calendari",
+        "description": "Dove vendi e come si sincronizza la disponibilità."
+      },
+      "bookings": {
+        "title": "Prenotazioni e prezzi",
+        "description": "Come accetti una prenotazione e quanto costa."
+      },
+      "guests": {
+        "title": "Ospiti e soggiorno",
+        "description": "Cosa vive l'ospite dalla prenotazione alla partenza."
+      },
+      "compliance": {
+        "title": "Adempimenti",
+        "description": "Polizia, ISTAT, imposta di soggiorno e CIN."
+      },
+      "payments": {
+        "title": "Incassi e fatture ai clienti",
+        "description": "Come incassi dagli ospiti e quali documenti emetti."
+      },
+      "owners": {
+        "title": "Proprietari e rendicontazione",
+        "description": "Come si arriva al netto del proprietario."
+      },
+      "operations": {
+        "title": "Operatività e fornitori",
+        "description": "Pulizie, interventi e attività ricorrenti."
+      },
+      "communication": {
+        "title": "Comunicazione e AI",
+        "description": "Cosa e come scrivi agli ospiti."
+      },
+      "website": {
+        "title": "Sito di prenotazione",
+        "description": "Il tuo canale diretto."
+      },
+      "subscription": {
+        "title": "Abbonamento CasaZen",
+        "description": "Cosa paghi a CasaZen, non le fatture ai tuoi clienti."
+      }
+    },
+    "pages": {
+      "agency": {
+        "title": "Dati dell'agenzia",
+        "description": "Nome, contatti, indirizzo pubblico, lingua e valuta",
+        "synonyms": "organizzazione, azienda, dati aziendali, ragione sociale"
+      },
+      "agency_people": {
+        "title": "Persone",
+        "description": "Chi accede e gli inviti",
+        "synonyms": "utenti, collaboratori, team, inviti"
+      },
+      "agency_roles": {
+        "title": "Ruoli e permessi",
+        "description": "Cosa può fare ogni ruolo",
+        "synonyms": "permessi, autorizzazioni, profili utente"
+      },
+      "agency_property_access": {
+        "title": "Accesso agli immobili",
+        "description": "Quali immobili vede ogni persona",
+        "synonyms": "visibilità immobili, assegnazione immobili"
+      },
+      "agency_activity": {
+        "title": "Registro attività",
+        "description": "Chi ha fatto cosa",
+        "synonyms": "log, storico operazioni, audit"
+      },
+      "agency_mandates": {
+        "title": "Mandati e rappresentanza",
+        "description": "Mandati dei proprietari",
+        "synonyms": "delega, procura, mandato"
+      },
+      "agency_privacy": {
+        "title": "Privacy e dati",
+        "description": "Esporta o cancella i dati",
+        "synonyms": "GDPR, esportazione dati, cancellazione"
+      },
+      "properties": {
+        "title": "Schede degli immobili",
+        "description": "Completezza e modifica di ogni immobile",
+        "synonyms": "campi aggiuntivi, strutture, appartamenti, unità, annunci, accesso e istruzioni, wifi"
+      },
+      "channels": {
+        "title": "Canali e calendari",
+        "description": "Portali collegati e iCal",
+        "synonyms": "iCal, sincronizzazione calendari, portali"
+      },
+      "channels_channel_manager": {
+        "title": "Channel manager",
+        "description": "Collegamento e stato",
+        "synonyms": "sincronizzazione, connessione portali"
+      },
+      "channels_ota": {
+        "title": "API dei portali",
+        "description": "Collegamenti diretti",
+        "synonyms": "OTA, collegamento diretto, Booking.com, Airbnb"
+      },
+      "channels_commissions": {
+        "title": "Commissioni dei canali",
+        "description": "Percentuali usate nei rendiconti",
+        "synonyms": "provvigioni, commissioni OTA"
+      },
+      "bookings_flow": {
+        "title": "Flusso delle prenotazioni",
+        "description": "Immediata o su richiesta",
+        "synonyms": "conferma prenotazioni, prenotazione immediata, richiesta di prenotazione"
+      },
+      "guests_portal": {
+        "title": "Portale ospiti",
+        "description": "Contenuti e accesso",
+        "synonyms": "area ospite, guida della casa, check-in online"
+      },
+      "guests_journey": {
+        "title": "Percorso del soggiorno",
+        "description": "Tappe, soglie e solleciti",
+        "synonyms": "arrivo bloccato, solleciti check-in, promemoria ospiti"
+      },
+      "guests_identity": {
+        "title": "Verifica dell'identità",
+        "description": "Modalità, biometria, regole Ticino",
+        "synonyms": "riconoscimento facciale, documenti, selfie, biometria"
+      },
+      "guests_access_codes": {
+        "title": "Codici d'accesso",
+        "description": "Stato del codice di ogni immobile",
+        "synonyms": "serratura, keybox, cassetta chiavi, codice portone"
+      },
+      "compliance_portals": {
+        "title": "Portali istituzionali",
+        "description": "Alloggiati, ISTAT e imposta per immobile",
+        "synonyms": "invio schedine, schedine, questura, Alloggiati Web, ISTAT, Ross1000, credenziali"
+      },
+      "compliance_sender": {
+        "title": "Mittente predefinito",
+        "description": "Chi trasmette per l'agenzia",
+        "synonyms": "invio schedine, titolare invio, trasmissione"
+      },
+      "compliance_cin": {
+        "title": "CIN",
+        "description": "Codice di ogni immobile",
+        "synonyms": "codice identificativo nazionale, CIR, codice struttura"
+      },
+      "payments_online": {
+        "title": "Incassi online",
+        "description": "Conto Stripe e accrediti",
+        "synonyms": "Stripe, pagamenti, carte, accrediti"
+      },
+      "payments_tax_profile": {
+        "title": "Profilo fiscale",
+        "description": "Regime e dati fiscali",
+        "synonyms": "regime fiscale, cedolare secca, partita IVA"
+      },
+      "payments_invoicing": {
+        "title": "Fatturazione ai clienti",
+        "description": "IVA, numerazione, emittente",
+        "synonyms": "fatture, ricevute, numerazione, emittente"
+      },
+      "owners_settlement_rules": {
+        "title": "Regole di rendicontazione",
+        "description": "Ripartizione fino al netto proprietario",
+        "synonyms": "distinte, partitari, rendiconti, estratto conto proprietario"
+      },
+      "owners_companies": {
+        "title": "Società e numerazione",
+        "description": "Società che liquidano",
+        "synonyms": "distinte, società di gestione, numerazione distinte"
+      },
+      "operations_suppliers": {
+        "title": "Fornitori fidati",
+        "description": "Fornitori per gli interventi e le pulizie",
+        "synonyms": "turnover, pulizie, manutenzione, imprese di pulizia"
+      },
+      "operations_backups": {
+        "title": "Backup degli interventi",
+        "description": "Copie delle richieste",
+        "synonyms": "copia richieste, sostituto fornitore"
+      },
+      "operations_routines": {
+        "title": "Routine AI",
+        "description": "Attività ricorrenti automatiche e messaggi automatici",
+        "synonyms": "messaggi automatici, automazioni, modelli messaggi"
+      },
+      "communication_whatsapp": {
+        "title": "WhatsApp Business",
+        "description": "Numero e collegamento",
+        "synonyms": "WhatsApp, messaggistica"
+      },
+      "communication_ai": {
+        "title": "AI",
+        "description": "Funzioni di intelligenza artificiale",
+        "synonyms": "intelligenza artificiale, assistente"
+      },
+      "communication_assistant": {
+        "title": "Assistente messaggi",
+        "description": "Tono e risposte suggerite",
+        "synonyms": "risposte automatiche, tono di voce"
+      },
+      "communication_marketing": {
+        "title": "Marketing",
+        "description": "Consensi e mittente delle campagne",
+        "synonyms": "newsletter, campagne, consensi"
+      },
+      "website": {
+        "title": "Immobili pubblicati",
+        "description": "Cosa è sul sito e anteprima",
+        "synonyms": "vetrina, sito web, prenotazione diretta"
+      },
+      "website_appearance": {
+        "title": "Aspetto",
+        "description": "Logo, colori e copertina",
+        "synonyms": "logo, colori, brand, tema"
+      },
+      "website_domain": {
+        "title": "Dominio",
+        "description": "Indirizzo e DNS",
+        "synonyms": "DNS, indirizzo web, URL"
+      },
+      "website_embed": {
+        "title": "Incorpora nel tuo sito",
+        "description": "Widget e WordPress",
+        "synonyms": "widget, WordPress, booking engine"
+      },
+      "website_documents": {
+        "title": "Documenti del sito",
+        "description": "Termini e privacy",
+        "synonyms": "termini e condizioni, informativa privacy"
+      },
+      "subscription": {
+        "title": "Piano e moduli",
+        "description": "Piano, moduli e immobili in abbonamento",
+        "synonyms": "abbonamento, piano, moduli, fatture CasaZen"
+      },
+      "subscription_referrals": {
+        "title": "Consiglia CasaZen",
+        "description": "Invita altri host",
+        "synonyms": "inviti, presenta un amico"
+      }
+    }
+  },
+  "propertySheet": {
+    "loading": "Caricamento della scheda",
+    "loadError": "Non riusciamo a caricare la scheda dell'immobile.",
+    "menuLabel": "Sezioni della scheda",
+    "overview": "Panoramica dell'immobile",
+    "planner": "Vedi nel planner",
+    "shortCode": "Codice breve",
+    "groupLabel": "Gruppo {{name}}",
+    "maxGuests_one": "max {{count}} ospite",
+    "maxGuests_other": "max {{count}} ospiti",
+    "count_one": "{{count}} elemento",
+    "count_other": "{{count}} elementi",
+    "missingTitle": "Da completare",
+    "notIncludedHelp": "Questa sezione fa parte di un modulo non incluso nel piano.",
+    "openEditor": "Apri l'editor",
+    "status": {
+      "complete": "Completa",
+      "toComplete_one": "{{count}} da completare",
+      "toComplete_other": "{{count}} da completare",
+      "notIncluded": "Non incluso"
+    },
+    "sections": {
+      "general": "Generale",
+      "texts": "Testi e lingue",
+      "photos": "Foto",
+      "spaces": "Spazi e letti",
+      "amenities": "Servizi",
+      "pricing": "Prezzi",
+      "house_rules": "Regole e orari",
+      "access": "Accesso e istruzioni",
+      "owner": "Proprietario",
+      "compliance": "Adempimenti",
+      "cleaning": "Pulizie e interventi",
+      "messages": "Messaggi automatici",
+      "channels": "Canali e calendari",
+      "history": "Storico modifiche"
+    },
+    "sectionHelp": {
+      "general": "Nome, codice breve, CIN, ospiti, orari e posizione.",
+      "texts": "Titolo e descrizione dell'annuncio nelle lingue degli ospiti.",
+      "photos": "Le foto dell'annuncio e la copertina.",
+      "spaces": "Camere, bagni e letti.",
+      "amenities": "I servizi dell'immobile mostrati agli ospiti.",
+      "pricing": "Prezzo per notte, soggiorno minimo e supplementi.",
+      "house_rules": "Regole della casa, animali, feste e bambini.",
+      "access": "Codici, Wi‑Fi e istruzioni per arrivare.",
+      "owner": "A chi appartiene l'immobile e come si rendiconta.",
+      "compliance": "CIN, Alloggiati, ISTAT e imposta di soggiorno di questo immobile.",
+      "cleaning": "Chi pulisce e chi interviene in questo immobile.",
+      "messages": "I messaggi automatici che riceve l'ospite di questo immobile.",
+      "channels": "Portali collegati e calendari iCal di questo immobile.",
+      "history": "Chi ha cambiato cosa nella scheda."
+    },
+    "missing": {
+      "name": "Nome dell'immobile",
+      "address": "Indirizzo",
+      "max_guests": "Numero massimo di ospiti",
+      "short_code": "Codice breve per il planner",
+      "description": "Descrizione dell'annuncio",
+      "photos_min_5": "Almeno 5 foto",
+      "rooms": "Camere e letti",
+      "amenities": "Servizi",
+      "nightly_rate": "Prezzo per notte",
+      "check_in_time": "Orario di arrivo",
+      "check_out_time": "Orario di partenza",
+      "access_fields": "Istruzioni di accesso",
+      "owner": "Proprietario",
+      "cin": "CIN",
+      "alloggiati_credentials": "Credenziali Alloggiati",
+      "cleaning_setup": "Pulizie",
+      "channel_connected": "Un canale collegato",
+      "other": "Un dato da completare"
+    },
+    "leave": {
+      "title": "Uscire senza salvare?",
+      "description": "Hai modifiche non salvate: {{changes}}.",
+      "stay": "Resta nella scheda",
+      "discard": "Esci senza salvare"
+    },
+    "save": {
+      "unsaved": "Modifiche non salvate",
+      "allSaved": "Tutto salvato",
+      "failed": "Non siamo riusciti a salvare. Riprova."
+    },
+    "general": {
+      "identityTitle": "Identità",
+      "name": "Nome dell'immobile",
+      "shortCodeHint": "Da 2 a 4 lettere o cifre, unico nell'agenzia: lo vedi nel planner e nelle prenotazioni.",
+      "plannerName": "Nome nel planner",
+      "plannerNameHint": "Facoltativo, al massimo 24 caratteri.",
+      "group": "Gruppo",
+      "groupHint": "Il planner raccoglie gli immobili per gruppo.",
+      "manageGroups": "Gestisci i gruppi",
+      "noGroup": "Nessun gruppo",
+      "cinTitle": "Codice identificativo nazionale",
+      "cin": "CIN",
+      "cinHint": "Lo trovi nella Banca dati nazionale delle strutture ricettive.",
+      "guestsTitle": "Ospiti",
+      "maxGuests": "Numero massimo di ospiti",
+      "timesTitle": "Orari",
+      "checkInFrom": "Arrivo dalle",
+      "checkOutBy": "Partenza entro le",
+      "agencyValue": "Valore dell'agenzia",
+      "customize": "Personalizza",
+      "customized": "Personalizzato",
+      "backToAgency": "Torna al valore dell'agenzia",
+      "positionTitle": "Posizione",
+      "address": "Indirizzo",
+      "comune": "Comune",
+      "timezone": "Fuso orario",
+      "editAddress": "Modifica indirizzo",
+      "editAddressHint": "Prima di salvare ti diciamo cosa cambia con il nuovo indirizzo.",
+      "errors": {
+        "nameRequired": "Scrivi il nome dell'immobile.",
+        "shortCodeInvalid": "Usa da 2 a 4 lettere o cifre.",
+        "shortCodeTaken": "Questo codice breve è già usato da un altro immobile.",
+        "plannerNameTooLong": "Il nome nel planner può avere al massimo 24 caratteri.",
+        "groupNotFound": "Il gruppo scelto non esiste più. Scegline un altro.",
+        "maxGuests": "Indica almeno un ospite."
+      }
+    },
+    "address": {
+      "title": "Modifica indirizzo",
+      "postalCode": "CAP",
+      "city": "Comune",
+      "whatChanges": "Cosa cambia",
+      "comuneCleared": "Il comune ISTAT va scelto di nuovo: Alloggiati e ISTAT lo usano per le comunicazioni.",
+      "touristTax": "L'imposta di soggiorno seguirà le tariffe del nuovo comune.",
+      "cinCheck": "Controlla che il CIN sia ancora quello giusto: il CIN non cambia da solo con l'indirizzo.",
+      "sameComune": "Il comune resta lo stesso: cambiano solo indirizzo e CAP mostrati agli ospiti.",
+      "review": "Controlla cosa cambia",
+      "back": "Indietro",
+      "confirm": "Salva il nuovo indirizzo"
+    },
+    "compliance": {
+      "agencyHint": "Credenziali, mittente e canali di invio valgono per tutta l'agenzia.",
+      "configure": "Configura in Impostazioni"
+    },
+    "texts": {
+      "current": "Descrizione attuale",
+      "empty": "La descrizione non è ancora scritta."
+    },
+    "access": {
+      "title": "Accesso e istruzioni",
+      "subtitle": "Codici, Wi‑Fi e istruzioni: ogni campo dice chi lo vede.",
+      "add": "Aggiungi campo",
+      "empty": "Nessun campo ancora. Aggiungi il codice della cassetta chiavi, il Wi‑Fi o le indicazioni per l'arrivo.",
+      "columns": {
+        "field": "Campo",
+        "type": "Tipo",
+        "value": "Valore",
+        "visibility": "Chi lo vede",
+        "languages": "Lingue",
+        "actions": "Azioni"
+      },
+      "types": {
+        "Secret": "Segreto",
+        "Text": "Testo",
+        "Link": "Link",
+        "Number": "Numero"
+      },
+      "visibility": {
+        "Internal": "Interno",
+        "VerifiedGuest": "Ospite verificato",
+        "Public": "Pubblico"
+      },
+      "translation": {
+        "ToReview": "da rivedere",
+        "Missing": "mancante"
+      },
+      "noTranslations": "Nessuna traduzione",
+      "secretSetAt": "Impostato il {{date}} ·",
+      "secretNotSet": "Non impostato ·",
+      "replace": "Sostituisci",
+      "set": "Imposta",
+      "looksLikeCode": "Sembra un codice in un campo Pubblico: lo vedrebbe chiunque legga l'annuncio.",
+      "moveToDoorCode": "Spostalo in «Codice portone»",
+      "editLabel": "Modifica {{label}}",
+      "deleteLabel": "Elimina {{label}}",
+      "deleteTitle": "Eliminare «{{label}}»?",
+      "deleteDescription": "Il campo sparisce dal portale e dai messaggi automatici che lo usano.",
+      "delete": "Elimina",
+      "addTitle": "Nuovo campo",
+      "editTitle": "Modifica campo",
+      "replaceTitle": "Sostituisci «{{label}}»",
+      "fieldHelp": "Il valore si traduce come i testi dell'annuncio.",
+      "secretHelp": "Il valore salvato non si può leggere: puoi solo sostituirlo. Ogni volta che un ospite lo vede resta nel registro.",
+      "key": "Chiave",
+      "keyHint": "Nei messaggi automatici diventa {{placeholder}}.",
+      "newSecret": "Nuovo valore",
+      "save": "Salva",
+      "saved": "Campo salvato",
+      "doorCode": "Codice portone",
+      "moveTitle": "Spostare il codice in «Codice portone»?",
+      "moveDescription": "Il codice trovato in «{{field}}» diventa un campo Segreto, visibile solo all'ospite verificato. Nel testo pubblico resta il segnaposto, che porta al portale.",
+      "moveNoCandidate": "Non troviamo un codice da spostare: modifica il testo a mano.",
+      "moveConfirm": "Sposta il codice",
+      "moved": "Codice spostato in «Codice portone»",
+      "copied": "{{placeholder}} copiato",
+      "copyFailed": "Copia non riuscita",
+      "errors": {
+        "keyFormat": "Usa da 2 a 40 lettere minuscole, cifre o trattini bassi.",
+        "keyTaken": "Questa chiave è già usata in questo immobile.",
+        "secretNotPrivate": "Un campo Segreto non può essere Pubblico.",
+        "invalid": "Controlla i dati del campo.",
+        "generic": "Non siamo riusciti a salvare il campo. Riprova."
+      },
+      "who": {
+        "title": "Chi vede cosa",
+        "Internal": "Solo lo staff e i fornitori assegnati.",
+        "VerifiedGuest": "L'ospite nel portale, dopo la verifica dell'identità e solo durante il soggiorno.",
+        "Public": "Chiunque: annuncio, sito, guida della casa.",
+        "secrets": "I campi Segreto non tornano mai in chiaro: si possono solo sostituire. Ogni volta che un codice viene mostrato a un ospite resta nel registro."
+      },
+      "placeholders": {
+        "title": "Usali nei messaggi automatici",
+        "secret": "Nel messaggio diventa il link al portale, mai il codice.",
+        "copy": "Copia {{placeholder}}",
+        "empty": "I segnaposto compaiono quando aggiungi un campo.",
+        "configure": "Modelli dei messaggi automatici: configura in Impostazioni"
+      },
+      "preview": {
+        "title": "Come lo vede l'ospite",
+        "before": "Prima della verifica",
+        "during": "Verificato, durante il soggiorno",
+        "always": "Sempre visibile",
+        "afterVerification": "Compare dopo la verifica dell'identità.",
+        "showCode": "Pulsante «Mostra codice» · ogni visualizzazione resta nel registro",
+        "nothing": "Nessun campo."
+      }
+    }
+  },
+  "stayJourney": {
+    "steps": {
+      "payment": "Pagamento",
+      "checkin": "Check-in online",
+      "identity": "Identità",
+      "alloggiati": "Alloggiati",
+      "accessCode": "Codice d'accesso",
+      "arrival": "Arrivo",
+      "cleaning": "Pulizie",
+      "departure": "Partenza"
+    },
+    "settings": {
+      "title": "Percorso del soggiorno",
+      "description": "Le tappe che CasaZen segue per ogni prenotazione, dalla conferma alla partenza.",
+      "loadError": "Non riusciamo a caricare il percorso del soggiorno.",
+      "stepsTitle": "Tappe",
+      "stepsHelp": "Una tappa di un modulo non attivo non compare. Check-in, identità, Alloggiati, arrivo e partenza restano sempre.",
+      "required": "Sempre attiva",
+      "thresholdTitle": "Quando un arrivo è bloccato",
+      "thresholdHelp": "Se a quest'ora dall'arrivo il check-in o l'identità non sono completi, la prenotazione compare come «Arrivo bloccato».",
+      "hours_one": "{{count}} ora prima",
+      "hours_other": "{{count}} ore prima",
+      "remindersTitle": "Solleciti all'ospite",
+      "reminders": {
+        "sevenDaysBefore": "7 giorni prima dell'arrivo",
+        "twoDaysBefore": "2 giorni prima dell'arrivo",
+        "arrivalDayAt10": "Il giorno dell'arrivo alle 10:00"
+      },
+      "save": "Salva",
+      "saved": "Percorso del soggiorno salvato",
+      "errors": {
+        "required": "Questa tappa non si può spegnere.",
+        "threshold": "Scegli 24, 48 o 72 ore.",
+        "generic": "Non siamo riusciti a salvare. Riprova."
+      },
+      "remindersHelp": "Scegli quando sollecitare l'ospite. Oggi CasaZen gli ricorda di completare il check-in prima dell'arrivo con il promemoria dei dati mancanti; gli orari scelti qui si applicano quando l'invio programmato sarà attivo."
+    },
+    "actor": {
+      "host": "Tocca a te",
+      "guest": "Tocca all'ospite",
+      "supplier": "Tocca al fornitore",
+      "system": "In automatico"
+    },
+    "state": {
+      "Done": "fatto",
+      "YourTurn": "tocca a te",
+      "GuestTurn": "tocca all'ospite",
+      "InProgress": "in corso",
+      "Waiting": "in attesa",
+      "Blocked": "bloccato",
+      "Scheduled": "in programma",
+      "NotRequired": "non richiesto"
+    },
+    "taskType": {
+      "identity": "Identità",
+      "extraRequest": "Richiesta extra",
+      "checkin": "Check-in online",
+      "alloggiati": "Alloggiati",
+      "payment": "Pagamento",
+      "accessCode": "Codice d'accesso",
+      "cleaning": "Pulizie",
+      "conflict": "Conflitto"
+    },
+    "taskTitle": {
+      "identity": "Verifica dell'identità",
+      "extraRequest": "Richiesta extra",
+      "checkin": "Check-in online",
+      "alloggiati": "Schedine Alloggiati",
+      "payment": "Pagamento",
+      "accessCode": "Codice d'accesso",
+      "cleaning": "Pulizie",
+      "conflict": "Conflitto nel planner"
+    },
+    "taskAction": {
+      "identity": "Verifica",
+      "extraRequest": "Decidi",
+      "checkin": "Sollecita",
+      "alloggiati": "Invia",
+      "payment": "Incassa",
+      "accessCode": "Invia il codice",
+      "cleaning": "Assegna",
+      "conflict": "Apri nel planner"
+    },
+    "strip": {
+      "title": "Percorso del soggiorno",
+      "steps": "Tappe del soggiorno",
+      "blocked": "Arrivo bloccato",
+      "due": "entro {{when}}",
+      "nothingToDo": "Nessuna azione da fare adesso.",
+      "pending_one": "{{count}} da decidere",
+      "pending_other": "{{count}} da decidere",
+      "stepLabel": "{{step}}: {{state}}. {{text}}"
+    },
+    "panel": {
+      "position": "Attività {{index}} di {{total}}",
+      "previous": "Precedente",
+      "next": "Successiva",
+      "openBooking": "Apri la prenotazione",
+      "nothingToDo": "In questa tappa non c'è nulla da fare adesso.",
+      "nextAfterDone": "Fatto. Successiva: {{guest}} · {{task}}",
+      "allDone": "Fatto. Non ci sono altre attività in lista.",
+      "checkin": {
+        "reminded": "Sollecito inviato all'ospite",
+        "tooSoon": "Hai già sollecitato nelle ultime 12 ore.",
+        "completed": "Il check-in è già completo.",
+        "failed": "Non è stato possibile inviare il sollecito.",
+        "byHand": "Completa a mano"
+      }
+    },
+    "todo": {
+      "title": "Da fare e avvisi",
+      "description": "Le attività delle code per giorno di arrivo: si risolvono qui, una alla volta.",
+      "period": "Filtrato su {{from}} – {{to}}",
+      "clearPeriod": "Rimuovi il filtro",
+      "queues": "Code",
+      "whoLabel": "Chi deve agire",
+      "who": {
+        "all": "Tutto",
+        "me": "Tocca a me",
+        "guest": "Tocca all'ospite"
+      },
+      "tile": {
+        "identity_one": "{{count}} da verificare · Check-in e identità",
+        "identity_other": "{{count}} da verificare · Check-in e identità",
+        "extraRequest_one": "{{count}} da decidere · Richieste ospiti",
+        "extraRequest_other": "{{count}} da decidere · Richieste ospiti",
+        "checkin_one": "{{count}} check-in da completare",
+        "checkin_other": "{{count}} check-in da completare",
+        "alloggiati_one": "{{count}} schedina da inviare · Alloggiati",
+        "alloggiati_other": "{{count}} schedine da inviare · Alloggiati",
+        "payment_one": "{{count}} incasso scaduto · Incassi",
+        "payment_other": "{{count}} incassi scaduti · Incassi",
+        "accessCode_one": "{{count}} codice da inviare",
+        "accessCode_other": "{{count}} codici da inviare",
+        "cleaning_one": "{{count}} pulizia da assegnare",
+        "cleaning_other": "{{count}} pulizie da assegnare",
+        "conflict_one": "{{count}} conflitto · Planner",
+        "conflict_other": "{{count}} conflitti · Planner"
+      },
+      "today": "Oggi, {{date}}",
+      "tomorrow": "Domani, {{date}}",
+      "later": "Prossimi giorni",
+      "col": {
+        "arrival": "Arrivo",
+        "booking": "Prenotazione",
+        "what": "Cosa",
+        "who": "Chi deve agire",
+        "due": "Scadenza",
+        "action": "Azione"
+      },
+      "actionFor": "{{action}}: {{guest}}",
+      "loadError": "Non è stato possibile caricare le attività.",
+      "emptyTitle": "Niente da fare",
+      "empty": "Nessuna attività nel periodo: le code sono in ordine."
+    },
+    "today": {
+      "title": "Da fare oggi",
+      "seeAll_one": "Vedi {{count}} attività",
+      "seeAll_other": "Vedi tutte le {{count}} attività",
+      "empty": "Nessuna attività tocca a te adesso."
+    }
+  },
+  "bookingWorkspace": {
+    "back": "Torna alle prenotazioni",
+    "message": "Messaggio",
+    "recordPayment": "Registra incasso",
+    "toCollect": "Da incassare",
+    "ofTotal": "su {{total}}",
+    "collectedAll": "Incassato tutto: {{total}}",
+    "codeCopied": "Codice copiato",
+    "copyFailed": "Copia non riuscita: seleziona il testo e copialo a mano",
+    "copyCode": "Copia il codice del canale {{code}}",
+    "more": "Altro",
+    "pdfFileName": "prenotazione",
+    "pdfError": "Non è stato possibile creare il PDF. Riprova tra poco.",
+    "tabs": {
+      "details": "Dettagli",
+      "guests": "Ospiti",
+      "payment": "Addebiti e pagamenti",
+      "notes": "Note e documenti",
+      "history": "Storico"
+    },
+    "menu": {
+      "paymentLink": "Invia link di pagamento",
+      "pdf": "Scarica riepilogo PDF",
+      "editOnChannel": "Modifica su {{channel}}",
+      "move": "Sposta…",
+      "planner": "Apri nel planner",
+      "cancel": "Annulla prenotazione…"
+    },
+    "guests": {
+      "expected": "Ospiti attesi",
+      "adults_one": "{{count}} adulto",
+      "adults_other": "{{count}} adulti",
+      "minors_one": "{{count}} minore",
+      "minors_other": "{{count}} minori",
+      "from": "Dato ricevuto da {{channel}}",
+      "holder": "Intestatario"
+    },
+    "channelNotes": {
+      "title": "Note dal canale",
+      "readOnly": "Sola lettura: arrivano dal canale e non si modificano qui.",
+      "from": "Da {{channel}}",
+      "fromGuest": "Dall'ospite"
+    },
+    "payments": {
+      "owedTitle": "Cosa deve l'ospite",
+      "charges": "Addebiti",
+      "item": "Voce",
+      "amount": "Importo",
+      "collector": "Chi incassa",
+      "payer": {
+        "Guest": "Ospite",
+        "Channel": "Canale"
+      },
+      "total": "Totale soggiorno",
+      "split": "Incassa il canale {{channel}} · incassi tu {{guest}}",
+      "commissionTitle": "Commissione del canale",
+      "commission": "Commissione",
+      "payout": "Bonifico atteso dal canale",
+      "payoutOn": "Previsto il {{date}}",
+      "collectedTitle": "Incassi",
+      "balance": "Totale dovuto",
+      "collected": "Incassato",
+      "fromGuest": "Da incassare dall'ospite",
+      "fromChannel": "Da ricevere dal canale",
+      "ledger": "Movimenti registrati",
+      "deposit": "Deposito cauzionale",
+      "noDeposit": "Nessun deposito richiesto per questa prenotazione.",
+      "dueDates": "Scadenze di pagamento",
+      "noDueDates": "Nessuna scadenza programmata."
+    },
+    "ownerNet": {
+      "loadError": "Non è stato possibile calcolare il netto al proprietario.",
+      "title": "Netto al proprietario",
+      "status": {
+        "Estimate": "Stima",
+        "Final": "Definitivo"
+      },
+      "period": "Distinta di {{month}}",
+      "owner": "{{name}} · quota {{share}}%",
+      "issues": {
+        "owner_mandate_missing": "Manca il mandato del proprietario: il netto resta una stima.",
+        "ownership_missing": "L'immobile non ha proprietari collegati.",
+        "channel_commission_missing": "Manca la commissione del canale: il calcolo potrebbe cambiare.",
+        "other": "Un dato manca: il netto resta una stima."
+      },
+      "explain": {
+        "Estimate": "È una stima: diventa definitiva quando emetti la distinta del mese.",
+        "Final": "Definitivo: compreso nella distinta emessa."
+      }
+    },
+    "paymentLink": {
+      "title": "Link di pagamento",
+      "notIncluded": "Il link di pagamento fa parte delle prenotazioni dirette, non incluse nel tuo piano.",
+      "help": "Crea un link per incassare dall'ospite quanto manca, anche solo una parte.",
+      "amount": "Importo",
+      "description": "Causale",
+      "create": "Crea link",
+      "sent": "Link inviato all'ospite",
+      "created": "Link creato",
+      "copy": "Copia link",
+      "copied": "Link copiato",
+      "errors": {
+        "amount": "Importo non valido.",
+        "amountMax": "Puoi chiedere al massimo {{max}}.",
+        "unavailable": "I pagamenti online non sono attivi: configurali in Impostazioni › Pagamenti.",
+        "generic": "Non è stato possibile creare il link. Riprova tra poco."
+      }
+    },
+    "notes": {
+      "add": "Aggiungi una nota",
+      "audienceLabel": "Per chi",
+      "audience": {
+        "Staff": "Staff",
+        "Owner": "Proprietario",
+        "Cleaning": "Pulizie"
+      },
+      "audienceHelp": {
+        "Staff": "La vede solo il tuo team.",
+        "Owner": "La vede anche il proprietario nel suo portale.",
+        "Cleaning": "La vede chi fa le pulizie nell'intervento collegato."
+      },
+      "text": "Testo della nota",
+      "save": "Salva nota",
+      "saveError": "Non è stato possibile salvare la nota.",
+      "title": "Note",
+      "loadError": "Non è stato possibile caricare le note.",
+      "empty": "Ancora nessuna nota.",
+      "delete": "Elimina nota",
+      "by": "{{name}} · {{date}}"
+    },
+    "move": {
+      "title": "Spostare la prenotazione?",
+      "description": "Cambierai date o alloggio nella modifica della prenotazione. Ospite e incassi restano collegati.",
+      "channelWarning": "La prenotazione arriva da {{channel}}: fai la stessa modifica anche sul canale, altrimenti tornerà indietro alla prossima sincronizzazione.",
+      "guestNotice": "Avvisa l'ospite dopo lo spostamento.",
+      "confirm": "Continua"
+    }
+  },
+  "checkinQueue": {
+    "title": "Check-in e identità",
+    "description": "I check-in online e le verifiche d'identità dei prossimi arrivi. Decidi qui o apri il caso: l'ospite riceve il codice d'accesso solo dopo la verifica.",
+    "listLabel": "Prenotazioni in coda",
+    "loading": "Caricamento della coda",
+    "loadError": "Non è stato possibile caricare la coda.",
+    "filters": {
+      "label": "Filtra la coda",
+      "property": "Immobile",
+      "allProperties": "Tutti gli immobili",
+      "arrival": "Arrivo",
+      "window": {
+        "week": "Prossimi 7 giorni",
+        "today": "Oggi",
+        "tomorrow": "Domani"
+      },
+      "toVerify": "Da verificare",
+      "awaitingGuest": "Aspettano l'ospite",
+      "ready": "Pronti",
+      "closed": "Chiusi"
+    },
+    "pill": {
+      "toVerify": "Da verificare · tocca a te",
+      "awaitingGuest": "Aspetta l'ospite",
+      "ready": "Pronto",
+      "closed": "Chiuso"
+    },
+    "kind": {
+      "identity": "Verifica dell'identità",
+      "checkinNotStarted": "Check-in online non iniziato",
+      "checkinIncomplete": "Check-in online incompleto",
+      "newPhoto": "Nuova foto chiesta all'ospite",
+      "awaitingGuest": "Aspetta l'ospite",
+      "ready": "Pronto all'arrivo",
+      "closed": "Soggiorno chiuso",
+      "manualApproval": "Approvazione manuale"
+    },
+    "nights_one": "{{count}} notte",
+    "nights_other": "{{count}} notti",
+    "stepsLabel": "Stato delle tappe",
+    "arrives": "Arriva {{when}}.",
+    "arrivesDay": "Arriva {{day}}.",
+    "decideBy": "Decidi entro {{when}}: il codice d'accesso parte solo dopo la verifica.",
+    "lastReminder": "Ultimo promemoria {{when}}.",
+    "nextReminder": "Il prossimo parte {{when}}.",
+    "action": {
+      "openCase": "Apri la verifica",
+      "remind": "Sollecita check-in",
+      "message": "Scrivi all'ospite"
+    },
+    "empty": {
+      "toVerify": "Nessuna identità da verificare per questi arrivi.",
+      "awaitingGuest": "Nessun ospite in ritardo con check-in o documenti.",
+      "ready": "Nessuna prenotazione pronta in questo periodo.",
+      "closed": "Nessun soggiorno chiuso di recente."
+    },
+    "side": {
+      "label": "Avvisi e regole",
+      "channelsTitle": "Come ti avvisiamo",
+      "app": "Campanella e avviso",
+      "appHint": "subito, mentre usi CasaZen",
+      "push": "Push sull'app",
+      "pushHint": "verifichi anche dal telefono",
+      "email": "Email",
+      "emailHint": "per ogni identità da verificare e ogni check-in incompleto",
+      "change": "Cambia in Impostazioni › Notifiche (Personali)",
+      "rulesTitle": "Le regole",
+      "ruleCode": "Il codice d'accesso parte solo dopo che l'identità è verificata.",
+      "ruleManual": "Una decisione manuale chiede sempre il metodo e una nota: restano nel registro.",
+      "rulePhotos": "Le foto si vedono finché la verifica è aperta e si cancellano alla decisione.",
+      "ruleReminder": "Se il check-in non è completo 48 ore prima dell'arrivo ti avvisiamo; all'ospite ricordiamo di completarlo prima dell'arrivo.",
+      "ruleTicino": "In Ticino la notifica degli ospiti segue le regole del Cantone: niente Alloggiati.",
+      "ruleLog": "Registro ed esportazioni restano in Adempimenti ›"
+    },
+    "reason": "Motivo:"
+  },
+  "planner": {
+    "pageTitle": "Planner",
+    "bar": {
+      "guests_one": "{{count}} ospite",
+      "guests_other": "{{count}} ospiti"
+    },
+    "payment": {
+      "Paid": "Pagata",
+      "Partial": "Pagata in parte",
+      "None": "Da pagare",
+      "Refunded": "Rimborsata"
+    },
+    "group": {
+      "units_one": "{{count}} alloggio",
+      "units_other": "{{count}} alloggi",
+      "filter": "Gruppo di alloggi",
+      "all_one": "Tutti i gruppi ({{count}})",
+      "all_other": "Tutti i gruppi ({{count}})",
+      "option_one": "{{name}} ({{count}})",
+      "option_other": "{{name}} ({{count}})"
+    },
+    "search": {
+      "label": "Cerca una prenotazione nel planner",
+      "placeholder": "Nome, codice o codice del canale",
+      "searching": "Ricerca in corso…",
+      "none": "Nessuna prenotazione trovata"
+    },
+    "quick": {
+      "arrivals_one": "Arrivi oggi ({{count}})",
+      "arrivals_other": "Arrivi oggi ({{count}})",
+      "departures_one": "Partenze oggi ({{count}})",
+      "departures_other": "Partenze oggi ({{count}})"
+    },
+    "alerts_one": "Avvisi ({{count}})",
+    "alerts_other": "Avvisi ({{count}})",
+    "density": {
+      "label": "Densità del planner",
+      "comfortable": "Comoda",
+      "compact": "Compatta"
+    },
+    "fullscreen": {
+      "enter": "Schermo intero",
+      "exit": "Esci dallo schermo intero"
+    },
+    "drawer": {
+      "total": "Totale",
+      "toCollect": "Da incassare",
+      "fromGuest": "dall'ospite {{amount}}",
+      "fromChannel": "dal canale {{amount}}",
+      "payout": "Ti arriveranno {{amount}}",
+      "nothingToCollect": "Niente da incassare",
+      "open": "Apri la prenotazione",
+      "message": "Messaggio",
+      "record": "Registra incasso",
+      "move": "Sposta"
     }
   }
 }

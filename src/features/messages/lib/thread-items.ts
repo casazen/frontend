@@ -23,7 +23,7 @@ export function senderOf(message: MessageHubMessage, guestName: string | null | 
   if (message.direction === 'Inbound') return guestName?.trim() || labels.guest;
   if (message.origin === 'Assistant') return labels.assistant;
   if (message.origin === 'Automation') return labels.automation;
-  return message.senderName?.trim() || labels.you;
+  return message.authorName?.trim() || message.senderName?.trim() || labels.you;
 }
 
 /**

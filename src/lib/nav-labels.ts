@@ -34,6 +34,9 @@ const NAV_GROUP_LABELS: Record<NavGroup, { labelKey: string }> = {
   support: { labelKey: 'nav.group.support' },
   content: { labelKey: 'nav.group.content' },
   system: { labelKey: 'nav.group.system' },
+  stays: { labelKey: 'nav.group.stays' },
+  propertiesServices: { labelKey: 'nav.group.propertiesServices' },
+  administration: { labelKey: 'nav.group.administration' },
 };
 
 export function getNavGroupLabel(group: NavGroup, t: TFunction): string {

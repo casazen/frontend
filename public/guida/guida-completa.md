@@ -1886,6 +1886,9 @@ Funzionalità: Crea soggiorno OTA; Cosa fa: Trasforma un blocco di un calendario
 Funzionalità: Flusso; Cosa fa: Scegli quali passaggi fa CasaZen e quali fai tu; Dove si trova: Prenotazioni › scheda «Flusso»; Chi può usarla: amministratore (gli altri la leggono); Disponibilità: Disponibile; Come si usa: Scegliere cosa fa CasaZen da solo
 Funzionalità: Portale ospiti della prenotazione; Cosa fa: Gestisci l'area dell'ospite per quel soggiorno; Dove si trova: Scheda › menu «Portale ospiti»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Vedi Portale ospite
 Funzionalità: Messaggi programmati; Cosa fa: Mostra i messaggi che le routine manderanno all'ospite; Dove si trova: Scheda › «Soggiorno»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Vedi Routine AI, ospiti e marketing
+Funzionalità: Spazio di lavoro della prenotazione; Cosa fa: Testata su due righe, percorso del soggiorno e tab Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note, Storico; Dove si trova: Scheda prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Lavorare una prenotazione dallo spazio di lavoro
+Funzionalità: Da fare e avvisi con pannello; Cosa fa: Le attività di oggi e dei prossimi giorni; ognuna si apre in un pannello laterale; Dove si trova: Da fare · Cruscotto › «Da fare oggi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Sbrigare le attività dal pannello laterale
+Funzionalità: Planner; Cosa fa: Il calendario di tutti gli immobili con gruppi, codici brevi, ricerca, filtri rapidi e schermo intero; Dove si trova: Calendario; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Usare il Planner
 
 ### Come funziona
 
@@ -2051,6 +2054,33 @@ Quando il calendario del portale collegato non mostra più la prenotazione, o mo
 1. Apri la prenotazione e leggi il riquadro (rimossa dal calendario, oppure date cambiate).
 2. Controlla sul portale. Se la prenotazione è stata cancellata, annulla il soggiorno in CasaZen.
 3. Se il portale ha date nuove giuste, premi «Applica le date del canale». Altrimenti premi «Segna come verificato».
+
+#### Lavorare una prenotazione dallo spazio di lavoro
+
+Ti serve: lo spazio di lavoro della prenotazione attivo per la tua organizzazione.
+1. Apri la prenotazione. La prima riga mostra nome dell'ospite, stato, «Da incassare» con il totale, «Messaggio», «Registra incasso» e il menu «Altro», dove trovi anche «Sposta» e, per ultimo, l'annullamento.
+2. La seconda riga legge la prenotazione come una frase: codice, codice breve e immobile, date e notti, ospiti, canale. Il pulsante accanto al codice del canale lo copia.
+3. Sotto la testata il percorso del soggiorno mostra le tappe come punti: Pagamento, Check-in online, Identità, Alloggiati (in Ticino «Notifica cantonale»), Codice d'accesso, Arrivo, Pulizie, Partenza. Ogni tappa dice il suo stato a parole; una tappa di un modulo non attivo non compare.
+4. Premi una tappa o il pulsante della frase «chi deve agire» per aprire l'attività nel pannello laterale. «n da decidere» apre le decisioni che aspettano te.
+5. Passa da un tab all'altro: Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti (note per lo staff, per il proprietario o per le pulizie) e Storico.
+
+#### Sbrigare le attività dal pannello laterale
+
+Ti serve: il percorso del soggiorno attivo per la tua organizzazione.
+1. Apri Da fare dalla barra laterale, oppure «Da fare oggi» nel Cruscotto. Le attività sono divise in Oggi, Domani e Prossimi giorni; puoi vedere solo le tue, quelle dell'ospite o tutte.
+2. Premi una riga: si apre il pannello dell'attività, non la prenotazione. Nel pannello decidi una verifica d'identità, rispondi a una richiesta, sollecita il check-in, registri un incasso o mandi il codice d'accesso.
+3. Dopo una decisione il pannello passa da solo all'attività successiva. Per muoverti usa «Precedente» e «Successiva» oppure i tasti J e K.
+4. «Apri la prenotazione» porta alla scheda già sulla tappa giusta. I conflitti di date aprono invece il Planner sui giorni interessati.
+
+#### Usare il Planner
+
+Ti serve: il Planner attivo per la tua organizzazione.
+1. Apri Calendario: la pagina si chiama «Planner». Le barre cominciano a metà del giorno d'arrivo e finiscono a metà di quello di partenza, così vedi il tempo per le pulizie tra due soggiorni.
+2. Ogni barra mostra, nell'ordine, stato, canale, ospiti, pagamento e nome. Un lucchetto rosso con la scritta «Arrivo bloccato» indica che check-in o identità non sono completi alla soglia scelta.
+3. Gli immobili sono raggruppati: premi il nome di un gruppo per chiuderlo o riaprirlo, oppure scegli un solo gruppo dal filtro.
+4. Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni; «Avvisi» apre Da fare sul periodo visibile.
+5. Con il mouse puoi scegliere la densità «Compatta»; sugli schermi touch resta «Comoda». «Schermo intero», o il tasto F, allarga il Planner.
+6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale, il percorso del soggiorno e i pulsanti «Apri la prenotazione», «Messaggio», «Registra incasso» e «Sposta». Lo spostamento chiede conferma e ricorda di aggiornare il canale; le barre non si trascinano.
 
 #### Aprire e leggere il calendario
 
@@ -2231,6 +2261,7 @@ Funzionalità: Segmenti della verifica; Cosa fa: Decide per struttura, tipo di d
 Funzionalità: Codice della serratura; Cosa fa: Mostra o manda all'ospite il codice che hai scritto tu nell'immobile, solo dopo la verifica dell'identità; Dove si trova: Portale ospite · e-mail · routine; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Check-in all'ingresso con QR; Cosa fa: L'ospite apre la pagina del QR della porta e cerca il suo soggiorno; Dove si trova: QR dell'immobile; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Esporta, anonimizza, cancella dati; Cosa fa: Diritti dell'ospite sui suoi dati, esercitati da te per lui; Dove si trova: Scheda ospite › «Privacy»; Chi può usarla: amministratore (o chi può gestire gli ospiti); Disponibilità: Disponibile; Come si usa: Esportare, anonimizzare o cancellare i dati di un ospite
+Funzionalità: Check-in e identità; Cosa fa: La coda di verifiche, check-in da completare e arrivi pronti, con filtri per stato, immobile e giorni d'arrivo; Dove si trova: Soggiorni › Check-in e identità; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Lavorare la coda Check-in e identità
 
 ### Come funziona
 
@@ -2374,6 +2405,15 @@ Senza il modulo AI, CasaZen legge il documento con OCR. L’ospite conferma o co
 3. Controlla lo stato del segmento. «Qualificato» vuol dire che gli amministratori di CasaZen hanno qualificato quella combinazione. La qualificazione non si fa da questa pagina.
 4. Quando il segmento è qualificato, scegli la modalità «Automatica» e conferma con «Attiva l'approvazione automatica». Da quel momento, se tutte le condizioni sono soddisfatte, il sistema approva da solo l'identità degli ospiti di quel segmento.
 5. Per tornare indietro scegli «Osservazione» (il sistema calcola la decisione, ma decide sempre una persona) oppure premi «Sospendi il segmento»: scrivi il motivo, al massimo 200 caratteri.
+
+#### Lavorare la coda Check-in e identità
+
+Ti serve: la coda Check-in e identità attiva per la tua organizzazione.
+1. Apri Soggiorni › Check-in e identità. In alto scegli Da verificare, Aspettano l'ospite, Pronti o Chiusi; ogni scelta mostra quante prenotazioni contiene.
+2. Restringi per immobile e per arrivi di oggi, di domani o dei prossimi 7 giorni.
+3. Ogni scheda dice cosa manca a parole (check-in, identità, Alloggiati, codice d'accesso), quando arriva l'ospite e, se c'è, il motivo della verifica. «Arrivo bloccato» compare quando, alla soglia scelta dall'agenzia (24, 48 o 72 ore prima), check-in o identità non sono completi.
+4. «Apri la verifica» apre il pannello laterale dell'identità; per un check-in non completo puoi sollecitare l'ospite. Il codice d'accesso parte solo dopo che l'identità è approvata.
+5. Le tappe facoltative, la soglia e i solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. Il registro e le esportazioni restano in Adempimenti › Registro verifiche.
 
 ### Flussi completi
 
@@ -6086,6 +6126,7 @@ Funzionalità: Inviti al portale; Cosa fa: Invia ai proprietari il link per entr
 Funzionalità: Portale del proprietario; Cosa fa: Rendiconti, calendario, documenti, messaggi e contatti, dalla parte del proprietario; Dove si trova: Indirizzo del portale (arriva con l'invito); Chi può usarla: proprietario; Disponibilità: Su attivazione; Come si usa: Usare il portale (parte «Il portale del proprietario»)
 Funzionalità: Commissioni dei canali; Cosa fa: Dice quanto trattiene un portale quando la prenotazione non riporta la commissione; Dove si trova: Amministrazione › Chiusura mensile › Commissioni dei canali; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Impostare le commissioni dei canali
 Funzionalità: Messaggi, documenti e richieste di soggiorno dei proprietari, lato agenzia; Cosa fa: Leggere e rispondere, caricare documenti, decidere le richieste; Dove si trova: Nell'app, solo come avviso in «Da fare»; Chi può usarla: amministratore; Disponibilità: In arrivo; Come si usa: Vedi «Come funziona»
+Funzionalità: Prenotazioni nel portale; Cosa fa: Il proprietario vede ogni soggiorno nei suoi immobili con il netto proprietario, Stima o Definitivo, senza dati degli ospiti; Dove si trova: Portale proprietari › Prenotazioni; Chi può usarla: proprietario; Disponibilità: Su attivazione; Come si usa: Leggere le prenotazioni e il netto nel portale (per il proprietario)
 
 ### Come funziona
 
@@ -6321,6 +6362,15 @@ Il portale si apre anche sull'indirizzo del sito dell'agenzia, se l'agenzia ha u
 4. Premi «Scarica il PDF» per salvare il rendiconto.
 5. Per fare una domanda su quel rendiconto premi «Chiedi informazioni su questo rendiconto».
 Se una versione più recente ha preso il posto di quella che guardi, vedi «Apri la versione più recente». Le fatture che il gestore ti ha emesso per i rendiconti stanno in «Fatture del gestore», ognuna con il suo PDF.
+
+#### Leggere le prenotazioni e il netto nel portale (per il proprietario)
+
+Per chi: proprietario.
+1. Nel portale apri Prenotazioni. Scegli il periodo con le frecce, come contare i soggiorni (data di arrivo, di partenza o notti nel periodo), l'immobile e, se vuoi, solo i netti in Stima o Definitivi.
+2. Trovi una tabella per valuta, con la riga Totale: euro e franchi non si sommano mai.
+3. Il netto è «Stima» finché l'agenzia non emette la distinta del mese, poi diventa «Definitivo». La ritenuta si applica nella distinta, non sulla singola prenotazione.
+4. «Dettaglio» mostra come si calcola il netto: quota del soggiorno, commissioni del canale, base di calcolo, commissione dell'agenzia, costi addebitati. È in sola lettura.
+5. «Esporta CSV» scarica le righe che vedi. Il portale non mostra nomi, numero o contatti degli ospiti.
 
 #### Chiedere un soggiorno nel proprio immobile (per il proprietario)
 

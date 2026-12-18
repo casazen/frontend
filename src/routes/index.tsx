@@ -36,6 +36,7 @@ import { ConnectWordPressPage } from '@/features/connect/connect-wordpress-page'
 import { getOrgBillingPageAlternates, ROUTE_MANIFEST, type AppContextKey } from '@/config/route-manifest';
 import { LegacyRedirect } from './legacy-redirect';
 import { ManifestRoute } from './manifest-route';
+import { settingsRoutes } from './settings-routes';
 import { ContextIndexRoute } from './context-index-route';
 import { CatchAllRedirect } from './catch-all-redirect';
 import { LegacyPropertyBookingRedirect } from './legacy-property-booking-redirect';
@@ -91,7 +92,7 @@ import { tenantAreaRoutes } from './tenantAreaRoutes';
 
 function buildContextChildren(contextKey: AppContextKey): RouteObject[] {
   const prefix = `/app/${contextKey}`;
-  const entries = ROUTE_MANIFEST.filter((entry) => entry.context === contextKey);
+  const entries = ROUTE_MANIFEST.filter((entry) => entry.context === contextKey && !entry.navOnly);
 
   const children: RouteObject[] = entries.map((entry) => {
     const relativePath = entry.path === prefix ? '' : entry.path.slice(`${prefix}/`.length);
@@ -160,6 +161,7 @@ const workspaceRoutes: RouteObject[] = [
         path: 'connect/wordpress',
         element: <ConnectWordPressPage />,
       },
+      settingsRoutes,
       {
         path: 'short-rent',
         element: <ContextLayout />,

@@ -233,6 +233,7 @@ export function MessageBubble({ item, threadKey, hostLanguage, canWrite, resent,
     >
       <p className="flex flex-wrap items-center gap-x-1 px-1 text-xs text-muted-foreground">
         <span className="font-semibold text-foreground">{item.author}</span>
+        {message?.template?.name && <span data-testid="message-template">{`· ${t('messages.thread.template', { name: message.template.name })}`}</span>}
         {sending ? <span>{`· ${t('messageThread.sending')}`}</span> : item.at ? <span>{`· ${formatMessageTime(item.at, i18n.language)}`}</span> : null}
         {state === 'Sent' ? (
           <span className="inline-flex items-center gap-0.5" data-testid="delivery-sent">

@@ -175,7 +175,9 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
   const availabilityQuery = useOrgSlugAvailability(debouncedSlug, isAdmin && slugChanged && debouncedSlug === typedSlug);
   const slugUnavailable = slugChanged && availabilityQuery.data?.available === false;
 
-  const showSenderSettings = flags.institutionalSenderSettings && hasPermission('short-rent', 'property.read');
+  // In Impostazioni the sender and the backups have pages of their own: the data of the agency stays the data of the agency.
+  const ownPages = flags.unifiedNavigation;
+  const showSenderSettings = !ownPages && flags.institutionalSenderSettings && hasPermission('short-rent', 'property.read');
   const fieldErrors = submitted ? validate(form) : {};
 
   if (user && needsOrgSetup(user)) {
@@ -417,9 +419,9 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
       {showSenderSettings && (
         <InstitutionalSenderSettings canWrite={hasPermission('short-rent', 'property.write')} />
       )}
-      <div className={FIELD_COLUMNS}>
+      {!ownPages && <div className={FIELD_COLUMNS}>
         <ServiceRequestBackupsSetting />
-      </div>
+      </div>}
       <div className={FIELD_COLUMNS}>
         {activeContext === 'long-rent' && <BiometricSettingsCard />}
       </div>

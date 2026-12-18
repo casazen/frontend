@@ -38,6 +38,7 @@ In **Amministrazione › Proprietari** vedi l'elenco e, per ognuno, apri i **Dat
 | Portale del proprietario | Rendiconti, calendario, documenti, messaggi e contatti, dalla parte del proprietario | Indirizzo del portale (arriva con l'invito) | proprietario | Su attivazione | Usare il portale (parte «Il portale del proprietario») |
 | Commissioni dei canali | Dice quanto trattiene un portale quando la prenotazione non riporta la commissione | Amministrazione › Chiusura mensile › Commissioni dei canali | amministratore | Su attivazione | Impostare le commissioni dei canali |
 | Messaggi, documenti e richieste di soggiorno dei proprietari, lato agenzia | Leggere e rispondere, caricare documenti, decidere le richieste | Nell'app, solo come avviso in «Da fare» | amministratore | In arrivo | Vedi «Come funziona» |
+| Prenotazioni nel portale | Il proprietario vede ogni soggiorno nei suoi immobili con il netto proprietario, Stima o Definitivo, senza dati degli ospiti | Portale proprietari › Prenotazioni | proprietario | Su attivazione | Leggere le prenotazioni e il netto nel portale (per il proprietario) |
 
 ## Come funziona
 
@@ -284,6 +285,14 @@ Il portale si apre anche sull'indirizzo del sito dell'agenzia, se l'agenzia ha u
 5. Per fare una domanda su quel rendiconto premi «Chiedi informazioni su questo rendiconto».
 
 Se una versione più recente ha preso il posto di quella che guardi, vedi «Apri la versione più recente». Le fatture che il gestore ti ha emesso per i rendiconti stanno in «Fatture del gestore», ognuna con il suo PDF.
+
+### Leggere le prenotazioni e il netto nel portale (per il proprietario)
+Per chi: proprietario.
+1. Nel portale apri **Prenotazioni**. Scegli il periodo con le frecce, come contare i soggiorni (data di arrivo, di partenza o notti nel periodo), l'immobile e, se vuoi, solo i netti in Stima o Definitivi.
+2. Trovi una tabella per valuta, con la riga Totale: euro e franchi non si sommano mai.
+3. Il netto è «Stima» finché l'agenzia non emette la distinta del mese, poi diventa «Definitivo». La ritenuta si applica nella distinta, non sulla singola prenotazione.
+4. «Dettaglio» mostra come si calcola il netto: quota del soggiorno, commissioni del canale, base di calcolo, commissione dell'agenzia, costi addebitati. È in sola lettura.
+5. «Esporta CSV» scarica le righe che vedi. Il portale non mostra nomi, numero o contatti degli ospiti.
 
 ### Chiedere un soggiorno nel proprio immobile (per il proprietario)
 1. Apri **Immobili e calendario** e scegli l'immobile.

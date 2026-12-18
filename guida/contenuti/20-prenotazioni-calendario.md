@@ -33,6 +33,9 @@ fonte_codice: [frontend/src/features/bookings/bookings-page.tsx, frontend/src/fe
 | Flusso | Scegli quali passaggi fa CasaZen e quali fai tu | Prenotazioni › scheda «Flusso» | amministratore (gli altri la leggono) | Disponibile | Scegliere cosa fa CasaZen da solo |
 | Portale ospiti della prenotazione | Gestisci l'area dell'ospite per quel soggiorno | Scheda › menu «Portale ospiti» | gestore, amministratore | Su attivazione | Vedi [[portale-ospite]] |
 | Messaggi programmati | Mostra i messaggi che le routine manderanno all'ospite | Scheda › «Soggiorno» | gestore, amministratore | Su attivazione | Vedi [[routine-ai-crm]] |
+| Spazio di lavoro della prenotazione | Testata su due righe, percorso del soggiorno e tab Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note, Storico | Scheda prenotazione | gestore, amministratore | Su attivazione | Lavorare una prenotazione dallo spazio di lavoro |
+| Da fare e avvisi con pannello | Le attività di oggi e dei prossimi giorni; ognuna si apre in un pannello laterale | Da fare · Cruscotto › «Da fare oggi» | gestore, amministratore | Su attivazione | Sbrigare le attività dal pannello laterale |
+| Planner | Il calendario di tutti gli immobili con gruppi, codici brevi, ricerca, filtri rapidi e schermo intero | Calendario | gestore, amministratore | Su attivazione | Usare il Planner |
 
 ## Come funziona
 
@@ -220,6 +223,30 @@ Quando il calendario del portale collegato non mostra più la prenotazione, o mo
 1. Apri la prenotazione e leggi il riquadro (rimossa dal calendario, oppure date cambiate).
 2. Controlla sul portale. Se la prenotazione è stata cancellata, annulla il soggiorno in CasaZen.
 3. Se il portale ha date nuove giuste, premi «Applica le date del canale». Altrimenti premi «Segna come verificato».
+
+### Lavorare una prenotazione dallo spazio di lavoro
+**Ti serve:** lo spazio di lavoro della prenotazione attivo per la tua organizzazione.
+1. Apri la prenotazione. La prima riga mostra nome dell'ospite, stato, «Da incassare» con il totale, «Messaggio», «Registra incasso» e il menu «Altro», dove trovi anche «Sposta» e, per ultimo, l'annullamento.
+2. La seconda riga legge la prenotazione come una frase: codice, codice breve e immobile, date e notti, ospiti, canale. Il pulsante accanto al codice del canale lo copia.
+3. Sotto la testata il percorso del soggiorno mostra le tappe come punti: Pagamento, Check-in online, Identità, Alloggiati (in Ticino «Notifica cantonale»), Codice d'accesso, Arrivo, Pulizie, Partenza. Ogni tappa dice il suo stato a parole; una tappa di un modulo non attivo non compare.
+4. Premi una tappa o il pulsante della frase «chi deve agire» per aprire l'attività nel pannello laterale. «n da decidere» apre le decisioni che aspettano te.
+5. Passa da un tab all'altro: Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti (note per lo staff, per il proprietario o per le pulizie) e Storico.
+
+### Sbrigare le attività dal pannello laterale
+**Ti serve:** il percorso del soggiorno attivo per la tua organizzazione.
+1. Apri **Da fare** dalla barra laterale, oppure «Da fare oggi» nel Cruscotto. Le attività sono divise in Oggi, Domani e Prossimi giorni; puoi vedere solo le tue, quelle dell'ospite o tutte.
+2. Premi una riga: si apre il pannello dell'attività, non la prenotazione. Nel pannello decidi una verifica d'identità, rispondi a una richiesta, sollecita il check-in, registri un incasso o mandi il codice d'accesso.
+3. Dopo una decisione il pannello passa da solo all'attività successiva. Per muoverti usa «Precedente» e «Successiva» oppure i tasti J e K.
+4. «Apri la prenotazione» porta alla scheda già sulla tappa giusta. I conflitti di date aprono invece il Planner sui giorni interessati.
+
+### Usare il Planner
+**Ti serve:** il Planner attivo per la tua organizzazione.
+1. Apri **Calendario**: la pagina si chiama «Planner». Le barre cominciano a metà del giorno d'arrivo e finiscono a metà di quello di partenza, così vedi il tempo per le pulizie tra due soggiorni.
+2. Ogni barra mostra, nell'ordine, stato, canale, ospiti, pagamento e nome. Un lucchetto rosso con la scritta «Arrivo bloccato» indica che check-in o identità non sono completi alla soglia scelta.
+3. Gli immobili sono raggruppati: premi il nome di un gruppo per chiuderlo o riaprirlo, oppure scegli un solo gruppo dal filtro.
+4. Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni; «Avvisi» apre Da fare sul periodo visibile.
+5. Con il mouse puoi scegliere la densità «Compatta»; sugli schermi touch resta «Comoda». «Schermo intero», o il tasto F, allarga il Planner.
+6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale, il percorso del soggiorno e i pulsanti «Apri la prenotazione», «Messaggio», «Registra incasso» e «Sposta». Lo spostamento chiede conferma e ricorda di aggiornare il canale; le barre non si trascinano.
 
 ### Aprire e leggere il calendario
 1. Apri **Affitti brevi › Calendario**. Da **Prenotazioni** ci arrivi anche dal menu «⋯» in alto, con «Vista calendario».
