@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { publicBookingApi, type PublicBookingAccess, type PublicBookingOffer, type PublicBookingView } from '@/api/public-supplier-booking.api';
 import { RequestView } from '../../request/request-view';
 import type { QuietCall } from '../types';
+
+vi.mock('@/api/service-payment-terms.api', () => ({ fetchServicePaymentTerms: () => Promise.reject(new Error('offline')) }));
 
 /**
  * The answer to an offer of a request on measure (SP-12c) is the press that moves money: "Accetta e paga" starts the block of the card, and it
@@ -57,11 +60,13 @@ const quietWith = (outcome: Awaited<ReturnType<QuietCall>>) =>
 
 function renderView(quiet: QuietCall, shown: PublicBookingView = view) {
   render(
-    <I18nextProvider i18n={i18n}>
-      <MemoryRouter>
-        <RequestView view={shown} failure={null} pending={false} act={vi.fn().mockResolvedValue(true)} quiet={quiet} />
-      </MemoryRouter>
-    </I18nextProvider>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter>
+          <RequestView view={shown} failure={null} pending={false} act={vi.fn().mockResolvedValue(true)} quiet={quiet} />
+        </MemoryRouter>
+      </I18nextProvider>
+    </QueryClientProvider>,
   );
 }
 

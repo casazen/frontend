@@ -8,6 +8,7 @@ import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
+import { DisputeListBadge } from '../guarantee/dispute-list-badge';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
@@ -133,6 +134,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
       return (
         <div className="flex min-w-0 flex-col items-start gap-1">
           <StatusBadge kind="request" status={request.status} />
+          <DisputeListBadge dispute={request.dispute} perspective="payer" />
           {note ? (
             <span className="text-xs font-medium text-warning-foreground" data-testid="intervention-state-note">
               {note}
@@ -280,7 +282,12 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
           lead: cover?.length ? <PropertyThumb photoUrls={cover} className="size-12 rounded-lg" /> : <CategoryMark category={request.category} className="size-12 rounded-lg" />,
           title: requestTitle(request, t),
           sub: subLine(request, t) || undefined,
-          status: <StatusBadge kind="request" status={request.status} />,
+          status: (
+            <span className="flex flex-wrap items-center gap-1">
+              <StatusBadge kind="request" status={request.status} />
+              <DisputeListBadge dispute={request.dispute} perspective="payer" />
+            </span>
+          ),
           meta: [
             { icon: CalendarDays, label: t('interventions.list.columns.when'), text: whenLine(request, t, language) },
             { icon: UserRound, label: t('interventions.list.columns.supplier'), text: request.supplierName || '—' },

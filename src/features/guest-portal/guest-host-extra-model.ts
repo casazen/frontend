@@ -41,6 +41,8 @@ export interface HostExtraOrder {
   agreedCalendar?: 'None' | 'EarlyCheckIn' | 'LateCheckOut' | null;
   agreedTime?: string | null;
   paymentDueAt?: string | null;
+  extraId?: string | null;
+  inCart?: boolean;
 }
 
 export function useGuestHostExtras(path: string, language: Language, enabled: boolean, trackOrders = false) {

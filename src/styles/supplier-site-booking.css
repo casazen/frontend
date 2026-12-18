@@ -1726,6 +1726,145 @@
   font-weight: 650;
 }
 
+.vf-dispute h4,
+.vf-proof h4 {
+  margin: 4px 0 0;
+  font-family: var(--vz-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.vf-dispute__reply {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 12px;
+  border-left: 3px solid var(--vz-line-strong);
+}
+
+.vf-dispute__reply p,
+.vf-proof p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.vf-dispute .vz-btn,
+.vf-dispute__review .vz-btn {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+.vf-dispute__hint,
+.vf-dispute__review p {
+  color: var(--vz-muted);
+  font-size: 0.92rem;
+}
+
+.vf-dispute__review {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vf-redo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vf-redo__offer,
+.vf-ai__title {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 650;
+}
+
+.vf-redo__offer svg,
+.vf-ai__title svg,
+.vf-proof li svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.vf-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--vz-line);
+  border-radius: var(--vz-r);
+  background: var(--vz-surface);
+}
+
+.vf-ai p {
+  margin: 0;
+}
+
+.vf-ai ul {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.vf-proof {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 62ch;
+  margin-top: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--vz-line);
+  border-radius: var(--vz-r-lg);
+  background: var(--vz-surface);
+}
+
+.vf-proof h3 {
+  font-family: var(--vz-body);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.vf-proof p {
+  margin: 0;
+}
+
+.vf-proof ul.vf-proof__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vf-proof__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.vf-proof__list small {
+  display: block;
+  color: var(--vz-muted);
+}
+
+.vf-photos {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.vf-photos__pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .vf-reasons {
   display: grid;
   gap: 4px;

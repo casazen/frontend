@@ -150,7 +150,7 @@ const posts = () => vi.mocked(publicCheckinApi.postPresence).mock.calls;
 
 function Harness({ initial }: { initial: IdentityVerificationState }) {
   const identity = useIdentityVerification(TOKEN, initial);
-  return <IdentityStep identity={identity} token={TOKEN} />;
+  return <IdentityStep identity={identity} token={TOKEN} autoStartPresence={false} />;
 }
 
 function renderStep(initial: IdentityVerificationState = state()) {

@@ -18,6 +18,7 @@ import { DecisionDialog } from './decision-dialog';
 import { AddEvidenceDialog } from './add-evidence-dialog';
 import { AccessCodeDialog, CopyButton } from './access-code-dialog';
 import { GuestMessageAction } from './guest-message-dialog';
+import { ReopenAction } from './reopen-dialog';
 import {
   channelLabelKey,
   DATE_FIELDS,
@@ -272,7 +273,14 @@ export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string
           {t('verification.workbench.approvedHint')}
         </Alert>
       ) : rejected ? (
-        <Alert variant="danger" icon={XCircle} title={t('verification.workbench.rejectedTitle')} />
+        <Alert
+          variant="danger"
+          icon={XCircle}
+          title={t('verification.workbench.rejectedTitle')}
+          action={item.canDecide ? <ReopenAction bookingId={bookingId} guestName={item.guestName} /> : undefined}
+        >
+          {item.canDecide ? t('verification.workbench.rejectedHint') : null}
+        </Alert>
       ) : !item.canDecide ? (
         <Alert variant="warning" icon={AlertCircle} title={t('verification.workbench.closedTitle')}>
           {t('verification.workbench.closedHint')}

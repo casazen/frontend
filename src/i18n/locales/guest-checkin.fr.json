@@ -1,5 +1,9 @@
 {
   "checkin": {
+    "identityRequested": {
+      "title": "Confirmez à nouveau votre identité",
+      "text": "Le logement demande une nouvelle vérification : photographiez votre pièce d’identité et prenez un selfie. Les données des voyageurs sont déjà enregistrées."
+    },
     "guestActions": {
       "documentTitle": "Corrigez le numéro du document",
       "documentText": "À l’étape Document, saisissez le numéro figurant sur le document original.",
@@ -419,8 +423,7 @@
         "title": "Comment voulez-vous faire vérifier votre identité ?"
       },
       "document": {
-        "unavailableForSelfie": "La photo du document nécessaire à la comparaison est indisponible. Revenez à l’étape Document pour la compléter.",
-        "backToDocument": "Revenir au document",
+        "unavailableForSelfie": "Pour la comparaison avec votre visage, il nous faut une nouvelle photo du document. Prenez-la ci-dessous : les informations déjà saisies restent enregistrées.",
         "back": {
           "fileLabel": "Photo du verso de la pièce d'identité",
           "illustration": "Le verso d'une carte d'identité : les lignes de lettres et de chiffres sont en bas, dans le cadre.",
@@ -532,7 +535,7 @@
         "example": "Exemple",
         "centreFace": "Placez votre visage au centre de l’ovale",
         "guidedInstructions": "Suivez une flèche à la fois. Gardez la position jusqu’à la prochaine indication.",
-        "instructions": "Placez-vous dans un endroit bien éclairé et gardez votre visage dans l'ovale. Appuyez sur « Commencer » et suivez les indications à l'écran : vous allez tourner la tête et lever ou baisser les yeux. Cela ne dure que quelques secondes.",
+        "instructions": "Placez-vous dans un endroit bien éclairé et gardez votre visage dans l'ovale. L'enregistrement démarre tout seul : suivez les indications à l'écran : vous allez tourner la tête et lever ou baisser les yeux. Cela ne dure que quelques secondes.",
         "kept": {
           "offline": "Pas de connexion. Nous n'avons pas pu envoyer votre enregistrement, mais il est toujours là : quand la connexion revient, appuyez sur « Envoyer de nouveau ».",
           "sendAgain": "Envoyer de nouveau",

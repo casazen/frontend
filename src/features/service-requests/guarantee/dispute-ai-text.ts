@@ -16,3 +16,15 @@ export function aiReadText(ai: Pick<ServiceDisputeAi, 'read' | 'notRead'>, t: TF
     .filter(Boolean)
     .join(' ');
 }
+
+// The model writes its reasons in both languages; an answer without the English ones keeps the Italian.
+export function aiReasons(ai: Pick<ServiceDisputeAi, 'reasons' | 'reasonsEn'>, language: string): string[] {
+  return language.startsWith('en') && ai.reasonsEn && ai.reasonsEn.length > 0 ? ai.reasonsEn : ai.reasons;
+}
+
+// Once a review is asked, a person has until `reviewDueAt`; then the AI's decision applies or, when it made none, the payer gets it all back.
+export function aiReviewDueText(ai: Pick<ServiceDisputeAi, 'reviewDueAt' | 'outcome'>, perspective: 'payer' | 'supplier', t: TFunction, when: (instant: string) => string): string | null {
+  if (!ai.reviewDueAt) return null;
+  const then = ai.outcome ? t('serviceDispute.ai.reviewDue.thenAi') : t(`serviceDispute.ai.reviewDue.thenRefund.${perspective}`);
+  return `${t('serviceDispute.ai.reviewDue.by', { time: when(ai.reviewDueAt) })} ${then}`;
+}

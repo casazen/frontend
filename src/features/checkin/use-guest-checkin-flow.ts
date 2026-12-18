@@ -72,12 +72,14 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     hasData: taxRead.data !== undefined,
   });
   const taxView = taxAvailability === 'ready' ? (taxRead.data ?? null) : null;
-  const finishWithIdentity = identity.progress?.selfHosted === true && searchParams.get('step') !== IDENTITY_STEP_PARAM;
+  // The door and a new photo asked after a completed check-in open on the identity: the data of the guests are already on file.
+  const identityFirst = searchParams.get('step') === IDENTITY_STEP_PARAM || context?.identityRequested === true;
+  const finishWithIdentity = identity.progress?.selfHosted === true && !identityFirst;
   const steps = stepsOf(identity.progress !== null, taxAvailability === 'ready' || taxAvailability === 'failed', finishWithIdentity);
   const [resumed] = useState(() => searchParams.get('resume') === 'guests');
   const [showDetails, setShowDetails] = useState(resumed);
   const [step, setStep] = useState<number | null>(null);
-  const doorIdentity = searchParams.get('step') === IDENTITY_STEP_PARAM && steps.includes(STEP_IDENTITY);
+  const doorIdentity = identityFirst && steps.includes(STEP_IDENTITY);
   const startStep = doorIdentity ? STEP_IDENTITY : STEP_SCAN;
   const wantedStep = step ?? startStep;
   const current = steps.includes(wantedStep) ? wantedStep : stepAfterGone(wantedStep, steps);
@@ -98,7 +100,6 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [documentsRead, setDocumentsRead] = useState(0);
   const [sidesRead, setSidesRead] = useState<{ guest: number; sides: string[] } | null>(null);
-  const [recoveringBack, setRecoveringBack] = useState(false);
   const [checkingBackForName, setCheckingBackForName] = useState(false);
   const firstSide = useRef<CheckInDocumentReadResult | null>(null);
   const [review, setReview] = useState<{ result: CheckInDocumentReadResult } | null>(null);
@@ -128,7 +129,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     }
   }
 
-  const pendingSide: 'front' | 'back' | null = checkingBackForName || recoveringBack ? 'back' : !sidesRead
+  const pendingSide: 'front' | 'back' | null = checkingBackForName ? 'back' : !sidesRead
     ? null
     : sidesRead.sides.includes('front') && !sidesRead.sides.includes('back')
       ? 'back'
@@ -139,7 +140,6 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const moveFromScan = (keepReview = false) => {
     firstSide.current = null;
     setCheckingBackForName(false);
-    setRecoveringBack(false);
     setSidesRead(null);
     if (!keepReview) setReview(null);
     setShowDetails(true);
@@ -152,8 +152,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     moveFromScan();
   };
 
-  const returnToCamera = (backOnly = false) => {
-    setRecoveringBack(backOnly);
+  const returnToCamera = () => {
     setReview(null);
     setDocumentsRead(0);
     setScanMessage(null);
@@ -431,7 +430,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         }
         return false;
       }
-      if ((checkingBackForName || recoveringBack) && result.side !== 'back') {
+      if (checkingBackForName && result.side !== 'back') {
         setScanMessage(t('checkin.scanNeedSide.back'));
         return false;
       }
@@ -443,7 +442,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
           setScanMessage(t(held.guestPosition !== index ? 'checkin.scanMismatch' : `checkin.scanNeedSide.${held.side === 'front' ? 'back' : 'front'}`));
           return false;
         }
-        if (!held && !checkingBackForName && !recoveringBack) {
+        if (!held && !checkingBackForName) {
           firstSide.current = result;
           setSidesRead({ guest: index, sides: [result.side] });
           return true;
@@ -537,7 +536,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   }, [finishWithIdentity, current, identity.progress?.stage, sessionOpen, consentsGiven, context?.sessionId]);
 
   return {
-    context, isLoading, isFetching, refetch, invalidLink, completed, submitted, completedAccessCode, receiptHeading, searchParams,
+    context, isLoading, isFetching, refetch, invalidLink, completed, identityFirst, submitted, completedAccessCode, receiptHeading, searchParams,
     locale, chooseLanguage, languageNotSaved, languageNotLoaded,
     steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails, setShowDetails,
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,

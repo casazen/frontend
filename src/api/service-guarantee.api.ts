@@ -1,6 +1,6 @@
 import axios from '@/lib/axios';
 import { getHttpStatus } from '@/lib/api-errors';
-import type { ServiceDisputeAi, ServiceDisputeAsk, ServiceDisputeOffer, ServiceDisputePhoto, ServiceDisputeStatus } from '@/types/service-dispute';
+import type { ServiceDisputeAi, ServiceDisputeAsk, ServiceDisputeOffer, ServiceDisputePhoto, ServiceDisputeRedoAnswer, ServiceDisputeStatus } from '@/types/service-dispute';
 import type { ServiceRequest } from '@/types/service-request';
 
 export type ServiceRentalContext = 'short-rent' | 'long-rent';
@@ -15,6 +15,7 @@ export interface HostServicePayment {
   releaseAt: string | null;
   canConfirmOk: boolean;
   canReportProblem: boolean;
+  currency?: string;
 }
 
 export type HostServiceProblemStatus = ServiceDisputeStatus;
@@ -40,6 +41,10 @@ export interface HostServiceProblem {
   canAddPhotos?: boolean;
   ai?: ServiceDisputeAi | null;
   canRequestHumanReview?: boolean;
+  redoAnswer?: ServiceDisputeRedoAnswer | null;
+  redoAnsweredAt?: string | null;
+  canAnswerRedo?: boolean;
+  currency?: string;
 }
 
 export interface ReportHostServiceProblem {
@@ -89,6 +94,11 @@ export async function addHostServiceProblemPhoto(context: ServiceRentalContext, 
 
 export async function requestHostServiceProblemReview(context: ServiceRentalContext, id: string): Promise<HostServiceProblem> {
   const { data } = await axios.post<HostServiceProblem>(`${basePath(context, id)}/problem/human-review`);
+  return data;
+}
+
+export async function answerHostServiceRedo(context: ServiceRentalContext, id: string, accept: boolean): Promise<HostServiceProblem> {
+  const { data } = await axios.post<HostServiceProblem>(`${basePath(context, id)}/problem/redo-answer`, { accept });
   return data;
 }
 

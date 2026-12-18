@@ -34,6 +34,7 @@ export type FeatureFlagKey =
   | 'guestPortalRedesign'
   | 'guestExtrasPayAfterApproval'
   | 'guestExtraRequestInbox'
+  | 'guestExtrasCart'
   | 'complianceTrafficLight'
   | 'guestRegistrationRegimes'
   | 'messageTranslationAi'
@@ -242,6 +243,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   guestExtrasPayAfterApproval: false,
   // Mirrors the backend flag `GuestExtraRequestInbox`, which answers 404 to the inbox endpoints while it is off.
   guestExtraRequestInbox: false,
+  // Mirrors the backend flag `GuestExtrasCart`: its cart endpoints answer 404 while it is off, so each extra is paid on its own.
+  guestExtrasCart: false,
   /**
    * The compliance traffic light (backend `ComplianceTrafficLight`, E03/F02/US01/T03): a light for each obligation, and the coverage report of the
    * proofs of a period (`GET /api/compliance/report` and its export, which answer 404 while it is off). Off until the product owner turns it on. The

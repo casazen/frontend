@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18n from '@/i18n/config';
 import {
   addHostServiceProblemPhoto,
+  answerHostServiceRedo,
   confirmHostServiceOk,
   fetchHostServicePayment,
   fetchHostServiceProblem,
@@ -14,6 +15,7 @@ import {
   type HostServicePayment,
   type HostServiceProblem,
 } from '@/api/service-guarantee.api';
+import { fetchServicePaymentTerms } from '@/api/service-payment-terms.api';
 import type { ServiceDisputeAi } from '@/types/service-dispute';
 import type { ServiceRequest } from '@/types/service-request';
 import { HostGuaranteePanel } from '../host-guarantee-panel';
@@ -26,7 +28,9 @@ vi.mock('@/api/service-guarantee.api', () => ({
   withdrawHostServiceProblem: vi.fn(),
   addHostServiceProblemPhoto: vi.fn(),
   requestHostServiceProblemReview: vi.fn(),
+  answerHostServiceRedo: vi.fn(),
 }));
+vi.mock('@/api/service-payment-terms.api', () => ({ fetchServicePaymentTerms: vi.fn() }));
 const flags = vi.hoisted(() => ({ value: {} as Record<string, boolean> }));
 vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: flags.value, isLoading: false }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -84,6 +88,7 @@ const aiDecision: ServiceDisputeAi = {
 
 beforeEach(async () => {
   vi.resetAllMocks();
+  vi.mocked(fetchServicePaymentTerms).mockRejectedValue(new Error('offline'));
   flags.value = {};
   await i18n.changeLanguage('it');
   vi.mocked(fetchHostServicePayment).mockResolvedValue(held);
@@ -247,9 +252,50 @@ describe('The guarantee of CasaZen on a marketplace job, as the host sees it (de
 
     expect(await screen.findByTestId('host-guarantee-problem-ask')).toHaveTextContent('Chiedi: un rimborso parziale.');
     expect(screen.getByTestId('host-guarantee-problem-reply')).toHaveTextContent('Il bagno di sopra era chiuso a chiave.');
-    expect(screen.getByTestId('host-guarantee-problem-redo')).toHaveTextContent(i18n.t('serviceGuarantee.problem.redoOpen'));
+    expect(screen.getByTestId('host-guarantee-problem-redo')).toHaveTextContent(i18n.t('serviceDispute.redo.offer'));
     expect(screen.getByTestId('host-guarantee-problem-your-photos')).toBeInTheDocument();
     expect(screen.getByTestId('host-guarantee-problem-supplier-photos')).toBeInTheDocument();
+  });
+
+  it('Panel_RedoOffer_TheHostAccepts_AndTheAnswerReplacesTheButtons', async () => {
+    vi.mocked(fetchHostServicePayment).mockResolvedValue({ ...held, status: 'Disputed', canConfirmOk: false, canReportProblem: false });
+    vi.mocked(fetchHostServiceProblem).mockResolvedValue({ ...problem, status: 'AwaitingDecision', supplierReplied: true, supplierOffer: 'redo', redoAnswer: 'none', canAnswerRedo: true });
+    vi.mocked(answerHostServiceRedo).mockImplementation(async () => {
+      const answered: HostServiceProblem = { ...problem, status: 'AwaitingDecision', supplierReplied: true, supplierOffer: 'redo', redoAnswer: 'accepted', redoAnsweredAt: '2026-12-04T14:00:00Z', canAnswerRedo: false };
+      vi.mocked(fetchHostServiceProblem).mockResolvedValue(answered);
+      return answered;
+    });
+    renderPanel();
+
+    fireEvent.click(await screen.findByTestId('dispute-redo-accept'));
+
+    await waitFor(() => expect(answerHostServiceRedo).toHaveBeenCalledWith('short-rent', 'sr-1', true));
+    expect(answerHostServiceRedo).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId('dispute-redo-answer')).toHaveTextContent(i18n.t('serviceDispute.redo.accepted'));
+    expect(screen.getByTestId('dispute-redo-answer')).toHaveTextContent(i18n.t('serviceDispute.redo.withdrawWhenFine'));
+    expect(screen.queryByTestId('dispute-redo-decline')).not.toBeInTheDocument();
+  });
+
+  it('Panel_RedoOffer_WithoutThePermission_ShowsTheOfferButNoAnswer', async () => {
+    vi.mocked(fetchHostServicePayment).mockResolvedValue({ ...held, status: 'Disputed', canConfirmOk: false, canReportProblem: false });
+    vi.mocked(fetchHostServiceProblem).mockResolvedValue({ ...problem, status: 'AwaitingDecision', supplierReplied: true, supplierOffer: 'redo', redoAnswer: 'none', canAnswerRedo: true });
+    renderPanel(request, false);
+
+    expect(await screen.findByTestId('host-guarantee-problem-redo')).toBeInTheDocument();
+    expect(screen.queryByTestId('dispute-redo-accept')).not.toBeInTheDocument();
+  });
+
+  it('Panel_NoShow_TakenJobPastItsEnd_ReadsTheGuarantee', async () => {
+    renderPanel({ ...request, status: 'PresoInCarico', scheduledEnd: '2020-01-01T10:00:00Z' });
+
+    await screen.findByTestId('host-guarantee-panel');
+    expect(fetchHostServicePayment).toHaveBeenCalledWith('short-rent', 'sr-1');
+  });
+
+  it('Panel_NoShow_TakenJobNotYetEnded_AsksNothing', () => {
+    renderPanel({ ...request, status: 'InCorso', scheduledEnd: '2099-01-01T10:00:00Z' });
+
+    expect(fetchHostServicePayment).not.toHaveBeenCalled();
   });
 
   it('Panel_AiDecision_SaysWhatItReadAndLetsTheHostAskForAPerson', async () => {
