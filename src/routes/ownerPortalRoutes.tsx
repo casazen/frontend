@@ -7,6 +7,7 @@ import { OwnerPortalShell } from '@/features/owner-portal/owner-portal-shell';
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { OWNER_CONTACT_INVITATION_PATH } from '@/lib/owner-contact-invitation';
 import { OWNER_INVITATION_PATH } from '@/lib/owner-invitation';
+import { OwnerBookings } from '@/pages/owner-portal/OwnerBookings';
 import { OwnerCalendar } from '@/pages/owner-portal/OwnerCalendar';
 import { OwnerContacts } from '@/pages/owner-portal/OwnerContacts';
 import { OwnerConversation } from '@/pages/owner-portal/OwnerConversation';
@@ -47,6 +48,7 @@ export const ownerPortalRoutes: RouteObject[] = [
       { index: true, element: <OwnerDashboard /> },
       { path: 'immobili/:propertyId', element: <OwnerProperties /> },
       { path: 'calendario/:propertyId?', element: <OwnerCalendar /> },
+      { path: 'prenotazioni', element: <OwnerBookings /> },
       { path: 'contabilita', element: <OwnerStatements /> },
       { path: 'contabilita/:statementId', element: <OwnerStatementDetail /> },
       { path: 'rendiconti', element: <Navigate to={ownerPortalPaths.accounting} replace /> },

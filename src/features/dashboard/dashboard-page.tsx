@@ -37,6 +37,7 @@ import { OtaStatusCard } from './components/ota-status-card';
 import { RevenueChart } from './components/revenue-chart';
 import { TodayCard } from './components/today-card';
 import { TodoSection } from './components/todo-section';
+import { StayTodayCard } from '@/features/stay-journey/stay-today-card';
 import { buildTodayRows, buildTodoRows, organizeDay } from './lib/home-model';
 import { HOME_PERIODS, overviewQueryFor, parseHomePeriod } from './lib/home-period';
 
@@ -206,6 +207,8 @@ export function DashboardPage() {
                   propertyPhotos={propertyPhotos}
                   onFindIncomplete={flags.checkInFollowUp ? () => setQuery({ todo: 'checkin' }) : undefined}
                 />
+              ) : flags.stayJourney ? (
+                <StayTodayCard key="tasks" />
               ) : (
                 <TodoSection
                   key="tasks"

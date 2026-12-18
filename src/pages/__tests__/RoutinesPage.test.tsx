@@ -685,7 +685,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
 
   describe('the library', () => {
     it.each([
-      [0, 'Pulizia al check-out', 'AfterCheckout', 0, 'CreateCleaningRequest'],
+      [0, 'Pulizia al check-out', 'CheckinOccurred', 0, 'CreateCleaningRequest'],
       [1, "Istruzioni prima dell'arrivo", 'BeforeCheckin', 2, 'MessageToGuest'],
       [2, 'Richiesta di recensione', 'AfterCheckout', 1, 'RequestReview'],
       [3, "Promemoria documenti prima dell'arrivo", 'BeforeCheckin', 3, 'MessageToGuest'],
@@ -702,7 +702,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       fireEvent.click(screen.getByTestId('save-routine-button'));
       await waitFor(() => expect(routinesApi.create).toHaveBeenCalledTimes(1));
       expect(routinesApi.create).toHaveBeenCalledWith(expect.objectContaining({
-        name, eventType, eventConfig: { days, hours: 0 }, actions: [expect.objectContaining({ type })],
+        name, eventType, eventConfig: eventType === 'CheckinOccurred' ? {} : { days, hours: 0 }, actions: [expect.objectContaining({ type })],
         agentObjective: expect.any(String), active: false, testMode: true, condition: {},
       }));
       await waitFor(() => expect(screen.getByTestId('inactive-tab')).toHaveAttribute('aria-pressed', 'true'));

@@ -5,6 +5,7 @@ import { availableForCheckout, type CommercialSelection } from './commercial-mod
 import type { OnboardingConsentsPayload } from '@/types/onboarding.types';
 import { ConsentsStep } from './components/consents-step';
 import { Button } from '@/components/ui/button';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { supportConfig } from '@/config/support.config';
 import { quote, MAX_APARTMENTS } from '@/site/site-estimate';
 import { benefits, EXTRA_HOME, MODULES, SITE_PLANS, formatEuro, type SitePlanId } from '@/site/site-pricing';
@@ -37,6 +38,8 @@ export function BaseOffer({ plan, back, available, separateSdi, confirm, busy, e
   const [units, setUnits] = useState(agency ? '10' : '1');
   const [name, setName] = useState('');
   const [area, setArea] = useState('shortRent');
+  // Long rent is for internal use only: customers sign up for short rent and never choose the area.
+  const longRentInternal = useFeatureFlags().flags.longRentInternal;
   const [ai, setAi] = useState(false);
   const [sdi, setSdi] = useState(false);
   const [vat, setVat] = useState('1');
@@ -80,11 +83,11 @@ export function BaseOffer({ plan, back, available, separateSdi, confirm, busy, e
         {agency && <label className="block text-sm font-medium">{t('commercial.agency.name')}
           <input required maxLength={200} className="mt-2 block min-h-11 w-full min-w-0 rounded-lg border px-3 text-base" value={name} onChange={e => setName(e.target.value)} />
         </label>}
-        <label className="block text-sm font-medium">{t('commercial.labels.area')}
+        {!longRentInternal && <label className="block text-sm font-medium">{t('commercial.labels.area')}
           <select className="mt-2 block min-h-11 w-full min-w-0 rounded-lg border px-3 text-base" value={area} onChange={e => setArea(e.target.value)}>
             {AREAS.map(key => <option key={key} value={key}>{t(`commercial.${key}`)}</option>)}
           </select>
-        </label>
+        </label>}
         <Quantity label={t(agency ? 'site.calc.heading' : 'commercial.hostHomes')} min={1} value={units} change={setUnits} />
         <h2 className="font-semibold">{t('site.pricing.base')}</h2>
         {benefits(plan).map(key =>

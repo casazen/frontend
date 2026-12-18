@@ -9,6 +9,8 @@ export const NOTIFICATION_EVENT_TYPES = [
   'ScheduledMessageIssue',
   'GuestExtraRequest',
   'GuestExtraOutcome',
+  'IdentityToVerify',
+  'CheckInIncompleteBeforeArrival',
 ] as const;
 
 export type NotificationEventType = (typeof NOTIFICATION_EVENT_TYPES)[number];

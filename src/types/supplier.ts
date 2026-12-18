@@ -7,6 +7,7 @@ export interface SupplierProfile {
   email: string;
   /** EUR or CHF: the currency of the prices and payments of the supplier; it changes only while no job or order is open. */
   currency?: string;
+  acceptsEurAndChfCleaning?: boolean;
   categories: string[];
   comuni: string[];
   comuneIstatCodes?: string[];

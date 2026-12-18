@@ -168,7 +168,7 @@ function CheckInData({ item }: { item: VerificationCase }) {
   );
 }
 
-export function CasePanel({ bookingId, queued }: { bookingId: string; queued?: PendingVerification }) {
+export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string; queued?: PendingVerification; onFinished?: () => void }) {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
   const workbenchCase = useVerificationCase(bookingId);
@@ -353,6 +353,8 @@ export function CasePanel({ bookingId, queued }: { bookingId: string; queued?: P
             if (result.outcome === 'accept') {
               setDelivery(result.accessCode ?? null);
               setCodeOpen(true);
+            } else {
+              onFinished?.();
             }
           }}
         />
@@ -366,7 +368,11 @@ export function CasePanel({ bookingId, queued }: { bookingId: string; queued?: P
           guestName={item.guestName}
           open
           delivery={delivery}
-          onOpenChange={(next) => (next ? undefined : setCodeOpen(false))}
+          onOpenChange={(next) => {
+            if (next) return;
+            setCodeOpen(false);
+            onFinished?.();
+          }}
         />
       ) : null}
 

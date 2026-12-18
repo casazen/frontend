@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { commercialRouteAllowed } from '@/features/onboarding/commercial-access';
@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Suspense, lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import { ROUTE_MANIFEST, type RouteManifestEntry } from '@/config/route-manifest';
 import { LoadingScreen } from '@/components/shared/loading-screen';
+import { canonicalSettingsPath } from '@/features/settings-center/legacy-settings-redirects';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 const AgencySettingsDetail = lazy(async () => ({ default: (await import('@/features/account/agency-settings-detail')).AgencySettingsDetail }));
 
@@ -23,6 +25,9 @@ export function ManifestRoute({ entry }: { entry: RouteManifestEntry }) {
   const user = useCommercialProfile();
   const { t } = useTranslation();
   const { contexts } = useWorkspace();
+  const { flags } = useFeatureFlags();
+  const canonical = flags.unifiedNavigation ? canonicalSettingsPath(pathname, search) : null;
+  if (canonical) return <Navigate to={canonical} replace />;
   if (!commercialRouteAllowed(user, pathname)) {
     const billingPath = !hasAccountBillingPage(contexts) && isBillingContext(entry.context)
       ? billingPagePath(entry.context)

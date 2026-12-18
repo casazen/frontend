@@ -1886,6 +1886,9 @@ Funzionalità: Crea soggiorno OTA; Cosa fa: Trasforma un blocco di un calendario
 Funzionalità: Flusso; Cosa fa: Scegli quali passaggi fa CasaZen e quali fai tu; Dove si trova: Prenotazioni › scheda «Flusso»; Chi può usarla: amministratore (gli altri la leggono); Disponibilità: Disponibile; Come si usa: Scegliere cosa fa CasaZen da solo
 Funzionalità: Portale ospiti della prenotazione; Cosa fa: Gestisci l'area dell'ospite per quel soggiorno; Dove si trova: Scheda › menu «Portale ospiti»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Vedi Portale ospite
 Funzionalità: Messaggi programmati; Cosa fa: Mostra i messaggi che le routine manderanno all'ospite; Dove si trova: Scheda › «Soggiorno»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Vedi Routine AI, ospiti e marketing
+Funzionalità: Spazio di lavoro della prenotazione; Cosa fa: Testata su due righe, percorso del soggiorno e tab Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note, Storico; Dove si trova: Scheda prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Lavorare una prenotazione dallo spazio di lavoro
+Funzionalità: Da fare e avvisi con pannello; Cosa fa: Le attività di oggi e dei prossimi giorni; ognuna si apre in un pannello laterale; Dove si trova: Da fare · Cruscotto › «Da fare oggi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Sbrigare le attività dal pannello laterale
+Funzionalità: Planner; Cosa fa: Il calendario di tutti gli immobili con gruppi, codici brevi, ricerca, filtri rapidi e schermo intero; Dove si trova: Calendario; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Usare il Planner
 
 ### Come funziona
 
@@ -2051,6 +2054,33 @@ Quando il calendario del portale collegato non mostra più la prenotazione, o mo
 1. Apri la prenotazione e leggi il riquadro (rimossa dal calendario, oppure date cambiate).
 2. Controlla sul portale. Se la prenotazione è stata cancellata, annulla il soggiorno in CasaZen.
 3. Se il portale ha date nuove giuste, premi «Applica le date del canale». Altrimenti premi «Segna come verificato».
+
+#### Lavorare una prenotazione dallo spazio di lavoro
+
+Ti serve: lo spazio di lavoro della prenotazione attivo per la tua organizzazione.
+1. Apri la prenotazione. La prima riga mostra nome dell'ospite, stato, «Da incassare» con il totale, «Messaggio», «Registra incasso» e il menu «Altro», dove trovi anche «Sposta» e, per ultimo, l'annullamento.
+2. La seconda riga legge la prenotazione come una frase: codice, codice breve e immobile, date e notti, ospiti, canale. Il pulsante accanto al codice del canale lo copia.
+3. Sotto la testata il percorso del soggiorno mostra le tappe come punti: Pagamento, Check-in online, Identità, Alloggiati (in Ticino «Notifica cantonale»), Codice d'accesso, Arrivo, Pulizie, Partenza. Ogni tappa dice il suo stato a parole; una tappa di un modulo non attivo non compare.
+4. Premi una tappa o il pulsante della frase «chi deve agire» per aprire l'attività nel pannello laterale. «n da decidere» apre le decisioni che aspettano te.
+5. Passa da un tab all'altro: Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti (note per lo staff, per il proprietario o per le pulizie) e Storico.
+
+#### Sbrigare le attività dal pannello laterale
+
+Ti serve: il percorso del soggiorno attivo per la tua organizzazione.
+1. Apri Da fare dalla barra laterale, oppure «Da fare oggi» nel Cruscotto. Le attività sono divise in Oggi, Domani e Prossimi giorni; puoi vedere solo le tue, quelle dell'ospite o tutte.
+2. Premi una riga: si apre il pannello dell'attività, non la prenotazione. Nel pannello decidi una verifica d'identità, rispondi a una richiesta, sollecita il check-in, registri un incasso o mandi il codice d'accesso.
+3. Dopo una decisione il pannello passa da solo all'attività successiva. Per muoverti usa «Precedente» e «Successiva» oppure i tasti J e K.
+4. «Apri la prenotazione» porta alla scheda già sulla tappa giusta. I conflitti di date aprono invece il Planner sui giorni interessati.
+
+#### Usare il Planner
+
+Ti serve: il Planner attivo per la tua organizzazione.
+1. Apri Calendario: la pagina si chiama «Planner». Le barre cominciano a metà del giorno d'arrivo e finiscono a metà di quello di partenza, così vedi il tempo per le pulizie tra due soggiorni.
+2. Ogni barra mostra, nell'ordine, stato, canale, ospiti, pagamento e nome. Un lucchetto rosso con la scritta «Arrivo bloccato» indica che check-in o identità non sono completi alla soglia scelta.
+3. Gli immobili sono raggruppati: premi il nome di un gruppo per chiuderlo o riaprirlo, oppure scegli un solo gruppo dal filtro.
+4. Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni; «Avvisi» apre Da fare sul periodo visibile.
+5. Con il mouse puoi scegliere la densità «Compatta»; sugli schermi touch resta «Comoda». «Schermo intero», o il tasto F, allarga il Planner.
+6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale, il percorso del soggiorno e i pulsanti «Apri la prenotazione», «Messaggio», «Registra incasso» e «Sposta». Lo spostamento chiede conferma e ricorda di aggiornare il canale; le barre non si trascinano.
 
 #### Aprire e leggere il calendario
 
@@ -2231,6 +2261,7 @@ Funzionalità: Segmenti della verifica; Cosa fa: Decide per struttura, tipo di d
 Funzionalità: Codice della serratura; Cosa fa: Mostra o manda all'ospite il codice che hai scritto tu nell'immobile, solo dopo la verifica dell'identità; Dove si trova: Portale ospite · e-mail · routine; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Check-in all'ingresso con QR; Cosa fa: L'ospite apre la pagina del QR della porta e cerca il suo soggiorno; Dove si trova: QR dell'immobile; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Esporta, anonimizza, cancella dati; Cosa fa: Diritti dell'ospite sui suoi dati, esercitati da te per lui; Dove si trova: Scheda ospite › «Privacy»; Chi può usarla: amministratore (o chi può gestire gli ospiti); Disponibilità: Disponibile; Come si usa: Esportare, anonimizzare o cancellare i dati di un ospite
+Funzionalità: Check-in e identità; Cosa fa: La coda di verifiche, check-in da completare e arrivi pronti, con filtri per stato, immobile e giorni d'arrivo; Dove si trova: Soggiorni › Check-in e identità; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Lavorare la coda Check-in e identità
 
 ### Come funziona
 
@@ -2374,6 +2405,15 @@ Senza il modulo AI, CasaZen legge il documento con OCR. L’ospite conferma o co
 3. Controlla lo stato del segmento. «Qualificato» vuol dire che gli amministratori di CasaZen hanno qualificato quella combinazione. La qualificazione non si fa da questa pagina.
 4. Quando il segmento è qualificato, scegli la modalità «Automatica» e conferma con «Attiva l'approvazione automatica». Da quel momento, se tutte le condizioni sono soddisfatte, il sistema approva da solo l'identità degli ospiti di quel segmento.
 5. Per tornare indietro scegli «Osservazione» (il sistema calcola la decisione, ma decide sempre una persona) oppure premi «Sospendi il segmento»: scrivi il motivo, al massimo 200 caratteri.
+
+#### Lavorare la coda Check-in e identità
+
+Ti serve: la coda Check-in e identità attiva per la tua organizzazione.
+1. Apri Soggiorni › Check-in e identità. In alto scegli Da verificare, Aspettano l'ospite, Pronti o Chiusi; ogni scelta mostra quante prenotazioni contiene.
+2. Restringi per immobile e per arrivi di oggi, di domani o dei prossimi 7 giorni.
+3. Ogni scheda dice cosa manca a parole (check-in, identità, Alloggiati, codice d'accesso), quando arriva l'ospite e, se c'è, il motivo della verifica. «Arrivo bloccato» compare quando, alla soglia scelta dall'agenzia (24, 48 o 72 ore prima), check-in o identità non sono completi.
+4. «Apri la verifica» apre il pannello laterale dell'identità; per un check-in non completo puoi sollecitare l'ospite. Il codice d'accesso parte solo dopo che l'identità è approvata.
+5. Le tappe facoltative, la soglia e i solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. Il registro e le esportazioni restano in Adempimenti › Registro verifiche.
 
 ### Flussi completi
 
@@ -2741,7 +2781,7 @@ Sezione: Affitti brevi · Si trova in: Affitti brevi › Impostazioni › Routin
 ### In breve
 
 Dalla riga di ogni routine puoi aprire Prova su una prenotazione oppure Registro. Nel registro verifica l’esito prima di richiedere tu la pulizia o di scrivere all’ospite. Lo stato attivo, da solo, non conferma che l’azione sia stata eseguita.
-In Ospiti seleziona un conteggio per vedere tutto il gruppo corrispondente. I filtri precedenti vengono sostituiti. In Gruppi di ospiti controlla quante persone sono raggiungibili e il motivo delle esclusioni, se disponibile. In Campagne e post trovi prima il lavoro già avviato. Quando è attiva la vista per mese, errori e richieste di approvazione precedono le bozze dello stesso mese. Aprire una campagna non la invia. Routine AI ti permette di dire a CasaZen «quando succede questo, fai quest'altro»: per esempio mandare le istruzioni d'arrivo due giorni prima, creare la pulizia al check-out o chiedere la recensione. Ogni routine si prova prima su una prenotazione vera, in simulazione. Ospiti e marketing mostra le schede degli ospiti con soggiorni, spesa e possibilità di scrivergli, ti aiuta a unire le schede doppie e, con procedure guidate e l'aiuto dell'AI, prepara i gruppi di ospiti e le campagne e-mail.
+In Ospiti seleziona un conteggio per vedere tutto il gruppo corrispondente. I filtri precedenti vengono sostituiti. In Gruppi di ospiti controlla quante persone sono raggiungibili e il motivo delle esclusioni, se disponibile. In Campagne e post trovi prima il lavoro già avviato. Quando è attiva la vista per mese, errori e richieste di approvazione precedono le bozze dello stesso mese. Aprire una campagna non la invia. Routine AI ti permette di dire a CasaZen «quando succede questo, fai quest'altro»: per esempio mandare le istruzioni d'arrivo due giorni prima, richiedere al check-in le pulizie per la partenza o chiedere la recensione. Ogni routine si prova prima su una prenotazione vera, in simulazione. Ospiti e marketing mostra le schede degli ospiti con soggiorni, spesa e possibilità di scrivergli, ti aiuta a unire le schede doppie e, con procedure guidate e l'aiuto dell'AI, prepara i gruppi di ospiti e le campagne e-mail.
 Entrambi sono su attivazione (Cosa significa «Su attivazione»?): di partenza sono spenti e, se non sono attivi per la tua organizzazione, le voci di menu non compaiono. «Ospiti e marketing» è in fase di rifinitura: quello che trovi funziona, ma l'invio c'è solo per email (non per WhatsApp né per telefono). Se ti servono, scrivi all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza».
 
 ### Funzionalità
@@ -2851,7 +2891,7 @@ Ti serve: Routine AI attiva (modulo «AI: agenti e assistente messaggi»); il pe
 2. Scegli un modello: «Pulizia al check-out», «Promemoria documenti prima dell'arrivo», «Istruzioni prima dell'arrivo» o «Richiesta di recensione».
 3. Controlla l'evento e il momento, e personalizza le azioni. Dove serve scegli il modello del messaggio («Modello messaggio»); se non ce ne sono, vedi «Invia messaggio all'ospite vuole un modello».
 4. Premi «Salva in pausa». Se il modello contiene azioni non ancora disponibili puoi solo «Crea in modalità test».
-5. Per «Pulizia al check-out» servono prima, su ogni immobile, chi pulisce, il prezzo e l'ora: premi «Imposta chi pulisce». Gli immobili senza chi pulisce restano come prima.
+5. Per «Pulizia al check-out» servono prima, su ogni immobile, chi pulisce, il prezzo e l'ora: premi «Imposta chi pulisce». Con la routine «Pulizia al check-out» attiva e il fornitore configurato, CasaZen invia la richiesta al check-in per il giorno della partenza. Nello storico del soggiorno trovi la richiesta, poi l’accettazione e il completamento quando vengono registrati. Gli immobili senza chi pulisce restano come prima.
 La routine nasce in pausa: non fa nulla finché non la attivi.
 Attenzione: il promemoria documenti arriva a tutti gli ospiti, anche a chi li ha già mandati: le routine non controllano ancora se l'ospite ha già mandato i documenti.
 
@@ -3569,7 +3609,7 @@ Ti serve: il permesso di decidere le verifiche; il banco di verifica attivo (su 
 4. Confronta volto e documento. Spunta i tre «Controlli dell'operatore»: senza, «Approva…» resta spento.
 5. Premi «Approva…», scegli come hai verificato l'identità (foto del check-in online, di persona, chat di CasaZen, WhatsApp, email o altro), controlla o scrivi i dati del documento (nome, cognome, tipo e numero sono obbligatori) e scrivi una nota.
 6. Lascia spuntato «Invia subito il codice di accesso» e premi «Approva e registra».
-Se manca una foto puoi sempre chiedere una nuova foto con «Chiedi una nuova foto»: compare il link da mandare tu all'ospite se non ha email né chat. L'ospite può aprire la richiesta anche dal suo portale: nella pagina del soggiorno trova «Conferma la tua identità» e il check-in parte direttamente da documento e selfie, perché i dati degli ospiti sono già salvati. Per rifiutare premi «Rifiuta…» e scrivi il motivo.
+Se manca una foto puoi sempre chiedere una nuova foto con «Chiedi una nuova foto»: compare il link da mandare tu all'ospite se non ha email né chat. L'ospite può aprire la richiesta anche dal suo portale: nella pagina del soggiorno trova «Conferma la tua identità» e il check-in parte direttamente da documento e selfie, perché i dati degli ospiti sono già salvati. Finita la verifica l'ospite torna al soggiorno senza reinviare il check-in. Se nel frattempo approvi o rifiuti tu la verifica, la richiesta sparisce dal portale e l'ospite rivede il check-in completato. Per rifiutare premi «Rifiuta…» e scrivi il motivo.
 
 #### Riaprire una verifica rifiutata
 
@@ -6086,6 +6126,7 @@ Funzionalità: Inviti al portale; Cosa fa: Invia ai proprietari il link per entr
 Funzionalità: Portale del proprietario; Cosa fa: Rendiconti, calendario, documenti, messaggi e contatti, dalla parte del proprietario; Dove si trova: Indirizzo del portale (arriva con l'invito); Chi può usarla: proprietario; Disponibilità: Su attivazione; Come si usa: Usare il portale (parte «Il portale del proprietario»)
 Funzionalità: Commissioni dei canali; Cosa fa: Dice quanto trattiene un portale quando la prenotazione non riporta la commissione; Dove si trova: Amministrazione › Chiusura mensile › Commissioni dei canali; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Impostare le commissioni dei canali
 Funzionalità: Messaggi, documenti e richieste di soggiorno dei proprietari, lato agenzia; Cosa fa: Leggere e rispondere, caricare documenti, decidere le richieste; Dove si trova: Nell'app, solo come avviso in «Da fare»; Chi può usarla: amministratore; Disponibilità: In arrivo; Come si usa: Vedi «Come funziona»
+Funzionalità: Prenotazioni nel portale; Cosa fa: Il proprietario vede ogni soggiorno nei suoi immobili con il netto proprietario, Stima o Definitivo, senza dati degli ospiti; Dove si trova: Portale proprietari › Prenotazioni; Chi può usarla: proprietario; Disponibilità: Su attivazione; Come si usa: Leggere le prenotazioni e il netto nel portale (per il proprietario)
 
 ### Come funziona
 
@@ -6321,6 +6362,15 @@ Il portale si apre anche sull'indirizzo del sito dell'agenzia, se l'agenzia ha u
 4. Premi «Scarica il PDF» per salvare il rendiconto.
 5. Per fare una domanda su quel rendiconto premi «Chiedi informazioni su questo rendiconto».
 Se una versione più recente ha preso il posto di quella che guardi, vedi «Apri la versione più recente». Le fatture che il gestore ti ha emesso per i rendiconti stanno in «Fatture del gestore», ognuna con il suo PDF.
+
+#### Leggere le prenotazioni e il netto nel portale (per il proprietario)
+
+Per chi: proprietario.
+1. Nel portale apri Prenotazioni. Scegli il periodo con le frecce, come contare i soggiorni (data di arrivo, di partenza o notti nel periodo), l'immobile e, se vuoi, solo i netti in Stima o Definitivi.
+2. Trovi una tabella per valuta, con la riga Totale: euro e franchi non si sommano mai.
+3. Il netto è «Stima» finché l'agenzia non emette la distinta del mese, poi diventa «Definitivo». La ritenuta si applica nella distinta, non sulla singola prenotazione.
+4. «Dettaglio» mostra come si calcola il netto: quota del soggiorno, commissioni del canale, base di calcolo, commissione dell'agenzia, costi addebitati. È in sola lettura.
+5. «Esporta CSV» scarica le righe che vedi. Il portale non mostra nomi, numero o contatti degli ospiti.
 
 #### Chiedere un soggiorno nel proprio immobile (per il proprietario)
 
@@ -9142,6 +9192,7 @@ Sezione: Recensione; Cosa c'è: Dopo la partenza: «Scrivi una recensione», ent
 Sezione: Privacy e dati personali; Cosa c'è: «Richiedi una copia dei dati» e «Richiedi la cancellazione dei dati»
 La prima pagina del portale. Con la nuova grafica (su attivazione) il portale occupa tutto lo schermo. In cima c'è la prima foto della casa con il saluto all'ospite per nome (per esempio «Ciao Sophie, mancano 3 giorni»), le date, il numero di ospiti e Vedi le foto per sfogliare le altre. Usa le foto dell'annuncio della casa; se la casa non ne ha, l'immagine principale del tuo sito. La scheda Prima di partire (durante il soggiorno Durante il soggiorno) mostra con un cerchio quanti passi sono fatti e, per ognuno di quelli che restano, un pulsante: il check-in, un extra approvato da pagare con la scadenza, la tassa di soggiorno, il saldo e l'orario di arrivo. Sotto ci sono gli extra della casa con Aggiungi (conferma immediata) o Richiedi (su richiesta), e i collegamenti alla guida, ai consigli sulla zona e a ricevute e documenti. Sul computer le sezioni (Soggiorno, Check-in, Extra, Guida della casa, Messaggi) sono in alto e a destra c'è il riepilogo della prenotazione con gli orari della casa, l'indirizzo e il pulsante per scriverti. Sul telefono le sezioni sono in una barra in basso e la pagina mostra anche codice porta, Wi-Fi, come arrivare e orari. Quando il codice porta è disponibile, l'ospite preme Mostra il codice nel riquadro Codice porta (sul computer nel riepilogo della prenotazione) e lo vede lì, con Copia, senza aprire la guida; prima della disponibilità il riquadro dice quando arriverà. Un pallino o un numero sulla sezione segnala il check-in da fare e gli extra che aspettano l'ospite.
 La pagina degli extra e il check-in. Con la nuova grafica la pagina Extra mostra in alto un avviso arancione quando un extra approvato aspetta il pagamento, poi I tuoi extra con lo stato di ognuno (Da pagare, In attesa, Confermato) e i passi fatti. Sotto ci sono le categorie e le schede degli extra con foto, prezzo e, per i fornitori, il nome del fornitore scelto da te. Una scheda si apre in un pannello per scegliere quantità, giorno e orario e per pagare. Con il pagamento con carta attivo, il portale controlla l'agenda del fornitore: i servizi senza orari liberi nei giorni del soggiorno restano in fondo con l'avviso «Non disponibile nelle date del tuo soggiorno» e non si possono richiedere, e nel pannello compaiono solo i giorni con orari liberi. Gli extra della casa che non si possono avere in quelle date (per esempio un ingresso anticipato con la notte prima già occupata) non vengono mostrati. Il check-in si apre a tutto schermo: sul computer a sinistra c'è la foto della casa con i passi da fare, sul telefono una barra in alto con l'avanzamento; il QR per continuare dal telefono è in evidenza. Alla fine l'ospite vede la conferma, il codice della porta se c'è e il Wi-Fi da copiare.
+Guida della casa, messaggi e prenotazione. Con la nuova grafica anche le altre pagine del portale si aprono con la foto della casa in alto e il pulsante per tornare indietro. In Guida della casa il Codice di ingresso è in evidenza con Mostra il codice e Copia; accanto ci sono il Wi-Fi (con Copia, che copia la password se la guida la indica come «Password: …»), l'indirizzo con Apri in Mappe e gli orari di arrivo e partenza. Prima del check-in queste schede dicono quando compariranno i dati. Sotto, In questa guida elenca le sezioni scritte da te; ognuna si apre con un tocco, e le istruzioni di arrivo e di accesso divise in paragrafi diventano passi numerati. Chiudono le Regole della casa e Non trovi qualcosa? con il pulsante per scriverti. In Messaggi la conversazione è divisa per giorno: i messaggi dell'ospite a destra, i tuoi a sinistra, le risposte automatiche e i messaggi automatici con un colore a parte. L'ospite scrive in basso; con Voglio parlare con l'host il messaggio arriva a te anche quando le risposte automatiche sono attive. Accanto, Risposte veloci nella guida porta alle sezioni che hai compilato (Wi-Fi, arrivo, accesso, parcheggio, orari). La tua prenotazione riassume date, ospiti, codice e indirizzo, permette di indicare l'orario di arrivo e di chiedere una modifica, e raccoglie Pagamenti, Documenti e ricevute, Privacy e dati personali, I miei soggiorni e, per le prenotazioni dirette prima dell'arrivo, Cancella prenotazione. Pagamenti, documenti, privacy e recensione usano le stesse schede e gli stessi pulsanti.
 Extra da approvare, pagati dopo. Con la funzione attiva, quando l'ospite chiede un extra che richiede la tua approvazione non paga nulla e la sua carta non viene bloccata. Quando approvi dalla prenotazione, l'ospite riceve un'e-mail con il link per pagare e una scadenza: 48 ore dall'approvazione, ma al più tardi 12 ore prima del servizio (se approvi a ridosso, l'ospite ha comunque almeno 2 ore). L'e-mail mostra la foto della casa, chi ha approvato, l'importo e il pulsante Paga e conferma. Prima della scadenza riceve fino a due promemoria (a 24 ore e a 2 ore). Il servizio è confermato solo dopo il pagamento, e l'ospite riceve la conferma. Se non paga in tempo, la richiesta si annulla senza costi e l'ospite ne riceve notizia. Se rifiuti, l'ospite riceve un'e-mail e non gli viene addebitato nulla. Gli extra senza approvazione si pagano subito, come prima.
 Carrello degli extra. Con la funzione attiva (su attivazione) l'ospite non paga più un extra alla volta. Nella pagina Extra, Aggiungi mette nel carrello un extra della casa a conferma immediata senza pagarlo; per quelli venduti a quantità sceglie quante unità con − e +. Gli extra che hai approvato entrano da soli nel carrello («Approvato · nel carrello») con la loro scadenza. Sul telefono una barra in basso mostra quanti extra ci sono e il totale, con Vedi e paga; sul computer il carrello è nella colonna a destra. Nel carrello l'ospite toglie un extra con Togli, annulla una richiesta approvata con Annulla richiesta e paga tutto con Paga {importo} e conferma: un solo addebito con carta o portafoglio digitale. Nella pagina Soggiorno, in «Prima di partire», compare «N extra da pagare» con il totale, la scadenza più vicina e Paga tutto. Gli extra sono confermati quando il pagamento è registrato; ricevi ancora una notifica per ogni extra approvato che viene pagato. I servizi dei fornitori restano fuori dal carrello: si prenotano e si pagano a parte, con l'importo bloccato sulla carta finché il fornitore conferma.
 Prima e dopo il check-in. Prima che l'ospite abbia completato il check-in vede il soggiorno, la guida senza i dati riservati, la chat, gli extra e i pagamenti. Solo dopo il check-in compaiono l'indirizzo preciso, le istruzioni di accesso, il Wi-Fi e, se c'è, il codice della serratura.
@@ -9169,7 +9220,7 @@ Il passaggio Guida della casa non si può confermare se la guida è vuota: aggiu
 
 I campi della guida sono raggruppati così: Arrivo e parcheggio (come arrivare, orari di check-in, parcheggio), Durante il soggiorno (la casa, numeri utili, consigli sulla zona, Wi-Fi), Partenza (istruzioni, orari di check-out) e Informazioni riservate (istruzioni di accesso e Wi-Fi: visibili solo dopo il check-in). Le regole della casa si scrivono nella scheda dell'immobile. Con «Compila la guida con l'AI» una bozza si prepara dai dati dell'alloggio: controllala e premi «Salva guida» per renderla visibile agli ospiti.
 Con le sezioni personalizzate attive, scegli Aggiungi sezione e inserisci un titolo, per esempio «Raccolta differenziata». Sia nelle sezioni predefinite sia in quelle personalizzate, usa la barra sopra il testo per aggiungere titoli, grassetto, corsivo, sottolineature, elenchi, citazioni e link. Posiziona il cursore tra le istruzioni e incolla una foto, un video o il suo link HTTPS. Un link YouTube, Vimeo o a un file video (per esempio .mp4) scritto su una riga a sé diventa un video che l’ospite guarda direttamente nella guida. I link di OneDrive, SharePoint, Google Drive, Dropbox e iCloud aprono una pagina di condivisione, spesso con accesso, e restano link: per mostrare quel video incolla il file MP4 oppure caricalo su YouTube o Vimeo. Puoi copiare file JPG, PNG, WebP o MP4 fino a 32 MiB ciascuno. L’ospite vedrà i contenuti nello stesso ordine. Usa le frecce per ordinare le sezioni personalizzate. Premi Salva guida per mostrare la guida agli ospiti. I file nelle sezioni Istruzioni di accesso e Wi-Fi seguono la visibilità delle rispettive istruzioni. Le sezioni personalizzate si vedono anche dal link di benvenuto della casa.
-Nota: CasaZen non apre le serrature e non crea né revoca codici d'accesso. Il codice che l'ospite vede nella schermata Check-in completato, nel riquadro Codice porta della pagina del soggiorno e in Guida della casa › Codice di ingresso è quello che hai scritto tu nell'immobile, e compare solo dopo il check-in e solo se la verifica dell'identità (su attivazione) è riuscita. Senza verifica dell'identità non compare nessun codice: scrivi le istruzioni di accesso nelle «Informazioni riservate» della guida (l'ospite le legge dopo il check-in) oppure mandale tu con un messaggio.
+Nota: CasaZen non apre le serrature e non crea né revoca codici d'accesso. Il codice che l'ospite vede nella schermata Check-in completato, nel riquadro Codice porta della pagina del soggiorno (pulsante Mostra il codice) e in Guida della casa › Codice di ingresso è quello che hai scritto tu nell'immobile, e compare solo dopo il check-in e solo se la verifica dell'identità (su attivazione) è riuscita. Senza verifica dell'identità non compare nessun codice: scrivi le istruzioni di accesso nelle «Informazioni riservate» della guida (l'ospite le legge dopo il check-in) oppure mandale tu con un messaggio.
 
 #### Chat e risposte automatiche
 

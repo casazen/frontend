@@ -66,6 +66,11 @@ export interface Booking {
   collection?: BookingCollection | null;
   amountSources?: BookingAmountSources | null;
   octorateSync?: BookingOctorateSync | null;
+  externalCode?: string | null;
+  propertyShortCode?: string | null;
+  propertyPlannerName?: string | null;
+  propertyGroup?: { id: string; name: string; color: string } | null;
+  channelNotes?: string | null;
 }
 
 type OctorateSyncState = 'Pending' | 'Synced' | 'Failed' | 'Conflict' | 'NotAllowedByChannel';

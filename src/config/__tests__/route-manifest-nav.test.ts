@@ -16,6 +16,7 @@ import {
   hasEntryPermission,
   isEntryFeatureEnabled,
   isSettingsHubPath,
+  navManifest,
   type AppContextKey,
   type PermissionPredicate,
   type RouteManifestEntry,
@@ -56,6 +57,7 @@ function userVariants(contextKey: AppContextKey) {
     ['otaPartnerApi on', { otaPartnerApi: true }],
     ['agencyTier on', { agencyTier: true }],
     ['crmMarketing on', { crmMarketing: true }],
+    ['unifiedNavigation on', { unifiedNavigation: true, agencyTier: true, crmMarketing: true, otaPartnerApi: true, guestExtraRequestInbox: true }],
   ];
   return predicates.flatMap(([userLabel, hasPermission]) =>
     flagSets.map(([flagLabel, features]) => ({ label: `${userLabel}, ${flagLabel}`, hasPermission, features })),
@@ -359,6 +361,7 @@ describe('route-manifest main menu (UI-04a)', () => {
       ['/app/short-rent/compliance', 'compliance'],
       ['/app/short-rent/verifications', 'verifications'],
       ['/app/short-rent/approval-queue', 'approvals'],
+      ['/app/short-rent/check-ins', 'verifications'],
       ['/app/short-rent/guest-requests', 'guestRequests'],
       ['/app/short-rent/activities', 'activities'],
       ['/app/short-rent/bookings', 'bookingRequests'],
@@ -415,7 +418,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
   const hanging = ROUTE_MANIFEST.filter((entry) => entry.navParent);
 
   const SECTIONS: Record<string, string[]> = {
-    '/app/short-rent': ['/app/short-rent/activities', '/app/short-rent/approval-queue', '/app/short-rent/guest-requests'],
+    '/app/short-rent': ['/app/short-rent/activities', '/app/short-rent/approval-queue', '/app/short-rent/check-ins', '/app/short-rent/guest-requests'],
     '/app/short-rent/settings': [
       '/app/short-rent/settings/organization',
       '/app/short-rent/settings/invitations',
@@ -497,6 +500,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
   };
   const EVERY_FLAG: Partial<FeatureFlags> = {
     otaPartnerApi: true,
+    checkinQueue: true,
     supplierOnlinePayments: true,
     agencyTier: true,
     crmMarketing: true,
@@ -539,7 +543,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       expect(entry.navPlacement, entry.path).toBeUndefined();
       expect(entry.navGroup, entry.path).toBeUndefined();
       expect(entry.navBottom, entry.path).toBeUndefined();
-      if (entry.navCount) expect(['/app/short-rent/activities', '/app/short-rent/verifications', '/app/short-rent/approval-queue', '/app/short-rent/guest-requests']).toContain(entry.path);
+      if (entry.navCount) expect(['/app/short-rent/activities', '/app/short-rent/verifications', '/app/short-rent/approval-queue', '/app/short-rent/check-ins', '/app/short-rent/guest-requests']).toContain(entry.path);
     }
   });
 
@@ -705,6 +709,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       octorateConnector: true,
       ownerSettlementRules: true,
       guestExtraRequestInbox: true,
+      checkinQueue: true,
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
       const tabs = paths(getNavSection(entry.path, allowAll, flags));
@@ -718,7 +723,7 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
   it.each(CONTEXTS)('%s: every page of the menus is in a menu or hangs from an entry in a menu', (contextKey) => {
     for (const { label, hasPermission, features } of userVariants(contextKey)) {
       const visible = paths(getVisibleNavEntries(contextKey, hasPermission, features));
-      const reachable = ROUTE_MANIFEST.filter(
+      const reachable = navManifest(features).filter(
         (entry) =>
           entry.context === contextKey &&
           (entry.navPlacement !== undefined || entry.navParent !== undefined) &&
@@ -732,7 +737,7 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
         }
         const inMenu = visible.includes(entry.path);
         const hangsFromVisible = entry.navParent !== undefined && visible.includes(entry.navParent);
-        const hangsFromProfile = entry.navParent !== undefined && (entry.navParent === profilePathForContext(contextKey) || entryOf(entry.navParent).navParent === profilePathForContext(contextKey));
+        const hangsFromProfile = entry.navParent !== undefined && (entry.navParent === profilePathForContext(contextKey) || navManifest(features).find((candidate) => candidate.path === entry.navParent)?.navParent === profilePathForContext(contextKey));
         expect(inMenu || hangsFromVisible || hangsFromProfile, `${entry.path} for ${contextKey} user with ${label}`).toBe(true);
       }
     }

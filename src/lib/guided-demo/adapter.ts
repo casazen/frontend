@@ -91,7 +91,7 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
     }
     case '/routines': return [{
       id: routineId, orgId: 'demo', name: routineName, active: true, testMode: false,
-      eventType: 'BookingConfirmed', eventConfig: '{}', actionsJson: '[{"type":"CreateCleaningRequest"}]',
+      eventType: 'CheckinOccurred', eventConfig: '{}', actionsJson: '[{"type":"CreateCleaningRequest"}]',
       conditionJson: JSON.stringify({ version: '1', groups: [{ operator: 'AND',
         rules: [{ fieldId: 'propertyId', operator: 'in', value: [booking.propertyId] }],
       }] }),

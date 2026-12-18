@@ -89,7 +89,18 @@ export type FeatureFlagKey =
   | 'seoSignupCta'
   | 'supplierRequestAutoCancel'
   | 'ticinoNotificationAlerts'
-  | 'supplierDelegatedAccess';
+  | 'supplierDelegatedAccess'
+  | 'unifiedNavigation'
+  | 'plannerCompact'
+  | 'bookingWorkspace'
+  | 'stayJourney'
+  | 'checkinQueue'
+  | 'ownerBookingNet'
+  | 'propertyAccessFields'
+  | 'longRentInternal'
+  | 'bookingDeposits'
+  | 'bookingDueDates'
+  | 'plannerDragMove';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -464,6 +475,20 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * Off, the invite and the trusted-supplier settings hide the option and the delegated portal routes do not exist; the backend refuses the header anyway.
    */
   supplierDelegatedAccess: false,
+  unifiedNavigation: false,
+  plannerCompact: false,
+  bookingWorkspace: false,
+  stayJourney: false,
+  checkinQueue: false,
+  ownerBookingNet: false,
+  propertyAccessFields: false,
+  // The server grants the long-rent context to internal organizations only; the client also stops offering it at sign-up.
+  longRentInternal: false,
+  // Declared off: only the closed sections are drawn, there is no new way to collect money behind them yet.
+  bookingDeposits: false,
+  bookingDueDates: false,
+  // Moving a booking by dragging it in the planner stays off: today a booking moves with «Sposta», which asks for confirmation.
+  plannerDragMove: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

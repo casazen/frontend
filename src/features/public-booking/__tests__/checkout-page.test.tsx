@@ -8,6 +8,8 @@ import { publicBookingApi } from '@/api/public-booking.api';
 import { freezeClock } from '@/test/clock';
 import { writeConsentChoice } from '@/lib/cookie-consent';
 import { addDays } from '@/lib/stay-dates';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { CheckoutPage } from '../checkout-page';
 import type { CreateDirectBookingPayload, DirectBookingQuote, DirectBookingResponse, PublicCalendarDto, PublicOrgDto, PublicPropertyDetailDto } from '@/types';
 
@@ -100,9 +102,10 @@ function LocationProbe() {
   return <output data-testid="location-search">{useLocation().search}</output>;
 }
 
-function renderCheckout(search = '?checkin=2026-10-16&checkout=2026-10-19&guests=2') {
+function renderCheckout(search = '?checkin=2026-10-16&checkout=2026-10-19&guests=2', guestExtrasPayAfterApproval = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const view = render(
+    <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, guestExtrasPayAfterApproval }, isLoading: false }}>
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[`/book/demo/property/villa-mare/checkout${search}`]}>
         <Routes>
@@ -119,7 +122,8 @@ function renderCheckout(search = '?checkin=2026-10-16&checkout=2026-10-19&guests
           </Route>
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>,
+    </QueryClientProvider>
+    </FeatureFlagsContext.Provider>,
   );
   return view;
 }
@@ -232,6 +236,20 @@ describe('CheckoutPage', () => {
       { id: 'kit', expectedUnitPrice: 15, quantity: 2 },
       { id: 'breakfast', expectedUnitPrice: 10, quantity: 1 },
     ]);
+  });
+
+  it('presents an extra that needs approval as a free request when the guest pays after the host approves', async () => {
+    vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({ ...quote, extraOffers: [
+      { id: 'breakfast', name: 'Colazione', description: '', byQuantity: false, unitPrice: 10, requiresApproval: true },
+    ] });
+    renderCheckout(undefined, true);
+    await goToDetails();
+    await fillDetailsAndGoToPayment();
+
+    expect(screen.getByText(i18n.t('publicCheckout.extras.approvalAfter'))).toBeVisible();
+    expect(screen.queryByText(i18n.t('publicCheckout.extras.approval'))).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Colazione/ }));
+    expect(screen.getByTestId('price-breakdown-total')).not.toHaveTextContent('10,00');
   });
 
   it('refreshes a rejected extra and asks the guest to confirm the new price', async () => {

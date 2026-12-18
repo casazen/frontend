@@ -1,4 +1,6 @@
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useStayTasks } from '@/queries/use-stay-journey';
 import type { NavCountKey, RouteManifestEntry } from '@/config/route-manifest';
 import { useComplianceFineCount } from '@/features/compliance/use-compliance';
 import { useActivityCount } from '@/queries/internalActivities';
@@ -27,7 +29,9 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const paymentsToCollect = usePaymentsToCollectCount(wantsPayments);
   const supplierCounts = useSupplierInboxCounts({ enabled: wantsSupplierRequests, refetchOnMount: true });
   const complianceFines = useComplianceFineCount(wantsCompliance);
-  const activityCount = useActivityCount({ enabled: wantsActivities });
+  const stayJourney = useFeatureFlags().flags.stayJourney;
+  const activityCount = useActivityCount({ enabled: wantsActivities && !stayJourney });
+  const stayTasks = useStayTasks({}, wantsActivities && stayJourney);
   const unreadMessages = useMessageHubUnread(wantsMessages);
   const verifications = usePendingVerifications(wantsVerifications, true);
   const guestRequests = useGuestExtraRequestCount(wantsGuestRequests);
@@ -46,7 +50,8 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   if (wantsCompliance && typeof complianceFines === 'number') {
     counts.compliance = complianceFines;
   }
-  const urgentActivities = activityCount.data?.count;
+  // With the stay journey «Da fare» lists the stay tasks, so its counter counts the ones that are up to the person, not the old activities.
+  const urgentActivities = stayJourney ? stayTasks.data?.counts.me : activityCount.data?.count;
   if (wantsActivities && typeof urgentActivities === 'number') {
     counts.activities = urgentActivities;
   }

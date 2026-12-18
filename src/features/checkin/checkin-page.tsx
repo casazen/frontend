@@ -1,7 +1,7 @@
 import { ScanLine } from 'lucide-react';
 import { isGuestPortalToken } from '@/lib/guest-portal-path';
 import { FormProvider } from 'react-hook-form';
-import { Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -46,7 +46,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next, f
 }) {
   const { t } = useTranslation();
   const {
-    context, isLoading, isFetching, refetch, invalidLink, completed, identityFirst, submitted, completedAccessCode, receiptHeading, searchParams,
+    context, isLoading, isFetching, refetch, invalidLink, completed, identityFirst, identityRedo, submitted, completedAccessCode, receiptHeading, searchParams,
     locale, chooseLanguage, languageNotSaved, languageNotLoaded,
     steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails,
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
@@ -103,9 +103,10 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next, f
     .filter((entry): entry is typeof entry & { level: DocumentLevel } => entry.level !== null);
   const swissDocuments = asksSwissDocument(swiss);
 
+  const redoDoneHref = next?.href ?? frame?.backHref;
   const body = (
     <>
-      {context.identityRequested && (
+      {context.identityRequested && !identity.concluded && (
         <Alert variant="info" className="mb-4" title={t('checkin.identityRequested.title')} data-testid="guest-identity-requested">
           {t('checkin.identityRequested.text')}
         </Alert>
@@ -235,7 +236,14 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next, f
                 {submitError}
               </p>
             )}
-            {(current !== STEP_SCAN || showDetails) && (
+            {identityRedo && identity.concluded && redoDoneHref && (
+              <div className="flex justify-end border-t pt-4">
+                <Button asChild className="h-auto min-h-11 whitespace-normal py-2">
+                  <Link to={redoDoneHref} data-testid="checkin-identity-redo-done">{next?.label ?? t('checkin.redesign.back')}</Link>
+                </Button>
+              </div>
+            )}
+            {!identityRedo && (current !== STEP_SCAN || showDetails) && (
               <CheckInStepActions
                 steps={steps}
                 stepIndex={stepIndex}

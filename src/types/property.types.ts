@@ -112,6 +112,10 @@ export interface Property {
   responsibleUserId?: string | null;
   orgId?: string;
   missing?: PropertyMissingItem[];
+  /** The planner identity: two to four capitals or digits, unique in the org; `null` until the agency sets one. */
+  shortCode?: string | null;
+  plannerName?: string | null;
+  groupId?: string | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -987,6 +987,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
           routineActions: [{ type: 'CreateCleaningRequest', outcome: 'done' }, { type: 'NotifyOwner', outcome: 'skipped' }],
         } },
         { kind: 'ServiceRequested', state: 'Done', at, data: { ...job, actor: 'Routine', routineName: 'Pulizia finale' } },
+        { kind: 'ServiceAccepted', state: 'Done', at, data: { ...job, actor: 'Supplier' } },
         { kind: 'ServiceCompleted', state: 'Done', at, data: { ...job, actor: 'Supplier' } },
         { kind: 'PropertyReady', state: 'Done', at, data: { actor: 'System' } },
       ],
@@ -1000,7 +1001,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     });
     renderPage();
     const rows = within(await screen.findByTestId('booking-timeline', undefined, WAIT)).getAllByRole('listitem');
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(9);
     expect(rows[0]).toHaveTextContent('da Ospite');
     expect(rows[1]).toHaveTextContent('da Host');
     expect(rows[2]).toHaveTextContent('Check-out posticipato · Pagato · 12:30');
@@ -1010,8 +1011,11 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     expect(rows[4]).toHaveTextContent('Notifica proprietario · Saltata');
     expect(rows[5]).toHaveTextContent('Routine AI «Pulizia finale»');
     expect(within(rows[5]).getByRole('link')).toHaveAttribute('href', '/app/short-rent/interventions/job1');
+    expect(rows[5]).toHaveTextContent('Pulizia richiesta');
+    expect(rows[6]).toHaveTextContent('Pulizia accettata');
     expect(rows[6]).toHaveTextContent('da Pulizie Express');
-    expect(rows[7]).toHaveTextContent('Immobile pronto per una nuova prenotazione');
+    expect(rows[7]).toHaveTextContent('Pulizia completata');
+    expect(rows[8]).toHaveTextContent('Immobile pronto per una nuova prenotazione');
     expect(screen.queryByTestId('service-request-job1')).toBeNull();
     expect(screen.queryByTestId('booking-request-cleaning')).toBeNull();
   });
@@ -1086,5 +1090,79 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     await waitFor(() => expect(serviceRequestsApi.fetchServiceRequests).toHaveBeenCalled());
     await waitFor(() => expect(screen.queryByTestId('booking-service-requests')).not.toBeInTheDocument());
     expect(screen.queryByTestId('booking-request-cleaning')).not.toBeInTheDocument();
+  });
+});
+
+describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
+  const money = {
+    currency: 'EUR', total: 462, collected: 200, toCollect: 262, toCollectFromGuest: 262, toCollectFromChannel: 0, collector: 'Host' as const,
+    channelCommission: null, expectedPayout: null, lines: [],
+  };
+
+  beforeEach(async () => {
+    const { bookingWorkspaceApi } = await import('@/api/booking-workspace.api');
+    vi.spyOn(bookingWorkspaceApi, 'money').mockResolvedValue(money);
+    vi.spyOn(bookingWorkspaceApi, 'notes').mockResolvedValue([]);
+    vi.spyOn(bookingWorkspaceApi, 'ownerNet').mockResolvedValue(null);
+  });
+
+  it('BookingDetailPage_Workspace_ShowsTheSlimHeaderWithWhatIsLeftToCollectAndTheTabsInTheFixedOrder', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ bookingCode: 'ABCDE-12345' }));
+
+    renderPage(undefined, undefined, { bookingWorkspace: true });
+
+    const header = await screen.findByTestId('booking-workspace-header', undefined, WAIT);
+    expect(within(header).getByRole('heading', { name: 'Mario Rossi' })).toBeInTheDocument();
+    expect(await within(header).findByTestId('booking-workspace-money', undefined, WAIT)).toHaveTextContent(/Da incassare\s*262,00\s*€/);
+    expect(within(header).getByTestId('booking-workspace-record-payment')).toBeInTheDocument();
+    const tabs = screen.getAllByRole('tab').map((tab) => tab.getAttribute('data-testid'));
+    expect(tabs).toEqual(['booking-tab-details', 'booking-tab-guests', 'booking-tab-payment', 'booking-tab-notes', 'booking-tab-history']);
+    expect(screen.queryByTestId('page-header-media')).not.toBeInTheDocument();
+  });
+
+  it('BookingDetailPage_Workspace_OldGuestTabOpensOspiti', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`, undefined, { bookingWorkspace: true });
+
+    expect(await screen.findByTestId('booking-guests-summary', undefined, WAIT)).toHaveTextContent('2 adulti');
+    expect(screen.getByTestId('booking-tab-guests')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('BookingDetailPage_WorkspaceWithoutPaymentRead_ShowsNoAmountsInTheHeader', async () => {
+    denied.add('payment.read');
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+
+    renderPage(undefined, undefined, { bookingWorkspace: true });
+
+    await screen.findByTestId('booking-workspace-header', undefined, WAIT);
+    expect(screen.queryByTestId('booking-workspace-money')).not.toBeInTheDocument();
+  });
+});
+
+describe('BookingDetailPage with StayJourney', { timeout: 20000 }, () => {
+  it('BookingDetailPage_StayJourney_ShowsTheStripAndToDecideOpensTheStepPanel', async () => {
+    const { stayJourneyApi } = await import('@/api/stay-journey.api');
+    vi.spyOn(stayJourneyApi, 'journey').mockResolvedValue({
+      bookingId: BOOKING_ID, arrivalBlocked: true, blockedReason: 'identity', blockedThresholdHours: 48, pendingDecisions: 1,
+      nextAction: { step: 'identity', actor: 'Host', dueAt: null, text: "Decidi sull'identità prima delle 17:30" },
+      steps: [
+        { key: 'checkin', label: 'Check-in online', state: 'GuestTurn', actor: 'Guest', dueAt: null, text: '1 di 3', task: 'checkin' },
+        { key: 'identity', label: 'Identità', state: 'YourTurn', actor: 'Host', dueAt: null, text: 'Da verificare', task: 'identity' },
+        { key: 'accessCode', label: "Codice d'accesso", state: 'Waiting', actor: null, dueAt: null, text: "Dopo l'identità", task: null },
+      ],
+    });
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+
+    renderPage(undefined, undefined, { stayJourney: true });
+
+    const strip = await screen.findByTestId('stay-path-strip', undefined, WAIT);
+    expect(strip).toHaveTextContent('Arrivo bloccato');
+    expect(strip).toHaveTextContent("Tocca a te: Decidi sull'identità prima delle 17:30");
+    expect(within(strip).getByTestId('stay-step-accessCode')).toHaveAccessibleName("Codice d'accesso: in attesa. Dopo l'identità");
+    fireEvent.click(within(strip).getByTestId('stay-path-pending'));
+    const panel = await screen.findByTestId('stay-task-panel');
+    expect(panel).toHaveAttribute('data-task', 'identity');
+    expect(within(panel).getByTestId('stay-task-position')).toHaveTextContent('Attività 2 di 2');
   });
 });

@@ -90,6 +90,9 @@ function titleOf({ kind, data }: BookingTimelineEvent, t: TFunction, i18n: Pick<
     const outcome = executionHeadline(data.routineOutcome, data.routineActions ?? []);
     return [t('booking.timeline.kind.RoutineExecution'), t(outcome.labelKey)].join(' · ');
   }
+  if (data.serviceCategory === 'cleaning' && (kind === 'ServiceRequested' || kind === 'ServiceAccepted' || kind === 'ServiceCompleted')) {
+    return t(`booking.timeline.cleaning.${kind}`);
+  }
   const key = kind === 'Refund' && data.refundStatus ? `booking.timeline.refund.${data.refundStatus}` : `booking.timeline.kind.${kind}`;
   return i18n.exists(key) ? t(key) : kind;
 }

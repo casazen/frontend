@@ -69,13 +69,13 @@ function buildCatalog(t: TFunction, reach: Pick<WorkspaceContextValue, 'contexts
   }
   for (const page of configurationPages) {
     const entry = getManifestEntry(page.path);
-    if (entry && contexts.some(context => context.contextKey === entry.context) && isEntryAvailable(entry, hasPermission, flags, canOpen)) {
+    if (entry && !(flags.longRentInternal && entry.context === 'long-rent') && contexts.some(context => context.contextKey === entry.context) && isEntryAvailable(entry, hasPermission, flags, canOpen)) {
       entries.set(entry.path, { ...entry, navKey: page.label ?? entry.navKey, settingsGroup: page.group });
     }
   }
   const children = (path: string) => getNavChildren(path, hasPermission, flags, canOpen);
   for (const { contextKey } of contexts) {
-    if (contextKey !== 'short-rent' && contextKey !== 'long-rent') continue;
+    if (contextKey !== 'short-rent' && (contextKey !== 'long-rent' || flags.longRentInternal)) continue;
     const root = '/app/' + contextKey + '/settings';
     for (const entry of children(root)) {
       // These editors already appear in the account sections. The two rental areas also share plan and invitation pages.

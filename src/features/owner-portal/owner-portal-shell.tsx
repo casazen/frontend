@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { Building2, CalendarDays, FileStack, FolderOpen, LayoutDashboard, LogOut, Mail, ReceiptText, UsersRound } from 'lucide-react';
+import { BedDouble, Building2, CalendarDays, FileStack, FolderOpen, LayoutDashboard, LogOut, Mail, ReceiptText, UsersRound } from 'lucide-react';
 import { SkipLink } from '@/components/layout/skip-link';
 import { Button } from '@/components/ui/button';
 import { isFeatureEnabled } from '@/config/feature-flags';
@@ -24,6 +24,7 @@ export function OwnerPortalShell() {
   const { logout } = useAuth();
   const canManageContacts = useCanManageOwnerContacts();
   const { flags } = useFeatureFlags();
+  const bookingsOpen = isFeatureEnabled(flags, 'ownerBookingNet') && isFeatureEnabled(flags, 'agencyTier');
   const issuedDocumentsOpen = isFeatureEnabled(flags, 'fiscalDocumentIssuance') && isFeatureEnabled(flags, 'agencyTier');
   useSeoMeta({ title: t('ownerPortal.shell.pageTitle'), noindex: true });
 
@@ -47,8 +48,13 @@ export function OwnerPortalShell() {
             <NavLink to={ownerPortalPaths.calendar()} className={linkClass}>
               <CalendarDays aria-hidden="true" />{t('ownerPortal.shell.nav.calendar')}
             </NavLink>
+            {bookingsOpen ? (
+              <NavLink to={ownerPortalPaths.bookings} className={linkClass} data-testid="owner-nav-bookings">
+                <BedDouble aria-hidden="true" />{t('ownerPortal.shell.nav.bookings')}
+              </NavLink>
+            ) : null}
             <NavLink to={ownerPortalPaths.accounting} className={linkClass}>
-              <ReceiptText aria-hidden="true" />{t('ownerPortal.shell.nav.accounting')}
+              <ReceiptText aria-hidden="true" />{bookingsOpen ? t('ownerPortal.shell.nav.statements') : t('ownerPortal.shell.nav.accounting')}
             </NavLink>
             <NavLink to={ownerPortalPaths.documents} className={linkClass}>
               <FolderOpen aria-hidden="true" />{t('ownerPortal.shell.nav.documents')}

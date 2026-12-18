@@ -1,4 +1,5 @@
-import { isFeatureRuleEnabled, type FeatureFlagRule, type FeatureFlags } from './feature-flags';
+import { isFeatureEnabled, isFeatureRuleEnabled, type FeatureFlagRule, type FeatureFlags } from './feature-flags';
+import { unifiedNavEntry, SETTINGS_ROOT } from './unified-navigation';
 import { ONBOARDING_ROUTES } from './onboarding-routes';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { profilePathForContext } from '@/lib/profile-path';
@@ -22,7 +23,10 @@ export type NavGroup =
   | 'owners'
   | 'support'
   | 'content'
-  | 'system';
+  | 'system'
+  | 'stays'
+  | 'propertiesServices'
+  | 'administration';
 
 export type NavPlacement = 'primary' | 'secondary' | 'footer';
 
@@ -111,6 +115,8 @@ export interface RouteManifestEntry {
    */
   adminOnly?: boolean;
   settingsGroup?: SettingsGroup;
+  /** A menu entry whose page lives outside the area (`/app/settings`): no route is built for it under the area. */
+  navOnly?: boolean;
 }
 
 export const ROUTE_MANIFEST: RouteManifestEntry[] = [
@@ -455,6 +461,20 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/pages/ApprovalQueuePage')).ApprovalQueuePage }),
   },
   {
+    // The daily queue of the check-ins and the identities to decide: it opens the case in a side panel and leaves the log of the decisions to Adempimenti.
+    path: '/app/short-rent/check-ins',
+    context: 'short-rent',
+    requiredPermissions: ['booking.read'],
+    featureFlag: 'checkinQueue',
+    navKey: 'nav.checkIns',
+    navCount: 'verifications',
+    navParent: '/app/short-rent',
+    navOrder: 2.5,
+    icon: 'ScanFace',
+    legacyPaths: ['/app/short-rent/checkin'],
+    component: async () => ({ default: (await import('@/features/checkin-queue/checkin-queue-page')).CheckinQueuePage }),
+  },
+  {
     // The API asks `booking.write` for every call of the inbox.
     path: '/app/short-rent/guest-requests',
     context: 'short-rent',
@@ -468,6 +488,21 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     icon: 'Gift',
     component: async () => ({ default: (await import('@/features/guest-requests/guest-requests-page')).GuestRequestsPage }),
   },
+  ...([
+    { context: 'short-rent', requiredPermissions: [], orgBillingAdmin: true, adminOnly: true },
+    { context: 'account', requiredPermissions: ['org.settings.manage'] },
+  ] as const).map((access): RouteManifestEntry => ({
+    ...access,
+    requiredPermissions: [...access.requiredPermissions],
+    path: SETTINGS_ROOT,
+    featureFlag: 'unifiedNavigation',
+    navOnly: true,
+    navKey: 'nav.settings',
+    navPlacement: 'footer',
+    navOrder: 50,
+    icon: 'Settings',
+    component: async () => ({ default: (await import('@/features/settings-center/settings-hub-page')).SettingsHubPage }),
+  })),
   {
     path: '/app/short-rent/activities',
     context: 'short-rent',
@@ -477,7 +512,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navOrder: 1,
     navCount: 'activities',
     icon: 'ListChecks',
-    component: async () => ({ default: (await import('@/features/todo/todo-list')).TodoListPage }),
+    component: async () => ({ default: (await import('@/features/stay-journey/stay-todo-page')).ActivitiesRoute }),
   },
   {
     path: '/app/short-rent/settings/domain',
@@ -2299,6 +2334,22 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
 
 export type PermissionPredicate = (contextKey: AppContextKey, permission: string) => boolean;
 
+const UNIFIED_MANIFESTS = new Map<string, RouteManifestEntry[]>();
+
+/** The manifest as the menu sees it: `unifiedNavigation` regroups and renames the entries, `checkinQueue` renames the verifications. */
+export function navManifest(features?: Partial<FeatureFlags>): RouteManifestEntry[] {
+  const unified = isFeatureEnabled(features, 'unifiedNavigation');
+  const checkinQueue = isFeatureEnabled(features, 'checkinQueue');
+  if (!unified && !checkinQueue) return ROUTE_MANIFEST;
+  const key = `${unified}:${checkinQueue}`;
+  let manifest = UNIFIED_MANIFESTS.get(key);
+  if (!manifest) {
+    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, unified, checkinQueue));
+    UNIFIED_MANIFESTS.set(key, manifest);
+  }
+  return manifest;
+}
+
 export function isEntryFeatureEnabled(entry: RouteManifestEntry, features?: Partial<FeatureFlags>): boolean {
   return isFeatureRuleEnabled(features, entry.featureFlag);
 }
@@ -2358,7 +2409,7 @@ function resolveNavEntries(
   features?: Partial<FeatureFlags>,
   canOpenPath?: PathAccess,
 ): ContextNavEntries {
-  const available = ROUTE_MANIFEST.filter(
+  const available = navManifest(features).filter(
     (entry) =>
       entry.context === contextKey &&
       (entry.navPlacement !== undefined || entry.navParent !== undefined) &&
@@ -2441,7 +2492,7 @@ export function getNavChildren(
   features?: Partial<FeatureFlags>,
   canOpenPath?: PathAccess,
 ): RouteManifestEntry[] {
-  return ROUTE_MANIFEST.filter(
+  return navManifest(features).filter(
     (entry) => entry.navParent === parentPath && isEntryAvailable(entry, hasPermission, features, canOpenPath),
   ).sort(byNavOrder);
 }
@@ -2453,10 +2504,11 @@ export function getNavSection(
   canOpenPath?: PathAccess,
 ): RouteManifestEntry[] {
   const place = pathname.replace(/\/+$/, '') || '/';
-  const page = ROUTE_MANIFEST.find((entry) => entry.path === place);
+  const manifest = navManifest(features);
+  const page = manifest.find((entry) => entry.path === place);
   if (!page) return [];
 
-  const head = page.navParent === undefined ? page : ROUTE_MANIFEST.find((entry) => entry.path === page.navParent);
+  const head = page.navParent === undefined ? page : manifest.find((entry) => entry.path === page.navParent);
   if (!head || !isEntryAvailable(head, hasPermission, features, canOpenPath)) return [];
 
   const section = [head, ...getNavChildren(head.path, hasPermission, features, canOpenPath)];

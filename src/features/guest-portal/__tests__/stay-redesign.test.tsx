@@ -54,6 +54,45 @@ describe('StayHome', () => {
     expect(within(task).getByRole('link', { name: /Invia documento e selfie/ })).toHaveAttribute('href', '/?page=checkin');
   });
 
+  it('DoorCodeReady_DuringTheStay_IsShownInTheHouseNotCountedAsAStepLeft', () => {
+    mockApi();
+    renderHome({ checkInCompleted: true, phase: 'during', stay: { ...stay, accessCodeAvailable: true } });
+
+    expect(screen.queryByTestId('guest-checklist-code')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Manca un passaggio|Ancora \d+ passaggi/)).not.toBeInTheDocument();
+    const tile = screen.getByTestId('guest-door-code-tile');
+    expect(within(tile).queryByRole('link')).not.toBeInTheDocument();
+    expect(within(tile).getByRole('button', { name: 'Mostra il codice' })).toBeInTheDocument();
+  });
+
+  it('BoughtServices_AppearOnTheStayPageWithTheirStateAndLinkToTheExtra', async () => {
+    vi.mocked(ApiClient.get).mockImplementation(async (url: string) => {
+      if (url.endsWith('/payments')) return { amount: 0, total: 486, currency: 'EUR', canPay: false };
+      if (url.endsWith('/supplier-orders')) {
+        return { environment: 'stripe-sandbox', offers: [], orders: [
+          { id: 'boat', serviceName: 'Giro in barca', supplierName: 'Lario Boats', state: 'Accepted', requestedFor: '2027-12-21T09:00:00Z', totalCents: 12100, currency: 'EUR' },
+          { id: 'tour', serviceName: 'Tour', supplierName: 'Lario Outdoor', state: 'Authorized', requestedFor: '2027-12-22T09:00:00Z', totalCents: 4000, currency: 'EUR' },
+        ] };
+      }
+      return { offers: [], orders: [
+        { id: 'late', name: 'Check-in tardivo', quantity: 1, amount: 25, currency: 'EUR', status: 'Paid' },
+        { id: 'linen', name: 'Cambio biancheria', quantity: 1, amount: 15, currency: 'EUR', status: 'CapturePending' },
+        { id: 'wine', name: 'Prosecco', quantity: 1, amount: 25, currency: 'EUR', status: 'Requested', cardHeld: true },
+      ] };
+    });
+    renderHome({ supplierServices: true });
+
+    const bought = await screen.findByTestId('guest-stay-bought');
+    expect(within(bought).getByRole('heading', { name: 'I tuoi servizi' })).toBeInTheDocument();
+    expect(within(bought).getByTestId('guest-stay-bought-late')).toHaveTextContent('25,00 € pagati');
+    expect(within(bought).getByTestId('guest-stay-bought-late')).toHaveTextContent('Confermato');
+    expect(within(bought).getByTestId('guest-stay-bought-late')).toHaveAttribute('href', '/?page=extras&order=late');
+    expect(within(bought).getByTestId('guest-stay-bought-linen')).toHaveTextContent('Pagamento in corso');
+    expect(await within(bought).findByTestId('guest-stay-bought-boat')).toHaveTextContent('Lario Boats');
+    expect(within(bought).queryByTestId('guest-stay-bought-wine')).not.toBeInTheDocument();
+    expect(within(bought).queryByTestId('guest-stay-bought-tour')).not.toBeInTheDocument();
+  });
+
   it('BeforeArrival_GreetsTheGuestAndListsWhatIsLeftWithProgress', async () => {
     mockApi();
     renderHome({ extraToPay: 'kayak' });
@@ -155,16 +194,13 @@ describe('StayHome', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     renderHome({ phase: 'during', checkInCompleted: true, stay: { ...stay, accessCodeAvailable: true } });
 
-    const task = screen.getByTestId('guest-checklist-code');
-    expect(within(task).queryByRole('link')).not.toBeInTheDocument();
     const tile = screen.getByTestId('guest-door-code-tile');
     expect(tile.tagName).not.toBe('A');
-    fireEvent.click(within(task).getByRole('button', { name: 'Mostra il codice' }));
+    fireEvent.click(within(tile).getByRole('button', { name: 'Mostra il codice' }));
 
-    expect(await within(task).findByTestId('guest-door-code-value')).toHaveTextContent('4821#');
-    expect(within(tile).getByTestId('guest-door-code-value')).toHaveTextContent('4821#');
+    expect(await within(tile).findByTestId('guest-door-code-value')).toHaveTextContent('4821#');
     expect(within(screen.getByTestId('guest-door-code-panel')).getByTestId('guest-door-code-value')).toHaveTextContent('4821#');
-    fireEvent.click(within(task).getByRole('button', { name: 'Copia' }));
+    fireEvent.click(within(tile).getByRole('button', { name: 'Copia' }));
     expect(writeText).toHaveBeenCalledWith('4821#');
     expect(ApiClient.post).toHaveBeenCalledTimes(1);
     expect(ApiClient.post).toHaveBeenCalledWith(`${path}/access-code`, undefined, { public: true });

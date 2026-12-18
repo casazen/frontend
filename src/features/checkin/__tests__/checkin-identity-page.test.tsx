@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import i18n from '@/i18n/config';
-import { CheckInPage } from '../checkin-page';
+import { CheckInPage, GuestCheckInFlow } from '../checkin-page';
 import { publicCheckinApi } from '@/api/checkin.api';
 import type { IdentityVerificationState, PublicCheckInContextDto, PublicCheckInGuestPrefill } from '@/types/public-checkin.types';
 
@@ -299,9 +299,32 @@ describe('CheckInPage opened through the door of the property (E22/F02/US01/T01)
     renderPage();
 
     await screen.findByTestId('checkin-identity-step');
-    expect(stepLabel()).toBe('Passo 2 di 3');
+    expect(stepLabel()).toBe('Passo 1 di 1');
     expect(screen.getByTestId('guest-identity-requested')).toHaveTextContent('Conferma di nuovo la tua identità');
+    expect(screen.queryByTestId('checkin-next')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('checkin-submit')).not.toBeInTheDocument();
     expect(screen.getByTestId('checkin-continue-on-phone')).toHaveTextContent('Continua dal telefono');
+  });
+
+  it('newPhotoAfterACompletedCheckIn_TheIdentityIsConcluded_EndsThereWithoutSendingTheCheckInAgain', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({
+      ...withIdentity, identityRequested: true, identityVerification: identityState({ step: 'done', result: 'ok' }),
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[`/checkin/${TOKEN}`]}>
+          <GuestCheckInFlow token={TOKEN} next={{ href: '/s/soggiorno', label: 'Torna al soggiorno' }} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByTestId('identity-result-ok')).toBeInTheDocument();
+    expect(screen.queryByTestId('guest-identity-requested')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('checkin-next')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('checkin-submit')).not.toBeInTheDocument();
+    expect(screen.getByTestId('checkin-identity-redo-done')).toHaveAttribute('href', '/s/soggiorno');
+    expect(publicCheckinApi.submit).not.toHaveBeenCalled();
   });
 
   it('doorEntry_NoStepInTheAddress_StartsAtTheFirstStepAsItAlwaysDid', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {

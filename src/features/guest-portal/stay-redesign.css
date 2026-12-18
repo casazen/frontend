@@ -224,6 +224,7 @@
 }
 .sz-main, .sz-aside { display: contents; }
 .sz-progress { order: 1; }
+.sz-bought { order: 2; }
 .sz-house { order: 2; }
 .sz-extras { order: 3; }
 .sz-host { order: 4; }
@@ -314,6 +315,37 @@
 .sz-section-head h2 { font-family: var(--sz-display); font-size: 22px; font-weight: 600; }
 .sz-section-head a { font-size: 14px; font-weight: 700; color: #9a3412; white-space: nowrap; }
 .sz-section-head a:hover { color: var(--sz-orange-ink); }
+.sz-bought { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sz-bought ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sz-bought a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  min-height: 44px;
+  background: #fff;
+  border: 1px solid var(--sz-line);
+  border-radius: 16px;
+  color: inherit;
+}
+.sz-bought a:focus-visible { outline: 2px solid var(--sz-teal); outline-offset: 2px; }
+.sz-bought-cover { width: 48px; height: 48px; aspect-ratio: 1; border-radius: 12px; flex: none; }
+.sz-bought-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.sz-bought-text strong { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.sz-bought-text small { font-size: 12px; color: var(--sz-muted); }
+.sz-bought-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--tone-tint);
+  color: var(--tone-ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sz-bought-pill svg { width: 14px; height: 14px; }
 .sz-extras { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .sz-extras ul { list-style: none; margin: 0 -14px; padding: 0 14px 4px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; scrollbar-width: none; }
 .sz-extras li {
@@ -500,6 +532,7 @@
 
   .sz-section-head { padding: 0; }
   .sz-section-head h2 { font-size: 26px; }
+  .sz-bought ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .sz-extras { gap: 12px; }
   .sz-extras ul { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; overflow: visible; }
   .sz-extras li:nth-child(n + 4) { display: none; }
