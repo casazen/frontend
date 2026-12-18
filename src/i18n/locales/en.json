@@ -3475,7 +3475,8 @@
           "assistantHouseGuideKnowledge": "The message assistant also reads the house guide and flags when the listing and the guide disagree.",
           "serviceDisputeAiTriage": "A first AI assessment of service disputes: it proposes a decision to the staff and, if turned on in the settings, decides on its own above the confidence threshold.",
           "serviceDisputeEvidence": "In service disputes the customer says what they ask for and both sides can add up to 3 photos; the supplier can offer to come back and fix it.",
-          "serviceWorkProof": "The suppliers’ work proof: the to-do list with its times and photos on arrival and of the finished job."
+          "serviceWorkProof": "The suppliers’ work proof: the to-do list with its times and photos on arrival and of the finished job.",
+          "guestExtraRequestInbox": "Shows hosts the Guest requests page, the alerts and the banner in the booking to approve or decline the extras requested from the guest portal."
         }
       },
       "operations": {
@@ -3575,8 +3576,10 @@
         "CheckOutPending": "A check-out is waiting to be closed.",
         "ComplianceIssue": "A compliance task needs fixing.",
         "generic": "Something needs your attention.",
-        "IstatDeadline": "An ISTAT report is due soon."
-      }
+        "IstatDeadline": "An ISTAT report is due soon.",
+        "GuestExtraRequest": "New extra request"
+      },
+      "decide": "Decide"
     },
     "remindMeLater": {
       "15min": "In 15 minutes",
@@ -19783,7 +19786,9 @@
       "activities_one": "{{count}} urgent task",
       "activities_other": "{{count}} urgent tasks",
       "messages_one": "{{count}} unread message",
-      "messages_other": "{{count}} unread messages"
+      "messages_other": "{{count}} unread messages",
+      "guestRequests_one": "{{count}} guest request to decide",
+      "guestRequests_other": "{{count}} guest requests to decide"
     },
     "activities": "Activities",
     "inviteQr": "Invite QR codes",
@@ -19815,7 +19820,9 @@
     "adminBilling": "Billing and SdI",
     "adminInvoices": "Invoices",
     "adminWorkspaces": "Workspaces",
-    "organizationInvoices": "Issued invoices"
+    "organizationInvoices": "Issued invoices",
+    "guestRequests": "Guest requests",
+    "guestRequestsTab": "Guest requests"
   },
   "notFound": {
     "title": "Page not found",
@@ -19844,7 +19851,9 @@
       "newGuestMessage": "New guest message",
       "scheduledMessageIssue": "Scheduled message problem",
       "syncError": "Sync error",
-      "urgentGuestMessage": "Urgent message"
+      "urgentGuestMessage": "Urgent message",
+      "guestExtraRequest": "Guest extra requests",
+      "guestExtraOutcome": "Extras paid or cancelled"
     },
     "eventColumn": "What happens",
     "eventHint": {
@@ -19855,7 +19864,9 @@
       "newGuestMessage": "A guest writes to you.",
       "scheduledMessageIssue": "An automatic message did not go out or needs you.",
       "syncError": "A booking portal cannot exchange data with CasaZen.",
-      "urgentGuestMessage": "A guest writes about something that cannot wait."
+      "urgentGuestMessage": "A guest writes about something that cannot wait.",
+      "guestExtraRequest": "New request to approve, reminder after 12 hours.",
+      "guestExtraOutcome": "The guest paid, or did not pay in time."
     },
     "legalNeverOff": "Legal deadlines cannot be switched off completely: keep at least one channel on.",
     "loadFailed": "We cannot load your notification settings.",
@@ -19965,8 +19976,14 @@
       "ownerF24Overdue": "The F24 of the owners' withholding was due on the 16th: check the payment.",
       "ownerCuDeadline": "The Certificazione Unica of the owners' withholding is due on 16 March.",
       "ownerCuOverdue": "The Certificazione Unica of the owners' withholding was due on 16 March: check the filing.",
-      "ownerCloseReminder": "Some owners of last month are not closed yet: pick up the month-end close."
-    }
+      "ownerCloseReminder": "Some owners of last month are not closed yet: pick up the month-end close.",
+      "guestExtraRequested": "Extra request to approve",
+      "guestExtraReminder": "Extra request still to decide",
+      "guestExtraPaid": "Extra paid: confirmed",
+      "guestExtraLapsed": "Extra not paid: cancelled",
+      "guestExtraExpired": "Extra request closed without a decision"
+    },
+    "allGuestRequests": "See all guest requests"
   },
   "octorate": {
     "preparationFacts": {
@@ -25802,7 +25819,7 @@
       },
       "bookings": {
         "title": "Bookings and calendar",
-        "keywords": "arrivals departures check in checkout blocks",
+        "keywords": "arrivals departures check in checkout blocks extra requests guests approve",
         "steps": [
           "In Stay, choose “Request housekeeping”. Check the property and departure date, choose a supplier and time, then review the request. After reloading, confirm availability again and re-enter any notes. From the confirmation, track the request or return to the booking.",
           "Open Bookings and select a status in the count bar. Counts follow your search and filters. In Calendar, open the legend to check the symbols. Check the property, dates, party size, status and amounts before creating or editing a stay.",
@@ -25813,7 +25830,8 @@
           "Check the guest details before arrival. In manual mode choose “Register arrival” in the booking row or the booking menu. “Automatic registration” beside a date means no confirmation is needed. Completing check-in via a link does not submit an Alloggiati report.If the guest does not arrive, open guided check-in on the arrival day. Even after an automatic arrival you can only report a no-show when that action is available.",
           "For manual departures, choose “Register departure” in the booking menu. From the departure date you can also use the booking row. Check stay and payment status separately.",
           "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
-          "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event."
+          "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event.",
+          "From the Dashboard open «Guest requests» to decide the extras guests ask for from the portal, such as early arrival, late departure or breakfast. For a time, check the agreed one, then choose «Approve» or «Decline» with a reason and, if you like, a message. The guest gets an email: if you approve they pay from the portal within 48 hours, or up to 12 hours before the service, and the extra is confirmed only once paid. The same requests appear at the top of the booking. If you do not decide by the time of the service, the request closes on its own."
         ]
       },
       "ical": {
@@ -40563,5 +40581,135 @@
     "hours_other": "{{count}} hours",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days"
+  },
+  "guestRequests": {
+    "title": "Guest requests",
+    "description": "The extras guests request from the portal. Approve or decline here: the guest gets the email right away and, if you approve, pays from the portal. The service is confirmed only once paid.",
+    "listLabel": "Guest requests",
+    "tabsLabel": "Filter by status",
+    "loading": "Loading requests…",
+    "loadError": "We could not load the guest requests.",
+    "empty": "No requests here. We let you know as soon as a guest asks for an extra.",
+    "tabs": {
+      "todo": "To decide",
+      "pay": "Waiting for payment",
+      "done": "Confirmed",
+      "closed": "Declined or cancelled"
+    },
+    "status": {
+      "todo": "To decide",
+      "approved": "Approved · waiting for payment",
+      "processing": "Payment in progress",
+      "paid": "Paid · confirmed",
+      "fulfilled": "Paid · provided",
+      "declined": "Declined",
+      "guestCancelled": "Cancelled by the guest",
+      "lapsed": "Not paid · cancelled",
+      "notDecided": "Not decided · closed"
+    },
+    "card": {
+      "titleAt": "{{name}} at {{time}}",
+      "insteadOf": "{{day}}, instead of {{time}}",
+      "once": "Once",
+      "units": "{{quantity}} × {{unit}}",
+      "guests_one": "{{count}} guest",
+      "guests_other": "{{count}} guests",
+      "detailsLabel": "Request details",
+      "noteLabel": "Message from the guest:",
+      "timeIn": "Check-in time",
+      "timeOut": "Check-out time"
+    },
+    "hint": {
+      "todo": "If you approve now, {{name}} pays by {{deadline}}.",
+      "todoSoon": "{{when}}: if you approve now, {{name}} pays by {{deadline}}.",
+      "soon": {
+        "arrives_one": "Arrives tomorrow",
+        "arrives_other": "Arrives in {{count}} days",
+        "arrivesToday": "Arrives today",
+        "leaves_one": "Leaves tomorrow",
+        "leaves_other": "Leaves in {{count}} days",
+        "leavesToday": "Leaves today"
+      },
+      "processing": "{{name}} paid: we are completing the payment.",
+      "payWaiting": "Approved {{when}}. {{name}} received the email to pay.",
+      "pay": "Approved {{when}}. {{name}} pays by {{deadline}}.",
+      "payReminded_one": "Approved {{when}}. {{name}} pays by {{deadline}}: reminder sent.",
+      "payReminded_other": "Approved {{when}}. {{name}} pays by {{deadline}}: {{count}} reminders sent.",
+      "paid": "Paid {{amount}}. You find it in the booking payments.",
+      "declined": "{{name}} received an email with the reason. No charge.",
+      "guestCancelled": "{{name}} cancelled the request. No charge.",
+      "lapsed": "Approved but not paid in time: cancelled at no cost for the guest.",
+      "notDecided": "Not decided by the time of the service: closed on its own, at no cost for the guest.",
+      "paidOn": "Paid {{amount}} on {{day}}. You find it in the booking payments."
+    },
+    "time": {
+      "midnight": "{{day}} at midnight",
+      "today": "today",
+      "yesterday": "yesterday",
+      "onDay": "on {{day}}"
+    },
+    "actions": {
+      "approve": "Approve",
+      "approveFor": "Approve · {{amount}}",
+      "decline": "Decline",
+      "writeGuest": "Write to the guest",
+      "withdraw": "Withdraw the approval",
+      "openBooking": "Open the booking"
+    },
+    "decline": {
+      "title": "Decline {{name}}'s request?",
+      "description": "{{what}}. The guest gets an email in their language and pays nothing.",
+      "reasonLegend": "Reason",
+      "reasons": {
+        "Date": "Not possible on that date",
+        "NotReady": "The place is not ready in time",
+        "Other": "Other reason"
+      },
+      "messageLabel": "Message for the guest",
+      "optional": "(optional)",
+      "messagePlaceholder": "For example: we can let you in at 2 pm, if that works for you",
+      "cancel": "Cancel",
+      "confirm": "Decline the request"
+    },
+    "toast": {
+      "approved": "Approved. {{name}} received the email to pay {{amount}} by {{deadline}}. We let you know when they pay.",
+      "approvedNoDeadline": "Approved. {{name}} received the email to pay {{amount}}. We let you know when they pay.",
+      "declined": "Request declined. {{name}} gets the email with the reason.",
+      "withdrawn": "Approval withdrawn: we told {{name}} the payment is no longer needed."
+    },
+    "errors": {
+      "unavailable": "This request was already decided or is no longer available. We refreshed the list.",
+      "timeRequired": "Enter the agreed time before approving.",
+      "approve": "We could not approve the request. Try again.",
+      "decline": "We could not decline the request. Try again.",
+      "withdraw": "We could not withdraw the approval. Try again."
+    },
+    "side": {
+      "label": "Alerts and rules",
+      "channelsTitle": "How we let you know",
+      "app": "Bell and alert",
+      "appHint": "right away, while you use CasaZen",
+      "push": "Push on the app",
+      "pushHint": "approve from your phone too",
+      "email": "Email",
+      "emailHint": "and a reminder after 12 hours",
+      "change": "Change it in Profile → Notifications",
+      "rulesTitle": "After you approve",
+      "rulePay": "The guest has <strong>48 hours</strong> to pay, or until <strong>12 hours before</strong> the service if that comes first.",
+      "ruleReminders": "We remind them of the deadline 24 hours and 2 hours before.",
+      "ruleLapse": "If they do not pay, the request is cancelled at no cost and we let you know.",
+      "ruleUndecided": "If you do not decide by the time of the service, the request closes on its own."
+    },
+    "banner": {
+      "label": "Extra requests to decide",
+      "title_one": "{{count}} request to decide:",
+      "title_other": "{{count}} requests to decide:",
+      "on": "{{title}} on {{day}}",
+      "tabCount_one": "{{count}} extra request to decide",
+      "tabCount_other": "{{count}} extra requests to decide"
+    },
+    "alert": {
+      "toDecide": "{{name}} to approve"
+    }
   }
 }

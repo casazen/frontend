@@ -1,4 +1,4 @@
-import { AlarmClock, AlertTriangle, BedDouble, Bell, CalendarCheck2, CalendarClock, ClipboardCheck, Coins, FileBadge, FileCheck, FileWarning, Globe, Landmark, LifeBuoy, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Star, UserCheck, Wrench, type LucideIcon } from 'lucide-react';
+import { AlarmClock, AlertTriangle, BedDouble, Bell, CalendarCheck2, CalendarClock, CircleCheck, CircleX, ClipboardCheck, Coins, FileBadge, FileCheck, FileWarning, Gift, Globe, Landmark, LifeBuoy, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Star, UserCheck, Wrench, type LucideIcon } from 'lucide-react';
 import type { InAppNotification } from '@/api/notifications.api';
 import type { AppContextKey, PermissionPredicate } from '@/config/route-manifest';
 import { swissLayerPath } from '@/features/compliance/swiss/swiss-layer-address';
@@ -6,6 +6,7 @@ import { ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-addre
 import { closePath, defaultPeriod } from '@/features/owner-accounting/owner-accounting-model';
 import { ONBOARDING_PLAN_PATH } from '@/lib/onboarding-parts';
 import { arrivalActionsPath, verificationPath } from '@/lib/arrival-routes';
+import { guestRequestPath } from '@/features/guest-requests/guest-request-model';
 import { romeDateOf, todayInRome } from '@/lib/stay-dates';
 
 interface NotificationKind {
@@ -59,9 +60,43 @@ const ownerCloseRoute =
     return `${closePath(year, month)}${step ? `&step=${step}` : ''}`;
   };
 
+// Their entity is the request, never the booking.
+const guestExtraRoute = (id: string) => guestRequestPath(id);
+
+export const GUEST_EXTRA_NOTIFICATION_TYPES: readonly string[] = [
+  'guest-extra-requested',
+  'guest-extra-reminder',
+  'guest-extra-paid',
+  'guest-extra-lapsed',
+  'guest-extra-expired',
+];
+
+export function isGuestExtraType(type: string | null): boolean {
+  return type !== null && GUEST_EXTRA_NOTIFICATION_TYPES.includes(type);
+}
+
+export type GuestExtraTone = 'pending' | 'paid' | 'closed';
+
+const GUEST_EXTRA_TONES: Record<string, GuestExtraTone> = {
+  'guest-extra-requested': 'pending',
+  'guest-extra-reminder': 'pending',
+  'guest-extra-paid': 'paid',
+  'guest-extra-lapsed': 'closed',
+  'guest-extra-expired': 'closed',
+};
+
+export function guestExtraTone(type: string): GuestExtraTone | null {
+  return GUEST_EXTRA_TONES[type] ?? null;
+}
+
 const KINDS: Record<string, NotificationKind> = {
   'new-booking': { icon: BedDouble, textKey: 'notifications.types.newBooking', route: bookingRoute },
   'guest-stay-change-requested': { icon: CalendarClock, textKey: 'notifications.types.guestStayChange', route: bookingTab('portal') },
+  'guest-extra-requested': { icon: Gift, textKey: 'notifications.types.guestExtraRequested', route: guestExtraRoute },
+  'guest-extra-reminder': { icon: AlarmClock, textKey: 'notifications.types.guestExtraReminder', route: guestExtraRoute },
+  'guest-extra-paid': { icon: CircleCheck, textKey: 'notifications.types.guestExtraPaid', route: guestExtraRoute },
+  'guest-extra-lapsed': { icon: CircleX, textKey: 'notifications.types.guestExtraLapsed', route: guestExtraRoute },
+  'guest-extra-expired': { icon: CircleX, textKey: 'notifications.types.guestExtraExpired', route: guestExtraRoute },
   'guest-portal-request': { icon: ClipboardCheck, textKey: 'notifications.types.guestPortalRequest', route: () => '/app/short-rent/activities' },
   'guest-message': { icon: MessageSquare, textKey: 'notifications.types.guestMessage', route: bookingTab('messages') },
   'guest-checkin-completed': { icon: UserCheck, textKey: 'notifications.types.guestCheckinCompleted', route: bookingTab('guest') },

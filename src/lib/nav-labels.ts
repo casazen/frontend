@@ -49,6 +49,7 @@ const NAV_COUNT_LABELS: Record<NavCountKey, { labelKey: string }> = {
   verifications: { labelKey: 'nav.verifications' },
   messages: { labelKey: 'nav.count.messages' },
   paymentsToCollect: { labelKey: 'nav.count.paymentsToCollect' },
+  guestRequests: { labelKey: 'nav.count.guestRequests' },
 };
 
 export function getNavCountLabel(key: NavCountKey, count: number, t: TFunction): string {

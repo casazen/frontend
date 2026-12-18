@@ -3475,7 +3475,8 @@
           "assistantHouseGuideKnowledge": "L'assistente dei messaggi usa anche la guida della casa e segnala quando annuncio e guida danno informazioni discordanti.",
           "serviceDisputeAiTriage": "Una prima valutazione AI delle contestazioni sui servizi: propone una decisione allo staff e, se attivata nelle impostazioni, decide da sola sopra la soglia di fiducia.",
           "serviceDisputeEvidence": "Nelle contestazioni sui servizi il cliente indica cosa chiede ed entrambe le parti possono aggiungere fino a 3 foto; il fornitore può offrirsi di tornare a sistemare.",
-          "serviceWorkProof": "La prova del lavoro dei fornitori: lista delle cose da fare con gli orari e foto all’arrivo e a lavoro finito."
+          "serviceWorkProof": "La prova del lavoro dei fornitori: lista delle cose da fare con gli orari e foto all’arrivo e a lavoro finito.",
+          "guestExtraRequestInbox": "Mostra agli host la pagina Richieste degli ospiti, gli avvisi e il banner nella prenotazione per approvare o rifiutare gli extra chiesti dal portale ospite."
         }
       },
       "operations": {
@@ -3575,8 +3576,10 @@
         "CheckOutPending": "C'è un check-out da chiudere.",
         "ComplianceIssue": "C'è un adempimento da sistemare.",
         "generic": "C'è qualcosa che richiede la tua attenzione.",
-        "IstatDeadline": "Una comunicazione ISTAT sta per scadere."
-      }
+        "IstatDeadline": "Una comunicazione ISTAT sta per scadere.",
+        "GuestExtraRequest": "Nuova richiesta extra"
+      },
+      "decide": "Decidi"
     },
     "remindMeLater": {
       "15min": "Tra 15 minuti",
@@ -19783,7 +19786,9 @@
       "activities_one": "{{count}} attività urgente",
       "activities_other": "{{count}} attività urgenti",
       "messages_one": "{{count}} messaggio da leggere",
-      "messages_other": "{{count}} messaggi da leggere"
+      "messages_other": "{{count}} messaggi da leggere",
+      "guestRequests_one": "{{count}} richiesta di un ospite da decidere",
+      "guestRequests_other": "{{count}} richieste degli ospiti da decidere"
     },
     "activities": "Attività",
     "inviteQr": "QR di invito",
@@ -19815,7 +19820,9 @@
     "adminBilling": "Fatturazione e SdI",
     "adminInvoices": "Fatture",
     "adminWorkspaces": "Workspace",
-    "organizationInvoices": "Fatture emesse"
+    "organizationInvoices": "Fatture emesse",
+    "guestRequests": "Richieste degli ospiti",
+    "guestRequestsTab": "Richieste ospiti"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -19844,7 +19851,9 @@
       "newGuestMessage": "Nuovo messaggio di un ospite",
       "scheduledMessageIssue": "Problema con un messaggio programmato",
       "syncError": "Errore di sincronizzazione",
-      "urgentGuestMessage": "Messaggio urgente"
+      "urgentGuestMessage": "Messaggio urgente",
+      "guestExtraRequest": "Richieste extra degli ospiti",
+      "guestExtraOutcome": "Extra pagati o annullati"
     },
     "eventColumn": "Cosa succede",
     "eventHint": {
@@ -19855,7 +19864,9 @@
       "newGuestMessage": "Un ospite ti scrive.",
       "scheduledMessageIssue": "Un messaggio automatico non è partito o ha bisogno di te.",
       "syncError": "Un portale non riesce a scambiare i dati con CasaZen.",
-      "urgentGuestMessage": "Un ospite scrive di qualcosa che non può aspettare."
+      "urgentGuestMessage": "Un ospite scrive di qualcosa che non può aspettare.",
+      "guestExtraRequest": "Nuova richiesta da approvare, promemoria dopo 12 ore.",
+      "guestExtraOutcome": "L'ospite ha pagato, oppure non ha pagato in tempo."
     },
     "legalNeverOff": "Le scadenze di legge non si possono spegnere del tutto: lascia attivo almeno un canale.",
     "loadFailed": "Non riusciamo a caricare le tue notifiche.",
@@ -19965,8 +19976,14 @@
       "ownerF24Overdue": "L'F24 delle ritenute dei proprietari è scaduto il 16: controlla il versamento.",
       "ownerCuDeadline": "La Certificazione Unica delle ritenute dei proprietari scade il 16 marzo.",
       "ownerCuOverdue": "La Certificazione Unica delle ritenute dei proprietari è scaduta il 16 marzo: controlla l'invio.",
-      "ownerCloseReminder": "Alcuni proprietari del mese scorso non sono ancora chiusi: riprendi la chiusura mensile."
-    }
+      "ownerCloseReminder": "Alcuni proprietari del mese scorso non sono ancora chiusi: riprendi la chiusura mensile.",
+      "guestExtraRequested": "Richiesta extra da approvare",
+      "guestExtraReminder": "Richiesta extra ancora da decidere",
+      "guestExtraPaid": "Extra pagato: confermato",
+      "guestExtraLapsed": "Extra non pagato: annullato",
+      "guestExtraExpired": "Richiesta extra chiusa senza decisione"
+    },
+    "allGuestRequests": "Vedi tutte le richieste degli ospiti"
   },
   "octorate": {
     "preparationFacts": {
@@ -25802,7 +25819,7 @@
       },
       "bookings": {
         "title": "Prenotazioni e calendario",
-        "keywords": "arrivi partenze check in checkout blocchi",
+        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare",
         "steps": [
           "In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione.",
           "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
@@ -25813,7 +25830,8 @@
           "Controlla i dati prima dell’arrivo. In modalità manuale scegli «Registra arrivo» nella riga o nel menu della scheda. Se vedi «Registrazione automatica» accanto alla data, non serve conferma. La compilazione del check-in tramite link non invia i dati ad Alloggiati. Se l’ospite non si presenta, apri il check-in guidato il giorno dell’arrivo. Anche dopo un arrivo automatico puoi segnalarlo solo se vedi «L’ospite non è arrivato».",
           "Con la partenza manuale scegli «Registra partenza» nel menu della prenotazione. Dal giorno di partenza puoi farlo anche dalla riga. Verifica separatamente lo stato del soggiorno e dei pagamenti.",
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
-          "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento."
+          "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento.",
+          "Dal Cruscotto apri «Richieste ospiti» per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola."
         ]
       },
       "ical": {
@@ -40563,5 +40581,135 @@
     "hours_other": "{{count}} ore",
     "days_one": "{{count}} giorno",
     "days_other": "{{count}} giorni"
+  },
+  "guestRequests": {
+    "title": "Richieste degli ospiti",
+    "description": "Gli extra che gli ospiti chiedono dal portale. Approvi o rifiuti qui: l'ospite riceve subito l'email e, se approvi, paga dal portale. Il servizio è confermato solo quando ha pagato.",
+    "listLabel": "Richieste degli ospiti",
+    "tabsLabel": "Filtra per stato",
+    "loading": "Caricamento delle richieste…",
+    "loadError": "Non riusciamo a caricare le richieste degli ospiti.",
+    "empty": "Nessuna richiesta qui. Ti avvisiamo appena un ospite chiede un extra.",
+    "tabs": {
+      "todo": "Da decidere",
+      "pay": "Aspettano il pagamento",
+      "done": "Confermate",
+      "closed": "Rifiutate o annullate"
+    },
+    "status": {
+      "todo": "Da decidere",
+      "approved": "Approvata · aspetta il pagamento",
+      "processing": "Pagamento in corso",
+      "paid": "Pagata · confermata",
+      "fulfilled": "Pagata · erogata",
+      "declined": "Rifiutata",
+      "guestCancelled": "Annullata dall'ospite",
+      "lapsed": "Non pagata · annullata",
+      "notDecided": "Non decisa · chiusa"
+    },
+    "card": {
+      "titleAt": "{{name}} alle {{time}}",
+      "insteadOf": "{{day}}, invece delle {{time}}",
+      "once": "1 volta",
+      "units": "{{quantity}} × {{unit}}",
+      "guests_one": "{{count}} ospite",
+      "guests_other": "{{count}} ospiti",
+      "detailsLabel": "Dettagli della richiesta",
+      "noteLabel": "Messaggio dell'ospite:",
+      "timeIn": "Orario di ingresso",
+      "timeOut": "Orario di uscita"
+    },
+    "hint": {
+      "todo": "Se approvi ora {{name}} paga entro {{deadline}}.",
+      "todoSoon": "{{when}}: se approvi ora {{name}} paga entro {{deadline}}.",
+      "soon": {
+        "arrives_one": "Arriva domani",
+        "arrives_other": "Arriva tra {{count}} giorni",
+        "arrivesToday": "Arriva oggi",
+        "leaves_one": "Parte domani",
+        "leaves_other": "Parte tra {{count}} giorni",
+        "leavesToday": "Parte oggi"
+      },
+      "processing": "{{name}} ha pagato: stiamo completando il pagamento.",
+      "payWaiting": "Approvata {{when}}. {{name}} ha ricevuto l’email per pagare.",
+      "pay": "Approvata {{when}}. {{name}} paga entro {{deadline}}.",
+      "payReminded_one": "Approvata {{when}}. {{name}} paga entro {{deadline}}: promemoria inviato.",
+      "payReminded_other": "Approvata {{when}}. {{name}} paga entro {{deadline}}: {{count}} promemoria inviati.",
+      "paid": "Pagati {{amount}}. Lo trovi nei pagamenti della prenotazione.",
+      "declined": "{{name}} ha ricevuto un'email con il motivo. Nessun addebito.",
+      "guestCancelled": "{{name}} ha annullato la richiesta. Nessun addebito.",
+      "lapsed": "Approvata ma non pagata in tempo: annullata senza costi per l'ospite.",
+      "notDecided": "Non decisa entro l'ora del servizio: chiusa da sola, senza costi per l'ospite.",
+      "paidOn": "Pagati {{amount}} il {{day}}. Lo trovi nei pagamenti della prenotazione."
+    },
+    "time": {
+      "midnight": "{{day}} a mezzanotte",
+      "today": "oggi",
+      "yesterday": "ieri",
+      "onDay": "il {{day}}"
+    },
+    "actions": {
+      "approve": "Approva",
+      "approveFor": "Approva · {{amount}}",
+      "decline": "Rifiuta",
+      "writeGuest": "Scrivi all'ospite",
+      "withdraw": "Ritira l'approvazione",
+      "openBooking": "Apri la prenotazione"
+    },
+    "decline": {
+      "title": "Rifiuti la richiesta di {{name}}?",
+      "description": "{{what}}. L'ospite riceve un'email nella sua lingua e non paga nulla.",
+      "reasonLegend": "Motivo",
+      "reasons": {
+        "Date": "Non è possibile in quella data",
+        "NotReady": "L'alloggio non è pronto in tempo",
+        "Other": "Altro motivo"
+      },
+      "messageLabel": "Messaggio per l'ospite",
+      "optional": "(facoltativo)",
+      "messagePlaceholder": "Per esempio: possiamo farti entrare alle 14:00, se ti va bene",
+      "cancel": "Annulla",
+      "confirm": "Rifiuta la richiesta"
+    },
+    "toast": {
+      "approved": "Approvata. {{name}} ha ricevuto l'email per pagare {{amount}} entro {{deadline}}. Ti avvisiamo quando paga.",
+      "approvedNoDeadline": "Approvata. {{name}} ha ricevuto l'email per pagare {{amount}}. Ti avvisiamo quando paga.",
+      "declined": "Richiesta rifiutata. {{name}} riceve l'email con il motivo.",
+      "withdrawn": "Approvazione ritirata: abbiamo avvisato {{name}} che il pagamento non serve più."
+    },
+    "errors": {
+      "unavailable": "Questa richiesta è già stata decisa o non è più disponibile. Abbiamo aggiornato l'elenco.",
+      "timeRequired": "Indica l'orario concordato prima di approvare.",
+      "approve": "Non siamo riusciti ad approvare la richiesta. Riprova.",
+      "decline": "Non siamo riusciti a rifiutare la richiesta. Riprova.",
+      "withdraw": "Non siamo riusciti a ritirare l'approvazione. Riprova."
+    },
+    "side": {
+      "label": "Avvisi e regole",
+      "channelsTitle": "Come ti avvisiamo",
+      "app": "Campanella e avviso",
+      "appHint": "subito, mentre usi CasaZen",
+      "push": "Push sull'app",
+      "pushHint": "approvi anche dal telefono",
+      "email": "Email",
+      "emailHint": "e un promemoria dopo 12 ore",
+      "change": "Cambia in Profilo → Notifiche",
+      "rulesTitle": "Dopo che approvi",
+      "rulePay": "L'ospite ha <strong>48 ore</strong> per pagare, o fino a <strong>12 ore prima</strong> del servizio se è più vicino.",
+      "ruleReminders": "Gli ricordiamo la scadenza 24 ore e 2 ore prima.",
+      "ruleLapse": "Se non paga, la richiesta si annulla senza costi e ti avvisiamo.",
+      "ruleUndecided": "Se non decidi entro l'ora del servizio, la richiesta si chiude da sola."
+    },
+    "banner": {
+      "label": "Richieste extra da decidere",
+      "title_one": "{{count}} richiesta da decidere:",
+      "title_other": "{{count}} richieste da decidere:",
+      "on": "{{title}} di {{day}}",
+      "tabCount_one": "{{count}} richiesta extra da decidere",
+      "tabCount_other": "{{count}} richieste extra da decidere"
+    },
+    "alert": {
+      "toDecide": "{{name}} da approvare"
+    }
   }
 }

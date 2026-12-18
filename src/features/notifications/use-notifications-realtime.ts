@@ -11,6 +11,7 @@ import { ADMIN_ASSIST_KEY } from '@/queries/use-admin-onboarding-assist';
 import { ALLOGGIATI_KEY } from '@/queries/use-alloggiati';
 import { BOOKING_THREAD_QUERY, HOST_THREADS_QUERY, UNREAD_MESSAGES_QUERY } from '@/queries/use-booking-messages';
 import { BOOKINGS_KEY } from '@/queries/use-bookings';
+import { BOOKING_EXTRAS_KEY, GUEST_EXTRA_REQUESTS_KEY } from '@/queries/use-guest-extra-requests';
 import { CHECKIN_SESSION_KEY } from '@/queries/use-checkin';
 import { CHECKIN_LINK_DELIVERY_KEY } from '@/queries/use-checkin-link-delivery';
 import { TOURIST_TAX_KEY } from '@/queries/use-checkin-wizard';
@@ -30,6 +31,7 @@ import { TOURIST_TAX_SUMMARY_KEY } from '@/queries/use-tourist-tax-summary';
 import { VERIFICATION_KEY } from '@/queries/verification';
 import { ACCOUNTANT_PACKAGE_KEY } from '@/queries/use-accountant-package';
 import type { PendingAlert } from '@/types/alert';
+import { isGuestExtraType } from './notification-model';
 import {
   createRealtimeClient,
   createSignalrFactory,
@@ -240,6 +242,11 @@ function isOwnerCloseType(type: string | null): boolean {
   return type !== null && OWNER_CLOSE_TYPES.has(type);
 }
 
+function refreshGuestExtraRequests(queryClient: QueryClient): void {
+  void queryClient.invalidateQueries({ queryKey: [GUEST_EXTRA_REQUESTS_KEY] });
+  void queryClient.invalidateQueries({ queryKey: [BOOKING_EXTRAS_KEY] });
+}
+
 function refreshOrgDomain(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: [ORG_DOMAIN_QUERY_KEY] });
 }
@@ -279,7 +286,8 @@ export function applyNotificationsChange(queryClient: QueryClient, change: Notif
     !isTicinoType(change.type) &&
     !isSwissType(change.type) &&
     !isDomainType(change.type) &&
-    !isOwnerCloseType(change.type);
+    !isOwnerCloseType(change.type) &&
+    !isGuestExtraType(change.type);
   if (change.entityId && entityIsBooking) {
     void queryClient.invalidateQueries({ queryKey: [BOOKING_THREAD_QUERY, change.entityId] });
   } else if (!change.entityId) {
@@ -302,6 +310,7 @@ export function applyNotificationsChange(queryClient: QueryClient, change: Notif
   if (isTicinoType(change.type)) refreshTicinoNotification(queryClient, change.entityId);
   if (isSwissType(change.type)) refreshSwissNotification(queryClient, change.entityId);
   if (isDomainType(change.type)) refreshOrgDomain(queryClient);
+  if (isGuestExtraType(change.type)) refreshGuestExtraRequests(queryClient);
 }
 
 export function refreshAfterGap(queryClient: QueryClient): void {
@@ -321,6 +330,7 @@ export function refreshAfterGap(queryClient: QueryClient): void {
   refreshTicinoNotification(queryClient);
   refreshSwissNotification(queryClient);
   refreshOrgDomain(queryClient);
+  refreshGuestExtraRequests(queryClient);
 }
 
 let sharedClient: RealtimeClient | null = null;

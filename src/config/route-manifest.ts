@@ -60,8 +60,9 @@ export function isSettingsHubPath(path: string): boolean {
  * the number of things that carry a risk of a sanction (the Alloggiati Web communications and the guest data they need), in red.
  * `activities` is the number of the urgent items of the "To do" list (`GET api/me/activities/count`, ADR-026-R12), in red too.
  * `messages` is the number of the guests' messages the host has not read, in all the conversations (`GET api/messages/unread?includeOta=true`).
+ * `guestRequests` is the number of the extras the guests asked from the portal that wait for the host's decision (`GET api/guest-extra-requests/count`), in red.
  */
-export type NavCountKey = 'bookingRequests' | 'supplierRequests' | 'compliance' | 'activities' | 'messages' | 'approvals' | 'verifications' | 'paymentsToCollect';
+export type NavCountKey = 'bookingRequests' | 'supplierRequests' | 'compliance' | 'activities' | 'messages' | 'approvals' | 'verifications' | 'paymentsToCollect' | 'guestRequests';
 
 export const MAX_PRIMARY_NAV_ENTRIES = 11;
 
@@ -452,6 +453,20 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navOrder: 2,
     icon: 'CheckSquare',
     component: async () => ({ default: (await import('@/pages/ApprovalQueuePage')).ApprovalQueuePage }),
+  },
+  {
+    // The API asks `booking.write` for every call of the inbox.
+    path: '/app/short-rent/guest-requests',
+    context: 'short-rent',
+    requiredPermissions: ['booking.write'],
+    featureFlag: 'guestExtraRequestInbox',
+    navKey: 'nav.guestRequests',
+    navTabKey: 'nav.guestRequestsTab',
+    navCount: 'guestRequests',
+    navParent: '/app/short-rent',
+    navOrder: 3,
+    icon: 'Gift',
+    component: async () => ({ default: (await import('@/features/guest-requests/guest-requests-page')).GuestRequestsPage }),
   },
   {
     path: '/app/short-rent/activities',
