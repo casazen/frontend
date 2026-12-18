@@ -9857,7 +9857,7 @@
       "domain": "dominio|indirizzo|url|sito web|collega dominio",
       "fiscal": "tasse|imposte|cedolare secca|regime fiscale|fisco|partita iva",
       "guests": "clienti|anagrafica|rubrica|ospite|persone",
-      "invites": "invita|invito|inviti|nuovo fornitore|aggiungi fornitore|nuovo host",
+      "invites": "invita|invito|inviti|nuovo fornitore|aggiungi fornitore|nuovo host|servizio esterno",
       "hostInvites": "invita|invito|inviti|nuovo host|collega|passaparola|collega host",
       "jobs": "job|code|automazioni|processi in background|lavori programmati",
       "leases": "locazioni|affitti|inquilini|canoni|scadenze|contratto",
@@ -9885,7 +9885,7 @@
       "supplierInbox": "richieste|lavori|messaggi|clienti|preventivi",
       "supplierServices": "servizi|prezzi|listino|tariffe|catalogo",
       "supplierShowcase": "vetrina|servizi|profilo pubblico|prezzi|listino",
-      "suppliers": "professionisti|aziende|approvazione",
+      "suppliers": "servizi esterni|professionisti|aziende|approvazione",
       "taxRates": "tassa di soggiorno|imposta di soggiorno|aliquote|comuni",
       "users": "persone|utenti|account|ruoli|permessi",
       "inviteQr": "qr|codice qr|stampa|volantino|invito|locandina",
@@ -18591,13 +18591,13 @@
     },
     "partnerFlow": {
       "backToMarketplace": "Torna al Marketplace",
-      "description": "Prepariamo quello che ti serve, ti accompagniamo sul sito del servizio e ti riportiamo qui.",
+      "description": "Prepariamo quello che ti serve, ti accompagniamo sul sito del servizio esterno e ti riportiamo qui.",
       "errors": {
         "dayFuture": "Il giorno non può essere dopo oggi.",
         "dayInvalid": "Il giorno non è valido.",
         "dayMissing": "Scegli il giorno in cui hai fatto l'attivazione.",
         "declareFailed": "Non siamo riusciti a registrare l'attivazione. Riprova tra poco.",
-        "siteAddress": "L'indirizzo del sito del servizio non si può aprire in sicurezza. Riprova più tardi."
+        "siteAddress": "L'indirizzo del sito del servizio esterno non si può aprire in sicurezza. Riprova più tardi."
       },
       "exit": {
         "saveAndExit": "Salva ed esci",
@@ -18614,7 +18614,7 @@
         }
       },
       "notFound": {
-        "text": "Questo indirizzo non porta a un servizio del Marketplace.",
+        "text": "Questo indirizzo non porta a un servizio esterno del Marketplace.",
         "title": "Servizio esterno non trovato"
       },
       "prepare": {
@@ -18665,13 +18665,13 @@
       },
       "steps": {
         "handoff": {
-          "label": "Sito del servizio",
-          "purpose": "Vai sul sito del servizio, fai lì l'attivazione e torna.",
+          "label": "Sito del servizio esterno",
+          "purpose": "Vai sul sito del servizio esterno, fai lì l'attivazione e torna.",
           "title": "L'attivazione si fa sul sito di {{name}}"
         },
         "prepare": {
           "label": "Cosa serve",
-          "purpose": "I dati da copiare e cosa scegliere sul sito del servizio.",
+          "purpose": "I dati da copiare e cosa scegliere sul sito del servizio esterno.",
           "title": "Cosa preparare per {{name}}"
         },
         "welcomeBack": {
@@ -19210,9 +19210,9 @@
       "notDone": "La disattivazione non risulta completata: lo stato è «{{status}}». Controlla l'elenco prima di riprovare.",
       "partner": {
         "confirm": "L'ho fatto",
-        "confirmCheck": "Ho già disattivato {{name}} sul sito del servizio e voglio registrarlo in CasaZen.",
+        "confirmCheck": "Ho già disattivato {{name}} sul sito del servizio esterno e voglio registrarlo in CasaZen.",
         "loading": "Leggo le istruzioni…",
-        "noText": "Segui le istruzioni sul sito del servizio per disattivarlo.",
+        "noText": "Segui le istruzioni sul sito del servizio esterno per disattivarlo.",
         "notFound": "Non troviamo le istruzioni di questo servizio esterno.",
         "readError": "Non riesco a leggere le istruzioni.",
         "stepsTitle": "Come si disattiva {{name}}"
@@ -20267,7 +20267,7 @@
               "booking": "Nell'extranet di Booking apri Account → Provider di connettività, scegli il tuo channel manager dall'elenco dei fornitori di connettività e accetta.",
               "bookingLink": "Apri l'extranet di Booking",
               "expedia": "Nell'extranet di Expedia scegli il tuo channel manager dall'elenco dei fornitori di connettività e conferma.",
-              "expediaLink": "Apri Expedia Partner Central",
+              "expediaLink": "Apri l'extranet di Expedia",
               "other": "Nel tuo account su {{name}} approva il tuo channel manager.",
               "title": "Ultimo passo su {{name}}",
               "watching": "Appena {{name}} approva, CasaZen se ne accorge da solo."
@@ -29857,7 +29857,7 @@
       "description": "La richiesta è partita: ecco cosa succede adesso.",
       "external": {
         "back": "Torna al Marketplace",
-        "description": "CasaZen non ha inviato nulla: il lavoro si organizza sul loro sito.",
+        "description": "CasaZen non ha inviato nulla: il lavoro si organizza sul sito del servizio esterno che hai scelto.",
         "notFollowed": "Questo lavoro non compare in Interventi: lo segui con il servizio esterno.",
         "site": "Apri il sito del servizio esterno e organizza il lavoro lì.",
         "title": "Ora tocca al servizio esterno"
@@ -29905,7 +29905,7 @@
       "title": "Prima serve un immobile"
     },
     "partners": {
-      "how": "Il lavoro si organizza sul sito del servizio esterno: CasaZen non lo gestisce e non lo trovi in Interventi. Controlla che serva la tua zona."
+      "how": "Il lavoro si organizza sul sito del servizio esterno: CasaZen non lo gestisce e non lo trovi in Interventi. Controlla che il servizio esterno copra la tua zona."
     },
     "property": {
       "legend": "Immobile",
@@ -29990,8 +29990,8 @@
         "title": "Quando e come?"
       },
       "partners": {
-        "label": "Servizio esterno",
-        "purpose": "Ti mostriamo i servizi esterni che offrono il servizio che hai scelto.",
+        "label": "Servizi esterni",
+        "purpose": "Ti mostriamo i servizi esterni per ciò che hai scelto.",
         "title": "Scegli un servizio esterno"
       },
       "property": {
@@ -35618,7 +35618,7 @@
         },
         "notConnected": {
           "action": "Collega il conto",
-          "body": "Lo fai sul sito di Stripe, il servizio esterno che gestisce i nostri pagamenti: ti chiede i dati della tua attività e il conto su cui vuoi ricevere i pagamenti. CasaZen non vede né conserva i tuoi dati bancari.",
+          "body": "Lo fai sul sito di Stripe, il servizio esterno che gestisce i pagamenti: ti chiede i dati della tua attività e il conto su cui vuoi ricevere i pagamenti. CasaZen non vede né conserva i tuoi dati bancari.",
           "title": "Collega il conto per ricevere i pagamenti online"
         },
         "requirements": {

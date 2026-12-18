@@ -9857,7 +9857,7 @@
       "domain": "domain|address|url|website|connect domain",
       "fiscal": "taxes|tax regime|flat tax|cedolare secca|vat|revenue authority",
       "guests": "customers|clients|contacts|people|guest list",
-      "invites": "invite|invitation|invitations|new supplier|add supplier|new host",
+      "invites": "invite|invitation|invitations|new supplier|add supplier|new host|external service",
       "hostInvites": "invite|invitation|invitations|new host|referral|add host",
       "jobs": "jobs|queues|automations|background processes|scheduled tasks",
       "leases": "rentals|contracts|tenants|rent|deadlines|lease",
@@ -9885,7 +9885,7 @@
       "supplierInbox": "requests|jobs|messages|clients|quotes",
       "supplierServices": "services|prices|price list|rates|catalog",
       "supplierShowcase": "showcase|services|public profile|prices|price list",
-      "suppliers": "professionals|companies|approval",
+      "suppliers": "external services|professionals|companies|approval",
       "taxRates": "tourist tax|city tax|rates|municipalities",
       "users": "people|users|accounts|roles|permissions",
       "inviteQr": "qr|qr code|print|flyer|invite|poster",
@@ -18591,13 +18591,13 @@
     },
     "partnerFlow": {
       "backToMarketplace": "Back to the Marketplace",
-      "description": "We prepare what you need, take you to the service's site and bring you back here.",
+      "description": "We prepare what you need, take you to the external service's site and bring you back here.",
       "errors": {
         "dayFuture": "The day cannot be after today.",
         "dayInvalid": "The day is not valid.",
         "dayMissing": "Choose the day you did the activation.",
         "declareFailed": "We could not record the activation. Try again in a moment.",
-        "siteAddress": "The address of the service's site cannot be opened safely. Try again later."
+        "siteAddress": "The address of the external service's site cannot be opened safely. Try again later."
       },
       "exit": {
         "saveAndExit": "Save and exit",
@@ -18614,7 +18614,7 @@
         }
       },
       "notFound": {
-        "text": "This address does not lead to a service of the Marketplace.",
+        "text": "This address does not lead to an external service of the Marketplace.",
         "title": "External service not found"
       },
       "prepare": {
@@ -18665,13 +18665,13 @@
       },
       "steps": {
         "handoff": {
-          "label": "Service's site",
-          "purpose": "Go to the service's site, do the activation there and come back.",
+          "label": "External service's site",
+          "purpose": "Go to the external service's site, do the activation there and come back.",
           "title": "The activation is done on the site of {{name}}"
         },
         "prepare": {
           "label": "What you need",
-          "purpose": "The data to copy and what to choose on the service's site.",
+          "purpose": "The data to copy and what to choose on the external service's site.",
           "title": "What to prepare for {{name}}"
         },
         "welcomeBack": {
@@ -19210,9 +19210,9 @@
       "notDone": "The deactivation does not show as completed: the status is “{{status}}”. Check the list before trying again.",
       "partner": {
         "confirm": "I did it",
-        "confirmCheck": "I have already turned off {{name}} on the service’s site and I want to record it in CasaZen.",
+        "confirmCheck": "I have already turned off {{name}} on the external service’s site and I want to record it in CasaZen.",
         "loading": "Reading the instructions…",
-        "noText": "Follow the instructions on the service’s site to turn it off.",
+        "noText": "Follow the instructions on the external service’s site to turn it off.",
         "notFound": "We cannot find the instructions of this external service.",
         "readError": "I cannot read the instructions.",
         "stepsTitle": "How to turn off {{name}}"
@@ -20267,7 +20267,7 @@
               "booking": "In the Booking extranet open Account → Connectivity provider, choose your channel manager from the list of connectivity providers and accept.",
               "bookingLink": "Open the Booking extranet",
               "expedia": "In the Expedia extranet choose your channel manager from the list of connectivity providers and confirm.",
-              "expediaLink": "Open Expedia Partner Central",
+              "expediaLink": "Open the Expedia extranet",
               "other": "In your {{name}} account approve your channel manager.",
               "title": "Last step on {{name}}",
               "watching": "As soon as {{name}} approves, CasaZen notices by itself."
@@ -29857,7 +29857,7 @@
       "description": "The request is on its way: here is what happens now.",
       "external": {
         "back": "Back to the Marketplace",
-        "description": "CasaZen has sent nothing: the work is organised on their site.",
+        "description": "CasaZen has sent nothing: the work is organised on the site of the external service you chose.",
         "notFollowed": "This work does not show in Interventi: you follow it with the external service.",
         "site": "Open the external service's site and organise the work there.",
         "title": "Now it is up to the external service"
@@ -29905,7 +29905,7 @@
       "title": "You need a property first"
     },
     "partners": {
-      "how": "The work is organised on the external service's site: CasaZen does not manage it and you will not find it in Interventi. Check that it serves your area."
+      "how": "The work is organised on the external service's site: CasaZen does not manage it and you will not find it in Interventi. Check that the external service covers your area."
     },
     "property": {
       "legend": "Property",
@@ -29990,8 +29990,8 @@
         "title": "When and how?"
       },
       "partners": {
-        "label": "External service",
-        "purpose": "These are the external services that offer the service you chose.",
+        "label": "External services",
+        "purpose": "These are the external services for what you chose.",
         "title": "Choose an external service"
       },
       "property": {
@@ -35618,7 +35618,7 @@
         },
         "notConnected": {
           "action": "Connect your account",
-          "body": "You do it on the website of Stripe, the external service that handles our payments: it asks for the details of your business and the account where you want to be paid. CasaZen never sees or stores your bank details.",
+          "body": "You do it on the website of Stripe, the external service that handles payments: it asks for the details of your business and the account where you want to be paid. CasaZen never sees or stores your bank details.",
           "title": "Connect your account to receive online payments"
         },
         "requirements": {

@@ -33,7 +33,7 @@ Con iCal le prenotazioni dei portali arrivano come **date occupate, senza nome d
 | Abbinamento degli annunci | Dice a quale immobile CasaZen corrisponde ogni annuncio | Dentro «Collega i tuoi canali» | gestore, amministratore | Su attivazione | Abbinare gli annunci ai tuoi immobili |
 | Attiva un canale | Collega un portale al tuo channel manager, immobile per immobile | Marketplace › scheda › «Attiva» | gestore, amministratore (permesso sui canali) | Su attivazione | Attivare un canale dal Marketplace |
 | Richiedi una funzione | Prepara la richiesta di una funzione che fa parte della licenza del channel manager, una volta sola per tutti gli immobili collegati | Marketplace › «Prepara richiesta» | gestore, amministratore (permesso sui canali) | Su attivazione | Richiedere una funzione del channel manager |
-| Attiva un partner | Ti accompagna sul sito di un'azienda esterna e registra l'attivazione | Marketplace › «Apri sito» | gestore, amministratore (permesso sui canali) | Disponibile | Attivare il servizio di un partner |
+| Attiva un servizio esterno | Ti accompagna sul sito di un'azienda esterna e registra l'attivazione | Marketplace › «Apri sito» | gestore, amministratore (permesso sui canali) | Disponibile | Attivare un servizio esterno |
 | OTA Sync | Configurazione separata per piattaforma, disponibile secondo installazione e funzioni supportate | Pagina OTA nel menu Immobili | gestore, amministratore | Su attivazione | Usare la pagina OTA |
 
 ## Come funziona
@@ -86,7 +86,7 @@ Prenotazioni e date che registri tu in CasaZen vengono comunicate al tuo channel
 - **Add-on dell'abbonamento**: una funzione di CasaZen che aggiungi a tutta l'organizzazione e il cui costo si somma all'abbonamento (vedi [[canali-channel-manager#aggiungere-un-add-on-di-casazen]]).
 - **Attiva**: un canale che CasaZen collega al tuo channel manager per te.
 - **Prepara richiesta** apre la procedura per chiedere una funzione della licenza del channel manager. Controlli il testo e lo invii personalmente.
-- **Apri sito** ti guida nella preparazione dei dati per il partner. Completa la registrazione sul sito esterno e al ritorno indica se l’hai conclusa.
+- **Apri sito** ti guida nella preparazione dei dati per il servizio esterno. Completa la registrazione sul sito esterno e al ritorno indica se l’hai conclusa.
 
 **Pagina OTA.** Alcune installazioni mostrano anche il modulo «OTA Sync», con configurazioni specifiche per piattaforma. Per gli immobili gestiti tramite il tuo channel manager usa la scheda di attivazione dell’immobile.
 
@@ -204,15 +204,15 @@ Gli add-on si attivano per tutta l'organizzazione. Il prezzo può dipendere dal 
 
 Per togliere un add-on usa il portale di fatturazione. Con il piano Agency gli add-on si gestiscono dalla fatturazione o con l'assistenza.
 
-### Attivare il servizio di un partner
-Un partner è un'azienda esterna, non un fornitore CasaZen. Serve il permesso di gestire i canali.
-1. Nel Marketplace premi «Apri sito» accanto al partner. Il primo passo, «Cosa preparare per …», elenca i dati della tua casa che il partner potrebbe chiederti (nome, indirizzo, città, CAP, camere da letto, bagni, ospiti, CIN) con il pulsante «Copia» e la lista di cosa scegliere e autorizzare sul suo sito.
-2. Nel passo «L'attivazione si fa sul sito di …» premi «Vai al sito di …». Il sito si apre nella stessa scheda; CasaZen non invia nulla al partner: i dati li copi tu.
-3. Fai l'attivazione sul sito del partner, poi torna in CasaZen (con «Indietro» del browser o riaprendo l'app: riprendi da dove eri).
+### Attivare un servizio esterno
+Un servizio esterno è offerto da un'azienda esterna, non un fornitore CasaZen. Serve il permesso di gestire i canali.
+1. Nel Marketplace premi «Apri sito» accanto al servizio esterno. Il primo passo, «Cosa preparare per …», elenca i dati della tua casa che il servizio esterno potrebbe chiederti (nome, indirizzo, città, CAP, camere da letto, bagni, ospiti, CIN) con il pulsante «Copia» e la lista di cosa scegliere e autorizzare sul suo sito.
+2. Nel passo «L'attivazione si fa sul sito di …» premi «Vai al sito di …». Il sito si apre nella stessa scheda; CasaZen non invia nulla al servizio esterno: i dati li copi tu.
+3. Fai l'attivazione sul sito del servizio esterno, poi torna in CasaZen (con «Indietro» del browser o riaprendo l'app: riprendi da dove eri).
 4. Nel passo «Bentornato» rispondi a «Hai completato l'attivazione su …?» con «Sì, l'ho completata», scegliendo il giorno in cui l'hai fatta («Quando l'hai fatta?», oggi o prima). Se non hai finito scegli «Non ancora: salva ed esci».
 5. Vedi «… risulta attivo»: «Dichiarato da te il …» oppure «Verificato: il collegamento lo mostra attivo».
 
-Quello che imposti resta sul sito del partner: CasaZen non lo cambia. Se un giorno lo spegni lì, dillo in CasaZen e smetterà di mostrarlo come attivo.
+Quello che imposti resta sul sito del servizio esterno: CasaZen non lo cambia. Se un giorno lo spegni lì, dillo in CasaZen e smetterà di mostrarlo come attivo.
 
 ### Usare la pagina OTA
 1. Se CasaZen ha abilitato il modulo, apri **Affitti brevi › Impostazioni › OTA**. Le funzioni disponibili dipendono dalla piattaforma.
