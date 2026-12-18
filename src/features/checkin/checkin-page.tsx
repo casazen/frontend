@@ -1,5 +1,4 @@
 import { ScanLine } from 'lucide-react';
-import { IDENTITY_STEP_PARAM } from './lib/door-model';
 import { isGuestPortalToken } from '@/lib/guest-portal-path';
 import { FormProvider } from 'react-hook-form';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
@@ -214,12 +213,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next, f
                 onCannotPayChange={setTaxCannotPay}
               />
             )}
-            {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} reuseScannedDocument
-              onMissingDocument={searchParams.get('step') === IDENTITY_STEP_PARAM ? undefined : () => {
-                goToStep(STEP_SCAN);
-                returnToCamera(identity.problem === 'document_required' && identity.progress?.documentSideNeeded === 'back'
-                  && identity.progress.documentSidesTaken.includes('front'));
-              }} />}
+            {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} reuseScannedDocument />}
             {current === STEP_CONSENTS && (
               <CheckInConsentsStep
                 context={context}

@@ -98,7 +98,6 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [documentsRead, setDocumentsRead] = useState(0);
   const [sidesRead, setSidesRead] = useState<{ guest: number; sides: string[] } | null>(null);
-  const [recoveringBack, setRecoveringBack] = useState(false);
   const [checkingBackForName, setCheckingBackForName] = useState(false);
   const firstSide = useRef<CheckInDocumentReadResult | null>(null);
   const [review, setReview] = useState<{ result: CheckInDocumentReadResult } | null>(null);
@@ -128,7 +127,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     }
   }
 
-  const pendingSide: 'front' | 'back' | null = checkingBackForName || recoveringBack ? 'back' : !sidesRead
+  const pendingSide: 'front' | 'back' | null = checkingBackForName ? 'back' : !sidesRead
     ? null
     : sidesRead.sides.includes('front') && !sidesRead.sides.includes('back')
       ? 'back'
@@ -139,7 +138,6 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const moveFromScan = (keepReview = false) => {
     firstSide.current = null;
     setCheckingBackForName(false);
-    setRecoveringBack(false);
     setSidesRead(null);
     if (!keepReview) setReview(null);
     setShowDetails(true);
@@ -152,8 +150,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     moveFromScan();
   };
 
-  const returnToCamera = (backOnly = false) => {
-    setRecoveringBack(backOnly);
+  const returnToCamera = () => {
     setReview(null);
     setDocumentsRead(0);
     setScanMessage(null);
@@ -431,7 +428,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         }
         return false;
       }
-      if ((checkingBackForName || recoveringBack) && result.side !== 'back') {
+      if (checkingBackForName && result.side !== 'back') {
         setScanMessage(t('checkin.scanNeedSide.back'));
         return false;
       }
@@ -443,7 +440,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
           setScanMessage(t(held.guestPosition !== index ? 'checkin.scanMismatch' : `checkin.scanNeedSide.${held.side === 'front' ? 'back' : 'front'}`));
           return false;
         }
-        if (!held && !checkingBackForName && !recoveringBack) {
+        if (!held && !checkingBackForName) {
           firstSide.current = result;
           setSidesRead({ guest: index, sides: [result.side] });
           return true;
