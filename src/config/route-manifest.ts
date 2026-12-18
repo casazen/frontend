@@ -1109,7 +1109,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     featureFlag: 'otaPartnerApi',
   },
   {
-    path: '/app/short-rent/integrations/octorate',
+    path: '/app/short-rent/integrations/channel-manager',
     context: 'short-rent',
     requiredPermissions: ['ota.write'],
     orgBillingAdmin: true,
@@ -1122,6 +1122,8 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({
       default: (await import('@/features/integrations/octorate/connect-wizard')).OctorateConnectWizardPage,
     }),
+    // The old address is also the callback page registered with the channel manager (`OCTORATE_CALLBACK_PATH`): it must keep working.
+    legacyPaths: ['/app/short-rent/integrations/octorate'],
     featureFlag: 'octorateConnector',
   },
   {

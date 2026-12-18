@@ -23,7 +23,7 @@ export function commercialModuleForPath(path: string): string | null {
   const part = path.match(/\/onboarding\/parts\/([^/]+)/)?.[1];
   if (part) return PART_MODULES[part] ?? null;
 
-  if (/\/(?:integrations\/octorate|settings\/integration|channels|ota|marketplace\/(?:activate|request)|onboarding\/panel\/channel-access)(?:\/|$)/.test(path)) return 'channels';
+  if (/\/(?:integrations\/(?:channel-manager|octorate)|settings\/integration|channels|ota|marketplace\/(?:activate|request)|onboarding\/panel\/channel-access)(?:\/|$)/.test(path)) return 'channels';
   if (/\/(?:settings\/(?:domain|embed|site-appearance|site-documents|payments)|vetrina|reviews)(?:\/|$)/.test(path)) return 'direct-booking';
   if (/\/(?:compliance\/identification|verifications|properties\/[^/]+\/qr|bookings\/[^/]+\/check-in)(?:\/|$)/.test(path)) return 'identification';
   if (/\/(?:compliance|alloggiati|reports\/tourist-tax|onboarding\/(?:bulk|panel\/(?:police|istat)))(?:\/|$)/.test(path)) return 'compliance';

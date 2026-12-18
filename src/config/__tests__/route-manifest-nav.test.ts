@@ -436,7 +436,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/compliance/identification',
       '/app/short-rent/channels',
       '/app/short-rent/ota',
-      '/app/short-rent/integrations/octorate',
+      '/app/short-rent/integrations/channel-manager',
       '/app/short-rent/settings/integration',
       '/app/short-rent/bookings/flow',
       '/app/short-rent/automations',

@@ -90,7 +90,7 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   }),
 
   page('channels', '', { source: '/app/short-rent/channels' }),
-  page('channels', 'channel-manager', { source: '/app/short-rent/integrations/octorate' }),
+  page('channels', 'channel-manager', { source: '/app/short-rent/integrations/channel-manager' }),
   page('channels', 'ota', { source: '/app/short-rent/ota' }),
   page('channels', 'commissions', { source: '/app/account/channel-commissions' }),
 

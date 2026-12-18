@@ -97,7 +97,7 @@ test('scelta manuale · confermare, uscire, riprendere dalla Home e aprire il co
   await expect(fresh).toHaveURL(new RegExp(connectionTaskPath + '$'));
   await fresh.locator('label').filter({ has: fresh.getByTestId('part-entry-newInventory') }).click();
   await fresh.getByTestId('part-entry-continue').press('Enter');
-  await expect(fresh).toHaveURL(url => url.pathname.endsWith('/integrations/octorate') && url.searchParams.get('scenario') === 'newInventory');
+  await expect(fresh).toHaveURL(url => url.pathname.endsWith('/integrations/channel-manager') && url.searchParams.get('scenario') === 'newInventory');
   await expect(fresh.getByTestId('octorate-connect-page')).toBeVisible();
   await fresh.getByTestId('octorate-connect-save-exit').press('Enter');
   await expect(fresh).toHaveURL(new RegExp('#passo-octorateConnection$'));

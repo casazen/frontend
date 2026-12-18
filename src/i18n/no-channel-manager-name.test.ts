@@ -10,11 +10,7 @@ import { askMessages } from '@/i18n/ask-messages';
  */
 const NAME = /octorate/i;
 
-/**
- * Technical names a person does not read as text: the address of the page of the app that connects the channel manager (a route, listed in
- * `copre` and in the index of the guide) and `fonte_codice`, the source files of a page, which the generator never publishes.
- */
-const APP_ROUTE = /\/app\/short-rent\/integrations\/octorate\b/g;
+/** `fonte_codice` lists the source files of a page of the guide: the generator never publishes it. */
 const UNPUBLISHED_FIELD = /^fonte_codice:/;
 
 const ROOT = process.cwd();
@@ -35,8 +31,7 @@ function lines(file: string): Array<[string, string]> {
   return readFileSync(file, 'utf8')
     .split('\n')
     .map((line, index): [string, string] => [`${file.slice(ROOT.length + 1)}:${index + 1}`, line])
-    .filter(([, line]) => !UNPUBLISHED_FIELD.test(line))
-    .map(([where, line]): [string, string] => [where, line.replace(APP_ROUTE, '')]);
+    .filter(([, line]) => !UNPUBLISHED_FIELD.test(line));
 }
 
 const LOCALE_FILES = readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json'));
