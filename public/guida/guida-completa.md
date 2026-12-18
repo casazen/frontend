@@ -1,4 +1,4 @@
-# Guida CasaZen (aggiornata il 17 dicembre 2026)
+# Guida CasaZen (aggiornata il 18 dicembre 2026)
 
 ## Per iniziare con CasaZen
 
@@ -6996,6 +6996,8 @@ Funzionalità: Nuovo orario proposto; Cosa fa: Accetti o rifiuti l'orario che il
 Funzionalità: Conferma dell'importo; Cosa fa: Confermi un importo finale molto sopra il preventivo prima di pagare; Dove si trova: Pagina dell'intervento › «Conferma l'importo»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Confermare l'importo finale
 Funzionalità: Paga con la carta; Cosa fa: Paghi il fornitore dentro CasaZen, con Stripe; Dove si trova: Pagina dell'intervento › «Paga»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Pagare un intervento con la carta
 Funzionalità: Segnala un problema; Cosa fa: Ferma il pagamento al fornitore e apre una segnalazione con il motivo, cosa chiedi e le tue foto; la prova del fornitore è allegata in automatico; Dove si trova: Pagina dell'intervento › riquadro «Garanzia CasaZen»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Segnalare un problema su un lavoro finito
+Funzionalità: Risposta al ritorno del fornitore; Cosa fa: Accetti o rifiuti che il fornitore torni a sistemare («Va bene, torni pure» / «No, preferisco il rimborso»); Dove si trova: Pagina dell'intervento › scheda «La tua segnalazione»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile, quando il fornitore lo propone; Come si usa: Rispondere al fornitore che propone di tornare
+Funzionalità: Etichetta della segnalazione; Cosa fa: «Problema segnalato» o «Contestazione chiusa» accanto allo stato, nell'elenco degli interventi; Dove si trova: Interventi (affitti brevi e lunghi); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
 Funzionalità: Segna come pagato; Cosa fa: Registri che hai già pagato il fornitore fuori da CasaZen; Dove si trova: Pagina dell'intervento › «Segna come pagato»; Chi può usarla: gestore, amministratore (anche collaboratori che possono richiedere interventi); Disponibilità: Disponibile; Come si usa: Segnare un intervento come pagato
 Funzionalità: Annulla intervento; Cosa fa: Chiude la richiesta e avvisa il fornitore; Dove si trova: Pagina dell'intervento › menu «⋯»; Chi può usarla: gestore, amministratore (serve poter modificare gli immobili); Disponibilità: Disponibile; Come si usa: Annullare un intervento
 Funzionalità: Richiedi di nuovo; Cosa fa: Riparte dalla stessa richiesta dopo un rifiuto, un annullamento o un lavoro concluso; Dove si trova: Pagina dell'intervento; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Richiedere di nuovo un intervento
@@ -7098,14 +7100,15 @@ Su attivazione.
 Il fornitore chiude il lavoro con una prova diversa secondo la categoria della richiesta:
 Categoria: Pulizie, manutenzione, idraulico, elettricista, giardinaggio; Cosa serve per chiudere: almeno 1 foto di com'era all'arrivo, la lista spuntata, almeno 2 foto del lavoro finito
 Categoria: Lavanderia, biancheria; Cosa serve per chiudere: la lista e almeno 1 foto della consegna
+Categoria: Colazione; Cosa serve per chiudere: la lista (colazione consegnata, tutto quanto ordinato, allergie e richieste rispettate) e 1 foto della colazione, senza persone
 Categoria: Noleggio; Cosa serve per chiudere: la lista (mezzo consegnato, stato controllato con l'ospite, contratto, riconsegna) e almeno 2 foto del mezzo alla consegna
 Categoria: Eventi; Cosa serve per chiudere: la lista e almeno 1 foto dell'allestimento
 Categoria: Check-in, escursioni; Cosa serve per chiudere: solo la lista, con l'ora di ogni voce: niente foto degli ospiti
 La lista si fissa quando invii la richiesta: le voci della categoria e i punti che hai aggiunto tu, che il fornitore vede con le tue parole.
 Nella pagina dell'intervento la scheda «Prova del lavoro» mostra il contatore (per esempio «Foto all'arrivo 1 di 1 · Lista 6 di 7 · Foto finali 2 di 2»), ogni voce con l'ora in cui è stata spuntata, le foto «Prima» e «Dopo» e, se qualcosa non è stato fatto, le voci aperte con il motivo nel resoconto del fornitore.
-Se qualcosa non va, il rimborso tramite CasaZen vale solo per i fornitori del marketplace pagati online in CasaZen. Con loro, dopo l'invio della richiesta, autorizzi la carta su Stripe: il riquadro «Cosa succede ai tuoi soldi» spiega che l'importo è solo bloccato sulla carta, si addebita quando il fornitore accetta e da lì lo trattiene CasaZen; l'autorizzazione resta valida 48 ore. Dopo la fine del lavoro hai 24 ore per scegliere «Tutto a posto» o «Segnala un problema», e il pagamento resta trattenuto finché la segnalazione non è chiusa (vedi Segnalazioni dei clienti). Con un tuo fornitore pagato fuori da CasaZen la scheda te lo ricorda: l'accordo resta diretto con lui, per telefono o su WhatsApp.
-Nella finestra «Segnala un problema» scegli il motivo e descrivi il problema: lo leggono il fornitore e CasaZen. Su attivazione rispondi anche a «Cosa chiedi?» («Che torni a sistemare», «Un rimborso parziale» o «Un rimborso totale») e con «Aggiungi una tua foto» alleghi fino a 3 foto (JPEG, PNG o WebP, al massimo 4 MB l'una). La prova del fornitore, cioè la lista con gli orari e le sue foto, è «Allegata in automatico»: non devi caricare nulla. Nella scheda «La tua segnalazione» trovi poi la risposta del fornitore e le foto di entrambi, che si aprono più grandi. Se il fornitore si offre di tornare a sistemare entro oggi, la scheda lo dice: se dopo è tutto a posto, puoi ritirare la segnalazione. Il rimborso arriva al massimo al prezzo del fornitore: la garanzia resta a CasaZen.
-Su attivazione una prima valutazione dell'AI legge la segnalazione, la risposta del fornitore e i fatti della prova (la lista con gli orari, gli orari delle foto, il resoconto): non vede le foto né i dati di pagamento. Decide da sola solo sopra una soglia di fiducia scelta dallo staff di CasaZen, e mai quando il fornitore non ha risposto in tempo o non si è presentato, quando il motivo è «Altro» o quando il rimborso supera il massimo fissato. Se decide, la scheda mostra l'esito, i motivi e la data in cui la decisione diventa definitiva: fino ad allora tu o il fornitore potete premere «Chiedi che la riveda una persona», e a quel punto decide lo staff di CasaZen.
+Se qualcosa non va, il rimborso tramite CasaZen vale solo per i fornitori del marketplace pagati online in CasaZen. Con loro, dopo l'invio della richiesta, autorizzi la carta su Stripe: il riquadro «Cosa succede ai tuoi soldi» spiega che l'importo è solo bloccato sulla carta, si addebita quando il fornitore accetta e da lì lo trattiene CasaZen; l'autorizzazione resta valida per il tempo indicato nel riquadro (di norma 48 ore). Dopo la fine del lavoro hai il tempo indicato nel riquadro «Garanzia CasaZen» (di norma 24 ore) per scegliere «Tutto a posto» o «Segnala un problema», e il pagamento resta trattenuto finché la segnalazione non è chiusa (vedi Segnalazioni dei clienti). Con un tuo fornitore pagato fuori da CasaZen la scheda te lo ricorda: l'accordo resta diretto con lui, per telefono o su WhatsApp.
+Nella finestra «Segnala un problema» scegli il motivo e descrivi il problema: lo leggono il fornitore e CasaZen. Su attivazione rispondi anche a «Cosa chiedi?» («Che torni a sistemare», «Un rimborso parziale» o «Un rimborso totale») e con «Aggiungi una tua foto» alleghi fino a 3 foto (JPEG, PNG o WebP, al massimo 4 MB l'una). La prova del fornitore, cioè la lista con gli orari e le sue foto, è «Allegata in automatico»: non devi caricare nulla. Nella scheda «La tua segnalazione» trovi poi la risposta del fornitore e le foto di entrambi, che si aprono più grandi. Il fornitore ha il tempo indicato nella scheda per rispondere (di norma 6 ore). Se propone di tornare a sistemare, la scheda dice «Il fornitore propone di tornare a sistemare» e chi può agire risponde con «Va bene, torni pure» (concordate l'orario nei messaggi) o «No, preferisco il rimborso» (decide CasaZen). Accettare non chiude la segnalazione: quando il lavoro è a posto, ritirala. Il rimborso arriva al massimo al prezzo del fornitore: la garanzia CasaZen non si rimborsa. Se CasaZen non decide entro il termine indicato (di norma 24 ore dalla segnalazione), ti torna il prezzo del fornitore. Finché la segnalazione è aperta, la pagina si aggiorna da sola ogni minuto.
+Su attivazione una prima valutazione dell'AI legge la segnalazione, la risposta del fornitore e i fatti della prova (la lista con gli orari, gli orari delle foto, il resoconto): non vede le foto né i dati di pagamento. Decide da sola solo sopra una soglia di fiducia scelta dallo staff di CasaZen, e mai quando il fornitore non ha risposto in tempo o non si è presentato, quando il motivo è «Altro» o quando il rimborso supera il massimo fissato. Se decide, la scheda mostra l'esito, i motivi e la data in cui la decisione diventa definitiva: fino ad allora tu o il fornitore potete premere «Chiedi che la riveda una persona», e a quel punto decide lo staff di CasaZen. Dopo la richiesta la scheda dice entro quando decide una persona: se non decide entro allora vale la decisione dell'AI (se l'AI non aveva deciso, il rimborso è completo). Il pulsante compare ogni volta che la segnalazione lo consente, anche senza la valutazione dell'AI. Le foto aggiunte dopo la decisione dell'AI le vede chi la rivede, ma non cambiano la decisione: per farle valutare chiedi la revisione.
 
 #### Fornitori fidati
 
@@ -7127,7 +7130,7 @@ Il «tracciamento» del tuo sito di prenotazione non riguarda i fornitori. Se ha
 
 #### Affitti lunghi
 
-Per gli affitti lunghi esiste la stessa gestione degli interventi (Affitti lunghi › Interventi, con «Richiedi intervento»): la richiesta è legata all'immobile e non a un soggiorno, e il riquadro «Prossimo passo» funziona allo stesso modo. Vedi Affitti lunghi: panoramica e immobili.
+Per gli affitti lunghi esiste la stessa gestione degli interventi (Affitti lunghi › Interventi, con «Richiedi intervento»): la richiesta è legata all'immobile e non a un soggiorno, e il riquadro «Prossimo passo» funziona allo stesso modo. Con la prova del lavoro attiva, anche qui la richiesta mostra la lista della categoria e puoi aggiungere i tuoi punti. Vedi Affitti lunghi: panoramica e immobili.
 
 ### Come fare
 
@@ -7179,7 +7182,7 @@ La richiesta parte solo quando premi «Invia la richiesta» all'ultimo passo. Fi
    - indica l'urgenza: «Normale» (si può programmare), «Alta» (serve in tempi brevi) o «Emergenza» (serve subito). Quando scegli «Emergenza» compare l'avviso «CasaZen non è un pronto intervento e non chiama nessuno: con un pericolo (acqua che allaga, odore di gas, scintille) chiama subito un tecnico o i soccorsi.»;
    - scrivi le note (facoltative, fino a 1000 caratteri): cosa deve fare il fornitore. Non scrivere dati degli ospiti;
    - se vuoi, collega un soggiorno («Collega a un soggiorno»; la scelta predefinita è «Nessun soggiorno: solo la casa»).
-7. Passo «Riepilogo» («Controlla e invia»): controlla le risposte (ognuna ha «Modifica»), il prezzo («Stima…», «Su preventivo» o «Da concordare con il fornitore») e il riquadro «Cosa vede il fornitore». Con un fornitore CasaZen pagato in app compare anche il riquadro «Con un fornitore CasaZen paghi in app»: dopo l'invio autorizzi la carta, l'importo si addebita quando il fornitore accetta e a lavoro finito hai 24 ore per «Tutto a posto» o per segnalare un problema.
+7. Passo «Riepilogo» («Controlla e invia»): controlla le risposte (ognuna ha «Modifica»), il prezzo («Stima…», «Su preventivo» o «Da concordare con il fornitore») e il riquadro «Cosa vede il fornitore». Con un fornitore CasaZen pagato in app compare anche il riquadro «Con un fornitore CasaZen paghi in app»: dopo l'invio autorizzi la carta, l'importo si addebita quando il fornitore accetta e a lavoro finito hai il tempo indicato nel riquadro (di norma 24 ore) per «Tutto a posto» o per segnalare un problema.
 8. Premi «Invia la richiesta».
 9. Compare «Richiesta inviata a [fornitore]»: il fornitore decide («accetta, rifiuta oppure ti propone un altro orario»), tu sei avvisato appena risponde, e puoi annullare quando vuoi senza costi. Premi «Vedi la richiesta» per aprirla oppure «Fai un'altra richiesta».
 Errori comuni:
@@ -7209,7 +7212,7 @@ L'AI non decide e non invia nulla: propone, e la richiesta parte solo quando pre
 
 1. Apri Affitti brevi › Immobili › Interventi.
 2. Scegli un filtro rapido («In attesa», «In corso», «Da pagare», «Conclusi»), oppure cerca per tipo, immobile o fornitore. Puoi filtrare per «Tipo», «Immobile», «Fornitore» e «Giorno del lavoro».
-3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi anche il soggiorno collegato, quando e a che prezzo («Da definire» se non è ancora noto). Nella tabella ogni riga ha l'icona del tipo di lavoro e le iniziali del fornitore; sugli schermi più stretti l'elenco diventa a schede, con la foto di copertina dell'immobile (o l'icona del lavoro, se l'immobile non ha foto).
+3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi anche il soggiorno collegato, quando e a che prezzo («Da definire» se non è ancora noto). Nella tabella ogni riga ha l'icona del tipo di lavoro e le iniziali del fornitore; sugli schermi più stretti l'elenco diventa a schede, con la foto di copertina dell'immobile (o l'icona del lavoro, se l'immobile non ha foto). Accanto allo stato, «Problema segnalato» indica una segnalazione aperta e «Contestazione chiusa» una decisa o ritirata.
 4. Nella pagina leggi in ordine: lo stato, il percorso con la data di ogni passo già fatto, il riquadro «Prossimo passo» e le schede «Quando e dove» (giorno, orario, immobile e soggiorno), «Fornitore» (con telefono, e-mail e, per i tuoi fornitori di fiducia, «Scrivi su WhatsApp»), «Prezzo», «Il lavoro» (le note, in elenco se le hai scritte a punti), le «Foto del lavoro» (se il fornitore le ha caricate; con la lista della prova del lavoro diventano la scheda «Prova del lavoro») e la «Cronologia». L'urgenza compare nella scheda «Quando e dove» solo se è alta.
 5. Dal menu «⋯» puoi aprire l'immobile («Apri l'immobile»), il soggiorno («Apri il soggiorno»), chiamare il fornitore o annullare.
 Ti avvisiamo noi quando il fornitore risponde o cambia qualcosa: non serve ricaricare la pagina.
@@ -7257,13 +7260,21 @@ Serve poter modificare gli immobili. Un pagamento andato a buon fine non si riti
 #### Segnalare un problema su un lavoro finito
 
 Su attivazione: solo per i fornitori del marketplace pagati online in CasaZen.
-Ti serve: un lavoro finito da meno di 24 ore e il permesso di modificare gli immobili.
+Ti serve: un lavoro finito da meno del tempo indicato nel riquadro «Garanzia CasaZen» (di norma 24 ore) e il permesso di modificare gli immobili.
 1. Apri l'intervento e, nel riquadro «Garanzia CasaZen», premi «Segnala un problema».
 2. In «Che cosa non va?» scegli il motivo e descrivi il problema. Con «Altro» la descrizione è obbligatoria.
 3. Se compare «Cosa chiedi?», scegli che cosa chiedi e, se vuoi, premi «Aggiungi una tua foto» (fino a 3).
 4. Premi «Invia la segnalazione»: il pagamento al fornitore si ferma. Se una foto non si carica, la finestra dice quale: puoi aggiungerla di nuovo dalla scheda «La tua segnalazione».
 5. Segui la scheda «La tua segnalazione»: risposta del fornitore, foto ed esito. Se compare la valutazione dell'AI e non sei d'accordo, premi «Chiedi che la riveda una persona» prima della data indicata.
-6. Se il fornitore torna a sistemare e poi è tutto a posto, premi «Ritira la segnalazione».
+6. Se il fornitore propone di tornare a sistemare, rispondi con «Va bene, torni pure» o «No, preferisco il rimborso» (vedi Rispondere al fornitore che propone di tornare). Se torna e poi è tutto a posto, premi «Ritira la segnalazione».
+
+#### Rispondere al fornitore che propone di tornare
+
+Ti serve: una segnalazione aperta in cui il fornitore propone di tornare a sistemare, e il permesso di modificare gli immobili.
+1. Apri l'intervento: nella scheda «La tua segnalazione» leggi «Il fornitore propone di tornare a sistemare».
+2. Premi «Va bene, torni pure» se vuoi che torni, oppure «No, preferisco il rimborso» se preferisci che decida CasaZen. Si risponde una volta sola.
+3. Se hai accettato, concorda l'orario nei messaggi con il fornitore. La segnalazione resta aperta: quando il lavoro è a posto premi «Ritira la segnalazione»; altrimenti decide CasaZen.
+4. Il fornitore vede la tua risposta nella sua richiesta.
 
 #### Segnare un intervento come pagato
 
@@ -7477,7 +7488,7 @@ Funzionalità: Dashboard; Cosa fa: Le cose da fare, la giornata e i tuoi numeri;
 Funzionalità: Richieste; Cosa fa: Elenco di tutte le richieste con il tempo per rispondere; Dove si trova: Richieste; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Rispondere a una richiesta
 Funzionalità: Accettare, rifiutare, completare; Cosa fa: Le azioni su una richiesta; Dove si trova: Richieste › apri una richiesta; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Rispondere a una richiesta
 Funzionalità: Preventivo; Cosa fa: Mandi le voci e il totale; il cliente approva o rifiuta; Dove si trova: Richiesta › «Invia un preventivo»; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Inviare un preventivo
-Funzionalità: Risposta a una segnalazione; Cosa fa: Rispondi una volta sola alla segnalazione del cliente, anche con un tocco «Torno a sistemare entro oggi» e con le tue foto; la tua prova è già allegata; Dove si trova: Richiesta › riquadro della segnalazione; Chi può usarla: fornitore; Disponibilità: Su attivazione; Come si usa: Rispondere a una segnalazione
+Funzionalità: Risposta a una segnalazione; Cosa fa: Rispondi una volta sola alla segnalazione del cliente, anche con un tocco «Torno a sistemare» e con le tue foto; la tua prova è già allegata; Dove si trova: Richiesta › riquadro della segnalazione; Chi può usarla: fornitore; Disponibilità: Su attivazione; Come si usa: Rispondere a una segnalazione
 Funzionalità: Accettare come riserva; Cosa fa: Dici che prenderesti il lavoro se il primo fornitore non risponde; Dove si trova: Richiesta › «Accetta come riserva»; Chi può usarla: fornitore; Disponibilità: Su attivazione; Come si usa: Accettare come riserva
 Funzionalità: Accettazione automatica; Cosa fa: Le richieste dei clienti abituali si accettano da sole; Dove si trova: Impostazioni › Risposte; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Accettare in automatico i clienti abituali
 Funzionalità: Agenda e disponibilità; Cosa fa: Lavori, impegni, ferie e giorni chiusi, a giorno, settimana o mese; Dove si trova: Disponibilità; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Impostare gli orari di lavoro
@@ -7584,6 +7595,7 @@ Su attivazione.
 La richiesta arriva con una lista di cose da fare adatta alla categoria (per le pulizie: stanze, bagni, cucina, letti, asciugamani e kit, rifiuti, chiusura), più i punti che ha aggiunto il cliente. Prima di accettare la leggi nel riquadro «Cosa ti chiede il cliente»: i punti del cliente sono segnati «dal cliente» e una riga dice quali foto dovrai mandare per chiudere il lavoro (per esempio «1 foto all’arrivo e 2 foto del lavoro finito»). Indirizzo, note e contatti del cliente li vedi dopo aver accettato. Durante il lavoro, dal telefono vedi solo i passi del tuo lavoro, e un contatore in alto dice cosa manca:
 - lavori sul posto (pulizie, manutenzione, idraulico, elettricista, giardinaggio): «Com’era all’arrivo» (almeno 1 foto, prima di iniziare), «Cosa hai fatto» (tocchi ogni voce per spuntarla: si salva subito, con l’ora) e «Lavoro finito» (almeno 2 foto scattate dopo l’inizio);
 - lavanderia e biancheria: la lista e almeno 1 foto della consegna;
+- colazione: la lista (colazione consegnata, tutto quanto ordinato, allergie e richieste rispettate) e 1 foto della colazione, senza persone;
 - noleggio: la lista e almeno 2 foto del mezzo alla consegna, che valgono anche per i danni alla riconsegna;
 - eventi: la lista e almeno 1 foto dell’allestimento;
 - check-in ed escursioni: solo la lista, con l’ora; niente foto degli ospiti. Se una voce non si può fare, lasciala aperta e scrivi il motivo nel resoconto. Puoi caricare fino a 12 foto per lavoro. Il cliente vede la lista spuntata e le foto prima e dopo: è la tua prova se ci sono contestazioni.
@@ -7591,9 +7603,10 @@ La richiesta arriva con una lista di cose da fare adatta alla categoria (per le 
 #### Segnalazioni dei clienti
 
 Su attivazione, solo per i pagamenti fatti online.
-Se il cliente, il gestore o CasaZen segnalano un problema (lavoro non fatto, incompleto, non come descritto, qualità non attesa, altro motivo) vedi una segnalazione nella richiesta. Il pagamento resta trattenuto da CasaZen. Hai 6 ore per rispondere, una volta sola, in testo semplice, scrivendo i fatti (cosa hai fatto, quando, cosa è successo): la richiesta dice fino a che ora hai tempo. Se non rispondi, decide comunque CasaZen; puoi rispondere anche dopo, finché CasaZen non ha deciso.
-Su attivazione la segnalazione dice anche cosa chiede il cliente («Chiede: …») e mostra le sue foto; sotto trovi «La tua prova, già allegata», con la lista e i suoi orari e le tue foto all’arrivo e finali. Puoi rispondere con un tocco, «Torno a sistemare entro oggi», anche senza scrivere nulla, e aggiungere fino a 3 foto con «Aggiungi una foto».
-Su attivazione una prima valutazione dell’AI legge la segnalazione, la tua risposta e i fatti della prova (non vede le foto né i dati di pagamento). Quando decide da sola lo dice, con i motivi e la data in cui la decisione diventa definitiva: fino ad allora puoi premere «Chiedi che la riveda una persona», e decide lo staff di CasaZen. La segnalazione si chiude entro un giorno dall'apertura: se a quel punto CasaZen non ha deciso, è risolta a favore del cliente, che riceve il rimborso. Esiti: «Risolta a tuo favore» (il pagamento non viene rimborsato), «Risolta a favore del cliente» (con rimborso totale o parziale) o «Ritirata dal cliente». Un esito a favore del cliente può pesare sulla tua posizione di fornitore. Se nessuno segna il lavoro come completato e l'orario previsto è passato, CasaZen può aprire la segnalazione da solo.
+Se il cliente, il gestore o CasaZen segnalano un problema (lavoro non fatto, incompleto, non come descritto, qualità non attesa, altro motivo) vedi una segnalazione nella richiesta. Il pagamento resta trattenuto da CasaZen. Hai il tempo indicato nella richiesta (di norma 6 ore) per rispondere, una volta sola, in testo semplice, scrivendo i fatti (cosa hai fatto, quando, cosa è successo): la richiesta dice fino a che ora hai tempo. Se non rispondi, decide comunque CasaZen; puoi rispondere anche dopo, finché CasaZen non ha deciso.
+Su attivazione la segnalazione dice anche cosa chiede il cliente («Chiede: …») e mostra le sue foto; sotto trovi «La tua prova, già allegata», con la lista e i suoi orari e le tue foto all’arrivo e finali. Puoi rispondere con un tocco, «Torno a sistemare», anche senza scrivere nulla, e aggiungere fino a 3 foto con «Aggiungi una foto». Se proponi di tornare, il cliente risponde: con «Il cliente ha accettato che tu torni: concorda l’orario nei messaggi» concordate l’orario nei messaggi; con «Il cliente preferisce che decida CasaZen» decide lo staff. Accettare non chiude la segnalazione: resta aperta finché il cliente la ritira o CasaZen decide.
+Nell’elenco Richieste un’etichetta accanto allo stato mostra «Rispondi entro …» finché devi rispondere e «Contestazione in valutazione» mentre decide CasaZen. Finché la segnalazione è aperta, la richiesta si aggiorna da sola ogni minuto.
+Su attivazione una prima valutazione dell’AI legge la segnalazione, la tua risposta e i fatti della prova (non vede le foto né i dati di pagamento). Quando decide da sola lo dice, con i motivi e la data in cui la decisione diventa definitiva: fino ad allora puoi premere «Chiedi che la riveda una persona», e decide lo staff di CasaZen. Dopo la richiesta la segnalazione dice entro quando decide una persona: se non decide entro allora vale la decisione dell’AI (se l’AI non aveva deciso, il cliente riceve il rimborso completo). Il pulsante compare ogni volta che la segnalazione lo consente, anche senza la valutazione dell’AI. Le foto aggiunte dopo la decisione dell’AI le vede chi la rivede, ma non cambiano la decisione. La segnalazione si chiude entro il termine indicato (di norma 24 ore dall'apertura): se a quel punto CasaZen non ha deciso, è risolta a favore del cliente, che riceve il rimborso. Esiti: «Risolta a tuo favore» (il pagamento non viene rimborsato), «Risolta a favore del cliente» (con rimborso totale o parziale) o «Ritirata dal cliente». Un esito a favore del cliente può pesare sulla tua posizione di fornitore. Se nessuno segna il lavoro come completato e l'orario previsto è passato, CasaZen può aprire la segnalazione da solo.
 
 #### Dove sono i dati del cliente
 
@@ -7769,10 +7782,11 @@ L'incasso registrato fuori non si può annullare: il cliente riceve un avviso e 
 Su attivazione.
 1. Apri la richiesta con la segnalazione: leggi fino a che ora hai tempo, «Cosa ha scritto…», il motivo e, se compaiono, cosa chiede il cliente e le sue foto.
 2. Controlla «La tua prova, già allegata»: la lista con gli orari e le tue foto sono già nella segnalazione.
-3. Se torni a sistemare, premi «Torno a sistemare entro oggi»: la risposta parte subito, insieme a quello che hai già scritto in «La tua risposta».
+3. Se torni a sistemare, premi «Torno a sistemare»: la risposta parte subito, insieme a quello che hai già scritto in «La tua risposta».
 4. Altrimenti scrivi la tua risposta in «La tua risposta» (solo fatti: cosa hai fatto, quando e cosa è successo) e, se vuoi, premi «Aggiungi una foto» (fino a 3).
 5. Premi «Invia la risposta». Compare «Risposta inviata». Puoi rispondere una sola volta; finché non c’è una decisione il pagamento resta trattenuto da CasaZen.
 6. Se compare la valutazione dell’AI e non sei d’accordo, premi «Chiedi che la riveda una persona» prima della data indicata.
+7. Se hai proposto di tornare, la richiesta mostra la risposta del cliente: se accetta, concordate l’orario nei messaggi.
 
 #### Aggiornare il profilo
 
@@ -7824,7 +7838,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 - Orari: fino a tre fasce al giorno, ora di Roma.
 - iCal: aggiornamento ogni 15 minuti.
 - Promemoria di pagamento: uno al giorno per richiesta.
-- Segnalazione: 6 ore per rispondere, una sola risposta; chiusa entro un giorno, e senza decisione è risolta a favore del cliente.
+- Segnalazione: di norma 6 ore per rispondere (la richiesta indica il termine in vigore), una sola risposta; di norma chiusa entro 24 ore, e senza decisione è risolta a favore del cliente, che riceve al massimo il prezzo del servizio.
 - Pagamenti online: dove sono attivi; sotto 0,50 (nella tua valuta) non si pagano online.
 - I dati del cliente (indirizzo, telefono, e-mail) si vedono dopo l'accettazione.
 
@@ -7917,6 +7931,7 @@ Funzionalità: Condividi; Cosa fa: Copia il link o prepara un messaggio WhatsApp
 Funzionalità: Pagina pubblica; Cosa fa: Home, Servizi, scheda di un servizio, Chi siamo; Dove si trova: Indirizzo pubblico del fornitore; Chi può usarla: clienti; Disponibilità: Disponibile; Come si usa: Visitare la vetrina
 Funzionalità: Prenota un servizio; Cosa fa: Prenotazione online in cinque passi; Dove si trova: Pagina pubblica › «Prenota ora»; Chi può usarla: clienti; Disponibilità: Su attivazione; Come si usa: Prenotare un servizio dalla vetrina
 Funzionalità: La mia richiesta; Cosa fa: Il cliente ritrova, segue e chiude la sua richiesta; Dove si trova: Link ricevuto per e-mail; Chi può usarla: clienti; Disponibilità: Su attivazione; Come si usa: Ritrovare la propria richiesta
+Funzionalità: Prova del lavoro e segnalazione; Cosa fa: Il cliente vede la lista con gli orari e le foto di prima e dopo, conferma «Tutto a posto» o segnala un problema, risponde al fornitore e chiede una revisione; Dove si trova: «La mia richiesta» › riquadro del pagamento; Chi può usarla: clienti; Disponibilità: Su attivazione; Come si usa: Segnalare un problema dalla propria richiesta
 Funzionalità: Richiesta su misura; Cosa fa: Il cliente scrive cosa gli serve e parla con il fornitore dentro CasaZen; Dove si trova: Pagina pubblica › «Richiesta su misura»; Chi può usarla: clienti; Disponibilità: Su attivazione; Come si usa: Mandare una richiesta su misura
 Funzionalità: Rispondere a una richiesta su misura; Cosa fa: Il fornitore scrive, manda un'offerta o dice che non può; Dove si trova: Richieste › «Rispondi»; Chi può usarla: fornitore; Disponibilità: Su attivazione; Come si usa: Rispondere a una richiesta su misura
 
@@ -7991,7 +8006,7 @@ Pagamento e commissione. Il cliente paga con la carta solo se tu accetti: l'impo
 2. CasaZen gli manda un link per confermare l'e-mail: finché non lo apre, tu non ricevi nulla e l'orario resta riservato per 30 minuti (poi torna libero).
 3. L'importo viene solo bloccato sulla carta: lo addebitiamo soltanto se accetti. Se rifiuti, non rispondi in tempo o il cliente annulla prima, il blocco viene rilasciato e il cliente non paga nulla.
 4. La prenotazione arriva nelle tue Richieste con provenienza «Dal tuo sito». Hai un tempo per rispondere (lo vedi nella richiesta): se non rispondi la richiesta si annulla da sola e il cliente è avvisato.
-5. Se accetti, vedi indirizzo e contatti del cliente. Dopo il lavoro, CasaZen trattiene il pagamento fino a quando il cliente conferma che va tutto bene o finisce il tempo per segnalare un problema (vedi Area Fornitori, richieste, agenda, servizi e incassi).
+5. Se accetti, vedi indirizzo e contatti del cliente. Dopo il lavoro, CasaZen trattiene il pagamento fino a quando il cliente conferma che va tutto bene o finisce il tempo per segnalare un problema (vedi Area Fornitori, richieste, agenda, servizi e incassi). Il cliente segue la segnalazione dalla sua pagina «La mia richiesta», con gli stessi termini e lo stesso limite di rimborso di un gestore.
 Annullare non costa nulla al cliente: può farlo dalla sua pagina «La mia richiesta» fino all'orario del lavoro.
 
 #### Richiesta su misura
@@ -8105,6 +8120,16 @@ Indirizzo e telefono arrivano al professionista solo dopo che accetta.
 2. Leggi lo stato e, per una richiesta su misura, la conversazione.
 3. Per chiudere premi «Chiudi la richiesta» e conferma «Sì, chiudi la richiesta»: non costa nulla e il professionista è avvisato. Una prenotazione si annulla senza costi fino all'orario del lavoro.
 
+#### Segnalare un problema dalla propria richiesta
+
+Ti serve: un lavoro pagato online e finito da meno del tempo indicato nella pagina (di norma 24 ore), l'e-mail e il codice della prenotazione.
+1. Apri «La mia richiesta»: nel riquadro del pagamento trovi la prova del lavoro (la lista con l'ora di ogni voce e le foto di prima e dopo, che si aprono più grandi; il resoconto del professionista resta riservato a lui e a CasaZen).
+2. Se va tutto bene premi «Tutto a posto» e conferma. Altrimenti premi «Segnala un problema», scegli il motivo e descrivi cosa non va.
+3. Su attivazione scegli anche cosa chiedi («Che torni a sistemare», «Un rimborso parziale» o «Un rimborso totale») e aggiungi fino a 3 foto. Premi «Invia la segnalazione»: il pagamento al professionista si ferma. Se una foto non si carica, la pagina dice quale e puoi aggiungerla dopo.
+4. Segui la segnalazione nella stessa pagina, che si aggiorna da sola ogni minuto: leggi la risposta del professionista e le sue foto. Se propone di tornare a sistemare, scegli «Va bene, torni pure» (concordate l'orario nei messaggi) o «No, preferisco il rimborso» (decide CasaZen).
+5. Su attivazione compare la valutazione dell'AI con i motivi: se non sei d'accordo, premi «Chiedi che la riveda una persona» prima della data indicata. La pagina dice entro quando decide una persona.
+6. Se il professionista torna e poi è tutto a posto, premi «Ritira la segnalazione». Il rimborso arriva al massimo al prezzo del professionista: la garanzia CasaZen non si rimborsa.
+
 ### Flussi completi
 
 #### Flusso: dalla creazione della vetrina alla prima prenotazione
@@ -8134,6 +8159,7 @@ Indirizzo e telefono arrivano al professionista solo dopo che accetta.
 - Almeno un servizio in vetrina; solo servizi attivi.
 - Link di conferma e-mail: 30 minuti (poi l'orario torna libero). Risposta del cliente a un orario proposto: 24 ore. Risposta del fornitore a una richiesta su misura: un'ora (impostazione predefinita). Valori di configurazione dell'ambiente.
 - Il blocco sulla carta dura al massimo 48 ore (impostazione predefinita): oltre, il blocco si libera e la richiesta si chiude.
+- Segnalazione di un problema: di norma entro 24 ore dalla fine del lavoro; il professionista ha di norma 6 ore per rispondere e la pagina indica i termini in vigore. Rimborso al massimo pari al prezzo del professionista.
 - Annullamento gratuito per il cliente fino all'orario del lavoro.
 - Indirizzo e telefono del cliente si vedono solo dopo l'accettazione.
 - Le prenotazioni dipendono dall'attivazione della prenotazione online, dai pagamenti online e dal conto Stripe pronto.
@@ -10235,7 +10261,7 @@ Se nome e indirizzo del sito sono ancora provvisori vedi «Scegli il nome e l'in
 
 La Console staff è riservata ai super amministratori di CasaZen. Da qui gestiscono gli utenti della piattaforma, i workspace e la fatturazione di CasaZen, compresi gli invii al Sistema di Interscambio. La guida dedicata raggruppa i percorsi dello staff e mostra i collegamenti disponibili per il tuo profilo.
 In Panoramica CasaZen apri una riga di Da verificare per vedere la coda filtrata. Per controllare gli accessi, in Workspace seleziona il numero dei membri. Il numero delle fatture apre invece i documenti emessi da CasaZen per quel cliente. Verifica nome e passaggio di piano prima di salvare.
-In Contestazioni le schede «Da decidere», «Decise dall’AI» e «Tutte» mostrano quante pratiche ci sono; la scheda dell’AI c’è solo se la prima valutazione AI è attiva. Ogni riga dice quando è stata aperta, il fornitore, il motivo, lo stato, l’importo rimborsabile e, con l’AI, la proposta e la fiducia. Apri la contestazione («Rivedi» per quelle decise dall’AI) e consulta lo storico del fornitore senza uscire dalla pratica. Nel dettaglio trovi i fatti del pagamento, cosa dice il cliente, cosa risponde il fornitore, le foto di entrambi e la prova del lavoro. La «Proposta dell’AI» indica l’esito, la fiducia rispetto alla soglia, i motivi e cosa ha letto: non vede le foto né i dati di pagamento. «Usa la proposta» compila la decisione e chiede la conferma; «Decido diversamente» lascia il modulo vuoto. Il rimborso al cliente arriva al massimo all’importo rimborsabile, il prezzo del fornitore, e ogni decisione si conferma con «Sì, conferma».
+In Contestazioni le schede «Da decidere», «In attesa del fornitore», «Decise dall’AI» e «Tutte» mostrano quante pratiche ci sono: «Da decidere» conta solo quelle che aspettano la decisione, «In attesa del fornitore» quelle in cui il fornitore ha ancora tempo per rispondere; la scheda dell’AI c’è solo se la prima valutazione AI è attiva. Ogni riga dice quando è stata aperta, il fornitore, l’immobile e chi paga (host o cliente privato), il motivo, lo stato, l’importo rimborsabile nella valuta del pagamento e, con l’AI, la proposta e la fiducia. Apri la contestazione con «Apri» se è ancora aperta o con «Vedi» se è chiusa; l’indirizzo della pagina con la pratica aperta si può copiare e condividere con un collega dello staff e consulta lo storico del fornitore senza uscire dalla pratica. Nel dettaglio trovi i fatti del pagamento, cosa dice il cliente, cosa risponde il fornitore, se ha proposto di tornare a sistemare e cosa ha risposto il cliente, le foto di entrambi e la prova del lavoro. Se qualcuno ha chiesto la revisione di una persona, il dettaglio indica entro quando decidere. La «Proposta dell’AI» indica l’esito, la fiducia rispetto alla soglia, i motivi e cosa ha letto: non vede le foto né i dati di pagamento. «Usa la proposta» compila la decisione e chiede la conferma; «Decido diversamente» lascia il modulo vuoto. Il rimborso al cliente arriva al massimo all’importo rimborsabile, il prezzo del fornitore, e ogni decisione si conferma con «Sì, conferma».
 Il riquadro «Prima valutazione AI», in cima alla pagina, regola la «Decisione automatica», la «Soglia di fiducia» (dal 50 al 100%) e il «Rimborso massimo deciso dall’AI»: se lo lasci vuoto, l’AI non rimborsa mai da sola e propone soltanto. Non decide mai da sola quando il fornitore non ha risposto in tempo o non si è presentato, con il motivo «Altro», sopra il rimborso massimo o sotto la soglia. Se il servizio AI non è configurato, il riquadro lo dice e decide sempre lo staff.
 In Processi seleziona Processi non riusciti per isolare gli errori. Aggiorna rilegge gli esiti senza avviare i processi. In Ambiente demo verifica l’organizzazione prima di reimpostare la vetrina. Se annulli, alla riapertura serve una nuova conferma.
 In Impostazioni › Integrazioni, apri una voce di Funzioni attive per leggerne la descrizione. Selezionala di nuovo per richiuderla. Il pannello mostra lo stato dell’ambiente e non lo modifica.

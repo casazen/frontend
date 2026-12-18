@@ -1,4 +1,4 @@
-import type { ServiceDisputeAi, ServiceDisputeAsk, ServiceDisputeOffer, ServiceDisputePhoto } from './service-dispute';
+import type { ServiceDisputeAi, ServiceDisputeAsk, ServiceDisputeOffer, ServiceDisputePhoto, ServiceDisputeRedoAnswer } from './service-dispute';
 
 type SupplierMessageAuthor = 'Customer' | 'Supplier' | 'System' | (string & {});
 
@@ -103,6 +103,9 @@ export interface SupplierServiceDispute {
   canAddPhotos?: boolean;
   ai?: ServiceDisputeAi | null;
   canRequestHumanReview?: boolean;
+  redoAnswer?: ServiceDisputeRedoAnswer | null;
+  redoAnsweredAt?: string | null;
+  currency?: string;
 }
 
 export interface ReplySupplierDisputeBody {

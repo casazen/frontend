@@ -1,3 +1,4 @@
+import type { ServiceDisputeSummary } from './service-dispute';
 import type { SupplierCoverage } from './supplier';
 import type { SupplierServicePriceUnit } from './supplier-services';
 
@@ -17,6 +18,7 @@ type ServiceRequestRentalContext = 'ShortRent' | 'LongRent';
 export type ServiceRequestContextKey = 'short-rent' | 'long-rent';
 
 export interface ServiceRequest {
+  dispute?: ServiceDisputeSummary | null;
   createdByCleaningRoutine?: boolean | null;
   requiresPrepayment?: boolean;
   id: string;
@@ -301,6 +303,7 @@ interface SupplierRequestPayment {
 }
 
 export interface SupplierServiceRequest {
+  dispute?: ServiceDisputeSummary | null;
   requiresPrepayment?: boolean;
   allowsPhotoInsteadOfReport?: boolean;
   workPhotos?: ServiceRequestWorkPhoto[];
@@ -431,6 +434,7 @@ export interface CreateLongRentServiceRequestDto {
   notes?: string;
   scheduledStartUtc?: string;
   durationMinutes?: number;
+  checklistExtras?: string[];
 }
 
 export interface SupplierPickerService {

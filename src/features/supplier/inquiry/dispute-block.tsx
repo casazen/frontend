@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
 import { isFeatureEnabled } from '@/config/feature-flags';
-import { DisputeAiDecision } from '@/features/service-requests/guarantee/dispute-ai-decision';
+import { DisputeAiDecision, DisputeReviewRequest } from '@/features/service-requests/guarantee/dispute-ai-decision';
 import { photosOf, usePhotoUpload } from '@/features/service-requests/guarantee/dispute-photo-upload';
 import { DisputePhotoGallery, PhotoFailures, PhotoPickButton } from '@/features/service-requests/guarantee/dispute-photos';
 import { InterventionPhotos } from '@/features/service-requests/interventions/intervention-parts';
@@ -45,7 +45,7 @@ export function RequestDispute({ request, suspended }: { request: SupplierServic
   );
 }
 
-function MoneyLine({ dispute, currency }: { dispute: SupplierServiceDispute; currency?: string }) {
+function MoneyLine({ dispute, currency }: { dispute: SupplierServiceDispute; currency?: string | null }) {
   const { t, i18n } = useTranslation();
   const state = KNOWN_STATES.has(dispute.status) ? dispute.status : 'AwaitingDecision';
   if (state === 'ResolvedForCustomer') {
@@ -140,7 +140,10 @@ function DisputeBlock({ request, dispute, suspended, withEvidence, withAi }: Dis
   const theirs = photosOf(dispute.photos, 'payer');
   const upload = usePhotoUpload((file) => addPhoto.mutateAsync(file), DISPUTE_PHOTO_MAX - yours.length);
   const mayAddPhotos = withEvidence && dispute.canAddPhotos === true && OPEN_STATES.has(state) && yours.length < DISPUTE_PHOTO_MAX;
-  const redo = withEvidence && dispute.supplierOffer === 'redo';
+  const redo = dispute.supplierOffer === 'redo';
+  const redoAnswer = redo && (dispute.redoAnswer === 'accepted' || dispute.redoAnswer === 'declined') ? dispute.redoAnswer : null;
+  const currency = dispute.currency ?? request.price?.currency;
+  const canReview = !suspended && dispute.canRequestHumanReview === true;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -205,6 +208,11 @@ function DisputeBlock({ request, dispute, suspended, withEvidence, withAi }: Dis
                 <span>{t(`${T}.redoSent`)}</span>
               </p>
             ) : null}
+            {redoAnswer ? (
+              <p className="break-words font-medium" data-testid="supplier-dispute-redo-answer" data-answer={redoAnswer}>
+                {t(redoAnswer === 'accepted' ? 'serviceDispute.redo.supplierAccepted' : 'serviceDispute.redo.supplierDeclined')}
+              </p>
+            ) : null}
           </div>
         ) : null}
 
@@ -244,7 +252,7 @@ function DisputeBlock({ request, dispute, suspended, withEvidence, withAi }: Dis
                 data-testid="supplier-dispute-reply-text"
               />
             </Field>
-            <MoneyLine dispute={dispute} currency={request.price?.currency} />
+            <MoneyLine dispute={dispute} currency={currency} />
             <Button type="submit" loading={reply.isPending && reply.variables?.offer !== 'redo'} disabled={suspended || reply.isPending} className="min-h-11 w-full sm:w-auto" data-testid="supplier-dispute-send">
               {t(`${T}.send`)}
             </Button>
@@ -255,6 +263,7 @@ function DisputeBlock({ request, dispute, suspended, withEvidence, withAi }: Dis
             {mayAddPhotos ? (
               <div className="space-y-1">
                 <PhotoPickButton label={t(`${T}.addPhoto`)} disabled={suspended || upload.uploading} loading={upload.uploading} onFiles={(files) => void upload.pick(files)} testId="supplier-dispute-photo" />
+                {dispute.ai?.appliesAt ? <p className="text-sm text-foreground/70" data-testid="dispute-photos-after-ai">{t('serviceDispute.photos.afterAi')}</p> : null}
                 <PhotoFailures failures={upload.failures} testId="supplier-dispute-photo-failures" />
               </div>
             ) : null}
@@ -262,13 +271,15 @@ function DisputeBlock({ request, dispute, suspended, withEvidence, withAi }: Dis
               <DisputeAiDecision
                 ai={dispute.ai}
                 perspective="supplier"
-                money={(cents) => formatMoney(cents, i18n.language, request.price?.currency)}
-                canRequestReview={!suspended && dispute.canRequestHumanReview === true}
+                money={(cents) => formatMoney(cents, i18n.language, currency)}
+                canRequestReview={canReview}
                 busy={review.isPending}
                 onRequestReview={() => review.mutate()}
               />
+            ) : canReview ? (
+              <DisputeReviewRequest busy={review.isPending} onRequestReview={() => review.mutate()} />
             ) : null}
-            <MoneyLine dispute={dispute} currency={request.price?.currency} />
+            <MoneyLine dispute={dispute} currency={currency} />
           </>
         )}
       </div>

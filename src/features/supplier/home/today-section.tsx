@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
+import { supplierDisputeLabel } from '@/features/service-requests/guarantee/supplier-dispute-label';
 import { formatRomeDateTime, romeDateOf, romeWallClock } from '@/lib/stay-dates';
 import { useSupplierChecklist, useSupplierInboxCounts, useSupplierToday } from '@/queries/supplier/use-inbox';
 import type { SupplierServiceRequest } from '@/types/service-request';
@@ -225,13 +226,14 @@ function jobRow(job: SupplierServiceRequest, { t, locale, today, open }: RowCont
           ? { meta: t('supplier.home.today.paymentLate'), tone: 'warning' }
           : { meta: t('supplier.home.today.completed'), tone: 'success' }
         : { meta: requestWhen(job, locale).time ?? undefined };
+  const dispute = supplierDisputeLabel(job.dispute, t, locale);
   return {
     id: job.id,
     ...whenOf(job, today, locale),
     title: job.propertyName || name,
     icon: categoryIcon(job.category),
     subtitle: [job.propertyName ? name : job.clientName, job.city].filter(Boolean).join(' · '),
-    ...note,
+    ...(dispute ? { meta: dispute.text, tone: dispute.tone } : note),
     onOpen: () => void open(job.id),
   };
 }

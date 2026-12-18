@@ -9,6 +9,13 @@ export function disputeReasonText(dispute: Pick<AdminServiceDispute, 'openedBy' 
   return t(`serviceDispute.reasons.${KNOWN_REASONS.has(dispute.reason) ? dispute.reason : 'other'}`);
 }
 
+// Who paid: the host's organization, or the private customer who booked from the supplier's vitrine.
+export function payerText(dispute: Pick<AdminServiceDispute, 'payerKind' | 'payerName'>, t: TFunction): string {
+  const name = dispute.payerName?.trim();
+  if (dispute.payerKind === 'private') return name ? t('admin.serviceDisputes.payer.privateNamed', { name }) : t('admin.serviceDisputes.payer.private');
+  return name ? t('admin.serviceDisputes.payer.host', { name }) : t('admin.serviceDisputes.payer.hostUnknown');
+}
+
 // What the AI proposes, in the words of the decision form: a refund equal to the supplier's price is the whole of what can come back.
 export function aiProposalText(ai: Pick<ServiceDisputeAi, 'outcome' | 'refundCents'>, dispute: Pick<AdminServiceDispute, 'netCents'>, t: TFunction, money: (cents: number) => string): string {
   if (ai.outcome === 'for_supplier') return t('admin.serviceDisputes.ai.proposal.forSupplier');

@@ -24,7 +24,8 @@ import {
 } from '@/queries/use-admin-service-disputes';
 import { ServiceDisputeAiSettingsPanel } from './components/service-dispute-ai-settings';
 import { ConfidenceMeter, ServiceDisputeDetail } from './components/service-dispute-detail';
-import { aiProposalText, disputeReasonText } from './lib/service-dispute-text';
+import { aiProposalText, disputeReasonText, payerText } from './lib/service-dispute-text';
+import { isOpenServiceDispute } from '@/types/service-dispute';
 
 const PAGE_SIZE = 20;
 
@@ -38,6 +39,7 @@ const STATUS_ICON: Record<AdminServiceDisputeStatus, LucideIcon> = {
 
 const EMPTY_KEY: Record<AdminServiceDisputeView, string> = {
   to_decide: 'admin.serviceDisputes.emptyOpen',
+  awaiting_supplier: 'admin.serviceDisputes.emptyAwaitingSupplier',
   ai: 'admin.serviceDisputes.emptyAi',
   all: 'admin.serviceDisputes.empty',
 };
@@ -51,23 +53,39 @@ export function AdminServiceDisputesPage() {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
   const withAi = isFeatureEnabled(flags, 'serviceDisputeAiTriage');
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const view = asView(searchParams.get('view'));
-  const [pages, setPages] = useState<Record<AdminServiceDisputeView, number>>({ to_decide: 1, ai: 1, all: 1 });
+  const [pages, setPages] = useState<Record<AdminServiceDisputeView, number>>({ to_decide: 1, awaiting_supplier: 1, ai: 1, all: 1 });
   const page = pages[view];
-  const [selected, setSelected] = useState<string | null>(null);
+  // The open dispute is in the address, so that a link to it can be shared with the rest of the staff.
+  const selected = searchParams.get('dispute');
+  const setSelected = (id: string | null) =>
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (id) next.set('dispute', id);
+        else next.delete('dispute');
+        return next;
+      },
+      { replace: id === null },
+    );
   const list = useAdminServiceDisputes({ view, page, pageSize: PAGE_SIZE });
   const counts = useAdminServiceDisputeCounts();
   const settings = useServiceDisputeAiSettings(withAi);
   const threshold = withAi ? (settings.data?.confidenceThresholdPercent ?? null) : null;
   const items = list.data?.items ?? [];
   const pageCount = list.data ? Math.max(1, Math.ceil(list.data.totalCount / PAGE_SIZE)) : 1;
-  const money = (cents: number) => formatMoney(cents, i18n.language);
   const setPage = (next: number) => setPages((current) => ({ ...current, [view]: next }));
-  const columns = withAi ? 8 : 6;
+  const columns = withAi ? 9 : 7;
 
   const tabs = [
     { value: 'to_decide' as const, label: t('admin.serviceDisputes.tabs.to_decide'), count: counts.data?.toDecide, tone: 'warning' as const, testId: 'service-disputes-tab-to_decide' },
+    {
+      value: 'awaiting_supplier' as const,
+      label: t('admin.serviceDisputes.tabs.awaiting_supplier'),
+      count: counts.data?.awaitingSupplier,
+      testId: 'service-disputes-tab-awaiting_supplier',
+    },
     ...(withAi ? [{ value: 'ai' as const, label: t('admin.serviceDisputes.tabs.ai'), count: counts.data?.ai, testId: 'service-disputes-tab-ai' }] : []),
     { value: 'all' as const, label: t('admin.serviceDisputes.tabs.all'), testId: 'service-disputes-tab-all' },
   ];
@@ -104,6 +122,7 @@ export function AdminServiceDisputesPage() {
                       <tr className="border-b text-left text-muted-foreground">
                         <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.openedAt')}</th>
                         <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.supplier')}</th>
+                        <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.request')}</th>
                         <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.reason')}</th>
                         <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.status')}</th>
                         {withAi ? <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.aiProposal')}</th> : null}
@@ -115,7 +134,9 @@ export function AdminServiceDisputesPage() {
                       </tr>
                     </thead>
                     <tbody className="max-lg:block">
-                      {items.map((dispute) => (
+                      {items.map((dispute) => {
+                        const money = (cents: number) => formatMoney(cents, i18n.language, dispute.currency);
+                        return (
                         <tr key={dispute.id} className="border-b last:border-0 max-lg:grid max-lg:grid-cols-2 max-lg:items-center max-lg:gap-x-3 max-lg:py-3" data-testid="service-disputes-row" data-status={dispute.status}>
                           <td className="py-3 pr-4 tabular-nums max-lg:col-span-2 max-lg:py-1 max-lg:text-xs">{formatRomeDateTime(dispute.openedAt, i18n.language)}</td>
                           <td className="py-3 pr-4 font-medium max-lg:col-span-2 max-lg:row-start-1 max-lg:py-1">
@@ -126,6 +147,10 @@ export function AdminServiceDisputesPage() {
                                 {dispute.openedBy === 'system' ? <span className="block text-xs font-normal text-muted-foreground">{t('admin.serviceDisputes.openedByCasaZen')}</span> : null}
                               </span>
                             </span>
+                          </td>
+                          <td className="py-3 pr-4 max-lg:col-span-2 max-lg:py-1" data-testid="service-disputes-request">
+                            <span className="block break-words">{dispute.propertyName?.trim() || '—'}</span>
+                            <span className="block text-xs text-muted-foreground">{payerText(dispute, t)}</span>
                           </td>
                           <td className="py-3 pr-4 max-lg:col-span-2 max-lg:py-1">{disputeReasonText(dispute, t)}</td>
                           <td className="py-3 pr-4 max-lg:col-span-2 max-lg:py-1">
@@ -154,11 +179,12 @@ export function AdminServiceDisputesPage() {
                           </td>
                           <td className="py-3 text-right">
                             <Button variant="outline" size="sm" className="min-h-11 lg:min-h-9" onClick={() => setSelected(dispute.id)} data-testid="service-disputes-open">
-                              {t(withAi && dispute.ai?.decidedByAi ? 'admin.serviceDisputes.review' : 'admin.serviceDisputes.open')}
+                              {t(isOpenServiceDispute(dispute.status) ? 'admin.serviceDisputes.open' : 'admin.serviceDisputes.view')}
                             </Button>
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                       {items.length === 0 ? (
                         <tr>
                           <td colSpan={columns} className="py-8 text-center text-muted-foreground">
@@ -233,7 +259,11 @@ function DisputeDialog({ id, withAi, threshold, onClose }: { id: string; withAi:
             {detail.data?.serviceName ? t('admin.serviceDisputes.detail.titleWith', { service: detail.data.serviceName }) : t('admin.serviceDisputes.detail.title')}
             {detail.data ? <DisputeStatus dispute={detail.data} withAi={withAi} /> : null}
           </DialogTitle>
-          <DialogDescription>{detail.data ? t('admin.serviceDisputes.detail.supplierLine', { supplier: detail.data.supplierName }) : ''}</DialogDescription>
+          <DialogDescription>
+            {detail.data
+              ? [t('admin.serviceDisputes.detail.supplierLine', { supplier: detail.data.supplierName }), detail.data.propertyName?.trim(), payerText(detail.data, t)].filter(Boolean).join(' · ')
+              : ''}
+          </DialogDescription>
         </DialogHeader>
         {detail.isPending ? (
           <Skeleton className="h-40 w-full" />

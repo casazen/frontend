@@ -6,6 +6,7 @@ import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListDefinition } from '@/components/shared/list-view/list-types';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
+import { DisputeListBadge } from '../guarantee/dispute-list-badge';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import type { ServiceRequest } from '@/types/service-request';
@@ -121,7 +122,12 @@ export function useLongRentRequestsList({ tab, canRequest, onRequest }: LongRent
           label: t('longRentRequests.list.columns.status'),
           default: true,
           sort: (request) => statusRank(request.status),
-          render: (request) => <StatusBadge kind="request" status={request.status} />,
+          render: (request) => (
+            <span className="flex min-w-0 flex-col items-start gap-1">
+              <StatusBadge kind="request" status={request.status} />
+              <DisputeListBadge dispute={request.dispute} perspective="payer" />
+            </span>
+          ),
         },
         {
           id: 'price',
@@ -150,7 +156,12 @@ export function useLongRentRequestsList({ tab, canRequest, onRequest }: LongRent
           lead: <CategoryMark category={request.category} className="size-12 rounded-lg" />,
           title: requestTitle(request, t),
           sub: subLine(request) || undefined,
-          status: <StatusBadge kind="request" status={request.status} />,
+          status: (
+            <span className="flex flex-wrap items-center gap-1">
+              <StatusBadge kind="request" status={request.status} />
+              <DisputeListBadge dispute={request.dispute} perspective="payer" />
+            </span>
+          ),
           meta: [
             { icon: CalendarDays, label: t('longRentRequests.list.columns.when'), text: [when.day, when.time].filter(Boolean).join(' · ') || t('longRentRequests.list.noTime') },
             { icon: UserRound, label: t('longRentRequests.list.columns.supplier'), text: request.supplierName || '—' },

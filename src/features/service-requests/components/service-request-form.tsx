@@ -27,6 +27,8 @@ import { formatStayDate, romeWallTimeToUtc } from '@/lib/stay-dates';
 import { formatWorkDuration } from '@/lib/work-duration';
 import type { ServiceRequest, ServiceRequestContextKey, ServiceRequestUrgency } from '@/types/service-request';
 import { ServiceCategorySelect } from './service-category-picker';
+import { ChecklistEditor } from '../interventions/request/request-checklist';
+import { normalizeChecklistExtras } from '../interventions/request/request-model';
 import { orderStaysForRequest, stayOptionLabel } from '../lib/stays';
 import { stayDateOf } from '@/features/bookings/lib/booking-price';
 
@@ -112,6 +114,7 @@ export function ServiceRequestForm({
   const [startTime, setStartTime] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(service?.durationMinutes ? String(service.durationMinutes) : '');
   const [pickedDate, setPickedDate] = useState('');
+  const [checklistExtras, setChecklistExtras] = useState<string[]>([]);
 
   const isShortRent = context === 'short-rent';
   const asksStay = isShortRent && !bookingId;
@@ -155,6 +158,7 @@ export function ServiceRequestForm({
     onSuccess: (created: ServiceRequest) => {
       setOpen(false);
       setNotes(initialNotes ?? '');
+      setChecklistExtras([]);
       onCreated?.(created);
     },
   };
@@ -175,7 +179,8 @@ export function ServiceRequestForm({
     if (isShortRent) {
       createStayRequest.mutate({ ...common, bookingId: effectiveStay, serviceListingId: service?.id }, afterCreate);
     } else {
-      createLongRentRequest.mutate({ ...common, leaseId }, afterCreate);
+      const extras = normalizeChecklistExtras(checklistExtras);
+      createLongRentRequest.mutate({ ...common, leaseId, ...(extras.length > 0 ? { checklistExtras: extras } : {}) }, afterCreate);
     }
   };
 
@@ -353,6 +358,9 @@ export function ServiceRequestForm({
             <Label htmlFor="sr-notes">{t('serviceRequest.notes')}</Label>
             <Textarea id="sr-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
           </div>
+          {!isShortRent && open && selectedCategory ? (
+            <ChecklistEditor category={selectedCategory} extras={checklistExtras} onChange={setChecklistExtras} context="long-rent" />
+          ) : null}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>

@@ -24,6 +24,7 @@ import {
 } from '@/lib/supplier-site/service-options';
 import type { SiteModel } from '@/lib/supplier-site/site-model';
 import { useSupplierEstimate, useSupplierSlots } from '@/queries/use-public-supplier';
+import { useServicePaymentTerms } from '@/queries/use-service-payment-terms';
 import type { Comune } from '@/types/comune.types';
 import { FinderComuneField } from './finder-comune-field';
 import { OptionField } from '@/components/supplier-site/option-field';
@@ -49,6 +50,7 @@ interface ServiceBookCardProps {
 export function ServiceBookCard({ model, service }: ServiceBookCardProps) {
   const { t, i18n } = useTranslation();
   const siteMoney = useSiteMoney();
+  const terms = useServicePaymentTerms();
   const ids = useId();
   const [selection, setSelection] = useState<ServiceSelection>(() => defaultSelection(service));
   const [comune, setComune] = useState<Comune | null>(null);
@@ -113,7 +115,7 @@ export function ServiceBookCard({ model, service }: ServiceBookCardProps) {
           {result.guaranteeCents === 0 && <p className="vd-est__note">{t('supplierChannels.noFee')}</p>}
           {guarantee > 0 ? (
             <p className="vd-est__note" data-testid="supplier-site-guarantee">
-              {t('serviceGuarantee.site.note', { amount: siteMoney(guarantee) })}
+              {t('serviceGuarantee.site.note', { amount: siteMoney(guarantee), window: terms.guarantee })}
             </p>
           ) : null}
         </>

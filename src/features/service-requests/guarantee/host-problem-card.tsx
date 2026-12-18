@@ -1,15 +1,14 @@
 import { useTranslation } from 'react-i18next';
-import { Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { HostServiceProblem } from '@/api/service-guarantee.api';
-import { DISPUTE_PHOTO_MAX } from '@/types/service-dispute';
+import { DISPUTE_PHOTO_MAX, isOpenServiceDispute } from '@/types/service-dispute';
 import type { ServiceRequest } from '@/types/service-request';
-import { DisputeAiDecision } from './dispute-ai-decision';
+import { DisputeAiDecision, DisputeReviewRequest } from './dispute-ai-decision';
 import { photosOf, usePhotoUpload } from './dispute-photo-upload';
 import { DisputePhotoGallery, PhotoFailures, PhotoPickButton } from './dispute-photos';
+import { RedoOffer } from './dispute-redo';
 
-const OPEN_PROBLEM: ReadonlySet<HostServiceProblem['status']> = new Set(['AwaitingSupplier', 'AwaitingDecision']);
 const KNOWN_REASONS = new Set(['not_done', 'incomplete', 'poor_quality', 'not_as_described', 'other']);
 
 interface HostProblemCardProps {
@@ -21,14 +20,30 @@ interface HostProblemCardProps {
   withAi: boolean;
   busy: boolean;
   reviewBusy: boolean;
+  redoBusy: boolean;
   onWithdraw: () => void;
   onRequestReview: () => void;
   onAddPhoto: (file: File) => Promise<unknown>;
+  onAnswerRedo: (accept: boolean) => void;
 }
 
-export function HostProblemCard({ problem, request, money, canAct, withEvidence, withAi, busy, reviewBusy, onWithdraw, onRequestReview, onAddPhoto }: HostProblemCardProps) {
+export function HostProblemCard({
+  problem,
+  request,
+  money,
+  canAct,
+  withEvidence,
+  withAi,
+  busy,
+  reviewBusy,
+  redoBusy,
+  onWithdraw,
+  onRequestReview,
+  onAddPhoto,
+  onAnswerRedo,
+}: HostProblemCardProps) {
   const { t, i18n } = useTranslation();
-  const open = OPEN_PROBLEM.has(problem.status);
+  const open = isOpenServiceDispute(problem.status);
   const when = (instant: string) => formatRomeDateTime(instant, i18n.language, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const refund = problem.status === 'ResolvedForCustomer' && problem.refundCents ? money(problem.refundCents) : null;
   const reason = KNOWN_REASONS.has(problem.reason) ? problem.reason : 'other';
@@ -36,7 +51,9 @@ export function HostProblemCard({ problem, request, money, canAct, withEvidence,
   const theirs = photosOf(problem.photos, 'supplier');
   const upload = usePhotoUpload(onAddPhoto, DISPUTE_PHOTO_MAX - yours.length);
   const reply = withEvidence ? problem.supplierReply?.trim() : null;
-  const redo = withEvidence && problem.supplierOffer === 'redo';
+  const redo = problem.supplierOffer === 'redo';
+  const showAi = withAi && !!problem.ai;
+  const canReview = canAct && problem.canRequestHumanReview === true;
   const mayAddPhotos = withEvidence && canAct && open && problem.canAddPhotos === true && yours.length < DISPUTE_PHOTO_MAX;
 
   return (
@@ -57,10 +74,7 @@ export function HostProblemCard({ problem, request, money, canAct, withEvidence,
           <p className="font-semibold">{t('serviceGuarantee.problem.replyTitle')}</p>
           {reply ? <p className="whitespace-pre-line break-words">{reply}</p> : null}
           {redo ? (
-            <p className="flex items-start gap-2 font-medium" data-testid="host-guarantee-problem-redo">
-              <Wrench aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-              <span>{t(open ? 'serviceGuarantee.problem.redoOpen' : 'serviceGuarantee.problem.redo')}</span>
-            </p>
+            <RedoOffer answer={problem.redoAnswer} canAnswer={canAct && open && problem.canAnswerRedo === true} open={open} busy={busy || redoBusy} onAnswer={onAnswerRedo} />
           ) : null}
         </div>
       ) : null}
@@ -74,12 +88,15 @@ export function HostProblemCard({ problem, request, money, canAct, withEvidence,
       {mayAddPhotos ? (
         <div className="space-y-1">
           <PhotoPickButton label={t('serviceGuarantee.report.addPhoto')} disabled={busy || upload.uploading} loading={upload.uploading} onFiles={(files) => void upload.pick(files)} testId="host-guarantee-problem-photo" />
+          {problem.ai?.appliesAt ? <p className="text-sm text-muted-foreground" data-testid="dispute-photos-after-ai">{t('serviceDispute.photos.afterAi')}</p> : null}
           <PhotoFailures failures={upload.failures} testId="host-guarantee-problem-photo-failures" />
         </div>
       ) : null}
 
-      {withAi && problem.ai ? (
-        <DisputeAiDecision ai={problem.ai} perspective="payer" money={money} canRequestReview={canAct && problem.canRequestHumanReview === true} busy={reviewBusy} onRequestReview={onRequestReview} />
+      {showAi && problem.ai ? (
+        <DisputeAiDecision ai={problem.ai} perspective="payer" money={money} canRequestReview={canReview} busy={reviewBusy} onRequestReview={onRequestReview} />
+      ) : canReview ? (
+        <DisputeReviewRequest busy={reviewBusy} onRequestReview={onRequestReview} />
       ) : null}
 
       {refund ? <p className="font-medium" data-testid="host-guarantee-problem-refund">{t(problem.settled ? 'serviceGuarantee.problem.refundDone' : 'serviceGuarantee.problem.refundPending', { amount: refund })}</p> : null}
