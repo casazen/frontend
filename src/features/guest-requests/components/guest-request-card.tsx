@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { useWithdrawGuestExtraRequest } from '@/queries/use-guest-extra-requests';
 import type { GuestExtraRequest, GuestExtraRequestTab } from '@/types/guest-extra-request.types';
 import {
-  guestRequestCardId, hintOf, iconOf, pillOf, priceOf, quantityOf, stayOf, tabOfRequest, titleOf, whenOf,
+  guestRequestCardId, hintOf, iconOf, pillOf, placeOf, priceOf, quantityOf, stayOf, tabOfRequest, titleOf, whenOf,
 } from '../guest-request-model';
 import { GuestRequestDecision } from './guest-request-decision';
 
@@ -84,7 +84,7 @@ export function GuestRequestCard({ request, now, highlighted = false, onDecline 
         </div>
         <p className="leading-[1.45] text-foreground/75">
           <strong className="text-foreground">{request.guestName}</strong>
-          {' · '}{request.propertyName}
+          {' · '}{placeOf(request)}
           {' · '}{stayOf(request, locale, t)}
           {' · '}<Link to={bookingPath} className="text-primary-text hover:underline">{request.bookingCode}</Link>
         </p>

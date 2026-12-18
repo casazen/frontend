@@ -37,6 +37,8 @@ export function guestRequest(overrides: Partial<GuestExtraRequest> = {}): GuestE
     canWithdraw: false,
     paidAt: null,
     closedAt: null,
+    propertyCity: 'Bellagio',
+    hostRemindedAt: null,
     ...overrides,
   };
 }

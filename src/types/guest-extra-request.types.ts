@@ -44,6 +44,8 @@ export interface GuestExtraRequest {
   canWithdraw: boolean;
   paidAt: string | null;
   closedAt: string | null;
+  propertyCity: string | null;
+  hostRemindedAt: string | null;
 }
 
 export type GuestExtraRequestCounts = Record<GuestExtraRequestTab, number>;

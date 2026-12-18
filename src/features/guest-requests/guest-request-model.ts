@@ -182,6 +182,10 @@ function closedReasonOf(request: Pick<GuestExtraRequest, 'closedReason' | 'statu
   return request.approvedAt ? 'PaymentLapsed' : 'GuestCancelled';
 }
 
+export function placeOf(request: Pick<GuestExtraRequest, 'propertyName' | 'propertyCity'>): string {
+  return [request.propertyName, request.propertyCity].filter(Boolean).join(', ');
+}
+
 export function hintOf(request: GuestExtraRequest, now: number, locale: string, t: TFunction): string {
   const name = request.guestFirstName || request.guestName;
   switch (tabOfRequest(request)) {

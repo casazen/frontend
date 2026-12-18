@@ -57,7 +57,7 @@ describe('GuestRequestsPage', () => {
 
     const lukas = cardOf('Early check-in alle 12:00');
     expect(lukas).toHaveTextContent('Lukas Weber');
-    expect(lukas).toHaveTextContent('Casa Ortensia · 19–21 dic · 2 ospiti');
+    expect(lukas).toHaveTextContent('Casa Ortensia, Bellagio · 19–21 dic · 2 ospiti');
     expect(within(lukas).getByRole('link', { name: 'CZ-4907' })).toBeInTheDocument();
     expect(lukas).toHaveTextContent('sab 19 dic, invece delle 15:00');
     expect(lukas).toHaveTextContent('Arriviamo con il treno delle 11:20');
