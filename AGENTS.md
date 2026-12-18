@@ -80,6 +80,21 @@ Ci sono due guide e **la stessa PR che cambia un flusso aggiorna entrambe**:
 
 Regole editoriali: (1) descrivi azioni e risultati disponibili nell'app, con i nomi delle schermate; (2) aggiorna entrambe le lingue mantenendo gli stessi id; (3) verifica i limiti contro codice e runbook (es.: iCal non è un channel manager completo; scaricare un contratto non è firmarlo o registrarlo; una prenotazione non è un pagamento riuscito; controlla lo stato attuale di Alloggiati e dei flag prima di scrivere «automatico»); (4) non presentare obiettivi del pilota o decisioni commerciali come funzioni consegnate e non pubblicare dati commerciali, volumi, credenziali o appunti di intervista; (5) non duplicare normative e istruzioni di infrastruttura: i dettagli operativi restano nei runbook; (6) non nominare mai il fornitore ConcordatoFacile né «partner» nei testi per gli utenti. La guida è contenuto statico del bundle: il login non la rende riservata, quindi **nessuna informazione confidenziale**.
 
+## Design: il mockup è la fonte di verità
+
+Il mockup CasaZen è la **Bibbia del design**, obbligatoria per tutti gli agenti. Copre stile, navigazione e menu, pagine, testi, stati ed errori di ogni area, su desktop (1440 px) e telefono (390 px). È diviso in due canvas Claude privati, che si leggono dall'account del titolare con gli strumenti degli artefatti:
+
+| Canvas | Aree | Indirizzo |
+|---|---|---|
+| Mockup principale | affitti brevi, Amministrazione, affitti lunghi, portale fornitori, portale proprietari, portale ospiti, componenti | <https://claude.ai/artifact/EYahAEEgz7hC3pobX9h4vr> (slug `6daf9f85-52f4-4954-8d87-a280cdb5c19f`) |
+| Pannello staff | console della piattaforma | <https://claude.ai/artifact/Py4nZTWEX8NtnyQBx1N49K> (slug `b9fd08d7-d675-44f4-b8c5-8314545a91f6`) |
+
+1. **Prima il mockup, poi il codice.** Ogni domanda o modifica di design, UX o UI parte dal mockup, per esempio una pagina, un menu, un testo, un colore o uno stato. Leggi la tavola, aggiornala o aggiungine una (desktop e 390 px), e solo dopo cambia il codice.
+2. **Il codice si allinea al mockup, mai il contrario.** Una differenza tra app e mockup è un difetto dell'app. Fanno eccezione gli elementi segnati «Proposta» o «Serve backend», che sono approvati ma ancora da sviluppare.
+3. **Nessuna funzione persa.** Un cambiamento al mockup non nasconde né toglie funzioni che l'app ha oggi. Se l'app mostra qualcosa che il mockup non ha, prima aggiungilo al mockup.
+4. **Senza accesso al mockup non inventare il design.** Dichiaralo nella PR e chiedi all'utente.
+5. **Solo dati di prova nel mockup**: nomi `@example.com`, CIN con `TEST`, «DOCUMENTO DI TEST». Niente dati reali, credenziali o schermate di altri prodotti.
+
 ## Flusso di consegna
 
 Branch `feature/<nome>`, `fix/<nome>` o simili **da `develop`**; commit in Conventional Commits **senza** riga `Co-Authored-By`; **mai push o merge diretto su `develop` o `main`**; PR verso `develop` con Riepilogo, come verificare e `Closes #N`; non si fa force-push su rami condivisi. Ogni funzione visibile a host, ospite, fornitore o staff aggiorna anche la demo del backend (`DemoShowcaseCatalog`, regola in `backend/.claude/rules/demo-seed.md`).
