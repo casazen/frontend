@@ -51,6 +51,14 @@ export const EVENT_TEXTS: Record<NotificationEventType, { labelKey: string; hint
     labelKey: 'notificationPreferences.event.guestExtraOutcome',
     hintKey: 'notificationPreferences.eventHint.guestExtraOutcome',
   },
+  IdentityToVerify: {
+    labelKey: 'notificationPreferences.event.identityToVerify',
+    hintKey: 'notificationPreferences.eventHint.identityToVerify',
+  },
+  CheckInIncompleteBeforeArrival: {
+    labelKey: 'notificationPreferences.event.checkInIncompleteBeforeArrival',
+    hintKey: 'notificationPreferences.eventHint.checkInIncompleteBeforeArrival',
+  },
 };
 
 export const CHANNEL_TEXTS: Record<NotificationChannel, { labelKey: string }> = {

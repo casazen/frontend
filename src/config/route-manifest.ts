@@ -463,6 +463,20 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/pages/ApprovalQueuePage')).ApprovalQueuePage }),
   },
   {
+    // The daily queue of the check-ins and the identities to decide: it opens the case in a side panel and leaves the log of the decisions to Adempimenti.
+    path: '/app/short-rent/check-ins',
+    context: 'short-rent',
+    requiredPermissions: ['booking.read'],
+    featureFlag: 'checkinQueue',
+    navKey: 'nav.checkIns',
+    navCount: 'verifications',
+    navParent: '/app/short-rent',
+    navOrder: 2.5,
+    icon: 'ScanFace',
+    legacyPaths: ['/app/short-rent/checkin'],
+    component: async () => ({ default: (await import('@/features/checkin-queue/checkin-queue-page')).CheckinQueuePage }),
+  },
+  {
     // The API asks `booking.write` for every call of the inbox.
     path: '/app/short-rent/guest-requests',
     context: 'short-rent',

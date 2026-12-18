@@ -19854,7 +19854,9 @@
       "syncError": "Errore di sincronizzazione",
       "urgentGuestMessage": "Messaggio urgente",
       "guestExtraRequest": "Richieste extra degli ospiti",
-      "guestExtraOutcome": "Extra pagati o annullati"
+      "guestExtraOutcome": "Extra pagati o annullati",
+      "identityToVerify": "Identità da verificare",
+      "checkInIncompleteBeforeArrival": "Check-in non completato a 48 ore dall'arrivo"
     },
     "eventColumn": "Cosa succede",
     "eventHint": {
@@ -19867,7 +19869,9 @@
       "syncError": "Un portale non riesce a scambiare i dati con CasaZen.",
       "urgentGuestMessage": "Un ospite scrive di qualcosa che non può aspettare.",
       "guestExtraRequest": "Nuova richiesta da approvare, promemoria dopo 12 ore.",
-      "guestExtraOutcome": "L'ospite ha pagato, oppure non ha pagato in tempo."
+      "guestExtraOutcome": "L'ospite ha pagato, oppure non ha pagato in tempo.",
+      "identityToVerify": "Un documento o un selfie aspetta la tua decisione prima dell'arrivo.",
+      "checkInIncompleteBeforeArrival": "Mancano i dati degli ospiti quando l'arrivo è vicino."
     },
     "legalNeverOff": "Le scadenze di legge non si possono spegnere del tutto: lascia attivo almeno un canale.",
     "loadFailed": "Non riusciamo a caricare le tue notifiche.",
@@ -19982,7 +19986,9 @@
       "guestExtraReminder": "Richiesta extra ancora da decidere",
       "guestExtraPaid": "Extra pagato: confermato",
       "guestExtraLapsed": "Extra non pagato: annullato",
-      "guestExtraExpired": "Richiesta extra chiusa senza decisione"
+      "guestExtraExpired": "Richiesta extra chiusa senza decisione",
+      "checkinIdentityToVerify": "Identità da verificare",
+      "checkinIncomplete48h": "Check-in non completato a 48 ore dall'arrivo"
     },
     "allGuestRequests": "Vedi tutte le richieste degli ospiti"
   },
@@ -41492,6 +41498,80 @@
       "channelWarning": "La prenotazione arriva da {{channel}}: fai la stessa modifica anche sul canale, altrimenti tornerà indietro alla prossima sincronizzazione.",
       "guestNotice": "Avvisa l'ospite dopo lo spostamento.",
       "confirm": "Continua"
+    }
+  },
+  "checkinQueue": {
+    "title": "Check-in e identità",
+    "description": "I check-in online e le verifiche d'identità dei prossimi arrivi. Decidi qui o apri il caso: l'ospite riceve il codice d'accesso solo dopo la verifica.",
+    "listLabel": "Prenotazioni in coda",
+    "loading": "Caricamento della coda",
+    "loadError": "Non è stato possibile caricare la coda.",
+    "filters": {
+      "label": "Filtra la coda",
+      "property": "Immobile",
+      "allProperties": "Tutti gli immobili",
+      "arrival": "Arrivo",
+      "window": {
+        "week": "Prossimi 7 giorni",
+        "today": "Oggi",
+        "tomorrow": "Domani"
+      },
+      "toVerify": "Da verificare",
+      "awaitingGuest": "Aspettano l'ospite",
+      "ready": "Pronti",
+      "closed": "Chiusi"
+    },
+    "pill": {
+      "toVerify": "Da verificare · tocca a te",
+      "awaitingGuest": "Aspetta l'ospite",
+      "ready": "Pronto",
+      "closed": "Chiuso"
+    },
+    "kind": {
+      "identity": "Verifica dell'identità",
+      "checkinNotStarted": "Check-in online non iniziato",
+      "checkinIncomplete": "Check-in online incompleto",
+      "newPhoto": "Nuova foto chiesta all'ospite",
+      "awaitingGuest": "Aspetta l'ospite",
+      "ready": "Pronto all'arrivo",
+      "closed": "Soggiorno chiuso"
+    },
+    "nights_one": "{{count}} notte",
+    "nights_other": "{{count}} notti",
+    "stepsLabel": "Stato delle tappe",
+    "arrives": "Arriva {{when}}.",
+    "arrivesDay": "Arriva {{day}}.",
+    "decideBy": "Decidi entro {{when}}: il codice d'accesso parte solo dopo la verifica.",
+    "lastReminder": "Ultimo promemoria {{when}}.",
+    "nextReminder": "Il prossimo parte {{when}}.",
+    "action": {
+      "openCase": "Apri la verifica",
+      "remind": "Sollecita check-in",
+      "message": "Scrivi all'ospite"
+    },
+    "empty": {
+      "toVerify": "Nessuna identità da verificare per questi arrivi.",
+      "awaitingGuest": "Nessun ospite in ritardo con check-in o documenti.",
+      "ready": "Nessuna prenotazione pronta in questo periodo.",
+      "closed": "Nessun soggiorno chiuso di recente."
+    },
+    "side": {
+      "label": "Avvisi e regole",
+      "channelsTitle": "Come ti avvisiamo",
+      "app": "Campanella e avviso",
+      "appHint": "subito, mentre usi CasaZen",
+      "push": "Push sull'app",
+      "pushHint": "verifichi anche dal telefono",
+      "email": "Email",
+      "emailHint": "e un riepilogo degli arrivi alle 8:00",
+      "change": "Cambia in Impostazioni › Notifiche (Personali)",
+      "rulesTitle": "Le regole",
+      "ruleCode": "Il codice d'accesso parte solo dopo che l'identità è verificata.",
+      "ruleManual": "Una decisione manuale chiede sempre il metodo e una nota: restano nel registro.",
+      "rulePhotos": "Le foto si vedono finché la verifica è aperta e si cancellano alla decisione.",
+      "ruleReminder": "Se il check-in non è completo 48 ore prima dell'arrivo, ti avvisiamo e sollecitiamo l'ospite.",
+      "ruleTicino": "In Ticino la notifica degli ospiti segue le regole del Cantone: niente Alloggiati.",
+      "ruleLog": "Registro ed esportazioni restano in Adempimenti ›"
     }
   }
 }

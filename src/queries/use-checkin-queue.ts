@@ -1,11 +1,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { checkinQueueApi } from '@/api/checkin-queue.api';
+import { checkinQueueApi, type CheckinQueueQuery } from '@/api/checkin-queue.api';
 import type { CheckinQueueFilter } from '@/types/checkin-queue.types';
 
-export function useCheckinQueue(filter: CheckinQueueFilter, propertyId?: string, enabled = true) {
+export const CHECKIN_QUEUE_KEY = 'checkin-queue';
+
+export function useCheckinQueue(filter: CheckinQueueFilter, query: CheckinQueueQuery = {}, enabled = true) {
   return useQuery({
-    queryKey: ['checkin-queue', filter, propertyId ?? null],
-    queryFn: () => checkinQueueApi.list(filter, propertyId ? { propertyId } : {}),
+    queryKey: [CHECKIN_QUEUE_KEY, filter, query],
+    queryFn: () => checkinQueueApi.list(filter, query),
     enabled,
     staleTime: 30_000,
     refetchOnWindowFocus: true,

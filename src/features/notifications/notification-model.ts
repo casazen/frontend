@@ -104,6 +104,9 @@ const KINDS: Record<string, NotificationKind> = {
   'guest-data-missing': { icon: ClipboardCheck, textKey: 'notifications.types.guestDataMissing', route: arrivalActionsPath },
   'checkin-link-failed': { icon: AlertTriangle, textKey: 'notifications.types.checkinLinkFailed', route: bookingTab('guest') },
   'scheduled-message-issue': { icon: AlertTriangle, textKey: 'notifications.types.scheduledMessageIssue', route: bookingRoute },
+  // The check-in queue alerts (flag CheckinQueue): the task opens in the panel above the queue, never a page of its own.
+  'checkin.identity_to_verify': { icon: ShieldCheck, textKey: 'notifications.types.checkinIdentityToVerify', route: (id) => `/app/short-rent/check-ins?task=identity&booking=${encodeURIComponent(id)}` },
+  'checkin.incomplete_48h': { icon: ClipboardCheck, textKey: 'notifications.types.checkinIncomplete48h', route: (id) => `/app/short-rent/check-ins?filter=awaitingGuest&task=checkin&booking=${encodeURIComponent(id)}` },
   'verification-required': { icon: ShieldCheck, textKey: 'notifications.types.verificationRequired', route: (id, _, can) => can && !can('short-rent', 'verification.decision') ? arrivalActionsPath(id) : verificationPath(id) },
   'assist-requested': { icon: LifeBuoy, textKey: 'notifications.types.assistRequested', route: () => ASSIST_QUEUE_ROUTE },
   'assist-reopened': { icon: LifeBuoy, textKey: 'notifications.types.assistReopened', route: () => ASSIST_QUEUE_ROUTE },

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Clock, ListChecks, ScrollText, ShieldCheck } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
@@ -56,6 +57,7 @@ function QueueEntry({ item, selected, onSelect }: { item: PendingVerification; s
 
 export function VerificationWorkbenchPage() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const [params, setParams] = useSearchParams();
   const requested = params.get('view');
   const bookingId = params.get('booking') ?? '';
@@ -89,7 +91,7 @@ export function VerificationWorkbenchPage() {
 
   return (
     <div className="workspace-page space-y-6">
-      <PageHeader title={t('verification.queue.title')} description={t('verification.workbench.description')} />
+      <PageHeader title={t(flags.checkinQueue ? 'nav.verificationLog' : 'verification.queue.title')} description={t('verification.workbench.description')} />
 
       <Segmented<View>
         label={t('verification.workbench.views')}

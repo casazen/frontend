@@ -19854,7 +19854,9 @@
       "syncError": "Sync error",
       "urgentGuestMessage": "Urgent message",
       "guestExtraRequest": "Guest extra requests",
-      "guestExtraOutcome": "Extras paid or cancelled"
+      "guestExtraOutcome": "Extras paid or cancelled",
+      "identityToVerify": "Identity to verify",
+      "checkInIncompleteBeforeArrival": "Check-in not completed 48 hours before arrival"
     },
     "eventColumn": "What happens",
     "eventHint": {
@@ -19867,7 +19869,9 @@
       "syncError": "A booking portal cannot exchange data with CasaZen.",
       "urgentGuestMessage": "A guest writes about something that cannot wait.",
       "guestExtraRequest": "New request to approve, reminder after 12 hours.",
-      "guestExtraOutcome": "The guest paid, or did not pay in time."
+      "guestExtraOutcome": "The guest paid, or did not pay in time.",
+      "identityToVerify": "A document or selfie is waiting for your decision before arrival.",
+      "checkInIncompleteBeforeArrival": "Guest data is missing and arrival is close."
     },
     "legalNeverOff": "Legal deadlines cannot be switched off completely: keep at least one channel on.",
     "loadFailed": "We cannot load your notification settings.",
@@ -19982,7 +19986,9 @@
       "guestExtraReminder": "Extra request still to decide",
       "guestExtraPaid": "Extra paid: confirmed",
       "guestExtraLapsed": "Extra not paid: cancelled",
-      "guestExtraExpired": "Extra request closed without a decision"
+      "guestExtraExpired": "Extra request closed without a decision",
+      "checkinIdentityToVerify": "Identity to verify",
+      "checkinIncomplete48h": "Check-in not completed 48 hours before arrival"
     },
     "allGuestRequests": "See all guest requests"
   },
@@ -41492,6 +41498,80 @@
       "channelWarning": "This booking comes from {{channel}}: make the same change on the channel, otherwise it will revert at the next sync.",
       "guestNotice": "Let the guest know after the move.",
       "confirm": "Continue"
+    }
+  },
+  "checkinQueue": {
+    "title": "Check-in and identity",
+    "description": "Online check-ins and identity checks for the next arrivals. Decide here or open the case: the guest gets the access code only after the check.",
+    "listLabel": "Bookings in the queue",
+    "loading": "Loading the queue",
+    "loadError": "The queue could not be loaded.",
+    "filters": {
+      "label": "Filter the queue",
+      "property": "Property",
+      "allProperties": "All properties",
+      "arrival": "Arrival",
+      "window": {
+        "week": "Next 7 days",
+        "today": "Today",
+        "tomorrow": "Tomorrow"
+      },
+      "toVerify": "To verify",
+      "awaitingGuest": "Waiting for the guest",
+      "ready": "Ready",
+      "closed": "Closed"
+    },
+    "pill": {
+      "toVerify": "To verify · your turn",
+      "awaitingGuest": "Waiting for the guest",
+      "ready": "Ready",
+      "closed": "Closed"
+    },
+    "kind": {
+      "identity": "Identity check",
+      "checkinNotStarted": "Online check-in not started",
+      "checkinIncomplete": "Online check-in incomplete",
+      "newPhoto": "New photo requested from the guest",
+      "awaitingGuest": "Waiting for the guest",
+      "ready": "Ready for arrival",
+      "closed": "Stay closed"
+    },
+    "nights_one": "{{count}} night",
+    "nights_other": "{{count}} nights",
+    "stepsLabel": "Step status",
+    "arrives": "Arrives {{when}}.",
+    "arrivesDay": "Arrives {{day}}.",
+    "decideBy": "Decide by {{when}}: the access code is sent only after the check.",
+    "lastReminder": "Last reminder {{when}}.",
+    "nextReminder": "The next goes out {{when}}.",
+    "action": {
+      "openCase": "Open the check",
+      "remind": "Remind check-in",
+      "message": "Message the guest"
+    },
+    "empty": {
+      "toVerify": "No identities to verify for these arrivals.",
+      "awaitingGuest": "No guests behind with check-in or documents.",
+      "ready": "No bookings ready in this period.",
+      "closed": "No recently closed stays."
+    },
+    "side": {
+      "label": "Alerts and rules",
+      "channelsTitle": "How we alert you",
+      "app": "Bell and alert",
+      "appHint": "right away, while you use CasaZen",
+      "push": "App push",
+      "pushHint": "verify from your phone too",
+      "email": "Email",
+      "emailHint": "plus a summary of arrivals at 8:00",
+      "change": "Change in Settings › Notifications (Personal)",
+      "rulesTitle": "The rules",
+      "ruleCode": "The access code is sent only after the identity is verified.",
+      "ruleManual": "A manual decision always asks for the method and a note: both stay in the log.",
+      "rulePhotos": "Photos are visible while the check is open and are deleted at the decision.",
+      "ruleReminder": "If the check-in is not complete 48 hours before arrival, we alert you and remind the guest.",
+      "ruleTicino": "In Ticino guest notification follows the Canton's rules: no Alloggiati.",
+      "ruleLog": "Log and exports stay in Compliance ›"
     }
   }
 }

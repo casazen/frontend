@@ -363,6 +363,7 @@ describe('route-manifest main menu (UI-04a)', () => {
       ['/app/short-rent/compliance', 'compliance'],
       ['/app/short-rent/verifications', 'verifications'],
       ['/app/short-rent/approval-queue', 'approvals'],
+      ['/app/short-rent/check-ins', 'verifications'],
       ['/app/short-rent/guest-requests', 'guestRequests'],
       ['/app/short-rent/activities', 'activities'],
       ['/app/short-rent/bookings', 'bookingRequests'],
@@ -419,7 +420,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
   const hanging = ROUTE_MANIFEST.filter((entry) => entry.navParent);
 
   const SECTIONS: Record<string, string[]> = {
-    '/app/short-rent': ['/app/short-rent/activities', '/app/short-rent/approval-queue', '/app/short-rent/guest-requests'],
+    '/app/short-rent': ['/app/short-rent/activities', '/app/short-rent/approval-queue', '/app/short-rent/check-ins', '/app/short-rent/guest-requests'],
     '/app/short-rent/settings': [
       '/app/short-rent/settings/organization',
       '/app/short-rent/settings/invitations',
@@ -501,6 +502,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
   };
   const EVERY_FLAG: Partial<FeatureFlags> = {
     otaPartnerApi: true,
+    checkinQueue: true,
     supplierOnlinePayments: true,
     agencyTier: true,
     crmMarketing: true,
@@ -543,7 +545,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       expect(entry.navPlacement, entry.path).toBeUndefined();
       expect(entry.navGroup, entry.path).toBeUndefined();
       expect(entry.navBottom, entry.path).toBeUndefined();
-      if (entry.navCount) expect(['/app/short-rent/activities', '/app/short-rent/verifications', '/app/short-rent/approval-queue', '/app/short-rent/guest-requests']).toContain(entry.path);
+      if (entry.navCount) expect(['/app/short-rent/activities', '/app/short-rent/verifications', '/app/short-rent/approval-queue', '/app/short-rent/check-ins', '/app/short-rent/guest-requests']).toContain(entry.path);
     }
   });
 
@@ -709,6 +711,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       octorateConnector: true,
       ownerSettlementRules: true,
       guestExtraRequestInbox: true,
+      checkinQueue: true,
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
       const tabs = paths(getNavSection(entry.path, allowAll, flags));
