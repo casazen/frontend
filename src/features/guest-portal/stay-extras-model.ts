@@ -199,3 +199,29 @@ export function calendarFile(id: string, name: string, start: string, end: strin
     'END:VEVENT', 'END:VCALENDAR',
   ].join('\r\n');
 }
+
+export interface CartLine {
+  order: HostExtraOrder;
+  photo: string | null;
+  /** Only an extra bought directly changes quantity: an approved one keeps what the host approved. */
+  byQuantity: boolean;
+  approved: boolean;
+}
+
+/** The house extras waiting in the cart, the approved ones first because their deadline runs. */
+export function cartLines(orders: readonly HostExtraOrder[], cards: readonly ExtraCard[], isSettling: (id: string) => boolean): CartLine[] {
+  return orders
+    .filter((order) => order.inCart && order.status === 'ReadyToPay' && !isSettling(order.id))
+    .map((order) => {
+      const card = cards.find((item) => item.kind === 'host' && item.id === order.extraId);
+      const approved = Boolean(order.paymentDueAt);
+      return { order, photo: card?.photo ?? null, byQuantity: !approved && Boolean(card?.byQuantity), approved };
+    })
+    .sort((a, b) => Number(b.approved) - Number(a.approved) || (a.order.paymentDueAt ?? '').localeCompare(b.order.paymentDueAt ?? ''));
+}
+
+export const cartTotal = (lines: readonly CartLine[]) => Math.round(lines.reduce((sum, line) => sum + line.order.amount, 0) * 100) / 100;
+
+/** The earliest deadline among the approved extras in the cart: paying the cart after it loses them. */
+export const cartDeadline = (lines: readonly CartLine[]) =>
+  lines.map((line) => line.order.paymentDueAt).filter((due): due is string => Boolean(due)).sort()[0] ?? null;
