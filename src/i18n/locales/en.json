@@ -7354,7 +7354,8 @@
         "retry": "Retry now",
         "retryFailed": "We could not send the change again. Try again.",
         "waiting": "Your channel manager has not answered yet: the change is saved in CasaZen, but the sending is not finished yet."
-      }
+      },
+      "workspaceDescription": "Update the dates, guests and notes of {{name}}."
     },
     "amountSource": {
       "ChannelManager": "Channel manager",
@@ -26029,7 +26030,7 @@
           "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
           "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event.",
           "From the Dashboard open «Guest requests» to decide the extras guests ask for from the portal, such as early arrival, late departure or breakfast. For a time, check the agreed one, then choose «Approve» or «Decline» with a reason and, if you like, a message. The guest gets an email: if you approve they pay from the portal within 48 hours, or up to 12 hours before the service, and the extra is confirmed only once paid. The same requests appear at the top of the booking. If you do not decide by the time of the service, the request closes on its own.",
-          "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Guest portal, Notes and documents and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; the channel amounts are in Details, and the Payment box in Details shows Total, Collected and To collect.",
+          "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Guest portal, Notes and documents and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; the channel amounts are in Details, and the Payment box in Details shows Total, Collected and To collect. Depending on your permissions, More holds Payment link, PDF summary, Move and See in planner; from an open booking, Search (Ctrl+K) finds these actions too. In Messages, with scheduled messages on, you see them beside the conversation; on smaller screens they open from «Scheduled». If you can configure the organization, the template name of an automatic message leads to the routines in Settings. Edit booking shows the same booking row and the path back to the booking.",
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next 7 days (Next days when you come from the Planner with a period). A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
           "In the panel of an online check-in you can remind the guest, copy a new link with «Copy link» or complete it by hand; on a phone the last action is in the «…» menu. With the Check-in and identity queue on, the card of an identity to verify offers «Ask for a new photo» and the one waiting for a new photo offers «Send the link again». The «Identity to verify» notification opens the booking on the Identity step, and the bottom of the notifications has «See check-ins and identity».",
           "With the queue dashboard on, the Dashboard sums up the day under its title and offers «Open the planner» and «New booking». A blocked arrival of today appears in a single alert at the top, with the action that opens the task panel. The queue tiles open the queue already filtered and «See everything in To do» opens the full list. The month's figures stay visible as cards, one per currency, with the weekly revenue chart and the link to Reports; «To collect» appears when the server sends its amounts.",
@@ -41713,11 +41714,11 @@
       "history": "History"
     },
     "menu": {
-      "paymentLink": "Send payment link",
-      "pdf": "Download PDF summary",
+      "paymentLink": "Payment link",
+      "pdf": "PDF summary",
       "editOnChannel": "Edit on {{channel}}",
-      "move": "Move…",
-      "planner": "Open in planner",
+      "move": "Move",
+      "planner": "See in planner",
       "cancel": "Cancel booking…"
     },
     "guests": {
@@ -41833,6 +41834,11 @@
     "split": {
       "fromGuest": "from the guest",
       "fromChannel": "from the channel"
+    },
+    "messages": {
+      "scheduled": "Scheduled {{count}}",
+      "scheduledShort": "Scheduled",
+      "scheduledHint": "The messages the routines will send to the guest of this booking."
     }
   },
   "checkinQueue": {
