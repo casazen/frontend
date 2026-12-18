@@ -134,7 +134,7 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
 
     const cost = within(await screen.findByRole('dialog')).getByTestId('marketplace-detail-cost');
     expect(cost).toHaveTextContent('10 EUR al mese');
-    expect(cost).toHaveTextContent('Fatturato dal partner');
+    expect(cost).toHaveTextContent('Fatturato dal servizio esterno');
   });
 
   it('MarketplaceEntryDrawer_LastStepOnThePanel_SaysSoWithoutAnyBrandName', async () => {

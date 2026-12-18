@@ -7,7 +7,7 @@ ordine: 70
 riassunto: Come trovi un fornitore nella tua zona (pulizie, idraulico, elettricista…), come gli chiedi un intervento, lo segui, lo paghi e lo annulli, e come inviti i tuoi fornitori di fiducia.
 chi: [gestore, amministratore]
 dove: Affitti brevi › Marketplace; Affitti brevi › Immobili › Interventi; Affitti brevi › Impostazioni › Fornitori fidati
-parole_chiave: [marketplace, richiedi il servizio, prenota e paga, servizio prenotato, riprova il pagamento, senza immobile, nessun immobile, dove, punto d'incontro, escursione, whatsapp, scrivere al fornitore, fornitori, intervento, richiedere un intervento, pulizie, idraulico, elettricista, manutenzione, perdita d'acqua, guasto urgente, emergenza, pronto intervento, preventivo, sollecito, fornitore non risponde, pagamento fornitore, fornitori fidati, portale del fornitore, per conto del fornitore, riserva, partner, verificato, link di pagamento, annullare un intervento, prova del lavoro, foto prima e dopo, lista delle cose da fare, contestazione, rimborso, autorizzare la carta, cosa chiedi, segnalare un problema, valutazione AI, revisione di una persona, torni pure, preferisco il rimborso, problema segnalato, contestazione chiusa, colazione]
+parole_chiave: [marketplace, richiedi il servizio, prenota e paga, servizio prenotato, riprova il pagamento, senza immobile, nessun immobile, dove, punto d'incontro, escursione, whatsapp, scrivere al fornitore, fornitori, intervento, richiedere un intervento, pulizie, idraulico, elettricista, manutenzione, perdita d'acqua, guasto urgente, emergenza, pronto intervento, preventivo, sollecito, fornitore non risponde, pagamento fornitore, fornitori fidati, portale del fornitore, per conto del fornitore, riserva, servizi esterni, verificato, link di pagamento, annullare un intervento, prova del lavoro, foto prima e dopo, lista delle cose da fare, contestazione, rimborso, autorizzare la carta, cosa chiedi, segnalare un problema, valutazione AI, revisione di una persona, torni pure, preferisco il rimborso, problema segnalato, contestazione chiusa, colazione]
 copre: [/app/short-rent/marketplace, /app/short-rent/marketplace/categories, /app/short-rent/marketplace/categories/:category, /app/short-rent/marketplace/search, /app/short-rent/marketplace/mine, /app/short-rent/marketplace/suppliers/:orgId, /app/short-rent/interventions, /app/short-rent/interventions/request, /app/short-rent/interventions/:id, /app/short-rent/trusted-suppliers, /app/short-rent/trusted-suppliers/:trustedSupplierId/portal/services, /app/short-rent/trusted-suppliers/:trustedSupplierId/portal/services/new, /app/short-rent/trusted-suppliers/:trustedSupplierId/portal/services/:id, /app/short-rent/trusted-suppliers/:trustedSupplierId/portal/availability, /app/short-rent/trusted-suppliers/:trustedSupplierId/portal/requests, /service/pay/:paymentId]
 stato: disponibile
 fonte_codice: [frontend/src/features/marketplace/marketplace-page.tsx, frontend/src/features/marketplace/category-page.tsx, frontend/src/features/marketplace/search-page.tsx, frontend/src/features/marketplace/mine-page.tsx, frontend/src/features/marketplace/supplier-page.tsx, frontend/src/features/marketplace/marketplace-supplier-drawer.tsx, frontend/src/features/marketplace/components/supplier-card.tsx, frontend/src/features/marketplace/components/supplier-sections.tsx, frontend/src/features/service-requests/interventions/interventions-page.tsx, frontend/src/features/service-requests/interventions/intervention-page.tsx, frontend/src/features/service-requests/interventions/intervention-now.tsx, frontend/src/features/service-requests/interventions/intervention-model.ts, frontend/src/features/service-requests/interventions/use-intervention-actions.tsx, frontend/src/features/service-requests/interventions/request/request-page.tsx, frontend/src/features/service-requests/interventions/request/request-model.ts, frontend/src/features/service-requests/interventions/request/request-pick-steps.tsx, frontend/src/features/service-requests/interventions/request/request-steps.tsx, frontend/src/features/service-requests/interventions/request/request-assist-card.tsx, frontend/src/features/service-requests/interventions/request/request-direct.tsx, frontend/src/features/service-requests/interventions/request/request-booking.tsx, frontend/src/features/service-requests/lib/place.ts, frontend/src/pages/TrustedSuppliersPage.tsx, frontend/src/features/supplier/delegation/supplier-delegation-scope.tsx, frontend/src/features/supplier/delegation/delegated-requests-page.tsx, backend/Casazen.Web/Authorization/SupplierAccessAuthorizationHandler.cs, frontend/src/features/public-service-payment/service-payment-page.tsx, frontend/src/features/host-tracking/host-tracking.tsx, frontend/src/features/service-requests/long-rent/long-rent-requests-page.tsx, backend/Casazen.Core/Suppliers/HostServiceRequestActions.cs, backend/Casazen.Core/Options/ServiceRequestOptions.cs, backend/Casazen.Core/Options/SupplierPaymentsOptions.cs, backend/Casazen.Web/Controllers/TrustedSuppliersController.cs, frontend/src/features/service-requests/interventions/work-proof-card.tsx, backend/Casazen.Core/ServiceRequests/WorkChecklist.cs]
@@ -52,22 +52,22 @@ Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, 
 | Fornitori fidati | Elenco dei fornitori che inviti tu, con le case a cui sono assegnati | Impostazioni › Fornitori fidati | amministratore | Su attivazione | Invitare un fornitore di fiducia |
 | Portale del fornitore per suo conto | Crei i servizi, gestisci l'agenda e accetti le richieste della tua agenzia nel portale di un fornitore di fiducia | Impostazioni › Fornitori fidati › «Apri portale fornitore» | amministratore | Su attivazione | Gestire il portale di un fornitore per suo conto |
 | Pagina «Pagamento di un servizio» | Il link che arriva per e-mail per pagare un lavoro finito | Link ricevuto per e-mail | chi riceve il link | Su attivazione | Pagare dal link ricevuto per e-mail |
-| Partner esterni | Aziende esterne a cui ti affidi fuori da CasaZen | Marketplace › «Partner» e passo «Chi» | gestore, amministratore | Disponibile | Richiedere un intervento |
+| Servizi esterni | Aziende esterne a cui ti affidi fuori da CasaZen | Marketplace › «Servizi esterni» e passo «Chi» | gestore, amministratore | Disponibile | Richiedere un intervento |
 | Richieste di assistenza degli affitti lunghi | Stessa gestione, legata all'immobile e non al soggiorno | Affitti lunghi › Interventi | gestore, amministratore | Disponibile | Vedi [[affitti-lunghi]] |
 
 ## Come funziona
 
 ### Che cosa c'è nel Marketplace
-Il **Marketplace** (**Affitti brevi › Marketplace**) ha due schede: «Scopri» e «Attivi». In «Scopri» scegli una categoria nel menu laterale o nella barra sopra l’elenco sul telefono. Premi il nome di un canale, una funzione o un partner per leggere i dettagli. La riga mostra il costo quando è disponibile. L’azione a destra apre direttamente il percorso previsto.
+Il **Marketplace** (**Affitti brevi › Marketplace**) ha due schede: «Scopri» e «Attivi». In «Scopri» scegli una categoria nel menu laterale o nella barra sopra l’elenco sul telefono. Premi il nome di un canale, una funzione o un servizio esterno per leggere i dettagli. La riga mostra il costo quando è disponibile. L’azione a destra apre direttamente il percorso previsto.
 
-Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepari il testo da inviare al channel manager. Con «Apri sito» controlli i dati da fornire al partner prima di continuare sul suo sito. Al ritorno verifica lo stato in «Attivi».
+Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepari il testo da inviare al channel manager. Con «Apri sito» controlli i dati da fornire al servizio esterno prima di continuare sul suo sito. Al ritorno verifica lo stato in «Attivi».
 - «Strumenti collegati» ti permette di collegare Stripe e verificare lo stato degli incassi con carta.
 - «Canali di vendita» e «Funzioni del channel manager» sono spiegati in [[canali-octorate]].
 - **«Servizi per la casa»**: i fornitori CasaZen della tua zona per pulizie, manutenzione e altri lavori. È la parte di cui parla questa pagina.
-- **«Partner»**: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
+- **«Servizi esterni»**: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
 
 ### Come si trovano i fornitori: la zona
-Il Marketplace mostra i fornitori che coprono almeno uno dei tuoi immobili. Se un fornitore serve tutta la Toscana, compare per un immobile a Firenze. Se serve un raggio di 20 km da Milano, compare a Limbiate. Il raggio si misura in linea d’aria dal centro del comune scelto alla posizione dell’immobile o, se manca, al centro del suo comune. La stessa regola vale quando cerchi servizi da aggiungere al portale ospiti. Se a un immobile manca il comune, CasaZen lo dice («Aggiungi il comune per vedere i fornitori della tua zona»): lo scegli dall'elenco ufficiale nella scheda dell'immobile (vedi [[immobili]]). Se nel tuo territorio non c'è ancora nessun fornitore per una categoria, vedi «Ancora nessun fornitore» e un rimando alla sezione Partner.
+Il Marketplace mostra i fornitori che coprono almeno uno dei tuoi immobili. Se un fornitore serve tutta la Toscana, compare per un immobile a Firenze. Se serve un raggio di 20 km da Milano, compare a Limbiate. Il raggio si misura in linea d’aria dal centro del comune scelto alla posizione dell’immobile o, se manca, al centro del suo comune. La stessa regola vale quando cerchi servizi da aggiungere al portale ospiti. Se a un immobile manca il comune, CasaZen lo dice («Aggiungi il comune per vedere i fornitori della tua zona»): lo scegli dall'elenco ufficiale nella scheda dell'immobile (vedi [[immobili]]). Se nel tuo territorio non c'è ancora nessun fornitore per una categoria, vedi «Ancora nessun fornitore» e un rimando alla sezione Servizi esterni.
 
 ### Che cosa vedi di un fornitore
 Su ogni scheda trovi il nome, le categorie, il prezzo «da…» (oppure «Su preventivo») e, solo quando è misurato, «Risponde in genere entro…». I segni di fiducia sono:
@@ -222,7 +222,7 @@ Gestisci affitti lunghi? La stessa richiesta si fa da **Affitti lunghi › Inter
 La richiesta parte **solo** quando premi «Invia la richiesta» all'ultimo passo. Fino ad allora puoi tornare indietro e cambiare tutto; se esci, CasaZen conserva una bozza delle prime risposte.
 1. Apri **Affitti brevi › Immobili › Interventi** e premi «Richiedi un intervento». Il pulsante non compare se non puoi richiedere interventi.
 2. Passo **«Immobile»** («Per quale immobile?»): scegli la casa. Se ne hai una sola è già scelta. Senza immobili compare «Prima serve un immobile» con «Aggiungi un immobile».
-3. Passo **«Chi»** («Chi vuoi coinvolgere?»): lascia «Un fornitore per questo immobile» (è il consigliato) oppure scegli «Un servizio esterno» per i partner. Se l'immobile non ha il comune, o nella zona non c'è nessun fornitore, CasaZen lo spiega e ti propone i partner esterni.
+3. Passo **«Chi»** («Chi vuoi coinvolgere?»): lascia «Un fornitore per questo immobile» (è il consigliato) oppure scegli «Un servizio esterno». Se l'immobile non ha il comune, o nella zona non c'è nessun fornitore, CasaZen lo spiega e ti propone i servizi esterni.
 4. Passo **«Servizio»** («Di che servizio hai bisogno?»): scegli il tipo di lavoro. Ogni tessera dice quanti fornitori ci sono.
 5. Passo **«Proposte»** («Chi se ne occupa?»): scegli il fornitore. Vedi prima chi serve direttamente il comune, poi chi lo raggiunge entro il proprio raggio, dal centro più vicino, infine chi serve tutta la regione. A parità di vicinanza conta il punteggio del fornitore. Vedi prezzo, tempo di risposta e alcuni servizi, e i segni «Consigliato» e «Verificato». Se hai invitato fornitori di fiducia, sono qui con l'etichetta «Fornitore di fiducia».
 6. Passo **«Dettagli»** («Quando e come?»):
@@ -243,7 +243,7 @@ Errori comuni:
 - «Non siamo riusciti a inviare la richiesta. Riprova tra poco: le tue risposte sono ancora qui».
 - «CasaZen non ha ricevuto la conferma. Controlla gli interventi prima di inviare di nuovo la richiesta»: apri **Interventi** per vedere se la richiesta c'è già, così non la mandi due volte.
 
-> **Nota:** se scegli «Un servizio esterno», il percorso finisce con «Ho scelto un partner»: **CasaZen non invia nulla**. Il lavoro si organizza sul sito del partner e non lo trovi in Interventi.
+> **Nota:** se scegli «Un servizio esterno», il percorso finisce con «Ho scelto un servizio esterno»: **CasaZen non invia nulla**. Il lavoro si organizza sul sito del servizio esterno e non lo trovi in Interventi.
 
 ### Richiedere un servizio dal Marketplace
 **Ti serve:** il permesso di richiedere interventi e un fornitore del Marketplace con il servizio che ti serve.
@@ -286,7 +286,7 @@ Errori comuni:
 1. Nel passo **«Chi»**, sotto le scelte, trovi «Preferisci raccontarcelo?». Premi «Descrivi a parole».
 2. Scrivi di cosa hai bisogno (almeno 8 caratteri, al massimo 600). Per esempio: «Il rubinetto della cucina perde, serve qualcuno domani mattina». Più dettagli dai (dove, da quando, per quando), più preciso è il consiglio. **Non scrivere nomi, telefoni o documenti degli ospiti.**
 3. Premi «Suggerisci con l'AI». Compare «Ti consiglio»: il servizio, l'urgenza, una nota per il fornitore e chi coinvolgere.
-4. Premi «Vedi i fornitori» (o «Vedi i partner») per usare il consiglio: il percorso continua da lì e **puoi cambiare tutto**. Con «Cambia le parole» riscrivi, con «Scelgo io» chiudi l'assistente.
+4. Premi «Vedi i fornitori» (o «Vedi i servizi esterni») per usare il consiglio: il percorso continua da lì e **puoi cambiare tutto**. Con «Cambia le parole» riscrivi, con «Scelgo io» chiudi l'assistente.
 
 L'AI non decide e non invia nulla: propone, e la richiesta parte solo quando premi «Invia la richiesta». Se non riesce a darti un consiglio (per esempio «Il consiglio dell'AI non è disponibile al momento»), scegli tu il servizio.
 
@@ -462,13 +462,13 @@ Se leggi «Questo link di pagamento non è valido o è stato sostituito da uno p
 - **Fornitori fidati**: solo l'amministratore dell'organizzazione e solo dove la voce è attivata.
 - **Portale per conto del fornitore**: solo con l'opzione attiva sulla scheda del fornitore. Puoi accettare solo le richieste della tua agenzia. I nomi degli altri clienti, il profilo e la fatturazione del fornitore restano nascosti.
 - **Dati degli ospiti**: il fornitore non li vede mai.
-- **Partner esterni**: CasaZen non li gestisce né li segue in «Interventi».
+- **Servizi esterni**: CasaZen non li gestisce né li segue in «Interventi».
 - **Pagamento online**: dipende dal fornitore; l'importo minimo è 0,50 €; il link di pagamento vale 30 giorni.
 
 ## Domande frequenti
 
 ### Perché non vedo nessun fornitore?
-Quasi sempre manca il comune dell'immobile: aggiungilo dalla scheda dell'immobile (**Immobili › Modifica**) scegliendolo dall'elenco ufficiale. Altrimenti, nella tua zona non c'è ancora un fornitore per quella categoria: vedi i partner esterni nel gruppo «Partner».
+Quasi sempre manca il comune dell'immobile: aggiungilo dalla scheda dell'immobile (**Immobili › Modifica**) scegliendolo dall'elenco ufficiale. Altrimenti, nella tua zona non c'è ancora un fornitore per quella categoria: vedi i servizi esterni nel gruppo «Servizi esterni».
 
 ### Posso chiedere un intervento senza un soggiorno?
 Sì. La richiesta riguarda la casa; il soggiorno si collega solo se vuoi, nel passo «Dettagli».
@@ -505,7 +505,7 @@ Sì, se la tua organizzazione ha «Fornitori fidati»: invitalo con la sua e-mai
 - **Fornitore CasaZen**: professionista iscritto a CasaZen, che lavora nei comuni che ha scelto.
 - **Fornitore di fiducia**: fornitore che hai invitato tu.
 - **Riserva**: fornitore che riceve la richiesta insieme al primo e subentra se questo non risponde.
-- **Partner**: azienda esterna a CasaZen; il lavoro si organizza sul suo sito.
+- **Servizio esterno**: azienda esterna a CasaZen; il lavoro si organizza sul suo sito.
 - **Preventivo**: prezzo che il fornitore propone prima del lavoro.
 - **Prossimo passo**: il riquadro che dice cosa fare adesso e a chi tocca.
 - **Consigliato**: segno sul fornitore messo meglio nell'ordine per affidabilità e disponibilità, solo se è davvero davanti agli altri.

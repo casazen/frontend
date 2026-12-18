@@ -2551,6 +2551,7 @@ Funzionalità: Richiesta di recensione; Cosa fa: Manda una email all'ospite con 
 
 - Quali vedi. Le conversazioni dei portali arrivano dal tuo channel manager (Octorate): senza Octorate collegato non ci sono (Canali, calendari e Octorate). Per leggere e rispondere a quelle di un annuncio devi aver dato il permesso alla chat nel channel manager: finché non è attivo, in cima all'elenco vedi «Per N annunci la chat dei portali non è ancora attiva», con la lista degli annunci. Le conversazioni dirette sono quelle dei soggiorni prenotati dal tuo sito. Chi ha accesso solo ad alcuni immobili vede solo le loro conversazioni.
 - Come si presenta l'elenco. Si apre su «Tutte». Sono disponibili anche «Non lette», «Da rispondere» e «Recensioni» e, se WhatsApp Business è attivo, «Fornitori». Puoi filtrare per «Canale», «Immobile» o per una sola prenotazione, e cercare per ospite, codice o immobile. Il numero dei messaggi non letti compare accanto alla voce Messaggi e nella scheda «Messaggi» della prenotazione. Su telefono l'elenco porta alla conversazione; su schermo largo li vedi affiancati, con la prenotazione accanto. Ogni riga mostra il canale con il logo del portale (Airbnb, Booking.com, Vrbo, Expedia) e l'immobile con la sua foto di copertina; le conversazioni dirette, della vetrina e di WhatsApp hanno un'icona e il nome del canale. In cima c'è sempre la conversazione con il messaggio più recente; per vedere solo quelle che aspettano una tua risposta usa «Da rispondere».
+- Casella su due colonne (se attiva). L'elenco resta a sinistra e la conversazione scelta si apre a destra, anche prima di sceglierne una. Le viste sono pillole: «Tutte», «Non lette», «Da rispondere», «Ospiti», «Recensioni» e, con WhatsApp Business, «Fornitori», con il numero di conversazioni da guardare quando è disponibile. «Canale», «Immobile» e «Solo una prenotazione» sono nel menu Filtri, con «Azzera i filtri». In fondo all'elenco leggi quante conversazioni ci sono e quante aspettano risposta. Su schermo largo accanto alla conversazione c'è la prenotazione: soggiorno, percorso del soggiorno, importi con «Da incassare» e «Apri la prenotazione». Al posto di «Gestisci numeri» vedi quanti numeri WhatsApp sono attivi e, se puoi cambiarli, «Configura».
 - Cosa vedi nella conversazione. I messaggi con chi li ha scritti: «Ospite», «Tu», «Messaggio automatico» (mandato da una routine) o «Assistente CasaZen». Accanto, la scheda «Prenotazione»: soggiorno, persone, totale, già pagato, ancora da pagare, e per i portali commissione del canale e netto per te. Con «Apri la prenotazione» e «Apri il profilo dell'ospite» vai alle schede. Se l'ospite ha scritto prima di prenotare, la conversazione è una «Richiesta» e non c'è ancora una prenotazione.
 - Stato di un messaggio che invii. «In invio», «Inviato», «Non inviato» (con «Riprova») oppure «Da verificare»: non sappiamo se il canale l'ha ricevuto, controlla la conversazione sul portale prima di riscriverlo.
 - Quando non puoi rispondere. Puoi leggere ma non scrivere se la chat del portale non è ancora attiva per quell'annuncio, se l'annuncio non è ancora collegato a un tuo immobile, se la conversazione è chiusa, se non hai il permesso di rispondere, o se l'ospite ha chiesto la cancellazione dei suoi dati.
@@ -7058,23 +7059,23 @@ Funzionalità: Richiedi di nuovo; Cosa fa: Riparte dalla stessa richiesta dopo u
 Funzionalità: Fornitori fidati; Cosa fa: Elenco dei fornitori che inviti tu, con le case a cui sono assegnati; Dove si trova: Impostazioni › Fornitori fidati; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Invitare un fornitore di fiducia
 Funzionalità: Portale del fornitore per suo conto; Cosa fa: Crei i servizi, gestisci l'agenda e accetti le richieste della tua agenzia nel portale di un fornitore di fiducia; Dove si trova: Impostazioni › Fornitori fidati › «Apri portale fornitore»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Gestire il portale di un fornitore per suo conto
 Funzionalità: Pagina «Pagamento di un servizio»; Cosa fa: Il link che arriva per e-mail per pagare un lavoro finito; Dove si trova: Link ricevuto per e-mail; Chi può usarla: chi riceve il link; Disponibilità: Su attivazione; Come si usa: Pagare dal link ricevuto per e-mail
-Funzionalità: Partner esterni; Cosa fa: Aziende esterne a cui ti affidi fuori da CasaZen; Dove si trova: Marketplace › «Partner» e passo «Chi»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Richiedere un intervento
+Funzionalità: Servizi esterni; Cosa fa: Aziende esterne a cui ti affidi fuori da CasaZen; Dove si trova: Marketplace › «Servizi esterni» e passo «Chi»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Richiedere un intervento
 Funzionalità: Richieste di assistenza degli affitti lunghi; Cosa fa: Stessa gestione, legata all'immobile e non al soggiorno; Dove si trova: Affitti lunghi › Interventi; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Vedi Affitti lunghi: panoramica e immobili
 
 ### Come funziona
 
 #### Che cosa c'è nel Marketplace
 
-Il Marketplace (Affitti brevi › Marketplace) ha due schede: «Scopri» e «Attivi». In «Scopri» scegli una categoria nel menu laterale o nella barra sopra l’elenco sul telefono. Premi il nome di un canale, una funzione o un partner per leggere i dettagli. La riga mostra il costo quando è disponibile. L’azione a destra apre direttamente il percorso previsto.
-Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepari il testo da inviare al channel manager. Con «Apri sito» controlli i dati da fornire al partner prima di continuare sul suo sito. Al ritorno verifica lo stato in «Attivi».
+Il Marketplace (Affitti brevi › Marketplace) ha due schede: «Scopri» e «Attivi». In «Scopri» scegli una categoria nel menu laterale o nella barra sopra l’elenco sul telefono. Premi il nome di un canale, una funzione o un servizio esterno per leggere i dettagli. La riga mostra il costo quando è disponibile. L’azione a destra apre direttamente il percorso previsto.
+Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepari il testo da inviare al channel manager. Con «Apri sito» controlli i dati da fornire al servizio esterno prima di continuare sul suo sito. Al ritorno verifica lo stato in «Attivi».
 - «Strumenti collegati» ti permette di collegare Stripe e verificare lo stato degli incassi con carta.
 - «Canali di vendita» e «Funzioni del channel manager» sono spiegati in Canali, calendari e Octorate.
 - «Servizi per la casa»: i fornitori CasaZen della tua zona per pulizie, manutenzione e altri lavori. È la parte di cui parla questa pagina.
-- «Partner»: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
+- «Servizi esterni»: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
 
 #### Come si trovano i fornitori: la zona
 
-Il Marketplace mostra i fornitori che coprono almeno uno dei tuoi immobili. Se un fornitore serve tutta la Toscana, compare per un immobile a Firenze. Se serve un raggio di 20 km da Milano, compare a Limbiate. Il raggio si misura in linea d’aria dal centro del comune scelto alla posizione dell’immobile o, se manca, al centro del suo comune. La stessa regola vale quando cerchi servizi da aggiungere al portale ospiti. Se a un immobile manca il comune, CasaZen lo dice («Aggiungi il comune per vedere i fornitori della tua zona»): lo scegli dall'elenco ufficiale nella scheda dell'immobile (vedi Immobili). Se nel tuo territorio non c'è ancora nessun fornitore per una categoria, vedi «Ancora nessun fornitore» e un rimando alla sezione Partner.
+Il Marketplace mostra i fornitori che coprono almeno uno dei tuoi immobili. Se un fornitore serve tutta la Toscana, compare per un immobile a Firenze. Se serve un raggio di 20 km da Milano, compare a Limbiate. Il raggio si misura in linea d’aria dal centro del comune scelto alla posizione dell’immobile o, se manca, al centro del suo comune. La stessa regola vale quando cerchi servizi da aggiungere al portale ospiti. Se a un immobile manca il comune, CasaZen lo dice («Aggiungi il comune per vedere i fornitori della tua zona»): lo scegli dall'elenco ufficiale nella scheda dell'immobile (vedi Immobili). Se nel tuo territorio non c'è ancora nessun fornitore per una categoria, vedi «Ancora nessun fornitore» e un rimando alla sezione Servizi esterni.
 
 #### Che cosa vedi di un fornitore
 
@@ -7226,7 +7227,7 @@ Gestisci affitti lunghi? La stessa richiesta si fa da Affitti lunghi › Interve
 La richiesta parte solo quando premi «Invia la richiesta» all'ultimo passo. Fino ad allora puoi tornare indietro e cambiare tutto; se esci, CasaZen conserva una bozza delle prime risposte.
 1. Apri Affitti brevi › Immobili › Interventi e premi «Richiedi un intervento». Il pulsante non compare se non puoi richiedere interventi.
 2. Passo «Immobile» («Per quale immobile?»): scegli la casa. Se ne hai una sola è già scelta. Senza immobili compare «Prima serve un immobile» con «Aggiungi un immobile».
-3. Passo «Chi» («Chi vuoi coinvolgere?»): lascia «Un fornitore per questo immobile» (è il consigliato) oppure scegli «Un servizio esterno» per i partner. Se l'immobile non ha il comune, o nella zona non c'è nessun fornitore, CasaZen lo spiega e ti propone i partner esterni.
+3. Passo «Chi» («Chi vuoi coinvolgere?»): lascia «Un fornitore per questo immobile» (è il consigliato) oppure scegli «Un servizio esterno». Se l'immobile non ha il comune, o nella zona non c'è nessun fornitore, CasaZen lo spiega e ti propone i servizi esterni.
 4. Passo «Servizio» («Di che servizio hai bisogno?»): scegli il tipo di lavoro. Ogni tessera dice quanti fornitori ci sono.
 5. Passo «Proposte» («Chi se ne occupa?»): scegli il fornitore. Vedi prima chi serve direttamente il comune, poi chi lo raggiunge entro il proprio raggio, dal centro più vicino, infine chi serve tutta la regione. A parità di vicinanza conta il punteggio del fornitore. Vedi prezzo, tempo di risposta e alcuni servizi, e i segni «Consigliato» e «Verificato». Se hai invitato fornitori di fiducia, sono qui con l'etichetta «Fornitore di fiducia».
 6. Passo «Dettagli» («Quando e come?»):
@@ -7245,7 +7246,7 @@ Errori comuni:
 - «Questo fornitore al momento non è disponibile» o «non lavora nel comune dell'immobile»: torna a «Proposte» e scegli un altro fornitore.
 - «Non siamo riusciti a inviare la richiesta. Riprova tra poco: le tue risposte sono ancora qui».
 - «CasaZen non ha ricevuto la conferma. Controlla gli interventi prima di inviare di nuovo la richiesta»: apri Interventi per vedere se la richiesta c'è già, così non la mandi due volte.
-Nota: se scegli «Un servizio esterno», il percorso finisce con «Ho scelto un partner»: CasaZen non invia nulla. Il lavoro si organizza sul sito del partner e non lo trovi in Interventi.
+Nota: se scegli «Un servizio esterno», il percorso finisce con «Ho scelto un servizio esterno»: CasaZen non invia nulla. Il lavoro si organizza sul sito del servizio esterno e non lo trovi in Interventi.
 
 #### Richiedere un servizio dal Marketplace
 
@@ -7286,7 +7287,7 @@ Su attivazione: il riquadro compare solo dove CasaZen ha l'assistente AI attivo.
 1. Nel passo «Chi», sotto le scelte, trovi «Preferisci raccontarcelo?». Premi «Descrivi a parole».
 2. Scrivi di cosa hai bisogno (almeno 8 caratteri, al massimo 600). Per esempio: «Il rubinetto della cucina perde, serve qualcuno domani mattina». Più dettagli dai (dove, da quando, per quando), più preciso è il consiglio. Non scrivere nomi, telefoni o documenti degli ospiti.
 3. Premi «Suggerisci con l'AI». Compare «Ti consiglio»: il servizio, l'urgenza, una nota per il fornitore e chi coinvolgere.
-4. Premi «Vedi i fornitori» (o «Vedi i partner») per usare il consiglio: il percorso continua da lì e puoi cambiare tutto. Con «Cambia le parole» riscrivi, con «Scelgo io» chiudi l'assistente.
+4. Premi «Vedi i fornitori» (o «Vedi i servizi esterni») per usare il consiglio: il percorso continua da lì e puoi cambiare tutto. Con «Cambia le parole» riscrivi, con «Scelgo io» chiudi l'assistente.
 L'AI non decide e non invia nulla: propone, e la richiesta parte solo quando premi «Invia la richiesta». Se non riesce a darti un consiglio (per esempio «Il consiglio dell'AI non è disponibile al momento»), scegli tu il servizio.
 
 #### Richiedere le pulizie dopo un check-out
@@ -7463,14 +7464,14 @@ Se leggi «Questo link di pagamento non è valido o è stato sostituito da uno p
 - Fornitori fidati: solo l'amministratore dell'organizzazione e solo dove la voce è attivata.
 - Portale per conto del fornitore: solo con l'opzione attiva sulla scheda del fornitore. Puoi accettare solo le richieste della tua agenzia. I nomi degli altri clienti, il profilo e la fatturazione del fornitore restano nascosti.
 - Dati degli ospiti: il fornitore non li vede mai.
-- Partner esterni: CasaZen non li gestisce né li segue in «Interventi».
+- Servizi esterni: CasaZen non li gestisce né li segue in «Interventi».
 - Pagamento online: dipende dal fornitore; l'importo minimo è 0,50 €; il link di pagamento vale 30 giorni.
 
 ### Domande frequenti
 
 #### Perché non vedo nessun fornitore?
 
-Quasi sempre manca il comune dell'immobile: aggiungilo dalla scheda dell'immobile (Immobili › Modifica) scegliendolo dall'elenco ufficiale. Altrimenti, nella tua zona non c'è ancora un fornitore per quella categoria: vedi i partner esterni nel gruppo «Partner».
+Quasi sempre manca il comune dell'immobile: aggiungilo dalla scheda dell'immobile (Immobili › Modifica) scegliendolo dall'elenco ufficiale. Altrimenti, nella tua zona non c'è ancora un fornitore per quella categoria: vedi i servizi esterni nel gruppo «Servizi esterni».
 
 #### Posso chiedere un intervento senza un soggiorno?
 
@@ -7518,7 +7519,7 @@ Sì, se la tua organizzazione ha «Fornitori fidati»: invitalo con la sua e-mai
 - Fornitore CasaZen: professionista iscritto a CasaZen, che lavora nei comuni che ha scelto.
 - Fornitore di fiducia: fornitore che hai invitato tu.
 - Riserva: fornitore che riceve la richiesta insieme al primo e subentra se questo non risponde.
-- Partner: azienda esterna a CasaZen; il lavoro si organizza sul suo sito.
+- Servizio esterno: azienda esterna a CasaZen; il lavoro si organizza sul suo sito.
 - Preventivo: prezzo che il fornitore propone prima del lavoro.
 - Prossimo passo: il riquadro che dice cosa fare adesso e a chi tocca.
 - Consigliato: segno sul fornitore messo meglio nell'ordine per affidabilità e disponibilità, solo se è davvero davanti agli altri.
@@ -10348,6 +10349,7 @@ La pagina Amministrazione › Immobili mostra tutti gli immobili, in affitto bre
 #### Impostazioni dell'account (Amministrazione)
 
 Apri Amministrazione › Impostazioni o la ricerca globale Ctrl+K (⌘K su Mac). Cerca una voce, un campo o una sigla come PEC, iCal o posti letto. Seleziona il risultato per aprire la configurazione. Nella ricerca delle impostazioni premi Invio per aprire il primo risultato. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi.
+Con la nuova navigazione Impostazioni è riservata al titolare e agli amministratori e si apre sempre nel menu di Amministrazione, anche quando arrivi da Affitti brevi con Profilo › Organizzazione. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi.
 Ogni titolo di categoria apre una pagina con le sue configurazioni. Nel dettaglio usa l’indice laterale su desktop o il selettore su mobile per cambiare voce. Il collegamento Impostazioni dell’agenzia riapre il catalogo.
 In Portali istituzionali scegli l’immobile e apri Configurazione generale, Alloggiati Web, ISTAT o Tassa di soggiorno. La disponibilità degli invii dipende dalla struttura e dalla regione.
 In Immobili e unità o Canali e calendari apri la voce relativa a regole, dotazioni, prezzi, documenti o calendari iCal e scegli la struttura. Nel dettaglio ISTAT la regione e il servizio dipendono dalla struttura. Il salvataggio delle credenziali, la capienza dell’immobile e l’attivazione degli invii hanno controlli distinti. Puoi anche raggiungere direttamente queste sezioni della pagina:

@@ -167,6 +167,8 @@ La pagina **Amministrazione › Immobili** mostra tutti gli immobili, in affitto
 ### Impostazioni dell'account (Amministrazione)
 Apri **Amministrazione › Impostazioni** o la ricerca globale **Ctrl+K** (**⌘K** su Mac). Cerca una voce, un campo o una sigla come **PEC**, **iCal** o **posti letto**. Seleziona il risultato per aprire la configurazione. Nella ricerca delle impostazioni premi Invio per aprire il primo risultato. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi.
 
+Con la nuova navigazione Impostazioni è riservata al titolare e agli amministratori e si apre sempre nel menu di Amministrazione, anche quando arrivi da Affitti brevi con **Profilo › Organizzazione**. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi.
+
 Ogni titolo di categoria apre una pagina con le sue configurazioni. Nel dettaglio usa l’indice laterale su desktop o il selettore su mobile per cambiare voce. Il collegamento **Impostazioni dell’agenzia** riapre il catalogo.
 
 In **Portali istituzionali** scegli l’immobile e apri Configurazione generale, Alloggiati Web, ISTAT o Tassa di soggiorno. La disponibilità degli invii dipende dalla struttura e dalla regione.

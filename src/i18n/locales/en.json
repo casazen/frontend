@@ -3492,7 +3492,8 @@
           "bookingDueDates": "Booking payment due dates. For now only the closed section in the booking, with no new collection flow.",
           "plannerDragMove": "Move bookings by dragging them in the planner. Off: moving happens from the panel with a confirmation and a channel warning.",
           "guestExtrasCart": "Collects the house extras to pay in the guest portal cart and charges them together, with one payment on the host's Stripe account.",
-          "serviceRequestWithoutProperty": "Service requests without a property: the host chooses “No property” and writes the address or meeting point in “Where”; only for people with access to the whole organization."
+          "serviceRequestWithoutProperty": "Service requests without a property: the host chooses “No property” and writes the address or meeting point in “Where”; only for people with access to the whole organization.",
+          "inboxTwoColumns": "Messages on two columns: list and conversation side by side, views as pills with their counts, filters in the menu, WhatsApp numbers status with Configure and the booking beside the conversation. Off: today's Messages page."
         }
       },
       "operations": {
@@ -9825,7 +9826,7 @@
       "booking": "Bookings",
       "guest": "Guests",
       "guide": "Guide",
-      "invoice": "Fiscal documents",
+      "invoice": "Invoices",
       "lease": "Leases",
       "page": "Pages",
       "property": "Properties",
@@ -9854,7 +9855,7 @@
       "domain": "domain|address|url|website|connect domain",
       "fiscal": "taxes|tax regime|flat tax|cedolare secca|vat|revenue authority",
       "guests": "customers|clients|contacts|people|guest list",
-      "invites": "invite|invitation|invitations|new supplier|add supplier|new host|partner",
+      "invites": "invite|invitation|invitations|new supplier|add supplier|new host",
       "hostInvites": "invite|invitation|invitations|new host|referral|add host",
       "jobs": "jobs|queues|automations|background processes|scheduled tasks",
       "leases": "rentals|contracts|tenants|rent|deadlines|lease",
@@ -9882,7 +9883,7 @@
       "supplierInbox": "requests|jobs|messages|clients|quotes",
       "supplierServices": "services|prices|price list|rates|catalog",
       "supplierShowcase": "showcase|services|public profile|prices|price list",
-      "suppliers": "partners|professionals|companies|approval",
+      "suppliers": "professionals|companies|approval",
       "taxRates": "tourist tax|city tax|rates|municipalities",
       "users": "people|users|accounts|roles|permissions",
       "inviteQr": "qr|qr code|print|flyer|invite|poster",
@@ -18524,7 +18525,7 @@
   },
   "marketplace": {
     "title": "Marketplace",
-    "description": "Suppliers near your properties, external partners and integrations.",
+    "description": "Suppliers near your properties, external services and integrations.",
     "requestIntervention": "Request an intervention",
     "sections": {
       "label": "Marketplace sections",
@@ -18545,13 +18546,13 @@
     },
     "partnerFlow": {
       "backToMarketplace": "Back to the Marketplace",
-      "description": "We prepare what you need, take you to the partner's site and bring you back here.",
+      "description": "We prepare what you need, take you to the service's site and bring you back here.",
       "errors": {
         "dayFuture": "The day cannot be after today.",
         "dayInvalid": "The day is not valid.",
         "dayMissing": "Choose the day you did the activation.",
         "declareFailed": "We could not record the activation. Try again in a moment.",
-        "siteAddress": "The address of the partner's site cannot be opened safely. Try again later."
+        "siteAddress": "The address of the service's site cannot be opened safely. Try again later."
       },
       "exit": {
         "saveAndExit": "Save and exit",
@@ -18568,8 +18569,8 @@
         }
       },
       "notFound": {
-        "text": "This address does not lead to a partner of the Marketplace.",
-        "title": "Partner not found"
+        "text": "This address does not lead to a service of the Marketplace.",
+        "title": "External service not found"
       },
       "prepare": {
         "checklistTitle": "What to choose and authorise on the site of {{name}}",
@@ -18597,8 +18598,8 @@
       "problem": {
         "generic": "We could not prepare what you need. Try again in a moment.",
         "notAvailable": {
-          "text": "This partner is not available to you.",
-          "title": "Partner not available"
+          "text": "This external service is not available to you.",
+          "title": "External service not available"
         },
         "propertyNotFound": "We cannot find the property, or you have no access to it.",
         "retry": "Try again"
@@ -18619,13 +18620,13 @@
       },
       "steps": {
         "handoff": {
-          "label": "Partner's site",
-          "purpose": "Go to the partner's site, do the activation there and come back.",
+          "label": "Service's site",
+          "purpose": "Go to the service's site, do the activation there and come back.",
           "title": "The activation is done on the site of {{name}}"
         },
         "prepare": {
           "label": "What you need",
-          "purpose": "The data to copy and what to choose on the partner's site.",
+          "purpose": "The data to copy and what to choose on the service's site.",
           "title": "What to prepare for {{name}}"
         },
         "welcomeBack": {
@@ -18634,9 +18635,9 @@
           "title": "Welcome back"
         }
       },
-      "thisPartner": "this partner",
+      "thisPartner": "this external service",
       "title": "Activate {{name}}",
-      "titleGeneric": "Activate a partner",
+      "titleGeneric": "Activate an external service",
       "welcomeBack": {
         "dayHint": "Today, or a day in the past.",
         "dayLabel": "When did you do it?",
@@ -18710,7 +18711,7 @@
       "invoicedBy": {
         "CasaZen": "invoiced by CasaZen",
         "ChannelManager": "invoiced by the channel manager",
-        "Partner": "invoiced by the partner",
+        "Partner": "invoiced by the external service",
         "Unknown": "who invoices is not specified"
       },
       "logoAlt": "{{name}} logo",
@@ -18760,8 +18761,8 @@
       "octorateOff": "To see these cards, first connect your channel manager to CasaZen.",
       "partners": {
         "description": "Services from outside companies, not CasaZen suppliers: the work is arranged with them. Check that they serve your area.",
-        "empty": "There are no partners to show for now.",
-        "title": "Partners"
+        "empty": "There are no external services to show for now.",
+        "title": "External services"
       },
       "salesChannels": {
         "description": "The portals where you sell your listings, and the calendars you keep in line.",
@@ -19063,7 +19064,7 @@
     },
     "suppliersLoadError": "Could not load the suppliers. Please try again later.",
     "noNetwork": "There is no CasaZen network in this area yet for this category.",
-    "noNetworkPartners": "See Partners for external services.",
+    "noNetworkPartners": "See External services.",
     "noMatch": "No supplier matches the search.",
     "noVerified": "None of these suppliers is verified.",
     "clearFilters": "Clear the filters",
@@ -19164,10 +19165,10 @@
       "notDone": "The deactivation does not show as completed: the status is “{{status}}”. Check the list before trying again.",
       "partner": {
         "confirm": "I did it",
-        "confirmCheck": "I have already turned off {{name}} on the partner’s site and I want to record it in CasaZen.",
+        "confirmCheck": "I have already turned off {{name}} on the service’s site and I want to record it in CasaZen.",
         "loading": "Reading the instructions…",
-        "noText": "Follow the instructions on the partner’s site to turn it off.",
-        "notFound": "We cannot find the instructions of this partner.",
+        "noText": "Follow the instructions on the service’s site to turn it off.",
+        "notFound": "We cannot find the instructions of this external service.",
         "readError": "I cannot read the instructions.",
         "stepsTitle": "How to turn off {{name}}"
       },
@@ -19232,7 +19233,7 @@
       },
       "description": "The integrations and the CasaZen suppliers you are using, with where each connection stands.",
       "discover": "Discover the integrations",
-      "emptyHint": "When you turn on a channel, a tool, a function or a partner you will find it here, with the CasaZen suppliers you have already used.",
+      "emptyHint": "When you turn on a channel, a tool, a function or an external service you will find it here, with the CasaZen suppliers you have already used.",
       "emptyTitle": "No integration is on",
       "integrations": {
         "builtInsLoadError": "I cannot read the state of the calendars or the card payments.",
@@ -19399,7 +19400,7 @@
       "audioAlt": "Audio attached to the message"
     },
     "bookingCard": {
-      "balance": "Still to pay",
+      "balance": "To collect",
       "details": "Stay details",
       "children_one": "including {{count}} child",
       "children_other": "including {{count}} children",
@@ -19499,7 +19500,8 @@
       "property": "Property",
       "propertyAll": "All properties",
       "toRespond": "To respond",
-      "unread": "Unread"
+      "unread": "Unread",
+      "guests": "Guests"
     },
     "inbox": {
       "description": "Messages from booking channels, CasaZen and your organization’s WhatsApp numbers.",
@@ -19509,7 +19511,12 @@
         "description": "Open a conversation to reply or view its linked records.",
         "title": "Choose a conversation"
       },
-      "title": "Messages"
+      "title": "Messages",
+      "descriptionUnified": "Guests, reviews and suppliers in one inbox.",
+      "summary_one": "{{count}} conversation",
+      "summary_other": "{{count}} conversations",
+      "summaryToRespond_one": "{{count}} to answer",
+      "summaryToRespond_other": "{{count}} to answer"
     },
     "loadError": "Messages could not be loaded.",
     "problem": {
@@ -19590,6 +19597,12 @@
       "label": "Supplier: {{name}}",
       "empty": "No chats with suppliers",
       "emptyHint": "Open a WhatsApp chat and link it to a supplier from the «Linked records» panel: it will show here."
+    },
+    "whatsAppNumbers": {
+      "active_zero": "WhatsApp: no active number",
+      "active_one": "WhatsApp: {{count}} active number",
+      "active_other": "WhatsApp: {{count}} active numbers",
+      "configure": "Configure"
     }
   },
   "bookingFlow": {
@@ -25937,7 +25950,7 @@
           "In the dashboard, select Open check-in on an arrival to complete the guest details. When arrivals are hidden, the task appears under priorities.",
           "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks.",
           "In the mobile app preview, tap the current area at the top to switch between your available roles. Hosts can use Today in the calendar to see stays and blocks for the day. Suppliers see work in progress first, and tenants see their next due payment. Guests can search for homes without signing in.",
-          "With the new navigation on, Settings is a fixed entry of the sidebar: sections are grouped and shown according to your permissions, each property has its sheet in Settings › Properties and the old settings addresses lead to the new page."
+          "With the new navigation on, Settings is reserved to the agency owner and administrators: it sits at the foot of the Administration menu and always opens there, even when you come from Short rentals through Profile › Organization. Sections are grouped by modules and permissions, each property has its sheet in Settings › Properties and the old settings addresses lead to the new page. A collaborator keeps finding their profile, notifications and work pages at their own addresses."
         ]
       },
       "properties": {
@@ -26061,7 +26074,8 @@
           "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization.",
           "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card, both in the portal and while booking directly. Requests chosen while booking directly reach Guest requests once the booking is confirmed. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost. When the feature is off, the guest adds a card: the amount is held and charged when you approve, with nothing else to pay. Paid extras appear straight away on the Stay page of the portal, under “Your services”.",
           "In the guest portal, when the extras cart is enabled, the guest adds the house extras with instant confirmation without paying for them, and also finds in the cart the ones you approved, with their deadline. They pay for all of them together in one payment from “View and pay” on a phone, from the right-hand column on a computer or from “Pay for all” on the stay page. They can change the quantity of instant extras and remove an extra before paying. Suppliers’ services are booked and paid separately.",
-          "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages."
+          "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages.",
+          "With the two-column inbox on, Messages shows the list on the left and the chosen conversation on the right; on a wide screen the booking sits beside it with the stay, its path, the amounts to collect and Open booking. Views are pills (All, Unread, To respond, Guests, Reviews, Suppliers) with the number of conversations to look at, when available; channel, property and One booking only are in the Filters menu, with Clear filters. At the top you see how many WhatsApp numbers are active and, if you may change them, Configure."
         ]
       },
       "owner-settlement": {
@@ -29741,14 +29755,14 @@
         "casazen_one": "A supplier available in your area",
         "casazen_other": "{{count}} suppliers available in your area",
         "edit": "Change the words",
-        "external": "An external partner: no suppliers are currently available in your area for this service",
+        "external": "An external service: no suppliers are currently available in your area for this service",
         "note": "Note for the supplier",
         "service": "Service",
         "skip": "I'll choose",
         "title": "I suggest",
         "urgency": "Urgency",
         "useCasazen": "See the suppliers",
-        "usePartners": "See the partners",
+        "usePartners": "See the external services",
         "who": "Who"
       },
       "text": "Describe what you need: I pick the service, the urgency and who to call.",
@@ -29775,9 +29789,9 @@
         "title": "An external service"
       },
       "legend": "Who do you want to ask",
-      "noComune": "To look for the suppliers of your area the comune of the property is needed: until it is there we propose the external partners.",
+      "noComune": "To look for the suppliers of your area the comune of the property is needed: until it is there we propose the external services.",
       "noComuneNoPartners": "To look for the suppliers of your area the comune of the property is needed.",
-      "noNetwork": "No suppliers are available for this property yet: we propose the external partners.",
+      "noNetwork": "No suppliers are available for this property yet: we propose the external services.",
       "noNetworkNoPartners": "No suppliers are available for this property yet.",
       "recommended": "Recommended"
     },
@@ -29794,10 +29808,10 @@
       "description": "The request is on its way: here is what happens now.",
       "external": {
         "back": "Back to the Marketplace",
-        "description": "CasaZen has sent nothing: the work is organised on the site of the partner you chose.",
-        "notFollowed": "This work does not show in Interventi: you follow it with the partner.",
-        "site": "Open the partner's site and organise the work there.",
-        "title": "Now it is up to the partner"
+        "description": "CasaZen has sent nothing: the work is organised on their site.",
+        "notFollowed": "This work does not show in Interventi: you follow it with the external service.",
+        "site": "Open the external service's site and organise the work there.",
+        "title": "Now it is up to the external service"
       },
       "respondBy": "It has until {{when}} to answer.",
       "see": "See the request",
@@ -29833,7 +29847,7 @@
       "bookingRequiresProperty": "A stay can only be linked to a request for a property."
     },
     "finish": "Send the request",
-    "finishExternal": "I chose a partner",
+    "finishExternal": "I chose an external service",
     "loadError": "I cannot get the request ready.",
     "loading": "Getting the request ready…",
     "noProperty": {
@@ -29842,7 +29856,7 @@
       "title": "You need a property first"
     },
     "partners": {
-      "how": "The work is organised on the partner's site: CasaZen does not manage it and you will not find it in Interventi. Check that the partner serves your area."
+      "how": "The work is organised on the external service's site: CasaZen does not manage it and you will not find it in Interventi. Check that it serves your area."
     },
     "property": {
       "legend": "Property",
@@ -29856,7 +29870,7 @@
       "orPartner": "Would you rather use an external service?",
       "partnersIntro": "Meanwhile, these external services take care of this kind of work:",
       "ranking": "Suppliers serving the municipality directly appear first, followed by those within their stated radius, then those covering the whole region. Reliability and availability break ties.",
-      "seePartners": "See the external partners"
+      "seePartners": "See the external services"
     },
     "retry": "Try again",
     "review": {
@@ -29927,8 +29941,8 @@
         "title": "When and how?"
       },
       "partners": {
-        "label": "Partners",
-        "purpose": "These are the partners that offer the service you chose.",
+        "label": "External service",
+        "purpose": "These are the external services that offer the service you chose.",
         "title": "Choose an external service"
       },
       "property": {
@@ -35555,7 +35569,7 @@
         },
         "notConnected": {
           "action": "Connect your account",
-          "body": "You do it on the website of Stripe, our payment partner: it asks for the details of your business and the account where you want to be paid. CasaZen never sees or stores your bank details.",
+          "body": "You do it on the website of Stripe, the external service that handles our payments: it asks for the details of your business and the account where you want to be paid. CasaZen never sees or stores your bank details.",
           "title": "Connect your account to receive online payments"
         },
         "requirements": {

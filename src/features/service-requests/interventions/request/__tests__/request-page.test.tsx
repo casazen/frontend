@@ -452,7 +452,7 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
     await stepIs('partners');
     expect(await screen.findByTestId('marketplace-partner-test-cleaning-link', undefined, WAIT)).toHaveAttribute('target', '_blank');
     fireEvent.click(screen.getByTestId('request-finish'));
-    expect(await screen.findByText('Ora tocca al partner', undefined, WAIT)).toBeInTheDocument();
+    expect(await screen.findByText('Ora tocca al servizio esterno', undefined, WAIT)).toBeInTheDocument();
     expect(createServiceRequest).not.toHaveBeenCalled();
     expect(screen.getByTestId('wizard-done-primary')).toHaveAttribute('href', `/app/short-rent/marketplace?propertyId=${PROPERTY_ID}`);
   });

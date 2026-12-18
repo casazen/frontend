@@ -43,11 +43,24 @@ export interface MessageHubThread {
   previewAttachment?: 'image' | 'video' | 'audio' | 'document' | 'sticker' | null;
 }
 
+/**
+ * What waits in each view of Messaggi, under the same channel, property, booking and search as the page but whatever its view: the
+ * conversations with unread messages, the ones to answer, the reviews without a reply and the supplier chats with unread messages.
+ * Sent by the server with `InboxTwoColumns` on; an older server sends none and the pills show no number.
+ */
+export interface MessageHubViewCounts {
+  unread: number;
+  toRespond: number;
+  reviews: number;
+  suppliers: number;
+}
+
 export interface MessageHubPage {
   items: MessageHubThread[];
   totalCount: number;
   page: number;
   pageSize: number;
+  counts?: MessageHubViewCounts | null;
 }
 
 export interface MessageHubFilters {

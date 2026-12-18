@@ -3492,7 +3492,8 @@
           "bookingDueDates": "Scadenze di pagamento della prenotazione. Per ora solo la sezione chiusa nella prenotazione, senza un nuovo flusso di incasso.",
           "plannerDragMove": "Spostamento delle prenotazioni trascinandole nel planner. Spento: si sposta dal pannello con conferma e avviso sul canale.",
           "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host.",
-          "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione."
+          "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione.",
+          "inboxTwoColumns": "Messaggi su due colonne: elenco e conversazione affiancati, viste a pillole con i conteggi, filtri nel menu, stato dei numeri WhatsApp con Configura e prenotazione accanto alla conversazione. Spento: la pagina Messaggi di oggi."
         }
       },
       "operations": {
@@ -9825,7 +9826,7 @@
       "booking": "Prenotazioni",
       "guest": "Ospiti",
       "guide": "Guida",
-      "invoice": "Documenti fiscali",
+      "invoice": "Fatture",
       "lease": "Contratti",
       "page": "Pagine",
       "property": "Immobili",
@@ -9854,7 +9855,7 @@
       "domain": "dominio|indirizzo|url|sito web|collega dominio",
       "fiscal": "tasse|imposte|cedolare secca|regime fiscale|fisco|partita iva",
       "guests": "clienti|anagrafica|rubrica|ospite|persone",
-      "invites": "invita|invito|inviti|nuovo fornitore|aggiungi fornitore|nuovo host|partner",
+      "invites": "invita|invito|inviti|nuovo fornitore|aggiungi fornitore|nuovo host",
       "hostInvites": "invita|invito|inviti|nuovo host|collega|passaparola|collega host",
       "jobs": "job|code|automazioni|processi in background|lavori programmati",
       "leases": "locazioni|affitti|inquilini|canoni|scadenze|contratto",
@@ -9882,7 +9883,7 @@
       "supplierInbox": "richieste|lavori|messaggi|clienti|preventivi",
       "supplierServices": "servizi|prezzi|listino|tariffe|catalogo",
       "supplierShowcase": "vetrina|servizi|profilo pubblico|prezzi|listino",
-      "suppliers": "partner|professionisti|aziende|approvazione",
+      "suppliers": "professionisti|aziende|approvazione",
       "taxRates": "tassa di soggiorno|imposta di soggiorno|aliquote|comuni",
       "users": "persone|utenti|account|ruoli|permessi",
       "inviteQr": "qr|codice qr|stampa|volantino|invito|locandina",
@@ -18524,7 +18525,7 @@
   },
   "marketplace": {
     "title": "Marketplace",
-    "description": "Fornitori vicino ai tuoi immobili, partner esterni e integrazioni.",
+    "description": "Fornitori vicino ai tuoi immobili, servizi esterni e integrazioni.",
     "requestIntervention": "Richiedi un intervento",
     "sections": {
       "label": "Sezioni del Marketplace",
@@ -18545,13 +18546,13 @@
     },
     "partnerFlow": {
       "backToMarketplace": "Torna al Marketplace",
-      "description": "Prepariamo quello che ti serve, ti accompagniamo sul sito del partner e ti riportiamo qui.",
+      "description": "Prepariamo quello che ti serve, ti accompagniamo sul sito del servizio e ti riportiamo qui.",
       "errors": {
         "dayFuture": "Il giorno non può essere dopo oggi.",
         "dayInvalid": "Il giorno non è valido.",
         "dayMissing": "Scegli il giorno in cui hai fatto l'attivazione.",
         "declareFailed": "Non siamo riusciti a registrare l'attivazione. Riprova tra poco.",
-        "siteAddress": "L'indirizzo del sito del partner non si può aprire in sicurezza. Riprova più tardi."
+        "siteAddress": "L'indirizzo del sito del servizio non si può aprire in sicurezza. Riprova più tardi."
       },
       "exit": {
         "saveAndExit": "Salva ed esci",
@@ -18568,8 +18569,8 @@
         }
       },
       "notFound": {
-        "text": "Questo indirizzo non porta a un partner del Marketplace.",
-        "title": "Partner non trovato"
+        "text": "Questo indirizzo non porta a un servizio del Marketplace.",
+        "title": "Servizio esterno non trovato"
       },
       "prepare": {
         "checklistTitle": "Cosa scegliere e autorizzare sul sito di {{name}}",
@@ -18597,8 +18598,8 @@
       "problem": {
         "generic": "Non riesco a preparare cosa ti serve. Riprova tra poco.",
         "notAvailable": {
-          "text": "Questo partner non è disponibile per te.",
-          "title": "Partner non disponibile"
+          "text": "Questo servizio esterno non è disponibile per te.",
+          "title": "Servizio esterno non disponibile"
         },
         "propertyNotFound": "Non troviamo l'immobile, oppure non hai accesso.",
         "retry": "Riprova"
@@ -18619,13 +18620,13 @@
       },
       "steps": {
         "handoff": {
-          "label": "Sito del partner",
-          "purpose": "Vai sul sito del partner, fai lì l'attivazione e torna.",
+          "label": "Sito del servizio",
+          "purpose": "Vai sul sito del servizio, fai lì l'attivazione e torna.",
           "title": "L'attivazione si fa sul sito di {{name}}"
         },
         "prepare": {
           "label": "Cosa serve",
-          "purpose": "I dati da copiare e cosa scegliere sul sito del partner.",
+          "purpose": "I dati da copiare e cosa scegliere sul sito del servizio.",
           "title": "Cosa preparare per {{name}}"
         },
         "welcomeBack": {
@@ -18634,9 +18635,9 @@
           "title": "Bentornato"
         }
       },
-      "thisPartner": "questo partner",
+      "thisPartner": "questo servizio esterno",
       "title": "Attiva {{name}}",
-      "titleGeneric": "Attiva un partner",
+      "titleGeneric": "Attiva un servizio esterno",
       "welcomeBack": {
         "dayHint": "Oggi, o un giorno passato.",
         "dayLabel": "Quando l'hai fatta?",
@@ -18710,7 +18711,7 @@
       "invoicedBy": {
         "CasaZen": "fatturato da CasaZen",
         "ChannelManager": "fatturato dal channel manager",
-        "Partner": "fatturato dal partner",
+        "Partner": "fatturato dal servizio esterno",
         "Unknown": "chi fattura non è specificato"
       },
       "logoAlt": "Logo di {{name}}",
@@ -18760,8 +18761,8 @@
       "octorateOff": "Per vedere queste schede devi prima collegare il tuo channel manager a CasaZen.",
       "partners": {
         "description": "Servizi di aziende esterne, non fornitori CasaZen: il lavoro si organizza con loro. Controlla che servano la tua zona.",
-        "empty": "Per ora non ci sono partner da mostrare.",
-        "title": "Partner"
+        "empty": "Per ora non ci sono servizi esterni da mostrare.",
+        "title": "Servizi esterni"
       },
       "salesChannels": {
         "description": "I portali dove vendi i tuoi alloggi e i calendari che tieni allineati.",
@@ -19063,7 +19064,7 @@
     },
     "suppliersLoadError": "Impossibile caricare i fornitori. Riprova più tardi.",
     "noNetwork": "In questo territorio non c'è ancora una rete CasaZen per questa categoria.",
-    "noNetworkPartners": "Puoi consultare la sezione Partner per i servizi esterni.",
+    "noNetworkPartners": "Puoi consultare la sezione Servizi esterni.",
     "noMatch": "Nessun fornitore corrisponde alla ricerca.",
     "noVerified": "Nessuno di questi fornitori è verificato.",
     "clearFilters": "Azzera i filtri",
@@ -19164,10 +19165,10 @@
       "notDone": "La disattivazione non risulta completata: lo stato è «{{status}}». Controlla l'elenco prima di riprovare.",
       "partner": {
         "confirm": "L'ho fatto",
-        "confirmCheck": "Ho già disattivato {{name}} sul sito del partner e voglio registrarlo in CasaZen.",
+        "confirmCheck": "Ho già disattivato {{name}} sul sito del servizio e voglio registrarlo in CasaZen.",
         "loading": "Leggo le istruzioni…",
-        "noText": "Segui le istruzioni sul sito del partner per disattivarlo.",
-        "notFound": "Non troviamo le istruzioni di questo partner.",
+        "noText": "Segui le istruzioni sul sito del servizio per disattivarlo.",
+        "notFound": "Non troviamo le istruzioni di questo servizio esterno.",
         "readError": "Non riesco a leggere le istruzioni.",
         "stepsTitle": "Come si disattiva {{name}}"
       },
@@ -19232,7 +19233,7 @@
       },
       "description": "Le integrazioni e i fornitori CasaZen che stai usando, con lo stato di ogni collegamento.",
       "discover": "Scopri le integrazioni",
-      "emptyHint": "Quando attivi un canale, uno strumento, una funzione o un partner lo trovi qui, insieme ai fornitori CasaZen che hai già usato.",
+      "emptyHint": "Quando attivi un canale, uno strumento, una funzione o un servizio esterno lo trovi qui, insieme ai fornitori CasaZen che hai già usato.",
       "emptyTitle": "Nessuna integrazione attiva",
       "integrations": {
         "builtInsLoadError": "Non riesco a leggere lo stato dei calendari o dei pagamenti con carta.",
@@ -19399,7 +19400,7 @@
       "audioAlt": "Audio allegato al messaggio"
     },
     "bookingCard": {
-      "balance": "Ancora da pagare",
+      "balance": "Da incassare",
       "details": "Dettagli soggiorno",
       "children_one": "di cui {{count}} bambino",
       "children_other": "di cui {{count}} bambini",
@@ -19499,7 +19500,8 @@
       "property": "Immobile",
       "propertyAll": "Tutti gli immobili",
       "toRespond": "Da rispondere",
-      "unread": "Non lette"
+      "unread": "Non lette",
+      "guests": "Ospiti"
     },
     "inbox": {
       "description": "Messaggi dei portali, di CasaZen e dei numeri WhatsApp della tua organizzazione.",
@@ -19509,7 +19511,12 @@
         "description": "Apri una chat per rispondere o consultare le schede collegate.",
         "title": "Scegli una conversazione"
       },
-      "title": "Messaggi"
+      "title": "Messaggi",
+      "descriptionUnified": "Ospiti, recensioni e fornitori in una sola casella.",
+      "summary_one": "{{count}} conversazione",
+      "summary_other": "{{count}} conversazioni",
+      "summaryToRespond_one": "{{count}} da rispondere",
+      "summaryToRespond_other": "{{count}} da rispondere"
     },
     "loadError": "Non riesco a caricare i messaggi.",
     "problem": {
@@ -19590,6 +19597,12 @@
       "label": "Fornitore: {{name}}",
       "empty": "Nessuna chat con i fornitori",
       "emptyHint": "Apri una chat WhatsApp e collegala a un fornitore dal pannello «Collegamenti»: comparirà qui."
+    },
+    "whatsAppNumbers": {
+      "active_zero": "WhatsApp: nessun numero attivo",
+      "active_one": "WhatsApp: {{count}} numero attivo",
+      "active_other": "WhatsApp: {{count}} numeri attivi",
+      "configure": "Configura"
     }
   },
   "bookingFlow": {
@@ -25937,7 +25950,7 @@
           "Nel Cruscotto, premi «Apri check-in» sulla riga dell’arrivo per completare i dati. Se nascondi gli arrivi, ritrovi il compito tra le priorità.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza.",
           "Nell’app mobile in prova, tocca il nome dell’area in alto per passare tra i profili disponibili. Da gestore usa «Oggi» nel Calendario per vedere i soggiorni e i blocchi della giornata. Da fornitore trovi prima i lavori in corso, da inquilino la prossima scadenza. Da ospite puoi cercare una casa anche senza accedere.",
-          "Se la nuova navigazione è attiva, Impostazioni è una voce fissa della barra laterale: le sezioni sono raggruppate e mostrate secondo i tuoi permessi, ogni immobile ha la sua scheda in Impostazioni › Immobili e i vecchi indirizzi delle impostazioni portano alla pagina nuova."
+          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, ogni immobile ha la sua scheda in Impostazioni › Immobili e i vecchi indirizzi delle impostazioni portano alla pagina nuova. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi."
         ]
       },
       "properties": {
@@ -26061,7 +26074,8 @@
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente.",
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta, sia dal portale sia durante la prenotazione diretta. Le richieste scelte nella prenotazione diretta arrivano in Richieste ospiti quando la prenotazione è confermata. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi. Se la funzione non è attiva, l’ospite inserisce la carta: l’importo resta bloccato e viene addebitato quando approvi, senza altri pagamenti. Gli extra pagati compaiono subito nella pagina Soggiorno del portale, in «I tuoi servizi».",
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
-          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi."
+          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi.",
+          "Se la casella su due colonne è attiva, Messaggi mostra l'elenco a sinistra e la conversazione scelta a destra; su uno schermo largo accanto trovi la prenotazione con soggiorno, percorso, importi da incassare e Apri la prenotazione. Le viste sono pillole (Tutte, Non lette, Da rispondere, Ospiti, Recensioni, Fornitori) con il numero di conversazioni da guardare, quando è disponibile; canale, immobile e Solo una prenotazione stanno nel menu Filtri, con Azzera i filtri. In alto vedi quanti numeri WhatsApp sono attivi e, se puoi cambiarli, Configura."
         ]
       },
       "owner-settlement": {
@@ -29741,14 +29755,14 @@
         "casazen_one": "Un fornitore disponibile nella tua zona",
         "casazen_other": "{{count}} fornitori disponibili nella tua zona",
         "edit": "Cambia le parole",
-        "external": "Un partner esterno: nella tua zona non ci sono ancora fornitori disponibili per questo servizio",
+        "external": "Un servizio esterno: nella tua zona non ci sono ancora fornitori disponibili per questo servizio",
         "note": "Nota per il fornitore",
         "service": "Servizio",
         "skip": "Scelgo io",
         "title": "Ti consiglio",
         "urgency": "Urgenza",
         "useCasazen": "Vedi i fornitori",
-        "usePartners": "Vedi i partner",
+        "usePartners": "Vedi i servizi esterni",
         "who": "Chi"
       },
       "text": "Descrivi di cosa hai bisogno: scelgo io il servizio, l'urgenza e chi chiamare.",
@@ -29775,9 +29789,9 @@
         "title": "Un servizio esterno"
       },
       "legend": "Chi vuoi coinvolgere",
-      "noComune": "Per cercare i fornitori della tua zona serve il comune dell'immobile: finché manca ti proponiamo i partner esterni.",
+      "noComune": "Per cercare i fornitori della tua zona serve il comune dell'immobile: finché manca ti proponiamo i servizi esterni.",
       "noComuneNoPartners": "Per cercare i fornitori della tua zona serve il comune dell'immobile.",
-      "noNetwork": "Non ci sono ancora fornitori disponibili per questo immobile: ti proponiamo i partner esterni.",
+      "noNetwork": "Non ci sono ancora fornitori disponibili per questo immobile: ti proponiamo i servizi esterni.",
       "noNetworkNoPartners": "Non ci sono ancora fornitori disponibili per questo immobile.",
       "recommended": "Consigliato"
     },
@@ -29794,10 +29808,10 @@
       "description": "La richiesta è partita: ecco cosa succede adesso.",
       "external": {
         "back": "Torna al Marketplace",
-        "description": "CasaZen non ha inviato nulla: il lavoro si organizza sul sito del partner che hai scelto.",
-        "notFollowed": "Questo lavoro non compare in Interventi: lo segui dal partner.",
-        "site": "Apri il sito del partner e organizza il lavoro lì.",
-        "title": "Ora tocca al partner"
+        "description": "CasaZen non ha inviato nulla: il lavoro si organizza sul loro sito.",
+        "notFollowed": "Questo lavoro non compare in Interventi: lo segui con il servizio esterno.",
+        "site": "Apri il sito del servizio esterno e organizza il lavoro lì.",
+        "title": "Ora tocca al servizio esterno"
       },
       "respondBy": "Ha tempo per rispondere fino a {{when}}.",
       "see": "Vedi la richiesta",
@@ -29833,7 +29847,7 @@
       "bookingRequiresProperty": "Un soggiorno si può collegare solo a una richiesta per un immobile."
     },
     "finish": "Invia la richiesta",
-    "finishExternal": "Ho scelto un partner",
+    "finishExternal": "Ho scelto un servizio esterno",
     "loadError": "Non riesco a preparare la richiesta.",
     "loading": "Preparo la richiesta…",
     "noProperty": {
@@ -29842,7 +29856,7 @@
       "title": "Prima serve un immobile"
     },
     "partners": {
-      "how": "Il lavoro si organizza sul sito del partner: CasaZen non lo gestisce e non lo trovi in Interventi. Controlla che il partner serva la tua zona."
+      "how": "Il lavoro si organizza sul sito del servizio esterno: CasaZen non lo gestisce e non lo trovi in Interventi. Controlla che serva la tua zona."
     },
     "property": {
       "legend": "Immobile",
@@ -29856,7 +29870,7 @@
       "orPartner": "Preferisci un servizio esterno?",
       "partnersIntro": "Intanto, questi servizi esterni si occupano di questo lavoro:",
       "ranking": "Vedi prima chi serve direttamente il comune, poi chi lo copre entro il proprio raggio e chi serve tutta la regione. A parità di vicinanza contano affidabilità e disponibilità.",
-      "seePartners": "Vedi i partner esterni"
+      "seePartners": "Vedi i servizi esterni"
     },
     "retry": "Riprova",
     "review": {
@@ -29927,8 +29941,8 @@
         "title": "Quando e come?"
       },
       "partners": {
-        "label": "Partner",
-        "purpose": "Ti mostriamo i partner che offrono il servizio che hai scelto.",
+        "label": "Servizio esterno",
+        "purpose": "Ti mostriamo i servizi esterni che offrono il servizio che hai scelto.",
         "title": "Scegli un servizio esterno"
       },
       "property": {
@@ -35555,7 +35569,7 @@
         },
         "notConnected": {
           "action": "Collega il conto",
-          "body": "Lo fai sul sito di Stripe, il nostro partner di pagamento: ti chiede i dati della tua attività e il conto su cui vuoi ricevere i pagamenti. CasaZen non vede né conserva i tuoi dati bancari.",
+          "body": "Lo fai sul sito di Stripe, il servizio esterno che gestisce i nostri pagamenti: ti chiede i dati della tua attività e il conto su cui vuoi ricevere i pagamenti. CasaZen non vede né conserva i tuoi dati bancari.",
           "title": "Collega il conto per ricevere i pagamenti online"
         },
         "requirements": {
