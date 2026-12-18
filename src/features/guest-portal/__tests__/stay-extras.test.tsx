@@ -12,6 +12,10 @@ import {
 import type { GuestSupplierOrder } from '../guest-supplier-order-model';
 
 vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
+vi.mock('@/features/public-booking/components/stripe-intent-payment', () => ({
+  StripeIntentPayment: ({ submitLabel, onSubmitted }: { submitLabel?: string; onSubmitted: () => void }) =>
+    <button type="button" onClick={onSubmitted}>{`Stripe · ${submitLabel}`}</button>,
+}));
 
 const path = '/public/guest-portal/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 const stay = { propertyName: 'Villa Glicine', checkIn: '2099-12-20', checkOut: '2099-12-23', city: 'Varenna' };
@@ -42,9 +46,9 @@ function mockApi() {
   });
 }
 
-function renderExtras(entry = '/', guestExtraRequestInbox = false) {
+function renderExtras(entry = '/', guestExtraRequestInbox = false, guestExtrasPayAfterApproval = true) {
   render(
-    <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, guestExtraRequestInbox }, isLoading: false }}>
+    <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, guestExtraRequestInbox, guestExtrasPayAfterApproval }, isLoading: false }}>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter initialEntries={[entry]}>
           <StayExtras path={path} language="it" stay={stay} hostName="Villa Glicine" backHref="/" chatHref="/?page=chat" supplierServices />
@@ -113,6 +117,57 @@ describe('StayExtras', () => {
     await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith(`${path}/host-extra-orders/kayak/payment`, undefined, { public: true }));
     await waitFor(() => expect(vi.mocked(ApiClient.get).mock.calls.filter(([url]) => url === `${path}/host-extras`).length).toBeGreaterThan(1));
     expect(screen.queryByText('Operazione non riuscita. Riprova.')).not.toBeInTheDocument();
+  });
+
+  it('RequestThatHoldsTheCard_AsksForTheCardNotForAPaymentAndThenSaysTheHostDecides', async () => {
+    const order = { id: 'late', name: 'Check-in tardivo', quantity: 1, amount: 25, currency: 'CHF', status: 'AwaitingAuthorization', extraId: 'e3' };
+    let current: Record<string, unknown> = order;
+    vi.mocked(ApiClient.get).mockImplementation(async (url: string) => {
+      if (url.endsWith('/supplier-orders')) return { environment: 'catalog', offers: [], orders: [] };
+      return { offers: [], orders: [current] };
+    });
+    vi.mocked(ApiClient.post).mockImplementation(async (url: string) => {
+      if (url.endsWith('/authorization')) { current = { ...order, status: 'Requested', cardHeld: true }; return undefined; }
+      return { clientSecret: 'cs', publishableKey: 'pk', stripeAccountId: 'acct' };
+    });
+    renderExtras('/', false, false);
+
+    const banner = await screen.findByTestId('guest-extra-pay-banner');
+    expect(banner).toHaveTextContent('Check-in tardivo: inserisci la carta per inviare la richiesta');
+    expect(banner).toHaveTextContent('Ti addebitiamo solo se chi ti ospita accetta');
+    expect(screen.getByTestId('guest-extra-order-late')).toHaveTextContent('Da completare');
+    fireEvent.click(within(banner).getByRole('button', { name: /Completa la richiesta/ }));
+
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByRole('heading', { name: 'Inserisci la carta' })).toBeInTheDocument();
+    expect(sheet).toHaveTextContent('Se chi ti ospita accetta te li addebitiamo');
+    expect(sheet).not.toHaveTextContent('Paga');
+    fireEvent.click(await within(sheet).findByRole('button', { name: 'Stripe · Invia richiesta' }));
+
+    await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith(`${path}/host-extra-orders/late/authorization`, undefined, { public: true }));
+    expect(await within(sheet).findByText(/già bloccato sulla carta/)).toBeInTheDocument();
+    expect(within(sheet).getByRole('heading', { name: 'Richiesta inviata' })).toBeInTheDocument();
+    expect(screen.getByTestId('guest-extra-order-late')).toHaveTextContent('Carta registrata');
+  });
+
+  it('HoldingFlow_ExplainsTheCardOnOffersAndKeepsRequestsOutOfTheCart', async () => {
+    mockApi();
+    render(
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, guestExtrasCart: true, guestExtrasPayAfterApproval: false }, isLoading: false }}>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <MemoryRouter initialEntries={['/?offer=late']}>
+            <StayExtras path={path} language="it" stay={stay} hostName="Villa Glicine" backHref="/" chatHref="/?page=chat" supplierServices />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </FeatureFlagsContext.Provider>,
+    );
+
+    expect(await screen.findByTestId('guest-extra-offer-late')).toHaveTextContent('Inserisci la carta: paghi solo se chi ti ospita accetta');
+    expect(screen.queryByText(/entrano nel carrello/)).not.toBeInTheDocument();
+    expect(screen.getByText('Scegli cosa ti serve e inserisci la carta: nessun addebito ora.')).toBeInTheDocument();
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByRole('button', { name: 'Continua con la carta' })).toBeInTheDocument();
+    expect(sheet).toHaveTextContent('blocchiamo l’importo e lo addebitiamo solo se chi ti ospita accetta');
   });
 
   it('Catalog_ShowsHouseAndSupplierExtrasWithHowTheyAreConfirmed', async () => {
@@ -215,6 +270,14 @@ describe('stay extras model', () => {
     expect(hostOrderView({ ...order, status: 'Paid' })).toMatchObject({ stage: 'done', pill: 'pillConfirmed' });
     expect(hostOrderView({ ...order, status: 'PendingBookingPayment' })).toMatchObject({ stage: 'done', pill: 'pillWithStay' });
     expect(hostOrderView({ ...order, status: 'Declined' })).toMatchObject({ stage: 'closed', pill: 'pillDeclined' });
+  });
+
+  it('RequestHeldOnTheCard_IsCompletedRatherThanPaidAndThenWaitsForTheHost', () => {
+    const order = { id: 'x', name: 'Check-in tardivo', quantity: 1, amount: 25, currency: 'CHF', paymentDueAt: null };
+    expect(hostOrderView({ ...order, status: 'AwaitingAuthorization' }))
+      .toMatchObject({ stage: 'pay', action: 'authorize', pill: 'pillToComplete', note: 'cardHostNote' });
+    expect(hostOrderView({ ...order, status: 'Requested', cardHeld: true })).toMatchObject({ stage: 'sent', note: 'waitHostHeld' });
+    expect(hostOrderView({ ...order, status: 'Requested' })).toMatchObject({ note: 'waitHost' });
   });
 
   it('SubmittedPayment_ReadsAsBeingPaidUntilTheServerConfirmsIt', () => {

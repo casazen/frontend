@@ -43,6 +43,8 @@ export interface HostExtraOrder {
   paymentDueAt?: string | null;
   extraId?: string | null;
   inCart?: boolean;
+  /** A request whose amount is held on the card: it is charged when the host accepts, with nothing more to pay. */
+  cardHeld?: boolean;
 }
 
 export function useGuestHostExtras(path: string, language: Language, enabled: boolean, trackOrders = false) {

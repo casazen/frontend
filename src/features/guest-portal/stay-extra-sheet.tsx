@@ -24,6 +24,8 @@ export interface SheetHostActions {
   acceptsNote: boolean;
   /** An instant extra goes to the cart instead of being paid on its own. */
   cart?: boolean;
+  /** A request to the host holds the amount on the card before the host decides. */
+  holdsCard?: boolean;
   pay: (id: string) => void;
   cancel: (id: string) => void;
   submitted: (order: HostExtraOrder) => void;
@@ -146,9 +148,9 @@ function HostRequest({ say, language, card, host }: { say: ExtrasText; language:
       )}
       <div className="sx-total"><span>{say('total')}</span><strong>{price(language, total, card.currency)}</strong></div>
       <button type="button" className="sx-primary" disabled={host.busy} onClick={() => host.reserve(card.id, quantity, withNote ? note.trim() : undefined)}>
-        {say(request ? 'sendRequest' : host.cart ? 'addToCart' : 'addAndPay')}
+        {say(request ? (host.holdsCard ? 'continueWithCard' : 'sendRequest') : host.cart ? 'addToCart' : 'addAndPay')}
       </button>
-      <p className="sx-lock"><Lock aria-hidden="true" />{say(request ? 'noChargeNow' : host.cart ? 'cartInstantNote' : 'instantNote')}</p>
+      <p className="sx-lock"><Lock aria-hidden="true" />{say(request ? (host.holdsCard ? 'noChargeHoldHost' : 'noChargeNow') : host.cart ? 'cartInstantNote' : 'instantNote')}</p>
     </div>
   );
 }
@@ -315,6 +317,8 @@ function OrderStage({ say, language, order, hostOrder, supplierOrder, returned, 
   if (order.stage === 'pay' && order.kind === 'host' && hostOrder) {
     const left = order.dueAt ? timeLeft(language, order.dueAt) : null;
     const paying = host.activePayment?.id === order.id;
+    const card = order.action === 'authorize';
+    const submit = card ? say('sendRequest') : say('payConfirm', { amount });
     return (
       <div className="sx-sheet-stack">
         {bar}
@@ -323,13 +327,15 @@ function OrderStage({ say, language, order, hostOrder, supplierOrder, returned, 
             {left ? say('approvedHold', { date: deadline(language, order.dueAt) }) : say('lapsed')}
           </p>
         )}
-        <div><Heading>{say('payTitle')}</Heading><p className="sx-sheet-sub">{summary}</p></div>
-        <p className="sx-sheet-text">{say('paySecure')}</p>
+        <div><Heading>{say(card ? 'cardTitle' : 'payTitle')}</Heading><p className="sx-sheet-sub">{summary}</p></div>
+        {card
+          ? <p className="sx-lock"><Lock aria-hidden="true" />{say('cardHost', { amount })}</p>
+          : <p className="sx-sheet-text">{say('paySecure')}</p>}
         {paying ? (
           <StripeIntentPayment mode="payment" {...host.activePayment!.session} locale={stripeLocale(language)} returnUrl={returnTo(language, order.id)}
-            submitLabel={say('payConfirm', { amount })} onSubmitted={() => host.submitted(hostOrder)} onError={host.setPaymentError} />
+            submitLabel={submit} onSubmitted={() => host.submitted(hostOrder)} onError={host.setPaymentError} />
         ) : (
-          <button type="button" className="sx-pay" disabled={host.busy} onClick={() => host.pay(order.id)}>{say('payConfirm', { amount })}</button>
+          <button type="button" className="sx-pay" disabled={host.busy} onClick={() => host.pay(order.id)}>{submit}</button>
         )}
         {host.paymentError && paying && <p role="alert" className="sx-error">{host.paymentError}</p>}
         <button type="button" className="sx-link" disabled={host.busy} onClick={() => host.cancel(order.id)}>{say('cancelRequest')}</button>
@@ -354,7 +360,7 @@ function OrderStage({ say, language, order, hostOrder, supplierOrder, returned, 
 
   if (order.stage === 'sent' || order.stage === 'processing') {
     const text = order.stage === 'processing' ? say('waitPayment')
-      : order.kind === 'host' ? say('sentHost')
+      : order.kind === 'host' ? say(hostOrder?.cardHeld ? 'sentHostHeld' : 'sentHost')
       : supplierOrder?.state === 'PendingQuote' ? say('sentQuote', { seller: order.seller ?? '' }) : say('sentSupplier', { seller: order.seller ?? '' });
     return (
       <div className="sx-sheet-stack sx-result">
