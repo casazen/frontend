@@ -479,7 +479,7 @@ describe('MarketplacePage · Scopri', () => {
     for (const id of ['salesChannels', 'channelManagerFunctions']) {
       const note = await screen.findByTestId(`marketplace-octorate-off-${id}`);
       expect(note).toHaveTextContent('Per vedere queste schede devi prima collegare il tuo channel manager a CasaZen.');
-      const target = new URL(within(note).getByRole('link', { name: 'Apri il collegamento Octorate' }).getAttribute('href')!, location.origin);
+      const target = new URL(within(note).getByRole('link', { name: 'Apri il collegamento al tuo channel manager' }).getAttribute('href')!, location.origin);
       expect(target.pathname).toBe('/app/short-rent/activation');
       expect(target.searchParams.get('returnTo')).toBe('/app/short-rent/marketplace');
     }

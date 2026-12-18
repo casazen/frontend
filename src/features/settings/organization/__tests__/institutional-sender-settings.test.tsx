@@ -65,11 +65,11 @@ describe('organization reporting sender settings', () => {
 
   it('discards outstanding choices when changing property and requires the Octorate delegation', async () => {
     const { put, select } = await open();
-    fireEvent.click(screen.getByRole('radio', { name: 'Octorate' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Il tuo channel manager' }));
     fireEvent.click(screen.getAllByRole('checkbox')[0]);
     expect(screen.getByRole('button', { name: i18n.t('senderSettings.saveOctorate') })).toBeDisabled();
     fireEvent.change(select, { target: { value: 'one' } });
-    fireEvent.click(await screen.findByRole('radio', { name: 'Octorate' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Il tuo channel manager' }));
     for (const check of screen.getAllByRole('checkbox')) {
       expect(check).not.toBeChecked();
       fireEvent.click(check);
@@ -87,7 +87,7 @@ describe('organization reporting sender settings', () => {
     expect(screen.getByText(i18n.t('senderSettings.istatUnavailable'))).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: i18n.t('connectionHealth.topic.Alloggiati') }));
     expect(screen.getByText(i18n.t('institutionalPortals.directSince', { date: '2026-11-06' }))).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: 'Octorate' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Il tuo channel manager' }));
     expect(screen.getByText(i18n.t('senderSettings.octorateUnavailable'))).toBeInTheDocument();
     expect(put).not.toHaveBeenCalled();
   });
@@ -121,8 +121,8 @@ describe('organization reporting sender settings', () => {
     fireEvent.click(police);
     const review = screen.getByRole('table', { name: i18n.t('senderSettings.review', { property: 'TEST Roma' }) });
     const rows = within(review).getAllByRole('row');
-    expect(within(rows[1]).getAllByRole('cell').map(cell => cell.textContent)).toEqual(['Octorate', 'CasaZen']);
-    expect(within(rows[2]).getAllByRole('cell').map(cell => cell.textContent)).toEqual(['Octorate', 'Manuale']);
+    expect(within(rows[1]).getAllByRole('cell').map(cell => cell.textContent)).toEqual(['Il tuo channel manager', 'CasaZen']);
+    expect(within(rows[2]).getAllByRole('cell').map(cell => cell.textContent)).toEqual(['Il tuo channel manager', 'Manuale']);
     for (const check of screen.getAllByRole('checkbox')) fireEvent.click(check);
     expect(screen.getByRole('button', { name: i18n.t('senderSettings.activatePolice') })).toBeEnabled();
     fireEvent.click(istat);

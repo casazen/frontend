@@ -56,7 +56,7 @@ test('scelta manuale · confermare, uscire, riprendere dalla Home e aprire il co
   const manual = preference.getByRole('radio', { name: 'Invio manuale', exact: true });
   const review = preference.getByRole('button', { name: 'Rivedi la scelta' });
   await expect(review).toBeDisabled();
-  await preference.getByRole('radio', { name: 'Octorate', exact: true }).focus();
+  await preference.getByRole('radio', { name: 'Il tuo channel manager', exact: true }).focus();
   await page.keyboard.press('ArrowDown');
   await expect(manual).toBeFocused();
   await expect(manual).toBeChecked();
