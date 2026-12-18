@@ -1,5 +1,5 @@
 import { CheckInWaitOverlay } from '../checkin/components/checkin-wait-overlay';
-import { ArrowLeft, BookOpen, CalendarDays, ChevronRight, Ellipsis, Globe2, House, MapPin, UsersRound, ClipboardCheck, CreditCard, FileText, Leaf, MessageCircle, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, BookOpen, CalendarDays, CalendarX2, ShieldCheck, UserRound, ChevronRight, Ellipsis, Globe2, House, MapPin, UsersRound, ClipboardCheck, CreditCard, FileText, Leaf, MessageCircle, ShoppingBag } from 'lucide-react';
 import { GuestSupplierOrders } from './guest-supplier-orders';
 import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,6 +33,10 @@ import { guestAccountStaysPath } from './guest-account-stays-page';
 import { GuestPortalPrivacy } from './guest-portal-privacy';
 import { StayHome, StayPhotos, StayShell, type StayTab } from './stay-redesign';
 import { redesignText } from './stay-redesign-copy';
+import { StayBooking } from './stay-booking';
+import { StayChat } from './stay-chat';
+import { StayGuide } from './stay-guide';
+import { StayPageHead } from './stay-page-head';
 import './guest-portal.css';
 
 const poweredBy = 'Powered by CasaZen';
@@ -319,12 +323,13 @@ function GuestPortalPage({ token }: { token: string }) {
 
   useSeoMeta({ title: text('title'), noindex: true, referrer: 'no-referrer' });
 
+  const pageTitle = text(checkingIn ? 'checkInSection' : services ? 'servicesAndExtras' : supplierOrders ? 'supplierOrders' : guide ? 'guide' : details ? 'booking' : chat ? 'chat' : documents ? 'documents' : payments ? 'payments' : review ? 'review' : cancellation ? 'cancellation' : privacy ? 'privacy' : 'title');
   const intro = stay && !failed ? (
             <div className={home ? 'stay-intro' : checkingIn ? 'stay-checkin-intro' : undefined}>
               {home ? <span className="stay-phase" data-testid="guest-stay-phase">{phaseLabel}</span> : (
                 <Link to={href()} className="stay-back"><ArrowLeft aria-hidden="true" />{text('back')}</Link>
               )}
-              {(!checkingIn || !(stay.checkInAvailable || completedHere)) && <h1>{home ? stay.propertyName : checkingIn ? text('checkInSection') : extras ? extraLabels[language][0] : text(services ? 'servicesAndExtras' : supplierOrders ? 'supplierOrders' : guide ? 'guide' : details ? 'booking' : chat ? 'chat' : documents ? 'documents' : payments ? 'payments' : review ? 'review' : cancellation ? 'cancellation' : privacy ? 'privacy' : 'title')}</h1>}
+              {(!checkingIn || !(stay.checkInAvailable || completedHere)) && <h1>{home ? stay.propertyName : checkingIn ? text('checkInSection') : extras ? extraLabels[language][0] : pageTitle}</h1>}
               {home || details ? (
                 <dl className="stay-itinerary">
                   {([['arrivalDate', stay.checkIn, stay.agreedCheckInTime, 'earlyTime'],
@@ -523,10 +528,35 @@ function GuestPortalPage({ token }: { token: string }) {
               backHref={href()} chatHref={href('chat')} supplierServices={Boolean(overview.features?.supplierServices)} />
           ) : checkingIn && checkInOpen ? (
             <main className="sz-checkin">{subpage}</main>
+          ) : guide ? (
+            <StayGuide say={say} language={language} stay={stay} hostName={brand.name} photo={photos[0]} checkedIn={overview.checkInCompleted}
+              checkInFrom={stay.agreedCheckInTime ?? overview.welcome?.checkInFrom} checkOutBy={stay.agreedCheckOutTime ?? overview.welcome?.checkOutBy}
+              mediaPath={`${path}/guide/media`} labels={guideLabels} stepOf={guideStepLabel} backHref={href()} chatHref={href('chat')} accessCode={accessCode} />
+          ) : chat ? (
+            <StayChat say={say} language={language} path={path} brand={brand} photo={photos[0]} propertyName={stay.propertyName}
+              backHref={href()} guideHref={href('guide')} guide={stay.guide} guideLabels={guideLabels}
+              channel={stay.isOta && overview.features?.hasSyncedChannelConversation ? channel : undefined} />
+          ) : details ? (
+            <StayBooking say={say} language={language} stay={stay} photo={photos[0]} backHref={href()}
+              note={stay.isOta ? <>{text('otaChanges')} {channel && <a href={channel.url} rel="noreferrer">{channel.name}</a>}</> : undefined}
+              links={[
+                ...(stay.status !== 'cancelled' ? [{ key: 'payments', href: href('payments'), label: text('payments'), hint: say('paymentsHint'), icon: CreditCard, tone: 'blue' as const }] : []),
+                { key: 'documents', href: href('documents'), label: text('documents'), hint: say('documentsHint'), icon: FileText, tone: 'amber' as const },
+                { key: 'privacy', href: href('privacy'), label: text('privacy'), hint: say('privacyHint'), icon: ShieldCheck, tone: 'green' as const },
+                { key: 'account', href: guestAccountStaysPath, label: text(stay.isOta ? 'attachAccount' : 'account'), hint: say('accountHint'), icon: UserRound, tone: 'blue' as const,
+                  onClick: () => { if (stay.isOta) rememberStayForAccount(token); } },
+                ...(stay.isDirect && phase === 'before' ? [{ key: 'cancellation', href: href('cancellation'), label: text('cancellation'), hint: say('cancelHint'), icon: CalendarX2, tone: 'orange' as const }] : []),
+              ]}>
+              {stay.canEditArrival ? <ArrivalForm stay={stay} path={path} text={text} onSaved={(arrivalTime) => {
+                queryClient.setQueryData<StayDetails>(queryKey, (current) => current && { ...current, arrivalTime });
+              }} /> : stay.arrivalTime && <div className="stay-card stay-content"><h2>{text('arrival')}</h2><p>{stay.arrivalTime === 'late' ? text('late') : stay.arrivalTime}</p></div>}
+              {stay.isDirect && overview.stay && <GuestPortalStayChange path={path} language={language}
+                arrival={overview.stay.checkIn} departure={overview.stay.checkOut} paymentsHref={href('payments')} />}
+            </StayBooking>
           ) : (
-            <main className="stay-main sz-page" data-checkin={checkingIn || undefined}>
-              {intro}
-              {subpage}
+            <main className="sz-sub" data-testid="guest-stay-subpage">
+              <StayPageHead photo={photos[0]} title={pageTitle} subtitle={stay.propertyName} backHref={documents || payments || privacy || cancellation ? href('details') : href()} backLabel={say('back')} />
+              <div className="sz-sub-body">{subpage}</div>
             </main>
           )}
           <footer className="sz-footer">{poweredBy}</footer>

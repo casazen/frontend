@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, CalendarX2, Check, ChevronLeft, Clock, Info, Minus, Plus, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowRight, CalendarX2, Check, Clock, Info, Minus, Plus, ShieldCheck, Zap } from 'lucide-react';
 import { ApiClient } from '@/api/client';
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { getProblemCode, getHttpStatus } from '@/lib/api-errors';
@@ -19,6 +19,7 @@ import {
 } from './stay-extras-model';
 import { CartBar, CartPanel, CartSheet, type CartActions, type CartReceipt } from './stay-extras-cart';
 import { StayExtraSheet, type Environment } from './stay-extra-sheet';
+import { StayPageHead } from './stay-page-head';
 import { guestSupplierCatalogKey, orderableOffers, useGuestSupplierCatalog, type GuestSupplierCatalog } from './use-guest-supplier-catalog';
 import { useHostExtraActions } from './use-host-extra-actions';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -155,16 +156,7 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
 
   return (
     <main className="sx-page" data-testid="guest-stay-extras" data-cart={cartOn && lines.length > 0 ? true : undefined}>
-      <header className="sx-head" data-photo={photo ? true : undefined}>
-        {photo && <img src={photo} alt="" referrerPolicy="no-referrer" decoding="async" />}
-        <div className="sx-head-inner">
-          <Link to={backHref} className="sx-back" aria-label={say('back')}><ChevronLeft aria-hidden="true" /></Link>
-          <div>
-            <h1>{say('title')}</h1>
-            <p>{stay.propertyName} · {nights}</p>
-          </div>
-        </div>
-      </header>
+      <StayPageHead photo={photo} title={say('title')} subtitle={`${stay.propertyName} · ${nights}`} backHref={backHref} backLabel={say('back')} />
 
       <div className="sx-body">
         {loading && <p role="status" className="sx-status">{say('loading')}</p>}
