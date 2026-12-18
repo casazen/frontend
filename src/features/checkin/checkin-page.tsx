@@ -218,7 +218,8 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next, f
                 onCannotPayChange={setTaxCannotPay}
               />
             )}
-            {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} reuseScannedDocument
+            {/* Only a check-in that opens on the identity reopens there on the phone: elsewhere the phone starts from the first step and the data typed here stay here. */}
+            {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} reuseScannedDocument offerPhone={identityFirst}
               onMissingDocument={identityFirst ? undefined : () => {
                 goToStep(STEP_SCAN);
                 returnToCamera(identity.problem === 'document_required' && identity.progress?.documentSideNeeded === 'back'

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { BiometricConsent } from '@/components/checkin';
 import { useGuestLegalTexts } from '@/queries/use-checkin';
 import { AssistedPathButton, UnsupportedIdentityStep } from './components/identity-assisted-path';
+import { ContinueOnPhone } from './components/continue-on-phone';
 import { IdentityDocumentCapture } from './components/identity-document-capture';
 import { PresenceSequenceCapture } from './components/presence-sequence-capture';
 import { IdentityResult } from './identity-result';
@@ -18,6 +19,7 @@ interface IdentityStepProps {
   token: string;
   reuseScannedDocument?: boolean;
   onMissingDocument?: () => void;
+  offerPhone?: boolean;
 }
 
 /**
@@ -33,7 +35,7 @@ interface IdentityStepProps {
  * presence (E72/F02/US01/T01, NF-192): the guest follows the prompts of a challenge while the browser records a timestamped sequence of frames, sent once with a key made for the recording; the legacy selfie routes are never
  * called on this path.
  */
-export function IdentityStep({ identity, token, reuseScannedDocument, onMissingDocument }: IdentityStepProps) {
+export function IdentityStep({ identity, token, reuseScannedDocument, onMissingDocument, offerPhone }: IdentityStepProps) {
   const { t, i18n } = useTranslation();
   const { progress, openNotice } = identity;
   const stage = progress?.stage;
@@ -93,6 +95,7 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
   const needsDocument = stage === 'document' && !transferringPhoto;
   const problem = identity.problem;
   const retryableProblem = photoWasSent && (problem === 'network' || problem === 'too_many_requests' || problem === 'processing' || problem === 'failed') ? problem : null;
+  const needsCamera = progress.stage === 'consent' || progress.stage === 'document' || progress.stage === 'selfie' || progress.stage === 'presence';
   const assistedPathVisible = selfHosted && (progress.stage === 'selfie' || progress.stage === 'presence' || (progress.stage === 'document' && !progress.documentRefused));
 
   return (
@@ -102,6 +105,8 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
           : progress.stage === 'selfie' ? 'checkin.biometric.capture.sending' : 'checkin.saving')} />
       )}
       <p className="text-sm text-muted-foreground">{t('checkin.identity.intro')}</p>
+
+      {offerPhone && needsCamera && <ContinueOnPhone />}
 
       {progress.documentNotArchived && (
         <p className="rounded-md border p-3 text-sm" data-testid="checkin-document-not-archived">

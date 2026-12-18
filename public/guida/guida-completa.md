@@ -9270,7 +9270,7 @@ Ti serve: il permesso di gestire gli ospiti.
 
 #### Ho aperto il check-in dal computer: posso finirlo dal telefono?
 
-Sì. Su un computer o un tablet il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre sul telefono, dal primo passo, dove fotografare il documento e fare il selfie è più semplice. I dati già scritti sul computer non passano sul telefono. Il codice apre il tuo check-in come il link: non condividerlo. Sul telefono il codice non compare.
+Sì. Su un computer o un tablet il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre sul telefono, dal primo passo, dove fotografare il documento e fare il selfie è più semplice. I dati già scritti sul computer non passano sul telefono. Anche il passo Verifica dell'identità mostra lo stesso codice quando la struttura ti chiede una nuova verifica dopo il check-in o quando arrivi dal QR della porta: lì il telefono si apre direttamente sulla verifica, perché i dati sono già salvati. Il codice apre il tuo check-in come il link: non condividerlo. Sul telefono il codice non compare.
 
 #### Il link del portale è lo stesso del check-in?
 
