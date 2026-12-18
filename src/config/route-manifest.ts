@@ -1,5 +1,5 @@
 import { isFeatureEnabled, isFeatureRuleEnabled, type FeatureFlagRule, type FeatureFlags } from './feature-flags';
-import { MAX_UNIFIED_PRIMARY_NAV_ENTRIES, navContextOf, unifiedNavEntry, SETTINGS_ROOT } from './unified-navigation';
+import { unifiedNavEntry, SETTINGS_ROOT } from './unified-navigation';
 import { ONBOARDING_ROUTES } from './onboarding-routes';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { profilePathForContext } from '@/lib/profile-path';
@@ -115,8 +115,6 @@ export interface RouteManifestEntry {
    */
   adminOnly?: boolean;
   settingsGroup?: SettingsGroup;
-  /** The menu of another area shows this entry (the owners in the agency's single sidebar); permissions stay those of `context`. */
-  navContext?: AppContextKey;
   /** A menu entry whose page lives outside the area (`/app/settings`): no route is built for it under the area. */
   navOnly?: boolean;
 }
@@ -490,10 +488,13 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     icon: 'Gift',
     component: async () => ({ default: (await import('@/features/guest-requests/guest-requests-page')).GuestRequestsPage }),
   },
-  ...(['short-rent', 'long-rent', 'account'] as const).map((context): RouteManifestEntry => ({
+  ...([
+    { context: 'short-rent', requiredPermissions: [], orgBillingAdmin: true, adminOnly: true },
+    { context: 'account', requiredPermissions: ['org.settings.manage'] },
+  ] as const).map((access): RouteManifestEntry => ({
+    ...access,
+    requiredPermissions: [...access.requiredPermissions],
     path: SETTINGS_ROOT,
-    context,
-    requiredPermissions: [],
     featureFlag: 'unifiedNavigation',
     navOnly: true,
     navKey: 'nav.settings',
@@ -2335,7 +2336,7 @@ export type PermissionPredicate = (contextKey: AppContextKey, permission: string
 
 const UNIFIED_MANIFESTS = new Map<string, RouteManifestEntry[]>();
 
-/** The manifest as the menu sees it: with `unifiedNavigation` on, the agency's single sidebar and Impostazioni at its foot. */
+/** The manifest as the menu sees it: `unifiedNavigation` regroups and renames the entries, `checkinQueue` renames the verifications. */
 export function navManifest(features?: Partial<FeatureFlags>): RouteManifestEntry[] {
   const unified = isFeatureEnabled(features, 'unifiedNavigation');
   const checkinQueue = isFeatureEnabled(features, 'checkinQueue');
@@ -2347,10 +2348,6 @@ export function navManifest(features?: Partial<FeatureFlags>): RouteManifestEntr
     UNIFIED_MANIFESTS.set(key, manifest);
   }
   return manifest;
-}
-
-export function getMaxPrimaryNavEntries(features?: Partial<FeatureFlags>): number {
-  return isFeatureEnabled(features, 'unifiedNavigation') ? MAX_UNIFIED_PRIMARY_NAV_ENTRIES : MAX_PRIMARY_NAV_ENTRIES;
 }
 
 export function isEntryFeatureEnabled(entry: RouteManifestEntry, features?: Partial<FeatureFlags>): boolean {
@@ -2414,7 +2411,7 @@ function resolveNavEntries(
 ): ContextNavEntries {
   const available = navManifest(features).filter(
     (entry) =>
-      navContextOf(entry) === contextKey &&
+      entry.context === contextKey &&
       (entry.navPlacement !== undefined || entry.navParent !== undefined) &&
       isEntryAvailable(entry, hasPermission, features, canOpenPath),
   );

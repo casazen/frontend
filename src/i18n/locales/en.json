@@ -19763,7 +19763,7 @@
       "work": "Work",
       "stays": "Stays",
       "propertiesServices": "Properties and services",
-      "administration": "Administration"
+      "administration": "Accounting"
     },
     "istatRegions": "ISTAT regions",
     "ltrReferenceData": "LTR reference data",
@@ -19844,7 +19844,6 @@
     "guestRequestsTab": "Guest requests",
     "planner": "Planner",
     "checkIns": "Check-in and identity",
-    "interventionsSuppliers": "Jobs and suppliers",
     "verificationLog": "Verification log"
   },
   "notFound": {

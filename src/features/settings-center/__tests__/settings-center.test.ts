@@ -70,7 +70,7 @@ describe('settings center', () => {
   });
 
   it('frames Impostazioni in the area the user works in', () => {
-    expect(pickSettingsContext(['short-rent', 'account'], 'account')).toBe('short-rent');
+    expect(pickSettingsContext(['short-rent', 'account'], 'account')).toBe('account');
     expect(pickSettingsContext(['account'], 'account')).toBe('account');
     expect(pickSettingsContext(['supplier'], 'supplier')).toBeNull();
   });

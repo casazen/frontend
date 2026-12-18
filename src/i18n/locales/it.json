@@ -19763,7 +19763,7 @@
       "work": "Lavoro",
       "stays": "Soggiorni",
       "propertiesServices": "Immobili e servizi",
-      "administration": "Amministrazione"
+      "administration": "Contabilità"
     },
     "istatRegions": "Regioni ISTAT",
     "ltrReferenceData": "Dati normativi LTR",
@@ -19844,7 +19844,6 @@
     "guestRequestsTab": "Richieste ospiti",
     "planner": "Planner",
     "checkIns": "Check-in e identità",
-    "interventionsSuppliers": "Interventi e fornitori",
     "verificationLog": "Registro verifiche"
   },
   "notFound": {
