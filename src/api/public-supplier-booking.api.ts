@@ -1,4 +1,6 @@
 import type { PrivateBilling } from '@/lib/supplier-site/private-billing';
+import type { ServiceDisputeAi, ServiceDisputeAsk, ServiceDisputeOffer, ServiceDisputePhoto, ServiceDisputeRedoAnswer } from '@/types/service-dispute';
+import type { ServiceRequestChecklistItem, ServiceRequestWorkPhoto, WorkProofKind } from '@/types/service-request';
 import { ApiClient } from './client';
 import type { PublicSupplierPriceUnit } from './public-supplier.api';
 
@@ -188,6 +190,28 @@ export interface PublicBookingDispute {
   resolvedAt?: string | null;
   refundCents?: number | null;
   settled: boolean;
+  ask?: ServiceDisputeAsk | null;
+  supplierOffer?: ServiceDisputeOffer | null;
+  supplierReply?: string | null;
+  /** `url` is always empty: each photo is read with `problemPhoto`, which asks for the booking's credentials. */
+  photos?: ServiceDisputePhoto[];
+  canAddPhotos?: boolean;
+  ai?: ServiceDisputeAi | null;
+  canRequestHumanReview?: boolean;
+  redoAnswer?: ServiceDisputeRedoAnswer | null;
+  redoAnsweredAt?: string | null;
+  canAnswerRedo?: boolean;
+}
+
+export interface PublicBookingWorkProof {
+  proofKind: WorkProofKind | null;
+  checklist: ServiceRequestChecklistItem[];
+  /** `url` is always empty: each photo is read with `workPhoto`, which asks for the booking's credentials. */
+  photos: ServiceRequestWorkPhoto[];
+  /** Always null: the supplier's own report is not shown to a private customer. */
+  completionNotes: null;
+  startedAt: string | null;
+  completedAt: string | null;
 }
 
 export interface PublicBookingPayment {
@@ -200,6 +224,8 @@ export interface PublicBookingPayment {
   serviceInvoiceNumber?: string | null;
   releaseAtLocal?: string | null;
   dispute?: PublicBookingDispute | null;
+  /** Once the work is completed, or a dispute exists. */
+  workProof?: PublicBookingWorkProof | null;
 }
 
 export interface PublicBookingView {
@@ -262,7 +288,26 @@ export const publicBookingApi = {
 
   confirmOk: (access: PublicBookingAccess) => customerCall('confirm-ok', access),
 
-  reportProblem: (access: PublicBookingAccess, reason: string, text: string) => customerCall('report-problem', access, { reason, text }),
+  reportProblem: (access: PublicBookingAccess, reason: string, text: string, ask?: ServiceDisputeAsk | null) =>
+    customerCall('report-problem', access, { reason, text, ...(ask ? { ask } : {}) }),
+
+  addProblemPhoto: (access: PublicBookingAccess, file: File) => {
+    const form = new FormData();
+    form.append('slug', access.slug);
+    form.append('code', access.code);
+    form.append('email', access.email);
+    form.append('file', file);
+    return ApiClient.post<PublicBookingView>('/public/supplier-bookings/problem/photos', form, { public: true, headers: { 'Content-Type': 'multipart/form-data' } });
+  },
+
+  problemPhoto: (access: PublicBookingAccess, photoId: string) =>
+    ApiClient.postBlob('/public/supplier-bookings/problem/photo', { ...access, photoId }, { public: true }),
+
+  workPhoto: (access: PublicBookingAccess, photoId: string) => ApiClient.postBlob('/public/supplier-bookings/work-photo', { ...access, photoId }, { public: true }),
+
+  requestHumanReview: (access: PublicBookingAccess) => customerCall('problem/human-review', access),
+
+  answerRedo: (access: PublicBookingAccess, accept: boolean) => customerCall('problem/redo-answer', access, { accept }),
 
   withdrawProblem: (access: PublicBookingAccess) => customerCall('withdraw-problem', access),
 

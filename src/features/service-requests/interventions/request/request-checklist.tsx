@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useId, useState, type KeyboardEvent } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Camera, Check, Plus, X } from 'lucide-react';
@@ -7,13 +7,28 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { checklistItemKey } from '@/features/service-requests/lib/work-proof';
 import { useWorkProofTemplate } from '@/queries/use-service-requests';
+import type { ServiceRequestContextKey } from '@/types/service-request';
 import { normalizeChecklistExtras, type RequestValues } from './request-model';
 
 export function ChecklistSection() {
-  const { t } = useTranslation();
   const { control, setValue } = useFormContext<RequestValues>();
   const [category, extras = []] = useWatch({ control, name: ['category', 'checklistExtras'] });
-  const template = useWorkProofTemplate(category);
+  return <ChecklistEditor category={category} extras={extras} onChange={(next) => setValue('checklistExtras', next, { shouldDirty: true })} />;
+}
+
+interface ChecklistEditorProps {
+  category: string;
+  extras: string[];
+  onChange: (extras: string[]) => void;
+  context?: ServiceRequestContextKey;
+}
+
+// The default list of the category, which the host reads, and the host's own points, which go with the request as `checklistExtras`.
+export function ChecklistEditor({ category, extras, onChange, context = 'short-rent' }: ChecklistEditorProps) {
+  const { t } = useTranslation();
+  const inputId = useId();
+  const hintId = useId();
+  const template = useWorkProofTemplate(category, context);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
 
@@ -28,13 +43,12 @@ export function ChecklistSection() {
       setError(t('requestWizard.checklist.duplicate'));
       return;
     }
-    setValue('checklistExtras', [...extras, point], { shouldDirty: true });
+    onChange([...extras, point]);
     setDraft('');
     setError('');
   };
 
-  const remove = (index: number) =>
-    setValue('checklistExtras', extras.filter((_, position) => position !== index), { shouldDirty: true });
+  const remove = (index: number) => onChange(extras.filter((_, position) => position !== index));
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Enter') return;
@@ -82,14 +96,14 @@ export function ChecklistSection() {
           <p className="text-foreground/70" data-testid="request-checklist-full">{t('requestWizard.checklist.full', { max: maxExtras })}</p>
         ) : (
           <div className="space-y-1">
-            <label htmlFor="request-checklist-new" className="font-medium">{t('requestWizard.checklist.addLabel')}</label>
+            <label htmlFor={inputId} className="font-medium">{t('requestWizard.checklist.addLabel')}</label>
             <div className="flex gap-2">
               <Input
-                id="request-checklist-new"
+                id={inputId}
                 value={draft}
                 maxLength={maxExtraLength}
                 placeholder={t('requestWizard.checklist.placeholder')}
-                aria-describedby="request-checklist-hint"
+                aria-describedby={hintId}
                 aria-invalid={error !== '' || undefined}
                 onChange={(event) => {
                   setDraft(event.target.value);
@@ -103,7 +117,7 @@ export function ChecklistSection() {
                 {t('requestWizard.checklist.add')}
               </Button>
             </div>
-            <p id="request-checklist-hint" className={error ? 'text-destructive' : 'text-foreground/60'} role={error ? 'alert' : undefined}>
+            <p id={hintId} className={error ? 'text-destructive' : 'text-foreground/60'} role={error ? 'alert' : undefined}>
               {error || t('requestWizard.checklist.hint', { count: extras.length, max: maxExtras })}
             </p>
           </div>

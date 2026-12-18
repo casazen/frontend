@@ -11,6 +11,23 @@ export type ServiceDisputeOutcome = 'for_customer' | 'for_supplier';
 
 export type ServiceDisputeSide = 'payer' | 'supplier';
 
+export type ServiceDisputeRedoAnswer = 'none' | 'accepted' | 'declined';
+
+const OPEN_SERVICE_DISPUTE_STATUSES: readonly string[] = ['AwaitingSupplier', 'AwaitingDecision'];
+
+// While a dispute is open the other side may answer at any time: the pages read it again this often, only while they are in front.
+export const OPEN_DISPUTE_REFRESH_MS = 60_000;
+
+export const isOpenServiceDispute = (status: string | null | undefined) => !!status && OPEN_SERVICE_DISPUTE_STATUSES.includes(status);
+
+// The latest dispute of a request, as the lists give it (null when there is none).
+export interface ServiceDisputeSummary {
+  status: ServiceDisputeStatus | (string & {});
+  replyDueAt: string | null;
+  redoAnswer: ServiceDisputeRedoAnswer | null;
+  aiAppliesAt: string | null;
+}
+
 export interface ServiceDisputePhoto {
   id: string;
   side: ServiceDisputeSide | (string & {});
@@ -34,12 +51,15 @@ export const SERVICE_DISPUTE_AI_HOLDS = [
   'changed',
 ] as const;
 
-// Reasons are short Italian sentences written by the model: shown as they come, never translated or rewritten here.
+// Reasons are short sentences written by the model, in Italian and in English: shown as they come, never translated or rewritten here.
 export interface ServiceDisputeAi {
   outcome: ServiceDisputeOutcome | null;
   refundCents: number | null;
   confidence: number | null;
   reasons: string[];
+  reasonsEn?: string[];
+  // Set only once someone asked for a human review: by then a person decides, or the AI's decision applies.
+  reviewDueAt?: string | null;
   read: string[];
   notRead: string[];
   hold: string | null;

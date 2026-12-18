@@ -243,7 +243,7 @@ describe('keys used in code', () => {
       ),
       ...['Starter', 'Pro', 'Scale'].map((p) => `plan.tier.${p}`),
       ...['Richiesto', 'PresoInCarico', 'InCorso', 'Completato', 'Pagato', 'Rifiutato', 'Annullato'].map((s) => `serviceRequest.status.${s}`),
-      ...['cleaning', 'maintenance', 'plumbing', 'laundry', 'linen', 'check-in', 'gardening', 'events', 'rental', 'excursions'].map(
+      ...['cleaning', 'maintenance', 'plumbing', 'laundry', 'linen', 'check-in', 'gardening', 'events', 'rental', 'excursions', 'breakfast'].map(
         (c) => `serviceRequest.categories.${c}`,
       ),
       ...['Inviato', 'InCompilazione', 'Completo', 'AlloggiatiInviato', 'Scaduto'].map((s) => `checkin.status.${s}`),
