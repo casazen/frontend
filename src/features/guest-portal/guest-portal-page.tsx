@@ -216,6 +216,8 @@ function GuestPortalPage({ token }: { token: string }) {
   const query = useQuery({
     queryKey: ['guest-portal', token],
     queryFn: ({ signal }) => ApiClient.get<StayOverview>(path, undefined, { public: true, signal }),
+    // Host approvals and Stripe payments change the overview from elsewhere: a return to the tab reads it again.
+    staleTime: 0,
     gcTime: 0,
     retry: false,
   });

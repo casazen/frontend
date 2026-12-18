@@ -39,6 +39,17 @@
   gap: 8px;
 }
 .sz-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: 16px; font-size: 16px; font-weight: 700; color: var(--sz-teal); }
+.sz-logo {
+  height: 36px;
+  width: auto;
+  max-width: 132px;
+  object-fit: contain;
+  flex: none;
+  border-radius: 10px;
+  background: #fff;
+  padding: 4px 6px;
+  box-sizing: border-box;
+}
 .sz-mark {
   width: 36px;
   height: 36px;
@@ -122,6 +133,7 @@
   font-weight: 600;
 }
 .sz-top[data-over-hero] .sz-brand .sz-mark { width: 28px; height: 28px; font-size: 11px; }
+.sz-top[data-over-hero] .sz-brand .sz-logo { height: 30px; max-width: 112px; }
 .sz-top[data-over-hero] .sz-language > span { border: 0; border-radius: 99px; background: rgba(255, 255, 255, .92); }
 
 .sz-bottom {
@@ -366,6 +378,7 @@
 
 .sz-host { background: #fff; border: 1px solid var(--sz-line); border-radius: 20px; padding: 14px; display: flex; align-items: center; gap: 12px; }
 .sz-host .sz-mark { width: 48px; height: 48px; background: #ffe2d3; color: #9a3412; font-size: 15px; }
+.sz-host .sz-logo { height: 52px; max-width: 112px; padding: 6px 8px; border: 1px solid var(--sz-line); border-radius: 14px; }
 .sz-host > div { flex: 1; min-width: 0; }
 .sz-host strong { display: block; font-size: 15px; font-weight: 700; }
 .sz-host small { display: block; font-size: 12px; color: var(--sz-soft); }
@@ -418,6 +431,7 @@
   .sz-top[data-over-hero] .sz-top-inner { padding: 10px 24px; }
   .sz-top[data-over-hero] .sz-brand { padding: 0; background: none; font-size: 16px; font-weight: 700; gap: 10px; min-height: 44px; }
   .sz-top[data-over-hero] .sz-brand .sz-mark { width: 36px; height: 36px; font-size: 13px; }
+  .sz-top[data-over-hero] .sz-brand .sz-logo { height: 36px; max-width: 132px; }
   .sz-top[data-over-hero] .sz-language > span { border: 1px solid var(--sz-line); border-radius: 12px; background: #fff; }
   .sz-photos-icon { display: none; }
 

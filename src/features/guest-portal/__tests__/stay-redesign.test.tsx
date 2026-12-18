@@ -18,13 +18,13 @@ const stay: StayRedesignStay = {
   canEditArrival: true, checkInAvailable: true, accessCodeAvailable: false, reviewAvailable: false,
 };
 
-function mockApi({ balance = { amount: 0, total: 486, currency: 'EUR', canPay: false } } = {}) {
+function mockApi({ balance = { amount: 0, total: 486, currency: 'EUR', canPay: false }, kayak = 'ReadyToPay' } = {}) {
   vi.mocked(ApiClient.get).mockImplementation(async (url: string) => url.endsWith('/payments') ? balance : {
     offers: [
       { id: 'breakfast', name: 'Colazione', description: 'Ogni mattina', unitPrice: 14, currency: 'EUR', byQuantity: true, requiresApproval: false },
       { id: 'transfer', name: 'Transfer', description: 'Da Malpensa', unitPrice: 120, currency: 'EUR', byQuantity: false, requiresApproval: true },
     ],
-    orders: [{ id: 'kayak', name: 'Kayak', quantity: 1, amount: 90, currency: 'EUR', status: 'ReadyToPay', paymentDueAt: '2027-12-19T11:00:00Z' }],
+    orders: [{ id: 'kayak', name: 'Kayak', quantity: 1, amount: 90, currency: 'EUR', status: kayak, paymentDueAt: '2027-12-19T11:00:00Z' }],
   });
 }
 
@@ -65,6 +65,23 @@ describe('StayHome', () => {
     expect(await within(checklist).findByText('Soggiorno pagato · 486,00 €')).toBeInTheDocument();
     expect(within(checklist).getByText('Orario di arrivo indicato · 16:30')).toBeInTheDocument();
     expect(within(checklist).getByRole('img', { name: '2 attività su 4 completate' })).toBeInTheDocument();
+  });
+
+  it('ExtraAlreadyPaid_IsNoLongerAskedEvenIfTheOverviewStillNamesIt', async () => {
+    mockApi({ kayak: 'Paid' });
+    renderHome({ extraToPay: 'kayak' });
+
+    expect(await screen.findByRole('link', { name: 'Aggiungi Colazione' })).toBeInTheDocument();
+    expect(screen.queryByTestId('guest-checklist-extra')).not.toBeInTheDocument();
+  });
+
+  it('HostLogo_IsShownWholeNotCroppedToInitials', () => {
+    mockApi();
+    renderHome({ brand: { ...brand, logoUrl: 'https://example.com/logo.svg' } });
+
+    const host = screen.getByRole('region', { name: 'Chi ti ospita' });
+    expect(host.querySelector('img.sz-logo')).toHaveAttribute('src', 'https://example.com/logo.svg');
+    expect(host.querySelector('.sz-mark')).toBeNull();
   });
 
   it('HoursOfTheHouse_AreShownInTheBookingSummary', () => {
