@@ -220,9 +220,6 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
       action: stay.checkInAvailable ? { href: href('checkin'), label: say('checkInStart'), short: say('start'), primary: true } : undefined,
     });
   }
-  if (!cancelled && phase === 'during' && stay.accessCodeAvailable) {
-    todo.push({ key: 'code', tone: 'green', icon: KeyRound, title: say('doorCode'), hint: say('codeReady'), action: { href: href('guide'), label: say('codeReady'), short: say('start'), primary: true } });
-  }
   const when = (iso: string) => new Date(iso).toLocaleString(language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
   if (!cancelled && phase !== 'after' && cart.length > 0) {
     const total = Math.round(cart.reduce((sum, item) => sum + item.amount, 0) * 100) / 100;
