@@ -101,6 +101,20 @@ describe('AdminBillingPage', () => {
     }), expect.anything()));
   });
 
+  it('shows where each CasaZen invoice comes from and filters the queue by origin', async () => {
+    setup({ ...invoice, automationKind: 'subscription', origin: 'ai_credit' }, true, '?f_origin=ai_credit');
+    const table = await screen.findByRole('table');
+    expect(client.get).toHaveBeenCalledWith(base, expect.objectContaining({ origin: 'ai_credit' }), expect.anything());
+    expect(within(table).getByText(/Ricarica AI/)).toBeVisible();
+  });
+
+  it('ignores an origin the API does not know', async () => {
+    setup(invoice, true, '?f_origin=unknown');
+    await screen.findByRole('table');
+    expect(client.get).toHaveBeenCalledWith(base, expect.objectContaining({ origin: undefined }), expect.anything());
+    expect(within(screen.getByRole('table')).getByText(/Abbonamento/)).toBeVisible();
+  });
+
   it('changes the phone status filter while keeping the workspace, query and review scope', async () => {
     setup(invoice, true, '?chip=failed&orgId=workspace-1&f_taxReview=true&page=2&q=Rossi');
     await screen.findByRole('table');

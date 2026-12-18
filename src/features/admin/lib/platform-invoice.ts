@@ -1,4 +1,4 @@
-import type { PlatformInvoice } from '@/api/admin-billing.api';
+import type { PlatformInvoice, PlatformInvoiceOrigin } from '@/api/admin-billing.api';
 import type { PlatformBill } from '@/api/platform-fiscal.api';
 import { formatCurrency } from '@/lib/utils';
 
@@ -26,6 +26,23 @@ export function invoiceKind(kind: string | null | undefined) {
     default:
       return 'subscription';
   }
+}
+
+const ORIGIN_LABELS: Record<PlatformInvoiceOrigin, string> = {
+  subscription: 'subscription',
+  ai_credit: 'aiCredit',
+  sdi_credit: 'sdiCredit',
+  sdi_module: 'sdiModule',
+  concordato: 'concordato',
+  lease_registration: 'leaseRegistration',
+  commission: 'commission',
+  manual: 'direct',
+  credit: 'credit',
+  charge: 'charge',
+};
+
+export function invoiceOrigin(origin: PlatformInvoiceOrigin | null | undefined, kind?: string | null) {
+  return origin ? ORIGIN_LABELS[origin] ?? invoiceKind(kind) : invoiceKind(kind);
 }
 
 export function canPrepare(invoice: PlatformInvoice | PlatformBill) {
