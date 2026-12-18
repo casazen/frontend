@@ -66,7 +66,7 @@ export function StayExtras({ path, language, stay, photo, hostName, backHref, ch
   ]);
   const hostOrders = hostQuery.data?.orders ?? [];
   const supplierOrders = catalog?.orders ?? [];
-  const orders = sortOrders([...hostOrders.map(hostOrderView), ...supplierOrders.map(supplierOrderView)]);
+  const orders = sortOrders([...hostOrders.map((order) => hostOrderView(order, host.isSettling(order.id))), ...supplierOrders.map(supplierOrderView)]);
   const due = orderToPay(orders);
   const categories = categoriesOf(cards);
   const visible = category ? cards.filter((card) => card.category === category) : cards;

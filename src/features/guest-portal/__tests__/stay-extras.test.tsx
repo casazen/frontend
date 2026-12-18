@@ -103,6 +103,18 @@ describe('StayExtras', () => {
     expect(await screen.findByTestId('guest-extra-order-so1')).toHaveTextContent('Il fornitore conferma a breve');
   });
 
+  it('PaymentOfAnOrderPaidAMomentAgo_RefreshesInsteadOfShowingAnError', async () => {
+    mockApi();
+    vi.mocked(ApiClient.post).mockRejectedValue(Object.assign(new Error('Conflict'), { isAxiosError: true, response: { status: 409 } }));
+    renderExtras();
+
+    fireEvent.click(within(await screen.findByTestId('guest-extra-pay-banner')).getByRole('button'));
+
+    await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith(`${path}/host-extra-orders/kayak/payment`, undefined, { public: true }));
+    await waitFor(() => expect(vi.mocked(ApiClient.get).mock.calls.filter(([url]) => url === `${path}/host-extras`).length).toBeGreaterThan(1));
+    expect(screen.queryByText('Operazione non riuscita. Riprova.')).not.toBeInTheDocument();
+  });
+
   it('Catalog_ShowsHouseAndSupplierExtrasWithHowTheyAreConfirmed', async () => {
     mockApi();
     renderExtras();
@@ -203,6 +215,12 @@ describe('stay extras model', () => {
     expect(hostOrderView({ ...order, status: 'Paid' })).toMatchObject({ stage: 'done', pill: 'pillConfirmed' });
     expect(hostOrderView({ ...order, status: 'PendingBookingPayment' })).toMatchObject({ stage: 'done', pill: 'pillWithStay' });
     expect(hostOrderView({ ...order, status: 'Declined' })).toMatchObject({ stage: 'closed', pill: 'pillDeclined' });
+  });
+
+  it('SubmittedPayment_ReadsAsBeingPaidUntilTheServerConfirmsIt', () => {
+    const order = { id: 'x', name: 'Kayak', quantity: 1, amount: 90, currency: 'EUR', paymentDueAt: '2099-12-19T11:00:00Z' };
+    expect(hostOrderView({ ...order, status: 'ReadyToPay' }, true)).toMatchObject({ stage: 'processing', pill: 'pillProcessing', action: null });
+    expect(hostOrderView({ ...order, status: 'Paid' }, true)).toMatchObject({ stage: 'done', pill: 'pillConfirmed' });
   });
 
   it('SupplierOrder_AsksForTheCardThenWaitsForTheSupplier', () => {
