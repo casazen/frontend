@@ -6,7 +6,9 @@ import '@/i18n/config';
 import type { HostCalendarGroup, HostCalendarProperty, HostCalendarResponse } from '@/types/host-calendar.types';
 import { buildTimelineRows } from '../../lib/host-timeline';
 import { HostTimeline } from '../../components/host-timeline';
-import { halfDayPlacement, matchesQuick, plannerSections, quickCounts, type PlannerView } from '../planner-model';
+import { halfDayPlacement, matchesQuick, plannerBookingOrder, plannerSections, quickCounts, type PlannerView } from '../planner-model';
+import { neighboursOf } from '../planner-order';
+import type { StayTask } from '@/types/stay-journey.types';
 import { PlannerBar } from '../planner-bar';
 
 const TODAY = '2026-09-12';
@@ -33,6 +35,8 @@ function calendar(): HostCalendarResponse {
     items: [
       { type: 'Booking', id: 'b-1', propertyId: 'p1', from: '2026-09-12', to: '2026-09-14', status: 'Confirmed', guestName: 'Giulia Test', channel: 'Direct', numberOfGuests: 2, paymentState: 'Partial', arrivalBlocked: true },
       { type: 'Booking', id: 'b-2', propertyId: 'p2', from: '2026-09-10', to: '2026-09-12', status: 'CheckedIn', guestName: 'Marco Prova', channel: 'Airbnb', numberOfGuests: 1, paymentState: 'Paid' },
+      { type: 'Block', id: 'k-1', propertyId: 'p3', from: '2026-09-13', to: '2026-09-15', reason: 'Owner' },
+      { type: 'Block', id: 'k-2', propertyId: 'p3', from: '2026-09-10', to: '2026-09-12', reason: 'Maintenance' },
     ],
   };
 }
@@ -78,7 +82,8 @@ describe('HostTimeline as a planner', () => {
     const lake = screen.getByTestId('planner-group-g-lake');
     expect(lake).toHaveAttribute('aria-expanded', 'true');
     expect(lake).toHaveTextContent('Lago');
-    expect(lake).toHaveTextContent('1 alloggio');
+    expect(lake).toHaveTextContent('1 unità');
+    expect(screen.getByText('Unità (3)')).toBeInTheDocument();
     expect(screen.getAllByTestId('planner-short-code').map((node) => node.textContent)).toEqual(expect.arrayContaining(['LG1', 'CT1']));
     expect(screen.getByText('Lago 1')).toBeInTheDocument();
   });
@@ -101,9 +106,26 @@ describe('HostTimeline as a planner', () => {
 
   it('dims the stays that are not arrivals of today when that filter is on', () => {
     const { container } = renderTimeline(view({ quick: 'arrivals' }));
-    const dimmed = container.querySelectorAll('[data-dimmed]');
+    const dimmed = Array.from(container.querySelectorAll('[data-dimmed]')).filter((node) => within(node as HTMLElement).queryByRole('button', { name: /Marco Prova|Giulia Test/ }));
     expect(dimmed).toHaveLength(1);
     expect(within(dimmed[0] as HTMLElement).getByRole('button')).toHaveAccessibleName(/Marco Prova/);
+  });
+
+  it('draws the stay of the owner with the house and a manual block without it', () => {
+    const { container } = renderTimeline(view());
+    expect(container.querySelector('[data-item-id="k-1"]')).toHaveAttribute('data-owner');
+    expect(container.querySelector('[data-item-id="k-1"] svg')).toHaveClass('lucide-house');
+    expect(container.querySelector('[data-item-id="k-2"]')).not.toHaveAttribute('data-owner');
+    expect(container.querySelector('[data-item-id="k-2"] svg')).not.toHaveClass('lucide-house');
+  });
+
+  it('orders the bookings as drawn, leaving out a collapsed group, and finds the neighbours of one', () => {
+    const rows = buildTimelineRows(calendar(), START, 7, TODAY);
+    expect(plannerBookingOrder(rows, GROUPS, new Set())).toEqual(['b-2', 'b-1']);
+    expect(plannerBookingOrder(rows, GROUPS, new Set(['g-city']))).toEqual(['b-1']);
+    expect(neighboursOf(['b-2', 'b-1'], 'b-2')).toEqual({ previous: null, next: 'b-1' });
+    expect(neighboursOf(['b-2', 'b-1'], 'b-1')).toEqual({ previous: 'b-2', next: null });
+    expect(neighboursOf(['b-2'], 'b-9')).toEqual({ previous: null, next: null });
   });
 });
 
@@ -130,6 +152,33 @@ describe('PlannerBar', () => {
     expect(screen.getByTestId('planner-alerts')).toHaveTextContent('Avvisi (4)');
     expect(screen.getByTestId('planner-alerts')).toHaveAttribute('href', '/app/short-rent/activities?from=2026-09-10&to=2026-09-16');
     expect(screen.getByTestId('planner-group-filter')).toHaveDisplayValue('Tutti i gruppi (3)');
+  });
+
+  it('lists the alerts in a panel, each opening its task in Da fare, with the whole period below', async () => {
+    const task = (changes: Partial<StayTask>): StayTask => ({
+      id: 't-1', type: 'identity', bookingId: 'b-1', bookingCode: 'CZ-TEST-1', guestName: 'Giulia Test', propertyId: 'p1', propertyName: 'Casa Lago',
+      propertyShortCode: 'LG1', arrival: TODAY, dueAt: null, actor: 'Host', arrivalBlocked: true, text: 'identità da verificare', refId: null, canDecide: false, ...changes,
+    });
+    renderBar({ alertTasks: [task({}), task({ id: 't-2', type: 'conflict', bookingId: 'b-2', guestName: 'Marco Prova', propertyShortCode: null, arrivalBlocked: false, text: 'due prenotazioni sulla stessa notte' })] });
+    expect(screen.queryByTestId('planner-alerts-panel')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('planner-alerts'));
+    const panel = await screen.findByTestId('planner-alerts-panel');
+    expect(panel).toHaveTextContent('Avvisi · 4 da gestire');
+    const items = within(panel).getAllByTestId('planner-alert-item');
+    expect(items[0]).toHaveTextContent('Identità · Giulia Test');
+    expect(items[0]).toHaveTextContent('Casa Lago [LG1] · identità da verificare');
+    expect(items[0]).toHaveAttribute('href', '/app/short-rent/activities?from=2026-09-10&to=2026-09-16&task=identity&booking=b-1');
+    expect(items[1]).toHaveTextContent('Conflitto · Marco Prova');
+    expect(items[1]).toHaveAttribute('href', '/app/short-rent/activities?from=2026-09-10&to=2026-09-16');
+    expect(within(panel).getByTestId('planner-alerts-all')).toHaveTextContent('Apri Da fare e avvisi sul periodo visibile');
+    expect(within(panel).getByTestId('planner-alerts-all')).toHaveAttribute('href', '/app/short-rent/activities?from=2026-09-10&to=2026-09-16');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Chiudi avvisi' }));
+    expect(screen.queryByTestId('planner-alerts-panel')).not.toBeInTheDocument();
+  });
+
+  it('searches a booking with the planner wording', () => {
+    renderBar();
+    expect(screen.getByTestId('planner-search-input')).toHaveAttribute('placeholder', 'Cerca prenotazione');
   });
 
   it('turns an active quick filter off and changes the group', () => {

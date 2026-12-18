@@ -143,7 +143,7 @@ Se l’ospite non arriva, apri **Check-in online › Apri il check-in guidato** 
 5. Per un filtro che usi spesso scegli una vista: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
 6. Premi sulle date blu per aprire la scheda completa. Il nome dell’ospite apre il riepilogo rapido.
 
-Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Se lo spazio di lavoro della prenotazione è attivo, sotto l'ospite trovi il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e puoi aggiungere anche le colonne Check-in, Check-out e Ospiti. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
 
 ### Creare una prenotazione manuale
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario»; l'immobile e le date; nome ed e-mail dell'ospite (l'e-mail serve per mandargli il check-in online); sapere come pagherà (link di pagamento, bonifico o in struttura). Dopo la creazione il soggiorno è subito **Confermato**.
@@ -245,10 +245,10 @@ Quando il calendario del portale collegato non mostra più la prenotazione, o mo
 **Ti serve:** il Planner attivo per la tua organizzazione.
 1. Apri **Calendario**: la pagina si chiama «Planner». Le barre cominciano a metà del giorno d'arrivo e finiscono a metà di quello di partenza, così vedi il tempo per le pulizie tra due soggiorni.
 2. Ogni barra mostra, nell'ordine, stato, canale, ospiti, pagamento e nome. Un lucchetto rosso con la scritta «Arrivo bloccato» indica che check-in o identità non sono completi alla soglia scelta.
-3. Gli immobili sono raggruppati: premi il nome di un gruppo per chiuderlo o riaprirlo, oppure scegli un solo gruppo dal filtro.
-4. Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni; «Avvisi» apre Da fare sul periodo visibile.
+3. Le unità sono raggruppate: premi il nome di un gruppo per chiuderlo o riaprirlo, oppure scegli un solo gruppo dal filtro. I soggiorni del proprietario hanno l'icona della casa. Le viste sono Per unità, Mese, Settimana e Giorno; «Vista elenco», accanto alle viste, apre Prenotazioni.
+4. Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni. «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare, e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo.
 5. Con il mouse puoi scegliere la densità «Compatta»; sugli schermi touch resta «Comoda». «Schermo intero», o il tasto F, allarga il Planner.
-6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale, il percorso del soggiorno e i pulsanti «Apri la prenotazione», «Messaggio», «Registra incasso» e «Sposta». Lo spostamento chiede conferma e ricorda di aggiornare il canale; le barre non si trascinano.
+6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale, il percorso del soggiorno e i pulsanti «Apri la prenotazione», «Messaggio», «Registra incasso» e «Sposta». Lo spostamento chiede conferma e ricorda di aggiornare il canale; le barre non si trascinano. Sul telefono il riepilogo si apre dal basso e le frecce «Precedente» e «Successiva» passano alle prenotazioni vicine senza chiuderlo.
 
 ### Aprire e leggere il calendario
 1. Apri **Affitti brevi › Calendario**. Da **Prenotazioni** ci arrivi anche dal menu «⋯» in alto, con «Vista calendario».

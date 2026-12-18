@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Briefcase, CalendarX2, ChevronDown, Lock, Sparkles, Users, Wrench } from 'lucide-react';
+import { Briefcase, CalendarX2, ChevronDown, Home, Lock, Sparkles, Users, Wrench } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyPath } from '@/features/properties/properties-paths';
@@ -56,7 +56,9 @@ function StayBar({ bar, propertyName, days, focused, onOpen, planner }: BarProps
   const { t, i18n } = useTranslation();
   const { item, span, lane, kind, conflict } = bar;
   const info = calendarKindInfo(kind);
-  const Icon = conflict ? CalendarX2 : info.icon;
+  // The planner tells the owner's stay apart from a manual block with the house, as in its legend.
+  const ownerStay = planner !== undefined && item.type === 'Block' && item.reason === 'Owner';
+  const Icon = conflict ? CalendarX2 : ownerStay ? Home : info.icon;
   const title = stayItemTitle(item, t);
   const unread = useUnreadMessagesOf(item.type === 'Booking' ? item.id : null);
   const channel = item.type === 'Booking' ? channelLabel(item.channel, t) : '';
@@ -95,6 +97,7 @@ function StayBar({ bar, propertyName, days, focused, onOpen, planner }: BarProps
           data-conflict={conflict || undefined}
           data-focus={focused || undefined}
           data-blocked={blocked || undefined}
+          data-owner={ownerStay || undefined}
           data-clipped-start={span.clippedStart || undefined}
           data-clipped-end={span.clippedEnd || undefined}
           aria-label={label}
@@ -295,7 +298,7 @@ export function HostTimeline({ planner, rows, photosByProperty, days, today, foc
       <div className="host-timeline__scroll" role="region" aria-label={t('booking.calendar.timeline.label')}>
         <div className="host-timeline__grid">
           <div className="host-timeline__head" aria-hidden="true">
-            <div className="host-timeline__corner">{t('booking.calendar.timeline.corner')}</div>
+            <div className="host-timeline__corner">{planner ? t('planner.unitsColumn', { count: rows.length }) : t('booking.calendar.timeline.corner')}</div>
             <div className="host-timeline__days">
               {days.map((day, index) => (
                 <div key={day} className={cn('host-timeline__day', day === today && 'is-today')}>

@@ -36,6 +36,15 @@ export function plannerSections(rows: readonly TimelineRow[], groups: readonly H
     .map((section) => ({ ...section, currencies: [...new Set(section.rows.map((row) => row.property.currency).filter((value): value is string => !!value))] }));
 }
 
+/** The bookings as the planner draws them: by section, then by unit, then by arrival; a collapsed group shows none. */
+export function plannerBookingOrder(rows: readonly TimelineRow[], groups: readonly HostCalendarGroup[], collapsed: ReadonlySet<string>): string[] {
+  return plannerSections(rows, groups)
+    .filter((section) => !section.group || !collapsed.has(section.group.id))
+    .flatMap((section) => section.rows)
+    .flatMap((row) => row.bars.filter((bar) => bar.item.type === 'Booking').sort((a, b) => a.item.from.localeCompare(b.item.from) || a.lane - b.lane))
+    .map((bar) => bar.item.id);
+}
+
 export function plannerNameOf(property: HostCalendarProperty): string {
   return property.plannerName?.trim() || property.name;
 }

@@ -10,6 +10,7 @@ import type { Booking } from '@/types';
 import type { HostCalendarResponse } from '@/types/host-calendar.types';
 import { TimelineSection } from '../../components/timeline-section';
 import { BookingDrawerContent } from '../../booking-drawer';
+import { setPlannerOrder, usePlannerOrder } from '../planner-order';
 
 const CALENDAR: HostCalendarResponse = {
   timezone: 'Europe/Rome', utcOffsetMinutes: 120, today: '2026-09-12', from: '2026-09-10', to: '2026-09-16', propertiesTotal: 2,
@@ -34,7 +35,8 @@ vi.mock('@/queries/use-stay-journey', () => ({
   useStayTasks: () => ({ data: { counts: { all: 3 } } }),
   useStayJourney: () => ({ data: JOURNEY.value }),
 }));
-vi.mock('@/components/shared/detail-drawer/use-detail-drawer', () => ({ useDetailDrawer: () => ({ open: vi.fn(() => true) }) }));
+const OPEN_DETAIL = vi.hoisted(() => ({ spy: null as null | ((kind: string, id: string) => boolean) }));
+vi.mock('@/components/shared/detail-drawer/use-detail-drawer', () => ({ useDetailDrawer: () => ({ open: (kind: string, id: string) => OPEN_DETAIL.spy?.(kind, id) ?? true }) }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
 const BOOKING_OVERRIDE = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock('@/queries/use-bookings', () => ({ useBooking: () => ({ data: { ...BOOKING, ...BOOKING_OVERRIDE.value }, isLoading: false, isError: false }) }));
@@ -49,6 +51,11 @@ vi.mock('@/queries/use-booking-workspace', () => ({
 }));
 vi.mock('@/queries/use-booking-messages', () => ({ useUnreadMessagesByBooking: () => ({ data: new Map([['b-1', 2]]) }) }));
 vi.mock('../../workspace/move-booking-dialog', () => ({ MoveBookingDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="move-dialog" /> : null) }));
+
+function OrderProbe({ onOrder }: { onOrder: (ids: readonly string[]) => void }) {
+  onOrder(usePlannerOrder());
+  return null;
+}
 
 function Where() {
   const location = useLocation();
@@ -137,6 +144,17 @@ describe('TimelineSection with PlannerCompact', () => {
     expect(screen.getByTestId('where')).not.toHaveTextContent('quick=');
   });
 
+  it('shares the order of the bookings it draws with the panel', () => {
+    restore = wideScreen();
+    const seen: string[][] = [];
+    OPEN_DETAIL.spy = null;
+    wrap(<><TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" /><OrderProbe onOrder={(ids) => seen.push([...ids])} /></>, { plannerCompact: true });
+    expect(seen.at(-1)).toEqual(['b-1']);
+    cleanup();
+    render(<OrderProbe onOrder={(ids) => seen.push([...ids])} />);
+    expect(seen.at(-1)).toEqual([]);
+  });
+
   it('hides the alerts without the stay journey', () => {
     wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, { plannerCompact: true });
     expect(screen.queryByTestId('planner-alerts')).not.toBeInTheDocument();
@@ -192,6 +210,31 @@ describe('Booking drawer with PlannerCompact', () => {
     BOOKING_OVERRIDE.value = { status: 'Pending', onSiteRequestState: 'AwaitingHostApproval' };
     wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
     expect(screen.getByTestId('booking-drawer-next')).toHaveTextContent('Rispondi alla richiesta');
+  });
+
+  it('goes to the booking before or after on a phone, and shows no arrows outside the planner or on a computer', () => {
+    const open = vi.fn(() => true);
+    OPEN_DETAIL.spy = open;
+    setPlannerOrder(['b-0', 'b-1', 'b-2']);
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Successiva' }));
+    expect(open).toHaveBeenLastCalledWith('booking', 'b-2');
+    fireEvent.click(screen.getByRole('button', { name: 'Precedente' }));
+    expect(open).toHaveBeenLastCalledWith('booking', 'b-0');
+    cleanup();
+    setPlannerOrder(['b-1', 'b-2']);
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    expect(screen.getByRole('button', { name: 'Precedente' })).toBeDisabled();
+    cleanup();
+    const restore = wideScreen();
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    expect(screen.queryByTestId('planner-drawer-steps')).not.toBeInTheDocument();
+    restore();
+    cleanup();
+    setPlannerOrder([]);
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    expect(screen.queryByTestId('planner-drawer-steps')).not.toBeInTheDocument();
+    OPEN_DETAIL.spy = null;
   });
 
   it('keeps the old drawer with the flag off', () => {

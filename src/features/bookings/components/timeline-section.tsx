@@ -24,10 +24,12 @@ import { CalendarLegend } from './calendar-legend';
 import { DayLayerNotice } from './day-layer-notice';
 import { HostTimeline } from './host-timeline';
 import { stayDateOf } from '../lib/booking-price';
-import { quickCounts, quickOf, type PlannerQuick, type PlannerView } from '../planner/planner-model';
+import { plannerBookingOrder, quickCounts, quickOf, type PlannerQuick, type PlannerView } from '../planner/planner-model';
+import { setPlannerOrder } from '../planner/planner-order';
 import { PlannerBar } from '../planner/planner-bar';
 import { PLANNER_KINDS, PLANNER_MARKS } from '../planner/planner-legend';
 import { useCollapsedGroups, usePlannerDensity } from '../planner/planner-prefs';
+import { flattenTasks } from '@/features/stay-journey/stay-journey-model';
 
 const BOOKINGS_PATH = '/app/short-rent/bookings';
 
@@ -94,6 +96,7 @@ export function TimelineSection({
 
   const period = useMemo(() => ({ from: start, to: days[days.length - 1] ?? start }), [start, days]);
   const alertsRead = useStayTasks({ from: period.from, to: period.to, who: 'all', propertyId: propertyId || undefined }, plannerOn && flags.stayJourney);
+  const alertTasks = useMemo(() => (alertsRead.data?.days ? flattenTasks(alertsRead.data) : []), [alertsRead.data]);
   const setPlannerQuery = useCallback(
     (changes: Record<string, string | null>) =>
       setSearchParams(
@@ -113,6 +116,12 @@ export function TimelineSection({
     () => (plannerOn ? { density, groups: data?.groups ?? [], collapsed, onToggleGroup: toggleGroup, quick, today } : undefined),
     [plannerOn, density, data?.groups, collapsed, toggleGroup, quick, today],
   );
+
+  useEffect(() => {
+    if (!plannerOn) return;
+    setPlannerOrder(plannerBookingOrder(rows, data?.groups ?? [], collapsed));
+  }, [plannerOn, rows, data?.groups, collapsed]);
+  useEffect(() => (plannerOn ? () => setPlannerOrder([]) : undefined), [plannerOn]);
 
   useEffect(() => {
     if (!plannerOn) return;
@@ -198,6 +207,7 @@ export function TimelineSection({
           quickCounts={quickCounts(data.items, today)}
           onQuickChange={(next: PlannerQuick | null) => setPlannerQuery({ quick: next })}
           alerts={flags.stayJourney ? (alertsRead.data?.counts.all ?? null) : null}
+          alertTasks={alertTasks}
           period={period}
           density={density}
           onDensityChange={setDensity}
