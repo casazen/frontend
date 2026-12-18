@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18n from '@/i18n/config';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
@@ -15,15 +15,21 @@ vi.mock('@/api/bookings.api', () => ({ bookingsApi: { getCalendar: vi.fn(() => n
 vi.mock('@/api/calendar-days.api', () => ({ calendarDaysApi: { getDays: vi.fn(() => new Promise(() => undefined)) } }));
 vi.mock('@/api/calendar.api', () => ({ calendarApi: { getHostCalendar: vi.fn(() => new Promise(() => undefined)) } }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: vi.fn() }));
+vi.mock('../../calendar-bulk-page', () => ({ BulkChangeWizard: ({ exitTo }: { exitTo: string }) => createElement('a', { href: exitTo, 'data-testid': 'bulk-wizard' }, 'wizard') }));
 
-function renderPage(flags: Partial<typeof DEFAULT_FEATURE_FLAGS>) {
+function Where() {
+  return createElement('output', { 'data-testid': 'where' }, useLocation().search);
+}
+
+function renderPage(flags: Partial<typeof DEFAULT_FEATURE_FLAGS>, entry = '/app/short-rent/bookings/calendar') {
   const workspace = { hasPermission: () => true } as unknown as WorkspaceContextValue;
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false }}>
         <WorkspaceContext.Provider value={workspace}>
-          <MemoryRouter initialEntries={['/app/short-rent/bookings/calendar']}>
+          <MemoryRouter initialEntries={[entry]}>
             <CalendarPage />
+            <Where />
           </MemoryRouter>
         </WorkspaceContext.Provider>
       </FeatureFlagsContext.Provider>
@@ -89,6 +95,23 @@ describe('the planner on a computer', () => {
     expect(screen.getByTestId('calendar-list-view')).toHaveAttribute('href', '/app/short-rent/bookings');
     expect(screen.getByTestId('calendar-list-view')).toHaveTextContent('Vista elenco');
     expect(screen.queryByTestId('page-header-more')).not.toBeInTheDocument();
+  });
+
+  it('opens «Cambia più giorni» as a panel above the planner and leaves it back to the same planner', async () => {
+    renderPage({ plannerCompact: true }, '/app/short-rent/bookings/calendar?zoom=14');
+    fireEvent.click(screen.getByTestId('calendar-bulk-open'));
+    expect(screen.getByTestId('where')).toHaveTextContent('zoom=14&panel=bulk');
+    const panel = await screen.findByTestId('calendar-bulk-panel');
+    expect(panel).toHaveTextContent('Cambia più giorni');
+    expect(screen.getByTestId('bulk-wizard')).toHaveAttribute('href', '/app/short-rent/bookings/calendar?zoom=14');
+    fireEvent.keyDown(panel, { key: 'Escape' });
+    expect(screen.getByTestId('where')).toHaveTextContent('?zoom=14');
+    expect(screen.getByTestId('where')).not.toHaveTextContent('panel');
+  });
+
+  it('keeps «Cambia più giorni» as its own page with the flag off', () => {
+    renderPage({});
+    expect(screen.getByTestId('calendar-bulk-open')).toHaveAttribute('href', '/app/short-rent/bookings/calendar/bulk');
   });
 
   it('keeps «Timeline» and «Vista elenco» in «⋯» with the flag off', async () => {

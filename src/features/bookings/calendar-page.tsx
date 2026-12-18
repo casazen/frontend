@@ -9,6 +9,7 @@ import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-dr
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { BulkChangeWizard } from './calendar-bulk-page';
 import { BlockDetails } from './components/block-details';
 import { BookingCalendar } from './components/booking-calendar';
 import { CalendarChangeStatus } from './components/calendar-change-status';
@@ -49,7 +50,8 @@ import { useDayLayer } from './lib/use-day-layer';
 import { PLANNER_KINDS, PLANNER_MARKS } from './planner/planner-legend';
 
 const BOOKINGS_PATH = '/app/short-rent/bookings';
-const BULK_PATH = '/app/short-rent/bookings/calendar/bulk';
+const CALENDAR_PATH = '/app/short-rent/bookings/calendar';
+const BULK_PATH = `${CALENDAR_PATH}/bulk`;
 const NO_UNREAD: ReadonlyMap<string, number> = new Map();
 
 /**
@@ -200,7 +202,24 @@ export function CalendarPage() {
   };
   const listView: PageHeaderMenuItem = { label: t('booking.calendar.listView'), icon: List, to: BOOKINGS_PATH };
   const manualBlockItem: PageHeaderMenuItem = { label: t('booking.calendar.manualBlock.action'), icon: CalendarOff, onClick: openManualBlock, testId: 'manual-block-open' };
-  const bulkItem: PageHeaderMenuItem = { label: t('booking.calendar.bulk.open'), icon: CalendarRange, to: BULK_PATH, testId: 'calendar-bulk-open' };
+  // With the planner «Cambia più giorni» is a wide panel above it (`?panel=bulk`), so the calendar stays behind and shows what was applied.
+  const bulkInPanel = flags.plannerCompact && canEditDays;
+  const bulkOpen = bulkInPanel && searchParams.get('panel') === 'bulk';
+  const openBulk = () => setSearchParams((previous) => {
+    const next = new URLSearchParams(previous);
+    next.set('panel', 'bulk');
+    return next;
+  });
+  const closeBulk = () => setQuery({ panel: null });
+  const bulkExit = (() => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('panel');
+    const query = next.toString();
+    return query ? `${CALENDAR_PATH}?${query}` : CALENDAR_PATH;
+  })();
+  const bulkItem: PageHeaderMenuItem = bulkInPanel
+    ? { label: t('booking.calendar.bulk.open'), icon: CalendarRange, onClick: openBulk, testId: 'calendar-bulk-open' }
+    : { label: t('booking.calendar.bulk.open'), icon: CalendarRange, to: BULK_PATH, testId: 'calendar-bulk-open' };
   const legendItem: PageHeaderMenuItem = { label: t('booking.calendar.legend.summary'), icon: Info, onClick: () => setLegendOpen(true), testId: 'planner-legend-open' };
   const legendInMenu = plannerPhone && view === 'timeline';
   // On a phone the two buttons would take a row of their own and push the calendar under the fold, so there they are in "⋯"; the planner keeps
@@ -244,12 +263,19 @@ export function CalendarPage() {
                   <CalendarOff className="mr-2 h-4 w-4" aria-hidden="true" />
                   {t('booking.calendar.manualBlock.action')}
                 </Button>
-                <Button asChild variant="outline">
-                  <Link to={BULK_PATH} data-testid="calendar-bulk-open">
+                {bulkInPanel ? (
+                  <Button variant="outline" onClick={openBulk} data-testid="calendar-bulk-open">
                     <CalendarRange className="mr-2 h-4 w-4" aria-hidden="true" />
                     {t('booking.calendar.bulk.open')}
-                  </Link>
-                </Button>
+                  </Button>
+                ) : (
+                  <Button asChild variant="outline">
+                    <Link to={BULK_PATH} data-testid="calendar-bulk-open">
+                      <CalendarRange className="mr-2 h-4 w-4" aria-hidden="true" />
+                      {t('booking.calendar.bulk.open')}
+                    </Link>
+                  </Button>
+                )}
               </div>
             ) : undefined
           }
@@ -373,6 +399,19 @@ export function CalendarPage() {
           onClose={handleClearSelection}
           moveFocus={focusPanel}
         />
+      ) : null}
+      {bulkInPanel ? (
+        <Sheet open={bulkOpen} onOpenChange={(open) => { if (!open) closeBulk(); }}>
+          <SheetContent side="right" aria-describedby={undefined} className="w-full max-w-none overflow-y-auto sm:max-w-3xl lg:max-w-5xl" data-testid="calendar-bulk-panel">
+            <SheetHeader className="px-5 pb-0 pr-14 pt-5 sm:px-6">
+              <SheetTitle>{t('booking.calendar.bulk.title')}</SheetTitle>
+              <p className="text-sm text-muted-foreground">{t('booking.calendar.bulk.description')}</p>
+            </SheetHeader>
+            <div className="px-3 pb-5 sm:px-6">
+              {bulkOpen ? <BulkChangeWizard exitTo={bulkExit} /> : null}
+            </div>
+          </SheetContent>
+        </Sheet>
       ) : null}
       {legendInMenu ? (
         <Sheet open={legendOpen} onOpenChange={setLegendOpen}>
