@@ -8379,6 +8379,10 @@
     "updated": "Aggiornato {{when}}"
   },
   "checkin": {
+    "identityRequested": {
+      "title": "Conferma di nuovo la tua identità",
+      "text": "La struttura ti chiede una nuova verifica: fotografa il documento e fai un selfie. I dati degli ospiti sono già salvati."
+    },
     "guestActions": {
       "documentTitle": "Correggi il numero del documento",
       "documentText": "Nel passaggio Documento, inserisci il numero che leggi sul documento originale.",
@@ -25863,7 +25867,7 @@
           "In Check-in degli ospiti, la sezione Documenti mostra il numero già registrato in forma mascherata. Lascia vuoto il campo per conservarlo. In Controlli trovi i dati da correggere per proseguire.",
           "Da fare apre la scheda Ospite quando si attende il selfie. Apri Verifiche per le identità che richiedono una decisione da parte di un operatore.",
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",
-          "Se è attiva la verifica dell’identità, nel dettaglio della prenotazione la scheda Check-in online mostra «Identità dell’ospite» con lo stesso stato della pagina Adempimenti: In regola, In corso o Da fare. Quando serve una decisione, chi può decidere trova «Confronta le foto» se sono state conservate le foto per la revisione, altrimenti «Apri le verifiche». In «Confronta le foto» vedi la foto del documento accanto ai selfie e scegli «Accetta», «Rifiuta» (con il motivo) o «Richiedi una nuova foto»: dopo la scelta le foto vengono cancellate, e comunque entro 48 ore. Se l’ospite ha inviato il modulo senza verificare l’identità, «Richiedi una nuova foto» gli manda un nuovo link per il documento e il selfie. Dove il banco di verifica è attivo, chi può decidere trova sempre «Apri la verifica», anche se l’ospite non ha ancora fatto il check-in, per verificare a mano l’identità con le foto ricevute in chat o su WhatsApp, oppure di persona.",
+          "Se è attiva la verifica dell’identità, nel dettaglio della prenotazione la scheda Check-in online mostra «Identità dell’ospite» con lo stesso stato della pagina Adempimenti: In regola, In corso o Da fare. Quando serve una decisione, chi può decidere trova «Confronta le foto» se sono state conservate le foto per la revisione, altrimenti «Apri le verifiche». In «Confronta le foto» vedi la foto del documento accanto ai selfie e scegli «Accetta», «Rifiuta» (con il motivo) o «Richiedi una nuova foto»: dopo la scelta le foto vengono cancellate, e comunque entro 48 ore. Se l’ospite ha inviato il modulo senza verificare l’identità, «Richiedi una nuova foto» gli manda un nuovo link per il documento e il selfie. Il nuovo link si apre anche dal portale dell'ospite: nella pagina del soggiorno compare «Conferma la tua identità» e il check-in parte direttamente da documento e selfie, perché i dati degli ospiti sono già salvati. Dove il banco di verifica è attivo, chi può decidere trova sempre «Apri la verifica», anche se l’ospite non ha ancora fatto il check-in, per verificare a mano l’identità con le foto ricevute in chat o su WhatsApp, oppure di persona.",
           "Per un arrivo imminente con check-in incompleto, apri Check-in online nella prenotazione e scegli «Sollecita via email» oppure copia il link per contattare l’ospite. Se la funzione è attiva e hai i permessi, completa i dati e verifica l’identità dell’ospite. Nel riquadro «Completa il check-in dall’agenzia» puoi confermare la verifica, sbloccare il codice e mostrarlo nella prenotazione.",
           "Dall’orario di check-in, una prenotazione con identificazione o check-in ancora in sospeso compare in Da fare, nel gruppo Arrivi. Con Apri la verifica vai direttamente alla prenotazione in Verifiche. Se mancano il selfie o i dati, seleziona Gestisci identità e accesso per sollecitare l’ospite o avviare lo sblocco manuale. Dove attivo, l’invio automatico parte all’orario di check-in impostato per l’immobile. Contatta l’ospite per concludere l’identificazione e il check-in e chiudere l’attività.",
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",
@@ -25890,7 +25894,7 @@
           "Per un immobile in Svizzera anche il check-in guidato, Registra arrivo e il check-out guidato parlano della notifica degli ospiti alla polizia del cantone e non di Alloggiati Web: i dati degli ospiti sono giudicati completi su ciò che serve alla notifica e Conferma e invia non notifica nessuno. Nel check-out guidato il passo Notifica ospiti mostra lo stato della notifica del giorno di arrivo senza bloccare la chiusura; se non risulta fatta, il Prossimo passo e Cosa succede ora nella prenotazione ti rimandano alla notifica degli ospiti.",
           "Per un immobile in Svizzera il passo Imposta di soggiorno del check-in guidato calcola la tassa in franchi con le regole del cantone che CasaZen conosce (per ora il Ticino, dove chi ha meno di 14 anni non paga): non c’è una tariffa del comune da inserire né un motivo di esenzione da scegliere. Se manca il comune svizzero dell’immobile, o il cantone non ha ancora regole in CasaZen, non compare nessun importo e il passo ti dice perché. Lo stesso calcolo entra nel prezzo sul sito di prenotazione e in Nuova prenotazione, dove la riga della tassa porta il cantone, e il passo Imposta di soggiorno dell’attivazione mostra la regola del cantone o perché manca, senza bloccare l’attivazione.",
           "Nell’Archivio delle prove le righe Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in Svizzera, quando CasaZen segue l’obbligo del cantone, compare la riga Notifica al cantone: Apri la notifica del giorno porta alla notifica degli ospiti e la riga risulta provata solo con la ricevuta archiviata. Anche il riepilogo mensile degli adempimenti conta le notifiche svizzere ancora aperte.",
-          "In Adempimenti › Verifiche decidi le identità degli ospiti che aspettano una persona. Dove il banco di verifica è attivo, vedi documento e selfie affiancati (anche quelli che l'ospite aveva già inviato nel check-in prima di chiedere una persona, Ticino compreso), aggiungi le foto arrivate su WhatsApp o per email, scrivi all'ospite nella chat di CasaZen e su WhatsApp con «Scrivi all'ospite», approvi a mano indicando come hai verificato e i dati del documento, e mandi o mostri il codice di accesso. Una verifica per cui hai chiesto una nuova foto resta in «In attesa dell'ospite» finché non la concludi. Ogni passo resta nel Registro, che puoi esportare in CSV con il controllo di integrità."
+          "In Adempimenti › Verifiche decidi le identità degli ospiti che aspettano una persona. Dove il banco di verifica è attivo, vedi documento e selfie affiancati (anche quelli che l'ospite aveva già inviato nel check-in prima di chiedere una persona, Ticino compreso), aggiungi le foto arrivate su WhatsApp o per email, scrivi all'ospite nella chat di CasaZen e su WhatsApp con «Scrivi all'ospite», approvi a mano indicando come hai verificato e i dati del documento, e mandi o mostri il codice di accesso. Una verifica per cui hai chiesto una nuova foto resta in «In attesa dell'ospite» finché non la concludi. Una verifica rifiutata si può riaprire con «Riapri la verifica» finché il soggiorno è attivo: scrivi il motivo, torna in «Da verificare» e puoi decidere di nuovo. Ogni passo resta nel Registro, che puoi esportare in CSV con il controllo di integrità."
         ]
       },
       "payments": {
@@ -38375,6 +38379,18 @@
       "approvedTitle": "Identità verificata",
       "approvedHint": "La decisione è nel registro. Da qui puoi inviare di nuovo il codice di accesso o mostrarlo all'ospite.",
       "rejectedTitle": "Verifica rifiutata: nessun codice di accesso viene inviato.",
+      "rejectedHint": "Puoi riaprirla finché il soggiorno è attivo: per esempio se l'ospite manda un documento valido.",
+      "reopen": {
+        "open": "Riapri la verifica",
+        "title": "Riapri la verifica di {{name}}",
+        "description": "La verifica torna tra quelle da verificare: potrai chiedere una nuova foto, scrivere all'ospite e decidere di nuovo. Il rifiuto resta nel registro.",
+        "label": "Perché la riapri",
+        "hint": "Per esempio: l'ospite ha mandato un documento leggibile su WhatsApp. Il motivo va nel registro.",
+        "required": "Scrivi il motivo (almeno 3 caratteri).",
+        "submit": "Riapri",
+        "failed": "Impossibile riaprire la verifica. Riprova.",
+        "done": "Verifica riaperta: è di nuovo tra quelle da verificare."
+      },
       "closedTitle": "Il soggiorno non è più attivo",
       "closedHint": "La prenotazione è cancellata o l'ospite è già partito: non si può più decidere.",
       "awaitingTitle": "Nuova foto chiesta all'ospite",
@@ -38561,6 +38577,7 @@
           "approved": "Approvata",
           "auto_approved": "Approvata automaticamente",
           "rejected": "Rifiutata",
+          "reopened": "Verifica riaperta",
           "new_photo_requested": "Nuova foto chiesta",
           "video_call_proposed": "Videochiamata proposta",
           "evidence_added": "Foto aggiunta",

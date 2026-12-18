@@ -18,6 +18,7 @@ vi.mock('@/api/verification.api', () => ({
     requestNewPhoto: vi.fn(),
     proposeVideoCall: vi.fn(),
     messageGuest: vi.fn(),
+    reopen: vi.fn(),
     getEvidencePicture: vi.fn(),
     getCase: vi.fn(),
     decide: vi.fn(),
@@ -373,6 +374,36 @@ describe('VerificationWorkbenchPage', () => {
 
     expect(await within(dialog).findByTestId('access-code-sent')).toHaveTextContent('WhatsApp');
     expect(screen.queryByTestId('workbench-approve')).not.toBeInTheDocument();
+  });
+
+  it('Workbench_RejectedCase_IsReopenedWithAReason_AndTheActionsComeBack', async () => {
+    let outcome: VerificationCase['outcome'] = 'reject';
+    vi.mocked(verificationApi.getCase).mockImplementation(async () => caseOf(WALK_IN, { outcome, evidence: [] }));
+    vi.mocked(verificationApi.reopen).mockImplementation(async () => {
+      outcome = null;
+    });
+    renderPage(`/app/short-rent/verifications?booking=${WALK_IN}`);
+
+    fireEvent.click(await screen.findByTestId('workbench-reopen'));
+    expect(screen.queryByTestId('workbench-approve')).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByTestId('reopen-submit'));
+    expect(await screen.findByText('Scrivi il motivo (almeno 3 caratteri).')).toBeInTheDocument();
+    expect(verificationApi.reopen).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByTestId('reopen-note'), { target: { value: ' Documento leggibile arrivato su WhatsApp ' } });
+    fireEvent.click(screen.getByTestId('reopen-submit'));
+
+    await waitFor(() => expect(verificationApi.reopen).toHaveBeenCalledWith(WALK_IN, 'Documento leggibile arrivato su WhatsApp'));
+    expect(await screen.findByTestId('workbench-approve')).toBeInTheDocument();
+    expect(screen.queryByTestId('workbench-reopen')).not.toBeInTheDocument();
+  });
+
+  it('Workbench_RejectedCaseOfAStayNoLongerActive_CannotBeReopened', async () => {
+    vi.mocked(verificationApi.getCase).mockResolvedValue(caseOf(WALK_IN, { outcome: 'reject', canDecide: false, evidence: [] }));
+    renderPage(`/app/short-rent/verifications?booking=${WALK_IN}`);
+
+    expect(await screen.findByText(/Verifica rifiutata/)).toBeInTheDocument();
+    expect(screen.queryByTestId('workbench-reopen')).not.toBeInTheDocument();
   });
 
   it('Workbench_Register_ShowsTheChainAndExportsTheCsv', async () => {

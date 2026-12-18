@@ -58,6 +58,8 @@ const copy = {
   during: ['Durante il soggiorno', 'During your stay', 'Während des Aufenthalts', 'Pendant le séjour', 'Durante la estancia'],
   after: ['Dopo la partenza', 'After departure', 'Nach der Abreise', 'Après le départ', 'Después de la salida'],
   next: ['Prossimo passo', 'Next step', 'Nächster Schritt', 'Prochaine étape', 'Siguiente paso'],
+  identity: ['Conferma la tua identità', 'Confirm your identity', 'Bestätige deine Identität', 'Confirmez votre identité', 'Confirma tu identidad'],
+  identityHelp: ['La struttura ti chiede un nuovo controllo: foto del documento e selfie.', 'The property asks for a new check: a photo of your ID and a selfie.', 'Die Unterkunft bittet um eine neue Prüfung: Foto des Ausweises und ein Selfie.', 'Le logement demande une nouvelle vérification : photo de la pièce d’identité et selfie.', 'El alojamiento pide una nueva verificación: foto del documento y un selfie.'],
   complete: ['Completa il check-in', 'Complete check-in', 'Check-in abschließen', 'Terminez le check-in', 'Completa el registro'],
   open: ['Fai il check-in', 'Start check-in', 'Check-in starten', 'Faire le check-in', 'Iniciar el registro'],
   checkInSection: ['Check-in online', 'Online check-in', 'Online-Check-in', 'Enregistrement en ligne', 'Registro en línea'],
@@ -166,6 +168,7 @@ interface StayOverview {
   };
   language: string;
   checkInCompleted: boolean;
+  identityRequested?: boolean;
   features?: { supplierServices?: boolean; hasSyncedChannelConversation?: boolean };
   photos?: string[];
   sections?: { key: string; state: string; badge?: number | null }[];
@@ -245,7 +248,8 @@ function GuestPortalPage({ token }: { token: string }) {
   const tax = useGuestTouristTax(`stay_${token}`, taxEnabled);
   const taxAvailable = guestTaxAvailability({ ...tax, enabled: taxEnabled, hasData: tax.data !== undefined }) === 'ready';
   const shouldPayTax = taxAvailable && tax.data && guestTaxOutlook(tax.data) === 'payable';
-  const nextStep = shouldPayTax ? 'payTax' : overview?.checkInCompleted ? 'guide' : 'complete';
+  const identityRequested = overview?.identityRequested === true;
+  const nextStep = identityRequested ? 'identity' : shouldPayTax ? 'payTax' : overview?.checkInCompleted ? 'guide' : 'complete';
   const text = (key: keyof typeof copy) => copy[key][languages.indexOf(language)];
   const homeLinks = { guide: text('guide'), locked: text('addressLocked'), payments: text('payments') };
   const guideLabels = {
@@ -453,6 +457,7 @@ function GuestPortalPage({ token }: { token: string }) {
                   <section className="stay-next">
                     <p className="sr-only">{text('next')}</p>
                     <h2>{text(nextStep)}</h2>
+                    {identityRequested && <><p>{text('identityHelp')}</p><Link to={checkIn}>{text('identity')}</Link></>}
                     {!overview?.checkInCompleted && <p>{text(stay.checkInAvailable ? 'checkInHelp' : 'checkInWait')}</p>}
                     {nextStep === 'guide' && <><p>{text('guideNote')}</p><Link to={href('guide')}>{text('openGuide')}</Link></>}
                     {stay.accessCodeAvailable && nextStep !== 'guide' && <Link to={href('guide')}>{text('accessCode')}</Link>}
@@ -491,7 +496,7 @@ function GuestPortalPage({ token }: { token: string }) {
     const tabs: StayTab[] = [
       { key: 'stay', href: href(), label: say('tabStay'), shortLabel: say('tabStay'), current: home },
       { key: 'checkin', href: checkIn, label: say('tabCheckIn'), shortLabel: say('tabCheckIn'), current: checkingIn,
-        dot: stay.checkInAvailable && !overview.checkInCompleted && phase !== 'after' },
+        dot: stay.checkInAvailable && (!overview.checkInCompleted || identityRequested) && phase !== 'after' },
       { key: 'extras', href: href('services'), label: say('tabExtras'), shortLabel: say('tabExtras'), current: services || extras || Boolean(supplierOrders),
         badge: sectionBadge('services') || undefined },
       { key: 'guide', href: href('guide'), label: say('tabGuide'), shortLabel: say('tabGuideShort'), current: guide },
@@ -510,7 +515,7 @@ function GuestPortalPage({ token }: { token: string }) {
           }}>
           {home ? (
             <StayHome say={say} language={language} path={path} stay={stay} brand={brand} welcome={overview.welcome} photos={photos}
-              phase={phase} daysToArrival={daysToArrival} checkInCompleted={overview.checkInCompleted} payTax={Boolean(shouldPayTax)}
+              phase={phase} daysToArrival={daysToArrival} checkInCompleted={overview.checkInCompleted} identityRequested={identityRequested} payTax={Boolean(shouldPayTax)}
               extraToPay={extraToPay} href={href} onPhotos={openGallery}
               photosDialog={<StayPhotos dialogRef={gallery} photos={photos} say={say} />} />
           ) : services || extras || supplierOrders ? (

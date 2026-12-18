@@ -147,7 +147,7 @@ interface Balance { amount: number; total: number; currency: string; canPay: boo
 
 const dayOf = (value: string) => new Date(`${value.slice(0, 10)}T12:00:00Z`);
 
-export function StayHome({ say, language, path, stay, brand, welcome, photos, phase, daysToArrival, checkInCompleted, payTax, extraToPay, href, photosDialog, onPhotos }: {
+export function StayHome({ say, language, path, stay, brand, welcome, photos, phase, daysToArrival, checkInCompleted, identityRequested = false, payTax, extraToPay, href, photosDialog, onPhotos }: {
   say: RedesignText;
   language: Language;
   path: string;
@@ -158,6 +158,7 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
   phase: Phase;
   daysToArrival: number;
   checkInCompleted: boolean;
+  identityRequested?: boolean;
   payTax: boolean;
   extraToPay?: string;
   href: StayHref;
@@ -199,6 +200,12 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
 
   const todo: Task[] = [];
   const done: string[] = [];
+  if (!cancelled && phase !== 'after' && identityRequested) {
+    todo.push({
+      key: 'identity', tone: 'orange', icon: IdCard, title: say('identityTitle'), hint: say('identityHint'),
+      action: { href: href('checkin'), label: say('identityAction'), short: say('start'), primary: true },
+    });
+  }
   if (!cancelled && phase === 'before') {
     if (checkInCompleted) done.push(say('checkInDone'));
     else todo.push({

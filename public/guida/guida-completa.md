@@ -3444,7 +3444,7 @@ Funzionalità: Richiesta del CIN; Cosa fa: Apre il portale del Ministero del Tur
 Funzionalità: Inserimento del CIN; Cosa fa: Salva il codice e ne controlla il formato; Dove si trova: Scheda immobile › Modifica, oppure passo «Codice CIN» dell'attivazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Inserire o correggere il CIN
 Funzionalità: Identificazione e accesso; Cosa fa: Imposta il codice della serratura di ogni immobile e apre il QR di ingresso; Dove si trova: Impostazioni › Identificazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Impostare il codice della serratura
 Funzionalità: Verifica dell'identità dell'ospite; Cosa fa: L'ospite fotografa il documento e scatta un selfie; il volto è confrontato con il documento; Dove si trova: Check-in online dell'ospite; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Capire la verifica dell'identità
-Funzionalità: Decisione dell'operatore; Cosa fa: Una persona approva, rifiuta o chiede una nuova foto; Dove si trova: Adempimenti › Verifiche; Chi può usarla: chi può decidere le verifiche; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica d'identità
+Funzionalità: Decisione dell'operatore; Cosa fa: Una persona approva, rifiuta, chiede una nuova foto o riapre una verifica rifiutata finché il soggiorno è attivo; Dove si trova: Adempimenti › Verifiche; Chi può usarla: chi può decidere le verifiche; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica d'identità
 Funzionalità: Banco di verifica; Cosa fa: Mostra documento e selfie affiancati, tiene la verifica aperta mentre aspetti una nuova foto, permette di aggiungere foto arrivate su WhatsApp o per email e di approvare a mano con i dati del documento; Dove si trova: Adempimenti › Verifiche; Chi può usarla: chi può decidere le verifiche; Disponibilità: Su attivazione; Come si usa: Verificare un ospite a mano
 Funzionalità: Codice di accesso dopo la verifica; Cosa fa: Invia il codice per email, chat del portale o WhatsApp; se l'ospite non ha canali te lo mostra da comunicare tu; Dove si trova: Adempimenti › Verifiche, verifica approvata › «Codice di accesso»; Chi può usarla: chi può decidere le verifiche; Disponibilità: Su attivazione; Come si usa: Dare il codice a un ospite senza email
 Funzionalità: Registro delle verifiche; Cosa fa: Elenco in ordine e concatenato di decisioni, richieste e invii del codice, con controllo di integrità ed esportazione CSV; Dove si trova: Adempimenti › Verifiche › «Registro»; Chi può usarla: chi può decidere le verifiche; Disponibilità: Su attivazione; Come si usa: Esportare il registro delle verifiche
@@ -3569,7 +3569,16 @@ Ti serve: il permesso di decidere le verifiche; il banco di verifica attivo (su 
 4. Confronta volto e documento. Spunta i tre «Controlli dell'operatore»: senza, «Approva…» resta spento.
 5. Premi «Approva…», scegli come hai verificato l'identità (foto del check-in online, di persona, chat di CasaZen, WhatsApp, email o altro), controlla o scrivi i dati del documento (nome, cognome, tipo e numero sono obbligatori) e scrivi una nota.
 6. Lascia spuntato «Invia subito il codice di accesso» e premi «Approva e registra».
-Se manca una foto puoi sempre chiedere una nuova foto con «Chiedi una nuova foto»: compare il link da mandare tu all'ospite se non ha email né chat. Per rifiutare premi «Rifiuta…» e scrivi il motivo.
+Se manca una foto puoi sempre chiedere una nuova foto con «Chiedi una nuova foto»: compare il link da mandare tu all'ospite se non ha email né chat. L'ospite può aprire la richiesta anche dal suo portale: nella pagina del soggiorno trova «Conferma la tua identità» e il check-in parte direttamente da documento e selfie, perché i dati degli ospiti sono già salvati. Per rifiutare premi «Rifiuta…» e scrivi il motivo.
+
+#### Riaprire una verifica rifiutata
+
+Ti serve: il permesso di decidere le verifiche; il banco di verifica attivo (su attivazione); un soggiorno ancora attivo (non cancellato e con l'ospite non ancora partito).
+1. Apri la verifica rifiutata da Adempimenti › Verifiche, oppure dalla prenotazione con «Apri la verifica».
+2. Nel riquadro «Verifica rifiutata» premi «Riapri la verifica».
+3. Scrivi perché la riapri (per esempio «l'ospite ha mandato un documento leggibile su WhatsApp») e premi «Riapri».
+4. La verifica torna in «Da verificare»: puoi chiedere una nuova foto, scrivere all'ospite, aggiungere foto e approvarla o rifiutarla di nuovo. Il rifiuto e la riapertura con il motivo restano nel registro.
+Una verifica approvata non si riapre. Le foto viste prima del rifiuto sono già state cancellate: per decidere di nuovo servono foto nuove o una verifica di persona.
 
 #### Dare il codice a un ospite senza email
 

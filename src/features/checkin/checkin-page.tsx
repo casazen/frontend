@@ -1,5 +1,4 @@
 import { ScanLine } from 'lucide-react';
-import { IDENTITY_STEP_PARAM } from './lib/door-model';
 import { isGuestPortalToken } from '@/lib/guest-portal-path';
 import { FormProvider } from 'react-hook-form';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
@@ -47,7 +46,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next, f
 }) {
   const { t } = useTranslation();
   const {
-    context, isLoading, isFetching, refetch, invalidLink, completed, submitted, completedAccessCode, receiptHeading, searchParams,
+    context, isLoading, isFetching, refetch, invalidLink, completed, identityFirst, submitted, completedAccessCode, receiptHeading, searchParams,
     locale, chooseLanguage, languageNotSaved, languageNotLoaded,
     steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails,
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
@@ -106,6 +105,11 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next, f
 
   const body = (
     <>
+      {context.identityRequested && (
+        <Alert variant="info" className="mb-4" title={t('checkin.identityRequested.title')} data-testid="guest-identity-requested">
+          {t('checkin.identityRequested.text')}
+        </Alert>
+      )}
       {context.documentCorrectionNeeded && (
         <Alert variant="warning" className="mb-4" title={t('checkin.guestActions.documentTitle')} data-testid="guest-document-correction">
           {t('checkin.guestActions.documentText')}
@@ -215,7 +219,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next, f
               />
             )}
             {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} reuseScannedDocument
-              onMissingDocument={searchParams.get('step') === IDENTITY_STEP_PARAM ? undefined : () => {
+              onMissingDocument={identityFirst ? undefined : () => {
                 goToStep(STEP_SCAN);
                 returnToCamera(identity.problem === 'document_required' && identity.progress?.documentSideNeeded === 'back'
                   && identity.progress.documentSidesTaken.includes('front'));

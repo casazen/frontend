@@ -1,5 +1,9 @@
 {
   "checkin": {
+    "identityRequested": {
+      "title": "Confirma de nuevo tu identidad",
+      "text": "El alojamiento pide una nueva verificación: haz una foto de tu documento y un selfie. Los datos de los huéspedes ya están guardados."
+    },
     "guestActions": {
       "documentTitle": "Corrige el número de documento",
       "documentText": "En el paso Documento, escribe el número que figura en el documento original.",
