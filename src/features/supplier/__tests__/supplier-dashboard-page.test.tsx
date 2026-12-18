@@ -169,6 +169,17 @@ describe('SupplierDashboardPage (SP-08a)', () => {
     expect(job?.querySelector('svg.lucide-leaf')).not.toBeNull();
   });
 
+  it('SupplierDashboardPage_JobWithAnOpenDispute_SaysByWhenToReplyInsteadOfTheTime', async () => {
+    const disputed: SupplierServiceRequest = { ...JOB, status: 'Completato', phase: 'completed', dispute: { status: 'AwaitingSupplier', replyDueAt: '2026-10-16T15:00:00Z', redoAnswer: 'none', aiAppliesAt: null } };
+    api.fetchSupplierToday.mockResolvedValue({ ...TODAY, jobs: [disputed] });
+    renderPage();
+
+    const block = await screen.findByTestId('supplier-today');
+    const job = within(block).getByText('Casa Rossa').closest('li');
+    expect(job).toHaveAttribute('data-tone', 'danger');
+    expect(job).toHaveTextContent(/Rispondi entro 16 ott.*17:00/);
+  });
+
   it('SupplierDashboardPage_ThreeNumbers_ShowTheChangeAndAskTheServerForThePeriod', async () => {
     renderPage();
 

@@ -11,7 +11,7 @@ import { AdminServiceDisputesPage } from '../admin-service-disputes-page';
 
 vi.mock('@/services/supplier-api', () => ({ fetchSupplierAudit: vi.fn() }));
 vi.mock('@/api/admin-service-disputes.api', () => ({
-  ADMIN_SERVICE_DISPUTE_VIEWS: ['to_decide', 'ai', 'all'],
+  ADMIN_SERVICE_DISPUTE_VIEWS: ['to_decide', 'awaiting_supplier', 'ai', 'all'],
   AdminServiceDisputesApi: { list: vi.fn(), counts: vi.fn(), get: vi.fn(), resolve: vi.fn(), aiSettings: vi.fn(), saveAiSettings: vi.fn() },
 }));
 const flags = vi.hoisted(() => ({ value: {} as Record<string, boolean> }));
@@ -151,6 +151,50 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     await waitFor(() => expect(AdminServiceDisputesApi.list).toHaveBeenLastCalledWith({ view: 'all', page: 1, pageSize: 20 }));
   });
 
+  it('AdminServiceDisputes_AwaitingSupplierTab_CountsAndListsWhatWaitsForTheSupplier', async () => {
+    vi.mocked(AdminServiceDisputesApi.counts).mockResolvedValue({ toDecide: 1, awaitingSupplier: 4, ai: 0, all: 9 });
+    renderPage();
+    await screen.findAllByTestId('service-disputes-row');
+
+    await waitFor(() => expect(screen.getByTestId('service-disputes-tab-awaiting_supplier')).toHaveTextContent(/In attesa del fornitore.*4/));
+    fireEvent.click(screen.getByTestId('service-disputes-tab-awaiting_supplier'));
+
+    await waitFor(() => expect(AdminServiceDisputesApi.list).toHaveBeenLastCalledWith({ view: 'awaiting_supplier', page: 1, pageSize: 20 }));
+  });
+
+  it('AdminServiceDisputes_Row_SaysThePropertyWhoPaysAndTheCurrencyOfThePayment', async () => {
+    vi.mocked(AdminServiceDisputesApi.list).mockResolvedValue({
+      items: [{ ...summary, propertyName: 'Casa del Lago', payerKind: 'private', payerName: 'Mario Bianchi', currency: 'CHF' }],
+      totalCount: 1,
+      page: 1,
+      pageSize: 20,
+    });
+    renderPage();
+
+    const [row] = await screen.findAllByTestId('service-disputes-row');
+    const request = within(row).getByTestId('service-disputes-request');
+    expect(request).toHaveTextContent('Casa del Lago');
+    expect(request).toHaveTextContent(i18n.t('admin.serviceDisputes.payer.privateNamed', { name: 'Mario Bianchi' }));
+    expect(row).toHaveTextContent('CHF');
+    expect(row).not.toHaveTextContent('€');
+  });
+
+  it('AdminServiceDisputes_LinkToADispute_OpensItsDetail', async () => {
+    renderPage('/app/admin/service-disputes?dispute=d1');
+
+    expect(await screen.findByTestId('service-dispute-resolve')).toBeInTheDocument();
+    expect(AdminServiceDisputesApi.get).toHaveBeenCalledWith('d1');
+  });
+
+  it('AdminServiceDisputes_Detail_ShowsTheAnswerToTheOfferToComeBack', async () => {
+    vi.mocked(AdminServiceDisputesApi.get).mockResolvedValue({ ...detail, supplierOffer: 'redo', redoAnswer: 'declined', redoAnsweredAt: '2026-12-03T19:00:00Z' });
+    await openDispute();
+
+    const answer = screen.getByTestId('service-dispute-redo-answer');
+    expect(answer).toHaveAttribute('data-answer', 'declined');
+    expect(within(screen.getByTestId('service-dispute-offer')).getByTestId('service-dispute-redo-answer')).toBeInTheDocument();
+  });
+
   it('AdminServiceDisputes_WithoutTheAi_HasNoAiTabNoSettingsAndNoAiColumns', async () => {
     renderPage();
     await screen.findAllByTestId('service-disputes-row');
@@ -279,7 +323,7 @@ describe('«Contestazioni» with the first AI assessment', () => {
     expect(within(rows[0]).getByTestId('service-disputes-open')).toHaveTextContent(i18n.t('admin.serviceDisputes.open'));
     expect(rows[1]).toHaveTextContent(i18n.t('admin.serviceDisputes.statusAi.ResolvedForSupplier'));
     expect(within(rows[1]).getByTestId('service-disputes-ai-proposal')).toHaveTextContent(i18n.t('admin.serviceDisputes.ai.proposal.forSupplier'));
-    expect(within(rows[1]).getByTestId('service-disputes-open')).toHaveTextContent(i18n.t('admin.serviceDisputes.review'));
+    expect(within(rows[1]).getByTestId('service-disputes-open')).toHaveTextContent(i18n.t('admin.serviceDisputes.view'));
     expect(within(rows[2]).getByTestId('service-disputes-ai-proposal')).toHaveTextContent('Dopo la risposta, entro le 15:15');
   });
 

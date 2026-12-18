@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import {
   BedDouble,
+  Coffee,
   Compass,
   Droplets,
   House,
@@ -27,6 +28,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   rental: Package,
   excursions: Compass,
   electrical: Zap,
+  breakfast: Coffee,
 };
 
 export function CategoryIcon({ category, className }: { category?: string; className?: string }) {

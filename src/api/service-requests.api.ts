@@ -9,6 +9,7 @@ import type {
   InterventionListParams,
   ServicePaymentSession,
   ServiceRequest,
+  ServiceRequestContextKey,
   ServiceRequestHostView,
   SendServiceRequestQuoteDto,
   ServiceRequestListResponse,
@@ -81,9 +82,10 @@ export async function fetchServiceRequestPhoto(url: string): Promise<string> {
 }
 
 // 404 while the proof of work is off or the category has no list: the wizard then asks for no list.
-export async function fetchWorkProofTemplate(category: string): Promise<WorkProofTemplate | null> {
+export async function fetchWorkProofTemplate(category: string, context: ServiceRequestContextKey = 'short-rent'): Promise<WorkProofTemplate | null> {
   try {
-    const { data } = await axios.get<WorkProofTemplate>('/service-requests/work-proof', { params: { category } });
+    const url = context === 'long-rent' ? '/long-rent/service-requests/work-proof' : '/service-requests/work-proof';
+    const { data } = await axios.get<WorkProofTemplate>(url, { params: { category } });
     return data;
   } catch (error) {
     if (getHttpStatus(error) === 404) return null;

@@ -3167,7 +3167,8 @@
         "refundable": "Rimborsabile",
         "actions": "Azioni",
         "aiProposal": "Proposta AI",
-        "confidence": "Fiducia"
+        "confidence": "Fiducia",
+        "request": "Richiesta"
       },
       "status": {
         "AwaitingSupplier": "Attende il fornitore",
@@ -3200,8 +3201,13 @@
         "asks": "Chiede: {{ask}}.",
         "customerPhotos": "Foto del cliente",
         "supplierPhotos": "Foto del fornitore",
-        "offerRedo": "Si offre di tornare a sistemare entro oggi.",
-        "repliedAt": "Inviata il {{when}}"
+        "offerRedo": "Si offre di tornare a sistemare.",
+        "repliedAt": "Inviata il {{when}}",
+        "redoAnswer": {
+          "none": "Il cliente non ha ancora risposto alla proposta.",
+          "accepted": "Il cliente ha accettato il {{when}}: il fornitore torna a sistemare.",
+          "declined": "Il cliente ha rifiutato il {{when}}: preferisce che decida CasaZen."
+        }
       },
       "resolve": {
         "legend": "Decisione",
@@ -3214,7 +3220,7 @@
           "hint": "Il fornitore viene pagato al prossimo giro dei pagamenti, il cliente non riceve rimborsi."
         },
         "outcomeRequired": "Scegli una decisione.",
-        "amount": "Rimborso al cliente (€)",
+        "amount": "Rimborso al cliente ({{currency}})",
         "amountHint": "Al massimo {{max}}.",
         "amountHintGuarantee": "Al massimo {{max}}, il prezzo del fornitore: la garanzia resta a CasaZen.",
         "amountProblem": {
@@ -3249,10 +3255,10 @@
       "tabs": {
         "to_decide": "Da decidere",
         "ai": "Decise dall’AI",
-        "all": "Tutte"
+        "all": "Tutte",
+        "awaiting_supplier": "In attesa del fornitore"
       },
       "emptyAi": "Nessuna contestazione decisa o da decidere dall’AI.",
-      "review": "Rivedi",
       "statusAi": {
         "ResolvedForCustomer": "Decisa dall’AI per il cliente",
         "ResolvedForSupplier": "Decisa dall’AI per il fornitore"
@@ -3315,6 +3321,10 @@
           "updatedAt": "Ultima modifica: {{when}}.",
           "invalid": "Valori non validi: controlla la soglia e il rimborso massimo.",
           "saveError": "Impossibile salvare le impostazioni."
+        },
+        "reviewDue": {
+          "thenAi": "Una persona decide entro il {{when}}; poi vale la decisione dell’AI.",
+          "thenRefund": "Una persona decide entro il {{when}}; poi il cliente riceve il rimborso completo."
         }
       },
       "proof": {
@@ -3324,6 +3334,14 @@
         "before": "Prima · all’arrivo",
         "after": "Dopo",
         "notes": "Resoconto del fornitore"
+      },
+      "emptyAwaitingSupplier": "Nessuna contestazione in attesa del fornitore.",
+      "view": "Vedi",
+      "payer": {
+        "host": "Host: {{name}}",
+        "hostUnknown": "Host",
+        "private": "Cliente privato",
+        "privateNamed": "Cliente privato: {{name}}"
       }
     },
     "integrations": {
@@ -25932,27 +25950,29 @@
       },
       "suppliers": {
         "title": "Fornitori e richieste di servizio",
-        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare",
+        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare colazione etichetta problema segnalato vetrina la mia richiesta torni pure revisione entro",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "In Interventi riconosci le pulizie richieste da una routine AI e vedi chi deve rispondere entro la scadenza indicata. Con Valuta preventivo controlli voci e orario prima della scelta. Negli ordini ospiti trovi prima le richieste che richiedono una risposta.",
-          "Se la prova del lavoro è attiva, la categoria decide come il fornitore chiude il lavoro: per pulizie, manutenzione, idraulica, elettricità e giardinaggio almeno una foto di com’era all’arrivo, la lista e le foto del lavoro finito; per lavanderia e biancheria la lista e una foto della consegna; per il noleggio la lista e due foto del mezzo alla consegna; per gli eventi la lista e una foto dell’allestimento; per check-in ed escursioni solo la lista con gli orari, senza foto degli ospiti. Quando chiedi il servizio vedi la lista predefinita della categoria e puoi aggiungere fino a 8 punti tuoi, per esempio «bagna le piante del terrazzo». Il fornitore legge la lista prima di accettare: codici e indirizzi vanno nelle note. In Interventi apri la scheda Prova del lavoro per vedere le voci fatte, l’orario e le foto. Con un fornitore del marketplace pagato in app puoi confermare che è tutto a posto o segnalare un problema entro la finestra di garanzia; con un tuo fornitore contestazioni e rimborsi si concordano direttamente.",
-          "Con un fornitore del marketplace pagato in app, nel riepilogo della richiesta vedi cosa succede ai soldi: l’importo viene solo bloccato sulla carta e si addebita quando il fornitore accetta, e l’autorizzazione resta valida 48 ore. Da quel momento CasaZen trattiene il pagamento; a lavoro finito hai 24 ore per scegliere «Tutto a posto» o «Segnala un problema», poi il fornitore riceve il suo compenso.",
-          "Con «Segnala un problema» scegli cosa non va e descrivi il problema: lo leggono il fornitore e CasaZen. Se la funzione è attiva indichi anche cosa chiedi (che torni a sistemare, un rimborso parziale o un rimborso totale) e puoi aggiungere fino a 3 foto tue; la prova del fornitore, cioè la lista con gli orari e le sue foto, è allegata in automatico. Il fornitore ha 6 ore per rispondere e può offrirsi di tornare a sistemare entro il giorno: se dopo è tutto a posto, ritira la segnalazione. Il rimborso arriva al massimo al prezzo del fornitore, perché la garanzia resta a CasaZen; se CasaZen non decide entro un giorno dalla segnalazione, ricevi il rimborso.",
-          "Se la valutazione AI è attiva, una prima valutazione legge la segnalazione, la risposta del fornitore e i fatti della prova (la lista con gli orari, gli orari delle foto, il resoconto): non vede le foto né i dati di pagamento. Decide da sola solo nei casi più chiari e lo dice a te e al fornitore, con i motivi e la data in cui la decisione diventa definitiva. Fino a quella data tu o il fornitore potete scegliere «Chiedi che la riveda una persona»: allora decide lo staff di CasaZen.",
+          "Se la prova del lavoro è attiva, la categoria decide come il fornitore chiude il lavoro: per pulizie, manutenzione, idraulica, elettricità e giardinaggio almeno una foto di com’era all’arrivo, la lista e le foto del lavoro finito; per lavanderia, biancheria e colazione la lista e una foto della consegna; per il noleggio la lista e due foto del mezzo alla consegna; per gli eventi la lista e una foto dell’allestimento; per check-in ed escursioni solo la lista con gli orari, senza foto degli ospiti. Quando chiedi il servizio, anche negli affitti lunghi, vedi la lista predefinita della categoria e puoi aggiungere fino a 8 punti tuoi, per esempio «bagna le piante del terrazzo». Il fornitore legge la lista prima di accettare: codici e indirizzi vanno nelle note. In Interventi apri la scheda Prova del lavoro per vedere le voci fatte, l’orario e le foto. Con un fornitore del marketplace pagato in app puoi confermare che è tutto a posto o segnalare un problema entro la finestra di garanzia; con un tuo fornitore contestazioni e rimborsi si concordano direttamente.",
+          "Con un fornitore del marketplace pagato in app, nel riepilogo della richiesta vedi cosa succede ai soldi: l’importo viene solo bloccato sulla carta e si addebita quando il fornitore accetta, e l’autorizzazione resta valida per il tempo indicato nel riepilogo (di norma 48 ore). Da quel momento CasaZen trattiene il pagamento; a lavoro finito hai il tempo indicato nel pannello (di norma 24 ore) per scegliere «Tutto a posto» o «Segnala un problema», poi il fornitore riceve il suo compenso.",
+          "Con «Segnala un problema» scegli cosa non va e descrivi il problema: lo leggono il fornitore e CasaZen. Se la funzione è attiva indichi anche cosa chiedi (che torni a sistemare, un rimborso parziale o un rimborso totale) e puoi aggiungere fino a 3 foto tue; la prova del fornitore, cioè la lista con gli orari e le sue foto, è allegata in automatico. Il fornitore ha il tempo indicato nella segnalazione per rispondere (di norma 6 ore) e può proporre di tornare a sistemare: scegli «Va bene, torni pure» e concordate l’orario nei messaggi, oppure «No, preferisco il rimborso» e decide CasaZen. Accettare non chiude la segnalazione: quando il lavoro è a posto, ritirala. Il rimborso arriva al massimo al prezzo del fornitore: la garanzia CasaZen non si rimborsa. Se CasaZen non decide entro il termine indicato (di norma 24 ore dalla segnalazione), ti torna il prezzo del fornitore.",
+          "Se la valutazione AI è attiva, una prima valutazione legge la segnalazione, la risposta del fornitore e i fatti della prova (la lista con gli orari, gli orari delle foto, il resoconto): non vede le foto né i dati di pagamento. Decide da sola solo nei casi più chiari e lo dice a te e al fornitore, con i motivi e la data in cui la decisione diventa definitiva. Fino a quella data tu o il fornitore potete scegliere «Chiedi che la riveda una persona»: la pagina indica entro quando decide lo staff di CasaZen e, se non decide entro allora, vale la decisione dell’AI (se l’AI non aveva deciso, il rimborso è completo). Il pulsante compare ogni volta che la segnalazione lo consente, anche senza valutazione AI. Le foto aggiunte dopo la decisione dell’AI le vede la persona che la rivede, ma non la cambiano: per farle valutare chiedi la revisione.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
-          "Nell’area Fornitori, prima di accettare una richiesta vedi la lista delle cose da fare, con i punti aggiunti dal cliente segnati «dal cliente», e le foto da mandare per chiudere il lavoro. Se il cliente segnala un problema, nella richiesta trovi l’orario entro cui rispondere, cosa ha scritto, cosa chiede e la tua prova già allegata. Puoi rispondere con un tocco «Torno a sistemare entro oggi», aggiungere fino a 3 foto e scrivere i fatti: cosa hai fatto, quando e cosa è successo. Si risponde una volta sola; finché non c’è una decisione il pagamento resta trattenuto da CasaZen.",
+          "Nell’area Fornitori, prima di accettare una richiesta vedi la lista delle cose da fare, con i punti aggiunti dal cliente segnati «dal cliente», e le foto da mandare per chiudere il lavoro. Se il cliente segnala un problema, nella richiesta trovi l’orario entro cui rispondere, cosa ha scritto, cosa chiede e la tua prova già allegata. Puoi rispondere con un tocco «Torno a sistemare», aggiungere fino a 3 foto e scrivere i fatti: cosa hai fatto, quando e cosa è successo. Si risponde una volta sola; finché non c’è una decisione il pagamento resta trattenuto da CasaZen. Se il cliente accetta che tu torni, la richiesta lo dice e concordate l’orario nei messaggi; se preferisce che decida CasaZen, lo vedi lì. Nell’elenco delle richieste un’etichetta mostra «Rispondi entro …» finché devi rispondere e «Contestazione in valutazione» mentre decide CasaZen.",
           "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
           "Se hai attivato il modulo da Smart, apri Impostazioni → Assistente AI per controllare il saldo condiviso, ricaricarlo tramite Stripe e preparare una bozza. Controlla prezzi e condizioni prima di copiarla. Sito, prenotazioni e gestione manuale restano disponibili a credito esaurito.",
           "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune. Nel marketplace e nella configurazione del portale ospiti, chi cerca un servizio vede prima chi serve direttamente il comune, poi i raggi dal centro più vicino e infine chi copre tutta la regione. A parità di vicinanza conta il punteggio del fornitore.",
           "In Impostazioni › Calendario incolla il link iCal esterno. In Disponibilità controlla l’ultima importazione e l’ultima lettura del link privato. La lettura indica che il link è stato richiesto. Verifica gli eventi nella tua app. Ogni appuntamento a orario occupa un posto. Per vedere gli interventi anche nella tua agenda, crea un link privato e usalo per abbonarti al calendario da Google, Apple o Outlook. CasaZen controlla il calendario ogni 15 minuti. Il tuo calendario può impiegare più tempo. Verifica i conflitti prima di accettare.",
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
-          "Quando il fornitore del marketplace accetta, paga con Stripe in CasaZen. Per un compenso di 200 € la commissione è 20 € e paghi 220 €. Dopo il servizio il fornitore allega il giustificativo richiesto. Hai un giorno per segnalare un problema. In assenza di contestazioni il pagamento viene rilasciato automaticamente. Per prenotare oltre il soggiorno, scollegalo dalla richiesta.",
+          "Quando il fornitore del marketplace accetta, paga con Stripe in CasaZen. Per un compenso di 200 € la commissione è 20 € e paghi 220 €. Dopo il servizio il fornitore allega il giustificativo richiesto. Hai il tempo indicato nel riepilogo (di norma 24 ore) per segnalare un problema. In assenza di contestazioni il pagamento viene rilasciato automaticamente. Per prenotare oltre il soggiorno, scollegalo dalla richiesta.",
           "Con i tuoi fornitori di fiducia (quelli che hai invitato tu) puoi scrivere anche su WhatsApp: usa «Scrivi su WhatsApp» nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi o nei contatti della sua scheda. Con i fornitori del marketplace CasaZen si comunica solo dentro CasaZen, quindi per loro il pulsante non c'è. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
           "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
           "Nel menu del fornitore trovi Fatture e, in fondo, Impostazioni. Apri Impostazioni › Fatturazione e salva i dati fiscali. Apri una richiesta pagata per verificare la fattura associata e scaricare l’XML quando disponibile. Con il servizio di invio attivo, puoi correggere i dati consentiti e confermare un nuovo invio in caso di scarto. Per le vendite senza ordine usa Nuova fattura in Fatture. Senza modulo, gestisci l’invio degli XML con il tuo servizio. Verifica sempre la conservazione a norma.",
-          "Se la funzione è attiva, da Impostazioni dell’agenzia → Fornitori di fiducia puoi gestire il portale di un fornitore per suo conto. Spunta l’opzione nell’invito oppure attivala con Modifica, quindi usa «Apri portale fornitore». Puoi creare i servizi, gestire l’agenda e accettare solo le richieste della tua agenzia. Gli altri lavori del fornitore compaiono come impegni senza nome del cliente, e profilo e fatturazione restano esclusi. Esci dal portale con «Esci dal portale»."
+          "Se la funzione è attiva, da Impostazioni dell’agenzia → Fornitori di fiducia puoi gestire il portale di un fornitore per suo conto. Spunta l’opzione nell’invito oppure attivala con Modifica, quindi usa «Apri portale fornitore». Puoi creare i servizi, gestire l’agenda e accettare solo le richieste della tua agenzia. Gli altri lavori del fornitore compaiono come impegni senza nome del cliente, e profilo e fatturazione restano esclusi. Esci dal portale con «Esci dal portale».",
+          "In Interventi, negli affitti brevi e lunghi, l’etichetta «Problema segnalato» accanto allo stato indica una segnalazione aperta, «Contestazione chiusa» una decisa o ritirata. Finché la segnalazione è aperta, la pagina della richiesta si aggiorna da sola ogni minuto, per te, per il fornitore e per chi ha prenotato dal sito del fornitore.",
+          "Chi prenota dal sito vetrina di un fornitore, senza account, segue tutto dalla pagina «La mia richiesta» con il codice e l’e-mail della prenotazione: vede la prova del lavoro (lista con gli orari, foto di prima e dopo), segnala un problema e, se la funzione è attiva, indica cosa chiede e aggiunge fino a 3 foto; poi legge la risposta del fornitore, accetta o rifiuta che torni a sistemare, vede la valutazione AI con i motivi e può chiedere che la riveda una persona. Valgono gli stessi termini e lo stesso limite di rimborso."
         ]
       },
       "troubleshooting": {
@@ -29711,8 +29731,8 @@
         "steps": {
           "authorize": "L’importo viene solo bloccato sulla carta: si addebita quando il fornitore accetta.",
           "accept": "Dall’accettazione CasaZen trattiene il pagamento fino alla fine del lavoro.",
-          "guarantee": "A lavoro finito hai 24 ore per dire «Tutto a posto» o segnalare un problema. Poi il fornitore riceve il suo compenso.",
-          "problem": "Se segnali un problema in quelle 24 ore, il pagamento al fornitore si ferma finché CasaZen non decide."
+          "guarantee": "A lavoro finito hai {{window}} per dire «Tutto a posto» o segnalare un problema. Poi il fornitore riceve il suo compenso.",
+          "problem": "Se segnali un problema in quel tempo, il pagamento al fornitore si ferma finché CasaZen non decide. Al massimo ti torna il prezzo del fornitore: la garanzia CasaZen non si rimborsa."
         }
       }
     },
@@ -30513,7 +30533,8 @@
       "events": "Eventi",
       "rental": "Noleggio",
       "excursions": "Escursioni",
-      "electrical": "Elettricista"
+      "electrical": "Elettricista",
+      "breakfast": "Colazione"
     },
     "status": {
       "Richiesto": "Richiesto",
@@ -31691,7 +31712,8 @@
       "q3": "Come ricevo le richieste?",
       "a3": "Le trovi in un'unica pagina, con la data e, dopo che le hai accettate, l'indirizzo e i contatti dell'host. Puoi accettarle o rifiutarle e seguirle fino al completamento.",
       "q4": "Posso avere una pagina da mostrare ai clienti?",
-      "a4": "Sì: una pagina pubblica con le tue categorie, i comuni in cui lavori, la descrizione e le foto, che puoi condividere."
+      "a4": "Sì: una pagina pubblica con le tue categorie, i comuni in cui lavori, la descrizione e le foto, che puoi condividere.",
+      "categoryBreakfast": "Colazione"
     },
     "pillar": {
       "hero": {
@@ -34056,12 +34078,12 @@
       },
       "quick": {
         "title": "Rispondi con un tocco",
-        "redo": "Torno a sistemare entro oggi",
+        "redo": "Torno a sistemare",
         "hint": "Il cliente e CasaZen vedono che torni a sistemare. Se scrivi qualcosa qui sotto, lo inviamo insieme."
       },
       "addPhoto": "Aggiungi una foto",
-      "redoSent": "Hai detto che torni a sistemare entro oggi.",
-      "replyRequired": "Scrivi la tua risposta oppure usa «Torno a sistemare entro oggi».",
+      "redoSent": "Hai proposto di tornare a sistemare.",
+      "replyRequired": "Scrivi la tua risposta oppure usa «Torno a sistemare».",
       "ai": {
         "reviewRequestedToast": "Richiesta inviata: la decisione la rivede una persona dello staff di CasaZen.",
         "reviewFailed": "Non siamo riusciti a inviare la richiesta. Riprova."
@@ -36816,7 +36838,10 @@
         },
         "supplierReplied": "{{name}} ha risposto.",
         "title": "La tua segnalazione",
-        "withdraw": "Ritira la segnalazione"
+        "withdraw": "Ritira la segnalazione",
+        "replyTitle": "La risposta di {{name}}",
+        "supplierPhotos": "Le foto di {{name}}",
+        "closeRule": "Se CasaZen non decide entro {{close}} dalla segnalazione, ti torna il prezzo del servizio. La garanzia CasaZen non si rimborsa."
       },
       "errors": {
         "authorizationExpired": "Il blocco sulla carta è scaduto: la richiesta non si può accettare così. Non ti abbiamo addebitato nulla.",
@@ -36999,12 +37024,14 @@
         "reasonLegend": "Che cosa è andato storto?",
         "reasonRequired": "Scegli che cosa è andato storto.",
         "send": "Invia la segnalazione",
-        "text": "Finché non è risolto, il pagamento a {{name}} resta fermo. Lo valutiamo noi.",
+        "text": "Finché non è risolto, il pagamento a {{name}} resta fermo. {{name}} ha {{reply}} per rispondere, poi la valutiamo noi.",
         "textHint": "Lo leggono {{name}} e il team di CasaZen. Solo testo, niente foto.",
         "textLabel": "Racconta cosa è successo",
         "textRequired": "Con «Altro» serve scrivere cosa è successo.",
         "textTooLong": "Il testo è troppo lungo: massimo 1000 caratteri.",
-        "title": "Segnala un problema"
+        "title": "Segnala un problema",
+        "sentPhotosFailed": "Il pagamento è fermo. Alcune foto non sono state caricate: puoi riprovare dalla tua segnalazione, qui sotto.",
+        "textHintPhotos": "Lo leggono {{name}} e il team di CasaZen. Le foto le aggiungi qui sotto."
       },
       "reschedule": {
         "back": "Lascio com’è",
@@ -37026,7 +37053,11 @@
         "when": "Quando",
         "where": "Dove"
       },
-      "working": "Un momento…"
+      "working": "Un momento…",
+      "proof": {
+        "started": "Iniziato il {{when}}",
+        "completed": "Finito il {{when}}"
+      }
     },
     "responseTime": {
       "hours_one": "circa {{count}} ora",
@@ -39901,9 +39932,9 @@
     "total": "Totale",
     "guarantee": "Garanzia CasaZen compresa",
     "refunded": "Rimborsato",
-    "beforePayment": "Il totale comprende la garanzia CasaZen. Dopo il completamento del servizio hai un giorno per segnalare eventuali problemi.",
+    "beforePayment": "Il totale comprende la garanzia CasaZen. Dopo il completamento del servizio hai {{window}} per segnalare eventuali problemi.",
     "heldUntil": "CasaZen trattiene il pagamento fino a {{when}}. Poi lo riceve il fornitore, se non hai segnalato un problema.",
-    "refundRule": "Puoi richiedere un rimborso totale o parziale. CasaZen valuta la contestazione prima di sbloccare il pagamento.",
+    "refundRule": "Puoi chiedere un rimborso totale o parziale: al massimo ti torna il prezzo del fornitore, perché la garanzia CasaZen non si rimborsa. CasaZen valuta la segnalazione prima di sbloccare il pagamento.",
     "released": "Il fornitore ha ricevuto il pagamento.",
     "error": "Non è stato possibile completare l’operazione. Riprova.",
     "confirmOk": {
@@ -39917,7 +39948,7 @@
     "report": {
       "open": "Segnala un problema",
       "title": "Segnala un problema",
-      "text": "Il pagamento al fornitore si ferma finché CasaZen non decide. Il fornitore può rispondere alla segnalazione. La segnalazione si chiude entro un giorno: se CasaZen non ha deciso, ricevi il rimborso.",
+      "text": "Il pagamento al fornitore si ferma finché CasaZen non decide. Il fornitore ha {{reply}} per rispondere. La segnalazione si chiude entro {{close}}: se CasaZen non ha deciso, ti torna il prezzo del fornitore. La garanzia CasaZen non si rimborsa.",
       "deadline": "Puoi segnalare un problema fino a {{when}}.",
       "reasonLegend": "Che cosa non va?",
       "reasonRequired": "Scegli un motivo.",
@@ -39954,14 +39985,12 @@
       "withdrawn": "Segnalazione ritirata.",
       "ask": "Chiedi: {{ask}}.",
       "replyTitle": "La risposta del fornitore",
-      "redoOpen": "Il fornitore torna a sistemare entro oggi. Se dopo è tutto a posto, puoi ritirare la segnalazione.",
-      "redo": "Il fornitore si è offerto di tornare a sistemare.",
       "yourPhotos": "Le tue foto",
       "supplierPhotos": "Le foto del fornitore"
     },
     "site": {
       "line": "Garanzia CasaZen",
-      "note": "Comprende {{amount}} di garanzia CasaZen: entro un giorno dal servizio puoi segnalare un problema e ottenere un rimborso.",
+      "note": "Comprende {{amount}} di garanzia CasaZen: entro {{window}} dal servizio puoi segnalare un problema e riavere il prezzo del servizio. La garanzia resta a CasaZen.",
       "paid": "Comprende {{amount}} di garanzia CasaZen, che resta a CasaZen anche se ottieni un rimborso."
     },
     "ai": {
@@ -40197,13 +40226,13 @@
     "live": "Pagamento con Stripe",
     "simulated": "Simulazione",
     "hold": "Stripe blocca l’importo sulla carta. L’addebito avviene solo all’accettazione del fornitore. Se rifiuta o annulli, l’importo si sblocca.",
-    "validity": "Il fornitore può accettare solo dopo l’autorizzazione. L’autorizzazione resta valida 48 ore.",
+    "validity": "Il fornitore può accettare solo dopo l’autorizzazione. L’autorizzazione resta valida {{validity}}.",
     "money": {
       "title": "Cosa succede ai tuoi soldi",
       "steps": {
         "now": "Ora: l’importo è <strong>bloccato</strong> sulla carta, non addebitato.",
         "accept": "Il fornitore accetta: l’importo si <strong>addebita</strong> e CasaZen lo trattiene.",
-        "done": "Lavoro finito con la prova: hai <strong>24 ore</strong> per «Tutto a posto» o «Segnala un problema».",
+        "done": "Lavoro finito con la prova: hai <strong>{{window}}</strong> per «Tutto a posto» o «Segnala un problema».",
         "paid": "Senza segnalazioni il fornitore riceve il suo compenso su Stripe."
       }
     },
@@ -40390,6 +40419,11 @@
         "setup": "Allestimento pronto",
         "held": "Evento svolto",
         "cleared": "Spazi liberati e puliti"
+      },
+      "breakfast": {
+        "delivered": "Colazione consegnata",
+        "complete": "Tutto quanto ordinato",
+        "allergies": "Allergie e richieste rispettate"
       }
     },
     "progressList": "Lista {{done}} di {{total}}",
@@ -40449,7 +40483,8 @@
         "full": "{{name}}: puoi aggiungere al massimo {{max}} foto.",
         "upload": "{{name}} non è stata caricata: {{reason}}",
         "retry": "Riprova."
-      }
+      },
+      "afterAi": "Le foto aggiunte ora le vede la persona che rivede la decisione, non cambiano la decisione dell’AI. Per farle valutare chiedi una revisione."
     },
     "ai": {
       "title": "Valutazione dell’AI",
@@ -40494,7 +40529,39 @@
           "payer": "Il {{when}} il fornitore ha chiesto che la riveda una persona: decide lo staff di CasaZen.",
           "supplier": "Il {{when}} il cliente ha chiesto che la riveda una persona: decide lo staff di CasaZen."
         }
+      },
+      "reviewDue": {
+        "by": "Una persona del team CasaZen decide entro {{time}}.",
+        "thenAi": "Se non decide entro allora, vale la decisione dell’AI.",
+        "thenRefund": {
+          "payer": "Se non decide, il rimborso è completo.",
+          "supplier": "Se non decide, il cliente riceve il rimborso completo."
+        }
       }
+    },
+    "redo": {
+      "offer": "Il fornitore propone di tornare a sistemare",
+      "accept": "Va bene, torni pure",
+      "decline": "No, preferisco il rimborso",
+      "accepted": "Hai accettato che il fornitore torni: concordate l’orario nei messaggi.",
+      "declined": "Hai rifiutato: decide CasaZen.",
+      "withdrawWhenFine": "Quando il lavoro è a posto, ritira la segnalazione.",
+      "supplierAccepted": "Il cliente ha accettato che tu torni: concorda l’orario nei messaggi",
+      "supplierDeclined": "Il cliente preferisce che decida CasaZen",
+      "answered": "Risposta inviata."
+    },
+    "badge": {
+      "payerOpen": "Problema segnalato",
+      "payerClosed": "Contestazione chiusa",
+      "supplierReplyBy": "Rispondi entro {{time}}",
+      "supplierReply": "Rispondi alla segnalazione",
+      "supplierReview": "Contestazione in valutazione"
     }
+  },
+  "serviceTerms": {
+    "hours_one": "{{count}} ora",
+    "hours_other": "{{count}} ore",
+    "days_one": "{{count}} giorno",
+    "days_other": "{{count}} giorni"
   }
 }

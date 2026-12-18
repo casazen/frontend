@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { toast } from 'sonner';
 import {
   addHostServiceProblemPhoto,
+  answerHostServiceRedo,
   confirmHostServiceOk,
   fetchHostServicePayment,
   fetchHostServiceProblem,
@@ -14,6 +15,7 @@ import {
 } from '@/api/service-guarantee.api';
 import i18n from '@/i18n/config';
 import { getProblemMessage } from '@/lib/api-errors';
+import { isOpenServiceDispute, OPEN_DISPUTE_REFRESH_MS } from '@/types/service-dispute';
 
 const GUARANTEE_KEY = 'service-guarantee';
 
@@ -34,6 +36,7 @@ export function useHostServiceProblem(context: ServiceRentalContext, id: string,
     queryKey: problemKey(context, id),
     queryFn: () => fetchHostServiceProblem(context, id),
     enabled: enabled && id !== '',
+    refetchInterval: (query) => (isOpenServiceDispute(query.state.data?.status) ? OPEN_DISPUTE_REFRESH_MS : false),
   });
 }
 
@@ -77,6 +80,10 @@ export function useAddHostServiceProblemPhoto(context: ServiceRentalContext, id:
 
 export function useRequestHostServiceProblemReview(context: ServiceRentalContext, id: string) {
   return useGuaranteeAction(context, id, () => requestHostServiceProblemReview(context, id), 'serviceGuarantee.ai.reviewRequestedToast');
+}
+
+export function useAnswerHostServiceRedo(context: ServiceRentalContext, id: string) {
+  return useGuaranteeAction(context, id, (accept: boolean) => answerHostServiceRedo(context, id, accept), 'serviceDispute.redo.answered');
 }
 
 export function useWithdrawHostServiceProblem(context: ServiceRentalContext, id: string) {

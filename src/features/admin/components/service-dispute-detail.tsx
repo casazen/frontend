@@ -5,7 +5,7 @@ import type { AdminServiceDisputeDetail, AdminServiceDisputeOutcome } from '@/ap
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { aiReadText } from '@/features/service-requests/guarantee/dispute-ai-text';
+import { aiReadText, aiReasons } from '@/features/service-requests/guarantee/dispute-ai-text';
 import { photosOf } from '@/features/service-requests/guarantee/dispute-photo-upload';
 import { DisputePhotoGallery } from '@/features/service-requests/guarantee/dispute-photos';
 import { InterventionPhotos } from '@/features/service-requests/interventions/intervention-parts';
@@ -54,9 +54,10 @@ interface AiProposalProps {
 
 function AiProposal({ dispute, ai, threshold, canDecide, onUse, onOther }: AiProposalProps) {
   const { t, i18n } = useTranslation();
-  const money = (cents: number) => formatMoney(cents, i18n.language);
+  const money = (cents: number) => formatMoney(cents, i18n.language, dispute.currency);
   const when = (instant: string) => formatRomeDateTime(instant, i18n.language);
   const hold = holdText(ai, threshold, t, when);
+  const reasons = aiReasons(ai, i18n.language);
   const titleId = useId();
 
   return (
@@ -82,6 +83,11 @@ function AiProposal({ dispute, ai, threshold, canDecide, onUse, onOther }: AiPro
               {t(`admin.serviceDisputes.ai.reviewRequested.${ai.humanReviewRequestedBy === 'supplier' ? 'supplier' : 'payer'}`, { when: when(ai.humanReviewRequestedAt) })}
             </p>
           ) : null}
+          {ai.reviewDueAt && dispute.status === 'AwaitingDecision' ? (
+            <p data-testid="service-dispute-ai-review-due">
+              {t(ai.outcome ? 'admin.serviceDisputes.ai.reviewDue.thenAi' : 'admin.serviceDisputes.ai.reviewDue.thenRefund', { when: when(ai.reviewDueAt) })}
+            </p>
+          ) : null}
           {canDecide ? (
             <div className="flex flex-wrap gap-2 pt-1">
               {ai.outcome ? (
@@ -96,11 +102,11 @@ function AiProposal({ dispute, ai, threshold, canDecide, onUse, onOther }: AiPro
           ) : null}
         </div>
         <div className="min-w-0 space-y-2">
-          {ai.reasons.length > 0 ? (
+          {reasons.length > 0 ? (
             <>
               <h4 className="font-semibold">{t('admin.serviceDisputes.ai.why')}</h4>
               <ul className="list-disc space-y-1 pl-5" data-testid="service-dispute-ai-reasons">
-                {ai.reasons.map((reason, index) => (
+                {reasons.map((reason, index) => (
                   <li key={`${index}-${reason}`} className="break-words">
                     {reason}
                   </li>
@@ -196,7 +202,8 @@ interface DisputeDetailProps {
 
 export function ServiceDisputeDetail({ dispute, busy, withEvidence, withAi, threshold, onResolve }: DisputeDetailProps) {
   const { t, i18n } = useTranslation();
-  const money = (cents: number) => formatMoney(cents, i18n.language);
+  const money = (cents: number) => formatMoney(cents, i18n.language, dispute.currency);
+  const redoAnswer = dispute.redoAnswer === 'accepted' || dispute.redoAnswer === 'declined' ? dispute.redoAnswer : null;
   const when = (instant: string) => formatRomeDateTime(instant, i18n.language);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [preset, setPreset] = useState<ResolvePreset>({ outcome: null, refundCents: null, confirm: false, version: 0 });
@@ -261,11 +268,18 @@ export function ServiceDisputeDetail({ dispute, busy, withEvidence, withAi, thre
               empty={dispute.status === 'AwaitingSupplier' ? t('admin.serviceDisputes.detail.supplierHasTime', { when: when(dispute.supplierReplyDueAt) }) : t('admin.serviceDisputes.detail.noReply')}
               testId="service-dispute-supplier-reply"
             />
-            {withEvidence && dispute.supplierOffer === 'redo' ? (
-              <p className="flex items-start gap-2 font-medium" data-testid="service-dispute-offer">
-                <Wrench aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                {t('admin.serviceDisputes.detail.offerRedo')}
-              </p>
+            {dispute.supplierOffer === 'redo' ? (
+              <div className="space-y-1" data-testid="service-dispute-offer">
+                <p className="flex items-start gap-2 font-medium">
+                  <Wrench aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  {t('admin.serviceDisputes.detail.offerRedo')}
+                </p>
+                <p className="text-muted-foreground" data-testid="service-dispute-redo-answer" data-answer={redoAnswer ?? 'none'}>
+                  {redoAnswer
+                    ? t(`admin.serviceDisputes.detail.redoAnswer.${redoAnswer}`, { when: dispute.redoAnsweredAt ? when(dispute.redoAnsweredAt) : '—' })
+                    : t('admin.serviceDisputes.detail.redoAnswer.none')}
+                </p>
+              </div>
             ) : null}
             {dispute.supplierRepliedAt ? <p className="text-muted-foreground">{t('admin.serviceDisputes.detail.repliedAt', { when: when(dispute.supplierRepliedAt) })}</p> : null}
             {withEvidence ? <DisputePhotoGallery photos={photosOf(dispute.photos, 'supplier')} title={t('admin.serviceDisputes.detail.supplierPhotos')} request={request} testId="service-dispute-supplier-photos" /> : null}
@@ -347,7 +361,7 @@ function ResolveForm({ dispute, preset, busy, onResolve }: ResolveFormProps) {
   const trimmedNote = note.trim();
   const noteTooLong = trimmedNote.length > NOTE_MAX;
   const valid = outcome !== null && !amountProblem && !noteTooLong;
-  const max = formatMoney(dispute.refundableCents, i18n.language);
+  const max = formatMoney(dispute.refundableCents, i18n.language, dispute.currency);
 
   const review = () => {
     setTried(true);
@@ -393,7 +407,7 @@ function ResolveForm({ dispute, preset, busy, onResolve }: ResolveFormProps) {
         {outcome === 'for_customer' ? (
           <div className="space-y-1">
             <label htmlFor={amountId} className="font-medium">
-              {t('admin.serviceDisputes.resolve.amount')}
+              {t('admin.serviceDisputes.resolve.amount', { currency: (dispute.currency ?? 'EUR').toUpperCase() })}
             </label>
             <Input
               id={amountId}
@@ -437,7 +451,7 @@ function ResolveForm({ dispute, preset, busy, onResolve }: ResolveFormProps) {
           </p>
           <p>
             {outcome === 'for_customer' && parsed.cents !== null
-              ? t('admin.serviceDisputes.resolve.confirm.for_customer', { amount: formatMoney(parsed.cents, i18n.language), supplier: dispute.supplierName })
+              ? t('admin.serviceDisputes.resolve.confirm.for_customer', { amount: formatMoney(parsed.cents, i18n.language, dispute.currency), supplier: dispute.supplierName })
               : t('admin.serviceDisputes.resolve.confirm.for_supplier', { supplier: dispute.supplierName })}
           </p>
           <div className="flex flex-wrap gap-2">

@@ -47,6 +47,7 @@ import type {
   InterventionFilterParams,
   InterventionListParams,
   ServiceRequest,
+  ServiceRequestContextKey,
   ServiceRequestHostView,
   SupplierPickerSort,
 } from '@/types/service-request';
@@ -206,10 +207,10 @@ export function useIntervention(id: string, options: { poll?: boolean } = {}) {
   });
 }
 
-export function useWorkProofTemplate(category: string) {
+export function useWorkProofTemplate(category: string, context: ServiceRequestContextKey = 'short-rent') {
   return useQuery({
-    queryKey: [SERVICE_REQUESTS_KEY, 'work-proof-template', category],
-    queryFn: () => fetchWorkProofTemplate(category),
+    queryKey: [SERVICE_REQUESTS_KEY, 'work-proof-template', context, category],
+    queryFn: () => fetchWorkProofTemplate(category, context),
     enabled: category !== '',
     staleTime: Infinity,
   });

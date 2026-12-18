@@ -32,6 +32,7 @@ import { useHostSupplierServices, useHostSupplierSlots } from '@/queries/use-hos
 import { useSuppliersByProperty, useWorkProofTemplate } from '@/queries/use-service-requests';
 import { useProperties } from '@/queries/use-properties';
 import type { HostSupplierService } from '@/types/host-supplier-catalog';
+import { useServicePaymentTerms } from '@/queries/use-service-payment-terms';
 import { ChecklistSection } from './request-checklist';
 import { assign, NO_SERVICE, useUpcomingStays } from './request-form';
 import {
@@ -508,13 +509,14 @@ const PAYMENT_STEPS = ['authorize', 'accept', 'guarantee', 'problem'] as const;
 
 function PaymentNotice() {
   const { t } = useTranslation();
+  const terms = useServicePaymentTerms();
   return (
     <Alert variant="warning" icon={Lock} title={t('requestWizard.review.payment.title')} data-testid="request-payment-notice">
       <div className="space-y-2">
         <p>{t('requestWizard.review.payment.lead')}</p>
         <ol className="list-decimal space-y-1 pl-5">
           {PAYMENT_STEPS.map((step) => (
-            <li key={step}>{t(`requestWizard.review.payment.steps.${step}`)}</li>
+            <li key={step}>{t(`requestWizard.review.payment.steps.${step}`, { window: terms.guarantee, validity: terms.authorization })}</li>
           ))}
         </ol>
       </div>

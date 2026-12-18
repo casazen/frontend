@@ -1,4 +1,4 @@
-import { BedDouble, Bike, Compass, Droplets, KeyRound, Leaf, PartyPopper, Shirt, Sparkles, Tag, Wrench, Zap, type LucideIcon } from 'lucide-react';
+import { BedDouble, Bike, Coffee, Compass, Droplets, KeyRound, Leaf, PartyPopper, Shirt, Sparkles, Tag, Wrench, Zap, type LucideIcon } from 'lucide-react';
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
   cleaning: Sparkles,
@@ -12,6 +12,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   rental: Bike,
   excursions: Compass,
   electrical: Zap,
+  breakfast: Coffee,
 };
 
 export const categoryIcon = (category: string): LucideIcon => CATEGORY_ICONS[category] ?? Tag;

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
@@ -7,6 +8,8 @@ import type { ServiceRequest } from '@/types/service-request';
 import type { HostPermissions } from '../intervention-model';
 import { InterventionNow } from '../intervention-now';
 import type { InterventionSteps } from '../use-intervention-actions';
+
+vi.mock('@/api/service-payment-terms.api', () => ({ fetchServicePaymentTerms: () => Promise.reject(new Error('offline')) }));
 
 const steps: InterventionSteps = {
   remind: vi.fn(),
@@ -41,11 +44,13 @@ const BASE: ServiceRequest = {
 
 function renderBlock(request: ServiceRequest, permissions: HostPermissions) {
   return render(
-    <I18nextProvider i18n={i18n}>
-      <MemoryRouter>
-        <InterventionNow request={request} steps={steps} busy={false} permissions={permissions} />
-      </MemoryRouter>
-    </I18nextProvider>,
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter>
+          <InterventionNow request={request} steps={steps} busy={false} permissions={permissions} />
+        </MemoryRouter>
+      </I18nextProvider>
+    </QueryClientProvider>,
   );
 }
 
