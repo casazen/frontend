@@ -7806,6 +7806,11 @@
       },
       "source": "Source: {{source}}",
       "title": "History",
+      "cleaning": {
+        "ServiceRequested": "Cleaning requested",
+        "ServiceAccepted": "Cleaning accepted",
+        "ServiceCompleted": "Cleaning completed"
+      },
       "namedRoutine": "AI routine “{{name}}”",
       "routineAction": "Routine action",
       "actor": {
@@ -25945,7 +25950,7 @@
         "title": "Bookings and calendar",
         "keywords": "arrivals departures check in checkout blocks extra requests guests approve planner workspace stay path task panel check-in queue identity owner net",
         "steps": [
-          "In Stay, choose “Request housekeeping”. Check the property and departure date, choose a supplier and time, then review the request. After reloading, confirm availability again and re-enter any notes. From the confirmation, track the request or return to the booking.",
+          "With the check-out cleaning routine active and a supplier configured, CasaZen sends the request at check-in for the departure date. Stay history shows the request, followed by acceptance and completion as they are recorded. In Stay, choose “Request housekeeping”. Check the property and departure date, choose a supplier and time, then review the request. After reloading, confirm availability again and re-enter any notes. From the confirmation, track the request or return to the booking.",
           "Open Bookings and select a status in the count bar. Counts follow your search and filters. In Calendar, open the legend to check the symbols. Check the property, dates, party size, status and amounts before creating or editing a stay.",
           "Once you provide a paid extra, select Mark fulfilled even if no time was set. When agreed times are enabled, you can save a future time before early check-in or late check-out.Paid, agreed times remain valid even if new time agreements are disabled.",
           "Open Stay in the booking and check Stay history to see when guided check-out started and when departure was registered. If automatic departure is enabled, CasaZen also closes stays with an unfinished guided check-out.",
@@ -30236,7 +30241,7 @@
     "advancedVerification": "Verification and thresholds",
     "enabledSummary": "Automatic comparison enabled",
     "manualSummary": "Manual verification",
-    "cleaningGoal": "Arrange cleaning after check-out for stays that took place.",
+    "cleaningGoal": "At check-in, request cleaning for the check-out date.",
     "instructionsGoal": "Send arrival instructions for confirmed bookings.",
     "reviewGoal": "Invite guests to review completed direct stays.",
     "documentReminderGoal": "Remind guests of document requirements before arrival for confirmed bookings.",
@@ -30380,7 +30385,7 @@
       "checkoutOccurred": "Check-out occurred",
       "guestMessageReceived": "Guest message received",
       "idVerificationCompleted": "ID verification completed",
-      "onlineCheckinCompleted": "Online check-in completed",
+      "onlineCheckinCompleted": "Arrival recorded",
       "paymentFailed": "Payment failed",
       "paymentSucceeded": "Payment succeeded",
       "reviewReceived": "Review received",
@@ -30396,7 +30401,7 @@
       "activate": "Activate",
       "activating": "Creating…",
       "atTheTime": "At the time of the event",
-      "cleaningDescription": "Makes the cleaning for whoever cleans the property, at the time of check-out.",
+      "cleaningDescription": "When arrival is recorded, send the supplier a cleaning request for the scheduled time on the check-out date.",
       "cleaningNote": "Who cleans, the price and the time are chosen for each property, also for many properties together. The routine applies to every property that has a cleaner: the others stay as they are.",
       "cleaningTitle": "Cleaning at check-out",
       "createInTestMode": "Create in test mode",
@@ -35568,7 +35573,8 @@
       },
       "currency": {
         "label": "Currency you work in",
-        "hint": "Prices, payments and commissions are in this currency and nothing is converted: you get requests only for properties in the same currency. You can change it only when you have no open requests or orders.",
+        "hint": "The primary currency applies to your catalogue. You can change it when no requests or orders are open.",
+        "cleaningBoth": "I accept off-catalogue cleaning jobs in EUR and CHF in the property’s currency, without conversion.",
         "EUR": "Euro (EUR)",
         "CHF": "Swiss franc (CHF)"
       },

@@ -18,8 +18,10 @@ export function QuoteLinesFields({
   problems,
   tried,
   direct,
+  requestCurrency,
 }: {
   direct?: boolean;
+  requestCurrency?: string;
   form: QuoteForm;
   setForm: Dispatch<SetStateAction<QuoteForm>>;
   problems: QuoteProblems;
@@ -28,7 +30,8 @@ export function QuoteLinesFields({
   const { t, i18n } = useTranslation();
   const [focusKey, setFocusKey] = useState<string | null>(null);
   const total = totalCentsOf(form.rows);
-  const currency = useSupplierCurrency();
+  const primary = useSupplierCurrency();
+  const currency = requestCurrency ?? primary;
 
   useEffect(() => {
     if (focusKey) document.getElementById(`${focusKey}-label`)?.focus();
