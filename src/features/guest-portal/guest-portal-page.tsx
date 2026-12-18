@@ -352,6 +352,20 @@ function GuestPortalPage({ token }: { token: string }) {
             </div>
   ) : null;
 
+  const accessCodeReveal = (
+    <>
+      <button type="button" className="stay-action-primary" disabled={accessCode.isPending}
+        aria-busy={accessCode.isPending} aria-expanded={Boolean(accessCode.data?.code)} aria-controls="stay-access-value"
+        onClick={() => accessCode.data?.code ? accessCode.reset() : accessCode.mutate()}>
+        {text(accessCode.data?.code ? 'hideAccessCode' : 'accessCode')}
+      </button>
+      <div id="stay-access-value" role="status">
+        {accessCode.data?.code && <p className="stay-access-code">{accessCode.data.code}</p>}
+      </div>
+      {accessCode.isError && <p role="alert">{text('error')}</p>}
+    </>
+  );
+
   const checkInOpen = Boolean(stay && (stay.checkInAvailable || completedHere));
   const checkInFrame = redesign && stay ? { hostName: overview?.branding.name || stay.propertyName, photo: photos[0], backHref: href(), wifi: stay.guide?.wifi } : undefined;
   const subpage = !stay || failed ? null : checkingIn ? (
@@ -371,15 +385,7 @@ function GuestPortalPage({ token }: { token: string }) {
                 {stay.accessCodeAvailable && (
                   <section className="stay-access" aria-labelledby="stay-access-title">
                     <h2 id="stay-access-title">{text('accessCodeTitle')}</h2>
-                    <button type="button" className="stay-action-primary" disabled={accessCode.isPending}
-                      aria-busy={accessCode.isPending} aria-expanded={Boolean(accessCode.data?.code)} aria-controls="stay-access-value"
-                      onClick={() => accessCode.data?.code ? accessCode.reset() : accessCode.mutate()}>
-                      {text(accessCode.data?.code ? 'hideAccessCode' : 'accessCode')}
-                    </button>
-                    <div id="stay-access-value" role="status">
-                      {accessCode.data?.code && <p className="stay-access-code">{accessCode.data.code}</p>}
-                    </div>
-                    {accessCode.isError && <p role="alert">{text('error')}</p>}
+                    {accessCodeReveal}
                   </section>
                 )}
                 <h2>{text('address')}</h2>
@@ -465,7 +471,7 @@ function GuestPortalPage({ token }: { token: string }) {
                     {identityRequested && <><p>{text('identityHelp')}</p><Link to={checkIn}>{text('identity')}</Link></>}
                     {!overview?.checkInCompleted && <p>{text(stay.checkInAvailable ? 'checkInHelp' : 'checkInWait')}</p>}
                     {nextStep === 'guide' && <><p>{text('guideNote')}</p><Link to={href('guide')}>{text('openGuide')}</Link></>}
-                    {stay.accessCodeAvailable && nextStep !== 'guide' && <Link to={href('guide')}>{text('accessCode')}</Link>}
+                    {stay.accessCodeAvailable && <div className="stay-access">{accessCodeReveal}</div>}
                     {nextStep === 'payTax' && <Link to={checkIn}>{text('payNow')}</Link>}
                     {!overview?.checkInCompleted && stay.checkInAvailable && nextStep !== 'payTax' && <Link to={checkIn}>{text('open')}</Link>}
                   </section>

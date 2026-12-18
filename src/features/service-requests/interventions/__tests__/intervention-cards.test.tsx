@@ -78,6 +78,15 @@ describe('the cards of an intervention (the page of the host)', () => {
     expect(within(card('Cronologia')).getByText('Richiesta inviata')).toBeInTheDocument();
   });
 
+  it('InterventionCards_WithoutAProperty_SaysWhereFromTheLocationWithNoPropertyLink', () => {
+    renderCards({ propertyId: null, propertyName: null, propertyCity: null, stay: null, bookingId: null, location: 'Darsena, pontile B' });
+
+    const when = card('Quando e dove');
+    expect(within(when).getByTestId('intervention-no-property')).toHaveTextContent('Senza immobile · Darsena, pontile B');
+    expect(within(when).queryByTestId('intervention-property-link')).not.toBeInTheDocument();
+    expect(within(when).queryByTestId('intervention-stay-link')).not.toBeInTheDocument();
+  });
+
   it('InterventionCards_NoPhotosNoGroupNoUrgency_HaveNoCardNorPillOfTheirOwn', () => {
     renderCards();
 

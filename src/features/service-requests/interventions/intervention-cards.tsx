@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Banknote, BedDouble, Building2, CalendarClock, ClipboardList, Clock, CreditCard, HandCoins, Handshake, History, Hourglass, Images, Mail, Phone, TriangleAlert, Users } from 'lucide-react';
+import { Banknote, BedDouble, Building2, CalendarClock, ClipboardList, Clock, CreditCard, HandCoins, Handshake, History, Hourglass, Images, Mail, MapPin, Phone, TriangleAlert, Users } from 'lucide-react';
 import { IconFact, IconFacts, InfoCard } from '@/components/shared/calm';
 import { Monogram } from '@/components/shared/monogram';
 import { WhatsAppButton } from '@/components/shared/whatsapp-button';
@@ -15,6 +15,7 @@ import { priceText, whenText } from '../long-rent/long-rent-request-model';
 import { InterventionGroup } from './intervention-group';
 import { noteBlocks, paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel, whatsAppMessage, whatsAppPhoneOf } from './intervention-model';
 import { workProofStatus } from '../lib/work-proof';
+import { noPropertyLabel } from '../lib/place';
 import { InterventionHistory, InterventionPhotos } from './intervention-parts';
 import { WorkProofCard } from './work-proof-card';
 
@@ -52,11 +53,17 @@ function WhenWhereCard({ request }: { request: ServiceRequest }) {
         ) : null}
       </div>
       <IconFacts className={SECTION}>
-        <IconFact icon={Building2} label={t('longRentRequests.detail.property')} className="items-center">
-          <Link to={propertyPath(request.propertyId)} className={FACT_LINK} data-testid="intervention-property-link">
-            {placeLabel(request, t)}
-          </Link>
-        </IconFact>
+        {request.propertyId ? (
+          <IconFact icon={Building2} label={t('longRentRequests.detail.property')} className="items-center">
+            <Link to={propertyPath(request.propertyId)} className={FACT_LINK} data-testid="intervention-property-link">
+              {placeLabel(request, t)}
+            </Link>
+          </IconFact>
+        ) : (
+          <IconFact icon={MapPin} label={t('serviceRequest.place.where')} className="items-center">
+            <span data-testid="intervention-no-property">{noPropertyLabel(request, t)}</span>
+          </IconFact>
+        )}
         {request.stay ? (
           <IconFact icon={BedDouble} label={t('interventions.detail.stay')} className="items-center">
             <Link to={`/app/short-rent/bookings/${request.stay.bookingId}`} className={FACT_LINK} data-testid="intervention-stay-link">

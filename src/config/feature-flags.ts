@@ -13,6 +13,7 @@ export type FeatureFlagKey =
   | 'supplierShowcaseBooking'
   | 'concordatoFacile'
   | 'supplierRequestBackups'
+  | 'serviceRequestWithoutProperty'
   | 'supplierCoverageAreas'
   | 'agencyTier'
   | 'crmMarketing'
@@ -156,6 +157,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * flag says, because the server follows it to its end.
    */
   supplierRequestBackups: false,
+  /**
+   * A host's request for a service without a property, and so without a stay (backend `ServiceRequestWithoutProperty`): off until the
+   * product owner turns it on. While it is off the request asks for a property as before; a request without one that already exists is
+   * always shown, with «Senza immobile» and the place the host wrote.
+   */
+  serviceRequestWithoutProperty: false,
   /**
    * A supplier's work zone can also be whole regions or a radius around a comune (backend `SupplierCoverageAreas`): off until the product
    * owner turns it on. While it is off the profile offers the comuni only, as before, and the API ignores regions and radii when matching.

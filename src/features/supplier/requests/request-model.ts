@@ -236,10 +236,11 @@ export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, '')}`;
 }
 
-export function mapHref(request: Pick<SupplierServiceRequest, 'address' | 'postalCode' | 'city'>): string | null {
+export function mapHref(request: Pick<SupplierServiceRequest, 'address' | 'postalCode' | 'city' | 'location'>): string | null {
   const street = request.address?.trim();
-  if (!street) return null;
-  const place = [street, [request.postalCode, request.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  // A request without a property has no address: the place the host wrote is the one to look up.
+  const place = street ? [street, [request.postalCode, request.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') : request.location?.trim();
+  if (!place) return null;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
 }
 

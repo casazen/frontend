@@ -1,3 +1,4 @@
+import { requestPlaceName } from '../lib/place';
 import { responseDeadline } from './response-deadline';
 import { needsAuthorization } from '../prepayment';
 import { useMemo, type ReactNode } from 'react';
@@ -45,7 +46,7 @@ export interface InterventionsListOptions {
 
 function subLine(request: ServiceRequest, t: TFunction): string {
   const urgency = request.urgency === 'Normal' ? null : t(`interventions.list.urgency.${request.urgency}`);
-  return [request.propertyName, request.propertyCity, request.createdByCleaningRoutine && t('workQueue.fromRoutine'), urgency].filter(Boolean).join(' · ');
+  return [requestPlaceName(request, t), request.propertyCity, request.createdByCleaningRoutine && t('workQueue.fromRoutine'), urgency].filter(Boolean).join(' · ');
 }
 
 function whenCell(request: ServiceRequest, t: TFunction, language: string): ReactNode {
@@ -153,7 +154,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
       key: 'interventions',
       title: t('interventions.title'),
       rowKey: (request) => request.id,
-      rowLabel: (request) => [requestTitle(request, t), request.propertyName].filter(Boolean).join(' · '),
+      rowLabel: (request) => [requestTitle(request, t), requestPlaceName(request, t)].filter(Boolean).join(' · '),
       columns: [
         {
           id: 'request',
@@ -277,7 +278,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
 
       card: (request): ListCardContent => {
         const note = stateNote(request, t, language);
-        const cover = coverOf.get(request.propertyId);
+        const cover = request.propertyId ? coverOf.get(request.propertyId) : undefined;
         return {
           lead: cover?.length ? <PropertyThumb photoUrls={cover} className="size-12 rounded-lg" /> : <CategoryMark category={request.category} className="size-12 rounded-lg" />,
           title: requestTitle(request, t),

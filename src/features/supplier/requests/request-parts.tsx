@@ -43,6 +43,7 @@ import {
 } from './request-model';
 import { PHASE_STATUS } from './request-state';
 import type { RequestActions } from './use-request-actions';
+import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
 const URGENCY_KEYS: Record<ServiceRequestUrgency, string> = {
   Normal: 'serviceRequest.urgencyNormal',
@@ -288,7 +289,7 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
   const supplierPrice = quote ? quote.totalCents : (request.price?.amountCents ?? null);
   const net = request.payment?.netCents ?? supplierPrice;
   const price = request.payment?.hostDocuments?.grossCents ?? request.payment?.amountCents ?? (net == null || request.source === 'showcase' || allowsManualPayment(request) ? net : grossCents(net));
-  const place = request.postalCode ? `${request.city} (${request.postalCode})` : request.city;
+  const place = supplierPlaceLabel(request, t);
   const showcase = request.source === 'showcase';
 
   return (
@@ -315,7 +316,7 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
         testId="supplier-request-where"
         label={t('supplier.requests.facts.where')}
         value={place}
-        note={withDetails ? undefined : (request.address ?? (request.contactDisclosed || over ? undefined : t('supplier.requests.facts.addressAfterTake')))}
+        note={withDetails || !request.city?.trim() ? undefined : (request.address ?? (request.contactDisclosed || over ? undefined : t('supplier.requests.facts.addressAfterTake')))}
       />
       <Fact
         testId="supplier-request-client"

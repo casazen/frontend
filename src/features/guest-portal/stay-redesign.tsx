@@ -1,8 +1,8 @@
-import { useEffect, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useMutation, useQuery, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
-  BookOpen, CalendarClock, Check, ChevronRight, Clock, Compass, CreditCard, FileText, Gift, House, IdCard, Images,
+  BookOpen, CalendarClock, Check, ChevronRight, Clock, Compass, Copy, CreditCard, FileText, Gift, House, IdCard, Images,
   KeyRound, Landmark, Lock, MapPin, MessageCircle, Phone, Plus, ShoppingCart, Star, UsersRound, Wifi, X,
 } from 'lucide-react';
 import { ApiClient } from '@/api/client';
@@ -183,6 +183,11 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
     gcTime: 0,
     retry: false,
   });
+  const doorCode = useMutation({
+    mutationFn: () => ApiClient.post<{ code: string }>(`${path}/access-code`, undefined, { public: true }),
+    gcTime: 0,
+  });
+  const codeReady = !cancelled && phase !== 'after' && Boolean(stay.accessCodeAvailable);
   const name = welcome?.guestFirstName?.trim();
   const checkInFrom = stay.agreedCheckInTime ?? welcome?.checkInFrom ?? null;
   const checkOutBy = stay.agreedCheckOutTime ?? welcome?.checkOutBy ?? null;
@@ -332,10 +337,12 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
 
           {!cancelled && phase !== 'after' && (
             <section className="sz-house" aria-label={say('houseTitle')}>
-              <Link to={href('guide')} className="sz-tile" data-tone="dark">
+              <div className="sz-tile" data-tone="dark" data-testid="guest-door-code-tile">
                 <Lock aria-hidden="true" />
-                <span><small>{say('doorCode')}</small><strong>{stay.accessCodeAvailable ? say('codeReady') : checkInCompleted ? say('codeSoon') : say('unlocksWithCheckIn')}</strong></span>
-              </Link>
+                <span><small>{say('doorCode')}</small>
+                  {codeReady ? <DoorCodeReveal say={say} reveal={doorCode} /> : <strong>{checkInCompleted ? say('codeSoon') : say('unlocksWithCheckIn')}</strong>}
+                </span>
+              </div>
               <Link to={href('guide')} className="sz-tile" data-tone="green">
                 <Wifi aria-hidden="true" />
                 <span><small>{say('wifi')}</small><strong>{checkInCompleted ? say('wifiInGuide') : say('wifiLocked')}</strong></span>
@@ -405,9 +412,14 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
               <div><dt>{say('guests')}</dt><dd>{guestCount}</dd></div>
               <div><dt>{say('code')}</dt><dd>{stay.bookingCode}</dd></div>
             </dl>
-            {!cancelled && phase !== 'after' && (stay.accessCodeAvailable || checkInCompleted
-              ? <Link to={href('guide')} className="sz-lock"><KeyRound aria-hidden="true" />{say(stay.accessCodeAvailable ? 'codePanel' : 'unlockedPanel')}</Link>
-              : <p className="sz-lock"><Lock aria-hidden="true" />{say('lockedPanel')}</p>)}
+            {codeReady ? (
+              <div className="sz-lock" data-testid="guest-door-code-panel">
+                <KeyRound aria-hidden="true" />
+                <span><small>{say('doorCode')}</small><DoorCodeReveal say={say} reveal={doorCode} /></span>
+              </div>
+            ) : !cancelled && phase !== 'after' && (
+              <p className="sz-lock"><Lock aria-hidden="true" />{say(checkInCompleted ? 'codeLater' : 'lockedPanel')}</p>
+            )}
             {addressLine && <a className="sz-address" href={maps} target="_blank" rel="noreferrer"><MapPin aria-hidden="true" />{addressLine} · {say('maps')}</a>}
             <Link to={href('details')} className="sz-booking-link">{say('viewBooking')}<ChevronRight aria-hidden="true" /></Link>
           </section>
@@ -420,6 +432,36 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
         </aside>
       </div>
     </div>
+  );
+}
+
+function DoorCodeReveal({ say, reveal }: { say: RedesignText; reveal: UseMutationResult<{ code: string }, Error, void> }) {
+  const [asked, setAsked] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const shown = useRef<HTMLElement>(null);
+  const code = reveal.data?.code;
+  useEffect(() => {
+    if (asked && code) shown.current?.focus();
+  }, [asked, code]);
+  return (
+    <span className="sz-code-box" aria-live="polite">
+      {code ? (
+        <>
+          <strong ref={shown} tabIndex={-1} className="sz-code" data-testid="guest-door-code-value">{code}</strong>
+          {navigator.clipboard && (
+            <button type="button" className="sz-code-button" onClick={() => { void navigator.clipboard.writeText(code).then(() => setCopied(true)); }}>
+              <Copy aria-hidden="true" />{say(copied ? 'copied' : 'copy')}
+            </button>
+          )}
+        </>
+      ) : (
+        <button type="button" className="sz-code-button" disabled={reveal.isPending} aria-busy={reveal.isPending}
+          onClick={() => { setAsked(true); reveal.mutate(); }}>
+          <KeyRound aria-hidden="true" />{say('showCode')}
+        </button>
+      )}
+      {reveal.isError && <small role="alert">{say('codeError')}</small>}
+    </span>
   );
 }
 

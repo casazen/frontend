@@ -15,6 +15,7 @@ import { useIntervention } from '@/queries/use-service-requests';
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { InterventionGroup } from './intervention-group';
 import { canDo } from './intervention-model';
+import { noPropertyLabel } from '../lib/place';
 import { InterventionNow } from './intervention-now';
 import { InterventionFacts, InterventionHistory, InterventionPhotos, InterventionSupplier } from './intervention-parts';
 import { INTERVENTIONS_PATH } from './paths';
@@ -64,11 +65,13 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
             <p className="min-w-0 break-words text-lg font-semibold">{requestTitle(request, t)}</p>
             <StatusBadge kind="request" status={request.status} />
           </div>
-          {request.propertyName ? (
+          {request.propertyId && request.propertyName ? (
             <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
               <PropertyNameWithThumb name={request.propertyName} photoUrls={propertyPhotos.get(request.propertyId)} className="max-w-full" />
               {request.propertyCity ? <span className="break-words">· {request.propertyCity}</span> : null}
             </p>
+          ) : !request.propertyId ? (
+            <p className="break-words text-sm text-foreground/70" data-testid="intervention-drawer-no-property">{noPropertyLabel(request, t)}</p>
           ) : null}
         </div>
       </div>

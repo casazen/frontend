@@ -9,7 +9,7 @@ import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { ServiceRequest } from '@/types/service-request';
 import { instantToCome } from '../../long-rent/long-rent-request-model';
 import { INTERVENTIONS_PATH, interventionPath, marketplaceForPropertyPath, requestInterventionPath } from '../paths';
-import type { RequestValues } from './request-model';
+import { realPropertyId, type RequestValues } from './request-model';
 
 export type RequestSent = { kind: 'request'; request: ServiceRequest; supplierName: string } | { kind: 'external' };
 
@@ -17,9 +17,10 @@ interface RequestDoneProps {
   sent: RequestSent | undefined;
   values: RequestValues;
   stayId?: string;
+  secondary?: { label: string; to: string };
 }
 
-export function RequestDone({ sent, values, stayId }: RequestDoneProps) {
+export function RequestDone({ sent, values, stayId, secondary }: RequestDoneProps) {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ export function RequestDone({ sent, values, stayId }: RequestDoneProps) {
     }
   }, [sent, receipt, navigate, location.pathname, location.search]);
   const backToStay = stayId ? { label: t('compliance.checkout.backToBooking'), to: `/app/short-rent/bookings/${stayId}` } : undefined;
-  const another = { label: t('requestWizard.done.another'), to: requestInterventionPath(values.propertyId || undefined, { again: sent?.kind === 'request' ? sent.request.id : 'again' }) };
+  const another = secondary ?? { label: t('requestWizard.done.another'), to: requestInterventionPath(values.propertyId || undefined, { again: sent?.kind === 'request' ? sent.request.id : 'again' }) };
 
   if (!sent && typeof receipt === 'string' && receipt) return <Navigate replace to={interventionPath(receipt)} />;
   if (sent?.kind === 'external' || (!sent && new URLSearchParams(location.search).get('channel') === 'external')) {
@@ -43,7 +44,7 @@ export function RequestDone({ sent, values, stayId }: RequestDoneProps) {
             { text: t('requestWizard.done.external.site'), icon: ExternalLink },
             { text: t('requestWizard.done.external.notFollowed'), icon: ListChecks },
           ]}
-          primary={{ label: t('requestWizard.done.external.back'), to: marketplaceForPropertyPath(values.propertyId || undefined) }}
+          primary={{ label: t('requestWizard.done.external.back'), to: marketplaceForPropertyPath(realPropertyId(values.propertyId)) }}
           secondary={backToStay ?? another}
         />
       </div>

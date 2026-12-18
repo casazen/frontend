@@ -131,9 +131,9 @@ test.describe('Guest check-in portal', () => {
 
     await page.goto(`/s/${token}?lang=it`, { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('link', { name: 'Fai il check-in' })).toBeVisible();
-    await page.getByRole('link', { name: 'Mostra il codice di accesso' }).click();
+    await expect(page.getByRole('link', { name: 'Mostra il codice di accesso' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Mostra il codice di accesso' }).click();
-    await expect(page.getByRole('region', { name: 'Codice di ingresso' }).getByRole('status')).toHaveText('4821');
+    await expect(page.getByRole('status').filter({ hasText: '4821' })).toBeVisible();
   });
 
   test('retries a temporary interruption and resumes from server data on a narrow phone', async ({ page }) => {

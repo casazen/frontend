@@ -15,7 +15,7 @@ import { useRequestAssist, useRequestAssistAvailability } from '@/queries/use-se
 import { useServiceCategories } from '@/queries/use-service-categories';
 import type { ServiceRequestAssist, ServiceRequestAssistReason } from '@/types/service-request-assist';
 import { assign, NO_SUPPLIER } from './request-form';
-import { ASSIST_MAX_TEXT, ASSIST_MIN_TEXT, assistOutcome, type AssistOutcome, type RequestValues } from './request-model';
+import { ASSIST_MAX_TEXT, ASSIST_MIN_TEXT, assistOutcome, realPropertyId, type AssistOutcome, type RequestValues } from './request-model';
 
 interface RequestAssistCardProps {
   onUse: (channel: AssistOutcome['channel'], step: AssistOutcome['step']) => void;
@@ -52,7 +52,7 @@ export function RequestAssistCard({ onUse }: RequestAssistCardProps) {
 
   const ask = () => {
     if (!ready) return;
-    assist.mutate({ propertyId, text: trimmed }, { onSuccess: (result) => setAnswer(result) });
+    assist.mutate({ propertyId: realPropertyId(propertyId), text: trimmed }, { onSuccess: (result) => setAnswer(result) });
   };
 
   const close = () => {

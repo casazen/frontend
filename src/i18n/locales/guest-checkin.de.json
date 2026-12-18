@@ -782,6 +782,13 @@
       "hint": "Ein Kennzeichen für den ganzen Aufenthalt, falls Sie mit dem Auto anreisen. Buchstaben, Ziffern und Bindestriche.",
       "label": "Kennzeichen Ihres Autos (freiwillig)"
     },
+    "doorCode": {
+      "pending": "Der Türcode ist noch nicht verfügbar. Er erscheint hier, sobald dein Gastgeber ihn freigibt, zum Beispiel nach der Prüfung deiner Identität oder zur Ankunftszeit.",
+      "heldTouristTax": "Der Türcode erscheint hier, sobald die Kurtaxe bezahlt ist.",
+      "pendingLink": "Der Türcode ist noch nicht verfügbar. Er erscheint hier nach der Prüfung deiner Identität; schickt dein Gastgeber ihn am Anreisetag, bekommst du ihn per E-Mail oder im Chat.",
+      "error": "Der Türcode konnte nicht geladen werden.",
+      "retry": "Erneut versuchen"
+    },
     "redesign": {
       "eyebrow": "Check-in · {{property}}",
       "back": "Zurück zum Aufenthalt",

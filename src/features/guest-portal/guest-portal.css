@@ -167,6 +167,18 @@
   min-width: 0;
   padding-bottom: 1rem;
 }
+.stay-next .stay-access {
+  margin-top: 1rem;
+  padding-bottom: 0;
+}
+.stay-next .stay-access-code {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
 .stay-content .stay-access-code {
   color: var(--stay-text);
   font-size: 1.75rem;

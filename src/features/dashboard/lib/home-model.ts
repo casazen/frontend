@@ -13,6 +13,7 @@ import { addDays, formatRomeDateTime, formatStayDate, romeDateOf, romeWallClock,
 import { COMPLIANCE_COCKPIT_ACTIONS, type ComplianceCockpitAction } from '@/types/compliance.types';
 import type { HostThreadSummary } from '@/types/guest-message.types';
 import type { MessageHubChannel, MessageHubThread } from '@/types/message-hub.types';
+import { noPropertyLabel } from '@/features/service-requests/lib/place';
 import type {
   DashboardIcalFeed,
   DashboardToday,
@@ -140,15 +141,15 @@ function serviceRow(service: DashboardTodayService, { t }: Context): HomeRow {
     kind: service.category === 'cleaning' ? 'cleaning' : 'jobs',
     done: service.status === 'Completato' || service.status === 'Pagato',
     title: service.serviceName?.trim() || getServiceCategoryLabel(service.category, t),
-    property: service.propertyName ? { id: service.propertyId, name: service.propertyName } : undefined,
-    sub: [service.supplierName, time].filter(Boolean).join(' · ') || undefined,
+    property: service.propertyId && service.propertyName ? { id: service.propertyId, name: service.propertyName } : undefined,
+    sub: [service.propertyId ? null : noPropertyLabel(service, t), service.supplierName, time].filter(Boolean).join(' · ') || undefined,
     note: { text: getServiceRequestStatusLabel(service.status, t), tone: SERVICE_TONES[service.status] ?? 'neutral' },
     to: service.bookingId ? bookingPath(service.bookingId) : SERVICES_PATH,
   };
 }
 
 export function buildTodayRows(today: DashboardToday, options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[] }, context: Context): HomeRow[] {
-  const inScope = (item: { propertyId: string }) => !options.propertyId || item.propertyId === options.propertyId;
+  const inScope = (item: { propertyId: string | null }) => !options.propertyId || item.propertyId === options.propertyId;
   return [
     ...today.arrivals.items.filter(inScope).map((stay) => arrivalRow(stay, context)),
     ...today.departures.items.filter(inScope).map((stay) => departureRow(stay, context, options.routines)),

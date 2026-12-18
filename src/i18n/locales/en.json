@@ -3488,7 +3488,8 @@
           "bookingDeposits": "Booking deposits. For now only the closed section in the booking, with no new collection flow.",
           "bookingDueDates": "Booking payment due dates. For now only the closed section in the booking, with no new collection flow.",
           "plannerDragMove": "Move bookings by dragging them in the planner. Off: moving happens from the panel with a confirmation and a channel warning.",
-          "guestExtrasCart": "Collects the house extras to pay in the guest portal cart and charges them together, with one payment on the host's Stripe account."
+          "guestExtrasCart": "Collects the house extras to pay in the guest portal cart and charges them together, with one payment on the host's Stripe account.",
+          "serviceRequestWithoutProperty": "Service requests without a property: the host chooses “No property” and writes the address or meeting point in “Where”; only for people with access to the whole organization."
         }
       },
       "operations": {
@@ -8411,6 +8412,13 @@
       "showCode": "Show access code",
       "unavailable": "The access code is unavailable.",
       "error": "We could not load the access code. Try again."
+    },
+    "doorCode": {
+      "pending": "The door code is not available yet. It will appear here as soon as your host makes it available, for example after your identity is verified or at your arrival time.",
+      "heldTouristTax": "The door code will appear here once the tourist tax is paid.",
+      "pendingLink": "The door code is not available yet. It will appear here once your identity is verified; if your host sends it on arrival day, you will get it by email or in the chat.",
+      "error": "We could not load the door code.",
+      "retry": "Try again"
     },
     "copyLink": "Copy link",
     "documentType": {
@@ -25988,7 +25996,7 @@
           "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. Without the AI module, CasaZen reads the document using OCR and a person verifies the guest’s identity. When AI and face matching are enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison; if it is not good enough, the guest retakes it within the verification step without going back. The face recording starts by itself as soon as the camera is ready. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
           "If the guest opens the check-in on a computer or a tablet, the Document step shows a QR code: scanning it with the phone camera opens the check-in on the phone from the first step, to photograph the document and, when asked, take the selfie. Details already typed on the other device do not move to the phone. The code opens the check-in just like the link, so the guest should not share it.",
           "In Settings › Properties and units, open House guide and choose the property. Select Add section to create instructions, for example for recycling. Format the instructions and paste images, videos or their links at the cursor, including in built-in sections. A YouTube, Vimeo or video file link on its own line becomes a video. Select Save guide. The Guest portal links to the property’s guide until it is complete.",
-          "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
+          "When the code is available, the guest sees it straight away on the Check-in completed screen, with a Copy button. If it is not available yet, the screen explains when it will appear. On the stay page, the Door code tile has a Show the code button that reveals the code in place.",
           "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "In Guest check-in, Documents shows the masked number on file. Leave the field blank to keep it. Review Checks for anything you need to correct before continuing.",
           "To do opens the Guest tab while a selfie is pending. Open Verifications for identity checks that need an operator decision.",
@@ -26103,9 +26111,12 @@
       },
       "suppliers": {
         "title": "Suppliers and service requests",
-        "keywords": "cleaning maintenance availability quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by",
+        "keywords": "cleaning maintenance availability quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by request the service book and pay retry the payment service booked without property no property where meeting point",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
+          "In the Marketplace, “Request” on a service card opens “Request the service”, a single page: at the top you see the chosen service with its photo, supplier, price and duration, and the CasaZen guarantee when the service is paid in the app. You fill in only what the supplier needs: for which property, the day and a free time, the notes and the to-do list; with a property you can also link a stay (optional). Then press “Send the request”. To choose the category and the supplier step by step, use “Request a job” in Jobs.",
+          "If the service has a fixed price and you pay a marketplace supplier in the app, the button is “Book and pay”: the request is recorded and the card payment opens at once. The amount is only authorized: it is charged when the supplier accepts and, if the supplier declines, it is released on the card. Once authorized you see “Service booked” with the time by which the supplier confirms; “See the service” opens the request. If you close the payment or the card is not authorized, the request stays recorded: choose “Retry the payment”, which pays the same request without creating another. The supplier can confirm only after the authorization. Services on quote, without a fixed price or with your own supplier keep the usual request.",
+          "If the feature is on you can also request a service without a property, for example an excursion, a delivery or an event: choose “No property” in the first step of the request or in the “For which property?” list and write the address or meeting point in “Where”. “Where” is required for on-site work, deliveries and rentals, optional for guest services (check-in, excursions) and events. Without a property you do not link a stay and the request does not go to backup suppliers. Only people with access to the whole organization can request and see these requests. In Jobs, on the Home page and for the supplier they show as “No property”, with the place given.",
           "In Interventions, spot cleaning jobs requested by an AI routine and check who needs to reply by the stated deadline. Select Review quote to see the items and time before deciding. Guest orders needing a response come first.",
           "If proof of work is on, the category decides how the supplier closes the job: for cleaning, maintenance, plumbing, electrical work and gardening at least one photo of how it looked on arrival, the list and photos of the finished work; for laundry, linen and breakfast the list and a photo of the delivery; for rentals the list and two photos of the vehicle at handover; for events the list and a photo of the set-up; for check-in and excursions only the list with its times, with no photos of the guests. When you request the service, for long rentals too, you see the default list of the category and can add up to 8 points of your own, for example “water the terrace plants”. The supplier reads the list before accepting: codes and addresses go in the notes. In Interventions open the Proof of work card to see the items done, their time and the photos. With a marketplace supplier paid in the app you can confirm all is fine or report a problem within the guarantee window; with your own supplier, complaints and refunds are agreed directly.",
           "With a marketplace supplier paid in the app, the request summary shows what happens to the money: the amount is only held on the card and charged when the supplier accepts, and the authorization stays valid for the time shown in the summary (usually 48 hours). From then on CasaZen holds the payment; once the job is done you have the time shown in the panel (usually 24 hours) to choose “All fine” or “Report a problem”, then the supplier receives their payout.",
@@ -29813,7 +29824,10 @@
       "timeRequired": "Enter the start time.",
       "urgencyRequired": "Choose how urgent it is.",
       "outsideStay": "Choose a time between arrival and departure days or select “Independent request” to unlink this stay.",
-      "checklistExtras": "Check the points you added to the list: there are too many or they are too long."
+      "checklistExtras": "Check the points you added to the list: there are too many or they are too long.",
+      "locationRequired": "Say where: an address or a meeting point.",
+      "locationTooLong": "At most 200 characters.",
+      "bookingRequiresProperty": "A stay can only be linked to a request for a property."
     },
     "finish": "Send the request",
     "finishExternal": "I chose a partner",
@@ -29828,7 +29842,11 @@
       "how": "The work is organised on the partner's site: CasaZen does not manage it and you will not find it in Interventi. Check that the partner serves your area."
     },
     "property": {
-      "legend": "Property"
+      "legend": "Property",
+      "none": {
+        "title": "No property",
+        "text": "For a service that is not about a home, such as an excursion, a delivery or an event. You say where in the details."
+      }
     },
     "proposals": {
       "noPartners": "There is no external service yet for this kind of work: try another service.",
@@ -29863,7 +29881,8 @@
           "when": "the day and the time",
           "where": "the comune and postal code of the property, not the address",
           "who": "the name of your organization and the expected price",
-          "checklist": "the to-do list, with your points"
+          "checklist": "the to-do list, with your points",
+          "whereLocation": "the place you wrote under «Where»"
         },
         "beforeTitle": "Before it accepts, the supplier sees",
         "never": "It never sees your guests’ data: if you link a stay, it only knows its dates.",
@@ -30018,6 +30037,11 @@
       "proofAfter_one": "To close the job the supplier sends {{count}} photo of the finished work.",
       "proofAfter_other": "To close the job the supplier sends {{count}} photos of the finished work.",
       "proofGuest": "No photos here: the service concerns the guests. The supplier closes the job by ticking the list."
+    },
+    "location": {
+      "label": "Where",
+      "hintRequired": "Address or meeting point: the supplier reads it to know where to go.",
+      "hintOptional": "Address or meeting point, if the supplier needs it."
     }
   },
   "revenue": {
@@ -30763,6 +30787,10 @@
       "irreversible": "This cannot be undone and the supplier will be notified.",
       "cancel": "Cancel",
       "confirm": "Yes, I paid"
+    },
+    "place": {
+      "none": "No property",
+      "where": "Where"
     }
   },
   "settings": {
@@ -40860,6 +40888,49 @@
     },
     "alert": {
       "toDecide": "{{name}} to approve"
+    }
+  },
+  "requestService": {
+    "title": "Request the service",
+    "chosen": "Chosen service",
+    "by": "by {{supplier}}",
+    "where": "Where it's needed",
+    "property": "For which property?",
+    "chooseProperty": "Choose the property",
+    "noPropertyText": "The service is not about a home: write where the supplier should go.",
+    "linkStay": "Link to a stay (optional)",
+    "pickPropertyFirst": "Choose the property first: the free times depend on the place.",
+    "unavailable": "The supplier does not offer this service for the chosen place. Choose another property or go back to the Marketplace.",
+    "send": "Send the request",
+    "bookAndPay": "Book and pay",
+    "errors": {
+      "unknown": "CasaZen did not receive the confirmation. Check the services you requested before sending again.",
+      "checkList": "Check the services you requested"
+    },
+    "booking": {
+      "loading": "Preparing the payment…",
+      "loadError": "The booked service cannot be read.",
+      "opening": "Opening the payment…",
+      "closed": "This service is no longer active",
+      "closedText": "It was cancelled or declined: its page has the details.",
+      "see": "See the service",
+      "notPaidTitle": "Payment not completed",
+      "failed": "The card was not authorized. Check the details or try another card.",
+      "closedPayment": "You closed the payment before authorizing it.",
+      "sessionFailed": "We could not open the payment. Try again shortly.",
+      "retry": "Retry the payment",
+      "supplierWaits": "The service is recorded, but the supplier can confirm it only after the payment is authorized. Retrying pays for this same service, without creating another one."
+    },
+    "booked": {
+      "title": "Service booked",
+      "description": "The payment is authorized on the card.",
+      "descriptionSupplier": "The payment for {{supplier}} is authorized on the card.",
+      "processing": "Stripe is confirming the authorization: this page updates by itself.",
+      "confirmBy": "The supplier confirms by {{when}}.",
+      "confirmSoon": "The supplier confirms shortly.",
+      "charge": "The card is charged when the supplier accepts.",
+      "release": "If the supplier declines, the amount is released on the card.",
+      "see": "See the service"
     }
   },
   "settingsCenter": {

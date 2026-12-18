@@ -25,8 +25,10 @@ export interface ServiceRequest {
   orgId: string;
   bookingId?: string | null;
   rentalContext?: ServiceRequestRentalContext;
-  propertyId: string;
+  /** `null` for a request without a property: the host asked it for the organization, and `location` says where the supplier goes. */
+  propertyId: string | null;
   propertyName?: string | null;
+  location?: string | null;
   leaseId?: string | null;
   supplierOrgId: string;
   supplierName?: string | null;
@@ -326,6 +328,8 @@ export interface SupplierServiceRequest {
   paidAt?: string | null;
   propertyId?: string | null;
   propertyName?: string | null;
+  /** The address or meeting point of a request without a property (its `city` and `postalCode` are empty then). */
+  location?: string | null;
   city: string;
   postalCode?: string | null;
   address?: string | null;
@@ -408,7 +412,9 @@ export interface InterventionCounts {
  * (`bookingId` is optional since SR-08a: a request for the house alone is allowed, and without a time it gets the default one).
  */
 export interface CreateServiceRequestDto {
-  propertyId: string;
+  /** Absent for a request without a property: then `location` says where, and no stay can be linked. */
+  propertyId?: string;
+  location?: string;
   bookingId?: string;
   supplierOrgId: string;
   category: string;

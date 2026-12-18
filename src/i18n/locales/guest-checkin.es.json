@@ -782,6 +782,13 @@
       "hint": "Una sola matrícula para toda la estancia, si viene en coche. Letras, cifras y guiones.",
       "label": "Matrícula de su coche (opcional)"
     },
+    "doorCode": {
+      "pending": "El código de la puerta aún no está disponible. Aparecerá aquí en cuanto tu anfitrión lo active, por ejemplo tras la verificación de tu identidad o a la hora de llegada.",
+      "heldTouristTax": "El código de la puerta aparecerá aquí cuando se pague la tasa turística.",
+      "pendingLink": "El código de la puerta aún no está disponible. Aparecerá aquí tras la verificación de tu identidad; si tu anfitrión lo envía el día de llegada, te llegará por correo electrónico o en el chat.",
+      "error": "No hemos podido cargar el código de la puerta.",
+      "retry": "Reintentar"
+    },
     "redesign": {
       "eyebrow": "Check-in · {{property}}",
       "back": "Volver a la estancia",

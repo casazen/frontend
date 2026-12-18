@@ -107,7 +107,7 @@
 .ck-wifi > div { flex: 1; min-width: 0; }
 .ck-wifi h2 { margin: 0; font-size: 14px; font-weight: 700; }
 .ck-wifi p { margin: 2px 0 0; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
-.ck-wifi button {
+.ck-wifi button, .ck-copy {
   min-height: 40px;
   padding: 0 12px;
   border: 0;
@@ -120,7 +120,8 @@
   gap: 6px;
   cursor: pointer;
 }
-.ck-wifi button svg { width: 16px; height: 16px; }
+.ck-wifi button svg, .ck-copy svg { width: 16px; height: 16px; }
+.ck-done-card .ck-copy { align-self: flex-start; min-height: 44px; background: var(--sz-green-tint, #e8f6f1); }
 .ck-done-next {
   min-height: 52px;
   border-radius: 16px;

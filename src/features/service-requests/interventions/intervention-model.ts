@@ -13,7 +13,8 @@ import type {
 } from '@/types/service-request';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { PRICE_BASIS_KEYS, whenText } from '../long-rent/long-rent-request-model';
-import { requestInterventionPath } from './paths';
+import { NO_PROPERTY, requestInterventionPath } from './paths';
+import { isWithoutProperty, noPropertyLabel } from '../lib/place';
 
 export const INTERVENTIONS_PAGE_SIZE = 20;
 
@@ -144,7 +145,7 @@ export function supplierOptions(requests: readonly Pick<ServiceRequest, 'supplie
  * supplier (it said no), otherwise for it.
  */
 export function againPathOf(request: Pick<ServiceRequest, 'propertyId' | 'category' | 'status' | 'supplierOrgId'>): string {
-  return requestInterventionPath(request.propertyId, {
+  return requestInterventionPath(request.propertyId ?? NO_PROPERTY, {
     type: request.category,
     supplierOrgId: request.status === 'Rifiutato' ? undefined : request.supplierOrgId,
   });
@@ -154,7 +155,8 @@ export function phoneHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, '')}`;
 }
 
-export function placeLabel(request: Pick<ServiceRequest, 'propertyName' | 'propertyCity'>, t: TFunction): string {
+export function placeLabel(request: Pick<ServiceRequest, 'propertyId' | 'propertyName' | 'propertyCity' | 'location'>, t: TFunction): string {
+  if (isWithoutProperty(request)) return noPropertyLabel(request, t);
   return [request.propertyName?.trim() || t('longRentRequests.detail.propertyFallback'), request.propertyCity?.trim()].filter(Boolean).join(' · ');
 }
 

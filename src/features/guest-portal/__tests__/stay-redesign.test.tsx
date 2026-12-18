@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
@@ -8,7 +8,7 @@ import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { StayHome, StayShell, type StayRedesignStay, type StayTab } from '../stay-redesign';
 import { redesignText } from '../stay-redesign-copy';
 
-vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn() } }));
+vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn() } }));
 
 const path = '/public/guest-portal/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 const say = redesignText('it');
@@ -60,7 +60,9 @@ describe('StayHome', () => {
 
     expect(screen.queryByTestId('guest-checklist-code')).not.toBeInTheDocument();
     expect(screen.queryByText(/Manca un passaggio|Ancora \d+ passaggi/)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Codice porta.*Pronto: mostralo/ })).toHaveAttribute('href', '/?page=guide');
+    const tile = screen.getByTestId('guest-door-code-tile');
+    expect(within(tile).queryByRole('link')).not.toBeInTheDocument();
+    expect(within(tile).getByRole('button', { name: 'Mostra il codice' })).toBeInTheDocument();
   });
 
   it('BoughtServices_AppearOnTheStayPageWithTheirStateAndLinkToTheExtra', async () => {
@@ -183,6 +185,35 @@ describe('StayHome', () => {
     expect(await screen.findByText('Saldo del soggiorno · 200,00 €')).toBeInTheDocument();
     expect(within(screen.getByTestId('guest-checklist-balance')).getByRole('link')).toHaveAttribute('href', '/?page=payments');
     expect(screen.queryByText(/Soggiorno pagato/)).not.toBeInTheDocument();
+  });
+
+  it('DoorCodeReady_IsShownInPlaceWithCopyInsteadOfLinkingToTheGuide', async () => {
+    mockApi();
+    vi.mocked(ApiClient.post).mockResolvedValue({ code: '4821#' });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    renderHome({ phase: 'during', checkInCompleted: true, stay: { ...stay, accessCodeAvailable: true } });
+
+    const tile = screen.getByTestId('guest-door-code-tile');
+    expect(tile.tagName).not.toBe('A');
+    fireEvent.click(within(tile).getByRole('button', { name: 'Mostra il codice' }));
+
+    expect(await within(tile).findByTestId('guest-door-code-value')).toHaveTextContent('4821#');
+    expect(within(screen.getByTestId('guest-door-code-panel')).getByTestId('guest-door-code-value')).toHaveTextContent('4821#');
+    fireEvent.click(within(tile).getByRole('button', { name: 'Copia' }));
+    expect(writeText).toHaveBeenCalledWith('4821#');
+    expect(ApiClient.post).toHaveBeenCalledTimes(1);
+    expect(ApiClient.post).toHaveBeenCalledWith(`${path}/access-code`, undefined, { public: true });
+  });
+
+  it('DoorCodeNotYetReady_SaysWhenItComesWithoutAskingForIt', () => {
+    mockApi();
+    renderHome({ checkInCompleted: true });
+
+    expect(within(screen.getByTestId('guest-door-code-tile')).getByText('Disponibile il giorno dell’arrivo')).toBeInTheDocument();
+    expect(within(screen.getByRole('complementary', { name: 'La tua prenotazione' })).getByText('Il codice porta comparirà qui quando è disponibile')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mostra il codice' })).not.toBeInTheDocument();
+    expect(ApiClient.post).not.toHaveBeenCalled();
   });
 
   it('AfterDeparture_OffersTheReviewAndHidesTheArrivalTasks', () => {

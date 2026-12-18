@@ -7024,7 +7024,7 @@ Sezione: Fornitori e marketplace · Si trova in: Affitti brevi › Marketplace; 
 
 ### In breve
 
-Da Marketplace puoi aprire «Interventi» o iniziare una richiesta se hai il permesso. La dicitura «Routine AI · Pulizie» identifica le richieste create dalla routine. Lo stato accanto indica se il fornitore ha accettato. Se è disponibile un preventivo, «Valuta preventivo» apre la scheda prima di ogni decisione. La scadenza, quando presente, indica chi deve rispondere. Nel Marketplace trovi i fornitori CasaZen che lavorano nei comuni dei tuoi immobili: pulizie, idraulico, elettricista, manutenzione e altri lavori. Quando ti serve un lavoro apri Interventi e premi «Richiedi un intervento»: scegli la casa, il servizio, il fornitore e l'orario, e la richiesta parte solo quando premi «Invia la richiesta».
+Da Marketplace puoi aprire «Interventi» o iniziare una richiesta se hai il permesso. La dicitura «Routine AI · Pulizie» identifica le richieste create dalla routine. Lo stato accanto indica se il fornitore ha accettato. Se è disponibile un preventivo, «Valuta preventivo» apre la scheda prima di ogni decisione. La scadenza, quando presente, indica chi deve rispondere. Nel Marketplace trovi i fornitori CasaZen che lavorano nei comuni dei tuoi immobili: pulizie, idraulico, elettricista, manutenzione e altri lavori. Quando ti serve un lavoro apri Interventi e premi «Richiedi un intervento»: scegli la casa, il servizio, il fornitore e l'orario, e la richiesta parte solo quando premi «Invia la richiesta». Se hai già trovato il servizio nel Marketplace, «Richiedi» sulla sua scheda apre «Richiedi il servizio»: una sola pagina con quello che serve al fornitore. Un servizio a prezzo fisso pagato in app si prenota e si paga subito, con «Prenota e paga».
 Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, rifiuta o propone un altro orario; a lavoro finito paghi con la carta dentro CasaZen (quando è attivo) oppure segni tu che hai pagato. Annullare è sempre gratuito.
 Attenzione: CasaZen non è un servizio di pronto intervento. Se c'è un pericolo (acqua che allaga, odore di gas, scintille) chiama subito un tecnico o i soccorsi: leggi l'avviso in «Richiedere un intervento».
 
@@ -7036,6 +7036,9 @@ Funzionalità: Filtri e ordine; Cosa fa: Ordina i fornitori e mostra solo quelli
 Funzionalità: Scheda del fornitore; Cosa fa: Foto, servizi con prezzi, zone, contatti («Scrivi su WhatsApp» solo per i tuoi fornitori di fiducia) e vetrina del fornitore; Dove si trova: Marketplace › tocca un fornitore; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Aprire la scheda di un fornitore
 Funzionalità: Attivi; Cosa fa: Mostra le integrazioni attive e i fornitori CasaZen a cui hai già chiesto un lavoro; Dove si trova: Marketplace › «Attivi»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Ritrovare i fornitori già usati
 Funzionalità: Richiedi un intervento; Cosa fa: Guida in sei passi che manda la richiesta a un fornitore; Dove si trova: Immobili › Interventi › «Richiedi un intervento»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Disponibile; Come si usa: Richiedere un intervento
+Funzionalità: Richiedi il servizio; Cosa fa: Una sola pagina per chiedere il servizio scelto nel Marketplace: immobile, giorno e orario, note e lista; Dove si trova: Marketplace › scheda del fornitore › «Servizi» › «Richiedi»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Disponibile; Come si usa: Richiedere un servizio dal Marketplace
+Funzionalità: Prenota e paga; Cosa fa: Per un servizio a prezzo fisso pagato in app: registra la richiesta e apre subito il pagamento con carta; Dove si trova: «Richiedi il servizio» › «Prenota e paga»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Prenotare e pagare un servizio a prezzo fisso
+Funzionalità: Richiesta senza immobile; Cosa fa: Chiede un servizio che non riguarda una casa (escursione, consegna, evento) con il luogo scritto in «Dove»; Dove si trova: Richiedi un intervento › «Nessun immobile»; Richiedi il servizio › «Per quale immobile?»; Chi può usarla: amministratore e chi ha accesso a tutta l'organizzazione; Disponibilità: Su attivazione; Come si usa: Chiedere un servizio senza immobile
 Funzionalità: Descrivi a parole; Cosa fa: L'AI propone servizio, urgenza e chi chiamare da poche righe di testo; Dove si trova: Richiedi un intervento › passo «Chi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Descrivere il lavoro a parole
 Funzionalità: Invio anche alle riserve; Cosa fa: La richiesta va anche ad altri fornitori, che subentrano se il primo non risponde; Dove si trova: Richiedi un intervento › «Riepilogo»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Inviare le richieste anche ai fornitori di riserva
 Funzionalità: Elenco Interventi; Cosa fa: Tutte le richieste fatte, con stato, prezzo e azione da fare; Dove si trova: Immobili › Interventi; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
@@ -7086,11 +7089,12 @@ Il Marketplace serve a conoscere i fornitori; la richiesta si fa da Interventi (
 #### La richiesta è per la casa
 
 Una richiesta riguarda l'immobile. Un soggiorno si può collegare alla fine, se vuoi (per esempio le pulizie del giorno in cui gli ospiti partono). Senza soggiorno la richiesta riguarda solo la casa.
+Dove è attiva (Cosa significa «Su attivazione»?), una richiesta può anche non riguardare nessuna casa: un'escursione, una consegna, un evento. Scegli «Nessun immobile» e scrivi in «Dove» l'indirizzo o il punto d'incontro. Una richiesta così è dell'organizzazione: la chiede e la vede solo chi ha accesso a tutta l'organizzazione, non si collega a un soggiorno e non va ai fornitori di riserva. In Interventi, nella Home e per il fornitore compare come «Senza immobile», seguito dal luogo.
 
 #### Cosa vede il fornitore
 
 Nel riepilogo, prima di inviare, CasaZen ti dice cosa vedrà il fornitore:
-- Prima che accetti: che tipo di intervento è e quanto è urgente, il giorno e l'orario, il comune e il CAP dell'immobile (non l'indirizzo), il nome della tua organizzazione e il prezzo previsto.
+- Prima che accetti: che tipo di intervento è e quanto è urgente, il giorno e l'orario, il comune e il CAP dell'immobile (non l'indirizzo), il nome della tua organizzazione e il prezzo previsto. Per una richiesta senza immobile, al posto del comune vede il luogo che hai scritto in «Dove».
 - Quando accetta: anche il nome e l'indirizzo dell'immobile, le tue note e i tuoi contatti (e-mail e telefono).
 - Mai i dati dei tuoi ospiti: se colleghi un soggiorno, il fornitore ne conosce solo le date.
 
@@ -7241,6 +7245,39 @@ Errori comuni:
 - «Non siamo riusciti a inviare la richiesta. Riprova tra poco: le tue risposte sono ancora qui».
 - «CasaZen non ha ricevuto la conferma. Controlla gli interventi prima di inviare di nuovo la richiesta»: apri Interventi per vedere se la richiesta c'è già, così non la mandi due volte.
 Nota: se scegli «Un servizio esterno», il percorso finisce con «Ho scelto un partner»: CasaZen non invia nulla. Il lavoro si organizza sul sito del partner e non lo trovi in Interventi.
+
+#### Richiedere un servizio dal Marketplace
+
+Ti serve: il permesso di richiedere interventi e un fornitore del Marketplace con il servizio che ti serve.
+1. In Marketplace apri la scheda del fornitore e, in «Servizi», premi «Richiedi» sul servizio.
+2. Si apre «Richiedi il servizio». In cima vedi il servizio scelto: foto, nome, fornitore, prezzo e durata e, se lo paghi in app, «Garanzia CasaZen compresa».
+3. In «Dove serve», scegli «Per quale immobile?». Con un immobile puoi aprire «Collega a un soggiorno (facoltativo)»: il giorno resta tra arrivo e partenza. Se il fornitore non offre il servizio per quella casa, la pagina lo dice: scegli un altro immobile o torna al Marketplace.
+4. In «Quando» scegli il giorno e uno degli orari liberi del fornitore. Se il servizio non ha una durata, scrivi tu l'ora di inizio e la durata.
+5. Scrivi le note (facoltative) e controlla la lista «Cosa deve fare il fornitore», con i tuoi punti.
+6. Premi «Invia la richiesta». Compare «Richiesta inviata a [fornitore]», come per «Richiedi un intervento». Per un servizio a prezzo fisso pagato in app il pulsante è invece «Prenota e paga» (Prenotare e pagare un servizio a prezzo fisso).
+Errori comuni:
+- «Scegli uno degli orari liberi.»: manca l'orario; sceglilo e premi di nuovo il pulsante.
+- «CasaZen non ha ricevuto la conferma. Controlla i servizi richiesti prima di inviare di nuovo.»: apri Interventi per vedere se la richiesta c'è già.
+
+#### Prenotare e pagare un servizio a prezzo fisso
+
+Su attivazione: solo per i fornitori del Marketplace che ricevono pagamenti online da CasaZen.
+Ti serve: una carta e un servizio a prezzo fisso, non su preventivo.
+1. In «Richiedi il servizio» compila immobile, giorno e orario e premi «Prenota e paga»: CasaZen registra la richiesta e apre subito il pagamento.
+2. Inserisci i dati della carta e autorizza l'importo. La banca può chiederti una conferma (3-D Secure): dopo ritorni alla stessa pagina.
+3. Compare «Servizio prenotato»: il pagamento è autorizzato sulla carta, il fornitore conferma entro l'orario indicato, l'addebito avviene quando accetta e, se rifiuta, l'importo si sblocca sulla carta. Se Stripe sta ancora confermando, la pagina si aggiorna da sola.
+4. Premi «Vedi il servizio» per seguirlo in Interventi.
+Se chiudi il pagamento o la carta non viene autorizzata, compare «Pagamento non completato»: il servizio è registrato, ma il fornitore può confermarlo solo dopo l'autorizzazione. Premi «Riprova il pagamento»: paghi lo stesso servizio, senza crearne un altro. Puoi autorizzare anche più tardi dalla pagina dell'intervento.
+
+#### Chiedere un servizio senza immobile
+
+Su attivazione: la scelta «Nessun immobile» compare solo dove è attiva e a chi ha accesso a tutta l'organizzazione.
+1. In «Richiedi un intervento» scegli «Nessun immobile» nel passo «Immobile»; in «Richiedi il servizio» scegli «Nessun immobile» in «Per quale immobile?».
+2. Scrivi in «Dove» l'indirizzo o il punto d'incontro (al massimo 200 caratteri). È obbligatorio per i lavori sul posto, le consegne e i noleggi; per i servizi agli ospiti (check-in, escursioni) e per gli eventi è facoltativo.
+3. Scegli il fornitore, il giorno e l'orario come per una casa e invia. Il soggiorno non si collega e la richiesta non va ai fornitori di riserva.
+Errori comuni:
+- «Scrivi dove: un indirizzo o un punto d'incontro.»: «Dove» è vuoto per un servizio che lo richiede.
+- «Un soggiorno si può collegare solo a una richiesta per un immobile.»: scegli un immobile o togli il soggiorno.
 
 #### Descrivere il lavoro a parole
 
@@ -7418,7 +7455,7 @@ Se leggi «Questo link di pagamento non è valido o è stato sostituito da uno p
 - Sollecito: una volta ogni 6 ore (impostazione predefinita).
 - Importo finale: oltre il 20 % sopra il preventivo serve la tua conferma prima di pagare (impostazione predefinita).
 - Riserve: fino a tre, scelte tra i fornitori liberi della zona e della categoria.
-- Note: al massimo 1000 caratteri. Descrizione per l'AI: da 8 a 600 caratteri.
+- Note: al massimo 1000 caratteri. Descrizione per l'AI: da 8 a 600 caratteri. Dove (richiesta senza immobile): al massimo 200 caratteri.
 - Durata di un lavoro scelto da te: da 5 minuti a 24 ore. Il giorno e l'ora non possono essere nel passato.
 - Annullare è sempre gratuito; l'intervento annullato non si riapre.
 - Permessi: chiedere un intervento e segnare un pagamento richiedono il permesso di richiedere interventi; sollecitare, rispondere a un orario, confermare l'importo, pagare con la carta e annullare richiedono il permesso di modificare gli immobili. Senza permesso il pulsante non compare e il «Prossimo passo» ti porta all'elenco.
@@ -7437,6 +7474,14 @@ Quasi sempre manca il comune dell'immobile: aggiungilo dalla scheda dell'immobil
 #### Posso chiedere un intervento senza un soggiorno?
 
 Sì. La richiesta riguarda la casa; il soggiorno si collega solo se vuoi, nel passo «Dettagli».
+
+#### Posso chiedere un servizio che non riguarda una casa?
+
+Sì, dove la funzione è attiva e se hai accesso a tutta l'organizzazione: scegli «Nessun immobile» e scrivi in «Dove» l'indirizzo o il punto d'incontro (Chiedere un servizio senza immobile).
+
+#### Con «Prenota e paga» il servizio è già confermato?
+
+No. L'importo è solo autorizzato sulla carta: il servizio è confermato quando il fornitore accetta, e solo allora avviene l'addebito. Se il fornitore rifiuta, l'importo si sblocca.
 
 #### Il fornitore vede i dati dei miei ospiti?
 
@@ -7568,7 +7613,7 @@ Se CasaZen aggiorna i Termini di Servizio, compare un avviso «Accetta la nuova 
 Le richieste arrivano da due strade:
 - da un gestore CasaZen, che ti sceglie tra i fornitori della sua zona. Nell'elenco vedi «Host di CasaZen» come provenienza;
 - da un cliente della tua vetrina («Dal tuo sito»), dove è attiva la prenotazione online (vedi La vetrina del fornitore, pagina pubblica, prenotazioni e richieste su misura).
-Prima di accettare vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. Dopo che accetti vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail). Con i clienti si comunica dentro CasaZen: orari e importi si concordano con i pulsanti della richiesta. Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
+Prima di accettare vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. Una richiesta senza immobile (un'escursione, una consegna, un evento) mostra al posto del comune il luogo scritto dal gestore, oppure «Senza immobile» se non ne ha scritto uno. Dopo che accetti vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail). Con i clienti si comunica dentro CasaZen: orari e importi si concordano con i pulsanti della richiesta. Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
 
 #### Il tempo per rispondere
 
@@ -9145,7 +9190,7 @@ Sezione: Pagamenti; Cosa c'è: Totale del soggiorno, già versato, saldo con «P
 Sezione: Documenti e ricevute; Cosa c'è: I PDF del soggiorno da scaricare; «Chiedi una correzione» per un dato sbagliato
 Sezione: Recensione; Cosa c'è: Dopo la partenza: «Scrivi una recensione», entro 14 giorni, con voto, commento facoltativo e «Mostra il mio nome»
 Sezione: Privacy e dati personali; Cosa c'è: «Richiedi una copia dei dati» e «Richiedi la cancellazione dei dati»
-La prima pagina del portale. Con la nuova grafica (su attivazione) il portale occupa tutto lo schermo. In cima c'è la prima foto della casa con il saluto all'ospite per nome (per esempio «Ciao Sophie, mancano 3 giorni»), le date, il numero di ospiti e Vedi le foto per sfogliare le altre. Usa le foto dell'annuncio della casa; se la casa non ne ha, l'immagine principale del tuo sito. La scheda Prima di partire (durante il soggiorno Durante il soggiorno) mostra con un cerchio quanti passi sono fatti e, per ognuno di quelli che restano, un pulsante: il check-in, un extra approvato da pagare con la scadenza, la tassa di soggiorno, il saldo e l'orario di arrivo. Sotto ci sono gli extra della casa con Aggiungi (conferma immediata) o Richiedi (su richiesta), e i collegamenti alla guida, ai consigli sulla zona e a ricevute e documenti. Sul computer le sezioni (Soggiorno, Check-in, Extra, Guida della casa, Messaggi) sono in alto e a destra c'è il riepilogo della prenotazione con gli orari della casa, l'indirizzo e il pulsante per scriverti. Sul telefono le sezioni sono in una barra in basso e la pagina mostra anche codice porta, Wi-Fi, come arrivare e orari. Un pallino o un numero sulla sezione segnala il check-in da fare e gli extra che aspettano l'ospite.
+La prima pagina del portale. Con la nuova grafica (su attivazione) il portale occupa tutto lo schermo. In cima c'è la prima foto della casa con il saluto all'ospite per nome (per esempio «Ciao Sophie, mancano 3 giorni»), le date, il numero di ospiti e Vedi le foto per sfogliare le altre. Usa le foto dell'annuncio della casa; se la casa non ne ha, l'immagine principale del tuo sito. La scheda Prima di partire (durante il soggiorno Durante il soggiorno) mostra con un cerchio quanti passi sono fatti e, per ognuno di quelli che restano, un pulsante: il check-in, un extra approvato da pagare con la scadenza, la tassa di soggiorno, il saldo e l'orario di arrivo. Sotto ci sono gli extra della casa con Aggiungi (conferma immediata) o Richiedi (su richiesta), e i collegamenti alla guida, ai consigli sulla zona e a ricevute e documenti. Sul computer le sezioni (Soggiorno, Check-in, Extra, Guida della casa, Messaggi) sono in alto e a destra c'è il riepilogo della prenotazione con gli orari della casa, l'indirizzo e il pulsante per scriverti. Sul telefono le sezioni sono in una barra in basso e la pagina mostra anche codice porta, Wi-Fi, come arrivare e orari. Quando il codice porta è disponibile, l'ospite preme Mostra il codice nel riquadro Codice porta (sul computer nel riepilogo della prenotazione) e lo vede lì, con Copia, senza aprire la guida; prima della disponibilità il riquadro dice quando arriverà. Un pallino o un numero sulla sezione segnala il check-in da fare e gli extra che aspettano l'ospite.
 La pagina degli extra e il check-in. Con la nuova grafica la pagina Extra mostra in alto un avviso arancione quando un extra approvato aspetta il pagamento, poi I tuoi extra con lo stato di ognuno (Da pagare, In attesa, Confermato) e i passi fatti. Sotto ci sono le categorie e le schede degli extra con foto, prezzo e, per i fornitori, il nome del fornitore scelto da te. Una scheda si apre in un pannello per scegliere quantità, giorno e orario e per pagare. Con il pagamento con carta attivo, il portale controlla l'agenda del fornitore: i servizi senza orari liberi nei giorni del soggiorno restano in fondo con l'avviso «Non disponibile nelle date del tuo soggiorno» e non si possono richiedere, e nel pannello compaiono solo i giorni con orari liberi. Gli extra della casa che non si possono avere in quelle date (per esempio un ingresso anticipato con la notte prima già occupata) non vengono mostrati. Il check-in si apre a tutto schermo: sul computer a sinistra c'è la foto della casa con i passi da fare, sul telefono una barra in alto con l'avanzamento; il QR per continuare dal telefono è in evidenza. Alla fine l'ospite vede la conferma, il codice della porta se c'è e il Wi-Fi da copiare.
 Guida della casa, messaggi e prenotazione. Con la nuova grafica anche le altre pagine del portale si aprono con la foto della casa in alto e il pulsante per tornare indietro. In Guida della casa il Codice di ingresso è in evidenza con Mostra il codice e Copia; accanto ci sono il Wi-Fi (con Copia, che copia la password se la guida la indica come «Password: …»), l'indirizzo con Apri in Mappe e gli orari di arrivo e partenza. Prima del check-in queste schede dicono quando compariranno i dati. Sotto, In questa guida elenca le sezioni scritte da te; ognuna si apre con un tocco, e le istruzioni di arrivo e di accesso divise in paragrafi diventano passi numerati. Chiudono le Regole della casa e Non trovi qualcosa? con il pulsante per scriverti. In Messaggi la conversazione è divisa per giorno: i messaggi dell'ospite a destra, i tuoi a sinistra, le risposte automatiche e i messaggi automatici con un colore a parte. L'ospite scrive in basso; con Voglio parlare con l'host il messaggio arriva a te anche quando le risposte automatiche sono attive. Accanto, Risposte veloci nella guida porta alle sezioni che hai compilato (Wi-Fi, arrivo, accesso, parcheggio, orari). La tua prenotazione riassume date, ospiti, codice e indirizzo, permette di indicare l'orario di arrivo e di chiedere una modifica, e raccoglie Pagamenti, Documenti e ricevute, Privacy e dati personali, I miei soggiorni e, per le prenotazioni dirette prima dell'arrivo, Cancella prenotazione. Pagamenti, documenti, privacy e recensione usano le stesse schede e gli stessi pulsanti.
 Extra da approvare, pagati dopo. Con la funzione attiva, quando l'ospite chiede un extra che richiede la tua approvazione non paga nulla e la sua carta non viene bloccata. Quando approvi dalla prenotazione, l'ospite riceve un'e-mail con il link per pagare e una scadenza: 48 ore dall'approvazione, ma al più tardi 12 ore prima del servizio (se approvi a ridosso, l'ospite ha comunque almeno 2 ore). L'e-mail mostra la foto della casa, chi ha approvato, l'importo e il pulsante Paga e conferma. Prima della scadenza riceve fino a due promemoria (a 24 ore e a 2 ore). Il servizio è confermato solo dopo il pagamento, e l'ospite riceve la conferma. Se non paga in tempo, la richiesta si annulla senza costi e l'ospite ne riceve notizia. Se rifiuti, l'ospite riceve un'e-mail e non gli viene addebitato nulla. Gli extra senza approvazione si pagano subito, come prima.
@@ -9175,7 +9220,7 @@ Il passaggio Guida della casa non si può confermare se la guida è vuota: aggiu
 
 I campi della guida sono raggruppati così: Arrivo e parcheggio (come arrivare, orari di check-in, parcheggio), Durante il soggiorno (la casa, numeri utili, consigli sulla zona, Wi-Fi), Partenza (istruzioni, orari di check-out) e Informazioni riservate (istruzioni di accesso e Wi-Fi: visibili solo dopo il check-in). Le regole della casa si scrivono nella scheda dell'immobile. Con «Compila la guida con l'AI» una bozza si prepara dai dati dell'alloggio: controllala e premi «Salva guida» per renderla visibile agli ospiti.
 Con le sezioni personalizzate attive, scegli Aggiungi sezione e inserisci un titolo, per esempio «Raccolta differenziata». Sia nelle sezioni predefinite sia in quelle personalizzate, usa la barra sopra il testo per aggiungere titoli, grassetto, corsivo, sottolineature, elenchi, citazioni e link. Posiziona il cursore tra le istruzioni e incolla una foto, un video o il suo link HTTPS. Un link YouTube, Vimeo o a un file video (per esempio .mp4) scritto su una riga a sé diventa un video che l’ospite guarda direttamente nella guida. I link di OneDrive, SharePoint, Google Drive, Dropbox e iCloud aprono una pagina di condivisione, spesso con accesso, e restano link: per mostrare quel video incolla il file MP4 oppure caricalo su YouTube o Vimeo. Puoi copiare file JPG, PNG, WebP o MP4 fino a 32 MiB ciascuno. L’ospite vedrà i contenuti nello stesso ordine. Usa le frecce per ordinare le sezioni personalizzate. Premi Salva guida per mostrare la guida agli ospiti. I file nelle sezioni Istruzioni di accesso e Wi-Fi seguono la visibilità delle rispettive istruzioni. Le sezioni personalizzate si vedono anche dal link di benvenuto della casa.
-Nota: CasaZen non apre le serrature e non crea né revoca codici d'accesso. Il codice che l'ospite vede in Guida della casa › Codice di ingresso › Mostra il codice di accesso (con la nuova grafica Mostra il codice) è quello che hai scritto tu nell'immobile, e compare solo dopo il check-in e solo se la verifica dell'identità (su attivazione) è riuscita. Senza verifica dell'identità non compare nessun codice: scrivi le istruzioni di accesso nelle «Informazioni riservate» della guida (l'ospite le legge dopo il check-in) oppure mandale tu con un messaggio.
+Nota: CasaZen non apre le serrature e non crea né revoca codici d'accesso. Il codice che l'ospite vede nella schermata Check-in completato, nel riquadro Codice porta della pagina del soggiorno (pulsante Mostra il codice) e in Guida della casa › Codice di ingresso è quello che hai scritto tu nell'immobile, e compare solo dopo il check-in e solo se la verifica dell'identità (su attivazione) è riuscita. Senza verifica dell'identità non compare nessun codice: scrivi le istruzioni di accesso nelle «Informazioni riservate» della guida (l'ospite le legge dopo il check-in) oppure mandale tu con un messaggio.
 
 #### Chat e risposte automatiche
 
@@ -9218,6 +9263,7 @@ Ti serve: il link del tuo soggiorno (lo trovi nell'e-mail di conferma, nell'e-ma
 4. Nello stesso passo, controlla e correggi i dati letti. Completa i campi mancanti e le anagrafiche di tutti i componenti, minori compresi. In modalità gruppo o famiglia gli estremi del documento sono richiesti solo per il capogruppo o il capofamiglia. Con «Ognuno per sé» sono richiesti per ogni ospite singolo.
 5. Se compare Verifica dell’identità, dai il consenso e segui le indicazioni davanti alla fotocamera anteriore: la ripresa parte da sola. CasaZen riusa il documento acquisito nel passo precedente; se quella foto non basta per il confronto, la rifai lì, senza tornare indietro. Se compare Tassa di soggiorno, puoi pagarla con carta o leggere come saldarla in struttura.
 6. In Informativa e consensi, spunta «Ho preso visione dell’informativa» e accetta le regole della casa quando richiesto. Premi «Invia check-in».
+7. Nella schermata Check-in completato, se il codice porta è già disponibile lo vedi lì, con Copia. Se non lo è ancora, la schermata dice quando comparirà: dopo la verifica dell'identità, il giorno dell'arrivo se l'host lo manda a un orario, oppure dopo il pagamento della tassa di soggiorno. Se riapri il link più tardi, il codice compare quando è disponibile.
 Se la struttura ha attivato l’invio diretto, al termine del check-in CasaZen programma la comunicazione ad Alloggiati Web per il giorno di arrivo. La verifica dei documenti di tutti gli ospiti all’arrivo è separata dalla comunicazione. Da quel momento il portale ti mostra l'indirizzo preciso, le istruzioni di accesso e il Wi-Fi; il codice di accesso arriva solo dopo la verifica dell'identità, se l'host la usa, e dopo il pagamento della tassa se l'host la chiede prima. Se riapri il link i dati non si rivedono (per la tua privacy): per correggerli scrivi all'host. Non c'è nessuna firma da fare.
 
 #### Preparare e mandare il link del portale
