@@ -9,7 +9,7 @@ import { WorkspaceFeatureFlags } from '@/contexts/workspace-feature-flags';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { pickSettingsContext } from './settings-context';
-import { SETTINGS_FRAME_CONTEXT, canManageSettings, settingsPathOutsideHub } from './settings-access';
+import { canManageSettings, settingsFrameContext, settingsPathOutsideHub } from './settings-access';
 
 /**
  * `/app/settings` is drawn in the shell of the administration, whatever area the user came from. With `unifiedNavigation` off
@@ -37,7 +37,7 @@ export function SettingsLayout() {
     );
   }
   return (
-    <SettingsShell area={SETTINGS_FRAME_CONTEXT}>
+    <SettingsShell area={settingsFrameContext(available, workArea)}>
       <Outlet />
     </SettingsShell>
   );
