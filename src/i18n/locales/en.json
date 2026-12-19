@@ -3647,6 +3647,7 @@
           "orgOverviewDetails": "Administration home with the renewal date and the deadline to pay, properties to complete with what is missing, and codes without Alloggiati credentials.",
           "memberLastAccess": "“Last access” in the panel of each team member, recorded at most every 15 minutes.",
           "subscriptionInAppPayments": "Paying the subscription invoices and saving the card inside CasaZen, with the secure Stripe form; the Stripe portal stays for cancellation and plan changes.",
+          "paymentDetailPanels": "Payments: «Record a payment» and the detail of a payment open in a panel over the list, with arrows for the previous and the next payment; the old addresses open the same panel.",
           "designPartnerProgram": "Design Partner code at signup: 30% off plan and modules for 36 months, with the Design Partner AI (10 M tokens) and SDI (300 documents per VAT number) packages."
         }
       },
@@ -25196,7 +25197,14 @@
         "next": "Next booking",
         "position": "Bookings · {{index}} of {{count}}",
         "previous": "Previous booking",
-        "tableTitleProperty": "{{property}} · {{currency}}"
+        "tableTitleProperty": "{{property}} · {{currency}}",
+        "withholding": {
+          "byChannel": "On this booking the channel already withholds it.",
+          "none": "No withholding tax applies to your tax regime.",
+          "rate": "The {{rate}}% withholding tax is applied in the monthly statement, not on the single booking."
+        },
+        "withoutOwn_one": "not counting your stay",
+        "withoutOwn_other": "not counting your {{count}} stays"
       },
       "bottomNav": {
         "label": "Portal sections",
@@ -25253,6 +25261,19 @@
         },
         "yourPropertiesInline": "your properties"
       },
+      "documents": {
+        "openAria": "Download {{title}}",
+        "seeAll": "See all",
+        "state": {
+          "downloaded": "Downloaded",
+          "new": "To read",
+          "read": "Read"
+        },
+        "title": "Documents"
+      },
+      "messages": {
+        "choose": "Choose a conversation to read it here."
+      },
       "newBadge": "New",
       "profile": {
         "account": "Your account",
@@ -25290,6 +25311,28 @@
         "to": "To",
         "total_one": "Total in {{currency}} · {{count}} statement",
         "total_other": "Total in {{currency}} · {{count}} statements"
+      },
+      "summary": {
+        "balanceDue": "Balance to be paid",
+        "balancePaid": "Balance {{amount}} paid on {{date}}",
+        "cardOccupancy": "occupancy {{value}}",
+        "column": {
+          "actions": "Actions",
+          "net": "Owner net {{month}}",
+          "occupancy": "Occupancy {{month}}",
+          "property": "Property",
+          "status": "Status"
+        },
+        "figures": "The figures of the year",
+        "nextPayout": "Next transfer · {{month}}",
+        "noFigures": "—",
+        "occupancy": "Occupancy {{month}}",
+        "occupancyHint_one": "average of your property",
+        "occupancyHint_other": "average of your {{count}} properties",
+        "ownStays_one": "plus {{count}} stay of yours",
+        "ownStays_other": "plus {{count}} stays of yours",
+        "yearNet": "Owner net of the year · {{currency}}",
+        "yearNights": "Nights let this year"
       },
       "texts": {
         "accountingDescription": "Every month the agency issues a statement. The figure that counts is the Owner net: open a statement to see where it comes from.",
@@ -26184,6 +26227,11 @@
       "stripeId": "Stripe ID: {{id}}",
       "view": "View",
       "refund": "Refund"
+    },
+    "panel": {
+      "position": "{{list}} · {{index}} of {{count}}",
+      "previous": "Previous payment",
+      "next": "Next payment"
     }
   },
   "paymentLedger": {
@@ -26571,6 +26619,7 @@
           "In Settings › Tax profile enter the VAT number (11 digits), if you have one, and the fiscal code (16 characters, or 11 digits for a company), then save from the bar at the foot of the page. With a VAT number, «Go to Fiscal regime» takes you to the business regimes.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
+          "If CasaZen turns on the Payments panels, «Record a payment» (at the top or from the row menu) opens the form in a panel over the list, which stays behind with its filters; on the phone the panel fills the screen. After recording, «Collected» opens. The detail of a payment also opens in a panel, with arrows for the previous and the next payment of the filtered list and «Open the full page» for the whole page; old links open the same panel.",
           "On the booking site, guests can edit the dates and party together. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",
           "When payment recovery is enabled, guests who choose to pay at the property on your site must authorize and verify a card before confirming their email. No charge is made at booking. After confirmation, record any amounts received first, then charge only the overdue balance within the authorized limit.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
@@ -26617,6 +26666,7 @@
           "In Owners, open a name to check current shares and portal status, or go straight to the agreement. From Monthly close, open transactions, documents, withholding or the accountant package for the same month. Filter statement entries by source while keeping the totals of that version.",
           "When the agency turns it on, the owner finds Bookings in the portal: each stay with the owner net, «Estimate» until the month's statement is issued and then «Final», one table per currency and no guest data. «Detail» shows the calculation read-only; the withholding stays in the statement.",
           "With the new portal layout (when turned on) the owner finds at the top the menu with name, language, «Profile and contacts» and «Sign out» and, on the phone, a bottom bar with Overview, Bookings, Statements and Messages (the other items are under «More»). The Overview shows the last statement with its transfers, the next 14 nights of the property and the upcoming stays. In Statements and reports (or Accounting) the owner filters with «From» and «To» and opens each statement in a side panel, with the previous and the next one. On the property page the owner sees the occupied nights of the month, their own stays and the recent bookings with only dates, channel and status; the calendar also has the month grid.",
+          "With the new layout on, the Overview also shows, for each currency and never adding them up, the owner net of the last statement with the balance apart (paid on the transfer day or still to be paid), the next transfer as an estimate, the net of the year with its estimated part, the occupancy of the month (let nights only) and the nights let this year with the owner's own stays apart; the properties show occupancy and net of the month with «Estimate» or «Final». The Documents block says what is «To read», «Read» or «Downloaded»: opening or downloading a document marks it read, but does not mean signing it. In Bookings the owner's own stays appear as «Your stay» rows with no amounts, and the detail states the withholding of their tax regime. On a wide screen Messages shows the list and the conversation side by side.",
           "In the Owners list, where CasaZen shows it, the «Properties and shares» column lists each owner's properties with their share, for example «VUL 100% · CAR 50%»."
         ]
       },

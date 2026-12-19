@@ -3647,6 +3647,7 @@
           "orgOverviewDetails": "Home di Amministrazione con data del rinnovo e scadenza per pagare, immobili da completare con cosa manca e codici senza credenziali Alloggiati.",
           "memberLastAccess": "«Ultimo accesso» nel pannello di ogni persona del team, registrato al massimo ogni 15 minuti.",
           "subscriptionInAppPayments": "Pagamento delle fatture dell'abbonamento e salvataggio della carta dentro CasaZen, con il modulo sicuro di Stripe; il portale Stripe resta per disdetta e cambio piano.",
+          "paymentDetailPanels": "Incassi: «Registra un incasso» e il dettaglio di un incasso si aprono in un pannello sopra l'elenco, con le frecce per l'incasso precedente e successivo; gli indirizzi di prima aprono lo stesso pannello.",
           "designPartnerProgram": "Codice Design Partner all'iscrizione: sconto del 30% per 36 mesi su piano e moduli, con i pacchetti AI (10 M token) e SDI (300 documenti per partita IVA) Design Partner."
         }
       },
@@ -25196,7 +25197,14 @@
         "next": "Prenotazione successiva",
         "position": "Prenotazioni · {{index}} di {{count}}",
         "previous": "Prenotazione precedente",
-        "tableTitleProperty": "{{property}} · {{currency}}"
+        "tableTitleProperty": "{{property}} · {{currency}}",
+        "withholding": {
+          "byChannel": "Su questa prenotazione la ritenuta la trattiene già il canale.",
+          "none": "Per il tuo regime fiscale non si applica la ritenuta.",
+          "rate": "La ritenuta del {{rate}}% si applica nella distinta mensile, non sulla singola prenotazione."
+        },
+        "withoutOwn_one": "senza il tuo soggiorno",
+        "withoutOwn_other": "senza i tuoi {{count}} soggiorni"
       },
       "bottomNav": {
         "label": "Sezioni del portale",
@@ -25253,6 +25261,19 @@
         },
         "yourPropertiesInline": "i tuoi immobili"
       },
+      "documents": {
+        "openAria": "Scarica {{title}}",
+        "seeAll": "Vedi tutti",
+        "state": {
+          "downloaded": "Scaricato",
+          "new": "Da leggere",
+          "read": "Letto"
+        },
+        "title": "Documenti"
+      },
+      "messages": {
+        "choose": "Scegli una conversazione per leggerla qui."
+      },
       "newBadge": "Nuovo",
       "profile": {
         "account": "Il tuo account",
@@ -25290,6 +25311,28 @@
         "to": "Al",
         "total_one": "Totale in {{currency}} · {{count}} distinta",
         "total_other": "Totale in {{currency}} · {{count}} distinte"
+      },
+      "summary": {
+        "balanceDue": "Saldo da pagare",
+        "balancePaid": "Saldo {{amount}} pagato il {{date}}",
+        "cardOccupancy": "occupazione {{value}}",
+        "column": {
+          "actions": "Azioni",
+          "net": "Netto proprietario {{month}}",
+          "occupancy": "Occupazione {{month}}",
+          "property": "Immobile",
+          "status": "Stato"
+        },
+        "figures": "I numeri dell'anno",
+        "nextPayout": "Prossimo bonifico · {{month}}",
+        "noFigures": "—",
+        "occupancy": "Occupazione {{month}}",
+        "occupancyHint_one": "media del tuo immobile",
+        "occupancyHint_other": "media dei tuoi {{count}} immobili",
+        "ownStays_one": "più {{count}} tuo soggiorno",
+        "ownStays_other": "più {{count}} tuoi soggiorni",
+        "yearNet": "Netto proprietario dell'anno · {{currency}}",
+        "yearNights": "Notti affittate nell'anno"
       },
       "texts": {
         "accountingDescription": "Ogni mese l’agenzia emette una distinta (il rendiconto). La cifra che conta è il Netto proprietario: apri una distinta per vedere da dove nasce.",
@@ -26184,6 +26227,11 @@
       "stripeId": "ID Stripe: {{id}}",
       "view": "Visualizza",
       "refund": "Rimborsa"
+    },
+    "panel": {
+      "position": "{{list}} · {{index}} di {{count}}",
+      "previous": "Incasso precedente",
+      "next": "Incasso successivo"
     }
   },
   "paymentLedger": {
@@ -26571,6 +26619,7 @@
           "In Impostazioni › Profilo fiscale inserisci la partita IVA (11 cifre), se ce l’hai, e il codice fiscale (16 caratteri, o 11 cifre per una società), poi salva dalla barra in fondo alla pagina. Con la partita IVA, «Vai a Regime fiscale» porta ai regimi d’impresa.",
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se il recupero crediti è attivo, apri un pagamento da incassare. Puoi inviare un sollecito all’indirizzo mostrato oppure addebitare la carta in garanzia quando disponibile. Controlla importo e destinatario o ultime quattro cifre prima di confermare.",
+          "Se CasaZen attiva i pannelli di Incassi, «Registra incasso» (in alto o dal menu della riga) apre il modulo in un pannello sopra l'elenco, che resta dietro con i suoi filtri; sul telefono il pannello occupa tutto lo schermo. Dopo la registrazione si apre «Incassati». Anche il dettaglio di un pagamento si apre in un pannello, con le frecce per il pagamento precedente e successivo dell'elenco filtrato e «Apri la scheda completa» per la pagina intera; i vecchi link aprono lo stesso pannello.",
           "Sul sito di prenotazione l’ospite può modificare date e ospiti insieme. «Il tuo preventivo» mostra le singole voci e indica se l’imposta di soggiorno è esclusa. Con «Paga in struttura» la conferma dell’email invia la richiesta all’host. L’ospite vede il termine di risposta quando disponibile e può aprire la richiesta con codice ed email. La prenotazione è valida solo dopo l’accettazione.",
           "Con il recupero crediti attivo, chi sceglie «Paga in struttura» sul sito deve autorizzare e verificare una carta prima di confermare l’email. Non parte alcun addebito alla prenotazione. Dopo la conferma, registra prima gli importi ricevuti e usa «Incassa da carta» solo per il saldo scaduto, entro il limite autorizzato.",
           "Se la prenotazione consente di preparare le istruzioni di arrivo, controlla la bozza, modificala e copiala in Messaggi. Per inviarla usa il flusso di Messaggi e verifica destinatario, canale e testo.",
@@ -26617,6 +26666,7 @@
           "In Proprietari apri il nome per controllare le quote valide oggi e lo stato del portale, oppure vai direttamente al mandato. Da Chiusura mensile apri i movimenti, i documenti, le ritenute o il pacchetto del commercialista per lo stesso mese. Nel rendiconto filtra le righe per origine senza cambiare i totali della versione.",
           "Se l'agenzia lo attiva, il proprietario trova nel portale la voce Prenotazioni: ogni soggiorno con il netto proprietario, «Stima» finché la distinta del mese non è emessa e poi «Definitivo», una tabella per valuta e nessun dato degli ospiti. «Dettaglio» mostra il calcolo in sola lettura; la ritenuta resta nella distinta.",
           "Con la nuova veste del portale (su attivazione) il proprietario trova in alto il menu con nome, lingua, «Profilo e contatti» ed «Esci» e, sul telefono, una barra in basso con Panoramica, Prenotazioni, Distinte e Messaggi (le altre voci sono in «Altro»). La Panoramica mostra l'ultimo rendiconto con i bonifici, le prossime 14 notti dell'immobile e i prossimi soggiorni. In Distinte e rendiconti (o Contabilità) filtra con «Dal» e «Al» e apre ogni distinta in un pannello laterale, con la precedente e la successiva. Nella pagina dell'immobile vede le notti occupate del mese, i suoi soggiorni e le prenotazioni recenti con solo date, canale e stato; nel calendario c'è anche la griglia del mese.",
+          "Con la nuova veste attiva, la Panoramica mostra anche, per ogni valuta e senza mai sommarle, il netto proprietario dell'ultima distinta con a parte il saldo (pagato il giorno del bonifico o da pagare), il prossimo bonifico in stima, il netto dell'anno con la parte in stima, l'occupazione del mese (solo notti affittate) e le notti affittate dell'anno con i soggiorni del proprietario a parte; gli immobili hanno occupazione e netto del mese con «Stima» o «Definitivo». Il blocco Documenti dice cosa è «Da leggere», «Letto» o «Scaricato»: aprire o scaricare un documento lo segna come letto, ma non vuol dire firmarlo. In Prenotazioni i soggiorni del proprietario compaiono come righe «Tuo soggiorno» senza importi, e il dettaglio indica la ritenuta del suo regime. Su schermo largo i Messaggi mostrano l'elenco e la conversazione affiancati.",
           "Nell’elenco dei Proprietari, dove CasaZen lo mostra, la colonna «Immobili e quote» elenca gli immobili di ogni proprietario con la sua quota, per esempio «VUL 100% · CAR 50%»."
         ]
       },
