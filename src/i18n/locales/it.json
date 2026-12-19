@@ -3574,7 +3574,8 @@
           "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host.",
           "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione.",
           "inboxTwoColumns": "Messaggi su due colonne: elenco e conversazione affiancati, viste a pillole con i conteggi, filtri nel menu, stato dei numeri WhatsApp con Configura e prenotazione accanto alla conversazione. Spento: la pagina Messaggi di oggi.",
-          "bookingGuestSlots": "Una riga per ogni ospite previsto nel tab Ospiti della prenotazione, con stato, dati mancanti e documento mascherato. Spento: il tab mostra solo il conteggio."
+          "bookingGuestSlots": "Una riga per ogni ospite previsto nel tab Ospiti della prenotazione, con stato, dati mancanti e documento mascherato. Spento: il tab mostra solo il conteggio.",
+          "designPartnerProgram": "Codice Design Partner all'iscrizione: sconto del 30% per 36 mesi su piano e moduli, con i pacchetti AI (10 M token) e SDI (300 documenti per partita IVA) Design Partner."
         }
       },
       "operations": {
@@ -4773,7 +4774,9 @@
       "subscriptionPaymentsUnavailable": "I pagamenti non sono disponibili in questo momento. Riprova più tardi.",
       "subscriptionInvoiceNotPayable": "Questa fattura non è più da pagare. Aggiorna la pagina.",
       "paymentMethodMissing": "Aggiungi una carta prima di pagare.",
-      "cardSetupInvalid": "Stripe non ha confermato la carta. Riprova a salvarla."
+      "cardSetupInvalid": "Stripe non ha confermato la carta. Riprova a salvarla.",
+      "designPartnerCodeInvalid": "Il codice Design Partner non è valido o non è più utilizzabile.",
+      "designPartnerChangeUnavailable": "I moduli di un abbonamento Design Partner si modificano con l'assistenza CasaZen."
     }
   },
   "appShell": {
@@ -26185,10 +26188,11 @@
     "sections": {
       "start": {
         "title": "Primi passi e aree di lavoro",
-        "keywords": "accesso organizzazione agenzia pilota",
+        "keywords": "accesso organizzazione agenzia pilota design partner codice sconto",
         "steps": [
           "Per creare la tua attività scegli Host Base per gli immobili di proprietà o Agency Base per quelli gestiti per conto di altri. Indica se gestisci affitti brevi, lunghi o entrambi, il numero di immobili e, per Agency, il nome dell’agenzia.",
           "Controlla il riepilogo. Puoi aggiungere l’AI operativa per organizzazione e lo SDI con conservazione per partita IVA. I comandi AI e SDI compaiono solo dopo l’attivazione del rispettivo modulo. Con il Base puoi preparare i documenti ed esportare l’XML.",
+          "Se hai un accordo Design Partner, nel passaggio di pagamento inserisci il codice in «Hai un codice Design Partner?» e premi «Applica» (su attivazione). Il riepilogo aggiunge i pacchetti AI e SDI Design Partner ai moduli scelti e mostra prezzo di listino, sconto e totale mensile, IVA esclusa. Lo sconto vale per i mesi indicati. «Rimuovi» toglie il codice prima di pagare. Per cambiare i moduli dopo l’attivazione scrivi all’assistenza CasaZen.",
           "Quando i servizi scelti e i prezzi sono disponibili, leggi i documenti, conferma i consensi e paga su Stripe. Il piano si attiva dopo la conferma del pagamento. Se vedi «Prepara la richiesta di attivazione», invia il riepilogo al referente CasaZen. La richiesta non comporta addebiti.",
           "Solo gli account autorizzati vedono «Ho un invito con le condizioni precedenti». In questo percorso puoi usare «Metti in pausa» nella scelta del piano o nel riepilogo. Le scelte restano in questa scheda per 24 ore. Se ricarichi la pagina devi confermare di nuovo i documenti.",
           "Per entrare nel team, apri l’invito con l’indirizzo a cui è arrivato. Usi il piano dell’organizzazione. Quando vedi «Documenti legali aggiornati», leggi le nuove versioni e conferma i consensi. Il tuo ruolo, gli immobili assegnati e il piano restano invariati.",
@@ -40372,7 +40376,19 @@
     "vatCount": "Partite IVA",
     "aiPacks": "Ricariche da 1 milione di token",
     "sdiPacks": "Blocchi da 50 fatture aggiuntive",
-    "invalidQuote": "Verifica le quantità. Usa numeri interi e almeno un immobile."
+    "invalidQuote": "Verifica le quantità. Usa numeri interi e almeno un immobile.",
+    "designPartner": {
+      "label": "Hai un codice Design Partner?",
+      "hint": "Lo trovi nell'accordo Design Partner. Il codice si applica una sola volta, all'iscrizione.",
+      "apply": "Applica",
+      "remove": "Rimuovi",
+      "invalid": "Il codice non è valido o non è più utilizzabile.",
+      "applied": "Codice {{code}} applicato: sconto del {{percent}}% per {{months}} mesi.",
+      "aiPackage": "Pacchetto AI Design Partner (fino a {{tokens}} M token al mese)",
+      "sdiPackage": "Pacchetto SDI Design Partner (fino a {{documents}} documenti al mese per partita IVA)",
+      "listPrice": "Prezzo di listino",
+      "discount": "Sconto Design Partner {{percent}}% per {{months}} mesi"
+    }
   },
   "complianceJurisdiction": {
     "foreignTitle": "Adempimenti del paese della struttura",

@@ -16021,6 +16021,23 @@
    "testo": "Account, persone, ruoli e piano (Account e piano; si trova in: Amministrazione › Home, Persone, Immobili, Fatturazione, Impostazioni · Impostazioni (Affitti brevi e lunghi) · Profilo; per: Amministratore, Gestore, Commercialista) — come fare: Confrontare i piani e stimare il risparmio\n\n1. Sul sito CasaZen apri Prezzi. Inserisci il numero di appartamenti o usa i pulsanti + e −.\n2. Verifica il canone Agency e il risparmio potenziale. L’esempio usa 6 soggiorni mensili per appartamento, 15 minuti risparmiati a soggiorno e 24 € all’ora. Il valore del tempo recuperato meno il canone Base è una stima, senza moduli facoltativi.\n3. Per le case di proprietà, inserisci separatamente il numero di immobili in Host Base.\n4. In fondo a ciascuna offerta vedi il totale con AI e SDI per una partita IVA, senza ricariche.\nEsempio con 260 appartamenti. Agency Base costa 3.640 € al mese. Il risparmio potenziale è 5.720 €. Con 10 milioni di token e 300 fatture per una partita IVA, il costo del mese diventa 3.754,40 € (3.640 € + 33 € + 81,40 €)."
   },
   {
+   "id": "account-team-piano#iscriversi-con-un-codice-design-partner",
+   "tipo": "howto",
+   "pagina": "account-team-piano",
+   "titolo_pagina": "Account, persone, ruoli e piano",
+   "sezione": "Account e piano",
+   "chi": [
+    "amministratore",
+    "gestore",
+    "commercialista"
+   ],
+   "dove": "Amministrazione › Home, Persone, Immobili, Fatturazione, Impostazioni · Impostazioni (Affitti brevi e lunghi) · Profilo",
+   "titolo": "Iscriversi con un codice Design Partner",
+   "url": "/guida/account-team-piano.html#iscriversi-con-un-codice-design-partner",
+   "stato": "disponibile",
+   "testo": "Account, persone, ruoli e piano (Account e piano; si trova in: Amministrazione › Home, Persone, Immobili, Fatturazione, Impostazioni · Impostazioni (Affitti brevi e lunghi) · Profilo; per: Amministratore, Gestore, Commercialista) — come fare: Iscriversi con un codice Design Partner\n\nLa funzione compare su attivazione, solo nel passaggio di pagamento dell'iscrizione con il piano Base.\n1. Nel passaggio di pagamento, in «Hai un codice Design Partner?», inserisci il codice che trovi nell'accordo e premi «Applica». Se il codice non è valido o non è più utilizzabile, compare un avviso sotto il campo.\n2. Con il codice applicato, il riepilogo aggiunge ai moduli scelti un pacchetto AI (fino a 10 milioni di token al mese) e un pacchetto SDI (fino a 300 documenti al mese per partita IVA). Mostra anche il prezzo di listino, lo «Sconto Design Partner» con la durata e il totale mensile, IVA esclusa.\n3. «Rimuovi» toglie il codice prima del pagamento. Dopo l'attivazione, i moduli di un abbonamento Design Partner si cambiano con l'assistenza CasaZen."
+  },
+  {
    "id": "account-team-piano#cambiare-piano",
    "tipo": "howto",
    "pagina": "account-team-piano",
