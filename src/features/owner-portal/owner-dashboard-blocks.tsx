@@ -9,7 +9,7 @@ import { useOwnerBookings, useOwnerCalendar, useOwnerStatements, useOwnerStays }
 import type { OwnerPortalProperty } from '@/types';
 import { NetStatus } from './owner-booking-parts';
 import { ownerChannelLabel } from './owner-booking-channel';
-import { latestStatements, stripDays, upcomingStays, type StripKind } from './owner-dashboard-model';
+import { latestStatements, STRIP_KIND_CELL, STRIP_LEGEND, STRIP_LETTER_KEY, stripDays, upcomingStays } from './owner-dashboard-model';
 import { currentData } from './owner-portal-model';
 import { formatMoney, periodLabel } from './owner-statement-model';
 import { ownerPortalPaths } from './paths';
@@ -72,21 +72,6 @@ export function LastStatementCard({ statementsName }: { statementsName: string }
   );
 }
 
-const LETTER_KEY: Record<StripKind, string> = {
-  available: 'ownerPortal.layout.dashboard.strip.letter.available',
-  occupied: 'ownerPortal.layout.dashboard.strip.letter.occupied',
-  blocked: 'ownerPortal.layout.dashboard.strip.letter.blocked',
-  ownerStay: 'ownerPortal.layout.dashboard.strip.letter.ownerStay',
-};
-
-const KIND_CELL: Record<StripKind, string> = {
-  available: 'bg-card',
-  occupied: 'bg-muted',
-  blocked: 'bg-[color:var(--color-warning-soft,#fef4e2)]',
-  ownerStay: 'bg-[var(--resident-tint)]',
-};
-
-const LEGEND: readonly StripKind[] = ['occupied', 'ownerStay', 'blocked', 'available'];
 
 /** The next 14 nights of one property, each with its state written out (board 41, note 4): the state is never told by colour alone. */
 export function FourteenDayStrip({ properties }: { properties: readonly OwnerPortalProperty[] }) {
@@ -115,9 +100,9 @@ export function FourteenDayStrip({ properties }: { properties: readonly OwnerPor
       </div>
       <div className="space-y-3 p-4">
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label={t('ownerPortal.layout.dashboard.strip.legend')}>
-          {LEGEND.map((kind) => (
+          {STRIP_LEGEND.map((kind) => (
             <li key={kind} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className={cn('inline-grid size-5 place-items-center rounded border text-[0.6875rem] font-bold text-foreground', KIND_CELL[kind])}>{t(LETTER_KEY[kind])}</span>
+              <span aria-hidden="true" className={cn('inline-grid size-5 place-items-center rounded border text-[0.6875rem] font-bold text-foreground', STRIP_KIND_CELL[kind])}>{t(STRIP_LETTER_KEY[kind])}</span>
               {t(`ownerPortal.layout.dashboard.strip.kind.${kind}`)}
             </li>
           ))}
@@ -129,10 +114,10 @@ export function FourteenDayStrip({ properties }: { properties: readonly OwnerPor
         ) : (
           <ol className="grid grid-cols-7 gap-1 md:grid-cols-14" aria-label={t('ownerPortal.layout.dashboard.strip.title', { property: property.propertyName })}>
             {days.map((day) => (
-              <li key={day.date} className={cn('flex min-w-0 flex-col items-center gap-0.5 rounded-md border px-0.5 py-1.5 text-center', day.kind ? KIND_CELL[day.kind] : 'border-dashed')} data-kind={day.kind ?? 'none'} data-testid="owner-home-strip-day">
+              <li key={day.date} className={cn('flex min-w-0 flex-col items-center gap-0.5 rounded-md border px-0.5 py-1.5 text-center', day.kind ? STRIP_KIND_CELL[day.kind] : 'border-dashed')} data-kind={day.kind ?? 'none'} data-testid="owner-home-strip-day">
                 <span className="text-[0.6875rem] text-muted-foreground">{formatStayDate(day.date, language, { weekday: 'short' })}</span>
                 <span className="text-sm font-semibold tabular-nums">{formatStayDate(day.date, language, { day: 'numeric' })}</span>
-                <span aria-hidden="true" className="text-xs font-bold lg:hidden">{day.kind ? t(LETTER_KEY[day.kind]) : ''}</span>
+                <span aria-hidden="true" className="text-xs font-bold lg:hidden">{day.kind ? t(STRIP_LETTER_KEY[day.kind]) : ''}</span>
                 <span aria-hidden="true" className="hidden text-[0.6875rem] leading-tight lg:block">{day.kind ? t(`ownerPortal.layout.dashboard.strip.kind.${day.kind}`) : ''}</span>
                 <span className="sr-only">{day.kind ? t(`ownerPortal.layout.dashboard.strip.kind.${day.kind}`) : t('ownerPortal.layout.dashboard.strip.unknown')}</span>
               </li>

@@ -25074,11 +25074,42 @@
     "layout": {
       "agencyLine": "{{agency}} · gestore dei tuoi immobili",
       "agencyLineMany": "{{agencies}} · gestori dei tuoi immobili",
+      "bookings": {
+        "cardTotal": "totale {{amount}}",
+        "cardsTotal_one": "Totale · {{count}} prenotazione · {{nights}} notti",
+        "cardsTotal_other": "Totale · {{count}} prenotazioni · {{nights}} notti",
+        "column": {
+          "code": "Codice",
+          "total": "Totale proprietario"
+        },
+        "next": "Prenotazione successiva",
+        "position": "Prenotazioni · {{index}} di {{count}}",
+        "previous": "Prenotazione precedente",
+        "tableTitleProperty": "{{property}} · {{currency}}"
+      },
       "bottomNav": {
         "label": "Sezioni del portale",
         "more": "Altro",
         "moreTitle": "Altre sezioni del portale",
         "statements": "Distinte"
+      },
+      "breadcrumb": "Percorso",
+      "calendar": {
+        "kind": {
+          "available": "Libero",
+          "blocked": "Bloccato",
+          "occupied": "Occupato",
+          "ownerStay": "Tuo soggiorno"
+        },
+        "letter": {
+          "available": "—",
+          "blocked": "B",
+          "occupied": "O",
+          "ownerStay": "T"
+        },
+        "nextMonth": "Mese successivo",
+        "previousMonth": "Mese precedente",
+        "requestHint": "Scegli arrivo e partenza secondo le regole dell'immobile."
       },
       "dashboard": {
         "greeting": "Buongiorno {{name}}: ecco come vanno {{places}} a {{month}}.",
@@ -25122,6 +25153,32 @@
         "name": "Nome",
         "notifications": "Avvisi dall’agenzia",
         "title": "Profilo e contatti"
+      },
+      "property": {
+        "column": {
+          "channel": "Canale",
+          "dates": "Date",
+          "status": "Stato"
+        },
+        "occupiedNights": "Notti occupate nel mese",
+        "ownerStays": "I tuoi soggiorni",
+        "privacy": "Solo date, canale e stato: nessun dato degli ospiti."
+      },
+      "statements": {
+        "count_one": "{{count}} distinta · dalla più recente",
+        "count_other": "{{count}} distinte · dalla più recente",
+        "from": "Dal",
+        "next": "Distinta successiva",
+        "noneInRange": "Nessuna distinta in questo periodo.",
+        "openPage": "Apri la pagina della distinta",
+        "panelTitle": "Distinta",
+        "position": "Distinte · {{index}} di {{count}}",
+        "previous": "Distinta precedente",
+        "rangeError": "La data «Al» viene prima della data «Dal».",
+        "search": "Cerca",
+        "to": "Al",
+        "total_one": "Totale in {{currency}} · {{count}} distinta",
+        "total_other": "Totale in {{currency}} · {{count}} distinte"
       },
       "texts": {
         "accountingDescription": "Ogni mese l’agenzia emette una distinta (il rendiconto). La cifra che conta è il Netto proprietario: apri una distinta per vedere da dove nasce.",

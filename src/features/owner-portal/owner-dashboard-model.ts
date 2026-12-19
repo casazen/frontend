@@ -4,6 +4,22 @@ import { sortedStatements } from './owner-statement-model';
 
 export type StripKind = OwnerCalendarRange['kind'];
 
+export const STRIP_LETTER_KEY: Record<StripKind, string> = {
+  available: 'ownerPortal.layout.dashboard.strip.letter.available',
+  occupied: 'ownerPortal.layout.dashboard.strip.letter.occupied',
+  blocked: 'ownerPortal.layout.dashboard.strip.letter.blocked',
+  ownerStay: 'ownerPortal.layout.dashboard.strip.letter.ownerStay',
+};
+
+export const STRIP_KIND_CELL: Record<StripKind, string> = {
+  available: 'bg-card',
+  occupied: 'bg-muted',
+  blocked: 'bg-[color:var(--color-warning-soft,#fef4e2)]',
+  ownerStay: 'bg-[var(--resident-tint)]',
+};
+
+export const STRIP_LEGEND: readonly StripKind[] = ['occupied', 'ownerStay', 'blocked', 'available'];
+
 export interface StripDay {
   date: string;
   kind: StripKind | null;

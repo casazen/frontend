@@ -25074,11 +25074,42 @@
     "layout": {
       "agencyLine": "{{agency}} · manager of your properties",
       "agencyLineMany": "{{agencies}} · managers of your properties",
+      "bookings": {
+        "cardTotal": "total {{amount}}",
+        "cardsTotal_one": "Total · {{count}} booking · {{nights}} nights",
+        "cardsTotal_other": "Total · {{count}} bookings · {{nights}} nights",
+        "column": {
+          "code": "Code",
+          "total": "Owner total"
+        },
+        "next": "Next booking",
+        "position": "Bookings · {{index}} of {{count}}",
+        "previous": "Previous booking",
+        "tableTitleProperty": "{{property}} · {{currency}}"
+      },
       "bottomNav": {
         "label": "Portal sections",
         "more": "More",
         "moreTitle": "More portal sections",
         "statements": "Statements"
+      },
+      "breadcrumb": "Breadcrumb",
+      "calendar": {
+        "kind": {
+          "available": "Free",
+          "blocked": "Blocked",
+          "occupied": "Occupied",
+          "ownerStay": "Your stay"
+        },
+        "letter": {
+          "available": "—",
+          "blocked": "B",
+          "occupied": "O",
+          "ownerStay": "Y"
+        },
+        "nextMonth": "Next month",
+        "previousMonth": "Previous month",
+        "requestHint": "Choose arrival and departure within the property's rules."
       },
       "dashboard": {
         "greeting": "Good morning {{name}}: here is {{month}} at {{places}}.",
@@ -25122,6 +25153,32 @@
         "name": "Name",
         "notifications": "Notices from the agency",
         "title": "Profile and contacts"
+      },
+      "property": {
+        "column": {
+          "channel": "Channel",
+          "dates": "Dates",
+          "status": "Status"
+        },
+        "occupiedNights": "Occupied nights this month",
+        "ownerStays": "Your stays",
+        "privacy": "Only dates, channel and status: no guest data."
+      },
+      "statements": {
+        "count_one": "{{count}} statement · most recent first",
+        "count_other": "{{count}} statements · most recent first",
+        "from": "From",
+        "next": "Next statement",
+        "noneInRange": "No statements in this period.",
+        "openPage": "Open the statement page",
+        "panelTitle": "Statement",
+        "position": "Statements · {{index}} of {{count}}",
+        "previous": "Previous statement",
+        "rangeError": "The «To» date comes before the «From» date.",
+        "search": "Search",
+        "to": "To",
+        "total_one": "Total in {{currency}} · {{count}} statement",
+        "total_other": "Total in {{currency}} · {{count}} statements"
       },
       "texts": {
         "accountingDescription": "Every month the agency issues a statement. The figure that counts is the Owner net: open a statement to see where it comes from.",

@@ -11,6 +11,8 @@ import { PortalLoading, PortalNotice, PortalPageHeading, PortalReadProblem } fro
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { StayList, StayRequestForm, StayRulePanel } from '@/features/owner-portal/stays-panel';
 import { todayInRome } from '@/lib/stay-dates';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
+import { CalendarMonthGrid, StayRequestSheet } from '@/features/owner-portal/owner-property-layout';
 import {
   useCancelOwnerStay,
   useOwnerCalendar,
@@ -36,6 +38,7 @@ interface PropertyChoice {
 export function OwnerCalendar() {
   const { t } = useTranslation();
   const layout = useOwnerPortalLayout();
+  const phone = useMediaQuery(PHONE_QUERY);
   const navigate = useNavigate();
   const { propertyId: routeProperty } = useParams<{ propertyId: string }>();
   const [periodId, setPeriodId] = useState<CalendarPeriodId>('threeMonths');
@@ -128,6 +131,7 @@ export function OwnerCalendar() {
               {t('ownerPortal.calendar.sectionTitle', { property: known.name })}
             </h2>
             <p className="text-sm text-muted-foreground">{layout ? t('ownerPortal.layout.texts.calendarPrivacy') : t('ownerPortal.calendar.privacyNote')}</p>
+            {layout ? <CalendarMonthGrid key={known.id} propertyId={known.id} /> : null}
             {calendar.isLoading ? (
               <PortalLoading label={t('ownerPortal.calendar.loading')} />
             ) : calendar.isError ? (
@@ -156,10 +160,17 @@ export function OwnerCalendar() {
                 testId="owner-stay-rule-error"
               />
             ) : rule.data ? (
-              <div className="grid gap-4 lg:grid-cols-2">
-                <StayRulePanel summary={rule.data} />
-                <StayRequestForm propertyId={known.id} summary={rule.data} busy={busy} request={request} />
-              </div>
+              layout && phone ? (
+                <StayRequestSheet>
+                  <StayRulePanel summary={rule.data} />
+                  <StayRequestForm propertyId={known.id} summary={rule.data} busy={busy} request={request} />
+                </StayRequestSheet>
+              ) : (
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <StayRulePanel summary={rule.data} />
+                  <StayRequestForm propertyId={known.id} summary={rule.data} busy={busy} request={request} />
+                </div>
+              )
             ) : null}
           </section>
         </>
