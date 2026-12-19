@@ -103,7 +103,8 @@ export type FeatureFlagKey =
   | 'plannerDragMove'
   | 'bookingGuestSlots'
   | 'inboxTwoColumns'
-  | 'dashboardQueues';
+  | 'dashboardQueues'
+  | 'ownerPortalLayout';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -503,6 +504,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // The Cruscotto of the mockup (title, blocked arrival, queue tiles, KPI cards always open); the amounts to collect and the revenue per
   // currency come from the extended overview, and their cards stay hidden while the API does not send them.
   dashboardQueues: false,
+  // The owner portal of the mockup (backend `OwnerPortalLayout`): user menu with language and «Profilo e contatti», agency line, bottom bar on the phone,
+  // dashboard blocks, cards and panels. Off, the portal is the one it always was; the blocks that need data the API does not send yet are not drawn.
+  ownerPortalLayout: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

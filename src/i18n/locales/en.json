@@ -25067,6 +25067,34 @@
       "xml": "Download the XML",
       "xmlAria": "Download the XML of {{title}}"
     },
+    "layout": {
+      "agencyLine": "{{agency}} · manager of your properties",
+      "agencyLineMany": "{{agencies}} · managers of your properties",
+      "bottomNav": {
+        "label": "Portal sections",
+        "more": "More",
+        "moreTitle": "More portal sections",
+        "statements": "Statements"
+      },
+      "newBadge": "New",
+      "profile": {
+        "account": "Your account",
+        "contactsHint": "Let another person into the portal with their own account and only the permissions you choose.",
+        "contactsOpen": "Manage contacts",
+        "description": "Your account, the language of the portal and when the agency lets you know by e-mail.",
+        "email": "E-mail address",
+        "language": "Language of the portal",
+        "name": "Name",
+        "notifications": "Notices from the agency",
+        "title": "Profile and contacts"
+      },
+      "userMenu": {
+        "fallbackName": "Your account",
+        "language": "Language",
+        "open": "Menu of {{name}}",
+        "profile": "Profile and contacts"
+      }
+    },
     "noAccess": {
       "description": "You are signed in, but this account is not linked to {{name}} as an owner. Sign out and sign in with the account you were invited with.",
       "home": "Back to the site",

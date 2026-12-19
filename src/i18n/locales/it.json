@@ -25067,6 +25067,34 @@
       "xml": "Scarica l’XML",
       "xmlAria": "Scarica l’XML di {{title}}"
     },
+    "layout": {
+      "agencyLine": "{{agency}} · gestore dei tuoi immobili",
+      "agencyLineMany": "{{agencies}} · gestori dei tuoi immobili",
+      "bottomNav": {
+        "label": "Sezioni del portale",
+        "more": "Altro",
+        "moreTitle": "Altre sezioni del portale",
+        "statements": "Distinte"
+      },
+      "newBadge": "Nuovo",
+      "profile": {
+        "account": "Il tuo account",
+        "contactsHint": "Fai entrare nel portale un’altra persona con il suo account e solo i permessi che scegli.",
+        "contactsOpen": "Gestisci i contatti",
+        "description": "Il tuo account, la lingua del portale e quando l’agenzia ti avvisa con un’e-mail.",
+        "email": "Indirizzo e-mail",
+        "language": "Lingua del portale",
+        "name": "Nome",
+        "notifications": "Avvisi dall’agenzia",
+        "title": "Profilo e contatti"
+      },
+      "userMenu": {
+        "fallbackName": "Il tuo account",
+        "language": "Lingua",
+        "open": "Menu di {{name}}",
+        "profile": "Profilo e contatti"
+      }
+    },
     "noAccess": {
       "description": "Hai effettuato l’accesso, ma questo account non è collegato come proprietario a {{name}}. Esci e accedi con l’account con cui hai ricevuto l’invito.",
       "home": "Torna al sito",

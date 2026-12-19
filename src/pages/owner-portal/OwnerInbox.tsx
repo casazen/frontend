@@ -2,52 +2,16 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, MessageSquarePlus } from 'lucide-react';
-import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { NewConversationForm } from '@/features/owner-portal/new-conversation-form';
 import { initialFromSearch } from '@/features/owner-portal/owner-portal-model';
-import { CheckRow, PortalLoading, PortalPageHeading, PortalReadProblem, TOUCH } from '@/features/owner-portal/portal-parts';
+import { PortalLoading, PortalPageHeading, PortalReadProblem, TOUCH } from '@/features/owner-portal/portal-parts';
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
-import { getProblemMessage } from '@/lib/api-errors';
 import { formatRomeDateTime } from '@/lib/stay-dates';
-import { useOwnerConversations, useOwnerInboxPreferences, useSetOwnerInboxPreferences } from '@/queries/ownerPortal';
+import { useOwnerConversations } from '@/queries/ownerPortal';
+import { InboxPreferences } from '@/features/owner-portal/inbox-preferences';
 
 const WHEN: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
-
-function InboxPreferences() {
-  const { t } = useTranslation();
-  const preferences = useOwnerInboxPreferences();
-  const save = useSetOwnerInboxPreferences();
-
-  if (preferences.isLoading) return null;
-  if (preferences.isError) {
-    return (
-      <Alert variant="warning" data-testid="owner-preferences-error">
-        {getProblemMessage(preferences.error, t) ?? t('ownerPortal.inbox.preferences.readFailed')}
-      </Alert>
-    );
-  }
-  if (!preferences.data) return null;
-
-  return (
-    <div className="rounded-md border bg-card p-3" data-testid="owner-preferences">
-      <CheckRow
-        id="owner-email-notifications"
-        checked={preferences.data.emailNotifications}
-        disabled={save.isPending}
-        onChange={(checked) => save.mutate(checked)}
-        label={t('ownerPortal.inbox.preferences.label')}
-        description={t('ownerPortal.inbox.preferences.description')}
-        testId="owner-email-notifications"
-      />
-      {save.isError ? (
-        <Alert variant="danger" className="mt-2" data-testid="owner-preferences-failed">
-          {getProblemMessage(save.error, t) ?? t('ownerPortal.inbox.preferences.saveFailed')}
-        </Alert>
-      ) : null}
-    </div>
-  );
-}
 
 /**
  * The inbox of the owner (E07/F07/US01/T03, AC-NF111-5): the conversations with the agency, the latest first, a new one about a property, a stay, a document or a published
