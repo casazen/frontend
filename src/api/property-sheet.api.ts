@@ -20,6 +20,11 @@ export const propertySheetApi = {
 
   createGroup: (body: { name: string; color: string; sortOrder?: number }) => ApiClient.post<PropertyGroup>('/property-groups', body),
 
+  updateGroup: (groupId: string, body: { name: string; color: string; sortOrder?: number }) =>
+    ApiClient.put<PropertyGroup>(`/property-groups/${encodeURIComponent(groupId)}`, body),
+
+  deleteGroup: (groupId: string) => ApiClient.delete<void>(`/property-groups/${encodeURIComponent(groupId)}`),
+
   accessFields: (propertyId: string) => ApiClient.get<PropertyAccessField[]>(`${property(propertyId)}/access-fields`),
 
   addAccessField: (propertyId: string, body: PropertyAccessFieldInput) =>

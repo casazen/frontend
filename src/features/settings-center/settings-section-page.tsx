@@ -23,6 +23,14 @@ const LAZY_PAGES: Record<string, LazyExoticComponent<ComponentType>> = Object.fr
 
 export function SettingsSectionPage() {
   const { section, page } = useParams<{ section: string; page?: string }>();
+  return <SettingsSection section={section} page={page} />;
+}
+
+export function PropertyGroupsSettingsPage() {
+  return <SettingsSection section="properties" page="groups" />;
+}
+
+function SettingsSection({ section, page }: { section?: string; page?: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const center = useSettingsCenter();

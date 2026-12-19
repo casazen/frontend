@@ -26663,7 +26663,7 @@
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
           "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
-          "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state and the «Check-in until» time are shown with where they come from."
+          "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state and the «Check-in until» time are shown with where they come from. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes."
         ]
       },
       "bookings": {
@@ -42149,6 +42149,11 @@
         "title": "Extras for guests",
         "description": "Bookable services and rules",
         "synonyms": "extra services, upselling, transfer, breakfast, early check-in, late check-out, add-on services"
+      },
+      "properties_groups": {
+        "title": "Groups and codes",
+        "description": "Property groups and short codes",
+        "synonyms": "groups, zones, clusters, short code, property code, abbreviation, compact planner, property categories"
       }
     },
     "eInvoicing": {
@@ -42157,6 +42162,40 @@
     },
     "extras": {
       "description": "The extras guests of each property can request from the portal, with price and rules. Choose the property to configure."
+    },
+    "groups": {
+      "description": "Group your properties and give each one a short code.",
+      "title": "Groups",
+      "hint": "Groups sort and filter properties in the compact planner. You assign the group from each property's sheet.",
+      "new": "New group",
+      "loading": "Loading…",
+      "loadError": "We can't load the groups.",
+      "retry": "Try again",
+      "empty": "No groups yet. Create the first one, for example by area or by owner.",
+      "count_zero": "No properties",
+      "count_one": "{{count}} property",
+      "count_other": "{{count}} properties",
+      "edit": "Edit",
+      "delete": "Delete",
+      "confirmDelete": "Delete the group",
+      "deleteHint": "The group's properties stay, without a group.",
+      "name": "Group name",
+      "namePlaceholder": "For example: Lake Como",
+      "color": "Colour",
+      "save": "Save the group",
+      "codesTitle": "Short codes",
+      "codesHint": "2 to 4 letters or digits to recognise the property in the planner and in search. You change it from the property's sheet.",
+      "noCode": "No code",
+      "noProperties": "You have no short-stay properties yet.",
+      "configureAria": "Configure {{name}}",
+      "errors": {
+        "nameRequired": "Enter the group name.",
+        "nameTaken": "A group with this name already exists.",
+        "invalid": "Check the name (60 characters at most) and the colour.",
+        "notFound": "The group no longer exists. Reload the page.",
+        "forbidden": "Only someone who manages all of the agency's properties can change groups.",
+        "save": "We couldn't save. Try again."
+      }
     }
   },
   "propertySheet": {

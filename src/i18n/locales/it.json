@@ -26663,7 +26663,7 @@
           "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
           "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
           "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile.",
-          "Chi amministra l'agenzia trova nella pagina dell'immobile «Configura l'immobile» e la card «Stato della scheda»: ogni sezione con il suo stato e «Configura», che apre la scheda in Impostazioni. In Generale della scheda scegli anche la tipologia; lo stato e l'orario «Check-in fino alle» sono mostrati con la loro provenienza."
+          "Chi amministra l'agenzia trova nella pagina dell'immobile «Configura l'immobile» e la card «Stato della scheda»: ogni sezione con il suo stato e «Configura», che apre la scheda in Impostazioni. In Generale della scheda scegli anche la tipologia; lo stato e l'orario «Check-in fino alle» sono mostrati con la loro provenienza. In Impostazioni › Immobili e annunci › Gruppi e codici gestisci i gruppi di immobili e vedi i codici brevi."
         ]
       },
       "bookings": {
@@ -42149,6 +42149,11 @@
         "title": "Extra per gli ospiti",
         "description": "Servizi richiedibili e regole",
         "synonyms": "servizi extra, upselling, transfer, colazione, check-in anticipato, check-out tardivo, servizi aggiuntivi"
+      },
+      "properties_groups": {
+        "title": "Gruppi e codici",
+        "description": "Gruppi di immobili e codici brevi",
+        "synonyms": "gruppi, zone, raggruppamenti, codice breve, sigla, codice immobile, planner compatto, categorie immobili"
       }
     },
     "eInvoicing": {
@@ -42157,6 +42162,40 @@
     },
     "extras": {
       "description": "Gli extra che gli ospiti di ogni immobile possono chiedere dal portale, con prezzo e regole. Scegli l'immobile da configurare."
+    },
+    "groups": {
+      "description": "Raggruppa gli immobili e dai a ognuno un codice breve.",
+      "title": "Gruppi",
+      "hint": "I gruppi ordinano e filtrano gli immobili nel planner compatto. Assegni il gruppo dalla scheda di ogni immobile.",
+      "new": "Nuovo gruppo",
+      "loading": "Caricamento…",
+      "loadError": "Non riusciamo a caricare i gruppi.",
+      "retry": "Riprova",
+      "empty": "Nessun gruppo. Crea il primo, per esempio per zona o per proprietario.",
+      "count_zero": "Nessun immobile",
+      "count_one": "{{count}} immobile",
+      "count_other": "{{count}} immobili",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "confirmDelete": "Elimina il gruppo",
+      "deleteHint": "Gli immobili del gruppo restano, senza gruppo.",
+      "name": "Nome del gruppo",
+      "namePlaceholder": "Per esempio: Lago di Como",
+      "color": "Colore",
+      "save": "Salva il gruppo",
+      "codesTitle": "Codici brevi",
+      "codesHint": "Da 2 a 4 lettere o cifre per riconoscere l'immobile nel planner e nella ricerca. Lo cambi dalla scheda dell'immobile.",
+      "noCode": "Senza codice",
+      "noProperties": "Non hai ancora immobili in affitto breve.",
+      "configureAria": "Configura {{name}}",
+      "errors": {
+        "nameRequired": "Scrivi il nome del gruppo.",
+        "nameTaken": "Esiste già un gruppo con questo nome.",
+        "invalid": "Controlla il nome (al massimo 60 caratteri) e il colore.",
+        "notFound": "Il gruppo non esiste più. Ricarica la pagina.",
+        "forbidden": "Solo chi gestisce tutti gli immobili dell'agenzia può cambiare i gruppi.",
+        "save": "Non siamo riusciti a salvare. Riprova."
+      }
     }
   },
   "propertySheet": {

@@ -85,6 +85,13 @@ describe('settings center', () => {
     }
   });
 
+  it('lists groups and codes among the properties with the compact planner', () => {
+    const built = center(owner, allAddons, { unifiedNavigation: true, plannerCompact: true });
+    expect(allPaths(built)).toContain('/app/settings/properties/groups');
+    expect(allPaths(center(owner, allAddons, { unifiedNavigation: true, plannerCompact: false }))).not.toContain('/app/settings/properties/groups');
+    expect(searchSettings('codice breve', built, () => '').map((result) => result.path)).toContain('/app/settings/properties/groups');
+  });
+
   it('never shows a long-rent page to a customer', () => {
     expect(allPaths(center(owner)).some((path) => path.includes('long-rent'))).toBe(false);
   });
