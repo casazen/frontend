@@ -22224,7 +22224,8 @@
       "minAgo_other": "{{count}} min fa",
       "hourAgo_one": "{{count}} ora fa",
       "hourAgo_other": "{{count}} ore fa",
-      "never": "Mai"
+      "never": "Mai",
+      "newConnection": "Nuovo collegamento"
     },
     "setup": {
       "suggest": "Genera suggerimenti",
@@ -26611,7 +26612,7 @@
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
           "Nel Marketplace, in «Add-on e ricariche», aggiungi i moduli di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (per organizzazione, per partita IVA o per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Il gruppo compare anche con un contratto precedente all’offerta Base, con i moduli del tuo contratto. «Ricariche» aggiunge token AI o fatture SDI per il mese, con un pagamento una tantum, quando il modulo è attivo; se il contratto non ha una quota di fatture SDI, la scheda dice che non serve ricaricare. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
-          "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. La ricerca trova anche le pagine di Amministrazione, come Persone, Immobili e Abbonamento CasaZen, e ti porta lì. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
+          "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. La ricerca trova anche le pagine di Amministrazione, come Persone, Immobili e Abbonamento CasaZen, e ti porta lì. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza. Se manca qualcosa (dati dell’agenzia, incassi online, CIN, credenziali di Alloggiati Web, descrizioni degli immobili) la voce Impostazioni ha un punto ambra e la pagina mostra «Da completare» con il collegamento giusto. La ricerca trova anche le schede di ogni immobile, per esempio «Villa Ulivo › Adempimenti». Una pagina di un modulo non incluso, come Fatturazione elettronica, dice cosa puoi fare già oggi e porta a «Vedi il piano».",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
           "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi prima il canone Agency e il risparmio stimato per la gestione conto terzi, poi il piano per immobili propri. Gli extra sono esclusi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
           "Il risparmio potenziale mensile sul lavoro manuale usa un esempio di 6 soggiorni per appartamento e 15 minuti recuperati per soggiorno, a 24 € l’ora. Dal valore del tempo il calcolatore sottrae il canone. La stima non dà diritto a uno sconto.",
@@ -41600,7 +41601,10 @@
       "placeholder": "Cerca un'impostazione (anche: invio schedine, campi aggiuntivi, distinte…)",
       "count_one": "{{count}} risultato",
       "count_other": "{{count}} risultati",
-      "foundAs": "trovato come «{{term}}»"
+      "foundAs": "trovato come «{{term}}»",
+      "empty": "Nessun risultato? Prova «campi aggiuntivi», «distinte», «partitari», «turnover».",
+      "propertyPlace": "Immobili e annunci",
+      "propertyTitle": "{{property}} › {{section}}"
     },
     "todo": {
       "title": "Da completare ({{count}})",
@@ -41611,6 +41615,21 @@
       "payments": {
         "title": "Incassi online da collegare",
         "detail": "Collega il conto Stripe per incassare dagli ospiti."
+      },
+      "cin": {
+        "title": "CIN da completare",
+        "detail": "Almeno un immobile in Italia ha il CIN mancante o non valido.",
+        "where": "Adempimenti › CIN"
+      },
+      "alloggiati": {
+        "title": "Credenziali di Alloggiati Web mancanti",
+        "detail": "Almeno un immobile in Italia non ha ancora le credenziali per l'invio alla Questura.",
+        "where": "Adempimenti › Portali istituzionali"
+      },
+      "descriptions": {
+        "title": "Descrizioni degli immobili da scrivere",
+        "detail": "Almeno un immobile non ha ancora la descrizione per gli ospiti.",
+        "where": "Amministrazione › Immobili"
       }
     },
     "personal": {
@@ -41623,7 +41642,7 @@
       "language": "Lingua",
       "languageHint": "Lingua dell'interfaccia",
       "workspace": "Personalizza area di lavoro",
-      "workspaceHint": "Vista del planner, voci in primo piano, pagina iniziale"
+      "workspaceHint": "Vista compatta del planner, voci in primo piano, pagina iniziale"
     },
     "notIncluded": {
       "title": "Non incluse nel tuo piano ({{count}})",
@@ -41633,7 +41652,18 @@
       "state": "Non incluso nel tuo piano",
       "seePlan": "Vedi il piano",
       "module": "Fa parte del modulo «{{module}}».",
-      "adminOnly": "Questa pagina la vedono solo gli amministratori della fatturazione. Prezzo e condizioni sono in Amministrazione › Abbonamento CasaZen."
+      "adminOnly": "Questa pagina la vedono solo gli amministratori della fatturazione. Prezzo e condizioni sono in Amministrazione › Abbonamento CasaZen.",
+      "modules": {
+        "sdi": "Con il modulo «SDI e conservazione» CasaZen trasmette allo SDI le fatture ai tuoi clienti e le conserva a norma, per ogni partita IVA."
+      },
+      "today": {
+        "title": "Cosa puoi fare già oggi",
+        "sdi": {
+          "prepare": "Preparare i documenti fiscali in <page>Fatturazione ai clienti</page>.",
+          "xml": "Scaricare l'XML di ogni documento e inviarlo con il servizio che usi già.",
+          "action": "Scarica gli XML del mese"
+        }
+      }
     },
     "sections": {
       "agency": {
@@ -41677,7 +41707,7 @@
         "description": "Cosa e come scrivi agli ospiti."
       },
       "website": {
-        "title": "Sito di prenotazione",
+        "title": "Booking engine",
         "description": "Il tuo canale diretto."
       }
     },
@@ -41739,12 +41769,12 @@
       },
       "guests_identity": {
         "title": "Verifica dell'identità",
-        "description": "Modalità, biometria, regole Ticino",
+        "description": "Modalità, biometria, Ticino",
         "synonyms": "riconoscimento facciale, documenti, selfie, biometria"
       },
       "guests_access_codes": {
         "title": "Codici d'accesso",
-        "description": "Stato del codice di ogni immobile",
+        "description": "Stato del codice per immobile",
         "synonyms": "serratura, keybox, cassetta chiavi, codice portone"
       },
       "compliance_portals": {
@@ -41778,7 +41808,7 @@
         "synonyms": "fatture, ricevute, numerazione, emittente"
       },
       "owners_settlement_rules": {
-        "title": "Rendicontazione immobili",
+        "title": "Regole di rendicontazione",
         "description": "Ripartizione fino al netto proprietario",
         "synonyms": "distinte, partitari, rendiconti, estratto conto proprietario"
       },
@@ -41804,22 +41834,22 @@
       },
       "communication_whatsapp": {
         "title": "WhatsApp Business",
-        "description": "Numero e collegamento",
+        "description": "Numero e modelli approvati",
         "synonyms": "WhatsApp, messaggistica"
       },
       "communication_ai": {
         "title": "AI",
-        "description": "Funzioni di intelligenza artificiale",
+        "description": "Uso e limiti dell'AI",
         "synonyms": "intelligenza artificiale, assistente"
       },
       "communication_assistant": {
         "title": "Assistente messaggi",
-        "description": "Tono e risposte suggerite",
+        "description": "Bozze e risposte automatiche",
         "synonyms": "risposte automatiche, tono di voce"
       },
       "communication_marketing": {
         "title": "Marketing",
-        "description": "Consensi e mittente delle campagne",
+        "description": "Mittente, consensi e stile",
         "synonyms": "newsletter, campagne, consensi"
       },
       "website": {
@@ -41846,7 +41876,16 @@
         "title": "Documenti del sito",
         "description": "Termini e privacy",
         "synonyms": "termini e condizioni, informativa privacy"
+      },
+      "payments_e_invoicing": {
+        "title": "Fatturazione elettronica",
+        "description": "Servizio SDI per partita IVA",
+        "synonyms": "SDI, fattura elettronica, conservazione a norma, Sistema di Interscambio, invio fatture"
       }
+    },
+    "eInvoicing": {
+      "included": "Il servizio SDI di ogni partita IVA si attiva e si controlla dove hai il modulo, in Amministrazione › Abbonamento CasaZen.",
+      "openService": "Apri il servizio SDI"
     }
   },
   "propertySheet": {

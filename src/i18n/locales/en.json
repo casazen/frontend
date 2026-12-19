@@ -22224,7 +22224,8 @@
       "minAgo_other": "{{count}} min ago",
       "hourAgo_one": "{{count}} hour ago",
       "hourAgo_other": "{{count}} hours ago",
-      "never": "Never"
+      "never": "Never",
+      "newConnection": "New connection"
     },
     "setup": {
       "suggest": "Generate suggestions",
@@ -26611,7 +26612,7 @@
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
           "In the Marketplace, under “Add-ons and top-ups”, you add CasaZen modules to the whole organisation, not to a single property. Before you confirm you see the monthly cost (per organisation, per VAT number or per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. The group also appears with a contract that predates the Base offer, with the modules of your contract. “Top-ups” adds AI tokens or SDI invoices for the month with a one-off payment, once the module is active; if the contract has no SDI invoice quota, the card says no top-up is needed. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
-          "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Search also finds Administration pages, such as People, Properties and CasaZen subscription, and takes you there. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity.",
+          "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Search also finds Administration pages, such as People, Properties and CasaZen subscription, and takes you there. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity. If something is missing (agency details, online payments, CIN, Alloggiati Web credentials, property descriptions) the Settings entry shows an amber dot and the page lists «To complete» with the right link. Search also finds the sheet of each property, for example «Villa Ulivo › Compliance». A page of a module outside your plan, such as E-invoicing, says what you can already do today and leads to «See the plan».",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
           "On the website, choose For hosts, then Pricing and enter just the number of apartments in the calculator. It shows the Agency fee and estimated savings for third-party management first, followed by the plan for your own properties. Add-ons are excluded. Use Compare to check seats, included services and add-on prices.",
           "The monthly estimate assumes 6 stays per apartment and 15 minutes of manual work saved per stay at €24 an hour. The calculator subtracts the plan fee from the value of this time. Potential savings do not reduce your bill.",
@@ -41600,7 +41601,10 @@
       "placeholder": "Search a setting (also: guest registration, custom fields, statements…)",
       "count_one": "{{count}} result",
       "count_other": "{{count}} results",
-      "foundAs": "found as «{{term}}»"
+      "foundAs": "found as «{{term}}»",
+      "empty": "No results? Try «additional fields», «statements», «ledgers», «turnover».",
+      "propertyPlace": "Properties and listings",
+      "propertyTitle": "{{property}} › {{section}}"
     },
     "todo": {
       "title": "To complete ({{count}})",
@@ -41611,6 +41615,21 @@
       "payments": {
         "title": "Online payments to connect",
         "detail": "Connect the Stripe account to collect from guests."
+      },
+      "cin": {
+        "title": "CIN to complete",
+        "detail": "At least one property in Italy has a missing or invalid CIN.",
+        "where": "Compliance › CIN"
+      },
+      "alloggiati": {
+        "title": "Alloggiati Web credentials missing",
+        "detail": "At least one property in Italy has no credentials yet for sending data to the police.",
+        "where": "Compliance › Institutional portals"
+      },
+      "descriptions": {
+        "title": "Property descriptions to write",
+        "detail": "At least one property has no description for guests yet.",
+        "where": "Administration › Properties"
       }
     },
     "personal": {
@@ -41623,7 +41642,7 @@
       "language": "Language",
       "languageHint": "Interface language",
       "workspace": "Customise workspace",
-      "workspaceHint": "Planner view, pinned entries, start page"
+      "workspaceHint": "Compact planner view, pinned entries, start page"
     },
     "notIncluded": {
       "title": "Not included in your plan ({{count}})",
@@ -41633,7 +41652,18 @@
       "state": "Not included in your plan",
       "seePlan": "See the plan",
       "module": "Part of the «{{module}}» module.",
-      "adminOnly": "Only billing administrators see this page. Price and terms are in Administration › CasaZen subscription."
+      "adminOnly": "Only billing administrators see this page. Price and terms are in Administration › CasaZen subscription.",
+      "modules": {
+        "sdi": "With the «SDI and archiving» module CasaZen sends the invoices to your customers to the SDI and archives them as the law requires, for each VAT number."
+      },
+      "today": {
+        "title": "What you can already do today",
+        "sdi": {
+          "prepare": "Prepare the tax documents in <page>Customer invoicing</page>.",
+          "xml": "Download the XML of each document and send it with the service you already use.",
+          "action": "Download this month's XML files"
+        }
+      }
     },
     "sections": {
       "agency": {
@@ -41677,7 +41707,7 @@
         "description": "What and how you write to guests."
       },
       "website": {
-        "title": "Booking website",
+        "title": "Booking engine",
         "description": "Your direct channel."
       }
     },
@@ -41739,12 +41769,12 @@
       },
       "guests_identity": {
         "title": "Identity verification",
-        "description": "Mode, biometrics, Ticino rules",
+        "description": "Mode, biometrics, Ticino",
         "synonyms": "face recognition, documents, selfie, biometrics"
       },
       "guests_access_codes": {
         "title": "Access codes",
-        "description": "Code status of each property",
+        "description": "Code status per property",
         "synonyms": "smart lock, keybox, key box, door code"
       },
       "compliance_portals": {
@@ -41778,7 +41808,7 @@
         "synonyms": "invoices, receipts, numbering, issuer"
       },
       "owners_settlement_rules": {
-        "title": "Property settlement",
+        "title": "Settlement rules",
         "description": "Split down to the owner's net",
         "synonyms": "statements, owner ledgers, owner statement"
       },
@@ -41804,22 +41834,22 @@
       },
       "communication_whatsapp": {
         "title": "WhatsApp Business",
-        "description": "Number and connection",
+        "description": "Number and approved templates",
         "synonyms": "WhatsApp, messaging"
       },
       "communication_ai": {
         "title": "AI",
-        "description": "Artificial intelligence features",
+        "description": "Use and limits of AI",
         "synonyms": "artificial intelligence, assistant"
       },
       "communication_assistant": {
         "title": "Message assistant",
-        "description": "Tone and suggested replies",
+        "description": "Drafts and automatic replies",
         "synonyms": "automatic replies, tone of voice"
       },
       "communication_marketing": {
         "title": "Marketing",
-        "description": "Consents and campaign sender",
+        "description": "Sender, consents and style",
         "synonyms": "newsletter, campaigns, consents"
       },
       "website": {
@@ -41846,7 +41876,16 @@
         "title": "Website documents",
         "description": "Terms and privacy",
         "synonyms": "terms and conditions, privacy notice"
+      },
+      "payments_e_invoicing": {
+        "title": "E-invoicing",
+        "description": "SDI service per VAT number",
+        "synonyms": "SDI, electronic invoice, legal archiving, exchange system, send invoices"
       }
+    },
+    "eInvoicing": {
+      "included": "The SDI service of each VAT number is activated and checked where you have the module, in Administration › CasaZen subscription.",
+      "openService": "Open the SDI service"
     }
   },
   "propertySheet": {

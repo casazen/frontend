@@ -364,6 +364,8 @@ describe('route-manifest main menu (UI-04a)', () => {
       ['/app/short-rent/approval-queue', 'approvals'],
       ['/app/short-rent/check-ins', 'verifications'],
       ['/app/short-rent/guest-requests', 'guestRequests'],
+      // What the settings hub still asks to complete: a dot on Impostazioni.
+      ['/app/settings', 'settingsTodo'],
       ['/app/short-rent/activities', 'activities'],
       ['/app/short-rent/bookings', 'bookingRequests'],
       ['/app/short-rent/payments', 'paymentsToCollect'],
