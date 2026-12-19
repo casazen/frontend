@@ -8,6 +8,9 @@ export interface BookingMoneyLine {
   label: string;
   amount: number;
   payer: 'Guest' | 'Channel';
+  /** Absent on an older backend; null when the state cannot be told. */
+  fiscalDocument?: 'Issued' | 'ToIssue' | 'NotRequired' | null;
+  fiscalDocumentNumber?: string | null;
 }
 
 export interface BookingMoney {
@@ -43,13 +46,26 @@ export interface OwnerNetLine {
   label: string;
   amount: number;
   subtotal?: boolean;
+  /** The line holds costs an operator charged to the owner by hand: `adjustments` lists them. */
+  manual?: boolean;
+}
+
+/** A cost charged by hand to the owner for this stay; a pending one is listed with its amount but stays out of the net until approved. */
+export interface OwnerNetAdjustment {
+  chargeId: string;
+  description: string;
+  amount: number;
+  status: 'Pending' | 'Approved' | 'Cancelled';
+  counted: boolean;
+  authorName: string | null;
+  editedAt: string;
 }
 
 export interface BookingOwnerNet {
   status: OwnerNetStatus;
   currency: string;
   period: { year: number; month: number };
-  owners: { ownerId: string; ownerName: string; sharePercent: number; lines: OwnerNetLine[]; net: number }[];
+  owners: { ownerId: string; ownerName: string; sharePercent: number; lines: OwnerNetLine[]; net: number; adjustments?: OwnerNetAdjustment[] }[];
   net: number;
   issues: string[];
 }

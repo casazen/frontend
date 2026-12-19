@@ -41798,7 +41798,14 @@
       "deposit": "Deposito cauzionale",
       "noDeposit": "Nessun deposito richiesto per questa prenotazione.",
       "dueDates": "Scadenze di pagamento",
-      "noDueDates": "Nessuna scadenza programmata."
+      "noDueDates": "Nessuna scadenza programmata.",
+      "fiscal": {
+        "title": "Documento fiscale",
+        "Issued": "Emesso",
+        "ToIssue": "Da emettere",
+        "NotRequired": "Non previsto",
+        "number": "n. {{number}}"
+      }
     },
     "ownerNet": {
       "loadError": "Non è stato possibile calcolare il netto al proprietario.",
@@ -41818,7 +41825,12 @@
       "explain": {
         "Estimate": "È una stima: diventa definitiva quando emetti la distinta del mese.",
         "Final": "Definitivo: compreso nella distinta emessa."
-      }
+      },
+      "manual": "Modificato a mano",
+      "manualList": "Costi addebitati a mano",
+      "manualBy": "Modificato a mano · {{name}}, {{date}}",
+      "manualOn": "Modificato a mano il {{date}}",
+      "pending": "in attesa di approvazione, fuori dal netto"
     },
     "paymentLink": {
       "title": "Link di pagamento",

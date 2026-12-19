@@ -41798,7 +41798,14 @@
       "deposit": "Security deposit",
       "noDeposit": "No deposit requested for this booking.",
       "dueDates": "Payment due dates",
-      "noDueDates": "No due dates scheduled."
+      "noDueDates": "No due dates scheduled.",
+      "fiscal": {
+        "title": "Tax document",
+        "Issued": "Issued",
+        "ToIssue": "To issue",
+        "NotRequired": "Not required",
+        "number": "no. {{number}}"
+      }
     },
     "ownerNet": {
       "loadError": "The owner net could not be calculated.",
@@ -41818,7 +41825,12 @@
       "explain": {
         "Estimate": "This is an estimate: it becomes final when you issue the monthly statement.",
         "Final": "Final: included in the issued statement."
-      }
+      },
+      "manual": "Edited by hand",
+      "manualList": "Costs charged by hand",
+      "manualBy": "Edited by hand · {{name}}, {{date}}",
+      "manualOn": "Edited by hand on {{date}}",
+      "pending": "awaiting approval, not in the net"
     },
     "paymentLink": {
       "title": "Payment link",
