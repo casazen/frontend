@@ -27,12 +27,19 @@ import {
   settledTime,
 } from './lib/payment-list';
 import { PaymentMethodName } from './components/payment-method-name';
+import { PAYMENT_DRAWER_KIND } from './lib/payment-panels';
 
 interface PaymentsListOptions {
   canCreateBooking: boolean;
   canRecordPayment?: boolean;
   /** The photos of each property by its id, for the cover next to its name. */
   propertyPhotos?: ReadonlyMap<string, readonly string[]>;
+  panels?: PaymentPanelActions;
+}
+
+export interface PaymentPanelActions {
+  openDetail: (payment: PaymentListItem) => void;
+  record: (bookingId: string) => void;
 }
 
 /**
@@ -50,7 +57,7 @@ interface PaymentsListOptions {
  * What the list does not have, it does not make up: the payments to the suppliers, the balances still to be collected and the
  * refunds as lines of their own need data the API does not give yet.
  */
-export function usePaymentsList({ canCreateBooking, canRecordPayment = false, propertyPhotos }: PaymentsListOptions) {
+export function usePaymentsList({ canCreateBooking, canRecordPayment = false, propertyPhotos, panels }: PaymentsListOptions) {
   const { t, i18n } = useTranslation();
 
   return useMemo(() => {
@@ -197,10 +204,19 @@ export function usePaymentsList({ canCreateBooking, canRecordPayment = false, pr
       ],
 
       menu: (payment) => {
-        const entries: ListMenuEntry[] = [{ id: 'details', label: t('payment.list.actions.details'), icon: Eye, href: paymentPath(payment) }];
+        const entries: ListMenuEntry[] = [
+          panels
+            ? { id: 'details', label: t('payment.list.actions.details'), icon: Eye, onSelect: () => panels.openDetail(payment) }
+            : { id: 'details', label: t('payment.list.actions.details'), icon: Eye, href: paymentPath(payment) },
+        ];
         if (payment.bookingId) entries.push({ id: 'booking', label: t('payment.list.actions.booking'), icon: CalendarDays, href: `${BOOKINGS_PATH}/${payment.bookingId}` });
         if (canRecordPayment && payment.bookingId && isWaitingForTheHost(payment)) {
-          entries.push({ id: 'record', label: t('payment.list.actions.record'), icon: Banknote, href: `${PAYMENTS_PATH}/create?bookingId=${payment.bookingId}` });
+          const bookingId = payment.bookingId;
+          entries.push(
+            panels
+              ? { id: 'record', label: t('payment.list.actions.record'), icon: Banknote, onSelect: () => panels.record(bookingId) }
+              : { id: 'record', label: t('payment.list.actions.record'), icon: Banknote, href: `${PAYMENTS_PATH}/create?bookingId=${bookingId}` },
+          );
         }
         return entries;
       },
@@ -228,6 +244,7 @@ export function usePaymentsList({ canCreateBooking, canRecordPayment = false, pr
       }),
 
       rowHref: paymentPath,
+      ...(panels ? { detail: { drawerKind: PAYMENT_DRAWER_KIND } } : {}),
       rowTone: (payment) => (payment.status === 'Refunded' || payment.status === 'Canceled' ? 'done' : undefined),
       cardsUntil: 'xl',
       csv: { fileName: 'pagamenti' },
@@ -251,5 +268,5 @@ export function usePaymentsList({ canCreateBooking, canRecordPayment = false, pr
       },
       countLabel: (count) => t('payment.list.count', { count }),
     });
-  }, [t, i18n, canCreateBooking, canRecordPayment, propertyPhotos]);
+  }, [t, i18n, canCreateBooking, canRecordPayment, propertyPhotos, panels]);
 }

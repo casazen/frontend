@@ -4,6 +4,7 @@ import { SWISS_LAYER_KIND } from '@/features/compliance/swiss/swiss-layer-addres
 import { TICINO_LAYER_KIND } from '@/features/compliance/ticino/ticino-layer-address';
 import { GUEST_REGISTER_LAYER_KIND } from '@/features/properties/lib/guest-register-address';
 import { interventionPath } from '@/features/service-requests/interventions/paths';
+import { PAYMENT_DRAWER_KIND, paymentFullPageHref } from '@/features/payments/lib/payment-panels';
 
 /**
  * What the detail drawer (UI-15) can show, in the one file the shell loads: a kind exists only once its module has run, and
@@ -48,4 +49,11 @@ registerDetail(SWISS_LAYER_KIND, {
 registerDetail(GUEST_REGISTER_LAYER_KIND, {
   title: lazy(() => import('@/features/properties/components/guest-register-layer').then((module) => ({ default: module.GuestRegisterLayerTitle }))),
   Content: lazy(() => import('@/features/properties/components/guest-register-layer').then((module) => ({ default: module.GuestRegisterLayerContent }))),
+});
+
+registerDetail(PAYMENT_DRAWER_KIND, {
+  title: lazy(() => import('@/features/payments/payment-drawer').then((module) => ({ default: module.PaymentDrawerTitle }))),
+  Content: lazy(() => import('@/features/payments/payment-drawer').then((module) => ({ default: module.PaymentDrawerContent }))),
+  width: 'wide',
+  pageHref: paymentFullPageHref,
 });

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus, TrendingUp } from 'lucide-react';
@@ -18,7 +18,10 @@ import { formatStayDate, startOfMonth, todayInRome } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
 import type { PaymentListItem } from '@/types';
 import { PaymentLedgerPeriod } from './components/payment-ledger-period';
-import { usePaymentsList } from './payments-list';
+import { usePaymentsList, type PaymentPanelActions } from './payments-list';
+import { RecordPaymentPanel } from './components/record-payment-panel';
+import { PAYMENT_DRAWER_KIND, RECORD_PAYMENT_TASK, withoutRecordPanel } from './lib/payment-panels';
+import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { PAYMENT_CREATE_PATH, PAYMENTS_PATH, monthRange, summarizeMonth, type PaymentsMonth } from './lib/payment-list';
 
 const NO_PAYMENTS: readonly PaymentListItem[] = [];
@@ -94,17 +97,41 @@ export function PaymentsPage() {
     () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
     [properties.data],
   );
+  const { flags } = useFeatureFlags();
+  const drawer = useDetailDrawer();
+  const canWrite = hasPermission('short-rent', 'payment.write');
+  const openRecord = useCallback(
+    (bookingId?: string) =>
+      setParams((current) => {
+        const next = withoutRecordPanel(current);
+        next.set('task', RECORD_PAYMENT_TASK);
+        if (bookingId) next.set('booking', bookingId);
+        return next;
+      }),
+    [setParams],
+  );
+  const closeRecord = useCallback((recorded: boolean) =>
+    setParams((current) => {
+      const next = withoutRecordPanel(current);
+      if (recorded) next.set('chip', 'collected');
+      return next;
+    }), [setParams]);
+  const panels = useMemo<PaymentPanelActions | undefined>(
+    () => (flags.paymentDetailPanels ? { openDetail: (payment) => drawer.open(PAYMENT_DRAWER_KIND, payment.id), record: openRecord } : undefined),
+    [flags.paymentDetailPanels, drawer, openRecord],
+  );
   const list = usePaymentsList({
     canCreateBooking: hasPermission('short-rent', 'booking.write'),
-    canRecordPayment: hasPermission('short-rent', 'payment.write'),
+    canRecordPayment: canWrite,
     propertyPhotos,
+    panels,
   });
+  const recordOpen = Boolean(panels) && canWrite && params.get('task') === RECORD_PAYMENT_TASK;
 
   const payments = usePayments();
   const rows = Array.isArray(payments.data) ? payments.data : NO_PAYMENTS;
   const today = todayInRome();
   const months = useMemo(() => summarizeMonth(rows, today), [rows, today]);
-  const { flags } = useFeatureFlags();
   const canOpenPath = useCommercialRouteAccess();
   // Report is an entry of its own with the unified navigation: the payments keep the way to it.
   const openReport = flags.unifiedNavigation && canOpenPath(REPORTS_PATH)
@@ -118,9 +145,11 @@ export function PaymentsPage() {
           title={t('nav.payments')}
           description={t('payment.list.description')}
           primary={
-            hasPermission('short-rent', 'payment.write')
-              ? { label: t('payment.list.actions.record'), icon: Plus, to: PAYMENT_CREATE_PATH, testId: 'payments-record' }
-              : undefined
+            !canWrite
+              ? undefined
+              : panels
+                ? { label: t('payment.list.actions.record'), icon: Plus, onClick: () => openRecord(), testId: 'payments-record' }
+                : { label: t('payment.list.actions.record'), icon: Plus, to: PAYMENT_CREATE_PATH, testId: 'payments-record' }
           }
           secondary={openReport}
         />
@@ -156,6 +185,7 @@ export function PaymentsPage() {
           </>
         )}
       </div>
+      {recordOpen ? <RecordPaymentPanel bookingId={params.get('booking')} canCreateBooking={hasPermission('short-rent', 'booking.write')} onClose={closeRecord} /> : null}
     </AppShell>
   );
 }

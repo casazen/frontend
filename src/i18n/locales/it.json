@@ -3646,7 +3646,8 @@
           "paymentLedgerTotals": "Registro degli incassi per prenotazione e periodo diviso per valuta, con i totali di tutto il periodo per ogni valuta.",
           "orgOverviewDetails": "Home di Amministrazione con data del rinnovo e scadenza per pagare, immobili da completare con cosa manca e codici senza credenziali Alloggiati.",
           "memberLastAccess": "«Ultimo accesso» nel pannello di ogni persona del team, registrato al massimo ogni 15 minuti.",
-          "subscriptionInAppPayments": "Pagamento delle fatture dell'abbonamento e salvataggio della carta dentro CasaZen, con il modulo sicuro di Stripe; il portale Stripe resta per disdetta e cambio piano."
+          "subscriptionInAppPayments": "Pagamento delle fatture dell'abbonamento e salvataggio della carta dentro CasaZen, con il modulo sicuro di Stripe; il portale Stripe resta per disdetta e cambio piano.",
+          "paymentDetailPanels": "Incassi: «Registra un incasso» e il dettaglio di un incasso si aprono in un pannello sopra l'elenco, con le frecce per l'incasso precedente e successivo; gli indirizzi di prima aprono lo stesso pannello."
         }
       },
       "operations": {
@@ -26215,6 +26216,11 @@
       "stripeId": "ID Stripe: {{id}}",
       "view": "Visualizza",
       "refund": "Rimborsa"
+    },
+    "panel": {
+      "position": "{{list}} · {{index}} di {{count}}",
+      "previous": "Incasso precedente",
+      "next": "Incasso successivo"
     }
   },
   "paymentLedger": {
@@ -26601,6 +26607,7 @@
           "In Impostazioni › Profilo fiscale inserisci la partita IVA (11 cifre), se ce l’hai, e il codice fiscale (16 caratteri, o 11 cifre per una società), poi salva dalla barra in fondo alla pagina. Con la partita IVA, «Vai a Regime fiscale» porta ai regimi d’impresa.",
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se il recupero crediti è attivo, apri un pagamento da incassare. Puoi inviare un sollecito all’indirizzo mostrato oppure addebitare la carta in garanzia quando disponibile. Controlla importo e destinatario o ultime quattro cifre prima di confermare.",
+          "Se CasaZen attiva i pannelli di Incassi, «Registra incasso» (in alto o dal menu della riga) apre il modulo in un pannello sopra l'elenco, che resta dietro con i suoi filtri; sul telefono il pannello occupa tutto lo schermo. Dopo la registrazione si apre «Incassati». Anche il dettaglio di un pagamento si apre in un pannello, con le frecce per il pagamento precedente e successivo dell'elenco filtrato e «Apri la scheda completa» per la pagina intera; i vecchi link aprono lo stesso pannello.",
           "Sul sito di prenotazione l’ospite può modificare date e ospiti insieme. «Il tuo preventivo» mostra le singole voci e indica se l’imposta di soggiorno è esclusa. Con «Paga in struttura» la conferma dell’email invia la richiesta all’host. L’ospite vede il termine di risposta quando disponibile e può aprire la richiesta con codice ed email. La prenotazione è valida solo dopo l’accettazione.",
           "Con il recupero crediti attivo, chi sceglie «Paga in struttura» sul sito deve autorizzare e verificare una carta prima di confermare l’email. Non parte alcun addebito alla prenotazione. Dopo la conferma, registra prima gli importi ricevuti e usa «Incassa da carta» solo per il saldo scaduto, entro il limite autorizzato.",
           "Se la prenotazione consente di preparare le istruzioni di arrivo, controlla la bozza, modificala e copiala in Messaggi. Per inviarla usa il flusso di Messaggi e verifica destinatario, canale e testo.",

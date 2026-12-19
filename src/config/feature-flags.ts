@@ -110,7 +110,8 @@ export type FeatureFlagKey =
   | 'planCatalogV38'
   | 'paymentLedgerTotals'
   | 'orgOverviewDetails'
-  | 'memberLastAccess';
+  | 'memberLastAccess'
+  | 'paymentDetailPanels';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -533,6 +534,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   orgOverviewDetails: false,
   // «Ultimo accesso» in the panel of a team member (backend `MemberLastAccess`).
   memberLastAccess: false,
+  // Incassi records and shows a payment in a panel over the list (backend `PaymentDetailPanels`): `?task=record-payment` and `?detail=payment:<id>`.
+  paymentDetailPanels: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

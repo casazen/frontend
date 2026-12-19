@@ -3646,7 +3646,8 @@
           "paymentLedgerTotals": "Payment ledger by booking and period split by currency, with the totals of the whole period for each currency.",
           "orgOverviewDetails": "Administration home with the renewal date and the deadline to pay, properties to complete with what is missing, and codes without Alloggiati credentials.",
           "memberLastAccess": "“Last access” in the panel of each team member, recorded at most every 15 minutes.",
-          "subscriptionInAppPayments": "Paying the subscription invoices and saving the card inside CasaZen, with the secure Stripe form; the Stripe portal stays for cancellation and plan changes."
+          "subscriptionInAppPayments": "Paying the subscription invoices and saving the card inside CasaZen, with the secure Stripe form; the Stripe portal stays for cancellation and plan changes.",
+          "paymentDetailPanels": "Payments: «Record a payment» and the detail of a payment open in a panel over the list, with arrows for the previous and the next payment; the old addresses open the same panel."
         }
       },
       "operations": {
@@ -26215,6 +26216,11 @@
       "stripeId": "Stripe ID: {{id}}",
       "view": "View",
       "refund": "Refund"
+    },
+    "panel": {
+      "position": "{{list}} · {{index}} of {{count}}",
+      "previous": "Previous payment",
+      "next": "Next payment"
     }
   },
   "paymentLedger": {
@@ -26601,6 +26607,7 @@
           "In Settings › Tax profile enter the VAT number (11 digits), if you have one, and the fiscal code (16 characters, or 11 digits for a company), then save from the bar at the foot of the page. With a VAT number, «Go to Fiscal regime» takes you to the business regimes.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
+          "If CasaZen turns on the Payments panels, «Record a payment» (at the top or from the row menu) opens the form in a panel over the list, which stays behind with its filters; on the phone the panel fills the screen. After recording, «Collected» opens. The detail of a payment also opens in a panel, with arrows for the previous and the next payment of the filtered list and «Open the full page» for the whole page; old links open the same panel.",
           "On the booking site, guests can edit the dates and party together. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",
           "When payment recovery is enabled, guests who choose to pay at the property on your site must authorize and verify a card before confirming their email. No charge is made at booking. After confirmation, record any amounts received first, then charge only the overdue balance within the authorized limit.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
