@@ -4,7 +4,8 @@ import { Select } from '@/components/ui/select';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { CinComplianceTable } from './components/cin-compliance-table';
-import { useCinCompliance } from '@/queries/use-admin';
+import { useCinCompliance, useCinStatusCounts } from '@/queries/use-admin';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useStaffAccess } from './use-staff-access';
 
 const PAGE_SIZE = 20;
@@ -14,6 +15,8 @@ type CinStatusFilter = '' | 'valid' | 'missing' | 'invalid';
 export function AdminCinPage() {
   const { t } = useTranslation();
   const allowed = useStaffAccess();
+  const { flags } = useFeatureFlags();
+  const counts = useCinStatusCounts(flags.staffConsole);
   const [params, setParams] = useSearchParams();
   const filter = params.get('cinStatus');
   const cinStatus: CinStatusFilter = filter === 'valid' || filter === 'missing' || filter === 'invalid' ? filter : '';
@@ -42,18 +45,31 @@ export function AdminCinPage() {
       <PageHeader title={t('admin.cin.title')} description={t('admin.cin.description')} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Select
-          wrapperClassName="max-w-sm"
-          aria-label={t('admin.cin.filters')}
-          value={cinStatus}
-          onChange={(event) => showPage(1, event.target.value as CinStatusFilter)}
-          data-testid="cin-status-filter"
-        >
-          <option value="">{t('admin.cin.filter.allStatuses')}</option>
-          <option value="valid">{t('admin.cin.filter.valid')}</option>
-          <option value="missing">{t('admin.cin.filter.missing')}</option>
-          <option value="invalid">{t('admin.cin.filter.invalid')}</option>
-        </Select>
+        {flags.staffConsole ? (
+          <div role="group" aria-label={t('admin.cin.filters')} className="flex flex-wrap gap-2" data-testid="cin-status-pills">
+            {(['', 'valid', 'missing', 'invalid'] as const).map(status => (
+              <Button key={status || 'all'} type="button" size="sm" variant={cinStatus === status ? 'soft' : 'outline'} aria-pressed={cinStatus === status}
+                className="min-h-11 rounded-full"
+                onClick={() => showPage(1, status)}>
+                {t(status ? `admin.cin.filter.${status}` : 'admin.cin.filter.allStatuses')}
+                {counts[status || 'all'] !== undefined && <span className="tabular-nums text-muted-foreground">{counts[status || 'all']}</span>}
+              </Button>
+            ))}
+          </div>
+        ) : (
+          <Select
+            wrapperClassName="max-w-sm"
+            aria-label={t('admin.cin.filters')}
+            value={cinStatus}
+            onChange={(event) => showPage(1, event.target.value as CinStatusFilter)}
+            data-testid="cin-status-filter"
+          >
+            <option value="">{t('admin.cin.filter.allStatuses')}</option>
+            <option value="valid">{t('admin.cin.filter.valid')}</option>
+            <option value="missing">{t('admin.cin.filter.missing')}</option>
+            <option value="invalid">{t('admin.cin.filter.invalid')}</option>
+          </Select>
+        )}
         {data && !isError && <span role="status" className="text-sm tabular-nums">{t('admin.staff.records')} · {data.totalCount}</span>}
       </div>
       {isError ? (

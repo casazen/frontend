@@ -16,6 +16,7 @@ import { formatRomeDateTime, todayInRome, utcStayDate } from '@/lib/stay-dates';
 import { useSupplierProfile } from '@/queries/supplier/use-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { SdiActionDialog } from '@/features/admin/components/sdi-action-dialog';
+import { ConfirmAdminActionDialog } from '@/features/admin/components/confirm-admin-action-dialog';
 
 const baseKey = ['platform-fiscal'] as const;
 const field = 'rounded-md border border-input bg-background px-3 py-2 text-sm';
@@ -257,8 +258,10 @@ function MonthlyClose() {
   const { t } = useTranslation();
   const cache = useQueryClient();
   const [month, setMonth] = useState(previousMonth);
+  const [confirming, setConfirming] = useState(false);
   const close = useMutation({
     mutationFn: () => api.closeMonth(month),
+    onSettled: () => setConfirming(false),
     onSuccess: () => Promise.all([
       cache.invalidateQueries({ queryKey: baseKey }),
       cache.invalidateQueries({ queryKey: ['admin', 'platform-invoices'] }),
@@ -276,7 +279,7 @@ function MonthlyClose() {
         className="flex flex-wrap items-end gap-3"
         onSubmit={(ev) => {
           ev.preventDefault();
-          close.mutate();
+          setConfirming(true);
         }}
       >
         <label className="min-w-0 text-sm font-medium">
@@ -298,6 +301,16 @@ function MonthlyClose() {
           {t('platformFiscal.runClose')}
         </Button>
       </form>
+      {confirming && (
+        <ConfirmAdminActionDialog
+          title={t('platformFiscal.confirmClose.title', { month })}
+          description={t('platformFiscal.confirmClose.description')}
+          confirmLabel={t('platformFiscal.runClose')}
+          isPending={close.isPending}
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => close.mutate()}
+        />
+      )}
       {close.data && <p role="status">{t('platformFiscal.created', { count: close.data.created })}</p>}
       {close.isError && <p role="alert">{t('platformFiscal.error')}</p>}
     </details>
@@ -434,9 +447,12 @@ function Registry({ scope, orgKey }: { scope: PlatformScope; orgKey?: string }) 
 }
 export function PlatformFiscalPage() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   return (
     <div className="space-y-5">
-      <PageHeader title={t('platformFiscal.title')} description={t('platformFiscal.intro')} crumbs="auto" />
+      {flags.staffConsole
+        ? <PageHeader title={t('admin.billing.title')} description={t('admin.billing.description')} />
+        : <PageHeader title={t('platformFiscal.title')} description={t('platformFiscal.intro')} crumbs="auto" />}
       <MonthlyClose />
       <Registry scope="staff" />
     </div>

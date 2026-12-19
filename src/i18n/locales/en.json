@@ -305,7 +305,11 @@
       "guest_payout": "Guest order payout"
     },
     "direct": "Service",
-    "credit": "Credit note"
+    "credit": "Credit note",
+    "confirmClose": {
+      "title": "Process the month {{month}}?",
+      "description": "CasaZen prepares the commission invoices of this closed month. Check the month before you confirm."
+    }
   },
   "taskGroups": {
     "arrivals": "Arrivals",
@@ -945,7 +949,9 @@
     "current": "Current · {{score}}/{{total}}",
     "candidate": "Candidate · {{score}}/{{total}}",
     "publish": "Publish version",
-    "restore": "Restore {{version}}"
+    "restore": "Restore {{version}}",
+    "cardDescription": "Tune the default agents with invented stays.",
+    "open": "Open the Playground"
   },
   "registrationPreparation": {
     "providerAction": "Registration details · OpenAPI",
@@ -2579,6 +2585,10 @@
         "preserved": "Preservation recorded",
         "retry": "Retry requested",
         "external": "External issue recorded"
+      },
+      "environment": {
+        "live": "Production · real submissions to the SDI",
+        "test": "Test · simulations with no fiscal value"
       }
     },
     "staffInvite": {
@@ -2999,7 +3009,20 @@
       "attributions": {
         "title": "Signup attributions (UTM and referrer)",
         "description": "Where new hosts come from: UTM source, medium, campaign and referrer host, captured at signup.",
-        "apiNote": "Aggregate data will be available through the following API endpoint (under development):"
+        "loadError": "Could not load the attributions.",
+        "retry": "Retry",
+        "empty": "No signup with an attribution in the last {{days}} days.",
+        "period_one": "Last {{days}} days · {{count}} signup",
+        "period_other": "Last {{days}} days · {{count}} signups",
+        "pagination": "Page {{page}} of {{pageCount}}",
+        "table": {
+          "recordedAt": "Recorded on",
+          "source": "Source",
+          "medium": "Medium",
+          "campaign": "Campaign",
+          "referrer": "Referrer",
+          "comune": "Municipality"
+        }
       }
     },
     "profile": {
@@ -3176,7 +3199,8 @@
       "channel": {
         "CasaZen": "CasaZen",
         "Own": "Own"
-      }
+      },
+      "monthTotal": "Month total"
     },
     "serviceDisputes": {
       "title": "Service disputes",

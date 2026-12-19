@@ -1,4 +1,5 @@
-import { AgentPlaygroundLink } from './agent-playground';
+import { AgentPlaygroundCard, AgentPlaygroundLink } from './agent-playground';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
@@ -164,6 +165,7 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
 
 export function AdminAiPage() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const settings = useAiSettings();
   const data = settings.data;
   const formKey = data
@@ -172,7 +174,7 @@ export function AdminAiPage() {
 
   return (
     <div className="space-y-6" data-testid="admin-ai-page">
-      <PageHeader title={t('admin.ai.title')} description={t('admin.ai.description')} action={<AgentPlaygroundLink />} />
+      <PageHeader title={t('admin.ai.title')} description={t('admin.ai.description')} action={flags.staffConsole ? undefined : <AgentPlaygroundLink />} />
       <Card>
         <CardHeader>
           <CardTitle>{t('admin.ai.formTitle')}</CardTitle>
@@ -190,6 +192,7 @@ export function AdminAiPage() {
           )}
         </CardContent>
       </Card>
+      {flags.staffConsole && <AgentPlaygroundCard />}
     </div>
   );
 }

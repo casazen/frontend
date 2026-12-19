@@ -305,7 +305,11 @@
       "guest_payout": "Liquidazione ordine ospite"
     },
     "direct": "Prestazione",
-    "credit": "Nota di credito"
+    "credit": "Nota di credito",
+    "confirmClose": {
+      "title": "Elabora il mese {{month}}?",
+      "description": "CasaZen prepara le fatture delle commissioni di questo mese concluso. Controlla il mese prima di confermare."
+    }
   },
   "taskGroups": {
     "arrivals": "Arrivi",
@@ -945,7 +949,9 @@
     "current": "Attuale · {{score}}/{{total}}",
     "candidate": "Candidata · {{score}}/{{total}}",
     "publish": "Pubblica versione",
-    "restore": "Ripristina {{version}}"
+    "restore": "Ripristina {{version}}",
+    "cardDescription": "Affina gli agenti predefiniti con soggiorni inventati.",
+    "open": "Apri il Playground"
   },
   "registrationPreparation": {
     "providerAction": "Dati per la registrazione · OpenAPI",
@@ -2579,6 +2585,10 @@
         "preserved": "Conservazione registrata",
         "retry": "Nuovo tentativo richiesto",
         "external": "Emissione esterna registrata"
+      },
+      "environment": {
+        "live": "Produzione · invii reali allo SDI",
+        "test": "Prova · simulazioni senza valore fiscale"
       }
     },
     "staffInvite": {
@@ -2999,7 +3009,20 @@
       "attributions": {
         "title": "Attribuzioni signup (UTM e referrer)",
         "description": "Da dove arrivano i nuovi host: UTM source, medium, campaign e host del sito di provenienza, raccolti al momento del signup.",
-        "apiNote": "I dati aggregati saranno disponibili tramite l'endpoint API seguente (in sviluppo):"
+        "loadError": "Impossibile caricare le attribuzioni.",
+        "retry": "Riprova",
+        "empty": "Nessuna registrazione con attribuzione negli ultimi {{days}} giorni.",
+        "period_one": "Ultimi {{days}} giorni · {{count}} registrazione",
+        "period_other": "Ultimi {{days}} giorni · {{count}} registrazioni",
+        "pagination": "Pagina {{page}} di {{pageCount}}",
+        "table": {
+          "recordedAt": "Registrata il",
+          "source": "Source",
+          "medium": "Medium",
+          "campaign": "Campaign",
+          "referrer": "Sito di provenienza",
+          "comune": "Comune"
+        }
       }
     },
     "profile": {
@@ -3176,7 +3199,8 @@
       "channel": {
         "CasaZen": "CasaZen",
         "Own": "Proprio"
-      }
+      },
+      "monthTotal": "Totale del mese"
     },
     "serviceDisputes": {
       "title": "Contestazioni sui servizi",
