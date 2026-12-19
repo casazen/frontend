@@ -3493,11 +3493,12 @@
           "longRentInternal": "Gli affitti lunghi restano solo per uso interno: nessuna voce, sezione, scelta in iscrizione o sinonimo per le organizzazioni clienti.",
           "bookingDeposits": "Acconti della prenotazione. Per ora solo la sezione chiusa nella prenotazione, senza un nuovo flusso di incasso.",
           "bookingDueDates": "Scadenze di pagamento della prenotazione. Per ora solo la sezione chiusa nella prenotazione, senza un nuovo flusso di incasso.",
-          "plannerDragMove": "Spostamento delle prenotazioni trascinandole nel planner. Spento: si sposta dal pannello con conferma e avviso sul canale.",
+          "plannerDragMove": "Spostamento di una prenotazione su un'altra unità nelle stesse date, con «Sposta» o trascinando la barra nel planner, sempre con conferma. Spento: «Sposta» propone nuove date nella modifica.",
           "dashboardQueues": "Cruscotto con titolo e riepilogo della giornata, avviso per l'arrivo bloccato, tessere delle code, numeri del mese sempre visibili con «Da incassare» e ricavi per valuta, e grafico dei ricavi per settimana.",
           "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host.",
           "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione.",
-          "inboxTwoColumns": "Messaggi su due colonne: elenco e conversazione affiancati, viste a pillole con i conteggi, filtri nel menu, stato dei numeri WhatsApp con Configura e prenotazione accanto alla conversazione. Spento: la pagina Messaggi di oggi."
+          "inboxTwoColumns": "Messaggi su due colonne: elenco e conversazione affiancati, viste a pillole con i conteggi, filtri nel menu, stato dei numeri WhatsApp con Configura e prenotazione accanto alla conversazione. Spento: la pagina Messaggi di oggi.",
+          "bookingGuestSlots": "Una riga per ogni ospite previsto nel tab Ospiti della prenotazione, con stato, dati mancanti e documento mascherato. Spento: il tab mostra solo il conteggio."
         }
       },
       "operations": {

@@ -3493,11 +3493,12 @@
           "longRentInternal": "Long rent stays for internal use only: no entry, section, sign-up choice or synonym for customer organisations.",
           "bookingDeposits": "Booking deposits. For now only the closed section in the booking, with no new collection flow.",
           "bookingDueDates": "Booking payment due dates. For now only the closed section in the booking, with no new collection flow.",
-          "plannerDragMove": "Move bookings by dragging them in the planner. Off: moving happens from the panel with a confirmation and a channel warning.",
+          "plannerDragMove": "Moving a booking to another unit on the same dates, with «Move» or by dragging its bar in the planner, always with a confirmation. Off: «Move» proposes new dates in the edit.",
           "dashboardQueues": "Dashboard with the day's title and summary, a blocked-arrival alert, queue tiles, the month's figures always open with «To collect» and revenue per currency, and the weekly revenue chart.",
           "guestExtrasCart": "Collects the house extras to pay in the guest portal cart and charges them together, with one payment on the host's Stripe account.",
           "serviceRequestWithoutProperty": "Service requests without a property: the host chooses “No property” and writes the address or meeting point in “Where”; only for people with access to the whole organization.",
-          "inboxTwoColumns": "Messages on two columns: list and conversation side by side, views as pills with their counts, filters in the menu, WhatsApp numbers status with Configure and the booking beside the conversation. Off: today's Messages page."
+          "inboxTwoColumns": "Messages on two columns: list and conversation side by side, views as pills with their counts, filters in the menu, WhatsApp numbers status with Configure and the booking beside the conversation. Off: today's Messages page.",
+          "bookingGuestSlots": "One row per expected guest in the Guests tab of the booking, with status, missing details and masked document. Off: the tab shows the count only."
         }
       },
       "operations": {
