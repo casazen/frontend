@@ -5,6 +5,8 @@ import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import i18n from '@/i18n/config';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import type { PublicSupplierService, SupplierShowcaseDto } from '@/api/public-supplier.api';
 import { SupplierSiteShell } from '@/components/supplier-site/supplier-site-shell';
 import { LegacySupplierShowcaseRedirect, SupplierShowcasePage } from '../supplier-showcase';
@@ -61,22 +63,24 @@ function Where() {
   return <div data-testid="where">{location.pathname}</div>;
 }
 
-function renderAt(path: string) {
+function renderAt(path: string, publicSiteTokens = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={[path]}>
-          <Routes>
-            <Route path="/fornitori/:slug" element={<SupplierSiteShell />}>
-              <Route index element={<SupplierShowcasePage />} />
-              <Route path="sito" element={<SupplierShowcasePage />} />
-            </Route>
-            <Route path="/s/:slug" element={<LegacySupplierShowcaseRedirect />} />
-          </Routes>
-          <Where />
-        </MemoryRouter>
-      </QueryClientProvider>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, publicSiteTokens }, isLoading: false }}>
+        <QueryClientProvider client={client}>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route path="/fornitori/:slug" element={<SupplierSiteShell />}>
+                <Route index element={<SupplierShowcasePage />} />
+                <Route path="sito" element={<SupplierShowcasePage />} />
+              </Route>
+              <Route path="/s/:slug" element={<LegacySupplierShowcaseRedirect />} />
+            </Routes>
+            <Where />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </FeatureFlagsContext.Provider>
     </I18nextProvider>,
   );
 }
@@ -265,5 +269,37 @@ describe('SupplierShowcasePage: public showcase /fornitori/:slug (SU-13, A4-16, 
 
     expect(await screen.findByTestId('supplier-showcase-paused')).toHaveTextContent('Pulizie Roma Srl non accetta prenotazioni per ora');
     expect(screen.queryByTestId('supplier-site-finder')).not.toBeInTheDocument();
+  });
+  it('SupplierSiteShell_TokensOff_KeepsTheHeaderOverTheFullHeroAndTheCardsWithoutTheZone', async () => {
+    api.getShowcase.mockResolvedValue({ ...SHOWCASE, categories: ['plumbing'], services: [SERVICE], bookingsOpen: true, paused: false });
+    const { container } = renderAt('/fornitori/pulizie-roma');
+
+    const card = await screen.findByTestId('supplier-site-service-pulizia-standard');
+    expect(container.querySelector('.vz-header')).toHaveClass('vz-header--over');
+    expect(screen.queryByTestId('supplier-site-my-request')).not.toBeInTheDocument();
+    expect(within(card).queryByTestId('supplier-site-service-zone')).not.toBeInTheDocument();
+  });
+
+  it('SupplierSiteShell_TokensOn_UsesTheSolidHeaderOfTheBookingSitesWithMyRequestAndTheZoneOnTheCards', async () => {
+    api.getShowcase.mockResolvedValue({
+      ...SHOWCASE,
+      categories: ['plumbing'],
+      services: [SERVICE],
+      bookingsOpen: true,
+      paused: false,
+      content: { color: '#0b5fa5' },
+    });
+    const { container } = renderAt('/fornitori/pulizie-roma', true);
+
+    const card = await screen.findByTestId('supplier-site-service-pulizia-standard');
+    expect(container.querySelector('.vz-header')).toHaveClass('vz-header--solid');
+    expect(screen.getByTestId('supplier-site-my-request')).toHaveAttribute('href', '/fornitori/pulizie-roma/richiesta');
+    expect(screen.getByTestId('supplier-site-my-request')).toHaveTextContent('La mia richiesta');
+    expect(within(card).getByTestId('supplier-site-service-zone')).toHaveTextContent('Roma e un altro comune');
+    expect(card).toHaveTextContent('da');
+    expect(screen.getByTestId('supplier-site').getAttribute('style') ?? '').toContain('--vz-cta: #0b5fa5');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Apri il menu' }));
+    expect(await screen.findByRole('link', { name: 'La mia richiesta' })).toBeInTheDocument();
   });
 });

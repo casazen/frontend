@@ -1,9 +1,11 @@
+import { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, CalendarCheck, Clock, MessageSquare } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Clock, MapPin, MessageSquare } from 'lucide-react';
 import type { PublicSupplierService } from '@/api/public-supplier.api';
 import { formatDuration, priceUnitLabel } from '@/features/supplier/services/lib/service-labels';
-import { useSiteMoney } from '@/components/supplier-site/site-context';
+import { SupplierSiteContext, useSiteMoney } from '@/components/supplier-site/site-context';
+import { usePublicSiteTokens } from '@/features/public-site/public-site-tokens';
 import { isDisplayableMediaUrl } from '@/lib/media-url';
 import { formatSlotLabel } from '@/lib/supplier-site/format';
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
@@ -27,6 +29,13 @@ export function ServiceCard({ service, showSlot, href, level = 3 }: ServiceCardP
   const photo = service.photoUrls.find(isDisplayableMediaUrl) ?? null;
   const onQuote = service.requiresQuote || service.priceFromCents === null;
   const slot = showSlot && service.nextSlotUtc ? formatSlotLabel(service.nextSlotUtc, t, i18n.language) : '';
+  const casazenTokens = usePublicSiteTokens();
+  const comuni = useContext(SupplierSiteContext)?.model.comuni ?? [];
+  const zone = casazenTokens && comuni[0]
+    ? comuni.length > 1
+      ? t('supplierSite.services.zoneMore', { place: comuni[0], count: comuni.length - 1 })
+      : comuni[0]
+    : '';
 
   return (
     <article className="vz-svc" data-testid={`supplier-site-service-${service.slug}`}>
@@ -37,6 +46,12 @@ export function ServiceCard({ service, showSlot, href, level = 3 }: ServiceCardP
             {service.name}
           </Link>
         </Heading>
+        {zone ? (
+          <p className="vz-svc__zone" data-testid="supplier-site-service-zone">
+            <MapPin aria-hidden="true" />
+            {zone}
+          </p>
+        ) : null}
         {service.summary ? <p className="vz-svc__short">{service.summary}</p> : null}
         <ul className="vz-svc__meta">
           {service.durationMinutes ? (
