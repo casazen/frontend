@@ -19533,7 +19533,8 @@
         },
         "sdi": {
           "title": "More SDI invoices",
-          "text": "Adds invoices to the VAT number you choose, until the end of the month (Italian time)."
+          "text": "Adds invoices to the VAT number you choose, until the end of the month (Italian time).",
+          "noQuota": "Your contract has no monthly SDI invoice quota: you can keep sending without top-ups."
         }
       }
     }
@@ -20114,7 +20115,8 @@
     "paymentsTab": "Payments",
     "documentArchive": "Document archive",
     "billingPlan": "Plan and modules",
-    "billingDetails": "Billing details"
+    "billingDetails": "Billing details",
+    "supplierMarketplace": "Marketplace"
   },
   "notFound": {
     "title": "Page not found",
@@ -26365,7 +26367,7 @@
           "In Administration, on a phone, the bottom bar leads to Home, People, Owners and Close; Properties, Issued invoices, Billing, Settings, Profile and Guide are in More. Without Owners and Month-end close, and always with the new navigation, the bar shows Home, People and Properties: Owners, Month-end close and Issued invoices are in Short-term rentals. The area switcher lists «Your areas» and, at the bottom, your role in the open area.",
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
-          "In the Marketplace, under “Add-ons and top-ups”, you add CasaZen modules to the whole organisation, not to a single property. Before you confirm you see the monthly cost (per organisation, per VAT number or per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. With the Base offer, “Top-ups” adds AI tokens or SDI invoices for the month with a one-off payment, once the module is active. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
+          "In the Marketplace, under “Add-ons and top-ups”, you add CasaZen modules to the whole organisation, not to a single property. Before you confirm you see the monthly cost (per organisation, per VAT number or per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. The group also appears with a contract that predates the Base offer, with the modules of your contract. “Top-ups” adds AI tokens or SDI invoices for the month with a one-off payment, once the module is active; if the contract has no SDI invoice quota, the card says no top-up is needed. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
           "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Search also finds Administration pages, such as People, Properties and CasaZen subscription, and takes you there. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity.",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
           "On the website, choose For hosts, then Pricing and enter just the number of apartments in the calculator. It shows the Agency fee and estimated savings for third-party management first, followed by the plan for your own properties. Add-ons are excluded. Use Compare to check seats, included services and add-on prices.",
@@ -26387,7 +26389,7 @@
       },
       "suppliers": {
         "title": "Suppliers and service requests",
-        "keywords": "cleaning maintenance availability quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by request the service book and pay retry the payment service booked without property no property where meeting point",
+        "keywords": "cleaning maintenance availability marketplace add-ons top-ups quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by request the service book and pay retry the payment service booked without property no property where meeting point",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In the Marketplace, “Request” on a service card opens “Request the service”, a single page: at the top you see the chosen service with its photo, supplier, price and duration, and the CasaZen guarantee when the service is paid in the app. You fill in only what the supplier needs: for which property, the day and a free time, the notes and the to-do list; with a property you can also link a stay (optional). Then press “Send the request”. To choose the category and the supplier step by step, use “Request a job” in Jobs.",
@@ -26401,7 +26403,7 @@
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
           "In the Suppliers area, before accepting a request you see the to-do list, with the points the customer added marked “from the customer”, and the photos to send to close the job. If the customer reports a problem, the request shows the time by which to reply, what they wrote, what they ask for and your proof, already attached. You can reply with one tap “I’ll come back to fix it”, add up to 3 photos and write the facts: what you did, when, and what happened. You reply only once; until there is a decision CasaZen holds the payment. If the customer agrees you come back, the request says so and you agree the time in the messages; if they prefer CasaZen to decide, you see that there. In the list of requests a label shows “Reply by …” while you have to reply and “Dispute under review” while CasaZen decides.",
           "In Suppliers, open Settings to configure your business in one place: profile, external calendars, automatic answers to regular customers and payments; when online payments are on, your earnings are there too.",
-          "With the optional module available from Smart, open Settings → AI assistant to check shared credit, top up via Stripe and prepare a draft. Review prices and terms before copying it. Your site, bookings and manual tools remain available when credit runs out.",
+          "With the optional module available from Smart, open Settings → AI assistant to check shared credit, top up via Stripe and prepare a draft. Review prices and terms before copying it. Your site, bookings and manual tools remain available when credit runs out. In the menu, “Marketplace” gathers “AI assistant”, “E-invoicing”, “AI top-up” and “More SDI invoices”, each with its price and a confirmation before you continue on Stripe.",
           "In your profile, set where you work: comuni from the official list and, if the feature is on for your organization, a whole region or a zone within some km of a comune. A property in that region or within that distance finds you even when its comune is not among the ones you chose; the distance is measured from the property's position or, if it has none, from the centre of its comune. In the marketplace and guest portal setup, suppliers serving the municipality directly appear first, followed by radius matches with the nearest centre, then whole-region matches. The supplier ranking breaks ties.",
           "In Settings › Calendar, paste the external iCal link. Availability shows the last import and the last request for your private link. Check your calendar app to confirm that the events appeared. Each timed appointment takes one place. To see jobs in your own calendar, create a private link and subscribe to it in Google, Apple or Outlook. CasaZen checks your calendar every 15 minutes. Your calendar may take longer. Check for conflicts before accepting a job.",
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
@@ -42312,6 +42314,50 @@
       "close": "Close alerts",
       "openAll": "Open To do and alerts for the visible period",
       "itemTitle": "{{type}} · {{guest}}"
+    }
+  },
+  "supplierMarketplace": {
+    "intro": "Turn on CasaZen modules and buy top-ups for your business.",
+    "title": "Add-ons and top-ups",
+    "description": "CasaZen modules and top-ups for your business. Prices from the current price list, excluding VAT: modules are added to your plan, top-ups are paid once.",
+    "loading": "Loading add-ons…",
+    "error": "Unable to load the add-ons.",
+    "modules": "Modules",
+    "topUps": "Top-ups",
+    "oneOff": "Paid once with Stripe.",
+    "viewPlans": "View plans",
+    "manage": "Manage on Stripe",
+    "ai": {
+      "title": "AI assistant",
+      "text": "Drafts for your website and service pages, translations, replies to customers and quotes from the data you provide. You check prices and terms before sending.",
+      "price": "{{price}} a month · {{tokens}} million tokens · excluding VAT",
+      "fromSmart": "Available from Smart.",
+      "activate": "Turn on",
+      "activateTitle": "Turn on the AI assistant",
+      "open": "Open the AI assistant"
+    },
+    "sdi": {
+      "title": "E-invoicing",
+      "text": "Sending, receiving and storing invoices through SDI for one VAT number, with payment deadlines, reminders and reports for your accountant.",
+      "price": "Included in Business ({{business}} invoices a month, {{businessPrice}}) and Pro ({{pro}} invoices, {{proPrice}})",
+      "included": "Included in the {{plan}} plan · {{count}} invoices a month",
+      "choose": "Choose Business or Pro",
+      "open": "Open e-invoicing"
+    },
+    "topUpAi": {
+      "title": "AI top-up",
+      "text": "Adds tokens to this month's AI credit. Without credit, your website, bookings and manual work keep running.",
+      "remaining": "{{value}} tokens left",
+      "needsModule": "Available once the AI assistant is on.",
+      "buy": "Buy {{tokens}} tokens for {{price}} + VAT"
+    },
+    "topUpSdi": {
+      "title": "More SDI invoices",
+      "text": "Adds invoices to your VAT number until the end of the month (Italian time).",
+      "remaining_one": "{{count}} invoice left this month",
+      "remaining_other": "{{count}} invoices left this month",
+      "needsModule": "Available with Business or Pro e-invoicing.",
+      "buy": "Add {{documents}} invoices for {{price}} + VAT"
     }
   }
 }

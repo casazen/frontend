@@ -25,6 +25,9 @@ function isApplied(data: BillingSubscription | undefined, pending: { code: strin
   return data?.enabledAddons?.includes(pending.code) === true && (pending.vatCount == null || (data.vatCount ?? 0) >= pending.vatCount);
 }
 
+// The first offer sold the AI as two add-ons: both open the same module, which the subscription lists as «ai».
+const AI_CODES = ['ai', 'messages-ai', 'ai-agents'];
+
 export function SubscriptionAddonsGroup() {
   const { t } = useTranslation();
   const addons = useOrgAddons();
@@ -51,9 +54,11 @@ export function SubscriptionAddonsGroup() {
     ? { ...addon, state: 'active' as const, reason: null }
     : addon);
   const chosen = offers?.find(addon => addon.code === chosenCode && (addon.state === 'available' || (base31 && addon.code === 'sdi')));
-  const offered = (code: string) => {
-    const addon = offers?.find(item => item.code === code);
-    return { offered: !!addon && !addon.includedInPlan && addon.reason !== 'not_offered', active: addon?.state === 'active' };
+  const module = (codes: readonly string[]) => {
+    const found = offers?.filter(item => codes.includes(item.code)) ?? [];
+    const active = found.some(item => item.state === 'active' || item.includedInPlan) ||
+      codes.some(code => subscription.data?.enabledAddons?.includes(code));
+    return { offered: active || found.some(item => item.reason !== 'not_offered'), active };
   };
   useEffect(() => {
     if (!pendingCode || timedOut || activated) return;
@@ -83,7 +88,7 @@ export function SubscriptionAddonsGroup() {
         <MarketplaceGroupError onRetry={() => void addons.refetch()} />
       ) : (
         <>
-        {base31 && mayManage ? <h3 className="pt-2 font-semibold">{t('marketplace.addons.modulesTitle')}</h3> : null}
+        {mayManage ? <h3 className="pt-2 font-semibold">{t('marketplace.addons.modulesTitle')}</h3> : null}
         <MarketplaceCards>
           {offers.map((addon) => (
             <AddonCard key={addon.code} addon={addon} mayBuy={mayManage} planPath={billingPath}
@@ -96,8 +101,8 @@ export function SubscriptionAddonsGroup() {
         </MarketplaceCards>
         </>
       )}
-      {base31 && mayManage && offers ? (
-        <AddonTopUps ai={offered('ai')} sdi={offered('sdi')} returnPath={toBillingReturnPath(billingPath ?? '')} />
+      {mayManage && offers ? (
+        <AddonTopUps ai={module(AI_CODES)} sdi={module(['sdi'])} quotaBased={base31} returnPath={toBillingReturnPath(billingPath ?? '')} />
       ) : null}
       {pendingCode && !activated && <p role="status">{t(timedOut ? 'commercial.addonDelayed' : 'commercial.addonProcessing')}</p>}
       {pendingCode && timedOut && !activated && <Button variant="outline" onClick={() => {

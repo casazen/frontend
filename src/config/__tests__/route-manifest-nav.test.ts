@@ -133,6 +133,7 @@ describe('route-manifest main menu (UI-04a)', () => {
       '/app/supplier/showcase',
       '/app/supplier/clients',
       '/app/supplier/invoices',
+      '/app/supplier/marketplace',
     ]);
     expect(paths(getFooterNavEntries('supplier', allowAll))).toEqual(['/app/supplier/settings']);
     expect(paths(getSecondaryNavEntries('supplier', allowAll))).toEqual([
@@ -1147,6 +1148,7 @@ describe('route-manifest nav helpers', () => {
       '/app/supplier/showcase',
       '/app/supplier/clients',
       '/app/supplier/invoices',
+      '/app/supplier/marketplace',
     ]);
   });
 

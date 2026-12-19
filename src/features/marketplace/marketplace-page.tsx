@@ -1,4 +1,3 @@
-import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { Cable, Globe2, Handshake, House, PackagePlus } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -48,11 +47,10 @@ export function MarketplacePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const catalog = useMarketplaceCatalog(undefined);
-  const currentOffer = useCommercialProfile()?.commercialCatalog === 4;
-  const addons = useOrgAddons(currentOffer);
+  const addons = useOrgAddons();
   const integrations = useIntegrations();
   const groups = DISCOVERY_GROUPS.filter(({ id }) => {
-    if (id === 'subscriptionAddons') return currentOffer && addons.data?.length !== 0;
+    if (id === 'subscriptionAddons') return addons.data?.length !== 0;
     if (id === 'connectedTools') return integrations.some((item) => BUILT_IN_GROUP[item.id] === id);
     return true;
   });

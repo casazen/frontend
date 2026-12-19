@@ -2375,6 +2375,17 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/supplier/invoicing/supplier-invoices-page')).SupplierInvoicesPage }),
   },
   {
+    path: '/app/supplier/marketplace',
+    context: 'supplier',
+    requiredPermissions: [],
+    navKey: 'nav.supplierMarketplace',
+    navGroup: 'activity',
+    navPlacement: 'primary',
+    navOrder: 8,
+    icon: 'PackagePlus',
+    component: async () => ({ default: (await import('@/features/supplier/marketplace/supplier-marketplace-page')).SupplierMarketplacePage }),
+  },
+  {
     path: '/app/supplier/help/ical',
     context: 'supplier',
     requiredPermissions: [],
