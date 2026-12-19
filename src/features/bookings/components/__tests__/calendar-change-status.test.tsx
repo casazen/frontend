@@ -84,7 +84,7 @@ describe('CalendarChangeStatus (E08/F05/US03/T03, NF-36)', () => {
     const rows = screen.getAllByTestId('calendar-change-row');
     expect(rows).toHaveLength(2);
     expect(within(rows[0]).getByTestId('calendar-change-row-state')).toHaveTextContent('Non inviata');
-    expect(within(rows[0]).getByTestId('calendar-change-row-reason')).toHaveTextContent('Il channel manager non ha risposto');
+    expect(within(rows[0]).getByTestId('calendar-change-row-reason')).toHaveTextContent('Il tuo channel manager non ha risposto');
     expect(rows[0]).toHaveTextContent('Villa Mare');
     expect(within(rows[1]).getByTestId('calendar-change-row-state')).toHaveTextContent('Confermata dal tuo channel manager');
 

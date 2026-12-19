@@ -90,7 +90,7 @@ describe('BookingOtaAmounts', () => {
     expect(tags).toHaveLength(5);
     for (const tag of tags) {
       expect(tag).toHaveAttribute('data-source', 'ChannelManager');
-      expect(tag).toHaveTextContent('Channel manager');
+      expect(tag).toHaveTextContent('Dal tuo channel manager');
       expect(tag.querySelector('svg')).not.toBeNull();
     }
     expect(section.queryByTestId('booking-ota-some-missing')).toBeNull();
@@ -191,7 +191,7 @@ describe('BookingOtaAmounts', () => {
     expect(section.getByTestId('booking-ota-commission')).toHaveTextContent('Not available');
     expect(section.getByTestId('booking-ota-collector')).toHaveTextContent('The channel collects the payment');
     expect(section.getByTestId('booking-ota-payment-state')).toHaveTextContent('Collected');
-    expect(section.getAllByTestId('booking-amount-source')[0]).toHaveTextContent('Channel manager');
+    expect(section.getAllByTestId('booking-amount-source')[0]).toHaveTextContent('From your channel manager');
   });
 
   it('BookingOtaAmounts_AmountsInAnotherCurrency_AreShownInTheCurrencyOfTheBooking', () => {

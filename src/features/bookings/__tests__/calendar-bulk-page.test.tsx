@@ -250,7 +250,7 @@ describe('CalendarBulkPage (E08/F05/US03/T03, NF-78, NF-05)', () => {
     });
     const words = screen.getByTestId('bulk-summary-words');
     expect(words).toHaveTextContent('Cambieremo il prezzo di 60 giorni in tutto su 2 immobili in CasaZen.');
-    expect(words).toHaveTextContent('Per Villa Mare la modifica viene inviata anche al tuo channel manager (circa 3 chiamate al channel manager).');
+    expect(words).toHaveTextContent('Per Villa Mare la modifica viene inviata anche al tuo channel manager (circa 3 chiamate).');
     expect(words).toHaveTextContent('Casa Lago non è collegato al tuo channel manager: la sua modifica resta in CasaZen.');
     expect(screen.getByTestId('bulk-summary-quota')).toHaveTextContent('è solo una stima');
     const cards = screen.getAllByTestId('bulk-summary-property');
