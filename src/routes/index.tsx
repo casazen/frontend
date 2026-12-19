@@ -362,10 +362,8 @@ export const appRoutes: RouteObject[] = [
   },
   {
     // Link of the rent payment request email (LT-06): the tenant pays an installment on the landlord's Stripe account.
-    // A tenant's page, not the landlord's console: it keeps its look until it is redesigned.
     path: '/rent/pay/:installmentId',
     element: <RentPaymentPage />,
-    handle: NOT_REDESIGNED_ROUTE_HANDLE,
   },
   {
     path: '/service/pay/:paymentId',

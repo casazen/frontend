@@ -29863,7 +29863,9 @@
     "failed": "The previous payment did not go through. You can try again, also with another payment method.",
     "sessionError": "The payment could not be started. Try again.",
     "payNow": "Pay {{amount}}",
-    "stripeNotice": "The payment is handled by Stripe and goes directly to the landlord's account."
+    "stripeNotice": "The payment is handled by Stripe and goes directly to the landlord's account.",
+    "brand": "CasaZen · secure payment",
+    "composition": "Breakdown"
   },
   "reorderable": {
     "down": "Move down: {{item}}",

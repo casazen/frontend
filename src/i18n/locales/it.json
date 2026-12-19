@@ -29863,7 +29863,9 @@
     "failed": "Il pagamento precedente non è andato a buon fine. Puoi riprovare, anche con un altro metodo di pagamento.",
     "sessionError": "Impossibile avviare il pagamento. Riprova.",
     "payNow": "Paga {{amount}}",
-    "stripeNotice": "Il pagamento è gestito da Stripe e va direttamente sul conto del locatore."
+    "stripeNotice": "Il pagamento è gestito da Stripe e va direttamente sul conto del locatore.",
+    "brand": "CasaZen · pagamento sicuro",
+    "composition": "Composizione"
   },
   "reorderable": {
     "down": "Sposta giù: {{item}}",
