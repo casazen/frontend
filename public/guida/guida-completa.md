@@ -5105,7 +5105,7 @@ L'area è quella del locatore: la persona (o l'agenzia) che affitta una casa a u
 - Report fiscale;
 - Spese condominiali;
 - Impostazioni, in fondo.
-Con il nuovo menu (su attivazione) le voci sono raggruppate in quattro gruppi: Ogni giorno (Panoramica, Scadenze, Canoni), Contratti (Contratti, Inquilini), Immobili e servizi (Immobili, Interventi, Pagamenti) e Fisco (Report fiscale). Accanto a Scadenze, Canoni, Contratti e Interventi un numero indica quante cose aspettano te: scadenze passate, canoni in ritardo, contratti da firmare o registrare, interventi da approvare. Sul telefono la barra in basso mostra Panoramica, Canoni, Contratti e Immobili. La pagina Contratti elenca tutti i contratti dell'organizzazione, con «Crea contratto» e, nel menu «⋯», «Carica i documenti in CasaZen».
+Con il nuovo menu (su attivazione) le voci sono raggruppate in quattro gruppi: Ogni giorno (Panoramica, Scadenze, Canoni), Contratti (Contratti, Inquilini), Immobili e servizi (Immobili, Interventi, Pagamenti) e Fisco (Report fiscale). Accanto a Scadenze, Canoni, Contratti e Interventi un numero indica quante cose aspettano te: scadenze passate, canoni in ritardo, contratti da firmare o registrare, interventi da approvare. Sul telefono la barra in basso mostra Panoramica, Canoni, Contratti e Immobili; nella Panoramica il pulsante «+» in alto raccoglie le azioni per creare o aggiungere (per esempio «Crea contratto» e «Aggiungi immobile»). La pagina Contratti elenca tutti i contratti dell'organizzazione, con «Crea contratto» e, nel menu «⋯», «Carica i documenti in CasaZen».
 Senza il nuovo menu i contratti non hanno una voce di menu: si aprono dalla scheda della casa, nella scheda «Contratti». Anche Canoni, Scadenze e Inquilini si raggiungono da link (dalla Panoramica e dalle schede): li trovi spiegati in Canoni, scadenze e inquilini. Un vecchio indirizzo dell'elenco dei contratti porta da solo alla casa giusta, se conosce la casa, oppure all'elenco degli immobili. L'inquilino invece entra da un indirizzo suo, che gli comunichi tu: vedi Area conduttore e richieste di manutenzione.
 
 #### La Panoramica
@@ -5175,7 +5175,7 @@ La quota del conduttore (acconto condominiale e conguaglio) si somma al canone n
 
 Gli Interventi sono i lavori di riparazione e manutenzione che affidi a un fornitore (idraulico, elettricista, pulizie). Dalla scheda di una casa, o dalla pagina degli interventi, premi «Richiedi intervento»: scegli la casa («Per quale immobile?») e poi indichi cosa serve e scegli il fornitore. Per chiedere un intervento serve almeno una casa in affitto lungo.
 Non è un servizio di pronto intervento: il fornitore ha un tempo per rispondere. Se c'è un'emergenza (perdita d'acqua, gas, corto circuito, pericolo per le persone) chiama subito un tecnico o i soccorsi (112); la richiesta la apri dopo, se serve.
-La pagina elenca gli interventi con le schede «Aperti», «Chiusi» e «Tutti», e una ricerca per tipo, casa o fornitore. Aprendo un intervento vedi sempre il prossimo passo e a chi tocca:
+La pagina elenca gli interventi con le schede «Aperti», «Chiusi» e «Tutti», e una ricerca per tipo, casa o fornitore. Con il nuovo menu un intervento si apre in un pannello a lato, senza lasciare l'elenco: in alto vedi la posizione («Interventi · 2 di 9») e le frecce per passare al precedente o al successivo, lo stato, «Apri l'immobile» e, se si può ancora, l'annullamento. La pagina intera dell'intervento resta raggiungibile dal suo indirizzo. Aprendo un intervento vedi sempre il prossimo passo e a chi tocca:
 - In attesa che il fornitore risponda: ha un tempo per rispondere; puoi premere «Sollecita».
 - Il fornitore propone un altro orario: «Accetta l'orario» oppure «Rifiuta» (se rifiuti, la richiesta resta in attesa di un'altra risposta).
 - Il fornitore non è disponibile: «Invia a un altro fornitore»; i dati restano compilati.
@@ -5209,6 +5209,7 @@ Ti serve: il permesso di modificare gli immobili; l'indirizzo e il comune della 
 4. Passo APE: carica il file dell'attestato (PDF) oppure le foto delle pagine. Se carichi foto, controlla l'ordine delle pagine e confermalo, oppure toglile: CasaZen le unisce in un solo PDF. Non hai ancora l'APE? Il passo si può saltare («Salta questo passo»): la casa si aggiunge lo stesso, ma non potrai creare il contratto con CasaZen finché non lo carichi. L'APE lo rilascia un tecnico abilitato (certificatore energetico): chiedilo a lui. Se il contratto è già firmato puoi andare avanti senza.
 5. Passo Riepilogo («Controlla e aggiungi»): ricontrolla le risposte. Ognuna si può correggere. Poi premi «Aggiungi immobile».
 6. Aspetta: «Stiamo aggiungendo l'immobile e leggendo l'APE: può volerci un minuto. Non chiudere la pagina.»
+Sul computer, accanto ai passi, il riquadro «Riepilogo» ti dice quali dati sono «Completi» o «Da completare» e se l'APE è «Aggiunto» o «Da aggiungere»; nell'ultimo passo non compare, perché il riepilogo è la pagina stessa.
 Cosa vedi dopo: la schermata «Immobile aggiunto», con i pulsanti «Crea il contratto» e «Apri l'immobile» e, se serve, l'elenco «Per creare il contratto manca ancora».
 Errori comuni:
 - «Esiste già un immobile con questo indirizzo e questo interno»: torna al primo passo e indica l'interno o la scala.
@@ -5904,7 +5905,7 @@ Se hai un account Stripe abilitato agli incassi (vedi Incassi e pagamenti), il c
 - con l'interruttore «Chiedi il pagamento online ai conduttori» acceso, qualche giorno prima di ogni scadenza i conduttori ricevono un'e-mail con il link per pagare. Spento, non scriviamo a nessuno, a meno che tu non mandi un sollecito o il link. Per accenderlo serve prima un account Stripe attivo;
 - su ogni rata puoi premere «Invia link di pagamento» (poi «Invia di nuovo il link»): il nuovo link sostituisce quello di prima;
 - quando il conduttore paga, la rata diventa «Pagata online il [data] (confermato da Stripe)» e il denaro va direttamente sul tuo account Stripe; CasaZen non lo trattiene.
-Il link porta a una pagina pubblica «Pagamento del canone» dove il conduttore vede casa, periodo, scadenza e importo e preme «Paga [importo]». Se il link non è valido o è stato sostituito da uno più recente vede «Il link di pagamento non è valido o è stato sostituito da uno più recente».
+Il link porta a una pagina pubblica «Pagamento del canone» (in alto «CasaZen · pagamento sicuro») dove il conduttore vede casa, chi riceve il pagamento, periodo, scadenza, canone e spese, commissione, il totale da addebitare e la composizione della rata, e preme «Paga [importo]». Se il link non è valido o è stato sostituito da uno più recente vede «Il link di pagamento non è valido o è stato sostituito da uno più recente».
 Se non hai un indirizzo e-mail per nessun conduttore, il link non si può mandare: vedi «Nessun conduttore ha un indirizzo email». Puoi sempre registrare i pagamenti fuori da CasaZen.
 
 #### Pagare con bonifico: l'IBAN lo comunichi tu
@@ -5948,6 +5949,7 @@ Cosa CasaZen non ti ricorda: la comunicazione all'Agenzia delle Entrate di proro
 #### Gli inquilini
 
 La pagina Inquilini elenca le persone dei tuoi contratti. Una persona è riconosciuta dal codice fiscale: se è scritto in modo diverso in due contratti, risultano due persone. I filtri sono «Tutti», «Attuali» (chi ha almeno un contratto non ancora concluso) e «Ex inquilini» (chi ha solo contratti conclusi), con la ricerca «Cerca per nome o immobile». Le colonne sono Inquilino, Contratto, Fine contratto e Puntualità («9 su 10 canoni in orario»).
+Con il nuovo menu la scheda di un inquilino si apre in un pannello a lato dell'elenco, con la posizione («Inquilini · 3 di 12») e le frecce per passare all'inquilino precedente o successivo; la pagina intera resta raggiungibile dal suo indirizzo.
 La scheda di un inquilino mostra, in ordine:
 - Adesso: se un canone non è arrivato («Il canone di [mese] non è arrivato»), con il pulsante «Vedi i canoni in ritardo»;
 - Contatti: e-mail e cittadinanza («Cittadino UE» o «Cittadino non UE»);
@@ -8427,9 +8429,9 @@ Da telefono: l'area si apre anche dal browser del telefono; per l'app di CasaZen
 
 #### Cosa vede l'inquilino
 
-L'area ha cinque sezioni nella barra: Contratti (l'elenco), Contratto, Pagamenti, Documenti e Manutenzione.
+L'area ha cinque sezioni nella barra: Contratti (l'elenco), Contratto, Pagamenti, Documenti e Manutenzione. Sul telefono, dentro un contratto, la barra sta in basso con Contratto, Pagamenti, Documenti, Manutenzione e «Altro», che apre Contratti ed Esci.
 - Contratti: una scheda per ogni contratto, con il nome e la casa e il pulsante «Apri il contratto».
-- Contratto: nome del contratto, casa e indirizzo, durata («Dal [data] al [data]»). Se c'è una scadenza da pagare vede «Prossima scadenza» con il pulsante «Paga la scadenza» (o «Vedi la scadenza»). Se non c'è nulla da pagare vede «Non c'è nulla da pagare».
+- Contratto: nome del contratto, casa e indirizzo, durata («Dal [data] al [data]»). Se c'è una scadenza da pagare vede «Prossima scadenza» con l'importo e la data («[importo] entro il [data]»), le voci che la compongono, il pulsante «Paga la scadenza» e, accanto, «Vedi la scadenza». Se non c'è nulla da pagare vede «Non c'è nulla da pagare» e l'etichetta «In pari». Sotto, il riquadro «Sezioni del contratto» porta a Pagamenti, Documenti e Manutenzione (con il numero di richieste aperte e «Nuova richiesta»).
 - Pagamenti: in alto la prossima scadenza da pagare, con il pulsante «Paga questa scadenza»; sotto l'elenco delle scadenze (canone, acconto condominiale e conguaglio sono già sommati) e, in fondo, l'addebito SEPA del canone («Autorizza mandato con Stripe»). Quando le scadenze da pagare sono più di una, in cima due riquadri riassumono «Ancora da pagare» e «Pagate». Aprendo una scadenza, il pulsante pieno è «Paga con SEPA» (se è attivo); «Ho effettuato il bonifico» è il pulsante principale solo quando il bonifico è l'unico modo per pagare. Ogni scadenza ha uno stato: Da pagare, In verifica, Pagata, Addebito non riuscito, Annullata; se è passata la data vede anche «In ritardo».
 - Documenti: «Preventivo», «Conguaglio», «Consuntivo», «Resoconto» o «Documento» che il gestore ha condiviso, con «Scarica».
 - Manutenzione: le richieste inviate e il pulsante «Nuova richiesta».

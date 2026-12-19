@@ -26845,7 +26845,7 @@
           "Long-term rentals follow Italian rules (RLI registration, cedolare secca, energy certificate) and are available only for properties in Italy: a property in Switzerland stays in short-term mode and cannot have leases.",
           "Open an overdue rent to see its installment in the lease. If you have received a partial payment, check the balance before recording it.",
           "Overview guides your first steps (property with energy certificate, lease, registration) and then shows overdue rent: from there you can send a reminder or record a payment. Deadlines groups dates by month and exports them to CSV.",
-          "With the new menu (when enabled) Long-term rentals has four groups (Every day, Leases, Properties and services, Tax), counters on Deadlines, Rent, Leases and Service requests, and a Leases page listing all of the organization’s leases."
+          "With the new menu (when enabled) Long-term rentals has four groups (Every day, Leases, Properties and services, Tax), counters on Deadlines, Rent, Leases and Service requests, and a Leases page listing all of the organization’s leases. With the new menu tenants and work orders open in a side panel, with arrows to move to the previous or next one; on the phone the tenant finds the Contract, Payments, Documents, Maintenance and «More» bar at the bottom."
         ]
       },
       "suppliers": {

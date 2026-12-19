@@ -41,7 +41,7 @@ L'area è quella del **locatore**: la persona (o l'agenzia) che affitta una casa
 - **Spese condominiali**;
 - **Impostazioni**, in fondo.
 
-Con il nuovo menu (su attivazione) le voci sono raggruppate in quattro gruppi: **Ogni giorno** (Panoramica, Scadenze, Canoni), **Contratti** (Contratti, Inquilini), **Immobili e servizi** (Immobili, Interventi, Pagamenti) e **Fisco** (Report fiscale). Accanto a Scadenze, Canoni, Contratti e Interventi un numero indica quante cose aspettano te: scadenze passate, canoni in ritardo, contratti da firmare o registrare, interventi da approvare. Sul telefono la barra in basso mostra Panoramica, Canoni, Contratti e Immobili. La pagina **Contratti** elenca tutti i contratti dell'organizzazione, con «Crea contratto» e, nel menu «⋯», «Carica i documenti in CasaZen».
+Con il nuovo menu (su attivazione) le voci sono raggruppate in quattro gruppi: **Ogni giorno** (Panoramica, Scadenze, Canoni), **Contratti** (Contratti, Inquilini), **Immobili e servizi** (Immobili, Interventi, Pagamenti) e **Fisco** (Report fiscale). Accanto a Scadenze, Canoni, Contratti e Interventi un numero indica quante cose aspettano te: scadenze passate, canoni in ritardo, contratti da firmare o registrare, interventi da approvare. Sul telefono la barra in basso mostra Panoramica, Canoni, Contratti e Immobili; nella Panoramica il pulsante «+» in alto raccoglie le azioni per creare o aggiungere (per esempio «Crea contratto» e «Aggiungi immobile»). La pagina **Contratti** elenca tutti i contratti dell'organizzazione, con «Crea contratto» e, nel menu «⋯», «Carica i documenti in CasaZen».
 
 Senza il nuovo menu i contratti non hanno una voce di menu: si aprono dalla scheda della casa, nella scheda «Contratti». Anche **Canoni**, **Scadenze** e **Inquilini** si raggiungono da link (dalla Panoramica e dalle schede): li trovi spiegati in [[canoni-scadenze]]. Un vecchio indirizzo dell'elenco dei contratti porta da solo alla casa giusta, se conosce la casa, oppure all'elenco degli immobili. L'inquilino invece entra da un indirizzo suo, che gli comunichi tu: vedi [[area-inquilino]].
 
@@ -115,7 +115,7 @@ Gli **Interventi** sono i lavori di riparazione e manutenzione che affidi a un f
 
 **Non è un servizio di pronto intervento**: il fornitore ha un tempo per rispondere. Se c'è un'emergenza (perdita d'acqua, gas, corto circuito, pericolo per le persone) chiama subito un tecnico o i soccorsi (112); la richiesta la apri dopo, se serve.
 
-La pagina elenca gli interventi con le schede «Aperti», «Chiusi» e «Tutti», e una ricerca per tipo, casa o fornitore. Aprendo un intervento vedi sempre il **prossimo passo** e a chi tocca:
+La pagina elenca gli interventi con le schede «Aperti», «Chiusi» e «Tutti», e una ricerca per tipo, casa o fornitore. Con il nuovo menu un intervento si apre in un pannello a lato, senza lasciare l'elenco: in alto vedi la posizione («Interventi · 2 di 9») e le frecce per passare al precedente o al successivo, lo stato, «Apri l'immobile» e, se si può ancora, l'annullamento. La pagina intera dell'intervento resta raggiungibile dal suo indirizzo. Aprendo un intervento vedi sempre il **prossimo passo** e a chi tocca:
 - **In attesa che il fornitore risponda**: ha un tempo per rispondere; puoi premere «Sollecita».
 - **Il fornitore propone un altro orario**: «Accetta l'orario» oppure «Rifiuta» (se rifiuti, la richiesta resta in attesa di un'altra risposta).
 - **Il fornitore non è disponibile**: «Invia a un altro fornitore»; i dati restano compilati.
@@ -149,6 +149,8 @@ Se vedi «Niente di urgente» non devi fare niente.
 4. Passo **APE**: carica il file dell'attestato (PDF) oppure le foto delle pagine. Se carichi foto, controlla l'ordine delle pagine e confermalo, oppure toglile: CasaZen le unisce in un solo PDF. **Non hai ancora l'APE?** Il passo si può saltare («Salta questo passo»): la casa si aggiunge lo stesso, ma non potrai creare il contratto con CasaZen finché non lo carichi. L'APE lo rilascia un tecnico abilitato (certificatore energetico): chiedilo a lui. Se il contratto è già firmato puoi andare avanti senza.
 5. Passo **Riepilogo** («Controlla e aggiungi»): ricontrolla le risposte. Ognuna si può correggere. Poi premi «Aggiungi immobile».
 6. Aspetta: «Stiamo aggiungendo l'immobile e leggendo l'APE: può volerci un minuto. Non chiudere la pagina.»
+
+Sul computer, accanto ai passi, il riquadro «Riepilogo» ti dice quali dati sono «Completi» o «Da completare» e se l'APE è «Aggiunto» o «Da aggiungere»; nell'ultimo passo non compare, perché il riepilogo è la pagina stessa.
 
 Cosa vedi dopo: la schermata «Immobile aggiunto», con i pulsanti «Crea il contratto» e «Apri l'immobile» e, se serve, l'elenco «Per creare il contratto manca ancora».
 
