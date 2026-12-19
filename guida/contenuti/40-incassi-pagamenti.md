@@ -180,6 +180,8 @@ Euro e franchi non si sommano mai. Dove CasaZen calcola i totali, la tabella è 
 6. Se vuoi, scrivi una «Nota» (per esempio «saldo in contanti all'arrivo»).
 7. Premi «Registra incasso».
 
+Con i **pannelli di Incassi** (su attivazione) il modulo non è più una pagina a parte: «Registra incasso» lo apre in un pannello sopra l'elenco, che resta dietro con i suoi filtri; sul telefono il pannello occupa tutto lo schermo. I vecchi link a «Registra un incasso» aprono lo stesso pannello, con la prenotazione già scelta. Allo stesso modo, un clic su un pagamento dell'elenco o «Apri i dettagli» apre il **dettaglio in un pannello**: in alto vedi quale pagamento stai guardando nell'elenco filtrato (per esempio «Incassati · 1 di 71») e le frecce per il precedente e il successivo; in fondo restano «Rimborsa», «Documenti fiscali» e «Vedi la prenotazione», e «Apri la scheda completa» porta alla pagina intera.
+
 Cosa succede dopo: il pagamento risulta «Incassato» nel giorno che hai scelto e il saldo della prenotazione si aggiorna. **Non parte nessun messaggio** all'ospite e nessuna richiesta di pagamento. Se la prenotazione aveva una riga «Da incassare» in attesa di te (per esempio «paga in struttura»), l'incasso la chiude invece di crearne una seconda. «Registra incasso» **annota** un pagamento che hai già ricevuto: non muove nessun denaro.
 
 Se l'ospite aveva un link di pagamento ancora aperto, CasaZen lo annulla su Stripe così non può pagare due volte. Se in quel momento sta già pagando, l'incasso viene rifiutato: aspetta che il pagamento si concluda.
