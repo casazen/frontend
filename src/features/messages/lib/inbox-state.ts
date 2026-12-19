@@ -1,4 +1,4 @@
-import { MESSAGE_HUB_CHANNELS, type MessageHubChannel, type MessageHubFilters, type MessageHubPage, type MessageHubViewCounts } from '@/types';
+import { MESSAGE_HUB_CHANNELS, type MessageHubChannel, type MessageHubFilters, type MessageHubPage, type MessageHubThread, type MessageHubViewCounts } from '@/types';
 
 /**
  * The state of the list of the messages lives in the address, and only there: a refresh, the Back button, a link and the way back from a
@@ -106,4 +106,17 @@ export function viewCount(counts: MessageHubViewCounts | null, view: InboxView):
 
 export function hasInboxFilters(state: InboxState): boolean {
   return state.channel !== null || state.propertyId !== null || state.bookingId !== null || state.q !== '';
+}
+
+export type SentForYou = 'assistant' | 'automation';
+
+/** The last word went to the guest from the assistant or from an automatic message of CasaZen: nobody owes an answer yet. */
+export function sentForYou(thread: Pick<MessageHubThread, 'lastMessageOrigin'>): SentForYou | null {
+  if (thread.lastMessageOrigin === 'Assistant') return 'assistant';
+  if (thread.lastMessageOrigin === 'Automation') return 'automation';
+  return null;
+}
+
+export function awaitsReply(thread: Pick<MessageHubThread, 'needsReply' | 'lastMessageOrigin'>): boolean {
+  return thread.needsReply && sentForYou(thread) === null;
 }
