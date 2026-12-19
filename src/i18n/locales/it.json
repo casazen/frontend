@@ -7451,7 +7451,21 @@
       "checkInFrom": "dalle {{time}}",
       "checkOutBy": "entro le {{time}}",
       "paymentDetails": "Dettagli",
-      "collectedOf": "{{paid}} di {{total}}"
+      "collectedOf": "{{paid}} di {{total}}",
+      "cancellation": {
+        "label": "Cancellazione",
+        "full": "Rimborsabile per intero",
+        "fullUntil": "Rimborsabile per intero fino al {{date}}",
+        "partial": "Rimborso del {{percent}}%",
+        "partialUntil": "Rimborso del {{percent}}% fino al {{date}}",
+        "none": "Non rimborsabile",
+        "noneFrom": "Non più rimborsabile (dal {{date}})",
+        "channelTerms": "valgono le condizioni del canale"
+      },
+      "guestLanguage": {
+        "speaks": "Parla {{language}}",
+        "likely": "Lingua probabile: {{language}}"
+      }
     },
     "next": {
       "allInOrder": {
