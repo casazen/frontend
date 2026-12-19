@@ -8484,7 +8484,7 @@
       "failed": "Failed"
     },
     "draft": {
-      "created": "Draft saved successfully",
+      "created": "Draft saved. The draft is in the list of campaigns",
       "createError": "Could not save draft"
     },
     "approval": {
@@ -13806,12 +13806,12 @@
       "list": "List"
     },
     "search": "Search by name, email or phone",
-    "empty": "No guests found",
+    "empty": "Here you find the guests of the bookings: they come from the channels and the site.",
     "anagrafica": "Personal Info",
     "documents": "Documents",
-    "export": "Export Data",
-    "anonymize": "Anonymize",
-    "delete": "Delete Data",
+    "export": "Export the data",
+    "anonymize": "Anonymize…",
+    "delete": "Delete the data…",
     "deleteConfirm": "Are you sure you want to delete all data for this guest? This action is irreversible.",
     "noDocument": "No document uploaded",
     "notFound": "Guest not found",
@@ -13950,7 +13950,9 @@
     "documentScanDownloadFailed": "Could not download the document scan.",
     "documentNumberShow": "Show",
     "documentNumberHide": "Hide",
-    "documentNumberRevealFailed": "Could not show the document number."
+    "documentNumberRevealFailed": "Could not show the document number.",
+    "emptyTitle": "No guests yet",
+    "noResults": "No guests with these filters"
   },
   "guidedContract": {
     "checkAgain": "Check again",

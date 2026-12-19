@@ -271,10 +271,10 @@ describe('GuestsPage', () => {
       vi.mocked(guestsApi.getAll).mockImplementation(({ search } = {}) => Promise.resolve(search ? page([], 0) : page([guest('g1', 'Mario')], 1)));
       renderPage('/app/short-rent/guests?q=zzz');
 
-      expect(await screen.findByText(i18n.t('listView.noResults.title'))).toBeInTheDocument();
+      expect(await screen.findByText(i18n.t('guests.noResults'))).toBeInTheDocument();
       expect(screen.queryByText(i18n.t('guests.empty'))).not.toBeInTheDocument();
 
-      const empty = screen.getByText(i18n.t('listView.noResults.title')).parentElement!;
+      const empty = screen.getByText(i18n.t('guests.noResults')).parentElement!;
       fireEvent.click(within(empty).getByRole('button', { name: i18n.t('listView.clear') }));
 
       expect(await findInTable('Mario Rossi')).toBeInTheDocument();

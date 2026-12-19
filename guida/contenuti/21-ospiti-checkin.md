@@ -177,9 +177,9 @@ Dopo la conferma vedi «Ospite non arrivato» nella lista e nella scheda. Nello 
 ### Esportare, anonimizzare o cancellare i dati di un ospite
 Serve il permesso di gestire gli ospiti. Sono diritti dell'ospite (accesso, portabilità, cancellazione): li eserciti tu per lui, quando li chiede.
 1. Apri la scheda dell'ospite › «Privacy».
-2. Per una copia dei dati premi «Esporta dati». Il file contiene anche il documento in chiaro: trattalo con cura.
-3. Per rendere anonimi tutti i dati personali premi «Anonimizza» e conferma. Non sarà più possibile identificare l'ospite.
-4. Per cancellare tutto premi «Cancella dati» e conferma con «Cancella definitivamente». L'azione è irreversibile.
+2. Per una copia dei dati premi «Esporta i dati». Il file contiene anche il documento in chiaro: trattalo con cura.
+3. Per rendere anonimi tutti i dati personali premi «Anonimizza…» e conferma. Non sarà più possibile identificare l'ospite.
+4. Per cancellare tutto premi «Cancella i dati…» e conferma con «Cancella definitivamente». L'azione è irreversibile.
 
 Non puoi anonimizzare né cancellare finché l'ospite ha prenotazioni in corso o future: la scheda lo dice, e lo potrai fare quando saranno concluse o annullate.
 

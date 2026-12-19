@@ -56,7 +56,8 @@ export function useGuestsList() {
         bulk: ['export'],
         cardsUntil: 'xl',
         csv: { fileName: 'ospiti' },
-        empty: { icon: Users, title: t('guests.title'), description: t('guests.empty') },
+        empty: { icon: Users, title: t('guests.emptyTitle'), description: t('guests.empty') },
+        noResults: { title: t('guests.noResults') },
       }),
     [t],
   );

@@ -8484,7 +8484,7 @@
       "failed": "Fallita"
     },
     "draft": {
-      "created": "Bozza salvata con successo",
+      "created": "Bozza salvata. La bozza è nell'elenco delle campagne",
       "createError": "Impossibile salvare la bozza"
     },
     "approval": {
@@ -13806,13 +13806,13 @@
       "list": "Elenco"
     },
     "search": "Cerca per nome, email o telefono",
-    "empty": "Nessun ospite trovato",
+    "empty": "Qui trovi gli ospiti delle prenotazioni: arrivano da canali e sito.",
     "anagrafica": "Anagrafica",
     "documents": "Documenti",
-    "export": "Esporta dati",
-    "anonymize": "Anonimizza",
-    "delete": "Cancella dati",
-    "deleteConfirm": "Sei sicuro di voler cancellare tutti i dati di questo ospite? Questa azione e' irreversibile.",
+    "export": "Esporta i dati",
+    "anonymize": "Anonimizza…",
+    "delete": "Cancella i dati…",
+    "deleteConfirm": "Sei sicuro di voler cancellare tutti i dati di questo ospite? Questa azione è irreversibile.",
     "noDocument": "Nessun documento caricato",
     "notFound": "Ospite non trovato",
     "notFoundDescription": "L'ospite che stai cercando non esiste o non può essere caricato.",
@@ -13950,7 +13950,9 @@
     "documentScanDownloadFailed": "Impossibile scaricare la scansione del documento.",
     "documentNumberShow": "Mostra",
     "documentNumberHide": "Nascondi",
-    "documentNumberRevealFailed": "Impossibile mostrare il numero di documento."
+    "documentNumberRevealFailed": "Impossibile mostrare il numero di documento.",
+    "emptyTitle": "Ancora nessun ospite",
+    "noResults": "Nessun ospite con questi filtri"
   },
   "guidedContract": {
     "checkAgain": "Controlla di nuovo",
