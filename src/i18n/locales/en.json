@@ -3625,7 +3625,7 @@
           "serviceDisputeEvidence": "In service disputes the customer says what they ask for and both sides can add up to 3 photos; the supplier can offer to come back and fix it.",
           "serviceWorkProof": "The suppliers’ work proof: the to-do list with its times and photos on arrival and of the finished job.",
           "guestExtraRequestInbox": "Shows hosts the Guest requests page, the alerts and the banner in the booking to approve or decline the extras requested from the guest portal.",
-          "unifiedNavigation": "A single sidebar with 13 entries in four groups and Settings as the one configuration centre, with property sheets and redirects from historical addresses.",
+          "unifiedNavigation": "A single sidebar with 13 entries in four groups and Settings as the one configuration centre, with property sheets and redirects from historical addresses. In long-term rentals: a menu in four groups with counters, the bottom bar and the Leases page with every lease.",
           "plannerCompact": "Planner with compact view, collapsible groups, property short codes, search, today's arrivals and departures and a two-row side panel.",
           "bookingWorkspace": "Slim booking header, tabs in a fixed order, charges and payments in two columns, notes per audience and a PDF summary.",
           "stayJourney": "Eight-step stay journey, a single panel for the tasks to do with inline decisions and an arrival-blocked threshold.",
@@ -16851,7 +16851,7 @@
   },
   "leases": {
     "createLease": "Create lease",
-    "emptyTitle": "No leases yet",
+    "emptyTitle": "Your leases will be here",
     "emptyDescription": "Create your first long-term lease contract.",
     "guide": {
       "intro": "Three steps, in order. A contract can be saved only after you add the property and upload its energy certificate.",
@@ -17801,7 +17801,17 @@
     "contracts": {
       "openProperties": "Open properties",
       "all": "All leases",
-      "title": "Your leases"
+      "title": "Your leases",
+      "groups": {
+        "preparing": "In preparation",
+        "preparingHint": "in review or out for signature",
+        "active": "Running",
+        "activeHint": "registered and in force",
+        "expiring": "Expiring",
+        "expiringHint": "within six months or with notice given",
+        "ended": "Ended",
+        "endedHint": "documents still available"
+      }
     },
     "description": "{{date}} · leases, rents and deadlines at a glance.",
     "loadError": "The overview could not be loaded.",
@@ -20177,7 +20187,10 @@
       "stays": "Stays",
       "properties": "Properties",
       "services": "Services",
-      "administration": "Accounting"
+      "administration": "Accounting",
+      "contracts": "Leases",
+      "estate": "Properties and services",
+      "fiscal": "Tax"
     },
     "istatRegions": "ISTAT regions",
     "ltrReferenceData": "Long-term rental reference data",
@@ -20235,7 +20248,15 @@
       "staffJobs_one": "{{count}} failed job",
       "staffJobs_other": "{{count}} failed jobs",
       "staffWorkspaces_one": "{{count}} workspace with a subscription to fix",
-      "staffWorkspaces_other": "{{count}} workspaces with a subscription to fix"
+      "staffWorkspaces_other": "{{count}} workspaces with a subscription to fix",
+      "longRentDeadlines_one": "{{count}} past deadline to close",
+      "longRentDeadlines_other": "{{count}} past deadlines to close",
+      "longRentRents_one": "{{count}} rent overdue",
+      "longRentRents_other": "{{count}} rents overdue",
+      "longRentLeases_one": "{{count}} lease with a step that is yours",
+      "longRentLeases_other": "{{count}} leases with a step that is yours",
+      "longRentRequests_one": "{{count}} request waiting for you",
+      "longRentRequests_other": "{{count}} requests waiting for you"
     },
     "activities": "Activities",
     "inviteQr": "Invite QR codes",

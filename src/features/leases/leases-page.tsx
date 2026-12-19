@@ -1,17 +1,19 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
+import { FileUp, Plus } from 'lucide-react';
 import { LONG_RENT_PROPERTIES_PATH, LONG_RENT_PROPERTY_CREATE_PATH } from '@/features/properties/long-rent/paths';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { Button } from '@/components/ui/button';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
+import { useWorkspace } from '@/hooks/use-workspace';
 import { useLeases } from '@/queries/use-leases';
 import { LongRentGuide } from '@/features/onboarding/components/long-rent-guide';
 import type { LeaseSummary } from '@/types';
 import { useLeasesList } from './lease-list';
 
 const LEASE_CREATE_PATH = '/app/long-rent/leases/new';
+const DOCUMENTS_UPLOAD_PATH = '/app/long-rent/documents/upload';
 
 const START_STEPS = [
   { key: 'property', href: LONG_RENT_PROPERTY_CREATE_PATH },
@@ -47,6 +49,8 @@ export function LeasesPage() {
   const { t } = useTranslation();
   const list = useLeasesList();
   const viewsScope = useListViewsScope();
+  const { hasPermission } = useWorkspace();
+  const canCreate = hasPermission('long-rent', 'lease.create');
 
   const { data, isLoading, isError, error, refetch } = useLeases(undefined, { refetchOnMount: true });
   const leases: readonly LeaseSummary[] = data ?? [];
@@ -58,7 +62,8 @@ export function LeasesPage() {
         title={t('nav.leases')}
         description={t('leaseList.description')}
         crumbs="auto"
-        primary={{ label: t('leases.createLease'), icon: Plus, to: LEASE_CREATE_PATH, testId: 'lease-list-new' }}
+        primary={canCreate ? { label: t('longRentOverview.actions.createLease'), icon: Plus, to: LEASE_CREATE_PATH, testId: 'lease-list-new' } : undefined}
+        secondary={canCreate ? [{ label: t('cfDocuments.title'), icon: FileUp, to: DOCUMENTS_UPLOAD_PATH }] : []}
         mobilePrimary="fab"
       />
 

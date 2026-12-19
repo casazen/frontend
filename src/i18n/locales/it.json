@@ -3625,7 +3625,7 @@
           "serviceDisputeEvidence": "Nelle contestazioni sui servizi il cliente indica cosa chiede ed entrambe le parti possono aggiungere fino a 3 foto; il fornitore può offrirsi di tornare a sistemare.",
           "serviceWorkProof": "La prova del lavoro dei fornitori: lista delle cose da fare con gli orari e foto all’arrivo e a lavoro finito.",
           "guestExtraRequestInbox": "Mostra agli host la pagina Richieste degli ospiti, gli avvisi e il banner nella prenotazione per approvare o rifiutare gli extra chiesti dal portale ospite.",
-          "unifiedNavigation": "Una sola barra laterale con 13 voci in quattro gruppi e Impostazioni come centro unico, con le schede degli immobili e i reindirizzamenti dagli indirizzi storici.",
+          "unifiedNavigation": "Una sola barra laterale con 13 voci in quattro gruppi e Impostazioni come centro unico, con le schede degli immobili e i reindirizzamenti dagli indirizzi storici. Negli affitti lunghi: menu in quattro gruppi con contatori, barra in basso e la pagina Contratti con tutti i contratti.",
           "plannerCompact": "Planner con vista compatta, gruppi richiudibili, codice breve degli immobili, ricerca, arrivi e partenze di oggi e pannello laterale in due righe.",
           "bookingWorkspace": "Testata della prenotazione snella, schede in ordine fisso, addebiti e pagamenti su due colonne, note per destinatario e riepilogo PDF.",
           "stayJourney": "Percorso del soggiorno in otto tappe, pannello unico delle attività da fare con le decisioni in linea e soglia di arrivo bloccato.",
@@ -16851,7 +16851,7 @@
   },
   "leases": {
     "createLease": "Nuovo contratto",
-    "emptyTitle": "Nessun contratto",
+    "emptyTitle": "Qui trovi i tuoi contratti",
     "emptyDescription": "Crea il primo contratto di locazione lungo termine.",
     "guide": {
       "intro": "Tre passaggi, in ordine. Il contratto si salva solo dopo aver aggiunto l'immobile e caricato l'APE.",
@@ -17801,7 +17801,17 @@
     "contracts": {
       "openProperties": "Apri gli immobili",
       "all": "Tutti i contratti",
-      "title": "I tuoi contratti"
+      "title": "I tuoi contratti",
+      "groups": {
+        "preparing": "In preparazione",
+        "preparingHint": "in revisione o in firma",
+        "active": "In corso",
+        "activeHint": "registrati e in vigore",
+        "expiring": "In scadenza",
+        "expiringHint": "entro sei mesi o con disdetta",
+        "ended": "Conclusi",
+        "endedHint": "documenti consultabili"
+      }
     },
     "description": "{{date}} · contratti, canoni e scadenze in un colpo d'occhio.",
     "loadError": "Impossibile caricare la panoramica.",
@@ -20177,7 +20187,10 @@
       "stays": "Soggiorni",
       "properties": "Immobili",
       "services": "Servizi",
-      "administration": "Contabilità"
+      "administration": "Contabilità",
+      "contracts": "Contratti",
+      "estate": "Immobili e servizi",
+      "fiscal": "Fisco"
     },
     "istatRegions": "Regioni ISTAT",
     "ltrReferenceData": "Dati normativi affitti lunghi",
@@ -20235,7 +20248,15 @@
       "staffJobs_one": "{{count}} processo fallito",
       "staffJobs_other": "{{count}} processi falliti",
       "staffWorkspaces_one": "{{count}} workspace con l'abbonamento da sistemare",
-      "staffWorkspaces_other": "{{count}} workspace con l'abbonamento da sistemare"
+      "staffWorkspaces_other": "{{count}} workspace con l'abbonamento da sistemare",
+      "longRentDeadlines_one": "{{count}} scadenza passata da chiudere",
+      "longRentDeadlines_other": "{{count}} scadenze passate da chiudere",
+      "longRentRents_one": "{{count}} canone in ritardo",
+      "longRentRents_other": "{{count}} canoni in ritardo",
+      "longRentLeases_one": "{{count}} contratto con un passo che tocca a te",
+      "longRentLeases_other": "{{count}} contratti con un passo che tocca a te",
+      "longRentRequests_one": "{{count}} intervento che aspetta te",
+      "longRentRequests_other": "{{count}} interventi che aspettano te"
     },
     "activities": "Attività",
     "inviteQr": "QR di invito",

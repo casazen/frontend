@@ -10,11 +10,12 @@ export function refreshLongRentAgenda(client: QueryClient) {
   void client.invalidateQueries({ queryKey: [LONG_RENT_DEADLINES_KEY] });
 }
 
-export function useLongRentOverview() {
+export function useLongRentOverview(options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: [LONG_RENT_OVERVIEW_KEY],
     queryFn: () => longRentAgendaApi.getOverview(),
     refetchOnMount: 'always',
+    enabled: options.enabled,
   });
 }
 

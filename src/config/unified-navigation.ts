@@ -110,6 +110,23 @@ const PATCHES: Record<string, NavPatch> = {
   ...Object.fromEntries(OWNER_SETTINGS_PAGES.map((path) => [path, OUT_OF_MENU])),
 };
 
+/**
+ * Affitti lunghi (board 130, «Proposta» of the mockup): «Ogni giorno» (Panoramica, Scadenze, Canoni), «Contratti» (Contratti,
+ * Inquilini), «Immobili e servizi» (Immobili, Interventi, Spese condominiali) and «Fisco» (Report fiscale); at 390 px the bar holds
+ * Panoramica, Canoni, Contratti and Immobili. Every page keeps its permissions; the settings stay behind the menu of the user.
+ */
+const LONG_RENT_PATCHES: Record<string, NavPatch> = {
+  '/app/long-rent': primary('everyday', 1, { navBottom: 1 }),
+  '/app/long-rent/deadlines': primary('everyday', 2, { navCount: 'longRentDeadlines' }),
+  '/app/long-rent/rents': primary('everyday', 3, { navBottom: 2, navCount: 'longRentRents' }),
+  '/app/long-rent/leases': primary('contracts', 4, { navBottom: 3, navCount: 'longRentLeases' }),
+  '/app/long-rent/tenants': primary('contracts', 5),
+  '/app/long-rent/properties': primary('estate', 6, { navBottom: 4 }),
+  '/app/long-rent/service-requests': primary('estate', 7, { navCount: 'longRentRequests' }),
+  '/app/long-rent/payments': primary('estate', 8),
+  '/app/long-rent/fiscal': primary('fiscal', 9),
+};
+
 // The guests are the first tab of «CRM e marketing» while it is there, and the duplicate cards a tab of the guests (the product owner,
 // 2026-12-19); without it the guests stay a tab of Prenotazioni, as without the flag.
 const CRM_PATCHES: Record<string, NavPatch> = {
@@ -160,6 +177,7 @@ export function unifiedNavEntry(
   if (supplierPortal && SUPPLIER_PORTAL_PATCHES[entry.path]) patched = { ...patched, ...SUPPLIER_PORTAL_PATCHES[entry.path] };
   if (unified && entry.context === 'account' && shortRentPathOf(entry.path)) patched = { ...patched, ...OUT_OF_MENU };
   if (unified && PATCHES[entry.path]) patched = { ...patched, ...PATCHES[entry.path] };
+  if (unified && LONG_RENT_PATCHES[entry.path]) patched = { ...patched, ...LONG_RENT_PATCHES[entry.path] };
   if (unified && crm && CRM_PATCHES[entry.path]) patched = { ...patched, ...CRM_PATCHES[entry.path] };
   if (checkinQueue && CHECKIN_QUEUE_PATCHES[entry.path]) patched = { ...patched, ...CHECKIN_QUEUE_PATCHES[entry.path] };
   if (dashboardCount && DASHBOARD_QUEUES_PATCHES[entry.path]) patched = { ...patched, ...DASHBOARD_QUEUES_PATCHES[entry.path] };
