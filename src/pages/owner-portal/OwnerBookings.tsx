@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarRange, ChevronLeft, ChevronRight, CircleCheck, Clock, Download, ShieldCheck, X } from 'lucide-react';
+import { CalendarRange, ChevronLeft, ChevronRight, Download, ShieldCheck, X } from 'lucide-react';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
@@ -9,28 +9,19 @@ import { isFeatureEnabled } from '@/config/feature-flags';
 import {
   bookingsCsv, COUNT_BY, countByOf, NET_STATUS_FILTERS, netStatusOf, nightsByProperty, periodOf, shiftMonth, shownCurrencies, type ShownCurrency,
 } from '@/features/owner-portal/owner-bookings-model';
-import { formatMoney } from '@/features/owner-portal/owner-statement-model';
+import { formatMoney, periodLabel } from '@/features/owner-portal/owner-statement-model';
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
-import { PortalLoading, PortalPageHeading, PortalReadProblem, StatusPill, TOUCH } from '@/features/owner-portal/portal-parts';
+import { NetStatus } from '@/features/owner-portal/owner-booking-parts';
+import { ownerChannelLabel } from '@/features/owner-portal/owner-booking-channel';
+import { PortalLoading, PortalPageHeading, PortalReadProblem, TOUCH } from '@/features/owner-portal/portal-parts';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 import { saveBlobAs } from '@/lib/file-download';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useOwnerBookingNet, useOwnerBookings, useOwnerProperties } from '@/queries/ownerPortal';
-import type { OwnerBookingNetStatus, OwnerBookingRow } from '@/types';
+import type { OwnerBookingRow } from '@/types';
 
 const SHORT_DAY: Intl.DateTimeFormatOptions = { weekday: 'short', day: '2-digit', month: '2-digit' };
-const KNOWN_CHANNELS = ['Airbnb', 'BookingCom', 'Direct', 'Other'];
-
-function NetStatus({ status }: { status: OwnerBookingNetStatus }) {
-  const { t } = useTranslation();
-  const Icon = status === 'Final' ? CircleCheck : Clock;
-  return (
-    <StatusPill tone={status === 'Final' ? 'success' : 'warning'} className="gap-1" data-testid="owner-booking-status" data-status={status}>
-      <Icon aria-hidden="true" className="size-3.5" />
-      {t(`ownerPortal.bookings.status.${status}`)}
-    </StatusPill>
-  );
-}
 
 /**
  * The stays in the owner's properties with the one figure the owner looks for, the net, and the total of the period. A table per currency: euro and francs are
@@ -71,7 +62,7 @@ export function OwnerBookings() {
 
   const groups = read.data ? shownCurrencies(read.data.currencies, status) : [];
   const rows = groups.flatMap((group) => group.rows);
-  const channelLabel = (channel: string) => (KNOWN_CHANNELS.includes(channel) ? t(`ownerPortal.bookings.channel.${channel}`) : channel);
+  const channelLabel = (channel: string) => ownerChannelLabel(channel, t);
   const periodText = `${formatStayDate(period.from, language, { day: 'numeric', month: 'short' })} – ${formatStayDate(period.to, language, { day: 'numeric', month: 'short', year: 'numeric' })}`;
   const exportCsv = () => {
     const header = ['ref', 'shortCode', 'property', 'arrival', 'departure', 'nights', 'nightsInPeriod', 'channel', 'stay', 'channelCommission', 'agencyCommission', 'costs', 'net', 'status', 'currency']
@@ -256,6 +247,7 @@ function CurrencyTable({ group, channelLabel, onDetail, selected }: { group: Sho
 function NetDetail({ row, currency, onClose }: { row: OwnerBookingRow; currency: string; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const read = useOwnerBookingNet(row.bookingRef);
+  const layout = useOwnerPortalLayout();
   const heading = useRef<HTMLHeadingElement>(null);
   const language = i18n.language;
   useEffect(() => heading.current?.focus(), [row.bookingRef]);
@@ -291,6 +283,11 @@ function NetDetail({ row, currency, onClose }: { row: OwnerBookingRow; currency:
           </tbody>
         </table>
       )}
+      {layout && (net?.status ?? row.status) === 'Estimate' ? (
+        <p className="text-sm text-muted-foreground" data-testid="owner-booking-net-final-when">
+          {t('ownerPortal.layout.texts.finalWhen', { period: periodLabel(Number(row.departure.slice(0, 4)), Number(row.departure.slice(5, 7)), language) })}
+        </p>
+      ) : null}
       <p className="text-sm text-muted-foreground">{t('ownerPortal.bookings.how.withholding')}</p>
     </section>
   );
