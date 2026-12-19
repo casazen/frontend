@@ -50,7 +50,7 @@ describe('ChangeOrgPlanDialog', () => {
 
   it('distinguishes stored, paid and effective tiers and offers only changes allowed by the server', () => {
     renderDialog();
-    for (const tier of ['Pro', 'Starter', 'Scale']) {
+    for (const tier of ['Pro', 'Host Base', 'Scale']) {
       expect(screen.getByText(tier, { selector: 'dd' })).toBeVisible();
     }
     expect(screen.getByText(i18n.t('admin.workspaces.openAccess'))).toBeVisible();
@@ -146,5 +146,21 @@ describe('AdminWorkspacesPage', () => {
       search: 'Rossi', page: 1, subscriptionStatus: 'Canceled', planTier: 'Pro',
     }), expect.anything()));
     get.mockRestore();
+  });
+
+  it('asPanel_GroupsWorkspaceDataAndPlanInASidePanel', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <ChangeOrgPlanDialog workspace={workspace} onClose={vi.fn()} asPanel />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const panel = screen.getByTestId('admin-workspace-panel');
+    expect(within(panel).getByText(i18n.t('admin.workspaces.panel.data'))).toBeVisible();
+    expect(within(panel).getByText(i18n.t('admin.workspaces.panel.plan'))).toBeVisible();
+    expect(within(panel).getByText('Scale', { selector: 'dd' })).toBeVisible();
+    expect(within(panel).getByRole('button', { name: i18n.t('admin.workspaces.save') })).toBeDisabled();
   });
 });

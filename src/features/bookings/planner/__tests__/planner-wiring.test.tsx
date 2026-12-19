@@ -11,6 +11,7 @@ import type { HostCalendarResponse } from '@/types/host-calendar.types';
 import { TimelineSection } from '../../components/timeline-section';
 import { BookingDrawerContent } from '../../booking-drawer';
 import { setPlannerOrder, usePlannerOrder } from '../planner-order';
+import { stubViewportWidth } from '@/test/viewport';
 
 const CALENDAR: HostCalendarResponse = {
   timezone: 'Europe/Rome', utcOffsetMinutes: 120, today: '2026-09-12', from: '2026-09-10', to: '2026-09-16', propertiesTotal: 2,
@@ -177,6 +178,17 @@ describe('Booking drawer with PlannerCompact', () => {
     expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('planner-drawer-move'));
     expect(screen.getByTestId('move-dialog')).toBeInTheDocument();
+  });
+
+  it('puts «Sposta» in the «…» menu on a phone when the stay moves to another unit', () => {
+    stubViewportWidth(390);
+    try {
+      wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true, plannerDragMove: true });
+      expect(screen.queryByRole('button', { name: 'Sposta' })).not.toBeInTheDocument();
+      expect(screen.getByTestId('planner-drawer-more')).toHaveAccessibleName('Altre azioni');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('keeps the contacts of the guest, the initials and the unread messages', () => {

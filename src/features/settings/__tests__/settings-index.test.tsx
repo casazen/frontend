@@ -56,7 +56,7 @@ describe('SettingsIndex: the page «Incorpora nel tuo sito» (E41/F03/US01)', ()
     cleanup();
   });
 
-  it('finds the CasaZen issuing settings by Openapi or SdI', () => {
+  it('finds the CasaZen issuing settings by Openapi or SDI', () => {
     render(
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, platformFiscalAutomation: true }, isLoading: false }}>
         <MemoryRouter initialEntries={['/app/admin/settings']}>
@@ -64,7 +64,7 @@ describe('SettingsIndex: the page «Incorpora nel tuo sito» (E41/F03/US01)', ()
         </MemoryRouter>
       </FeatureFlagsContext.Provider>,
     );
-    for (const value of ['Openapi', 'SdI']) {
+    for (const value of ['Openapi', 'SDI']) {
       fireEvent.change(screen.getByRole('searchbox'), { target: { value } });
       expect(screen.getByRole('link', { name: /Fatturazione CasaZen/ })).toHaveAttribute('href', '/app/admin/settings/invoicing');
     }

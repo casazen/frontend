@@ -39,14 +39,6 @@ export function buildRoleMatrix(roles: readonly OrgRoleInfo[]): MatrixGroup[] {
   return [...groups.entries()].map(([group, groupRows]) => ({ group, rows: groupRows })).sort((a, b) => rank(a.group) - rank(b.group));
 }
 
-export function capabilitiesByLevel(groups: readonly MatrixGroup[], role: OrgRole): Record<OrgCapabilityLevel, string[]> {
-  const byLevel: Record<OrgCapabilityLevel, string[]> = { Yes: [], Read: [], No: [] };
-  for (const group of groups) {
-    for (const row of group.rows) byLevel[row.levels[role] ?? 'No'].push(row.id);
-  }
-  return byLevel;
-}
-
 export function countPeopleByRole(members: readonly Pick<OrgMember, 'role' | 'status'>[] | undefined): Partial<Record<OrgRole, number>> {
   const counts: Partial<Record<OrgRole, number>> = {};
   for (const member of members ?? []) {

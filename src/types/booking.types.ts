@@ -72,6 +72,23 @@ export interface Booking {
   propertyPlannerName?: string | null;
   propertyGroup?: { id: string; name: string; color: string } | null;
   channelNotes?: string | null;
+  /** Absent on an older backend, null when the stay has no terms to show. */
+  cancellationPolicy?: BookingCancellationTerms | null;
+  guestLanguage?: { language: string; source: 'CheckIn' | 'Country' } | null;
+}
+
+/** The cancellation terms of the stay as of today: what a cancellation would give back now, and until when. Days are Europe/Rome dates. */
+export interface BookingCancellationTerms {
+  slug: string;
+  name: string;
+  customized: boolean;
+  status: 'FullRefund' | 'PartialRefund' | 'NoRefund';
+  fullRefundUntil: string | null;
+  partialRefundPercent: number | null;
+  partialRefundUntil: string | null;
+  noRefundFrom: string | null;
+  /** The channel's own terms govern the refund: the policy of CasaZen is only shown. */
+  channelTermsApply: boolean;
 }
 
 type OctorateSyncState = 'Pending' | 'Synced' | 'Failed' | 'Conflict' | 'NotAllowedByChannel';

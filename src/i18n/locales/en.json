@@ -218,7 +218,7 @@
   "platformFiscal": {
     "supplierInvoices": "CasaZen commission invoices",
     "supplierHint": "Download XML files issued by CasaZen for your commissions. Upload guest documents in the service request.",
-    "address": "Billing address and SdI delivery",
+    "address": "Billing address and SDI delivery",
     "addressError": "Check the supplier address, postal code and tax details.",
     "saved": "Supplier billing details saved.",
     "version": "XML v{{revision}}",
@@ -233,12 +233,6 @@
     "allStatuses": "All statuses",
     "subscription": "Subscription",
     "commission": "Commissions",
-    "aiCredit": "AI top-up",
-    "sdiCredit": "SDI document top-up",
-    "sdiModule": "SDI module",
-    "concordato": "Agreed-rent contract",
-    "leaseRegistration": "Lease registration",
-    "charge": "One-off charge",
     "kind": "Invoice source",
     "status": "Exchange status",
     "xml": "Download XML",
@@ -265,13 +259,13 @@
     "movements": "Reconciled entries",
     "history": "Transmission history",
     "monthly": "Close commissions",
-    "monthlyHint": "Process a completed month to prepare commissions by supplier and currency. CasaZen accounts for refunds. Confirm each submission in Billing and SdI.",
+    "monthlyHint": "Process a completed month to prepare commissions by supplier and currency. CasaZen accounts for refunds. Confirm each submission in Billing and SDI.",
     "period": "Completed month",
     "runClose": "Process month",
     "created_one": "New invoice: {{count}}.",
     "created_other": "New invoices: {{count}}.",
     "open": "Open case",
-    "rejections": "SdI rejections",
+    "rejections": "SDI rejections",
     "reload": "Refresh",
     "empty": "No invoices for this selection.",
     "previous": "Previous",
@@ -280,7 +274,7 @@
       "queued": "Preparing",
       "ready": "XML ready",
       "submitted": "Submitted · awaiting outcome",
-      "delivered": "Issued · SdI outcome received",
+      "delivered": "Issued · SDI outcome received",
       "rejected": "Rejected",
       "failed": "Check transmission",
       "review": "Review required",
@@ -292,7 +286,7 @@
       "issuer_incomplete": "Complete the CasaZen issuer profile.",
       "buyer_incomplete": "Complete the customer’s billing data.",
       "commission_tax_review": "Check commission amount and VAT treatment.",
-      "provider_unconfigured": "Configure the SdI provider. The file is waiting to be sent.",
+      "provider_unconfigured": "Configure the SDI provider. The file is waiting to be sent.",
       "00311": "00311 · Invalid recipient code. Confirm the code before resubmitting.",
       "tax_review": "Review net and VAT.",
       "openapi_invalid_xml": "Openapi rejected the XML. Reopen the draft, correct it and check the preview again.",
@@ -311,7 +305,17 @@
       "guest_payout": "Guest order payout"
     },
     "direct": "Service",
-    "credit": "Credit note"
+    "credit": "Credit note",
+    "confirmClose": {
+      "title": "Process the month {{month}}?",
+      "description": "CasaZen prepares the commission invoices of this closed month. Check the month before you confirm."
+    },
+    "aiCredit": "AI top-up",
+    "sdiCredit": "SDI document top-up",
+    "sdiModule": "SDI module",
+    "concordato": "Agreed-rent contract",
+    "leaseRegistration": "Lease registration",
+    "charge": "One-off charge"
   },
   "taskGroups": {
     "arrivals": "Arrivals",
@@ -688,7 +692,8 @@
       "octorate_preparation_environment_mismatch": "The main channel manager account responded from a different environment. Correct the account connection before retrying.",
       "octorate_preparation_master_check_failed": "CasaZen could not verify the main channel manager account. Check the staff connection and retry.",
       "octorate_preparation_create_precondition_failed": "The channel manager did not confirm creation. Check the configured network and look for the property before entering an ID.",
-      "octorate_preparation_existing_account": "The organization already uses its own separate account on the channel manager. Check the existing connection before retrying."
+      "octorate_preparation_existing_account": "The organization already uses its own separate account on the channel manager. Check the existing connection before retrying.",
+      "cm_auth_failed": "The channel manager refused access. Check which step failed for this property. If the agency needs to authorize access, use “Authorize accommodation access”."
     }
   },
   "activationJourney": {
@@ -950,7 +955,9 @@
     "current": "Current · {{score}}/{{total}}",
     "candidate": "Candidate · {{score}}/{{total}}",
     "publish": "Publish version",
-    "restore": "Restore {{version}}"
+    "restore": "Restore {{version}}",
+    "cardDescription": "Tune the default agents with invented stays.",
+    "open": "Open the Playground"
   },
   "registrationPreparation": {
     "providerAction": "Registration details · OpenAPI",
@@ -1027,9 +1034,10 @@
     },
     "home": {
       "activity": {
-        "empty": "When the team works, the activity shows up here.",
+        "empty": "No recent activity",
         "seeAll": "See all",
-        "title": "Recent activity"
+        "title": "Recent activity",
+        "emptyBody": "The team's actions will show up here."
       },
       "attention": "To check",
       "description": "People, properties and the state of your account.",
@@ -1037,7 +1045,8 @@
         "alloggiati": {
           "body": "They are needed to report your guests to the police (Questura).",
           "title_one": "Alloggiati Web: credentials missing for {{count}} property",
-          "title_other": "Alloggiati Web: credentials missing for {{count}} properties"
+          "title_other": "Alloggiati Web: credentials missing for {{count}} properties",
+          "action": "Set up"
         },
         "billing": {
           "action": "Update payment",
@@ -1057,10 +1066,10 @@
           "title_other": "{{count}} properties cannot receive bookings yet"
         }
       },
-      "loadError": "We cannot load the account data.",
+      "loadError": "We cannot read the state of the account",
       "loading": "Loading the account Home",
       "noUrgent": {
-        "body": "Nothing needs your attention right now.",
+        "body": "Plan paid, invitations accepted, properties ready.",
         "title": "Nothing urgent"
       },
       "now": "Now",
@@ -1070,10 +1079,21 @@
         "properties": "Properties",
         "seatsOf_one": "of {{count}} seat",
         "seatsOf_other": "of {{count}} seats",
-        "seatsUnlimited": "Unlimited seats"
+        "seatsUnlimited": "No seat limit"
       },
       "open": "Open {{name}}",
-      "retry": "Try again"
+      "retry": "Try again",
+      "shortcuts": {
+        "title": "Shortcuts",
+        "open": "Open",
+        "integrations": "Integrations",
+        "integrationsBody": "Channels, payments, Alloggiati",
+        "toSettings": "Settings",
+        "security": "Account security",
+        "securityBody": "Sign-in and two-step verification",
+        "toProfile": "Profile"
+      },
+      "loadErrorBody": "The rest of the page is still available."
     },
     "roles": {
       "Accountant": "Accountant",
@@ -1277,7 +1297,7 @@
   "accountBilling": {
     "compare": {
       "current": "Your plan",
-      "modulesNote": "On Starter, you can add fiscal documents and send invoices through SDI. You need Pro or higher for {{modules}}. Automatic Alloggiati Web and ISTAT submissions, Stripe Connect, channel management and maintenance requests require the corresponding modules.",
+      "modulesNote": "On Host Base, you can add fiscal documents and send invoices through SDI. You need Pro or higher for {{modules}}. Automatic Alloggiati Web and ISTAT submissions, Stripe Connect, channel management and maintenance requests require the corresponding modules.",
       "note": "Prices exclude VAT. With an active subscription the change is confirmed in the Stripe portal.",
       "overLimit_one": "You have {{count}} property and the plan includes {{allowance}}: it stays, but you will not be able to add more until you are back within the limit.",
       "overLimit_other": "You have {{count}} properties and the plan includes {{allowance}}: they all stay, but you will not be able to add more until you are back within the limit.",
@@ -1329,7 +1349,7 @@
       "now": "Now: {{status}}",
       "title": "What the subscription states mean"
     },
-    "title": "Billing and plan"
+    "title": "CasaZen subscription"
   },
   "accountProperties": {
     "add": {
@@ -1481,7 +1501,12 @@
       "titleOne": "Person in charge of {{name}}"
     },
     "retry": "Try again",
-    "unavailable": "Some columns cannot be read right now (the person in charge, access or the state of long-term properties): they show a dash."
+    "unavailable": "Some columns cannot be read right now (the person in charge, access or the state of long-term properties): they show a dash.",
+    "views": {
+      "label": "Property view",
+      "list": "List",
+      "access": "People in charge and access"
+    }
   },
   "accountSettings": {
     "searchFromMenu": "Search settings for “{{query}}”",
@@ -1606,8 +1631,8 @@
       "communication": "Communications"
     },
     "billing": {
-      "action": "Open Billing and plan",
-      "body": "VAT number, recipient code (SDI) and PEC for your invoices are managed in Billing and plan.",
+      "action": "Open CasaZen subscription",
+      "body": "VAT number, recipient code (SDI) and PEC for your invoices are managed in CasaZen subscription.",
       "title": "Billing details"
     },
     "description": "The account details that apply across all areas.",
@@ -1978,7 +2003,7 @@
       }
     },
     "staff": {
-      "title": "My activities",
+      "title": "Activities",
       "description": "View and update assigned activities",
       "loading": "Loading activities…",
       "loadError": "Activities could not be loaded.",
@@ -2080,18 +2105,18 @@
       "showXml": "Show XML preview",
       "confirmTest": "I have checked the draft and authorise a test submission.",
       "testHint": "The document will be submitted to the Openapi sandbox. Test submissions have no fiscal effect.",
-      "confirmLive": "I have checked the draft and authorise issuance and live submission to SdI.",
+      "confirmLive": "I have checked the draft and authorise issuance and live submission to SDI.",
       "liveHint": "After confirmation the document will enter the submission queue and can no longer be edited.",
-      "saved": "Draft saved in Billing and SdI.",
+      "saved": "Draft saved in Billing and SDI.",
       "testQueued": "Simulation queued. Check the test outcome in the register.",
-      "liveQueued": "Submission authorised. Track the SdI outcome in the register.",
+      "liveQueued": "Submission authorised. Track the SDI outcome in the register.",
       "changed": "The status may have changed. Close this draft and check the register before trying again.",
       "back": "Back",
       "save": "Save draft",
       "continue": "Continue",
       "verify": "Save and review",
       "simulate": "Simulate submission",
-      "issue": "Issue and send to SdI",
+      "issue": "Issue and send to SDI",
       "closeSaved": "Close saved draft",
       "discardTitle": "Leave without saving?",
       "discardHint": "Your unsaved changes will be lost.",
@@ -2125,20 +2150,20 @@
       "proPrice": "The Pro fee must exceed the Business fee.",
       "hostPlan": "Hosts and property managers",
       "supplierPlans": "Supplier plans",
-      "supplierHint": "Business and Pro include SdI submission for an Italian VAT number. Set the monthly fee excluding VAT, included documents and recurring Stripe price ID for each plan. Free and Smart allow XML export.",
-      "supplierBusinessPrice": "Business monthly fee (€)",
-      "supplierBusinessDocuments": "Business documents per month",
-      "supplierBusinessPriceId": "Business Stripe price ID",
-      "supplierProPrice": "Pro monthly fee (€)",
-      "supplierProDocuments": "Pro documents per month",
-      "supplierProPriceId": "Pro Stripe price ID",
+      "supplierHint": "Business and Pro include SDI submission for an Italian VAT number. Set the monthly fee excluding VAT, included documents and recurring Stripe price ID for each plan. Free and Smart allow XML export.",
+      "supplierBusinessPrice": "Business · monthly fee (€)",
+      "supplierBusinessDocuments": "Business · documents per month",
+      "supplierBusinessPriceId": "Stripe price ID Business",
+      "supplierProPrice": "Pro · monthly fee (€)",
+      "supplierProDocuments": "Pro · documents per month",
+      "supplierProPriceId": "Stripe price ID Pro",
       "active": "Enabled",
       "paused": "Paused",
       "invalidAmount": "Enter up to €100,000 with two decimal places, or four for the operation cost. Prices must be greater than zero.",
       "disabled": "Invoicing or channel selection is disabled for this environment. You can save the settings and test the token. Submissions are paused.",
       "distinctPrices": "Use a different Stripe price for each subscription and for top-ups.",
-      "search": "SdI service for hosts, property managers and suppliers. Openapi, Stripe pricing, usage and mandates.",
-      "description": "Configure SdI submission for CasaZen customers. The platform uses a separate channel under CasaZen invoicing for its own invoices.",
+      "search": "SDI service for hosts, property managers and suppliers. Openapi, Stripe pricing, usage and mandates.",
+      "description": "The SDI channel CasaZen offers to hosts, property managers and suppliers: separate from CasaZen’s own invoices.",
       "overview": "This month",
       "activeIssuers": "Active issuers",
       "used": "Monthly submissions",
@@ -2164,11 +2189,11 @@
       "operationCost": "Cost per operation (€)",
       "annualCost": "Annual cost per issuer (€)",
       "stripe": "To sell the module, enter matching Stripe price IDs. Use a recurring monthly price for the subscription and a one-time price for top-ups.",
-      "monthlyPriceId": "Stripe subscription price ID",
-      "topUpPriceId": "Stripe top-up price ID",
+      "monthlyPriceId": "Stripe price ID subscription",
+      "topUpPriceId": "Stripe price ID top-up",
       "invalidPriceId": "Enter price_ followed by the letters and digits of your Stripe price ID.",
       "invalidDocuments": "Enter an integer between 1 and 100,000.",
-      "liveHint": "Enabling the service allows authorised customers to submit real invoices to SdI.",
+      "liveHint": "Enabling the service allows authorised customers to submit real invoices to SDI.",
       "issuers": "Customer issuers",
       "filter": "Workspace or last 4 VAT digits",
       "revokeFailed": "Unable to revoke authorisation. Try again.",
@@ -2182,21 +2207,21 @@
       "revokeHint": "You will stop submissions for {{name}} and the VAT number ending in {{suffix}}. The subscription stays active and previous submissions remain unchanged."
     },
     "fiscalSettings": {
-      "search": "Issuer, VAT number, numbering, Openapi SdI channel and preservation.",
-      "description": "Manage the platform’s tax details and the Openapi channel for CasaZen invoices.",
+      "search": "Issuer, VAT number, numbering, Openapi SDI channel and preservation.",
+      "description": "Issuer, series, VAT, credentials, channel checks, submission switch and archiving of the invoices CasaZen issues.",
       "invoices": "View invoices",
       "loading": "Loading invoicing settings",
       "loadError": "Unable to load invoicing settings.",
       "sandbox": "Test environment",
       "sandboxHint": "Use an Openapi sandbox token and test data. Simulations have no fiscal value.",
       "live": "Production environment",
-      "liveHint": "Confirmed invoices go to SdI through Openapi. Check numbering before enabling submission.",
+      "liveHint": "Confirmed invoices go to SDI through Openapi. Check numbering before enabling submission.",
       "savedStatus": "Saved configuration status",
       "complete": "Complete",
       "pending": "Pending",
       "issuer": "Issuer",
       "connection": "Openapi connection",
-      "sending": "SdI submission",
+      "sending": "SDI submission",
       "enabled": "Enabled",
       "paused": "Paused",
       "issuerHint": "Enter CasaZen’s registered office in Italy. You can save partial details and complete them before testing. When issuing invoices, enter the customer’s recipient code or certified email address (PEC) in the draft if required.",
@@ -2223,7 +2248,7 @@
       "commissionHint": "Set the VAT rate and treatment to invoice commissions.",
       "token": "Openapi token",
       "hasToken": "Token saved. Leave the field blank to keep it or enter a new token to replace it.",
-      "tokenHint": "Paste the SdI service token for this environment. It stays hidden once saved.",
+      "tokenHint": "Paste the SDI service token for this environment. It stays hidden once saved.",
       "clearToken": "Remove the saved token and disable submission",
       "environmentChanged": "The environment changed. Enter a new token and repeat the test.",
       "saveBeforeTest": "Save changes before running the test.",
@@ -2242,8 +2267,8 @@
       "external": "External service already active",
       "storage": {
         "option": "Openapi",
-        "token": "Preservation uses CasaZen’s encrypted token and requires additional Openapi SdI API permissions. Keep customer tokens separate.",
-        "deposit": "After a successful SdI outcome, import the invoice separately without resubmitting its XML to SdI. Check the preservation receipt for each invoice.",
+        "token": "Preservation uses CasaZen’s encrypted token and requires additional Openapi SDI API permissions. Keep customer tokens separate.",
+        "deposit": "After a successful SDI outcome, import the invoice separately without resubmitting its XML to SDI. Check the preservation receipt for each invoice.",
         "saveFirst": "Save your changes before checking preservation.",
         "pause": "Saving this choice pauses live submission. You can enable it again after verifying preservation.",
         "channelFirst": "Save the issuer details and token, then test the Openapi connection.",
@@ -2262,7 +2287,7 @@
         "confirmTest": "Confirm simulation"
       },
       "enableTest": "Enable sandbox submission",
-      "enableLive": "Enable live submission to SdI",
+      "enableLive": "Enable live submission to SDI",
       "retest": "Changing the token or VAT number pauses submission. Save and test the connection again.",
       "preservationRequired": "An active preservation service is required for live submission.",
       "testRequired": "Complete the details and test the connection before enabling submission.",
@@ -2285,7 +2310,7 @@
       "invalidRate": "Enter a value between 0.01 and 100 with up to two decimal places.",
       "invalidToken": "Enter a token without spaces or unsupported characters.",
       "results": {
-        "channel_disabled": "SdI submission is paused for this environment. Check the service status in Settings, Integrations.",
+        "channel_disabled": "SDI submission is paused for this environment. Check the service status in Settings, Integrations.",
         "ok": "Connection verified. The issuer is active on Openapi.",
         "activated": "Issuer activated on Openapi. Check preservation before enabling live submission.",
         "connection_required": "Check the issuer’s Openapi connection first.",
@@ -2293,7 +2318,7 @@
         "storage_unconfigured": "Check the Openapi preservation settings and CasaZen token.",
         "storage_live_forbidden": "Live preservation is unavailable in this environment.",
         "storage_unauthorized": "The Openapi token is invalid or expired. Save a new CasaZen token and test the connection.",
-        "storage_forbidden": "Check that CasaZen’s token has preservation permissions for Openapi’s SdI API.",
+        "storage_forbidden": "Check that CasaZen’s token has preservation permissions for Openapi’s SDI API.",
         "storage_credit": "Check the Openapi balance and payment of the annual preservation fee.",
         "storage_rate_limited": "Too many requests to Openapi. Try again in a few minutes.",
         "storage_issuer_missing": "This VAT number is not registered for Openapi preservation.",
@@ -2316,7 +2341,7 @@
         "openapi_issuer_inactive": "Contact Openapi to reactivate the issuer.",
         "openapi_customer_invoice_disabled": "Activate outgoing invoices for this issuer.",
         "openapi_unauthorized": "Invalid or expired token. Enter a new one for this environment.",
-        "openapi_forbidden": "Check the token’s SdI permissions.",
+        "openapi_forbidden": "Check the token’s SDI permissions.",
         "openapi_credit": "Insufficient Openapi credit. Check your balance.",
         "openapi_rate_limited": "Too many requests to Openapi. Try again in a few minutes.",
         "openapi_unavailable": "Unable to verify the service. Test the connection before activating again.",
@@ -2331,25 +2356,25 @@
       "title": "Staff console guide",
       "users": "Host and Agency indicate workspace type. Owner and Admin apply to the workspace. Super admin manages the platform. Users can also be suppliers.",
       "workspaces": "Find the workspace and open Manage. Check its plan and subscription status. Contract restrictions apply to Stripe-managed subscriptions.",
-      "billing": "In Billing and SdI, open a payment or select New invoice. Complete the details, save the draft and check the preview. In test mode you can simulate a submission. Manage the issuer and Openapi in Settings › CasaZen invoicing. For Openapi legal storage, verify the service for the VAT number and confirm the deposit from the issued invoice details.",
+      "billing": "In Billing and SDI, open a payment or select New invoice. Complete the details, save the draft and check the preview. In test mode you can simulate a submission. Manage the issuer and Openapi in Settings › CasaZen invoicing. For Openapi legal storage, verify the service for the VAT number and confirm the deposit from the issued invoice details.",
       "failed": "When the outcome is uncertain, select Find on Openapi before trying again. For a rejection, review the reason and correct the draft. If delivery fails, notify the customer.",
       "review": "Review VAT and record the decision in the draft. If the invoice was issued outside CasaZen, open the record and select Record external issue before creating a draft.",
       "jobs": "Check the latest run of each system job. Open Settings for integrations, AI configuration and the demo environment.",
       "integrations": "Open Integrations in Settings. Select How to fix next to an alert to get AI guidance. After taking action, select Check again. In Active features, open a feature to see what it does without changing its status."
     },
     "billing": {
-      "title": "Billing and SdI",
-      "description": "Review CasaZen subscriptions and commissions. Open an invoice to check tax details and track its submission to SdI.",
+      "title": "Billing and SDI",
+      "description": "The invoices CasaZen issues to its customers.",
       "refresh": "Refresh",
       "provider": "External XML submissions via {{name}}",
       "noProvider": "External XML upload is disabled. For invoices requiring manual issue, record the reference after issuing the document.",
-      "checkReceipt": "Check SdI outcome",
-      "receiptError": "SdI outcome unavailable. Try again or check the receipt in the provider portal.",
-      "rejected": "Invoice rejected by SdI",
+      "checkReceipt": "Check SDI outcome",
+      "receiptError": "SDI outcome unavailable. Try again or check the receipt in the provider portal.",
+      "rejected": "Invoice rejected by SDI",
       "rejectedHint": "Review the rejection notice in the provider portal before correcting the invoice.",
       "rejectionCode": "Rejection code {{code}}",
       "delivered": "The provider confirms delivery of the invoice.",
-      "awaitingReceipt": "The provider received the invoice. The SdI outcome is still pending.",
+      "awaitingReceipt": "The provider received the invoice. The SDI outcome is still pending.",
       "configError": "Could not verify the external XML channel. Refresh before continuing.",
       "loadError": "Could not load CasaZen invoices.",
       "empty": "No invoices",
@@ -2384,7 +2409,7 @@
       "net": "Net amount",
       "vat": "VAT",
       "total": "Total",
-      "sdiStatus": "SdI status",
+      "sdiStatus": "SDI status",
       "updated": "Last update",
       "taxReview": "Tax review",
       "onlyReview": "Flagged invoices only",
@@ -2418,10 +2443,10 @@
         "reverse_charge_vat_id_not_verified": "Reverse charge with unverified VAT ID",
         "multiple_tax_rates": "Multiple VAT rates"
       },
-      "submit": "Send to SdI",
-      "retry": "Retry SdI submission",
+      "submit": "Send to SDI",
+      "retry": "Retry SDI submission",
       "manual": "Record manual issue",
-      "manualHint": "Enter the issued invoice number or the SdI file name. Recording it will not send anything.",
+      "manualHint": "Enter the issued invoice number or the SDI file name. Recording it will not send anything.",
       "xml": "FatturaPA XML file",
       "xmlHint": "Upload one unsigned FPR12 invoice in UTF-8, up to 1 MiB. The number, tax data and amounts must match.",
       "xmlError": "Choose a readable, non-empty UTF-8 .xml file up to 1 MiB.",
@@ -2430,7 +2455,7 @@
       "register": "Record issue",
       "confirmSend": "Confirm submission",
       "registered": "Manual issue recorded.",
-      "submittedHint": "The provider accepted the invoice for processing. Check the SdI outcome in the invoice details.",
+      "submittedHint": "The provider accepted the invoice for processing. Check the SDI outcome in the invoice details.",
       "unknownResult": "Result unavailable. Refresh the list and check the status before trying again.",
       "automationOff": "Automatic processing is disabled for this invoice. Check the channel status before proceeding.",
       "ossHint": "For OSS invoices, review the tax treatment before manual issue.",
@@ -2460,7 +2485,7 @@
         "live": "Openapi · Submissions enabled",
         "draftHint": "You can save drafts. Check the settings before confirming a submission.",
         "testHint": "Test submissions have no fiscal value.",
-        "liveHint": "Each document requires your confirmation before submission to SdI.",
+        "liveHint": "Each document requires your confirmation before submission to SDI.",
         "settings": "Settings"
       },
       "next": {
@@ -2489,7 +2514,7 @@
         "preserved": "Preservation recorded",
         "reference": "Receipt reference",
         "preserveHint": "Enter the preservation receipt reference for document {{number}}. This records evidence of an existing deposit.",
-        "retryHint": "Request submission of document {{number}} to SdI via Openapi again. Check that the previous submission did not go through.",
+        "retryHint": "Request submission of document {{number}} to SDI via Openapi again. Check that the previous submission did not go through.",
         "retryTestHint": "Repeat the simulation of {{number}} in the Openapi test environment.",
         "preserveCheck": "I have verified the receipt and the preserved document.",
         "storage": {
@@ -2502,8 +2527,8 @@
           "settings": "Settings › CasaZen invoicing",
           "deposit": "Send for preservation",
           "test": "Simulate deposit",
-          "depositHint": "This sends Openapi the XML for document {{number}}, already issued by CasaZen. A fee applies to this deposit. CasaZen does not resubmit it to SdI.",
-          "testHint": "This sends the XML for document {{number}} to the Openapi test environment. The simulation has no fiscal value and does not resubmit the document to SdI.",
+          "depositHint": "This sends Openapi the XML for document {{number}}, already issued by CasaZen. A fee applies to this deposit. CasaZen does not resubmit it to SDI.",
+          "testHint": "This sends the XML for document {{number}} to the Openapi test environment. The simulation has no fiscal value and does not resubmit the document to SDI.",
           "depositCheck": "I confirm the paid deposit of this document with Openapi.",
           "testCheck": "I confirm the deposit in the test environment.",
           "simulated": "Test deposit completed with no fiscal value",
@@ -2512,7 +2537,7 @@
           "reload": "Refresh status",
           "reloadHint": "The outcome is unconfirmed. Refresh the status before continuing.",
           "identifier": "Openapi deposit ID",
-          "lookupHint": "Enter the deposit UUID provided by Openapi. The SdI transmission ID is different.",
+          "lookupHint": "Enter the deposit UUID provided by Openapi. The SDI transmission ID is different.",
           "invalidId": "Enter a valid UUID with 36 characters including hyphens.",
           "disabled": "Submissions to Openapi are disabled in this environment.",
           "events": {
@@ -2566,6 +2591,10 @@
         "preserved": "Preservation recorded",
         "retry": "Retry requested",
         "external": "External issue recorded"
+      },
+      "environment": {
+        "live": "Production · real submissions to the SDI",
+        "test": "Test · simulations with no fiscal value"
       }
     },
     "staffInvite": {
@@ -2595,7 +2624,7 @@
       "gross": "Monthly gross",
       "month_one": "{{count}} invoice · EUR amounts only",
       "month_other": "{{count}} invoices · EUR amounts only",
-      "invoices": "Invoices and SdI submissions",
+      "invoices": "Invoices and SDI submissions",
       "failed": "Submission failed",
       "manual": "Awaiting issue",
       "pending": "Pending",
@@ -2623,8 +2652,8 @@
       }
     },
     "cin": {
-      "title": "CIN Compliance",
-      "description": "National identification code verification (D.L. 145/2023)",
+      "title": "Compliance",
+      "description": "National identification code verification (D.L. 145/2023).",
       "filters": "Filters",
       "loadError": "Unable to load CIN data. Please try again later.",
       "retry": "Retry",
@@ -2644,7 +2673,9 @@
         "cin": "CIN",
         "status": "Status",
         "empty": "No data found."
-      }
+      },
+      "referenceTables": "The regulatory tables (tourist tax, long-term rental data, ISTAT regions) are in Settings › Regulatory tables.",
+      "referenceTablesLink": "Regulatory tables"
     },
     "users": {
       "title": "Users",
@@ -2708,11 +2739,19 @@
       "grantAdmin": "This person will have access to the staff console, all users and CasaZen billing.",
       "revokeAdmin": "This person will lose access to the CasaZen staff console.",
       "self": "you",
-      "emptyDescription": "Registered CasaZen accounts will appear here."
+      "emptyDescription": "Registered CasaZen accounts will appear here.",
+      "rolePanel": {
+        "registered": "registered on {{date}}",
+        "roles": "Roles",
+        "workspace": "In the workspace",
+        "kind": "Type",
+        "deactivate": "Deactivate…",
+        "remove": "Remove…"
+      }
     },
     "workspaces": {
       "title": "Workspaces",
-      "description": "Review subscriptions, plans and access for each CasaZen workspace.",
+      "description": "Subscriptions, plans and access of the workspaces.",
       "search": "Search by name, email, slug or ID",
       "name": "Workspace",
       "checkActivation": "Check activation",
@@ -2751,7 +2790,11 @@
       "managed": "Stripe manages this subscription. To change the plan, use the Stripe billing portal.",
       "subscriptionRequired": "An active subscription is required to upgrade this plan.",
       "close": "Close",
-      "save": "Confirm plan change"
+      "save": "Confirm plan change",
+      "panel": {
+        "data": "Workspace details",
+        "plan": "Plan and subscription"
+      }
     },
     "ai": {
       "title": "AI configuration",
@@ -2788,8 +2831,8 @@
       "save": "Save provider"
     },
     "jobs": {
-      "title": "Background jobs",
-      "description": "Hangfire job status (refreshed every 30 seconds)",
+      "title": "Processes",
+      "description": "The platform’s background processes.",
       "loadError": "Could not load jobs. Try again later.",
       "retry": "Retry",
       "table": {
@@ -2799,11 +2842,12 @@
         "nextRun": "Next run",
         "status": "Status",
         "empty": "No jobs found."
-      }
+      },
+      "refreshInterval": "Refreshed every 30 seconds"
     },
     "demo": {
       "title": "Demo environment",
-      "description": "Invented data, in the formats the product requires, to publish test listings and to show the product.",
+      "description": "The platform’s showcase and test data.",
       "unavailableTitle": "Unavailable",
       "unavailable": "This installation is production: demo mode does not exist here.",
       "enabled": "Demo mode on",
@@ -2853,8 +2897,8 @@
       "comune": "Comune"
     },
     "seo": {
-      "title": "SEO Compliance",
-      "description": "Programmatic pages for short-term rentals and tourist tax. Every generated text stays a draft until you approve it after reading it.",
+      "title": "SEO and content",
+      "description": "Public pages by municipality: compliance guides, tourist tax and supplier microsites.",
       "generateAll": "Generate all",
       "aiBudget": "Platform AI budget",
       "budgetTokens": "{{used}} / {{cap}} tokens this month",
@@ -2981,14 +3025,27 @@
       "description": "Tracking data already collected: signup attributions and top-converting comuni from the SEO funnel.",
       "scopeNotice": "These data reflect the tracking currently active. No new events have been added.",
       "attributions": {
-        "title": "Signup attributions (UTM & referrer)",
+        "title": "Signup attributions (UTM and referrer)",
         "description": "Where new hosts come from: UTM source, medium, campaign and referrer host, captured at signup.",
-        "apiNote": "Aggregate data will be available through the following API endpoint (under development):"
+        "loadError": "Could not load the attributions.",
+        "retry": "Retry",
+        "empty": "No signup with an attribution in the last {{days}} days.",
+        "period_one": "Last {{days}} days · {{count}} signup",
+        "period_other": "Last {{days}} days · {{count}} signups",
+        "pagination": "Page {{page}} of {{pageCount}}",
+        "table": {
+          "recordedAt": "Recorded on",
+          "source": "Source",
+          "medium": "Medium",
+          "campaign": "Campaign",
+          "referrer": "Referrer",
+          "comune": "Municipality"
+        }
       }
     },
     "profile": {
-      "title": "User profile",
-      "description": "Account information and API testing tools"
+      "title": "Profile",
+      "description": "Account information and API testing tools."
     },
     "badges": {
       "job": {
@@ -3095,6 +3152,16 @@
         "reactivated": "{{name}} was reactivated.",
         "inviteResent": "Invite sent again to {{email}}.",
         "inviteRevoked": "Invite for {{email}} revoked."
+      },
+      "marketplace": {
+        "search": "Suppliers in the CasaZen marketplace",
+        "submit": "Search",
+        "searching": "Searching…",
+        "empty": "No supplier found.",
+        "searchError": "The search failed.",
+        "publish": "Publish in the marketplace",
+        "unpublish": "Remove from the marketplace",
+        "updateError": "Could not update the marketplace."
       }
     },
     "inviteQr": {
@@ -3128,7 +3195,8 @@
       "type": {
         "supplier": "Supplier",
         "host": "Host"
-      }
+      },
+      "qrLink": "Invitation QR codes"
     },
     "sdiUsage": {
       "title": "SDI submissions by customer",
@@ -3149,7 +3217,8 @@
       "channel": {
         "CasaZen": "CasaZen",
         "Own": "Own"
-      }
+      },
+      "monthTotal": "Month total"
     },
     "serviceDisputes": {
       "title": "Service disputes",
@@ -3356,7 +3425,7 @@
       }
     },
     "integrations": {
-      "description": "The state of the outside services the platform depends on, the functions switched on in this environment and the pages where the connections are managed.",
+      "description": "The state of the outside services and of the functions switched on.",
       "status": {
         "healthy": "Working",
         "degraded": "Incomplete",
@@ -3435,9 +3504,9 @@
           "octorateDocumentImport": "Imports tax documents issued by the channel manager into CasaZen and makes their PDFs available.",
           "ownerInvoicing": "Lets property managers prepare invoices for owners from their statements, issue them and create credit notes.",
           "accountantPackage": "Collects documents and financial summaries for the accountant and lets the agency schedule monthly delivery.",
-          "platformFiscalAutomation": "Lets staff issue CasaZen’s own invoices for subscriptions and commissions. Sends approved invoices to SdI through Openapi and tracks the results.",
-          "sdiSubmission": "Lets users submit electronic invoices to Italy’s SdI, record manual submissions and correct rejected documents.",
-          "sdiChannelChoice": "Lets users choose between CasaZen’s SdI service and exporting XML for another provider. Shows staff how much of the service each workspace uses.",
+          "platformFiscalAutomation": "Lets staff issue CasaZen’s own invoices for subscriptions and commissions. Sends approved invoices to SDI through Openapi and tracks the results.",
+          "sdiSubmission": "Lets users submit electronic invoices to Italy’s SDI, record manual submissions and correct rejected documents.",
+          "sdiChannelChoice": "Lets users choose between CasaZen’s SDI service and exporting XML for another provider. Shows staff how much of the service each workspace uses.",
           "taxReportingExports": "Enables tax checks for owners and exports data for Italy’s Certificazione Unica, Form 770 and short-term rental reporting.",
           "routines": "Lets hosts create, test and run automations that react to events or run at scheduled times.",
           "purgeDocumentsAfterReceipt": "Permanently deletes guests’ ID images once the Alloggiati receipt covering their stay is on file. Guest details remain available.",
@@ -3472,8 +3541,8 @@
           "octorateWebhookHmac": "Rejects channel manager notifications if the message signature is missing or invalid.",
           "octorateWebhookSubscriptions": "Checks the channel manager notifications for this environment daily and adds missing subscriptions.",
           "publicExactPosition": "Shows the property’s exact coordinates on its public page. Lists and search results keep showing an approximate location.",
-          "sdiQuota31": "Tracks included documents and top-ups for the Base SdI add-on separately for each VAT number.",
-          "sdiSendMetering": "Counts each accepted SdI submission once per workspace and reports overages to Stripe when metered billing is configured.",
+          "sdiQuota31": "Tracks included documents and top-ups for the Base SDI add-on separately for each VAT number.",
+          "sdiSendMetering": "Counts each accepted SDI submission once per workspace and reports overages to Stripe when metered billing is configured.",
           "seoSignupCta": "Displays a prompt on public pages to sign up and list a property.",
           "supplierRequestAutoCancel": "Cancels requests that expire without a supplier response and notifies both parties.",
           "ticinoNotificationAlerts": "Sends reminders for upcoming and overdue guest registration deadlines in Ticino and other supported Swiss cantons.",
@@ -3498,11 +3567,12 @@
           "longRentInternal": "Long rent stays for internal use only: no entry, section, sign-up choice or synonym for customer organisations.",
           "bookingDeposits": "Booking deposits. For now only the closed section in the booking, with no new collection flow.",
           "bookingDueDates": "Booking payment due dates. For now only the closed section in the booking, with no new collection flow.",
-          "plannerDragMove": "Move bookings by dragging them in the planner. Off: moving happens from the panel with a confirmation and a channel warning.",
+          "plannerDragMove": "Moving a booking to another unit on the same dates, with «Move» or by dragging its bar in the planner, always with a confirmation. Off: «Move» proposes new dates in the edit.",
           "dashboardQueues": "Dashboard with the day's title and summary, a blocked-arrival alert, queue tiles, the month's figures always open with «To collect» and revenue per currency, and the weekly revenue chart.",
           "guestExtrasCart": "Collects the house extras to pay in the guest portal cart and charges them together, with one payment on the host's Stripe account.",
           "serviceRequestWithoutProperty": "Service requests without a property: the host chooses “No property” and writes the address or meeting point in “Where”; only for people with access to the whole organization.",
-          "inboxTwoColumns": "Messages on two columns: list and conversation side by side, views as pills with their counts, filters in the menu, WhatsApp numbers status with Configure and the booking beside the conversation. Off: today's Messages page."
+          "inboxTwoColumns": "Messages on two columns: list and conversation side by side, views as pills with their counts, filters in the menu, WhatsApp numbers status with Configure and the booking beside the conversation. Off: today's Messages page.",
+          "bookingGuestSlots": "One row per expected guest in the Guests tab of the booking, with status, missing details and masked document. Off: the tab shows the count only."
         }
       },
       "operations": {
@@ -3532,7 +3602,7 @@
       "groups": {
         "support": "Support and activation",
         "suppliers": "Suppliers",
-        "fiscal": "CasaZen invoices and SdI",
+        "fiscal": "CasaZen invoices and SDI",
         "rules": "Regulatory data",
         "operations": "Platform operations",
         "content": "Content, AI and demo"
@@ -3540,14 +3610,14 @@
       "guide": {
         "support": "Open the member count to check users in the workspace. Before changing the plan, verify the customer, the paid plan and the actual access. Check the outcome of support requests and leave a note if needed.",
         "suppliers": "Check the supplier’s status and suspension history. For disputes, check the deadline, read both accounts and check the refundable amount before deciding.",
-        "fiscal": "CasaZen invoices are separate from the customer SdI service. Check the issuer, document and latest outcome before sending again. If you came from a workspace, check which filter is active.",
+        "fiscal": "CasaZen invoices are separate from the customer SDI service. Check the issuer, document and latest outcome before sending again. If you came from a workspace, check which filter is active.",
         "rules": "Open the missing CIN list from the overview. For local regulations, verify the area, source and validity period before making changes.",
         "operations": "Open failed jobs and check the latest run. After checking integrations, refresh the results. Platform settings are separate from your personal profile.",
         "content": "Check the preview before publishing. The AI playground requires specific access. In demo, verify the organisation and listing removal before confirming a reset."
       },
       "qr": "QR invitation",
       "issuer": "Issuer",
-      "service": "Customer SdI",
+      "service": "Customer SDI",
       "priority": "Needs review",
       "clear": "No reviews pending in your available queues.",
       "remaining": "Other statuses",
@@ -3562,6 +3632,50 @@
       "target": "Selected organisation",
       "orgError": "Could not load organisations.",
       "onlyOrg": "Choose an organisation to manage its demo data."
+    },
+    "staffSettings": {
+      "menu": "Settings menu",
+      "search": "Search the settings (also «SDI», «Openapi», «rates»)",
+      "groups": {
+        "personal": "Personal"
+      },
+      "summary": {
+        "integrations": "Outside services and active functions",
+        "invoicing": "Issuer, series, channel, archiving",
+        "service": "Customers’ SDI channel, prices, mandates",
+        "demo": "Showcase and test data",
+        "ai": "Provider, key, playground",
+        "taxRates": "Rates by municipality",
+        "ltr": "Territorial agreements and IMU channels",
+        "istat": "Portal, deadline, fields",
+        "profile": "Account and API token",
+        "guide": "How the console works"
+      },
+      "description": {
+        "index": "The configuration of the CasaZen platform. Personal preferences are in Profile.",
+        "integrations": "State of the outside services, active functions and management of the connections.",
+        "invoicing": "Issuer, series, VAT, Openapi credentials, submissions and archiving.",
+        "service": "SDI channel for hosts, property managers and suppliers: prices, plans, issuers.",
+        "demo": "Showcase, test data and test checks.",
+        "ai": "Provider, model and key; AI Agents Playground.",
+        "taxRates": "Rates by municipality, source and check.",
+        "ltr": "Territorial agreements and IMU channels.",
+        "istat": "Portal, deadline and required fields by region.",
+        "profile": "Email, user ID, role and API token.",
+        "guide": "How to work in each area of the console."
+      },
+      "keywords": {
+        "integrations": "outside services health flags functions connections status",
+        "invoicing": "SDI SdI Openapi invoices issuer series VAT token archiving",
+        "service": "SDI SdI Openapi e-invoicing customers mandates prices Stripe",
+        "demo": "showcase demo test data reset",
+        "ai": "AI artificial intelligence provider model key playground agents",
+        "taxRates": "rates tourist tax municipalities",
+        "ltr": "long-term rentals agreed rent territorial agreements IMU PEC",
+        "istat": "ISTAT regions portal deadline statistics",
+        "profile": "profile account email token API",
+        "guide": "guide help instructions"
+      }
     }
   },
   "agencyFinance": {
@@ -3573,11 +3687,11 @@
     "planError": "Could not check the plan of the organization",
     "planRequired": {
       "action": "Go to the plan",
-      "description": "The owners' statements, withholding and wire transfers are for organizations on the Agency plan, and yours is not. You can change the plan from the plan and billing page.",
-      "title": "The Agency plan is needed"
+      "description": "The owners' statements, withholding and wire transfers are for organizations on the Agency Base plan, and yours is not. You can change the plan from the plan and billing page.",
+      "title": "The Agency Base plan is needed"
     },
     "refused": {
-      "description": "The server does not show you the owners' money: it needs the Agency plan and the role of owner or administrator of the organization. If you think this is a mistake, sign out and in again or ask an administrator.",
+      "description": "The server does not show you the owners' money: it needs the Agency Base plan and the role of owner or administrator of the organization. If you think this is a mistake, sign out and in again or ask an administrator.",
       "title": "This page is not available for your access"
     }
   },
@@ -4641,9 +4755,19 @@
       "addonAlreadyActive": "This add-on is already active.",
       "addonNoSubscription": "An active subscription is needed to add an add-on: activate it from the billing page.",
       "addonPlanTooLow": "Add-ons need the Pro plan or higher.",
-      "addonNotSelfService": "Agency plan add-ons are managed from the billing portal or with support.",
+      "addonNotSelfService": "Agency Base plan add-ons are managed from the billing portal or with support.",
       "addonNotOffered": "This add-on cannot be purchased yet.",
-      "addonRequiresOther": "To add this add-on you first need another add-on."
+      "addonRequiresOther": "To add this add-on you first need another add-on.",
+      "bookingNotFound": "We can't find the booking, or you don't have access to it.",
+      "bookingMoveNotMovable": "Only confirmed bookings arriving today or later can be moved.",
+      "bookingMoveOnChannel": "Channel bookings (Airbnb, Booking…) and bookings already sent to Alloggiati are not moved here: change the unit on the channel, and the change arrives through your channel manager.",
+      "bookingMoveAlreadyReported": "Channel bookings (Airbnb, Booking…) and bookings already sent to Alloggiati are not moved here: change the unit on the channel, and the change arrives through your channel manager.",
+      "bookingMoveSameProperty": "The booking is already in this unit.",
+      "bookingMoveTargetInactive": "The unit is not active for short rentals.",
+      "bookingMoveCurrencyMismatch": "The unit uses another currency: the price of the booking cannot move as it is.",
+      "bookingMoveCapacityExceeded": "The unit hosts fewer people than the booking.",
+      "paymentReminderTooSoon": "You sent the payment link to the guest a short while ago: you can remind them again later.",
+      "cmAuthFailed": "Your channel manager refused CasaZen's access. Try again later; if it happens again, connect the account again."
     }
   },
   "appShell": {
@@ -4808,15 +4932,16 @@
   },
   "areas": {
     "account": {
-      "description": "People, properties and the state of your account",
+      "description": "People, owners, invoices and subscription",
       "name": "Administration"
     },
     "admin": {
       "description": "Users, workspaces, billing and CasaZen services",
-      "name": "Staff console"
+      "name": "Staff console",
+      "owner": "CasaZen · Super admin"
     },
     "longRent": {
-      "description": "Contracts, tenants, due dates and rents",
+      "description": "Contracts and rents · internal use",
       "name": "Long-term rentals"
     },
     "shortRent": {
@@ -4828,7 +4953,10 @@
       "name": "Supplier portal"
     },
     "switcher": {
-      "current": "Current area: {{name}}. Change area"
+      "current": "Current area: {{name}}. Change area",
+      "heading": "Your areas · {{organization}}",
+      "headingAlone": "Your areas",
+      "roleNote": "Role: {{role}} · each area shows only what the role allows"
     }
   },
   "assistant": {
@@ -7448,7 +7576,21 @@
       "checkInFrom": "from {{time}}",
       "checkOutBy": "by {{time}}",
       "paymentDetails": "Details",
-      "collectedOf": "{{paid}} of {{total}}"
+      "collectedOf": "{{paid}} of {{total}}",
+      "cancellation": {
+        "label": "Cancellation",
+        "full": "Fully refundable",
+        "fullUntil": "Fully refundable until {{date}}",
+        "partial": "{{percent}}% refund",
+        "partialUntil": "{{percent}}% refund until {{date}}",
+        "none": "Non-refundable",
+        "noneFrom": "No longer refundable (since {{date}})",
+        "channelTerms": "the channel's terms apply"
+      },
+      "guestLanguage": {
+        "speaks": "Speaks {{language}}",
+        "likely": "Likely language: {{language}}"
+      }
     },
     "next": {
       "allInOrder": {
@@ -12091,6 +12233,7 @@
       }
     },
     "kpi": {
+      "title": "This month",
       "occupancyIn": "Occupancy {{when}}",
       "revenueIn": "Revenue {{when}} · {{currency}}",
       "revenuePeriod": "{{label}} · {{currency}}",
@@ -12333,7 +12476,7 @@
       "loading": "Loading domain settings...",
       "noOrg": "No organization found for your account.",
       "modeTitle": "Publication mode",
-      "modeDescription": "Starter supports path and subdomain. Custom domains require Pro.",
+      "modeDescription": "Host Base supports path and subdomain. Custom domains require Pro.",
       "subdomainLabel": "Subdomain label",
       "customDomainLabel": "Custom domain",
       "save": "Save domain settings",
@@ -12713,7 +12856,11 @@
       "cfInvalid": "The tax code has 16 characters (11 digits for a company).",
       "noChanges": "No changes to save.",
       "saved": "Tax profile saved",
-      "saveFailed": "Unable to save the tax profile"
+      "saveFailed": "Unable to save the tax profile",
+      "pivaHint": "11 digits.",
+      "cfHint": "16 characters, or 11 digits for a company.",
+      "regimeHint": "With a VAT number you can also choose the business regimes (ordinary and flat-rate) in Fiscal regime.",
+      "toRegime": "Go to Fiscal regime"
     },
     "reports": {
       "title": "Fiscal reports",
@@ -18337,7 +18484,7 @@
     "title": "Tenants"
   },
   "ltrReferenceData": {
-    "title": "LTR reference data",
+    "title": "Long-term rental reference data",
     "description": "Territorial rent agreements and comune IMU channels: no deploy needed to update a PEC or a band.",
     "onlyWithData": "Only with data",
     "agreementsTitle": "Territorial agreements",
@@ -18485,7 +18632,8 @@
       "saveFailed": "Save failed.",
       "verified": "Verification recorded.",
       "verifyFailed": "Verification failed."
-    }
+    },
+    "internalOnly": "Internal use only"
   },
   "marketing": {
     "confirm": {
@@ -19343,7 +19491,7 @@
       "reason": {
         "noSubscription": "An active subscription is needed to add it.",
         "planTooLow": "Available from the Pro plan.",
-        "notSelfService": "With the Agency plan it is managed from billing or with support.",
+        "notSelfService": "With the Agency Base plan it is managed from billing or with support.",
         "notOffered": "Not purchasable yet.",
         "requiresOther": "Needs «{{names}}» first."
       },
@@ -19654,14 +19802,14 @@
         "guest": "Guest",
         "you": "You"
       },
-      "sentBy": {
-        "assistant": "Sent with AI",
-        "automation": "Sent automatically"
-      },
       "title": "Conversation",
       "translate": "Translate",
       "unassigned": "Property to link",
-      "template": "template “{{name}}”"
+      "template": "template “{{name}}”",
+      "sentBy": {
+        "assistant": "Sent with AI",
+        "automation": "Sent automatically"
+      }
     },
     "translate": {
       "error": "I cannot translate right now. Try again.",
@@ -19833,8 +19981,8 @@
     "trustedSuppliers": "Trusted Suppliers",
     "guests": "Guests",
     "messages": "Messages",
-    "taxRates": "Tourist Tax",
-    "seo": "SEO & Content",
+    "taxRates": "Tourist tax",
+    "seo": "SEO and content",
     "ai": "AI configuration",
     "approvalQueue": "Approval Queue",
     "assistant": "Assistant",
@@ -19873,7 +20021,7 @@
       "administration": "Accounting"
     },
     "istatRegions": "ISTAT regions",
-    "ltrReferenceData": "LTR reference data",
+    "ltrReferenceData": "Long-term rental reference data",
     "siteAppearance": "Site appearance",
     "siteDocuments": "Site documents",
     "staffActivities": "Activities",
@@ -19945,7 +20093,7 @@
     "adminIntegrations": "Integrations",
     "ownerSettlement": "Property settlement",
     "settlementCompanies": "Companies and numbering",
-    "adminBilling": "Billing and SdI",
+    "adminBilling": "Billing and SDI",
     "adminInvoices": "Invoices",
     "adminWorkspaces": "Workspaces",
     "organizationInvoices": "Issued invoices",
@@ -19953,7 +20101,12 @@
     "guestRequestsTab": "Guest requests",
     "planner": "Planner",
     "checkIns": "Check-in and identity",
-    "verificationLog": "Verification log"
+    "verificationLog": "Verification log",
+    "ownerCloseBar": "Close",
+    "paymentsTab": "Payments",
+    "documentArchive": "Document archive",
+    "billingPlan": "Plan and modules",
+    "billingDetails": "Billing details"
   },
   "notFound": {
     "title": "Page not found",
@@ -21879,9 +22032,9 @@
   },
   "org": {
     "tier": {
-      "agency": "Agency",
+      "agency": "Agency Base",
       "badge": "Plan",
-      "requires_agency": "This feature requires the Agency plan"
+      "requires_agency": "This feature requires the Agency Base plan"
     }
   },
   "orgSettings": {
@@ -23028,7 +23181,7 @@
       "loadError": "We cannot read the statement.",
       "loading": "Reading the statement…",
       "nonFiscal": "This statement is not a fiscal document: it is the summary of what the agency owes the owner. If an invoice is needed, your agency's fiscal system issues it and you link it here.",
-      "nonFiscalInvoicing": "This statement is not a fiscal document: it is the summary of what the agency owes the owner. The invoice of the agency to the owner is made and issued below, in «Property manager invoice».",
+      "nonFiscalInvoicing": "This statement is not a fiscal document: it is the summary of what the agency owes the owner. The invoice of the agency to the owner is made and issued below, in «Property manager invoice to the owner».",
       "notFound": "This statement does not exist",
       "notFoundBody": "It does not exist, or it belongs to another organization. Go back to the month-end close.",
       "openLatest": "Open the latest version",
@@ -23932,7 +24085,7 @@
       "review": "Review the draft",
       "reviewFirst": "Before issuing, review the lines: the draft is made again from the version and the mandate as they are now.",
       "superseded": "This version was replaced: the invoice is made from the latest version.",
-      "title": "Property manager invoice",
+      "title": "Property manager invoice to the owner",
       "unknownState": "Invoice state not recognized: {{status}}."
     },
     "settlement": {
@@ -25852,10 +26005,10 @@
     "choosePlan": "Choose plan",
     "managePlan": "Manage plan",
     "tier": {
-      "Agency": "Agency",
+      "Agency": "Agency Base",
       "Pro": "Pro",
       "Scale": "Scale",
-      "Starter": "Starter"
+      "Starter": "Host Base"
     },
     "upToProperties_one": "Up to {{count}} property",
     "upToProperties_other": "Up to {{count}} properties"
@@ -26031,7 +26184,7 @@
           "In the dashboard, select Open check-in on an arrival to complete the guest details. When arrivals are hidden, the task appears under priorities.",
           "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks.",
           "In the mobile app preview, tap the current area at the top to switch between your available roles. Hosts can use Today in the calendar to see stays and blocks for the day. Suppliers see work in progress first, and tenants see their next due payment. Guests can search for homes without signing in.",
-          "With the new navigation on, Settings is reserved to the agency owner and administrators: it sits at the foot of the Administration menu and always opens there, even when you come from Short rentals through Profile › Organization. Sections are grouped by modules and permissions, Settings holds configuration only: pages with lists and documents (People, Roles, Properties, Activity log, CasaZen subscription, Invoices) stay in Administration. In Administration › Properties, «Configure» in the row menu opens the property sheet. The old settings addresses lead to the right page. Under Stays, Guests holds the guest list, records and data, while CRM & marketing holds contacts, groups, campaigns and social posts. A collaborator keeps finding their profile, notifications and work pages at their own addresses."
+          "With the new navigation on, Settings is reserved to the agency owner and administrators: it sits at the foot of the Administration menu and always opens there, even when you come from Short rentals through Profile › Organization. Sections are grouped by modules and permissions, Settings holds configuration only: pages with lists and documents (People, Roles, Properties, Activities, CasaZen subscription, Invoices) stay in Administration. In Administration › Properties, «Configure» in the row menu opens the property sheet. The old settings addresses lead to the right page. Under Stays, Guests holds the guest list, records and data, while CRM & marketing holds contacts, groups, campaigns and social posts. A collaborator keeps finding their profile, notifications and work pages at their own addresses."
         ]
       },
       "properties": {
@@ -26047,7 +26200,8 @@
           "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required.",
           "In Settings › Public domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget.",
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
-          "In Booking site › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”."
+          "In Booking site › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
+          "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property."
         ]
       },
       "bookings": {
@@ -26069,8 +26223,12 @@
           "With the booking workspace on, the Bookings list shows the short code of the property and the booking code under the guest, nights and guests under the dates, Payment has its own column before the Total, and from the column choice you can add Check-in, Check-out and Guests.",
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next 7 days (Next days when you come from the Planner with a period). A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
           "In the panel of an online check-in you can remind the guest, copy a new link with «Copy link» or complete it by hand; on a phone the last action is in the «…» menu. With the Check-in and identity queue on, the card of an identity to verify offers «Ask for a new photo» and the one waiting for a new photo offers «Send the link again». The «Identity to verify» notification opens the booking on the Identity step, and the bottom of the notifications has «See check-ins and identity».",
-          "With the queue dashboard on, the Dashboard sums up the day under its title and offers «Open the planner» and «New booking». A blocked arrival of today appears in a single alert at the top, with the action that opens the task panel. The queue tiles open the queue already filtered and «See everything in To do» opens the full list. The month's figures stay visible as cards, one per currency, with the weekly revenue chart and the link to Reports; «To collect» appears when the server sends its amounts.",
-          "With the Planner on, the By unit view draws bars from the middle of the arrival day to the middle of the departure day, collapsible groups of units, the short code of each unit and the house on the owner's stays; beside the By unit, Month, Week and Day views, «List View» opens Bookings. Search by name or code, use Arrivals today and Departures today and Full screen (F key). «Alerts» opens the list of what is pending in the visible period: each item opens its task in To do, and «Open To do and alerts for the visible period» opens the whole list. «Change many days» opens in a wide panel above the Planner, with the same four steps: closing it takes you back to the same spot. To move a booking open it and choose «Move»: set the new dates (the departure follows the arrival with the same nights) and «Continue» opens the edit with those dates, where you see what changes in the price before saving. The booking panel shows the balance (Total due, Collected, To collect from the guest and from the channel, with the expected payout), the stay (arrival with the check-in time and the expected time, departure with the check-out time and, with the stay path on, online check-in with «Send reminder», Alloggiati and cleaning), the guest's contacts and country and, for a request to approve, «Answer the request»; «Message» shows the unread messages. The legend also explains the payments (Paid, Partly collected, To collect), cleaning and the «Continues outside the window» arrow. On a phone the Planner opens on the units: the view is picked from a list, «Block dates» stays in sight, search and filters are in «Search and filters», the Legend and «List View» are in the ⋯ menu, and in a booking panel the Previous and Next arrows go to the nearby bookings without closing it."
+          "With the queue dashboard on, the Dashboard sums up the day under its title and offers «Open the planner» and «New booking». A blocked arrival of today appears in a single alert at the top, with the action that opens the task panel. The queue tiles open the queue already filtered and «See everything in To do» opens the full list. The month's figures stay visible as cards, one per currency, with the weekly revenue chart and the link to Reports; «To collect» appears when the server sends its amounts, with how many bookings are waiting for the balance and how many are overdue; each revenue card says how much of it is still to collect. In Today a departure with an open balance shows «Balance to collect» and, if you may record payments, «Record payment». Only people who may read payments see the amounts.",
+          "With the Planner on, the By unit view draws bars from the middle of the arrival day to the middle of the departure day, collapsible groups of units, the short code of each unit and the house on the owner's stays; beside the By unit, Month, Week and Day views, «List View» opens Bookings. Search by name or code, use Arrivals today and Departures today and Full screen (F key). «Alerts» opens the list of what is pending in the visible period: each item opens its task in To do, and «Open To do and alerts for the visible period» opens the whole list. «Change many days» opens in a wide panel above the Planner, with the same four steps: closing it takes you back to the same spot. To move a booking open it and choose «Move»: set the new dates (the departure follows the arrival with the same nights) and «Continue» opens the edit with those dates, where you see what changes in the price before saving. The booking panel shows the balance (Total due, Collected, To collect from the guest and from the channel, with the expected payout), the stay (arrival with the check-in time and the expected time, departure with the check-out time and, with the stay path on, online check-in with «Send reminder», Alloggiati and cleaning), the guest's contacts and country and, for a request to approve, «Answer the request»; «Message» shows the unread messages. The legend also explains the payments (Paid, Partly collected, To collect), cleaning and the «Continues outside the window» arrow. On a phone the Planner opens on the units: the view is picked from a list, «Block dates» stays in sight, search and filters are in «Search and filters», the Legend and «List View» are in the ⋯ menu, and in a booking panel the Previous and Next arrows go to the nearby bookings without closing it.",
+          "If guest places are on, the Guests tab of the booking shows one row per expected guest, even without details, with type, birth, citizenship, masked document and status (Complete, To complete, Document to verify). «Complete» and «Add guest» open the guest details without leaving the page.",
+          "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
+          "In Details you find, when available, today's cancellation terms and the guest's language. In Charges and payments each charge can say whether its tax document is Issued, To issue or Not required, and in the owner's net the costs charged by hand show who entered them and when.",
+          "In the payment panel of To do, «Send reminder» sends the payment link to the guest again; the button stays off until you can remind again."
         ]
       },
       "ical": {
@@ -26137,7 +26295,11 @@
         "title": "Payments and guest messages",
         "keywords": "stripe refunds revenue conversation whatsapp assistant automatic sending threshold conflicting sources extras cart",
         "steps": [
-          "In Account, open Billing and plan to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SdI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
+          "In Account, open CasaZen subscription to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SDI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
+          "With the new navigation, CasaZen subscription has the tabs Summary, Plan and modules, Billing details and Recommend CasaZen.",
+          "In Payments the tabs are Payments, Reports, Fiscal documents, Fiscal regime, Accountant and Document archive (the active ones you can open). With the permission to record payments, «Record a payment» at the top opens the recording of a payment received outside CasaZen.",
+          "With the new navigation, in Payments › Reports choose the report from the pills: Revenue (analysis by period and trend), Collected and still to collect, Channel costs, Fiscal reports and Download reports.",
+          "In Settings › Tax profile enter the VAT number (11 digits), if you have one, and the fiscal code (16 characters, or 11 digits for a company), then save from the bar at the foot of the page. With a VAT number, «Go to Fiscal regime» takes you to the business regimes.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
           "On the booking site, guests can edit the dates and party together. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",
@@ -26153,13 +26315,15 @@
           "Under Host extras, New extra and Manage open the steps for details, pricing, availability and publication. Under Trusted suppliers, choose Add a new supplier, enter the email, add any optional identifiers and send the invitation. Under «Changes the stay times» choose «Early check-in» or «Late check-out» so the extra moves the booking time; when agreed times are enabled, with «Default time» the booking takes that time once the guest pays.",
           "The guest portal lists services with a fixed, VAT-inclusive price per job in the property currency. In Guest portal, open Trusted suppliers, search by service or supplier and use the filters. Open Configure on a card, choose the commission and save to display the service for this property. Cards show the service photo or a default cover.",
           "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian.",
+          "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded. In Messages the conversation with the latest message is always on top; to see only those waiting for you, use To respond.",
+          "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SDI delivery have separate statuses. When there are rejections on the page, Review opens the document.",
+          "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SDI submission is enabled, check the issuer’s authorization.",
           "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded. In Messages the conversation with the latest message is always on top; to see only those waiting for you, use To respond. If the last message was sent by the AI assistant or an automatic CasaZen message, the conversation no longer needs a reply and its row shows Sent with AI or Sent automatically.",
           "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SdI delivery have separate statuses. When there are rejections on the page, Review opens the document.",
           "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization.",
           "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card, both in the portal and while booking directly. Requests chosen while booking directly reach Guest requests once the booking is confirmed. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost. When the feature is off, the guest adds a card: the amount is held and charged when you approve, with nothing else to pay. Paid extras appear straight away on the Stay page of the portal, under “Your services”.",
           "In the guest portal, when the extras cart is enabled, the guest adds the house extras with instant confirmation without paying for them, and also finds in the cart the ones you approved, with their deadline. They pay for all of them together in one payment from “View and pay” on a phone, from the right-hand column on a computer or from “Pay for all” on the stay page. They can change the quantity of instant extras and remove an extra before paying. Suppliers’ services are booked and paid separately.",
-          "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages.",
-          "With the two-column inbox on, Messages shows the list on the left and the chosen conversation on the right; on a wide screen the booking sits beside it with the stay, its path, the amounts to collect and Open booking. Views are pills (All, Unread, To respond, Guests, Reviews, Suppliers) with the number of conversations to look at, when available; channel, property and One booking only are in the Filters menu, with Clear filters. At the top you see how many WhatsApp numbers are active and, if you may change them, Configure."
+          "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages."
         ]
       },
       "owner-settlement": {
@@ -26167,7 +26331,7 @@
         "keywords": "owner settlement property manager percent channel commissions revenue per booking percent charges fixed revenue companies numbering payment slip invoice withholding rounding",
         "steps": [
           "Open the Simulator tab, choose a template and edit its sample rules and bookings. Under Documents, download the PDF dossier or individual PDF and CSV worksheets. You can return to Property rules and resume the simulation while the page stays open.",
-          "This part is available on activation, for the owner and the administrators of an organization on the Agency plan. Open Administration › Month-end close › Property settlement and choose the property.",
+          "This part is available on activation, for the owner and the administrators of an organization on the Agency Base plan. Open Administration › Month-end close › Property settlement and choose the property.",
           "In Property Manager percent, choose channels, dates and a percentage with up to four decimal places. Set different rates for short and long stays with priority, nights and fee limits. Enable document routing to allocate cleaning, paid extras and tourist tax. Cedolare secca and “Show commissions separately in the receipt” remain notes. Choosing None for commissions leaves the portal commission out of the owner’s account.",
           "Copy a section from another property and choose a basis for each charge. Before saving, preview a month on actual data and export PDF or CSV by owner and currency.",
           "In «Revenue per booking» enter the items added to each stay; in «Automatic monthly percent charges - Owner» the percents charged every month, in the order of the list (up and down arrows); in «Channel commissions per property» the commission of each channel by period.",
@@ -26188,6 +26352,7 @@
         "keywords": "agency administration invitations plan billing settings configuration",
         "steps": [
           "If authorised, open Administration › People to invite a collaborator and assign their role, areas and properties. Host Base includes two seats, one for the owner and one for a collaborator. A pending invitation reserves a seat until accepted, revoked or expired.",
+          "In Administration, on a phone, the bottom bar leads to Home, People, Owners and Close; Properties, Issued invoices, Billing, Settings, Profile and Guide are in More. Without Owners and Month-end close the bar shows Home, People and Properties. The area switcher lists «Your areas» and, at the bottom, your role in the open area.",
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
           "In the Marketplace, under “Add-ons and top-ups”, you add CasaZen modules to the whole organisation, not to a single property. Before you confirm you see the monthly cost (per organisation, per VAT number or per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. With the Base offer, “Top-ups” adds AI tokens or SDI invoices for the month with a one-off payment, once the module is active. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
@@ -26259,7 +26424,7 @@
     "email": "Email",
     "userId": "User ID",
     "role": "Role",
-    "notAvailable": "N/A",
+    "notAvailable": "—",
     "unknownUser": "Unknown User",
     "user": "User",
     "operatorType": "Operator type",
@@ -29797,7 +29962,13 @@
       "financial": "Financial",
       "fiscal": "Fiscal",
       "operational": "Operational"
-    }
+    },
+    "pills": {
+      "label": "Available reports",
+      "revenue": "Revenue"
+    },
+    "trend": "Trend",
+    "revenueDescription": "Monitor and analyse how your revenue is going."
   },
   "requestWizard": {
     "housekeeping": {
@@ -37805,7 +37976,7 @@
     }
   },
   "taxRates": {
-    "title": "Tourist Tax Rates",
+    "title": "Tourist tax",
     "listTitle": "Rate list",
     "city": "City",
     "ratePerNight": "Rate per night",
@@ -37819,7 +37990,7 @@
     "description": "Municipal tax rates for the tourist tax",
     "loadError": "Failed to load tax rates.",
     "retry": "Retry",
-    "pageDescription": "Manage tourist tax rates for all municipalities",
+    "pageDescription": "Manage the tourist tax rates for all municipalities.",
     "actions": "Actions",
     "editAction": "Edit",
     "deleteAction": "Delete",
@@ -38005,7 +38176,8 @@
       "rents": "Rent and reminders",
       "security": "Security and activity log",
       "settings": "Company settings",
-      "suppliers": "Trusted suppliers"
+      "suppliers": "Trusted suppliers",
+      "marketing": "Marketing"
     },
     "description": "Who works with you, in which role, and what each person can see.",
     "drawer": {
@@ -38234,7 +38406,8 @@
       "openPeople": "Go to the people",
       "people_one": "{{count}} person",
       "people_other": "{{count}} people",
-      "title": "Roles and permissions"
+      "title": "Roles and permissions",
+      "compareRole": "Role to compare"
     },
     "title": "People"
   },
@@ -39954,7 +40127,7 @@
       "owner": {
         "title": "Host · Your own properties",
         "text": "I manage properties that I own.",
-        "hint": "Starter, Pro or Scale based on your apartment count"
+        "hint": "Host Base, Pro or Scale based on your apartment count"
       },
       "supplier": {
         "title": "Service provider",
@@ -40012,7 +40185,7 @@
     "included": "Included in your plan",
     "extras": "What else do you need?",
     "extrasDescription": "Select useful add-ons. Your summary updates as you choose.",
-    "proRequired": "Paid electronic invoicing is available from Starter. Other extras require Pro or Scale.",
+    "proRequired": "Paid electronic invoicing is available from Host Base. Other extras require Pro or Scale.",
     "unavailable": "Not available to purchase yet",
     "loading": "Loading plans and features…",
     "catalogError": "We could not load the catalog. Retry for current pricing and availability.",
@@ -40351,7 +40524,7 @@
     "simulate": "Simulate submission",
     "confirmTest": "Simulate submission using test data. This uses one test submission and has no legal effect.",
     "confirmLive": "Confirm that you checked this document and did not submit it before. This is a live submission and uses one document from your monthly quota.",
-    "send": "Confirm submission to SdI",
+    "send": "Confirm submission to SDI",
     "own": "You selected an external service. To submit through CasaZen, change the channel in issuer tax settings.",
     "issuer": "Select issuer",
     "usage": "Submissions this month",
@@ -40362,11 +40535,11 @@
     "activate": "Activate submission for this VAT number",
     "activateOwner": "Authorise submission for the owner",
     "activationHint": "CasaZen shares the business name, VAT number and email with Openapi to connect this issuer. The selected module’s fees apply. The issuer remains responsible for compliant archiving.",
-    "test": "Test environment. Simulations do not submit real invoices to SdI.",
-    "live": "Live environment. Submissions to SdI have legal effect.",
+    "test": "Test environment. Simulations do not submit real invoices to SDI.",
+    "live": "Live environment. Submissions to SDI have legal effect.",
     "email": "Issuer email",
     "invalidEmail": "Enter a valid email address.",
-    "ownerConsent": "I confirm the owner has authorised me and I delegate SdI submission for VAT number {{vat}} to CasaZen. I accept the service fees.",
+    "ownerConsent": "I confirm the owner has authorised me and I delegate SDI submission for VAT number {{vat}} to CasaZen. I accept the service fees.",
     "consent": "I authorise activation for VAT number {{vat}} and accept the service fees.",
     "confirm": "Confirm activation",
     "revokeHint": "CasaZen will stop submitting invoices for {{name}}, VAT number {{vat}}. The subscription stays active. You can download XML files and submit them through your own service.",
@@ -40395,7 +40568,7 @@
     "manual": "Download each invoice’s XML and submit it through your own service or the Italian Revenue Agency’s portal.",
     "automatic": "CasaZen can submit invoices for authorised issuers with remaining submissions. Check each invoice’s outcome.",
     "platform": "The issuer handles compliant archiving through an external service. CasaZen fee and commission invoices are managed separately.",
-    "consent": "I authorise CasaZen to submit invoices to SdI on behalf of the specified issuer.",
+    "consent": "I authorise CasaZen to submit invoices to SDI on behalf of the specified issuer.",
     "grant": "Confirm authorization",
     "revoke": "Revoke authorization",
     "revokeHint": "You will need to handle SDI submission and preservation of new documents yourself. Revoking authorization leaves the add-on subscription active.",
@@ -40469,7 +40642,7 @@
   },
   "fiscalAddon": {
     "legacy": "Subscription active. Check your terms in the billing portal.",
-    "supplierPlans": "Choose a plan to submit invoices to SdI for your Italian VAT number. Free and Smart let you export XML files and submit them yourself.",
+    "supplierPlans": "Choose a plan to submit invoices to SDI for your Italian VAT number. Free and Smart let you export XML files and submit them yourself.",
     "plan": {
       "business": "Business",
       "pro": "Pro"
@@ -40630,8 +40803,8 @@
     "noShares": "No current shares",
     "portalState": "Portal · {{state}}",
     "allDocuments": "All fiscal documents",
-    "rejectedHere_one": "{{count}} SdI rejection on this page",
-    "rejectedHere_other": "{{count}} SdI rejections on this page",
+    "rejectedHere_one": "{{count}} SDI rejection on this page",
+    "rejectedHere_other": "{{count}} SDI rejections on this page",
     "reviewRejection": "Review {{name}}",
     "ledger": "Monthly transactions",
     "monthLinks": "Other registers for the same month",
@@ -41058,9 +41231,9 @@
           "synonyms": "property sheets, custom fields, additional fields, units, apartments, listings"
         },
         "activity": {
-          "title": "Activity log",
-          "description": "Who did what",
-          "synonyms": "log, operation history, audit"
+          "title": "Activities",
+          "description": "The internal activities assigned to the team",
+          "synonyms": "activity log, cleaning, maintenance, internal tasks"
         },
         "subscription": {
           "title": "CasaZen subscription",
@@ -41258,7 +41431,7 @@
         "synonyms": "invoices, receipts, numbering, issuer"
       },
       "owners_settlement_rules": {
-        "title": "Statement rules",
+        "title": "Property settlement",
         "description": "Split down to the owner's net",
         "synonyms": "statements, owner ledgers, owner statement"
       },
@@ -41670,7 +41843,14 @@
         "failed": "The reminder could not be sent.",
         "byHand": "Complete manually"
       },
-      "moreActions": "More actions"
+      "moreActions": "More actions",
+      "payment": {
+        "remind": "Send reminder",
+        "reminded": "We sent the payment link to the guest again.",
+        "remindFailed": "The reminder could not be sent. Try again.",
+        "remindedAt": "Last reminder {{when}}.",
+        "remindedWait": "Reminded {{when}}: you can remind again from {{next}}."
+      }
     },
     "todo": {
       "title": "To do and alerts",
@@ -41794,7 +41974,14 @@
       "deposit": "Security deposit",
       "noDeposit": "No deposit requested for this booking.",
       "dueDates": "Payment due dates",
-      "noDueDates": "No due dates scheduled."
+      "noDueDates": "No due dates scheduled.",
+      "fiscal": {
+        "title": "Tax document",
+        "Issued": "Issued",
+        "ToIssue": "To issue",
+        "NotRequired": "Not required",
+        "number": "no. {{number}}"
+      }
     },
     "ownerNet": {
       "loadError": "The owner net could not be calculated.",
@@ -41814,7 +42001,12 @@
       "explain": {
         "Estimate": "This is an estimate: it becomes final when you issue the monthly statement.",
         "Final": "Final: included in the issued statement."
-      }
+      },
+      "manual": "Edited by hand",
+      "manualList": "Costs charged by hand",
+      "manualBy": "Edited by hand · {{name}}, {{date}}",
+      "manualOn": "Edited by hand on {{date}}",
+      "pending": "awaiting approval, not in the net"
     },
     "paymentLink": {
       "title": "Payment link",
@@ -41872,6 +42064,66 @@
       "scheduled": "Scheduled {{count}}",
       "scheduledShort": "Scheduled",
       "scheduledHint": "The messages the routines will send to the guest of this booking."
+    },
+    "guestSlots": {
+      "title": "Guests",
+      "summary_one": "{{complete}} of {{count}} complete",
+      "summary_other": "{{complete}} of {{count}} complete",
+      "allComplete": "Every guest's details are complete.",
+      "add": "Add guest",
+      "slot": "Guest {{position}}",
+      "expectedSlot": "Expected place",
+      "columns": {
+        "type": "Type",
+        "born": "Born on",
+        "citizenship": "Citizenship",
+        "document": "Document"
+      },
+      "age": {
+        "Adult": "Adult",
+        "Minor": "Minor"
+      },
+      "source": {
+        "GuestPortal": "from online check-in",
+        "Host": "entered by hand"
+      },
+      "documentMissing": "Missing",
+      "documentNotRequired": "Not required",
+      "status": {
+        "Empty": "To complete",
+        "ToComplete": "To complete",
+        "DocumentToVerify": "Document to verify",
+        "Complete": "Complete"
+      },
+      "missing": "Missing: {{fields}}",
+      "complete": "Complete",
+      "open": "Open",
+      "completeFor": "Complete the details of {{name}}",
+      "openFor": "Open the details of {{name}}",
+      "loadError": "The expected guests could not be read.",
+      "privacy": "Document details and images are used for the Alloggiati record and kept for the required time. Only people with permission on guest data see them; the owner portal never shows them."
+    },
+    "moveUnit": {
+      "stay_one": "{{guest}} · {{from}} → {{to}} · {{count}} night.",
+      "stay_other": "{{guest}} · {{from}} → {{to}} · {{count}} nights.",
+      "fromTo": "From {{from}} to {{to}}. Same dates and same price.",
+      "loading": "Looking for the units free on these dates…",
+      "loadError": "The available units could not be read.",
+      "unavailable": "Moving to another unit is not available for this booking.",
+      "atSource": "Channel bookings (Airbnb, Booking…) and bookings already sent to Alloggiati are not moved here: change the unit on the channel, and the change arrives through your channel manager.",
+      "notMovable": "This booking cannot be moved.",
+      "noUnits": "There are no other short-rent units.",
+      "chooseUnit": "Move to another unit, on the same dates",
+      "taken": "Taken on these dates",
+      "cannot": "Not available",
+      "notice": "Let the guest know if the address or the instructions change. Interventions already requested stay on the previous unit.",
+      "changeDates": "Change the dates instead",
+      "confirm": "Move to {{unit}}",
+      "confirmNone": "Move",
+      "done": "Booking moved to {{unit}}.",
+      "openRequests_one": "{{count}} open intervention stays on {{unit}}: move or cancel it from Interventions.",
+      "openRequests_other": "{{count}} open interventions stay on {{unit}}: move or cancel them from Interventions.",
+      "failed": "The booking could not be moved. Try again."
     }
   },
   "checkinQueue": {
@@ -42019,7 +42271,8 @@
       "stayTitle": "Stay",
       "expectedAt": "expected {{time}}",
       "stepLine": "{{step}}: {{text}}",
-      "checkinReminder": "Send reminder"
+      "checkinReminder": "Send reminder",
+      "more": "More actions"
     },
     "legend": {
       "confirmed": "Confirmed",

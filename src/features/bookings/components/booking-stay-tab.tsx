@@ -5,7 +5,7 @@ import { useRoutines } from '@/queries/routines';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Brush, CalendarPlus, ClipboardList, Flag, LogIn, LogOut, Mail, MapPin, MessageSquare, Moon, Phone, RefreshCw, Share2, Ticket, UsersRound, Workflow, Wrench, type LucideIcon } from 'lucide-react';
+import { Brush, CalendarPlus, CalendarX2, Languages, ClipboardList, Flag, LogIn, LogOut, Mail, MapPin, MessageSquare, Moon, Phone, RefreshCw, Share2, Ticket, UsersRound, Workflow, Wrench, type LucideIcon } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useProperty } from '@/queries/use-properties';
@@ -28,6 +28,7 @@ import { bookingNights, stayDateOf } from '../lib/booking-price';
 import { isNoShow } from '../lib/stay-actions';
 import { channelGuidanceOf } from '../lib/booking-change';
 import { bookingChannelText } from '../lib/ota-stay';
+import { cancellationTermsText, guestLanguageText } from '../lib/cancellation-terms';
 import { BookingScheduledMessages } from './booking-scheduled-messages';
 import { BookingSourceValue, FACT_LINK } from './booking-facts';
 import { clockOf } from '../lib/clock-of';
@@ -97,6 +98,8 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
   const country = guest?.country && /^[a-z]{2}$/i.test(guest.country)
     ? new Intl.DisplayNames([i18n.language], { type: 'region' }).of(guest.country.toUpperCase())
     : guest?.country;
+  const languageText = booking.guestLanguage ? guestLanguageText(booking.guestLanguage, t, i18n.language) : null;
+  const cancellation = booking.cancellationPolicy && booking.status !== 'Cancelled' ? cancellationTermsText(booking.cancellationPolicy, t, i18n.language) : null;
   const propertyName = booking.propertyName || property?.name || t('booking.detailPage.openProperty');
   const location = [property?.address, property?.city].map((part) => part?.trim()).filter(Boolean).join(', ');
   const upcoming = canRead && !isNoShow(booking) && stayDateOf(booking.checkOutDate) >= todayInRome();
@@ -144,6 +147,12 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
                     {children > 0 ? ` · ${t('booking.detailPage.childrenCount', { count: children })}` : ''}
                   </span>
                 </p>
+                {cancellation ? (
+                  <p className="flex min-w-0 items-start gap-2 text-sm" data-testid="booking-cancellation-terms">
+                    <CalendarX2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/65" />
+                    <span className="min-w-0 break-words"><span className="font-medium">{t('booking.detailPage.cancellation.label')}</span> {cancellation}</span>
+                  </p>
+                ) : null}
               </div>
             </div>
             {booking.specialRequests || (booking.status === 'Cancelled' && booking.cancellationNote) || editLock || modifyGuidance || cancelGuidance ? (
@@ -213,6 +222,12 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
                     <p className="mt-0.5 flex items-center gap-1.5 text-sm text-foreground/70">
                       <Flag aria-hidden="true" className="size-4 shrink-0" />
                       <span><span className="sr-only">{t('booking.detail.guestCountry')} </span>{country}</span>
+                    </p>
+                  ) : null}
+                  {languageText ? (
+                    <p className="mt-0.5 flex items-center gap-1.5 text-sm text-foreground/70" data-testid="booking-guest-language">
+                      <Languages aria-hidden="true" className="size-4 shrink-0" />
+                      <span>{languageText}</span>
                     </p>
                   ) : null}
                 </div>

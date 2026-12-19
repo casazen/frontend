@@ -75,7 +75,7 @@ describe('NavSectionTabs (UI-04a)', () => {
   it('NavSectionTabs_SectionOfThePayments_NamesTheSectionAfterItsEntry', () => {
     renderAt('/app/short-rent/fiscal');
 
-    expect(labelsOf('Sezioni di Incassi')).toEqual(['Incassi', 'Ricavi', 'Report', 'Documenti', 'Regime fiscale']);
+    expect(labelsOf('Sezioni di Incassi')).toEqual(['Pagamenti', 'Report', 'Ricavi', 'Regime fiscale', 'Archivio documenti']);
   });
 
   it.each(['/app/long-rent/fiscal', '/app/long-rent/tenants', '/app/long-rent/deadlines', '/app/long-rent/leases'])('keeps %s free of the redundant contract-list tabs', (path) => {
@@ -93,7 +93,7 @@ describe('NavSectionTabs (UI-04a)', () => {
   it('NavSectionTabs_UserWhoMayNotOpenAPage_DoesNotSeeItsTab', () => {
     renderAt('/app/short-rent/payments', { hasPermission: (_ctx, permission) => permission !== 'property.write' });
 
-    expect(labelsOf('Sezioni di Incassi')).toEqual(['Incassi', 'Ricavi', 'Report', 'Documenti', 'Regime fiscale']);
+    expect(labelsOf('Sezioni di Incassi')).toEqual(['Pagamenti', 'Report', 'Ricavi', 'Regime fiscale', 'Archivio documenti']);
   });
 
   it('NavSectionTabs_PropertiesSection_HoldsNoConfiguration', () => {
@@ -153,6 +153,20 @@ describe('NavSectionTabs (UI-04a)', () => {
     cleanup();
 
     const { container } = renderAt('/app/supplier/availability');
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('NavSectionTabs_StaffConsoleOfTheMockup_TabsFollowTheMenuEntry', () => {
+    const flags = { staffConsole: true, platformFiscalAutomation: true, sdiChannelChoice: true };
+    renderAt('/app/admin/sdi-usage', { flags });
+    expect(labelsOf('Sezioni di Fatturazione e SDI')).toEqual(['Fatture', 'Consumi SDI', 'Registro e chiusure']);
+    cleanup();
+
+    renderAt('/app/admin/property-preparation', { flags });
+    expect(labelsOf('Sezioni di Processi')).toEqual(['Processi', 'Preparazione strutture']);
+    cleanup();
+
+    const { container } = renderAt('/app/admin/users', { flags });
     expect(container).toBeEmptyDOMElement();
   });
 

@@ -15,9 +15,9 @@ interface KpiCardProps {
 
 function KpiCard({ label, value, sub, testId }: KpiCardProps) {
   return (
-    <li className="min-w-0 rounded-xl border bg-card p-4" data-testid={testId}>
+    <li className="min-w-0 rounded-xl border bg-card p-3 sm:p-4" data-testid={testId}>
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-(--ink-800)">{value}</p>
+      <p className="mt-1 text-xl font-semibold tabular-nums wrap-anywhere text-(--ink-800) sm:text-2xl">{value}</p>
       {sub ? <p className="mt-1 text-sm text-foreground/75">{sub}</p> : null}
     </li>
   );
@@ -43,7 +43,7 @@ export function HomeKpis({ overview, period, canOpenReports }: HomeKpisProps) {
   const revenueLabel = (currency: string) => month
     ? t('dashboard.kpi.revenueIn', { when: month, currency })
     : t('dashboard.kpi.revenuePeriod', { label: t(`dashboard.numbers.revenue.${period}`), currency });
-  const toCollectSub = toCollect
+  const toCollectSub = toCollect && toCollect.bookingCount > 0
     ? [t('dashboard.kpi.bookings', { count: toCollect.bookingCount }), toCollect.overdueCount > 0 ? t('dashboard.kpi.overdue', { count: toCollect.overdueCount }) : null]
       .filter(Boolean).join(' · ')
     : undefined;
@@ -51,8 +51,8 @@ export function HomeKpis({ overview, period, canOpenReports }: HomeKpisProps) {
 
   return (
     <section aria-labelledby="home-kpis-title" className="space-y-3" data-testid="home-kpis">
-      <h2 id="home-kpis-title" className="sr-only">{t('dashboard.numbers.label')}</h2>
-      <ul role="list" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <h2 id="home-kpis-title" className="text-lg font-semibold tracking-tight text-(--ink-800) sm:sr-only">{month ? t('dashboard.kpi.title') : t('dashboard.numbers.label')}</h2>
+      <ul role="list" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard
           testId="home-kpi-occupancy"
           label={month ? t('dashboard.kpi.occupancyIn', { when: month }) : t('dashboard.numbers.occupancy')}

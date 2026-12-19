@@ -42,7 +42,7 @@ async function confirmDeposit(name: string) {
   fireEvent.click(await screen.findByRole('button', { name }));
   const dialog = within(screen.getByRole('dialog', { name }));
   const submit = dialog.getByRole('button', { name });
-  expect(dialog.getByText(/CZ-42/)).toHaveTextContent(/SdI/);
+  expect(dialog.getByText(/CZ-42/)).toHaveTextContent(/SDI/);
   expect(client.post).not.toHaveBeenCalled();
   expect(submit).toBeDisabled();
   fireEvent.click(dialog.getByRole('checkbox'));

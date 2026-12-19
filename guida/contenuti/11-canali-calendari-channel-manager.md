@@ -205,7 +205,7 @@ Gli add-on si attivano per tutta l'organizzazione. Il prezzo può dipendere dal 
 
 **Ricariche.** Con l'offerta Base, sotto i moduli trovi «Ricariche»: «Ricarica AI» aggiunge token al credito AI del mese, «Più fatture SDI» aggiunge fatture alla partita IVA che scegli fino a fine mese. Sono disponibili solo con il modulo corrispondente attivo; senza, la scheda dice quale modulo attivare. Quantità e prezzo sono scritti sul pulsante. La ricarica si paga una volta con Stripe; dopo il pagamento torni alla pagina di fatturazione, dove vedi il credito aggiornato.
 
-Per togliere un add-on usa il portale di fatturazione. Con il piano Agency gli add-on si gestiscono dalla fatturazione o con l'assistenza.
+Per togliere un add-on usa il portale di fatturazione. Con il piano Agency Base gli add-on si gestiscono dalla fatturazione o con l'assistenza.
 
 ### Attivare un servizio esterno
 Un servizio esterno è offerto da un'azienda esterna, non un fornitore CasaZen. Serve il permesso di gestire i canali.

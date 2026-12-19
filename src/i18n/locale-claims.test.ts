@@ -81,7 +81,7 @@ describe.each(both)('the words of the app (%s)', (_language, texts) => {
 describe('the names of the plans (it)', () => {
   it('CallsTheTopPlanAgencyEverywhere', () => {
     expect([...italian.values()].filter((value) => /piano Agenzia/i.test(value))).toEqual([]);
-    expect(italian.get('org.tier.requires_agency')).toBe('Questa funzionalità richiede il piano Agency');
+    expect(italian.get('org.tier.requires_agency')).toBe('Questa funzionalità richiede il piano Agency Base');
   });
 });
 

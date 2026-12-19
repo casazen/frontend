@@ -15,7 +15,7 @@ export function CurrentOffer({ detailsRef }: { detailsRef: Ref<HTMLDetailsElemen
   const { t, i18n } = useTranslation();
   return (
     <details ref={detailsRef} open className="scroll-mt-24 py-5">
-      <summary className="cursor-pointer font-semibold">{t('site.pricing.title')} · 3.6</summary>
+      <summary className="cursor-pointer font-semibold">{t('site.pricing.title')}</summary>
       <div className="mt-4 space-y-4">
         {SITE_PLANS.map(({ id }) => (
           <section key={id}>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Plus } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { StatStrip, StatTile } from '@/components/shared/calm';
@@ -15,7 +16,7 @@ import { formatCurrency } from '@/lib/utils';
 import type { PaymentListItem } from '@/types';
 import { PaymentLedgerPeriod } from './components/payment-ledger-period';
 import { usePaymentsList } from './payments-list';
-import { PAYMENTS_PATH, monthRange, summarizeMonth, type PaymentsMonth } from './lib/payment-list';
+import { PAYMENT_CREATE_PATH, PAYMENTS_PATH, monthRange, summarizeMonth, type PaymentsMonth } from './lib/payment-list';
 
 const NO_PAYMENTS: readonly PaymentListItem[] = [];
 
@@ -104,7 +105,15 @@ export function PaymentsPage() {
   return (
     <AppShell>
       <div className="space-y-4">
-        <PageHeader title={t('payment.list.title')} />
+        <PageHeader
+          title={t('nav.payments')}
+          description={t('payment.list.description')}
+          primary={
+            hasPermission('short-rent', 'payment.write')
+              ? { label: t('payment.list.actions.record'), icon: Plus, to: PAYMENT_CREATE_PATH, testId: 'payments-record' }
+              : undefined
+          }
+        />
 
         <Segmented<PaymentsView>
           label={t('paymentLedger.switch.label')}

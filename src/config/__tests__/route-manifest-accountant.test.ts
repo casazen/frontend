@@ -32,14 +32,14 @@ describe('route manifest: the page «Commercialista» (E15/F02/US01/T01, NF-101,
     expect(paths(getNavMatchEntries('short-rent', allowAll, DEFAULT_FEATURE_FLAGS))).not.toContain(PATH);
     expect(paths(getNavSection(PAYMENTS, allowAll, DEFAULT_FEATURE_FLAGS))).toEqual([
       PAYMENTS,
-      '/app/short-rent/payments/revenue',
       '/app/short-rent/reports',
-      '/app/short-rent/documents',
+      '/app/short-rent/payments/revenue',
       '/app/short-rent/fiscal',
+      '/app/short-rent/documents',
     ]);
   });
 
-  it('RouteManifest_Accountant_IsATabOfIncassiNextToReportForWhoMayReadPayments', () => {
+  it('RouteManifest_Accountant_IsATabOfIncassiAfterRegimeFiscaleForWhoMayReadPayments', () => {
     const on = { accountantPackage: true };
     expect(entry.navParent).toBe(PAYMENTS);
     expect(entry.navPlacement).toBeUndefined();
@@ -47,7 +47,7 @@ describe('route manifest: the page «Commercialista» (E15/F02/US01/T01, NF-101,
 
     const tabs = paths(getNavSection(PATH, allowAll, on));
     expect(tabs[0]).toBe(PAYMENTS);
-    expect(tabs.indexOf(PATH)).toBe(tabs.indexOf('/app/short-rent/reports') + 1);
+    expect(tabs.indexOf(PATH)).toBe(tabs.indexOf('/app/short-rent/fiscal') + 1);
     expect(paths(getNavMatchEntries('short-rent', allowAll, on))).toContain(PATH);
 
     expect(paths(getNavChildren(PAYMENTS, without('payment.read'), on))).not.toContain(PATH);

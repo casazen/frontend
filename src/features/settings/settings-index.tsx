@@ -15,6 +15,7 @@ import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { PageHeader } from '@/components/layout/page-header';
 import { groupSettingsEntries } from './settings-groups';
 import { SettingsLinkGroups } from './settings-link-groups';
+import { StaffSettingsIndex } from '@/features/admin/staff-settings-index';
 
 export function SettingsIndex() {
   const { t } = useTranslation();
@@ -33,6 +34,7 @@ export function SettingsIndex() {
     ['/app/admin/settings/invoicing', t('admin.fiscalSettings.search')],
   ]);
   const visible = groupSettingsEntries(entries, query, t, undefined, descriptions);
+  if (shell?.contextKey === 'admin' && flags.staffConsole) return <StaffSettingsIndex />;
   return (
     <div className="workspace-page space-y-8">
       <PageHeader title={t('nav.settings')} action={shell?.viewKey && (

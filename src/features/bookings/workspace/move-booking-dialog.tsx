@@ -5,21 +5,41 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { addDays, isStayDate, nightsBetween } from '@/lib/stay-dates';
 import type { Booking } from '@/types';
 import { stayDateOf } from '../lib/booking-price';
 import { BOOKINGS_PATH } from '../lib/booking-list-query';
 import { bookingOriginName } from '../lib/ota-stay';
+import { MoveToUnitDialog } from './move-to-unit-dialog';
 
 function moveEditPath(bookingId: string, checkIn: string, checkOut: string): string {
   return `${BOOKINGS_PATH}/${bookingId}/edit?${new URLSearchParams({ checkIn, checkOut })}`;
 }
 
-/**
- * The new dates are only proposed here: the edit of the booking shows what they do to the price and to the money already collected before anything is saved.
- * Moving to another unit waits for the API (`plannerDragMove`), so the unit is shown and not chosen.
- */
-export function MoveBookingDialog({ booking, open, onOpenChange }: { booking: Booking; open: boolean; onOpenChange: (open: boolean) => void }) {
+interface MoveBookingDialogProps {
+  booking: Booking;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+/** With `plannerDragMove` «Sposta» moves the stay to another unit on the same dates; without it, it proposes new dates for the edit of the booking. */
+export function MoveBookingDialog(props: MoveBookingDialogProps) {
+  const { flags } = useFeatureFlags();
+  if (!flags.plannerDragMove) return <MoveDatesDialog {...props} />;
+  const { booking } = props;
+  const stay = {
+    bookingId: booking.id,
+    guestName: `${booking.guest?.firstName ?? ''} ${booking.guest?.lastName ?? ''}`.trim(),
+    checkIn: stayDateOf(booking.checkInDate),
+    checkOut: stayDateOf(booking.checkOutDate),
+    fromPropertyId: booking.propertyId,
+  };
+  return <MoveToUnitDialog stay={stay} open={props.open} onOpenChange={props.onOpenChange} />;
+}
+
+/** The new dates are only proposed here: the edit of the booking shows what they do to the price and to the money already collected before anything is saved. */
+function MoveDatesDialog({ booking, open, onOpenChange }: MoveBookingDialogProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const channel = booking.changeOptions?.channel ? bookingOriginName(booking, t) : null;

@@ -26,6 +26,7 @@ import type { AccountPropertyRow } from './account-properties-model';
 import { useAccountPropertiesList, type AccountPropertyConfigure } from './account-properties-list';
 import { ACCOUNT_PROPERTY_DRAWER_KIND } from './account-property-drawer';
 import { DeletePropertyDialog } from './delete-property-dialog';
+import { PropertyViewSwitch } from './property-view-switch';
 import { ResponsiblePicker } from './responsible-picker';
 import { useAccountPropertyRights, useAccountPropertyRows } from './use-account-property-rows';
 
@@ -130,6 +131,8 @@ export function AccountPropertiesPage() {
         crumbs="auto"
         primary={onAdd ? { label: t('accountProperties.add.button'), icon: Plus, onClick: onAdd, testId: 'account-property-add' } : undefined}
       />
+
+      <PropertyViewSwitch current="access" />
 
       {unavailable ? (
         <div role="status" className="flex flex-wrap items-center gap-3 text-sm text-foreground/70" data-testid="account-properties-unavailable">
