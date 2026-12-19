@@ -1051,6 +1051,7 @@
         "billing": {
           "action": "Update payment",
           "body": "Check the payment method: we will take you to Stripe's secure portal.",
+          "bodyInApp": "Pay the open invoices and check the card right here in CasaZen.",
           "title": "There is a problem with the plan payment"
         },
         "invitations": {
@@ -3475,6 +3476,7 @@
           "aiSupplierDiscovery": "AI explains why a supplier fits a request and looks for external options if no CasaZen supplier covers the area.",
           "rliProvider": "Lets landlords prepare and submit an RLI application to register a signed lease through a configured filing service.",
           "eSignProvider": "Enables electronic signature requests for leases only when an external signing service is configured.",
+          "subscriptionInAppPayments": "Paying the subscription invoices and saving the card inside CasaZen, with the secure Stripe form; the Stripe portal stays for cancellation and plan changes.",
           "supplierOnlinePayments": "Lets suppliers connect their Stripe account and request online payment for their work through CasaZen.",
           "supplierShowcaseBooking": "Lets customers check availability and book services on a supplier’s public page. They can also reschedule or cancel a booking.",
           "concordatoFacile": "Guides landlords through preparing a new lease under Italy’s agreed rent scheme.",
@@ -4767,7 +4769,11 @@
       "bookingMoveCurrencyMismatch": "The unit uses another currency: the price of the booking cannot move as it is.",
       "bookingMoveCapacityExceeded": "The unit hosts fewer people than the booking.",
       "paymentReminderTooSoon": "You sent the payment link to the guest a short while ago: you can remind them again later.",
-      "cmAuthFailed": "Your channel manager refused CasaZen's access. Try again later; if it happens again, connect the account again."
+      "cmAuthFailed": "Your channel manager refused CasaZen's access. Try again later; if it happens again, connect the account again.",
+      "subscriptionPaymentsUnavailable": "Payments are not available right now. Try again later.",
+      "subscriptionInvoiceNotPayable": "This invoice no longer needs paying. Refresh the page.",
+      "paymentMethodMissing": "Add a card before paying.",
+      "cardSetupInvalid": "Stripe did not confirm the card. Try saving it again."
     }
   },
   "appShell": {
@@ -26367,6 +26373,7 @@
           "In Administration, on a phone, the bottom bar leads to Home, People, Owners and Close; Properties, Issued invoices, Billing, Settings, Profile and Guide are in More. Without Owners and Month-end close, and always with the new navigation, the bar shows Home, People and Properties: Owners, Month-end close and Issued invoices are in Short-term rentals. The area switcher lists «Your areas» and, at the bottom, your role in the open area.",
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
+          "With payments inside CasaZen turned on, Administration › Billing shows «Invoices to pay» and «Payment method»: «Pay» or «Pay all» ask you to confirm the amount and card and charge the saved card; if the bank asks for authentication, the Stripe window opens. «Add a card» or «Change card» opens the secure Stripe form in the page: CasaZen never sees the card details. With a saved card, renewals are paid automatically too. To cancel or change plan use «Cancel or change plan on Stripe».",
           "In the Marketplace, under “Add-ons and top-ups”, you add CasaZen modules to the whole organisation, not to a single property. Before you confirm you see the monthly cost (per organisation, per VAT number or per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. The group also appears with a contract that predates the Base offer, with the modules of your contract. “Top-ups” adds AI tokens or SDI invoices for the month with a one-off payment, once the module is active; if the contract has no SDI invoice quota, the card says no top-up is needed. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
           "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Search also finds Administration pages, such as People, Properties and CasaZen subscription, and takes you there. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity.",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
@@ -42359,5 +42366,61 @@
       "needsModule": "Available with Business or Pro e-invoicing.",
       "buy": "Add {{documents}} invoices for {{price}} + VAT"
     }
+  },
+  "subscriptionPayment": {
+    "loading": "Loading the subscription payments…",
+    "loadError": "Could not read the subscription payments.",
+    "portal": "Cancel or change plan on Stripe",
+    "invoices": {
+      "title": "Invoices to pay",
+      "draftNumber": "Invoice being prepared",
+      "subscription": "Subscription invoice",
+      "other": "Other CasaZen charge",
+      "overdue": "Overdue since {{date}}",
+      "dueOn": "Due on {{date}}",
+      "pay": "Pay {{amount}}",
+      "payAria": "Pay invoice {{number}} of {{amount}}",
+      "payAll": "Pay all · {{amount}}",
+      "chargeOn": "Charged to {{card}}. Amounts include VAT.",
+      "noCard": "Add a card to pay. Amounts include VAT.",
+      "refresh": "Refresh status"
+    },
+    "confirm": {
+      "title_one": "Confirm the payment?",
+      "title_other": "Confirm the payment of {{count}} invoices?",
+      "description": "Pay {{amount}} with {{card}}?",
+      "pay": "Pay {{amount}}"
+    },
+    "outcome": {
+      "paying": "Paying…",
+      "paid_one": "Payment successful: {{numbers}} now appears among the subscription invoices.",
+      "paid_other": "Payment successful: {{numbers}} now appear among the subscription invoices.",
+      "processing": "Payment being confirmed: the status updates as soon as the bank answers.",
+      "declined": "The bank declined the payment: try another card.",
+      "authFailed": "The card authentication failed: try again or change card.",
+      "failed": "The payment failed. Try again."
+    },
+    "method": {
+      "title": "Payment method",
+      "label": "{{brand}} •••• {{last4}}",
+      "card": "Card",
+      "sepa": "SEPA debit",
+      "expires": "expires {{month}}/{{year}}",
+      "automatic": "Renewals charged automatically",
+      "manual": "Renewals paid by hand",
+      "none": "No saved card.",
+      "change": "Change card",
+      "add": "Add a card",
+      "newCard": "New card",
+      "save": "Save the card",
+      "saving": "Saving the card…",
+      "cancel": "Cancel",
+      "secure": "Secure Stripe form inside CasaZen.",
+      "privacy": "Stripe receives the card details: CasaZen never sees or stores them. The saved card pays the renewals and the invoices you pay here.",
+      "saved": "Card saved: the next renewals are paid automatically.",
+      "setupFailed": "Could not save the card. Try again.",
+      "notConfirmed": "Stripe has not confirmed the card yet. Try again."
+    },
+    "supplierLink": "Pay invoices and manage the card"
   }
 }

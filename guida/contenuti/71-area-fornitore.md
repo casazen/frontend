@@ -24,7 +24,7 @@ Il giro tipico è: ti registri (con un invito oppure, dove è aperta, da solo: [
 
 ## Piani, sito e widget
 
-Apri **Impostazioni › Piano** per confrontare i piani e gestire l’abbonamento. I prezzi mensili sono IVA esclusa.
+Apri **Impostazioni › Piano** per confrontare i piani e gestire l’abbonamento. I prezzi mensili sono IVA esclusa. Con i pagamenti dentro CasaZen attivi, nella stessa scheda paghi le «Fatture da pagare» dell’abbonamento e salvi o cambi la carta nel modulo sicuro di Stripe, senza passare dal portale; il portale resta per disdire o cambiare piano.
 
 - **Free** è gratuito. Personalizza il profilo e la galleria, pubblica i servizi e condividi il link della vetrina. I clienti possono chiederti un preventivo e acquistare il servizio concordato.
 - **Smart** costa 6,90 € e aggiunge il sito autonomo con SEO e la prenotazione di una fascia oraria anche dal tuo sito.

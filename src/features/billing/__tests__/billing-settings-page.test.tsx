@@ -8,6 +8,7 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { BillingApi } from '@/api/billing.api';
+import { SubscriptionPaymentApi } from '@/api/subscription-payment.api';
 import type { AppContextKey } from '@/config/route-manifest';
 import { useWorkspace } from '@/hooks/use-workspace';
 import * as userQueries from '@/queries/use-users';
@@ -26,6 +27,9 @@ vi.mock('@/api/billing.api', () => ({
   },
 }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: vi.fn() }));
+const flags = vi.hoisted(() => ({ value: {} as Record<string, boolean> }));
+vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: flags.value, isLoading: false }) }));
+vi.mock('@/api/subscription-payment.api', () => ({ SubscriptionPaymentApi: { get: vi.fn(), startCardSetup: vi.fn(), saveCard: vi.fn(), payInvoice: vi.fn() } }));
 vi.mock('@/queries/use-users', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/queries/use-users')>();
   return { ...actual, useCurrentUser: vi.fn() };
@@ -115,6 +119,24 @@ describe('BillingSettingsPage', () => {
     cleanup();
     vi.unstubAllGlobals();
     vi.clearAllMocks();
+    flags.value = {};
+  });
+
+  it('BillingSettingsPage_InAppPayments_PaysInsideCasaZenAndKeepsThePortalForCancellation', async () => {
+    flags.value = { subscriptionInAppPayments: true };
+    vi.mocked(BillingApi.getSubscription).mockResolvedValue(subscription({ status: 'past_due' }));
+    vi.mocked(SubscriptionPaymentApi.get).mockResolvedValue({
+      card: { type: 'card', brand: 'visa', last4: '4242', expMonth: 12, expYear: 2030 }, automaticCharge: true, publishableKey: 'pk_test_x',
+      openInvoices: [{ id: 'in_13', number: 'CZTEST-0013', amountDue: 4392, currency: 'eur', createdAt: '2026-11-15T00:00:00Z', dueDate: '2026-12-15T00:00:00Z',
+        periodStart: null, periodEnd: null, overdue: true, fromSubscription: true }],
+    });
+    renderPage();
+
+    expect(await screen.findByText('CZTEST-0013')).toBeVisible();
+    expect(SubscriptionPaymentApi.get).toHaveBeenCalledWith('workspace');
+    fireEvent.click(within(screen.getByTestId('subscription-notice-past_due')).getByRole('button', { name: i18n.t('billing.portal.completePayment') }));
+    expect(BillingApi.createPortalSession).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: i18n.t('subscriptionPayment.portal') })).toBeVisible();
   });
 
   it('BillingSettingsPage_Loading_ShowsSkeletons', () => {

@@ -11,6 +11,8 @@ import { workspaceSdiKey } from '@/queries/use-workspace-sdi';
 import { delegationKey } from '@/queries/use-fiscal-delegation';
 import { MODULES, formatEuro } from '@/site/site-pricing';
 import { SUPPLIER_PLANS, monthlySupplierPrice } from '@/site/supplier-pricing';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { SubscriptionPaymentPanel } from '@/features/billing/payments/subscription-payment-panel';
 
 type Choice = { tier: typeof SUPPLIER_PLANS[number]; ai: boolean; requestId: string };
 
@@ -18,6 +20,7 @@ export function SupplierPlanPanel() {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const plan = useSupplierPlan();
+  const inAppPayments = useFeatureFlags().flags.subscriptionInAppPayments;
   const [ai, setAi] = useState(false);
   const [choice, setChoice] = useState<Choice>();
   const [outcome, setOutcome] = useState(() => new URLSearchParams(window.location.search).get('plan_checkout'));
@@ -60,7 +63,10 @@ export function SupplierPlanPanel() {
       {outcome === 'success' && !current.canManage && <p role="status">{t('supplierPlan.waiting')}</p>}
       {outcome === 'cancel' && <p role="status">{t('supplierPlan.cancel')}</p>}
       {checkout.isError && <p role="alert">{t('supplierPlan.failed')}</p>}
-      {current.canManage && (
+      {inAppPayments && <SubscriptionPaymentPanel scope="supplier"
+        reveal={new URLSearchParams(window.location.search).get('section') === 'payment'}
+        portal={current.canManage ? { open: () => checkout.mutate({ plan: current.plan, ai: current.ai, requestId: crypto.randomUUID() }), pending: checkout.isPending } : undefined} />}
+      {current.canManage && !inAppPayments && (
         <Button type="button" loading={checkout.isPending} onClick={() => checkout.mutate({ plan: current.plan, ai: current.ai, requestId: crypto.randomUUID() })}>
           {t('supplierPlan.manage')}
         </Button>
