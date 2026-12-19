@@ -399,7 +399,7 @@ Sono le percentuali che un portale trattiene quando la sua prenotazione non port
 
 ## Glossario
 - **Piano Agency**: il piano dell'organizzazione, a pagamento per camera, che sblocca i proprietari, i rendiconti, le ritenute e i bonifici. Non è un ruolo.
-- **Agenzia / Property manager**: chi gestisce immobili per conto di altri proprietari. Come profilo della registrazione è la scelta «Agenzia / Property manager»; come ruolo del team «Property manager» è un'altra cosa (vedi [[account-team-piano]]). «PM», nella «Fattura del PM», è l'agenzia.
+- **Agenzia / Property manager**: chi gestisce immobili per conto di altri proprietari. Come profilo della registrazione è la scelta «Agenzia / Property manager»; come ruolo del team «Property manager» è un'altra cosa (vedi [[account-team-piano]]). «PM», nella «Fattura del PM al proprietario», è l'agenzia.
 - **Proprietario**: il cliente dell'agenzia a cui appartiene un immobile. Non è il «Proprietario privato» della registrazione, cioè chi gestisce da solo le case sue.
 - **Immobile, struttura, unità**: in queste pagine sono la casa o l'appartamento che l'agenzia gestisce; la «camera» è l'unità su cui si calcola il piano Agency.
 - **Quota**: la parte dell'immobile che spetta a un proprietario in un periodo. «Quota in vigore» è quella che vale oggi.

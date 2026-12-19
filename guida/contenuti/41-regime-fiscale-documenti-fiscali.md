@@ -41,7 +41,7 @@ Il commercialista **non emette niente**: riceve soltanto i dati (vedi [[report-c
 ## Come funziona
 
 ### Le fatture emesse dall’organizzazione
-Se amministri la fatturazione dell’organizzazione e l’emissione è attiva, apri **Amministrazione › Fatture emesse**. L’elenco rispetta i tuoi permessi su pagamenti e immobili. Se è abilitato anche l’invio allo SdI, controlla qui lo stato della delega dell’emittente prima di inviare. Le fatture dell’abbonamento CasaZen si trovano invece nella sezione dedicata al piano.
+Se amministri la fatturazione dell’organizzazione e l’emissione è attiva, apri **Amministrazione › Fatture emesse**. L’elenco rispetta i tuoi permessi su pagamenti e immobili. Se è abilitato anche l’invio allo SDI, controlla qui lo stato della delega dell’emittente prima di inviare. Le fatture dell’abbonamento CasaZen si trovano invece nella sezione dedicata al piano.
 
 ### Chi emette i documenti
 **CasaZen emette ogni documento a nome della tua organizzazione**: per ogni prenotazione, qualunque sia il canale da cui arriva. Il commercialista riceve gli export (il «pacchetto»), non emette niente. Lo stesso vale per il tuo channel manager: i documenti che emette lui sono mostrati in sola lettura e non bloccano mai quelli di CasaZen.

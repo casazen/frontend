@@ -36,7 +36,7 @@ CasaZen prepara e conserva; **non esegue** i bonifici, **non versa** l'F24 e **n
 | Cambio | Aggiunge un cambio tra due valute per un giorno | Anomalia «Manca un cambio» › «Aggiungi il cambio» | amministratore | Su attivazione | Aggiungere un cambio |
 | Rendiconto di un proprietario | Mostra le righe, i totali, le versioni e i file | Chiusura mensile › nome del proprietario | amministratore | Su attivazione | Leggere il rendiconto di un proprietario |
 | Rendiconti | Elenca i rendiconti per immobile con approvazione, pubblicazione, PDF e CSV | Chiusura mensile › Rendiconti | amministratore | Su attivazione | Usare la scheda Rendiconti |
-| Fatture ai proprietari | Crea ed emette la fattura dell'agenzia al proprietario | Chiusura mensile › Fatture ai proprietari; riquadro «Fattura del PM» del rendiconto | amministratore | Su attivazione | Creare ed emettere la fattura al proprietario |
+| Fatture ai proprietari | Crea ed emette la fattura dell'agenzia al proprietario | Chiusura mensile › Fatture ai proprietari; riquadro «Fattura del PM al proprietario» del rendiconto | amministratore | Su attivazione | Creare ed emettere la fattura al proprietario |
 | Fatture emesse fuori da CasaZen | Collega al rendiconto una fattura emessa dal tuo sistema | Rendiconto › «Fatture emesse fuori da CasaZen» | amministratore | Su attivazione | Collegare una fattura emessa fuori da CasaZen |
 | Autofatture (TD17) | Prepara, controlla ed emette l'autofattura per le commissioni dei portali esteri | Chiusura mensile › Autofatture (TD17) | amministratore | Su attivazione | Preparare ed emettere le autofatture |
 | Ritenute d'acconto | Mostra le ritenute del mese, l'F24 e permette di registrare il pagamento | Chiusura mensile › Ritenute d'acconto | amministratore | Su attivazione | Versare la ritenuta con il modello F24 |
@@ -54,7 +54,7 @@ CasaZen prepara e conserva; **non esegue** i bonifici, **non versa** l'F24 e **n
 | Cosa | Chi lo prepara o lo emette | Cosa resta a te |
 |---|---|---|
 | **Rendiconto** del proprietario | CasaZen lo prepara dal libro del mese. **Non è un documento fiscale**: è il riepilogo di quello che l'agenzia deve al proprietario | Controllarlo, approvarlo, pubblicarlo |
-| **Fattura dell'agenzia al proprietario** («Fattura del PM»; «PM» è la tua agenzia, il property manager) | Con la funzione attiva, **CasaZen** prepara la bozza dal rendiconto e la **emette** quando premi «Emetti» (numero, PDF). Senza la funzione, CasaZen non emette: fatturi dal tuo sistema e **colleghi** la fattura al rendiconto. Come capisci quale è il tuo caso: nel rendiconto vedi «Crea la fattura» (CasaZen emette) oppure «Collega una fattura» (emetti tu, fuori da CasaZen) | Rivedere la bozza ed emetterla. L'invio allo SDI è automatico solo se CasaZen è collegata allo SDI (su attivazione: riquadro «Invio allo SDI», pulsante «Invia»); altrimenti l'invio resta a te, a mano ([[fisco-documenti]]) |
+| **Fattura dell'agenzia al proprietario** («Fattura del PM al proprietario»; «PM» è la tua agenzia, il property manager) | Con la funzione attiva, **CasaZen** prepara la bozza dal rendiconto e la **emette** quando premi «Emetti» (numero, PDF). Senza la funzione, CasaZen non emette: fatturi dal tuo sistema e **colleghi** la fattura al rendiconto. Come capisci quale è il tuo caso: nel rendiconto vedi «Crea la fattura» (CasaZen emette) oppure «Collega una fattura» (emetti tu, fuori da CasaZen) | Rivedere la bozza ed emetterla. L'invio allo SDI è automatico solo se CasaZen è collegata allo SDI (su attivazione: riquadro «Invio allo SDI», pulsante «Invia»); altrimenti l'invio resta a te, a mano ([[fisco-documenti]]) |
 | **Autofattura TD17** (commissioni dei portali esteri senza IVA) | CasaZen prepara le bozze dal libro del mese; **la emetti tu** e CasaZen le dà il numero e crea PDF e XML | Emettere entro il giorno 15 del mese dopo (data prudente, da confermare con il commercialista) e inviarla allo SDI come le altre fatture. Quando le bozze sono pronte, in «Da fare» compare «Autofatture da controllare ed emettere» con quella scadenza |
 | Ricevute e fatture dei **soggiorni** a nome del proprietario | CasaZen le emette a suo nome se il suo profilo emittente è completo (su attivazione) | Completare il profilo ([[agenzie-proprietari]]) |
 | **Ritenuta d'acconto** | CasaZen la **decide** quando registri il pagamento, con la regola approvata dal commercialista, e conserva la prova | Versare l'F24 (tu o il commercialista) e registrare il giorno |
@@ -248,7 +248,7 @@ In questa scheda non c'è un pulsante per creare rendiconti: vedi «Non ci sono 
 
 ### Creare ed emettere la fattura al proprietario
 Questa parte è **su attivazione**. La fattura dell'agenzia al proprietario comprende la provvigione, i riaddebiti e le spese anticipate di quel rendiconto, con la loro IVA.
-1. Apri il rendiconto più recente del proprietario e vai al riquadro «Fattura del PM». Su una versione sostituita il riquadro dice «Questa versione è stata sostituita: la fattura si fa dall'ultima versione».
+1. Apri il rendiconto più recente del proprietario e vai al riquadro «Fattura del PM al proprietario». Su una versione sostituita il riquadro dice «Questa versione è stata sostituita: la fattura si fa dall'ultima versione».
 2. Premi «Crea la fattura». CasaZen prepara una **bozza** e scrive «Bozza pronta: totale…». Se nel frattempo il rendiconto o il mandato sono cambiati, premi «Ricalcola la bozza».
 3. Controlla le righe e l'«IVA per aliquota» (premi «Rivedi la bozza»). La bozza si ricalcola dalla versione e dal mandato di adesso.
 4. Premi «Emetti». La finestra «Emettere la fattura al proprietario?» mostra la serie, il totale e cosa segue: la fattura riceve **adesso** il suo numero, in ordine e senza buchi (il numero non si riusa); una volta emessa **non si modifica più**; l'IVA che aggiunge entra nel libro del proprietario una volta sola.
@@ -394,7 +394,7 @@ Scaricare la distinta non esegue il bonifico: lo fai tu in banca.
 5. Il proprietario vede le sue ritenute e i dati della Certificazione Unica quando l'agenzia li ha verificati.
 
 ### Flusso: la fattura dell'agenzia al proprietario (su attivazione)
-1. Il rendiconto è approvato. Nel riquadro «Fattura del PM» l'amministratore preme «Crea la fattura».
+1. Il rendiconto è approvato. Nel riquadro «Fattura del PM al proprietario» l'amministratore preme «Crea la fattura».
 2. Rivede la bozza e preme «Emetti»: la fattura riceve il numero.
 3. L'IVA della fattura entra nel libro del proprietario; il rendiconto la include (con una nuova versione se era già approvato).
 4. Il proprietario trova la fattura in «Contabilità › Fatture del gestore» con il suo PDF.

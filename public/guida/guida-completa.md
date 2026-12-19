@@ -4471,7 +4471,7 @@ Funzionalità: Documenti dal tuo channel manager; Cosa fa: Mostra in sola lettur
 
 #### Le fatture emesse dall’organizzazione
 
-Se amministri la fatturazione dell’organizzazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. L’elenco rispetta i tuoi permessi su pagamenti e immobili. Se è abilitato anche l’invio allo SdI, controlla qui lo stato della delega dell’emittente prima di inviare. Le fatture dell’abbonamento CasaZen si trovano invece nella sezione dedicata al piano.
+Se amministri la fatturazione dell’organizzazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. L’elenco rispetta i tuoi permessi su pagamenti e immobili. Se è abilitato anche l’invio allo SDI, controlla qui lo stato della delega dell’emittente prima di inviare. Le fatture dell’abbonamento CasaZen si trovano invece nella sezione dedicata al piano.
 
 #### Chi emette i documenti
 
@@ -6503,7 +6503,7 @@ Sono le percentuali che un portale trattiene quando la sua prenotazione non port
 ### Glossario
 
 - Piano Agency: il piano dell'organizzazione, a pagamento per camera, che sblocca i proprietari, i rendiconti, le ritenute e i bonifici. Non è un ruolo.
-- Agenzia / Property manager: chi gestisce immobili per conto di altri proprietari. Come profilo della registrazione è la scelta «Agenzia / Property manager»; come ruolo del team «Property manager» è un'altra cosa (vedi Account, persone, ruoli e piano). «PM», nella «Fattura del PM», è l'agenzia.
+- Agenzia / Property manager: chi gestisce immobili per conto di altri proprietari. Come profilo della registrazione è la scelta «Agenzia / Property manager»; come ruolo del team «Property manager» è un'altra cosa (vedi Account, persone, ruoli e piano). «PM», nella «Fattura del PM al proprietario», è l'agenzia.
 - Proprietario: il cliente dell'agenzia a cui appartiene un immobile. Non è il «Proprietario privato» della registrazione, cioè chi gestisce da solo le case sue.
 - Immobile, struttura, unità: in queste pagine sono la casa o l'appartamento che l'agenzia gestisce; la «camera» è l'unità su cui si calcola il piano Agency.
 - Quota: la parte dell'immobile che spetta a un proprietario in un periodo. «Quota in vigore» è quella che vale oggi.
@@ -6553,7 +6553,7 @@ Funzionalità: Rettifica; Cosa fa: Aggiunge una riga con il suo motivo, senza to
 Funzionalità: Cambio; Cosa fa: Aggiunge un cambio tra due valute per un giorno; Dove si trova: Anomalia «Manca un cambio» › «Aggiungi il cambio»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere un cambio
 Funzionalità: Rendiconto di un proprietario; Cosa fa: Mostra le righe, i totali, le versioni e i file; Dove si trova: Chiusura mensile › nome del proprietario; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Leggere il rendiconto di un proprietario
 Funzionalità: Rendiconti; Cosa fa: Elenca i rendiconti per immobile con approvazione, pubblicazione, PDF e CSV; Dove si trova: Chiusura mensile › Rendiconti; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Usare la scheda Rendiconti
-Funzionalità: Fatture ai proprietari; Cosa fa: Crea ed emette la fattura dell'agenzia al proprietario; Dove si trova: Chiusura mensile › Fatture ai proprietari; riquadro «Fattura del PM» del rendiconto; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Creare ed emettere la fattura al proprietario
+Funzionalità: Fatture ai proprietari; Cosa fa: Crea ed emette la fattura dell'agenzia al proprietario; Dove si trova: Chiusura mensile › Fatture ai proprietari; riquadro «Fattura del PM al proprietario» del rendiconto; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Creare ed emettere la fattura al proprietario
 Funzionalità: Fatture emesse fuori da CasaZen; Cosa fa: Collega al rendiconto una fattura emessa dal tuo sistema; Dove si trova: Rendiconto › «Fatture emesse fuori da CasaZen»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Collegare una fattura emessa fuori da CasaZen
 Funzionalità: Autofatture (TD17); Cosa fa: Prepara, controlla ed emette l'autofattura per le commissioni dei portali esteri; Dove si trova: Chiusura mensile › Autofatture (TD17); Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Preparare ed emettere le autofatture
 Funzionalità: Ritenute d'acconto; Cosa fa: Mostra le ritenute del mese, l'F24 e permette di registrare il pagamento; Dove si trova: Chiusura mensile › Ritenute d'acconto; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Versare la ritenuta con il modello F24
@@ -6570,7 +6570,7 @@ Funzionalità: Distinta di pagamento; Cosa fa: Numera il pagamento registrato e 
 #### Chi emette cosa
 
 Cosa: Rendiconto del proprietario; Chi lo prepara o lo emette: CasaZen lo prepara dal libro del mese. Non è un documento fiscale: è il riepilogo di quello che l'agenzia deve al proprietario; Cosa resta a te: Controllarlo, approvarlo, pubblicarlo
-Cosa: Fattura dell'agenzia al proprietario («Fattura del PM»; «PM» è la tua agenzia, il property manager); Chi lo prepara o lo emette: Con la funzione attiva, CasaZen prepara la bozza dal rendiconto e la emette quando premi «Emetti» (numero, PDF). Senza la funzione, CasaZen non emette: fatturi dal tuo sistema e colleghi la fattura al rendiconto. Come capisci quale è il tuo caso: nel rendiconto vedi «Crea la fattura» (CasaZen emette) oppure «Collega una fattura» (emetti tu, fuori da CasaZen); Cosa resta a te: Rivedere la bozza ed emetterla. L'invio allo SDI è automatico solo se CasaZen è collegata allo SDI (su attivazione: riquadro «Invio allo SDI», pulsante «Invia»); altrimenti l'invio resta a te, a mano (Regime fiscale e documenti fiscali)
+Cosa: Fattura dell'agenzia al proprietario («Fattura del PM al proprietario»; «PM» è la tua agenzia, il property manager); Chi lo prepara o lo emette: Con la funzione attiva, CasaZen prepara la bozza dal rendiconto e la emette quando premi «Emetti» (numero, PDF). Senza la funzione, CasaZen non emette: fatturi dal tuo sistema e colleghi la fattura al rendiconto. Come capisci quale è il tuo caso: nel rendiconto vedi «Crea la fattura» (CasaZen emette) oppure «Collega una fattura» (emetti tu, fuori da CasaZen); Cosa resta a te: Rivedere la bozza ed emetterla. L'invio allo SDI è automatico solo se CasaZen è collegata allo SDI (su attivazione: riquadro «Invio allo SDI», pulsante «Invia»); altrimenti l'invio resta a te, a mano (Regime fiscale e documenti fiscali)
 Cosa: Autofattura TD17 (commissioni dei portali esteri senza IVA); Chi lo prepara o lo emette: CasaZen prepara le bozze dal libro del mese; la emetti tu e CasaZen le dà il numero e crea PDF e XML; Cosa resta a te: Emettere entro il giorno 15 del mese dopo (data prudente, da confermare con il commercialista) e inviarla allo SDI come le altre fatture. Quando le bozze sono pronte, in «Da fare» compare «Autofatture da controllare ed emettere» con quella scadenza
 Cosa: Ricevute e fatture dei soggiorni a nome del proprietario; Chi lo prepara o lo emette: CasaZen le emette a suo nome se il suo profilo emittente è completo (su attivazione); Cosa resta a te: Completare il profilo (Agenzie e proprietari, dati finanziari e portale del proprietario)
 Cosa: Ritenuta d'acconto; Chi lo prepara o lo emette: CasaZen la decide quando registri il pagamento, con la regola approvata dal commercialista, e conserva la prova; Cosa resta a te: Versare l'F24 (tu o il commercialista) e registrare il giorno
@@ -6750,7 +6750,7 @@ In questa scheda non c'è un pulsante per creare rendiconti: vedi «Non ci sono 
 #### Creare ed emettere la fattura al proprietario
 
 Questa parte è su attivazione. La fattura dell'agenzia al proprietario comprende la provvigione, i riaddebiti e le spese anticipate di quel rendiconto, con la loro IVA.
-1. Apri il rendiconto più recente del proprietario e vai al riquadro «Fattura del PM». Su una versione sostituita il riquadro dice «Questa versione è stata sostituita: la fattura si fa dall'ultima versione».
+1. Apri il rendiconto più recente del proprietario e vai al riquadro «Fattura del PM al proprietario». Su una versione sostituita il riquadro dice «Questa versione è stata sostituita: la fattura si fa dall'ultima versione».
 2. Premi «Crea la fattura». CasaZen prepara una bozza e scrive «Bozza pronta: totale…». Se nel frattempo il rendiconto o il mandato sono cambiati, premi «Ricalcola la bozza».
 3. Controlla le righe e l'«IVA per aliquota» (premi «Rivedi la bozza»). La bozza si ricalcola dalla versione e dal mandato di adesso.
 4. Premi «Emetti». La finestra «Emettere la fattura al proprietario?» mostra la serie, il totale e cosa segue: la fattura riceve adesso il suo numero, in ordine e senza buchi (il numero non si riusa); una volta emessa non si modifica più; l'IVA che aggiunge entra nel libro del proprietario una volta sola.
@@ -6900,7 +6900,7 @@ Scaricare la distinta non esegue il bonifico: lo fai tu in banca.
 
 #### Flusso: la fattura dell'agenzia al proprietario (su attivazione)
 
-1. Il rendiconto è approvato. Nel riquadro «Fattura del PM» l'amministratore preme «Crea la fattura».
+1. Il rendiconto è approvato. Nel riquadro «Fattura del PM al proprietario» l'amministratore preme «Crea la fattura».
 2. Rivede la bozza e preme «Emetti»: la fattura riceve il numero.
 3. L'IVA della fattura entra nel libro del proprietario; il rendiconto la include (con una nuova versione se era già approvato).
 4. Il proprietario trova la fattura in «Contabilità › Fatture del gestore» con il suo PDF.
@@ -7680,17 +7680,17 @@ Gli stati del pagamento online che leggi nella richiesta: «Richiesto al cliente
 
 #### Le tue fatture
 
-Alla fine dell’attivazione puoi scegliere di aprire Impostazioni › Fatturazione. La scelta apre la configurazione senza acquisti. Salva i dati fiscali dell’emittente italiano e verifica la partita IVA. Senza il modulo puoi scaricare l’XML delle fatture dei servizi e gestire l’invio allo SdI e la conservazione con il tuo servizio.
+Alla fine dell’attivazione puoi scegliere di aprire Impostazioni › Fatturazione. La scelta apre la configurazione senza acquisti. Salva i dati fiscali dell’emittente italiano e verifica la partita IVA. Senza il modulo puoi scaricare l’XML delle fatture dei servizi e gestire l’invio allo SDI e la conservazione con il tuo servizio.
 Con Free e Smart puoi esportare gli XML disponibili. Per inviare da CasaZen scegli Business con 20 documenti al mese a 12,90 € oppure Pro con 50 documenti al mese a 18,90 €. Il canone del piano comprende una partita IVA. I prezzi sono IVA esclusa. Se ti servono altri 50 documenti, la ricarica da 12,90 € vale fino a fine mese, secondo il calendario italiano.
 Quando il servizio è disponibile, controlla il piano e completa il pagamento su Stripe. Attendi la conferma in CasaZen. Conferma la delega e collega la partita IVA. In questa stessa pagina puoi controllare i consumi, acquistare una ricarica o revocare la delega. La revoca lascia attivo l’abbonamento. Per gestirlo apri Gestisci abbonamento e prosegui su Stripe.
 Nel menu trovi Fatture con tutti i piani e Impostazioni in fondo. Apri Richieste e seleziona un lavoro pagato. In Fatturazione controlla numero, importo e stato della fattura collegata. Usa Scarica XML quando disponibile. Se il documento è scartato e l’invio è abilitato, correggi i dati consentiti e conferma il nuovo invio. Se manca il documento, verifica l’archivio prima di emettere un’altra fattura.
 Con il modulo attivo, in Servizi CasaZen segui i documenti degli ordini. In Fatture libere puoi fatturare anche senza un ordine. Premi Nuova fattura, inserisci cliente, indirizzo e recapito, poi data e righe. Verifica imponibile, IVA, bollo e totale nell’anteprima. Conferma l’invio solo dopo aver verificato il documento. Le simulazioni in ambiente di prova non hanno valore fiscale.
-Controlla gli esiti e correggi gli eventuali scarti. Per una fattura libera consegnata puoi scegliere Crea nota di credito. Gestisci la conservazione a norma con il tuo servizio. La consegna allo SdI da sola non attesta la conservazione.
+Controlla gli esiti e correggi gli eventuali scarti. Per una fattura libera consegnata puoi scegliere Crea nota di credito. Gestisci la conservazione a norma con il tuo servizio. La consegna allo SDI da sola non attesta la conservazione.
 Con Business e Pro, in Fatture › Scadenziario pagamenti seleziona il mese per controllare le scadenze. Per un pagamento scaduto premi Invia sollecito e conferma. Con Scarica CSV per il commercialista ottieni il report del mese selezionato.
 
 #### La commissione
 
-Quando è attiva la fatturazione elettronica di CasaZen, in Impostazioni › Pagamenti puoi completare indirizzo e recapito SdI. Ragione sociale e partita IVA vengono dal profilo del fornitore. In Impostazioni › Incassi trovi l’XML delle commissioni emesse da CasaZen dopo la chiusura del mese, per valuta. Se sei anche gestore, gli abbonamenti dell’organizzazione sono in Account › Fatturazione e piano. I documenti che rilasci agli ospiti vanno caricati nel singolo ordine.
+Quando è attiva la fatturazione elettronica di CasaZen, in Impostazioni › Pagamenti puoi completare indirizzo e recapito SDI. Ragione sociale e partita IVA vengono dal profilo del fornitore. In Impostazioni › Incassi trovi l’XML delle commissioni emesse da CasaZen dopo la chiusura del mese, per valuta. Se sei anche gestore, gli abbonamenti dell’organizzazione sono in Account › Fatturazione e piano. I documenti che rilasci agli ospiti vanno caricati nel singolo ordine.
 Per i clienti acquisiti direttamente dal profilo, dal sito o dal widget la commissione CasaZen è 0%, anche con Free. Sul marketplace CasaZen aggiunge il 10% al compenso concordato. Per un servizio da 200 €, il cliente paga 220 €. Al fornitore spettano 200 € e a CasaZen 20 €. Il beneficiario sostiene separatamente i costi di pagamento. Il fornitore fattura la vendita al cliente, al gestore o all’host che ha acquistato il servizio. CasaZen fattura al fornitore solo la propria commissione.
 
 #### La prova del lavoro
@@ -10257,7 +10257,7 @@ Il nome in alto identifica l’organizzazione. «Gestisci inviti» apre direttam
 La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 - Adesso: la cosa più urgente, con un pulsante. Se non c'è niente: «Niente di urgente».
 - Da controllare: l'elenco delle altre cose. Può contenere: un problema con il pagamento del piano («Aggiorna il pagamento»), inviti non ancora accettati (con i giorni di attesa del più vecchio), immobili che non possono ancora ricevere prenotazioni («Completa l'attivazione per poter ricevere prenotazioni») e immobili senza le credenziali di Alloggiati Web.
-- Numeri: «Persone attive» (con «su N posti» o «Posti illimitati») e «Immobili» (quanti in affitto breve e quanti in affitto lungo).
+- Numeri: «Persone attive» (con «su N posti» o «Nessun limite di posti») e «Immobili» (quanti in affitto breve e quanti in affitto lungo).
 - Attività recente: cosa ha fatto il team di importante (per esempio inviti, ruoli cambiati, immobili attivati).
 
 #### Persone
@@ -10296,9 +10296,9 @@ Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito.
 Piano: Host Base; Canone: 12 € per il primo immobile, 4 € per ogni altro; Cosa comprende: Calendario, iCal, Channel Manager, Booking Engine, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali, 2 posti nel team compreso il titolare
 Piano: Agency Base; Canone: 14 € per appartamento attivo; Cosa comprende: Funzioni Base, gestione del team, portale proprietari e rendicontazione multi-immobile
 Modulo facoltativo: AI operativa; Canone e quota mensile: 9 € per organizzazione con 2 milioni di token; Ricarica: 3 € per 1 milione di token
-Modulo facoltativo: Fatturazione elettronica tramite SdI; Canone e quota mensile: 16,90 € per partita IVA con 50 documenti; Ricarica: 12,90 € per altri 50 documenti
+Modulo facoltativo: Fatturazione elettronica tramite SDI; Canone e quota mensile: 16,90 € per partita IVA con 50 documenti; Ricarica: 12,90 € per altri 50 documenti
 AI e invio SDI si attivano separatamente. Senza AI non vedi «Chiedi a CasaZen», le routine o i suggerimenti automatici. Senza SDI puoi preparare i documenti ed esportare l’XML. I comandi di invio, delega e gestione delle quote compaiono solo dopo l’attivazione. Puoi sempre consultare le fatture di abbonamento ricevute da CasaZen.
-Con Host Base e Agency Base, per attivare l’AI apri Amministrazione › Fatturazione e piano › Stato dei moduli e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SdI per emittente, acquista il piano e poi attiva in Impostazioni ogni partita IVA idonea. Tre abbonamenti SdI costano complessivamente 50,70 € al mese, IVA esclusa.
+Con Host Base e Agency Base, per attivare l’AI apri Amministrazione › Fatturazione e piano › Stato dei moduli e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SDI per emittente, acquista il piano e poi attiva in Impostazioni ogni partita IVA idonea. Tre abbonamenti SDI costano complessivamente 50,70 € al mese, IVA esclusa.
 Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo servizio di fatturazione ed esportare l’XML. Gli invii tramite CasaZen richiedono il modulo attivo, la delega e il collegamento dell’emittente. Per inviare oltre la quota mensile occorre una ricarica. Gli esiti delle pratiche prese in carico restano consultabili. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
 Come attivare il servizio per una partita IVA
 1. In Impostazioni completa il profilo fiscale italiano dell’emittente. Se gestisci più proprietari, seleziona il profilo autorizzato per il documento. Ogni partita IVA ha il proprio abbonamento e la propria delega.
@@ -10358,7 +10358,7 @@ La pagina Amministrazione › Immobili mostra tutti gli immobili, in affitto bre
 
 Apri Amministrazione › Impostazioni o la ricerca globale Ctrl+K (⌘K su Mac). Cerca una voce, un campo o una sigla come PEC, iCal o posti letto. Seleziona il risultato per aprire la configurazione. Nella ricerca delle impostazioni premi Invio per aprire il primo risultato. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi.
 Con la nuova navigazione Impostazioni è riservata al titolare e agli amministratori e si apre sempre nel menu di Amministrazione, anche quando arrivi da Affitti brevi con Profilo › Organizzazione. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi.
-Impostazioni contiene solo le configurazioni. Persone, Ruoli, Accesso agli immobili, Registro attività, Immobili, Abbonamento CasaZen e Fatture emesse restano pagine di Amministrazione: in Impostazioni le categorie «Agenzia» e «Immobili e annunci» hanno un collegamento a quelle pagine, il riquadro «Pagine in Amministrazione» le elenca e la ricerca le trova. I vecchi indirizzi delle impostazioni di queste pagine portano ad Amministrazione.
+Impostazioni contiene solo le configurazioni. Persone, Ruoli, Accesso agli immobili, Attività, Immobili, Abbonamento CasaZen e Fatture emesse restano pagine di Amministrazione: in Impostazioni le categorie «Agenzia» e «Immobili e annunci» hanno un collegamento a quelle pagine, il riquadro «Pagine in Amministrazione» le elenca e la ricerca le trova. I vecchi indirizzi delle impostazioni di queste pagine portano ad Amministrazione.
 Ogni titolo di categoria apre una pagina con le sue configurazioni. Nel dettaglio usa l’indice laterale su desktop o il selettore su mobile per cambiare voce. Il collegamento Impostazioni dell’agenzia riapre il catalogo.
 In Portali istituzionali scegli l’immobile e apri Configurazione generale, Alloggiati Web, ISTAT o Tassa di soggiorno. La disponibilità degli invii dipende dalla struttura e dalla regione.
 In Immobili e unità o Canali e calendari apri la voce relativa a regole, dotazioni, prezzi, documenti o calendari iCal e scegli la struttura. Nel dettaglio ISTAT la regione e il servizio dipendono dalla struttura. Il salvataggio delle credenziali, la capienza dell’immobile e l’attivazione degli invii hanno controlli distinti. Puoi anche raggiungere direttamente queste sezioni della pagina:
@@ -10574,7 +10574,7 @@ Non è previsto: il passaggio della titolarità non fa ancora parte di CasaZen.
 
 #### Dove scarico le fatture dell'abbonamento?
 
-In Account › Fatturazione e piano, i titolari e gli amministratori trovano le fatture di abbonamento emesse da CasaZen per la propria organizzazione. Le fatture delle commissioni si trovano in Fornitore › Impostazioni › Incassi. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SdI. Per i documenti di pagamento Stripe, seleziona Apri il portale di pagamento sicuro.
+In Account › Fatturazione e piano, i titolari e gli amministratori trovano le fatture di abbonamento emesse da CasaZen per la propria organizzazione. Le fatture delle commissioni si trovano in Fornitore › Impostazioni › Incassi. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SDI. Per i documenti di pagamento Stripe, seleziona Apri il portale di pagamento sicuro.
 L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le commissioni, CasaZen raggruppa i movimenti del mese chiuso per fornitore e valuta, tenendo conto dei rimborsi. Le fatture del tuo gestionale per ospiti e proprietari restano nell’area documenti fiscali e nella chiusura proprietari.
 
 #### Come emette una fattura il super admin CasaZen?
@@ -10589,7 +10589,7 @@ L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le c
 #### Come conservo una fattura emessa da CasaZen?
 
 In Impostazioni › Fatturazione CasaZen scegli Openapi per la conservazione, salva e verifica il servizio. Il token di CasaZen deve avere anche i permessi per la conservazione dell’API SDI. Se il servizio non è ancora attivo per la partita IVA, controlla il canone, il rinnovo e il costo delle operazioni prima di confermare l’attivazione. Cambiare l’opzione in CasaZen non disdice il servizio presso Openapi.
-Dal dettaglio di una fattura emessa conferma il deposito dell’XML originale. Questa operazione non invia nuovamente la fattura allo SdI. Aggiorna lo stato fino alla conferma della conservazione e verifica il riferimento e la data della ricevuta. Se l’esito è incerto, verifica il deposito esistente su Openapi prima di procedere. Le simulazioni in sandbox non hanno valore fiscale.
+Dal dettaglio di una fattura emessa conferma il deposito dell’XML originale. Questa operazione non invia nuovamente la fattura allo SDI. Aggiorna lo stato fino alla conferma della conservazione e verifica il riferimento e la data della ricevuta. Se l’esito è incerto, verifica il deposito esistente su Openapi prima di procedere. Le simulazioni in sandbox non hanno valore fiscale.
 Puoi anche continuare a usare un altro conservatore. Per documentare una conservazione esterna già eseguita, verifica la ricevuta del conservatore e registrane il riferimento.
 
 #### Ho più immobili di quelli del piano. Cosa succede?

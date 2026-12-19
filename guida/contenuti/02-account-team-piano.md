@@ -52,7 +52,7 @@ Il nome in alto identifica l’organizzazione. «Gestisci inviti» apre direttam
 La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 - **Adesso**: la cosa più urgente, con un pulsante. Se non c'è niente: «Niente di urgente».
 - **Da controllare**: l'elenco delle altre cose. Può contenere: un problema con il pagamento del piano («Aggiorna il pagamento»), inviti non ancora accettati (con i giorni di attesa del più vecchio), immobili che non possono ancora ricevere prenotazioni («Completa l'attivazione per poter ricevere prenotazioni») e immobili senza le credenziali di Alloggiati Web.
-- **Numeri**: «Persone attive» (con «su N posti» o «Posti illimitati») e «Immobili» (quanti in affitto breve e quanti in affitto lungo).
+- **Numeri**: «Persone attive» (con «su N posti» o «Nessun limite di posti») e «Immobili» (quanti in affitto breve e quanti in affitto lungo).
 - **Attività recente**: cosa ha fatto il team di importante (per esempio inviti, ruoli cambiati, immobili attivati).
 
 ### Persone
@@ -103,11 +103,11 @@ Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito.
 | Modulo facoltativo | Canone e quota mensile | Ricarica |
 |---|---|---|
 | AI operativa | 9 € per organizzazione con 2 milioni di token | 3 € per 1 milione di token |
-| Fatturazione elettronica tramite SdI | 16,90 € per partita IVA con 50 documenti | 12,90 € per altri 50 documenti |
+| Fatturazione elettronica tramite SDI | 16,90 € per partita IVA con 50 documenti | 12,90 € per altri 50 documenti |
 
 AI e invio SDI si attivano separatamente. Senza AI non vedi «Chiedi a CasaZen», le routine o i suggerimenti automatici. Senza SDI puoi preparare i documenti ed esportare l’XML. I comandi di invio, delega e gestione delle quote compaiono solo dopo l’attivazione. Puoi sempre consultare le fatture di abbonamento ricevute da CasaZen.
 
-Con Host Base e Agency Base, per attivare l’AI apri **Amministrazione › Fatturazione e piano › Stato dei moduli** e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SdI per emittente, acquista il piano e poi attiva in **Impostazioni** ogni partita IVA idonea. Tre abbonamenti SdI costano complessivamente 50,70 € al mese, IVA esclusa.
+Con Host Base e Agency Base, per attivare l’AI apri **Amministrazione › Fatturazione e piano › Stato dei moduli** e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SDI per emittente, acquista il piano e poi attiva in **Impostazioni** ogni partita IVA idonea. Tre abbonamenti SDI costano complessivamente 50,70 € al mese, IVA esclusa.
 
 Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo servizio di fatturazione ed esportare l’XML. Gli invii tramite CasaZen richiedono il modulo attivo, la delega e il collegamento dell’emittente. Per inviare oltre la quota mensile occorre una ricarica. Gli esiti delle pratiche prese in carico restano consultabili. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
 
@@ -171,7 +171,7 @@ Apri **Amministrazione › Impostazioni** o la ricerca globale **Ctrl+K** (**⌘
 
 Con la nuova navigazione Impostazioni è riservata al titolare e agli amministratori e si apre sempre nel menu di Amministrazione, anche quando arrivi da Affitti brevi con **Profilo › Organizzazione**. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi.
 
-Impostazioni contiene solo le configurazioni. Persone, Ruoli, Accesso agli immobili, Registro attività, Immobili, Abbonamento CasaZen e Fatture emesse restano pagine di **Amministrazione**: in Impostazioni le categorie «Agenzia» e «Immobili e annunci» hanno un collegamento a quelle pagine, il riquadro «Pagine in Amministrazione» le elenca e la ricerca le trova. I vecchi indirizzi delle impostazioni di queste pagine portano ad Amministrazione.
+Impostazioni contiene solo le configurazioni. Persone, Ruoli, Accesso agli immobili, Attività, Immobili, Abbonamento CasaZen e Fatture emesse restano pagine di **Amministrazione**: in Impostazioni le categorie «Agenzia» e «Immobili e annunci» hanno un collegamento a quelle pagine, il riquadro «Pagine in Amministrazione» le elenca e la ricerca le trova. I vecchi indirizzi delle impostazioni di queste pagine portano ad Amministrazione.
 
 Ogni titolo di categoria apre una pagina con le sue configurazioni. Nel dettaglio usa l’indice laterale su desktop o il selettore su mobile per cambiare voce. Il collegamento **Impostazioni dell’agenzia** riapre il catalogo.
 
@@ -384,7 +384,7 @@ Sì, ma solo se ha il ruolo Collaboratore. Gli altri ruoli vedono tutti gli immo
 Non è previsto: il passaggio della titolarità non fa ancora parte di CasaZen.
 
 ### Dove scarico le fatture dell'abbonamento?
-In **Account › Fatturazione e piano**, i titolari e gli amministratori trovano le fatture di abbonamento emesse da CasaZen per la propria organizzazione. Le fatture delle commissioni si trovano in **Fornitore › Impostazioni › Incassi**. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SdI. Per i documenti di pagamento Stripe, seleziona **Apri il portale di pagamento sicuro**.
+In **Account › Fatturazione e piano**, i titolari e gli amministratori trovano le fatture di abbonamento emesse da CasaZen per la propria organizzazione. Le fatture delle commissioni si trovano in **Fornitore › Impostazioni › Incassi**. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SDI. Per i documenti di pagamento Stripe, seleziona **Apri il portale di pagamento sicuro**.
 
 L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le commissioni, CasaZen raggruppa i movimenti del mese chiuso per fornitore e valuta, tenendo conto dei rimborsi. Le fatture del tuo gestionale per ospiti e proprietari restano nell’area documenti fiscali e nella chiusura proprietari.
 
@@ -399,7 +399,7 @@ L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le c
 ### Come conservo una fattura emessa da CasaZen?
 In **Impostazioni › Fatturazione CasaZen** scegli Openapi per la conservazione, salva e verifica il servizio. Il token di CasaZen deve avere anche i permessi per la conservazione dell’API SDI. Se il servizio non è ancora attivo per la partita IVA, controlla il canone, il rinnovo e il costo delle operazioni prima di confermare l’attivazione. Cambiare l’opzione in CasaZen non disdice il servizio presso Openapi.
 
-Dal dettaglio di una fattura emessa conferma il deposito dell’XML originale. Questa operazione non invia nuovamente la fattura allo SdI. Aggiorna lo stato fino alla conferma della conservazione e verifica il riferimento e la data della ricevuta. Se l’esito è incerto, verifica il deposito esistente su Openapi prima di procedere. Le simulazioni in sandbox non hanno valore fiscale.
+Dal dettaglio di una fattura emessa conferma il deposito dell’XML originale. Questa operazione non invia nuovamente la fattura allo SDI. Aggiorna lo stato fino alla conferma della conservazione e verifica il riferimento e la data della ricevuta. Se l’esito è incerto, verifica il deposito esistente su Openapi prima di procedere. Le simulazioni in sandbox non hanno valore fiscale.
 
 Puoi anche continuare a usare un altro conservatore. Per documentare una conservazione esterna già eseguita, verifica la ricevuta del conservatore e registrane il riferimento.
 

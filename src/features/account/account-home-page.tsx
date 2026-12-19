@@ -142,7 +142,10 @@ function RecentActivity({ entries, reach }: { entries: OrgActivityEntry[]; reach
 
   const list =
     entries.length === 0 ? (
-      <p className="text-sm text-foreground/70">{t('account.home.activity.empty')}</p>
+      <div className="text-sm">
+        <p className="font-medium">{t('account.home.activity.empty')}</p>
+        <p className="text-foreground/70">{t('account.home.activity.emptyBody')}</p>
+      </div>
     ) : members.isPending ? (
       <SkeletonLine lines={3} label={t('account.home.loading')} />
     ) : (
@@ -281,7 +284,10 @@ export function AccountHomePage() {
         <HomeBody overview={overview.data} />
       ) : overview.isError ? (
         <div role="alert" className="space-y-3">
-          <p className="text-sm text-destructive">{getProblemMessage(overview.error, t) ?? t('account.home.loadError')}</p>
+          <div className="text-sm">
+            <p className="font-medium text-destructive">{getProblemMessage(overview.error, t) ?? t('account.home.loadError')}</p>
+            <p className="text-foreground/70">{t('account.home.loadErrorBody')}</p>
+          </div>
           <Button type="button" variant="outline" onClick={() => void overview.refetch()}>
             {t('account.home.retry')}
           </Button>

@@ -1022,9 +1022,10 @@
     },
     "home": {
       "activity": {
-        "empty": "When the team works, the activity shows up here.",
+        "empty": "No recent activity",
         "seeAll": "See all",
-        "title": "Recent activity"
+        "title": "Recent activity",
+        "emptyBody": "The team's actions will show up here."
       },
       "attention": "To check",
       "description": "People, properties and the state of your account.",
@@ -1053,10 +1054,10 @@
           "title_other": "{{count}} properties cannot receive bookings yet"
         }
       },
-      "loadError": "We cannot load the account data.",
+      "loadError": "We cannot read the state of the account",
       "loading": "Loading the account Home",
       "noUrgent": {
-        "body": "Nothing needs your attention right now.",
+        "body": "Plan paid, invitations accepted, properties ready.",
         "title": "Nothing urgent"
       },
       "now": "Now",
@@ -1066,7 +1067,7 @@
         "properties": "Properties",
         "seatsOf_one": "of {{count}} seat",
         "seatsOf_other": "of {{count}} seats",
-        "seatsUnlimited": "Unlimited seats"
+        "seatsUnlimited": "No seat limit"
       },
       "open": "Open {{name}}",
       "retry": "Try again",
@@ -1079,7 +1080,8 @@
         "security": "Account security",
         "securityBody": "Sign-in and two-step verification",
         "toProfile": "Profile"
-      }
+      },
+      "loadErrorBody": "The rest of the page is still available."
     },
     "roles": {
       "Accountant": "Accountant",
@@ -1984,7 +1986,7 @@
       }
     },
     "staff": {
-      "title": "My activities",
+      "title": "Activities",
       "description": "View and update assigned activities",
       "loading": "Loading activities…",
       "loadError": "Activities could not be loaded.",
@@ -23046,7 +23048,7 @@
       "loadError": "We cannot read the statement.",
       "loading": "Reading the statement…",
       "nonFiscal": "This statement is not a fiscal document: it is the summary of what the agency owes the owner. If an invoice is needed, your agency's fiscal system issues it and you link it here.",
-      "nonFiscalInvoicing": "This statement is not a fiscal document: it is the summary of what the agency owes the owner. The invoice of the agency to the owner is made and issued below, in «Property manager invoice».",
+      "nonFiscalInvoicing": "This statement is not a fiscal document: it is the summary of what the agency owes the owner. The invoice of the agency to the owner is made and issued below, in «Property manager invoice to the owner».",
       "notFound": "This statement does not exist",
       "notFoundBody": "It does not exist, or it belongs to another organization. Go back to the month-end close.",
       "openLatest": "Open the latest version",
@@ -23950,7 +23952,7 @@
       "review": "Review the draft",
       "reviewFirst": "Before issuing, review the lines: the draft is made again from the version and the mandate as they are now.",
       "superseded": "This version was replaced: the invoice is made from the latest version.",
-      "title": "Property manager invoice",
+      "title": "Property manager invoice to the owner",
       "unknownState": "Invoice state not recognized: {{status}}."
     },
     "settlement": {
@@ -26049,7 +26051,7 @@
           "In the dashboard, select Open check-in on an arrival to complete the guest details. When arrivals are hidden, the task appears under priorities.",
           "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks.",
           "In the mobile app preview, tap the current area at the top to switch between your available roles. Hosts can use Today in the calendar to see stays and blocks for the day. Suppliers see work in progress first, and tenants see their next due payment. Guests can search for homes without signing in.",
-          "With the new navigation on, Settings is reserved to the agency owner and administrators: it sits at the foot of the Administration menu and always opens there, even when you come from Short rentals through Profile › Organization. Sections are grouped by modules and permissions, Settings holds configuration only: pages with lists and documents (People, Roles, Properties, Activity log, CasaZen subscription, Invoices) stay in Administration. In Administration › Properties, «Configure» in the row menu opens the property sheet. The old settings addresses lead to the right page. Under Stays, Guests holds the guest list, records and data, while CRM & marketing holds contacts, groups, campaigns and social posts. A collaborator keeps finding their profile, notifications and work pages at their own addresses."
+          "With the new navigation on, Settings is reserved to the agency owner and administrators: it sits at the foot of the Administration menu and always opens there, even when you come from Short rentals through Profile › Organization. Sections are grouped by modules and permissions, Settings holds configuration only: pages with lists and documents (People, Roles, Properties, Activities, CasaZen subscription, Invoices) stay in Administration. In Administration › Properties, «Configure» in the row menu opens the property sheet. The old settings addresses lead to the right page. Under Stays, Guests holds the guest list, records and data, while CRM & marketing holds contacts, groups, campaigns and social posts. A collaborator keeps finding their profile, notifications and work pages at their own addresses."
         ]
       },
       "properties": {
@@ -26159,7 +26161,7 @@
         "title": "Payments and guest messages",
         "keywords": "stripe refunds revenue conversation whatsapp assistant automatic sending threshold conflicting sources extras cart",
         "steps": [
-          "In Account, open Billing and plan to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SdI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
+          "In Account, open Billing and plan to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SDI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
           "On the booking site, guests can edit the dates and party together. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",
@@ -26176,8 +26178,8 @@
           "The guest portal lists services with a fixed, VAT-inclusive price per job in the property currency. In Guest portal, open Trusted suppliers, search by service or supplier and use the filters. Open Configure on a card, choose the commission and save to display the service for this property. Cards show the service photo or a default cover.",
           "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian.",
           "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded. In Messages the conversation with the latest message is always on top; to see only those waiting for you, use To respond.",
-          "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SdI delivery have separate statuses. When there are rejections on the page, Review opens the document.",
-          "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization.",
+          "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SDI delivery have separate statuses. When there are rejections on the page, Review opens the document.",
+          "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SDI submission is enabled, check the issuer’s authorization.",
           "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card, both in the portal and while booking directly. Requests chosen while booking directly reach Guest requests once the booking is confirmed. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost. When the feature is off, the guest adds a card: the amount is held and charged when you approve, with nothing else to pay. Paid extras appear straight away on the Stay page of the portal, under “Your services”.",
           "In the guest portal, when the extras cart is enabled, the guest adds the house extras with instant confirmation without paying for them, and also finds in the cart the ones you approved, with their deadline. They pay for all of them together in one payment from “View and pay” on a phone, from the right-hand column on a computer or from “Pay for all” on the stay page. They can change the quantity of instant extras and remove an extra before paying. Suppliers’ services are booked and paid separately.",
           "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages.",
@@ -38028,7 +38030,8 @@
       "rents": "Rent and reminders",
       "security": "Security and activity log",
       "settings": "Company settings",
-      "suppliers": "Trusted suppliers"
+      "suppliers": "Trusted suppliers",
+      "marketing": "Marketing"
     },
     "description": "Who works with you, in which role, and what each person can see.",
     "drawer": {
@@ -38257,7 +38260,8 @@
       "openPeople": "Go to the people",
       "people_one": "{{count}} person",
       "people_other": "{{count}} people",
-      "title": "Roles and permissions"
+      "title": "Roles and permissions",
+      "compareRole": "Role to compare"
     },
     "title": "People"
   },
@@ -40374,7 +40378,7 @@
     "simulate": "Simulate submission",
     "confirmTest": "Simulate submission using test data. This uses one test submission and has no legal effect.",
     "confirmLive": "Confirm that you checked this document and did not submit it before. This is a live submission and uses one document from your monthly quota.",
-    "send": "Confirm submission to SdI",
+    "send": "Confirm submission to SDI",
     "own": "You selected an external service. To submit through CasaZen, change the channel in issuer tax settings.",
     "issuer": "Select issuer",
     "usage": "Submissions this month",
@@ -40385,11 +40389,11 @@
     "activate": "Activate submission for this VAT number",
     "activateOwner": "Authorise submission for the owner",
     "activationHint": "CasaZen shares the business name, VAT number and email with Openapi to connect this issuer. The selected module’s fees apply. The issuer remains responsible for compliant archiving.",
-    "test": "Test environment. Simulations do not submit real invoices to SdI.",
-    "live": "Live environment. Submissions to SdI have legal effect.",
+    "test": "Test environment. Simulations do not submit real invoices to SDI.",
+    "live": "Live environment. Submissions to SDI have legal effect.",
     "email": "Issuer email",
     "invalidEmail": "Enter a valid email address.",
-    "ownerConsent": "I confirm the owner has authorised me and I delegate SdI submission for VAT number {{vat}} to CasaZen. I accept the service fees.",
+    "ownerConsent": "I confirm the owner has authorised me and I delegate SDI submission for VAT number {{vat}} to CasaZen. I accept the service fees.",
     "consent": "I authorise activation for VAT number {{vat}} and accept the service fees.",
     "confirm": "Confirm activation",
     "revokeHint": "CasaZen will stop submitting invoices for {{name}}, VAT number {{vat}}. The subscription stays active. You can download XML files and submit them through your own service.",
@@ -40418,7 +40422,7 @@
     "manual": "Download each invoice’s XML and submit it through your own service or the Italian Revenue Agency’s portal.",
     "automatic": "CasaZen can submit invoices for authorised issuers with remaining submissions. Check each invoice’s outcome.",
     "platform": "The issuer handles compliant archiving through an external service. CasaZen fee and commission invoices are managed separately.",
-    "consent": "I authorise CasaZen to submit invoices to SdI on behalf of the specified issuer.",
+    "consent": "I authorise CasaZen to submit invoices to SDI on behalf of the specified issuer.",
     "grant": "Confirm authorization",
     "revoke": "Revoke authorization",
     "revokeHint": "You will need to handle SDI submission and preservation of new documents yourself. Revoking authorization leaves the add-on subscription active.",
@@ -40492,7 +40496,7 @@
   },
   "fiscalAddon": {
     "legacy": "Subscription active. Check your terms in the billing portal.",
-    "supplierPlans": "Choose a plan to submit invoices to SdI for your Italian VAT number. Free and Smart let you export XML files and submit them yourself.",
+    "supplierPlans": "Choose a plan to submit invoices to SDI for your Italian VAT number. Free and Smart let you export XML files and submit them yourself.",
     "plan": {
       "business": "Business",
       "pro": "Pro"
@@ -40653,8 +40657,8 @@
     "noShares": "No current shares",
     "portalState": "Portal · {{state}}",
     "allDocuments": "All fiscal documents",
-    "rejectedHere_one": "{{count}} SdI rejection on this page",
-    "rejectedHere_other": "{{count}} SdI rejections on this page",
+    "rejectedHere_one": "{{count}} SDI rejection on this page",
+    "rejectedHere_other": "{{count}} SDI rejections on this page",
     "reviewRejection": "Review {{name}}",
     "ledger": "Monthly transactions",
     "monthLinks": "Other registers for the same month",
@@ -41081,9 +41085,9 @@
           "synonyms": "property sheets, custom fields, additional fields, units, apartments, listings"
         },
         "activity": {
-          "title": "Activity log",
-          "description": "Who did what",
-          "synonyms": "log, operation history, audit"
+          "title": "Activities",
+          "description": "The internal activities assigned to the team",
+          "synonyms": "activity log, cleaning, maintenance, internal tasks"
         },
         "subscription": {
           "title": "CasaZen subscription",
@@ -41281,7 +41285,7 @@
         "synonyms": "invoices, receipts, numbering, issuer"
       },
       "owners_settlement_rules": {
-        "title": "Statement rules",
+        "title": "Property settlement",
         "description": "Split down to the owner's net",
         "synonyms": "statements, owner ledgers, owner statement"
       },
