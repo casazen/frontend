@@ -10,8 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SETTINGS_ROOT } from '@/config/unified-navigation';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
+import { useSeePlanPath } from '@/features/settings-center/use-see-plan-path';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemCode } from '@/lib/api-errors';
@@ -207,6 +207,7 @@ export function PaymentLinkPanel({ booking, money }: { booking: Booking; money: 
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const directBooking = useCommercialModule('direct-booking');
+  const seePlan = useSeePlanPath();
   const link = useBookingPaymentLink(booking.id);
   const [amountText, setAmountText] = useState(money.toCollectFromGuest > 0 ? money.toCollectFromGuest.toFixed(2) : '');
   const [description, setDescription] = useState('');
@@ -219,7 +220,7 @@ export function PaymentLinkPanel({ booking, money }: { booking: Booking; money: 
     return (
       <Panel title={t('bookingWorkspace.paymentLink.title')} action={<StatusPill tone="neutral" icon={Lock}>{t('settingsCenter.notIncluded.badge')}</StatusPill>}>
         <p className="text-sm text-muted-foreground">{t('bookingWorkspace.paymentLink.notIncluded')}</p>
-        <Link className="mt-2 inline-block text-sm font-medium text-primary-text underline-offset-4 hover:underline" to={`${SETTINGS_ROOT}/subscription`}>
+        <Link className="mt-2 inline-block text-sm font-medium text-primary-text underline-offset-4 hover:underline" to={seePlan}>
           {t('settingsCenter.notIncluded.seePlan')}
         </Link>
       </Panel>

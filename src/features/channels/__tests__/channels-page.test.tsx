@@ -39,7 +39,7 @@ describe('ChannelsPage iCal help', () => {
     fireEvent.click(screen.getByRole('button', { name: i18n.t('helpTip.labelFor', { title: i18n.t('channels.crossTitle') }) }));
     expect(screen.getByRole('link', { name: i18n.t('ical.helpLink') })).toHaveAttribute('href', '/help/ical');
     expect(screen.getByRole('link', { name: i18n.t('manual.open') })).toHaveAttribute('href',
-      '/guida/canali-octorate.html#evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical');
+      '/guida/canali-channel-manager.html#evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical');
     expect(screen.getByText(i18n.t('channels.crossHint'))).toBeVisible();
     expect(!!screen.queryByText(i18n.t('channels.help.noDirect'))).toBe(note);
   });

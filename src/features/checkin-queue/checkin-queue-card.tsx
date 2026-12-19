@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CalendarClock, MessageSquare, UserRound } from 'lucide-react';
+import { AlertTriangle, Camera, CalendarClock, MessageSquare, Send, UserRound } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,9 @@ import { getProblemCode } from '@/lib/api-errors';
 import { messagesOfBookingPath } from '@/lib/message-hub-routes';
 import { formatRomeDateTime, formatStayDate, nightsBetween } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
+import { useResendCheckInLink } from '@/queries/use-checkin';
 import { useRemindCheckIn } from '@/queries/use-stay-journey';
+import { useRequestNewPhoto } from '@/queries/verification';
 import type { CheckinQueueFilter, CheckinQueueItem } from '@/types/checkin-queue.types';
 import { cardKindOf, taskTypeOf } from './checkin-queue-model';
 
@@ -19,12 +21,14 @@ interface CheckinQueueCardProps {
   filter: CheckinQueueFilter;
   canWrite: boolean;
   canMessage: boolean;
+  /** Who may decide an identity may also ask the guest for a new photo. */
+  canDecide?: boolean;
   onOpen: (item: CheckinQueueItem) => void;
 }
 
 const WHEN = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } as const;
 
-export function CheckinQueueCard({ item, filter, canWrite, canMessage, onOpen }: CheckinQueueCardProps) {
+export function CheckinQueueCard({ item, filter, canWrite, canMessage, canDecide = false, onOpen }: CheckinQueueCardProps) {
   const { t, i18n } = useTranslation();
   const kind = cardKindOf(item, filter);
   const guestTurn = filter === 'awaitingGuest';
@@ -98,6 +102,8 @@ export function CheckinQueueCard({ item, filter, canWrite, canMessage, onOpen }:
             {t('checkinQueue.action.openCase')}
           </Button>
         ) : canWrite ? <RemindButton bookingId={item.bookingId} /> : null)}
+        {canDecide && kind === 'identity' && <NewPhotoButton bookingId={item.bookingId} />}
+        {canWrite && kind === 'newPhoto' && <ResendLinkButton bookingId={item.bookingId} />}
         {canMessage && (filter === 'toVerify' || filter === 'awaitingGuest') && (
           <Button asChild variant="outline" className="min-h-11">
             <Link to={messagesOfBookingPath(item.bookingId)} data-testid="checkin-queue-message"><MessageSquare aria-hidden="true" />{t('checkinQueue.action.message')}</Link>
@@ -127,6 +133,26 @@ function RemindButton({ bookingId }: { bookingId: string }) {
   return (
     <Button type="button" className="min-h-11" onClick={() => void send()} loading={remind.isPending} data-testid="checkin-queue-remind">
       {t('checkinQueue.action.remind')}
+    </Button>
+  );
+}
+
+function NewPhotoButton({ bookingId }: { bookingId: string }) {
+  const { t } = useTranslation();
+  const request = useRequestNewPhoto();
+  return (
+    <Button type="button" variant="outline" className="min-h-11" onClick={() => request.mutate(bookingId)} loading={request.isPending} data-testid="checkin-queue-new-photo">
+      <Camera aria-hidden="true" />{t('checkinQueue.action.newPhoto')}
+    </Button>
+  );
+}
+
+function ResendLinkButton({ bookingId }: { bookingId: string }) {
+  const { t } = useTranslation();
+  const resend = useResendCheckInLink(bookingId);
+  return (
+    <Button type="button" variant="outline" className="min-h-11" onClick={() => resend.mutate()} loading={resend.isPending} data-testid="checkin-queue-resend-link">
+      <Send aria-hidden="true" />{t('checkinQueue.action.resendLink')}
     </Button>
   );
 }

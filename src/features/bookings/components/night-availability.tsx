@@ -22,7 +22,7 @@ interface Props {
 function Conflict({ item, propertyId, currentBlock, date }: Props & { item: StayAvailabilityConflict }) {
   const { t } = useTranslation();
   const target = item.type === 'booking' ? '/app/short-rent/bookings/' + encodeURIComponent(item.id)
-    : item.type === 'channelManager' ? '/app/short-rent/integrations/octorate'
+    : item.type === 'channelManager' ? '/app/short-rent/integrations/channel-manager'
       : item.type === 'ical' ? propertyTabPath(propertyId, 'ical')
         : '/app/short-rent/bookings/calendar?' + new URLSearchParams({ propertyId, from: date, view: 'timeline', focus: item.id });
   return (

@@ -47,7 +47,7 @@ describe('super admin agency consent', () => {
       { ...known, orgId: 'new', organizationName: 'Without ID', accommodationId: null },
       { ...known, orgId: 'legacy', canAuthorizeManagedConsent: undefined }]);
     const action = within(screen.getByRole('region', { name: 'Agency One' })).getByRole('button', { name: 'Autorizza l’accesso alle strutture' });
-    fireEvent.click(within(screen.getByRole('region', { name: 'Agency Two' })).getByText('Gestisci l’autorizzazione Octorate'));
+    fireEvent.click(within(screen.getByRole('region', { name: 'Agency Two' })).getByText('Gestisci l’autorizzazione del channel manager'));
     expect(screen.getAllByRole('button')).toHaveLength(2);
     expect(within(screen.getByRole('region', { name: 'Agency Two' })).getByRole('button', { name: 'Rinnova l’accesso alle strutture' })).toBeInTheDocument();
     vi.mocked(propertyPreparationApi.startConsent).mockResolvedValue({ authorizationUrl: 'http://invalid.example.test' });
@@ -63,7 +63,7 @@ describe('super admin agency consent', () => {
     const agencyScope = within(screen.getByRole('region', { name: 'Agency One' }));
     expect(agencyScope.getByText('Accesso API già verificato per le strutture in elenco.')).toBeInTheDocument();
     expect(agencyScope.queryByRole('button', { name: 'Autorizza l’accesso alle strutture' })).not.toBeInTheDocument();
-    const manage = agencyScope.getByText('Gestisci l’autorizzazione Octorate');
+    const manage = agencyScope.getByText('Gestisci l’autorizzazione del channel manager');
     expect(manage.closest('details')).not.toHaveAttribute('open');
     fireEvent.click(manage);
     expect(agencyScope.getByRole('button', { name: 'Rinnova l’accesso alle strutture' })).toBeVisible();
@@ -89,7 +89,7 @@ describe('super admin agency consent', () => {
     enterCallback('error=access_denied&error_description=ignore');
     expect(window.location.search).toBe('');
     show();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Autorizzazione annullata su Octorate');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Autorizzazione annullata sul channel manager');
     expect(propertyPreparationApi.completeConsent).not.toHaveBeenCalled();
   });
 
@@ -97,7 +97,7 @@ describe('super admin agency consent', () => {
     rememberStaffConsentAgency(other);
     enterCallback(new URLSearchParams({ state, code: 'sample' }).toString());
     show();
-    expect(await screen.findByRole('alert')).toHaveTextContent('La risposta di Octorate è incompleta');
+    expect(await screen.findByRole('alert')).toHaveTextContent('La risposta del channel manager è incompleta');
     expect(propertyPreparationApi.completeConsent).not.toHaveBeenCalled();
     enterCallback('code=another&state=staff.malformed');
     expect(window.location.search).toBe('');

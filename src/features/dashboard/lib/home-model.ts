@@ -109,10 +109,13 @@ function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context): HomeRow {
   };
 }
 
-function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = []): HomeRow {
+function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = [], recordPayment = false): HomeRow {
   const departed = stay.status === 'CheckedOut';
   const cleaning = stay.cleaning;
-  const note: RowNote | undefined = departed
+  const balanceDue = recordPayment && !departed && (stay.payment?.toCollect ?? 0) > 0;
+  const note: RowNote | undefined = balanceDue
+    ? { text: t('dashboard.today.note.balanceDue'), tone: stay.payment?.overdue ? 'danger' : 'warning' }
+    : departed
     ? { text: t('dashboard.today.note.departed'), tone: 'success' }
     : cleaning
       ? { text: t('dashboard.today.note.cleaning', { status: getServiceRequestStatusLabel(cleaning.status, t) }), tone: SERVICE_TONES[cleaning.status] ?? 'neutral' }
@@ -130,6 +133,7 @@ function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readon
     note,
     to: bookingPath(stay.bookingId),
     bookingId: stay.bookingId,
+    ...(balanceDue ? { action: { kind: 'link' as const, label: t('dashboard.today.action.recordPayment'), to: `${bookingPath(stay.bookingId)}?tab=payment` } } : {}),
   };
 }
 
@@ -148,13 +152,28 @@ function serviceRow(service: DashboardTodayService, { t }: Context): HomeRow {
   };
 }
 
-export function buildTodayRows(today: DashboardToday, options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[] }, context: Context): HomeRow[] {
+export function buildTodayRows(
+  today: DashboardToday,
+  options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[]; recordPayment?: boolean },
+  context: Context,
+): HomeRow[] {
   const inScope = (item: { propertyId: string | null }) => !options.propertyId || item.propertyId === options.propertyId;
   return [
     ...today.arrivals.items.filter(inScope).map((stay) => arrivalRow(stay, context)),
-    ...today.departures.items.filter(inScope).map((stay) => departureRow(stay, context, options.routines)),
+    ...today.departures.items.filter(inScope).map((stay) => departureRow(stay, context, options.routines, options.recordPayment)),
     ...today.services.items.filter(inScope).map((service) => serviceRow(service, context)),
   ];
+}
+
+/** «3 arrivi, 2 partenze e 1 pulizia»: the counts of the whole day, whatever the filter of the list. */
+export function daySummary(today: DashboardToday, { t, locale }: Context): string {
+  const cleanings = today.services.items.filter((service) => service.category === 'cleaning').length;
+  const parts = [
+    today.arrivals.count > 0 ? t('dashboard.queues.summary.arrivals', { count: today.arrivals.count }) : null,
+    today.departures.count > 0 ? t('dashboard.queues.summary.departures', { count: today.departures.count }) : null,
+    cleanings > 0 ? t('dashboard.queues.summary.cleanings', { count: cleanings }) : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length ? new Intl.ListFormat(locale, { type: 'conjunction' }).format(parts) : t('dashboard.queues.summary.none');
 }
 
 /** How pressing a deadline is, in words: red within a day, amber within three, otherwise a plain date. */

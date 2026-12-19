@@ -12,7 +12,7 @@ and on the primitives of UI-07 and UI-11 (`Dialog` that is a sheet on a phone, `
 | File | What it is |
 |---|---|
 | `list-types.ts` | the types: `ListDefinition`, `ListColumn`, `ListChip`, `ListFilter`, `ListBulkAction`, `ListBoard`, ... |
-| `define-list.ts` | `defineList(definition)`: returns it, and fails early on a definition that does not hold (more than 5 default columns, repeated ids, a default chip that does not exist...) |
+| `define-list.ts` | `defineList(definition)`: returns it, and fails early on a definition that does not hold (more than 5 default columns, or 6 with `wideDefaultColumns`, repeated ids, a default chip that does not exist...) |
 | `list-state.ts`, `use-list-state.ts` | the state in the address (`useListState`), pure parse and write functions |
 | `list-data.ts` | search, quick filter, filters, sort of the rows (client mode) |
 | `list-csv.ts` | the CSV (quotes, BOM, `;` for Italian, protection from formulas) |

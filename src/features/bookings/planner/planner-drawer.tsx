@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRightLeft, ExternalLink, Flag, HandCoins, Mail, MessageSquare, Phone } from 'lucide-react';
+import { ArrowRightLeft, ChevronDown, ChevronUp, ExternalLink, Flag, HandCoins, Mail, MessageSquare, Phone } from 'lucide-react';
+import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
 import { canRecordPayment } from '@/features/payments/lib/record-payment';
 import { StayPathStrip } from '@/features/stay-journey/stay-path-strip';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { formatCurrency } from '@/lib/utils';
 import { useUnreadMessagesByBooking } from '@/queries/use-booking-messages';
@@ -21,6 +23,7 @@ import { BOOKINGS_PATH } from '../lib/booking-list-query';
 import { bookingSourceName } from '../lib/ota-stay';
 import { BookingSentence } from '../workspace/booking-workspace-header';
 import { MoveBookingDialog } from '../workspace/move-booking-dialog';
+import { neighboursOf, usePlannerOrder } from './planner-order';
 import { PlannerStayCard } from './planner-stay-card';
 
 const CONTACT_LINK = 'inline-flex min-h-11 min-w-0 items-center gap-2 break-all text-sm hover:underline';
@@ -45,6 +48,7 @@ export function PlannerBookingDrawer({ booking }: { booking: Booking }) {
 
   return (
     <div className="space-y-4 pb-2" data-testid="planner-booking-drawer">
+      <BookingSteps bookingId={booking.id} />
       <div className="min-w-0 space-y-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {guestName ? <Monogram name={guestName} className="size-10 rounded-full" /> : null}
@@ -108,6 +112,25 @@ export function PlannerBookingDrawer({ booking }: { booking: Booking }) {
       <p className="hidden text-xs text-muted-foreground md:block" data-testid="planner-drawer-esc">
         {t(onPlanner ? 'planner.drawer.escPlanner' : 'planner.drawer.esc')}
       </p>
+    </div>
+  );
+}
+
+/** On a phone the panel covers the planner: the arrows go to the booking drawn before or after this one without closing it. */
+function BookingSteps({ bookingId }: { bookingId: string }) {
+  const { t } = useTranslation();
+  const drawer = useDetailDrawer();
+  const wideScreen = useMediaQuery(FROM_TABLET_QUERY);
+  const { previous, next } = neighboursOf(usePlannerOrder(), bookingId);
+  if (wideScreen || (!previous && !next)) return null;
+  return (
+    <div className="flex justify-end gap-1" data-testid="planner-drawer-steps">
+      <Button type="button" variant="ghost" size="icon" aria-label={t('planner.drawer.previous')} disabled={!previous} onClick={() => previous && drawer.open('booking', previous)} data-testid="planner-drawer-previous">
+        <ChevronUp className="size-4" aria-hidden="true" />
+      </Button>
+      <Button type="button" variant="ghost" size="icon" aria-label={t('planner.drawer.next')} disabled={!next} onClick={() => next && drawer.open('booking', next)} data-testid="planner-drawer-next">
+        <ChevronDown className="size-4" aria-hidden="true" />
+      </Button>
     </div>
   );
 }

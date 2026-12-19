@@ -4,7 +4,7 @@ import { HelpTip, type HelpTipProps } from '@/components/ui/help-tip';
 
 type ManualPage =
   | 'alloggiati-istat'
-  | 'canali-octorate'
+  | 'canali-channel-manager'
   | 'cin-identificazione-ticino'
   | 'imposta-soggiorno-documenti'
   | 'immobili'

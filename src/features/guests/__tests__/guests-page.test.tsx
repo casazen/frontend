@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
@@ -9,6 +9,9 @@ import { GuestsPage } from '../guests-page';
 import { guestsApi } from '@/api/guests.api';
 import { saveBlobAs } from '@/lib/file-download';
 import type { GuestSummary, PagedResult } from '@/types';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 
 vi.mock('@/api/guests.api', () => ({
   guestsApi: { getAll: vi.fn() },
@@ -19,7 +22,7 @@ vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title }: { title: string }) => createElement('h1', null, title),
+  PageHeader: ({ title, action }: { title: string; action?: React.ReactNode }) => createElement('div', null, createElement('h1', null, title), action ?? null),
 }));
 
 const guest = (id: string, firstName: string, extra: Partial<GuestSummary> = {}): GuestSummary => ({
@@ -66,6 +69,53 @@ beforeEach(async () => {
   window.localStorage.clear();
   window.sessionStorage.clear();
   await i18n.changeLanguage('en');
+});
+
+function renderWithMenu(unifiedNavigation: boolean, marketing: boolean) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(['me'], { workspaceSubscriptionActive: true, commercialEnabledAddons: ['crm'] });
+  const workspace: WorkspaceContextValue = {
+    contexts: [{ contextKey: 'short-rent', roleKey: 'property_owner', displayName: 'short-rent', permissions: [], defaultRoute: '/app/short-rent' }],
+    activeContext: 'short-rent',
+    isReady: true,
+    setActiveContext: () => undefined,
+    hasPermission: (_context, permission) => marketing || permission !== 'marketing.manage',
+    getDefaultRoute: (key) => `/app/${key}`,
+  };
+  return render(
+    createElement(
+      I18nextProvider,
+      { i18n },
+      createElement(
+        WorkspaceContext.Provider,
+        { value: workspace },
+        createElement(
+          FeatureFlagsContext.Provider,
+          { value: { flags: { ...DEFAULT_FEATURE_FLAGS, unifiedNavigation, crmMarketing: true }, isLoading: false } },
+          createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/app/short-rent/guests'] }, createElement(GuestsPage))),
+        ),
+      ),
+    ),
+  );
+}
+
+describe('GuestsPage: the way to CRM e marketing', () => {
+  it('links the groups and the campaigns of CRM e marketing with the unified menu', async () => {
+    vi.mocked(guestsApi.getAll).mockResolvedValue(page([], 0));
+    renderWithMenu(true, true);
+    expect(await screen.findByTestId('guests-crm-link')).toHaveAttribute('href', '/app/short-rent/crm/segments');
+  });
+
+  it('has no link without the unified menu or without the marketing permission', async () => {
+    vi.mocked(guestsApi.getAll).mockResolvedValue(page([], 0));
+    renderWithMenu(false, true);
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByTestId('guests-crm-link')).not.toBeInTheDocument();
+    cleanup();
+    renderWithMenu(true, false);
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByTestId('guests-crm-link')).not.toBeInTheDocument();
+  });
 });
 
 describe('GuestsPage', () => {

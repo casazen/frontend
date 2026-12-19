@@ -139,9 +139,9 @@ describe('ComplianceDrawerButton: the dialog', () => {
     expect(within(dialog).getByTestId('compliance-drawer-menu')).toHaveTextContent('Strutture, poi Questura, poi Invii giornalieri');
     expect(within(dialog).getByTestId('compliance-drawer-check')).toHaveTextContent('Controlla che il soggiorno risulti inviato e senza errori.');
     const disclosure = within(dialog).getByTestId('compliance-drawer-disclosure');
-    expect(disclosure).toHaveTextContent('Dati consultati su Octorate');
+    expect(disclosure).toHaveTextContent('Dati consultati sul tuo channel manager');
     expect(disclosure).toHaveTextContent('non lo importa');
-    expect(within(dialog).getByTestId('compliance-drawer-menu')).not.toHaveTextContent('Octorate');
+    expect(within(dialog).getByTestId('compliance-drawer-menu')).not.toHaveTextContent('channel manager');
     expect(within(dialog).getByRole('button', { name: 'Continua la verifica' })).toBeEnabled();
   });
 

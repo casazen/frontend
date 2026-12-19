@@ -209,7 +209,7 @@ describe('ChannelsStep (E02/F03/US01/T04)', () => {
     fireEvent.click(publishButton());
 
     const alert = await screen.findByTestId('property-wizard-channels-mapping');
-    expect(within(alert).getByRole('link', { name: 'Vai al collegamento dei canali' })).toHaveAttribute('href', '/app/short-rent/integrations/octorate');
+    expect(within(alert).getByRole('link', { name: 'Vai al collegamento dei canali' })).toHaveAttribute('href', '/app/short-rent/integrations/channel-manager');
   });
 
   it('refused_ChangedOutsideCasaZen_OpensTheDialogOfTheChoiceAndPublishesNothing', async () => {

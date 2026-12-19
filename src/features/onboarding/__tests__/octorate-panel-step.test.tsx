@@ -292,7 +292,7 @@ describe('OctoratePanelStep, the guided passage to the panel of the channel mana
         window.dispatchEvent(new Event('focus'));
       });
 
-      expect(await screen.findByTestId('arrived')).toHaveTextContent('/app/short-rent/integrations/octorate?step=existing-channels');
+      expect(await screen.findByTestId('arrived')).toHaveTextContent('/app/short-rent/integrations/channel-manager?step=existing-channels');
       expect(screen.getByTestId('arrived')).not.toHaveTextContent(partPath('channels'));
     });
 

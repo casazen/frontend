@@ -269,7 +269,7 @@ describe('first property pending', () => {
 
   it('needsFirstProperty_ConnectionOfTheChannelManagerAndItsCallback_ReturnsFalseSoTheWizardOpens', () => {
     const profile = { ...onboarded, hasProperties: false };
-    for (const path of ['/app/short-rent/integrations/octorate', '/app/short-rent/integrations/octorate/']) {
+    for (const path of ['/app/short-rent/integrations/channel-manager', '/app/short-rent/integrations/channel-manager/', '/app/short-rent/integrations/octorate', '/app/short-rent/integrations/octorate/']) {
       expect(needsFirstProperty(host, profile, undefined, path)).toBe(false);
     }
     expect(needsFirstProperty(host, profile, undefined, '/app/short-rent/integrations/octorate-other')).toBe(true);

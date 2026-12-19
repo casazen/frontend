@@ -94,7 +94,7 @@ Il check-out guidato **non è obbligatorio** e non è bloccato da Alloggiati o d
 
 Sul calendario le icone indicano pulizie, manutenzioni ed esperienze con una data. Un’attività da sola apre il dettaglio, più attività nello stesso giorno portano all’agenda sotto la griglia. Le frecce accanto alla data passano ai giorni con attività. Un intervento da solo non blocca la vendita di una notte.
 
-Quando puoi modificare prenotazioni e immobili, scegli una notte dalla griglia e apri **Disponibilità**. Puoi controllare anche la prima notte ancora utile dal dettaglio di un blocco. Se più vincoli coincidono, rivedili tutti. Per iCal e Octorate intervieni alla fonte e poi ricontrolla. Lo stato degli invii recenti per il periodo riguarda le modifiche al calendario. Un invio fallito da solo non dimostra che la notte sia chiusa.
+Quando puoi modificare prenotazioni e immobili, scegli una notte dalla griglia e apri **Disponibilità**. Puoi controllare anche la prima notte ancora utile dal dettaglio di un blocco. Se più vincoli coincidono, rivedili tutti. Per iCal e il tuo channel manager intervieni alla fonte e poi ricontrolla. Lo stato degli invii recenti per il periodo riguarda le modifiche al calendario. Un invio fallito da solo non dimostra che la notte sia chiusa.
 
 La vista attiva è sottolineata. Il periodo e i comandi di navigazione sono sopra le date. La legenda è sotto il calendario. Nelle celle strette il nome dell’ospite ha precedenza sul canale, consultabile aprendo il soggiorno.
 
@@ -143,7 +143,7 @@ Se l’ospite non arriva, apri **Check-in online › Apri il check-in guidato** 
 5. Per un filtro che usi spesso scegli una vista: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
 6. Premi sulle date blu per aprire la scheda completa. Il nome dell’ospite apre il riepilogo rapido.
 
-Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Se lo spazio di lavoro della prenotazione è attivo, sotto l'ospite trovi il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e puoi aggiungere anche le colonne Check-in, Check-out e Ospiti. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
 
 ### Creare una prenotazione manuale
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario»; l'immobile e le date; nome ed e-mail dell'ospite (l'e-mail serve per mandargli il check-in online); sapere come pagherà (link di pagamento, bonifico o in struttura). Dopo la creazione il soggiorno è subito **Confermato**.
@@ -245,10 +245,10 @@ Quando il calendario del portale collegato non mostra più la prenotazione, o mo
 **Ti serve:** il Planner attivo per la tua organizzazione.
 1. Apri **Calendario**: la pagina si chiama «Planner». Le barre cominciano a metà del giorno d'arrivo e finiscono a metà di quello di partenza, così vedi il tempo per le pulizie tra due soggiorni.
 2. Ogni barra mostra, nell'ordine, stato, canale, ospiti, pagamento e nome. Un lucchetto rosso con la scritta «Arrivo bloccato» indica che check-in o identità non sono completi alla soglia scelta.
-3. Gli immobili sono raggruppati: premi il nome di un gruppo per chiuderlo o riaprirlo, oppure scegli un solo gruppo dal filtro.
-4. Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni; «Avvisi» apre Da fare sul periodo visibile.
+3. Le unità sono raggruppate: premi il nome di un gruppo per chiuderlo o riaprirlo, oppure scegli un solo gruppo dal filtro. I soggiorni del proprietario hanno l'icona della casa. Le viste sono Per unità, Mese, Settimana e Giorno; «Vista elenco», accanto alle viste, apre Prenotazioni.
+4. Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni. «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare, e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo.
 5. Con il mouse puoi scegliere la densità «Compatta»; sugli schermi touch resta «Comoda». «Schermo intero», o il tasto F, allarga il Planner.
-6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale, il percorso del soggiorno e i pulsanti «Apri la prenotazione», «Messaggio», «Registra incasso» e «Sposta». Lo spostamento chiede conferma e ricorda di aggiornare il canale; le barre non si trascinano.
+6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale, il percorso del soggiorno e i pulsanti «Apri la prenotazione», «Messaggio», «Registra incasso» e «Sposta». Lo spostamento chiede conferma e ricorda di aggiornare il canale; le barre non si trascinano. Sul telefono il riepilogo si apre dal basso e le frecce «Precedente» e «Successiva» passano alle prenotazioni vicine senza chiuderlo.
 
 ### Aprire e leggere il calendario
 1. Apri **Affitti brevi › Calendario**. Da **Prenotazioni** ci arrivi anche dal menu «⋯» in alto, con «Vista calendario».
@@ -299,7 +299,7 @@ I passaggi che lasci in automatico non finiscono più nella tua lista «Da fare�
 8. Dopo la partenza chiedi la recensione all'ospite ([[messaggi-recensioni#chiedere-una-recensione-a-un-ospite]]) e controlli gli incassi ([[incassi]]).
 
 ### Flusso: prenotazione da un portale
-1. La prenotazione arriva dal channel manager già confermata, con l'icona del canale e il segno «OTA» ([[canali-octorate]]).
+1. La prenotazione arriva dal channel manager già confermata, con l'icona del canale e il segno «OTA» ([[canali-channel-manager]]).
 2. L'incasso lo fa il portale: tu controlli gli «Importi del canale».
 3. CasaZen manda il link per il check-in online (per email o nella chat del portale, se il canale lo permette). Se non riesce, la scheda dice perché e ti offre «Copia link» per mandarlo tu.
 4. Se l'ospite cambia o cancella sul portale, il soggiorno compare «Da verificare»: lo controlli come descritto sopra.
@@ -363,11 +363,11 @@ Nell'elenco usa il filtro «Check-in online» (per esempio «Documenti ricevuti�
 Solo dove il portale lo permette, tramite il tuo channel manager («Chiedi l'annullamento»). Altrimenti la cancella l'ospite sul portale.
 
 ### Posso importare le prenotazioni da un file Excel?
-No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o da Octorate, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare in CSV.
+No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o dal tuo channel manager, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare in CSV.
 
 ## Glossario
 - **Canale**: da dove arriva la prenotazione (il tuo sito, un portale, tu).
-- **Channel manager**: il programma che collega CasaZen ai portali (Octorate). Vedi [[canali-octorate]].
+- **Channel manager**: il programma che collega CasaZen ai portali . Vedi [[canali-channel-manager]].
 - **Check-in online**: il modulo con i dati e i documenti che l'ospite compila prima di arrivare.
 - **Check-in effettuato**: stato della prenotazione quando l'arrivo è registrato.
 - **Check-out guidato**: la procedura in cinque passi con cui chiudi il soggiorno dichiarando imposta di soggiorno, pulizie e casa pronta.
@@ -382,6 +382,6 @@ No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni a
 - [[messaggi-recensioni]]: scrivere agli ospiti e rispondere alle recensioni.
 - [[incassi]]: registrare incassi e rimborsi.
 - [[prezzi-tariffe]]: prezzi e restrizioni per notte dal calendario.
-- [[canali-octorate]]: collegare i portali.
+- [[canali-channel-manager]]: collegare i portali.
 - [[alloggiati-istat]]: comunicazione degli ospiti alla Questura.
 - [[imposta-soggiorno-documenti]]: tassa di soggiorno, check-out guidato e documenti.

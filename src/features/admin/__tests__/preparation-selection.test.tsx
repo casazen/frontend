@@ -51,7 +51,7 @@ describe('PreparationSelectionForm', () => {
       address: 'Strada 1', city: 'Roma', items: [{ id: 'room', name: 'West', address: null, city: null }],
     });
     renderSelection({ ...base, status: 'NeedsReview', accommodationId: 'known', errorCode: 'octorate_preparation_product_required' });
-    fireEvent.click(screen.getByRole('button', { name: 'Scegli la camera Octorate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Scegli la camera nel channel manager' }));
     fireEvent.click(await screen.findByRole('radio', { name: /West/ }));
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(screen.queryByText(/Usa un altro ID/)).not.toBeInTheDocument();

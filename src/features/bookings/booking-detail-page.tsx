@@ -3,7 +3,7 @@ import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useRef, useState } from 'react';
 import { verificationPath } from '@/lib/arrival-routes';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowRightLeft, BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, FileDown, History, Link2, NotebookPen, Phone, MessageSquare, Pencil, Settings2, Smartphone, Users, Wallet, XCircle } from 'lucide-react';
+import { ArrowRightLeft, BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, FileDown, HandCoins, History, Link2, NotebookPen, Phone, MessageSquare, Pencil, Settings2, Smartphone, Users, Wallet, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
@@ -34,6 +34,8 @@ import { BookingHero } from './components/booking-hero';
 import { ManualCheckInRelease } from './components/manual-checkin-release';
 import { BookingIdentityStatus } from './components/booking-identity-status';
 import { BookingMessagesSection } from './components/booking-messages-section';
+import { BookingMessagesWorkspace } from './workspace/booking-messages-workspace';
+import { BookingCommands } from './workspace/booking-commands';
 import { BookingNextStep } from './components/booking-next-step';
 import { BookingPaymentTab } from './components/booking-payment-tab';
 import { BookingRoutines, BookingStayTab } from './components/booking-stay-tab';
@@ -120,6 +122,8 @@ export function BookingDetailPage() {
   const compliance = useCommercialModule('compliance');
   const hasMessages = directBooking && booking !== undefined && hasPermission('short-rent', 'booking.read') && bookingHasMessages(booking, flags.guestPortal);
   const unreadMessages = useBookingThread(id!, hasMessages).data?.unreadCount ?? 0;
+  // With the workspace the scheduled messages sit next to the conversation; without a Messages tab they stay in Dettagli.
+  const scheduledBeside = workspace && hasMessages && flags.scheduledMessages;
   const hasPortal = !noShow && flags.guestPortal && hasPermission('short-rent', 'booking.write')
     && booking !== undefined && ['Confirmed', 'CheckedIn', 'CheckedOut'].includes(booking.status);
   const canDecideExtras = flags.guestExtraRequestInbox && hasPermission('short-rent', 'booking.write');
@@ -328,6 +332,17 @@ export function BookingDetailPage() {
         className={showMessages ? 'flex min-w-0 flex-1 flex-col gap-6 lg:min-h-0' : 'min-w-0 space-y-6'}
         data-app-viewport={showMessages ? '' : undefined}
       >
+        {workspace && (
+          <BookingCommands
+            booking={booking}
+            guestName={guestName}
+            actions={[
+              ...(hasMessages ? [{ label: t('bookingWorkspace.message'), icon: MessageSquare, to: `${BOOKINGS_PATH}/${booking.id}?tab=messages` }] : []),
+              ...(canRecord ? [{ label: t('bookingWorkspace.recordPayment'), icon: HandCoins, onClick: () => setRecordOpen(true) }] : []),
+              ...workspaceMenu,
+            ]}
+          />
+        )}
         {workspace ? (
           <BookingWorkspaceHeader
             booking={booking}
@@ -375,11 +390,13 @@ export function BookingDetailPage() {
             <div className="space-y-6">
               <OtaReviewNotice booking={booking} canWrite={canWrite} />
               {workspace && <BookingChannelNotes booking={booking} />}
-              <BookingStayTab booking={booking} nextStep={nextStep} flow={flow} />
+              <BookingStayTab booking={booking} nextStep={nextStep} flow={flow} withoutScheduled={scheduledBeside} />
             </div>
           )}
 
-          {showMessages && (
+          {showMessages && scheduledBeside && <BookingMessagesWorkspace booking={booking} canWrite={canWrite} />}
+
+          {showMessages && !scheduledBeside && (
             <PlainSection title={t('booking.messages.title')} className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
               <BookingMessagesSection booking={booking} expanded />
             </PlainSection>

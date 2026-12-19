@@ -89,7 +89,7 @@ export function ChannelsPage() {
               <p className="font-medium">{t('channels.reviewCount', { count: issues })}</p>
               <div className="flex items-center gap-1">
                 <span>{t('channels.crossTitle')}</span>
-                <ManualHint page="canali-octorate" anchor="evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical" title={t('channels.crossTitle')}>
+                <ManualHint page="canali-channel-manager" anchor="evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical" title={t('channels.crossTitle')}>
                   <span className="block">{t('channels.help.ical')}</span>
                   {!loadingFlags && !flagsError && !flags.otaPartnerApi && (
                     <span className="block">{t('channels.help.noDirect')}</span>

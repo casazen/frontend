@@ -107,6 +107,22 @@ describe('SettingsLayout', () => {
     expect(screen.getByTestId('short-rent-shell')).toHaveTextContent('hub');
   });
 
+  it.each([
+    ['/app/settings/agency/people', admin, '/app/account/people'],
+    ['/app/settings/agency/roles', collaborator, '/app/account/people/roles'],
+    ['/app/settings/properties', admin, '/app/account/properties'],
+    ['/app/settings/subscription', admin, '/app/account/billing'],
+  ])('sends the old address %s of a page of Amministrazione to its page', (path, contexts, expected) => {
+    renderAt(path, contexts);
+    expect(screen.getByTestId('where')).toHaveTextContent(expected);
+  });
+
+  it('sends the demo owner from the old list of the properties to the properties of the work area', () => {
+    demo.on = true;
+    renderAt('/app/settings/properties', demoOwner);
+    expect(screen.getByTestId('where')).toHaveTextContent('/app/short-rent/properties');
+  });
+
   it('keeps the settings of today when unifiedNavigation is off', () => {
     flags.value = { unifiedNavigation: false };
     renderAt('/app/settings', admin, 'short-rent');
