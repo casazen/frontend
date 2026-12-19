@@ -14,7 +14,7 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemMessage } from '@/lib/api-errors';
 import { toBillingReturnPath } from '@/lib/billing-routes';
-import { getPlanTierLabel } from '@/lib/i18n-labels';
+import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { useBillingPlans, useOpenBillingPortal } from '@/queries/use-billing';
 import { useCurrentUser, useEntitlement } from '@/queries/use-users';
@@ -36,6 +36,7 @@ export type AccountBillingView = 'summary' | 'plan' | 'details';
 
 function AccountBillingBody({ view }: { view: AccountBillingView }) {
   const { t } = useTranslation();
+  const planLabel = usePlanTierLabel();
   const { flags } = useFeatureFlags();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
@@ -207,7 +208,7 @@ function AccountBillingBody({ view }: { view: AccountBillingView }) {
     <div className="space-y-6" data-testid="account-billing-page">
       <PageHeader
         title={t('accountBilling.title')}
-        description={tier ? t('accountBilling.description', { plan: base31 ? t(signup?.profile === 'agency' ? 'site.pricing.agency' : 'site.pricing.host') : getPlanTierLabel(tier, t) }) : t('accountBilling.descriptionGeneric')}
+        description={tier ? t('accountBilling.description', { plan: base31 ? t(signup?.profile === 'agency' ? 'site.pricing.agency' : 'site.pricing.host') : planLabel(tier) }) : t('accountBilling.descriptionGeneric')}
         crumbs="auto"
       />
       {content}

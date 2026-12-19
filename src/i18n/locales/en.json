@@ -1321,7 +1321,11 @@
       "properties_one": "Up to {{count}} property",
       "properties_other": "Up to {{count}} properties",
       "propertiesUnlimited": "Unlimited properties",
-      "title": "Compare plans"
+      "title": "Compare plans",
+      "baseOffer": {
+        "host": "{{first}} a month + {{extra}} for each extra property",
+        "agency": "{{perApartment}} per active apartment a month"
+      }
     },
     "data": {
       "eInvoice": "E-invoicing",

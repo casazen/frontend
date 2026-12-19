@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/empty-state';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { ACCOUNT_BILLING_PATH, toBillingReturnPath } from '@/lib/billing-routes';
-import { getPlanTierLabel } from '@/lib/i18n-labels';
+import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import { needsOrgSetup } from '@/lib/onboarding';
 import { AccountBillingPage } from '@/features/account/billing/account-billing-page';
 import { propertyAllowance } from '@/features/account/billing/account-billing-model';
@@ -74,6 +74,7 @@ export function PlansPageContent() {
 
 function ClassicPlansPageContent() {
   const { t, i18n } = useTranslation();
+  const planLabel = usePlanTierLabel();
   const { contexts } = useWorkspace();
   const isAdmin = isOrgBillingAdmin(contexts);
   const { org, planTier, user } = useCurrentUser();
@@ -157,7 +158,7 @@ function ClassicPlansPageContent() {
     if (isPaidStatus(current.status)) {
       return (
         <Banner tone="success" testId="checkout-return-confirmed">
-          {t('billing.checkout.return.confirmed', { plan: getPlanTierLabel(current.planTier, t) })}
+          {t('billing.checkout.return.confirmed', { plan: planLabel(current.planTier) })}
         </Banner>
       );
     }

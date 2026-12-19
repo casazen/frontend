@@ -1321,7 +1321,11 @@
       "properties_one": "Fino a {{count}} immobile",
       "properties_other": "Fino a {{count}} immobili",
       "propertiesUnlimited": "Immobili illimitati",
-      "title": "Confronta i piani"
+      "title": "Confronta i piani",
+      "baseOffer": {
+        "host": "{{first}} al mese + {{extra}} per immobile in più",
+        "agency": "{{perApartment}} per appartamento attivo al mese"
+      }
     },
     "data": {
       "eInvoice": "Fatturazione elettronica",
