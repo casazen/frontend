@@ -42,7 +42,11 @@ export function WeeklyHoursSection({ editing, onEditingChange, panel = false }: 
               <SheetTitle>{t('supplier.agenda.hours.panelTitle')}</SheetTitle>
               <SheetDescription>{t('supplier.hoursDescription')}</SheetDescription>
             </SheetHeader>
-            {editing ? <WeeklyHoursEditor panel onSaved={() => onEditingChange(false)} onCancel={() => onEditingChange(false)} /> : null}
+            {editing ? (
+              <div className="px-6 pb-2">
+                <WeeklyHoursEditor panel onSaved={() => onEditingChange(false)} onCancel={() => onEditingChange(false)} />
+              </div>
+            ) : null}
           </SheetContent>
         </Sheet>
       ) : null}

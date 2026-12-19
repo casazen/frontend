@@ -36544,7 +36544,9 @@
         "openBookingsHint": "The showcase is ready: open the bookings whenever you like.",
         "pause": "Pause",
         "pauseHint": "Customers see that you are not taking bookings and the bookings close. You turn it back on with one tap.",
-        "title": "Other settings"
+        "title": "Other settings",
+        "siteLead": "Standalone site and widget:",
+        "siteLink": "Settings › Website and widget"
       },
       "share": {
         "description": "Copy the link or send the message: you send it, nothing leaves from here.",

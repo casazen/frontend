@@ -36544,7 +36544,9 @@
         "openBookingsHint": "La vetrina è pronta: apri le prenotazioni quando vuoi.",
         "pause": "Metti in pausa",
         "pauseHint": "I clienti vedono che non accetti prenotazioni e le prenotazioni si chiudono. La riattivi con un tocco.",
-        "title": "Altre impostazioni"
+        "title": "Altre impostazioni",
+        "siteLead": "Sito autonomo e widget:",
+        "siteLink": "Impostazioni › Sito e widget"
       },
       "share": {
         "description": "Copia il link o manda il messaggio: lo invii tu, da qui non parte nulla.",
