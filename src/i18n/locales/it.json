@@ -4814,7 +4814,7 @@
   },
   "areas": {
     "account": {
-      "description": "Persone, immobili e stato del tuo account",
+      "description": "Persone, proprietari, fatture e abbonamento",
       "name": "Amministrazione"
     },
     "admin": {
@@ -4822,7 +4822,7 @@
       "name": "Console staff"
     },
     "longRent": {
-      "description": "Contratti, inquilini, scadenze e canoni",
+      "description": "Contratti e canoni · uso interno",
       "name": "Affitti lunghi"
     },
     "shortRent": {
@@ -4834,7 +4834,10 @@
       "name": "Portale fornitori"
     },
     "switcher": {
-      "current": "Area attuale: {{name}}. Cambia area"
+      "current": "Area attuale: {{name}}. Cambia area",
+      "heading": "Le tue aree · {{organization}}",
+      "headingAlone": "Le tue aree",
+      "roleNote": "Ruolo: {{role}} · ogni area mostra solo ciò che il ruolo permette"
     }
   },
   "assistant": {
@@ -19956,7 +19959,8 @@
     "guestRequestsTab": "Richieste ospiti",
     "planner": "Planner",
     "checkIns": "Check-in e identità",
-    "verificationLog": "Registro verifiche"
+    "verificationLog": "Registro verifiche",
+    "ownerCloseBar": "Chiusura"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -26195,6 +26199,7 @@
         "keywords": "agenzia amministrazione inviti piano fatturazione impostazioni configurazione",
         "steps": [
           "In Amministrazione › Persone, se autorizzato, invita chi collabora con te e assegna ruolo, aree e immobili. Host Base include due posti, uno per il titolare e uno per un collaboratore. Un invito in attesa occupa il posto fino all’accettazione, alla revoca o alla scadenza.",
+          "In Amministrazione, su telefono, la barra in basso porta a Home, Persone, Proprietari e Chiusura; Immobili, Fatture emesse, Fatturazione, Impostazioni, Profilo e Guida sono in Altro. Senza Proprietari e Chiusura mensile la barra mostra Home, Persone e Immobili. Il selettore d’area elenca «Le tue aree» e, in fondo, il tuo ruolo nell’area aperta.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
           "Nel Marketplace, in «Add-on dell’abbonamento», aggiungi le funzioni di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (quota fissa e per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",

@@ -394,6 +394,26 @@ describe('route-manifest bottom bar (UI-04a, drawn by UI-04b)', () => {
     expect(places.sort()).toEqual(places.map((_, index) => index + 1));
   });
 
+  it('puts the owners and the month-end close on the bar of the administration, the properties in «Altro»', () => {
+    const agency = { agencyTier: true };
+    expect(paths(getBottomNavEntries('account', allowAll, agency))).toEqual([
+      '/app/account',
+      '/app/account/people',
+      '/app/account/owners',
+      '/app/account/owner-close',
+    ]);
+    const phoneMenu = getContextNav('account', allowAll, agency, { withoutBottom: true });
+    expect(phoneMenu.sections.flatMap((section) => paths(section.entries))).toContain('/app/account/properties');
+  });
+
+  it('keeps the properties on the bar of the administration without the owners', () => {
+    const bar = ['/app/account', '/app/account/people', '/app/account/properties'];
+    expect(paths(getBottomNavEntries('account', allowAll, { agencyTier: false }))).toEqual(bar);
+    expect(paths(getBottomNavEntries('account', notBillingAdmin, { agencyTier: true }))).toEqual(bar);
+    const phoneMenu = getContextNav('account', allowAll, { agencyTier: false }, { withoutBottom: true });
+    expect(phoneMenu.sections.flatMap((section) => paths(section.entries))).not.toContain('/app/account/properties');
+  });
+
   it('leaves a destination out when the user cannot open it', () => {
     const bottom = getBottomNavEntries('short-rent', without('property.read'));
     expect(paths(bottom)).not.toContain('/app/short-rent/properties');
@@ -1122,7 +1142,7 @@ describe('route-manifest nav helpers', () => {
   it('gives a short name for the bar only to entries that are on the bar and have no counter', () => {
     const withShortName = ROUTE_MANIFEST.filter((entry) => entry.navBarKey);
 
-    expect(withShortName.map((entry) => entry.path)).toEqual(['/app/admin/billing', '/app/supplier/services']);
+    expect(withShortName.map((entry) => entry.path)).toEqual(['/app/account/owner-close', '/app/admin/billing', '/app/supplier/services']);
     for (const entry of withShortName) {
       expect(entry.navBottom, entry.path).toBeDefined();
       expect(entry.navCount, entry.path).toBeUndefined();

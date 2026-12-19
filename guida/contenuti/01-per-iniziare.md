@@ -127,8 +127,8 @@ Un'area è un gruppo di pagine per un tipo di lavoro. Il nome e la descrizione s
 | Area | A cosa serve | Chi la vede |
 |---|---|---|
 | **Affitti brevi** | Prenotazioni, calendario, prezzi e sito diretto | Chi gestisce affitti brevi |
-| **Affitti lunghi** | Contratti, inquilini, scadenze e canoni | Chi gestisce affitti lunghi |
-| **Amministrazione** | Persone, immobili e stato del tuo account | Titolare e amministratori; altri ruoli solo per le voci consentite |
+| **Affitti lunghi** | Contratti e canoni · uso interno | Chi gestisce affitti lunghi |
+| **Amministrazione** | Persone, proprietari, fatture e abbonamento | Titolare e amministratori; altri ruoli solo per le voci consentite |
 | **Portale fornitori** | Richieste, disponibilità, servizi e vetrina | Chi ha un profilo fornitore |
 
 C'è anche una «Console staff», riservata al personale di CasaZen: non la vedi e non serve a chi usa il prodotto.

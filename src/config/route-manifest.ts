@@ -1500,7 +1500,8 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navGroup: 'account',
     navPlacement: 'primary',
     navOrder: 3,
-    navBottom: 3,
+    // On the bar only while the owners and the month-end close are not: then it is in «Altro».
+    navBottom: 5,
     icon: 'Building2',
     component: async () => ({ default: (await import('@/features/account/properties/account-properties-page')).AccountPropertiesPage }),
   },
@@ -1515,6 +1516,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navGroup: 'owners',
     navPlacement: 'primary',
     navOrder: 4,
+    navBottom: 3,
     icon: 'UserRound',
     component: async () => ({ default: (await import('@/features/owners/owners-list-page')).OwnersListPage }),
   },
@@ -1646,6 +1648,8 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navGroup: 'owners',
     navPlacement: 'primary',
     navOrder: 5,
+    navBottom: 4,
+    navBarKey: 'nav.ownerCloseBar',
     icon: 'CalendarCheck',
     component: async () => ({ default: (await import('@/features/owner-accounting/month-end-close-page')).MonthEndClosePage }),
   },
@@ -2498,9 +2502,15 @@ export function getBottomNavEntries(
   features?: Partial<FeatureFlags>,
   canOpenPath?: PathAccess,
 ): RouteManifestEntry[] {
-  return getVisibleNavEntries(contextKey, hasPermission, features, canOpenPath)
+  return bottomOf(getVisibleNavEntries(contextKey, hasPermission, features, canOpenPath));
+}
+
+// A place past the fourth is a fallback: the entry takes the bar only when one before it is not there for the user.
+function bottomOf(visible: RouteManifestEntry[]): RouteManifestEntry[] {
+  return visible
     .filter((entry) => entry.navBottom !== undefined)
-    .sort((a, b) => (a.navBottom ?? 0) - (b.navBottom ?? 0));
+    .sort((a, b) => (a.navBottom ?? 0) - (b.navBottom ?? 0))
+    .slice(0, MAX_BOTTOM_NAV_ENTRIES);
 }
 
 /**
@@ -2566,8 +2576,10 @@ export function getContextNav(
   const sections: NavSection[] = [];
   const more: RouteManifestEntry[] = [];
   const footer: RouteManifestEntry[] = [];
-  for (const entry of getVisibleNavEntries(contextKey, hasPermission, features, options.canOpenPath)) {
-    if (options.withoutBottom && entry.navBottom !== undefined) continue;
+  const visible = getVisibleNavEntries(contextKey, hasPermission, features, options.canOpenPath);
+  const bar = new Set(options.withoutBottom ? bottomOf(visible) : []);
+  for (const entry of visible) {
+    if (bar.has(entry)) continue;
     if (entry.navPlacement === 'footer') {
       footer.push(entry);
       continue;

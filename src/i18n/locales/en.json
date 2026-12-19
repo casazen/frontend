@@ -4814,7 +4814,7 @@
   },
   "areas": {
     "account": {
-      "description": "People, properties and the state of your account",
+      "description": "People, owners, invoices and subscription",
       "name": "Administration"
     },
     "admin": {
@@ -4822,7 +4822,7 @@
       "name": "Staff console"
     },
     "longRent": {
-      "description": "Contracts, tenants, due dates and rents",
+      "description": "Contracts and rents · internal use",
       "name": "Long-term rentals"
     },
     "shortRent": {
@@ -4834,7 +4834,10 @@
       "name": "Supplier portal"
     },
     "switcher": {
-      "current": "Current area: {{name}}. Change area"
+      "current": "Current area: {{name}}. Change area",
+      "heading": "Your areas · {{organization}}",
+      "headingAlone": "Your areas",
+      "roleNote": "Role: {{role}} · each area shows only what the role allows"
     }
   },
   "assistant": {
@@ -19956,7 +19959,8 @@
     "guestRequestsTab": "Guest requests",
     "planner": "Planner",
     "checkIns": "Check-in and identity",
-    "verificationLog": "Verification log"
+    "verificationLog": "Verification log",
+    "ownerCloseBar": "Close"
   },
   "notFound": {
     "title": "Page not found",
@@ -26195,6 +26199,7 @@
         "keywords": "agency administration invitations plan billing settings configuration",
         "steps": [
           "If authorised, open Administration › People to invite a collaborator and assign their role, areas and properties. Host Base includes two seats, one for the owner and one for a collaborator. A pending invitation reserves a seat until accepted, revoked or expired.",
+          "In Administration, on a phone, the bottom bar leads to Home, People, Owners and Close; Properties, Issued invoices, Billing, Settings, Profile and Guide are in More. Without Owners and Month-end close the bar shows Home, People and Properties. The area switcher lists «Your areas» and, at the bottom, your role in the open area.",
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
           "In the Marketplace, under “Subscription add-ons”, you add CasaZen functions to the whole organisation, not to a single property. Before you confirm you see the monthly cost (flat and per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
