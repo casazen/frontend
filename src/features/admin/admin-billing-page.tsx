@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, FilePenLine, FileText, Plus, RefreshCw, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AdminBillingApi, SDI_STATUSES, type PlatformInvoice } from '@/api/admin-billing.api';
+import { AdminBillingApi, PLATFORM_INVOICE_ORIGINS, SDI_STATUSES, type PlatformInvoice } from '@/api/admin-billing.api';
 import { PlatformIssuanceApi } from '@/api/platform-issuance.api';
 import { PageHeader } from '@/components/layout/page-header';
 import { defineList } from '@/components/shared/list-view/define-list';
@@ -18,7 +18,7 @@ import { PlatformChannelSummary } from './components/platform-channel-summary';
 import { PlatformDraftDialog } from './components/platform-draft-dialog';
 import { PlatformInvoiceDetail } from './components/platform-invoice-detail';
 import { PlatformInvoiceStatus } from './components/platform-invoice-status';
-import { awaitingTotals, canPrepare, invoiceKind, invoiceMoney, invoiceNumber, invoiceStatus, invoiceStep } from './lib/platform-invoice';
+import { awaitingTotals, canPrepare, invoiceMoney, invoiceNumber, invoiceOrigin, invoiceStatus, invoiceStep } from './lib/platform-invoice';
 
 export function AdminBillingPage() {
   const { t, i18n } = useTranslation();
@@ -40,7 +40,7 @@ export function AdminBillingPage() {
   });
   const configured = provider.data?.configured === true && !provider.isError;
   const list = useMemo(() => {
-    const kind = (row: PlatformInvoice) => t(`platformFiscal.${invoiceKind(row.automationKind)}`);
+    const kind = (row: PlatformInvoice) => t(`platformFiscal.${invoiceOrigin(row.origin, row.automationKind)}`);
     const caption = (row: PlatformInvoice) => [
       kind(row),
       row.fiscalNumber ? t('admin.billing.fiscalNumber') : row.stripeInvoiceNumber || row.stripeInvoiceId ? t('admin.billing.stripeRef') : '',
@@ -102,6 +102,9 @@ export function AdminBillingPage() {
       filters: [{
         id: 'taxReview', label: t('admin.billing.taxReview'), type: 'select',
         options: [{ value: 'true', label: t('admin.billing.onlyReview') }],
+      }, {
+        id: 'origin', label: t('platformFiscal.kind'), type: 'select',
+        options: PLATFORM_INVOICE_ORIGINS.map((origin) => ({ value: origin, label: t(`platformFiscal.${invoiceOrigin(origin)}`) })),
       }],
       primaryAction: issuing ? (row, openDetail) => {
         const edit = canPrepare(row) && row.sdiStatus !== 'rejected';
@@ -136,6 +139,7 @@ export function AdminBillingPage() {
     search: state.q.trim() || undefined,
     sdiStatus: SDI_STATUSES.find((status) => status === state.chip),
     taxReview: state.filters.taxReview === 'true' || undefined,
+    origin: PLATFORM_INVOICE_ORIGINS.find((origin) => origin === state.filters.origin),
   };
   const invoices = useQuery({
     queryKey: ['admin', 'platform-invoices', query],
