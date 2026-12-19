@@ -1051,7 +1051,8 @@
         "billing": {
           "action": "Update payment",
           "body": "Check the payment method: we will take you to Stripe's secure portal.",
-          "title": "There is a problem with the plan payment"
+          "title": "There is a problem with the plan payment",
+          "bodyDated": "The renewal of {{failed}} did not go through: update the payment method by {{payBy}}."
         },
         "invitations": {
           "title_one": "{{count}} invitation not accepted yet",
@@ -1063,8 +1064,12 @@
         "properties": {
           "body": "Complete the activation so they can receive bookings.",
           "title_one": "{{count}} property cannot receive bookings yet",
-          "title_other": "{{count}} properties cannot receive bookings yet"
-        }
+          "title_other": "{{count}} properties cannot receive bookings yet",
+          "missing_one": "{{property}} · missing {{list}}",
+          "missing_other": "{{property}} · missing {{list}}"
+        },
+        "more_one": "and {{count}} more",
+        "more_other": "and {{count}} more"
       },
       "loadError": "We cannot read the state of the account",
       "loading": "Loading the account Home",
@@ -1093,7 +1098,17 @@
         "securityBody": "Sign-in and two-step verification",
         "toProfile": "Profile"
       },
-      "loadErrorBody": "The rest of the page is still available."
+      "loadErrorBody": "The rest of the page is still available.",
+      "missing": {
+        "activation_base_data_incomplete": "base data",
+        "activation_cin_missing": "CIN",
+        "activation_cin_invalid": "valid CIN",
+        "activation_documents_missing": "documents",
+        "safety_extinguishers_below_minimum": "extinguishers",
+        "swiss_municipality_missing": "Swiss municipality",
+        "ticino_structure_id_missing": "structure number",
+        "other": "details to complete"
+      }
     },
     "roles": {
       "Accountant": "Accountant",

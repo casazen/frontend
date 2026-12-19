@@ -1051,7 +1051,8 @@
         "billing": {
           "action": "Aggiorna il pagamento",
           "body": "Controlla il metodo di pagamento: ti porteremo sul portale sicuro di Stripe.",
-          "title": "C'è un problema con il pagamento del piano"
+          "title": "C'è un problema con il pagamento del piano",
+          "bodyDated": "Il rinnovo del {{failed}} non è andato a buon fine: aggiorna il metodo di pagamento entro il {{payBy}}."
         },
         "invitations": {
           "title_one": "{{count}} invito non ancora accettato",
@@ -1063,8 +1064,12 @@
         "properties": {
           "body": "Completa l'attivazione per poter ricevere prenotazioni.",
           "title_one": "{{count}} immobile non può ancora ricevere prenotazioni",
-          "title_other": "{{count}} immobili non possono ancora ricevere prenotazioni"
-        }
+          "title_other": "{{count}} immobili non possono ancora ricevere prenotazioni",
+          "missing_one": "{{property}} · manca {{list}}",
+          "missing_other": "{{property}} · mancano {{list}}"
+        },
+        "more_one": "e altro {{count}}",
+        "more_other": "e altri {{count}}"
       },
       "loadError": "Non riusciamo a leggere lo stato dell'account",
       "loading": "Caricamento della Home dell'account",
@@ -1093,7 +1098,17 @@
         "securityBody": "Accesso e verifica in due passaggi",
         "toProfile": "Profilo"
       },
-      "loadErrorBody": "Il resto della pagina resta disponibile."
+      "loadErrorBody": "Il resto della pagina resta disponibile.",
+      "missing": {
+        "activation_base_data_incomplete": "dati base",
+        "activation_cin_missing": "CIN",
+        "activation_cin_invalid": "CIN valido",
+        "activation_documents_missing": "documenti",
+        "safety_extinguishers_below_minimum": "estintori",
+        "swiss_municipality_missing": "comune svizzero",
+        "ticino_structure_id_missing": "numero della struttura",
+        "other": "dati da completare"
+      }
     },
     "roles": {
       "Accountant": "Contabile",

@@ -10,14 +10,16 @@ import { Button } from '@/components/ui/button';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { getArea } from '@/config/areas';
 import type { AppContextKey } from '@/config/route-manifest';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { formatRomeDateTime } from '@/lib/stay-dates';
 import { getProblemMessage } from '@/lib/api-errors';
 import { getNavLabel } from '@/lib/nav-labels';
 import { useCurrentUser } from '@/queries/use-users';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { useOpenBillingPortal } from '@/queries/use-billing';
 import { useOrgMembers, useOrgOverview } from '@/queries/use-org-team';
-import type { OrgActivityEntry, OrgOverview } from '@/types/org-team.types';
+import type { OrgActivityEntry, OrgOverview, OrgOverviewDetails } from '@/types/org-team.types';
 import {
   ACCOUNT_ACTIVITY_PATH,
   ACCOUNT_CHANNELS_SETTINGS_PATH,
@@ -34,11 +36,25 @@ import {
 } from './account-home-model';
 import { activityActor, activityPhrase } from './activity-phrases';
 
-/** The words of an item of the home: what it says and, when there is something to add, why or since when. */
-function describeItem(item: HomeItem, t: TFunction): { title: string; body?: string } {
+interface ItemWords {
+  title: string;
+  body?: string;
+  /** The properties behind a count, one line each, when the overview names them. */
+  lines?: string[];
+}
+
+/** The words of an item of the home: what it says and, when there is something to add, why, since when or which properties. */
+function describeItem(item: HomeItem, t: TFunction, details?: OrgOverviewDetails, language = 'it'): ItemWords {
   switch (item.kind) {
-    case 'billing':
-      return { title: t('account.home.items.billing.title'), body: t('account.home.items.billing.body') };
+    case 'billing': {
+      const renewal = details?.renewal;
+      const day = (instant: string) => formatRomeDateTime(asInstant(instant), language, { day: '2-digit', month: '2-digit' });
+      const body =
+        renewal?.paymentFailedAt && renewal.payBy
+          ? t('account.home.items.billing.bodyDated', { failed: day(renewal.paymentFailedAt), payBy: day(renewal.payBy) })
+          : t('account.home.items.billing.body');
+      return { title: t('account.home.items.billing.title'), body };
+    }
     case 'invitations':
       return {
         title: t('account.home.items.invitations.title', { count: item.count }),
@@ -49,11 +65,33 @@ function describeItem(item: HomeItem, t: TFunction): { title: string; body?: str
               ? t('account.home.items.invitations.waitingToday')
               : t('account.home.items.invitations.waiting', { count: item.days }),
       };
-    case 'properties':
-      return { title: t('account.home.items.properties.title', { count: item.count }), body: t('account.home.items.properties.body') };
-    case 'alloggiati':
-      return { title: t('account.home.items.alloggiati.title', { count: item.count }), body: t('account.home.items.alloggiati.body') };
+    case 'properties': {
+      const named = details?.propertiesToComplete;
+      const title = t('account.home.items.properties.title', { count: item.count });
+      if (!named?.length) return { title, body: t('account.home.items.properties.body') };
+      const list = new Intl.ListFormat(language, { type: 'conjunction' });
+      const lines = named.map((property) => {
+        const label = [property.shortCode, property.name].filter(Boolean).join(' ');
+        const missing = property.missing.map((code) => t([`account.home.missing.${code}`, 'account.home.missing.other']));
+        const unique = [...new Set(missing)];
+        return unique.length ? t('account.home.items.properties.missing', { property: label, list: list.format(unique), count: unique.length }) : label;
+      });
+      return { title, lines: withMore(lines, item.count, t) };
+    }
+    case 'alloggiati': {
+      const named = details?.propertiesWithoutAlloggiati;
+      const title = t('account.home.items.alloggiati.title', { count: item.count });
+      if (!named?.length) return { title, body: t('account.home.items.alloggiati.body') };
+      const codes = named.map((property) => property.shortCode || property.name).join(' · ');
+      return { title, lines: withMore([codes], item.count - named.length + 1, t) };
+    }
   }
+}
+
+/** The overview names at most a few properties: the rest of the count is said, never left out. */
+function withMore(lines: string[], count: number, t: TFunction): string[] {
+  const rest = count - lines.length;
+  return rest > 0 ? [...lines, t('account.home.items.more', { count: rest })] : lines;
 }
 
 function asInstant(when: string): string {
@@ -73,9 +111,9 @@ function onwardAction(reach: Reach, getDefaultRoute: (area: AppContextKey) => st
 const ITEM_ICONS: Record<HomeItemKind, LucideIcon> = { billing: CreditCard, invitations: MailPlus, properties: Building2, alloggiati: ShieldCheck };
 
 /** A thing that waits for a look: a link to the page that solves it when there is one, otherwise only the sentence. */
-function AttentionRow({ item, href }: { item: HomeItem; href: string | undefined }) {
-  const { t } = useTranslation();
-  const { title, body } = describeItem(item, t);
+function AttentionRow({ item, href, details }: { item: HomeItem; href: string | undefined; details?: OrgOverviewDetails }) {
+  const { t, i18n } = useTranslation();
+  const { title, body, lines } = describeItem(item, t, details, i18n.language);
   const Icon = ITEM_ICONS[item.kind];
   const text = (
     <span className="flex min-w-0 items-start gap-3">
@@ -85,6 +123,11 @@ function AttentionRow({ item, href }: { item: HomeItem; href: string | undefined
       <span className="min-w-0">
         <span className="block break-words font-medium">{title}</span>
         {body ? <span className="mt-0.5 block break-words text-sm text-foreground/70">{body}</span> : null}
+        {lines?.map((line) => (
+          <span key={line} className="mt-0.5 block break-words text-sm text-foreground/70" data-testid={`home-item-${item.kind}-line`}>
+            {line}
+          </span>
+        ))}
       </span>
     </span>
   );
@@ -169,7 +212,9 @@ function RecentActivity({ entries, reach }: { entries: OrgActivityEntry[]; reach
 }
 
 function HomeBody({ overview }: { overview: OrgOverview }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const details = flags.orgOverviewDetails ? overview.details : undefined;
   const { contexts, hasPermission, getDefaultRoute } = useWorkspace();
   const canEditOrganization = isOrgBillingAdmin(contexts) && hasPermission('account', 'org.settings.manage');
   const portal = useOpenBillingPortal('/app/account/billing');
@@ -190,7 +235,8 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
 
   const now = resolved.find((candidate): candidate is { item: HomeItem; action: CalmAction } => candidate.action !== null);
   const later = resolved.filter((candidate) => candidate !== now);
-  const nowText = now ? describeItem(now.item, t) : null;
+  const nowWords = now ? describeItem(now.item, t, details, i18n.language) : null;
+  const nowText = nowWords ? { title: nowWords.title, body: nowWords.body ?? nowWords.lines?.join(' · ') } : null;
 
   const people = activePeople(overview);
   const peopleHref = reachableEntry([ACCOUNT_PEOPLE_PATH], reach)?.path;
@@ -214,7 +260,7 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
         <PlainSection title={t('account.home.attention')} count={later.length}>
           <ul role="list" className="divide-y border-y">
             {later.map(({ item, action }) => (
-              <AttentionRow key={item.kind} item={item} href={action?.href} />
+              <AttentionRow key={item.kind} item={item} href={action?.href} details={details} />
             ))}
           </ul>
         </PlainSection>
@@ -266,7 +312,9 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
         ) : null}
       </StatStrip>
 
-      {overview.recentActivity ? <RecentActivity entries={overview.recentActivity} reach={reach} /> : null}
+      {details?.recentActivity || overview.recentActivity ? (
+        <RecentActivity entries={details?.recentActivity ?? overview.recentActivity ?? []} reach={reach} />
+      ) : null}
     </div>
   );
 }
