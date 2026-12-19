@@ -12,7 +12,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useAdminOverview } from '@/queries/use-admin';
 import type { AdminOverview } from '@/types';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { AdminKpiCard } from './components/admin-kpi-card';
+import { StaffDashboardPanels } from './components/staff-dashboard-panels';
 
 const billing = '/app/admin/billing';
 const workspaces = '/app/admin/workspaces';
@@ -53,6 +55,7 @@ function Overview({ stats }: { stats: AdminOverview }) {
   const number = (value: number) => value.toLocaleString(i18n.language);
   const gross = stats.monthGrossEur.toLocaleString(i18n.language, { style: 'currency', currency: 'EUR' });
   const allowed = useStaffAccess();
+  const { flags } = useFeatureFlags();
   const automatic: StatusRow[] = [
     { label: t('admin.billing.status.rejected'), count: stats.sdiRejected, to: billing + '?chip=rejected', color: 'bg-danger', priority: 1 },
     { label: t('admin.billing.status.review'), count: stats.sdiReview, to: billing + '?chip=review', color: 'bg-warning', priority: 2 },
@@ -134,6 +137,7 @@ function Overview({ stats }: { stats: AdminOverview }) {
         <AdminKpiCard title={t('admin.dashboard.gross')} icon={Receipt} value={gross} highlight
           description={t('admin.dashboard.month', { count: stats.monthInvoices })} to={billing} />
       </div>
+      {flags.staffConsole && <StaffDashboardPanels />}
     </>
   );
 }

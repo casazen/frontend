@@ -2668,6 +2668,36 @@
         "empty": "No connections on this page.",
         "pages": "Connection pages",
         "page": "Page {{page}} of {{pages}}"
+      },
+      "newWorkspaces": {
+        "title": "New workspaces",
+        "empty": "No workspace created recently.",
+        "workspace": "Workspace",
+        "activation": "Activation",
+        "created": "Created",
+        "all": "All workspaces",
+        "state": {
+          "no_property": "No property",
+          "channels_to_connect": "Channels to connect",
+          "to_complete": "To complete",
+          "active": "Active",
+          "other": "To check"
+        }
+      },
+      "platformInvoicing": {
+        "title": "CasaZen invoicing",
+        "channel": "Channel",
+        "sandbox": "Openapi · Test environment",
+        "live": "Openapi · Live environment",
+        "notReady": "to configure",
+        "paused": "sending paused",
+        "lastSent": "Last sent",
+        "today": "today at {{time}}",
+        "onDay": "{{day}} at {{time}}",
+        "never": "Nothing sent yet",
+        "rejected": "Rejected",
+        "note": "Only the invoices issued by CasaZen, kept apart from the workspaces' ones.",
+        "configure": "Configure"
       }
     },
     "cin": {

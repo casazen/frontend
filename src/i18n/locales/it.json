@@ -2668,6 +2668,36 @@
         "empty": "Nessuna connessione in questa pagina.",
         "pages": "Pagine delle connessioni",
         "page": "Pagina {{page}} di {{pages}}"
+      },
+      "newWorkspaces": {
+        "title": "Workspace nuovi",
+        "empty": "Nessun workspace creato di recente.",
+        "workspace": "Workspace",
+        "activation": "Attivazione",
+        "created": "Creato",
+        "all": "Tutti i workspace",
+        "state": {
+          "no_property": "Nessun immobile",
+          "channels_to_connect": "Canali da collegare",
+          "to_complete": "Da completare",
+          "active": "Attivo",
+          "other": "Da verificare"
+        }
+      },
+      "platformInvoicing": {
+        "title": "Fatturazione CasaZen",
+        "channel": "Canale",
+        "sandbox": "Openapi · Ambiente di prova",
+        "live": "Openapi · Ambiente reale",
+        "notReady": "da configurare",
+        "paused": "invii sospesi",
+        "lastSent": "Ultimo invio",
+        "today": "oggi alle {{time}}",
+        "onDay": "{{day}} alle {{time}}",
+        "never": "Nessun invio",
+        "rejected": "Scartate",
+        "note": "Solo le fatture emesse da CasaZen, separate da quelle dei workspace.",
+        "configure": "Configura"
       }
     },
     "cin": {
