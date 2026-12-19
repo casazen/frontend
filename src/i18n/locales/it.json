@@ -26522,7 +26522,7 @@
           "Per un immobile in Svizzera il check-in chiede solo i dati della registrazione degli ospiti richiesta dal cantone: nome, cognome, data di nascita, cittadinanza, indirizzo di casa (facoltativo) e tipo e numero del documento dell’ospite singolo, del capofamiglia o del capogruppo (in Ticino di ogni adulto). Non chiede sesso, luogo di nascita né luogo di rilascio del documento, e l’informativa descrive la registrazione richiesta dal cantone, non la comunicazione alla Questura.",
           "Nella rubrica seleziona un conteggio per vedere il gruppo corrispondente. Controlla il pubblico effettivamente raggiungibile nella campagna prima di approvarla.",
           "Se abilitati, apri il dettaglio di un gruppo per verificare chi riceve le e-mail e quello di una campagna per controllare anteprima e stato. In Social puoi scegliere Elenco o Calendario. Al rientro da Facebook conferma la Pagina della struttura se richiesto e controlla l’esito prima di riprovare.",
-          "Se la coda Check-in e identità è attiva, la trovi in Soggiorni: filtra per Da verificare, Aspettano l'ospite, Pronti o Chiusi, per immobile e per giorni d'arrivo. «Arrivo bloccato» compare quando, alla soglia scelta (24, 48 o 72 ore), check-in o identità non sono completi; il codice d'accesso parte solo dopo l'identità approvata. Tappe, soglia e solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno.",
+          "Se la coda Check-in e identità è attiva, la trovi in Soggiorni: filtra per Da verificare, Aspettano l'ospite, Pronti o Chiusi, per immobile e per giorni d'arrivo. «Arrivo bloccato» compare quando, alla soglia scelta (24, 48 o 72 ore), check-in o identità non sono completi; il codice d'accesso parte solo dopo l'identità approvata. Tappe, soglia e solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. La pagina elenca le tappe in una tabella con quando, chi agisce e il modulo da cui dipendono; la soglia consigliata è 48 ore dall'arrivo.",
           "Con la nuova grafica del portale ospite, la Guida della casa mostra in alto Codice di ingresso (Mostra il codice e Copia), Wi-Fi con Copia, indirizzo con Apri in Mappe e orari; sotto, In questa guida elenca le sezioni che hai scritto e le Regole della casa. In Messaggi l’ospite vede la conversazione divisa per giorno, scrive in basso e con Voglio parlare con l’host fa arrivare a te il messaggio anche se le risposte automatiche sono attive. La tua prenotazione raccoglie date, orario di arrivo, Pagamenti, Documenti e ricevute, Privacy e I miei soggiorni."
         ]
       },
@@ -42134,19 +42134,17 @@
     },
     "settings": {
       "title": "Percorso del soggiorno",
-      "description": "Le tappe che CasaZen segue per ogni prenotazione, dalla conferma alla partenza.",
+      "description": "Le tappe che compaiono in ogni prenotazione, quando un arrivo si blocca e quando sollecitare l'ospite. Vale per tutta l'agenzia.",
       "loadError": "Non riusciamo a caricare il percorso del soggiorno.",
       "stepsTitle": "Tappe",
-      "stepsHelp": "Una tappa di un modulo non attivo non compare. Check-in, identità, Alloggiati, arrivo e partenza restano sempre.",
+      "stepsHelp": "Ordine fisso · una tappa di un modulo spento non compare",
       "required": "Sempre attiva",
-      "thresholdTitle": "Quando un arrivo è bloccato",
-      "thresholdHelp": "Se a quest'ora dall'arrivo il check-in o l'identità non sono completi, la prenotazione compare come «Arrivo bloccato».",
-      "hours_one": "{{count}} ora prima",
-      "hours_other": "{{count}} ore prima",
+      "thresholdTitle": "Arrivo bloccato",
+      "thresholdHelp": "Il codice d'accesso non parte e la prenotazione mostra «Arrivo bloccato». Nel planner compare solo il lucchetto.",
       "remindersTitle": "Solleciti all'ospite",
       "reminders": {
         "sevenDaysBefore": "7 giorni prima dell'arrivo",
-        "twoDaysBefore": "2 giorni prima dell'arrivo",
+        "twoDaysBefore": "48 ore prima dell'arrivo",
         "arrivalDayAt10": "Il giorno dell'arrivo alle 10:00"
       },
       "save": "Salva",
@@ -42156,7 +42154,52 @@
         "threshold": "Scegli 24, 48 o 72 ore.",
         "generic": "Non siamo riusciti a salvare. Riprova."
       },
-      "remindersHelp": "Scegli quando sollecitare l'ospite. Oggi CasaZen gli ricorda di completare il check-in prima dell'arrivo con il promemoria dei dati mancanti; gli orari scelti qui si applicano quando l'invio programmato sarà attivo."
+      "remindersHelp": "Scegli quando sollecitare l'ospite. Oggi CasaZen gli ricorda di completare il check-in prima dell'arrivo con il promemoria dei dati mancanti; gli orari scelti qui si applicano quando l'invio programmato sarà attivo.",
+      "table": {
+        "step": "Tappa",
+        "when": "Quando",
+        "actor": "Chi agisce",
+        "dependsOn": "Dipende da",
+        "active": "Attiva",
+        "ticino": "In Ticino diventa «Notifica cantonale»",
+        "whenOf": {
+          "payment": "Dalla conferma",
+          "checkin": "Entro {{count}} ore dall'arrivo",
+          "identity": "Prima dell'arrivo",
+          "alloggiati": "Entro 24 ore dall'ingresso",
+          "accessCode": "Dopo l'identità approvata",
+          "arrival": "Orario previsto",
+          "cleaning": "Dopo la partenza",
+          "departure": "Orario di check-out"
+        },
+        "actorOf": {
+          "payment": "Ospite o canale",
+          "checkin": "Ospite",
+          "identity": "Tu (banco di verifica)",
+          "alloggiati": "CasaZen, poi tu se fallisce",
+          "accessCode": "CasaZen",
+          "arrival": "Ospite",
+          "cleaning": "Fornitore",
+          "departure": "Ospite"
+        },
+        "dependsOnOf": {
+          "payment": "—",
+          "checkin": "Portale ospiti",
+          "identity": "Modulo Identificazione",
+          "alloggiati": "Modulo Adempimenti",
+          "accessCode": "Modulo Identificazione",
+          "arrival": "—",
+          "cleaning": "Modulo Operatività",
+          "departure": "—"
+        }
+      },
+      "thresholdLead": "Blocca l'arrivo se l'identità non è approvata a meno di",
+      "thresholdOption_one": "{{count}} ora dall'arrivo",
+      "thresholdOption_other": "{{count}} ore dall'arrivo",
+      "thresholdRecommended_one": "{{count}} ora dall'arrivo (consigliato)",
+      "thresholdRecommended_other": "{{count}} ore dall'arrivo (consigliato)",
+      "remindersLinks": "I testi dei messaggi agli ospiti si preparano in <templates>Routine AI</templates>. Chi riceve gli avvisi si sceglie in <notifications>Personali › Notifiche</notifications>.",
+      "lastChange": "Ultima modifica: {{date}}"
     },
     "actor": {
       "host": "Tocca a te",

@@ -8,10 +8,11 @@ interface SheetSaveBarProps {
   onCancel: () => void;
   onSave: () => void;
   error?: string | null;
+  lastChange?: string | null;
 }
 
 /** Always in sight at the foot of the sheet: what changed, Annulla and Salva. */
-export function SheetSaveBar({ changes, saving, onCancel, onSave, error }: SheetSaveBarProps) {
+export function SheetSaveBar({ changes, saving, onCancel, onSave, error, lastChange }: SheetSaveBarProps) {
   const { t } = useTranslation();
   const dirty = changes.length > 0;
   return (
@@ -26,6 +27,7 @@ export function SheetSaveBar({ changes, saving, onCancel, onSave, error }: Sheet
         ) : (
           <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Check aria-hidden="true" className="size-4" />{t('propertySheet.save.allSaved')}</span>
         )}
+        {lastChange && <span className="block text-xs text-muted-foreground" data-testid="sheet-last-change">{lastChange}</span>}
         {error && <span role="alert" className="mt-1 block text-destructive">{error}</span>}
       </p>
       <Button type="button" variant="outline" disabled={!dirty || saving} onClick={onCancel}>{t('common.cancel')}</Button>
