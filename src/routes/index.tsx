@@ -35,6 +35,7 @@ import { OnboardingPage } from '@/features/onboarding/onboarding-page';
 import { ConnectWordPressPage } from '@/features/connect/connect-wordpress-page';
 import { getOrgBillingPageAlternates, ROUTE_MANIFEST, type AppContextKey } from '@/config/route-manifest';
 import { LegacyRedirect } from './legacy-redirect';
+import { MovedPagesRedirect } from './moved-pages-redirect';
 import { ManifestRoute } from './manifest-route';
 import { settingsRoutes } from './settings-routes';
 import { ContextIndexRoute } from './context-index-route';
@@ -102,6 +103,7 @@ function buildContextChildren(contextKey: AppContextKey): RouteObject[] {
         <ContextRouteGuard
           contextKey={contextKey}
           requiredPermissions={entry.requiredPermissions}
+          permissionContext={entry.permissionContext}
           permissionMode={entry.permissionMode}
           featureFlag={entry.featureFlag}
           alternatePaths={getOrgBillingPageAlternates(entry)}
@@ -174,7 +176,7 @@ const workspaceRoutes: RouteObject[] = [
       },
       {
         path: 'account',
-        element: <ContextLayout />,
+        element: <MovedPagesRedirect><ContextLayout /></MovedPagesRedirect>,
         children: [...buildContextChildren('account')],
       },
       {

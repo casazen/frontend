@@ -27,6 +27,7 @@ describe('ReportsPills', () => {
     renderAt('/app/short-rent/reports/channel-costs');
 
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Il mese',
       'Ricavi',
       'Incassato e da incassare',
       'Costi dei canali',
@@ -34,7 +35,8 @@ describe('ReportsPills', () => {
       'Scarica report',
     ]);
     expect(screen.getByRole('link', { name: 'Costi dei canali' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Ricavi' })).toHaveAttribute('href', '/app/short-rent/reports');
+    expect(screen.getByRole('link', { name: 'Il mese' })).toHaveAttribute('href', '/app/short-rent/reports');
+    expect(screen.getByRole('link', { name: 'Ricavi' })).toHaveAttribute('href', '/app/short-rent/reports/revenue');
   });
 
   it('ReportsPills_WithoutTheUnifiedNavigation_AreNotThere', () => {

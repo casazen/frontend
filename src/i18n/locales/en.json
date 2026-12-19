@@ -4933,6 +4933,7 @@
   "areas": {
     "account": {
       "description": "People, owners, invoices and subscription",
+      "unifiedDescription": "People, properties and subscription",
       "name": "Administration"
     },
     "admin": {
@@ -4946,6 +4947,7 @@
     },
     "shortRent": {
       "description": "Bookings, calendar, prices and your direct booking site",
+      "unifiedDescription": "Bookings, stays, properties and owners, services and accounting",
       "name": "Short-term rentals"
     },
     "supplier": {
@@ -13713,6 +13715,10 @@
   "guests": {
     "title": "Guests",
     "crmLink": "Groups and campaigns in CRM & marketing",
+    "tabs": {
+      "label": "Guest sections",
+      "list": "List"
+    },
     "search": "Search by name, email or phone",
     "empty": "No guests found",
     "anagrafica": "Personal Info",
@@ -19994,6 +20000,7 @@
     "brandSupplier": "CASAZEN Supplier",
     "vetrina": "Showcase",
     "directBooking": "Booking site",
+    "bookingEngine": "Booking engine",
     "invites": "Invitations",
     "hostInvites": "Recommend CasaZen",
     "supplierDashboard": "Dashboard",
@@ -20018,7 +20025,8 @@
       "system": "System",
       "work": "Work",
       "stays": "Stays",
-      "propertiesServices": "Properties and services",
+      "properties": "Properties",
+      "services": "Services",
       "administration": "Accounting"
     },
     "istatRegions": "ISTAT regions",
@@ -26186,7 +26194,8 @@
           "In the dashboard, select Open check-in on an arrival to complete the guest details. When arrivals are hidden, the task appears under priorities.",
           "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks.",
           "In the mobile app preview, tap the current area at the top to switch between your available roles. Hosts can use Today in the calendar to see stays and blocks for the day. Suppliers see work in progress first, and tenants see their next due payment. Guests can search for homes without signing in.",
-          "With the new navigation on, Settings is reserved to the agency owner and administrators: it sits at the foot of the Administration menu and always opens there, even when you come from Short rentals through Profile › Organization. Sections are grouped by modules and permissions, Settings holds configuration only: pages with lists and documents (People, Roles, Properties, Activities, CasaZen subscription, Invoices) stay in Administration. In Administration › Properties, «Configure» in the row menu opens the property sheet. The old settings addresses lead to the right page. Under Stays, Guests holds the guest list, records and data, while CRM & marketing holds contacts, groups, campaigns and social posts. A collaborator keeps finding their profile, notifications and work pages at their own addresses."
+          "With the new navigation on, Settings is reserved to the agency owner and administrators: it sits at the foot of the Administration menu and always opens there, even when you come from Short rentals through Profile › Organization. Sections are grouped by modules and permissions, Settings holds configuration only: pages with lists and documents (People, Roles, Properties, Activities, CasaZen subscription) stay in Administration; Owners, Month-end close and Issued invoices are in Short-term rentals. In Administration › Properties, «Configure» in the row menu opens the property sheet. The old settings addresses lead to the right page. In Services › CRM & marketing the Guests tab holds the guest list, records, data and duplicate cards (tabs List and Duplicate cards), next to Contacts, Groups, Campaigns and Social. A collaborator keeps finding their profile, notifications and work pages at their own addresses.",
+          "With the new navigation the Short-term rentals menu has five groups: Every day (Dashboard, Planner, Bookings), Stays (Messages, Check-in and identity, Compliance, Guest requests), Properties (Properties, Owners), Services (CRM & marketing, Booking engine, Marketplace) and Accounting (Payments, Reports, Issued invoices, Month-end close). The Dashboard stays for the work of the day; the numbers of the month are in Reports › The month. On a phone the same entries are in More, in the same order. The old Administration addresses of Owners, Month-end close and Issued invoices lead to the new pages. You only see the entries your role, plan and modules let you open."
         ]
       },
       "properties": {
@@ -26202,7 +26211,7 @@
           "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required.",
           "In Settings › Public domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget.",
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
-          "In Booking site › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
+          "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property."
         ]
       },
@@ -26220,7 +26229,7 @@
           "For manual departures, choose “Register departure” in the booking menu. From the departure date you can also use the booking row. Check stay and payment status separately.",
           "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
           "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event.",
-          "From the Dashboard open «Guest requests» to decide the extras guests ask for from the portal, such as early arrival, late departure or breakfast. For a time, check the agreed one, then choose «Approve» or «Decline» with a reason and, if you like, a message. The guest gets an email: if you approve they pay from the portal within 48 hours, or up to 12 hours before the service, and the extra is confirmed only once paid. The same requests appear at the top of the booking. If you do not decide by the time of the service, the request closes on its own.",
+          "From the Dashboard open «Guest requests» (with the new navigation it is also an entry under Stays) to decide the extras guests ask for from the portal, such as early arrival, late departure or breakfast. For a time, check the agreed one, then choose «Approve» or «Decline» with a reason and, if you like, a message. The guest gets an email: if you approve they pay from the portal within 48 hours, or up to 12 hours before the service, and the extra is confirmed only once paid. The same requests appear at the top of the booking. If you do not decide by the time of the service, the request closes on its own.",
           "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Guest portal, Notes and documents and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; the channel amounts are in Details, and the Payment box in Details shows Total, Collected and To collect. Depending on your permissions, More holds Payment link, PDF summary, Move and See in planner; from an open booking, Search (Ctrl+K) finds these actions too. In Messages, with scheduled messages on, you see them beside the conversation; on smaller screens they open from «Scheduled». If you can configure the organization, the template name of an automatic message leads to the routines in Settings. Edit booking shows the same booking row and the path back to the booking.",
           "With the booking workspace on, the Bookings list shows the short code of the property and the booking code under the guest, nights and guests under the dates, Payment has its own column before the Total, and from the column choice you can add Check-in, Check-out and Guests.",
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next 7 days (Next days when you come from the Planner with a period). A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
@@ -26299,8 +26308,8 @@
         "steps": [
           "In Account, open CasaZen subscription to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SDI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
           "With the new navigation, CasaZen subscription has the tabs Summary, Plan and modules, Billing details and Recommend CasaZen.",
-          "In Payments the tabs are Payments, Reports, Fiscal documents, Fiscal regime, Accountant and Document archive (the active ones you can open). With the permission to record payments, «Record a payment» at the top opens the recording of a payment received outside CasaZen.",
-          "With the new navigation, in Payments › Reports choose the report from the pills: Revenue (analysis by period and trend), Collected and still to collect, Channel costs, Fiscal reports and Download reports.",
+          "In Payments the tabs are Payments, Reports (with the new navigation Reports is an entry under Accounting and Payments has «Open Reports»), Fiscal documents, Fiscal regime, Accountant and Document archive (the active ones you can open). With the permission to record payments, «Record a payment» at the top opens the recording of a payment received outside CasaZen.",
+          "With the new navigation open Accounting › Reports and choose the report from the pills: The month (the cards of the month, «Revenue by week» and «The numbers that matter», no longer on the Dashboard), Revenue (analysis by period and trend), Collected and still to collect, Channel costs, Fiscal reports and Download reports.",
           "In Settings › Tax profile enter the VAT number (11 digits), if you have one, and the fiscal code (16 characters, or 11 digits for a company), then save from the bar at the foot of the page. With a VAT number, «Go to Fiscal regime» takes you to the business regimes.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
@@ -26310,7 +26319,7 @@
           "Available methods depend on your organisation and booking site configuration. A booking or payment request alone does not prove payment was received.",
           "In the Payment tab of the booking, when issuing is on, you find the Fiscal documents: for each one what it contains and who it is made out to; its name opens the page of the document, with the booking and the related documents. Select “All fiscal documents” to see only documents for this booking. Next to them is the Invoice data: who the documents are made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",
           "The document of a stay is issued by an issuer of the country of the property, under that country's rules: a stay in Switzerland needs a Swiss issuer, one in Italy an Italian issuer. If the issuer is of the other country, CasaZen does not prepare the document, explains why in the booking and leaves an item in To do. In the fiscal reports, amounts stay in the currency of each property, with totals per currency; withholding and the tourist tax per comune cover only properties in Italy.",
-          "In Reports and in «The numbers that matter» on the Dashboard, amounts are in the currency of the properties: if you have properties in Italy and in Switzerland, euros and francs are never added up or converted. Choose the currency in «Currency» (in the filters of «Activity overview», «Collected and still to collect» and «Channel costs», when downloading «Revenue by property» and «Bookings by channel», and next to the period of the numbers): the figures and the files cover only the properties in that currency; on the Dashboard, occupancy and arrivals still cover all properties, and credits and balances to collect show the currency of each row. In «Accountant» the summary has a row for each currency. When your properties have a single currency, the choice does not show.",
+          "In Reports and in «The numbers that matter» (on the Dashboard, or in Reports › The month with the new navigation), amounts are in the currency of the properties: if you have properties in Italy and in Switzerland, euros and francs are never added up or converted. Choose the currency in «Currency» (in the filters of «Activity overview», «Collected and still to collect» and «Channel costs», when downloading «Revenue by property» and «Bookings by channel», and next to the period of the numbers): the figures and the files cover only the properties in that currency; on the Dashboard, occupancy and arrivals still cover all properties, and credits and balances to collect show the currency of each row. In «Accountant» the summary has a row for each currency. When your properties have a single currency, the choice does not show.",
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
           "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name.",
@@ -26323,6 +26332,7 @@
           "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded. In Messages the conversation with the latest message is always on top; to see only those waiting for you, use To respond. If the last message was sent by the AI assistant or an automatic CasaZen message, the conversation no longer needs a reply and its row shows Sent with AI or Sent automatically.",
           "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SdI delivery have separate statuses. When there are rejections on the page, Review opens the document.",
           "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization.",
+          "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices (with the new navigation Short-term rentals › Accounting › Issued invoices). If SDI submission is enabled, check the issuer’s authorization.",
           "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card, both in the portal and while booking directly. Requests chosen while booking directly reach Guest requests once the booking is confirmed. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost. When the feature is off, the guest adds a card: the amount is held and charged when you approve, with nothing else to pay. Paid extras appear straight away on the Stay page of the portal, under “Your services”.",
           "In the guest portal, when the extras cart is enabled, the guest adds the house extras with instant confirmation without paying for them, and also finds in the cart the ones you approved, with their deadline. They pay for all of them together in one payment from “View and pay” on a phone, from the right-hand column on a computer or from “Pay for all” on the stay page. They can change the quantity of instant extras and remove an extra before paying. Suppliers’ services are booked and paid separately.",
           "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages."
@@ -26333,7 +26343,7 @@
         "keywords": "owner settlement property manager percent channel commissions revenue per booking percent charges fixed revenue companies numbering payment slip invoice withholding rounding",
         "steps": [
           "Open the Simulator tab, choose a template and edit its sample rules and bookings. Under Documents, download the PDF dossier or individual PDF and CSV worksheets. You can return to Property rules and resume the simulation while the page stays open.",
-          "This part is available on activation, for the owner and the administrators of an organization on the Agency Base plan. Open Administration › Month-end close › Property settlement and choose the property.",
+          "This part is available on activation, for the owner and the administrators of an organization on the Agency Base plan. Open Administration › Month-end close › Property settlement and choose the property. With the new navigation the rules are only in Settings › Owners, and Month-end close and Owners have «Configure» for the administrator.",
           "In Property Manager percent, choose channels, dates and a percentage with up to four decimal places. Set different rates for short and long stays with priority, nights and fee limits. Enable document routing to allocate cleaning, paid extras and tourist tax. Cedolare secca and “Show commissions separately in the receipt” remain notes. Choosing None for commissions leaves the portal commission out of the owner’s account.",
           "Copy a section from another property and choose a basis for each charge. Before saving, preview a month on actual data and export PDF or CSV by owner and currency.",
           "In «Revenue per booking» enter the items added to each stay; in «Automatic monthly percent charges - Owner» the percents charged every month, in the order of the list (up and down arrows); in «Channel commissions per property» the commission of each channel by period.",
@@ -26344,7 +26354,7 @@
           "On the owner's page (Owners › owner › Mandate) choose «Company that issues the slip» and «Company that issues the invoice»; «Organization» is the starting choice.",
           "When you record a payment to the owner, the slip takes the next number of its company. In the list of the payments of the statement you find «Slip no.» and «Download slip» (PDF in the language of the app). Downloading the slip does not make the transfer.",
           "In the owner's tax rule, with the withholding, you can choose to round the withholding for each stay, as in the slip.",
-          "In the owner portal, open Accounting. Choose Statements and slips or Invoices, then Preview to read the PDF or use the download button to save it. In Administration, open Owner invoices and choose Payout slips to filter by owner and payment month.",
+          "In the owner portal, open Accounting. Choose Statements and slips or Invoices, then Preview to read the PDF or use the download button to save it. In Administration (with the new navigation in Short-term rentals › Month-end close), open Owner invoices and choose Payout slips to filter by owner and payment month.",
           "In Owners, open a name to check current shares and portal status, or go straight to the agreement. From Monthly close, open transactions, documents, withholding or the accountant package for the same month. Filter statement entries by source while keeping the totals of that version.",
           "When the agency turns it on, the owner finds Bookings in the portal: each stay with the owner net, «Estimate» until the month's statement is issued and then «Final», one table per currency and no guest data. «Detail» shows the calculation read-only; the withholding stays in the statement."
         ]
@@ -26354,7 +26364,7 @@
         "keywords": "agency administration invitations plan billing settings configuration",
         "steps": [
           "If authorised, open Administration › People to invite a collaborator and assign their role, areas and properties. Host Base includes two seats, one for the owner and one for a collaborator. A pending invitation reserves a seat until accepted, revoked or expired.",
-          "In Administration, on a phone, the bottom bar leads to Home, People, Owners and Close; Properties, Issued invoices, Billing, Settings, Profile and Guide are in More. Without Owners and Month-end close the bar shows Home, People and Properties. The area switcher lists «Your areas» and, at the bottom, your role in the open area.",
+          "In Administration, on a phone, the bottom bar leads to Home, People, Owners and Close; Properties, Issued invoices, Billing, Settings, Profile and Guide are in More. Without Owners and Month-end close, and always with the new navigation, the bar shows Home, People and Properties: Owners, Month-end close and Issued invoices are in Short-term rentals. The area switcher lists «Your areas» and, at the bottom, your role in the open area.",
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
           "In the Marketplace, under “Add-ons and top-ups”, you add CasaZen modules to the whole organisation, not to a single property. Before you confirm you see the monthly cost (per organisation, per VAT number or per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. The group also appears with a contract that predates the Base offer, with the modules of your contract. “Top-ups” adds AI tokens or SDI invoices for the month with a one-off payment, once the module is active; if the contract has no SDI invoice quota, the card says no top-up is needed. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
@@ -29967,9 +29977,11 @@
     },
     "pills": {
       "label": "Available reports",
-      "revenue": "Revenue"
+      "revenue": "Revenue",
+      "month": "The month"
     },
     "trend": "Trend",
+    "monthTrend": "The month",
     "revenueDescription": "Monitor and analyse how your revenue is going."
   },
   "requestWizard": {
@@ -41212,6 +41224,7 @@
   "settingsCenter": {
     "title": "Settings",
     "description": "Everything you set once and then adjust: agency, properties, guests, compliance, payments. Daily work stays in the menu on the left.",
+    "configure": "Configure",
     "sectionsLabel": "Settings sections",
     "administration": {
       "title": "Pages in Administration",
@@ -41241,11 +41254,6 @@
           "title": "CasaZen subscription",
           "description": "Plan and modules · CasaZen invoices · Payment method · Recommend CasaZen",
           "synonyms": "subscription, plan, modules, CasaZen invoices, invitations, refer a friend"
-        },
-        "invoices": {
-          "title": "Issued invoices",
-          "description": "The invoices the agency issues to its customers",
-          "synonyms": "invoices, issued documents"
         }
       }
     },

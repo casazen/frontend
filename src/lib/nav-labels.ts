@@ -35,7 +35,8 @@ const NAV_GROUP_LABELS: Record<NavGroup, { labelKey: string }> = {
   content: { labelKey: 'nav.group.content' },
   system: { labelKey: 'nav.group.system' },
   stays: { labelKey: 'nav.group.stays' },
-  propertiesServices: { labelKey: 'nav.group.propertiesServices' },
+  properties: { labelKey: 'nav.group.properties' },
+  services: { labelKey: 'nav.group.services' },
   administration: { labelKey: 'nav.group.administration' },
 };
 

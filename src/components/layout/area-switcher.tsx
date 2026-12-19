@@ -10,7 +10,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { accountRoleLabel } from '@/features/account/account-roles';
-import { getAccessibleAreas, getArea } from '@/config/areas';
+import { areaDescriptionKey, getAccessibleAreas, getArea } from '@/config/areas';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import type { AppContextKey } from '@/config/route-manifest';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { cn } from '@/lib/utils';
@@ -36,6 +37,7 @@ interface AreaSwitcherProps {
  */
 export function AreaSwitcher({ contextKey, organizationName = null, collapsed = false, className }: AreaSwitcherProps) {
   const { t } = useTranslation();
+  const unifiedNavigation = useFeatureFlags().flags.unifiedNavigation;
   const { contexts, setActiveContext } = useWorkspace();
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -165,7 +167,7 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{t(area.nameKey)}{areaRole && areaRole !== t(area.nameKey) && <span className="font-normal text-muted-foreground"> · {areaRole}</span>}</span>
                   {contextKey !== 'admin' && (
-                    <span className="block text-sm leading-snug text-muted-foreground">{t(area.descriptionKey)}</span>
+                    <span className="block text-sm leading-snug text-muted-foreground">{t(areaDescriptionKey(area, unifiedNavigation))}</span>
                   )}
                 </span>
               </DropdownMenuRadioItem>

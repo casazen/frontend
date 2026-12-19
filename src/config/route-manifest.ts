@@ -1,5 +1,5 @@
 import { isFeatureEnabled, isFeatureRuleEnabled, type FeatureFlagRule, type FeatureFlags } from './feature-flags';
-import { unifiedNavEntry, SETTINGS_ROOT } from './unified-navigation';
+import { movedToShortRent, unifiedNavEntry, SETTINGS_ROOT } from './unified-navigation';
 import { ONBOARDING_ROUTES } from './onboarding-routes';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { profilePathForContext } from '@/lib/profile-path';
@@ -25,7 +25,8 @@ export type NavGroup =
   | 'content'
   | 'system'
   | 'stays'
-  | 'propertiesServices'
+  | 'properties'
+  | 'services'
   | 'administration';
 
 export type NavPlacement = 'primary' | 'secondary' | 'footer';
@@ -68,8 +69,8 @@ export function isSettingsHubPath(path: string): boolean {
  */
 export type NavCountKey = 'bookingRequests' | 'supplierRequests' | 'compliance' | 'activities' | 'messages' | 'approvals' | 'verifications' | 'paymentsToCollect' | 'guestRequests';
 
-// Twelve since the guests and the marketing are two entries (the product owner, 2026-12-18): the four groups of the sidebar hold them.
-export const MAX_PRIMARY_NAV_ENTRIES = 12;
+// Sixteen since the owners, the reports, the issued invoices and the month-end close are entries of Affitti brevi (the product owner, 2026-12-19): five groups hold them.
+export const MAX_PRIMARY_NAV_ENTRIES = 16;
 
 export const MAX_BOTTOM_NAV_ENTRIES = 4;
 
@@ -77,6 +78,8 @@ export interface RouteManifestEntry {
   path: string;
   context: AppContextKey;
   requiredPermissions: string[];
+  /** The area whose permissions `requiredPermissions` are, when it is not `context`: a page that moved from Amministrazione keeps its rule. */
+  permissionContext?: AppContextKey;
   permissionMode?: 'any';
   navKey?: string;
   navTabKey?: string;
@@ -120,7 +123,7 @@ export interface RouteManifestEntry {
   navOnly?: boolean;
 }
 
-export const ROUTE_MANIFEST: RouteManifestEntry[] = [
+const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
   {
     path: '/app/short-rent',
     context: 'short-rent',
@@ -372,6 +375,14 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: ['payment.read'],
     featureFlag: 'taxReportingExports',
     component: async () => ({ default: (await import('@/features/reports/tourist-tax/tourist-tax-year-end-page')).TouristTaxYearEndPage }),
+  },
+  {
+    // The view «Ricavi» of Report, after «Il mese», with the unified navigation only.
+    path: '/app/short-rent/reports/revenue',
+    context: 'short-rent',
+    requiredPermissions: ['payment.read'],
+    featureFlag: 'unifiedNavigation',
+    component: async () => ({ default: (await import('@/features/reports/reports-page')).ReportRevenuePage }),
   },
   {
     path: '/app/short-rent/reports/downloads',
@@ -2399,6 +2410,11 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
   ...ONBOARDING_ROUTES,
 ];
 
+export const ROUTE_MANIFEST: RouteManifestEntry[] = [
+  ...BASE_ROUTE_MANIFEST,
+  ...BASE_ROUTE_MANIFEST.map(movedToShortRent).filter((entry): entry is RouteManifestEntry => entry !== null),
+];
+
 export type PermissionPredicate = (contextKey: AppContextKey, permission: string) => boolean;
 
 const UNIFIED_MANIFESTS = new Map<string, RouteManifestEntry[]>();
@@ -2411,11 +2427,12 @@ export function navManifest(features?: Partial<FeatureFlags>): RouteManifestEntr
   const unified = isFeatureEnabled(features, 'unifiedNavigation');
   const checkinQueue = isFeatureEnabled(features, 'checkinQueue');
   const dashboardCount = isFeatureEnabled(features, 'dashboardQueues') && isFeatureEnabled(features, 'stayJourney');
+  const crm = isFeatureEnabled(features, 'crmMarketing');
   if (!unified && !checkinQueue && !dashboardCount) return ROUTE_MANIFEST;
-  const key = `${unified}:${checkinQueue}:${dashboardCount}`;
+  const key = `${unified}:${checkinQueue}:${dashboardCount}:${crm}`;
   let manifest = UNIFIED_MANIFESTS.get(key);
   if (!manifest) {
-    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, unified, checkinQueue, dashboardCount));
+    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, { unified, checkinQueue, dashboardCount, crm }));
     UNIFIED_MANIFESTS.set(key, manifest);
   }
   return manifest;
@@ -2430,10 +2447,11 @@ export function hasEntryPermission(
   hasPermission?: PermissionPredicate,
 ): boolean {
   if (!hasPermission) return true;
-  if (entry.orgBillingAdmin && !hasPermission(entry.context, ORG_BILLING_ADMIN_PERMISSION)) return false;
-  if (entry.permissionMode === 'any') return entry.requiredPermissions.some(permission => hasPermission(entry.context, permission));
+  const context = entry.permissionContext ?? entry.context;
+  if (entry.orgBillingAdmin && !hasPermission(context, ORG_BILLING_ADMIN_PERMISSION)) return false;
+  if (entry.permissionMode === 'any') return entry.requiredPermissions.some(permission => hasPermission(context, permission));
   return entry.requiredPermissions.every((permission) =>
-    hasPermission(entry.context, permission),
+    hasPermission(context, permission),
   );
 }
 
@@ -2585,11 +2603,17 @@ export function getNavSection(
   const page = manifest.find((entry) => entry.path === place);
   if (!page) return [];
 
-  const head = page.navParent === undefined ? page : manifest.find((entry) => entry.path === page.navParent);
+  let head = page.navParent === undefined ? page : manifest.find((entry) => entry.path === page.navParent);
+  let shown = page;
+  // A tab of a tab (the duplicate cards of the guests, in CRM e marketing): the tabs on top are those of the section, with its tab chosen.
+  if (head && head !== page && head.navParent !== undefined && head.navPlacement === undefined && !isSettingsHubPath(head.path) && !isSettingsHubPath(head.navParent)) {
+    shown = head;
+    head = manifest.find((entry) => entry.path === shown.navParent);
+  }
   if (!head || !isEntryAvailable(head, hasPermission, features, canOpenPath)) return [];
 
   const section = [head, ...getNavChildren(head.path, hasPermission, features, canOpenPath)];
-  return section.length > 1 && section.includes(page) ? section : [];
+  return section.length > 1 && section.includes(shown) ? section : [];
 }
 
 export function getNavMatchEntries(
@@ -2652,11 +2676,11 @@ export function getManifestEntry(path: string): RouteManifestEntry | undefined {
  * Stripe return page) is sent. Empty for any other entry.
  */
 export function getOrgBillingPageAlternates(entry: RouteManifestEntry): Partial<Record<AppContextKey, string>> {
-  if (!entry.orgBillingAdmin) return {};
+  if (!entry.orgBillingAdmin || entry.permissionContext) return {};
   const suffix = entry.path.slice(`/app/${entry.context}`.length);
   const alternates: Partial<Record<AppContextKey, string>> = {};
   for (const other of ROUTE_MANIFEST) {
-    if (other.orgBillingAdmin && other.context !== entry.context && other.path === `/app/${other.context}${suffix}`) {
+    if (other.orgBillingAdmin && !other.permissionContext && other.context !== entry.context && other.path === `/app/${other.context}${suffix}`) {
       alternates[other.context] = other.path;
     }
   }

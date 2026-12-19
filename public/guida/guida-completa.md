@@ -130,8 +130,14 @@ Gruppo: La tua offerta; Voce: Marketplace; Schede in alto: –
 Gruppo: Gestione; Voce: Incassi; Schede in alto: Ricavi, Report, Commercialista (su attivazione), Documenti, Regime fiscale, Documenti fiscali (su attivazione)
 Gruppo: Gestione; Voce: Ospiti e marketing (su attivazione); Schede in alto: Ospiti, Gruppi, Campagne, Schede doppie
 Gruppo: In fondo; Voce: Impostazioni (titolare e amministratori); Schede in alto: Area di lavoro: Organizzazione, Consiglia CasaZen, Fornitori fidati · Sito di prenotazione: Aspetto sito, Dominio pubblico, Incorpora nel tuo sito (su attivazione), Documenti sito · Pagamenti e piano: Stripe Connect, Piano, Fatturazione · Fisco e adempimenti: Profilo fiscale, Fatturazione elettronica (su attivazione), Invio a Polizia e ISTAT, Identificazione · Canali e integrazioni: Canali e calendari, OTA (su attivazione), Il tuo channel manager (su attivazione), Integrazione (su attivazione) · Operatività: Flusso delle prenotazioni, Routine AI (su attivazione), Portale ospiti (su attivazione) · Comunicazione e AI: WhatsApp (su attivazione), AI, Marketing (su attivazione)
-Con la nuova navigazione, nel gruppo «Soggiorni», «Ospiti e marketing» si divide in «Ospiti» (con «Schede doppie») e «CRM e marketing» (con «Gruppi», «Campagne» e «Social»); «Recensioni» resta in «Prenotazioni».
-Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Amministrazione trovi «Home», «Persone», «Immobili», in fondo «Fatturazione» e «Impostazioni» (con il piano Agency Base anche «Proprietari» e «Chiusura mensile»). Affitti lunghi ha «Panoramica», «Immobili» e, in fondo, «Impostazioni» (schede «Organizzazione», «Consiglia CasaZen», «Piano», «Fatturazione»).
+Con la nuova navigazione il menu di Affitti brevi ha cinque gruppi, in quest'ordine (su telefono le stesse voci sono in «Altro», nello stesso ordine; la barra in basso mostra Cruscotto, Planner, Prenotazioni e Messaggi):
+Gruppo: Ogni giorno; Voci: Cruscotto (solo il lavoro del giorno: Oggi, Da fare, Da approvare, Richieste ospiti), Planner, Prenotazioni
+Gruppo: Soggiorni; Voci: Messaggi, Check-in e identità, Adempimenti, Richieste ospiti
+Gruppo: Immobili; Voci: Immobili, Proprietari (piano Agency Base)
+Gruppo: Servizi; Voci: CRM e marketing (tab Ospiti con Elenco e Schede doppie, poi Contatti, Gruppi, Campagne, Social), Booking engine (il sito di prenotazione), Marketplace
+Gruppo: Contabilità; Voci: Incassi, Report (prima vista «Il mese»: le card del mese, «Ricavi per settimana» e «I numeri essenziali», che non sono più nel Cruscotto), Fatture emesse, Chiusura mensile (piano Agency Base)
+Proprietari, Chiusura mensile e Fatture emesse non sono più in Amministrazione: i vecchi indirizzi, anche quelli nelle e-mail e nelle notifiche, aprono le nuove pagine. Le loro regole restano solo in Impostazioni (titolare e amministratori), raggiungibili con «Configura». «Recensioni» resta in «Prenotazioni».
+Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Amministrazione trovi «Home», «Persone», «Immobili», in fondo «Fatturazione» e «Impostazioni» (con il piano Agency Base anche «Proprietari» e «Chiusura mensile», che con la nuova navigazione sono in Affitti brevi; su telefono la barra di Amministrazione mostra allora Home, Persone, Immobili e «Altro»). Affitti lunghi ha «Panoramica», «Immobili» e, in fondo, «Impostazioni» (schede «Organizzazione», «Consiglia CasaZen», «Piano», «Fatturazione»).
 
 #### «Cerca» e «Cerca nel menu»
 
@@ -480,6 +486,7 @@ Sezione: Per iniziare · Si trova in: Affitti brevi › Cruscotto (schede Da far
 
 ### In breve
 
+Con la nuova navigazione il Cruscotto è solo per il lavoro del giorno: Oggi, Da fare, Da approvare e Richieste ospiti (anche voce di Soggiorni). Le card del mese, «Ricavi per settimana» e «I numeri essenziali» sono in Contabilità › Report › Il mese (Report e pacchetto per il commercialista); «Apri Report» nel menu della testata porta lì. Se il tuo ruolo non apre Report, li ritrovi qui come prima.
 Il Cruscotto è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede Da fare e Da approvare raccolgono ciò che aspetta una tua decisione; le identità degli ospiti da verificare sono in Adempimenti › Verifiche. La campanella e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. Chiedi a CasaZen ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell'annuncio, extra per gli ospiti) può prepararli lui, ma li salva solo se li approvi.
 Suggerimento: in pratica, ogni giorno fai tre cose, in quest'ordine. 1) Apri il Cruscotto e guarda «Oggi» (arrivi, partenze, pulizie) e «Da fare». 2) Guarda la campanella: ti dice cosa è successo e porta alla pagina giusta. 3) Se usi l'assistente o le campagne, apri Da approvare: ciò che prepara CasaZen non parte senza il tuo sì. Il pulsante Guida serve finché non hai finito la configurazione. «Home» e «Cruscotto» sono la stessa pagina: la pagina iniziale di Affitti brevi. Il primo giorno è normale che sia quasi vuoto: si riempie quando hai una casa attiva. Dal telefono la campanella e il Cruscotto si usano dal browser; le notifiche sul telefono arrivano con l'app «CasaZen», che non è ancora negli store (App mobile CasaZen).
 
@@ -897,7 +904,7 @@ Se qualcosa non va: se manca l'area «Affitti lunghi», aggiungila al piano in A
 Ti serve: un invito, il nome dell'agenzia e le camere previste, una carta per l'attivazione e, per ogni proprietario, nome o ragione sociale, e-mail e quota di ogni immobile.
 1. Crea l'account come «Agenzia / Property manager», con nome dell'agenzia e camere previste. L'addebito è a fine mese, sulle unità attive. Cosa ottieni: sei titolare e amministratore. Vedi Creare il tuo account e la tua attività.
 2. Invita i collaboratori da Amministrazione › Persone, scegliendo ruolo, aree e immobili. Se sei un collaboratore, parti dal passo 3. Vedi Invitare una persona nel team.
-3. Controlla di avere il livello agenzia. In Amministrazione devi vedere «Proprietari» e «Chiusura mensile». Se non li vedi sono su attivazione: chiedi l'attivazione all'assistenza di CasaZen. Vedi Agenzie e proprietari, dati finanziari e portale del proprietario.
+3. Controlla di avere il livello agenzia. In Amministrazione devi vedere «Proprietari» e «Chiusura mensile» (con la nuova navigazione sono in Affitti brevi, nei gruppi «Immobili» e «Contabilità»). Se non li vedi sono su attivazione: chiedi l'attivazione all'assistenza di CasaZen. Vedi Agenzie e proprietari, dati finanziari e portale del proprietario.
 4. Aggiungi proprietari, quote e mandato di ogni immobile. Cosa ottieni: i dati per i rendiconti. Vedi Agenzie e proprietari, dati finanziari e portale del proprietario.
 5. Invita i proprietari al portale. L'invito parte solo quando lo confermi tu. Vedi Agenzie e proprietari, dati finanziari e portale del proprietario.
 6. A fine mese apri «Chiusura mensile»: controlla il mese, approva e pubblica i rendiconti, registra i pagamenti ai proprietari. Pubblicare un rendiconto avvisa il proprietario e chiudere il mese non si annulla: controlla prima. Vedi Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari.
@@ -2249,10 +2256,11 @@ No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni a
 
 ## Ospiti e check-in online
 
-Sezione: Affitti brevi · Si trova in: Affitti brevi › Prenotazioni › Ospiti · scheda «Check-in online» di una prenotazione · Per: Gestore, Amministratore, Ospite
+Sezione: Affitti brevi · Si trova in: Affitti brevi › Prenotazioni › Ospiti (con la nuova navigazione: Servizi › CRM e marketing › Ospiti) · scheda «Check-in online» di una prenotazione · Per: Gestore, Amministratore, Ospite
 
 ### In breve
 
+Con la nuova navigazione l'elenco Ospiti è il primo tab di Servizi › CRM e marketing (se il modulo è attivo), con i tab «Elenco» e «Schede doppie»; senza il modulo resta una scheda di Prenotazioni. L'indirizzo non cambia.
 Nella lista Ospiti cerca per nome, email o telefono e apri la scheda dal nome. In Colonne, ordine ed esportazione → Scegli le colonne scegli quali dati vedere anche nelle righe su telefono. Nella prenotazione, Check-in online distingue lo stato del link dalla registrazione automatica dell’arrivo, quando prevista. Le routine attive della casa sono consultabili in base ai permessi.
 Il check-in online è un modulo che l'ospite compila dal telefono, con un link personale, prima di arrivare: i dati di tutte le persone che soggiornano, il documento di chi fa da capofamiglia o è ospite singolo e qualche consenso. Tu segui lo stato dalla prenotazione e, se mancano dati, li completi con il check-in guidato. Gli ospiti sono raccolti nell'elenco Ospiti, con una scheda per ognuno.
 Attenzione: il pulsante «Conferma e invia» del check-in guidato non invia nulla alla Questura. Se il mittente sei tu, la comunicazione la fai sul portale Alloggiati Web; se è il tuo channel manager, la fa lui; se è CasaZen con l'invio diretto attivo, la trasmette CasaZen con il suo processo automatico. Lo stato vero della comunicazione lo leggi in Adempimenti › Alloggiati. Come funziona la comunicazione lo spiega Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili.
@@ -2787,7 +2795,7 @@ Su WhatsApp sì: quando hai il numero dell'ospite premi «Scrivi su WhatsApp» (
 
 ## Routine AI, ospiti e marketing
 
-Sezione: Affitti brevi · Si trova in: Affitti brevi › Impostazioni › Routine AI · Affitti brevi › Ospiti e marketing (con la nuova navigazione: Ospiti · CRM e marketing) · Affitti brevi › Impostazioni › Marketing · Per: Gestore, Amministratore
+Sezione: Affitti brevi · Si trova in: Affitti brevi › Impostazioni › Routine AI · Affitti brevi › Ospiti e marketing (con la nuova navigazione: Servizi › CRM e marketing, tab Ospiti, Contatti, Gruppi, Campagne, Social) · Affitti brevi › Impostazioni › Marketing · Per: Gestore, Amministratore
 
 ### In breve
 
@@ -4475,7 +4483,7 @@ Funzionalità: Documenti dal tuo channel manager; Cosa fa: Mostra in sola lettur
 
 #### Le fatture emesse dall’organizzazione
 
-Se amministri la fatturazione dell’organizzazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. L’elenco rispetta i tuoi permessi su pagamenti e immobili. Se è abilitato anche l’invio allo SDI, controlla qui lo stato della delega dell’emittente prima di inviare. Le fatture dell’abbonamento CasaZen si trovano invece nella sezione dedicata al piano.
+Se amministri la fatturazione dell’organizzazione e l’emissione è attiva, apri Amministrazione › Fatture emesse (con la nuova navigazione Affitti brevi › Contabilità › Fatture emesse; il vecchio indirizzo porta lì). L’elenco rispetta i tuoi permessi su pagamenti e immobili. Se è abilitato anche l’invio allo SDI, controlla qui lo stato della delega dell’emittente prima di inviare. Le fatture dell’abbonamento CasaZen si trovano invece nella sezione dedicata al piano.
 
 #### Chi emette i documenti
 
@@ -4810,10 +4818,11 @@ No. CasaZen stima l'imposta solo per la cedolare secca e solo come dato per il c
 
 ## Report e pacchetto per il commercialista
 
-Sezione: Incassi e fisco · Si trova in: Affitti brevi › Incassi › Report e Commercialista · Per: Gestore, Amministratore, Commercialista
+Sezione: Incassi e fisco · Si trova in: Affitti brevi › Incassi › Report e Commercialista (con la nuova navigazione: Affitti brevi › Contabilità › Report) · Per: Gestore, Amministratore, Commercialista
 
 ### In breve
 
+Con la nuova navigazione «Report» è una voce del gruppo «Contabilità» (Incassi ha «Apri Report»). La prima pillola è «Il mese»: le card del mese (occupazione, da incassare, ricavi per valuta), la nota per valuta, «Ricavi per settimana» e «I numeri essenziali» con periodo e valuta, che non sono più nel Cruscotto. Poi «Ricavi» e gli altri report.
 In Affitti brevi › Incassi › Report leggi come va la tua attività (ricavi, occupazione, ADR, cioè il prezzo medio per notte venduta, e RevPAR, cioè il ricavo per ogni notte disponibile) e scarichi i report in CSV o Excel. Con la nuova navigazione Report ha in alto i report come pillole: «Ricavi» (l'analisi dei ricavi per periodo e, sotto, l'andamento dell'attività), «Incassato e da incassare», «Costi dei canali», «Report fiscali» e «Scarica report» (l'elenco dei report da scaricare); il vecchio indirizzo di «Analisi ricavi» apre «Ricavi». In Incassi › Commercialista scarichi in un solo file ZIP il pacchetto per il commercialista: documenti agli ospiti, IVA, incassi, imposta di soggiorno e un indice di tutti i file. Puoi anche far partire il pacchetto da solo ogni mese, per e-mail.
 Il commercialista non emette niente: riceve soltanto questi dati. I documenti li emette CasaZen (Regime fiscale e documenti fiscali). A fine mese trovi l'elenco di cosa controllare in cosa fare a fine mese, fino al commercialista.
 Nota: il pacchetto per il commercialista e il suo invio sono su attivazione (Cosa significa «Su attivazione»?): li accende CasaZen. Per chiederli scrivi all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza». I report, invece, sono disponibili.
@@ -6114,10 +6123,11 @@ Comunica l'IBAN all'inquilino fuori da CasaZen (per esempio nel contratto stampa
 
 ## Agenzie e proprietari, dati finanziari e portale del proprietario
 
-Sezione: Agenzie e proprietari · Si trova in: Amministrazione › Proprietari · Per: Amministratore, Proprietario
+Sezione: Agenzie e proprietari · Si trova in: Amministrazione › Proprietari (con la nuova navigazione: Affitti brevi › Immobili › Proprietari) · Per: Amministratore, Proprietario
 
 ### In breve
 
+Con la nuova navigazione «Proprietari» è nel gruppo «Immobili» di Affitti brevi, non più in Amministrazione: dove questa pagina dice «Amministrazione › Proprietari» apri Affitti brevi › Proprietari. I vecchi indirizzi portano alla nuova pagina. Le regole di rendicontazione e le commissioni dei canali sono solo in Impostazioni › Proprietari (titolare e amministratori), che apri con «Configura».
 Sei un proprietario invitato da un'agenzia? Vai a Entrare nel portale per la prima volta (per il proprietario): il resto della pagina è per l'agenzia. Il portale si apre dal browser, anche del telefono. Il link dell'invito si usa una volta sola: salva tra i preferiti l'indirizzo del portale.
 Chi gestisce gli immobili di altre persone usa il piano Agency Base (così si chiama nel manuale e nell'app). Ogni immobile ha uno o più proprietari, ciascuno con la sua quota e il suo mandato (la provvigione dell'agenzia). Con questi dati CasaZen prepara ogni mese il rendiconto di ogni proprietario. Il proprietario lo trova nel suo portale, dove può anche leggere i documenti, guardare il calendario, chiedere un soggiorno e scrivere all'agenzia.
 In Amministrazione › Proprietari vedi l'elenco e, per ognuno, apri i Dati finanziari. Questa parte è su attivazione (Cosa significa «Su attivazione»?): la accende CasaZen, per ambiente. Serve il piano Agency Base (si guarda in Amministrazione › Fatturazione) e il ruolo di titolare o di amministratore dell'organizzazione. Come si chiude il mese e come si pagano i proprietari lo trovi in Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari; ruoli e piani sono spiegati in Account, persone, ruoli e piano.
@@ -6213,7 +6223,7 @@ La regola vale in base al giorno di partenza (check-out) del soggiorno. I mesi g
 
 Ti serve: essere titolare o amministratore dell'organizzazione.
 1. Apri Amministrazione › Fatturazione e, in «Il tuo piano», leggi il nome del piano. Se è «Agency», il piano c'è.
-2. Apri il menu dell'area Amministrazione e guarda se, nel gruppo «Gestione proprietari», ci sono Proprietari e Chiusura mensile.
+2. Apri il menu dell'area Amministrazione e guarda se, nel gruppo «Gestione proprietari», ci sono Proprietari e Chiusura mensile (con la nuova navigazione cercali in Affitti brevi, nei gruppi «Immobili» e «Contabilità»).
 3. Se le voci ci sono ma, aprendole, vedi «Serve il piano Agency Base», l'organizzazione non ha il piano Agency Base. Come passarci da un'organizzazione già esistente il manuale non lo descrive: scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»).
 4. Se il piano è Agency ma le voci non ci sono, la funzione non è ancora accesa sul tuo ambiente (o non sei titolare né amministratore): scrivi all'assistenza nello stesso modo e chiedi l'attivazione.
 
@@ -6534,10 +6544,11 @@ Sono le percentuali che un portale trattiene quando la sua prenotazione non port
 
 ## Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari
 
-Sezione: Agenzie e proprietari · Si trova in: Amministrazione › Chiusura mensile · Per: Amministratore
+Sezione: Agenzie e proprietari · Si trova in: Amministrazione › Chiusura mensile (con la nuova navigazione: Affitti brevi › Contabilità › Chiusura mensile) · Per: Amministratore
 
 ### In breve
 
+Con la nuova navigazione «Chiusura mensile» è nel gruppo «Contabilità» di Affitti brevi, con le sue schede (Rendiconti, Fatture ai proprietari, Autofatture, Ritenute, Bonifici), e non più in Amministrazione: dove questa pagina dice «Amministrazione › Chiusura mensile» apri Affitti brevi › Chiusura mensile. I vecchi indirizzi, anche quelli nelle e-mail e nelle notifiche, portano alla nuova pagina. «Rendicontazione immobili», «Società e numerazione» e «Commissioni dei canali» sono impostazioni: le trovi solo in Impostazioni › Proprietari (titolare e amministratori), con «Configura» in alto.
 Ogni mese, quando il mese è finito, chiudi i conti dei tuoi proprietari da Amministrazione › Chiusura mensile. La pagina ti guida in quattro passi (Controlla, Rendiconti, Paga e chiudi, Fisco), ti dice perché ognuno conta e ti mostra le scadenze dell'F24 e della Certificazione Unica con il conto alla rovescia. Per ogni proprietario CasaZen prepara un rendiconto: tu lo controlli, lo approvi, lo pubblichi (da quel momento il proprietario lo vede nel suo portale), registri il pagamento e infine chiudi il mese. Le altre schede della stessa sezione riguardano le fatture e i soldi che ne seguono: Fatture ai proprietari, Autofatture (TD17), Ritenute d'acconto e Bonifici proprietari.
 CasaZen prepara e conserva; non esegue i bonifici, non versa l'F24 e non trasmette niente all'Agenzia delle Entrate: lo fai tu o il tuo commercialista, e in CasaZen registri che è stato fatto (CasaZen non controlla che sia vero). Questa parte è su attivazione (Cosa significa «Su attivazione»?) e serve il piano Agency Base e il ruolo di titolare o amministratore: nomi, percorso e cosa vedi senza piano sono in Chi ha il piano Agency Base e cosa sblocca.
 Attenzione, queste azioni non si annullano dall'app: «Pubblica» (avvisa subito il proprietario con un'e-mail; per cambiare qualcosa serve una nuova versione), «Registra il pagamento», «Chiudi il mese» (non c'è un comando per riaprirlo), «Emetti» (la fattura prende un numero e non si modifica più), la registrazione del pagamento dell'F24, «Confermato pagato» sul file dei bonifici e «Esegui per tutti», che ripete un passaggio per tutti i proprietari insieme. Controlla prima: dove puoi, prova con un solo proprietario.
@@ -8568,10 +8579,11 @@ Solo quelli che condividi: preventivo, consuntivo, conguaglio, resoconto.
 
 ## Sito di prenotazione
 
-Sezione: Sito e portali · Si trova in: Affitti brevi › Sito di prenotazione · Impostazioni › Aspetto sito · Impostazioni › Documenti sito · Per: Gestore, Amministratore, Ospite
+Sezione: Sito e portali · Si trova in: Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto sito · Impostazioni › Documenti sito · Per: Gestore, Amministratore, Ospite
 
 ### In breve
 
+Con la nuova navigazione la voce e il titolo della pagina si chiamano Booking engine, nel gruppo «Servizi»: è la stessa pagina.
 Il sito di prenotazione è la pagina pubblica dove i tuoi ospiti vedono le tue case, scelgono le date, pagano con la carta e prenotano direttamente da te, senza passare da un portale. Lo apri da Affitti brevi › Sito di prenotazione (il titolo in cima alla pagina è lo stesso): vedi l'anteprima, l'elenco delle case pubblicate e i link da copiare e condividere.
 Tu scegli come appare (logo, copertina, tema, caratteri, colore), quali documenti legali pubblicare e dove mettere il link. L'ospite non crea nessun account: bastano nome, e-mail e un pagamento sicuro con Stripe.
 Prima di condividere il link controlla tre cose:

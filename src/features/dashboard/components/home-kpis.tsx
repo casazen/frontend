@@ -27,13 +27,15 @@ interface HomeKpisProps {
   overview: DashboardOverview;
   period: HomePeriod;
   canOpenReports: boolean;
+  /** A heading always in sight, where the cards open a page (Report) instead of sitting under the day. */
+  title?: string;
 }
 
 /**
  * The numbers of the month as cards, always open. One revenue card per currency, because euro and francs are never summed;
  * «Da incassare» and the split by currency come only from an API that sends them.
  */
-export function HomeKpis({ overview, period, canOpenReports }: HomeKpisProps) {
+export function HomeKpis({ overview, period, canOpenReports, title }: HomeKpisProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const month = period === 'month' ? formatStayDate(overview.period.from.slice(0, 10), locale, { month: 'long' }) : null;
@@ -51,7 +53,9 @@ export function HomeKpis({ overview, period, canOpenReports }: HomeKpisProps) {
 
   return (
     <section aria-labelledby="home-kpis-title" className="space-y-3" data-testid="home-kpis">
-      <h2 id="home-kpis-title" className="text-lg font-semibold tracking-tight text-(--ink-800) sm:sr-only">{month ? t('dashboard.kpi.title') : t('dashboard.numbers.label')}</h2>
+      <h2 id="home-kpis-title" className={title ? 'text-lg font-semibold tracking-tight text-(--ink-800)' : 'text-lg font-semibold tracking-tight text-(--ink-800) sm:sr-only'}>
+        {title ?? (month ? t('dashboard.kpi.title') : t('dashboard.numbers.label'))}
+      </h2>
       <ul role="list" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard
           testId="home-kpi-occupancy"

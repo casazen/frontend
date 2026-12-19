@@ -9,6 +9,7 @@ import { useCurrentUser } from '@/queries/use-users';
 import { useProperties } from '@/queries/use-properties';
 import { useTranslation } from 'react-i18next';
 import { Globe } from 'lucide-react';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { VetrinaPreviewPanel } from './components/vetrina-preview-panel';
 import { VetrinaUrlCopy } from './components/vetrina-url-copy';
 import { VetrinaPropertyList } from './components/vetrina-property-list';
@@ -19,6 +20,7 @@ import { useOrgBookingSite } from './domain/use-org-domain';
 
 export function VetrinaPage() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const { org } = useCurrentUser();
   const { data: properties = [], isLoading: propertiesLoading, isError, refetch } = useProperties({ mode: 'short' });
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export function VetrinaPage() {
         <div className="flex min-w-0 flex-col gap-4 lg:h-[calc(100dvh-var(--header-height)-3rem)] lg:min-h-0">
           <div className="shrink-0">
             <PageHeader
-              title={t('directBooking.title')}
+              title={t(flags.unifiedNavigation ? 'nav.bookingEngine' : 'directBooking.title')}
               description={org?.name}
               status={ready ? <span className="text-sm text-success-foreground">{t('directBooking.ready')}</span> : undefined}
             />
@@ -98,7 +100,7 @@ export function VetrinaPage() {
         </div>
       ) : (
         <div className="w-full">
-          <PageHeader title={t('directBooking.title')} description={t('directBooking.description')} />
+          <PageHeader title={t(flags.unifiedNavigation ? 'nav.bookingEngine' : 'directBooking.title')} description={t('directBooking.description')} />
           <Card className="mt-6">
             <CardContent className="py-12 text-center">
               <Globe className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />

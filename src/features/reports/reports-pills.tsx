@@ -8,10 +8,12 @@ import { cn } from '@/lib/utils';
 
 export const REPORTS_PATH = '/app/short-rent/reports';
 export const REPORT_DOWNLOADS_PATH = `${REPORTS_PATH}/downloads`;
+export const REPORT_REVENUE_PATH = `${REPORTS_PATH}/revenue`;
 
 // Occupancy, channels and reviews are pills of the design with no board yet: they come when it draws them.
 const PILLS: readonly { path: string; labelKey: string }[] = [
-  { path: REPORTS_PATH, labelKey: 'reports.pills.revenue' },
+  { path: REPORTS_PATH, labelKey: 'reports.pills.month' },
+  { path: REPORT_REVENUE_PATH, labelKey: 'reports.pills.revenue' },
   { path: `${REPORTS_PATH}/collections`, labelKey: 'reports.collections.title' },
   { path: `${REPORTS_PATH}/channel-costs`, labelKey: 'reports.channelCosts.title' },
   { path: '/app/short-rent/fiscal/reports', labelKey: 'fiscal.reports.title' },

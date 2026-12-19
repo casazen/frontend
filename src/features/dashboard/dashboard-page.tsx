@@ -17,9 +17,6 @@ import { useRoutines } from '@/queries/routines';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Select } from '@/components/ui/select';
-import { CurrencyScopeNote, CurrencySelect } from '@/components/finance/currency-choice';
-import { offersCurrencyChoice, shownCurrency } from '@/components/finance/currency-scope';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { requestInterventionPath } from '@/features/service-requests/interventions/paths';
@@ -34,15 +31,14 @@ import { planResumeHref } from '@/features/onboarding/plan-resume';
 import { usePlanResume } from '@/features/onboarding/use-plan-resume';
 import { HomeFilterBar } from './components/home-filter-bar';
 import { HomeKpis } from './components/home-kpis';
-import { HomeNumbers } from './components/home-numbers';
+import { HomeNumbersPanel } from './components/home-numbers-panel';
 import { HomeQueues } from './components/home-queues';
 import { OtaStatusCard } from './components/ota-status-card';
-import { RevenueChart } from './components/revenue-chart';
 import { TodayCard } from './components/today-card';
 import { TodoSection } from './components/todo-section';
 import { StayTodayCard } from '@/features/stay-journey/stay-today-card';
 import { buildTodayRows, buildTodoRows, daySummary, organizeDay } from './lib/home-model';
-import { HOME_PERIODS, overviewQueryFor, parseHomePeriod } from './lib/home-period';
+import { overviewQueryFor, parseHomePeriod } from './lib/home-period';
 
 function ResumeOnboardingLink({ userId, orgId }: { userId?: string; orgId?: string }) {
   const { t } = useTranslation();
@@ -88,7 +84,11 @@ export function DashboardPage() {
   const propertyList = useMemo(() => (Array.isArray(properties.data) ? properties.data : []), [properties.data]);
   // Keep the scope of a deep link even if the property was removed or the caller cannot read its name.
   const propertyId = params.get('propertyId') ?? '';
-  const analytics = params.get('view') === 'analytics' || (!params.has('view') && params.has('period'));
+  const canOpenReports = hasPermission('short-rent', 'payment.read') && canOpenPath('/app/short-rent/reports');
+  // With the unified navigation the Cruscotto is only the work of the day (the product owner, 2026-12-19): the numbers of the month,
+  // «I numeri essenziali» and the revenue chart are «Il mese» of Report. Who cannot open Report keeps them here, so nothing is lost.
+  const moneyHere = !flags.unifiedNavigation || !canOpenReports;
+  const analytics = moneyHere && (params.get('view') === 'analytics' || (!params.has('view') && params.has('period')));
   const period = parseHomePeriod(params.get('period'));
   const askedCurrency = params.get('currency') ?? '';
   const showAllTodo = params.get('todo') === 'all';
@@ -97,8 +97,6 @@ export function DashboardPage() {
   const canReview = flags.checkInFollowUp && hasPermission('short-rent', 'verification.decision');
   const reviews = usePendingVerifications(canReview);
   const overview = useDashboardOverview(overviewQueryFor(period, propertyId, askedCurrency), canReadBookings);
-  const currencyChoice = offersCurrencyChoice(overview.data?.currencies) ? overview.data.currencies : null;
-  const chosenCurrency = shownCurrency(askedCurrency, currencyChoice, overview.data?.currency ?? '');
   const feeds = useDashboardIcalFeeds(canReadProperties && canReadBookings);
   const feedList = useMemo(() => (Array.isArray(feeds.data) ? feeds.data : []), [feeds.data]);
   const threads = useMessageHubThreads({ needsReply: true, pageSize: 20 }, hasPermission('short-rent', 'booking.read'));
@@ -159,6 +157,7 @@ export function DashboardPage() {
       })
     : undefined;
   const dailyKpis = queuesLook && !analytics;
+
   const activationRoute = pendingActivation
     ? complianceActionRoute({ action: 'ActivateProperty', propertyId: pendingActivation.propertyId, bookingId: null }, hasPermission)
     : null;
@@ -177,7 +176,8 @@ export function DashboardPage() {
             ) : undefined}
             primary={phone && !queuesLook ? undefined : createBooking}
             secondary={[
-              ...(canReadBookings ? [{ label: t(analytics ? 'nav.dashboard' : 'dashboard.numbers.label'), icon: ChartNoAxesColumn, onClick: () => setQuery({ view: analytics ? null : 'analytics', period: null }) }] : []),
+              ...(canReadBookings && moneyHere ? [{ label: t(analytics ? 'nav.dashboard' : 'dashboard.numbers.label'), icon: ChartNoAxesColumn, onClick: () => setQuery({ view: analytics ? null : 'analytics', period: null }) }] : []),
+              ...(!moneyHere && canOpenReports ? [{ label: t('dashboard.kpi.openReport'), icon: ChartNoAxesColumn, to: '/app/short-rent/reports', testId: 'home-open-report' }] : []),
               ...(phone && createBooking && !queuesLook ? [createBooking] : []),
               ...(canWriteProperty ? [{ label: t('dashboard.actions.addProperty'), icon: Building2, to: '/app/short-rent/properties/create' }] : []),
               ...(canRequestService
@@ -267,9 +267,9 @@ export function DashboardPage() {
           </div>
         ) : null}
 
-        {canReadBookings && !noActiveProperty && dailyKpis ? (
+        {moneyHere && canReadBookings && !noActiveProperty && dailyKpis ? (
           overview.data && !overview.isError && !overview.isPlaceholderData ? (
-            <HomeKpis overview={overview.data} period={period} canOpenReports={hasPermission('short-rent', 'payment.read') && canOpenPath('/app/short-rent/reports')} />
+            <HomeKpis overview={overview.data} period={period} canOpenReports={canOpenReports} />
           ) : overview.isError ? (
             today.isError ? null : <ErrorState title={t('dashboard.error.overview')} error={overview.error} onRetry={() => void overview.refetch()} />
           ) : (
@@ -277,7 +277,7 @@ export function DashboardPage() {
           )
         ) : null}
 
-        {canReadBookings && !noActiveProperty && !dailyKpis && (
+        {moneyHere && canReadBookings && !noActiveProperty && !dailyKpis && (
           <Accordion type="single" collapsible key={analytics || flags.checkInFollowUp ? 'expanded' : 'daily'} defaultValue={analytics || flags.checkInFollowUp ? 'performance' : undefined}
             className="border-y" data-testid="home-performance">
             <AccordionItem value="performance">
@@ -290,63 +290,20 @@ export function DashboardPage() {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="space-y-4 pb-5">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <span className="text-sm font-medium">{t('dashboard.filter.period')}</span>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <Select
-                    size="sm"
-                    aria-label={t('dashboard.filter.period')}
-                    wrapperClassName="w-auto max-w-full"
-                    data-testid="dashboard-period"
-                    value={period}
-                    onChange={event => setQuery({ period: event.target.value === 'month' ? null : event.target.value })}
-                  >
-                    {HOME_PERIODS.map(value => <option key={value} value={value}>{t(`dashboard.period.${value}`)}</option>)}
-                  </Select>
-                  {currencyChoice && chosenCurrency ? (
-                    <label className="flex items-center gap-x-3">
-                      <span className="text-sm font-medium">{t('finance.currency.label')}</span>
-                      <CurrencySelect
-                        size="sm"
-                        wrapperClassName="w-auto"
-                        currencies={currencyChoice}
-                        value={chosenCurrency}
-                        onValueChange={(currency) => setQuery({ currency })}
-                        data-testid="dashboard-currency"
-                      />
-                    </label>
-                  ) : null}
-                </div>
-              </div>
-              {currencyChoice && overview.data?.currency ? (
-                <CurrencyScopeNote currency={overview.data.currency} scope="money" testId="home-currency-note" />
-              ) : null}
-              {overview.data && !overview.isError && !overview.isPlaceholderData ? (
-                <HomeNumbers overview={overview.data} period={period} />
-              ) : overview.isError ? (
-                // One error is enough when the day failed too: its retry reloads both.
-                today.isError ? null : (
-                  <ErrorState title={t('dashboard.error.overview')} error={overview.error} onRetry={() => void overview.refetch()} />
-                )
-              ) : (
-                <SkeletonLine lines={3} />
-              )}
-              {overview.data && !overview.isError && !overview.isPlaceholderData ? (
-                overview.data.series && overview.data.revenue ? (
-                  <RevenueChart series={overview.data.series} currency={overview.data.currency ?? overview.data.revenue.currency} />
-                ) : (
-                  // Not news, only why the chart is not there (UX round 2026-11): a quiet line instead of a blue box.
-                  <p className="text-sm text-foreground/70" data-testid="home-chart-locked">
-                    {t('dashboard.chart.locked.title')}. {t('dashboard.chart.locked.text')}
-                  </p>
-                )
-              ) : null}
+                <HomeNumbersPanel
+                  overview={overview}
+                  period={period}
+                  askedCurrency={askedCurrency}
+                  onPeriod={(value) => setQuery({ period: value === 'month' ? null : value })}
+                  onCurrency={(currency) => setQuery({ currency })}
+                  quietError={today.isError}
+                />
               </AccordionContent>
             </AccordionItem>
           </Accordion>
         )}
 
-        {analytics && otaEnabled ? <OtaStatusCard /> : null}
+        {otaEnabled && (analytics || !moneyHere) ? <OtaStatusCard /> : null}
       </div>
     </AppShell>
   );

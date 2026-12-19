@@ -6,7 +6,7 @@ import { QueryClientContext } from '@tanstack/react-query';
 import { Link, useInRouterContext, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RouteTabs, type RouteTabItem } from '@/components/ui/route-tabs';
-import { getNavSection, isSettingsHubPath, type AppContextKey, type RouteManifestEntry } from '@/config/route-manifest';
+import { getNavChildren, getNavSection, isSettingsHubPath, type AppContextKey, type RouteManifestEntry } from '@/config/route-manifest';
 import { STAFF_PATHS, staffAccess, staffSteps, type StaffPath } from '@/config/staff-paths';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -86,6 +86,9 @@ function SectionTabs({ className }: NavSectionTabsProps) {
   );
   const [head, ...pages] = section;
   if (!head || !TAB_AREAS.includes(head.context)) return null;
+  const place = pathname.replace(/\/+$/, '');
+  // A tab of a tab is not among the tabs: the tab it belongs to is the chosen one.
+  const standsFor = section.some((page) => page.path === place) ? undefined : section.find((page) => getNavChildren(page.path, undefined, flags).some((child) => child.path === place))?.path;
   if (isSettingsHubPath(head.path)) {
     if (agencyLayout || pathname.replace(/\/$/, '') === head.path) return null;
     return (
@@ -99,15 +102,15 @@ function SectionTabs({ className }: NavSectionTabsProps) {
     return <DashboardSectionTabs section={section} className={className} />;
   }
   return hasQueryClient && head.path !== '/app/short-rent' && pages.some((page) => page.navCount) ? (
-    <CountedSectionTabs section={section} className={className} />
+    <CountedSectionTabs section={section} className={className} current={standsFor} />
   ) : (
-    <SectionTabStrip section={section} counts={{}} className={className} />
+    <SectionTabStrip section={section} counts={{}} className={className} current={standsFor} />
   );
 }
 
-function CountedSectionTabs({ section, className }: { section: RouteManifestEntry[]; className?: string }) {
+function CountedSectionTabs({ section, className, current }: { section: RouteManifestEntry[]; className?: string; current?: string }) {
   const counts = useNavCounts(section.slice(1));
-  return <SectionTabStrip section={section} counts={counts} className={className} />;
+  return <SectionTabStrip section={section} counts={counts} className={className} current={current} />;
 }
 
 function DashboardSectionTabs({ section, className }: { section: RouteManifestEntry[]; className?: string }) {
@@ -123,13 +126,18 @@ function DashboardSectionTabs({ section, className }: { section: RouteManifestEn
   return <SectionTabStrip section={section} counts={counts} className={className} />;
 }
 
-function SectionTabStrip({ section, counts, className }: { section: RouteManifestEntry[]; counts: NavCounts; className?: string }) {
+// A tab with a negative order comes before the tab of the entry itself (Ospiti, before Contatti in CRM e marketing).
+const tabRank = (page: RouteManifestEntry, head: RouteManifestEntry) => (page === head ? 0 : page.navOrder ?? 99);
+
+function SectionTabStrip({ section, counts, className, current }: { section: RouteManifestEntry[]; counts: NavCounts; className?: string; current?: string }) {
   const { t } = useTranslation();
   const [head] = section;
 
-  const items: RouteTabItem[] = section.map((page, index) => {
-    const count = index > 0 && page.navCount ? (counts[page.navCount] ?? 0) : 0;
+  const ordered = [...section].sort((a, b) => tabRank(a, head) - tabRank(b, head));
+  const items: RouteTabItem[] = ordered.map((page) => {
+    const count = page !== head && page.navCount ? (counts[page.navCount] ?? 0) : 0;
     return {
+      ...(current ? { current: page.path === current } : {}),
       label: getNavTabLabel(page, t),
       href: page.path,
       testId: `nav-section-tab-${page.path.slice(`/app/${page.context}/`.length).replace(/\//g, '-')}`,

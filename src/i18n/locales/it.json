@@ -4933,6 +4933,7 @@
   "areas": {
     "account": {
       "description": "Persone, proprietari, fatture e abbonamento",
+      "unifiedDescription": "Persone, immobili e abbonamento",
       "name": "Amministrazione"
     },
     "admin": {
@@ -4946,6 +4947,7 @@
     },
     "shortRent": {
       "description": "Prenotazioni, calendario, prezzi e sito diretto",
+      "unifiedDescription": "Prenotazioni, soggiorni, immobili e proprietari, servizi e contabilità",
       "name": "Affitti brevi"
     },
     "supplier": {
@@ -13713,6 +13715,10 @@
   "guests": {
     "title": "Ospiti",
     "crmLink": "Gruppi e campagne in CRM e marketing",
+    "tabs": {
+      "label": "Sezioni degli ospiti",
+      "list": "Elenco"
+    },
     "search": "Cerca per nome, email o telefono",
     "empty": "Nessun ospite trovato",
     "anagrafica": "Anagrafica",
@@ -19994,6 +20000,7 @@
     "brandSupplier": "CASAZEN Fornitore",
     "vetrina": "Vetrina",
     "directBooking": "Sito di prenotazione",
+    "bookingEngine": "Booking engine",
     "invites": "Inviti",
     "hostInvites": "Consiglia CasaZen",
     "supplierDashboard": "Dashboard",
@@ -20018,7 +20025,8 @@
       "system": "Sistema",
       "work": "Lavoro",
       "stays": "Soggiorni",
-      "propertiesServices": "Immobili e servizi",
+      "properties": "Immobili",
+      "services": "Servizi",
       "administration": "Contabilità"
     },
     "istatRegions": "Regioni ISTAT",
@@ -26186,7 +26194,8 @@
           "Nel Cruscotto, premi «Apri check-in» sulla riga dell’arrivo per completare i dati. Se nascondi gli arrivi, ritrovi il compito tra le priorità.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza.",
           "Nell’app mobile in prova, tocca il nome dell’area in alto per passare tra i profili disponibili. Da gestore usa «Oggi» nel Calendario per vedere i soggiorni e i blocchi della giornata. Da fornitore trovi prima i lavori in corso, da inquilino la prossima scadenza. Da ospite puoi cercare una casa anche senza accedere.",
-          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, Impostazioni contiene solo le configurazioni: le pagine con elenchi e documenti (Persone, Ruoli, Immobili, Attività, Abbonamento CasaZen, Fatture) restano in Amministrazione. In Amministrazione › Immobili, «Configura» nel menu della riga apre la scheda dell'immobile. I vecchi indirizzi delle impostazioni portano alla pagina giusta. In Soggiorni, Ospiti raccoglie elenco, schede e dati degli ospiti, mentre CRM e marketing raccoglie contatti, gruppi, campagne e social. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi."
+          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, Impostazioni contiene solo le configurazioni: le pagine con elenchi e documenti (Persone, Ruoli, Immobili, Attività, Abbonamento CasaZen) restano in Amministrazione; Proprietari, Chiusura mensile e Fatture emesse sono in Affitti brevi. In Amministrazione › Immobili, «Configura» nel menu della riga apre la scheda dell'immobile. I vecchi indirizzi delle impostazioni portano alla pagina giusta. In Servizi › CRM e marketing il tab Ospiti raccoglie elenco, schede, dati degli ospiti e schede doppie (tab Elenco e Schede doppie), accanto a Contatti, Gruppi, Campagne e Social. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi.",
+          "Con la nuova navigazione il menu di Affitti brevi ha cinque gruppi: Ogni giorno (Cruscotto, Planner, Prenotazioni), Soggiorni (Messaggi, Check-in e identità, Adempimenti, Richieste ospiti), Immobili (Immobili, Proprietari), Servizi (CRM e marketing, Booking engine, Marketplace) e Contabilità (Incassi, Report, Fatture emesse, Chiusura mensile). Il Cruscotto resta per il lavoro del giorno; i numeri del mese sono in Report › Il mese. Su telefono le stesse voci sono in Altro, nello stesso ordine. I vecchi indirizzi di Proprietari, Chiusura mensile e Fatture emesse in Amministrazione portano alle nuove pagine. Vedi solo le voci che ruolo, piano e moduli ti permettono di aprire."
         ]
       },
       "properties": {
@@ -26202,7 +26211,7 @@
           "Per un immobile in Svizzera scegli Svizzera come Paese e la località dall’elenco ufficiale: prezzi e importi sono in franchi. Il CIN è un obbligo italiano, quindi per una casa in Svizzera non viene chiesto né mostrato nelle pagine pubbliche, e tra i documenti dell’immobile non compaiono certificato CIN e APE. Se non hai immobili in Italia, il percorso di attivazione segna il passo CIN come non richiesto.",
           "In Impostazioni › Dominio pubblico copia nome e valore del record DNS richiesto e premi Controlla ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli WordPress per il plugin oppure Codice HTML per configurare e copiare il widget.",
           "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
-          "In Sito di prenotazione › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
+          "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
           "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile."
         ]
       },
@@ -26220,7 +26229,7 @@
           "Con la partenza manuale scegli «Registra partenza» nel menu della prenotazione. Dal giorno di partenza puoi farlo anche dalla riga. Verifica separatamente lo stato del soggiorno e dei pagamenti.",
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
           "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento.",
-          "Dal Cruscotto apri «Richieste ospiti» per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola.",
+          "Dal Cruscotto apri «Richieste ospiti» (con la nuova navigazione è anche una voce di Soggiorni) per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola.",
           "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; gli Importi del canale sono in Dettagli, e il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare. In Altro trovi, secondo i permessi, Link di pagamento, Riepilogo PDF, Sposta e Vedi nel planner; da una prenotazione aperta Cerca (Ctrl+K) trova anche queste azioni. In Messaggi, se i messaggi programmati sono attivi, li vedi accanto alla conversazione; su schermi più piccoli si aprono da «Programmati». Se puoi configurare l’organizzazione, il nome del modello di un messaggio automatico porta alle routine in Impostazioni. Modifica prenotazione mostra la stessa riga della prenotazione e il percorso per tornare alla scheda.",
           "Se lo spazio di lavoro della prenotazione è attivo, l'elenco Prenotazioni mostra sotto l'ospite il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e dalla scelta delle colonne puoi aggiungere Check-in, Check-out e Ospiti.",
           "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi 7 giorni (Prossimi giorni se arrivi dal Planner con un periodo). Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
@@ -26299,8 +26308,8 @@
         "steps": [
           "In Account, apri Abbonamento CasaZen per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SDI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
           "Con la nuova navigazione Abbonamento CasaZen ha le schede Riepilogo, Piano e moduli, Dati di fatturazione e Consiglia CasaZen.",
-          "In Incassi le schede sono Pagamenti, Report, Documenti fiscali, Regime fiscale, Commercialista e Archivio documenti (compaiono quelle attive che puoi aprire). Con il permesso di registrare i pagamenti, «Registra incasso» in alto apre la registrazione di un pagamento ricevuto fuori da CasaZen.",
-          "Con la nuova navigazione, in Incassi › Report scegli il report dalle pillole: Ricavi (analisi per periodo e andamento), Incassato e da incassare, Costi dei canali, Report fiscali e Scarica report.",
+          "In Incassi le schede sono Pagamenti, Report (con la nuova navigazione Report è una voce di Contabilità e Incassi ha «Apri Report»), Documenti fiscali, Regime fiscale, Commercialista e Archivio documenti (compaiono quelle attive che puoi aprire). Con il permesso di registrare i pagamenti, «Registra incasso» in alto apre la registrazione di un pagamento ricevuto fuori da CasaZen.",
+          "Con la nuova navigazione apri Contabilità › Report e scegli il report dalle pillole: Il mese (le card del mese, «Ricavi per settimana» e «I numeri essenziali», che non sono più nel Cruscotto), Ricavi (analisi per periodo e andamento), Incassato e da incassare, Costi dei canali, Report fiscali e Scarica report.",
           "In Impostazioni › Profilo fiscale inserisci la partita IVA (11 cifre), se ce l’hai, e il codice fiscale (16 caratteri, o 11 cifre per una società), poi salva dalla barra in fondo alla pagina. Con la partita IVA, «Vai a Regime fiscale» porta ai regimi d’impresa.",
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se il recupero crediti è attivo, apri un pagamento da incassare. Puoi inviare un sollecito all’indirizzo mostrato oppure addebitare la carta in garanzia quando disponibile. Controlla importo e destinatario o ultime quattro cifre prima di confermare.",
@@ -26310,7 +26319,7 @@
           "Le modalità disponibili dipendono dalla configurazione dell’organizzazione e del sito di prenotazione. Non considerare un pagamento ricevuto solo perché esiste una prenotazione o è stata inviata una richiesta.",
           "Nella scheda Pagamento della prenotazione trovi, quando l’emissione è attiva, i Documenti fiscali: per ognuno cosa contiene e a chi è intestato; il nome apre la pagina del documento, con la prenotazione e i documenti collegati. Seleziona «Tutti i documenti fiscali» per vedere solo quelli di questa prenotazione. Accanto ci sono i Dati di fatturazione: a chi vanno intestati i documenti e da dove arrivano i dati (dal tuo channel manager, dall’ospite al check-in, modificati da te). Controlli o correggi i dati dal pulsante della sezione; chi non gestisce i pagamenti li legge senza poterli cambiare. L’ospite può chiedere la fattura nel check-in e scrivere i suoi dati: se li lasci vuoti, aggiungili tu.",
           "Il documento di un soggiorno lo emette un emittente del paese dell'immobile, con le regole di quel paese: un soggiorno in Svizzera richiede un emittente svizzero, uno in Italia un emittente italiano. Se chi emette è dell'altro paese, CasaZen non prepara il documento, lo spiega nella scheda della prenotazione e ti lascia una voce in Da fare. Nei report fiscali gli importi restano nella valuta di ogni immobile, con i totali per valuta; ritenute e tassa di soggiorno per comune riguardano solo gli immobili in Italia.",
-          "In Report e in «I numeri essenziali» del Cruscotto gli importi sono nella valuta degli immobili: se ne hai in Italia e in Svizzera, euro e franchi non si sommano e non si convertono. Scegli la valuta in «Valuta» (nei filtri di «Andamento dell'attività», «Incassato e da incassare» e «Costi dei canali», nello scarico di «Ricavi per immobile» e «Prenotazioni per canale» e accanto al periodo dei numeri): le cifre e i file riguardano solo gli immobili in quella valuta; nel Cruscotto occupazione e arrivi restano di tutti gli immobili, e accrediti e saldi da incassare indicano la valuta di ogni riga. In «Commercialista» il riepilogo ha una riga per valuta. Se gli immobili hanno una sola valuta, la scelta non compare.",
+          "In Report e in «I numeri essenziali» (del Cruscotto, o di Report › Il mese con la nuova navigazione) gli importi sono nella valuta degli immobili: se ne hai in Italia e in Svizzera, euro e franchi non si sommano e non si convertono. Scegli la valuta in «Valuta» (nei filtri di «Andamento dell'attività», «Incassato e da incassare» e «Costi dei canali», nello scarico di «Ricavi per immobile» e «Prenotazioni per canale» e accanto al periodo dei numeri): le cifre e i file riguardano solo gli immobili in quella valuta; nel Cruscotto occupazione e arrivi restano di tutti gli immobili, e accrediti e saldi da incassare indicano la valuta di ogni riga. In «Commercialista» il riepilogo ha una riga per valuta. Se gli immobili hanno una sola valuta, la scelta non compare.",
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
           "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
           "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome.",
@@ -26323,6 +26332,7 @@
           "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate. In Messaggi la conversazione con il messaggio più recente è sempre in cima; per vedere solo quelle in attesa usa Da rispondere. Se l'ultimo messaggio l'ha inviato l'assistente AI o un messaggio automatico di CasaZen, la conversazione non è più Da rispondere e la riga mostra Inviato con AI o Inviato in automatico.",
           "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SdI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente.",
+          "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse (con la nuova navigazione Affitti brevi › Contabilità › Fatture emesse). Se è abilitato l’invio allo SDI, verifica la delega dell’emittente.",
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta, sia dal portale sia durante la prenotazione diretta. Le richieste scelte nella prenotazione diretta arrivano in Richieste ospiti quando la prenotazione è confermata. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi. Se la funzione non è attiva, l’ospite inserisce la carta: l’importo resta bloccato e viene addebitato quando approvi, senza altri pagamenti. Gli extra pagati compaiono subito nella pagina Soggiorno del portale, in «I tuoi servizi».",
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
           "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi."
@@ -26333,7 +26343,7 @@
         "keywords": "rendicontazione proprietari percentuale property manager commissioni canale ricavi per prenotazione addebiti percentuale ricavi fissi società numerazione distinta di pagamento fattura ritenuta arrotondamento",
         "steps": [
           "Apri la scheda «Simulatore», scegli un modello e modifica le regole e le prenotazioni di prova. In «Documenti» scarica il fascicolo PDF o le singole schede PDF e CSV. Puoi tornare a «Regole dell’immobile» e riprendere la simulazione finché la pagina rimane aperta.",
-          "Questa parte è su attivazione ed è per il titolare e gli amministratori di un’organizzazione con piano Agency Base. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l’immobile.",
+          "Questa parte è su attivazione ed è per il titolare e gli amministratori di un’organizzazione con piano Agency Base. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l’immobile. Con la nuova navigazione le regole sono solo in Impostazioni › Proprietari, e Chiusura mensile e Proprietari hanno «Configura» per l'amministratore.",
           "In «Percentuale Property Manager» scegli canali, periodo e percentuale con un massimo di quattro decimali. Puoi differenziare soggiorni brevi e lunghi con priorità, notti e compensi minimi o massimi. Attiva la ripartizione dei documenti per assegnare pulizie, extra pagati e tassa di soggiorno. Cedolare secca e «Separa commissioni nella ricevuta» restano annotazioni. Se scegli «Nessuno» per le commissioni, la commissione del canale resta fuori dal conto del proprietario.",
           "Puoi copiare una sezione da un altro immobile e scegliere la base di ogni addebito. Prima di salvare, calcola l’anteprima del mese sui dati reali ed esportala in PDF o CSV per proprietario e valuta.",
           "In «Ricavi per prenotazione» indica le voci aggiunte a ogni soggiorno; in «Addebiti mensili automatici in percentuale - Proprietario» le percentuali addebitate ogni mese, nell’ordine dell’elenco (frecce su e giù); in «Commissioni canale per immobile» la commissione di ogni canale per periodo.",
@@ -26344,7 +26354,7 @@
           "Nella scheda del proprietario (Proprietari › proprietario › Mandato) scegli «Società che emette la distinta» e «Società che emette la fattura»; «Organizzazione» è la scelta di partenza.",
           "Quando registri un pagamento al proprietario, la distinta prende il numero successivo della sua società. Nell’elenco dei pagamenti del rendiconto trovi «Distinta n.» e «Scarica distinta» (PDF nella lingua dell’app). Scaricare la distinta non esegue il bonifico.",
           "Nella regola fiscale del proprietario, con la ritenuta, puoi scegliere di arrotondare la ritenuta per singolo soggiorno, come nella distinta.",
-          "Nell’area personale del proprietario, apri Contabilità. Scegli Rendiconti e distinte o Fatture, quindi Anteprima per leggere il PDF o il pulsante di download per salvarlo. In Amministrazione, apri Fatture ai proprietari e scegli Distinte di pagamento per filtrare per proprietario e mese di pagamento.",
+          "Nell’area personale del proprietario, apri Contabilità. Scegli Rendiconti e distinte o Fatture, quindi Anteprima per leggere il PDF o il pulsante di download per salvarlo. In Amministrazione (con la nuova navigazione in Affitti brevi › Chiusura mensile), apri Fatture ai proprietari e scegli Distinte di pagamento per filtrare per proprietario e mese di pagamento.",
           "In Proprietari apri il nome per controllare le quote valide oggi e lo stato del portale, oppure vai direttamente al mandato. Da Chiusura mensile apri i movimenti, i documenti, le ritenute o il pacchetto del commercialista per lo stesso mese. Nel rendiconto filtra le righe per origine senza cambiare i totali della versione.",
           "Se l'agenzia lo attiva, il proprietario trova nel portale la voce Prenotazioni: ogni soggiorno con il netto proprietario, «Stima» finché la distinta del mese non è emessa e poi «Definitivo», una tabella per valuta e nessun dato degli ospiti. «Dettaglio» mostra il calcolo in sola lettura; la ritenuta resta nella distinta."
         ]
@@ -26354,7 +26364,7 @@
         "keywords": "agenzia amministrazione inviti piano fatturazione impostazioni configurazione",
         "steps": [
           "In Amministrazione › Persone, se autorizzato, invita chi collabora con te e assegna ruolo, aree e immobili. Host Base include due posti, uno per il titolare e uno per un collaboratore. Un invito in attesa occupa il posto fino all’accettazione, alla revoca o alla scadenza.",
-          "In Amministrazione, su telefono, la barra in basso porta a Home, Persone, Proprietari e Chiusura; Immobili, Fatture emesse, Fatturazione, Impostazioni, Profilo e Guida sono in Altro. Senza Proprietari e Chiusura mensile la barra mostra Home, Persone e Immobili. Il selettore d’area elenca «Le tue aree» e, in fondo, il tuo ruolo nell’area aperta.",
+          "In Amministrazione, su telefono, la barra in basso porta a Home, Persone, Proprietari e Chiusura; Immobili, Fatture emesse, Fatturazione, Impostazioni, Profilo e Guida sono in Altro. Senza Proprietari e Chiusura mensile, e sempre con la nuova navigazione, la barra mostra Home, Persone e Immobili: Proprietari, Chiusura mensile e Fatture emesse sono in Affitti brevi. Il selettore d’area elenca «Le tue aree» e, in fondo, il tuo ruolo nell’area aperta.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
           "Nel Marketplace, in «Add-on e ricariche», aggiungi i moduli di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (per organizzazione, per partita IVA o per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Il gruppo compare anche con un contratto precedente all’offerta Base, con i moduli del tuo contratto. «Ricariche» aggiunge token AI o fatture SDI per il mese, con un pagamento una tantum, quando il modulo è attivo; se il contratto non ha una quota di fatture SDI, la scheda dice che non serve ricaricare. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
@@ -29967,9 +29977,11 @@
     },
     "pills": {
       "label": "Report disponibili",
-      "revenue": "Ricavi"
+      "revenue": "Ricavi",
+      "month": "Il mese"
     },
     "trend": "Andamento",
+    "monthTrend": "Il mese",
     "revenueDescription": "Monitora e analizza l'andamento dei ricavi."
   },
   "requestWizard": {
@@ -41212,6 +41224,7 @@
   "settingsCenter": {
     "title": "Impostazioni",
     "description": "Tutto ciò che si imposta una volta e poi si ritocca: agenzia, immobili, ospiti, adempimenti, incassi. Il lavoro di ogni giorno resta nel menu a sinistra.",
+    "configure": "Configura",
     "sectionsLabel": "Sezioni delle impostazioni",
     "administration": {
       "title": "Pagine in Amministrazione",
@@ -41241,11 +41254,6 @@
           "title": "Abbonamento CasaZen",
           "description": "Piano e moduli · Fatture di CasaZen · Metodo di pagamento · Consiglia CasaZen",
           "synonyms": "abbonamento, piano, moduli, fatture CasaZen, inviti, presenta un amico"
-        },
-        "invoices": {
-          "title": "Fatture emesse",
-          "description": "Le fatture che l'agenzia emette ai clienti",
-          "synonyms": "fatture, documenti emessi"
         }
       }
     },
