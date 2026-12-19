@@ -103,7 +103,7 @@ function InterventionsListPage() {
       ) : null}
 
       {nothingAtAll ? (
-        <div className="rounded-lg border bg-card text-card-foreground shadow-sm" data-testid="interventions-empty">
+        <div className="rounded-lg border bg-card text-card-foreground" data-testid="interventions-empty">
           <EmptyState icon={emptyIcon ?? Wrench} {...empty} />
         </div>
       ) : (
