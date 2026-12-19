@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getAdminWorkspaces, type AdminWorkspaceQuery } from '@/api/admin-workspaces.api';
+import { getAdminWorkspaces, setLongRentInternal, type AdminWorkspaceQuery } from '@/api/admin-workspaces.api';
 import { AdminApi } from '@/api/admin.api';
 import { ENTITLEMENT_QUERY_KEY } from '@/queries/use-users';
 import type { PlanTier } from '@/types';
@@ -34,6 +34,20 @@ export function useAdminUpdateOrgPlan() {
       // A subscription may have started since the directory was loaded.
       queryClient.invalidateQueries({ queryKey: WORKSPACES_KEY });
       toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('toast.orgPlanUpdateFailed'));
+    },
+  });
+}
+
+export function useAdminSetLongRentInternal() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ orgId, enabled }: { orgId: string; enabled: boolean }) => setLongRentInternal(orgId, enabled),
+    onSuccess: (_data, { enabled }) => {
+      queryClient.invalidateQueries({ queryKey: WORKSPACES_KEY });
+      toast.success(i18n.t(enabled ? 'admin.workspaces.longRent.madeInternal' : 'admin.workspaces.longRent.madeExternal'));
+    },
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('admin.workspaces.longRent.failed'));
     },
   });
 }

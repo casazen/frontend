@@ -19,7 +19,10 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { getPlanTierLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useStaffAccess } from '../use-staff-access';
-import { useAdminUpdateOrgPlan } from '@/queries/use-admin-orgs';
+import { useAdminSetLongRentInternal, useAdminUpdateOrgPlan } from '@/queries/use-admin-orgs';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { Switch } from '@/components/ui/switch';
+import { ConfirmAdminActionDialog } from './confirm-admin-action-dialog';
 import { ListPanel } from '@/components/shared/list-view/list-panels';
 
 interface ChangeOrgPlanDialogProps {
@@ -36,6 +39,8 @@ export function ChangeOrgPlanDialog({ workspace, onClose, asPanel = false }: Cha
   const available = workspace.managedByStripe ? [] : workspace.availablePlanTiers;
   const target = available.find((tier) => tier === selection);
   const date = (instant: string) => formatRomeDateTime(instant, i18n.language, { dateStyle: 'medium' });
+  const { flags } = useFeatureFlags();
+  const currentPlan = (flags.planCatalogV38 && workspace.planName) || getPlanTierLabel(workspace.planTier, t);
   const canOpenUsers = useStaffAccess()('/app/admin/users');
   const details = [
     [t('admin.workspaces.id'), workspace.id],
@@ -44,7 +49,7 @@ export function ChangeOrgPlanDialog({ workspace, onClose, asPanel = false }: Cha
     [t('admin.workspaces.billingCountry'), workspace.billingCountry || '—'],
     [t('admin.workspaces.subscription'), <StatusBadge key="status" kind="subscription" status={SUBSCRIPTION_CODES[workspace.subscriptionStatus]} />],
     [t('admin.workspaces.periodEnd'), workspace.currentPeriodEnd ? date(workspace.currentPeriodEnd) : '—'],
-    [t('admin.workspaces.plan'), getPlanTierLabel(workspace.planTier, t)],
+    [t('admin.workspaces.plan'), currentPlan],
     [t('admin.workspaces.paid'), getPlanTierLabel(workspace.paidTier, t)],
     [t('admin.workspaces.access'), getPlanTierLabel(workspace.effectiveTier, t)],
     [t('admin.workspaces.members'), workspace.activeMembers],
@@ -114,11 +119,14 @@ export function ChangeOrgPlanDialog({ workspace, onClose, asPanel = false }: Cha
             )}
             {target && (
               <p role="status" className="border-l-2 border-primary pl-3 text-sm font-medium">
-                {t('admin.staff.change', { name: workspace.name, from: getPlanTierLabel(workspace.planTier, t), to: getPlanTierLabel(target, t) })}
+                {t('admin.staff.change', { name: workspace.name, from: currentPlan, to: getPlanTierLabel(target, t) })}
               </p>
             )}
             {update.isError && <Alert variant="danger">{getProblemMessage(update.error, t) ?? t('toast.orgPlanUpdateFailed')}</Alert>}
           </section>
+          {flags.longRentInternal && workspace.longRentInternal !== undefined && workspace.orgType === 'Host' ? (
+            <LongRentInternalSection workspace={workspace} />
+          ) : null}
         </div>
       </ListPanel>
     );
@@ -156,7 +164,7 @@ export function ChangeOrgPlanDialog({ workspace, onClose, asPanel = false }: Cha
         )}
         {target && (
           <p role="status" className="border-l-2 border-primary pl-3 text-sm font-medium">
-            {t('admin.staff.change', { name: workspace.name, from: getPlanTierLabel(workspace.planTier, t), to: getPlanTierLabel(target, t) })}
+            {t('admin.staff.change', { name: workspace.name, from: currentPlan, to: getPlanTierLabel(target, t) })}
           </p>
         )}
         {update.isError && <Alert variant="danger">{getProblemMessage(update.error, t) ?? t('toast.orgPlanUpdateFailed')}</Alert>}
@@ -175,5 +183,44 @@ export function ChangeOrgPlanDialog({ workspace, onClose, asPanel = false }: Cha
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Long-term rentals are for internal use only: with `LongRentInternal` on, only an internal organization sees that area, so the change is confirmed. */
+function LongRentInternalSection({ workspace }: { workspace: AdminWorkspace }) {
+  const { t } = useTranslation();
+  const change = useAdminSetLongRentInternal();
+  const [asked, setAsked] = useState<boolean | null>(null);
+  const enabled = workspace.longRentInternal === true;
+  const switchId = `long-rent-internal-${workspace.id}`;
+  return (
+    <section className="space-y-3" data-testid="admin-workspace-long-rent">
+      <h3 className="font-semibold">{t('admin.workspaces.longRent.title')}</h3>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <label htmlFor={switchId} className="block font-medium">{t('admin.workspaces.longRent.label')}</label>
+          <p id={`${switchId}-hint`} className="text-sm text-foreground/70">{t('admin.workspaces.longRent.hint')}</p>
+        </div>
+        <Switch
+          id={switchId}
+          checked={enabled}
+          disabled={change.isPending}
+          aria-describedby={`${switchId}-hint`}
+          onCheckedChange={(next) => setAsked(next)}
+          data-testid="admin-workspace-long-rent-switch"
+        />
+      </div>
+      {asked !== null ? (
+        <ConfirmAdminActionDialog
+          title={t(asked ? 'admin.workspaces.longRent.confirmOnTitle' : 'admin.workspaces.longRent.confirmOffTitle', { name: workspace.name })}
+          description={t(asked ? 'admin.workspaces.longRent.confirmOnBody' : 'admin.workspaces.longRent.confirmOffBody')}
+          confirmLabel={t(asked ? 'admin.workspaces.longRent.confirmOn' : 'admin.workspaces.longRent.confirmOff')}
+          destructive={!asked}
+          isPending={change.isPending}
+          onCancel={() => setAsked(null)}
+          onConfirm={() => change.mutate({ orgId: workspace.id, enabled: asked }, { onSettled: () => setAsked(null) })}
+        />
+      ) : null}
+    </section>
   );
 }

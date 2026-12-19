@@ -2813,6 +2813,23 @@
       "panel": {
         "data": "Workspace details",
         "plan": "Plan and subscription"
+      },
+      "longRent": {
+        "title": "Long-term rentals · internal organization",
+        "label": "Internal organization",
+        "hint": "With the LongRentInternal feature on, only internal organizations see the Long-term rentals area.",
+        "column": "Long-term rentals",
+        "internal": "Internal",
+        "external": "Not internal",
+        "confirmOnTitle": "Make {{name}} internal?",
+        "confirmOnBody": "The members will see the Long-term rentals area at their next access. Long-term rentals are for internal use only.",
+        "confirmOn": "Make internal",
+        "confirmOffTitle": "Remove {{name}} from the internal organizations?",
+        "confirmOffBody": "At their next access the members will no longer see the Long-term rentals area. The data stays saved.",
+        "confirmOff": "Remove",
+        "madeInternal": "Organization made internal.",
+        "madeExternal": "Organization removed from the internal ones.",
+        "failed": "We could not change the internal organization."
       }
     },
     "ai": {

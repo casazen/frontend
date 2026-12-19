@@ -2813,6 +2813,23 @@
       "panel": {
         "data": "Dati del workspace",
         "plan": "Piano e abbonamento"
+      },
+      "longRent": {
+        "title": "Affitti lunghi · organizzazione interna",
+        "label": "Organizzazione interna",
+        "hint": "Con la funzione LongRentInternal accesa solo le organizzazioni interne vedono l'area Affitti lunghi.",
+        "column": "Affitti lunghi",
+        "internal": "Interna",
+        "external": "Non interna",
+        "confirmOnTitle": "Rendi interna {{name}}?",
+        "confirmOnBody": "I membri vedranno l'area Affitti lunghi al prossimo accesso. Gli affitti lunghi sono solo per uso interno.",
+        "confirmOn": "Rendi interna",
+        "confirmOffTitle": "Togli {{name}} dalle organizzazioni interne?",
+        "confirmOffBody": "Al prossimo accesso i membri non vedranno più l'area Affitti lunghi. I dati restano salvati.",
+        "confirmOff": "Togli",
+        "madeInternal": "Organizzazione resa interna.",
+        "madeExternal": "Organizzazione tolta dalle interne.",
+        "failed": "Non riusciamo a cambiare l'organizzazione interna."
       }
     },
     "ai": {
