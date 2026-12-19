@@ -12,6 +12,7 @@ import { isGuidedDemo } from '@/lib/guided-demo/session';
 import { getDemoProfileKey, isDemoMode } from '@/config/demo.config';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useAuth } from '@/hooks/use-auth';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { cn } from '@/lib/utils';
 import {
   useMarkAllNotificationsRead,
@@ -21,8 +22,10 @@ import {
 } from '@/queries/use-notifications';
 import { useGuestRequestNotificationDetail } from '@/features/guest-requests/components/guest-request-notification-detail';
 import { GUEST_REQUESTS_PATH } from '@/features/guest-requests/guest-request-model';
-import { badgeText, guestExtraTone, isGuestExtraType, notificationKind, notificationRoute, type GuestExtraTone } from './notification-model';
+import { badgeText, guestExtraTone, isCheckinQueueType, isGuestExtraType, notificationKind, notificationRoute, type GuestExtraTone } from './notification-model';
 import type { NotificationsChange } from './realtime-client';
+
+const CHECK_INS_PATH = '/app/short-rent/check-ins';
 import { useNotificationsRealtime } from './use-notifications-realtime';
 
 const NEW_NOTIFICATION_TOAST_MS = 8_000;
@@ -132,6 +135,7 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
     else if (unread === 0) setAnnouncement('');
   }
 
+  const checkinQueue = useFeatureFlags().flags.checkinQueue;
   const items = useMemo(() => list.data?.pages.flatMap((page) => (Array.isArray(page?.items) ? page.items : [])) ?? [], [list.data]);
 
   const days = useMemo(() => {
@@ -243,8 +247,9 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
               </div>
             ) : null}
           </div>
-          {items.some((item) => isGuestExtraType(item.type)) ? (
-            <div className="border-t p-2">
+          {items.some((item) => isGuestExtraType(item.type)) || (checkinQueue && items.some((item) => isCheckinQueueType(item.type))) ? (
+            <div className="space-y-1 border-t p-2">
+              {items.some((item) => isGuestExtraType(item.type)) ? (
               <Button
                 type="button"
                 variant="ghost"
@@ -258,6 +263,22 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
               >
                 {t('notifications.allGuestRequests')}
               </Button>
+              ) : null}
+              {checkinQueue && items.some((item) => isCheckinQueueType(item.type)) ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="w-full font-semibold text-primary-text"
+                  data-testid="notifications-check-ins"
+                  onClick={() => {
+                    setOpen(false);
+                    void navigate(CHECK_INS_PATH);
+                  }}
+                >
+                  {t('notifications.allCheckIns')}
+                </Button>
+              ) : null}
             </div>
           ) : null}
         </PopoverContent>

@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { Link, Navigate, UNSAFE_DataRouterContext, useBlocker, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ArrowLeft, CalendarRange, Check, ChevronRight, Eye } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowUpRight, CalendarRange, Check, ChevronRight, Eye } from 'lucide-react';
 import { NavIcon } from '@/components/layout/nav-icon';
 import { ErrorState } from '@/components/shared/error-state';
 import { StatusPill } from '@/components/shared/status/status-pill';
@@ -15,6 +15,10 @@ import { cn } from '@/lib/utils';
 import { useProperty } from '@/queries/use-properties';
 import { usePropertyCompleteness, usePropertyGroups } from '@/queries/use-property-sheet';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { useWorkspace } from '@/hooks/use-workspace';
+import { houseGuidePath } from '@/features/properties/properties-paths';
+import { canOpenHouseGuide } from '@/features/settings/property-settings-options';
 import type { Property } from '@/types';
 import type { PropertyCompleteness } from '@/types/property-sheet.types';
 import { SHEET_SECTIONS, isSheetSection, propertySheetPath, sectionState, type SheetSectionSlug } from './property-sheet-model';
@@ -25,6 +29,8 @@ import { SheetAccessSection } from './sheet-access-section';
 import { SheetTextsSection } from './sheet-texts-section';
 import { SheetDirtyProvider } from './sheet-dirty';
 import { useSheetDirty } from './sheet-dirty-context';
+
+const HOUSE_GUIDE_OPTION = 'house-guide';
 
 export function PropertySheetPage() {
   const { propertyId = '', section } = useParams<{ propertyId: string; section?: string }>();
@@ -54,6 +60,10 @@ function PropertySheet({ property, completeness, section }: { property: Property
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { flags } = useFeatureFlags();
+  const { hasPermission } = useWorkspace();
+  const canOpen = useCommercialRouteAccess();
+  // The house guide has its own page (the one the guest portal links to): the sheet points to it after the access, never a second form.
+  const houseGuide = canOpenHouseGuide(hasPermission, flags, canOpen) ? houseGuidePath(property.id) : null;
   const groups = usePropertyGroups(flags.plannerCompact);
   const group = groups.data?.find((item) => item.id === property.groupId);
   const current = SHEET_SECTIONS.find((item) => item.slug === section)!;
@@ -119,6 +129,17 @@ function PropertySheet({ property, completeness, section }: { property: Property
                     <span className="min-w-0 flex-1">{t(`propertySheet.sections.${item.slug}`)}</span>
                     <SectionStatus status={state.status} count={state.count} missing={state.missing.length} />
                   </Link>
+                  {item.slug === 'access' && houseGuide && (
+                    <Link
+                      to={houseGuide}
+                      className="flex min-h-11 items-center gap-2 rounded-lg border-s-2 border-transparent px-3 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      data-testid="property-sheet-house-guide"
+                    >
+                      <NavIcon name="BookOpen" className="size-4 shrink-0" />
+                      <span className="min-w-0 flex-1">{t('propertySheet.houseGuide')}</span>
+                      <ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
+                    </Link>
+                  )}
                 </li>
               );
             })}
@@ -129,10 +150,15 @@ function PropertySheet({ property, completeness, section }: { property: Property
           <select
             className="min-h-11 w-full rounded-lg border bg-card px-3"
             value={section}
-            onChange={(event) => navigate(propertySheetPath(property.id, event.target.value as SheetSectionSlug))}
+            onChange={(event) => navigate(event.target.value === HOUSE_GUIDE_OPTION && houseGuide
+              ? houseGuide
+              : propertySheetPath(property.id, event.target.value as SheetSectionSlug))}
             data-testid="property-sheet-select"
           >
-            {SHEET_SECTIONS.map((item) => <option key={item.slug} value={item.slug}>{t(`propertySheet.sections.${item.slug}`)}</option>)}
+            {SHEET_SECTIONS.flatMap((item) => [
+              <option key={item.slug} value={item.slug}>{t(`propertySheet.sections.${item.slug}`)}</option>,
+              ...(item.slug === 'access' && houseGuide ? [<option key={HOUSE_GUIDE_OPTION} value={HOUSE_GUIDE_OPTION}>{t('propertySheet.houseGuide')}</option>] : []),
+            ])}
           </select>
         </label>
         <section aria-label={sectionTitle} className="min-w-0 space-y-4">

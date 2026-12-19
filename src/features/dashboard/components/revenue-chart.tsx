@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ChartNoAxesColumn, ChevronDown, Table2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatMoney, type MoneyDigits } from '@/lib/money-format';
@@ -12,9 +13,12 @@ const WHOLE: MoneyDigits = { minimumFractionDigits: 0, maximumFractionDigits: 0 
 interface RevenueChartProps {
   series: NonNullable<DashboardOverview['series']>;
   currency: string;
+  /** Always visible, titled with its currency, instead of a block to open. */
+  open?: boolean;
+  action?: ReactNode;
 }
 
-export function RevenueChart({ series, currency }: RevenueChartProps) {
+export function RevenueChart({ series, currency, open = false, action }: RevenueChartProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const { buckets, unit } = series;
@@ -28,13 +32,7 @@ export function RevenueChart({ series, currency }: RevenueChartProps) {
   const empty = buckets.every((bucket) => bucket.amount === 0 && bucket.previousAmount === 0);
   const title = t(unit === 'month' ? 'dashboard.chart.titleMonth' : 'dashboard.chart.titleWeek');
 
-  return (
-    <details data-testid="home-chart" className="group/chart min-w-0 rounded-[var(--cz-radius-panel)] border bg-card">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-[var(--cz-radius-panel)] px-4 py-2.5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-        <ChartNoAxesColumn aria-hidden="true" className="size-5 shrink-0 text-primary-text" />
-        <span className="min-w-0 flex-1 wrap-anywhere">{title}</span>
-        <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open/chart:rotate-180" />
-      </summary>
+  const body = (
       <div className="space-y-4 border-t p-4 sm:p-5">
         <ul role="list" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground/70">
           <li className="inline-flex items-center gap-1.5">
@@ -109,6 +107,29 @@ export function RevenueChart({ series, currency }: RevenueChartProps) {
         </details>
         <p className="text-sm text-foreground/70">{t('dashboard.chart.basis')}</p>
       </div>
+  );
+
+  if (open) {
+    return (
+      <section data-testid="home-chart" aria-labelledby="home-chart-title" className="min-w-0 rounded-[var(--cz-radius-panel)] border bg-card">
+        <header className="flex min-h-11 flex-wrap items-center gap-3 px-4 py-2.5">
+          <ChartNoAxesColumn aria-hidden="true" className="size-5 shrink-0 text-primary-text" />
+          <h3 id="home-chart-title" className="min-w-0 flex-1 wrap-anywhere font-semibold">{`${title} · ${currency}`}</h3>
+          {action}
+        </header>
+        {body}
+      </section>
+    );
+  }
+
+  return (
+    <details data-testid="home-chart" className="group/chart min-w-0 rounded-[var(--cz-radius-panel)] border bg-card">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-[var(--cz-radius-panel)] px-4 py-2.5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        <ChartNoAxesColumn aria-hidden="true" className="size-5 shrink-0 text-primary-text" />
+        <span className="min-w-0 flex-1 wrap-anywhere">{title}</span>
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open/chart:rotate-180" />
+      </summary>
+      {body}
     </details>
   );
 }

@@ -236,7 +236,7 @@ describe('MarketplacePage · Scopri', () => {
     expect(within(portal).getByRole('heading', { level: 3 })).toHaveTextContent('TEST Portal');
     expect(within(portal).getByRole('img', { name: 'Logo di TEST Portal' })).toHaveAttribute('src', 'https://example.com/portal.png');
     expect(portal).toHaveTextContent('Sell on the test portal.');
-    expect(within(portal).getByTestId('marketplace-entry-Channel-PORTAL1-cost')).toHaveTextContent('Costo: 2% per booking (fatturato dal channel manager)');
+    expect(within(portal).getByTestId('marketplace-entry-Channel-PORTAL1-cost')).toHaveTextContent('Costo: 2% per booking (fatturato dal tuo channel manager)');
     expect(within(portal).getByTestId('marketplace-entry-Channel-PORTAL1-status')).toHaveTextContent('Non attivo');
     expect(within(screen.getByTestId('marketplace-group-salesChannels')).getByTestId('marketplace-entry-Channel-PORTAL1')).toBe(portal);
   });
@@ -479,7 +479,7 @@ describe('MarketplacePage · Scopri', () => {
     for (const id of ['salesChannels', 'channelManagerFunctions']) {
       const note = await screen.findByTestId(`marketplace-octorate-off-${id}`);
       expect(note).toHaveTextContent('Per vedere queste schede devi prima collegare il tuo channel manager a CasaZen.');
-      const target = new URL(within(note).getByRole('link', { name: 'Apri il collegamento Octorate' }).getAttribute('href')!, location.origin);
+      const target = new URL(within(note).getByRole('link', { name: 'Apri il collegamento al tuo channel manager' }).getAttribute('href')!, location.origin);
       expect(target.pathname).toBe('/app/short-rent/activation');
       expect(target.searchParams.get('returnTo')).toBe('/app/short-rent/marketplace');
     }

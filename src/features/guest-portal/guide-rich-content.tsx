@@ -38,7 +38,9 @@ export function GuideRichContent({ text, blocks, media, fileUrl, label }: {
 
 function player(key: number, src: string, name: string, external: boolean, video: boolean) {
   const embed = external && videoEmbed(src);
-  if (embed) return <iframe key={key} src={embed} title={name} loading="lazy" allowFullScreen className="guide-embed" />;
+  // The guest page sends no Referer because its URL carries the stay token; YouTube refuses an embed without one (error 153),
+  // so the player gets the origin alone, never the path.
+  if (embed) return <iframe key={key} src={embed} title={name} loading="lazy" allowFullScreen referrerPolicy="strict-origin" className="guide-embed" />;
   return video
     ? <video key={key} src={src} controls playsInline preload="none" aria-label={name} />
     : <img key={key} src={src} loading="lazy" alt={name} />;

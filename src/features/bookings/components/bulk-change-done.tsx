@@ -24,6 +24,7 @@ interface BulkChangeDoneProps {
   change: CalendarChange;
   values: BulkChangeValues;
   changedDays?: number;
+  exitTo?: string;
 }
 
 /**
@@ -31,7 +32,7 @@ interface BulkChangeDoneProps {
  * it, with the same words as the panel of the days (`CalendarChangeLines`): waiting, being sent, accepted by the channel manager, not sent with the reason and "Retry now", or not
  * connected (the change stays in CasaZen). Never "published on the channels". One next step is suggested; the only way out is "Save and exit", back to the calendar.
  */
-export function BulkChangeDone({ change, values, changedDays }: BulkChangeDoneProps) {
+export function BulkChangeDone({ change, values, changedDays, exitTo = CALENDAR_PATH }: BulkChangeDoneProps) {
   const { t } = useTranslation();
   const properties = useProperties({ mode: 'short' });
   const mayRead = useContext(WorkspaceContext)?.hasPermission('short-rent', 'property.read') ?? false;
@@ -53,7 +54,7 @@ export function BulkChangeDone({ change, values, changedDays }: BulkChangeDonePr
           : t('booking.calendar.bulk.done.description', { days: t('booking.calendar.bulk.period.days', { count: changedDays }), count: change.propertyCount || values.propertyIds.length })
       }
       whatNext={[{ text: t(next.key), icon: next.icon }]}
-      primary={{ label: t('booking.calendar.bulk.saveAndExit'), to: CALENDAR_PATH }}
+      primary={{ label: t('booking.calendar.bulk.saveAndExit'), to: exitTo }}
     >
       <CalendarChangeLines change={change} propertyName={(id) => names.get(id) ?? t('booking.calendar.bulk.done.propertyFallback')} />
     </WizardDone>

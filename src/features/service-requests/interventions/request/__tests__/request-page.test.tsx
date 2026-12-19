@@ -465,7 +465,7 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
     await stepIs('channel');
     const note = await screen.findByTestId('request-no-network', undefined, WAIT);
     expect(note).toHaveTextContent('Non ci sono ancora fornitori disponibili');
-    expect(note).not.toHaveTextContent('partner');
+    expect(note).not.toHaveTextContent('servizi esterni');
     expect(screen.queryByTestId('request-channel-external')).not.toBeInTheDocument();
     expect(screen.getByTestId('request-channel-casazen')).toBeDisabled();
   });
@@ -486,7 +486,7 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
       await stepIs('channel');
       const note = await screen.findByTestId('request-no-network', undefined, WAIT);
       expect(note).toHaveTextContent('Non ci sono ancora fornitori disponibili');
-      expect(note).not.toHaveTextContent('partner');
+      expect(note).not.toHaveTextContent('servizi esterni');
       expect(screen.queryByTestId('request-channel-external')).not.toBeInTheDocument();
       expect(screen.getByTestId('request-channel-casazen')).toBeDisabled();
     },

@@ -381,7 +381,7 @@ describe('IcalSettings (PC-11, PC-13)', () => {
 
       expect(screen.getByRole('dialog')).toHaveTextContent('leggono da questo link le prenotazioni fatte su CasaZen');
       expect(screen.getByRole('dialog')).toHaveTextContent('Tienilo riservato');
-      expect(screen.getByRole('link', { name: 'Apri nel manuale' })).toHaveAttribute('href', '/guida/canali-octorate.html#incollare-il-link-di-casazen-sui-portali');
+      expect(screen.getByRole('link', { name: 'Apri nel manuale' })).toHaveAttribute('href', '/guida/canali-channel-manager.html#incollare-il-link-di-casazen-sui-portali');
     });
 
     it('copyExportUrl_clipboardRefused_ShowsAnErrorAndSelectsTheLink', async () => {

@@ -74,7 +74,7 @@ export function IcalSettings({ propertyId }: IcalSettingsProps) {
           icon={CalendarSync}
           title={t('ical.title')}
           hint={
-            <ManualHint page="canali-octorate" anchor="collegare-un-calendario-ical" title={t('ical.title')}>
+            <ManualHint page="canali-channel-manager" anchor="collegare-un-calendario-ical" title={t('ical.title')}>
               {t('ical.description')}
             </ManualHint>
           }
@@ -297,7 +297,7 @@ function AddFeedForm({ propertyId }: { propertyId: string }) {
       <div className="space-y-2">
         <div className="flex items-center gap-1">
           <Label htmlFor="property-ical-import">{t('ical.importUrlLabel')}</Label>
-          <ManualHint page="canali-octorate" anchor="collegare-un-calendario-ical" title={t('ical.importUrlLabel')}>
+          <ManualHint page="canali-channel-manager" anchor="collegare-un-calendario-ical" title={t('ical.importUrlLabel')}>
             {t('ical.importHint')}
           </ManualHint>
         </div>

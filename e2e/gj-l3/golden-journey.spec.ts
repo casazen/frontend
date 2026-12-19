@@ -95,6 +95,9 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
       hostApi = oracleFor(request, stack, await accessToken(host));
       ids.propertyId = await createProperty(host, propertySlug);
       await activateProperty(host, ids.propertyId);
+      // The arrival can be registered only from the check-in time of the day (booking_arrival_too_early): with check-in
+      // from midnight the journey passes at any hour of the run, not only in the afternoon in Rome.
+      expect(sql(stack, `UPDATE "Properties" SET "CheckInFrom" = '00:00' WHERE "Id" = '${ids.propertyId}'`)).toBe('UPDATE 1');
       // The onboarding guard keeps a new host in the property wizard until the first property exists.
       // This journey deliberately verifies manual registration via the booking menu.
       await host.goto('/app/short-rent/bookings/flow');

@@ -69,7 +69,7 @@ vi.mock('@/api/payment-ledger.api', () => ({
 }));
 const denied = vi.hoisted(() => new Set<string>());
 vi.mock('@/hooks/use-workspace', () => ({
-  useWorkspace: () => ({ hasPermission: (_area: string, permission: string) => !denied.has(permission) }),
+  useWorkspace: () => ({ hasPermission: (_area: string, permission: string) => !denied.has(permission), contexts: [] }),
 }));
 vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),

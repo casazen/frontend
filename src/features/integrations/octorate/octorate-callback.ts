@@ -1,9 +1,13 @@
+/** The address of the connect wizard (E02/F01/US01/T04). */
+export const OCTORATE_CONNECT_PATH = '/app/short-rent/integrations/channel-manager';
+
 /**
- * The address of the connect wizard (E02/F01/US01/T04). It is also the callback page of the consent: the channel manager sends the
- * host back to it with the `code` and the `state` in the query string. The backend setting `Octorate__RedirectUri` is this address on
- * the host of the web app, and the channel manager has to know it before it works (backend `deploy-checklist.md`).
+ * The callback page of the consent: the channel manager sends the host back to it with the `code` and the `state` in the query string.
+ * The backend setting `Octorate__RedirectUri` is this address on the host of the web app, and the channel manager has to know it before
+ * it works (backend `deploy-checklist.md`), so it keeps the old address of the wizard: the router redirects it to the wizard with the
+ * query and the hash. Changing it means changing that setting and the registration with the channel manager first.
  */
-export const OCTORATE_CONNECT_PATH = '/app/short-rent/integrations/octorate';
+export const OCTORATE_CALLBACK_PATH = '/app/short-rent/integrations/octorate';
 
 /** The step of the wizard the callback belongs to: the host leaves from it and comes back to it. */
 export const CONSENT_STEP_ID = 'consent';
@@ -48,13 +52,13 @@ export function withoutOctorateCallback(params: URLSearchParams): URLSearchParam
 }
 
 /**
- * True for the page the channel manager sends the host back to. The Auth0 SDK takes any address with a `code` and a `state` for the end
- * of its own login and would fail on these (`Auth0Provider` is told to leave them alone here). The router ignores case and a
- * trailing slash, so does this.
+ * True for the page the channel manager sends the host back to and for the wizard it is redirected to with the same query string. The
+ * Auth0 SDK takes any address with a `code` and a `state` for the end of its own login and would fail on these (`Auth0Provider` is told
+ * to leave them alone here). The router ignores case and a trailing slash, so does this.
  */
 export function isOctorateCallbackPath(pathname: string): boolean {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  return path.toLowerCase() === OCTORATE_CONNECT_PATH;
+  const path = (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname).toLowerCase();
+  return path === OCTORATE_CALLBACK_PATH || path === OCTORATE_CONNECT_PATH;
 }
 
 /**

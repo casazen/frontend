@@ -143,3 +143,9 @@ export function tasksFromJourney(
     }];
   });
 }
+
+/** The one arrival of today that cannot happen yet: identity before check-in, because the access code waits for the identity. */
+export function blockedArrivalOf(list: StayTaskList | undefined, today: string): StayTask | undefined {
+  const blocked = flattenTasks(list).filter((task) => task.arrivalBlocked && task.arrival.slice(0, 10) === today);
+  return blocked.find((task) => task.type === 'identity') ?? blocked.find((task) => task.type === 'checkin') ?? blocked[0];
+}

@@ -105,4 +105,11 @@ describe('StayTodoPage', { timeout: 20000 }, () => {
     fireEvent.click(screen.getByTestId('stay-todo-clear-period'));
     await waitFor(() => expect(screen.queryByTestId('stay-todo-period')).not.toBeInTheDocument());
   });
+
+  it('StayTodoPage_LaterDays_AreTheNext7DaysWithoutAPeriodFilter', async () => {
+    const later: StayTaskList = { ...list, days: [...list.days, { day: addDays(today, 3), tasks: [task({ id: 'checkin:b4', type: 'checkin', bookingId: 'b4', arrivalBlocked: false })] }] };
+    vi.mocked(stayJourneyApi.tasks).mockResolvedValue(later);
+    renderPage();
+    expect(await screen.findByTestId('stay-todo-group-later')).toHaveTextContent('Prossimi 7 giorni');
+  });
 });

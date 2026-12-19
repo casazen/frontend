@@ -101,7 +101,8 @@ export type FeatureFlagKey =
   | 'bookingDeposits'
   | 'bookingDueDates'
   | 'plannerDragMove'
-  | 'inboxTwoColumns';
+  | 'inboxTwoColumns'
+  | 'dashboardQueues';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -111,7 +112,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   /**
    * The channel manager connector (backend `OctorateConnector`, ADR-023, E02/F01), off until the sandbox is validated: on in the test
    * environment only once the callback page is registered with the channel manager, unset in production. While it is off the wizard
-   * «Collega i tuoi canali» (`/app/short-rent/integrations/octorate`) does not exist: its address leads to the home of the area, and the
+   * «Collega i tuoi canali» (`/app/short-rent/integrations/channel-manager`) does not exist: its address leads to the home of the area, and the
    * backend answers 404 to every endpoint it reads.
    */
   octorateConnector: false,
@@ -496,6 +497,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * beside the conversation. Off, Messaggi is the page it always was. The counts are drawn only when the server sends them.
    */
   inboxTwoColumns: false,
+  // The Cruscotto of the mockup (title, blocked arrival, queue tiles, KPI cards always open); the amounts to collect and the revenue per
+  // currency come from the extended overview, and their cards stay hidden while the API does not send them.
+  dashboardQueues: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

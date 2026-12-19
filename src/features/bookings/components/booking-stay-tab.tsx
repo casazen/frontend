@@ -42,9 +42,11 @@ interface BookingStayTabProps {
   booking: Booking;
   nextStep?: ReactNode;
   flow?: Pick<BookingFlowSettings, 'arrivalMode' | 'departureMode'>;
+  /** The scheduled messages are shown next to the conversation instead. */
+  withoutScheduled?: boolean;
 }
 
-export function BookingStayTab({ booking, nextStep, flow }: BookingStayTabProps) {
+export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = false }: BookingStayTabProps) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -105,7 +107,7 @@ export function BookingStayTab({ booking, nextStep, flow }: BookingStayTabProps)
   const checkInFrom = clockOf(property?.checkInFrom);
   const checkOutBy = clockOf(property?.checkOutBy);
 
-  const scheduled = flags.scheduledMessages && canRead;
+  const scheduled = flags.scheduledMessages && canRead && !withoutScheduled;
   const emptyRequests = !canOpenInterventions || (visibleRequests?.length === 0 && !serviceRequests.isError);
 
   return (
