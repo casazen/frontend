@@ -2,6 +2,7 @@ import { CalendarDays } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { CalendarRuns } from '@/features/owner-portal/calendar-runs';
@@ -34,6 +35,7 @@ interface PropertyChoice {
  */
 export function OwnerCalendar() {
   const { t } = useTranslation();
+  const layout = useOwnerPortalLayout();
   const navigate = useNavigate();
   const { propertyId: routeProperty } = useParams<{ propertyId: string }>();
   const [periodId, setPeriodId] = useState<CalendarPeriodId>('threeMonths');
@@ -125,7 +127,7 @@ export function OwnerCalendar() {
             <h2 id="owner-calendar-title" className="text-xl font-semibold">
               {t('ownerPortal.calendar.sectionTitle', { property: known.name })}
             </h2>
-            <p className="text-sm text-muted-foreground">{t('ownerPortal.calendar.privacyNote')}</p>
+            <p className="text-sm text-muted-foreground">{layout ? t('ownerPortal.layout.texts.calendarPrivacy') : t('ownerPortal.calendar.privacyNote')}</p>
             {calendar.isLoading ? (
               <PortalLoading label={t('ownerPortal.calendar.loading')} />
             ) : calendar.isError ? (

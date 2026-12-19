@@ -13,6 +13,7 @@ import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { PortalLoading, PortalPageHeading, PortalReadProblem, StatusPill, TOUCH } from '@/features/owner-portal/portal-parts';
 import { MoneyNote, PdfButton, StatementNet, StatementTotalsList } from '@/features/owner-portal/statement-parts';
 import { useOwnerDownload } from '@/features/owner-portal/use-owner-download';
+import { useOwnerBookingsOpen, useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 import { OwnerWithholdingSection } from '@/features/owner-portal/withholding-section';
 import { formatStayDate, romeDateOf } from '@/lib/stay-dates';
 import { useOwnerExternalDocuments, useOwnerInvoices, useOwnerStatements } from '@/queries/ownerPortal';
@@ -41,6 +42,7 @@ function SectionHeading({ id, title, agency }: { id: string; title: string; agen
 function StatementCard({ statement, downloads, latest = false, showAgency }: { statement: OwnerPortalStatement; downloads: Downloads; latest?: boolean; showAgency: boolean }) {
   const { t, i18n } = useTranslation();
   const { download, busyKey } = downloads;
+  const layout = useOwnerPortalLayout();
   const language = i18n.language;
   const period = periodLabel(statement.year, statement.month, language);
   const key = `statement:${statement.statementId}`;
@@ -53,7 +55,7 @@ function StatementCard({ statement, downloads, latest = false, showAgency }: { s
         <div className="flex min-w-0 items-start gap-3">
           <span className="cz-icon-tile shrink-0 bg-card text-[var(--resident-ink)]"><Landmark aria-hidden="true" /></span>
           <div className="min-w-0">
-            <h3 className="break-words text-base font-semibold">{t('ownerPortal.accounting.statementTitle', { period })}</h3>
+            <h3 className="break-words text-base font-semibold">{t(layout ? 'ownerPortal.layout.texts.statementTitle' : 'ownerPortal.accounting.statementTitle', { period })}</h3>
             <p className="break-words text-sm text-muted-foreground">
               {t('ownerPortal.accounting.version', { number: statement.version })} ·{' '}
               {t('ownerPortal.accounting.publishedOn', { date: formatStayDate(romeDateOf(statement.publishedAt), language, DATE) })}
@@ -278,6 +280,9 @@ function LinkedInvoicesSection({ statements }: { statements: readonly OwnerPorta
  */
 export function OwnerStatements() {
   const { t } = useTranslation();
+  const layout = useOwnerPortalLayout();
+  const bookingsOpen = useOwnerBookingsOpen();
+  const statementsName = layout && bookingsOpen;
   const [view, setView] = useState<'all' | 'statements' | 'invoices'>('all');
   const statements = useOwnerStatements();
   const invoices = useOwnerInvoices();
@@ -289,7 +294,11 @@ export function OwnerStatements() {
 
   return (
     <div className="space-y-8">
-      <PortalPageHeading icon={Landmark} title={t('ownerPortal.accounting.title')} description={t('ownerPortal.accounting.description')} />
+      <PortalPageHeading
+        icon={Landmark}
+        title={statementsName ? t('ownerPortal.shell.nav.statements') : t('ownerPortal.accounting.title')}
+        description={layout ? t('ownerPortal.layout.texts.accountingDescription') : t('ownerPortal.accounting.description')}
+      />
 
       <Segmented label={t('ownerDocumentDesk.type')} value={view} onValueChange={setView} className="flex-wrap [&>button]:min-h-11" options={[
         { value: 'all', label: t('ownerDocumentDesk.all'), icon: Files },

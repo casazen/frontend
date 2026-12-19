@@ -25,6 +25,7 @@ import { useOwnerStatement } from '@/queries/ownerPortal';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { monthOf } from '@/features/owner-portal/owner-bookings-model';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 
@@ -42,6 +43,7 @@ export function OwnerStatementDetail() {
   const { download, busyKey } = useOwnerDownload();
   const { flags } = useFeatureFlags();
   const bookingsOpen = isFeatureEnabled(flags, 'ownerBookingNet') && isFeatureEnabled(flags, 'agencyTier');
+  const layout = useOwnerPortalLayout();
   const language = i18n.language;
 
   const back = (
@@ -100,7 +102,7 @@ export function OwnerStatementDetail() {
       <div className="space-y-2">
         {back}
         <PortalPageHeading icon={ReceiptText}
-          title={t('ownerPortal.accounting.statementTitle', { period })}
+          title={t(layout ? 'ownerPortal.layout.texts.statementTitle' : 'ownerPortal.accounting.statementTitle', { period })}
           description={subtitle}
           actions={
             <>
@@ -192,7 +194,7 @@ export function OwnerStatementDetail() {
 
       <section aria-labelledby="owner-statement-lines-title" className="space-y-4">
         <h2 id="owner-statement-lines-title" className="text-xl font-semibold">
-          {t('ownerPortal.accounting.detail.linesTitle')}
+          {layout ? t('ownerPortal.layout.texts.linesTitle') : t('ownerPortal.accounting.detail.linesTitle')}
         </h2>
         {sections.length === 0 ? (
           <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground" data-testid="owner-statement-no-lines">

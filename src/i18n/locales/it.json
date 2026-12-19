@@ -23894,6 +23894,10 @@
       "signup": "Crea il tuo account",
       "title": "Sei stato invitato nel portale di un proprietario"
     },
+    "layout": {
+      "inviteDescription": "Accedi per entrare nel portale proprietari di CasaZen con i permessi che il proprietario ha scelto per te.",
+      "opening": "Ti portiamo al tuo portale"
+    },
     "loading": "Un momento",
     "notFound": {
       "description": "Il portale proprietari non è ancora attivo. Riprova più tardi o chiedi a chi ti ha invitato.",
@@ -25076,6 +25080,37 @@
         "moreTitle": "Altre sezioni del portale",
         "statements": "Distinte"
       },
+      "dashboard": {
+        "greeting": "Buongiorno {{name}}: ecco come vanno {{places}} a {{month}}.",
+        "greetingNoName": "Buongiorno: ecco come vanno {{places}} a {{month}}.",
+        "lastStatement": "Ultima distinta · {{period}}",
+        "netIn": "Netto proprietario · {{currency}}",
+        "strip": {
+          "kind": {
+            "available": "Libero",
+            "blocked": "Bloccato",
+            "occupied": "Prenotato",
+            "ownerStay": "Tuo soggiorno"
+          },
+          "legend": "Legenda",
+          "letter": {
+            "available": "—",
+            "blocked": "B",
+            "occupied": "P",
+            "ownerStay": "T"
+          },
+          "title": "{{property}} · prossimi 14 giorni",
+          "unknown": "Fuori dal tuo periodo di proprietà"
+        },
+        "transfer": "Bonifico del {{date}}",
+        "upcoming": {
+          "empty": "Nessun soggiorno nei prossimi 30 giorni.",
+          "error": "Impossibile caricare i prossimi soggiorni",
+          "seeAll": "Vedi tutti",
+          "title": "Prossimi soggiorni"
+        },
+        "yourPropertiesInline": "i tuoi immobili"
+      },
       "newBadge": "Nuovo",
       "profile": {
         "account": "Il tuo account",
@@ -25087,6 +25122,16 @@
         "name": "Nome",
         "notifications": "Avvisi dall’agenzia",
         "title": "Profilo e contatti"
+      },
+      "texts": {
+        "accountingDescription": "Ogni mese l’agenzia emette una distinta (il rendiconto). La cifra che conta è il Netto proprietario: apri una distinta per vedere da dove nasce.",
+        "calendarPrivacy": "Per la privacy degli ospiti qui trovi solo le date e una parola: mai nomi, contatti o importi.",
+        "contactsDescription": "Fai entrare nel portale un’altra persona con il suo account e solo i permessi che scegli.",
+        "documentsDescription": "I documenti che l’agenzia condivide con te: mandato, contratti, assicurazioni, rendiconti.",
+        "finalWhen": "Diventa definitivo quando l’agenzia emette la distinta di {{period}}.",
+        "issuedDescription": "Le ricevute e le fatture che CasaZen ha emesso a tuo nome per i tuoi soggiorni, con lo stato dello SDI.",
+        "linesTitle": "Righe della distinta",
+        "statementTitle": "Distinta di {{period}}"
       },
       "userMenu": {
         "fallbackName": "Il tuo account",

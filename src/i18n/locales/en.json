@@ -23894,6 +23894,10 @@
       "signup": "Create your account",
       "title": "You are invited to an owner’s portal"
     },
+    "layout": {
+      "inviteDescription": "Sign in to enter the CasaZen owner portal with the permissions the owner chose for you.",
+      "opening": "Taking you to your portal"
+    },
     "loading": "One moment",
     "notFound": {
       "description": "The owner portal is not active yet. Try again later or ask whoever invited you.",
@@ -25076,6 +25080,37 @@
         "moreTitle": "More portal sections",
         "statements": "Statements"
       },
+      "dashboard": {
+        "greeting": "Good morning {{name}}: here is {{month}} at {{places}}.",
+        "greetingNoName": "Good morning: here is {{month}} at {{places}}.",
+        "lastStatement": "Latest statement · {{period}}",
+        "netIn": "Owner net · {{currency}}",
+        "strip": {
+          "kind": {
+            "available": "Free",
+            "blocked": "Blocked",
+            "occupied": "Booked",
+            "ownerStay": "Your stay"
+          },
+          "legend": "Legend",
+          "letter": {
+            "available": "—",
+            "blocked": "X",
+            "occupied": "B",
+            "ownerStay": "Y"
+          },
+          "title": "{{property}} · next 14 days",
+          "unknown": "Outside your ownership period"
+        },
+        "transfer": "Transfer of {{date}}",
+        "upcoming": {
+          "empty": "No stays in the next 30 days.",
+          "error": "Unable to load the upcoming stays",
+          "seeAll": "See all",
+          "title": "Upcoming stays"
+        },
+        "yourPropertiesInline": "your properties"
+      },
       "newBadge": "New",
       "profile": {
         "account": "Your account",
@@ -25087,6 +25122,16 @@
         "name": "Name",
         "notifications": "Notices from the agency",
         "title": "Profile and contacts"
+      },
+      "texts": {
+        "accountingDescription": "Every month the agency issues a statement. The figure that counts is the Owner net: open a statement to see where it comes from.",
+        "calendarPrivacy": "For the guests’ privacy you only see the dates and one word here: never names, contacts or amounts.",
+        "contactsDescription": "Let another person into the portal with their own account and only the permissions you choose.",
+        "documentsDescription": "The documents the agency shares with you: mandate, contracts, insurance, statements.",
+        "finalWhen": "It becomes final when the agency issues the statement for {{period}}.",
+        "issuedDescription": "The receipts and invoices CasaZen issued in your name for your stays, with their SDI status.",
+        "linesTitle": "Statement lines",
+        "statementTitle": "Statement for {{period}}"
       },
       "userMenu": {
         "fallbackName": "Your account",
