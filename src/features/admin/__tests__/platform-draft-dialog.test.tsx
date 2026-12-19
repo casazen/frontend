@@ -142,9 +142,9 @@ describe('PlatformDraftDialog', { timeout: 20_000 }, () => {
     await click('Continua');
     await click('Salva e verifica');
     fireEvent.click(await screen.findByRole('checkbox', { name: /autorizzo l’emissione/ }));
-    await click('Emetti e invia allo SdI');
+    await click('Emetti e invia allo SDI');
     expect(await screen.findByText(/Lo stato potrebbe essere cambiato/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Emetti e invia allo SdI' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Emetti e invia allo SDI' })).not.toBeInTheDocument();
     expect(api.issue).toHaveBeenCalledOnce();
   });
 });

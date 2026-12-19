@@ -41,7 +41,7 @@ Il commercialista **non emette niente**: riceve soltanto i dati (vedi [[report-c
 ## Come funziona
 
 ### Le fatture emesse dall’organizzazione
-Se amministri la fatturazione dell’organizzazione e l’emissione è attiva, apri **Amministrazione › Fatture emesse**. L’elenco rispetta i tuoi permessi su pagamenti e immobili. Se è abilitato anche l’invio allo SdI, controlla qui lo stato della delega dell’emittente prima di inviare. Le fatture dell’abbonamento CasaZen si trovano invece nella sezione dedicata al piano.
+Se amministri la fatturazione dell’organizzazione e l’emissione è attiva, apri **Amministrazione › Fatture emesse**. L’elenco rispetta i tuoi permessi su pagamenti e immobili. Se è abilitato anche l’invio allo SDI, controlla qui lo stato della delega dell’emittente prima di inviare. Le fatture dell’abbonamento CasaZen si trovano invece nella sezione dedicata al piano.
 
 ### Chi emette i documenti
 **CasaZen emette ogni documento a nome della tua organizzazione**: per ogni prenotazione, qualunque sia il canale da cui arriva. Il commercialista riceve gli export (il «pacchetto»), non emette niente. Lo stesso vale per il tuo channel manager: i documenti che emette lui sono mostrati in sola lettura e non bloccano mai quelli di CasaZen.
@@ -134,9 +134,9 @@ Se non c'è nessun immobile in affitto breve, vedi «Nessun immobile con affitti
 1. Apri **Impostazioni › Profilo fiscale** (solo titolare e amministratori).
 2. Se hai la partita IVA, spunta «Ho una Partita IVA» e scrivila (11 cifre).
 3. Scrivi il «Codice fiscale» (16 caratteri; 11 cifre per una società).
-4. Premi «Salva». Vedi «Profilo fiscale salvato». Se non hai cambiato nulla vedi «Nessuna modifica da salvare».
+4. Nella barra in fondo alla pagina vedi «Modifiche non salvate» e i campi cambiati: premi «Salva» (o «Annulla» per tornare ai valori salvati). Vedi «Profilo fiscale salvato» e resti nella pagina.
 
-Con la partita IVA nel profilo diventano disponibili i regimi d'impresa.
+Con la partita IVA nel profilo diventano disponibili i regimi d'impresa: dalla pagina premi «Vai a Regime fiscale». Se apri il profilo da **Regime fiscale**, premi «Salva» sotto i campi: dopo il salvataggio torni a Regime fiscale.
 
 ### Scaricare un report fiscale
 **Ti serve:** poter vedere gli immobili; un regime assegnato, se vuoi l'imposta stimata.

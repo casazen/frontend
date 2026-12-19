@@ -14,6 +14,7 @@ import {
   pickPlanAction,
   planPrice,
   propertiesOverAllowance,
+  propertyAllowance,
   type PlanAction,
   type PlanUsage,
   type PortalHandle,
@@ -39,6 +40,7 @@ function PlanRow({ plan, current, action, properties, showUnavailableHint, porta
   const price = planPrice(plan);
   const delta = monthlyBaseDifference(current, plan, properties);
   const over = action === 'current' ? null : propertiesOverAllowance(plan, properties);
+  const allowance = propertyAllowance(plan);
 
   const priceText =
     price !== null
@@ -66,11 +68,13 @@ function PlanRow({ plan, current, action, properties, showUnavailableHint, porta
         <p data-testid={`plan-price-${plan.tier}`} className="break-words text-base font-semibold tabular-nums">
           {priceText}{plan.billingUnit === 'room' ? t('commercial.roomUnit') : null}
         </p>
-        <p className="break-words text-sm text-foreground/70">
-          {plan.unitAllowance < 0
-            ? t('accountBilling.compare.propertiesUnlimited')
-            : t('accountBilling.compare.properties', { count: plan.unitAllowance })}
-        </p>
+        {allowance ? (
+          <p className="break-words text-sm text-foreground/70" data-testid={`plan-properties-${plan.tier}`}>
+            {allowance.kind === 'unlimited'
+              ? t('accountBilling.compare.propertiesUnlimited')
+              : t('accountBilling.compare.properties', { count: allowance.count })}
+          </p>
+        ) : null}
         {delta !== null && action !== 'current' && (
           <p className="text-sm font-medium tabular-nums">{t('planView.change', { amount: (delta > 0 ? '+' : '') + formatPlanPrice(delta, plan.currency, i18n.language) })}</p>
         )}

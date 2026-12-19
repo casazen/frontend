@@ -356,6 +356,7 @@ function InviteTrustedSupplier({ endpoint }: { endpoint: string }) {
 }
 
 export function MarketplaceSettings() {
+  const { t } = useTranslation();
   const endpoint = '/admin/suppliers/marketplace';
   const [term, setTerm] = useState('');
   const suppliers = useQuery({
@@ -377,19 +378,19 @@ export function MarketplaceSettings() {
       event.preventDefault();
       setTerm(String(new FormData(event.currentTarget).get('search')).trim());
     }}>
-      <label>Fornitori nel marketplace CasaZen<Input name="search" required minLength={2} maxLength={100} /></label>
-      <Button className="self-end" variant="outline">Cerca</Button>
+      <label>{t('admin.suppliers.marketplace.search')}<Input name="search" required minLength={2} maxLength={100} /></label>
+      <Button className="self-end" variant="outline">{t('admin.suppliers.marketplace.submit')}</Button>
     </form>
-    {suppliers.isFetching && <p role="status">Ricerca in corso…</p>}
-    {suppliers.data?.length === 0 && <p>Nessun fornitore trovato.</p>}
-    {suppliers.isError && <p role="alert">Ricerca non riuscita.</p>}
+    {suppliers.isFetching && <p role="status">{t('admin.suppliers.marketplace.searching')}</p>}
+    {suppliers.data?.length === 0 && <p>{t('admin.suppliers.marketplace.empty')}</p>}
+    {suppliers.isError && <p role="alert">{t('admin.suppliers.marketplace.searchError')}</p>}
     {suppliers.data?.map((supplier) => <div className="flex flex-wrap items-center gap-2" key={supplier.orgId}>
       <span>{supplier.legalName}</span>
       <Button variant="outline" disabled={publish.isPending} onClick={() => publish.mutate({
         orgId: supplier.orgId, enabled: !supplier.enabled,
-      })}>{supplier.enabled ? 'Rimuovi dal marketplace' : 'Pubblica nel marketplace'}</Button>
+      })}>{t(supplier.enabled ? 'admin.suppliers.marketplace.unpublish' : 'admin.suppliers.marketplace.publish')}</Button>
     </div>)}
-    {publish.isError && <p role="alert">Impossibile aggiornare il marketplace.</p>}
+    {publish.isError && <p role="alert">{t('admin.suppliers.marketplace.updateError')}</p>}
   </div>;
 }
 

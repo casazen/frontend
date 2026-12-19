@@ -124,7 +124,7 @@ export function DashboardPage() {
   const todayRows = useMemo(
     () => (today.data ? buildTodayRows(today.data, {
       propertyId, canWrite, routines: showRoutineStatus && routines.isSuccess ? routines.data : undefined,
-      recordPayment: queuesLook && hasPermission('short-rent', 'payment.write'), mergeStayCleaning: queuesLook,
+      payment: { show: queuesLook, record: queuesLook && hasPermission('short-rent', 'payment.write') }, mergeStayCleaning: queuesLook,
     }, { t, locale }) : []),
     [today.data, propertyId, canWrite, showRoutineStatus, routines.isSuccess, routines.data, queuesLook, hasPermission, t, locale],
   );

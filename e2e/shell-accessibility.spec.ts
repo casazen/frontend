@@ -144,7 +144,7 @@ test.describe('Shell: window scroll and accessibility (UI-03)', () => {
 
       await expect(page).toHaveURL(/\/app\/short-rent\/payments/);
       await expect(sheet).not.toBeVisible();
-      await expect(page.getByRole('heading', { level: 1, name: /Pagamenti|Payments/i })).toBeFocused();
+      await expect(page.getByRole('heading', { level: 1, name: /Incassi|Payments/i })).toBeFocused();
       await expect(page.getByTestId('route-announcer')).not.toBeEmpty();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),

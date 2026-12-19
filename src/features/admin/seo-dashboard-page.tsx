@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,6 +36,7 @@ type StatusFilter = '' | LegalReviewStatus;
 
 export function SeoDashboardPage() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<StatusFilter>('');
@@ -237,6 +239,7 @@ export function SeoDashboardPage() {
         key={reviewPageId ?? 'none'}
         pageId={reviewPageId}
         onClose={() => setReviewPageId(null)}
+        asPanel={flags.staffConsole}
         onConfigureAi={() => {
           setReviewPageId(null);
           navigate('/app/admin/ai');

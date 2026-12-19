@@ -104,7 +104,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
       await sheet(page).getByRole('link', { name: 'Incassi' }).click();
 
       await expect(page).toHaveURL(/\/app\/short-rent\/payments$/);
-      await expect(page.getByRole('heading', { level: 1, name: 'Pagamenti' })).toBeFocused();
+      await expect(page.getByRole('heading', { level: 1, name: 'Incassi' })).toBeFocused();
       await more(page).click();
       await expect(sheet(page).getByRole('link', { name: 'Incassi' })).toHaveAttribute('aria-current', 'page');
     });
@@ -284,7 +284,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
 
       await expect(bar(page).getByRole('link')).toHaveText(['Cruscotto', 'Utenti', 'Workspace', 'Fatture']);
       await more(page).click();
-      await expect(sheet(page).getByRole('link', { name: 'SEO & Contenuti' })).toBeVisible();
+      await expect(sheet(page).getByRole('link', { name: 'SEO e contenuti' })).toBeVisible();
       await expect(sheet(page).getByRole('link', { name: 'Conformità' })).toBeVisible();
       await expect(sheet(page).getByRole('link', { name: 'Profilo', exact: true })).toHaveCount(0);
     });

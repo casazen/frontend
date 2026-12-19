@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { reportCollectionsApi, collectionsFileName } from '@/api/report-collections.api';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
+import { ReportsPills } from '@/features/reports/reports-pills';
 import { Alert } from '@/components/ui/alert';
 import { MoneyReportFilters } from '@/features/reports/money-reports/money-report-filters';
 import { reportView } from '@/features/reports/money-reports/money-model';
@@ -74,6 +75,7 @@ function CollectionsReportContent() {
           />
         }
       />
+      <ReportsPills />
 
       <MoneyReportFilters filters={filters} answer={collections.kind === 'ready' ? collections.data : null} testId="collections" />
 

@@ -111,6 +111,12 @@ function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context, cleaning?:
   };
 }
 
+export interface PaymentAccess {
+  /** The Cruscotto shows the balance only in its new look; `payment` itself comes only to a caller who may read payments. */
+  show: boolean;
+  record: boolean;
+}
+
 function serviceTime(service: DashboardTodayService): string {
   return service.scheduledStart ? `${clock(service.scheduledStart)}${service.scheduledEnd ? `–${clock(service.scheduledEnd)}` : ''}` : '';
 }
@@ -124,11 +130,12 @@ function stayCleaningNote(service: DashboardTodayService, t: TFunction): RowNote
 }
 
 function departureRow(
-  stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = [], recordPayment = false, stayCleaning?: DashboardTodayService,
+  stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = [], payment: PaymentAccess = { show: false, record: false },
+  stayCleaning?: DashboardTodayService,
 ): HomeRow {
   const departed = stay.status === 'CheckedOut';
   const cleaning = stay.cleaning;
-  const balanceDue = recordPayment && !departed && (stay.payment?.toCollect ?? 0) > 0;
+  const balanceDue = payment.show && !departed && (stay.payment?.toCollect ?? 0) > 0;
   const note: RowNote | undefined = balanceDue
     ? { text: t('dashboard.today.note.balanceDue'), tone: stay.payment?.overdue ? 'danger' : 'warning' }
     : departed
@@ -152,7 +159,7 @@ function departureRow(
     ...(stayCleaning ? { stayCleaning: stayCleaningNote(stayCleaning, t) } : {}),
     to: bookingPath(stay.bookingId),
     bookingId: stay.bookingId,
-    ...(balanceDue ? { action: { kind: 'link' as const, label: t('dashboard.today.action.recordPayment'), to: `${bookingPath(stay.bookingId)}?tab=payment` } } : {}),
+    ...(balanceDue && payment.record ? { action: { kind: 'link' as const, label: t('dashboard.today.action.recordPayment'), to: `${bookingPath(stay.bookingId)}?tab=payment` } } : {}),
   };
 }
 
@@ -173,7 +180,7 @@ function serviceRow(service: DashboardTodayService, { t }: Context): HomeRow {
 
 export function buildTodayRows(
   today: DashboardToday,
-  options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[]; recordPayment?: boolean; mergeStayCleaning?: boolean },
+  options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[]; payment?: PaymentAccess; mergeStayCleaning?: boolean },
   context: Context,
 ): HomeRow[] {
   const inScope = (item: { propertyId: string | null }) => !options.propertyId || item.propertyId === options.propertyId;
@@ -189,7 +196,7 @@ export function buildTodayRows(
   const departing = new Set(departures.map(stay => stay.bookingId));
   return [
     ...arrivals.map((stay) => arrivalRow(stay, context, departing.has(stay.bookingId) ? undefined : cleanings.get(stay.bookingId))),
-    ...departures.map((stay) => departureRow(stay, context, options.routines, options.recordPayment, cleanings.get(stay.bookingId))),
+    ...departures.map((stay) => departureRow(stay, context, options.routines, options.payment, cleanings.get(stay.bookingId))),
     ...services.filter(service => !ofStay(service)).map((service) => serviceRow(service, context)),
   ];
 }

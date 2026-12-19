@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
 import { useStaffAccess } from './use-staff-access';
+import { PlatformEnvironmentPill } from './components/platform-environment-pill';
 import { PlatformChannelSummary } from './components/platform-channel-summary';
 import { PlatformDraftDialog } from './components/platform-draft-dialog';
 import { PlatformInvoiceDetail } from './components/platform-invoice-detail';
@@ -159,7 +160,8 @@ export function AdminBillingPage() {
     <div className="space-y-5">
       <PageHeader
         title={t('admin.billing.title')}
-        description={t(issuing ? 'admin.billing.issueDescription' : 'admin.billing.description')}
+        description={t('admin.billing.description')}
+        status={issuing && channel.data ? <PlatformEnvironmentPill sandbox={channel.data.sandbox} /> : undefined}
         action={
           <>
             <Button

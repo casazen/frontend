@@ -115,7 +115,7 @@ describe('AdminPropertyPreparationPage', () => {
     vi.mocked(propertyPreparationApi.candidates).mockResolvedValue({ items: [], hasMore: false });
     vi.mocked(propertyPreparationApi.recent).mockResolvedValue([
       { ...common, id: 'historical', propertyId: 'property-1', propertyName: 'Historic apartment', accommodationId: '101' },
-      { ...common, id: 'current', propertyId: 'property-2', propertyName: 'Current apartment', accommodationId: '102',
+      { ...common, id: 'current', propertyId: 'property-2', propertyName: 'Current apartment', accommodationId: '102', errorCode: 'cm_auth_failed',
         lastCheckedAt: '2026-12-03T10:00:00Z', lastFailedOperation: 'ReadLicense', lastUpstreamStatusCode: 403 },
       { ...common, id: 'property-access', propertyId: 'property-4', propertyName: 'Apartment with API access refused',
         accommodationId: '104', lastFailedOperation: 'RefreshPropertyToken', lastUpstreamStatusCode: 401 },
@@ -132,7 +132,7 @@ describe('AdminPropertyPreparationPage', () => {
     expect(historic.queryByText('Stato HTTP del channel manager')).not.toBeInTheDocument();
     expect(historic.queryByText('Ultimo controllo')).not.toBeInTheDocument();
     const current = within(screen.getByText('Current apartment').closest('li')!);
-    expect(current.getByText('Accesso rifiutato dal channel manager')).toBeInTheDocument();
+    expect(current.getByText('Accesso rifiutato dal channel manager').parentElement).toHaveAttribute('data-preparation-status', 'AccessRefused');
     fireEvent.click(current.getByText('Dettagli tecnici'));
     expect(current.getByText('Lettura licenza')).toBeInTheDocument();
     expect(current.getByText('403')).toBeInTheDocument();

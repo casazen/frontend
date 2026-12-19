@@ -78,6 +78,8 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
           <span className="block truncate text-[.9375rem] font-semibold leading-tight">{currentName}</span>
           {organizationName ? (
             <span className="mt-0.5 block truncate text-xs text-muted-foreground">{organizationName}{role && role !== currentName && <span> · {role}</span>}</span>
+          ) : contextKey === 'admin' ? (
+            <span className="mt-0.5 block truncate text-xs text-muted-foreground">{t('areas.admin.owner')}</span>
           ) : null}
         </span>
       )}
@@ -132,9 +134,9 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
         data-testid="area-switcher-menu"
         className="w-[min(22rem,calc(100vw-1.5rem))] p-2"
       >
-        {organizationName ? (
-          <DropdownMenuLabel className="truncate px-3 pb-1 pt-2 uppercase tracking-wide">{organizationName}</DropdownMenuLabel>
-        ) : null}
+        <DropdownMenuLabel className="truncate px-3 pb-1 pt-2">
+          {organizationName ? t('areas.switcher.heading', { organization: organizationName }) : t('areas.switcher.headingAlone')}
+        </DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={contextKey}
           onValueChange={(value) => {
@@ -170,6 +172,11 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
             );
           })}
         </DropdownMenuRadioGroup>
+        {role ? (
+          <p data-testid="area-switcher-role" className="px-3 pb-1 pt-2 text-xs text-muted-foreground">
+            {t('areas.switcher.roleNote', { role })}
+          </p>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

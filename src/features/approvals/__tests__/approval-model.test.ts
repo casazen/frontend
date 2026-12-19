@@ -344,6 +344,7 @@ describe('approval model (NF-68)', () => {
       'octorate_rate_limited',
       'octorate_not_connected',
       'octorate_auth_failed',
+      'cm_auth_failed',
       'octorate_unavailable',
       'chat_not_licensed',
       'approval_send_attempts_exhausted',

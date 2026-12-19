@@ -34,6 +34,8 @@ const PATCHES: Record<string, NavPatch> = {
   '/app/short-rent/marketplace': primary('propertiesServices', 11),
 
   '/app/short-rent/payments': primary('administration', 12),
+  // The analysis of the revenue is the view «Ricavi» of Report: its old address leads there.
+  '/app/short-rent/payments/revenue': { navParent: undefined },
 
   '/app/account/settings': { navPlacement: undefined },
 };

@@ -139,3 +139,19 @@
     transition: none;
   }
 }
+
+.planner-bar[data-draggable] {
+  cursor: grab;
+}
+
+.planner-bar[data-drag-origin] {
+  opacity: 0.55;
+  outline: 2px dashed currentColor;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.host-timeline__row[data-drop-target] .host-timeline__track {
+  background: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}

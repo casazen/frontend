@@ -178,6 +178,25 @@ beforeEach(async () => {
 });
 
 describe('BookingDetailPage', { timeout: 20000 }, () => {
+  it('shows the cancellation terms and the language of the guest when the server sends them', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({
+      cancellationPolicy: { slug: 'strict', name: 'Rigida', customized: false, status: 'NoRefund', fullRefundUntil: null, partialRefundPercent: null,
+        partialRefundUntil: null, noRefundFrom: '2026-12-11', channelTermsApply: false },
+      guestLanguage: { language: 'en', source: 'CheckIn' },
+    }));
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}`);
+    expect(await screen.findByTestId('booking-cancellation-terms', undefined, WAIT)).toHaveTextContent('Cancellazione Non più rimborsabile (dal 11 dic)');
+    expect(screen.getByTestId('booking-guest-language')).toHaveTextContent('Parla inglese');
+  });
+
+  it('draws no cancellation or language line when the server does not send them', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ cancellationPolicy: null }));
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}`);
+    await screen.findByTestId('booking-stay-overview', undefined, WAIT);
+    expect(screen.queryByTestId('booking-cancellation-terms')).toBeNull();
+    expect(screen.queryByTestId('booking-guest-language')).toBeNull();
+  });
+
   it('opens the documents for this stay and offers the authorized host a way into the wizard', async () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}?from=calendar`);

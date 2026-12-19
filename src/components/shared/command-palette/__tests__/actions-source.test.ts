@@ -73,7 +73,7 @@ describe('the actions of the palette (UI-06)', () => {
     expect(byId(items, 'action:new-long-rent-property')?.subtitle).toBe('Affitti lunghi');
     expect(byId(items, 'action:switch-area:long-rent')).toMatchObject({
       label: 'Cambia area: Affitti lunghi',
-      subtitle: 'Contratti, inquilini, scadenze e canoni',
+      subtitle: 'Contratti e canoni · uso interno',
       to: '/app/long-rent',
     });
     expect(byId(items, 'action:switch-area:short-rent')).toBeUndefined();

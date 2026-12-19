@@ -15,6 +15,8 @@ fonte_codice: [frontend/src/features/payments/payments-page.tsx, frontend/src/fe
 ## In breve
 In **Affitti brevi › Incassi** trovi tutti i pagamenti delle tue prenotazioni: quelli arrivati, quelli ancora da incassare e i rimborsi. Gli ospiti del tuo sito pagano con carta tramite **Stripe**, e i soldi vanno direttamente sul tuo conto Stripe: CasaZen non li trattiene. I pagamenti ricevuti fuori da CasaZen (contanti, bonifico) li registri tu con «Registra incasso».
 
+Le schede in alto sono, nell'ordine: «Pagamenti» (l'elenco), «Report», «Documenti fiscali», «Regime fiscale», «Commercialista» e «Archivio documenti»; ognuna compare solo se è attiva e puoi aprirla. Con il permesso di registrare i pagamenti, in alto a destra trovi anche «Registra incasso».
+
 Per far pagare online gli ospiti serve collegare **Stripe** in **Impostazioni › Stripe Connect** (la pagina si chiama «Incassi online»). **Finché lo stato non è «Attivo», il tuo sito non prende prenotazioni, nemmeno con «Paga in struttura»**: l'ospite legge «Le prenotazioni online sono in pausa» e può solo scriverti. Cosa serve e come si fa: [[incassi#collegare-stripe-per-ricevere-i-pagamenti-online]].
 
 > **Attenzione:** se annulli tu una prenotazione pagata con carta, CasaZen rimborsa sempre **tutto** ciò che l'ospite ha pagato con carta, e l'annullamento e il rimborso non si possono annullare né ritirare. Quando annulli tu non esiste un rimborso parziale: vedi [[incassi#annullare-una-prenotazione-e-rimborsare-chi-ha-pagato]].
@@ -34,13 +36,13 @@ Se la prenotazione ha una carta in garanzia utilizzabile, scegli **Incassa da ca
 | Registro per prenotazione e periodo | Una riga per ogni incasso, con commissione, netto, giorno di accredito e documento fiscale | Incassi › «Per prenotazione e periodo» | gestore, amministratore | Disponibile | Vedere gli incassi di un periodo con commissioni e accrediti |
 | Dettaglio di un pagamento | Importo, metodo, stato, rimborsi e cronologia | Incassi › apri un pagamento | gestore, amministratore | Disponibile | Trovare un pagamento |
 | Recupero crediti | Invia un sollecito o incassa da una carta in garanzia utilizzabile | Incassi › apri un pagamento da incassare | gestore con permesso di incasso | Se attivato | Recuperare un pagamento aperto |
-| Registra incasso | Segna un pagamento ricevuto fuori da CasaZen (contanti o bonifico) | Incassi › menu della riga › «Registra incasso», oppure dalla prenotazione | gestore, amministratore | Disponibile | Registrare un incasso ricevuto fuori da CasaZen |
+| Registra incasso | Segna un pagamento ricevuto fuori da CasaZen (contanti o bonifico) | Incassi › «Registra incasso» in alto, menu della riga › «Registra incasso», oppure dalla prenotazione | gestore, amministratore | Disponibile | Registrare un incasso ricevuto fuori da CasaZen |
 | Link di pagamento | Manda all'ospite un link per pagare il saldo con la carta | Scheda della prenotazione › «Link di pagamento» | gestore, amministratore | Disponibile | Inviare il link di pagamento a un ospite |
 | Collegamento a Stripe | Collega il conto che riceve i pagamenti online degli ospiti | Impostazioni › Stripe Connect («Incassi online») | amministratore | Disponibile | Collegare Stripe per ricevere i pagamenti online |
 | Rimborso di un pagamento con carta | Restituisce all'ospite tutto o parte di un pagamento fatto con carta, senza annullare la prenotazione | Incassi › apri il pagamento › «Rimborsa» | gestore, amministratore | Disponibile | Rimborsare un pagamento fatto con carta |
 | Annullamento con rimborso | Annulla la prenotazione e rimborsa all'ospite tutto ciò che ha pagato con carta | Scheda della prenotazione › «Annulla prenotazione» | gestore, amministratore | Disponibile | Annullare una prenotazione e rimborsare chi ha pagato |
 | Politica di cancellazione | Dice quanto rimborsi se l'ospite annulla da solo e fino a quando | Immobili › modifica › regole della casa | gestore, amministratore | Disponibile | Scegliere la politica di cancellazione di un immobile |
-| Ricavi | Somma i pagamenti completati per periodo | Incassi › Ricavi | gestore, amministratore | Disponibile | Vedere i ricavi |
+| Ricavi | Somma i pagamenti completati per periodo | Incassi › Ricavi (con la nuova navigazione Incassi › Report › Ricavi) | gestore, amministratore | Disponibile | Vedere i ricavi |
 
 ## Come funziona
 
@@ -170,7 +172,7 @@ La tabella non fa totali, perché gli importi di un periodo possono essere in va
 
 ### Registrare un incasso ricevuto fuori da CasaZen
 **Ti serve:** il permesso di modificare i pagamenti; una prenotazione non annullata e non arrivata da un portale; l'importo e il giorno in cui hai ricevuto i soldi.
-1. Parti da una di queste due strade: in **Incassi**, per una riga «Da incassare» che aspetta te, apri il menu della riga e scegli «Registra incasso»; oppure apri la prenotazione e premi «Registra incasso». Si apre la pagina **Registra un incasso** (nella prenotazione, un riquadro con gli stessi campi).
+1. Parti da una di queste strade: in **Incassi** premi «Registra incasso» in alto; oppure, per una riga «Da incassare» che aspetta te, apri il menu della riga e scegli «Registra incasso»; oppure apri la prenotazione e premi «Registra incasso». Si apre la pagina **Registra un incasso** (nella prenotazione, un riquadro con gli stessi campi).
 2. Se la prenotazione non è già scelta, in «Prenotazione» scegli quella giusta. Vedi «Resta da incassare: € …». Se l'importo è vuoto, CasaZen propone proprio il saldo.
 3. Controlla o scrivi l'«Importo» (per esempio 100,00).
 4. Scegli la «Data dell'incasso». Non può essere nel futuro.
@@ -277,7 +279,7 @@ I soggiorni di 28 notti o più restano sulla politica di CasaZen, senza queste m
 
 ### Vedere i ricavi
 **Ti serve:** il permesso di vedere i pagamenti.
-1. Apri **Incassi › Ricavi** (pagina «Analisi ricavi»).
+1. Apri **Incassi › Ricavi** (pagina «Analisi ricavi»). Con la nuova navigazione apri **Incassi › Report**: l'analisi è nella pillola «Ricavi».
 2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), la «Data inizio» e la «Data fine». Il periodo parte dal primo del mese e arriva a oggi.
 3. Leggi i numeri in alto («Ricavi totali», «Prenotazioni totali», «Valore medio prenotazione», «Periodi»), i due grafici e la tabella «Dettaglio analitico».
 4. Per ricominciare premi «Reimposta filtri».

@@ -44,19 +44,19 @@ describe('route manifest: the fiscal documents (E06/F03/US04/T01)', () => {
     expect(entry && isEntryFeatureEnabled(entry, flags)).toBe(true);
   });
 
-  it('RouteManifest_FiscalDocuments_IsATabOfIncassiRightAfterRegimeFiscale', () => {
+  it('RouteManifest_FiscalDocuments_IsATabOfIncassiRightBeforeRegimeFiscale', () => {
     expect(entry?.navParent).toBe('/app/short-rent/payments');
     expect(entry?.navKey).toBe('nav.fiscalDocuments');
     expect(entry?.navPlacement).toBeUndefined();
 
     const fiscal = getManifestEntry('/app/short-rent/fiscal');
     const stripe = getManifestEntry('/app/short-rent/settings/payments');
-    expect(entry?.navOrder).toBeGreaterThan(fiscal?.navOrder ?? Number.POSITIVE_INFINITY);
+    expect(entry?.navOrder).toBeLessThan(fiscal?.navOrder ?? Number.NEGATIVE_INFINITY);
     expect(entry?.navOrder).toBeLessThan(stripe?.navOrder ?? Number.NEGATIVE_INFINITY);
 
     const tabs = getNavSection(FISCAL_DOCUMENTS_PATH, allow, ISSUANCE).map((page) => page.path);
     expect(tabs).toContain(FISCAL_DOCUMENTS_PATH);
-    expect(tabs.indexOf(FISCAL_DOCUMENTS_PATH)).toBe(tabs.indexOf('/app/short-rent/fiscal') + 1);
+    expect(tabs.indexOf(FISCAL_DOCUMENTS_PATH)).toBe(tabs.indexOf('/app/short-rent/fiscal') - 1);
   });
 
   it('RouteManifest_FiscalDocuments_IsNoTabForWhoMayNotReadPayments', () => {

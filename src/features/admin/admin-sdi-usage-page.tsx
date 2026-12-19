@@ -9,6 +9,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { todayInRome } from '@/lib/stay-dates';
 import { useSdiUsage } from '@/queries/use-admin';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { Link } from 'react-router-dom';
+import { useStaffAccess } from './use-staff-access';
 
 interface Month {
   year: number;
@@ -35,12 +38,17 @@ export function AdminSdiUsagePage() {
   const current = monthOfRome();
   const [shown, setShown] = useState<Month>(current);
   const usage = useSdiUsage(shown.year, shown.month, true);
+  const { flags } = useFeatureFlags();
+  const allowed = useStaffAccess();
+  const servicePath = '/app/admin/settings/e-invoicing-service';
   const isCurrent = shown.year === current.year && shown.month === current.month;
   const label = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(shown.year, shown.month - 1, 1)));
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('admin.sdiUsage.title')} description={t('admin.sdiUsage.description')} />
+      {flags.staffConsole
+        ? <PageHeader title={t('admin.billing.title')} description={t('admin.billing.description')} />
+        : <PageHeader title={t('admin.sdiUsage.title')} description={t('admin.sdiUsage.description')} />}
 
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" onClick={() => setShown(shiftMonth(shown, -1))} data-testid="sdi-usage-previous">
@@ -73,6 +81,10 @@ export function AdminSdiUsagePage() {
             </div>
           ) : (
             <div className="space-y-4">
+              {flags.staffConsole && <div className="space-y-1">
+                <h2 className="text-lg font-semibold">{t('admin.sdiUsage.title')}</h2>
+                <p className="text-sm text-muted-foreground">{t('admin.sdiUsage.description')}</p>
+              </div>}
               <p className="text-sm text-muted-foreground" data-testid="sdi-usage-total">
                 {t('admin.sdiUsage.total', { attempts: usage.data.attempts, accepted: usage.data.accepted })}
               </p>
@@ -112,12 +124,25 @@ export function AdminSdiUsagePage() {
                       </tr>
                     ) : null}
                   </tbody>
+                  {usage.data.organizations.length > 0 && (
+                    <tfoot>
+                      <tr className="border-t-2 font-semibold" data-testid="sdi-usage-total-row">
+                        <th scope="row" colSpan={2} className="py-3 pr-4 text-left">{t('admin.sdiUsage.monthTotal')}</th>
+                        <td className="py-3 pr-4 text-right tabular-nums">{usage.data.attempts}</td>
+                        <td className="py-3 pr-4 text-right tabular-nums">{usage.data.accepted}</td>
+                        <td className="py-3 text-right tabular-nums">{usage.data.organizations.reduce((sum, row) => sum + row.refused, 0)}</td>
+                      </tr>
+                    </tfoot>
+                  )}
                 </table>
               </div>
             </div>
           )}
         </CardContent>
       </Card>
+      {flags.staffConsole && allowed(servicePath) && (
+        <Link to={servicePath} className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text hover:underline">{t('nav.adminSdiService')}</Link>
+      )}
     </div>
   );
 }

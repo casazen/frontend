@@ -82,6 +82,16 @@ export function formatPlanPrice(price: number, currency: string, locale: string)
   }).format(price);
 }
 
+// Price list 3.8: Host Base and Agency Base are priced per property and have no maximum, so a cap is never presented as part of them.
+const UNCAPPED_TIERS: readonly PlanTier[] = ['Starter', 'Agency'];
+
+export type PropertyAllowance = { kind: 'unlimited' } | { kind: 'upTo'; count: number } | null;
+
+export function propertyAllowance(plan: BillingPlan): PropertyAllowance {
+  if (plan.unitAllowance < 0 || plan.unitAllowance >= UNLIMITED_FROM) return { kind: 'unlimited' };
+  return UNCAPPED_TIERS.includes(plan.tier) ? null : { kind: 'upTo', count: plan.unitAllowance };
+}
+
 export function propertiesOverAllowance(plan: BillingPlan, used: number | undefined): number | null {
   if (used === undefined || plan.unitAllowance < 0 || used <= plan.unitAllowance) return null;
   return used;
