@@ -682,7 +682,8 @@
       "octorate_preparation_environment_mismatch": "L’account principale del channel manager risponde da un ambiente diverso da quello configurato. Correggi il collegamento prima di riprovare.",
       "octorate_preparation_master_check_failed": "CasaZen non ha potuto verificare l’account principale del channel manager. Controlla il collegamento dello staff e riprova.",
       "octorate_preparation_create_precondition_failed": "Il channel manager non ha confermato la creazione. Verifica la rete configurata e cerca la struttura prima di indicare un ID.",
-      "octorate_preparation_existing_account": "L’organizzazione usa già un proprio account separato sul channel manager. Verifica il collegamento esistente prima di riprovare."
+      "octorate_preparation_existing_account": "L’organizzazione usa già un proprio account separato sul channel manager. Verifica il collegamento esistente prima di riprovare.",
+      "cm_auth_failed": "Il channel manager ha rifiutato l’accesso. Controlla il passaggio interrotto per questa struttura. Se serve un nuovo consenso per l’agenzia, usa «Autorizza l’accesso alle strutture»."
     }
   },
   "activationJourney": {
@@ -4646,7 +4647,8 @@
       "bookingMoveTargetInactive": "L'unità non è attiva per gli affitti brevi.",
       "bookingMoveCurrencyMismatch": "L'unità usa un'altra valuta: il prezzo della prenotazione non si sposta così com'è.",
       "bookingMoveCapacityExceeded": "L'unità ospita meno persone di quelle della prenotazione.",
-      "paymentReminderTooSoon": "Hai già inviato il link di pagamento all'ospite da poco: potrai sollecitarlo di nuovo più tardi."
+      "paymentReminderTooSoon": "Hai già inviato il link di pagamento all'ospite da poco: potrai sollecitarlo di nuovo più tardi.",
+      "cmAuthFailed": "Il tuo channel manager ha rifiutato l'accesso di CasaZen. Riprova più tardi; se succede ancora, collega di nuovo l'account."
     }
   },
   "appShell": {

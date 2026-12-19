@@ -682,7 +682,8 @@
       "octorate_preparation_environment_mismatch": "The main channel manager account responded from a different environment. Correct the account connection before retrying.",
       "octorate_preparation_master_check_failed": "CasaZen could not verify the main channel manager account. Check the staff connection and retry.",
       "octorate_preparation_create_precondition_failed": "The channel manager did not confirm creation. Check the configured network and look for the property before entering an ID.",
-      "octorate_preparation_existing_account": "The organization already uses its own separate account on the channel manager. Check the existing connection before retrying."
+      "octorate_preparation_existing_account": "The organization already uses its own separate account on the channel manager. Check the existing connection before retrying.",
+      "cm_auth_failed": "The channel manager refused access. Check which step failed for this property. If the agency needs to authorize access, use “Authorize accommodation access”."
     }
   },
   "activationJourney": {
@@ -4646,7 +4647,8 @@
       "bookingMoveTargetInactive": "The unit is not active for short rentals.",
       "bookingMoveCurrencyMismatch": "The unit uses another currency: the price of the booking cannot move as it is.",
       "bookingMoveCapacityExceeded": "The unit hosts fewer people than the booking.",
-      "paymentReminderTooSoon": "You sent the payment link to the guest a short while ago: you can remind them again later."
+      "paymentReminderTooSoon": "You sent the payment link to the guest a short while ago: you can remind them again later.",
+      "cmAuthFailed": "Your channel manager refused CasaZen's access. Try again later; if it happens again, connect the account again."
     }
   },
   "appShell": {

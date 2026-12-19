@@ -112,6 +112,7 @@ function rowStatus(row: PreparationRow) {
   if (row.status === 'NeedsReview' && row.errorCode === 'octorate_preparation_product_required') return 'ProductNeedsReview';
   if (row.status !== 'WaitingForLicense') return row.status;
   switch (row.errorCode) {
+    case 'cm_auth_failed':
     case 'octorate_auth_failed':
       return 'AccessRefused';
     case 'octorate_preparation_network_access_disabled':
