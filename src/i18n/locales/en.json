@@ -34618,7 +34618,10 @@
         "openAvailability": "Open availability",
         "paymentLate": "Payment is late",
         "takeAria": "Accept: {{name}}",
-        "title": "Today and the next days"
+        "title": "Today and the next days",
+        "scheduled": "Scheduled",
+        "complete": "Complete",
+        "completeAria": "Complete: {{name}}"
       },
       "todo": {
         "allClear": "All clear",

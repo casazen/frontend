@@ -8,6 +8,8 @@ import i18n from '@/i18n/config';
 import type { SupplierServiceRequest } from '@/types/service-request';
 import type { ActivationStatus, SupplierChecklist, SupplierDashboard, SupplierInboxCounts, SupplierOverview, SupplierToday } from '@/types/supplier';
 import { SupplierDashboardPage } from '../supplier-dashboard-page';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 
 const api = vi.hoisted(() => ({
   fetchSupplierDashboard: vi.fn(),
@@ -113,14 +115,16 @@ const CHECKLIST: SupplierChecklist = {
 
 const COUNTS: SupplierInboxCounts = { toAnswer: 1, awaitingCustomer: 0, scheduled: 1, toCollect: 0, archive: 0, paymentsLate: 0 };
 
-function renderPage() {
+function renderPage(layout = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={['/app/supplier/dashboard']}>
-          <SupplierDashboardPage />
-        </MemoryRouter>
+        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, supplierPortalLayout: layout }, isLoading: false }}>
+          <MemoryRouter initialEntries={['/app/supplier/dashboard']}>
+            <SupplierDashboardPage />
+          </MemoryRouter>
+        </FeatureFlagsContext.Provider>
       </QueryClientProvider>
     </I18nextProvider>,
   );
@@ -323,5 +327,57 @@ describe('SupplierDashboardPage (SP-08a)', () => {
 
     await screen.findByTestId('supplier-kpi-acceptance');
     expect(screen.queryByTestId('supplier-tos-reacceptance-banner')).not.toBeInTheDocument();
+  });
+});
+
+describe('SupplierDashboardPage with the portal of the mockup (board 35)', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    api.fetchSupplierDashboard.mockResolvedValue(DASHBOARD);
+    api.fetchSupplierActivation.mockResolvedValue(ACTIVATION);
+    api.fetchSupplierToday.mockResolvedValue(TODAY);
+    api.fetchSupplierOverview.mockResolvedValue(OVERVIEW);
+    api.fetchSupplierChecklist.mockResolvedValue(CHECKLIST);
+    api.fetchSupplierInboxCounts.mockResolvedValue({ ...COUNTS, toAnswer: 2 });
+    api.fetchSupplierProfile.mockResolvedValue({ status: 'Active' });
+    await i18n.changeLanguage('it');
+  });
+
+  it('says the jobs of the day and the requests to answer under the greeting', async () => {
+    renderPage(true);
+    await waitFor(() => expect(screen.getByTestId('home-purpose')).toHaveTextContent('1 lavoro oggi · 2 richieste da rispondere'));
+  });
+
+  it('offers «Rispondi» beside «Accetta» and says «Programmata» on a job not begun', async () => {
+    renderPage(true);
+    const block = within(await screen.findByTestId('supplier-today'));
+    expect(await block.findByTestId('respond-r-new')).toHaveTextContent('Rispondi');
+    expect(block.getByTestId('take-r-new')).toBeInTheDocument();
+    expect(block.getByText('Programmata')).toBeInTheDocument();
+  });
+
+  it('offers «Completa» on a job in progress and asks before completing', async () => {
+    const running: SupplierServiceRequest = { ...JOB, status: 'InCorso', phase: 'in_progress', paymentMode: 'Manual', requiresPrepayment: false, startedAt: '2026-10-16T07:05:00Z' };
+    api.fetchSupplierToday.mockResolvedValue({ ...TODAY, jobs: [running] });
+    renderPage(true);
+    const block = within(await screen.findByTestId('supplier-today'));
+    fireEvent.click(await block.findByTestId('complete-r-job'));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('puts «Da fare» before the days', async () => {
+    api.fetchSupplierInboxCounts.mockResolvedValue({ ...COUNTS, paymentsLate: 1 });
+    renderPage(true);
+    const today = await screen.findByTestId('supplier-today');
+    const todo = await screen.findByTestId('supplier-todo-payments-late');
+    expect(todo.compareDocumentPosition(today) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('keeps one action per row while the flag is off', async () => {
+    renderPage(false);
+    const block = within(await screen.findByTestId('supplier-today'));
+    await block.findByTestId('take-r-new');
+    expect(block.queryByTestId('respond-r-new')).toBeNull();
+    expect(block.queryByText('Programmata')).toBeNull();
   });
 });

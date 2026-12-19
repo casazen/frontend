@@ -34618,7 +34618,10 @@
         "openAvailability": "Apri la disponibilità",
         "paymentLate": "Pagamento in ritardo",
         "takeAria": "Accetta: {{name}}",
-        "title": "Oggi e prossimi giorni"
+        "title": "Oggi e prossimi giorni",
+        "scheduled": "Programmata",
+        "complete": "Completa",
+        "completeAria": "Completa: {{name}}"
       },
       "todo": {
         "allClear": "Tutto in ordine",
