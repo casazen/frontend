@@ -42317,7 +42317,8 @@
         "shortCodeTaken": "This short code is already used by another property.",
         "plannerNameTooLong": "The planner name can have at most 24 characters.",
         "groupNotFound": "The chosen group no longer exists. Choose another one.",
-        "maxGuests": "Enter at least one guest."
+        "maxGuests": "Enter at least one guest.",
+        "checkInWindow": "«Check-in until» must be later than «Arrival from»."
       },
       "type": "Type",
       "typeNone": "Not set",

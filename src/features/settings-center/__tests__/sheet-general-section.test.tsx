@@ -1,5 +1,6 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AxiosError, AxiosHeaders } from 'axios';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
@@ -31,12 +32,15 @@ const workspace: WorkspaceContextValue = {
   getDefaultRoute: (key) => `/app/${key}`,
 };
 
-function renderSection() {
-  const times = {
-    checkInFrom: { value: '15:00:00', source: 'Agency' as const },
-    checkInTo: { value: '22:00:00', source: 'Agency' as const },
-    checkOutBy: { value: '10:00:00', source: 'Agency' as const },
-  };
+type Times = NonNullable<Parameters<typeof SheetGeneralSection>[0]['times']>;
+
+const AGENCY_TIMES: Times = {
+  checkInFrom: { value: '15:00:00', source: 'Agency' },
+  checkInTo: { value: '22:00:00', source: 'Agency' },
+  checkOutBy: { value: '10:00:00', source: 'Agency' },
+};
+
+function renderSection(times: Times = AGENCY_TIMES) {
   return render(
     <WorkspaceContext.Provider value={workspace}>
       <FeatureFlagsContext.Provider value={{ flags: DEFAULT_FEATURE_FLAGS, isLoading: false }}>
@@ -54,6 +58,24 @@ beforeAll(async () => {
   await i18n.changeLanguage('it');
 });
 
+beforeEach(() => {
+  mutateAsync.mockReset().mockResolvedValue(undefined);
+});
+
+function windowRefused() {
+  const headers = new AxiosHeaders();
+  return new AxiosError('Unprocessable', '422', { headers }, undefined, {
+    status: 422, statusText: 'Unprocessable Entity', headers: {}, config: { headers },
+    data: { code: 'property_check_in_window_invalid', detail: 'refused' },
+  });
+}
+
+const OWN_WINDOW: Times = {
+  ...AGENCY_TIMES,
+  checkInFrom: { value: '15:00:00', source: 'Property' },
+  checkInTo: { value: '20:00:00', source: 'Property' },
+};
+
 describe('SheetGeneralSection: type, state and check-in until', () => {
   it('shows the type, the state and the latest check-in with where it comes from', () => {
     renderSection();
@@ -70,5 +92,30 @@ describe('SheetGeneralSection: type, state and check-in until', () => {
     fireEvent.change(screen.getByTestId('sheet-accommodation-type'), { target: { value: 'HouseOrVilla' } });
     fireEvent.click(screen.getByRole('button', { name: i18n.t('propertySheet.save.save') }));
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ id: 'p1', data: { accommodationType: 'HouseOrVilla' } }));
+  });
+
+  it('customizes and saves the latest check-in time of the property', async () => {
+    renderSection({ ...AGENCY_TIMES, checkInTo: { value: null, source: 'Agency' } });
+    const checkInTo = screen.getByTestId('sheet-check-in-to');
+    fireEvent.click(within(checkInTo).getByRole('button', { name: i18n.t('propertySheet.general.customize') }));
+    fireEvent.change(within(checkInTo).getByLabelText('Check-in fino alle'), { target: { value: '21:30' } });
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('propertySheet.save.save') }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ id: 'p1', data: { checkInTo: '21:30' } }));
+  });
+
+  it('refuses a latest check-in not after the earliest one without calling the API', async () => {
+    renderSection(OWN_WINDOW);
+    fireEvent.change(screen.getByLabelText('Check-in fino alle'), { target: { value: '14:00' } });
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('propertySheet.save.save') }));
+    expect(await within(screen.getByTestId('sheet-check-in-to')).findByText(i18n.t('propertySheet.general.errors.checkInWindow'))).toBeInTheDocument();
+    expect(mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('shows the refusal of the server next to the latest check-in', async () => {
+    mutateAsync.mockRejectedValueOnce(windowRefused());
+    renderSection(OWN_WINDOW);
+    fireEvent.change(screen.getByLabelText('Check-in fino alle'), { target: { value: '21:00' } });
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('propertySheet.save.save') }));
+    expect(await within(screen.getByTestId('sheet-check-in-to')).findByText(i18n.t('propertySheet.general.errors.checkInWindow'))).toBeInTheDocument();
   });
 });

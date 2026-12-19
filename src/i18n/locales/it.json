@@ -42317,7 +42317,8 @@
         "shortCodeTaken": "Questo codice breve è già usato da un altro immobile.",
         "plannerNameTooLong": "Il nome nel planner può avere al massimo 24 caratteri.",
         "groupNotFound": "Il gruppo scelto non esiste più. Scegline un altro.",
-        "maxGuests": "Indica almeno un ospite."
+        "maxGuests": "Indica almeno un ospite.",
+        "checkInWindow": "«Check-in fino alle» deve essere dopo «Arrivo dalle»."
       },
       "type": "Tipologia",
       "typeNone": "Non indicata",

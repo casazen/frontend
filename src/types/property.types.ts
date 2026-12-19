@@ -53,6 +53,7 @@ export interface Property {
   listingTitle?: string | null;
   publishedOnSite?: boolean;
   checkInFrom?: string | null;
+  checkInTo?: string | null;
   checkOutBy?: string | null;
   smokingPolicy?: SmokingPolicy | null;
   petsPolicy?: PetsPolicy | null;
@@ -171,6 +172,7 @@ export interface CreatePropertyDto {
   listingTitle?: string | null;
   publishedOnSite?: boolean;
   checkInFrom?: string | null;
+  checkInTo?: string | null;
   checkOutBy?: string | null;
   smokingPolicy?: SmokingPolicy | null;
   petsPolicy?: PetsPolicy | null;
