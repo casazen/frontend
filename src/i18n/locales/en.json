@@ -3595,6 +3595,7 @@
           "staySupplements": "Applies the property’s age-based child rates and pet fees to the price of a stay.",
           "paymentRecovery": "Lets hosts email reminders for pending or failed payments and charge the saved card when authorised.",
           "ownerMandateRepresentation": "Lets property managers specify in the agreement whether they act in the owner’s name or in their own name.",
+          "ownerPortalLayout": "Owner portal as in the mockup: user menu with language and «Profile and contacts», agency line, bottom bar on the phone, overview blocks, cards and panels.",
           "ownerSettlementRules": "Lets agencies configure fees, revenue and charges for owner statements by property and generate numbered payment slips.",
           "checkInSoftOptIn": "At check-in, the person who booked can opt out of marketing emails and other guests can opt in. Eligible addresses need no further email confirmation.",
           "staffConsole": "Enables tools for platform administrators, including CasaZen billing and AI guidance for service alerts.",

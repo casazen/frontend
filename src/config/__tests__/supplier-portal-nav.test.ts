@@ -37,6 +37,7 @@ describe('supplier portal menu (board 60)', () => {
       'nav.supplierShowcase',
       'nav.supplierClients',
       'nav.supplierMoney',
+      'nav.supplierMarketplace',
     ]);
     expect(nav.more).toEqual([]);
     expect(nav.footer).toEqual(['nav.supplierSettings']);

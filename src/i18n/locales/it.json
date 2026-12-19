@@ -3595,6 +3595,7 @@
           "staySupplements": "Applica al prezzo del soggiorno le tariffe per bambini in base all’età e i supplementi per animali impostati per la struttura.",
           "paymentRecovery": "Permette di sollecitare via email i pagamenti in sospeso o falliti e, quando consentito, di addebitare l’importo sulla carta registrata.",
           "ownerMandateRepresentation": "Permette di specificare nel mandato se il gestore agisce in nome del proprietario o in nome proprio.",
+          "ownerPortalLayout": "Portale proprietari come nel mockup: menu utente con lingua e «Profilo e contatti», riga dell'agenzia, barra in basso sul telefono, blocchi della panoramica, schede e pannelli.",
           "ownerSettlementRules": "Consente di impostare per ogni immobile le commissioni, i ricavi e gli addebiti dei rendiconti ai proprietari e di generare distinte di pagamento numerate.",
           "checkInSoftOptIn": "Al check-in chi ha prenotato può opporsi alle email promozionali e gli altri ospiti possono dare il consenso. Gli indirizzi idonei non richiedono un’ulteriore conferma via email.",
           "staffConsole": "Abilita gli strumenti riservati ai super amministratori, tra cui la gestione della fatturazione di CasaZen e le istruzioni IA per gli avvisi dei servizi.",
