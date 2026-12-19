@@ -3323,3 +3323,168 @@ html[data-public-tokens='casazen'] .vz .vl-chip[aria-current] {
   border-color: #1f3a3d;
   background: #1f3a3d;
 }
+
+html[data-public-tokens='casazen'] .vz-header {
+  background: var(--vz-surface);
+  backdrop-filter: none;
+  border-bottom-color: var(--vz-line);
+}
+
+html[data-public-tokens='casazen'] .vz-header__in {
+  width: min(100% - 2 * clamp(12px, 2vw, 16px), 1200px);
+  gap: 16px;
+}
+
+html[data-public-tokens='casazen'] .vz-nav {
+  gap: 4px;
+  margin-left: 4px;
+}
+
+html[data-public-tokens='casazen'] .vz .vz-nav a {
+  padding: 0 12px;
+  border-radius: var(--vz-r-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+  opacity: 1;
+}
+
+html[data-public-tokens='casazen'] .vz .vz-nav a:hover,
+html[data-public-tokens='casazen'] .vz .vz-nav a[aria-current] {
+  background: rgb(0 0 0 / 0.05);
+}
+
+html[data-public-tokens='casazen'] .vz .vz-brand {
+  gap: 10px;
+}
+
+html[data-public-tokens='casazen'] .vz-brand__mark {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--vz-r-sm);
+  font-size: 0.8125rem;
+  box-shadow: none;
+}
+
+html[data-public-tokens='casazen'] .vz-brand__name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+html[data-public-tokens='casazen'] .vz-brand__name--big {
+  font-size: 1.25rem;
+}
+
+html[data-public-tokens='casazen'] .vz .vz-header__book,
+html[data-public-tokens='casazen'] .vz .vz-header__request {
+  min-height: 40px;
+  padding-inline: 16px;
+  font-size: 0.875rem;
+}
+
+html[data-public-tokens='casazen'] .vz .vz-header__request {
+  font-weight: 600;
+}
+
+html[data-public-tokens='casazen'] .vz-header__request svg {
+  width: 16px;
+  height: 16px;
+}
+
+html[data-public-tokens='casazen'] .vz-burger {
+  border-radius: var(--vz-r-sm);
+}
+
+html[data-public-tokens='casazen'] .vh-hero--full {
+  padding-top: 56px;
+}
+
+html[data-public-tokens='casazen'] .vz-svc {
+  isolation: isolate;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  transition: none;
+}
+
+html[data-public-tokens='casazen'] .vz-svc:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+html[data-public-tokens='casazen'] .vz-svc__media {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--vz-r-lg);
+  transition:
+    box-shadow 250ms ease,
+    transform 250ms ease;
+}
+
+html[data-public-tokens='casazen'] .vz-svc__body {
+  gap: 3px;
+  padding: 16px 2px 0;
+}
+
+html[data-public-tokens='casazen'] .vz-svc__title {
+  font-size: 1.3rem;
+}
+
+.vz-svc__zone {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--vz-muted);
+  font-size: 0.95rem;
+}
+
+.vz-svc__zone svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+html[data-public-tokens='casazen'] .vz-svc__foot {
+  padding-top: 10px;
+  border-top: 0;
+}
+
+html[data-public-tokens='casazen'] .vz-svc__go {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--vz-r-sm);
+}
+
+html[data-public-tokens='casazen'] .vz-svc:has(.vz-stretch:focus-visible) {
+  box-shadow: none;
+  outline: 2px solid var(--vz-focus);
+  outline-offset: 4px;
+  border-radius: var(--vz-r-lg);
+}
+
+@media (hover: hover) {
+  html[data-public-tokens='casazen'] .vz-svc:hover .vz-svc__media {
+    box-shadow: var(--vz-shadow-1);
+    transform: translateY(-3px);
+  }
+}
+
+@media (max-width: 1019.98px) {
+  html[data-public-tokens='casazen'] .vz .vz-header__request {
+    display: none;
+  }
+}
+
+@media (max-width: 719.98px) {
+  html[data-public-tokens='casazen'] .vh-hero--full {
+    padding-top: 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-public-tokens='casazen'] .vz-svc__media,
+  html[data-public-tokens='casazen'] .vz-svc:hover .vz-svc__media {
+    transition: none;
+    transform: none;
+  }
+}

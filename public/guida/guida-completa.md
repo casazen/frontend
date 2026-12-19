@@ -8103,7 +8103,7 @@ Funzionalità: Apri le prenotazioni; Cosa fa: Permette ai clienti di prenotare o
 Funzionalità: Condividi; Cosa fa: Copia il link o prepara un messaggio WhatsApp o e-mail; Dove si trova: Vetrina › «Condividi»; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Condividere il link della vetrina
 Funzionalità: Pagina pubblica; Cosa fa: Home, Servizi, scheda di un servizio, Chi siamo; Dove si trova: Indirizzo pubblico del fornitore; Chi può usarla: clienti; Disponibilità: Disponibile; Come si usa: Visitare la vetrina
 Funzionalità: Prenota un servizio; Cosa fa: Prenotazione online in cinque passi; Dove si trova: Pagina pubblica › «Prenota ora»; Chi può usarla: clienti; Disponibilità: Su attivazione; Come si usa: Prenotare un servizio dalla vetrina
-Funzionalità: La mia richiesta; Cosa fa: Il cliente ritrova, segue e chiude la sua richiesta; Dove si trova: Link ricevuto per e-mail; Chi può usarla: clienti; Disponibilità: Su attivazione; Come si usa: Ritrovare la propria richiesta
+Funzionalità: La mia richiesta; Cosa fa: Il cliente ritrova, segue e chiude la sua richiesta; Dove si trova: Link ricevuto per e-mail; con la grafica CasaZen del sito anche «La mia richiesta» in alto nella vetrina; Chi può usarla: clienti; Disponibilità: Su attivazione; Come si usa: Ritrovare la propria richiesta
 Funzionalità: Prova del lavoro e segnalazione; Cosa fa: Il cliente vede la lista con gli orari e le foto di prima e dopo, conferma «Tutto a posto» o segnala un problema, risponde al fornitore e chiede una revisione; Dove si trova: «La mia richiesta» › riquadro del pagamento; Chi può usarla: clienti; Disponibilità: Su attivazione; Come si usa: Segnalare un problema dalla propria richiesta
 Funzionalità: Richiesta su misura; Cosa fa: Il cliente scrive cosa gli serve e parla con il fornitore dentro CasaZen; Dove si trova: Pagina pubblica › «Richiesta su misura»; Chi può usarla: clienti; Disponibilità: Su attivazione; Come si usa: Mandare una richiesta su misura
 Funzionalità: Rispondere a una richiesta su misura; Cosa fa: Il fornitore scrive, manda un'offerta o dice che non può; Dove si trova: Richieste › «Rispondi»; Chi può usarla: fornitore; Disponibilità: Su attivazione; Come si usa: Rispondere a una richiesta su misura
@@ -8289,7 +8289,7 @@ Indirizzo e telefono arrivano al professionista solo dopo che accetta.
 
 #### Ritrovare la propria richiesta
 
-1. Apri il link dell'e-mail o la pagina «La mia richiesta» e usa l'e-mail e il codice.
+1. Apri il link dell'e-mail o la pagina «La mia richiesta» e usa l'e-mail e il codice. Con la grafica CasaZen del sito il collegamento «La mia richiesta» è anche in alto nella vetrina (sul telefono nel menu).
 2. Leggi lo stato e, per una richiesta su misura, la conversazione.
 3. Per chiudere premi «Chiudi la richiesta» e conferma «Sì, chiudi la richiesta»: non costa nulla e il professionista è avvisato. Una prenotazione si annulla senza costi fino all'orario del lavoro.
 

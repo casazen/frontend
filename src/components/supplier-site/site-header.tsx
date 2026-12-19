@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Menu } from 'lucide-react';
+import { CalendarCheck, Menu } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { usePublicSiteTokens } from '@/features/public-site/public-site-tokens';
 import { buildBookingPath } from '@/lib/supplier-site/booking-params';
 import type { SiteModel } from '@/lib/supplier-site/site-model';
 import { supplierSitePaths } from '@/lib/supplier-site/site-paths';
@@ -77,9 +78,12 @@ export function SiteHeader({ model, variant, onHome }: SiteHeaderProps) {
   const scrolled = useScrolled();
   const [menuOpen, setMenuOpen] = useState(false);
   const theme = useSiteDialogTheme();
+  const casazenTokens = usePublicSiteTokens();
   const entries = navEntries(model, onHome);
   const bookPath = buildBookingPath(model.slug);
+  const requestPath = supplierSitePaths.request(model.slug);
   const label = (entry: NavEntry) => t(`supplierSite.nav.${entry.label}`);
+  const hasMenu = entries.length > 0 || casazenTokens;
 
   return (
     <header className={cn('vz-header', variant === 'over' ? 'vz-header--over' : 'vz-header--solid', variant === 'over' && scrolled && 'is-scrolled')}>
@@ -106,7 +110,13 @@ export function SiteHeader({ model, variant, onHome }: SiteHeaderProps) {
               {t('supplierSite.cta.book')}
             </Link>
           ) : null}
-          {entries.length > 0 ? (
+          {casazenTokens ? (
+            <Link to={requestPath} className="vz-btn vz-btn--secondary vz-header__request" data-testid="supplier-site-my-request">
+              <CalendarCheck aria-hidden="true" />
+              {t('supplierSite.nav.myRequest')}
+            </Link>
+          ) : null}
+          {hasMenu ? (
             <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
               <button type="button" className="vz-burger" aria-haspopup="dialog" onClick={() => setMenuOpen(true)}>
                 <Menu aria-hidden="true" />
@@ -129,6 +139,13 @@ export function SiteHeader({ model, variant, onHome }: SiteHeaderProps) {
                         )}
                       </li>
                     ))}
+                    {casazenTokens ? (
+                      <li>
+                        <Link to={requestPath} onClick={() => setMenuOpen(false)}>
+                          {t('supplierSite.nav.myRequest')}
+                        </Link>
+                      </li>
+                    ) : null}
                   </ul>
                 </nav>
                 {model.bookingsOpen ? (

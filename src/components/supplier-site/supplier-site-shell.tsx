@@ -7,6 +7,7 @@ import { publicSupplierApi, type SupplierShowcaseDto } from '@/api/public-suppli
 import { CookieConsentBanner } from '@/components/shared/cookie-consent-banner';
 import { SUPPLIER_SHOWCASE_BASE_PATH } from '@/features/supplier/lib/showcase-paths';
 import { useSupplierPortalScale } from '@/features/supplier/lib/portal-scale';
+import { usePublicSiteTokens } from '@/features/public-site/public-site-tokens';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import { useSeoMeta, truncateDescription } from '@/lib/seo-meta';
@@ -38,6 +39,7 @@ export function SupplierSiteShell() {
   const profile = useMatch({ path: `${SUPPLIER_SHOWCASE_BASE_PATH}/:slug`, end: true }) !== null;
   const onHome = standalone || profile;
   const online = useOnlineStatus();
+  const casazenTokens = usePublicSiteTokens();
 
   const { data, isLoading, isError, error, refetch } = useQuery<SupplierShowcaseDto>({
     queryKey: [standalone ? 'supplier-website' : 'supplier-showcase', slug],
@@ -148,7 +150,7 @@ export function SupplierSiteShell() {
     );
   }
 
-  const variant = onHome && model.hero === 'full' && !model.paused ? 'over' : 'solid';
+  const variant = !casazenTokens && onHome && model.hero === 'full' && !model.paused ? 'over' : 'solid';
   const hasBar = onHome && model.bookingsOpen && !preview;
 
   return (

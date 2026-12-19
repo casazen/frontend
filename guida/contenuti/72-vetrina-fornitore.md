@@ -37,7 +37,7 @@ Dove la prenotazione online è attiva, chi visita la vetrina può **prenotare un
 | Condividi | Copia il link o prepara un messaggio WhatsApp o e-mail | Vetrina › «Condividi» | fornitore | Disponibile | Condividere il link della vetrina |
 | Pagina pubblica | Home, Servizi, scheda di un servizio, Chi siamo | Indirizzo pubblico del fornitore | clienti | Disponibile | Visitare la vetrina |
 | Prenota un servizio | Prenotazione online in cinque passi | Pagina pubblica › «Prenota ora» | clienti | Su attivazione | Prenotare un servizio dalla vetrina |
-| La mia richiesta | Il cliente ritrova, segue e chiude la sua richiesta | Link ricevuto per e-mail | clienti | Su attivazione | Ritrovare la propria richiesta |
+| La mia richiesta | Il cliente ritrova, segue e chiude la sua richiesta | Link ricevuto per e-mail; con la grafica CasaZen del sito anche «La mia richiesta» in alto nella vetrina | clienti | Su attivazione | Ritrovare la propria richiesta |
 | Prova del lavoro e segnalazione | Il cliente vede la lista con gli orari e le foto di prima e dopo, conferma «Tutto a posto» o segnala un problema, risponde al fornitore e chiede una revisione | «La mia richiesta» › riquadro del pagamento | clienti | Su attivazione | Segnalare un problema dalla propria richiesta |
 | Richiesta su misura | Il cliente scrive cosa gli serve e parla con il fornitore dentro CasaZen | Pagina pubblica › «Richiesta su misura» | clienti | Su attivazione | Mandare una richiesta su misura |
 | Rispondere a una richiesta su misura | Il fornitore scrive, manda un'offerta o dice che non può | Richieste › «Rispondi» | fornitore | Su attivazione | Rispondere a una richiesta su misura |
@@ -206,7 +206,7 @@ Indirizzo e telefono arrivano al professionista **solo dopo che accetta**.
 4. Apri il link che ti arriva per e-mail. Poi parli con il professionista nella pagina «La mia richiesta».
 
 ### Ritrovare la propria richiesta
-1. Apri il link dell'e-mail o la pagina «La mia richiesta» e usa l'e-mail e il codice.
+1. Apri il link dell'e-mail o la pagina «La mia richiesta» e usa l'e-mail e il codice. Con la grafica CasaZen del sito il collegamento «La mia richiesta» è anche in alto nella vetrina (sul telefono nel menu).
 2. Leggi lo stato e, per una richiesta su misura, la conversazione.
 3. Per chiudere premi «Chiudi la richiesta» e conferma «Sì, chiudi la richiesta»: non costa nulla e il professionista è avvisato. Una prenotazione si annulla senza costi fino all'orario del lavoro.
 
