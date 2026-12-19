@@ -511,7 +511,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     '/app/admin/suppliers': ['/app/admin/service-disputes'],
     '/app/admin/jobs': ['/app/admin/property-preparation'],
     '/app/admin/billing': ['/app/admin/sdi-usage', '/app/admin/platform-invoices'],
-    '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/social', '/app/short-rent/crm/merge'],
+    '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/social', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents'],
     '/app/short-rent/bookings': ['/app/short-rent/guests', '/app/short-rent/reviews'],
     '/app/short-rent/compliance': [
       '/app/short-rent/alloggiati',
@@ -1304,14 +1304,14 @@ describe('route-manifest CRM entries behind the crmMarketing flag (E07/F06/US03/
     expect(merge.navBottom).toBeUndefined();
 
     const on: Partial<FeatureFlags> = { crmMarketing: true };
-    expect(paths(getNavSection('/app/short-rent/crm/guests', allowAll, on))).toEqual(['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge']);
-    expect(paths(getNavSection('/app/short-rent/crm/merge', allowAll, on))).toEqual(['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge']);
-    expect(paths(getNavChildren('/app/short-rent/crm/guests', allowAll, on))).toEqual(['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge']);
+    expect(paths(getNavSection('/app/short-rent/crm/guests', allowAll, on))).toEqual(['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents']);
+    expect(paths(getNavSection('/app/short-rent/crm/merge', allowAll, on))).toEqual(['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents']);
+    expect(paths(getNavChildren('/app/short-rent/crm/guests', allowAll, on))).toEqual(['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents']);
     expect(paths(getSecondaryNavEntries('short-rent', allowAll, on))).not.toContain('/app/short-rent/crm/merge');
 
     const reader = without('guest.write', 'marketing.manage');
-    expect(paths(getNavSection('/app/short-rent/crm/guests', reader, on))).toEqual([]);
-    expect(paths(getNavChildren('/app/short-rent/crm/guests', reader, on))).toEqual([]);
+    expect(paths(getNavSection('/app/short-rent/crm/guests', reader, on))).toEqual(['/app/short-rent/crm/guests', '/app/short-rent/crm/consents']);
+    expect(paths(getNavChildren('/app/short-rent/crm/guests', reader, on))).toEqual(['/app/short-rent/crm/consents']);
     expect(paths(getPrimaryNavEntries('short-rent', reader, on))).toContain('/app/short-rent/crm/guests');
     expect(paths(getVisibleNavEntries('short-rent', reader, on))).not.toContain('/app/short-rent/crm/merge');
     expect(isEntryFeatureEnabled(merge, { crmMarketing: false })).toBe(false);
@@ -1344,7 +1344,7 @@ describe('route-manifest CRM entries behind the crmMarketing flag (E07/F06/US03/
     expect(social.navKey).toBe('nav.crmSocial');
     expect(social.navParent).toBe('/app/short-rent/crm/guests');
     expect(social.icon).toBe(entryOf('/app/short-rent/crm/campaigns').icon);
-    const tabs = ['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge'];
+    const tabs = ['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents'];
     expect(paths(getNavSection('/app/short-rent/crm/guests', allowAll, { crmMarketing: true }))).toEqual(tabs);
     expect(paths(getNavSection('/app/short-rent/crm/guests', allowAll, { crmMarketing: true, marketingSocialHub: true }))).toEqual([
       '/app/short-rent/crm/guests',
@@ -1352,6 +1352,7 @@ describe('route-manifest CRM entries behind the crmMarketing flag (E07/F06/US03/
       '/app/short-rent/crm/campaigns',
       '/app/short-rent/crm/social',
       '/app/short-rent/crm/merge',
+      '/app/short-rent/crm/consents',
     ]);
     expect(paths(getNavChildren('/app/short-rent/crm/guests', without('marketing.manage'), { crmMarketing: true, marketingSocialHub: true }))).not.toContain(
       '/app/short-rent/crm/social',

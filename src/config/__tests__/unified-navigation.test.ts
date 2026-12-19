@@ -22,6 +22,7 @@ const CHECK_INS = '/app/short-rent/check-ins';
 const GUESTS = '/app/short-rent/guests';
 const CRM = '/app/short-rent/crm/guests';
 const MERGE = '/app/short-rent/crm/merge';
+const CONSENTS = '/app/short-rent/crm/consents';
 const REVENUE = '/app/short-rent/payments/revenue';
 const REPORTS = '/app/short-rent/reports';
 const REFERRALS = '/app/account/billing/referrals';
@@ -80,9 +81,10 @@ function expectedWithUnified(context: AppContextKey, hasPermission: PermissionPr
     for (const path of [CHECK_INS, GUEST_REQUESTS, REPORTS]) if (before.includes(path)) expected[path] = 'primary';
     // Who may not open «CRM e marketing» finds the guests in «Altro».
     if (flags.crmMarketing && before.includes(GUESTS) && !before.includes(CRM)) expected[GUESTS] = 'secondary';
-    if (before.includes(MERGE)) {
-      if (before.includes(GUESTS)) delete expected[MERGE];
-      else expected[MERGE] = 'secondary';
+    for (const tab of [MERGE, CONSENTS]) {
+      if (!before.includes(tab)) continue;
+      if (before.includes(GUESTS)) delete expected[tab];
+      else expected[tab] = 'secondary';
     }
     const administration = placements('account', hasPermission, flags);
     const entries = ['/app/account/owners', '/app/account/invoices', '/app/account/owner-close'];
@@ -237,6 +239,7 @@ describe('unified navigation keeps who sees what', () => {
     const tabs = [GUESTS, CRM, '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/social'];
     expect(section('/app/short-rent/crm/segments').sort()).toEqual([...tabs].sort());
     expect(section(MERGE).sort()).toEqual([...tabs].sort());
+    expect(section(CONSENTS).sort()).toEqual([...tabs].sort());
     expect(section('/app/short-rent/reviews')).toEqual(['/app/short-rent/bookings', '/app/short-rent/reviews']);
   });
 

@@ -12012,6 +12012,27 @@
       "remove": "Remove the tag {{tag}}",
       "success": "Tags saved.",
       "title": "Tags"
+    },
+    "consents": {
+      "title": "Consents",
+      "description": "For every guest: whether you may write about news and offers, and on which basis.",
+      "onlyGuest": "Only the guest gives the marketing consent, from the portal or the welcome page. You can ask them to confirm the address, and withdraw the consent at their request from the guest record › Privacy.",
+      "filterLabel": "Filter by e-mail",
+      "filters": {
+        "all": "All",
+        "reachable": "Reachable by e-mail",
+        "unreachable": "Not reachable"
+      },
+      "columns": {
+        "email": "E-mail",
+        "emailBasis": "Basis for e-mails",
+        "whatsappBasis": "Basis for WhatsApp"
+      },
+      "label": "Consents of the guests",
+      "ask": "Ask for confirmation",
+      "empty": "The consents of the guests appear here as soon as the first bookings arrive.",
+      "noMatch": "No guests with this filter",
+      "emptyTitle": "No guests yet"
     }
   },
   "dashboard": {
@@ -20242,7 +20263,8 @@
     "billingDetails": "Billing details",
     "supplierMarketplace": "Marketplace",
     "supplierToday": "Today",
-    "supplierMoney": "Earnings and invoices"
+    "supplierMoney": "Earnings and invoices",
+    "crmConsents": "Consents"
   },
   "notFound": {
     "title": "Page not found",

@@ -1,4 +1,4 @@
-import type { CrmLegalBasis } from '@/types/crm.types';
+import type { CrmLegalBasis, CrmProfileListItem } from '@/types/crm.types';
 
 /**
  * Where the e-mail of a guest stands for marketing, in the words a host uses: reachable by the guest's consent, reachable
@@ -42,4 +42,16 @@ export function contactStateOf({
     default:
       return 'noContact';
   }
+}
+
+export function profileEmailState(profile: CrmProfileListItem): ContactState {
+  const reason = profile.emailReachabilityReason;
+  return contactStateOf({
+    hasAddress: profile.emailMasked !== '',
+    basis: profile.emailBasis,
+    reachable: profile.emailReachable,
+    suppressed: reason === 'suppressed' || reason === 'undeliverable',
+    undeliverable: reason === 'undeliverable',
+    otaForward: reason === 'ota_forward',
+  });
 }

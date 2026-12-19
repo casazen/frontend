@@ -126,6 +126,7 @@ describe('GuestsPage: the tabs of «Ospiti» in CRM e marketing', () => {
     expect(within(tabs).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/app/short-rent/guests',
       '/app/short-rent/crm/merge',
+      '/app/short-rent/crm/consents',
     ]);
     expect(within(tabs).getByRole('link', { name: i18n.t('guests.tabs.list') })).toHaveAttribute('aria-current', 'page');
   });

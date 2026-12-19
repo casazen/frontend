@@ -2100,6 +2100,18 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     icon: 'Users',
     component: async () => ({ default: (await import('@/features/crm/merge/merge-page')).MergePage }),
   },
+  // «Consensi» of the guests (board 26): who may get news and offers, and on which basis, from the CRM profiles.
+  {
+    path: '/app/short-rent/crm/consents',
+    context: 'short-rent',
+    requiredPermissions: ['guest.read'],
+    featureFlag: 'crmMarketing',
+    navKey: 'nav.crmConsents',
+    navParent: '/app/short-rent/crm/guests',
+    navOrder: 5,
+    icon: 'ShieldCheck',
+    component: async () => ({ default: (await import('@/features/crm/consents/consents-page')).ConsentsPage }),
+  },
   // Admin CIN audit (A1-16): platform-wide CIN compliance report, unreachable until this route existed. The menu entry
   // is "Conformità" (UI-04a), in the group «Sistema»: the regulatory tables are in the settings.
   {

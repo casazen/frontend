@@ -115,6 +115,7 @@ const PATCHES: Record<string, NavPatch> = {
 const CRM_PATCHES: Record<string, NavPatch> = {
   '/app/short-rent/guests': { navParent: '/app/short-rent/crm/guests', navOrder: -1 },
   '/app/short-rent/crm/merge': { navParent: '/app/short-rent/guests' },
+  '/app/short-rent/crm/consents': { navParent: '/app/short-rent/guests' },
 };
 
 const CHECKIN_QUEUE_PATCHES: Record<string, NavPatch> = {

@@ -12012,6 +12012,27 @@
       "remove": "Togli il tag {{tag}}",
       "success": "Tag salvati.",
       "title": "Tag"
+    },
+    "consents": {
+      "title": "Consensi",
+      "description": "Per ogni ospite: se puoi scrivergli per novità e offerte, e su quale base.",
+      "onlyGuest": "Solo l'ospite dà il consenso al marketing, dal portale o dalla pagina di benvenuto. Puoi chiedergli di confermare l'indirizzo, e revocare il consenso su sua richiesta dalla scheda dell'ospite › Privacy.",
+      "filterLabel": "Filtra per e-mail",
+      "filters": {
+        "all": "Tutti",
+        "reachable": "Raggiungibili via e-mail",
+        "unreachable": "Non raggiungibili"
+      },
+      "columns": {
+        "email": "E-mail",
+        "emailBasis": "Base per le e-mail",
+        "whatsappBasis": "Base per WhatsApp"
+      },
+      "label": "Consensi degli ospiti",
+      "ask": "Chiedi la conferma",
+      "empty": "Qui compaiono i consensi degli ospiti, appena arrivano le prime prenotazioni.",
+      "noMatch": "Nessun ospite con questo filtro",
+      "emptyTitle": "Ancora nessun ospite"
     }
   },
   "dashboard": {
@@ -20242,7 +20263,8 @@
     "billingDetails": "Dati di fatturazione",
     "supplierMarketplace": "Marketplace",
     "supplierToday": "Oggi",
-    "supplierMoney": "Incassi e fatture"
+    "supplierMoney": "Incassi e fatture",
+    "crmConsents": "Consensi"
   },
   "notFound": {
     "title": "Pagina non trovata",
