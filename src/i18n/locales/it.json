@@ -25811,7 +25811,12 @@
       "properties_one": "{{count}} immobile",
       "properties_other": "{{count}} immobili"
     },
-    "title": "Proprietari"
+    "title": "Proprietari",
+    "columns": {
+      "owner": "Proprietario",
+      "shares": "Immobili e quote",
+      "mandate": "Mandato"
+    }
   },
   "pageHeader": {
     "moreActions": "Altre azioni",

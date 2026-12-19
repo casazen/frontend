@@ -25811,7 +25811,12 @@
       "properties_one": "{{count}} property",
       "properties_other": "{{count}} properties"
     },
-    "title": "Owners"
+    "title": "Owners",
+    "columns": {
+      "owner": "Owner",
+      "shares": "Properties and shares",
+      "mandate": "Mandate"
+    }
   },
   "pageHeader": {
     "moreActions": "More actions",

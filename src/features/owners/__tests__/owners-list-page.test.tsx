@@ -72,11 +72,11 @@ function mandate(overrides: Partial<OwnerMandate> = {}): OwnerMandate {
   };
 }
 
-function renderPage({ onboarding = false, fiscal = true }: { onboarding?: boolean; fiscal?: boolean } = {}) {
+function renderPage({ onboarding = false, fiscal = true, agencyTier = false }: { onboarding?: boolean; fiscal?: boolean; agencyTier?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   client.setQueryDefaults(['me'], { gcTime: Infinity });
   client.setQueryData(['me'], { workspaceSubscriptionActive: true, commercialEnabledAddons: fiscal ? ['fiscal'] : [] });
-  const flags = { flags: { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding: onboarding }, isLoading: false };
+  const flags = { flags: { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding: onboarding, agencyTier }, isLoading: false };
   return render(
     createElement(
       FeatureFlagsContext.Provider,
@@ -224,5 +224,32 @@ describe('adding and finding owners', () => {
     fireEvent.change(search, { target: { value: 'bianchi' } });
     await waitFor(() => expect(screen.getAllByTestId('owner-row')).toHaveLength(1));
     expect(screen.getByTestId('owner-row')).toHaveAttribute('data-owner', UNSETTLED_ID);
+  });
+});
+
+describe('the properties and shares of each owner', () => {
+  const shares = [
+    { propertyId: 'pp000000-0000-4000-8000-000000000001', shortCode: 'VUL', propertyName: 'Villa Ulivo', sharePercent: 100 },
+    { propertyId: 'pp000000-0000-4000-8000-000000000002', shortCode: 'CAR', propertyName: 'Casa Rosa', sharePercent: 50 },
+  ];
+
+  it('OwnersList_WithAgencyTierAndTheShares_ShowsCodesAndSharesInTheirColumn', async () => {
+    api.listOwners.mockResolvedValue([owner({ properties: shares }), owner({ id: UNSETTLED_ID, propertyCount: 0, properties: [] })]);
+    renderPage({ agencyTier: true });
+
+    const row = await rowOf(SETTLED_ID);
+    expect(plain(within(row).getByTestId('owner-shares').textContent ?? '')).toContain('VUL 100% · CAR 50%');
+    expect(within(row).getByTestId('owner-profile-line').textContent).not.toContain(text('owners.row.properties', { count: 2 }));
+    expect(within(await rowOf(UNSETTLED_ID)).getByTestId('owner-shares')).toHaveTextContent(text('owners.row.noProperties'));
+    expect(screen.getByTestId('owners-columns')).toHaveTextContent(text('owners.columns.shares'));
+  });
+
+  it('OwnersList_WithoutTheFlagOrTheField_KeepsTheCount', async () => {
+    api.listOwners.mockResolvedValue([owner({ properties: shares })]);
+    renderPage();
+
+    const row = await rowOf(SETTLED_ID);
+    expect(within(row).queryByTestId('owner-shares')).toBeNull();
+    expect(within(row).getByTestId('owner-profile-line')).toHaveTextContent(text('owners.row.properties', { count: 2 }));
   });
 });
