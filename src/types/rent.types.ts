@@ -266,8 +266,8 @@ type PublicRentPaymentState = 'Payable' | 'Processing' | 'Paid' | 'Unavailable';
 /** `POST /public/rent-payments/:id` with the token of the link: what the tenant sees, no personal data. */
 export interface PublicRentPayment {
   components?: RentLedgerComponent[];
-  transactionFee?: number;
-  totalAmount?: number;
+  transactionFee: number;
+  totalAmount: number;
   installmentId: string;
   propertyName: string;
   landlordName: string;

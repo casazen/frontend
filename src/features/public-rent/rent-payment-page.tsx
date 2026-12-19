@@ -119,8 +119,8 @@ function PaymentContent({ payment, token, clientStatus, onSubmitted }: PaymentCo
       {row(t('rentPayment.period'), `${formatDate(payment.periodStart)} – ${formatDate(payment.periodEnd)}`)}
       {row(t('rentPayment.dueDate'), formatDate(payment.dueDate))}
       {row(t('tenantSepa.installment'), formatCurrency(payment.amount, payment.currency))}
-      {row(t('tenantSepa.feeLabel'), formatCurrency(payment.transactionFee ?? 1, payment.currency))}
-      {row(t('tenantSepa.total'), formatCurrency(payment.totalAmount ?? payment.amount + 1, payment.currency), true)}
+      {row(t('tenantSepa.feeLabel'), formatCurrency(payment.transactionFee, payment.currency))}
+      {row(t('tenantSepa.total'), formatCurrency(payment.totalAmount, payment.currency), true)}
     </dl>
   );
 
@@ -193,7 +193,7 @@ function PaymentContent({ payment, token, clientStatus, onSubmitted }: PaymentCo
           )}
           <Button className="min-h-12 w-full text-base" onClick={() => session.mutate()} disabled={session.isPending} data-testid="rent-payment-start">
             {session.isPending && <Loader2 aria-hidden="true" className="mr-2 size-4 animate-spin" />}
-            {t('rentPayment.payNow', { amount: formatCurrency(payment.totalAmount ?? payment.amount + 1, payment.currency) })}
+            {t('rentPayment.payNow', { amount: formatCurrency(payment.totalAmount, payment.currency) })}
           </Button>
           <p className="text-xs text-muted-foreground">{t('rentPayment.stripeNotice')}</p>
         </div>
