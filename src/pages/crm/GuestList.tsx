@@ -124,7 +124,6 @@ function GuestCell({ profile }: { profile: CrmProfileListItem }) {
           {profile.hasMergeProposal ? <MergeMark /> : null}
         </div>
         <Origin profile={profile} />
-        <TagChips tags={profile.tags} />
       </div>
     </div>
   );
@@ -256,6 +255,7 @@ export default function GuestList() {
     { key: 'stays', header: t('crm.list.columns.stays'), cell: (profile) => <StaysCell profile={profile} /> },
     { key: 'lastStay', header: t('crm.list.columns.lastStay'), cell: (profile) => <LastStayCell profile={profile} /> },
     { key: 'channels', header: t('crm.list.columns.channels'), cell: (profile) => <CrmChannelChips channels={profile.channels} directOrigins={profile.directOrigins} label={t('crm.list.channels')} /> },
+    { key: 'tags', header: t('crm.list.tags'), cell: (profile) => (profile.tags.length > 0 ? <TagChips tags={profile.tags} /> : <span className="text-foreground/70">—</span>) },
     { key: 'email', header: t('crm.list.columns.email'), cell: (profile) => <EmailCell profile={profile} /> },
   ];
 
