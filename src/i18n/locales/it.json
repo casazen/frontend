@@ -19379,7 +19379,8 @@
         },
         "sdi": {
           "title": "Più fatture SDI",
-          "text": "Aggiunge fatture alla partita IVA che scegli, fino a fine mese (ora italiana)."
+          "text": "Aggiunge fatture alla partita IVA che scegli, fino a fine mese (ora italiana).",
+          "noQuota": "Il tuo contratto non ha una quota mensile di fatture SDI: puoi continuare a inviare senza ricariche."
         }
       }
     }
@@ -19953,7 +19954,8 @@
     "guestRequestsTab": "Richieste ospiti",
     "planner": "Planner",
     "checkIns": "Check-in e identità",
-    "verificationLog": "Registro verifiche"
+    "verificationLog": "Registro verifiche",
+    "supplierMarketplace": "Marketplace"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -26190,7 +26192,7 @@
           "In Amministrazione › Persone, se autorizzato, invita chi collabora con te e assegna ruolo, aree e immobili. Host Base include due posti, uno per il titolare e uno per un collaboratore. Un invito in attesa occupa il posto fino all’accettazione, alla revoca o alla scadenza.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
-          "Nel Marketplace, in «Add-on e ricariche», aggiungi i moduli di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (per organizzazione, per partita IVA o per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Con l’offerta Base, «Ricariche» aggiunge token AI o fatture SDI per il mese, con un pagamento una tantum, quando il modulo è attivo. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
+          "Nel Marketplace, in «Add-on e ricariche», aggiungi i moduli di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (per organizzazione, per partita IVA o per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Il gruppo compare anche con un contratto precedente all’offerta Base, con i moduli del tuo contratto. «Ricariche» aggiunge token AI o fatture SDI per il mese, con un pagamento una tantum, quando il modulo è attivo; se il contratto non ha una quota di fatture SDI, la scheda dice che non serve ricaricare. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
           "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. La ricerca trova anche le pagine di Amministrazione, come Persone, Immobili e Abbonamento CasaZen, e ti porta lì. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
           "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi prima il canone Agency e il risparmio stimato per la gestione conto terzi, poi il piano per immobili propri. Gli extra sono esclusi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
@@ -26212,7 +26214,7 @@
       },
       "suppliers": {
         "title": "Fornitori e richieste di servizio",
-        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare colazione etichetta problema segnalato vetrina la mia richiesta torni pure revisione entro richiedi il servizio prenota e paga riprova il pagamento servizio prenotato senza immobile nessun immobile dove punto d’incontro",
+        "keywords": "pulizie manutenzione disponibilità marketplace add-on ricariche preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare colazione etichetta problema segnalato vetrina la mia richiesta torni pure revisione entro richiedi il servizio prenota e paga riprova il pagamento servizio prenotato senza immobile nessun immobile dove punto d’incontro",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "Nel Marketplace, «Richiedi» sulla scheda di un servizio apre «Richiedi il servizio», una sola pagina: in cima vedi il servizio scelto con foto, fornitore, prezzo e durata, e la garanzia CasaZen quando il servizio si paga in app. Compili solo quello che serve al fornitore: per quale immobile, il giorno e un orario libero, le note e la lista delle cose da fare; con un immobile puoi anche collegare un soggiorno (facoltativo). Poi premi «Invia la richiesta». Per scegliere categoria e fornitore passo per passo usa «Richiedi un intervento» in Interventi.",
@@ -26226,7 +26228,7 @@
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
           "Nell’area Fornitori, prima di accettare una richiesta vedi la lista delle cose da fare, con i punti aggiunti dal cliente segnati «dal cliente», e le foto da mandare per chiudere il lavoro. Se il cliente segnala un problema, nella richiesta trovi l’orario entro cui rispondere, cosa ha scritto, cosa chiede e la tua prova già allegata. Puoi rispondere con un tocco «Torno a sistemare», aggiungere fino a 3 foto e scrivere i fatti: cosa hai fatto, quando e cosa è successo. Si risponde una volta sola; finché non c’è una decisione il pagamento resta trattenuto da CasaZen. Se il cliente accetta che tu torni, la richiesta lo dice e concordate l’orario nei messaggi; se preferisce che decida CasaZen, lo vedi lì. Nell’elenco delle richieste un’etichetta mostra «Rispondi entro …» finché devi rispondere e «Contestazione in valutazione» mentre decide CasaZen.",
           "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
-          "Se hai attivato il modulo da Smart, apri Impostazioni → Assistente AI per controllare il saldo condiviso, ricaricarlo tramite Stripe e preparare una bozza. Controlla prezzi e condizioni prima di copiarla. Sito, prenotazioni e gestione manuale restano disponibili a credito esaurito.",
+          "Se hai attivato il modulo da Smart, apri Impostazioni → Assistente AI per controllare il saldo condiviso, ricaricarlo tramite Stripe e preparare una bozza. Controlla prezzi e condizioni prima di copiarla. Sito, prenotazioni e gestione manuale restano disponibili a credito esaurito. Nel menu, «Marketplace» raccoglie «AI operativa», «Fatturazione elettronica», «Ricarica AI» e «Più fatture SDI», ciascuna con il prezzo e una conferma prima di proseguire su Stripe.",
           "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune. Nel marketplace e nella configurazione del portale ospiti, chi cerca un servizio vede prima chi serve direttamente il comune, poi i raggi dal centro più vicino e infine chi copre tutta la regione. A parità di vicinanza conta il punteggio del fornitore.",
           "In Impostazioni › Calendario incolla il link iCal esterno. In Disponibilità controlla l’ultima importazione e l’ultima lettura del link privato. La lettura indica che il link è stato richiesto. Verifica gli eventi nella tua app. Ogni appuntamento a orario occupa un posto. Per vedere gli interventi anche nella tua agenda, crea un link privato e usalo per abbonarti al calendario da Google, Apple o Outlook. CasaZen controlla il calendario ogni 15 minuti. Il tuo calendario può impiegare più tempo. Verifica i conflitti prima di accettare.",
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
@@ -42051,6 +42053,50 @@
       "close": "Chiudi avvisi",
       "openAll": "Apri Da fare e avvisi sul periodo visibile",
       "itemTitle": "{{type}} · {{guest}}"
+    }
+  },
+  "supplierMarketplace": {
+    "intro": "Attiva i moduli di CasaZen e acquista le ricariche per la tua attività.",
+    "title": "Add-on e ricariche",
+    "description": "Moduli e ricariche di CasaZen per la tua attività. Prezzi del listino vigente, IVA esclusa: i moduli si sommano al piano, le ricariche si pagano una volta.",
+    "loading": "Caricamento degli add-on…",
+    "error": "Non riesco a caricare gli add-on.",
+    "modules": "Moduli",
+    "topUps": "Ricariche",
+    "oneOff": "Si paga una volta con Stripe.",
+    "viewPlans": "Vedi i piani",
+    "manage": "Gestisci su Stripe",
+    "ai": {
+      "title": "AI operativa",
+      "text": "Bozze per sito e schede servizio, traduzioni, risposte ai clienti e preventivi da dati che fornisci. Controlli tu prezzi e condizioni prima dell'invio.",
+      "price": "{{price}} al mese · {{tokens}} milioni di token · IVA esclusa",
+      "fromSmart": "Disponibile da Smart.",
+      "activate": "Attiva",
+      "activateTitle": "Attiva AI operativa",
+      "open": "Apri l'assistente AI"
+    },
+    "sdi": {
+      "title": "Fatturazione elettronica",
+      "text": "Invio, ricezione e conservazione delle fatture allo SDI per una partita IVA, con scadenziario, solleciti e report per il commercialista.",
+      "price": "Inclusa in Business ({{business}} fatture al mese, {{businessPrice}}) e Pro ({{pro}} fatture, {{proPrice}})",
+      "included": "Inclusa nel piano {{plan}} · {{count}} fatture al mese",
+      "choose": "Scegli Business o Pro",
+      "open": "Apri la fatturazione elettronica"
+    },
+    "topUpAi": {
+      "title": "Ricarica AI",
+      "text": "Aggiunge token al credito AI del mese. Senza credito restano attivi sito, prenotazioni e gestione manuale.",
+      "remaining": "Restano {{value}} token",
+      "needsModule": "Disponibile dopo aver attivato «AI operativa».",
+      "buy": "Acquista {{tokens}} token a {{price}} + IVA"
+    },
+    "topUpSdi": {
+      "title": "Più fatture SDI",
+      "text": "Aggiunge fatture alla tua partita IVA fino a fine mese (ora italiana).",
+      "remaining_one": "Resta {{count}} fattura questo mese",
+      "remaining_other": "Restano {{count}} fatture questo mese",
+      "needsModule": "Disponibile con la fatturazione elettronica di Business o Pro.",
+      "buy": "Aggiungi {{documents}} fatture a {{price}} + IVA"
     }
   }
 }

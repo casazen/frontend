@@ -1467,7 +1467,7 @@ Gli add-on si attivano per tutta l'organizzazione. Il prezzo può dipendere dal 
 2. Premi «Aggiungi all'abbonamento» (con l'offerta Base il pulsante è «Attiva»). Per «Invio fatture allo SDI» indichi quante partite IVA coprire; se il modulo è già attivo, «Aumenta le partite IVA» ne aggiunge altre. Prima di confermare vedi il riepilogo del costo.
 3. Il costo mensile si somma al tuo abbonamento; per il periodo in corso paghi la parte proporzionale ai giorni rimasti, addebitata nella prossima fattura. L'importo è IVA esclusa.
 4. Al termine l'add-on risulta «Attivo» e le sue funzioni sono subito disponibili. La quota per immobile segue il numero dei tuoi immobili e si aggiorna da sola ogni giorno.
-Ricariche. Con l'offerta Base, sotto i moduli trovi «Ricariche»: «Ricarica AI» aggiunge token al credito AI del mese, «Più fatture SDI» aggiunge fatture alla partita IVA che scegli fino a fine mese. Sono disponibili solo con il modulo corrispondente attivo; senza, la scheda dice quale modulo attivare. Quantità e prezzo sono scritti sul pulsante. La ricarica si paga una volta con Stripe; dopo il pagamento torni alla pagina di fatturazione, dove vedi il credito aggiornato.
+Il gruppo compare a ogni organizzazione che ha add-on da acquistare o già attivi, anche con un contratto precedente all’offerta Base: in quel caso vedi i moduli del tuo contratto. Ricariche. Chi gestisce la fatturazione trova, sotto i moduli, «Ricariche»: «Ricarica AI» aggiunge token al credito AI del mese, «Più fatture SDI» aggiunge fatture alla partita IVA che scegli fino a fine mese. Sono disponibili solo con il modulo corrispondente attivo; senza, la scheda dice quale modulo attivare. Se il tuo contratto non ha una quota mensile di fatture SDI, la scheda mostra gli invii del mese e dice che non serve una ricarica; se la ricarica AI non è ancora disponibile per il tuo contratto, la scheda lo dice. Quantità e prezzo sono scritti sul pulsante. La ricarica si paga una volta con Stripe; dopo il pagamento torni alla pagina di fatturazione, dove vedi il credito aggiornato.
 Per togliere un add-on usa il portale di fatturazione. Con il piano Agency gli add-on si gestiscono dalla fatturazione o con l'assistenza.
 
 #### Attivare un servizio esterno
@@ -7546,7 +7546,7 @@ In Portale ospiti → Fornitori di fiducia, cerca per nome del servizio o del fo
 
 ## Area Fornitori, richieste, agenda, servizi e incassi
 
-Sezione: Fornitori e marketplace · Si trova in: Area Fornitori (Dashboard, Richieste, Disponibilità, Servizi e prezzi, Clienti, Fatture, Assistente AI, Impostazioni, Profilo) · Per: Fornitore
+Sezione: Fornitori e marketplace · Si trova in: Area Fornitori (Dashboard, Richieste, Disponibilità, Servizi e prezzi, Clienti, Fatture, Marketplace, Assistente AI, Impostazioni, Profilo) · Per: Fornitore
 
 ### In breve
 
@@ -7570,6 +7570,14 @@ Apri Impostazioni › Piano per confrontare i piani e gestire l’abbonamento. I
 4. Premi Salva impostazioni, poi Copia codice. Incolla il codice HTML nella pagina del sito e conserva il link che apre la pagina del fornitore se il browser blocca il widget.
 5. Verifica anche da telefono. Il cliente sceglie servizio e fascia disponibile, poi prosegue su CasaZen per completare la prenotazione, confermare l’email e gestire il pagamento. Sito e widget usano la stessa agenda.
 Per disattivare il widget svuota l’elenco dei domini e salva. Se torni a Free, il profilo e il catalogo restano disponibili. Puoi continuare a ricevere richieste dirette e a gestire le pratiche aperte.
+
+#### Add-on e ricariche nel Marketplace
+
+Apri Marketplace nel menu (al telefono in «Altro»). La pagina raccoglie solo ciò che acquisti da CasaZen, con i prezzi del listino IVA esclusa.
+- AI operativa: con Smart, Business o Pro premi «Attiva», controlla il nuovo canone del piano con l’AI e prosegui su Stripe. Con Free la scheda dice «Disponibile da Smart» e porta a «Vedi i piani». Se l’AI è già attiva trovi «Apri l'assistente AI».
+- Fatturazione elettronica: è inclusa in Business e Pro. Se l’hai già, «Apri la fatturazione elettronica» porta a Impostazioni › Fatturazione; altrimenti «Scegli Business o Pro» porta ai piani.
+- Ricarica AI e Più fatture SDI: mostrano quanto ti resta nel mese e il pulsante con quantità e prezzo. Prima di pagare confermi l’importo; la ricarica si paga una volta con Stripe. Senza il modulo la scheda dice quale attivare.
+I pulsanti di acquisto compaiono a chi può gestire o scegliere il piano; gli altri vedono il motivo. Dopo il pagamento torni alla pagina del piano, dell’assistente AI o della fatturazione, dove vedi lo stato aggiornato.
 
 ### Assistente AI
 
