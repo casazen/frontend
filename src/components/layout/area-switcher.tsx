@@ -78,6 +78,8 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
           <span className="block truncate text-[.9375rem] font-semibold leading-tight">{currentName}</span>
           {organizationName ? (
             <span className="mt-0.5 block truncate text-xs text-muted-foreground">{organizationName}{role && role !== currentName && <span> · {role}</span>}</span>
+          ) : contextKey === 'admin' ? (
+            <span className="mt-0.5 block truncate text-xs text-muted-foreground">{t('areas.admin.owner')}</span>
           ) : null}
         </span>
       )}

@@ -2065,7 +2065,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/crm/merge/merge-page')).MergePage }),
   },
   // Admin CIN audit (A1-16): platform-wide CIN compliance report, unreachable until this route existed. The menu entry
-  // is "Conformità" (UI-04a), in the group «Sistema»: the tax rates and the LTR reference data are its tabs.
+  // is "Conformità" (UI-04a), in the group «Sistema»: the regulatory tables are in the settings.
   {
     path: '/app/admin/cin',
     context: 'admin',

@@ -55,7 +55,7 @@ test.describe('Page width', () => {
   const fullWidthPages: { name: string; path: string; profile: DemoProfile; heading: RegExp }[] = [
     { name: 'the profile of Affitti brevi', path: '/app/short-rent/profile', profile: 'short-stay', heading: /Il mio profilo/ },
     { name: 'the profile of Affitti lunghi', path: '/app/long-rent/profile', profile: 'long-term', heading: /Il mio profilo/ },
-    { name: 'the profile of the staff console', path: '/app/admin/profile', profile: 'admin', heading: /Profilo utente/ },
+    { name: 'the profile of the staff console', path: '/app/admin/profile', profile: 'admin', heading: /Profilo/ },
     { name: 'the form of a new lease', path: '/app/long-rent/leases/new?tipo=libero&come=casazen', profile: 'long-term', heading: /Nuovo contratto/ },
   ];
 

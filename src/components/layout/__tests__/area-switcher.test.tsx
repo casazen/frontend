@@ -66,6 +66,15 @@ describe('AreaSwitcher (UI-04a)', () => {
       expect(within(screen.getByTestId('area-header')).getByText('Affitti brevi')).toBeInTheDocument();
       expect(screen.queryByText('Casa Rossi Srl')).not.toBeInTheDocument();
     });
+
+    it('AreaSwitcher_StaffConsole_NamesThePlatformAndTheRole', () => {
+      arrange(['admin'], null);
+      renderSwitcher('admin');
+
+      const heading = screen.getByTestId('area-header');
+      expect(within(heading).getByText('Console staff')).toBeInTheDocument();
+      expect(within(heading).getByText('CasaZen · Super admin')).toBeInTheDocument();
+    });
   });
 
   describe('with several areas', () => {

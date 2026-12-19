@@ -56,8 +56,8 @@ describe('NavChildLinks (UI-04a)', () => {
       'Integrations',
       'Demo environment',
       'AI configuration',
-      'Tourist Tax',
-      'LTR reference data',
+      'Tourist tax',
+      'Long-term rental reference data',
       'ISTAT regions',
     ]);
   });

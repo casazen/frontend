@@ -284,7 +284,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
 
       await expect(bar(page).getByRole('link')).toHaveText(['Cruscotto', 'Utenti', 'Workspace', 'Fatture']);
       await more(page).click();
-      await expect(sheet(page).getByRole('link', { name: 'SEO & Contenuti' })).toBeVisible();
+      await expect(sheet(page).getByRole('link', { name: 'SEO e contenuti' })).toBeVisible();
       await expect(sheet(page).getByRole('link', { name: 'Conformità' })).toBeVisible();
       await expect(sheet(page).getByRole('link', { name: 'Profilo', exact: true })).toHaveCount(0);
     });

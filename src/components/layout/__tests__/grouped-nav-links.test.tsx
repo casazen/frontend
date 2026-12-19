@@ -102,14 +102,14 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
         'Cruscotto',
         'Utenti',
         'Workspace',
-        'Fatturazione e SdI',
+        'Fatturazione e SDI',
       ]);
       expect(within(screen.getByRole('group', { name: 'Supporto' })).getAllByRole('link').map((item) => item.textContent)).toEqual([
         'Fornitori',
         'Inviti',
         'Richieste di aiuto',
       ]);
-      expect(within(screen.getByRole('group', { name: 'Contenuti' })).getAllByRole('link').map((item) => item.textContent)).toEqual(['SEO & Contenuti']);
+      expect(within(screen.getByRole('group', { name: 'Contenuti' })).getAllByRole('link').map((item) => item.textContent)).toEqual(['SEO e contenuti']);
       expect(within(screen.getByRole('group', { name: 'Sistema' })).getAllByRole('link').map((item) => item.textContent)).toEqual([
         'Conformità',
         'Processi',
