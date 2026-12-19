@@ -94,6 +94,21 @@ describe('LegacyRedirect keeps the query string and the fragment (UI-00)', () =>
     expect(screen.getByTestId('address').textContent).toBe('/app/long-rent/leases');
   });
 
+  it('LegacyRedirect_OldAddressOfTheChannelManagerWizard_GoesToTheNewOneWithTheCallbackQueryAndTheFragment', () => {
+    render(
+      <WorkspaceContext.Provider value={workspaceOf([shortRent])}>
+        <MemoryRouter initialEntries={['/app/short-rent/integrations/octorate?code=the-code&state=the-state#top']}>
+          <Routes>
+            <Route path="/app/short-rent/integrations/octorate" element={<LegacyRedirect />} />
+            <Route path="/app/*" element={<CurrentAddress />} />
+          </Routes>
+        </MemoryRouter>
+      </WorkspaceContext.Provider>,
+    );
+
+    expect(screen.getByTestId('address').textContent).toBe('/app/short-rent/integrations/channel-manager?code=the-code&state=the-state#top');
+  });
+
   it('LegacyRedirect_WorkspaceNotReady_WaitsAndDoesNotRedirect', () => {
     renderAt('/bookings/abc?checkout=success#x', workspaceOf([shortRent], false));
 

@@ -120,7 +120,7 @@ const FIRST_PROPERTY_EXEMPT_PATTERNS = [
   /^\/app\/(?:short|long)-rent\/settings(?:\/|$)/,
   /^\/app\/account\/billing(?:\/|$)/,
   /^\/app\/connect(?:\/|$)/,
-  /^\/app\/short-rent\/integrations\/octorate(?:\/|$)/,
+  /^\/app\/short-rent\/integrations\/(?:channel-manager|octorate)(?:\/|$)/,
   /^\/app\/short-rent\/onboarding(?:\/|$)/,
   /^\/app\/(?:short|long)-rent\/profile(?:\/|$)/,
   /^\/profile(?:\/|$)/,

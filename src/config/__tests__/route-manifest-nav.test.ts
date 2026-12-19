@@ -436,7 +436,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/compliance/identification',
       '/app/short-rent/channels',
       '/app/short-rent/ota',
-      '/app/short-rent/integrations/octorate',
+      '/app/short-rent/integrations/channel-manager',
       '/app/short-rent/settings/integration',
       '/app/short-rent/bookings/flow',
       '/app/short-rent/automations',
@@ -470,6 +470,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/account/settlement-companies',
     ],
     '/app/account/people': ['/app/account/people/activities'],
+    '/app/account/billing': ['/app/account/billing/referrals'],
     '/app/admin/seo': ['/app/admin/marketing'],
     '/app/admin/suppliers': ['/app/admin/service-disputes'],
     '/app/admin/jobs': ['/app/admin/property-preparation'],
@@ -523,8 +524,10 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
   };
 
   it('lists the pages of each section in tab order, and no other page hangs', () => {
+    // «Consiglia CasaZen» is a tab of the subscription only with the unified navigation (the product owner, 2026-12-18).
+    const flagsOf = (parent: string): Partial<FeatureFlags> => (parent === '/app/account/billing' ? { ...EVERY_FLAG, unifiedNavigation: true } : EVERY_FLAG);
     for (const [parent, pages] of Object.entries(SECTIONS)) {
-      expect(paths(getNavChildren(parent, allowAll, EVERY_FLAG)), parent).toEqual(pages);
+      expect(paths(getNavChildren(parent, allowAll, flagsOf(parent))), parent).toEqual(pages);
     }
     expect(hanging.map((entry) => entry.path).sort()).toEqual(Object.values(SECTIONS).flat().sort());
   });
@@ -712,7 +715,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       checkinQueue: true,
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
-      const tabs = paths(getNavSection(entry.path, allowAll, flags));
+      const tabs = paths(getNavSection(entry.path, allowAll, entry.featureFlag === 'unifiedNavigation' ? { ...flags, unifiedNavigation: true } : flags));
       expect(tabs[0], entry.path).toBe(entry.navParent);
       expect(tabs, entry.path).toContain(entry.path);
     }

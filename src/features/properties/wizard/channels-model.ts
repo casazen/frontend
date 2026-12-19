@@ -10,7 +10,7 @@ import { WIZARD_STEP_IDS, type WizardStepId } from './property-wizard-model';
  */
 export const CONTENT_CHANNELS: readonly string[] = ['booking_xml', 'airbnb_xml', 'homeaway'];
 
-export const OCTORATE_MAPPING_PATH = '/app/short-rent/integrations/octorate';
+export const OCTORATE_MAPPING_PATH = '/app/short-rent/integrations/channel-manager';
 
 export interface ChannelEntry {
   code: string;

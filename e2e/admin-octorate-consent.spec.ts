@@ -106,7 +106,7 @@ test('il super admin può annullare il consenso sul provider senza scambiare un 
   await page.getByRole('link', { name: 'Annulla' }).click();
 
   await expect(page).toHaveURL(url => url.pathname === preparationPath && !url.searchParams.has('error') && !url.searchParams.has('state'), applicationLoad);
-  await expect(page.getByText(/Autorizzazione annullata su Octorate/)).toBeVisible(applicationLoad);
+  await expect(page.getByText(/Autorizzazione annullata sul channel manager/)).toBeVisible(applicationLoad);
   expect(calls).toEqual([`POST ${agencyConsentApi}/start`]);
   expect(exchanges).toHaveLength(0);
 });

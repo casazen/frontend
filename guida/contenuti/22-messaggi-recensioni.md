@@ -15,7 +15,7 @@ fonte_codice: [frontend/src/features/messages/inbox-page.tsx, frontend/src/featu
 ## In breve
 In **Messaggi** trovi prima le conversazioni da gestire tra quelle caricate. Se la conversazione aperta attende risposta e hai il permesso di decidere, puoi modificare, rifiutare o approvare la bozza disponibile dalla lista. In **Recensioni** quelle del sito senza risposta precedono le altre già caricate.
 
-**Messaggi** raccoglie in un solo elenco le conversazioni con i tuoi ospiti: quelle dei portali (Airbnb, Booking.com e altri, tramite il channel manager Octorate) e quelle dirette del tuo sito. Rispondi senza uscire da CasaZen, con modelli di testo e traduzione. Se attivi l'**assistente**, CasaZen prepara una bozza di risposta: **non parte mai da sola, la approvi tu** con «Approva e invia». Puoi provarlo senza rischi: apri una conversazione e premi «Chiedi una bozza all'assistente»; non parte nulla finché non premi «Approva e invia». Le **recensioni** (del tuo sito e dei portali) si leggono nella scheda «Recensioni» e nel filtro «Recensioni» di Messaggi: puoi rispondere una sola volta a ognuna.
+**Messaggi** raccoglie in un solo elenco le conversazioni con i tuoi ospiti: quelle dei portali (Airbnb, Booking.com e altri, tramite il tuo channel manager) e quelle dirette del tuo sito. Rispondi senza uscire da CasaZen, con modelli di testo e traduzione. Se attivi l'**assistente**, CasaZen prepara una bozza di risposta: **non parte mai da sola, la approvi tu** con «Approva e invia». Puoi provarlo senza rischi: apri una conversazione e premi «Chiedi una bozza all'assistente»; non parte nulla finché non premi «Approva e invia». Le **recensioni** (del tuo sito e dei portali) si leggono nella scheda «Recensioni» e nel filtro «Recensioni» di Messaggi: puoi rispondere una sola volta a ognuna.
 
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
@@ -36,7 +36,7 @@ In **Messaggi** trovi prima le conversazioni da gestire tra quelle caricate. Se 
 ## Come funziona
 
 ### Le conversazioni
-- **Quali vedi.** Le conversazioni dei portali arrivano dal tuo channel manager (Octorate): senza Octorate collegato non ci sono ([[canali-octorate]]). Per leggere e rispondere a quelle di un annuncio devi aver dato il permesso alla chat nel channel manager: finché non è attivo, in cima all'elenco vedi «Per N annunci la chat dei portali non è ancora attiva», con la lista degli annunci. Le conversazioni dirette sono quelle dei soggiorni prenotati dal tuo sito. Chi ha accesso solo ad alcuni immobili vede solo le loro conversazioni.
+- **Quali vedi.** Le conversazioni dei portali arrivano dal tuo channel manager : senza il tuo channel manager collegato non ci sono ([[canali-channel-manager]]). Per leggere e rispondere a quelle di un annuncio devi aver dato il permesso alla chat nel channel manager: finché non è attivo, in cima all'elenco vedi «Per N annunci la chat dei portali non è ancora attiva», con la lista degli annunci. Le conversazioni dirette sono quelle dei soggiorni prenotati dal tuo sito. Chi ha accesso solo ad alcuni immobili vede solo le loro conversazioni.
 - **Come si presenta l'elenco.** Si apre su «Tutte». Sono disponibili anche «Non lette», «Da rispondere» e «Recensioni» e, se WhatsApp Business è attivo, «Fornitori». Puoi filtrare per «Canale», «Immobile» o per una sola prenotazione, e cercare per ospite, codice o immobile. Il numero dei messaggi non letti compare accanto alla voce Messaggi e nella scheda «Messaggi» della prenotazione. Su telefono l'elenco porta alla conversazione; su schermo largo li vedi affiancati, con la prenotazione accanto. Ogni riga mostra il canale con il logo del portale (Airbnb, Booking.com, Vrbo, Expedia) e l'immobile con la sua foto di copertina; le conversazioni dirette, della vetrina e di WhatsApp hanno un'icona e il nome del canale. In cima c'è sempre la conversazione con il messaggio più recente; per vedere solo quelle che aspettano una tua risposta usa «Da rispondere».
 - **Casella su due colonne (se attiva).** L'elenco resta a sinistra e la conversazione scelta si apre a destra, anche prima di sceglierne una. Le viste sono pillole: «Tutte», «Non lette», «Da rispondere», «Ospiti», «Recensioni» e, con WhatsApp Business, «Fornitori», con il numero di conversazioni da guardare quando è disponibile. «Canale», «Immobile» e «Solo una prenotazione» sono nel menu **Filtri**, con «Azzera i filtri». In fondo all'elenco leggi quante conversazioni ci sono e quante aspettano risposta. Su schermo largo accanto alla conversazione c'è la prenotazione: soggiorno, percorso del soggiorno, importi con «Da incassare» e «Apri la prenotazione». Al posto di «Gestisci numeri» vedi quanti numeri WhatsApp sono attivi e, se puoi cambiarli, «Configura».
 - **Cosa vedi nella conversazione.** I messaggi con chi li ha scritti: «Ospite», «Tu», «Messaggio automatico» (mandato da una routine) o «Assistente CasaZen». Accanto, la scheda «Prenotazione»: soggiorno, persone, totale, già pagato, ancora da pagare, e per i portali commissione del canale e netto per te. Con «Apri la prenotazione» e «Apri il profilo dell'ospite» vai alle schede. Se l'ospite ha scritto prima di prenotare, la conversazione è una «Richiesta» e non c'è ancora una prenotazione.
@@ -95,7 +95,7 @@ Le situazioni delicate sono segnate «Questa decisione spetta sempre a te». Le 
 ## Come fare
 
 ### Rispondere a un messaggio di un ospite
-**Ti serve:** il permesso di modificare «Prenotazioni e calendario». Per le conversazioni di Airbnb, Booking.com e degli altri portali: Octorate collegato, la chat attivata nel channel manager per quell'annuncio e l'annuncio collegato a un tuo immobile. Per i soggiorni del tuo sito non serve altro.
+**Ti serve:** il permesso di modificare «Prenotazioni e calendario». Per le conversazioni di Airbnb, Booking.com e degli altri portali: Il tuo channel manager collegato, la chat attivata nel channel manager per quell'annuncio e l'annuncio collegato a un tuo immobile. Per i soggiorni del tuo sito non serve altro.
 1. Apri **Affitti brevi › Messaggi**. Sei su «Da rispondere».
 2. Scegli la conversazione.
 3. Scrivi nella casella «Scrivi la tua risposta…». «Invio» manda il messaggio, «Maiusc+Invio» va a capo.
@@ -217,7 +217,7 @@ Si scrive una volta sola. Se il portale non conferma l'invio, compare «Da verif
 ## Domande frequenti
 
 ### Perché non vedo i messaggi di Airbnb o Booking.com?
-La chat dei portali si attiva dal tuo channel manager (permesso alla chat) e richiede Octorate collegato. Finché non è attiva, CasaZen non riceve quei messaggi: l'avviso in cima a Messaggi elenca gli annunci interessati. Vedi [[canali-octorate]].
+La chat dei portali si attiva dal tuo channel manager (permesso alla chat) e richiede il tuo channel manager collegato. Finché non è attiva, CasaZen non riceve quei messaggi: l'avviso in cima a Messaggi elenca gli annunci interessati. Vedi [[canali-channel-manager]].
 
 ### L'assistente può rispondere da solo agli ospiti?
 Di norma no: nelle conversazioni dei portali e del tuo sito prepara solo bozze, e non parte nessun messaggio senza la tua approvazione («Approva e invia»). L'unica eccezione è la chat del portale ospite, dove, se la funzione «risposte automatiche» è attiva (su attivazione, spenta di partenza), può rispondere da solo alle domande pratiche quando la risposta è nella guida della casa.
@@ -249,5 +249,5 @@ Su WhatsApp sì: quando hai il numero dell'ospite premi «Scrivi su WhatsApp» (
 - [[ospiti-checkin]]: il link per il check-in online, spesso mandato per messaggio.
 - [[routine-ai-crm]]: routine che mandano messaggi e richiedono recensioni.
 - [[cruscotto-notifiche-assistente]]: la coda «Da approvare».
-- [[canali-octorate]]: collegare i portali e attivare la chat.
+- [[canali-channel-manager]]: collegare i portali e attivare la chat.
 - [[portale-ospite]]: la chat del portale ospite.

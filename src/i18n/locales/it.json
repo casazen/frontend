@@ -438,17 +438,17 @@
   },
   "preparationChoice": {
     "openStructures": "Verifica le strutture corrispondenti",
-    "openRooms": "Scegli la camera Octorate",
-    "chooseStructure": "Quale struttura Octorate corrisponde a {{name}}?",
+    "openRooms": "Scegli la camera nel channel manager",
+    "chooseStructure": "Quale struttura del channel manager corrisponde a {{name}}?",
     "chooseRoom": "Quale camera corrisponde a {{name}}?",
     "noStructure": "CasaZen non ha trovato strutture disponibili con questo nome e indirizzo.",
-    "noRoom": "Octorate non mostra camere selezionabili. Verifica le camere della struttura e riprendi la preparazione.",
+    "noRoom": "Il channel manager non mostra camere selezionabili. Verifica le camere della struttura e riprendi la preparazione.",
     "manual": "Usa un altro ID struttura verificato",
     "id": "ID {{id}}",
     "confirmRoom": "Conferma la camera",
     "confirmStructure": "Conferma la struttura",
-    "loading": "Ricerca in Octorate…",
-    "failed": "Verifica con Octorate non riuscita.",
+    "loading": "Ricerca nel channel manager…",
+    "failed": "Verifica con il channel manager non riuscita.",
     "retry": "Riprova la ricerca",
     "saved": "Scelta salvata. CasaZen verifica il collegamento."
   },
@@ -465,7 +465,7 @@
     "policeActivation": "CasaZen verifica le credenziali con la Questura durante l’attivazione. Da oggi potrà trasmettere automaticamente i soggiorni idonei.",
     "istatCredentialsStatus": "Credenziali e codice struttura salvati. Questa schermata non verifica l’accesso a ROSS1000. Per trasmettere una giornata dovrai confermare la sua anteprima.",
     "saveManual": "Passa all’invio manuale",
-    "saveOctorate": "Affida entrambi a Octorate",
+    "saveOctorate": "Affida entrambi al tuo channel manager",
     "stale": "Il mittente è cambiato mentre eri su questa pagina. Aggiorna il riepilogo prima di confermare.",
     "busy": "È in corso un’altra operazione sulla struttura. Attendi che termini e riprova.",
     "refresh": "Aggiorna riepilogo",
@@ -476,15 +476,15 @@
     "pickProperty": "Seleziona una struttura",
     "Manual": "Manuale",
     "CasaZen": "CasaZen",
-    "ChannelManager": "Octorate",
+    "ChannelManager": "Il tuo channel manager",
     "change": "Chi deve inviare per questa struttura?",
     "credentials": "Gestisci le credenziali della struttura",
     "policeUnavailable": "Per attivare Alloggiati Web servono le credenziali della Questura e il servizio di invio diretto abilitato.",
     "istatUnavailable": "Il collegamento diretto a ROSS1000 è disponibile per la provincia di Como e richiede il servizio abilitato, le credenziali e il codice struttura.",
     "alreadySelected": "Questa modalità è già impostata per entrambi i servizi.",
-    "octorateUnavailable": "Per scegliere Octorate collega la struttura a un annuncio confermato con il connettore attivo.",
+    "octorateUnavailable": "Per scegliere il tuo channel manager collega la struttura a un annuncio confermato con il connettore attivo.",
     "manualHint": "Trasmetterai Alloggiati e ISTAT dai rispettivi portali. Questa scelta disattiva gli invii diretti CasaZen della struttura.",
-    "octorateHint": "Affidi Alloggiati e ISTAT a Octorate. Controlla nel suo pannello i servizi attivi per la struttura e la copertura ISTAT regionale. Questa scelta disattiva gli invii diretti CasaZen.",
+    "octorateHint": "Affidi Alloggiati e ISTAT al tuo channel manager. Controlla nel suo pannello i servizi attivi per la struttura e la copertura ISTAT regionale. Questa scelta disattiva gli invii diretti CasaZen.",
     "confirm": "Ho verificato gli invii già effettuati e disattivato eventuali automatismi esterni del mittente precedente.",
     "saved": "Mittente salvato per la struttura.",
     "saveError": "Impossibile salvare il mittente. Ricarica le impostazioni e verifica la modalità attiva."
@@ -496,7 +496,7 @@
     "directSince": "CasaZen invia direttamente dal {{date}}",
     "chooseDirect": "Configura invio diretto",
     "cutoverTitle": "Passaggio a CasaZen",
-    "cutoverHint": "Il passaggio interrompe tutti gli invii istituzionali tramite Octorate per questa struttura. Gestisci manualmente l’altro adempimento fino alla sua attivazione.",
+    "cutoverHint": "Il passaggio interrompe tutti gli invii istituzionali tramite il tuo channel manager per questa struttura. Gestisci manualmente l’altro adempimento fino alla sua attivazione.",
     "disabled": "Ho disattivato gli invii automatici precedenti, compreso l’eventuale inoltro alla Questura da ROSS1000.",
     "reconciled": "Ho riconciliato i giorni precedenti. I dati di oggi di questo servizio devono ancora essere trasmessi.",
     "activate": "Attiva CasaZen da oggi",
@@ -553,24 +553,24 @@
   "activationStaff": {
     "consent": {
       "accessVerified": "Accesso API già verificato per le strutture in elenco.",
-      "manage": "Gestisci l’autorizzazione Octorate",
+      "manage": "Gestisci l’autorizzazione del channel manager",
       "recent_one": "Una struttura nelle pratiche recenti",
       "recent_other": "{{count}} strutture nelle pratiche recenti",
       "renew": "Rinnova l’accesso alle strutture",
       "authorize": "Autorizza l’accesso alle strutture",
-      "help": "CasaZen verifica automaticamente via API le strutture che crea. Se serve un nuovo consenso per {{name}}, accedi a Octorate come utente finale con accesso a tutte le strutture dell’agenzia. Se compare «Solo gli utenti finali…», chiedi al referente Octorate quale profilo usare.",
+      "help": "CasaZen verifica automaticamente via API le strutture che crea. Se serve un nuovo consenso per {{name}}, accedi al channel manager come utente finale con accesso a tutte le strutture dell’agenzia. Se compare «Solo gli utenti finali…», chiedi al referente del channel manager quale profilo usare.",
       "checking": "Verifica dell’accesso alle strutture in corso…",
       "verified_one": "Accesso verificato per una struttura. CasaZen riprende la preparazione.",
       "verified_other": "Accesso verificato per {{count}} strutture. CasaZen riprende la preparazione.",
-      "refused": "Octorate ha rifiutato la verifica. Controlla che l’utente autorizzato possa vedere tutte le strutture dell’agenzia.",
-      "cancelled": "Autorizzazione annullata su Octorate. Puoi riprovare per questa agenzia.",
-      "invalid": "La risposta di Octorate è incompleta o la richiesta è scaduta. Avvia una nuova autorizzazione per l’agenzia.",
+      "refused": "Il channel manager ha rifiutato la verifica. Controlla che l’utente autorizzato possa vedere tutte le strutture dell’agenzia.",
+      "cancelled": "Autorizzazione annullata sul channel manager. Puoi riprovare per questa agenzia.",
+      "invalid": "La risposta del channel manager è incompleta o la richiesta è scaduta. Avvia una nuova autorizzazione per l’agenzia.",
       "failed": "Non è stato possibile completare l’autorizzazione. Avvia una nuova richiesta per l’agenzia."
     },
     "openPreparation": "Apri la preparazione della struttura",
     "selectProperties": "Immobili del lotto",
     "title": "Preparazione strutture",
-    "candidatesTitle": "Immobili da collegare a Octorate",
+    "candidatesTitle": "Immobili da collegare al channel manager",
     "search": "Cerca per immobile o organizzazione",
     "loadingCandidates": "Caricamento immobili…",
     "candidatesError": "Non riusciamo a caricare gli immobili",
@@ -612,7 +612,7 @@
       "WaitingForProduct": "Prodotto in attesa",
       "ProductNeedsReview": "Camera da associare",
       "WaitingForLicense": "Abilitazione non confermata",
-      "AccessRefused": "Accesso Octorate rifiutato",
+      "AccessRefused": "Accesso rifiutato dal channel manager",
       "AccessUnconfirmed": "Accesso alla struttura da verificare",
       "LicenseInactive": "Licenza da attivare",
       "LicenseUnconfirmed": "Dati licenza incompleti",
@@ -621,25 +621,25 @@
       "NeedsReview": "Da verificare"
     },
     "nextAction": {
-      "Queued": "CasaZen deve creare la struttura in Octorate.",
-      "ReconcileCreation": "Confronta le strutture trovate in Octorate e conferma quella che corrisponde all’immobile.",
+      "Queued": "CasaZen deve creare la struttura nel channel manager.",
+      "ReconcileCreation": "Confronta le strutture trovate nel channel manager e conferma quella che corrisponde all’immobile.",
       "WaitingForVerification": "CasaZen verifica automaticamente accesso, licenza e prodotto prima di associare la struttura.",
       "WaitingForProduct": "CasaZen attende che il prodotto sia disponibile via API.",
       "Ready": "CasaZen ha verificato la licenza e associato l’immobile. Controlla il collegamento e la sincronizzazione di ogni portale in Canali e calendari.",
       "NeedsReview": "Controlla i dati di questo immobile e riprendi la preparazione."
     },
-    "externalId": "ID struttura Octorate",
-    "externalIdValue": "ID Octorate {{id}}",
+    "externalId": "ID struttura nel channel manager",
+    "externalIdValue": "ID nel channel manager {{id}}",
     "updated": "Aggiornato il",
     "lastChecked": "Ultimo controllo",
     "reconcile": "Verifica e registra l’ID",
-    "reference": "Riferimento della richiesta a Octorate (facoltativo)",
-    "referenceHelp": "Se apri una richiesta a Octorate, annota qui il riferimento per lo staff.",
-    "contactOctorate": "Scrivi all’assistenza Octorate",
-    "referenceSavedHelp": "Il riferimento aiuta lo staff a seguire la richiesta con Octorate.",
+    "reference": "Riferimento della richiesta al channel manager (facoltativo)",
+    "referenceHelp": "Se apri una richiesta al channel manager, annota qui il riferimento per lo staff.",
+    "contactOctorate": "Scrivi all’assistenza del channel manager",
+    "referenceSavedHelp": "Il riferimento aiuta lo staff a seguire la richiesta con il channel manager.",
     "save": "Salva il riferimento",
     "resume": "Riprendi e verifica",
-    "checkLicenses": "Verifica su Octorate",
+    "checkLicenses": "Verifica sul channel manager",
     "feedback": {
       "reference": "Riferimento salvato.",
       "resume": "Verifica richiesta. Gli stati si aggiornano quando CasaZen riceve l’esito.",
@@ -649,7 +649,7 @@
     "diagnostics": {
       "title": "Dettagli tecnici",
       "operation": "Passaggio interrotto",
-      "http": "Stato HTTP Octorate",
+      "http": "Stato HTTP del channel manager",
       "code": "Codice CasaZen",
       "operations": {
         "ReadConfiguration": "Verifica account principale",
@@ -663,50 +663,50 @@
       }
     },
     "reasons": {
-      "octorate_auth_failed": "Octorate ha rifiutato l’accesso. Controlla il passaggio interrotto per questa struttura. Se serve un nuovo consenso per l’agenzia, usa «Autorizza l’accesso alle strutture».",
-      "octorate_preparation_network_access_disabled": "Octorate segnala che l’accesso alla rete è disabilitato per questo ID. Chiedi di abilitarlo, poi riprova.",
-      "octorate_preparation_network_mismatch": "La rete di fatturazione indicata da Octorate è diversa da quella configurata. Verifica la rete di questa struttura, poi riprova.",
-      "octorate_not_found": "Octorate non ha trovato la risorsa richiesta. Consulta il passaggio interrotto e verifica l’accesso alla risorsa indicata.",
-      "octorate_preparation_license_inactive": "La licenza restituita da Octorate è gratuita o scaduta. Controlla il piano con Octorate.",
-      "octorate_preparation_license_unconfirmed": "I dati ricevuti non bastano per confermare il piano. Chiedi a Octorate di verificare la licenza per questo ID.",
-      "octorate_unavailable": "La richiesta a Octorate non è andata a buon fine. Consulta i dettagli e riprova.",
-      "octorate_not_connected": "Controlla quale collegamento Octorate richiede il passaggio interrotto, poi riprova.",
-      "octorate_wrong_environment": "Octorate segnala un ambiente diverso da quello configurato. Correggi il collegamento prima di riprovare.",
-      "octorate_rate_limited": "Il limite di richieste a Octorate è stato raggiunto. Attendi la riapertura della quota prima di riprovare.",
-      "octorate_preparation_creation_uncertain": "Octorate non ha confermato la creazione. Controlla le strutture corrispondenti.",
+      "octorate_auth_failed": "Il channel manager ha rifiutato l’accesso. Controlla il passaggio interrotto per questa struttura. Se serve un nuovo consenso per l’agenzia, usa «Autorizza l’accesso alle strutture».",
+      "octorate_preparation_network_access_disabled": "Il channel manager segnala che l’accesso alla rete è disabilitato per questo ID. Chiedi di abilitarlo, poi riprova.",
+      "octorate_preparation_network_mismatch": "La rete di fatturazione indicata dal channel manager è diversa da quella configurata. Verifica la rete di questa struttura, poi riprova.",
+      "octorate_not_found": "Il channel manager non ha trovato la risorsa richiesta. Consulta il passaggio interrotto e verifica l’accesso alla risorsa indicata.",
+      "octorate_preparation_license_inactive": "La licenza restituita dal channel manager è gratuita o scaduta. Controlla il piano con il channel manager.",
+      "octorate_preparation_license_unconfirmed": "I dati ricevuti non bastano per confermare il piano. Chiedi al channel manager di verificare la licenza per questo ID.",
+      "octorate_unavailable": "La richiesta al channel manager non è andata a buon fine. Consulta i dettagli e riprova.",
+      "octorate_not_connected": "Controlla quale collegamento al channel manager richiede il passaggio interrotto, poi riprova.",
+      "octorate_wrong_environment": "Il channel manager segnala un ambiente diverso da quello configurato. Correggi il collegamento prima di riprovare.",
+      "octorate_rate_limited": "Il limite di richieste al channel manager è stato raggiunto. Attendi la riapertura della quota prima di riprovare.",
+      "octorate_preparation_creation_uncertain": "Il channel manager non ha confermato la creazione. Controlla le strutture corrispondenti.",
       "octorate_preparation_candidate_found": "CasaZen ha trovato una possibile corrispondenza. Confronta nome e indirizzo prima di confermare.",
-      "octorate_preparation_license_pending": "Octorate non ha ancora confermato la licenza o l’accesso alla rete. CasaZen riprova automaticamente.",
+      "octorate_preparation_license_pending": "Il channel manager non ha ancora confermato la licenza o l’accesso alla rete. CasaZen riprova automaticamente.",
       "octorate_preparation_already_linked": "Esiste già un’associazione. Verifica che corrisponda a questo immobile.",
       "octorate_preparation_product_required": "CasaZen deve identificare la camera. Verifica quelle disponibili per questa struttura.",
       "octorate_preparation_invalid_data": "Controlla indirizzo, coordinate e contatti CasaZen prima di riprendere.",
-      "octorate_preparation_environment_mismatch": "L’account principale Octorate risponde da un ambiente diverso da quello configurato. Correggi il collegamento prima di riprovare.",
-      "octorate_preparation_master_check_failed": "CasaZen non ha potuto verificare l’account principale Octorate. Controlla il collegamento dello staff e riprova.",
-      "octorate_preparation_create_precondition_failed": "Octorate non ha confermato la creazione. Verifica la rete configurata e cerca la struttura prima di indicare un ID.",
-      "octorate_preparation_existing_account": "L’organizzazione usa già un account Octorate separato. Verifica il collegamento esistente prima di riprovare."
+      "octorate_preparation_environment_mismatch": "L’account principale del channel manager risponde da un ambiente diverso da quello configurato. Correggi il collegamento prima di riprovare.",
+      "octorate_preparation_master_check_failed": "CasaZen non ha potuto verificare l’account principale del channel manager. Controlla il collegamento dello staff e riprova.",
+      "octorate_preparation_create_precondition_failed": "Il channel manager non ha confermato la creazione. Verifica la rete configurata e cerca la struttura prima di indicare un ID.",
+      "octorate_preparation_existing_account": "L’organizzazione usa già un proprio account separato sul channel manager. Verifica il collegamento esistente prima di riprovare."
     }
   },
   "activationJourney": {
     "connectionList": {
-      "linked": "Collegamento in corso · sincronizzazione con Octorate",
+      "linked": "Collegamento in corso · sincronizzazione con il tuo channel manager",
       "room": "Da scegliere la camera",
       "review": "Verifica dello staff",
-      "pending": "In preparazione su Octorate",
-      "licensePending": "In attesa della licenza Octorate",
-      "unlinked": "Da associare a Octorate",
-      "ready": "Collegata · sincronizzata con Octorate"
+      "pending": "In preparazione sul tuo channel manager",
+      "licensePending": "In attesa della licenza del tuo channel manager",
+      "unlinked": "Da associare al tuo channel manager",
+      "ready": "Collegata · sincronizzata con il tuo channel manager"
     },
     "sync": {
       "title": "Passi del collegamento",
-      "ready": "Collegamento completato: la struttura è sincronizzata con Octorate.",
-      "inProgress": "Collegamento in corso: la struttura è collegata quando CasaZen e Octorate sono sincronizzati, cioè quando tutti i passi qui sotto sono completati.",
+      "ready": "Collegamento completato: la struttura è sincronizzata con il tuo channel manager.",
+      "inProgress": "Collegamento in corso: la struttura è collegata quando CasaZen e il tuo channel manager sono sincronizzati, cioè quando tutti i passi qui sotto sono completati.",
       "next": {
         "ready": "Prossimo passo: configura i canali OTA nella sezione «Canali OTA». Messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano il collegamento.",
         "waiting": "Al termine del collegamento potrai configurare i canali OTA. Non devi fare nulla: CasaZen completa i passi da solo."
       },
       "steps": {
         "structure": {
-          "done": "Struttura creata e associata su Octorate",
-          "pending": "Struttura in preparazione su Octorate",
+          "done": "Struttura creata e associata sul tuo channel manager",
+          "pending": "Struttura in preparazione sul tuo channel manager",
           "failed": "Struttura da verificare"
         },
         "room": {
@@ -715,12 +715,12 @@
           "failed": "Camera da verificare"
         },
         "calendar": {
-          "done": "Disponibilità inviata e accettata da Octorate",
-          "pending": "Disponibilità in invio a Octorate",
+          "done": "Disponibilità inviata e accettata dal tuo channel manager",
+          "pending": "Disponibilità in invio al tuo channel manager",
           "failed": "Invio della disponibilità non riuscito: contatta l’assistenza CasaZen"
         },
         "bookings": {
-          "done": "Prenotazioni di Octorate importate",
+          "done": "Prenotazioni del tuo channel manager importate",
           "pending": "Importazione delle prenotazioni in corso",
           "failed": "Importazione delle prenotazioni non riuscita"
         }
@@ -728,22 +728,22 @@
       "messages": {
         "active": "Messaggi OTA: sincronizzati.",
         "pending": "Messaggi OTA: in attesa della prima lettura.",
-        "chatNotLicensed": "Messaggi OTA: la licenza Octorate della struttura non include la chat.",
+        "chatNotLicensed": "Messaggi OTA: la licenza del tuo channel manager per questa struttura non include la chat.",
         "failed": "Messaggi OTA: l’ultima lettura non è riuscita, CasaZen riprova."
       }
     },
-    "openPreparation": "Apri il collegamento Octorate",
-    "openPreparationFor": "Apri il collegamento Octorate per {{name}}",
+    "openPreparation": "Apri il collegamento al tuo channel manager",
+    "openPreparationFor": "Apri il collegamento al tuo channel manager per {{name}}",
     "returnToSetup": "Torna alla procedura precedente",
     "preparation": {
-      "Linked": "Struttura collegata a Octorate. Ora puoi configurare i canali OTA.",
+      "Linked": "Struttura collegata al tuo channel manager. Ora puoi configurare i canali OTA.",
       "NeedsRoom": "Struttura associata. Occorre scegliere la camera o l’unità da sincronizzare.",
       "lastCheck": "Ultimo controllo del collegamento · {{time}}",
-      "haveAccount": "Ho già una struttura su Octorate",
+      "haveAccount": "La struttura è già sul tuo channel manager",
       "chooseRoom": "Scegli la camera su CasaZen",
       "created": "Struttura creata. Associazione in sospeso.",
       "staffPending": "Lo staff CasaZen segue questa verifica. Puoi uscire e tornare qui.",
-      "title": "Collegamento della struttura a Octorate",
+      "title": "Collegamento della struttura al tuo channel manager",
       "NotStarted": "Da avviare",
       "Queued": "Preparazione collegamenti",
       "ReconcileCreation": "Lo staff sta verificando la struttura",
@@ -837,8 +837,8 @@
     "openProperty": "Apri la scheda",
     "channels": "Canali OTA",
     "channelsIntro": {
-      "ready": "La struttura è collegata a Octorate: ora puoi configurare i canali OTA su cui venderla. CasaZen li attiva tramite Octorate.",
-      "waiting": "I canali OTA si configurano a collegamento completato, cioè quando la struttura è sincronizzata con Octorate."
+      "ready": "La struttura è collegata al tuo channel manager: ora puoi configurare i canali OTA su cui venderla. CasaZen li attiva tramite il tuo channel manager.",
+      "waiting": "I canali OTA si configurano a collegamento completato, cioè quando la struttura è sincronizzata con il tuo channel manager."
     },
     "channelsError": "Non riusciamo a leggere i canali OTA",
     "noChannels": "Nessun canale OTA disponibile per questo immobile.",
@@ -1387,6 +1387,8 @@
         "complete": "Completa",
         "delete": "Elimina l'immobile",
         "page": "Apri la scheda",
+        "configure": "Configura",
+        "houseGuide": "Guida della casa",
         "toLong": "Passa ad affitto lungo",
         "toShort": "Passa ad affitto breve",
         "who": "Chi può accedere"
@@ -1511,7 +1513,7 @@
       "ai": "intelligenza artificiale|automazione|obiettivi AI|fornitore modello",
       "assistant": "assistente messaggi|risposte suggerite|tono di voce",
       "ota": "OTA|Airbnb|Booking.com|canali di prenotazione",
-      "octorate": "Octorate|channel manager|collegamento strutture",
+      "octorate": "channel manager|collegamento strutture",
       "trusted-suppliers": "fornitori|manutenzione|pulizie|interventi",
       "automations": "automazioni|routine AI|messaggi automatici|trigger|azioni",
       "identification": "identificazione ospite|verifica identità|biometria|selfie|documento identità",
@@ -1523,7 +1525,7 @@
       "wizard": "profilo fiscale|regime fiscale|ritenuta|cedolare secca",
       "setup": "IVA|aliquota|numerazione fatture|sezionale|emittente|mandato|bollo|fatturazione elettronica",
       "sender": "mittente|invio Polizia|invio ISTAT|delega trasmissione|channel manager",
-      "integration": "integrazioni|connessioni|associazione annunci|onboarding Octorate",
+      "integration": "integrazioni|connessioni|associazione annunci|attivazione channel manager",
       "vetrina": "booking engine|motore di prenotazione|prenotazione diretta|pubblicazione immobili"
     },
     "portals": {
@@ -3392,8 +3394,8 @@
         "unavailable": "La descrizione di questa funzione non è ancora disponibile.",
         "details": {
           "otaPartnerApi": "Abilita la sincronizzazione diretta di disponibilità e prenotazioni tramite le API dei portali, come Airbnb e Booking.com.",
-          "octorateConnector": "Permette di collegare Octorate a CasaZen, associare gli annunci alle strutture e sincronizzare prenotazioni e disponibilità.",
-          "octorateOnboarding": "Guida gli host nella configurazione di CasaZen con Octorate. Mostra i progressi e il prossimo passaggio da completare.",
+          "octorateConnector": "Permette agli host di collegare il loro channel manager a CasaZen, associare gli annunci alle strutture e sincronizzare prenotazioni e disponibilità.",
+          "octorateOnboarding": "Guida gli host nella configurazione di CasaZen con il loro channel manager. Mostra i progressi e il prossimo passaggio da completare.",
           "institutionalSenderSettings": "Aggiunge alle impostazioni dell’organizzazione la scelta di chi invia i dati ad Alloggiati Web e ISTAT per ogni struttura italiana.",
           "aiSupplierDiscovery": "L’IA spiega perché un fornitore è adatto alla richiesta e cerca alternative esterne se nessun fornitore di CasaZen copre la zona.",
           "rliProvider": "Permette di preparare e inviare la pratica RLI per registrare un contratto di locazione firmato tramite un intermediario configurato.",
@@ -3424,7 +3426,7 @@
           "messageAssistant": "Permette all’host di configurare un assistente che prepara bozze di risposta ai messaggi degli ospiti usando le informazioni della struttura.",
           "whatsAppHub": "Integra WhatsApp nella posta di CasaZen per avviare conversazioni e rispondere dai numeri collegati.",
           "fiscalDocumentIssuance": "Consente di preparare ed emettere documenti fiscali in CasaZen, comprese le fatture per i soggiorni prenotati direttamente.",
-          "octorateDocumentImport": "Importa in CasaZen i documenti fiscali emessi da Octorate e rende disponibili i relativi PDF.",
+          "octorateDocumentImport": "Importa in CasaZen i documenti fiscali emessi dal channel manager e rende disponibili i relativi PDF.",
           "ownerInvoicing": "Permette al gestore di preparare dai rendiconti le fatture per i proprietari, emetterle e creare note di credito.",
           "accountantPackage": "Raccoglie i documenti e i riepiloghi contabili per il commercialista e permette di programmarne l’invio mensile.",
           "platformFiscalAutomation": "Consente allo staff di emettere le fatture di CasaZen per abbonamenti e commissioni. Invia quelle approvate allo SdI tramite Openapi e ne aggiorna gli esiti.",
@@ -3433,8 +3435,8 @@
           "taxReportingExports": "Abilita i controlli fiscali sui proprietari e l’esportazione dei dati per Certificazione Unica, modello 770 e comunicazione delle locazioni brevi.",
           "routines": "Consente agli host di creare, simulare e avviare automazioni che eseguono azioni in risposta a eventi o a orari prestabiliti.",
           "purgeDocumentsAfterReceipt": "Elimina definitivamente le immagini dei documenti degli ospiti quando la ricevuta Alloggiati del soggiorno è archiviata. I dati anagrafici restano disponibili.",
-          "portalChatCheckInLink": "Se manca l’email dell’ospite, invia il link del check-in nella chat della prenotazione tramite Octorate e mostra all’host lo stato dell’invio.",
-          "guestContactInfo": "Se la prenotazione non riporta l’email dell’ospite, la richiede a Octorate per il solo invio del link del check-in.",
+          "portalChatCheckInLink": "Se manca l’email dell’ospite, invia il link del check-in nella chat della prenotazione tramite il channel manager e mostra all’host lo stato dell’invio.",
+          "guestContactInfo": "Se la prenotazione non riporta l’email dell’ospite, la richiede al channel manager per il solo invio del link del check-in.",
           "touristTaxOnlinePayment": "Permette all’ospite di pagare la tassa di soggiorno durante il check-in online nelle strutture che accettano questo pagamento.",
           "checkInFollowUp": "Ricorda agli ospiti di completare il check-in prima dell’arrivo e segnala all’host i dati o le verifiche ancora mancanti.",
           "scheduledArrivalAccess": "Invia il codice di accesso via email o chat a partire dall’orario di arrivo, quando i requisiti per l’accesso sono soddisfatti.",
@@ -3459,10 +3461,10 @@
           "bookingFlowAgreedTimes": "Applica gli orari concordati di arrivo anticipato e partenza posticipata al soggiorno e al portale ospiti.",
           "aiTokenCredit": "Applica il credito IA mensile del workspace e le ricariche acquistate agli agenti e all’assistente per i messaggi.",
           "guestGuideMedia": "Permette di arricchire la guida della casa con contenuti multimediali consultabili dagli ospiti.",
-          "octorateBillingSync": "Precompila i dati di fatturazione delle prenotazioni importate e restituisce gli aggiornamenti a Octorate quando emette la fattura.",
-          "octorateTestScenarios": "Permette di simulare prenotazioni e modifiche ai dati nell’ambiente di prova di Octorate per controllare la sincronizzazione.",
-          "octorateWebhookHmac": "Rifiuta le notifiche di Octorate se la firma digitale del messaggio manca o non è valida.",
-          "octorateWebhookSubscriptions": "Controlla ogni giorno le notifiche configurate su Octorate per questo ambiente e aggiunge le sottoscrizioni mancanti.",
+          "octorateBillingSync": "Precompila i dati di fatturazione delle prenotazioni importate e restituisce gli aggiornamenti al channel manager quando emette la fattura.",
+          "octorateTestScenarios": "Permette di simulare prenotazioni e modifiche ai dati nell’ambiente di prova del channel manager per controllare la sincronizzazione.",
+          "octorateWebhookHmac": "Rifiuta le notifiche del channel manager se la firma digitale del messaggio manca o non è valida.",
+          "octorateWebhookSubscriptions": "Controlla ogni giorno le notifiche configurate sul channel manager per questo ambiente e aggiunge le sottoscrizioni mancanti.",
           "publicExactPosition": "Mostra le coordinate esatte dell’immobile nella sua scheda pubblica. Gli elenchi e la ricerca mantengono la posizione approssimativa.",
           "sdiQuota31": "Gestisce i documenti inclusi e le ricariche del modulo SdI Base per ogni partita IVA.",
           "sdiSendMetering": "Conta una volta gli invii accettati dal canale SdI per ciascun workspace e comunica a Stripe le eccedenze se la tariffazione è configurata.",
@@ -3977,11 +3979,11 @@
       "d6ResultUnknown": "Non sappiamo com'è andata: controlla nel pannello e poi chiedi di nuovo.",
       "documentIssuanceNotAvailable": "CasaZen non emette ancora documenti: scegli un’altra risposta.",
       "existingInventoryAccessPending": "Nessun portale ha ancora l'accesso: finisci prima il passaggio sul pannello.",
-      "existingInventoryAccommodationUnknown": "Una delle strutture non risulta su Octorate: aggiorna la pagina e riprova.",
+      "existingInventoryAccommodationUnknown": "Una delle strutture non risulta sul tuo channel manager: aggiorna la pagina e riprova.",
       "existingInventoryChannelNotSupported": "Uno dei portali scelti non è disponibile per l'importazione.",
       "existingInventoryChannelsRequired": "Scegli almeno un portale.",
       "existingInventoryConnectEmpty": "Scrivi l'ID di almeno una struttura.",
-      "existingInventoryConnectNotSupported": "Questo portale non si collega da qui: usa il pannello di Octorate.",
+      "existingInventoryConnectNotSupported": "Questo portale non si collega da qui: usa il pannello del tuo channel manager.",
       "existingInventoryGroupNotFound": "Questo gruppo non esiste.",
       "existingInventoryGroupScenarioMismatch": "Il gruppo contiene immobili in una situazione diversa.",
       "existingInventoryHotelIdInvalid": "Uno degli ID non è valido: usa solo lettere, numeri, punti, trattini e trattini bassi (al massimo 64 caratteri).",
@@ -4043,7 +4045,7 @@
       "octorateRequestRejected": "Il channel manager ha rifiutato la richiesta.",
       "octorateRoomInvalid": "La camera scelta non è una camera di questo annuncio. Torna indietro e scegli di nuovo.",
       "octorateRoomNotChosen": "Manca la camera di un annuncio: scegli quale.",
-      "octorateManagedConsentUnavailable": "Le strutture sono cambiate o questa agenzia usa un account Octorate indipendente. Aggiorna le pratiche e controlla il collegamento.",
+      "octorateManagedConsentUnavailable": "Le strutture sono cambiate o questa agenzia usa un account indipendente sul tuo channel manager. Aggiorna le pratiche e controlla il collegamento.",
       "octorateStateInvalid": "La richiesta di collegamento non è più valida (scaduta, già usata o avviata da un altro account). Ricomincia il collegamento.",
       "octorateSyncNotRetryable": "Questa prenotazione non ha un invio al channel manager da ripetere.",
       "octorateUnavailable": "Il tuo channel manager non risponde in questo momento. Riprova tra qualche minuto.",
@@ -7826,7 +7828,7 @@
         "Supplier": "Fornitore",
         "System": "CasaZen",
         "Routine": "Routine AI",
-        "Octorate": "Octorate",
+        "Octorate": "Il tuo channel manager",
         "Customer": "Cliente"
       }
     },
@@ -8357,7 +8359,7 @@
     "outbound": "CasaZen → portali",
     "exportHint": "Link privato delle date occupate. La lettura sul portale non è verificabile.",
     "checkLink": "Controlla link",
-    "paused": "iCal sospeso · gestito da Octorate",
+    "paused": "iCal sospeso · gestito dal tuo channel manager",
     "success": "Lettura riuscita",
     "lastRead": "Ultimo tentativo {{when}}",
     "frequency_one": "Lettura iCal ogni minuto",
@@ -9350,7 +9352,7 @@
           "guest_field_required": "La tua regione chiede, per {{guest}}, anche: {{field}}.",
           "guests_count_mismatch": "La prenotazione indica {{declared}} ospiti e ne hai registrati {{registered}}: controlla che ci siano tutti.",
           "noGuests": "Non c'è ancora nessun ospite registrato.",
-          "octorate_field_missing": "Per inviare {{guest}} a Octorate serve anche: {{field}}.",
+          "octorate_field_missing": "Per inviare {{guest}} al tuo channel manager serve anche: {{field}}.",
           "unknown": "C'è un dato da controllare per {{guest}}."
         },
         "warningsText": "Puoi sistemarle ora oppure proseguire comunque.",
@@ -9386,29 +9388,29 @@
         "manualGuide": "Apri la guida per la comunicazione sul portale Alloggiati Web",
         "nextStep": "Prossimo passo",
         "octorate": {
-          "failed": "Octorate non ha accettato gli ospiti: {{reason}}.",
-          "notActive": "Gli ospiti non sono stati inviati a Octorate: per questo soggiorno non c’è una comunicazione da fare.",
-          "notConnected": "Gli ospiti non sono stati inviati a Octorate: la prenotazione non è collegata, o il collegamento non è pronto.",
-          "nothingToSend": "Gli ospiti sono già su Octorate così come sono adesso.",
-          "partlyFailed": "Alcuni ospiti sono su Octorate, altri no: {{reason}}.",
+          "failed": "Il tuo channel manager non ha accettato gli ospiti: {{reason}}.",
+          "notActive": "Gli ospiti non sono stati inviati al tuo channel manager: per questo soggiorno non c’è una comunicazione da fare.",
+          "notConnected": "Gli ospiti non sono stati inviati al tuo channel manager: la prenotazione non è collegata, o il collegamento non è pronto.",
+          "nothingToSend": "Gli ospiti sono già sul tuo channel manager così come sono adesso.",
+          "partlyFailed": "Alcuni ospiti sono sul tuo channel manager, altri no: {{reason}}.",
           "directSubmission": "CasaZen ha già avviato un invio diretto per questo soggiorno. Controlla l’esito in Alloggiati prima di procedere.",
-          "senderNotChannelManager": "Gli ospiti non sono stati inviati a Octorate: per questa struttura la comunicazione alla Questura non passa dal gestionale.",
-          "sent": "Gli ospiti sono stati inviati a Octorate.",
-          "notActiveSwiss": "Gli ospiti non sono stati inviati a Octorate: la notifica alla polizia del cantone non passa dal gestionale."
+          "senderNotChannelManager": "Gli ospiti non sono stati inviati al tuo channel manager: per questa struttura la comunicazione alla Questura non passa dal gestionale.",
+          "sent": "Gli ospiti sono stati inviati al tuo channel manager.",
+          "notActiveSwiss": "Gli ospiti non sono stati inviati al tuo channel manager: la notifica alla polizia del cantone non passa dal gestionale."
         },
         "octorateError": {
-          "octorate_auth": "il collegamento con Octorate va rinnovato",
-          "octorate_conflict": "Octorate ha già dati diversi per questo ospite",
-          "octorate_guest_rejected": "Octorate ha rifiutato i dati dell'ospite",
-          "octorate_not_found": "Octorate non trova la prenotazione",
-          "octorate_rate_limited": "Octorate è occupato, riprova tra qualche minuto",
-          "octorate_server": "Octorate non risponde in questo momento",
+          "octorate_auth": "il collegamento con il tuo channel manager va rinnovato",
+          "octorate_conflict": "il tuo channel manager ha già dati diversi per questo ospite",
+          "octorate_guest_rejected": "il tuo channel manager ha rifiutato i dati dell'ospite",
+          "octorate_not_found": "il tuo channel manager non trova la prenotazione",
+          "octorate_rate_limited": "il tuo channel manager è occupato, riprova tra qualche minuto",
+          "octorate_server": "il tuo channel manager non risponde in questo momento",
           "unknown": "motivo non indicato"
         },
         "police": {
           "AlreadySent": "La comunicazione alla Questura è già stata fatta.",
           "CasaZen": "Con l'invio diretto la comunicazione alla Questura la trasmette CasaZen, non questo pulsante: controlla lo stato in Adempimenti › Alloggiati.",
-          "ChannelManagerSends": "Octorate invia la comunicazione alla Questura quando registri l'arrivo.",
+          "ChannelManagerSends": "Il tuo channel manager invia la comunicazione alla Questura quando registri l'arrivo.",
           "Manual": "La comunicazione alla Questura la fai tu sul portale Alloggiati Web.",
           "NotApplicable": "Per questo soggiorno non c’è nessuna comunicazione alla Questura da fare.",
           "SwissTicino": "Gli ospiti vanno notificati alla polizia cantonale entro 24 ore dall'arrivo, su notifiche.ti.ch: CasaZen prepara il file nella notifica degli ospiti della prenotazione.",
@@ -9418,7 +9420,7 @@
         "retryFailed": "Non siamo riusciti a riprovare. Riprova tra poco.",
         "retryNow": "Riprova adesso",
         "retryText": "Puoi riprovare ora: confermiamo di nuovo il check-in.",
-        "retryTitle": "Qualcosa non è arrivato a Octorate",
+        "retryTitle": "Qualcosa non è arrivato al tuo channel manager",
         "tax": {
           "notSaved": "L'imposta di soggiorno non è stata salvata: {{reason}}.",
           "saved": "Imposta di soggiorno salvata: {{amount}}.",
@@ -9507,35 +9509,35 @@
         "guestsValue_other": "{{count}} ospiti: {{names}}",
         "intro": "Controlla il riepilogo: non parte nulla finché non confermi.",
         "noWarnings": "Nessun avviso",
-        "octorate": "Invio a Octorate",
+        "octorate": "Invio al tuo channel manager",
         "route": {
           "channelManager": {
-            "long": "Il gestionale dei canali (Octorate) è il tuo mittente: quando confermi proviamo a mandare gli ospiti a Octorate, e sarà Octorate a inviare i dati alla Questura. Non devi fare altro.",
-            "short": "Octorate invia i dati alla Questura"
+            "long": "Il tuo channel manager è il tuo mittente: quando confermi proviamo a mandargli gli ospiti, e sarà il tuo channel manager a inviare i dati alla Questura. Non devi fare altro.",
+            "short": "Il tuo channel manager invia i dati alla Questura"
           },
           "channelManagerNotConnected": {
-            "long": "Il tuo mittente è Octorate, ma questa prenotazione non risulta collegata: non inviamo nulla a Octorate. La comunicazione alla Questura va fatta sul portale Alloggiati Web.",
-            "short": "Prenotazione non collegata a Octorate: non viene inviato nulla"
+            "long": "Il tuo mittente è il tuo channel manager, ma questa prenotazione non risulta collegata: non gli inviamo nulla. La comunicazione alla Questura va fatta sul portale Alloggiati Web.",
+            "short": "Prenotazione non collegata al tuo channel manager: non viene inviato nulla"
           },
           "senderCasaZen": {
-            "long": "Il mittente è CasaZen (invio diretto): non mandiamo nulla a Octorate e questo pulsante non invia nulla alla Questura. La trasmissione la fa CasaZen con il suo processo automatico, per i soggiorni dalla data di attivazione: controlla lo stato in Adempimenti › Alloggiati, perché la comunicazione è in regola solo con la ricevuta.",
-            "short": "Non viene inviato nulla a Octorate"
+            "long": "Il mittente è CasaZen (invio diretto): non mandiamo nulla al tuo channel manager e questo pulsante non invia nulla alla Questura. La trasmissione la fa CasaZen con il suo processo automatico, per i soggiorni dalla data di attivazione: controlla lo stato in Adempimenti › Alloggiati, perché la comunicazione è in regola solo con la ricevuta.",
+            "short": "Non viene inviato nulla al tuo channel manager"
           },
           "senderManual": {
-            "long": "Il mittente sei tu: non mandiamo nulla a Octorate. La comunicazione alla Questura la fai sul portale Alloggiati Web, e dopo la conferma ti mostriamo la guida.",
-            "short": "Per ora non viene inviato nulla a Octorate"
+            "long": "Il mittente sei tu: non mandiamo nulla al tuo channel manager. La comunicazione alla Questura la fai sul portale Alloggiati Web, e dopo la conferma ti mostriamo la guida.",
+            "short": "Per ora non viene inviato nulla al tuo channel manager"
           },
           "swissTicino": {
-            "short": "Non viene inviato nulla a Octorate",
-            "long": "In Ticino non mandiamo nulla a Octorate e questo pulsante non notifica nessuno alla polizia. Gli ospiti vanno notificati alla polizia cantonale entro 24 ore dall'arrivo: CasaZen prepara il file nella notifica degli ospiti della prenotazione e lo carichi tu su notifiche.ti.ch."
+            "short": "Non viene inviato nulla al tuo channel manager",
+            "long": "In Ticino non mandiamo nulla al tuo channel manager e questo pulsante non notifica nessuno alla polizia. Gli ospiti vanno notificati alla polizia cantonale entro 24 ore dall'arrivo: CasaZen prepara il file nella notifica degli ospiti della prenotazione e lo carichi tu su notifiche.ti.ch."
           },
           "swissCanton": {
-            "short": "Non viene inviato nulla a Octorate",
-            "long": "In Svizzera non mandiamo nulla a Octorate e questo pulsante non notifica nessuno. La notifica degli ospiti segue la legge del cantone e del comune dell'alloggio: la trovi nella notifica degli ospiti della prenotazione e negli adempimenti dell'immobile."
+            "short": "Non viene inviato nulla al tuo channel manager",
+            "long": "In Svizzera non mandiamo nulla al tuo channel manager e questo pulsante non notifica nessuno. La notifica degli ospiti segue la legge del cantone e del comune dell'alloggio: la trovi nella notifica degli ospiti della prenotazione e negli adempimenti dell'immobile."
           },
           "notApplicable": {
-            "short": "Non viene inviato nulla a Octorate",
-            "long": "Questo immobile non è in Italia: non c'è una comunicazione ad Alloggiati Web e non mandiamo nulla a Octorate."
+            "short": "Non viene inviato nulla al tuo channel manager",
+            "long": "Questo immobile non è in Italia: non c'è una comunicazione ad Alloggiati Web e non mandiamo nulla al tuo channel manager."
           }
         },
         "routeTitle": "Cosa viene inviato e come",
@@ -9567,7 +9569,7 @@
           "title": "Documenti d'identità"
         },
         "guests": {
-          "help": "La legge (art. 109 TULPS) chiede i dati di tutti gli ospiti, minorenni compresi. Servono per la comunicazione alla Questura e, se la prenotazione è su Octorate, per inviare gli ospiti.",
+          "help": "La legge (art. 109 TULPS) chiede i dati di tutti gli ospiti, minorenni compresi. Servono per la comunicazione alla Questura e, se la prenotazione è sul tuo channel manager, per inviare gli ospiti.",
           "label": "Ospiti",
           "purpose": "Controlla i dati di ogni ospite e completa quelli che mancano.",
           "title": "Chi soggiorna",
@@ -9857,7 +9859,7 @@
       "domain": "dominio|indirizzo|url|sito web|collega dominio",
       "fiscal": "tasse|imposte|cedolare secca|regime fiscale|fisco|partita iva",
       "guests": "clienti|anagrafica|rubrica|ospite|persone",
-      "invites": "invita|invito|inviti|nuovo fornitore|aggiungi fornitore|nuovo host",
+      "invites": "invita|invito|inviti|nuovo fornitore|aggiungi fornitore|nuovo host|servizio esterno",
       "hostInvites": "invita|invito|inviti|nuovo host|collega|passaparola|collega host",
       "jobs": "job|code|automazioni|processi in background|lavori programmati",
       "leases": "locazioni|affitti|inquilini|canoni|scadenze|contratto",
@@ -9885,7 +9887,7 @@
       "supplierInbox": "richieste|lavori|messaggi|clienti|preventivi",
       "supplierServices": "servizi|prezzi|listino|tariffe|catalogo",
       "supplierShowcase": "vetrina|servizi|profilo pubblico|prezzi|listino",
-      "suppliers": "professionisti|aziende|approvazione",
+      "suppliers": "servizi esterni|professionisti|aziende|approvazione",
       "taxRates": "tassa di soggiorno|imposta di soggiorno|aliquote|comuni",
       "users": "persone|utenti|account|ruoli|permessi",
       "inviteQr": "qr|codice qr|stampa|volantino|invito|locandina",
@@ -10558,7 +10560,7 @@
       },
       "disclosure": {
         "body": "L'esito resta nell'area collegata: CasaZen non lo legge, non lo importa e non lo registra come prova. Quando torni, le tue pratiche sono come le hai lasciate.",
-        "title": "Dati consultati su Octorate"
+        "title": "Dati consultati sul tuo channel manager"
       },
       "error": {
         "destination": "Non riusciamo ad aprire l'area collegata da qui. Riprova tra poco.",
@@ -11614,6 +11616,9 @@
       "count_one": "{{count}} ospite",
       "count_other": "{{count}} ospiti",
       "description": "Tutte le persone che hanno soggiornato da te. Da qui scegli a chi scrivere.",
+      "marketingTitle": "CRM e marketing",
+      "marketingDescription": "Gli stessi ospiti di «Ospiti», visti per il marketing: consensi, gruppi e a chi puoi scrivere.",
+      "openGuests": "Apri in Ospiti",
       "empty": {
         "description": "Gli ospiti arrivano da soli con le prenotazioni: appena qualcuno soggiorna da te, lo trovi qui. Se hai già un elenco, puoi anche caricarlo da un file.",
         "help": "Come funziona",
@@ -13554,6 +13559,7 @@
   },
   "guests": {
     "title": "Ospiti",
+    "crmLink": "Gruppi e campagne in CRM e marketing",
     "search": "Cerca per nome, email o telefono",
     "empty": "Nessun ospite trovato",
     "anagrafica": "Anagrafica",
@@ -18591,13 +18597,13 @@
     },
     "partnerFlow": {
       "backToMarketplace": "Torna al Marketplace",
-      "description": "Prepariamo quello che ti serve, ti accompagniamo sul sito del servizio e ti riportiamo qui.",
+      "description": "Prepariamo quello che ti serve, ti accompagniamo sul sito del servizio esterno e ti riportiamo qui.",
       "errors": {
         "dayFuture": "Il giorno non può essere dopo oggi.",
         "dayInvalid": "Il giorno non è valido.",
         "dayMissing": "Scegli il giorno in cui hai fatto l'attivazione.",
         "declareFailed": "Non siamo riusciti a registrare l'attivazione. Riprova tra poco.",
-        "siteAddress": "L'indirizzo del sito del servizio non si può aprire in sicurezza. Riprova più tardi."
+        "siteAddress": "L'indirizzo del sito del servizio esterno non si può aprire in sicurezza. Riprova più tardi."
       },
       "exit": {
         "saveAndExit": "Salva ed esci",
@@ -18614,7 +18620,7 @@
         }
       },
       "notFound": {
-        "text": "Questo indirizzo non porta a un servizio del Marketplace.",
+        "text": "Questo indirizzo non porta a un servizio esterno del Marketplace.",
         "title": "Servizio esterno non trovato"
       },
       "prepare": {
@@ -18665,13 +18671,13 @@
       },
       "steps": {
         "handoff": {
-          "label": "Sito del servizio",
-          "purpose": "Vai sul sito del servizio, fai lì l'attivazione e torna.",
+          "label": "Sito del servizio esterno",
+          "purpose": "Vai sul sito del servizio esterno, fai lì l'attivazione e torna.",
           "title": "L'attivazione si fa sul sito di {{name}}"
         },
         "prepare": {
           "label": "Cosa serve",
-          "purpose": "I dati da copiare e cosa scegliere sul sito del servizio.",
+          "purpose": "I dati da copiare e cosa scegliere sul sito del servizio esterno.",
           "title": "Cosa preparare per {{name}}"
         },
         "welcomeBack": {
@@ -18755,7 +18761,7 @@
       "fixAria": "Correggi {{name}}",
       "invoicedBy": {
         "CasaZen": "fatturato da CasaZen",
-        "ChannelManager": "fatturato dal channel manager",
+        "ChannelManager": "fatturato dal tuo channel manager",
         "Partner": "fatturato dal servizio esterno",
         "Unknown": "chi fattura non è specificato"
       },
@@ -18959,7 +18965,7 @@
         },
         "notCreatable": "{{name}} non si può collegare da CasaZen in questo momento.",
         "notLinked": {
-          "item": "richiede ancora il collegamento della struttura o della camera su Octorate.",
+          "item": "richiede ancora il collegamento della struttura o della camera sul tuo channel manager.",
           "link": "Collega gli immobili",
           "title": "Collegamento da completare"
         },
@@ -19210,9 +19216,9 @@
       "notDone": "La disattivazione non risulta completata: lo stato è «{{status}}». Controlla l'elenco prima di riprovare.",
       "partner": {
         "confirm": "L'ho fatto",
-        "confirmCheck": "Ho già disattivato {{name}} sul sito del servizio e voglio registrarlo in CasaZen.",
+        "confirmCheck": "Ho già disattivato {{name}} sul sito del servizio esterno e voglio registrarlo in CasaZen.",
         "loading": "Leggo le istruzioni…",
-        "noText": "Segui le istruzioni sul sito del servizio per disattivarlo.",
+        "noText": "Segui le istruzioni sul sito del servizio esterno per disattivarlo.",
         "notFound": "Non troviamo le istruzioni di questo servizio esterno.",
         "readError": "Non riesco a leggere le istruzioni.",
         "stepsTitle": "Come si disattiva {{name}}"
@@ -19759,6 +19765,7 @@
     "integrationSettings": "Integrazione",
     "plan": "Piano",
     "billing": "Fatturazione",
+    "billingSummary": "Riepilogo",
     "bookings": "Prenotazioni",
     "marketplace": "Marketplace",
     "calendar": "Calendario",
@@ -19849,8 +19856,10 @@
     "compliance": "Adempimenti",
     "complianceAudit": "Conformità",
     "crm": "Ospiti e marketing",
+    "crmMarketing": "CRM e marketing",
     "crmAutomations": "Automazioni",
     "crmCampaigns": "Campagne",
+    "crmContactsTab": "Contatti",
     "crmGuestsTab": "Ospiti",
     "crmMerge": "Schede doppie",
     "crmSegments": "Gruppi",
@@ -20096,44 +20105,44 @@
       "otherTier": "Altro piano",
       "expiry": "Scadenza licenza",
       "roomLimit": "Limite camere della licenza",
-      "inventory": "Camere nell’inventario Octorate",
+      "inventory": "Camere nell’inventario del tuo channel manager",
       "unavailable": "Dato non disponibile",
       "block": {
-        "UnconfirmedTier": "Octorate non ha confermato il piano della licenza.",
+        "UnconfirmedTier": "Il tuo channel manager non ha confermato il piano della licenza.",
         "FreeTier": "Il piano FREE non consente di completare l’associazione.",
         "Expired": "La licenza è scaduta."
       }
     },
     "connect": {
       "staffPreparation": {
-        "title": "Preparazione degli immobili su Octorate",
+        "title": "Preparazione degli immobili sul tuo channel manager",
         "awaitingLicenses": "CasaZen ha verificato l’accesso agli immobili elencati. L’associazione è in attesa della verifica delle licenze.",
-        "waiting": "CasaZen verifica automaticamente l’accesso alle strutture create su Octorate. Potrai collegare i portali dopo la verifica delle licenze e l’associazione degli immobili.",
+        "waiting": "CasaZen verifica automaticamente l’accesso alle strutture create sul tuo channel manager. Potrai collegare i portali dopo la verifica delle licenze e l’associazione degli immobili.",
         "partial": "Puoi proseguire con gli immobili pronti. Lo staff CasaZen sta ancora preparando gli altri.",
         "ready": "Le strutture elencate sono associate. Apri l’attivazione di un immobile per gestire i suoi portali.",
         "readyCount": "{{ready}} di {{total}} immobili pronti per collegare i portali",
         "openProperty": "Apri attivazione",
         "openPropertyName": "Apri attivazione di {{name}}",
         "staffConnectionUnavailable": "Il collegamento gestito da CasaZen richiede una verifica dello staff prima di proseguire con i portali.",
-        "unavailable": "Non siamo riusciti a leggere lo stato del collegamento a Octorate.",
+        "unavailable": "Non siamo riusciti a leggere lo stato del collegamento al tuo channel manager.",
         "refresh": "Aggiorna stato",
         "refreshing": "Aggiornamento…",
         "exit": "Esci dalla procedura",
         "lastChecked": "Ultimo controllo",
         "updated": "Stato aggiornato il",
         "reasons": {
-          "AccessRefused": "Octorate ha rifiutato l’accesso. Lo staff CasaZen deve verificare il collegamento.",
+          "AccessRefused": "Il tuo channel manager ha rifiutato l’accesso. Lo staff CasaZen deve verificare il collegamento.",
           "AccessUnconfirmed": "L’accesso a questa struttura va verificato. Se ne occupa lo staff CasaZen.",
-          "LicensePending": "La licenza Octorate è da verificare prima di associare l’immobile. Se ne occupa lo staff CasaZen.",
+          "LicensePending": "La licenza del tuo channel manager è da verificare prima di associare l’immobile. Se ne occupa lo staff CasaZen.",
           "LicenseUnconfirmed": "CasaZen attende i dati necessari per confermare la licenza.",
-          "ProductPending": "CasaZen attende che Octorate renda disponibili la camera e le tariffe.",
+          "ProductPending": "CasaZen attende che il tuo channel manager renda disponibili la camera e le tariffe.",
           "ProductNeedsReview": "Lo staff CasaZen deve verificare la camera e le tariffe da associare.",
           "VerificationUnavailable": "L’ultimo controllo non è riuscito. CasaZen deve completare la verifica.",
           "StaffReview": "Serve una verifica dello staff CasaZen per proseguire."
         },
         "states": {
           "Queued": "In coda per la preparazione",
-          "ReconcileCreation": "Lo staff sta verificando la struttura su Octorate",
+          "ReconcileCreation": "Lo staff sta verificando la struttura sul tuo channel manager",
           "WaitingForLicense": "Verifica automatica di licenza e struttura",
           "Ready": "Struttura associata, pronta per collegare i portali",
           "NeedsReview": "Serve una verifica dello staff CasaZen"
@@ -20264,26 +20273,26 @@
             "idLabel": "ID della struttura su {{name}}",
             "intro": "Scrivi l'ID delle tue strutture su {{name}}: lascia vuoto dove non ci sono.",
             "lastStep": {
-              "booking": "Nell'extranet di Booking apri Account → Provider di connettività, cerca Octorate e accetta.",
+              "booking": "Nell'extranet di Booking apri Account → Provider di connettività, scegli il tuo channel manager dall'elenco dei fornitori di connettività e accetta.",
               "bookingLink": "Apri l'extranet di Booking",
-              "expedia": "In Expedia Partner Central scegli Octorate come provider di connettività e conferma.",
-              "expediaLink": "Apri Expedia Partner Central",
-              "other": "Nel tuo account su {{name}} approva Octorate come channel manager.",
+              "expedia": "Nell'extranet di Expedia scegli il tuo channel manager dall'elenco dei fornitori di connettività e conferma.",
+              "expediaLink": "Apri l'extranet di Expedia",
+              "other": "Nel tuo account su {{name}} approva il tuo channel manager.",
               "title": "Ultimo passo su {{name}}",
               "watching": "Appena {{name}} approva, CasaZen se ne accorge da solo."
             },
             "needOne": "Scrivi l'ID di almeno una struttura.",
             "newTab": "(si apre in una nuova scheda)",
-            "noStructures": "Non vedo ancora le tue strutture su Octorate: collega dal pannello.",
+            "noStructures": "Non vedo ancora le tue strutture sul tuo channel manager: collega dal pannello.",
             "notValid": "Il collegamento non risulta valido: controlla gli ID e riprova.",
             "reading": "Leggo le tue strutture..."
           },
           "confirmFailed": "Non è stato possibile confermare. Riprova.",
           "confirmNo": "Riapri il pannello",
-          "confirmQuestion": "Dopo aver autorizzato Octorate sul portale, chiedi a CasaZen di verificare l’accesso.",
+          "confirmQuestion": "Dopo aver autorizzato il tuo channel manager sul portale, chiedi a CasaZen di verificare l’accesso.",
           "confirmYes": "Verifica di nuovo l’accesso",
-          "connect": "Collega su Octorate",
-          "credentials": "Le credenziali del portale le inserisci solo su Octorate o sul portale stesso, mai in CasaZen.",
+          "connect": "Collega sul tuo channel manager",
+          "credentials": "Le credenziali del portale le inserisci solo sul tuo channel manager o sul portale stesso, mai in CasaZen.",
           "empty": "L'elenco dei portali si sta ancora caricando. Riprova tra qualche minuto: appena è pronto potrai scegliere dove hai già annunci.",
           "legend": "I portali dove hai già annunci",
           "listLabel": "I portali scelti e il loro collegamento",
@@ -20292,9 +20301,9 @@
           "notValid": "L'accesso non risulta valido: riapri il pannello e riprova.",
           "openFailed": "Non è stato possibile aprire il pannello. Riprova.",
           "panelHint": {
-            "airbnb": "Si apre la pagina di Airbnb nel pannello di Octorate: completa il collegamento e accedi con il tuo account Airbnb.",
-            "other": "Si apre la pagina di {{name}} nel pannello di Octorate: completa lì il collegamento.",
-            "vrbo": "Si apre la pagina di Vrbo nel pannello di Octorate: da lì chiedi l'attivazione, che segue il supporto di Octorate."
+            "airbnb": "Si apre la pagina di Airbnb nel pannello del tuo channel manager: completa il collegamento e accedi con il tuo account Airbnb.",
+            "other": "Si apre la pagina di {{name}} nel pannello del tuo channel manager: completa lì il collegamento.",
+            "vrbo": "Si apre la pagina di Vrbo nel pannello del tuo channel manager: da lì chiedi l'attivazione, che segue l'assistenza del tuo channel manager."
           },
           "reopen": "Riapri il pannello",
           "showLess": "Mostra solo i principali",
@@ -20454,17 +20463,17 @@
         "groupCount_other": "{{count}} immobili in questa situazione",
         "groups": {
           "newInventory": {
-            "description": "Prepara la scheda in CasaZen e associala a Octorate prima di scegliere i portali.",
+            "description": "Prepara la scheda in CasaZen e associala al tuo channel manager prima di scegliere i portali.",
             "none": "Nessun immobile scelto: li aggiungi dopo.",
             "title": "Non ancora pubblicati"
           },
           "onOctorate": {
-            "description": "Sono già sul tuo account Octorate: li colleghiamo con un'autorizzazione.",
+            "description": "Sono già sul tuo channel manager: li colleghiamo con un'autorizzazione.",
             "none": "Nessun immobile scelto: li troviamo con l'autorizzazione.",
-            "title": "Già su Octorate"
+            "title": "Già sul tuo channel manager"
           },
           "onOtas": {
-            "description": "Sono già sui portali. Associa prima l’immobile a Octorate per collegare gli annunci esistenti.",
+            "description": "Sono già sui portali. Associa prima l’immobile al tuo channel manager per collegare gli annunci esistenti.",
             "none": "Nessun immobile scelto: puoi aggiungere la scheda in CasaZen nel passaggio successivo.",
             "title": "Già sulle OTA o in un altro gestionale"
           }
@@ -20485,49 +20494,49 @@
         },
         "confirm": {
           "mixed": "Dirai quali immobili sono in ogni situazione: ognuno segue la sua strada e alla fine il riepilogo li mette insieme.",
-          "newInventory": "Prima prepari la scheda in CasaZen e la associ a Octorate. Potrai poi scegliere i portali.",
-          "onOctorate": "Collegheremo il tuo account Octorate a CasaZen con un'autorizzazione e abbineremo ai tuoi immobili gli annunci che troviamo.",
-          "onOtas": "Prima abbini l’immobile a una struttura Octorate. Poi colleghi i portali usando gli annunci che hai già."
+          "newInventory": "Prima prepari la scheda in CasaZen e la associ al tuo channel manager. Potrai poi scegliere i portali.",
+          "onOctorate": "Collegheremo il tuo channel manager a CasaZen con un'autorizzazione e abbineremo ai tuoi immobili gli annunci che troviamo.",
+          "onOtas": "Prima abbini l’immobile a una struttura del tuo channel manager. Poi colleghi i portali usando gli annunci che hai già."
         },
         "legend": "Dove si trovano oggi i tuoi annunci?",
         "mixed": {
           "title": "Ho una situazione mista"
         },
         "newInventory": {
-          "description": "Parti dalla scheda dell’immobile in CasaZen, poi la associ a Octorate.",
+          "description": "Parti dalla scheda dell’immobile in CasaZen, poi la associ al tuo channel manager.",
           "title": "Non sono ancora stati pubblicati"
         },
         "onOctorate": {
           "description": "Li colleghiamo a CasaZen con un'autorizzazione, senza ricrearli.",
-          "title": "Sono già su Octorate"
+          "title": "Sono già sul tuo channel manager"
         },
         "onOtas": {
-          "description": "Collega gli annunci esistenti dopo aver associato l’immobile a Octorate.",
+          "description": "Collega gli annunci esistenti dopo aver associato l’immobile al tuo channel manager.",
           "soon": "Disponibile a breve: importeremo gli annunci che hai già, senza pubblicarne di nuovi.",
           "title": "Sono già sulle OTA o in un altro gestionale"
         }
       },
       "structure": {
-        "associated": "Struttura Octorate associata",
+        "associated": "Struttura del tuo channel manager associata",
         "createHint": "Se l’immobile non è ancora in CasaZen, aggiungi la sua scheda.",
         "createLocal": "Aggiungi immobile in CasaZen",
         "empty": "Nessun immobile disponibile in questo percorso.",
         "label": "Struttura",
         "legacyLoadFailed": "Impossibile verificare l’associazione del lotto",
-        "legacyScopeRequired": "Il lotto salvato è consultabile. Per proseguire, apri l’attivazione dell’immobile e verifica l’associazione a Octorate.",
+        "legacyScopeRequired": "Il lotto salvato è consultabile. Per proseguire, apri l’attivazione dell’immobile e verifica l’associazione al tuo channel manager.",
         "loadFailed": "Impossibile caricare gli immobili",
         "loading": "Caricamento immobili…",
-        "needsRoom": "Camera o tariffa Octorate da associare",
+        "needsRoom": "Camera o tariffa del tuo channel manager da associare",
         "noMatches": "Nessun immobile corrisponde alla ricerca.",
-        "notAssociated": "Da associare a Octorate",
+        "notAssociated": "Da associare al tuo channel manager",
         "openPortals": "Gestisci i portali",
         "openPreparation": "Apri preparazione struttura",
-        "purpose": "Scegli l’immobile in CasaZen. Puoi configurare i portali quando la struttura è associata a Octorate.",
+        "purpose": "Scegli l’immobile in CasaZen. Puoi configurare i portali quando la struttura è associata al tuo channel manager.",
         "returnToActivation": "Torna all’attivazione",
         "search": "Cerca immobile",
         "selectedUnavailable": "L’immobile indicato non è disponibile. Puoi scegliere un altro immobile dall’elenco.",
-        "statusUnknown": "Associazione Octorate da verificare",
-        "targetLinkRequired": "Associa l’immobile selezionato a una struttura Octorate e scegli la camera o tariffa applicabile prima di proseguire.",
+        "statusUnknown": "Associazione al tuo channel manager da verificare",
+        "targetLinkRequired": "Associa l’immobile selezionato a una struttura del tuo channel manager e scegli la camera o tariffa applicabile prima di proseguire.",
         "title": "Scegli l’immobile da preparare"
       },
       "steps": {
@@ -21622,8 +21631,8 @@
         "what": "Preferenze di avviso, modi di scrivere agli ospiti e messaggi programmati."
       },
       "octorateConnection": {
-        "title": "Collega Octorate",
-        "what": "Dai il consenso al tuo account Octorate, oppure fai creare lì i tuoi immobili."
+        "title": "Collega il tuo channel manager",
+        "what": "Dai il consenso al tuo channel manager, oppure fai creare lì i tuoi immobili."
       },
       "partners": {
         "title": "Servizi collegati",
@@ -21635,7 +21644,7 @@
       },
       "properties": {
         "title": "I tuoi immobili",
-        "what": "Abbina gli immobili di Octorate a quelli di CasaZen, o crea quelli che mancano."
+        "what": "Abbina gli immobili del tuo channel manager a quelli di CasaZen, o crea quelli che mancano."
       }
     },
     "path": {
@@ -21673,16 +21682,16 @@
       "channel_content_to_fix": "Un canale ha rifiutato i contenuti di un annuncio: vanno corretti.",
       "channels_missing": "Almeno un immobile non è ancora su nessun canale.",
       "cin_missing_or_invalid": "Il CIN di almeno un immobile manca o non è valido.",
-      "connection_lost": "Il collegamento con Octorate non funziona più: va rifatto.",
-      "connection_missing": "Non hai ancora collegato Octorate.",
+      "connection_lost": "Il collegamento con il tuo channel manager non funziona più: va rifatto.",
+      "connection_missing": "Non hai ancora collegato il tuo channel manager.",
       "connector_off": "Le integrazioni del marketplace non sono attive in questa installazione.",
       "existing_ota_import_incomplete": "Stiamo ancora leggendo gli annunci che hai già sui portali.",
       "flows_incomplete": "C'è ancora qualcosa da completare in uno dei flussi di un immobile.",
       "identification_off": "L'identificazione degli ospiti non è attiva in questa installazione.",
-      "inventory_scenario_missing": "Dicci prima se i tuoi immobili sono già su Octorate, sui portali o nuovi.",
+      "inventory_scenario_missing": "Dicci prima se i tuoi immobili sono già sul tuo channel manager, sui portali o nuovi.",
       "issuer_missing": "La fatturazione non è ancora attiva per la tua organizzazione.",
-      "mapping_unavailable": "Ora non riusciamo a leggere gli abbinamenti con Octorate. Riprova tra poco.",
-      "mapping_unconfirmed": "Manca la conferma dell'abbinamento tra gli annunci di Octorate e i tuoi immobili.",
+      "mapping_unavailable": "Ora non riusciamo a leggere gli abbinamenti con il tuo channel manager. Riprova tra poco.",
+      "mapping_unconfirmed": "Manca la conferma dell'abbinamento tra gli annunci del tuo channel manager e i tuoi immobili.",
       "no_property": "Non ci sono ancora immobili da configurare.",
       "no_swiss_property": "Non hai immobili attivi in Svizzera: qui non c'è nulla da fare.",
       "not_provided": "Questo passo non è ancora disponibile.",
@@ -25996,7 +26005,7 @@
           "Nel Cruscotto, premi «Apri check-in» sulla riga dell’arrivo per completare i dati. Se nascondi gli arrivi, ritrovi il compito tra le priorità.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza.",
           "Nell’app mobile in prova, tocca il nome dell’area in alto per passare tra i profili disponibili. Da gestore usa «Oggi» nel Calendario per vedere i soggiorni e i blocchi della giornata. Da fornitore trovi prima i lavori in corso, da inquilino la prossima scadenza. Da ospite puoi cercare una casa anche senza accedere.",
-          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, ogni immobile ha la sua scheda in Impostazioni › Immobili e i vecchi indirizzi delle impostazioni portano alla pagina nuova. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi."
+          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, Impostazioni contiene solo le configurazioni: le pagine con elenchi e documenti (Persone, Ruoli, Immobili, Registro attività, Abbonamento CasaZen, Fatture) restano in Amministrazione. In Amministrazione › Immobili, «Configura» nel menu della riga apre la scheda dell'immobile. I vecchi indirizzi delle impostazioni portano alla pagina giusta. In Soggiorni, Ospiti raccoglie elenco, schede e dati degli ospiti, mentre CRM e marketing raccoglie contatti, gruppi, campagne e social. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi."
         ]
       },
       "properties": {
@@ -26042,9 +26051,9 @@
         "title": "Canali di prenotazione, calendari e iCal",
         "keywords": "airbnb booking ota sincronizzazione",
         "steps": [
-          "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. CasaZen verifica via API le strutture che crea su Octorate. Se l’associazione attende la licenza, la scheda mostra i dati verificati e le camere rilevate. Se serve un nuovo consenso, il super admin lo avvia da CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia.",
-          "Il collegamento è completo quando la scheda mostra «Collegamento completato»: CasaZen e Octorate sono sincronizzati, cioè struttura e camera sono collegate, la disponibilità è accettata da Octorate e le prenotazioni di Octorate sono importate in CasaZen; le prenotazioni dirette future già presenti in CasaZen vengono inviate a Octorate al momento del collegamento, senza azioni da parte tua. Finché i passi non sono completati la scheda mostra «Collegamento in corso». Messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano il collegamento.",
-          "A collegamento completato configuri i canali OTA: nella sezione «Canali OTA» della scheda scegli Booking.com, Airbnb o un altro canale disponibile e premi «Collega». CasaZen usa Octorate per configurare il canale e mostra lo stato di ogni collegamento.",
+          "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura sul tuo channel manager o segui la preparazione gestita dallo staff. CasaZen verifica via API le strutture che crea sul tuo channel manager. Se l’associazione attende la licenza, la scheda mostra i dati verificati e le camere rilevate. Se serve un nuovo consenso, il super admin lo avvia da CasaZen. Sul tuo channel manager serve un utente finale con accesso a tutte le strutture dell’agenzia.",
+          "Il collegamento è completo quando la scheda mostra «Collegamento completato»: CasaZen e il tuo channel manager sono sincronizzati, cioè struttura e camera sono collegate, la disponibilità è accettata dal tuo channel manager e le sue prenotazioni sono importate in CasaZen; le prenotazioni dirette future già presenti in CasaZen vengono inviate al tuo channel manager al momento del collegamento, senza azioni da parte tua. Finché i passi non sono completati la scheda mostra «Collegamento in corso». Messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano il collegamento.",
+          "A collegamento completato configuri i canali OTA: nella sezione «Canali OTA» della scheda scegli Booking.com, Airbnb o un altro canale disponibile e premi «Collega». CasaZen usa il tuo channel manager per configurare il canale e mostra lo stato di ogni collegamento.",
           "In «Strumenti collegati» puoi collegare Stripe e verificare se gli incassi con carta sono attivi.",
           "Nel Marketplace, «Funzioni del channel manager» sono moduli della licenza del tuo channel manager: CasaZen non li accende. Dalla scheda premi «Richiedi», copia il testo e invialo al channel manager: la richiesta vale per tutti gli immobili collegati, senza scegliere un immobile. La funzione resta «Richiesta» finché non compare nella licenza; quelle già attive risultano «Attive» dopo il controllo giornaliero.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario. In Canali e calendari, apri l’aiuto «Come collegare i portali tra loro» e scegli «Come trovare il link iCal».",
@@ -26060,7 +26069,7 @@
           "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi.",
           "Durante la lettura attendi il messaggio sullo schermo. Se la connessione si interrompe, usa «Invia di nuovo» per riprovare con la stessa foto. Senza il modulo AI, CasaZen legge il documento con OCR e un operatore verifica l’identità. Se il modulo AI e il confronto del volto sono attivi, dopo il consenso l’ospite guarda la fotocamera anteriore e segue una freccia alla volta. Se il viso esce dall’inquadratura, la guida aiuta a riposizionarlo. Nel modulo puoi raggiungere il primo campo da correggere e confermare i dati nello stesso passaggio. Per la patente fotografa fronte e retro. Per il passaporto basta la pagina con la foto. Durante il selfie un’illustrazione accompagna la freccia. CasaZen riusa la foto acquisita per il confronto con il selfie; se non basta, l’ospite la rifà nello stesso passo di verifica, senza tornare indietro. La ripresa del viso parte da sola appena la fotocamera è pronta. Le indicazioni compaiono sotto il video sul telefono e accanto al video quando c’è spazio. Nel check-in guidato, dopo i consensi e il confronto riuscito, il portale invia il check-in e mostra la conferma.",
           "Se l’ospite apre il check-in da un computer o da un tablet, il passo Documento mostra un codice QR: inquadrandolo con la fotocamera del telefono, il check-in si apre sul telefono dal primo passo, per fotografare il documento e, quando richiesto, scattare il selfie. I dati già scritti sull’altro dispositivo non passano sul telefono. Il codice apre il check-in come il link: l’ospite non deve condividerlo.",
-          "In Impostazioni › Immobili e unità apri Guida della casa e scegli l’immobile. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Un link YouTube, Vimeo o a un file video su una riga a sé diventa un video. Premi Salva guida. Il Portale ospiti rimanda alla guida dell’alloggio finché non è completa.",
+          "In Impostazioni › Ospiti e soggiorno apri Guida della casa e scegli l’immobile, oppure apri la scheda dell’immobile e scegli Guida della casa dopo Accesso e istruzioni. Senza la nuova navigazione la voce è in Impostazioni › Immobili e unità. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Un link YouTube, Vimeo o a un file video su una riga a sé diventa un video. Premi Salva guida. Il Portale ospiti rimanda alla guida dell’alloggio finché non è completa.",
           "Quando il codice è disponibile, l’ospite lo vede subito nella schermata Check-in completato, con il pulsante Copia. Se non è ancora disponibile, la schermata spiega quando comparirà. Nella pagina del soggiorno, il riquadro Codice porta ha il pulsante Mostra il codice, che mostra il codice sul posto.",
           "Nel check-in di un gruppo o di una famiglia si compila l’anagrafica di tutti, minori compresi. Per la schedina Alloggiati Web si registrano gli estremi del documento del capogruppo, del capofamiglia e di ogni ospite singolo. La verifica dei documenti di tutti gli ospiti all’arrivo è un passaggio separato.",
           "In Check-in degli ospiti, la sezione Documenti mostra il numero già registrato in forma mascherata. Lascia vuoto il campo per conservarlo. In Controlli trovi i dati da correggere per proseguire.",
@@ -26085,7 +26094,7 @@
         "title": "Alloggiati e adempimenti",
         "keywords": "questura tassa soggiorno ross1000 istat ricevuta svizzera ticino cantone polizia notifica franchi verifiche selfie documento registro codice accesso",
         "steps": [
-          "In Impostazioni → Organizzazione → Mittente degli adempimenti scegli la struttura. Puoi inviare manualmente, affidare gli invii a Octorate o attivare CasaZen per Alloggiati Web e, in provincia di Como, per ROSS1000. Prima di confermare, confronta il mittente attuale e quello successivo per entrambi i servizi.",
+          "In Impostazioni → Organizzazione → Mittente degli adempimenti scegli la struttura. Puoi inviare manualmente, affidare gli invii al tuo channel manager o attivare CasaZen per Alloggiati Web e, in provincia di Como, per ROSS1000. Prima di confermare, confronta il mittente attuale e quello successivo per entrambi i servizi.",
           "Quando compaiono più stati in Adempimenti, seleziona un conteggio per isolare le righe. Apri Imposta di soggiorno per trovare prima i comuni con un saldo da versare e scaricare le ricevute disponibili.",
           "Controlla per ogni soggiorno i dati richiesti e le scadenze nella sezione Alloggiati. La completezza del check-in non costituisce prova di trasmissione.",
           "Di norma CasaZen prepara i dati e il file per l’invio manuale: accedi al portale Alloggiati Web, effettua l’invio e conserva la ricevuta del portale. Dove è attivo l’invio diretto, la trasmissione la fa CasaZen e la voce è in regola solo con la ricevuta.",
@@ -26156,7 +26165,7 @@
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
           "Nel Marketplace, in «Add-on dell’abbonamento», aggiungi le funzioni di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (quota fissa e per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
-          "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
+          "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. La ricerca trova anche le pagine di Amministrazione, come Persone, Immobili e Abbonamento CasaZen, e ti porta lì. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
           "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi prima il canone Agency e il risparmio stimato per la gestione conto terzi, poi il piano per immobili propri. Gli extra sono esclusi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
           "Il risparmio potenziale mensile sul lavoro manuale usa un esempio di 6 soggiorni per appartamento e 15 minuti recuperati per soggiorno, a 24 € l’ora. Dal valore del tempo il calcolatore sottrae il canone. La stima non dà diritto a uno sconto.",
@@ -29857,7 +29866,7 @@
       "description": "La richiesta è partita: ecco cosa succede adesso.",
       "external": {
         "back": "Torna al Marketplace",
-        "description": "CasaZen non ha inviato nulla: il lavoro si organizza sul loro sito.",
+        "description": "CasaZen non ha inviato nulla: il lavoro si organizza sul sito del servizio esterno che hai scelto.",
         "notFollowed": "Questo lavoro non compare in Interventi: lo segui con il servizio esterno.",
         "site": "Apri il sito del servizio esterno e organizza il lavoro lì.",
         "title": "Ora tocca al servizio esterno"
@@ -29905,7 +29914,7 @@
       "title": "Prima serve un immobile"
     },
     "partners": {
-      "how": "Il lavoro si organizza sul sito del servizio esterno: CasaZen non lo gestisce e non lo trovi in Interventi. Controlla che serva la tua zona."
+      "how": "Il lavoro si organizza sul sito del servizio esterno: CasaZen non lo gestisce e non lo trovi in Interventi. Controlla che il servizio esterno copra la tua zona."
     },
     "property": {
       "legend": "Immobile",
@@ -29990,8 +29999,8 @@
         "title": "Quando e come?"
       },
       "partners": {
-        "label": "Servizio esterno",
-        "purpose": "Ti mostriamo i servizi esterni che offrono il servizio che hai scelto.",
+        "label": "Servizi esterni",
+        "purpose": "Ti mostriamo i servizi esterni per ciò che hai scelto.",
         "title": "Scegli un servizio esterno"
       },
       "property": {
@@ -35618,7 +35627,7 @@
         },
         "notConnected": {
           "action": "Collega il conto",
-          "body": "Lo fai sul sito di Stripe, il servizio esterno che gestisce i nostri pagamenti: ti chiede i dati della tua attività e il conto su cui vuoi ricevere i pagamenti. CasaZen non vede né conserva i tuoi dati bancari.",
+          "body": "Lo fai sul sito di Stripe, il servizio esterno che gestisce i pagamenti: ti chiede i dati della tua attività e il conto su cui vuoi ricevere i pagamenti. CasaZen non vede né conserva i tuoi dati bancari.",
           "title": "Collega il conto per ricevere i pagamenti online"
         },
         "requirements": {
@@ -40163,7 +40172,7 @@
     "loadError": "Non riusciamo a leggere la scelta dell’account. Riprova prima di modificarla.",
     "title": "Chi invia i dati degli ospiti?",
     "description": "Per gli immobili italiani, scegli chi invia i dati alla Polizia e, dove richiesto, ai portali statistici regionali.",
-    "channel": "Octorate",
+    "channel": "Il tuo channel manager",
     "channelHint": "Il channel manager invia i dati dopo il collegamento e la verifica di ogni immobile.",
     "manual": "Invio manuale",
     "manualHint": "Scarichi i file dei soggiorni da CasaZen e li invii tu ai portali.",
@@ -40183,9 +40192,9 @@
     "inherited": "Questo immobile eredita la scelta del tuo account. Qui puoi impostare un’eccezione per il solo immobile.",
     "editAccount": "Vedi la scelta dell’account",
     "savedTitle": "Invio dei dati ospiti",
-    "autoLabel": "Trasferisci automaticamente i dati a Octorate",
-    "autoOn": "Per tutti gli immobili dell’organizzazione, CasaZen trasferisce i dati a Octorate appena sono completi e l’identità è verificata.",
-    "autoOff": "CasaZen trasferisce i dati a Octorate quando confermi il check-in.",
+    "autoLabel": "Trasferisci automaticamente i dati al tuo channel manager",
+    "autoOn": "Per tutti gli immobili dell’organizzazione, CasaZen trasferisce i dati al tuo channel manager appena sono completi e l’identità è verificata.",
+    "autoOff": "CasaZen trasferisce i dati al tuo channel manager quando confermi il check-in.",
     "cancel": "Annulla modifica",
     "effectLabel": "Cosa succede"
   },
@@ -41003,6 +41012,42 @@
     "title": "Impostazioni",
     "description": "Tutto ciò che si imposta una volta e poi si ritocca: agenzia, immobili, ospiti, adempimenti, incassi. Il lavoro di ogni giorno resta nel menu a sinistra.",
     "sectionsLabel": "Sezioni delle impostazioni",
+    "administration": {
+      "title": "Pagine in Amministrazione",
+      "description": "Qui si configura soltanto: elenchi e documenti hanno la loro pagina.",
+      "place": "Amministrazione",
+      "lines": {
+        "people": "Persone, ruoli, accesso agli immobili e registro attività sono in <page>Amministrazione › Persone</page>.",
+        "properties": "L'elenco degli immobili è in <page>Amministrazione › Immobili</page>: «Configura» apre la scheda di ogni immobile."
+      },
+      "links": {
+        "people": {
+          "title": "Persone e ruoli",
+          "description": "Persone e inviti · Ruoli e permessi · Accesso agli immobili",
+          "synonyms": "utenti, collaboratori, team, inviti, permessi, autorizzazioni, profili utente, visibilità immobili, assegnazione immobili"
+        },
+        "properties": {
+          "title": "Immobili",
+          "description": "Elenco, completezza e responsabili · «Configura» apre la scheda",
+          "synonyms": "schede degli immobili, campi aggiuntivi, strutture, appartamenti, unità, annunci"
+        },
+        "activity": {
+          "title": "Registro attività",
+          "description": "Chi ha fatto cosa",
+          "synonyms": "log, storico operazioni, audit"
+        },
+        "subscription": {
+          "title": "Abbonamento CasaZen",
+          "description": "Piano e moduli · Fatture di CasaZen · Metodo di pagamento · Consiglia CasaZen",
+          "synonyms": "abbonamento, piano, moduli, fatture CasaZen, inviti, presenta un amico"
+        },
+        "invoices": {
+          "title": "Fatture emesse",
+          "description": "Le fatture che l'agenzia emette ai clienti",
+          "synonyms": "fatture, documenti emessi"
+        }
+      }
+    },
     "wholeAgency": "Per tutta l'agenzia",
     "search": {
       "label": "Cerca un'impostazione",
@@ -41042,22 +41087,16 @@
       "state": "Non incluso nel tuo piano",
       "seePlan": "Vedi il piano",
       "module": "Fa parte del modulo «{{module}}».",
-      "adminOnly": "Questa pagina la vedono solo gli amministratori della fatturazione. Prezzo e condizioni sono in Abbonamento CasaZen › Piano e moduli."
-    },
-    "propertySheets": {
-      "loading": "Caricamento degli immobili",
-      "loadError": "Non riusciamo a caricare gli immobili.",
-      "open": "Apri la scheda",
-      "create": "Aggiungi immobile"
+      "adminOnly": "Questa pagina la vedono solo gli amministratori della fatturazione. Prezzo e condizioni sono in Amministrazione › Abbonamento CasaZen."
     },
     "sections": {
       "agency": {
-        "title": "Agenzia e team",
-        "description": "Chi siete, chi lavora con voi e cosa può fare."
+        "title": "Agenzia",
+        "description": "Chi siete, con quali mandati lavorate e come trattate i dati."
       },
       "properties": {
         "title": "Immobili e annunci",
-        "description": "Le schede degli immobili, i gruppi e i valori di partenza."
+        "description": "Le schede di ogni immobile, aperte da «Configura» nell'elenco degli immobili."
       },
       "channels": {
         "title": "Canali e calendari",
@@ -41094,10 +41133,6 @@
       "website": {
         "title": "Sito di prenotazione",
         "description": "Il tuo canale diretto."
-      },
-      "subscription": {
-        "title": "Abbonamento CasaZen",
-        "description": "Cosa paghi a CasaZen, non le fatture ai tuoi clienti."
       }
     },
     "pages": {
@@ -41105,26 +41140,6 @@
         "title": "Dati dell'agenzia",
         "description": "Nome, contatti, indirizzo pubblico, lingua e valuta",
         "synonyms": "organizzazione, azienda, dati aziendali, ragione sociale"
-      },
-      "agency_people": {
-        "title": "Persone",
-        "description": "Chi accede e gli inviti",
-        "synonyms": "utenti, collaboratori, team, inviti"
-      },
-      "agency_roles": {
-        "title": "Ruoli e permessi",
-        "description": "Cosa può fare ogni ruolo",
-        "synonyms": "permessi, autorizzazioni, profili utente"
-      },
-      "agency_property_access": {
-        "title": "Accesso agli immobili",
-        "description": "Quali immobili vede ogni persona",
-        "synonyms": "visibilità immobili, assegnazione immobili"
-      },
-      "agency_activity": {
-        "title": "Registro attività",
-        "description": "Chi ha fatto cosa",
-        "synonyms": "log, storico operazioni, audit"
       },
       "agency_mandates": {
         "title": "Mandati e rappresentanza",
@@ -41135,11 +41150,6 @@
         "title": "Privacy e dati",
         "description": "Esporta o cancella i dati",
         "synonyms": "GDPR, esportazione dati, cancellazione"
-      },
-      "properties": {
-        "title": "Schede degli immobili",
-        "description": "Completezza e modifica di ogni immobile",
-        "synonyms": "campi aggiuntivi, strutture, appartamenti, unità, annunci, accesso e istruzioni, wifi"
       },
       "channels": {
         "title": "Canali e calendari",
@@ -41170,6 +41180,11 @@
         "title": "Portale ospiti",
         "description": "Contenuti e accesso",
         "synonyms": "area ospite, guida della casa, check-in online"
+      },
+      "guests_house_guide": {
+        "title": "Guida della casa",
+        "description": "Cosa leggono gli ospiti di ogni immobile",
+        "synonyms": "guida, wifi, istruzioni, accesso e istruzioni, regole della casa, manuale della casa"
       },
       "guests_journey": {
         "title": "Percorso del soggiorno",
@@ -41285,16 +41300,6 @@
         "title": "Documenti del sito",
         "description": "Termini e privacy",
         "synonyms": "termini e condizioni, informativa privacy"
-      },
-      "subscription": {
-        "title": "Piano e moduli",
-        "description": "Piano, moduli e immobili in abbonamento",
-        "synonyms": "abbonamento, piano, moduli, fatture CasaZen"
-      },
-      "subscription_referrals": {
-        "title": "Consiglia CasaZen",
-        "description": "Invita altri host",
-        "synonyms": "inviti, presenta un amico"
       }
     }
   },
@@ -41302,6 +41307,7 @@
     "loading": "Caricamento della scheda",
     "loadError": "Non riusciamo a caricare la scheda dell'immobile.",
     "menuLabel": "Sezioni della scheda",
+    "houseGuide": "Guida della casa",
     "overview": "Panoramica dell'immobile",
     "planner": "Vedi nel planner",
     "shortCode": "Codice breve",

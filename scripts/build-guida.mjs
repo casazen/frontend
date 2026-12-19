@@ -67,13 +67,14 @@ const SECTION_KEYS = [
 
 const FORBIDDEN = [
   [/concordato\s*facile/i, 'nome del fornitore del contratto guidato (mai nominarlo)'],
+  [/octorate/i, 'nome del channel manager (scrivi «il tuo channel manager»)'],
+  [/partner/i, '«partner»: scrivi «servizio esterno» o «servizi esterni»'],
   [/quokka|kross|helix/i, 'nome di cliente pilota o strumento interno'],
   [/\b(?:SR|LR|PO|AM|SP|DB|UI|BK|MO|FT|NL|LT|E\d{2})-\d{1,3}[a-z]?\b/, 'codice di ticket interno'],
   [/\bPR\s*#?\d{3,4}\b|#\d{3,4}\b/, 'numero di pull request o issue'],
   [/\bsrc\/|\.tsx?\b|\.cs\b|\/api\/[a-z]/i, 'percorso di file o endpoint'],
 ];
 const WARN_TERMS = [
-  [/\bpartner\b/i, '«partner»: va bene solo se è un termine della UI e non si riferisce al contratto guidato'],
   [/\bCF\b/, '«CF»: va bene solo come codice fiscale, mai come nome del fornitore del contratto guidato'],
 ];
 
@@ -1042,7 +1043,7 @@ function renderHome(pages, data, meta) {
 function lintContent(pages, errors, warnings) {
   for (const p of pages) {
     const published = p.struct.sections.filter((s) => s.key !== 'note');
-    const texts = [p.meta.titolo, p.meta.riassunto, p.meta.dove || '', ...p.struct.pre.map((b) => JSON.stringify(b))];
+    const texts = [p.id, p.meta.titolo, p.meta.riassunto, p.meta.dove || '', ...(Array.isArray(p.meta.parole_chiave) ? p.meta.parole_chiave : []), ...p.struct.pre.map((b) => JSON.stringify(b))];
     for (const s of published) {
       texts.push(s.title);
       texts.push(JSON.stringify(s.blocks));

@@ -23,7 +23,7 @@ export function inventoryPlanPart(params: URLSearchParams): InventoryPart | null
 export function withPlanPart(to: string, part: unknown): string {
   if (!isInventoryPart(part)) return to;
   const [pathname, search] = to.split('?');
-  if (!/^\/app\/short-rent\/(?:integrations\/octorate|channels|properties\/create|properties\/[^/]+\/edit)$/.test(pathname)) return to;
+  if (!/^\/app\/short-rent\/(?:integrations\/channel-manager|channels|properties\/create|properties\/[^/]+\/edit)$/.test(pathname)) return to;
   const params = new URLSearchParams(search);
   params.set(PARAM, part);
   return `${pathname}?${params}`;

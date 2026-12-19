@@ -94,7 +94,7 @@ Il check-out guidato **non è obbligatorio** e non è bloccato da Alloggiati o d
 
 Sul calendario le icone indicano pulizie, manutenzioni ed esperienze con una data. Un’attività da sola apre il dettaglio, più attività nello stesso giorno portano all’agenda sotto la griglia. Le frecce accanto alla data passano ai giorni con attività. Un intervento da solo non blocca la vendita di una notte.
 
-Quando puoi modificare prenotazioni e immobili, scegli una notte dalla griglia e apri **Disponibilità**. Puoi controllare anche la prima notte ancora utile dal dettaglio di un blocco. Se più vincoli coincidono, rivedili tutti. Per iCal e Octorate intervieni alla fonte e poi ricontrolla. Lo stato degli invii recenti per il periodo riguarda le modifiche al calendario. Un invio fallito da solo non dimostra che la notte sia chiusa.
+Quando puoi modificare prenotazioni e immobili, scegli una notte dalla griglia e apri **Disponibilità**. Puoi controllare anche la prima notte ancora utile dal dettaglio di un blocco. Se più vincoli coincidono, rivedili tutti. Per iCal e il tuo channel manager intervieni alla fonte e poi ricontrolla. Lo stato degli invii recenti per il periodo riguarda le modifiche al calendario. Un invio fallito da solo non dimostra che la notte sia chiusa.
 
 La vista attiva è sottolineata. Il periodo e i comandi di navigazione sono sopra le date. La legenda è sotto il calendario. Nelle celle strette il nome dell’ospite ha precedenza sul canale, consultabile aprendo il soggiorno.
 
@@ -299,7 +299,7 @@ I passaggi che lasci in automatico non finiscono più nella tua lista «Da fare�
 8. Dopo la partenza chiedi la recensione all'ospite ([[messaggi-recensioni#chiedere-una-recensione-a-un-ospite]]) e controlli gli incassi ([[incassi]]).
 
 ### Flusso: prenotazione da un portale
-1. La prenotazione arriva dal channel manager già confermata, con l'icona del canale e il segno «OTA» ([[canali-octorate]]).
+1. La prenotazione arriva dal channel manager già confermata, con l'icona del canale e il segno «OTA» ([[canali-channel-manager]]).
 2. L'incasso lo fa il portale: tu controlli gli «Importi del canale».
 3. CasaZen manda il link per il check-in online (per email o nella chat del portale, se il canale lo permette). Se non riesce, la scheda dice perché e ti offre «Copia link» per mandarlo tu.
 4. Se l'ospite cambia o cancella sul portale, il soggiorno compare «Da verificare»: lo controlli come descritto sopra.
@@ -363,11 +363,11 @@ Nell'elenco usa il filtro «Check-in online» (per esempio «Documenti ricevuti�
 Solo dove il portale lo permette, tramite il tuo channel manager («Chiedi l'annullamento»). Altrimenti la cancella l'ospite sul portale.
 
 ### Posso importare le prenotazioni da un file Excel?
-No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o da Octorate, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare in CSV.
+No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o dal tuo channel manager, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare in CSV.
 
 ## Glossario
 - **Canale**: da dove arriva la prenotazione (il tuo sito, un portale, tu).
-- **Channel manager**: il programma che collega CasaZen ai portali (Octorate). Vedi [[canali-octorate]].
+- **Channel manager**: il programma che collega CasaZen ai portali . Vedi [[canali-channel-manager]].
 - **Check-in online**: il modulo con i dati e i documenti che l'ospite compila prima di arrivare.
 - **Check-in effettuato**: stato della prenotazione quando l'arrivo è registrato.
 - **Check-out guidato**: la procedura in cinque passi con cui chiudi il soggiorno dichiarando imposta di soggiorno, pulizie e casa pronta.
@@ -382,6 +382,6 @@ No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni a
 - [[messaggi-recensioni]]: scrivere agli ospiti e rispondere alle recensioni.
 - [[incassi]]: registrare incassi e rimborsi.
 - [[prezzi-tariffe]]: prezzi e restrizioni per notte dal calendario.
-- [[canali-octorate]]: collegare i portali.
+- [[canali-channel-manager]]: collegare i portali.
 - [[alloggiati-istat]]: comunicazione degli ospiti alla Questura.
 - [[imposta-soggiorno-documenti]]: tassa di soggiorno, check-out guidato e documenti.

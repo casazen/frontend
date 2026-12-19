@@ -27,7 +27,7 @@ describe('account sender preference', () => {
     show();
     const option = await screen.findByRole('radio', { name: 'Invio manuale' });
     expect(option).toHaveAccessibleDescription(/Scarichi i file dei soggiorni/);
-    expect(screen.getByRole('radio', { name: 'Octorate' })).toHaveAccessibleDescription(/verifica di ogni immobile/);
+    expect(screen.getByRole('radio', { name: 'Il tuo channel manager' })).toHaveAccessibleDescription(/verifica di ogni immobile/);
     expect(screen.getByRole('button', { name: 'Rivedi la scelta' })).toBeDisabled();
     fireEvent.click(option);
     fireEvent.click(screen.getByRole('button', { name: 'Rivedi la scelta' }));
@@ -50,7 +50,7 @@ describe('account sender preference', () => {
     const details = screen.getByText('Credenziali e codici degli immobili').closest('details')!;
     expect(details).not.toHaveAttribute('open');
     expect(details).toHaveTextContent('IdAppartamento');
-    fireEvent.click(screen.getByRole('radio', { name: 'Octorate' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Il tuo channel manager' }));
     fireEvent.click(screen.getByRole('button', { name: 'Rivedi la scelta' }));
     expect(screen.getByText(/2 immobili mantengono/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Torna alla scelta' }));
@@ -65,7 +65,7 @@ describe('account sender preference', () => {
     vi.mocked(orgComplianceSenderApi.set).mockResolvedValue({ ...manual, sender: 'ChannelManager', delegationAccepted: true, autoSendGuestsToOctorate: true });
     show();
     fireEvent.click(await screen.findByRole('button', { name: 'Modifica scelta' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Octorate' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Il tuo channel manager' }));
     const auto = screen.getByRole('switch');
     expect(auto).toHaveAccessibleDescription(/quando confermi il check-in/);
     expect(auto).not.toBeChecked();
@@ -86,13 +86,13 @@ describe('account sender preference', () => {
   it('keeps an unsupported delegation version out of the save and lets the host reconsider', async () => {
     vi.mocked(orgComplianceSenderApi.get).mockResolvedValue({ ...empty, delegationTextVersion: 'unsupported-version' });
     show();
-    fireEvent.click(await screen.findByRole('radio', { name: 'Octorate' }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Il tuo channel manager' }));
     fireEvent.click(screen.getByRole('button', { name: 'Rivedi la scelta' }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Confermo la scelta/ }));
     expect(screen.queryByRole('checkbox', { name: /Ho letto/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Salva preferenza' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Torna alla scelta' }));
-    expect(screen.getByRole('radio', { name: 'Octorate' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Il tuo channel manager' })).toBeChecked();
     expect(orgComplianceSenderApi.set).not.toHaveBeenCalled();
   });
 
