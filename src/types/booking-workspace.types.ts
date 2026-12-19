@@ -1,3 +1,7 @@
+import type { AlloggiatiRecordField, StayGuestDataSource } from './alloggiati.types';
+import type { DocumentType } from './guest.types';
+import type { StayGuestType } from './public-checkin.types';
+
 export interface BookingMoneyLine {
   kind: 'Stay' | 'Cleaning' | 'TouristTax' | 'Extra';
   label: string;
@@ -47,4 +51,31 @@ export interface BookingOwnerNet {
   owners: { ownerId: string; ownerName: string; sharePercent: number; lines: OwnerNetLine[]; net: number }[];
   net: number;
   issues: string[];
+}
+
+export type GuestSlotStatus = 'Empty' | 'ToComplete' | 'DocumentToVerify' | 'Complete';
+
+/** One expected guest of the stay (`GET /bookings/{id}/guest-slots`): an empty slot has only its position and status. */
+export interface BookingGuestSlot {
+  position: number;
+  status: GuestSlotStatus;
+  age: 'Unknown' | 'Adult' | 'Minor';
+  type: StayGuestType | null;
+  firstName: string | null;
+  lastName: string | null;
+  dateOfBirth: string | null;
+  citizenship: string | null;
+  documentType: DocumentType | null;
+  /** The number with only its last characters visible: the full number never travels in this read. */
+  documentNumberMasked: string | null;
+  documentExpiresOn: string | null;
+  dataSource: StayGuestDataSource | null;
+  missingFields: AlloggiatiRecordField[];
+}
+
+export interface BookingGuestSlots {
+  expected: number;
+  saved: number;
+  complete: number;
+  slots: BookingGuestSlot[];
 }

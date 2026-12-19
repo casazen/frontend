@@ -5,6 +5,7 @@ import type { BookingNoteAudience } from '@/types/booking-workspace.types';
 const MONEY_KEY = 'booking-money';
 const NOTES_KEY = 'booking-notes';
 const OWNER_NET_KEY = 'booking-owner-net';
+export const GUEST_SLOTS_KEY = 'booking-guest-slots';
 
 export function useBookingMoney(bookingId: string, enabled = true) {
   return useQuery({
@@ -45,6 +46,17 @@ export function useBookingOwnerNet(bookingId: string, enabled = true) {
     queryKey: [OWNER_NET_KEY, bookingId],
     queryFn: () => bookingWorkspaceApi.ownerNet(bookingId),
     enabled: enabled && bookingId !== '',
+    retry: false,
+  });
+}
+
+// The slots carry names and masked documents of the guests: they are read for the tab and not kept once it closes.
+export function useBookingGuestSlots(bookingId: string, enabled = true) {
+  return useQuery({
+    queryKey: [GUEST_SLOTS_KEY, bookingId],
+    queryFn: () => bookingWorkspaceApi.guestSlots(bookingId),
+    enabled: enabled && bookingId !== '',
+    gcTime: 0,
     retry: false,
   });
 }

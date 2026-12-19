@@ -41846,6 +41846,44 @@
       "scheduled": "Scheduled {{count}}",
       "scheduledShort": "Scheduled",
       "scheduledHint": "The messages the routines will send to the guest of this booking."
+    },
+    "guestSlots": {
+      "title": "Guests",
+      "summary_one": "{{complete}} of {{count}} complete",
+      "summary_other": "{{complete}} of {{count}} complete",
+      "allComplete": "Every guest's details are complete.",
+      "add": "Add guest",
+      "slot": "Guest {{position}}",
+      "expectedSlot": "Expected place",
+      "columns": {
+        "type": "Type",
+        "born": "Born on",
+        "citizenship": "Citizenship",
+        "document": "Document"
+      },
+      "age": {
+        "Adult": "Adult",
+        "Minor": "Minor"
+      },
+      "source": {
+        "GuestPortal": "from online check-in",
+        "Host": "entered by hand"
+      },
+      "documentMissing": "Missing",
+      "documentNotRequired": "Not required",
+      "status": {
+        "Empty": "To complete",
+        "ToComplete": "To complete",
+        "DocumentToVerify": "Document to verify",
+        "Complete": "Complete"
+      },
+      "missing": "Missing: {{fields}}",
+      "complete": "Complete",
+      "open": "Open",
+      "completeFor": "Complete the details of {{name}}",
+      "openFor": "Open the details of {{name}}",
+      "loadError": "The expected guests could not be read.",
+      "privacy": "Document details and images are used for the Alloggiati record and kept for the required time. Only people with permission on guest data see them; the owner portal never shows them."
     }
   },
   "checkinQueue": {

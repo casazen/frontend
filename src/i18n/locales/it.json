@@ -41846,6 +41846,44 @@
       "scheduled": "Programmati {{count}}",
       "scheduledShort": "Programmati",
       "scheduledHint": "I messaggi che le routine invieranno all'ospite di questa prenotazione."
+    },
+    "guestSlots": {
+      "title": "Ospiti",
+      "summary_one": "{{complete}} di {{count}} completo",
+      "summary_other": "{{complete}} di {{count}} completi",
+      "allComplete": "I dati di tutti gli ospiti sono completi.",
+      "add": "Aggiungi ospite",
+      "slot": "Ospite {{position}}",
+      "expectedSlot": "Posto previsto",
+      "columns": {
+        "type": "Tipo",
+        "born": "Nato il",
+        "citizenship": "Cittadinanza",
+        "document": "Documento"
+      },
+      "age": {
+        "Adult": "Adulto",
+        "Minor": "Minore"
+      },
+      "source": {
+        "GuestPortal": "dal check-in online",
+        "Host": "inserito a mano"
+      },
+      "documentMissing": "Mancante",
+      "documentNotRequired": "Non richiesto",
+      "status": {
+        "Empty": "Da completare",
+        "ToComplete": "Da completare",
+        "DocumentToVerify": "Documento da verificare",
+        "Complete": "Completo"
+      },
+      "missing": "Mancano: {{fields}}",
+      "complete": "Completa",
+      "open": "Apri",
+      "completeFor": "Completa i dati di {{name}}",
+      "openFor": "Apri i dati di {{name}}",
+      "loadError": "Non è stato possibile leggere gli ospiti previsti.",
+      "privacy": "I dati e le immagini dei documenti servono per la schedina Alloggiati e vengono conservati per il tempo previsto. Li vede solo chi ha il permesso sui dati degli ospiti; il portale proprietari non li mostra mai."
     }
   },
   "checkinQueue": {

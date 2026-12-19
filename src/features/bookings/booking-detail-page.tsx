@@ -66,6 +66,7 @@ import { BookingHistoryTab } from './workspace/booking-history-tab';
 import { BookingChannelNotes } from './workspace/booking-channel-notes';
 import { MoveBookingDialog } from './workspace/move-booking-dialog';
 import { BookingGuestsSummary } from './workspace/booking-guests-summary';
+import { BookingGuestSlotsSection } from './workspace/booking-guest-slots';
 import { StayPathStrip } from '@/features/stay-journey/stay-path-strip';
 import { StayTaskPanel } from '@/features/stay-journey/task-panel/stay-task-panel';
 import { stepOfTask, tasksFromJourney } from '@/features/stay-journey/stay-journey-model';
@@ -403,6 +404,8 @@ export function BookingDetailPage() {
           )}
 
           {workspace && activeTab === 'guest' && <BookingGuestsSummary booking={booking} guestName={guestName} />}
+
+          {workspace && flags.bookingGuestSlots && activeTab === 'guest' && !noShow && <BookingGuestSlotsSection bookingId={booking.id} canEdit={canWrite} />}
 
           {activeTab === 'guest' && (
             <div className="@container min-w-0">
