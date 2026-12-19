@@ -1079,6 +1079,7 @@ Il tuo piano conta gli immobili. In fondo all'elenco leggi, per esempio, «Piano
 
 #### Leggere l'elenco degli immobili
 
+Con la nuova navigazione, se apri anche Amministrazione, sopra l'elenco trovi due viste: «Elenco» (questa pagina) e «Responsabili e accessi», che apre Amministrazione › Immobili con responsabile e accesso di ogni immobile.
 Nell’elenco la foto compare solo da 768 px in su, quando è disponibile. Su telefono lo spazio è dedicato al nome e all’indirizzo. Altrimenti il nome e l’indirizzo occupano lo spazio libero. La scheda mostra il prossimo passo sopra il riepilogo. Se mancano requisiti di attivazione, usa l’azione proposta per riprendere la procedura.
 1. Apri Affitti brevi › Immobili.
 2. Ogni riga mostra la foto, il nome e dove si trova la casa; poi lo stato, «Camere e ospiti» (per esempio «2 camere · 4 ospiti»; un monolocale è «Monolocale») e il «Prezzo base» a notte. Se non hai ancora messo un prezzo leggi «Non impostato».
@@ -10348,6 +10349,7 @@ Le Notifiche sono una tabella: per ogni evento scegli i canali. Le scelte valgon
 #### Immobili dell'account
 
 La pagina Amministrazione › Immobili mostra tutti gli immobili, in affitto breve e lungo. Colonne: Immobile, Modalità, Responsabile, Accesso e Stato. Filtri: «Tutti», «Affitto breve», «Affitto lungo», «Da completare» (quelli che non possono ancora ricevere prenotazioni) e filtri per responsabile e stato.
+- Due viste dello stesso elenco (con la nuova navigazione, per chi apre sia Affitti brevi sia Amministrazione): sopra l'elenco scegli «Elenco» (l'elenco di lavoro di Affitti brevi) o «Responsabili e accessi» (questa pagina).
 - Stato: se manca qualcosa vedi «Manca: …» (per esempio CIN, foto, prezzo, calendario, sicurezza, documenti, dati di base o conferma dell'attivazione).
 - Responsabile: è la persona avvisata, insieme agli amministratori, quando succede qualcosa sull'immobile (prenotazioni, interventi, scadenze). Senza responsabile viene avvisato chi ha creato l'immobile. Compare solo chi può già accedere a quell'immobile.
 - Configura e Guida della casa (con la nuova navigazione, per titolare e amministratori, solo per gli immobili in affitto breve): nel menu della riga aprono la scheda dell'immobile in Impostazioni e la sua guida della casa.

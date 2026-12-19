@@ -1489,7 +1489,12 @@
       "titleOne": "Person in charge of {{name}}"
     },
     "retry": "Try again",
-    "unavailable": "Some columns cannot be read right now (the person in charge, access or the state of long-term properties): they show a dash."
+    "unavailable": "Some columns cannot be read right now (the person in charge, access or the state of long-term properties): they show a dash.",
+    "views": {
+      "label": "Property view",
+      "list": "List",
+      "access": "People in charge and access"
+    }
   },
   "accountSettings": {
     "searchFromMenu": "Search settings for “{{query}}”",
@@ -26067,7 +26072,8 @@
           "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required.",
           "In Settings › Public domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget.",
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
-          "In Booking site › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”."
+          "In Booking site › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
+          "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property."
         ]
       },
       "bookings": {
