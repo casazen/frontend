@@ -12855,7 +12855,8 @@
     "currency": {
       "label": "Valuta",
       "noteAll": "Le cifre riguardano solo gli immobili in {{currency}}: valute diverse non si sommano.",
-      "noteMoney": "Gli importi riguardano solo gli immobili in {{currency}}; occupazione e arrivi riguardano tutti gli immobili."
+      "noteMoney": "Gli importi riguardano solo gli immobili in {{currency}}; occupazione e arrivi riguardano tutti gli immobili.",
+      "all": "Tutte le valute"
     }
   },
   "fiscal": {
@@ -29630,7 +29631,8 @@
       "withoutCommissionRow_one": "{{count}} soggiorno senza commissione indicata: non contato come gratuito",
       "withoutCommissionRow_other": "{{count}} soggiorni senza commissione indicata: non contati come gratuiti",
       "withoutCommission_one": "{{count}} soggiorno non ha una commissione indicata dal canale: è contato a parte, non è considerato gratuito e non è nella commissione, nel netto e nel costo.",
-      "withoutCommission_other": "{{count}} soggiorni non hanno una commissione indicata dal canale: sono contati a parte, non sono considerati gratuiti e non sono nella commissione, nel netto e nel costo."
+      "withoutCommission_other": "{{count}} soggiorni non hanno una commissione indicata dal canale: sono contati a parte, non sono considerati gratuiti e non sono nella commissione, nel netto e nel costo.",
+      "ofCurrency": "Costi dei canali dal {{from}} al {{to}} · {{currency}}"
     },
     "chips": {
       "all": "Tutti",
