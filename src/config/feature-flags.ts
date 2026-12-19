@@ -49,6 +49,7 @@ export type FeatureFlagKey =
   | 'accountantPackage'
   | 'platformFiscalAutomation'
   | 'subscriptionInAppPayments'
+  | 'designPartnerProgram'
   | 'sdiSubmission'
   | 'sdiChannelChoice'
   | 'taxReportingExports'
@@ -334,6 +335,11 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * `api/billing/payment` and `api/supplier/billing/payment`. The portal stays the place to cancel the subscription and to change the plan.
    */
   subscriptionInAppPayments: false,
+  /**
+   * The Design Partner code at signup (backend `DesignPartnerProgram`): in the payment step of the Base signup a valid code gives 30% off for 36 months and adds the partner packages
+   * (AI up to 10 million tokens, SDI up to 300 documents per VAT number) to the chosen modules. While it is off the field does not exist and the backend answers 404 to the check.
+   */
+  designPartnerProgram: false,
   /**
    * The channel of each organization's electronic invoices to the SDI (backend `SdiChannelChoice`, decision of the product owner of 2026-12-04), off until the product owner turns it on in the test environment.
    * CasaZen pays its intermediary for every file it sends, so it sends only for an organization that chose its channel (the cost is in the subscription); every other organization uploads the XML to its own

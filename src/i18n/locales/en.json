@@ -3647,7 +3647,8 @@
           "orgOverviewDetails": "Administration home with the renewal date and the deadline to pay, properties to complete with what is missing, and codes without Alloggiati credentials.",
           "memberLastAccess": "“Last access” in the panel of each team member, recorded at most every 15 minutes.",
           "subscriptionInAppPayments": "Paying the subscription invoices and saving the card inside CasaZen, with the secure Stripe form; the Stripe portal stays for cancellation and plan changes.",
-          "paymentDetailPanels": "Payments: «Record a payment» and the detail of a payment open in a panel over the list, with arrows for the previous and the next payment; the old addresses open the same panel."
+          "paymentDetailPanels": "Payments: «Record a payment» and the detail of a payment open in a panel over the list, with arrows for the previous and the next payment; the old addresses open the same panel.",
+          "designPartnerProgram": "Design Partner code at signup: 30% off plan and modules for 36 months, with the Design Partner AI (10 M tokens) and SDI (300 documents per VAT number) packages."
         }
       },
       "operations": {
@@ -4851,7 +4852,9 @@
       "subscriptionPaymentsUnavailable": "Payments are not available right now. Try again later.",
       "subscriptionInvoiceNotPayable": "This invoice no longer needs paying. Refresh the page.",
       "paymentMethodMissing": "Add a card before paying.",
-      "cardSetupInvalid": "Stripe did not confirm the card. Try saving it again."
+      "cardSetupInvalid": "Stripe did not confirm the card. Try saving it again.",
+      "designPartnerCodeInvalid": "The Design Partner code is not valid or can no longer be used.",
+      "designPartnerChangeUnavailable": "The modules of a Design Partner subscription are changed by CasaZen support."
     }
   },
   "appShell": {
@@ -26481,10 +26484,11 @@
     "sections": {
       "start": {
         "title": "Getting started and work areas",
-        "keywords": "login organisation agency pilot",
+        "keywords": "login organisation agency pilot design partner code discount",
         "steps": [
           "To set up your business, choose Host Base for properties you own or Agency Base for those you manage for others. Select short-term rentals, long-term rentals or both. Enter the number of properties and, for Agency, the agency name.",
           "Review your estimate. You can add operational AI per organisation and SDI with archiving per VAT number. AI and SDI controls appear only after you activate the corresponding module. You can prepare documents and export XML on the Base plan.",
+          "If you have a Design Partner agreement, at the payment step enter the code in «Do you have a Design Partner code?» and press «Apply» (when enabled). The summary adds the Design Partner AI and SDI packages to the chosen modules and shows the list price, the discount and the monthly total, excluding VAT. The discount lasts for the months shown. «Remove» drops the code before you pay. To change the modules after activation, contact CasaZen support.",
           "When the selected services and prices are available, review the documents, confirm your consents and pay through Stripe. Your plan starts once payment is confirmed. If you see “Prepare activation request”, send the summary to your CasaZen contact. Sending a request incurs no charge.",
           "Only authorised accounts see “I have an invitation under earlier terms”. On this path you can choose “Pause setup” while selecting or reviewing your plan. Your choices remain in this tab for 24 hours. If you reload the page, confirm the documents again.",
           "To join a team, open the invitation with the email address that received it. You use the organisation’s plan. When you see “Legal documents updated”, read the new versions and confirm your consents. Your role, assigned properties and plan stay the same.",
@@ -40767,7 +40771,19 @@
     "vatCount": "VAT IDs",
     "aiPacks": "Extra million-token packs",
     "sdiPacks": "Extra packs of 50 invoices",
-    "invalidQuote": "Check quantities. Enter whole numbers and at least one property."
+    "invalidQuote": "Check quantities. Enter whole numbers and at least one property.",
+    "designPartner": {
+      "label": "Do you have a Design Partner code?",
+      "hint": "You find it in the Design Partner agreement. The code applies once, at signup.",
+      "apply": "Apply",
+      "remove": "Remove",
+      "invalid": "The code is not valid or can no longer be used.",
+      "applied": "Code {{code}} applied: {{percent}}% off for {{months}} months.",
+      "aiPackage": "Design Partner AI package (up to {{tokens}} M tokens per month)",
+      "sdiPackage": "Design Partner SDI package (up to {{documents}} documents per month per VAT number)",
+      "listPrice": "List price",
+      "discount": "Design Partner discount {{percent}}% for {{months}} months"
+    }
   },
   "complianceJurisdiction": {
     "foreignTitle": "Requirements in the property’s country",

@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { askMessages } from '@/i18n/ask-messages';
 
 // Editorial rule of the user texts: an outside company is a «servizio esterno» / «external service», never a «partner», also in a product
-// name. Keys, routes and test ids keep their technical name: only what a person reads is checked here.
-const WORD = /partner/i;
+// name. Keys, routes and test ids keep their technical name: only what a person reads is checked here. «Design Partner» is the name of
+// CasaZen's own customer programme, not an outside company, so that exact name is allowed.
+const WORD = /(?<!design )partner/i;
 
 // `copre` lists the routes of a page and `fonte_codice` its source files: the generator never shows them to a person.
 const UNPUBLISHED_FIELD = /^(?:copre|fonte_codice):/;
