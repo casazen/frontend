@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useMemo, useState, type CSSProperties, type DragEvent, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Briefcase, CalendarX2, ChevronDown, Home, Lock, Sparkles, Users, Wrench } from 'lucide-react';
@@ -50,9 +50,16 @@ interface BarProps {
   focused: boolean;
   onOpen: OpenItem;
   planner?: PlannerView;
+  dragging?: boolean;
+  onDragChange?: (drag: Drag | null) => void;
 }
 
-function StayBar({ bar, propertyName, days, focused, onOpen, planner }: BarProps) {
+interface Drag {
+  itemId: string;
+  propertyId: string;
+}
+
+function StayBar({ bar, propertyName, days, focused, onOpen, planner, dragging = false, onDragChange }: BarProps) {
   const { t, i18n } = useTranslation();
   const { item, span, lane, kind, conflict } = bar;
   const info = calendarKindInfo(kind);
@@ -85,11 +92,25 @@ function StayBar({ bar, propertyName, days, focused, onOpen, planner }: BarProps
   const dimmed = planner ? !matchesQuick(item, planner.quick, planner.today) : false;
   const style = { left: `${percent(place.left, days)}%`, width: `${percent(place.width, days)}%`, '--lane': lane } as CSSProperties;
 
+  const draggable = planner?.move?.canDrag(item) === true;
+  const dragProps = draggable ? {
+    draggable: true,
+    onDragStart: (event: DragEvent<HTMLButtonElement>) => {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', item.id);
+      onDragChange?.({ itemId: item.id, propertyId: item.propertyId });
+    },
+    onDragEnd: () => onDragChange?.(null),
+  } : {};
+
   if (planner) {
     return (
       <li style={style} data-dimmed={dimmed || undefined}>
         <button
           type="button"
+          {...dragProps}
+          data-draggable={draggable || undefined}
+          data-drag-origin={dragging || undefined}
           className={cn('host-timeline-item planner-bar', `host-calendar-event--${kind}`)}
           data-testid="timeline-bar"
           data-kind={kind}
@@ -237,6 +258,29 @@ export function HostTimeline({ planner, rows, photosByProperty, days, today, foc
     return names;
   }, [rows, days, dayLayer, today, i18n.language, t, selectable]);
   const [active, setActive] = useState<{ propertyId: string; day: string } | null>(null);
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [dropRow, setDropRow] = useState<string | null>(null);
+  const move = planner?.move;
+  const changeDrag = (next: Drag | null) => {
+    setDrag(next);
+    if (!next) setDropRow(null);
+  };
+  const dropHandlers = (propertyId: string) => (move && drag && drag.propertyId !== propertyId ? {
+    onDragOver: (event: DragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      if (dropRow !== propertyId) setDropRow(propertyId);
+    },
+    onDragLeave: (event: DragEvent<HTMLDivElement>) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropRow((row) => (row === propertyId ? null : row));
+    },
+    onDrop: (event: DragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      const item = rows.flatMap((row) => row.bars).find((bar) => bar.item.id === drag.itemId)?.item;
+      changeDrag(null);
+      if (item) move.onDrop(item, propertyId);
+    },
+  } : {});
   const firstRow = rows[0]?.property.id;
   const stillThere = active !== null && rows.some((row) => row.property.id === active.propertyId) && days.includes(active.day);
   const tabbable = stillThere ? active : firstRow ? { propertyId: firstRow, day: days.includes(today) ? today : (days[0] ?? '') } : null;
@@ -349,6 +393,8 @@ export function HostTimeline({ planner, rows, photosByProperty, days, today, foc
                 data-testid="timeline-row"
                 data-property-id={property.id}
                 data-paused={paused || undefined}
+                data-drop-target={dropRow === property.id || undefined}
+                {...dropHandlers(property.id)}
               >
                 <div className="host-timeline__label">
                   {photosByProperty ? <PropertyThumb hideFallback photoUrls={photosByProperty.get(property.id)} className="host-timeline__thumb h-8 w-10 rounded-md [&_svg]:size-4" /> : null}
@@ -434,6 +480,8 @@ export function HostTimeline({ planner, rows, photosByProperty, days, today, foc
                           focused={bar.item.id === focusId}
                           onOpen={onOpen}
                           planner={planner}
+                          dragging={drag?.itemId === bar.item.id}
+                          onDragChange={changeDrag}
                         />
                       ))}
                     </ul>

@@ -4637,7 +4637,15 @@
       "addonPlanTooLow": "Gli add-on richiedono il piano Pro o superiore.",
       "addonNotSelfService": "Gli add-on del piano Agency si gestiscono dal portale di fatturazione o con l'assistenza.",
       "addonNotOffered": "Questo add-on non è ancora acquistabile.",
-      "addonRequiresOther": "Per aggiungere questo add-on serve prima un altro add-on."
+      "addonRequiresOther": "Per aggiungere questo add-on serve prima un altro add-on.",
+      "bookingNotFound": "Non troviamo la prenotazione, oppure non hai accesso.",
+      "bookingMoveNotMovable": "Si spostano solo le prenotazioni confermate con l'arrivo da oggi in poi.",
+      "bookingMoveOnChannel": "Le prenotazioni dei canali (Airbnb, Booking…) e quelle già inviate ad Alloggiati non si spostano qui: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager.",
+      "bookingMoveAlreadyReported": "Le prenotazioni dei canali (Airbnb, Booking…) e quelle già inviate ad Alloggiati non si spostano qui: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager.",
+      "bookingMoveSameProperty": "La prenotazione è già in questa unità.",
+      "bookingMoveTargetInactive": "L'unità non è attiva per gli affitti brevi.",
+      "bookingMoveCurrencyMismatch": "L'unità usa un'altra valuta: il prezzo della prenotazione non si sposta così com'è.",
+      "bookingMoveCapacityExceeded": "L'unità ospita meno persone di quelle della prenotazione."
     }
   },
   "appShell": {
@@ -41884,6 +41892,28 @@
       "openFor": "Apri i dati di {{name}}",
       "loadError": "Non è stato possibile leggere gli ospiti previsti.",
       "privacy": "I dati e le immagini dei documenti servono per la schedina Alloggiati e vengono conservati per il tempo previsto. Li vede solo chi ha il permesso sui dati degli ospiti; il portale proprietari non li mostra mai."
+    },
+    "moveUnit": {
+      "stay_one": "{{guest}} · {{from}} → {{to}} · {{count}} notte.",
+      "stay_other": "{{guest}} · {{from}} → {{to}} · {{count}} notti.",
+      "fromTo": "Da {{from}} a {{to}}. Stesse date e stesso prezzo.",
+      "loading": "Cerchiamo le unità libere in queste date…",
+      "loadError": "Non è stato possibile leggere le unità disponibili.",
+      "unavailable": "Lo spostamento su un'altra unità non è disponibile per questa prenotazione.",
+      "atSource": "Le prenotazioni dei canali (Airbnb, Booking…) e quelle già inviate ad Alloggiati non si spostano qui: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager.",
+      "notMovable": "Questa prenotazione non si può spostare.",
+      "noUnits": "Non ci sono altre unità per gli affitti brevi.",
+      "chooseUnit": "Sposta in un'altra unità, nelle stesse date",
+      "taken": "Occupata in queste date",
+      "cannot": "Non disponibile",
+      "notice": "Avvisa l'ospite se cambiano indirizzo o istruzioni. Gli interventi già richiesti restano sull'unità di prima.",
+      "changeDates": "Cambia invece le date",
+      "confirm": "Sposta in {{unit}}",
+      "confirmNone": "Sposta",
+      "done": "Prenotazione spostata in {{unit}}.",
+      "openRequests_one": "{{count}} intervento aperto resta su {{unit}}: spostalo o annullalo da Interventi.",
+      "openRequests_other": "{{count}} interventi aperti restano su {{unit}}: spostali o annullali da Interventi.",
+      "failed": "Non è stato possibile spostare la prenotazione. Riprova."
     }
   },
   "checkinQueue": {
@@ -42031,7 +42061,8 @@
       "stayTitle": "Soggiorno",
       "expectedAt": "previsto {{time}}",
       "stepLine": "{{step}}: {{text}}",
-      "checkinReminder": "Invia promemoria"
+      "checkinReminder": "Invia promemoria",
+      "more": "Altre azioni"
     },
     "legend": {
       "confirmed": "Confermata",

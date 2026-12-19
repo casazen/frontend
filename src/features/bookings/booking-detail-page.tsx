@@ -51,7 +51,7 @@ import { bookingNights, stayDateOf } from './lib/booking-price';
 import { BOOKINGS_PATH } from './lib/booking-list-query';
 import { bookingHasMessages } from './lib/booking-messages';
 import { bookingOriginName } from './lib/ota-stay';
-import { bookingCanCancel, bookingCanEdit } from './lib/booking-change';
+import { bookingCanCancel, bookingCanEdit, bookingCanOfferMove } from './lib/booking-change';
 import { bookingPanelOf, type BookingPanel } from './lib/booking-tabs';
 import { canOpenCheckOut, canRegisterArrival, checkInWizardPath, isNoShow } from './lib/stay-actions';
 import { workspaceTabOf, type WorkspaceTab } from './lib/booking-workspace-tabs';
@@ -205,6 +205,7 @@ export function BookingDetailPage() {
   const canDecline = canWrite && booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval';
   const canCancel = canWrite && bookingCanCancel(booking);
   const canEdit = canWrite && bookingCanEdit(booking);
+  const canMove = canWrite && bookingCanOfferMove(booking, flags.plannerDragMove);
   const canCheckIn = canWrite && canRegisterArrival(booking);
 
   const language = i18n.language;
@@ -257,7 +258,7 @@ export function BookingDetailPage() {
       ? [{ label: t('booking.arrival.action'), icon: DoorOpen, onClick: () => setArrivalOpen(true), testId: 'open-register-arrival' }] : []),
     ...(canWrite && canOpenCheckOut(booking) && flow?.departureMode === 'Manual'
       ? [{ label: t('booking.list.actions.departure'), icon: CalendarDays, to: `${BOOKINGS_PATH}/${booking.id}/checkout`, testId: 'open-checkout-wizard' }] : []),
-    ...(canEdit ? [{ label: t('bookingWorkspace.menu.move'), icon: ArrowRightLeft, onClick: () => setMoveOpen(true), testId: 'booking-menu-move' }] : []),
+    ...(canMove ? [{ label: t('bookingWorkspace.menu.move'), icon: ArrowRightLeft, onClick: () => setMoveOpen(true), testId: 'booking-menu-move' }] : []),
     { label: t('bookingWorkspace.menu.planner'), icon: CalendarDays, to: `${BOOKINGS_PATH}/calendar?${new URLSearchParams({ view: 'timeline', from: stayDateOf(booking.checkInDate), propertyId: booking.propertyId })}` },
     ...(hasPermission('short-rent', 'property.read') ? [{ label: t('booking.detailPage.openProperty'), icon: Building2, to: `/app/short-rent/properties/${booking.propertyId}`, testId: 'booking-open-property' }] : []),
     ...(canCancel
@@ -508,7 +509,7 @@ export function BookingDetailPage() {
       {(canCheckIn || arrivalOpen) && <CheckInDialog booking={booking} open={arrivalOpen} onOpenChange={setArrivalOpen} />}
       {workspace && canRecord && <RecordPaymentDialog bookingId={booking.id} balance={money.data?.toCollectFromGuest ?? balance} currency={booking.currency} open={recordOpen} onOpenChange={setRecordOpen} />}
       {stayJourneyOn && <StayTaskPanel tasks={stayTasks} bookingOfPage={booking.id} />}
-      {workspace && canEdit && <MoveBookingDialog booking={booking} open={moveOpen} onOpenChange={setMoveOpen} />}
+      {workspace && canMove && <MoveBookingDialog booking={booking} open={moveOpen} onOpenChange={setMoveOpen} />}
     </AppShell>
   );
 }

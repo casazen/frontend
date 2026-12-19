@@ -70,4 +70,11 @@ export interface PlannerView {
   onToggleGroup: (groupId: string) => void;
   quick: PlannerQuick | null;
   today: string;
+  /** Present with `plannerDragMove` on a wide screen: a bar it accepts can be dropped on another unit, which asks for confirmation. */
+  move?: PlannerMove;
+}
+
+export interface PlannerMove {
+  canDrag: (item: HostCalendarItem) => boolean;
+  onDrop: (item: HostCalendarItem, propertyId: string) => void;
 }

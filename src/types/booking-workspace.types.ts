@@ -79,3 +79,20 @@ export interface BookingGuestSlots {
   complete: number;
   slots: BookingGuestSlot[];
 }
+
+/** `GET /bookings/{id}/move-targets`: the other units the stay could go to on the same dates, each with why it cannot when it cannot. */
+export interface BookingMoveOptions {
+  bookingId: string;
+  propertyId: string;
+  movable: boolean;
+  refusal: string | null;
+  targets: { propertyId: string; name: string; available: boolean; refusal: string | null }[];
+}
+
+export interface BookingMoved {
+  bookingId: string;
+  fromPropertyId: string;
+  toPropertyId: string;
+  movedAt: string;
+  openServiceRequests: number;
+}

@@ -1,5 +1,5 @@
 import type { BookingPaymentLink } from '@/types';
-import type { BookingGuestSlots, BookingMoney, BookingNote, BookingNoteAudience, BookingOwnerNet } from '@/types/booking-workspace.types';
+import type { BookingGuestSlots, BookingMoney, BookingMoved, BookingMoveOptions, BookingNote, BookingNoteAudience, BookingOwnerNet } from '@/types/booking-workspace.types';
 import { ApiClient } from './client';
 
 const booking = (id: string) => `/bookings/${encodeURIComponent(id)}`;
@@ -22,6 +22,10 @@ export const bookingWorkspaceApi = {
     ApiClient.post<BookingPaymentLink>(`${booking(bookingId)}/payment-link`, body),
 
   guestSlots: (bookingId: string) => ApiClient.get<BookingGuestSlots>(`${booking(bookingId)}/guest-slots`),
+
+  moveTargets: (bookingId: string) => ApiClient.get<BookingMoveOptions>(`${booking(bookingId)}/move-targets`),
+
+  move: (bookingId: string, propertyId: string) => ApiClient.post<BookingMoved>(`${booking(bookingId)}/move`, { propertyId }),
 
   summaryPdf: (bookingId: string, lang: 'it' | 'en') => ApiClient.getBlob(`${booking(bookingId)}/summary.pdf?lang=${lang}`),
 

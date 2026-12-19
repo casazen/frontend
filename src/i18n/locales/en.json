@@ -4637,7 +4637,15 @@
       "addonPlanTooLow": "Add-ons need the Pro plan or higher.",
       "addonNotSelfService": "Agency plan add-ons are managed from the billing portal or with support.",
       "addonNotOffered": "This add-on cannot be purchased yet.",
-      "addonRequiresOther": "To add this add-on you first need another add-on."
+      "addonRequiresOther": "To add this add-on you first need another add-on.",
+      "bookingNotFound": "We can't find the booking, or you don't have access to it.",
+      "bookingMoveNotMovable": "Only confirmed bookings arriving today or later can be moved.",
+      "bookingMoveOnChannel": "Channel bookings (Airbnb, Booking…) and bookings already sent to Alloggiati are not moved here: change the unit on the channel, and the change arrives through your channel manager.",
+      "bookingMoveAlreadyReported": "Channel bookings (Airbnb, Booking…) and bookings already sent to Alloggiati are not moved here: change the unit on the channel, and the change arrives through your channel manager.",
+      "bookingMoveSameProperty": "The booking is already in this unit.",
+      "bookingMoveTargetInactive": "The unit is not active for short rentals.",
+      "bookingMoveCurrencyMismatch": "The unit uses another currency: the price of the booking cannot move as it is.",
+      "bookingMoveCapacityExceeded": "The unit hosts fewer people than the booking."
     }
   },
   "appShell": {
@@ -41884,6 +41892,28 @@
       "openFor": "Open the details of {{name}}",
       "loadError": "The expected guests could not be read.",
       "privacy": "Document details and images are used for the Alloggiati record and kept for the required time. Only people with permission on guest data see them; the owner portal never shows them."
+    },
+    "moveUnit": {
+      "stay_one": "{{guest}} · {{from}} → {{to}} · {{count}} night.",
+      "stay_other": "{{guest}} · {{from}} → {{to}} · {{count}} nights.",
+      "fromTo": "From {{from}} to {{to}}. Same dates and same price.",
+      "loading": "Looking for the units free on these dates…",
+      "loadError": "The available units could not be read.",
+      "unavailable": "Moving to another unit is not available for this booking.",
+      "atSource": "Channel bookings (Airbnb, Booking…) and bookings already sent to Alloggiati are not moved here: change the unit on the channel, and the change arrives through your channel manager.",
+      "notMovable": "This booking cannot be moved.",
+      "noUnits": "There are no other short-rent units.",
+      "chooseUnit": "Move to another unit, on the same dates",
+      "taken": "Taken on these dates",
+      "cannot": "Not available",
+      "notice": "Let the guest know if the address or the instructions change. Interventions already requested stay on the previous unit.",
+      "changeDates": "Change the dates instead",
+      "confirm": "Move to {{unit}}",
+      "confirmNone": "Move",
+      "done": "Booking moved to {{unit}}.",
+      "openRequests_one": "{{count}} open intervention stays on {{unit}}: move or cancel it from Interventions.",
+      "openRequests_other": "{{count}} open interventions stay on {{unit}}: move or cancel them from Interventions.",
+      "failed": "The booking could not be moved. Try again."
     }
   },
   "checkinQueue": {
@@ -42031,7 +42061,8 @@
       "stayTitle": "Stay",
       "expectedAt": "expected {{time}}",
       "stepLine": "{{step}}: {{text}}",
-      "checkinReminder": "Send reminder"
+      "checkinReminder": "Send reminder",
+      "more": "More actions"
     },
     "legend": {
       "confirmed": "Confirmed",

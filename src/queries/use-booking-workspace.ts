@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { bookingWorkspaceApi } from '@/api/booking-workspace.api';
+import { BOOKINGS_KEY } from './use-bookings';
 import type { BookingNoteAudience } from '@/types/booking-workspace.types';
 
 const MONEY_KEY = 'booking-money';
@@ -58,6 +59,34 @@ export function useBookingGuestSlots(bookingId: string, enabled = true) {
     enabled: enabled && bookingId !== '',
     gcTime: 0,
     retry: false,
+  });
+}
+
+// Read every time the dialog opens: what is free changes with every other booking.
+export function useBookingMoveTargets(bookingId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['booking-move-targets', bookingId],
+    queryFn: () => bookingWorkspaceApi.moveTargets(bookingId),
+    enabled: enabled && bookingId !== '',
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  });
+}
+
+/** The stay changes unit: the planner, the lists, its tasks and the interventions of both units are read again. */
+export function useMoveBooking(bookingId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (propertyId: string) => bookingWorkspaceApi.move(bookingId, propertyId),
+    onSuccess: () => Promise.all([
+      client.invalidateQueries({ queryKey: [BOOKINGS_KEY] }),
+      client.invalidateQueries({ queryKey: ['service-requests'] }),
+      client.invalidateQueries({ queryKey: ['stay-journey'] }),
+      client.invalidateQueries({ queryKey: ['stay-tasks'] }),
+      client.invalidateQueries({ queryKey: [MONEY_KEY, bookingId] }),
+      client.invalidateQueries({ queryKey: [OWNER_NET_KEY, bookingId] }),
+    ]),
   });
 }
 
