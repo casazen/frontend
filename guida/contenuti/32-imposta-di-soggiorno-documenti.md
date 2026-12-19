@@ -122,7 +122,7 @@ I passi:
 4. **Imposta**: «Come è stata riscossa l'imposta?» (vedi sopra).
 5. **Proprietà pronta**: «La proprietà è pronta per il prossimo ospite?» con «Sì, è pronta» o «Non ancora» e una nota facoltativa.
 
-Alla fine premi **«Chiudi soggiorno»**: il soggiorno risulta concluso. Se rispondi «Non ancora», il soggiorno si chiude lo stesso, ma la casa resta tra gli Adempimenti finché non la dichiari pronta («Dichiara la proprietà pronta»). Con il channel manager collegato il check-out è passato in automatico, ma CasaZen non mostra se è arrivato. «Salva ed esci» conserva quello che hai già risposto.
+Alla fine premi **«Chiudi soggiorno»**: il soggiorno risulta concluso. Se rispondi «Non ancora», il soggiorno si chiude lo stesso, ma la casa resta tra gli Adempimenti finché non la dichiari pronta («Dichiara la proprietà pronta»). Con il tuo channel manager collegato il check-out è passato in automatico, ma CasaZen non mostra se è arrivato. «Salva ed esci» conserva quello che hai già risposto.
 
 ### Conservazione e privacy dei dati degli ospiti
 CasaZen tiene i dati degli ospiti per obbligo di legge e li cancella dopo un periodo fisso. I periodi, come li vedi nella scheda dell'ospite (scheda **Privacy**, «Conservazione per categoria di dati»):
@@ -136,7 +136,7 @@ CasaZen tiene i dati degli ospiti per obbligo di legge e li cancella dopo un per
 
 Se un periodo non è configurato la scheda scrive «Periodo non configurato: nessuna cancellazione automatica». Ogni notte CasaZen applica i periodi: scaduto il periodo l'ospite viene anonimizzato (nomi e dati personali sostituiti) e i file sono cancellati. Gli altri dati dei documenti per le ricevute restano 5 anni (vedi [[alloggiati-istat]]).
 
-In più, **su attivazione**, appena un soggiorno ha la **ricevuta Alloggiati** archiviata, CasaZen cancella dall'archivio le **foto dei documenti** degli ospiti e la scansione del referente: non si annulla. I dati dei documenti dei soggiorni (numero, tipo, date) **non** si toccano: sono la registrazione di legge. Un soggiorno solo affidato al channel manager, senza ricevuta, non cancella niente.
+In più, **su attivazione**, appena un soggiorno ha la **ricevuta Alloggiati** archiviata, CasaZen cancella dall'archivio le **foto dei documenti** degli ospiti e la scansione del referente: non si annulla. I dati dei documenti dei soggiorni (numero, tipo, date) **non** si toccano: sono la registrazione di legge. Un soggiorno solo affidato al tuo channel manager, senza ricevuta, non cancella niente.
 
 Nella scheda **Privacy** di un ospite puoi **esportare**, **anonimizzare** o **cancellare** i dati. L'esportazione produce un file con tutti i dati (incluso il documento in chiaro, che compare solo qui). «Anonimizza» e «Cancella definitivamente» sono irreversibili; non sono possibili se l'ospite ha prenotazioni in corso o future («Questa azione renderà anonimi tutti i dati personali dell'ospite. Non sarà più possibile identificarlo.»). Restano conservati, perché servono come prova: lo stato e la ricevuta delle comunicazioni, le prenotazioni con importi e pagamenti, il registro degli eventi (senza dati personali), la storia dei consensi.
 
