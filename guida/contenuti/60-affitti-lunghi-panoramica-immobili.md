@@ -7,7 +7,7 @@ riassunto: L'area per le case affittate con un contratto: la Panoramica ti dice 
 chi: [gestore, amministratore]
 dove: Affitti lunghi › Panoramica
 parole_chiave: [affitti lunghi, panoramica, immobili, APE, dati catastali, visura catastale, cambio modalità, passaggio affitto breve, report fiscale, spese condominiali, interventi, assistenza, manutenzione, cedolare secca, inquilino, contratto, canoni]
-copre: [/app/long-rent, /app/long-rent/properties, /app/long-rent/properties/new, /app/long-rent/properties/:id, /app/long-rent/properties/:id/edit, /app/long-rent/properties/:id/mode, /app/long-rent/fiscal, /app/long-rent/payments, /app/long-rent/service-requests, /app/long-rent/service-requests/:id, /app/long-rent/settings, /app/long-rent/settings/organization, /app/long-rent/settings/invitations, /app/long-rent/settings/plan, /app/long-rent/settings/billing, /app/long-rent/profile]
+copre: [/app/long-rent, /app/long-rent/properties, /app/long-rent/properties/new, /app/long-rent/properties/:id, /app/long-rent/properties/:id/edit, /app/long-rent/properties/:id/mode, /app/long-rent/fiscal, /app/long-rent/payments, /app/long-rent/service-requests, /app/long-rent/service-requests/:id, /app/long-rent/settings, /app/long-rent/settings/organization, /app/long-rent/settings/invitations, /app/long-rent/settings/plan, /app/long-rent/settings/billing, /app/long-rent/profile, /app/long-rent/profile/notifications]
 stato: disponibile
 fonte_codice: [frontend/src/features/leases/overview/long-rent-overview-page.tsx, frontend/src/features/leases/overview/overview-model.ts, frontend/src/features/leases/overview/now-block.tsx, frontend/src/features/leases/overview/rent-numbers.tsx, frontend/src/features/leases/overview/upcoming-deadlines.tsx, frontend/src/features/onboarding/components/long-rent-guide.tsx, frontend/src/features/properties/long-rent, frontend/src/features/properties/long-rent/wizard/long-rent-property-wizard.tsx, frontend/src/features/properties/mode/property-mode-wizard-page.tsx, frontend/src/features/leases/fiscal/long-rent-fiscal-page.tsx, frontend/src/features/leases/landlord-payments-page.tsx, frontend/src/features/condominium/condominium-management.tsx, frontend/src/features/service-requests/long-rent, frontend/src/pages/long-rent, backend/Casazen.Core/Leases/LongRentRules.cs, backend/Casazen.Core/Leases/LongRentDeadlineRules.cs]
 ---
@@ -41,18 +41,20 @@ L'area è quella del **locatore**: la persona (o l'agenzia) che affitta una casa
 - **Spese condominiali**;
 - **Impostazioni**, in fondo.
 
-I contratti non hanno una voce di menu: si aprono dalla scheda della casa, nella scheda «Contratti». Anche **Canoni**, **Scadenze** e **Inquilini** si raggiungono da link (dalla Panoramica e dalle schede): li trovi spiegati in [[canoni-scadenze]]. Un vecchio indirizzo dell'elenco dei contratti porta da solo alla casa giusta, se conosce la casa, oppure all'elenco degli immobili. L'inquilino invece entra da un indirizzo suo, che gli comunichi tu: vedi [[area-inquilino]].
+Con il nuovo menu (su attivazione) le voci sono raggruppate in quattro gruppi: **Ogni giorno** (Panoramica, Scadenze, Canoni), **Contratti** (Contratti, Inquilini), **Immobili e servizi** (Immobili, Interventi, Pagamenti) e **Fisco** (Report fiscale). Accanto a Scadenze, Canoni, Contratti e Interventi un numero indica quante cose aspettano te: scadenze passate, canoni in ritardo, contratti da firmare o registrare, interventi da approvare. Sul telefono la barra in basso mostra Panoramica, Canoni, Contratti e Immobili. La pagina **Contratti** elenca tutti i contratti dell'organizzazione, con «Crea contratto» e, nel menu «⋯», «Carica i documenti in CasaZen».
+
+Senza il nuovo menu i contratti non hanno una voce di menu: si aprono dalla scheda della casa, nella scheda «Contratti». Anche **Canoni**, **Scadenze** e **Inquilini** si raggiungono da link (dalla Panoramica e dalle schede): li trovi spiegati in [[canoni-scadenze]]. Un vecchio indirizzo dell'elenco dei contratti porta da solo alla casa giusta, se conosce la casa, oppure all'elenco degli immobili. L'inquilino invece entra da un indirizzo suo, che gli comunichi tu: vedi [[area-inquilino]].
 
 ### La Panoramica
-La pagina ti saluta per nome («Buongiorno, …») e riassume la giornata.
+La pagina si chiama **Panoramica**: sotto il titolo ti saluta per nome («Buongiorno …») con la data di oggi.
 - In alto, se puoi creare contratti, c'è il pulsante «Crea contratto». Dal menu puoi caricare i documenti scegliendo prima il contratto. Se puoi modificare gli immobili c'è anche «Aggiungi immobile».
-- **Se non hai ancora nessun contratto** vedi solo la guida «Inizia da qui», con due passi: «Aggiungi il tuo primo immobile» e «Crea il primo contratto di locazione». Sotto il titolo vedi quanti passi hai già fatto («1 di 2 passi completati»).
+- **Se non hai ancora nessun contratto** vedi solo la guida «Tre passi per partire»: «Aggiungi l'immobile e il suo APE», «Crea il contratto» e «Registralo e segui i canoni». Ogni passo apre la pagina giusta e sotto il titolo vedi quanti passi hai già fatto («1 di 3 passi completati»). Se il contratto ce l'hai già, scegli «Ho già il contratto: caricalo» per caricare i documenti in CasaZen.
 - **Se hai almeno un contratto** la panoramica si adatta al lavoro aperto.
   - **Adesso**: il passo che non può aspettare (per esempio un canone in ritardo, la registrazione di un contratto, la copia firmata da caricare). Se non c'è nulla vedi «Niente di urgente». Il pulsante «Apri il contratto» ti porta al punto giusto.
-  - **Canoni in ritardo** appare solo quando il mese ha arretrati. Apri il nome per trovare la rata nel contratto o, se puoi gestirla, scegli «Registra incasso» per controllare il saldo. «Tutti i ritardi» apre il registro filtrato.
-  - **I tuoi contratti**: quattro contatori, «Attivi», «In preparazione», «In scadenza» e «Terminati». Il link «Apri gli immobili» porta all'elenco delle case.
+  - **Canoni in ritardo** appare solo quando il mese ha arretrati. Sul computer è una tabella con inquilino, importo, da quanti giorni il canone è in ritardo e le azioni; sul telefono è un elenco. Apri il nome per trovare la rata nel contratto; se puoi gestirla, scegli «Invia sollecito» per scrivere all'inquilino o «Registra incasso» per controllare il saldo. «Vai ai canoni» apre il registro filtrato sui ritardi.
+  - **I tuoi contratti**: quattro contatori, «In preparazione» (in revisione o in firma), «In corso», «In scadenza» e «Conclusi». Il link «Apri gli immobili» porta all'elenco delle case; con il nuovo menu c'è anche «Tutti i contratti».
   - **Canoni di [mese]**: «Incassati a [mese]» (con il confronto «su … attesi»), «In ritardo» e «Ancora da incassare». Il link «Vai ai canoni» apre la pagina dei canoni.
-  - **Scadenze**: le date dei prossimi quattro mesi (registrazioni, fine contratto, disdette, canoni). La panoramica mostra fino a quattro scadenze contrattuali e lascia spazio alla rata più vicina se presente. Con «Vedi tutte» apri la pagina completa. Se non c'è nulla vedi «Nessuna scadenza nei prossimi 4 mesi».
+  - **Scadenze · prossimi 4 mesi**: le date dei prossimi quattro mesi (registrazioni, fine contratto, disdette, canoni). La panoramica mostra fino a quattro scadenze contrattuali e lascia spazio alla rata più vicina se presente. Con «Vedi tutte» apri la pagina completa. Se non c'è nulla vedi «Nessuna scadenza nei prossimi 4 mesi».
 
 Tutti i numeri li calcola CasaZen: la pagina non fa conti suoi.
 
@@ -66,9 +68,9 @@ Per **creare un contratto in CasaZen** la casa deve avere:
 Nell'elenco vedi se mancano: «APE mancante», «APE da confermare» o «APE B» (la classe letta); «Completi» o «Da completare» per i dati catastali. Nella scheda di una casa libera il blocco «Crea il contratto» ricorda che servono l'APE e i dati catastali; se l'APE manca, la scheda avvisa «Nessun APE caricato… caricalo qui sotto». Per un **contratto già firmato** APE e dati catastali mancanti sono solo un avviso: non ti fermano.
 
 ### Come si legge la scheda di una casa
-La scheda ha sei sezioni:
+La scheda ha sei sezioni, in quest'ordine (una casa senza contratti ne mostra solo quattro: Dati, Documenti, Spese condominiali e Interventi). Si apre su **Contratti**:
+- **Dati**: indirizzo, descrizione, camere e bagni, e i dati catastali (con «Modifica»). Su uno schermo largo restano visibili anche in una colonna a destra mentre consulti le altre sezioni.
 - **Contratti**: i contratti collegati, con il pulsante «Nuovo contratto». È qui che si trova l'elenco dei contratti della casa.
-- **Dati**: indirizzo, descrizione, camere e bagni, e i dati catastali (con «Modifica»).
 - **Documenti**: l'APE e gli altri documenti della casa.
 - **Spese condominiali**: la situazione condominiale della casa (acconti e conguagli del contratto in corso). I canoni restano nel contratto.
 - **Manutenzione**: le richieste di manutenzione del conduttore; vedi [[area-inquilino#approvare-o-rifiutare-una-richiesta-di-manutenzione]].
@@ -127,7 +129,7 @@ Con «Annulla intervento» scrivi il motivo (il fornitore lo legge e riceve subi
 Come funzionano i fornitori e i loro prezzi lo spiega [[marketplace]].
 
 ### Impostazioni dell'area
-In fondo al menu trovi **Impostazioni**, con le schede **Organizzazione**, **Consiglia CasaZen** (invita altri gestori), **Piano** e **Fatturazione**. Sono le stesse impostazioni dell'account: le spiega [[account-team-piano]]. Il **Profilo** dell'utente è spiegato in [[account-team-piano]].
+In fondo al menu trovi **Impostazioni**, con le schede **Organizzazione**, **Consiglia CasaZen** (invita altri gestori), **Piano** e **Fatturazione**. Sono le stesse impostazioni dell'account: le spiega [[account-team-piano]]. Dal menu del tuo nome apri «Il mio profilo», «Organizzazione e impostazioni» e «Preferenze di notifica»; il **Profilo** dell'utente è spiegato in [[account-team-piano]].
 
 ## Come fare
 
@@ -256,7 +258,7 @@ Quasi sempre manca qualcosa alla casa: l'APE (con codice e classe), i dati catas
 Sì: per aggiungere la casa bastano indirizzo e comune, e i passi dei dati catastali e dell'APE si possono saltare. Ma senza APE e dati catastali non puoi creare il contratto con CasaZen: caricali dalla scheda della casa quando li hai. L'APE lo rilascia un tecnico abilitato (certificatore energetico). Se il contratto è già firmato, puoi caricarlo anche senza.
 
 ### Dove vedo l'elenco dei miei contratti?
-Nella scheda **Contratti** di ogni casa (Immobili › casa › Contratti). Nella Panoramica vedi solo i contatori.
+Nella scheda **Contratti** di ogni casa (Immobili › casa › Contratti). Con il nuovo menu (su attivazione) c'è anche la pagina **Contratti**, con tutti i contratti dell'organizzazione. Nella Panoramica vedi solo i contatori.
 
 ### Il report fiscale sostituisce il commercialista?
 No. È una stima dei canoni dell'anno e dell'imposta, pronta da portare al commercialista, che la deve validare.

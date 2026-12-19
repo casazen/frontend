@@ -99,7 +99,7 @@ Il bonifico deve avere lo **stesso importo** del canone e il canone non deve ess
 > **Attenzione:** CasaZen propone, tu decidi. Prima di «Conferma n incassi» controlla le righe già selezionate e, nel gruppo «Da controllare», scegli con cura il canone: un abbinamento sbagliato segna come pagato il canone sbagliato. Dopo i pochi secondi di «Annulla» non c'è un comando per correggere un incasso registrato.
 
 ### Le scadenze
-La pagina **Scadenze** (titolo «Scadenze») ordina per data tutto ciò che il tuo contratto ti chiede, con la finestra «Fino al [data]». Le scadenze «Da fare subito» (già passate) stanno in cima. I tipi sono:
+La pagina **Scadenze** (titolo «Scadenze») ordina per data tutto ciò che il tuo contratto ti chiede, con la finestra «Fino al [data]». Le scadenze «Da fare subito» (già passate) stanno in cima, in un riquadro rosso; le altre sono raggruppate per mese, con il numero di scadenze del mese. Sul computer ogni gruppo è una tabella con Data, Scadenza, Conduttore e immobile, Importo, Stato e l'azione «Apri il contratto»; sul telefono è un elenco per giorno. «Scarica CSV» sta accanto ai filtri. I tipi sono:
 - **Registrazione del contratto** (30 giorni dalla firma o dall'inizio);
 - **Ultimo giorno per la disdetta** (6 mesi prima della fine, per canone libero e concordato);
 - **Fine del contratto**;
@@ -194,7 +194,7 @@ Cosa vedi dopo: «n canoni segnati come incassati». Gli incassi già pagati o c
 1. Apri **Affitti lunghi › Panoramica › Scadenze › Vedi tutte** (o la voce **Scadenze** del menu, se la vedi).
 2. Guarda prima «Da fare subito».
 3. Filtra per tipo («Rinnovi e disdette», «Firme e registrazioni»…).
-4. Premi una scadenza per aprire il contratto interessato.
+4. Premi una scadenza (o «Apri il contratto» nella tabella) per aprire il contratto interessato.
 
 ### Scaricare le scadenze in CSV
 1. Nella pagina **Scadenze** premi «Scarica CSV».
