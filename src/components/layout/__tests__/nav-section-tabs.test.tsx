@@ -156,6 +156,20 @@ describe('NavSectionTabs (UI-04a)', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('NavSectionTabs_StaffConsoleOfTheMockup_TabsFollowTheMenuEntry', () => {
+    const flags = { staffConsole: true, platformFiscalAutomation: true, sdiChannelChoice: true };
+    renderAt('/app/admin/sdi-usage', { flags });
+    expect(labelsOf('Sezioni di Fatturazione e SDI')).toEqual(['Fatture', 'Consumi SDI', 'Registro e chiusure']);
+    cleanup();
+
+    renderAt('/app/admin/property-preparation', { flags });
+    expect(labelsOf('Sezioni di Processi')).toEqual(['Processi', 'Preparazione strutture']);
+    cleanup();
+
+    const { container } = renderAt('/app/admin/users', { flags });
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it('NavSectionTabs_NoWorkspace_ShowsEveryPageOfTheSection', () => {
     renderAt('/app/short-rent/bookings', { withWorkspace: false });
 

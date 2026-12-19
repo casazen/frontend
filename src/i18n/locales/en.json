@@ -2657,7 +2657,9 @@
         "cin": "CIN",
         "status": "Status",
         "empty": "No data found."
-      }
+      },
+      "referenceTables": "The regulatory tables (tourist tax, long-term rental data, ISTAT regions) are in Settings › Regulatory tables.",
+      "referenceTablesLink": "Regulatory tables"
     },
     "users": {
       "title": "Users",
@@ -3152,7 +3154,8 @@
       "type": {
         "supplier": "Supplier",
         "host": "Host"
-      }
+      },
+      "qrLink": "Invitation QR codes"
     },
     "sdiUsage": {
       "title": "SDI submissions by customer",
@@ -3587,6 +3590,50 @@
       "target": "Selected organisation",
       "orgError": "Could not load organisations.",
       "onlyOrg": "Choose an organisation to manage its demo data."
+    },
+    "staffSettings": {
+      "menu": "Settings menu",
+      "search": "Search the settings (also «SDI», «Openapi», «rates»)",
+      "groups": {
+        "personal": "Personal"
+      },
+      "summary": {
+        "integrations": "Outside services and active functions",
+        "invoicing": "Issuer, series, channel, archiving",
+        "service": "Customers’ SDI channel, prices, mandates",
+        "demo": "Showcase and test data",
+        "ai": "Provider, key, playground",
+        "taxRates": "Rates by municipality",
+        "ltr": "Territorial agreements and IMU channels",
+        "istat": "Portal, deadline, fields",
+        "profile": "Account and API token",
+        "guide": "How the console works"
+      },
+      "description": {
+        "index": "The configuration of the CasaZen platform. Personal preferences are in Profile.",
+        "integrations": "State of the outside services, active functions and management of the connections.",
+        "invoicing": "Issuer, series, VAT, Openapi credentials, submissions and archiving.",
+        "service": "SDI channel for hosts, property managers and suppliers: prices, plans, issuers.",
+        "demo": "Showcase, test data and test checks.",
+        "ai": "Provider, model and key; AI Agents Playground.",
+        "taxRates": "Rates by municipality, source and check.",
+        "ltr": "Territorial agreements and IMU channels.",
+        "istat": "Portal, deadline and required fields by region.",
+        "profile": "Email, user ID, role and API token.",
+        "guide": "How to work in each area of the console."
+      },
+      "keywords": {
+        "integrations": "outside services health flags functions connections status",
+        "invoicing": "SDI SdI Openapi invoices issuer series VAT token archiving",
+        "service": "SDI SdI Openapi e-invoicing customers mandates prices Stripe",
+        "demo": "showcase demo test data reset",
+        "ai": "AI artificial intelligence provider model key playground agents",
+        "taxRates": "rates tourist tax municipalities",
+        "ltr": "long-term rentals agreed rent territorial agreements IMU PEC",
+        "istat": "ISTAT regions portal deadline statistics",
+        "profile": "profile account email token API",
+        "guide": "guide help instructions"
+      }
     }
   },
   "agencyFinance": {

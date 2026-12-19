@@ -2657,7 +2657,9 @@
         "cin": "CIN",
         "status": "Stato",
         "empty": "Nessun dato trovato."
-      }
+      },
+      "referenceTables": "Tabelle normative (imposta di soggiorno, dati affitti lunghi, regioni ISTAT) stanno in Impostazioni › Tabelle normative.",
+      "referenceTablesLink": "Tabelle normative"
     },
     "users": {
       "title": "Utenti",
@@ -3152,7 +3154,8 @@
       "type": {
         "supplier": "Fornitore",
         "host": "Host"
-      }
+      },
+      "qrLink": "QR di invito"
     },
     "sdiUsage": {
       "title": "Invii allo SDI per cliente",
@@ -3587,6 +3590,50 @@
       "target": "Organizzazione selezionata",
       "orgError": "Impossibile caricare le organizzazioni.",
       "onlyOrg": "Scegli un’organizzazione per gestire i suoi dati demo."
+    },
+    "staffSettings": {
+      "menu": "Menu delle impostazioni",
+      "search": "Cerca nelle impostazioni (anche «SDI», «Openapi», «aliquote»)",
+      "groups": {
+        "personal": "Personali"
+      },
+      "summary": {
+        "integrations": "Servizi esterni e funzioni attive",
+        "invoicing": "Emittente, serie, canale, conservazione",
+        "service": "Canale SDI dei clienti, prezzi, deleghe",
+        "demo": "Vetrina e dati di prova",
+        "ai": "Provider, chiave, playground",
+        "taxRates": "Aliquote per comune",
+        "ltr": "Accordi territoriali e canali IMU",
+        "istat": "Portale, scadenza, campi",
+        "profile": "Account e token API",
+        "guide": "Come si lavora nella console"
+      },
+      "description": {
+        "index": "La configurazione della piattaforma CasaZen. Le preferenze personali stanno in Profilo.",
+        "integrations": "Stato dei servizi esterni, funzioni attive e gestione delle connessioni.",
+        "invoicing": "Emittente, serie, IVA, credenziali Openapi, invii e conservazione.",
+        "service": "Canale SDI per host, PM e fornitori: prezzi, piani, emittenti.",
+        "demo": "Vetrina, dati di prova e verifiche di test.",
+        "ai": "Provider, modello e chiave; Playground AI Agents.",
+        "taxRates": "Aliquote per comune, fonte e verifica.",
+        "ltr": "Accordi territoriali e canali IMU.",
+        "istat": "Portale, scadenza e campi richiesti per regione.",
+        "profile": "Email, ID utente, ruolo e token API.",
+        "guide": "Come si lavora in ogni area della console."
+      },
+      "keywords": {
+        "integrations": "servizi esterni salute flag funzioni connessioni stato",
+        "invoicing": "SDI SdI Openapi fatture emittente serie IVA token conservazione",
+        "service": "SDI SdI Openapi fatturazione elettronica clienti deleghe prezzi Stripe",
+        "demo": "vetrina demo dati di prova test reset",
+        "ai": "AI intelligenza artificiale provider modello chiave playground agenti",
+        "taxRates": "aliquote tassa imposta soggiorno comuni",
+        "ltr": "affitti lunghi canone concordato accordi territoriali IMU PEC",
+        "istat": "ISTAT regioni portale scadenza statistiche",
+        "profile": "profilo account email token API",
+        "guide": "guida aiuto istruzioni"
+      }
     }
   },
   "agencyFinance": {

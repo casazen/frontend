@@ -1,10 +1,11 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Select } from '@/components/ui/select';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { CinComplianceTable } from './components/cin-compliance-table';
 import { useCinCompliance } from '@/queries/use-admin';
+import { useStaffAccess } from './use-staff-access';
 
 const PAGE_SIZE = 20;
 
@@ -12,6 +13,7 @@ type CinStatusFilter = '' | 'valid' | 'missing' | 'invalid';
 
 export function AdminCinPage() {
   const { t } = useTranslation();
+  const allowed = useStaffAccess();
   const [params, setParams] = useSearchParams();
   const filter = params.get('cinStatus');
   const cinStatus: CinStatusFilter = filter === 'valid' || filter === 'missing' || filter === 'invalid' ? filter : '';
@@ -91,7 +93,12 @@ export function AdminCinPage() {
           )}
         </>
       )}
-
+      {allowed('/app/admin/settings') && (
+        <p className="text-sm text-muted-foreground">
+          {t('admin.cin.referenceTables')}{' '}
+          <Link to="/app/admin/settings" className="font-medium text-primary-text underline-offset-4 hover:underline">{t('admin.cin.referenceTablesLink')}</Link>
+        </p>
+      )}
     </div>
   );
 }

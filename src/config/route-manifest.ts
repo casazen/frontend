@@ -1813,6 +1813,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     context: 'admin',
     requiredPermissions: ['admin.jobs.read'],
     navKey: 'nav.adminBilling',
+    navTabKey: 'nav.adminInvoices',
     navBarKey: 'nav.adminInvoices',
     navGroup: 'platform',
     navPlacement: 'primary',
