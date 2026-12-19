@@ -126,6 +126,11 @@ export interface WizardShellProps<TValues extends FieldValues, TResult = void> {
    * "Skip" and the steps of the list take no press. The main button has `nextDisabled` for the same. Default: open.
    */
   navigationDisabled?: boolean;
+  /**
+   * What stays on the right of a wide screen under the steps, in the form's reach: the answers given so far. Not drawn on a phone or a narrow
+   * screen, where the last step has the summary.
+   */
+  aside?: (stepId: string) => React.ReactNode;
   testIds?: Partial<WizardTestIds>;
   className?: string;
 }
@@ -232,6 +237,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   aboveFooter,
   belowFooter,
   navigationDisabled,
+  aside,
   testIds,
   className,
   draftState: draft,
@@ -644,6 +650,11 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
       {wide ? (
         <div className={STEPS_COLUMN}>
           <Stepper orientation="vertical" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />
+          {aside ? (
+            <FormProvider {...form}>
+              <WizardContext.Provider value={context}>{aside(step.id)}</WizardContext.Provider>
+            </FormProvider>
+          ) : null}
         </div>
       ) : null}
 

@@ -12043,6 +12043,18 @@
       "empty": "The consents of the guests appear here as soon as the first bookings arrive.",
       "noMatch": "No guests with this filter",
       "emptyTitle": "No guests yet"
+    },
+    "panel": {
+      "position": "Contacts · {{index}} of {{count}}",
+      "previous": "Previous guest",
+      "next": "Next guest",
+      "index": {
+        "label": "Sections of the profile",
+        "summary": "At a glance",
+        "contacts": "Contacts and tags",
+        "figures": "How they book",
+        "history": "Stay history"
+      }
     }
   },
   "dashboard": {
@@ -14000,6 +14012,16 @@
       "save": "Add the guest",
       "created": "Guest added",
       "failed": "We could not add the guest. Try again."
+    },
+    "panel": {
+      "position": "Guests · {{index}} of {{count}}",
+      "previous": "Previous guest",
+      "next": "Next guest",
+      "since": "guest since {{year}}",
+      "stateLabel": "Guest status",
+      "recurring": "Returning guest · {{count}} stays",
+      "marketingConsent": "Marketing consent",
+      "openStay": "Open the current booking"
     }
   },
   "guidedContract": {
@@ -18106,6 +18128,13 @@
       "validation": {
         "apeNotConfirmed": "Confirm the order of the APE pages, or remove them.",
         "income": "Write the income as an amount, for example 750.50."
+      },
+      "aside": {
+        "title": "Summary",
+        "complete": "Complete",
+        "toComplete": "To complete",
+        "added": "Added",
+        "toAdd": "To add"
       }
     }
   },
@@ -18560,6 +18589,11 @@
       "proposalAccepted": "Time accepted: the job is confirmed",
       "proposalRejected": "Time declined: the request keeps waiting",
       "reminded": "Reminder sent to the supplier"
+    },
+    "panel": {
+      "position": "Maintenance · {{index}} of {{count}}",
+      "previous": "Previous request",
+      "next": "Next request"
     }
   },
   "longRentTenants": {
@@ -18676,7 +18710,12 @@
       "label": "Search tenants",
       "placeholder": "Search by name or property"
     },
-    "title": "Tenants"
+    "title": "Tenants",
+    "panel": {
+      "position": "Tenants · {{index}} of {{count}}",
+      "previous": "Previous tenant",
+      "next": "Next tenant"
+    }
   },
   "ltrReferenceData": {
     "title": "Long-term rental reference data",
@@ -26067,7 +26106,8 @@
   },
   "pageHeader": {
     "moreActions": "More actions",
-    "backTo": "Back to {{name}}"
+    "backTo": "Back to {{name}}",
+    "createActions": "Create or add"
   },
   "pageTitle": {
     "withArea": "{{page}} · {{area}} · CasaZen",
@@ -26623,7 +26663,7 @@
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
           "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
-          "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state and the «Check-in until» time are shown with where they come from."
+          "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state and the «Check-in until» time are shown with where they come from. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes."
         ]
       },
       "bookings": {
@@ -26640,7 +26680,7 @@
           "For manual departures, choose “Register departure” in the booking menu. From the departure date you can also use the booking row. Check stay and payment status separately.",
           "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
           "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event.",
-          "From the Dashboard open «Guest requests» (with the new navigation it is also an entry under Stays) to decide the extras guests ask for from the portal, such as early arrival, late departure or breakfast. For a time, check the agreed one, then choose «Approve» or «Decline» with a reason and, if you like, a message. The guest gets an email: if you approve they pay from the portal within 48 hours, or up to 12 hours before the service, and the extra is confirmed only once paid. The same requests appear at the top of the booking. If you do not decide by the time of the service, the request closes on its own.",
+          "From the Dashboard open «Guest requests» (with the new navigation it is also an entry under Stays) to decide the extras guests ask for from the portal, such as early arrival, late departure or breakfast. For a time, check the agreed one, then choose «Approve» or «Decline» with a reason and, if you like, a message. The guest gets an email: if you approve they pay from the portal within 48 hours, or up to 12 hours before the service, and the extra is confirmed only once paid. The same requests appear at the top of the booking. If you do not decide by the time of the service, the request closes on its own. The extras guests can request are set up in Settings › Guests and stay › Extras for guests.",
           "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Guest portal, Notes and documents and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; the channel amounts are in Details, and the Payment box in Details shows Total, Collected and To collect. Depending on your permissions, More holds Payment link, PDF summary, Move and See in planner; from an open booking, Search (Ctrl+K) finds these actions too. In Messages, with scheduled messages on, you see them beside the conversation; on smaller screens they open from «Scheduled». If you can configure the organization, the template name of an automatic message leads to the routines in Settings. Edit booking shows the same booking row and the path back to the booking.",
           "With the booking workspace on, the Bookings list shows the short code of the property and the booking code under the guest, nights and guests under the dates, Payment has its own column before the Total, and from the column choice you can add Check-in, Check-out and Guests.",
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next 7 days (Next days when you come from the Planner with a period). A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
@@ -26672,7 +26712,7 @@
         "title": "Guests, check-in and privacy",
         "keywords": "documents gdpr export anonymise phone qr computer tablet switzerland canton guest messages consents new guest export csv crm",
         "steps": [
-          "In Guests, search by name, email or phone and open the guest from the row. Online check-in shows the link status and automatic arrival when configured. In the guest portal open Payments to check the balance and download issued documents.",
+          "In Guests, search by name, email or phone and open the guest from the row. Online check-in shows the link status and automatic arrival when configured. In the guest portal open Payments to check the balance and download issued documents. With the new navigation the record opens in a panel over the list: at the top you see its place in the list with the arrows for the previous and next guest, then contacts, stays with the booking code, documents and privacy. «Open the current booking» appears while the guest is staying. «Open full page», at the bottom of the panel, opens the guest page. CRM and marketing contacts also open in a panel, with the section index and the arrows.",
           "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. Without the AI module, CasaZen reads the document using OCR and a person verifies the guest’s identity. When AI and face matching are enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison; if it is not good enough, the guest retakes it within the verification step without going back. The face recording starts by itself as soon as the camera is ready. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
           "If the guest opens the check-in on a computer or a tablet, the Document step shows a QR code: scanning it with the phone camera opens the check-in on the phone from the first step, to photograph the document and, when asked, take the selfie. Details already typed on the other device do not move to the phone. The code opens the check-in just like the link, so the guest should not share it.",
           "In Settings › Guests and stay, open House guide and choose the property, or open the property sheet and choose House guide after Access and instructions. Without the new navigation it sits in Settings › Properties and units. Select Add section to create instructions, for example for recycling. Format the instructions and paste images, videos or their links at the cursor, including in built-in sections. A YouTube, Vimeo or video file link on its own line becomes a video. Select Save guide. The Guest portal links to the property’s guide until it is complete.",
@@ -26805,7 +26845,7 @@
           "Long-term rentals follow Italian rules (RLI registration, cedolare secca, energy certificate) and are available only for properties in Italy: a property in Switzerland stays in short-term mode and cannot have leases.",
           "Open an overdue rent to see its installment in the lease. If you have received a partial payment, check the balance before recording it.",
           "Overview guides your first steps (property with energy certificate, lease, registration) and then shows overdue rent: from there you can send a reminder or record a payment. Deadlines groups dates by month and exports them to CSV.",
-          "With the new menu (when enabled) Long-term rentals has four groups (Every day, Leases, Properties and services, Tax), counters on Deadlines, Rent, Leases and Service requests, and a Leases page listing all of the organization’s leases."
+          "With the new menu (when enabled) Long-term rentals has four groups (Every day, Leases, Properties and services, Tax), counters on Deadlines, Rent, Leases and Service requests, and a Leases page listing all of the organization’s leases. With the new menu tenants and work orders open in a side panel, with arrows to move to the previous or next one; on the phone the tenant finds the Contract, Payments, Documents, Maintenance and «More» bar at the bottom."
         ]
       },
       "suppliers": {
@@ -29823,7 +29863,9 @@
     "failed": "The previous payment did not go through. You can try again, also with another payment method.",
     "sessionError": "The payment could not be started. Try again.",
     "payNow": "Pay {{amount}}",
-    "stripeNotice": "The payment is handled by Stripe and goes directly to the landlord's account."
+    "stripeNotice": "The payment is handled by Stripe and goes directly to the landlord's account.",
+    "brand": "CasaZen · secure payment",
+    "composition": "Breakdown"
   },
   "reorderable": {
     "down": "Move down: {{item}}",
@@ -39746,7 +39788,9 @@
       "contract": "Contract",
       "dues": "Payments",
       "documents": "Documents",
-      "maintenance": "Maintenance"
+      "maintenance": "Maintenance",
+      "more": "More",
+      "moreTitle": "More sections"
     },
     "contract": {
       "term": "From {{from}} to {{to}}",
@@ -39754,7 +39798,24 @@
       "nextDue": "Next due",
       "payDue": "Pay the due",
       "openDue": "See the due",
-      "noPayment": "There is nothing to pay. Payment status is in Payments, not on this page."
+      "noPayment": "There is nothing to pay. Payment status is in Payments, not on this page.",
+      "even": "Up to date",
+      "nextDueTitle": "{{amount}} by {{date}}",
+      "parts": {
+        "rent": "{{month}} rent {{amount}}",
+        "condominiumAdvance": "condominium advance {{amount}}",
+        "condominiumSettlement": "condominium balance {{amount}}",
+        "other": "other items {{amount}}"
+      },
+      "sections": {
+        "title": "Lease sections",
+        "duesHint": "Due dates, bank transfer, SEPA debit",
+        "documentsHint": "Budget, final statement, balance",
+        "maintenanceHint": "Maintenance requests",
+        "maintenanceOpen_one": "{{count}} open request",
+        "maintenanceOpen_other": "{{count}} open requests",
+        "maintenanceOpen_zero": "No open requests"
+      }
     },
     "bank": {
       "title": "Bank transfer details",
@@ -39867,7 +39928,8 @@
         "Rejected": "Not accepted"
       },
       "subtitle": "The requests you send to the manager of the lease."
-    }
+    },
+    "contractsDescription": "The leases where you are the tenant. Choose the one to open."
   },
   "bankTransfer": {
     "title": "Transfer from a linked account",
@@ -42082,11 +42144,58 @@
         "title": "E-invoicing",
         "description": "SDI service per VAT number",
         "synonyms": "SDI, electronic invoice, legal archiving, exchange system, send invoices"
+      },
+      "guests_extras": {
+        "title": "Extras for guests",
+        "description": "Bookable services and rules",
+        "synonyms": "extra services, upselling, transfer, breakfast, early check-in, late check-out, add-on services"
+      },
+      "properties_groups": {
+        "title": "Groups and codes",
+        "description": "Property groups and short codes",
+        "synonyms": "groups, zones, clusters, short code, property code, abbreviation, compact planner, property categories"
       }
     },
     "eInvoicing": {
       "included": "The SDI service of each VAT number is activated and checked where you have the module, in Administration › CasaZen subscription.",
       "openService": "Open the SDI service"
+    },
+    "extras": {
+      "description": "The extras guests of each property can request from the portal, with price and rules. Choose the property to configure."
+    },
+    "groups": {
+      "description": "Group your properties and give each one a short code.",
+      "title": "Groups",
+      "hint": "Groups sort and filter properties in the compact planner. You assign the group from each property's sheet.",
+      "new": "New group",
+      "loading": "Loading…",
+      "loadError": "We can't load the groups.",
+      "retry": "Try again",
+      "empty": "No groups yet. Create the first one, for example by area or by owner.",
+      "count_zero": "No properties",
+      "count_one": "{{count}} property",
+      "count_other": "{{count}} properties",
+      "edit": "Edit",
+      "delete": "Delete",
+      "confirmDelete": "Delete the group",
+      "deleteHint": "The group's properties stay, without a group.",
+      "name": "Group name",
+      "namePlaceholder": "For example: Lake Como",
+      "color": "Colour",
+      "save": "Save the group",
+      "codesTitle": "Short codes",
+      "codesHint": "2 to 4 letters or digits to recognise the property in the planner and in search. You change it from the property's sheet.",
+      "noCode": "No code",
+      "noProperties": "You have no short-stay properties yet.",
+      "configureAria": "Configure {{name}}",
+      "errors": {
+        "nameRequired": "Enter the group name.",
+        "nameTaken": "A group with this name already exists.",
+        "invalid": "Check the name (60 characters at most) and the colour.",
+        "notFound": "The group no longer exists. Reload the page.",
+        "forbidden": "Only someone who manages all of the agency's properties can change groups.",
+        "save": "We couldn't save. Try again."
+      }
     }
   },
   "propertySheet": {

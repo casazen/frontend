@@ -3,10 +3,11 @@ import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
 import { GuestName } from './components/guest-name';
+import { GUEST_DRAWER_KIND, guestPagePath } from './lib/guest-panel';
 import { formatDate } from '@/lib/utils';
 import type { GuestSummary } from '@/types';
 
-const guestPath = (guest: GuestSummary) => `/app/short-rent/guests/${guest.id}`;
+const guestPath = (guest: GuestSummary) => guestPagePath(guest.id);
 const fullName = (guest: GuestSummary) => `${guest.firstName} ${guest.lastName}`.trim();
 
 /**
@@ -20,8 +21,10 @@ const fullName = (guest: GuestSummary) => `${guest.firstName} ${guest.lastName}`
  * to show, and none of them is made up. They come, as columns, the day the API sends them (a last stay and a count of stays
  * from the bookings, documents from the check-in, consent from the GDPR record); the list is ready for them: a column more
  * here, a `chip` for "in casa ora" or "con consenso".
+ *
+ * With `panel` a row opens the guest in the panel over the list (`?detail=guest:<id>`); the page of the guest stays its direct address.
  */
-export function useGuestsList() {
+export function useGuestsList({ panel = false }: { panel?: boolean } = {}) {
   const { t } = useTranslation();
 
   return useMemo(
@@ -53,12 +56,13 @@ export function useGuestsList() {
             )),
         }),
         rowHref: guestPath,
+        ...(panel ? { detail: { drawerKind: GUEST_DRAWER_KIND } } : {}),
         bulk: ['export'],
         cardsUntil: 'xl',
         csv: { fileName: 'ospiti' },
         empty: { icon: Users, title: t('guests.emptyTitle'), description: t('guests.empty') },
         noResults: { title: t('guests.noResults') },
       }),
-    [t],
+    [t, panel],
   );
 }

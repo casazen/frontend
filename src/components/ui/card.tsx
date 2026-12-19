@@ -1,6 +1,12 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+// The redesign's card spacing (16 × 20) and title size apply only where the caller kept the defaults: a card that sets
+// its own padding or size (a table flush to the edge, a compact tile) must not get the redesign's values on top.
+const OWN_PADDING = /(^|\s)(\S+:)?p[xytblr]?-/;
+const OWN_TEXT_SIZE = /(^|\s)(\S+:)?text-(xs|sm|base|lg|\d?xl)\b/;
+const unless = (className: string | undefined, pattern: RegExp, classes: string) => (className && pattern.test(className) ? undefined : classes);
+
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
@@ -17,7 +23,7 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("flex flex-col space-y-1.5 p-6", className)}
+      className={cn("flex flex-col space-y-1.5 p-6", unless(className, OWN_PADDING, "v2:px-5 v2:py-4"), className)}
       {...props}
     />
   )
@@ -28,7 +34,7 @@ const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HT
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn("text-xl font-semibold leading-tight tracking-tight", className)}
+      className={cn("text-xl font-semibold leading-tight tracking-tight", unless(className, OWN_TEXT_SIZE, "v2:text-base"), className)}
       {...props}
     />
   )
@@ -48,7 +54,7 @@ CardDescription.displayName = "CardDescription";
 
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+    <div ref={ref} className={cn("p-6 pt-0", unless(className, OWN_PADDING, "v2:px-5 v2:pb-4"), className)} {...props} />
   )
 );
 CardContent.displayName = "CardContent";
@@ -57,7 +63,7 @@ const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("flex items-center p-6 pt-0", className)}
+      className={cn("flex items-center p-6 pt-0", unless(className, OWN_PADDING, "v2:px-5 v2:pb-4"), className)}
       {...props}
     />
   )

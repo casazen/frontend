@@ -177,6 +177,8 @@ Con la nuova navigazione Impostazioni è riservata al titolare e agli amministra
 
 Impostazioni contiene solo le configurazioni. Persone, Ruoli, Accesso agli immobili, Attività, Immobili, Abbonamento CasaZen e Fatture emesse restano pagine di **Amministrazione**: in Impostazioni le categorie «Agenzia» e «Immobili e annunci» hanno un collegamento a quelle pagine, il riquadro «Pagine in Amministrazione» le elenca e la ricerca le trova. I vecchi indirizzi delle impostazioni di queste pagine portano ad Amministrazione.
 
+In **Immobili e annunci › Gruppi e codici** (con il planner compatto attivo) crei, rinomini ed elimini i gruppi di immobili, con nome e colore, e vedi per ogni gruppo quanti immobili ha e i loro codici brevi. Eliminare un gruppo non elimina gli immobili: restano senza gruppo. Il gruppo e il codice breve di un immobile si assegnano dalla sua scheda (Generale), raggiungibile con «Configura» dall'elenco dei codici.
+
 Ogni titolo di categoria apre una pagina con le sue configurazioni. Nel dettaglio usa l’indice laterale su desktop o il selettore su mobile per cambiare voce. Il collegamento **Impostazioni dell’agenzia** riapre il catalogo.
 
 In **Portali istituzionali** scegli l’immobile e apri Configurazione generale, Alloggiati Web, ISTAT o Tassa di soggiorno. La disponibilità degli invii dipende dalla struttura e dalla regione.

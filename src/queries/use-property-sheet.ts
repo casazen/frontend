@@ -20,6 +20,31 @@ export function usePropertyGroups(enabled = true) {
   return useQuery({ queryKey: GROUPS_KEY, queryFn: () => propertySheetApi.groups(), enabled, staleTime: 60_000 });
 }
 
+type GroupInput = { name: string; color: string };
+
+export function useSavePropertyGroup() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id?: string; body: GroupInput }) => (id ? propertySheetApi.updateGroup(id, body) : propertySheetApi.createGroup(body)),
+    onSuccess: () => Promise.all([
+      client.invalidateQueries({ queryKey: GROUPS_KEY }),
+      client.invalidateQueries({ queryKey: ['bookings', 'calendar'] }),
+    ]),
+  });
+}
+
+export function useDeletePropertyGroup() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => propertySheetApi.deleteGroup(id),
+    onSuccess: () => Promise.all([
+      client.invalidateQueries({ queryKey: GROUPS_KEY }),
+      client.invalidateQueries({ queryKey: [PROPERTIES_KEY] }),
+      client.invalidateQueries({ queryKey: ['bookings', 'calendar'] }),
+    ]),
+  });
+}
+
 export function useSavePlannerIdentity(propertyId: string) {
   const client = useQueryClient();
   return useMutation({

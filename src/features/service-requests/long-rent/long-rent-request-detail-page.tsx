@@ -13,6 +13,7 @@ import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Timeline } from '@/components/shared/timeline/timeline';
 import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FACT_LINK, Fact, Facts } from '@/features/bookings/components/booking-facts';
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
@@ -74,9 +75,11 @@ interface RequestDetailProps {
   canManage: boolean;
   paymentSent: boolean;
   onPaymentSent: (status: ClientPaymentStatus) => void;
+  /** In the panel over the list: no page head, the state and the actions of the head on top of the next step. */
+  panel?: boolean;
 }
 
-function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: RequestDetailProps) {
+function RequestDetail({ request, canManage, paymentSent, onPaymentSent, panel = false }: RequestDetailProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const navigate = useNavigate();
@@ -107,19 +110,40 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
   ];
 
   return (
-    <div className="min-w-0 space-y-6" data-testid="long-rent-request-page">
-      <PageHeader
-        icon={categoryIcon(request.category)}
-        crumbs={[
-          { label: t('nav.properties'), to: '/app/long-rent/properties' },
-          { label: request.propertyName ?? t('nav.properties'), to: `${propertyPath}?tab=requests` },
-          { label: title },
-        ]}
-        title={title}
-        description={[request.propertyName, when.day].filter(Boolean).join(' · ') || undefined}
-        status={<StatusBadge kind="request" status={request.status} data-testid="long-rent-request-status" />}
-        secondary={menu}
-      />
+    <div className="min-w-0 space-y-6" data-testid={panel ? 'long-rent-request-panel' : 'long-rent-request-page'}>
+      {panel ? (
+        <div className="space-y-3" data-testid="long-rent-request-panel-head">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge kind="request" status={request.status} data-testid="long-rent-request-status" />
+            {[request.propertyName, when.day].filter(Boolean).length > 0 ? (
+              <span className="text-sm text-muted-foreground">{[request.propertyName, when.day].filter(Boolean).join(' · ')}</span>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm" className="min-h-11">
+              <Link to={propertyPath} data-testid="long-rent-request-property"><Building2 aria-hidden="true" className="me-2 size-4" />{t('longRentRequests.detail.openProperty')}</Link>
+            </Button>
+            {canManage && canCancelRequest(request.status) ? (
+              <Button type="button" variant="outline" size="sm" className="min-h-11 text-destructive" onClick={() => setDialog('cancel')} data-testid="long-rent-request-cancel">
+                <XCircle aria-hidden="true" className="me-2 size-4" />{t('longRentRequests.detail.cancel')}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : (
+        <PageHeader
+          icon={categoryIcon(request.category)}
+          crumbs={[
+            { label: t('nav.properties'), to: '/app/long-rent/properties' },
+            { label: request.propertyName ?? t('nav.properties'), to: `${propertyPath}?tab=requests` },
+            { label: title },
+          ]}
+          title={title}
+          description={[request.propertyName, when.day].filter(Boolean).join(' · ') || undefined}
+          status={<StatusBadge kind="request" status={request.status} data-testid="long-rent-request-status" />}
+          secondary={menu}
+        />
+      )}
 
       {awaitingStripe ? (
         <Alert variant="info" data-testid="long-rent-request-pay-processing">
@@ -260,7 +284,12 @@ export function LongRentRequestDetailPage() {
   return <LongRentRequestPage key={id} id={id} />;
 }
 
-function LongRentRequestPage({ id }: { id: string }) {
+/** The request in the panel over the list of Interventi: the same parts as the page, from the next step down. */
+export function LongRentRequestPanel({ id }: { id: string }) {
+  return <LongRentRequestPage key={id} id={id} panel />;
+}
+
+function LongRentRequestPage({ id, panel = false }: { id: string; panel?: boolean }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const canManage = hasPermission('long-rent', 'property.write');
@@ -272,6 +301,7 @@ function LongRentRequestPage({ id }: { id: string }) {
   if (isLoading) return <DetailSkeleton label={t('longRentRequests.detail.loading')} />;
 
   if (isError && getHttpStatus(error) !== 404) {
+    if (panel) return <ErrorState testId="long-rent-request-load-error" title={t('longRentRequests.detail.loadError')} error={error} onRetry={() => void refetch()} />;
     return (
       <div className="min-w-0 space-y-6">
         <PageHeader crumbs="auto" title={t('longRentRequests.detail.fallbackTitle')} />
@@ -281,6 +311,14 @@ function LongRentRequestPage({ id }: { id: string }) {
   }
 
   if (!request) {
+    if (panel) {
+      return (
+        <div className="py-8 text-center" data-testid="long-rent-request-panel-not-found">
+          <h2 className="mb-2 text-lg font-semibold">{t('longRentRequests.detail.notFound')}</h2>
+          <p className="text-muted-foreground">{t('longRentRequests.detail.notFoundDescription')}</p>
+        </div>
+      );
+    }
     return (
       <div className="min-w-0 space-y-6">
         <PageHeader crumbs="auto" title={t('longRentRequests.detail.fallbackTitle')} />
@@ -294,5 +332,5 @@ function LongRentRequestPage({ id }: { id: string }) {
     );
   }
 
-  return <RequestDetail request={request} canManage={canManage} paymentSent={paymentSent} onPaymentSent={setClientStatus} />;
+  return <RequestDetail request={request} canManage={canManage} paymentSent={paymentSent} onPaymentSent={setClientStatus} panel={panel} />;
 }

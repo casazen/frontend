@@ -12043,6 +12043,18 @@
       "empty": "Qui compaiono i consensi degli ospiti, appena arrivano le prime prenotazioni.",
       "noMatch": "Nessun ospite con questo filtro",
       "emptyTitle": "Ancora nessun ospite"
+    },
+    "panel": {
+      "position": "Contatti · {{index}} di {{count}}",
+      "previous": "Ospite precedente",
+      "next": "Ospite successivo",
+      "index": {
+        "label": "Sezioni della scheda",
+        "summary": "In breve",
+        "contacts": "Contatti e tag",
+        "figures": "Come prenota",
+        "history": "Storico dei soggiorni"
+      }
     }
   },
   "dashboard": {
@@ -14000,6 +14012,16 @@
       "save": "Aggiungi l'ospite",
       "created": "Ospite aggiunto",
       "failed": "Non siamo riusciti ad aggiungere l'ospite. Riprova."
+    },
+    "panel": {
+      "position": "Ospiti · {{index}} di {{count}}",
+      "previous": "Ospite precedente",
+      "next": "Ospite successivo",
+      "since": "ospite dal {{year}}",
+      "stateLabel": "Stato dell'ospite",
+      "recurring": "Ospite ricorrente · {{count}} soggiorni",
+      "marketingConsent": "Consenso marketing",
+      "openStay": "Apri la prenotazione in corso"
     }
   },
   "guidedContract": {
@@ -18106,6 +18128,13 @@
       "validation": {
         "apeNotConfirmed": "Conferma l’ordine delle pagine dell’APE, oppure toglile.",
         "income": "Scrivi la rendita come importo, ad esempio 750,50."
+      },
+      "aside": {
+        "title": "Riepilogo",
+        "complete": "Completi",
+        "toComplete": "Da completare",
+        "added": "Aggiunto",
+        "toAdd": "Da aggiungere"
       }
     }
   },
@@ -18560,6 +18589,11 @@
       "proposalAccepted": "Orario accettato: l'intervento è confermato",
       "proposalRejected": "Orario rifiutato: la richiesta resta in attesa",
       "reminded": "Sollecito inviato al fornitore"
+    },
+    "panel": {
+      "position": "Interventi · {{index}} di {{count}}",
+      "previous": "Intervento precedente",
+      "next": "Intervento successivo"
     }
   },
   "longRentTenants": {
@@ -18676,7 +18710,12 @@
       "label": "Cerca inquilini",
       "placeholder": "Cerca per nome o immobile"
     },
-    "title": "Inquilini"
+    "title": "Inquilini",
+    "panel": {
+      "position": "Inquilini · {{index}} di {{count}}",
+      "previous": "Inquilino precedente",
+      "next": "Inquilino successivo"
+    }
   },
   "ltrReferenceData": {
     "title": "Dati normativi affitti lunghi",
@@ -26067,7 +26106,8 @@
   },
   "pageHeader": {
     "moreActions": "Altre azioni",
-    "backTo": "Torna a {{name}}"
+    "backTo": "Torna a {{name}}",
+    "createActions": "Crea o aggiungi"
   },
   "pageTitle": {
     "withArea": "{{page}} · {{area}} · CasaZen",
@@ -26623,7 +26663,7 @@
           "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
           "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
           "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile.",
-          "Chi amministra l'agenzia trova nella pagina dell'immobile «Configura l'immobile» e la card «Stato della scheda»: ogni sezione con il suo stato e «Configura», che apre la scheda in Impostazioni. In Generale della scheda scegli anche la tipologia; lo stato e l'orario «Check-in fino alle» sono mostrati con la loro provenienza."
+          "Chi amministra l'agenzia trova nella pagina dell'immobile «Configura l'immobile» e la card «Stato della scheda»: ogni sezione con il suo stato e «Configura», che apre la scheda in Impostazioni. In Generale della scheda scegli anche la tipologia; lo stato e l'orario «Check-in fino alle» sono mostrati con la loro provenienza. In Impostazioni › Immobili e annunci › Gruppi e codici gestisci i gruppi di immobili e vedi i codici brevi."
         ]
       },
       "bookings": {
@@ -26640,7 +26680,7 @@
           "Con la partenza manuale scegli «Registra partenza» nel menu della prenotazione. Dal giorno di partenza puoi farlo anche dalla riga. Verifica separatamente lo stato del soggiorno e dei pagamenti.",
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
           "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento.",
-          "Dal Cruscotto apri «Richieste ospiti» (con la nuova navigazione è anche una voce di Soggiorni) per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola.",
+          "Dal Cruscotto apri «Richieste ospiti» (con la nuova navigazione è anche una voce di Soggiorni) per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola. Gli extra che gli ospiti possono chiedere si configurano in Impostazioni › Ospiti e soggiorno › Extra per gli ospiti.",
           "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; gli Importi del canale sono in Dettagli, e il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare. In Altro trovi, secondo i permessi, Link di pagamento, Riepilogo PDF, Sposta e Vedi nel planner; da una prenotazione aperta Cerca (Ctrl+K) trova anche queste azioni. In Messaggi, se i messaggi programmati sono attivi, li vedi accanto alla conversazione; su schermi più piccoli si aprono da «Programmati». Se puoi configurare l’organizzazione, il nome del modello di un messaggio automatico porta alle routine in Impostazioni. Modifica prenotazione mostra la stessa riga della prenotazione e il percorso per tornare alla scheda.",
           "Se lo spazio di lavoro della prenotazione è attivo, l'elenco Prenotazioni mostra sotto l'ospite il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e dalla scelta delle colonne puoi aggiungere Check-in, Check-out e Ospiti.",
           "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi 7 giorni (Prossimi giorni se arrivi dal Planner con un periodo). Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
@@ -26672,7 +26712,7 @@
         "title": "Ospiti, check-in e privacy",
         "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet svizzera cantone messaggi ospite consensi nuovo ospite esporta csv crm",
         "steps": [
-          "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi.",
+          "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi. Con la nuova navigazione la scheda si apre in un pannello sopra l’elenco: in alto vedi la posizione nell’elenco con le frecce per l’ospite precedente e successivo, poi contatti, soggiorni con il codice della prenotazione, documenti e privacy. «Apri la prenotazione in corso» compare mentre l’ospite è in casa. «Apri la scheda completa», in fondo al pannello, apre la pagina dell’ospite. Anche i contatti di CRM e marketing si aprono in un pannello, con l’indice delle sezioni e le frecce.",
           "Durante la lettura attendi il messaggio sullo schermo. Se la connessione si interrompe, usa «Invia di nuovo» per riprovare con la stessa foto. Senza il modulo AI, CasaZen legge il documento con OCR e un operatore verifica l’identità. Se il modulo AI e il confronto del volto sono attivi, dopo il consenso l’ospite guarda la fotocamera anteriore e segue una freccia alla volta. Se il viso esce dall’inquadratura, la guida aiuta a riposizionarlo. Nel modulo puoi raggiungere il primo campo da correggere e confermare i dati nello stesso passaggio. Per la patente fotografa fronte e retro. Per il passaporto basta la pagina con la foto. Durante il selfie un’illustrazione accompagna la freccia. CasaZen riusa la foto acquisita per il confronto con il selfie; se non basta, l’ospite la rifà nello stesso passo di verifica, senza tornare indietro. La ripresa del viso parte da sola appena la fotocamera è pronta. Le indicazioni compaiono sotto il video sul telefono e accanto al video quando c’è spazio. Nel check-in guidato, dopo i consensi e il confronto riuscito, il portale invia il check-in e mostra la conferma.",
           "Se l’ospite apre il check-in da un computer o da un tablet, il passo Documento mostra un codice QR: inquadrandolo con la fotocamera del telefono, il check-in si apre sul telefono dal primo passo, per fotografare il documento e, quando richiesto, scattare il selfie. I dati già scritti sull’altro dispositivo non passano sul telefono. Il codice apre il check-in come il link: l’ospite non deve condividerlo.",
           "In Impostazioni › Ospiti e soggiorno apri Guida della casa e scegli l’immobile, oppure apri la scheda dell’immobile e scegli Guida della casa dopo Accesso e istruzioni. Senza la nuova navigazione la voce è in Impostazioni › Immobili e unità. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Un link YouTube, Vimeo o a un file video su una riga a sé diventa un video. Premi Salva guida. Il Portale ospiti rimanda alla guida dell’alloggio finché non è completa.",
@@ -26805,7 +26845,7 @@
           "Gli affitti lunghi seguono le regole italiane (registrazione RLI, cedolare secca, APE) e sono disponibili solo per gli immobili in Italia: un immobile in Svizzera resta in affitto breve e non può avere contratti di locazione.",
           "Apri un canone in ritardo per vedere la rata nel contratto. Se hai ricevuto un acconto, prima di registrare il saldo controlla quanto manca.",
           "La Panoramica guida i primi passi (immobile con APE, contratto, registrazione) e poi mostra i canoni in ritardo: da lì puoi inviare un sollecito o registrare un incasso. Scadenze raggruppa le date per mese e le scarica in CSV.",
-          "Con il nuovo menu (su attivazione) Affitti lunghi ha quattro gruppi (Ogni giorno, Contratti, Immobili e servizi, Fisco), contatori su Scadenze, Canoni, Contratti e Interventi e la pagina Contratti con tutti i contratti dell’organizzazione."
+          "Con il nuovo menu (su attivazione) Affitti lunghi ha quattro gruppi (Ogni giorno, Contratti, Immobili e servizi, Fisco), contatori su Scadenze, Canoni, Contratti e Interventi e la pagina Contratti con tutti i contratti dell’organizzazione. Con il nuovo menu inquilini e interventi si aprono in un pannello a lato, con le frecce per passare al precedente o al successivo; sul telefono l'inquilino trova in basso la barra Contratto, Pagamenti, Documenti, Manutenzione e «Altro»."
         ]
       },
       "suppliers": {
@@ -29823,7 +29863,9 @@
     "failed": "Il pagamento precedente non è andato a buon fine. Puoi riprovare, anche con un altro metodo di pagamento.",
     "sessionError": "Impossibile avviare il pagamento. Riprova.",
     "payNow": "Paga {{amount}}",
-    "stripeNotice": "Il pagamento è gestito da Stripe e va direttamente sul conto del locatore."
+    "stripeNotice": "Il pagamento è gestito da Stripe e va direttamente sul conto del locatore.",
+    "brand": "CasaZen · pagamento sicuro",
+    "composition": "Composizione"
   },
   "reorderable": {
     "down": "Sposta giù: {{item}}",
@@ -39746,7 +39788,9 @@
       "contract": "Contratto",
       "dues": "Pagamenti",
       "documents": "Documenti",
-      "maintenance": "Manutenzione"
+      "maintenance": "Manutenzione",
+      "more": "Altro",
+      "moreTitle": "Altre sezioni"
     },
     "contract": {
       "term": "Dal {{from}} al {{to}}",
@@ -39754,7 +39798,24 @@
       "nextDue": "Prossima scadenza",
       "payDue": "Paga la scadenza",
       "openDue": "Vedi la scadenza",
-      "noPayment": "Non c'è nulla da pagare. Lo stato dei pagamenti sta nella sezione Pagamenti, non su questa pagina."
+      "noPayment": "Non c'è nulla da pagare. Lo stato dei pagamenti sta nella sezione Pagamenti, non su questa pagina.",
+      "even": "In pari",
+      "nextDueTitle": "{{amount}} entro il {{date}}",
+      "parts": {
+        "rent": "Canone di {{month}} {{amount}}",
+        "condominiumAdvance": "acconto condominiale {{amount}}",
+        "condominiumSettlement": "conguaglio condominiale {{amount}}",
+        "other": "altre voci {{amount}}"
+      },
+      "sections": {
+        "title": "Sezioni del contratto",
+        "duesHint": "Scadenze, bonifico, addebito SEPA",
+        "documentsHint": "Preventivo, consuntivo, conguaglio",
+        "maintenanceHint": "Richieste di manutenzione",
+        "maintenanceOpen_one": "{{count}} richiesta aperta",
+        "maintenanceOpen_other": "{{count}} richieste aperte",
+        "maintenanceOpen_zero": "Nessuna richiesta aperta"
+      }
     },
     "bank": {
       "title": "Estremi per il bonifico",
@@ -39867,7 +39928,8 @@
         "Rejected": "Non accettata"
       },
       "subtitle": "Le richieste che mandi al gestore del contratto."
-    }
+    },
+    "contractsDescription": "I contratti in cui sei conduttore. Scegli quello da aprire."
   },
   "bankTransfer": {
     "title": "Bonifico con il conto collegato",
@@ -42082,11 +42144,58 @@
         "title": "Fatturazione elettronica",
         "description": "Servizio SDI per partita IVA",
         "synonyms": "SDI, fattura elettronica, conservazione a norma, Sistema di Interscambio, invio fatture"
+      },
+      "guests_extras": {
+        "title": "Extra per gli ospiti",
+        "description": "Servizi richiedibili e regole",
+        "synonyms": "servizi extra, upselling, transfer, colazione, check-in anticipato, check-out tardivo, servizi aggiuntivi"
+      },
+      "properties_groups": {
+        "title": "Gruppi e codici",
+        "description": "Gruppi di immobili e codici brevi",
+        "synonyms": "gruppi, zone, raggruppamenti, codice breve, sigla, codice immobile, planner compatto, categorie immobili"
       }
     },
     "eInvoicing": {
       "included": "Il servizio SDI di ogni partita IVA si attiva e si controlla dove hai il modulo, in Amministrazione › Abbonamento CasaZen.",
       "openService": "Apri il servizio SDI"
+    },
+    "extras": {
+      "description": "Gli extra che gli ospiti di ogni immobile possono chiedere dal portale, con prezzo e regole. Scegli l'immobile da configurare."
+    },
+    "groups": {
+      "description": "Raggruppa gli immobili e dai a ognuno un codice breve.",
+      "title": "Gruppi",
+      "hint": "I gruppi ordinano e filtrano gli immobili nel planner compatto. Assegni il gruppo dalla scheda di ogni immobile.",
+      "new": "Nuovo gruppo",
+      "loading": "Caricamento…",
+      "loadError": "Non riusciamo a caricare i gruppi.",
+      "retry": "Riprova",
+      "empty": "Nessun gruppo. Crea il primo, per esempio per zona o per proprietario.",
+      "count_zero": "Nessun immobile",
+      "count_one": "{{count}} immobile",
+      "count_other": "{{count}} immobili",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "confirmDelete": "Elimina il gruppo",
+      "deleteHint": "Gli immobili del gruppo restano, senza gruppo.",
+      "name": "Nome del gruppo",
+      "namePlaceholder": "Per esempio: Lago di Como",
+      "color": "Colore",
+      "save": "Salva il gruppo",
+      "codesTitle": "Codici brevi",
+      "codesHint": "Da 2 a 4 lettere o cifre per riconoscere l'immobile nel planner e nella ricerca. Lo cambi dalla scheda dell'immobile.",
+      "noCode": "Senza codice",
+      "noProperties": "Non hai ancora immobili in affitto breve.",
+      "configureAria": "Configura {{name}}",
+      "errors": {
+        "nameRequired": "Scrivi il nome del gruppo.",
+        "nameTaken": "Esiste già un gruppo con questo nome.",
+        "invalid": "Controlla il nome (al massimo 60 caratteri) e il colore.",
+        "notFound": "Il gruppo non esiste più. Ricarica la pagina.",
+        "forbidden": "Solo chi gestisce tutti gli immobili dell'agenzia può cambiare i gruppi.",
+        "save": "Non siamo riusciti a salvare. Riprova."
+      }
     }
   },
   "propertySheet": {

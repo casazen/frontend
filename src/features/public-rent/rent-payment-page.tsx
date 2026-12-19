@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { RentComposition } from '@/features/leases/components/rent-composition';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, CheckCircle2, Clock, Loader2 } from 'lucide-react';
+import { Loader2, LockKeyhole } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StripeIntentPayment } from '@/features/public-booking/components/stripe-intent-payment';
 import {
   clientStatusFromRedirect,
@@ -37,44 +37,49 @@ export function RentPaymentPage() {
   );
 
   return (
-    <div className="min-h-screen bg-muted/30 px-4 py-10">
-      <div className="mx-auto max-w-lg">
-        <Card data-testid="rent-payment-page">
-          <CardHeader>
-            <CardTitle>{t('rentPayment.title')}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {!token ? (
+    <div className="min-h-dvh bg-muted/40 px-0 py-6 sm:px-4 sm:py-10">
+      <div className="mx-auto max-w-xl space-y-4">
+        <p className="flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground" data-testid="rent-payment-brand">
+          <LockKeyhole aria-hidden="true" className="size-4" />
+          {t('rentPayment.brand')}
+        </p>
+        <main className="space-y-5 border-y bg-card p-4 shadow-sm sm:rounded-2xl sm:border sm:p-6" data-testid="rent-payment-page">
+          <h1 className="text-2xl font-semibold tracking-tight">{t('rentPayment.title')}</h1>
+          {!token ? (
+            <InvalidLink />
+          ) : isLoading ? (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status" data-testid="rent-payment-loading">
+              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+              {t('rentPayment.loading')}
+            </p>
+          ) : isError ? (
+            getHttpStatus(error) === 404 ? (
               <InvalidLink />
-            ) : isLoading ? (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="rent-payment-loading">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {t('rentPayment.loading')}
-              </p>
-            ) : isError ? (
-              getHttpStatus(error) === 404 ? (
-                <InvalidLink />
-              ) : (
-                <div className="space-y-2" role="alert" data-testid="rent-payment-error">
-                  <p className="text-sm text-destructive">{getProblemMessage(error, t) ?? t('rentPayment.loadError')}</p>
-                  <Button variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
+            ) : (
+              <Alert
+                variant="danger"
+                data-testid="rent-payment-error"
+                action={
+                  <Button variant="outline" size="sm" className="min-h-11" onClick={() => void refetch()} disabled={isFetching}>
                     {t('rentPayment.retry')}
                   </Button>
-                </div>
-              )
-            ) : payment ? (
-              <PaymentContent
-                payment={payment}
-                token={token}
-                clientStatus={clientStatus}
-                onSubmitted={(status) => {
-                  setClientStatus(status);
-                  void refetch();
-                }}
-              />
-            ) : null}
-          </CardContent>
-        </Card>
+                }
+              >
+                {getProblemMessage(error, t) ?? t('rentPayment.loadError')}
+              </Alert>
+            )
+          ) : payment ? (
+            <PaymentContent
+              payment={payment}
+              token={token}
+              clientStatus={clientStatus}
+              onSubmitted={(status) => {
+                setClientStatus(status);
+                void refetch();
+              }}
+            />
+          ) : null}
+        </main>
       </div>
     </div>
   );
@@ -83,10 +88,9 @@ export function RentPaymentPage() {
 function InvalidLink() {
   const { t } = useTranslation();
   return (
-    <p className="flex items-start gap-2 text-sm" role="alert" data-testid="rent-payment-invalid-link">
-      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+    <Alert variant="danger" data-testid="rent-payment-invalid-link">
       {t('rentPayment.invalidLink')}
-    </p>
+    </Alert>
   );
 }
 
@@ -102,24 +106,21 @@ function PaymentContent({ payment, token, clientStatus, onSubmitted }: PaymentCo
   const session = useCreateRentPaymentSession(payment.installmentId, token);
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
+  const row = (label: string, value: ReactNode, strong = false) => (
+    <div className="grid grid-cols-2 items-baseline gap-3 py-2">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className={strong ? 'text-lg font-semibold tabular-nums' : 'min-w-0 break-words font-medium tabular-nums'}>{value}</dd>
+    </div>
+  );
   const summary = (
-    <dl className="grid grid-cols-2 gap-2 text-sm" data-testid="rent-payment-summary">
-      <dt className="text-muted-foreground">{t('rentPayment.property')}</dt>
-      <dd className="font-medium">{payment.propertyName}</dd>
-      <dt className="text-muted-foreground">{t('rentPayment.landlord')}</dt>
-      <dd className="font-medium">{payment.landlordName}</dd>
-      <dt className="text-muted-foreground">{t('rentPayment.period')}</dt>
-      <dd className="font-medium">
-        {formatDate(payment.periodStart)} – {formatDate(payment.periodEnd)}
-      </dd>
-      <dt className="text-muted-foreground">{t('rentPayment.dueDate')}</dt>
-      <dd className="font-medium">{formatDate(payment.dueDate)}</dd>
-      <dt className="text-muted-foreground">{t('tenantSepa.installment')}</dt>
-      <dd>{formatCurrency(payment.amount, payment.currency)}</dd>
-      <dt className="text-muted-foreground">{t('tenantSepa.feeLabel')}</dt>
-      <dd>{formatCurrency(payment.transactionFee ?? 1, payment.currency)}</dd>
-      <dt className="text-muted-foreground">{t('tenantSepa.total')}</dt>
-      <dd className="text-lg font-semibold">{formatCurrency(payment.totalAmount ?? payment.amount + 1, payment.currency)}</dd>
+    <dl className="divide-y border-y text-sm" data-testid="rent-payment-summary">
+      {row(t('rentPayment.property'), payment.propertyName)}
+      {row(t('rentPayment.landlord'), payment.landlordName)}
+      {row(t('rentPayment.period'), `${formatDate(payment.periodStart)} – ${formatDate(payment.periodEnd)}`)}
+      {row(t('rentPayment.dueDate'), formatDate(payment.dueDate))}
+      {row(t('tenantSepa.installment'), formatCurrency(payment.amount, payment.currency))}
+      {row(t('tenantSepa.feeLabel'), formatCurrency(payment.transactionFee ?? 1, payment.currency))}
+      {row(t('tenantSepa.total'), formatCurrency(payment.totalAmount ?? payment.amount + 1, payment.currency), true)}
     </dl>
   );
 
@@ -127,10 +128,9 @@ function PaymentContent({ payment, token, clientStatus, onSubmitted }: PaymentCo
     return (
       <div className="space-y-4">
         {summary}
-        <p className="flex items-center gap-2 text-sm text-green-700" data-testid="rent-payment-paid">
-          <CheckCircle2 className="h-4 w-4" />
+        <Alert variant="success" data-testid="rent-payment-paid">
           {t('rentPayment.paid')}
-        </p>
+        </Alert>
       </div>
     );
   }
@@ -139,10 +139,9 @@ function PaymentContent({ payment, token, clientStatus, onSubmitted }: PaymentCo
     return (
       <div className="space-y-4">
         {summary}
-        <p className="flex items-center gap-2 text-sm" data-testid="rent-payment-processing">
-          <Clock className="h-4 w-4" />
+        <Alert variant="info" data-testid="rent-payment-processing">
           {t('rentPayment.processing')}
-        </p>
+        </Alert>
       </div>
     );
   }
@@ -151,9 +150,9 @@ function PaymentContent({ payment, token, clientStatus, onSubmitted }: PaymentCo
     return (
       <div className="space-y-4">
         {summary}
-        <p className="text-sm text-muted-foreground" data-testid="rent-payment-unavailable">
+        <Alert variant="warning" data-testid="rent-payment-unavailable">
           {t('rentPayment.unavailable')}
-        </p>
+        </Alert>
       </div>
     );
   }
@@ -162,17 +161,16 @@ function PaymentContent({ payment, token, clientStatus, onSubmitted }: PaymentCo
   return (
     <div className="space-y-4">
       {summary}
-      <RentComposition row={payment} currency={payment.currency} />
+      <section aria-labelledby="rent-payment-composition" className="space-y-2">
+        <h2 id="rent-payment-composition" className="text-sm font-semibold">{t('rentPayment.composition')}</h2>
+        <RentComposition row={payment} currency={payment.currency} />
+      </section>
       {failed && (
-        <p className="text-sm text-destructive" role="alert" data-testid="rent-payment-failed">
+        <Alert variant="danger" data-testid="rent-payment-failed">
           {t('rentPayment.failed')}
-        </p>
+        </Alert>
       )}
-      {paymentError && (
-        <p className="text-sm text-destructive" role="alert">
-          {paymentError}
-        </p>
-      )}
+      {paymentError && <Alert variant="danger">{paymentError}</Alert>}
       {session.data ? (
         <StripeIntentPayment
           mode="payment"
@@ -189,12 +187,12 @@ function PaymentContent({ payment, token, clientStatus, onSubmitted }: PaymentCo
       ) : (
         <div className="space-y-2">
           {session.isError && (
-            <p className="text-sm text-destructive" role="alert" data-testid="rent-payment-session-error">
+            <Alert variant="danger" data-testid="rent-payment-session-error">
               {getProblemMessage(session.error, t) ?? t('rentPayment.sessionError')}
-            </p>
+            </Alert>
           )}
-          <Button className="w-full" onClick={() => session.mutate()} disabled={session.isPending} data-testid="rent-payment-start">
-            {session.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          <Button className="min-h-12 w-full text-base" onClick={() => session.mutate()} disabled={session.isPending} data-testid="rent-payment-start">
+            {session.isPending && <Loader2 aria-hidden="true" className="mr-2 size-4 animate-spin" />}
             {t('rentPayment.payNow', { amount: formatCurrency(payment.totalAmount ?? payment.amount + 1, payment.currency) })}
           </Button>
           <p className="text-xs text-muted-foreground">{t('rentPayment.stripeNotice')}</p>

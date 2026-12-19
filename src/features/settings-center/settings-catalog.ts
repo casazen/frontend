@@ -78,6 +78,13 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
     render: async () => ({ default: (await import('@/features/account/account-privacy-section')).AccountPrivacySection }),
   }),
 
+  page('properties', 'groups', {
+    billingAdmin: true,
+    flag: 'plannerCompact',
+    permission: shortRent('property.read'),
+    render: async () => ({ default: (await import('./pages/property-groups-page')).PropertyGroupsPage }),
+  }),
+
   page('channels', '', { source: '/app/short-rent/channels' }),
   page('channels', 'channel-manager', { source: '/app/short-rent/integrations/channel-manager' }),
   page('channels', 'ota', { source: '/app/short-rent/ota' }),
@@ -87,6 +94,12 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
 
   page('guests', 'portal', { source: '/app/short-rent/settings/guest-portal' }),
   page('guests', 'house-guide', { source: '/app/short-rent/settings/house-guide' }),
+  page('guests', 'extras', {
+    billingAdmin: true,
+    flag: 'guestPortal',
+    permission: shortRent('guestportal.manage'),
+    render: async () => ({ default: (await import('./pages/guest-extras-settings-page')).GuestExtrasSettingsPage }),
+  }),
   page('guests', 'journey', {
     billingAdmin: true,
     flag: 'stayJourney',

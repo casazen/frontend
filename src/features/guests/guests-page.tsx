@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Download, Megaphone, Upload, UserPlus } from 'lucide-react';
@@ -13,23 +13,22 @@ import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useCanOpenEntry } from '@/hooks/use-can-open-entry';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { WorkspaceContext } from '@/contexts/workspace-context';
-import { guestsApi } from '@/api/guests.api';
 import { NewGuestDialog } from './components/new-guest-dialog';
 import { useGuestsList } from './guests-list';
 import { GuestsSubTabs } from './guests-sub-tabs';
 import { exportGuests } from './lib/export-guests';
+import { GUESTS_PAGE_SIZE, guestsPageQuery } from './lib/guest-panel';
 
-const PAGE_SIZE = 20;
 const CRM_GROUPS_PATH = '/app/short-rent/crm/segments';
 const IMPORT_PATH = '/app/short-rent/crm/segments?import=1';
 
 export function GuestsPage() {
   const { t, i18n } = useTranslation();
-  const list = useGuestsList();
+  const { flags } = useFeatureFlags();
+  const list = useGuestsList({ panel: flags.unifiedNavigation === true });
   const viewsScope = useListViewsScope();
   const { state } = useListState(list);
   const search = state.q.trim();
-  const { flags } = useFeatureFlags();
   const workspace = useContext(WorkspaceContext);
   const can = (permission: string) => workspace?.hasPermission('short-rent', permission) === true;
   const canOpenGroups = useCanOpenEntry(CRM_GROUPS_PATH);
@@ -54,11 +53,7 @@ export function GuestsPage() {
     }
   };
 
-  const { data, isLoading, isError, error, refetch, isPlaceholderData } = useQuery({
-    queryKey: ['guests', { search, page: state.page }],
-    queryFn: () => guestsApi.getAll({ search: search || undefined, page: state.page, pageSize: PAGE_SIZE }),
-    placeholderData: keepPreviousData,
-  });
+  const { data, isLoading, isError, error, refetch, isPlaceholderData } = useQuery(guestsPageQuery(search, state.page));
 
   const runExport = async () => {
     setExporting(true);
@@ -98,7 +93,7 @@ export function GuestsPage() {
           mode="server"
           rows={data?.items ?? []}
           totalCount={data?.totalCount}
-          pageSize={PAGE_SIZE}
+          pageSize={GUESTS_PAGE_SIZE}
           isLoading={isLoading}
           isRefreshing={isPlaceholderData}
           isError={isError && !isLoading}

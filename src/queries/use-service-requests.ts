@@ -106,6 +106,15 @@ export function useAllLongRentServiceRequests(view?: ServiceRequestHostView, opt
   });
 }
 
+/** The requests of a tab from the cache the list filled: the panel over the list moves through them without reading them again. */
+export function useShownLongRentServiceRequests(view?: ServiceRequestHostView) {
+  return useQuery({
+    queryKey: [SERVICE_REQUESTS_KEY, 'long-rent', 'all', view ?? 'all'],
+    queryFn: () => fetchAllLongRentServiceRequests(view),
+    staleTime: Infinity,
+  });
+}
+
 export function useLongRentServiceRequest(id: string, options: { poll?: boolean } = {}) {
   return useQuery({
     queryKey: [SERVICE_REQUESTS_KEY, 'long-rent', 'detail', id],

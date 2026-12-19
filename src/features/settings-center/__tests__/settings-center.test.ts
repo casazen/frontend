@@ -75,6 +75,23 @@ describe('settings center', () => {
     }
   });
 
+  it('lists the guest extras with the guest portal and finds them by their words', () => {
+    const built = center(owner, allAddons, { unifiedNavigation: true, guestPortal: true });
+    expect(allPaths(built)).toContain('/app/settings/guests/extras');
+    expect(allPaths(center(owner, allAddons, { unifiedNavigation: true, guestPortal: false }))).not.toContain('/app/settings/guests/extras');
+    expect(allPaths(center(staff, allAddons, { unifiedNavigation: true, guestPortal: true }))).not.toContain('/app/settings/guests/extras');
+    for (const term of ['extra', 'colazione', 'transfer']) {
+      expect(searchSettings(term, built, () => '').map((result) => result.path), term).toContain('/app/settings/guests/extras');
+    }
+  });
+
+  it('lists groups and codes among the properties with the compact planner', () => {
+    const built = center(owner, allAddons, { unifiedNavigation: true, plannerCompact: true });
+    expect(allPaths(built)).toContain('/app/settings/properties/groups');
+    expect(allPaths(center(owner, allAddons, { unifiedNavigation: true, plannerCompact: false }))).not.toContain('/app/settings/properties/groups');
+    expect(searchSettings('codice breve', built, () => '').map((result) => result.path)).toContain('/app/settings/properties/groups');
+  });
+
   it('never shows a long-rent page to a customer', () => {
     expect(allPaths(center(owner)).some((path) => path.includes('long-rent'))).toBe(false);
   });

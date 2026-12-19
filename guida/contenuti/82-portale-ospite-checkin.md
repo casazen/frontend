@@ -107,6 +107,8 @@ In **Impostazioni › Portale ospiti** scegli la casa e completi i passaggi (ogn
 | **Recensioni** | Scegli se far lasciare una recensione dal portale (Sì/No) |
 | **Regole OTA** | Controlli le condizioni dei canali per i servizi a pagamento; puoi nascondere i servizi a pagamento ai soggiorni Airbnb. Il rispetto delle condizioni resta tua responsabilità |
 
+Gli extra hanno anche una pagina propria: **Impostazioni › Ospiti e soggiorno › Extra per gli ospiti** apre lo stesso passaggio «Extra dell'host» per la casa che scegli, senza gli altri passaggi del portale.
+
 Il passaggio **Guida della casa** non si può confermare se la guida è vuota: aggiungi almeno un'informazione e salva.
 
 ### La guida della casa

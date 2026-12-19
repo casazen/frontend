@@ -22,12 +22,14 @@ import {
   whenText,
   type RequestTab,
 } from './long-rent-request-model';
-import { longRentRequestPath } from './paths';
+import { LONG_RENT_REQUEST_DRAWER_KIND, longRentRequestPath } from './paths';
 
 export interface LongRentRequestsListOptions {
   tab: RequestTab;
   canRequest: boolean;
   onRequest: () => void;
+  /** A row opens the request in the panel over the list (`?detail=long-rent-request:<id>`); the page stays at its own address. */
+  panel?: boolean;
 }
 
 function subLine(request: ServiceRequest): string {
@@ -58,7 +60,7 @@ function priceCell(request: ServiceRequest, t: TFunction, language: string): Rea
  * Not here: the tenant of the lease the request is for, nor the lease itself (a request is tied to the property, not to a lease),
  * and the CSV of the list.
  */
-export function useLongRentRequestsList({ tab, canRequest, onRequest }: LongRentRequestsListOptions): ListDefinition<ServiceRequest> {
+export function useLongRentRequestsList({ tab, canRequest, onRequest, panel = false }: LongRentRequestsListOptions): ListDefinition<ServiceRequest> {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
 
@@ -146,8 +148,12 @@ export function useLongRentRequestsList({ tab, canRequest, onRequest }: LongRent
             .filter(Boolean)
             .join(' '),
       },
-      primaryAction: (request) => ({ id: 'open', label: t('longRentRequests.list.open'), href: longRentRequestPath(request.id) }),
+      primaryAction: (request, openDetail) =>
+        panel && openDetail
+          ? { id: 'open', label: t('longRentRequests.list.open'), onSelect: openDetail }
+          : { id: 'open', label: t('longRentRequests.list.open'), href: longRentRequestPath(request.id) },
       rowHref: (request) => longRentRequestPath(request.id),
+      ...(panel ? { detail: { drawerKind: LONG_RENT_REQUEST_DRAWER_KIND } } : {}),
       rowTone: (request) => (waitsForLandlord(hostPhaseOf(request)) ? 'urgent' : isClosedRequest(request.status) ? 'done' : undefined),
       card: (request): ListCardContent => {
         const when = whenText(request, language, t);
@@ -179,5 +185,5 @@ export function useLongRentRequestsList({ tab, canRequest, onRequest }: LongRent
       },
       noResults: { title: t('longRentRequests.list.noResults.title'), description: t('longRentRequests.list.noResults.description') },
     });
-  }, [t, language, tab, canRequest, onRequest]);
+  }, [t, language, tab, canRequest, onRequest, panel]);
 }
