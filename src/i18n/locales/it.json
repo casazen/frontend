@@ -11838,7 +11838,8 @@
       "actions": {
         "campaign": "Scrivi una campagna",
         "group": "Crea un gruppo",
-        "import": "Importa ospiti"
+        "import": "Importa ospiti",
+        "reviewDuplicates": "Rivedi le schede doppie"
       },
       "channels": "Canali di prenotazione",
       "columns": {
@@ -11877,7 +11878,8 @@
       "staysCount_one": "{{count}} soggiorno",
       "staysCount_other": "{{count}} soggiorni",
       "tags": "Tag",
-      "title": "Ospiti"
+      "title": "Ospiti",
+      "configureMarketing": "Configura il marketing"
     },
     "merge": {
       "card": {

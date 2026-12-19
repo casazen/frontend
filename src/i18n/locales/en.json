@@ -11838,7 +11838,8 @@
       "actions": {
         "campaign": "Write a campaign",
         "group": "Create a group",
-        "import": "Import guests"
+        "import": "Import guests",
+        "reviewDuplicates": "Review the duplicate cards"
       },
       "channels": "Booking channels",
       "columns": {
@@ -11877,7 +11878,8 @@
       "staysCount_one": "{{count}} stay",
       "staysCount_other": "{{count}} stays",
       "tags": "Tags",
-      "title": "Guests"
+      "title": "Guests",
+      "configureMarketing": "Set up the marketing"
     },
     "merge": {
       "card": {
