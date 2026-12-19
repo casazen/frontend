@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Inbox, SearchX, Star, Wrench } from 'lucide-react';
+import { ChevronRight, Clock, Inbox, SearchX, Sparkles, Star, Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ListPagination } from '@/components/shared/list-view/list-pagination';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -101,6 +101,12 @@ function ThreadRow({ thread, selected, inlineDraft, search, now, showNeedsReply,
           {!compact && stay ? <span>{stay}</span> : null}
           {stateWord ? <span>{stateWord}</span> : null}
           {showNeedsReply && thread.needsReply ? <Badge variant="warning">{t('messages.filter.toRespond')}</Badge> : null}
+          {!thread.needsReply && (origin === 'Assistant' || origin === 'Automation') ? (
+            <Badge variant="outline" className="gap-1 border-info-border bg-info-soft text-info-foreground" data-testid="thread-sent-by">
+              {origin === 'Assistant' ? <Sparkles className="size-3 shrink-0" aria-hidden="true" /> : <Clock className="size-3 shrink-0" aria-hidden="true" />}
+              {t(origin === 'Assistant' ? 'messages.thread.sentBy.assistant' : 'messages.thread.sentBy.automation')}
+            </Badge>
+          ) : null}
         </div>
         {!compact && <ChevronRight aria-hidden="true" className="col-start-5 row-start-1 hidden size-4 text-muted-foreground xl:block" />}
       </Link>
