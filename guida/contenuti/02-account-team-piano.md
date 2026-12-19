@@ -47,7 +47,7 @@ Qui gestisci chi lavora con te, cosa può fare, quanto paghi e come ti avvisa Ca
 - Chi non è amministratore che apre una pagina riservata legge «Riservato all'amministratore dell'organizzazione» e a chi rivolgersi. Non vede errori né dati.
 
 ### Home dell'account
-Il nome in alto identifica l’organizzazione. «Gestisci inviti» apre direttamente la scheda se c’è un solo invito in attesa. Se ce ne sono diversi, mostra la lista filtrata. L’avviso sugli immobili da completare apre la relativa selezione in Amministrazione. «Organizzazione» riguarda il team, mentre «Profilo» riguarda il tuo account personale.
+Il nome in alto identifica l’organizzazione. «Gestisci inviti» apre direttamente la scheda se c’è un solo invito in attesa. Se ce ne sono diversi, mostra la lista filtrata. L’avviso sugli immobili da completare apre la relativa selezione in Amministrazione. «Organizzazione» riguarda il team, mentre «Profilo» riguarda il tuo account personale. Le «Scorciatoie» portano anche a «Integrazioni» (canali, pagamenti, Alloggiati: si apre Impostazioni) e a «Sicurezza dell'account» (si apre il tuo profilo). L'avviso sulle credenziali di Alloggiati Web ha «Configura», che apre i portali istituzionali in Impostazioni; chi non configura l'organizzazione apre invece gli adempimenti.
 
 La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 - **Adesso**: la cosa più urgente, con un pulsante. Se non c'è niente: «Niente di urgente».

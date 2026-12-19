@@ -1032,7 +1032,8 @@
         "alloggiati": {
           "body": "They are needed to report your guests to the police (Questura).",
           "title_one": "Alloggiati Web: credentials missing for {{count}} property",
-          "title_other": "Alloggiati Web: credentials missing for {{count}} properties"
+          "title_other": "Alloggiati Web: credentials missing for {{count}} properties",
+          "action": "Set up"
         },
         "billing": {
           "action": "Update payment",
@@ -1068,7 +1069,17 @@
         "seatsUnlimited": "Unlimited seats"
       },
       "open": "Open {{name}}",
-      "retry": "Try again"
+      "retry": "Try again",
+      "shortcuts": {
+        "title": "Shortcuts",
+        "open": "Open",
+        "integrations": "Integrations",
+        "integrationsBody": "Channels, payments, Alloggiati",
+        "toSettings": "Settings",
+        "security": "Account security",
+        "securityBody": "Sign-in and two-step verification",
+        "toProfile": "Profile"
+      }
     },
     "roles": {
       "Accountant": "Accountant",

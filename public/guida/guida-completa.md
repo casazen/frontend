@@ -10253,7 +10253,7 @@ Funzionalità: Privacy e dati; Cosa fa: Scarica i dati dell'organizzazione; Dove
 
 #### Home dell'account
 
-Il nome in alto identifica l’organizzazione. «Gestisci inviti» apre direttamente la scheda se c’è un solo invito in attesa. Se ce ne sono diversi, mostra la lista filtrata. L’avviso sugli immobili da completare apre la relativa selezione in Amministrazione. «Organizzazione» riguarda il team, mentre «Profilo» riguarda il tuo account personale.
+Il nome in alto identifica l’organizzazione. «Gestisci inviti» apre direttamente la scheda se c’è un solo invito in attesa. Se ce ne sono diversi, mostra la lista filtrata. L’avviso sugli immobili da completare apre la relativa selezione in Amministrazione. «Organizzazione» riguarda il team, mentre «Profilo» riguarda il tuo account personale. Le «Scorciatoie» portano anche a «Integrazioni» (canali, pagamenti, Alloggiati: si apre Impostazioni) e a «Sicurezza dell'account» (si apre il tuo profilo). L'avviso sulle credenziali di Alloggiati Web ha «Configura», che apre i portali istituzionali in Impostazioni; chi non configura l'organizzazione apre invece gli adempimenti.
 La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 - Adesso: la cosa più urgente, con un pulsante. Se non c'è niente: «Niente di urgente».
 - Da controllare: l'elenco delle altre cose. Può contenere: un problema con il pagamento del piano («Aggiorna il pagamento»), inviti non ancora accettati (con i giorni di attesa del più vecchio), immobili che non possono ancora ricevere prenotazioni («Completa l'attivazione per poter ricevere prenotazioni») e immobili senza le credenziali di Alloggiati Web.

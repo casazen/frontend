@@ -1032,7 +1032,8 @@
         "alloggiati": {
           "body": "Servono per comunicare gli ospiti alla Questura.",
           "title_one": "Alloggiati Web: mancano le credenziali di {{count}} immobile",
-          "title_other": "Alloggiati Web: mancano le credenziali di {{count}} immobili"
+          "title_other": "Alloggiati Web: mancano le credenziali di {{count}} immobili",
+          "action": "Configura"
         },
         "billing": {
           "action": "Aggiorna il pagamento",
@@ -1068,7 +1069,17 @@
         "seatsUnlimited": "Posti illimitati"
       },
       "open": "Apri {{name}}",
-      "retry": "Riprova"
+      "retry": "Riprova",
+      "shortcuts": {
+        "title": "Scorciatoie",
+        "open": "Apri",
+        "integrations": "Integrazioni",
+        "integrationsBody": "Canali, pagamenti, Alloggiati",
+        "toSettings": "Impostazioni",
+        "security": "Sicurezza dell'account",
+        "securityBody": "Accesso e verifica in due passaggi",
+        "toProfile": "Profilo"
+      }
     },
     "roles": {
       "Accountant": "Contabile",

@@ -12,7 +12,10 @@ export const ACCOUNT_PROFILE_PATH = '/app/account/profile';
 
 export const ACCOUNT_PEOPLE_PATH = '/app/account/people';
 export const ACCOUNT_PROPERTIES_PATH = '/app/account/properties';
-export const ACCOUNT_INTEGRATIONS_PATH = '/app/account/integrations';
+// Through the old hub: with the unified navigation it leads to the same page of Impostazioni, without it to the agency settings.
+export const ACCOUNT_PORTALS_SETTINGS_PATH = '/app/account/settings?portal=alloggiati';
+export const ACCOUNT_CHANNELS_SETTINGS_PATH = '/app/account/settings?category=channels';
+export const SHORT_RENT_COMPLIANCE_PATH = '/app/short-rent/compliance';
 export const ACCOUNT_ACTIVITY_PATH = '/app/account/security';
 
 export type HomeItemKind = 'billing' | 'invitations' | 'properties' | 'alloggiati';
@@ -49,7 +52,7 @@ export function buildHomeItems(overview: OrgOverview): HomeItem[] {
 
   const withoutCredentials = overview.alloggiati?.propertiesWithoutCredentials ?? 0;
   if (withoutCredentials > 0) {
-    items.push({ kind: 'alloggiati', tone: 'info', count: withoutCredentials, days: null, destinations: [ACCOUNT_INTEGRATIONS_PATH] });
+    items.push({ kind: 'alloggiati', tone: 'info', count: withoutCredentials, days: null, destinations: [SHORT_RENT_COMPLIANCE_PATH] });
   }
 
   return items;
