@@ -20,6 +20,7 @@ const PILL_COLOR: Record<NavCountKey, string> = {
   paymentsToCollect: 'bg-primary text-primary-foreground',
   guestRequests: 'bg-destructive text-destructive-foreground',
   supplierSetup: 'bg-warning',
+  settingsTodo: 'bg-warning',
   staffInvoices: 'bg-primary text-primary-foreground',
   staffDisputes: 'bg-primary text-primary-foreground',
   staffAssist: 'bg-primary text-primary-foreground',
@@ -27,11 +28,13 @@ const PILL_COLOR: Record<NavCountKey, string> = {
   staffWorkspaces: 'bg-destructive text-destructive-foreground',
 };
 
+const DOT_COUNTS: ReadonlySet<NavCountKey> = new Set(['supplierSetup', 'settingsTodo']);
+
 export function NavCountPill({ entry, count, className }: NavCountPillProps) {
   const { t } = useTranslation();
   if (!entry.navCount || count <= 0) return null;
   // What is still to complete is one thing to look at, not a number of things: the mockup draws a dot.
-  if (entry.navCount === 'supplierSetup') {
+  if (DOT_COUNTS.has(entry.navCount)) {
     return (
       <span data-testid="nav-count" data-count-kind={entry.navCount} className={cn('inline-flex size-2.5 shrink-0 rounded-full', PILL_COLOR[entry.navCount], className, 'h-2.5 min-w-0 px-0')}>
         <span className="sr-only">{`, ${getNavCountLabel(entry.navCount, count, t)}`}</span>

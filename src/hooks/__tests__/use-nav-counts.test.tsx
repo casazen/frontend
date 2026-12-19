@@ -21,6 +21,13 @@ vi.mock('@/api/compliance.api', () => ({ fetchComplianceSummary: vi.fn() }));
 vi.mock('@/api/internal-activities.api', () => ({ internalActivitiesApi: { getUrgentCount: vi.fn() } }));
 vi.mock('@/api/message-hub.api', () => ({ messageHubApi: { unread: vi.fn() } }));
 vi.mock('@/services/supplier-api', () => ({ fetchSupplierInboxCounts: vi.fn() }));
+const settingsTodo = vi.hoisted(() => ({ items: [] as { id: string }[], enabled: [] as boolean[] }));
+vi.mock('@/features/settings-center/use-settings-todo', () => ({
+  useSettingsTodo: (enabled: boolean) => {
+    settingsTodo.enabled.push(enabled);
+    return { items: enabled ? settingsTodo.items : [] };
+  },
+}));
 vi.mock('@/api/admin-console.api', () => ({ AdminConsoleApi: { getNavCounts: vi.fn(), getDashboard: vi.fn() } }));
 
 const entry = (path: string) => ROUTE_MANIFEST.find((candidate) => candidate.path === path) as RouteManifestEntry;
@@ -55,6 +62,16 @@ describe('useNavCounts (UI-04a)', () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it('NavCounts_SettingsEntry_PutsTheDotOfWhatIsStillToComplete', () => {
+    settingsTodo.items = [{ id: 'cin' }, { id: 'agency' }];
+    settingsTodo.enabled = [];
+    const settings = { ...dashboard, path: '/app/settings', navCount: 'settingsTodo' as const };
+
+    expect(render([settings]).result.current).toEqual({ settingsTodo: 2 });
+    expect(render([dashboard]).result.current).toEqual({});
+    expect(settingsTodo.enabled).toContain(false);
   });
 
   it('NavCounts_MenuWithoutCounters_AsksNothing', () => {

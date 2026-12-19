@@ -12569,7 +12569,7 @@
       "save": "Save domain settings",
       "saved": "Domain settings saved",
       "saveFailed": "Could not save domain settings",
-      "verify": "Check now",
+      "verify": "Verify now",
       "verifySuccess": "Domain verified successfully",
       "verifyFailed": "The check did not work: try again shortly",
       "upgradeCta": "Custom domains are available on Pro.",
@@ -12590,7 +12590,7 @@
     },
     "dns": {
       "title": "DNS records to create",
-      "description": "Create these records at the provider of your domain (where you registered it). Then press Check now.",
+      "description": "Create these records at the provider of your domain (where you registered it). Then press Verify now.",
       "txt": "Ownership TXT record",
       "txtHint": "Proves the domain is yours. Type TXT.",
       "cname": "CNAME record",
@@ -12625,7 +12625,7 @@
     },
     "stateDescription": {
       "verified": "Your guests can book from your domain. We keep checking the DNS records: if they are removed, the domain stops being active.",
-      "waitingDns": "Create the DNS records shown below at your provider and wait for them to propagate (it can take a few hours). Then press Check now, or wait for the automatic check.",
+      "waitingDns": "Create the DNS records shown below at your provider and wait for them to propagate (it can take a few hours). Then press Verify now, or wait for the automatic check.",
       "activating": "The DNS records are not the problem: we are finishing the activation of the domain on the platform and will retry automatically.",
       "failed": "The domain cannot be activated. Check that it is spelled correctly or choose another domain."
     },
@@ -12645,7 +12645,7 @@
     "verifiedAt": "Active since",
     "autoCheck": {
       "active": "We re-check the domain automatically: you do not need to come back here.",
-      "stopped": "The automatic check is paused because the domain has not been configured for too long: press Check now after fixing the DNS records."
+      "stopped": "The automatic check is paused because the domain has not been configured for too long: press Verify now after fixing the DNS records."
     },
     "activationUnavailable": "Activating custom domains is not available on the platform yet: the domain will stay on hold until the service is configured. There is nothing different to do on your DNS.",
     "siteAddress": {
@@ -14511,7 +14511,14 @@
     "whatsApp": {
       "message": "Hi, I'm writing about the request “{{title}}” for {{place}} that I sent you on CasaZen.",
       "messageWithDay": "Hi, I'm writing about the request “{{title}}” for {{place}}, {{day}}, that I sent you on CasaZen."
-    }
+    },
+    "sections": {
+      "label": "Interventions sections",
+      "interventions": "Interventions",
+      "findSupplier": "Find a supplier"
+    },
+    "trustedSuppliers_one": "{{count}} trusted supplier",
+    "trustedSuppliers_other": "{{count}} trusted suppliers"
   },
   "invitation": {
     "accountStep": "1. Sign in with the invited email",
@@ -22230,7 +22237,8 @@
       "minAgo_other": "{{count}} min ago",
       "hourAgo_one": "{{count}} hour ago",
       "hourAgo_other": "{{count}} hours ago",
-      "never": "Never"
+      "never": "Never",
+      "newConnection": "New connection"
     },
     "setup": {
       "suggest": "Generate suggestions",
@@ -26527,7 +26535,7 @@
           "For a property in Switzerland the check-in asks only for what the guest registration required by the canton needs: first and last name, date of birth, nationality, home address (optional) and the type and number of the document of the single guest, head of family or group leader (in Ticino, of every adult). It does not ask for sex, place of birth or where the document was issued, and the privacy notice describes the registration the canton requires, not the report to the Italian police.",
           "In the guest directory select a count to view that group. Check the reachable audience in the campaign before approval.",
           "Where enabled, open group details to check who receives emails or campaign details to see the preview and status. In Social, choose List or Calendar. When you return from Facebook, confirm the property’s Page if prompted and check the outcome before retrying.",
-          "With the Check-in and identity queue on, you find it under Stays: filter by To verify, Waiting for the guest, Ready or Closed, by property and by arrival days. «Arrival blocked» shows when, at the chosen threshold (24, 48 or 72 hours), check-in or identity are not complete; the access code is sent only after the identity is approved. Steps, threshold and reminders are chosen in Settings › Guests and stay › Stay path.",
+          "With the Check-in and identity queue on, you find it under Stays: filter by To verify, Waiting for the guest, Ready or Closed, by property and by arrival days. «Arrival blocked» shows when, at the chosen threshold (24, 48 or 72 hours), check-in or identity are not complete; the access code is sent only after the identity is approved. Steps, threshold and reminders are chosen in Settings › Guests and stay › Stay path. The page lists the steps in a table with when, who acts and the module they depend on; the recommended threshold is 48 hours before arrival.",
           "With the new guest portal design, the House guide shows Entry code (Show the code and Copy), Wi-Fi with Copy, the address with Open in Maps and the hours at the top; below, In this guide lists the sections you wrote and the House rules. In Messages the guest sees the conversation grouped by day, writes at the bottom and, with I want to talk to the host, sends the message to you even when automatic replies are on. Your booking gathers the dates, arrival time, Payments, Documents and receipts, Privacy and My stays."
         ]
       },
@@ -26618,7 +26626,7 @@
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
           "With payments inside CasaZen turned on, Administration › Billing shows «Invoices to pay» and «Payment method»: «Pay» or «Pay all» ask you to confirm the amount and card and charge the saved card; if the bank asks for authentication, the Stripe window opens. «Add a card» or «Change card» opens the secure Stripe form in the page: CasaZen never sees the card details. With a saved card, renewals are paid automatically too. To cancel or change plan use «Cancel or change plan on Stripe».",
           "In the Marketplace, under “Add-ons and top-ups”, you add CasaZen modules to the whole organisation, not to a single property. Before you confirm you see the monthly cost (per organisation, per VAT number or per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. The group also appears with a contract that predates the Base offer, with the modules of your contract. “Top-ups” adds AI tokens or SDI invoices for the month with a one-off payment, once the module is active; if the contract has no SDI invoice quota, the card says no top-up is needed. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
-          "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Search also finds Administration pages, such as People, Properties and CasaZen subscription, and takes you there. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity.",
+          "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Search also finds Administration pages, such as People, Properties and CasaZen subscription, and takes you there. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity. If something is missing (agency details, online payments, CIN, Alloggiati Web credentials, property descriptions) the Settings entry shows an amber dot and the page lists «To complete» with the right link. Search also finds the sheet of each property, for example «Villa Ulivo › Compliance». A page of a module outside your plan, such as E-invoicing, says what you can already do today and leads to «See the plan».",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
           "On the website, choose For hosts, then Pricing and enter just the number of apartments in the calculator. It shows the Agency fee and estimated savings for third-party management first, followed by the plan for your own properties. Add-ons are excluded. Use Compare to check seats, included services and add-on prices.",
           "The monthly estimate assumes 6 stays per apartment and 15 minutes of manual work saved per stay at €24 an hour. The calculator subtracts the plan fee from the value of this time. Potential savings do not reduce your bill.",
@@ -26643,7 +26651,7 @@
         "keywords": "cleaning maintenance availability marketplace add-ons top-ups quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by request the service book and pay retry the payment service booked without property no property where meeting point",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
-          "In the Marketplace, “Request” on a service card opens “Request the service”, a single page: at the top you see the chosen service with its photo, supplier, price and duration, and the CasaZen guarantee when the service is paid in the app. You fill in only what the supplier needs: for which property, the day and a free time, the notes and the to-do list; with a property you can also link a stay (optional). Then press “Send the request”. To choose the category and the supplier step by step, use “Request a job” in Jobs.",
+          "In the Marketplace, “Request” on a service card opens “Request the service”, a single page: at the top you see the chosen service with its photo, supplier, price and duration, and the CasaZen guarantee when the service is paid in the app. You fill in only what the supplier needs: for which property, the day and a free time, the notes and the to-do list; with a property you can also link a stay (optional). Then press “Send the request”. To choose the category and the supplier step by step, use “Request a job” in Jobs. With the new navigation, under the title of Interventions you find two sections, «Interventions» and «Find a supplier» (the Marketplace search); the admin also sees how many trusted suppliers there are and «Configure», which opens Settings › Operations › Trusted suppliers.",
           "If the service has a fixed price and you pay a marketplace supplier in the app, the button is “Book and pay”: the request is recorded and the card payment opens at once. The amount is only authorized: it is charged when the supplier accepts and, if the supplier declines, it is released on the card. Once authorized you see “Service booked” with the time by which the supplier confirms; “See the service” opens the request. If you close the payment or the card is not authorized, the request stays recorded: choose “Retry the payment”, which pays the same request without creating another. The supplier can confirm only after the authorization. Services on quote, without a fixed price or with your own supplier keep the usual request.",
           "If the feature is on you can also request a service without a property, for example an excursion, a delivery or an event: choose “No property” in the first step of the request or in the “For which property?” list and write the address or meeting point in “Where”. “Where” is required for on-site work, deliveries and rentals, optional for guest services (check-in, excursions) and events. Without a property you do not link a stay and the request does not go to backup suppliers. Only people with access to the whole organization can request and see these requests. In Jobs, on the Home page and for the supplier they show as “No property”, with the place given.",
           "In Interventions, spot cleaning jobs requested by an AI routine and check who needs to reply by the stated deadline. Select Review quote to see the items and time before deciding. Guest orders needing a response come first.",
@@ -41607,7 +41615,10 @@
       "placeholder": "Search a setting (also: guest registration, custom fields, statements…)",
       "count_one": "{{count}} result",
       "count_other": "{{count}} results",
-      "foundAs": "found as «{{term}}»"
+      "foundAs": "found as «{{term}}»",
+      "empty": "No results? Try «additional fields», «statements», «ledgers», «turnover».",
+      "propertyPlace": "Properties and listings",
+      "propertyTitle": "{{property}} › {{section}}"
     },
     "todo": {
       "title": "To complete ({{count}})",
@@ -41618,6 +41629,21 @@
       "payments": {
         "title": "Online payments to connect",
         "detail": "Connect the Stripe account to collect from guests."
+      },
+      "cin": {
+        "title": "CIN to complete",
+        "detail": "At least one property in Italy has a missing or invalid CIN.",
+        "where": "Compliance › CIN"
+      },
+      "alloggiati": {
+        "title": "Alloggiati Web credentials missing",
+        "detail": "At least one property in Italy has no credentials yet for sending data to the police.",
+        "where": "Compliance › Institutional portals"
+      },
+      "descriptions": {
+        "title": "Property descriptions to write",
+        "detail": "At least one property has no description for guests yet.",
+        "where": "Administration › Properties"
       }
     },
     "personal": {
@@ -41630,7 +41656,7 @@
       "language": "Language",
       "languageHint": "Interface language",
       "workspace": "Customise workspace",
-      "workspaceHint": "Planner view, pinned entries, start page"
+      "workspaceHint": "Compact planner view, pinned entries, start page"
     },
     "notIncluded": {
       "title": "Not included in your plan ({{count}})",
@@ -41640,7 +41666,18 @@
       "state": "Not included in your plan",
       "seePlan": "See the plan",
       "module": "Part of the «{{module}}» module.",
-      "adminOnly": "Only billing administrators see this page. Price and terms are in Administration › CasaZen subscription."
+      "adminOnly": "Only billing administrators see this page. Price and terms are in Administration › CasaZen subscription.",
+      "modules": {
+        "sdi": "With the «SDI and archiving» module CasaZen sends the invoices to your customers to the SDI and archives them as the law requires, for each VAT number."
+      },
+      "today": {
+        "title": "What you can already do today",
+        "sdi": {
+          "prepare": "Prepare the tax documents in <page>Customer invoicing</page>.",
+          "xml": "Download the XML of each document and send it with the service you already use.",
+          "action": "Download this month's XML files"
+        }
+      }
     },
     "sections": {
       "agency": {
@@ -41684,7 +41721,7 @@
         "description": "What and how you write to guests."
       },
       "website": {
-        "title": "Booking website",
+        "title": "Booking engine",
         "description": "Your direct channel."
       }
     },
@@ -41746,12 +41783,12 @@
       },
       "guests_identity": {
         "title": "Identity verification",
-        "description": "Mode, biometrics, Ticino rules",
+        "description": "Mode, biometrics, Ticino",
         "synonyms": "face recognition, documents, selfie, biometrics"
       },
       "guests_access_codes": {
         "title": "Access codes",
-        "description": "Code status of each property",
+        "description": "Code status per property",
         "synonyms": "smart lock, keybox, key box, door code"
       },
       "compliance_portals": {
@@ -41785,7 +41822,7 @@
         "synonyms": "invoices, receipts, numbering, issuer"
       },
       "owners_settlement_rules": {
-        "title": "Property settlement",
+        "title": "Settlement rules",
         "description": "Split down to the owner's net",
         "synonyms": "statements, owner ledgers, owner statement"
       },
@@ -41811,22 +41848,22 @@
       },
       "communication_whatsapp": {
         "title": "WhatsApp Business",
-        "description": "Number and connection",
+        "description": "Number and approved templates",
         "synonyms": "WhatsApp, messaging"
       },
       "communication_ai": {
         "title": "AI",
-        "description": "Artificial intelligence features",
+        "description": "Use and limits of AI",
         "synonyms": "artificial intelligence, assistant"
       },
       "communication_assistant": {
         "title": "Message assistant",
-        "description": "Tone and suggested replies",
+        "description": "Drafts and automatic replies",
         "synonyms": "automatic replies, tone of voice"
       },
       "communication_marketing": {
         "title": "Marketing",
-        "description": "Consents and campaign sender",
+        "description": "Sender, consents and style",
         "synonyms": "newsletter, campaigns, consents"
       },
       "website": {
@@ -41853,7 +41890,16 @@
         "title": "Website documents",
         "description": "Terms and privacy",
         "synonyms": "terms and conditions, privacy notice"
+      },
+      "payments_e_invoicing": {
+        "title": "E-invoicing",
+        "description": "SDI service per VAT number",
+        "synonyms": "SDI, electronic invoice, legal archiving, exchange system, send invoices"
       }
+    },
+    "eInvoicing": {
+      "included": "The SDI service of each VAT number is activated and checked where you have the module, in Administration › CasaZen subscription.",
+      "openService": "Open the SDI service"
     }
   },
   "propertySheet": {
@@ -42102,19 +42148,17 @@
     },
     "settings": {
       "title": "Stay journey",
-      "description": "The steps CasaZen follows for each booking, from confirmation to departure.",
+      "description": "The steps shown in every booking, when an arrival is blocked and when to remind the guest. It applies to the whole agency.",
       "loadError": "We cannot load the stay journey.",
       "stepsTitle": "Steps",
-      "stepsHelp": "A step of an inactive module does not appear. Check-in, identity, Alloggiati, arrival and departure always stay.",
+      "stepsHelp": "Fixed order · a step of a module that is off is not shown",
       "required": "Always on",
-      "thresholdTitle": "When an arrival is blocked",
-      "thresholdHelp": "If check-in or identity is not complete this long before arrival, the booking shows as «Arrival blocked».",
-      "hours_one": "{{count}} hour before",
-      "hours_other": "{{count}} hours before",
+      "thresholdTitle": "Arrival blocked",
+      "thresholdHelp": "The access code is not sent and the booking shows «Arrival blocked». The planner only shows the padlock.",
       "remindersTitle": "Guest reminders",
       "reminders": {
         "sevenDaysBefore": "7 days before arrival",
-        "twoDaysBefore": "2 days before arrival",
+        "twoDaysBefore": "48 hours before arrival",
         "arrivalDayAt10": "On arrival day at 10:00"
       },
       "save": "Save",
@@ -42124,7 +42168,52 @@
         "threshold": "Choose 24, 48 or 72 hours.",
         "generic": "We could not save. Try again."
       },
-      "remindersHelp": "Choose when to remind the guest. Today CasaZen reminds them to complete the check-in before arrival with the missing-data reminder; the times chosen here apply once scheduled sending is active."
+      "remindersHelp": "Choose when to remind the guest. Today CasaZen reminds them to complete the check-in before arrival with the missing-data reminder; the times chosen here apply once scheduled sending is active.",
+      "table": {
+        "step": "Step",
+        "when": "When",
+        "actor": "Who acts",
+        "dependsOn": "Depends on",
+        "active": "Active",
+        "ticino": "In Ticino it becomes «Cantonal notification»",
+        "whenOf": {
+          "payment": "From confirmation",
+          "checkin": "Within {{count}} hours of arrival",
+          "identity": "Before arrival",
+          "alloggiati": "Within 24 hours of check-in",
+          "accessCode": "After the identity is approved",
+          "arrival": "Expected time",
+          "cleaning": "After departure",
+          "departure": "Check-out time"
+        },
+        "actorOf": {
+          "payment": "Guest or channel",
+          "checkin": "Guest",
+          "identity": "You (verification desk)",
+          "alloggiati": "CasaZen, then you if it fails",
+          "accessCode": "CasaZen",
+          "arrival": "Guest",
+          "cleaning": "Supplier",
+          "departure": "Guest"
+        },
+        "dependsOnOf": {
+          "payment": "—",
+          "checkin": "Guest portal",
+          "identity": "Identification module",
+          "alloggiati": "Compliance module",
+          "accessCode": "Identification module",
+          "arrival": "—",
+          "cleaning": "Operations module",
+          "departure": "—"
+        }
+      },
+      "thresholdLead": "Block the arrival if the identity is not approved less than",
+      "thresholdOption_one": "{{count}} hour before arrival",
+      "thresholdOption_other": "{{count}} hours before arrival",
+      "thresholdRecommended_one": "{{count}} hour before arrival (recommended)",
+      "thresholdRecommended_other": "{{count}} hours before arrival (recommended)",
+      "remindersLinks": "The texts of the messages to guests are prepared in <templates>AI routines</templates>. Who receives the alerts is chosen in <notifications>Personal › Notifications</notifications>.",
+      "lastChange": "Last change: {{date}}"
     },
     "actor": {
       "host": "Your turn",
@@ -42180,7 +42269,8 @@
       "nothingToDo": "Nothing to do right now.",
       "pending_one": "{{count}} to decide",
       "pending_other": "{{count}} to decide",
-      "stepLabel": "{{step}}: {{state}}. {{text}}"
+      "stepLabel": "{{step}}: {{state}}. {{text}}",
+      "guestThen": "Then it is the guest's turn: {{text}}"
     },
     "panel": {
       "position": "Task {{index}} of {{total}}",

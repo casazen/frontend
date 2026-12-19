@@ -67,6 +67,7 @@ export function isSettingsHubPath(path: string): boolean {
  * `messages` is the number of the guests' messages the host has not read, in all the conversations (`GET api/messages/unread?includeOta=true`).
  * `guestRequests` is the number of the extras the guests asked from the portal that wait for the host's decision (`GET api/guest-extra-requests/count`), in red.
  * `supplierSetup` is the number of the required steps of the supplier's activation still open: a dot «Da completare», not a number.
+ * `settingsTodo` is the number of the items «Da completare» of the settings hub: an amber dot on Impostazioni, not a number.
  * The `staff…` keys come from one read of the staff console (`GET api/admin/nav-counts`, with `staffConsole` on only).
  */
 export type NavCountKey =
@@ -84,7 +85,8 @@ export type NavCountKey =
   | 'staffAssist'
   | 'staffJobs'
   | 'staffWorkspaces'
-  | 'supplierSetup';
+  | 'supplierSetup'
+  | 'settingsTodo';
 
 // Sixteen since the owners, the reports, the issued invoices and the month-end close are entries of Affitti brevi (the product owner, 2026-12-19): five groups hold them.
 export const MAX_PRIMARY_NAV_ENTRIES = 16;
@@ -535,6 +537,7 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     navKey: 'nav.settings',
     navPlacement: 'footer',
     navOrder: 50,
+    navCount: 'settingsTodo',
     icon: 'Settings',
     component: async () => ({ default: (await import('@/features/settings-center/settings-hub-page')).SettingsHubPage }),
   },
