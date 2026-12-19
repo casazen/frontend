@@ -26089,7 +26089,8 @@
   },
   "pageHeader": {
     "moreActions": "Altre azioni",
-    "backTo": "Torna a {{name}}"
+    "backTo": "Torna a {{name}}",
+    "createActions": "Crea o aggiungi"
   },
   "pageTitle": {
     "withArea": "{{page}} · {{area}} · CasaZen",

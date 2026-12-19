@@ -72,7 +72,7 @@ export function LongRentOverviewPage() {
             ...(canAddProperty ? [{ label: t('longRentOverview.actions.addProperty'), icon: Building2, to: LONG_RENT_PROPERTY_CREATE_PATH }] : []),
           ]
         }
-        mobilePrimary="none"
+        mobilePrimary="plus"
       />
 
       {data ? (
