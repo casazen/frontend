@@ -3717,6 +3717,11 @@
         "profile": "profilo account email token API",
         "guide": "guida aiuto istruzioni"
       }
+    },
+    "secrets": {
+      "tokenSetOn": "Impostato il {{date}}",
+      "keySetOn": "Impostata il {{date}}",
+      "replace": "Sostituisci"
     }
   },
   "agencyFinance": {
