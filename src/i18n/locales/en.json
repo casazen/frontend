@@ -12563,7 +12563,7 @@
       "save": "Save domain settings",
       "saved": "Domain settings saved",
       "saveFailed": "Could not save domain settings",
-      "verify": "Check now",
+      "verify": "Verify now",
       "verifySuccess": "Domain verified successfully",
       "verifyFailed": "The check did not work: try again shortly",
       "upgradeCta": "Custom domains are available on Pro.",
@@ -12584,7 +12584,7 @@
     },
     "dns": {
       "title": "DNS records to create",
-      "description": "Create these records at the provider of your domain (where you registered it). Then press Check now.",
+      "description": "Create these records at the provider of your domain (where you registered it). Then press Verify now.",
       "txt": "Ownership TXT record",
       "txtHint": "Proves the domain is yours. Type TXT.",
       "cname": "CNAME record",
@@ -12619,7 +12619,7 @@
     },
     "stateDescription": {
       "verified": "Your guests can book from your domain. We keep checking the DNS records: if they are removed, the domain stops being active.",
-      "waitingDns": "Create the DNS records shown below at your provider and wait for them to propagate (it can take a few hours). Then press Check now, or wait for the automatic check.",
+      "waitingDns": "Create the DNS records shown below at your provider and wait for them to propagate (it can take a few hours). Then press Verify now, or wait for the automatic check.",
       "activating": "The DNS records are not the problem: we are finishing the activation of the domain on the platform and will retry automatically.",
       "failed": "The domain cannot be activated. Check that it is spelled correctly or choose another domain."
     },
@@ -12639,7 +12639,7 @@
     "verifiedAt": "Active since",
     "autoCheck": {
       "active": "We re-check the domain automatically: you do not need to come back here.",
-      "stopped": "The automatic check is paused because the domain has not been configured for too long: press Check now after fixing the DNS records."
+      "stopped": "The automatic check is paused because the domain has not been configured for too long: press Verify now after fixing the DNS records."
     },
     "activationUnavailable": "Activating custom domains is not available on the platform yet: the domain will stay on hold until the service is configured. There is nothing different to do on your DNS.",
     "siteAddress": {
@@ -14505,7 +14505,14 @@
     "whatsApp": {
       "message": "Hi, I'm writing about the request “{{title}}” for {{place}} that I sent you on CasaZen.",
       "messageWithDay": "Hi, I'm writing about the request “{{title}}” for {{place}}, {{day}}, that I sent you on CasaZen."
-    }
+    },
+    "sections": {
+      "label": "Interventions sections",
+      "interventions": "Interventions",
+      "findSupplier": "Find a supplier"
+    },
+    "trustedSuppliers_one": "{{count}} trusted supplier",
+    "trustedSuppliers_other": "{{count}} trusted suppliers"
   },
   "invitation": {
     "accountStep": "1. Sign in with the invited email",
@@ -26637,7 +26644,7 @@
         "keywords": "cleaning maintenance availability marketplace add-ons top-ups quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by request the service book and pay retry the payment service booked without property no property where meeting point",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
-          "In the Marketplace, “Request” on a service card opens “Request the service”, a single page: at the top you see the chosen service with its photo, supplier, price and duration, and the CasaZen guarantee when the service is paid in the app. You fill in only what the supplier needs: for which property, the day and a free time, the notes and the to-do list; with a property you can also link a stay (optional). Then press “Send the request”. To choose the category and the supplier step by step, use “Request a job” in Jobs.",
+          "In the Marketplace, “Request” on a service card opens “Request the service”, a single page: at the top you see the chosen service with its photo, supplier, price and duration, and the CasaZen guarantee when the service is paid in the app. You fill in only what the supplier needs: for which property, the day and a free time, the notes and the to-do list; with a property you can also link a stay (optional). Then press “Send the request”. To choose the category and the supplier step by step, use “Request a job” in Jobs. With the new navigation, under the title of Interventions you find two sections, «Interventions» and «Find a supplier» (the Marketplace search); the admin also sees how many trusted suppliers there are and «Configure», which opens Settings › Operations › Trusted suppliers.",
           "If the service has a fixed price and you pay a marketplace supplier in the app, the button is “Book and pay”: the request is recorded and the card payment opens at once. The amount is only authorized: it is charged when the supplier accepts and, if the supplier declines, it is released on the card. Once authorized you see “Service booked” with the time by which the supplier confirms; “See the service” opens the request. If you close the payment or the card is not authorized, the request stays recorded: choose “Retry the payment”, which pays the same request without creating another. The supplier can confirm only after the authorization. Services on quote, without a fixed price or with your own supplier keep the usual request.",
           "If the feature is on you can also request a service without a property, for example an excursion, a delivery or an event: choose “No property” in the first step of the request or in the “For which property?” list and write the address or meeting point in “Where”. “Where” is required for on-site work, deliveries and rentals, optional for guest services (check-in, excursions) and events. Without a property you do not link a stay and the request does not go to backup suppliers. Only people with access to the whole organization can request and see these requests. In Jobs, on the Home page and for the supplier they show as “No property”, with the place given.",
           "In Interventions, spot cleaning jobs requested by an AI routine and check who needs to reply by the stated deadline. Select Review quote to see the items and time before deciding. Guest orders needing a response come first.",

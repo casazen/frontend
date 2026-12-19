@@ -12563,7 +12563,7 @@
       "save": "Salva impostazioni dominio",
       "saved": "Impostazioni dominio salvate",
       "saveFailed": "Impossibile salvare le impostazioni dominio",
-      "verify": "Controlla ora",
+      "verify": "Verifica ora",
       "verifySuccess": "Dominio verificato con successo",
       "verifyFailed": "Controllo non riuscito: riprova tra poco",
       "upgradeCta": "I domini personalizzati sono disponibili con Pro.",
@@ -12584,7 +12584,7 @@
     },
     "dns": {
       "title": "Record DNS da creare",
-      "description": "Crea questi record presso il provider del tuo dominio (dove l'hai registrato). Poi premi Controlla ora.",
+      "description": "Crea questi record presso il provider del tuo dominio (dove l'hai registrato). Poi premi Verifica ora.",
       "txt": "Record TXT di proprietà",
       "txtHint": "Dimostra che il dominio è tuo. Tipo TXT.",
       "cname": "Record CNAME",
@@ -12619,7 +12619,7 @@
     },
     "stateDescription": {
       "verified": "I tuoi ospiti possono prenotare dal tuo dominio. Continuiamo a controllare i record DNS: se vengono rimossi, il dominio smette di essere attivo.",
-      "waitingDns": "Crea i record DNS indicati qui sotto presso il tuo provider e attendi la propagazione (può richiedere alcune ore). Poi premi Controlla ora, oppure aspetta il controllo automatico.",
+      "waitingDns": "Crea i record DNS indicati qui sotto presso il tuo provider e attendi la propagazione (può richiedere alcune ore). Poi premi Verifica ora, oppure aspetta il controllo automatico.",
       "activating": "I record DNS non sono il problema: stiamo completando l'attivazione del dominio sulla piattaforma e riproveremo in automatico.",
       "failed": "Il dominio non può essere attivato. Controlla che sia scritto correttamente o scegli un altro dominio."
     },
@@ -12639,7 +12639,7 @@
     "verifiedAt": "Attivo dal",
     "autoCheck": {
       "active": "Ricontrolliamo il dominio in automatico: non serve tornare qui.",
-      "stopped": "Il controllo automatico è sospeso perché il dominio non risulta configurato da troppo tempo: premi Controlla ora dopo aver sistemato i record DNS."
+      "stopped": "Il controllo automatico è sospeso perché il dominio non risulta configurato da troppo tempo: premi Verifica ora dopo aver sistemato i record DNS."
     },
     "activationUnavailable": "L'attivazione dei domini personalizzati non è ancora disponibile sulla piattaforma: il dominio resterà in attesa finché il servizio non sarà configurato. Non devi fare nulla di diverso sul tuo DNS.",
     "siteAddress": {
@@ -14505,7 +14505,14 @@
     "whatsApp": {
       "message": "Ciao, ti scrivo per la richiesta «{{title}}» per {{place}} che ti ho inviato su CasaZen.",
       "messageWithDay": "Ciao, ti scrivo per la richiesta «{{title}}» per {{place}}, {{day}}, che ti ho inviato su CasaZen."
-    }
+    },
+    "sections": {
+      "label": "Sezioni di Interventi",
+      "interventions": "Interventi",
+      "findSupplier": "Trova un fornitore"
+    },
+    "trustedSuppliers_one": "{{count}} fornitore fidato",
+    "trustedSuppliers_other": "{{count}} fornitori fidati"
   },
   "invitation": {
     "accountStep": "1. Accedi con l’indirizzo invitato",
@@ -26450,7 +26457,7 @@
           "Per cambiare tra affitto breve e lungo usa l’azione dedicata dell’immobile e leggi l’anteprima: prenotazioni, contratti o bozze possono richiedere interventi prima del passaggio.",
           "Nella pagina pubblica dell’immobile la sezione «Dove si trova» mostra la posizione della casa su una mappa stradale (dati OpenStreetMap) che si carica da sola: l’ospite vede le singole vie, con «Vista 3D» inclina la mappa e accanto trova il collegamento a Google Maps. Se sul sito è attiva la posizione esatta, la mappa mette il segnaposto nel punto di Latitudine e Longitudine della scheda dell’immobile, visibile a chiunque già prima della prenotazione: controlla che sia giusto. Altrimenti, o se Latitudine e Longitudine mancano, l’ospite vede solo una zona di circa 1 km (o il centro del comune), mai l’indirizzo.",
           "Per un immobile in Svizzera scegli Svizzera come Paese e la località dall’elenco ufficiale: prezzi e importi sono in franchi. Il CIN è un obbligo italiano, quindi per una casa in Svizzera non viene chiesto né mostrato nelle pagine pubbliche, e tra i documenti dell’immobile non compaiono certificato CIN e APE. Se non hai immobili in Italia, il percorso di attivazione segna il passo CIN come non richiesto.",
-          "In Impostazioni › Dominio pubblico copia nome e valore del record DNS richiesto e premi Controlla ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli WordPress per il plugin oppure Codice HTML per configurare e copiare il widget.",
+          "In Impostazioni › Dominio pubblico copia nome e valore del record DNS richiesto e premi Verifica ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli WordPress per il plugin oppure Codice HTML per configurare e copiare il widget.",
           "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
           "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
           "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile."
@@ -26637,7 +26644,7 @@
         "keywords": "pulizie manutenzione disponibilità marketplace add-on ricariche preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare colazione etichetta problema segnalato vetrina la mia richiesta torni pure revisione entro richiedi il servizio prenota e paga riprova il pagamento servizio prenotato senza immobile nessun immobile dove punto d’incontro",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
-          "Nel Marketplace, «Richiedi» sulla scheda di un servizio apre «Richiedi il servizio», una sola pagina: in cima vedi il servizio scelto con foto, fornitore, prezzo e durata, e la garanzia CasaZen quando il servizio si paga in app. Compili solo quello che serve al fornitore: per quale immobile, il giorno e un orario libero, le note e la lista delle cose da fare; con un immobile puoi anche collegare un soggiorno (facoltativo). Poi premi «Invia la richiesta». Per scegliere categoria e fornitore passo per passo usa «Richiedi un intervento» in Interventi.",
+          "Nel Marketplace, «Richiedi» sulla scheda di un servizio apre «Richiedi il servizio», una sola pagina: in cima vedi il servizio scelto con foto, fornitore, prezzo e durata, e la garanzia CasaZen quando il servizio si paga in app. Compili solo quello che serve al fornitore: per quale immobile, il giorno e un orario libero, le note e la lista delle cose da fare; con un immobile puoi anche collegare un soggiorno (facoltativo). Poi premi «Invia la richiesta». Per scegliere categoria e fornitore passo per passo usa «Richiedi un intervento» in Interventi. Con la nuova navigazione, sotto il titolo di Interventi trovi due sezioni, «Interventi» e «Trova un fornitore» (la ricerca del Marketplace); l'amministratore vede anche quanti sono i fornitori fidati e «Configura», che apre Impostazioni › Operatività › Fornitori fidati.",
           "Se il servizio ha un prezzo fisso e lo paghi in app a un fornitore del marketplace, il pulsante è «Prenota e paga»: la richiesta viene registrata e si apre subito il pagamento con carta. L’importo viene solo autorizzato: si addebita quando il fornitore accetta e, se il fornitore rifiuta, si sblocca sulla carta. Dopo l’autorizzazione vedi «Servizio prenotato» con il termine entro cui il fornitore conferma; «Vedi il servizio» apre la richiesta. Se chiudi il pagamento o la carta non viene autorizzata, la richiesta resta registrata: scegli «Riprova il pagamento», che paga la stessa richiesta senza crearne un’altra. Il fornitore può confermare solo dopo l’autorizzazione. I servizi su preventivo, senza prezzo fisso o con un tuo fornitore seguono l’invio normale della richiesta.",
           "Se la funzione è attiva puoi chiedere un servizio anche senza immobile, per esempio un’escursione, una consegna o un evento: scegli «Nessun immobile» nel primo passo della richiesta o nell’elenco «Per quale immobile?» e scrivi in «Dove» l’indirizzo o il punto d’incontro. «Dove» è obbligatorio per i lavori sul posto, le consegne e i noleggi, facoltativo per i servizi agli ospiti (check-in, escursioni) e per gli eventi. Senza immobile non colleghi un soggiorno e la richiesta non va a fornitori di riserva. Solo chi ha accesso a tutta l’organizzazione può chiedere e vedere queste richieste. In Interventi, nella Home e per il fornitore compaiono come «Senza immobile», con il luogo indicato.",
           "In Interventi riconosci le pulizie richieste da una routine AI e vedi chi deve rispondere entro la scadenza indicata. Con Valuta preventivo controlli voci e orario prima della scelta. Negli ordini ospiti trovi prima le richieste che richiedono una risposta.",
