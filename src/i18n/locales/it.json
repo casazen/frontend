@@ -26947,7 +26947,17 @@
       },
       "readMore": "Leggi tutto",
       "readLess": "Mostra meno",
-      "noDescription": "Nessuna descrizione: gli ospiti la leggono sul sito di prenotazione, scrivila da «Modifica»."
+      "noDescription": "Nessuna descrizione: gli ospiti la leggono sul sito di prenotazione, scrivila da «Modifica».",
+      "configure": "Configura l'immobile",
+      "sheetStatus": {
+        "title": "Stato della scheda",
+        "summary": "{{complete}} sezioni complete su {{total}}",
+        "section": "Sezione",
+        "state": "Stato",
+        "actions": "Azioni",
+        "configure": "Configura",
+        "configureSection": "Configura {{section}}"
+      }
     },
     "info": {
       "timezone": "Fuso orario",
@@ -42065,7 +42075,11 @@
         "plannerNameTooLong": "Il nome nel planner può avere al massimo 24 caratteri.",
         "groupNotFound": "Il gruppo scelto non esiste più. Scegline un altro.",
         "maxGuests": "Indica almeno un ospite."
-      }
+      },
+      "type": "Tipologia",
+      "typeNone": "Non indicata",
+      "state": "Stato",
+      "checkInTo": "Check-in fino alle"
     },
     "address": {
       "title": "Modifica indirizzo",

@@ -26947,7 +26947,17 @@
       },
       "readMore": "Read more",
       "readLess": "Show less",
-      "noDescription": "No description yet: guests read it on the booking site, write it from «Edit»."
+      "noDescription": "No description yet: guests read it on the booking site, write it from «Edit».",
+      "configure": "Set up the property",
+      "sheetStatus": {
+        "title": "State of the sheet",
+        "summary": "{{complete}} of {{total}} sections complete",
+        "section": "Section",
+        "state": "State",
+        "actions": "Actions",
+        "configure": "Set up",
+        "configureSection": "Set up {{section}}"
+      }
     },
     "info": {
       "timezone": "Timezone",
@@ -42065,7 +42075,11 @@
         "plannerNameTooLong": "The planner name can have at most 24 characters.",
         "groupNotFound": "The chosen group no longer exists. Choose another one.",
         "maxGuests": "Enter at least one guest."
-      }
+      },
+      "type": "Type",
+      "typeNone": "Not set",
+      "state": "State",
+      "checkInTo": "Check-in until"
     },
     "address": {
       "title": "Edit address",
