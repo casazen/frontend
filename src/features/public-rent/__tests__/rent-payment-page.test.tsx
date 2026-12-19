@@ -37,6 +37,8 @@ function payment(overrides: Partial<PublicRentPayment> = {}): PublicRentPayment 
     periodEnd: '2026-10-31',
     dueDate: '2026-10-05',
     amount: 950,
+    transactionFee: 1,
+    totalAmount: 951,
     currency: 'EUR',
     state: 'Payable',
     lastPaymentFailed: false,
@@ -115,6 +117,27 @@ describe('RentPaymentPage (LT-06)', () => {
 
     expect(await screen.findByTestId('rent-payment-paid')).toBeInTheDocument();
     expect(screen.queryByTestId('rent-payment-start')).not.toBeInTheDocument();
+  });
+
+  it('render_Payable_ShowsTheServerFeeAndTotal', async () => {
+    getPayment.mockResolvedValue(payment());
+
+    renderPage();
+
+    const summary = await screen.findByTestId('rent-payment-summary');
+    expect(summary).toHaveTextContent('1,00');
+    expect(summary).toHaveTextContent('951,00');
+    expect(screen.getByTestId('rent-payment-start')).toHaveTextContent('951,00');
+  });
+
+  it('render_UnavailableWithoutFee_ShowsZeroFeeAndTheInstallmentAsTotal', async () => {
+    getPayment.mockResolvedValue(payment({ state: 'Unavailable', transactionFee: 0, totalAmount: 950 }));
+
+    renderPage();
+
+    const summary = await screen.findByTestId('rent-payment-summary');
+    expect(summary).toHaveTextContent('0,00');
+    expect(summary).not.toHaveTextContent('951,00');
   });
 
   it('render_LastPaymentFailed_OffersARetry', async () => {

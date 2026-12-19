@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Download, Megaphone, Upload, UserPlus } from 'lucide-react';
+import { Download, EyeOff, Megaphone, Upload, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
@@ -18,6 +18,7 @@ import { useGuestsList } from './guests-list';
 import { GuestsSubTabs } from './guests-sub-tabs';
 import { exportGuests } from './lib/export-guests';
 import { GUESTS_PAGE_SIZE, guestsPageQuery } from './lib/guest-panel';
+import { guestListChipCounts, guestListFilters } from './lib/guest-list-insights';
 
 const CRM_GROUPS_PATH = '/app/short-rent/crm/segments';
 const IMPORT_PATH = '/app/short-rent/crm/segments?import=1';
@@ -25,10 +26,13 @@ const IMPORT_PATH = '/app/short-rent/crm/segments?import=1';
 export function GuestsPage() {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
-  const list = useGuestsList({ panel: flags.unifiedNavigation === true });
+  const insights = flags.guestListInsights === true;
+  const panel = flags.unifiedNavigation === true;
+  const query = useGuestsList({ panel });
   const viewsScope = useListViewsScope();
-  const { state } = useListState(list);
+  const { state } = useListState(query);
   const search = state.q.trim();
+  const filters = insights ? guestListFilters(state) : undefined;
   const workspace = useContext(WorkspaceContext);
   const can = (permission: string) => workspace?.hasPermission('short-rent', permission) === true;
   const canOpenGroups = useCanOpenEntry(CRM_GROUPS_PATH);
@@ -53,12 +57,15 @@ export function GuestsPage() {
     }
   };
 
-  const { data, isLoading, isError, error, refetch, isPlaceholderData } = useQuery(guestsPageQuery(search, state.page));
+  const { data, isLoading, isError, error, refetch, isPlaceholderData } = useQuery(guestsPageQuery(search, state.page, filters));
+  // The columns follow what the server says the person may read: the state of the list (search, pills, filters) does not depend on them.
+  const personalDataHidden = insights && data?.personalDataHidden === true;
+  const list = useGuestsList({ panel, personalDataHidden });
 
   const runExport = async () => {
     setExporting(true);
     try {
-      const { count, truncated } = await exportGuests(list, search, i18n.language);
+      const { count, truncated } = await exportGuests(list, search, i18n.language, filters);
       if (truncated) toast.info(t('guests.exportTruncated', { count }));
     } catch {
       toast.error(t('guests.exportFailed'));
@@ -88,12 +95,20 @@ export function GuestsPage() {
         />
         <GuestsSubTabs />
 
+        {personalDataHidden ? (
+          <p className="flex items-start gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground" role="note" data-testid="guests-personal-data-hidden">
+            <EyeOff aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span><span className="font-semibold text-foreground">{t('guests.insights.personalDataHidden.title')}</span> {t('guests.insights.personalDataHidden.description')}</span>
+          </p>
+        ) : null}
+
         <ListView
           list={list}
           mode="server"
           rows={data?.items ?? []}
           totalCount={data?.totalCount}
           pageSize={GUESTS_PAGE_SIZE}
+          chipCounts={insights && !isPlaceholderData ? guestListChipCounts(data?.counts) : undefined}
           isLoading={isLoading}
           isRefreshing={isPlaceholderData}
           isError={isError && !isLoading}

@@ -3648,7 +3648,9 @@
           "memberLastAccess": "«Ultimo accesso» nel pannello di ogni persona del team, registrato al massimo ogni 15 minuti.",
           "subscriptionInAppPayments": "Pagamento delle fatture dell'abbonamento e salvataggio della carta dentro CasaZen, con il modulo sicuro di Stripe; il portale Stripe resta per disdetta e cambio piano.",
           "paymentDetailPanels": "Incassi: «Registra un incasso» e il dettaglio di un incasso si aprono in un pannello sopra l'elenco, con le frecce per l'incasso precedente e successivo; gli indirizzi di prima aprono lo stesso pannello.",
-          "designPartnerProgram": "Codice Design Partner all'iscrizione: sconto del 30% per 36 mesi su piano e moduli, con i pacchetti AI (10 M token) e SDI (300 documenti per partita IVA) Design Partner."
+          "designPartnerProgram": "Codice Design Partner all'iscrizione: sconto del 30% per 36 mesi su piano e moduli, con i pacchetti AI (10 M token) e SDI (300 documenti per partita IVA) Design Partner.",
+          "guestListInsights": "Ospiti: pillole con i conteggi (In casa, Arrivi nei prossimi 7 giorni, Ritornati, Consenso al marketing), filtri per paese, lingua e immobile, ordinamento e colonne di soggiorni, prossimo o ultimo soggiorno, speso e consenso; chi non vede i dati personali vede nome e soggiorni. Spento: l'elenco di oggi.",
+          "publicSiteTokens": "Sito di prenotazione, «Cerca casa», widget e vetrina del fornitore con lo stile di CasaZen: fondo Pietra, primario terracotta, raggi dell'app, filtri selezionati in ink e checkout in quattro passi (Soggiorno, Ospiti, Pagamento, Conferma). Il widget prende dall'host solo il colore del pulsante. Spento: i temi di oggi."
         }
       },
       "operations": {
@@ -14022,6 +14024,65 @@
       "recurring": "Ospite ricorrente · {{count}} soggiorni",
       "marketingConsent": "Consenso marketing",
       "openStay": "Apri la prenotazione in corso"
+    },
+    "insights": {
+      "chips": {
+        "all": "Tutti",
+        "inHouse": "In casa",
+        "arrivingSoon": "Arrivi nei prossimi 7 giorni",
+        "returning": "Ritornati",
+        "marketingConsent": "Consenso al marketing"
+      },
+      "columns": {
+        "countryLanguage": "Paese e lingua",
+        "stays": "Soggiorni",
+        "stay": "Prossimo o ultimo soggiorno",
+        "spent": "Speso in totale",
+        "consent": "Consenso marketing"
+      },
+      "filters": {
+        "country": "Paese",
+        "allCountries": "Tutti i paesi",
+        "language": "Lingua",
+        "allLanguages": "Tutte le lingue",
+        "property": "Immobile",
+        "allProperties_one": "Tutti gli immobili ({{count}})",
+        "allProperties_other": "Tutti gli immobili ({{count}})",
+        "order": "Ordina per"
+      },
+      "sort": {
+        "NextArrival": "Prossimo arrivo",
+        "Name": "Nome",
+        "TotalSpent": "Speso in totale",
+        "Stays": "Soggiorni",
+        "LastStay": "Ultimo soggiorno",
+        "Recent": "Aggiunti di recente"
+      },
+      "staysCount_one": "{{count}} soggiorno",
+      "staysCount_other": "{{count}} soggiorni",
+      "stayStatus": {
+        "inHouse": "In casa",
+        "arrivesToday": "Arriva oggi",
+        "arrivesTomorrow": "Arriva domani",
+        "arrivesIn_one": "Tra {{count}} giorno",
+        "arrivesIn_other": "Tra {{count}} giorni",
+        "leftToday": "Partito oggi"
+      },
+      "consent": {
+        "Granted": "Sì",
+        "grantedWith": "Sì · {{channels}}",
+        "Refused": "No",
+        "ToAsk": "Da chiedere",
+        "channels": {
+          "email": "email",
+          "whatsapp": "WhatsApp"
+        }
+      },
+      "mixedCurrencies": "Valute diverse",
+      "personalDataHidden": {
+        "title": "Senza permesso sui dati personali.",
+        "description": "Si vedono nome e soggiorni, senza email e consensi."
+      }
     }
   },
   "guidedContract": {
@@ -26663,7 +26724,7 @@
           "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
           "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
           "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile.",
-          "Chi amministra l'agenzia trova nella pagina dell'immobile «Configura l'immobile» e la card «Stato della scheda»: ogni sezione con il suo stato e «Configura», che apre la scheda in Impostazioni. In Generale della scheda scegli anche la tipologia; lo stato e l'orario «Check-in fino alle» sono mostrati con la loro provenienza. In Impostazioni › Immobili e annunci › Gruppi e codici gestisci i gruppi di immobili e vedi i codici brevi."
+          "Chi amministra l'agenzia trova nella pagina dell'immobile «Configura l'immobile» e la card «Stato della scheda»: ogni sezione con il suo stato e «Configura», che apre la scheda in Impostazioni. In Generale della scheda scegli anche la tipologia; lo stato è mostrato in sola lettura, e «Check-in fino alle» si personalizza come «Arrivo dalle» e deve essere dopo di esso. In Impostazioni › Immobili e annunci › Gruppi e codici gestisci i gruppi di immobili e vedi i codici brevi."
         ]
       },
       "bookings": {
@@ -26734,7 +26795,8 @@
           "Se abilitati, apri il dettaglio di un gruppo per verificare chi riceve le e-mail e quello di una campagna per controllare anteprima e stato. In Social puoi scegliere Elenco o Calendario. Al rientro da Facebook conferma la Pagina della struttura se richiesto e controlla l’esito prima di riprovare.",
           "Se la coda Check-in e identità è attiva, la trovi in Soggiorni: filtra per Da verificare, Aspettano l'ospite, Pronti o Chiusi, per immobile e per giorni d'arrivo. «Arrivo bloccato» compare quando, alla soglia scelta (24, 48 o 72 ore), check-in o identità non sono completi; il codice d'accesso parte solo dopo l'identità approvata. Tappe, soglia e solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. La pagina elenca le tappe in una tabella con quando, chi agisce e il modulo da cui dipendono; la soglia consigliata è 48 ore dall'arrivo.",
           "Con la nuova grafica del portale ospite, la Guida della casa mostra in alto Codice di ingresso (Mostra il codice e Copia), Wi-Fi con Copia, indirizzo con Apri in Mappe e orari; sotto, In questa guida elenca le sezioni che hai scritto e le Regole della casa. In Messaggi l’ospite vede la conversazione divisa per giorno, scrive in basso e con Voglio parlare con l’host fa arrivare a te il messaggio anche se le risposte automatiche sono attive. La tua prenotazione raccoglie date, orario di arrivo, Pagamenti, Documenti e ricevute, Privacy e I miei soggiorni.",
-          "Con il nuovo menu gli ospiti sono il primo tab di CRM e marketing, con i tab Elenco, Schede doppie e Consensi. «Nuovo ospite» aggiunge nome e contatti di un ospite (i dati per la Polizia arrivano dal check-in della prenotazione). Nel menu «…» «Esporta» scarica in CSV tutti gli ospiti della ricerca, non solo la pagina; «Importa ospiti» apre l'importazione da file. In Consensi vedi per ogni ospite se puoi scrivergli per novità e offerte e su quale base; puoi chiedergli di confermare l'indirizzo. Solo l'ospite dà il consenso: lo revochi su sua richiesta dalla scheda › Privacy."
+          "Con il nuovo menu gli ospiti sono il primo tab di CRM e marketing, con i tab Elenco, Schede doppie e Consensi. «Nuovo ospite» aggiunge nome e contatti di un ospite (i dati per la Polizia arrivano dal check-in della prenotazione). Nel menu «…» «Esporta» scarica in CSV tutti gli ospiti della ricerca, non solo la pagina; «Importa ospiti» apre l'importazione da file. In Consensi vedi per ogni ospite se puoi scrivergli per novità e offerte e su quale base; puoi chiedergli di confermare l'indirizzo. Solo l'ospite dà il consenso: lo revochi su sua richiesta dalla scheda › Privacy.",
+          "Se le colonne degli ospiti sono attive, l'elenco Ospiti ha le pillole con il numero di ospiti (Tutti, In casa, Arrivi nei prossimi 7 giorni, Ritornati, Consenso al marketing), i filtri per paese, lingua e immobile, «Ordina per» (di partenza «Prossimo arrivo») e le colonne Paese e lingua, Soggiorni, Prossimo o ultimo soggiorno, Speso in totale e Consenso marketing. Le colonne di prima restano in «Scegli le colonne…». Senza il permesso sui dati personali vedi nome e soggiorni, senza email e consensi."
         ]
       },
       "compliance": {
@@ -29225,7 +29287,14 @@
     "steps": {
       "done": "fatto",
       "label": "Passi della prenotazione",
+      "named": {
+        "step1": "Soggiorno",
+        "step2": "Ospiti",
+        "step3": "Pagamento",
+        "step4": "Conferma"
+      },
       "phone": "Passo {{step}} di 3",
+      "phoneOfTotal": "Passo {{step}} di {{total}}",
       "step1": "Il soggiorno",
       "step2": "I tuoi dati",
       "step3": "Pagamento"
@@ -42317,7 +42386,8 @@
         "shortCodeTaken": "Questo codice breve è già usato da un altro immobile.",
         "plannerNameTooLong": "Il nome nel planner può avere al massimo 24 caratteri.",
         "groupNotFound": "Il gruppo scelto non esiste più. Scegline un altro.",
-        "maxGuests": "Indica almeno un ospite."
+        "maxGuests": "Indica almeno un ospite.",
+        "checkInWindow": "«Check-in fino alle» deve essere dopo «Arrivo dalle»."
       },
       "type": "Tipologia",
       "typeNone": "Non indicata",

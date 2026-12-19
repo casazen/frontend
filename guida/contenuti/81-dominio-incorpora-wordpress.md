@@ -133,7 +133,7 @@ Se il tuo sito è in WordPress (il programma con cui è fatto il sito di molti; 
 | `[casazen_guest_access]` | Accesso ospiti CasaZen | Il punto in cui l'ospite apre la sua prenotazione con codice e ultime 4 cifre del telefono (o e-mail) |
 | `[casazen_owner_login]` | Accesso proprietari CasaZen | Un collegamento all'accesso dei proprietari |
 
-Negli shortcode puoi aggiungere, tra l'altro, `lang`, `checkin`, `checkout`, `guests` (date e ospiti con cui il widget si apre), `primary` (colore), `radius`, `font`. Un valore non valido viene ignorato.
+Negli shortcode puoi aggiungere, tra l'altro, `lang`, `checkin`, `checkout`, `guests` (date e ospiti con cui il widget si apre), `primary` (colore), `radius`, `font`. Un valore non valido viene ignorato. Su attivazione dello stile di CasaZen per i siti pubblici il widget prende dal tuo sito solo il colore del pulsante: `radius` e `font` non cambiano il widget, che tiene angoli, testi e stati di CasaZen.
 
 **Procedura guidata.** In **Impostazioni › CasaZen**, scheda **«Procedura guidata»**, il plugin crea le pagine **«Prenota»**, **«Check-in online»** e **«Area proprietari»** (nella lingua del sito) e, se vuoi, le aggiunge a un menu. Si può eseguire due volte senza danni: non sovrascrive né duplica nulla, e non cancella mai una pagina.
 

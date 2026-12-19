@@ -32,6 +32,7 @@ interface GeneralForm {
   cinCode: string;
   maxGuests: string;
   checkInFrom: string | null;
+  checkInTo: string | null;
   checkOutBy: string | null;
 }
 
@@ -47,6 +48,7 @@ function formOf(property: Property, times: Times): GeneralForm {
     cinCode: property.cinCode ?? '',
     maxGuests: String(property.maxGuests),
     checkInFrom: times ? (times.checkInFrom.source === 'Property' ? times.checkInFrom.value : null) : property.checkInFrom ?? null,
+    checkInTo: times ? (times.checkInTo.source === 'Property' ? times.checkInTo.value : null) : property.checkInTo ?? null,
     checkOutBy: times ? (times.checkOutBy.source === 'Property' ? times.checkOutBy.value : null) : property.checkOutBy ?? null,
   };
 }
@@ -60,6 +62,7 @@ const FIELD_LABELS: Record<keyof GeneralForm, string> = {
   cinCode: 'propertySheet.general.cin',
   maxGuests: 'propertySheet.general.maxGuests',
   checkInFrom: 'propertySheet.general.checkInFrom',
+  checkInTo: 'propertySheet.general.checkInTo',
   checkOutBy: 'propertySheet.general.checkOutBy',
 };
 
@@ -69,6 +72,18 @@ const SHORT_CODE_ERRORS: Record<string, string> = {
   property_planner_name_too_long: 'propertySheet.general.errors.plannerNameTooLong',
   property_group_not_found: 'propertySheet.general.errors.groupNotFound',
 };
+
+const CHECK_IN_WINDOW_INVALID = 'property_check_in_window_invalid';
+
+function minutesOf(time: string | null | undefined) {
+  return time ? time.slice(0, 5) : null;
+}
+
+function isCheckInWindowValid(from: string | null | undefined, to: string | null | undefined) {
+  const earliest = minutesOf(from);
+  const latest = minutesOf(to);
+  return !earliest || !latest || latest > earliest;
+}
 
 export function SheetGeneralSection({ property, times }: { property: Property; times?: Times }) {
   const { t } = useTranslation();
@@ -81,6 +96,7 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
   const [form, setForm] = useState(saved);
   const [submitted, setSubmitted] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [windowRefused, setWindowRefused] = useState(false);
   const [addressOpen, setAddressOpen] = useState(false);
   const update = useUpdateProperty();
   const identity = useSavePlannerIdentity(property.id);
@@ -102,14 +118,24 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
   const shortCodeError = submitted && shortCode && !SHORT_CODE_PATTERN.test(shortCode) ? t('propertySheet.general.errors.shortCodeInvalid') : undefined;
   const nameError = submitted && !form.name.trim() ? t('propertySheet.general.errors.nameRequired') : undefined;
   const guestsError = submitted && !(Number(form.maxGuests) >= 1) ? t('propertySheet.general.errors.maxGuests') : undefined;
-  const set = <K extends keyof GeneralForm>(key: K, value: GeneralForm[K]) => setForm((current) => ({ ...current, [key]: value }));
+  const windowChanged = form.checkInFrom !== saved.checkInFrom || form.checkInTo !== saved.checkInTo;
+  const windowValid = !windowChanged || isCheckInWindowValid(
+    form.checkInFrom ?? (times?.checkInFrom.source === 'Agency' ? times.checkInFrom.value : null),
+    form.checkInTo ?? (times?.checkInTo.source === 'Agency' ? times.checkInTo.value : null),
+  );
+  const windowError = (submitted && !windowValid) || windowRefused ? t('propertySheet.general.errors.checkInWindow') : undefined;
+  const set = <K extends keyof GeneralForm>(key: K, value: GeneralForm[K]) => {
+    if (key === 'checkInFrom' || key === 'checkInTo') setWindowRefused(false);
+    setForm((current) => ({ ...current, [key]: value }));
+  };
 
   const save = async () => {
     setSubmitted(true);
     setSaveError(null);
-    if ((cin && !isValidCin(cin)) || (shortCode && !SHORT_CODE_PATTERN.test(shortCode)) || !form.name.trim() || !(Number(form.maxGuests) >= 1)) return;
+    setWindowRefused(false);
+    if ((cin && !isValidCin(cin)) || (shortCode && !SHORT_CODE_PATTERN.test(shortCode)) || !form.name.trim() || !(Number(form.maxGuests) >= 1) || !windowValid) return;
     try {
-      const propertyKeys: (keyof GeneralForm)[] = ['name', 'accommodationType', 'cinCode', 'maxGuests', 'checkInFrom', 'checkOutBy'];
+      const propertyKeys: (keyof GeneralForm)[] = ['name', 'accommodationType', 'cinCode', 'maxGuests', 'checkInFrom', 'checkInTo', 'checkOutBy'];
       if (changedKeys.some((key) => propertyKeys.includes(key))) {
         await update.mutateAsync({
           id: property.id,
@@ -119,6 +145,7 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
             ...(form.cinCode !== saved.cinCode && { cinCode: cin }),
             ...(form.maxGuests !== saved.maxGuests && { maxGuests: Number(form.maxGuests) }),
             ...(form.checkInFrom !== saved.checkInFrom && { checkInFrom: form.checkInFrom }),
+            ...(form.checkInTo !== saved.checkInTo && { checkInTo: form.checkInTo }),
             ...(form.checkOutBy !== saved.checkOutBy && { checkOutBy: form.checkOutBy }),
           },
         });
@@ -129,6 +156,10 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
       setSubmitted(false);
     } catch (error) {
       const code = isAxiosError(error) ? getProblemCode(error.response?.data) : undefined;
+      if (code === CHECK_IN_WINDOW_INVALID) {
+        setWindowRefused(true);
+        return;
+      }
       setSaveError(code && SHORT_CODE_ERRORS[code] ? t(SHORT_CODE_ERRORS[code]) : getProblemMessage(error, t) ?? t('propertySheet.save.failed'));
     }
   };
@@ -218,7 +249,16 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
               agency={times?.checkInFrom.source === 'Agency' ? times.checkInFrom.value : times ? null : undefined}
               onChange={(value) => set('checkInFrom', value)}
             />
-            {times?.checkInTo ? <ReadOnlyTime label={t('propertySheet.general.checkInTo')} time={times.checkInTo} /> : null}
+            <div data-testid="sheet-check-in-to">
+              <InheritedTime
+                label={t('propertySheet.general.checkInTo')}
+                value={form.checkInTo}
+                agency={times?.checkInTo.source === 'Agency' ? times.checkInTo.value : times ? null : undefined}
+                fallback="20:00"
+                error={windowError}
+                onChange={(value) => set('checkInTo', value)}
+              />
+            </div>
             <InheritedTime
               label={t('propertySheet.general.checkOutBy')}
               value={form.checkOutBy}
@@ -249,7 +289,7 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
         <SheetSaveBar
           changes={changes}
           saving={update.isPending || identity.isPending}
-          onCancel={() => { setForm(saved); setSubmitted(false); setSaveError(null); }}
+          onCancel={() => { setForm(saved); setSubmitted(false); setSaveError(null); setWindowRefused(false); }}
           onSave={() => void save()}
           error={saveError}
         />
@@ -272,7 +312,14 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
  * A time the property may take from the agency: `agency` is the value it inherits (`null` when there is none), `undefined` when the
  * API did not say where the value comes from. Clearing the property's own value goes back to the agency's.
  */
-function InheritedTime({ label, value, agency, onChange }: { label: string; value: string | null; agency: string | null | undefined; onChange: (value: string | null) => void }) {
+function InheritedTime({ label, value, agency, fallback = '15:00', error, onChange }: {
+  label: string;
+  value: string | null;
+  agency: string | null | undefined;
+  fallback?: string;
+  error?: string;
+  onChange: (value: string | null) => void;
+}) {
   const { t } = useTranslation();
   const own = value !== null;
   if (!own && agency !== undefined) {
@@ -282,7 +329,7 @@ function InheritedTime({ label, value, agency, onChange }: { label: string; valu
         <span className="text-sm">{agency ?? '—'}</span>
         <span className="text-xs text-muted-foreground">
           {t('propertySheet.general.agencyValue')} ·{' '}
-          <button type="button" className="min-h-11 font-semibold text-primary-text underline pointer-coarse:min-h-11" onClick={() => onChange(agency ?? '15:00')}>
+          <button type="button" className="min-h-11 font-semibold text-primary-text underline pointer-coarse:min-h-11" onClick={() => onChange(agency ?? fallback)}>
             {t('propertySheet.general.customize')}
           </button>
         </span>
@@ -290,7 +337,7 @@ function InheritedTime({ label, value, agency, onChange }: { label: string; valu
     );
   }
   return (
-    <Field label={label} hint={agency !== undefined ? (
+    <Field label={label} error={error} hint={agency !== undefined ? (
       <span>
         <StatusPill tone="info" icon={Check} className="me-1">{t('propertySheet.general.customized')}</StatusPill>
         <button type="button" className="font-semibold text-primary-text underline" onClick={() => onChange(null)}>{t('propertySheet.general.backToAgency')}</button>
@@ -298,18 +345,6 @@ function InheritedTime({ label, value, agency, onChange }: { label: string; valu
     ) : undefined}>
       <Input type="time" value={value?.slice(0, 5) ?? ''} onChange={(event) => onChange(event.target.value || null)} className="max-w-40" />
     </Field>
-  );
-}
-
-/** «Check-in fino alle» is shown with where it comes from; the API of the sheet does not save it yet, so it is not a field here. */
-function ReadOnlyTime({ label, time }: { label: string; time: NonNullable<Times>['checkInTo'] }) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex flex-col gap-1.5" data-testid="sheet-check-in-to">
-      <span className="text-sm font-medium">{label}</span>
-      <span className="text-sm">{time.value?.slice(0, 5) ?? '—'}</span>
-      <span className="text-xs text-muted-foreground">{t(time.source === 'Agency' ? 'propertySheet.general.agencyValue' : 'propertySheet.general.customized')}</span>
-    </div>
   );
 }
 

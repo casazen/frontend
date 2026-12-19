@@ -38,6 +38,8 @@ const tokenRules = parseRules(tokensCss);
 const themes: Record<string, Tokens> = Object.fromEntries(
   PUBLIC_SITE_THEMES.map((id) => [id, tokenRules.get(`[data-theme='${id}']`) ?? {}]),
 );
+const CASAZEN_TOKENS = "html[data-public-tokens='casazen'] .public-site-root";
+const casazenTokens = tokenRules.get(CASAZEN_TOKENS) ?? {};
 const fontPairs: Record<string, Tokens> = Object.fromEntries(
   PUBLIC_SITE_FONTS.map((id) => [id, tokenRules.get(`.public-site-root[data-font='${id}']`) ?? {}]),
 );
@@ -172,6 +174,40 @@ describe('public-tokens.css', () => {
   it('Brand_TheBlockOfCasazenPages_DefinesEveryTokenOfTheThemes', () => {
     const brand = parseRules(read('src/styles/public-brand.css')).get(".public-site-root[data-brand='casazen']") ?? {};
     expect(LAYOUT_TOKENS.filter((token) => !brand[token])).toEqual([]);
+  });
+
+  it('CasazenTokens_TheBlockOfPublicSiteTokens_DefinesEveryTokenOfTheThemes', () => {
+    const casazen = { ...casazenTokens, ...(tokenRules.get(`${CASAZEN_TOKENS}:not([data-font])`) ?? {}) };
+    expect(LAYOUT_TOKENS.filter((token) => !casazen[token])).toEqual([]);
+  });
+
+  it('CasazenTokens_EveryTextPairMeetsWcagAA', () => {
+    const states = themes.terra;
+    const pairs: [string, string][] = [
+      [casazenTokens['--cz-public-text'], casazenTokens['--cz-public-bg']],
+      [casazenTokens['--cz-public-text'], casazenTokens['--cz-public-surface-3']],
+      [casazenTokens['--cz-public-muted'], casazenTokens['--cz-public-bg']],
+      [casazenTokens['--cz-public-muted'], casazenTokens['--cz-public-surface']],
+      [casazenTokens['--cz-public-muted'], casazenTokens['--cz-public-surface-3']],
+      [casazenTokens['--cz-public-on-primary'], casazenTokens['--cz-public-primary']],
+      [casazenTokens['--cz-public-on-primary'], casazenTokens['--cz-public-hover']],
+      [casazenTokens['--cz-public-primary-text'], casazenTokens['--cz-public-bg']],
+      [casazenTokens['--cz-public-primary-text'], casazenTokens['--cz-public-surface']],
+      [casazenTokens['--cz-public-ink'], casazenTokens['--cz-public-soft']],
+      [casazenTokens['--cz-public-on-selected'], casazenTokens['--cz-public-selected']],
+      [states['--cz-public-ok'], casazenTokens['--cz-public-bg']],
+      [states['--cz-public-warn'], casazenTokens['--cz-public-bg']],
+      [states['--cz-public-err'], casazenTokens['--cz-public-bg']],
+    ];
+
+    for (const [foreground, background] of pairs) {
+      expect(contrastRatio(foreground, background), `${foreground} on ${background}`).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST);
+    }
+  });
+
+  it('CasazenTokens_Radii_AreTheClosedScaleOfTheApp', () => {
+    const radii = ['--cz-public-radius-sm', '--cz-public-radius-md', '--cz-public-radius-lg', '--cz-public-radius-xl', '--cz-public-btn-radius'];
+    expect(radii.map((token) => casazenTokens[token])).toEqual(['6px', '8px', '10px', '12px', '6px']);
   });
 
   it('Fonts_EveryFirstFamilyOfTheStacks_IsSelfHostedWithAnExistingFile', () => {

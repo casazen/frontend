@@ -28,6 +28,7 @@ import { parsePendingSupplierClaim, savePendingSupplierClaim } from '@/lib/suppl
 import { InsecureOriginPage } from '@/pages/insecure-origin-page';
 import { getRouter } from '@/routes';
 import { UiVersionSync } from '@/routes/ui-version-sync';
+import { PublicSiteTokensSync } from '@/features/public-site/public-site-tokens-sync';
 import { I18nLocaleSync } from '@/i18n/i18n-locale-sync';
 import { getHostSite } from '@/lib/host-site';
 
@@ -69,6 +70,7 @@ function AppShell() {
       <I18nLocaleSync />
       <FeatureFlagsProvider>
         <UiVersionSync router={router} />
+        <PublicSiteTokensSync />
         <RouterProvider router={router} />
       </FeatureFlagsProvider>
       <AppToaster />
