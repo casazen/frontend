@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarCheck, Download } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
-import { DayList, PlainSection } from '@/components/shared/calm';
+import { DayList } from '@/components/shared/calm';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { downloadCsv } from '@/components/shared/list-view/list-csv';
@@ -30,19 +31,24 @@ import {
   type DeadlineContext,
   type DeadlineFilterId,
 } from './deadlines-model';
+import { DeadlineTable } from './deadline-table';
 
 const LEASE_CREATE_PATH = '/app/long-rent/leases/new';
 const FILTER_PARAM = 'chip';
 
-function DeadlineGroup({ title, count, items, context }: { title: string; count?: number; items: readonly LongRentDeadline[]; context: DeadlineContext }) {
+function DeadlineGroup({ title, late, items, context }: { title: string; late?: boolean; items: readonly LongRentDeadline[]; context: DeadlineContext }) {
+  const { t } = useTranslation();
+  const phone = useMediaQuery(PHONE_QUERY);
   return (
-    <PlainSection
-      title={title}
-      count={count}
-      className={cn('rounded-xl border bg-card p-4 sm:p-5', count && 'border-s-4 border-s-destructive')}
+    <section
+      className={cn('min-w-0 space-y-2 rounded-xl border bg-card p-4 sm:p-5', late && 'border-s-4 border-s-destructive')}
     >
-      <DayList items={items.map((item) => deadlineRow(item, context))} />
-    </PlainSection>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <span className="text-sm text-foreground/70">{t('longRentDeadlines.monthCount', { count: items.length })}</span>
+      </div>
+      {phone ? <DayList items={items.map((item) => deadlineRow(item, context))} /> : <DeadlineTable caption={title} items={items} context={context} />}
+    </section>
   );
 }
 
@@ -97,14 +103,6 @@ export function LongRentDeadlinesPage() {
         title={t('longRentDeadlines.title')}
         description={t('longRentDeadlines.description')}
         crumbs="auto"
-        primary={{
-          label: t('longRentDeadlines.csv.button'),
-          icon: Download,
-          onClick: exportCsv,
-          disabled: shown.length === 0,
-          testId: 'long-rent-deadlines-csv',
-        }}
-        mobilePrimary="none"
       />
 
       {data ? (
@@ -120,17 +118,23 @@ export function LongRentDeadlinesPage() {
           </div>
         ) : (
           <div className="space-y-4" aria-busy={agenda.isPlaceholderData}>
-            <Segmented
-              label={t('longRentDeadlines.filters.label')}
-              options={DEADLINE_FILTER_OPTIONS.map((option) => ({ value: option.id, label: `${t(option.labelKey)} · ${filterDeadlines(data.items, option.id).length}`, testId: `long-rent-deadlines-filter-${option.id}` }))}
-              value={filter}
-              onValueChange={chooseFilter}
-              testId="long-rent-deadlines-filters"
-            />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Segmented
+                label={t('longRentDeadlines.filters.label')}
+                options={DEADLINE_FILTER_OPTIONS.map((option) => ({ value: option.id, label: `${t(option.labelKey)} · ${filterDeadlines(data.items, option.id).length}`, testId: `long-rent-deadlines-filter-${option.id}` }))}
+                value={filter}
+                onValueChange={chooseFilter}
+                testId="long-rent-deadlines-filters"
+              />
+              <Button type="button" variant="outline" className="min-h-11" onClick={exportCsv} disabled={shown.length === 0} data-testid="long-rent-deadlines-csv">
+                <Download aria-hidden="true" />
+                {t('longRentDeadlines.csv.button')}
+              </Button>
+            </div>
 
-            <div className={cn('grid min-w-0 grid-cols-1 items-start gap-4 transition-opacity 2xl:grid-cols-2', agenda.isPlaceholderData && 'opacity-60')}>
+            <div className={cn('grid min-w-0 grid-cols-1 items-start gap-4 transition-opacity', agenda.isPlaceholderData && 'opacity-60')}>
               {late.length > 0 ? (
-                <DeadlineGroup title={t('longRentDeadlines.overdueTitle')} count={late.length} items={late} context={context} />
+                <DeadlineGroup title={t('longRentDeadlines.overdueTitle')} late items={late} context={context} />
               ) : null}
               {months.map((group) => (
                 <DeadlineGroup key={group.month} title={group.title} items={group.items} context={context} />

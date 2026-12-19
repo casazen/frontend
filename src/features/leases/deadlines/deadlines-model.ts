@@ -117,6 +117,33 @@ export function deadlineRow(item: LongRentDeadline, { t, today }: DeadlineContex
   };
 }
 
+export interface DeadlineTableRow {
+  id: string;
+  date: string;
+  title: string;
+  tenant: string;
+  propertyName: string;
+  amount: string | null;
+  when: string;
+  tone?: CalmTone;
+  href: string;
+}
+
+export function deadlineTableRow(item: LongRentDeadline, { t, today }: DeadlineContext): DeadlineTableRow {
+  const when = whenText(item, t);
+  return {
+    id: `${item.type}:${item.leaseId}:${item.installmentId ?? item.date}`,
+    date: item.date,
+    title: typeTitle(item, t),
+    tenant: tenantOf(item, t),
+    propertyName: item.propertyName,
+    amount: item.amount === null ? null : formatCurrency(item.amount),
+    when: when.text,
+    tone: when.tone,
+    href: deadlineHref(item, today),
+  };
+}
+
 const NEXT_RENTS_ON_THE_SHEET = 2;
 
 export interface LeaseDeadlineRows {

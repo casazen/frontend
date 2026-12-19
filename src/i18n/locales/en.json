@@ -17719,7 +17719,18 @@
       "RliRegistration": "Registration of the lease",
       "unknown": "Deadline"
     },
-    "until": "Until {{date}}"
+    "until": "Until {{date}}",
+    "table": {
+      "date": "Date",
+      "deadline": "Deadline",
+      "tenant": "Tenant and property",
+      "amount": "Amount",
+      "status": "Status",
+      "action": "Action",
+      "open": "Open the lease"
+    },
+    "monthCount_one": "{{count}} deadline",
+    "monthCount_other": "{{count}} deadlines"
   },
   "longRentFiscal": {
     "title": "Tax report",
@@ -17847,9 +17858,22 @@
       "all": "See all",
       "empty": "No deadlines in the next 4 months.",
       "loadError": "The deadlines could not be loaded.",
-      "title": "Deadlines"
+      "title": "Deadlines · next 4 months"
     },
-    "greeting": "Good morning {{name}}: {{date}} · leases, rents and deadlines at a glance."
+    "greeting": "Good morning {{name}}: {{date}} · leases, rents and deadlines at a glance.",
+    "overdue": {
+      "title": "Overdue rents",
+      "rentOf": "{{property}} · {{month}} rent",
+      "lateBy_one": "{{count}} day late",
+      "lateBy_other": "{{count}} days late",
+      "late": "Late",
+      "columns": {
+        "tenant": "Tenant",
+        "amount": "Amount",
+        "status": "Status",
+        "action": "Action"
+      }
+    }
   },
   "longRentProperties": {
     "retry": "Retry",
@@ -18000,7 +18024,12 @@
       "rent": "Rent",
       "tenant": "Tenant",
       "term": "Term",
-      "termValue": "from {{from}} to {{to}}"
+      "termValue": "from {{from}} to {{to}}",
+      "overdueOne_one": "Rent {{count}} day late: {{amount}}.",
+      "overdueOne_other": "Rent {{count}} days late: {{amount}}.",
+      "overdueMany_one": "{{count}} rent overdue: {{amount}}.",
+      "overdueMany_other": "{{count}} rents overdue: {{amount}}.",
+      "openRents": "Open the rents"
     },
     "cadastral": {
       "title": "Cadastral data",
@@ -41306,9 +41335,6 @@
     "autoArrival": "Automatic arrival · {{day}}"
   },
   "leaseDesk": {
-    "overdue_one": "{{count}} overdue rent",
-    "overdue_other": "{{count}} overdue rents",
-    "openOverdue": "All overdue rents",
     "received": "Received {{amount}}",
     "balance": "Balance {{amount}}",
     "balanceConfirmation": "Already received {{paid}} · Balance to record {{amount}}"

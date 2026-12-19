@@ -196,13 +196,14 @@ describe('LongRentPropertyDetailPage (A7-06)', () => {
 
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
     expect(tabs).toEqual([
+      i18n.t('longRentProperties.detail.tabs.data'),
       i18n.t('longRentProperties.detail.tabs.contracts'),
+      i18n.t('longRentProperties.detail.tabs.documents'),
       i18n.t('longRentProperties.detail.tabs.expenses'),
       i18n.t('longRentProperties.detail.tabs.maintenance'),
-      i18n.t('longRentProperties.detail.tabs.documents'),
       i18n.t('longRentProperties.detail.tabs.requests'),
-      i18n.t('longRentProperties.detail.tabs.data'),
     ]);
+    expect(screen.getByRole('tab', { selected: true })).toHaveTextContent(i18n.t('longRentProperties.detail.tabs.contracts'));
     expect(screen.getByTestId('long-rent-property-leases-empty')).toBeInTheDocument();
     expect(screen.getByTestId('long-rent-property-create-contract')).toHaveAttribute('href', '/app/long-rent/leases/new?propertyId=prop-1');
     expect(screen.queryByTestId('long-rent-ape-status')).not.toBeInTheDocument();
@@ -270,7 +271,7 @@ describe('LongRentPropertyDetailPage (A7-06)', () => {
     expect(screen.queryByRole('link', { name: i18n.t('longRentProperties.detail.openRentSchedule') })).not.toBeInTheDocument();
     expect(screen.queryByTestId('long-rent-property-tab-contracts')).not.toBeInTheDocument();
     expect(screen.queryByTestId('long-rent-property-leases-empty')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('tab')[0]).toHaveTextContent(i18n.t('longRentProperties.detail.tabs.expenses'));
+    expect(screen.getByRole('tab', { selected: true })).toHaveTextContent(i18n.t('longRentProperties.detail.tabs.expenses'));
     expect(screen.getByTestId('condominium-management')).toHaveAttribute('data-property-id', 'prop-1');
   });
 

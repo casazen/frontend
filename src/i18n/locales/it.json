@@ -17719,7 +17719,18 @@
       "RliRegistration": "Registrazione del contratto",
       "unknown": "Scadenza"
     },
-    "until": "Fino al {{date}}"
+    "until": "Fino al {{date}}",
+    "table": {
+      "date": "Data",
+      "deadline": "Scadenza",
+      "tenant": "Conduttore e immobile",
+      "amount": "Importo",
+      "status": "Stato",
+      "action": "Azione",
+      "open": "Apri il contratto"
+    },
+    "monthCount_one": "{{count}} scadenza",
+    "monthCount_other": "{{count}} scadenze"
   },
   "longRentFiscal": {
     "title": "Report fiscale",
@@ -17847,9 +17858,22 @@
       "all": "Vedi tutte",
       "empty": "Nessuna scadenza nei prossimi 4 mesi.",
       "loadError": "Non riesco a caricare le scadenze.",
-      "title": "Scadenze"
+      "title": "Scadenze · prossimi 4 mesi"
     },
-    "greeting": "Buongiorno {{name}}: {{date}} · contratti, canoni e scadenze in un colpo d'occhio."
+    "greeting": "Buongiorno {{name}}: {{date}} · contratti, canoni e scadenze in un colpo d'occhio.",
+    "overdue": {
+      "title": "Canoni in ritardo",
+      "rentOf": "{{property}} · canone di {{month}}",
+      "lateBy_one": "In ritardo da {{count}} giorno",
+      "lateBy_other": "In ritardo da {{count}} giorni",
+      "late": "In ritardo",
+      "columns": {
+        "tenant": "Inquilino",
+        "amount": "Importo",
+        "status": "Stato",
+        "action": "Azione"
+      }
+    }
   },
   "longRentProperties": {
     "retry": "Riprova",
@@ -18000,7 +18024,12 @@
       "rent": "Canone",
       "tenant": "Inquilino",
       "term": "Durata",
-      "termValue": "dal {{from}} al {{to}}"
+      "termValue": "dal {{from}} al {{to}}",
+      "overdueOne_one": "Canone in ritardo da {{count}} giorno: {{amount}}.",
+      "overdueOne_other": "Canone in ritardo da {{count}} giorni: {{amount}}.",
+      "overdueMany_one": "{{count}} canone in ritardo: {{amount}}.",
+      "overdueMany_other": "{{count}} canoni in ritardo: {{amount}}.",
+      "openRents": "Apri i canoni"
     },
     "cadastral": {
       "title": "Dati catastali",
@@ -41306,9 +41335,6 @@
     "autoArrival": "Arrivo automatico · {{day}}"
   },
   "leaseDesk": {
-    "overdue_one": "{{count}} canone in ritardo",
-    "overdue_other": "{{count}} canoni in ritardo",
-    "openOverdue": "Tutti i ritardi",
     "received": "Ricevuti {{amount}}",
     "balance": "Residuo {{amount}}",
     "balanceConfirmation": "Già ricevuti {{paid}} · Saldo da registrare {{amount}}"

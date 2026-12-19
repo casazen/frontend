@@ -27,6 +27,7 @@ import { leaseOfRow } from './long-rent-property-format';
 import { LongRentPropertyNextStep } from './long-rent-property-next-step';
 import { CondominiumManagement } from '@/features/condominium/condominium-management';
 import { ContractsPanel, DataPanel, DocumentsPanel, MaintenancePanel } from './long-rent-property-panels';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { longRentPropertyPanelOf, longRentPropertyPanels, type LongRentPropertyPanel } from './long-rent-property-sheet';
 import { longRentPropertyRows } from './long-rent-property-rows';
 import { LONG_RENT_PROPERTIES_PATH, longRentPropertyEditPath, newLeaseForPropertyPath } from './paths';
@@ -61,6 +62,8 @@ function PropertyDetailSkeleton({ label }: { label: string }) {
  * contract. The tab is in the address (`?tab=`). The leases are asked of who may read them; without that permission the page
  * has none of the three sections that read them.
  */
+const WIDE_QUERY = '(width >= 80rem)';
+
 export function LongRentPropertyDetailPage() {
   const operations = useCommercialModule('operations');
   const { t } = useTranslation();
@@ -74,6 +77,7 @@ export function LongRentPropertyDetailPage() {
   const leases = useLeases({ propertyId: id }, { enabled: canReadLeases && id !== '', refetchOnMount: 'always' });
   const aggregate = useLongRentPropertyAggregate({ fresh: true, canReadLeases });
   const modeChangeItems = useModeChangeMenuItems('long-rent', id);
+  const wide = useMediaQuery(WIDE_QUERY);
 
   if (isLoading) return <PropertyDetailSkeleton label={t('longRentProperties.detail.loading')} />;
 
@@ -162,14 +166,22 @@ export function LongRentPropertyDetailPage() {
 
       {row && <DemoTourContact area="long" />}
 
-      <Tabs label={t('longRentProperties.detail.tabsLabel')} items={tabs} value={panel} selectTestId="long-rent-property-tabs-select">
-        {panel === 'contracts' && <ContractsPanel leases={visibleLeases} propertyId={property.id} canCreateLease={canCreateLease} />}
-        {panel === 'expenses' && <CondominiumManagement propertyId={property.id} />}
-        {panel === 'maintenance' && <MaintenancePanel leases={visibleLeases} />}
-        {panel === 'documents' && <DocumentsPanel propertyId={property.id} documents={documents} />}
-        {panel === 'requests' && <LongRentServiceRequests propertyId={property.id} />}
-        {panel === 'data' && <DataPanel property={property} />}
-      </Tabs>
+      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <Tabs label={t('longRentProperties.detail.tabsLabel')} items={tabs} value={panel} selectTestId="long-rent-property-tabs-select">
+          {panel === 'contracts' && <ContractsPanel leases={visibleLeases} propertyId={property.id} canCreateLease={canCreateLease} />}
+          {panel === 'expenses' && <CondominiumManagement propertyId={property.id} />}
+          {panel === 'maintenance' && <MaintenancePanel leases={visibleLeases} />}
+          {panel === 'documents' && <DocumentsPanel propertyId={property.id} documents={documents} />}
+          {panel === 'requests' && <LongRentServiceRequests propertyId={property.id} />}
+          {panel === 'data' && <DataPanel property={property} />}
+        </Tabs>
+        {/* The data, the cadastral data and their editing stay at hand beside every other tab (board 132, note 3). */}
+        {wide && panel !== 'data' ? (
+          <aside className="min-w-0 rounded-xl border bg-card p-4" data-testid="long-rent-property-aside">
+            <DataPanel property={property} />
+          </aside>
+        ) : null}
+      </div>
     </div>
   );
 }
