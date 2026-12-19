@@ -26127,7 +26127,18 @@
       "incomplete": "Scegli il primo e l’ultimo giorno del periodo.",
       "label": "Periodo",
       "loadError": "Non riusciamo a leggere gli incassi del periodo in questo momento.",
-      "tableLabel": "Incassi del periodo"
+      "tableLabel": "Incassi del periodo",
+      "totals": {
+        "title": "In tutto il periodo:",
+        "lines_one": "{{count}} riga",
+        "lines_other": "{{count}} righe",
+        "paid": "incassato {{amount}}",
+        "toCollect": "da incassare {{amount}}",
+        "refunded": "rimborsato {{amount}}",
+        "partiallyRefunded": "rimborsato in parte {{amount}}"
+      },
+      "currencyTableLabel": "Incassi del periodo in {{currency}}",
+      "otherPages": "Le righe in questa valuta sono nelle altre pagine."
     },
     "section": {
       "emptyDescription": "Qui compaiono i pagamenti con carta, i bonifici, i contanti e quelli incassati dal canale, appena ci sono.",

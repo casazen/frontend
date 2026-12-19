@@ -26127,7 +26127,18 @@
       "incomplete": "Choose the first and the last day of the period.",
       "label": "Period",
       "loadError": "We cannot read the payments of the period right now.",
-      "tableLabel": "Payments of the period"
+      "tableLabel": "Payments of the period",
+      "totals": {
+        "title": "Across the whole period:",
+        "lines_one": "{{count}} line",
+        "lines_other": "{{count}} lines",
+        "paid": "collected {{amount}}",
+        "toCollect": "to collect {{amount}}",
+        "refunded": "refunded {{amount}}",
+        "partiallyRefunded": "partly refunded {{amount}}"
+      },
+      "currencyTableLabel": "Payments of the period in {{currency}}",
+      "otherPages": "The lines in this currency are on the other pages."
     },
     "section": {
       "emptyDescription": "Card payments, bank transfers, cash and the payments collected by the channel appear here as soon as there are any.",
