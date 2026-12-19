@@ -30,20 +30,23 @@ import { channelGuidanceOf } from '../lib/booking-change';
 import { bookingChannelText } from '../lib/ota-stay';
 import { BookingScheduledMessages } from './booking-scheduled-messages';
 import { BookingSourceValue, FACT_LINK } from './booking-facts';
+import { clockOf } from '../lib/clock-of';
+import { BookingOtaAmounts } from './booking-ota-amounts';
 import { BookingPaymentGlance } from './booking-payment-glance';
 import { OriginBadgeBesideLogo } from './booking-origin-badge';
 import { BookingReviewsSection } from './booking-reviews-section';
 import { OtaChangeGuidance } from './ota-change-guidance';
 
-const clockOf = (value: string | null | undefined) => (value && /^\d{1,2}:\d{2}/.test(value) ? value.slice(0, value.indexOf(':') + 3) : '');
 
 interface BookingStayTabProps {
   booking: Booking;
   nextStep?: ReactNode;
   flow?: Pick<BookingFlowSettings, 'arrivalMode' | 'departureMode'>;
+  /** The scheduled messages are shown next to the conversation instead. */
+  withoutScheduled?: boolean;
 }
 
-export function BookingStayTab({ booking, nextStep, flow }: BookingStayTabProps) {
+export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = false }: BookingStayTabProps) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -104,7 +107,7 @@ export function BookingStayTab({ booking, nextStep, flow }: BookingStayTabProps)
   const checkInFrom = clockOf(property?.checkInFrom);
   const checkOutBy = clockOf(property?.checkOutBy);
 
-  const scheduled = flags.scheduledMessages && canRead;
+  const scheduled = flags.scheduledMessages && canRead && !withoutScheduled;
   const emptyRequests = !canOpenInterventions || (visibleRequests?.length === 0 && !serviceRequests.isError);
 
   return (
@@ -236,6 +239,8 @@ export function BookingStayTab({ booking, nextStep, flow }: BookingStayTabProps)
               />
             </section>
           ) : null}
+
+          {flags.bookingWorkspace && <BookingOtaAmounts booking={booking} />}
 
           <InfoCard icon={Ticket} title={t('booking.detailPage.referenceDetails')} data-testid="booking-stay-reference">
             {booking.bookingCode ? (

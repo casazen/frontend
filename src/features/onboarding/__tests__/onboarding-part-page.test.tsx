@@ -221,12 +221,12 @@ describe('OnboardingPartPage, one part of the plan (E10/F03/US02/T02)', () => {
     expect(screen.queryByTestId('part-entry-continue')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('part-entry-onOtas'));
 
-    expect(screen.getByTestId('part-entry-continue')).toHaveAttribute('href', '/app/short-rent/integrations/octorate?scenario=onOtas&planPart=octorateConnection');
+    expect(screen.getByTestId('part-entry-continue')).toHaveAttribute('href', '/app/short-rent/integrations/channel-manager?scenario=onOtas&planPart=octorateConnection');
     await waitFor(() => expect(wizardDraftApi.save).toHaveBeenCalledWith('OnboardingActivation', expect.objectContaining({ data: expect.objectContaining({ step: 'scenario', values: expect.objectContaining({ scenario: 'onOtas' }) }) })));
     fireEvent.click(screen.getByTestId('part-entry-newInventory'));
-    expect(screen.getByTestId('part-entry-continue')).toHaveAttribute('href', '/app/short-rent/integrations/octorate?scenario=newInventory&planPart=octorateConnection');
+    expect(screen.getByTestId('part-entry-continue')).toHaveAttribute('href', '/app/short-rent/integrations/channel-manager?scenario=newInventory&planPart=octorateConnection');
     fireEvent.click(screen.getByTestId('part-entry-mixed'));
-    expect(screen.getByTestId('part-entry-continue')).toHaveAttribute('href', '/app/short-rent/integrations/octorate?scenario=mixed&planPart=octorateConnection');
+    expect(screen.getByTestId('part-entry-continue')).toHaveAttribute('href', '/app/short-rent/integrations/channel-manager?scenario=mixed&planPart=octorateConnection');
   });
 
   it('OnboardingPartPage_Page_HasNoViolationThatAxeCanFindWithoutABrowser', async () => {

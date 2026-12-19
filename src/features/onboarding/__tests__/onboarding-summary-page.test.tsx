@@ -138,7 +138,7 @@ describe('OnboardingSummaryPage, the traffic light, the final test and the activ
       expect(within(cell(P1, 'Listings')).queryByRole('link')).not.toBeInTheDocument();
       expect(within(cell(P2, 'Bookings')).getByTestId('flow-state')).toHaveAttribute('data-state', 'toComplete');
       expect(cell(P2, 'Bookings')).toHaveTextContent(i18n.t('onboardingPlan.reasons.property.mapping_unconfirmed'));
-      expect(screen.getByTestId(`flow-cell-${P2}-Bookings-do`)).toHaveAttribute('href', '/app/short-rent/integrations/octorate?step=mapping');
+      expect(screen.getByTestId(`flow-cell-${P2}-Bookings-do`)).toHaveAttribute('href', '/app/short-rent/integrations/channel-manager?step=mapping');
       expect(screen.getByTestId(`flow-cell-${P2}-Listings-do`)).toHaveAttribute('href', `/app/short-rent/properties/${P2}/edit`);
       expect(screen.queryByTestId(`flow-cell-${P1}-Bookings-do`)).not.toBeInTheDocument();
       expect(screen.getByTestId(`flow-cell-${P1}-Bookings-activate`).tagName).toBe('BUTTON');

@@ -10,6 +10,7 @@ import type { Booking } from '@/types';
 import type { HostCalendarResponse } from '@/types/host-calendar.types';
 import { TimelineSection } from '../../components/timeline-section';
 import { BookingDrawerContent } from '../../booking-drawer';
+import { setPlannerOrder, usePlannerOrder } from '../planner-order';
 
 const CALENDAR: HostCalendarResponse = {
   timezone: 'Europe/Rome', utcOffsetMinutes: 120, today: '2026-09-12', from: '2026-09-10', to: '2026-09-16', propertiesTotal: 2,
@@ -29,20 +30,32 @@ const BOOKING = {
 } as unknown as Booking;
 
 vi.mock('@/queries/use-host-calendar', () => ({ useHostCalendar: () => ({ data: CALENDAR, isError: false, error: null, refetch: vi.fn(), isPlaceholderData: false }) }));
+const JOURNEY = vi.hoisted(() => ({ value: undefined as unknown }));
 vi.mock('@/queries/use-stay-journey', () => ({
   useStayTasks: () => ({ data: { counts: { all: 3 } } }),
-  useStayJourney: () => ({ data: undefined }),
+  useStayJourney: () => ({ data: JOURNEY.value }),
 }));
-vi.mock('@/components/shared/detail-drawer/use-detail-drawer', () => ({ useDetailDrawer: () => ({ open: vi.fn(() => true) }) }));
+const OPEN_DETAIL = vi.hoisted(() => ({ spy: null as null | ((kind: string, id: string) => boolean) }));
+vi.mock('@/components/shared/detail-drawer/use-detail-drawer', () => ({ useDetailDrawer: () => ({ open: (kind: string, id: string) => OPEN_DETAIL.spy?.(kind, id) ?? true }) }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
-vi.mock('@/queries/use-bookings', () => ({ useBooking: () => ({ data: BOOKING, isLoading: false, isError: false }) }));
-vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [] }) }));
+const BOOKING_OVERRIDE = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
+vi.mock('@/queries/use-bookings', () => ({ useBooking: () => ({ data: { ...BOOKING, ...BOOKING_OVERRIDE.value }, isLoading: false, isError: false }) }));
+vi.mock('@/queries/use-properties', () => ({
+  useProperties: () => ({ data: [] }),
+  useProperty: () => ({ data: { id: 'p1', checkInFrom: '15:00:00', checkOutBy: '10:00:00' } }),
+}));
 vi.mock('@/queries/use-booking-workspace', () => ({
   useBookingMoney: () => ({
     data: { currency: 'EUR', total: 500, collected: 200, toCollect: 300, toCollectFromGuest: 100, toCollectFromChannel: 200, collector: 'Host', channelCommission: null, expectedPayout: { amount: 450, expectedOn: null, source: 'Channel' }, lines: [] },
   }),
 }));
+vi.mock('@/queries/use-booking-messages', () => ({ useUnreadMessagesByBooking: () => ({ data: new Map([['b-1', 2]]) }) }));
 vi.mock('../../workspace/move-booking-dialog', () => ({ MoveBookingDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="move-dialog" /> : null) }));
+
+function OrderProbe({ onOrder }: { onOrder: (ids: readonly string[]) => void }) {
+  onOrder(usePlannerOrder());
+  return null;
+}
 
 function Where() {
   const location = useLocation();
@@ -65,9 +78,25 @@ function wrap(children: ReactNode, flags: Partial<typeof DEFAULT_FEATURE_FLAGS>,
 beforeEach(async () => {
   await i18n.changeLanguage('it');
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  BOOKING_OVERRIDE.value = {};
+  JOURNEY.value = undefined;
+});
+
+function wideScreen() {
+  const shared = window.matchMedia;
+  window.matchMedia = ((query: string) => ({ matches: true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+  return () => { window.matchMedia = shared; };
+}
 
 describe('TimelineSection with PlannerCompact', () => {
+  let restore: (() => void) | null = null;
+  afterEach(() => {
+    restore?.();
+    restore = null;
+  });
+
   it('keeps the calendar as today with the flag off', () => {
     wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, {});
     expect(screen.queryByTestId('planner-bar')).not.toBeInTheDocument();
@@ -75,6 +104,7 @@ describe('TimelineSection with PlannerCompact', () => {
   });
 
   it('draws the bar and the groups, and keeps the quick filter and the group in the address', () => {
+    restore = wideScreen();
     wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, { plannerCompact: true, stayJourney: true });
     expect(screen.getByTestId('host-timeline')).toHaveAttribute('data-planner');
     expect(screen.getByTestId('planner-alerts')).toHaveTextContent('Avvisi (3)');
@@ -84,6 +114,45 @@ describe('TimelineSection with PlannerCompact', () => {
     fireEvent.change(screen.getByTestId('planner-group-filter'), { target: { value: 'g1' } });
     expect(screen.getByTestId('where')).toHaveTextContent('group=g1');
     expect(screen.queryByText('Casa Centro')).not.toBeInTheDocument();
+  });
+
+  it('names payments as collections and explains them, with cleaning and the cut edge, in the legend', () => {
+    restore = wideScreen();
+    wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, { plannerCompact: true });
+    const legend = screen.getByTestId('calendar-legend-list');
+    for (const text of ['Confermata', 'Blocco manuale / Proprietario', 'Pagata', 'Incassata in parte', 'Da incassare', 'Pulizie', 'Continua fuori dalla finestra']) {
+      expect(legend).toHaveTextContent(text);
+    }
+  });
+
+  it('keeps the old legend with the flag off', () => {
+    wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, {});
+    expect(screen.getByTestId('calendar-legend-list')).toHaveTextContent('Prenotazione confermata');
+    expect(screen.getByTestId('calendar-legend-list')).not.toHaveTextContent('Incassata in parte');
+  });
+
+  it('puts search and filters in a sheet from the bottom on a phone', async () => {
+    wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, { plannerCompact: true, stayJourney: true });
+    expect(screen.getByTestId('planner-bar')).toHaveAttribute('data-phone');
+    expect(screen.getByTestId('planner-alerts')).toBeInTheDocument();
+    expect(screen.queryByTestId('planner-quick-arrivals')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('planner-fullscreen')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('planner-filters-open'));
+    fireEvent.click(await screen.findByTestId('planner-quick-arrivals'));
+    expect(screen.getByTestId('where')).toHaveTextContent('quick=arrivals');
+    fireEvent.click(screen.getByTestId('planner-filters-reset'));
+    expect(screen.getByTestId('where')).not.toHaveTextContent('quick=');
+  });
+
+  it('shares the order of the bookings it draws with the panel', () => {
+    restore = wideScreen();
+    const seen: string[][] = [];
+    OPEN_DETAIL.spy = null;
+    wrap(<><TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" /><OrderProbe onOrder={(ids) => seen.push([...ids])} /></>, { plannerCompact: true });
+    expect(seen.at(-1)).toEqual(['b-1']);
+    cleanup();
+    render(<OrderProbe onOrder={(ids) => seen.push([...ids])} />);
+    expect(seen.at(-1)).toEqual([]);
   });
 
   it('hides the alerts without the stay journey', () => {
@@ -97,13 +166,75 @@ describe('Booking drawer with PlannerCompact', () => {
     wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
     const money = screen.getByTestId('planner-drawer-money');
     expect(money).toHaveTextContent('Da incassare');
-    expect(money).toHaveTextContent(/dall'ospite\s+100,00\s€/);
-    expect(money).toHaveTextContent(/dal canale\s+200,00\s€/);
+    expect(money).toHaveTextContent(/Totale dovuto\s*500,00\s€/);
+    expect(money).toHaveTextContent(/Incassato\s*200,00\s€/);
+    expect(money).toHaveTextContent(/dall'ospite\s*100,00\s€/);
+    expect(money).toHaveTextContent(/dal canale · Airbnb\s*200,00\s€/);
+    expect(screen.getByTestId('planner-drawer-payout')).toHaveTextContent('Accredito atteso dal canale 450,00 €.');
     expect(screen.getByTestId('booking-workspace-sentence')).toHaveTextContent('HMTEST123');
     expect(screen.getByTestId('planner-drawer-open')).toHaveAttribute('href', '/app/short-rent/bookings/b-1');
+    expect(screen.getByTestId('planner-drawer-open')).toHaveTextContent('Apri scheda');
     expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('planner-drawer-move'));
     expect(screen.getByTestId('move-dialog')).toBeInTheDocument();
+  });
+
+  it('keeps the contacts of the guest, the initials and the unread messages', () => {
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    const drawer = screen.getByTestId('planner-booking-drawer');
+    expect(drawer.querySelector('[data-monogram]')).toHaveTextContent('GT');
+    expect(screen.getByRole('link', { name: 'giulia@example.com' })).toHaveAttribute('href', 'mailto:giulia@example.com');
+    expect(screen.getByTestId('planner-drawer-unread')).toHaveTextContent('2');
+  });
+
+  it('tells the stay: times of arrival and departure and, with the stay journey, check-in, Alloggiati and cleaning', () => {
+    BOOKING_OVERRIDE.value = { expectedArrivalTime: '17:30', guest: { firstName: 'Giulia', lastName: 'Test', email: 'giulia@example.com', country: 'SE' } };
+    JOURNEY.value = {
+      bookingId: 'b-1', arrivalBlocked: false, blockedReason: null, blockedThresholdHours: 48, nextAction: null, pendingDecisions: 0,
+      steps: [
+        { key: 'checkin', label: 'Check-in online', state: 'GuestTurn', actor: 'Guest', dueAt: null, text: '1 di 2 ospiti registrati', task: 'checkin' },
+        { key: 'alloggiati', label: 'Alloggiati', state: 'YourTurn', actor: 'Host', dueAt: null, text: 'da inviare', task: 'alloggiati' },
+        { key: 'cleaning', label: 'Pulizie', state: 'NotRequired', actor: null, dueAt: null, text: '', task: null },
+      ],
+    };
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true, stayJourney: true });
+    expect(screen.getByTestId('planner-drawer-arrival')).toHaveTextContent('dalle 15:00 · previsto 17:30');
+    expect(screen.getByTestId('planner-drawer-departure')).toHaveTextContent('entro le 10:00');
+    expect(screen.getByTestId('planner-drawer-step-checkin')).toHaveTextContent("Check-in online: 1 di 2 ospiti registrati");
+    expect(screen.getByTestId('planner-drawer-step-alloggiati')).toHaveTextContent('tocca a te');
+    expect(screen.queryByTestId('planner-drawer-step-cleaning')).not.toBeInTheDocument();
+    expect(screen.getByTestId('planner-drawer-guest')).toHaveTextContent('Svezia');
+  });
+
+  it('keeps the request that waits for the host as the next step', () => {
+    BOOKING_OVERRIDE.value = { status: 'Pending', onSiteRequestState: 'AwaitingHostApproval' };
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    expect(screen.getByTestId('booking-drawer-next')).toHaveTextContent('Rispondi alla richiesta');
+  });
+
+  it('goes to the booking before or after on a phone, and shows no arrows outside the planner or on a computer', () => {
+    const open = vi.fn(() => true);
+    OPEN_DETAIL.spy = open;
+    setPlannerOrder(['b-0', 'b-1', 'b-2']);
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Successiva' }));
+    expect(open).toHaveBeenLastCalledWith('booking', 'b-2');
+    fireEvent.click(screen.getByRole('button', { name: 'Precedente' }));
+    expect(open).toHaveBeenLastCalledWith('booking', 'b-0');
+    cleanup();
+    setPlannerOrder(['b-1', 'b-2']);
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    expect(screen.getByRole('button', { name: 'Precedente' })).toBeDisabled();
+    cleanup();
+    const restore = wideScreen();
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    expect(screen.queryByTestId('planner-drawer-steps')).not.toBeInTheDocument();
+    restore();
+    cleanup();
+    setPlannerOrder([]);
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    expect(screen.queryByTestId('planner-drawer-steps')).not.toBeInTheDocument();
+    OPEN_DETAIL.spy = null;
   });
 
   it('keeps the old drawer with the flag off', () => {

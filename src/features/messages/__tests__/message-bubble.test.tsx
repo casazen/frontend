@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
+import { MemoryRouter } from 'react-router-dom';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 import i18n from '@/i18n/config';
 import { messageHubApi } from '@/api/message-hub.api';
 import type { PendingThreadMessage } from '@/queries/use-thread-send';
@@ -45,6 +49,49 @@ function renderBubble(item: HubThreadItem, actions = actionsMock(), props: { can
 function httpError(status: number, data: Record<string, unknown> = {}): AxiosError {
   return new AxiosError('failed', String(status), undefined, undefined, { status, data, statusText: '', headers: {}, config: {} as never });
 }
+
+function renderTemplateBubble({ unifiedNavigation, canConfigure }: { unifiedNavigation: boolean; canConfigure: boolean }) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const workspace = { hasPermission: (_context: string, permission: string) => canConfigure && permission === 'org.settings.manage' } as unknown as WorkspaceContextValue;
+  const item = itemOf(message({ origin: 'Routine', template: { id: 't-1', name: 'Benvenuto' } }));
+  render(
+    <QueryClientProvider client={client}>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, unifiedNavigation }, isLoading: false }}>
+        <WorkspaceContext.Provider value={workspace}>
+          <MemoryRouter>
+            <MessageBubble item={item} threadKey={THREAD} hostLanguage="it" canWrite resent={new Set()} actions={actionsMock()} />
+          </MemoryRouter>
+        </WorkspaceContext.Provider>
+      </FeatureFlagsContext.Provider>
+    </QueryClientProvider>,
+  );
+}
+
+describe('MessageBubble: the template a message came from', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('it');
+  });
+  afterEach(() => cleanup());
+
+  it('template_ForWhoConfiguresTheAgency_LinksToTheTemplatesInImpostazioni', () => {
+    renderTemplateBubble({ unifiedNavigation: true, canConfigure: true });
+
+    expect(screen.getByTestId('message-template-link')).toHaveAttribute('href', '/app/settings/operations/routines');
+  });
+
+  it('template_ForWhoCannotConfigure_IsPlainText', () => {
+    renderTemplateBubble({ unifiedNavigation: true, canConfigure: false });
+
+    expect(screen.getByTestId('message-template')).toHaveTextContent('Benvenuto');
+    expect(screen.queryByTestId('message-template-link')).not.toBeInTheDocument();
+  });
+
+  it('template_WithoutTheUnifiedSettings_IsPlainText', () => {
+    renderTemplateBubble({ unifiedNavigation: false, canConfigure: true });
+
+    expect(screen.queryByTestId('message-template-link')).not.toBeInTheDocument();
+  });
+});
 
 describe('MessageBubble: the state of a message and what can be done about it (NF-63)', () => {
   beforeEach(async () => {

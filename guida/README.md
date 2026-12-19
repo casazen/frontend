@@ -56,7 +56,7 @@ Tabella «Funzionalità»: colonne `Funzionalità | Cosa fa | Dove si trova | Ch
 ## Regole editoriali (il generatore ne fa rispettare alcune)
 
 1. **Solo cose vere e verificate sul codice.** Etichette e passi presi dalla schermata reale (`src/i18n/locales/it.json` e pagina React), regole e importi dal backend. Funzioni dietro flag o non finite: «su attivazione» / «in arrivo», mai promesse.
-2. **Mai il nome del fornitore del contratto guidato** (né «CF», né «partner» riferito a quel servizio): l'utente resta dentro CasaZen («pratica di registrazione», «contratto guidato»). Mai clienti pilota, ticket (SR-…, LR-…), numeri di PR, nomi di flag, percorsi di file, endpoint. Il generatore blocca questi termini.
+2. **Mai il nome del fornitore del contratto guidato** (né «CF»): l'utente resta dentro CasaZen («pratica di registrazione», «contratto guidato»). Mai «partner»: un'azienda esterna a CasaZen è un «servizio esterno». Mai il nome del channel manager collegato: si scrive «il tuo channel manager» (anche nell'`id` e nelle `parole_chiave`). Mai clienti pilota, ticket (SR-…, LR-…), numeri di PR, nomi di flag, percorsi di file, endpoint. Il generatore blocca questi termini.
 3. **Niente dati riservati**: margini, accordi, volumi. Importi e commissioni solo se l'utente li vede nell'app. La guida è contenuto pubblico.
 4. **Non è consulenza** legale o fiscale: si descrive cosa fa CasaZen e cosa resta all'utente.
 5. Un compito = una guida con passi numerati, un'azione per passo, etichette tra «», percorsi di menu con `›`. Tono diretto, «tu», frasi brevi.

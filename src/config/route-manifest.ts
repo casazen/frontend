@@ -68,7 +68,8 @@ export function isSettingsHubPath(path: string): boolean {
  */
 export type NavCountKey = 'bookingRequests' | 'supplierRequests' | 'compliance' | 'activities' | 'messages' | 'approvals' | 'verifications' | 'paymentsToCollect' | 'guestRequests';
 
-export const MAX_PRIMARY_NAV_ENTRIES = 11;
+// Twelve since the guests and the marketing are two entries (the product owner, 2026-12-18): the four groups of the sidebar hold them.
+export const MAX_PRIMARY_NAV_ENTRIES = 12;
 
 export const MAX_BOTTOM_NAV_ENTRIES = 4;
 
@@ -1109,7 +1110,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     featureFlag: 'otaPartnerApi',
   },
   {
-    path: '/app/short-rent/integrations/octorate',
+    path: '/app/short-rent/integrations/channel-manager',
     context: 'short-rent',
     requiredPermissions: ['ota.write'],
     orgBillingAdmin: true,
@@ -1122,6 +1123,8 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({
       default: (await import('@/features/integrations/octorate/connect-wizard')).OctorateConnectWizardPage,
     }),
+    // The old address is also the callback page registered with the channel manager (`OCTORATE_CALLBACK_PATH`): it must keep working.
+    legacyPaths: ['/app/short-rent/integrations/octorate'],
     featureFlag: 'octorateConnector',
   },
   {
@@ -1687,10 +1690,25 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: [],
     orgBillingAdmin: true,
     navKey: 'nav.billing',
+    navTabKey: 'nav.billingSummary',
     navPlacement: 'footer',
     navOrder: 40,
     icon: 'CreditCard',
     component: async () => ({ default: (await import('@/features/account/billing/account-billing-page')).AccountBillingPage }),
+  },
+  {
+    // «Consiglia CasaZen», a tab of «Abbonamento CasaZen»: the subscription is a page of Amministrazione, not a setting (the product
+    // owner, 2026-12-18). With the unified navigation only: without it the page stays among the settings of short rent.
+    path: '/app/account/billing/referrals',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: 'unifiedNavigation',
+    navKey: 'nav.hostInvites',
+    navParent: '/app/account/billing',
+    navOrder: 1,
+    icon: 'Gift',
+    component: async () => ({ default: (await import('@/features/invites/host-invites-page')).HostInvitesPage }),
   },
   {
     path: '/app/account/profile',
@@ -2335,15 +2353,19 @@ export type PermissionPredicate = (contextKey: AppContextKey, permission: string
 
 const UNIFIED_MANIFESTS = new Map<string, RouteManifestEntry[]>();
 
-/** The manifest as the menu sees it: `unifiedNavigation` regroups and renames the entries, `checkinQueue` renames the verifications. */
+/**
+ * The manifest as the menu sees it: `unifiedNavigation` regroups and renames the entries, `checkinQueue` renames the verifications,
+ * `dashboardQueues` with `stayJourney` gives the Cruscotto the counter of Da fare.
+ */
 export function navManifest(features?: Partial<FeatureFlags>): RouteManifestEntry[] {
   const unified = isFeatureEnabled(features, 'unifiedNavigation');
   const checkinQueue = isFeatureEnabled(features, 'checkinQueue');
-  if (!unified && !checkinQueue) return ROUTE_MANIFEST;
-  const key = `${unified}:${checkinQueue}`;
+  const dashboardCount = isFeatureEnabled(features, 'dashboardQueues') && isFeatureEnabled(features, 'stayJourney');
+  if (!unified && !checkinQueue && !dashboardCount) return ROUTE_MANIFEST;
+  const key = `${unified}:${checkinQueue}:${dashboardCount}`;
   let manifest = UNIFIED_MANIFESTS.get(key);
   if (!manifest) {
-    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, unified, checkinQueue));
+    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, unified, checkinQueue, dashboardCount));
     UNIFIED_MANIFESTS.set(key, manifest);
   }
   return manifest;

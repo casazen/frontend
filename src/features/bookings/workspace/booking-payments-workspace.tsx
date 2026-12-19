@@ -10,8 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SETTINGS_ROOT } from '@/config/unified-navigation';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
+import { useSeePlanPath } from '@/features/settings-center/use-see-plan-path';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemCode } from '@/lib/api-errors';
@@ -19,6 +19,8 @@ import { formatCurrency, formatDate } from '@/lib/utils';
 import { useBookingOwnerNet, useBookingPaymentLink } from '@/queries/use-booking-workspace';
 import type { Booking } from '@/types';
 import type { BookingMoney, BookingOwnerNet } from '@/types/booking-workspace.types';
+import { BookingFiscalDocuments } from '../components/booking-fiscal-documents';
+import { useFiscalDocumentsOn } from '../lib/fiscal-documents-on';
 import { BookingLedgerSection } from '../components/booking-ledger-section';
 
 interface Props {
@@ -34,93 +36,97 @@ export function BookingPaymentsWorkspace({ booking, money, onRecordPayment }: Pr
   const amount = (value: number) => formatCurrency(value, money.currency);
   const fromChannel = money.lines.filter((line) => line.payer === 'Channel').reduce((sum, line) => sum + line.amount, 0);
   const fromGuest = money.lines.filter((line) => line.payer === 'Guest').reduce((sum, line) => sum + line.amount, 0);
+  const documentsOn = useFiscalDocumentsOn();
 
   return (
-    <div className="grid min-w-0 items-start gap-4 xl:grid-cols-2" data-testid="booking-payments-workspace">
-      <div className="min-w-0 space-y-4">
-        <h2 className="text-base font-semibold">{t('bookingWorkspace.payments.owedTitle')}</h2>
-        <Panel title={t('bookingWorkspace.payments.charges')}>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-left text-xs text-muted-foreground">
-                <th scope="col" className="py-2 font-medium">{t('bookingWorkspace.payments.item')}</th>
-                <th scope="col" className="py-2 text-right font-medium">{t('bookingWorkspace.payments.amount')}</th>
-                <th scope="col" className="py-2 ps-3 font-medium">{t('bookingWorkspace.payments.collector')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {money.lines.map((line, index) => (
-                <tr key={`${line.kind}-${index}`} className="border-b last:border-b-0">
-                  <th scope="row" className="py-2 text-left font-normal">{line.label}</th>
-                  <td className="py-2 text-right tabular-nums">{amount(line.amount)}</td>
-                  <td className="py-2 ps-3 text-muted-foreground">{t(`bookingWorkspace.payments.payer.${line.payer}`)}</td>
+    <div className="min-w-0 space-y-4" data-testid="booking-payments-workspace">
+      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-2">
+        <div className="min-w-0 space-y-4">
+          <h2 className="text-base font-semibold">{t('bookingWorkspace.payments.owedTitle')}</h2>
+          <Panel title={t('bookingWorkspace.payments.charges')}>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-left text-xs text-muted-foreground">
+                  <th scope="col" className="py-2 font-medium">{t('bookingWorkspace.payments.item')}</th>
+                  <th scope="col" className="py-2 text-right font-medium">{t('bookingWorkspace.payments.amount')}</th>
+                  <th scope="col" className="py-2 ps-3 font-medium">{t('bookingWorkspace.payments.collector')}</th>
                 </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row" className="pt-3 text-left font-semibold">{t('bookingWorkspace.payments.total')}</th>
-                <td className="pt-3 text-right font-semibold tabular-nums">{amount(money.total)}</td>
-                <td className="pt-3 ps-3 text-xs text-muted-foreground">
-                  {t('bookingWorkspace.payments.split', { channel: amount(fromChannel), guest: amount(fromGuest) })}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </Panel>
+              </thead>
+              <tbody>
+                {money.lines.map((line, index) => (
+                  <tr key={`${line.kind}-${index}`} className="border-b last:border-b-0">
+                    <th scope="row" className="py-2 text-left font-normal">{line.label}</th>
+                    <td className="py-2 text-right tabular-nums">{amount(line.amount)}</td>
+                    <td className="py-2 ps-3 text-muted-foreground">{t(`bookingWorkspace.payments.payer.${line.payer}`)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" className="pt-3 text-left font-semibold">{t('bookingWorkspace.payments.total')}</th>
+                  <td className="pt-3 text-right font-semibold tabular-nums">{amount(money.total)}</td>
+                  <td className="pt-3 ps-3 text-xs text-muted-foreground">
+                    {t('bookingWorkspace.payments.split', { channel: amount(fromChannel), guest: amount(fromGuest) })}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </Panel>
 
-        {money.channelCommission !== null && (
-          <Panel title={t('bookingWorkspace.payments.commissionTitle')}>
+          {money.channelCommission !== null && (
+            <Panel title={t('bookingWorkspace.payments.commissionTitle')}>
+              <dl className="space-y-2 text-sm">
+                <Row label={t('bookingWorkspace.payments.commission')} value={`−${amount(money.channelCommission)}`} />
+                {money.expectedPayout && (
+                  <Row
+                    strong
+                    label={money.expectedPayout.expectedOn
+                      ? t('bookingWorkspace.payments.payoutOn', { date: formatDate(money.expectedPayout.expectedOn) })
+                      : t('bookingWorkspace.payments.payout')}
+                    value={amount(money.expectedPayout.amount)}
+                  />
+                )}
+              </dl>
+            </Panel>
+          )}
+
+          {flags.ownerBookingNet && <OwnerNetPanel bookingId={booking.id} />}
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          <h2 className="text-base font-semibold">{t('bookingWorkspace.payments.collectedTitle')}</h2>
+          <Panel title={t('bookingWorkspace.payments.balance')}>
             <dl className="space-y-2 text-sm">
-              <Row label={t('bookingWorkspace.payments.commission')} value={`−${amount(money.channelCommission)}`} />
-              {money.expectedPayout && (
-                <Row
-                  strong
-                  label={money.expectedPayout.expectedOn
-                    ? t('bookingWorkspace.payments.payoutOn', { date: formatDate(money.expectedPayout.expectedOn) })
-                    : t('bookingWorkspace.payments.payout')}
-                  value={amount(money.expectedPayout.amount)}
-                />
+              <Row label={t('bookingWorkspace.payments.total')} value={amount(money.total)} />
+              <Row label={t('bookingWorkspace.payments.collected')} value={amount(money.collected)} />
+              <Row strong label={t('bookingWorkspace.toCollect')} value={amount(money.toCollect)} testId="booking-money-to-collect" />
+              {money.toCollect > 0 && (
+                <>
+                  <Row sub label={t('bookingWorkspace.payments.fromGuest')} value={amount(money.toCollectFromGuest)} />
+                  <Row sub label={t('bookingWorkspace.payments.fromChannel')} value={amount(money.toCollectFromChannel)} />
+                </>
               )}
             </dl>
           </Panel>
-        )}
 
-        {flags.ownerBookingNet && <OwnerNetPanel bookingId={booking.id} />}
-      </div>
-
-      <div className="min-w-0 space-y-4">
-        <h2 className="text-base font-semibold">{t('bookingWorkspace.payments.collectedTitle')}</h2>
-        <Panel title={t('bookingWorkspace.payments.balance')}>
-          <dl className="space-y-2 text-sm">
-            <Row label={t('bookingWorkspace.payments.total')} value={amount(money.total)} />
-            <Row label={t('bookingWorkspace.payments.collected')} value={amount(money.collected)} />
-            <Row strong label={t('bookingWorkspace.toCollect')} value={amount(money.toCollect)} testId="booking-money-to-collect" />
-            {money.toCollect > 0 && (
-              <>
-                <Row sub label={t('bookingWorkspace.payments.fromGuest')} value={amount(money.toCollectFromGuest)} />
-                <Row sub label={t('bookingWorkspace.payments.fromChannel')} value={amount(money.toCollectFromChannel)} />
-              </>
+          <Panel
+            title={t('bookingWorkspace.payments.ledger')}
+            action={onRecordPayment && (
+              <Button type="button" size="sm" variant="outline" onClick={onRecordPayment}>
+                <Plus aria-hidden="true" />{t('bookingWorkspace.recordPayment')}
+              </Button>
             )}
-          </dl>
-        </Panel>
+          >
+            <BookingLedgerSection bookingId={booking.id} channel={booking.source} showDocuments={!documentsOn} />
+          </Panel>
 
-        <Panel
-          title={t('bookingWorkspace.payments.ledger')}
-          action={onRecordPayment && (
-            <Button type="button" size="sm" variant="outline" onClick={onRecordPayment}>
-              <Plus aria-hidden="true" />{t('bookingWorkspace.recordPayment')}
-            </Button>
-          )}
-        >
-          <BookingLedgerSection bookingId={booking.id} channel={booking.source} />
-        </Panel>
+          <PaymentLinkPanel booking={booking} money={money} />
 
-        <PaymentLinkPanel booking={booking} money={money} />
-
-        {flags.bookingDeposits && <ClosedSection title={t('bookingWorkspace.payments.deposit')} state={t('bookingWorkspace.payments.noDeposit')} />}
-        {flags.bookingDueDates && <ClosedSection title={t('bookingWorkspace.payments.dueDates')} state={t('bookingWorkspace.payments.noDueDates')} />}
+          {flags.bookingDeposits && <ClosedSection title={t('bookingWorkspace.payments.deposit')} state={t('bookingWorkspace.payments.noDeposit')} />}
+          {flags.bookingDueDates && <ClosedSection title={t('bookingWorkspace.payments.dueDates')} state={t('bookingWorkspace.payments.noDueDates')} />}
+        </div>
       </div>
+      <BookingFiscalDocuments booking={booking} />
     </div>
   );
 }
@@ -201,6 +207,7 @@ export function PaymentLinkPanel({ booking, money }: { booking: Booking; money: 
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const directBooking = useCommercialModule('direct-booking');
+  const seePlan = useSeePlanPath();
   const link = useBookingPaymentLink(booking.id);
   const [amountText, setAmountText] = useState(money.toCollectFromGuest > 0 ? money.toCollectFromGuest.toFixed(2) : '');
   const [description, setDescription] = useState('');
@@ -213,7 +220,7 @@ export function PaymentLinkPanel({ booking, money }: { booking: Booking; money: 
     return (
       <Panel title={t('bookingWorkspace.paymentLink.title')} action={<StatusPill tone="neutral" icon={Lock}>{t('settingsCenter.notIncluded.badge')}</StatusPill>}>
         <p className="text-sm text-muted-foreground">{t('bookingWorkspace.paymentLink.notIncluded')}</p>
-        <Link className="mt-2 inline-block text-sm font-medium text-primary-text underline-offset-4 hover:underline" to={`${SETTINGS_ROOT}/subscription`}>
+        <Link className="mt-2 inline-block text-sm font-medium text-primary-text underline-offset-4 hover:underline" to={seePlan}>
           {t('settingsCenter.notIncluded.seePlan')}
         </Link>
       </Panel>

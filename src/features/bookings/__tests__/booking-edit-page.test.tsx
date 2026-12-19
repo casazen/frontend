@@ -8,6 +8,8 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import type { InternalAxiosRequestConfig } from 'axios';
 import i18n from '@/i18n/config';
 import { bookingsApi } from '@/api/bookings.api';
+import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { propertiesApi } from '@/api/properties.api';
 import type { Booking, BookingChangeOptions, BookingEditQuote, BookingOctorateSync, Property, UpdatedBooking } from '@/types';
 import type { DirectBookingQuote } from '@/types/direct-booking.types';
@@ -30,7 +32,11 @@ vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title }: { title: string }) => createElement('h1', null, title),
+  PageHeader: ({ title, description, crumbs }: { title: string; description?: string; crumbs?: { label: string; to?: string }[] }) =>
+    createElement('div', null,
+      Array.isArray(crumbs) && createElement('nav', { 'data-testid': 'crumbs' }, crumbs.map((crumb) => crumb.label).join(' › ')),
+      createElement('h1', null, title),
+      description && createElement('p', null, description)),
 }));
 
 const WAIT = { timeout: 5000 };
@@ -108,15 +114,16 @@ function problem(status: number, data: unknown): AxiosError {
 
 const conflict = (data: unknown) => problem(409, data);
 
-function renderPage(client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })) {
+function renderPage(client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }), search = '', flags: Partial<FeatureFlags> = {}) {
   return render(
     createElement(I18nextProvider, { i18n },
       createElement(QueryClientProvider, { client },
-        createElement(MemoryRouter, { initialEntries: [`/app/short-rent/bookings/${BOOKING_ID}/edit`] },
-          createElement(Routes, null,
-            createElement(Route, { path: '/app/short-rent/bookings/:id/edit', element: createElement(BookingEditPage) }),
-            createElement(Route, { path: '/app/short-rent/bookings/:id', element: createElement('p', null, 'booking-detail') }),
-          )))),
+        createElement(FeatureFlagsContext.Provider, { value: { flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false } },
+          createElement(MemoryRouter, { initialEntries: [`/app/short-rent/bookings/${BOOKING_ID}/edit${search}`] },
+            createElement(Routes, null,
+              createElement(Route, { path: '/app/short-rent/bookings/:id/edit', element: createElement(BookingEditPage) }),
+              createElement(Route, { path: '/app/short-rent/bookings/:id', element: createElement('p', null, 'booking-detail') }),
+            ))))),
   );
 }
 
@@ -146,6 +153,33 @@ beforeEach(async () => {
 });
 
 describe('BookingEditPage', { timeout: 20000 }, () => {
+  it('BookingEditPage_DatesFromMove_OpenTheFormWithTheProposedDates', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    renderPage(undefined, '?checkIn=2027-10-03&checkOut=2027-10-07');
+
+    expect(await screen.findByLabelText(i18n.t('booking.form.checkInDate'), undefined, WAIT)).toHaveValue('2027-10-03');
+    expect(screen.getByLabelText(i18n.t('booking.form.checkOutDate'))).toHaveValue('2027-10-07');
+    expect(bookingsApi.update).not.toHaveBeenCalled();
+  });
+
+  it('BookingEditPage_InvalidDatesFromMove_KeepTheDatesOfTheBooking', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    renderPage(undefined, '?checkIn=2027-10-07&checkOut=2027-10-03');
+
+    expect(await screen.findByLabelText(i18n.t('booking.form.checkInDate'), undefined, WAIT)).toHaveValue('2027-10-01');
+  });
+
+  it('BookingEditPage_WithTheBookingWorkspace_IsAStepOfTheBookingWithItsHead', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ bookingCode: 'TEST-24140', propertyName: 'Villa Ulivo' }));
+    renderPage(undefined, '', { bookingWorkspace: true });
+
+    expect(await screen.findByTestId('crumbs', undefined, WAIT)).toHaveTextContent('Prenotazioni › Mario Rossi · TEST-24140 › Modifica prenotazione');
+    expect(screen.getByText('Aggiorna date, ospiti e note di Mario Rossi.')).toBeInTheDocument();
+    const head = screen.getByTestId('booking-edit-head');
+    expect(within(head).getByTestId('booking-workspace-sentence')).toHaveTextContent('TEST-24140');
+    expect(within(head).getByTestId('booking-workspace-sentence')).toHaveTextContent('Villa Ulivo');
+  });
+
   it('BookingEditPage_ManualBooking_SendsOnlyDatesGuestsAndNotesAndGoesBackToTheDetail', async () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
     vi.mocked(bookingsApi.update).mockResolvedValue(saved());

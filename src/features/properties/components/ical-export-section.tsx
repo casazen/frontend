@@ -70,7 +70,7 @@ export function IcalExportSection({ propertyId }: { propertyId: string }) {
       icon={CalendarArrowUp}
       title={t('ical.exportTitle')}
       hint={
-        <ManualHint page="canali-octorate" anchor="incollare-il-link-di-casazen-sui-portali" title={t('ical.exportTitle')}>
+        <ManualHint page="canali-channel-manager" anchor="incollare-il-link-di-casazen-sui-portali" title={t('ical.exportTitle')}>
           {t('ical.exportDescription')} {t('ical.exportPrivate')}
         </ManualHint>
       }

@@ -3,17 +3,15 @@ import { BedDouble, BrushCleaning, CheckCircle2, CircleDashed, Clock, HandCoins,
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { InfoCard, type CalmTone } from '@/components/shared/calm';
-import { isFeatureEnabled } from '@/config/feature-flags';
 import { RecordPaymentDialog } from '@/features/payments/components/record-payment-dialog';
 import { balanceOf, canRecordPayment } from '@/features/payments/lib/record-payment';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { cn, formatCurrency } from '@/lib/utils';
 import { BOOKING_AMOUNT_SOURCES, type Booking, type BookingAmountSources } from '@/types';
 import { bookingPriceBreakdown } from '../lib/booking-price';
 import { Amount, AmountSourceLine, AmountSourceTag } from './booking-facts';
-import { BookingFiscalDocumentCard } from './booking-fiscal-document-card';
-import { BookingInvoiceDataSection } from './booking-invoice-data-section';
+import { BookingFiscalDocuments } from './booking-fiscal-documents';
+import { useFiscalDocumentsOn } from '../lib/fiscal-documents-on';
 import { BookingLedgerSection } from './booking-ledger-section';
 import { BookingOtaAmounts } from './booking-ota-amounts';
 
@@ -54,9 +52,7 @@ export function BookingPaymentTab({ booking }: { booking: Booking }) {
   const sources: BookingAmountSources = booking.otaAmounts ? {} : (booking.amountSources ?? {});
   const collected = typeof booking.paidAmount === 'number' && Number.isFinite(booking.paidAmount) && booking.paidAmount >= 0 ? booking.paidAmount : null;
   const { hasPermission } = useWorkspace();
-  const { flags } = useFeatureFlags();
   const [recordOpen, setRecordOpen] = useState(false);
-  const [editingRecipient, setEditingRecipient] = useState(false);
   const balance = balanceOf(booking);
   const outstanding = booking.paymentState !== 'Paid' && booking.paymentState !== 'Refunded';
   const displayBalance = outstanding && balance !== null && balance > 0;
@@ -67,19 +63,10 @@ export function BookingPaymentTab({ booking }: { booking: Booking }) {
     && displayedSources.every(source => source === sources.total) ? sources.total : null;
   const canRecord =
     Boolean(booking.paymentState) && outstanding && canRecordPayment(booking) && (balance === null || balance > 0) && hasPermission('short-rent', 'payment.write');
-  const documentsOn = hasPermission('short-rent', 'payment.read') && isFeatureEnabled(flags, 'fiscalDocumentIssuance');
-  const guestName = `${booking.guest?.firstName ?? ''} ${booking.guest?.lastName ?? ''}`.trim() || t('compliance.checkout.guestFallback');
+  const documentsOn = useFiscalDocumentsOn();
 
   const look = booking.paymentState ? PAYMENT_LOOK[booking.paymentState] : undefined;
   const share = collected !== null && booking.totalPrice > 0 ? Math.min(1, collected / booking.totalPrice) : null;
-  const recipient = (
-    <BookingInvoiceDataSection
-      bookingId={booking.id}
-      variant={documentsOn ? 'panel' : 'card'}
-      editing={editingRecipient}
-      onEditingChange={setEditingRecipient}
-    />
-  );
 
   return (
     <div className="@container min-w-0 space-y-4">
@@ -156,17 +143,7 @@ export function BookingPaymentTab({ booking }: { booking: Booking }) {
         </div>
       </InfoCard>
 
-      {documentsOn ? (
-        <BookingFiscalDocumentCard
-          key={booking.id}
-          bookingId={booking.id}
-          bookingLabel={guestName}
-          onEditRecipient={() => setEditingRecipient(true)}
-          aside={recipient}
-        />
-      ) : (
-        recipient
-      )}
+      <BookingFiscalDocuments booking={booking} />
 
       <BookingLedgerSection bookingId={booking.id} channel={booking.source} showDocuments={!documentsOn} />
 

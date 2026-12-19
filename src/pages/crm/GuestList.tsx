@@ -18,6 +18,7 @@ import { ContactStateBadge } from '@/features/crm/profiles/contact-state-badge';
 import { ImportedConfirmationsDialog } from '@/features/crm/profiles/imported-confirmations-dialog';
 import { useProfileFilters } from '@/features/crm/profiles/profile-filter-state';
 import { ProfileFilters } from '@/features/crm/profiles/profile-filters';
+import { useCanOpenEntry } from '@/hooks/use-can-open-entry';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { cn } from '@/lib/utils';
@@ -31,6 +32,7 @@ const NEW_CAMPAIGN_PATH = `${CRM_PATH}/campaigns?new=1`;
 const NEW_GROUP_PATH = `${CRM_PATH}/segments?new=1`;
 const IMPORT_PATH = `${CRM_PATH}/segments?import=1`;
 const GUESTS_HELP_PATH = '/app/short-rent/help#guide-guests';
+const GUESTS_PATH = '/app/short-rent/guests';
 
 const TAGS_SHOWN = 3;
 
@@ -227,6 +229,9 @@ export default function GuestList() {
   const canMarket = hasPermission('short-rent', 'marketing.manage');
   const { flags } = useFeatureFlags();
   const canAskImported = canMarket && flags.marketingImportConfirmation;
+  // With the unified menu «Ospiti» is the one list of the guests: this page is the same people seen for the marketing.
+  const marketingEntry = flags.unifiedNavigation === true;
+  const canOpenGuests = useCanOpenEntry(GUESTS_PATH);
   const [askingImported, setAskingImported] = useState(false);
   const controls = useProfileFilters();
   const { filters, params, activeCount, hasFilters, change, clear, searchOfPage } = controls;
@@ -305,8 +310,13 @@ export default function GuestList() {
     <div className="min-w-0 space-y-6" data-testid="crm-guest-list">
       <PageHeader
         icon={Users}
-        title={t('crm.list.title')}
-        description={t('crm.list.description')}
+        title={t(marketingEntry ? 'crm.list.marketingTitle' : 'crm.list.title')}
+        description={t(marketingEntry ? 'crm.list.marketingDescription' : 'crm.list.description')}
+        action={marketingEntry && canOpenGuests ? (
+          <Link to={GUESTS_PATH} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-text hover:underline" data-testid="crm-open-guests">
+            <Users aria-hidden="true" className="size-4" />{t('crm.list.openGuests')}
+          </Link>
+        ) : undefined}
         primary={canMarket && !noGuestsAtAll ? { label: t('crm.list.actions.campaign'), icon: Send, to: NEW_CAMPAIGN_PATH, testId: 'crm-new-campaign' } : undefined}
         secondary={
           canMarket

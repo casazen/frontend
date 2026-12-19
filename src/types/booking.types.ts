@@ -26,6 +26,7 @@ export interface Booking {
   noShowAt?: string | null;
   agreedCheckInTime?: string | null;
   agreedCheckOutTime?: string | null;
+  expectedArrivalTime?: string | null;
   numberOfGuests: number;
   numberOfAdults?: number;
   numberOfChildren?: number;

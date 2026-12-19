@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import i18n from '@/i18n/config';
 import type { ContextBootstrapDto } from '@/api/contexts';
 import { buildSettingsCenter, searchSettings } from '../use-settings-center';
-import { canonicalSettingsPath } from '../legacy-settings-redirects';
+import { administrationPathForSettings, canonicalSettingsPath } from '../legacy-settings-redirects';
 import { pickSettingsContext } from '../settings-context';
 
 const context = (contextKey: ContextBootstrapDto['contextKey'], roleKey: string): ContextBootstrapDto => ({
@@ -33,9 +33,45 @@ describe('settings center', () => {
     await i18n.changeLanguage('it');
   });
 
-  it('lists the twelve sections in the order of the stay for a billing administrator', () => {
+  it('lists the eleven sections in the order of the stay for a billing administrator', () => {
     const ids = center(owner).sections.map((section) => section.id);
-    expect(ids).toEqual(['agency', 'properties', 'channels', 'bookings', 'guests', 'compliance', 'payments', 'owners', 'operations', 'communication', 'website', 'subscription']);
+    expect(ids).toEqual(['agency', 'properties', 'channels', 'bookings', 'guests', 'compliance', 'payments', 'owners', 'operations', 'communication', 'website']);
+  });
+
+  it('holds only settings: the pages of Amministrazione are links, never pages of Impostazioni', () => {
+    const built = center(owner);
+    const paths = allPaths(built);
+    for (const moved of ['/app/settings/agency/people', '/app/settings/agency/roles', '/app/settings/agency/property-access', '/app/settings/agency/activity', '/app/settings/properties', '/app/settings/subscription', '/app/settings/subscription/referrals']) {
+      expect(paths).not.toContain(moved);
+    }
+    expect(paths.filter((path) => path.startsWith('/app/account/'))).toEqual([]);
+    expect(built.sections.find((section) => section.id === 'agency')?.pages.map((page) => page.path)).toEqual(['/app/settings/agency', '/app/settings/agency/privacy']);
+    expect(built.sections.find((section) => section.id === 'agency')?.administration?.path).toBe('/app/account/people');
+    const properties = built.sections.find((section) => section.id === 'properties');
+    expect(properties?.pages).toEqual([]);
+    expect(properties?.administration?.path).toBe('/app/account/properties');
+    expect(built.administration.map((link) => link.path)).toEqual(['/app/account/people', '/app/account/properties', '/app/account/people/activities', '/app/account/billing']);
+  });
+
+  it('links the pages of Amministrazione only for who may open them', () => {
+    expect(center(owner, allAddons, { unifiedNavigation: true, fiscalDocumentIssuance: true, agencyTier: true }).administration.map((link) => link.def.id))
+      .toEqual(['people', 'properties', 'activity', 'subscription', 'invoices']);
+    expect(center(staff).administration).toEqual([]);
+    expect(center(staff).sections.find((section) => section.id === 'properties')).toBeUndefined();
+  });
+
+  it('opens the booking site at its own address, as a work page of short rent', () => {
+    const website = center(owner).sections.find((section) => section.id === 'website');
+    expect(website?.pages[0]?.path).toBe('/app/short-rent/vetrina');
+  });
+
+  it('lists the house guide among the guests and finds it by its words', () => {
+    const built = center(owner, allAddons, { unifiedNavigation: true, guestPortal: true });
+    expect(allPaths(built)).toContain('/app/settings/guests/house-guide');
+    expect(allPaths(center(owner, allAddons, { unifiedNavigation: true, guestPortal: false }))).not.toContain('/app/settings/guests/house-guide');
+    for (const term of ['guida della casa', 'guida', 'wifi', 'istruzioni']) {
+      expect(searchSettings(term, built, () => '').map((result) => result.path), term).toContain('/app/settings/guests/house-guide');
+    }
   });
 
   it('never shows a long-rent page to a customer', () => {
@@ -62,14 +98,19 @@ describe('settings center', () => {
   it('finds a page by a word of the previous software and says so', () => {
     const built = center(owner);
     const results = searchSettings('invio schedine', built, (id) => i18n.t(`settingsCenter.sections.${id}.title`));
-    expect(results[0]?.page.path).toBe('/app/settings/compliance/portals');
+    expect(results[0]?.path).toBe('/app/settings/compliance/portals');
     expect(results[0]?.matchedSynonym).toBe('invio schedine');
     for (const term of ['campi aggiuntivi', 'distinte', 'partitari', 'turnover']) {
       expect(searchSettings(term, built, () => '').length, term).toBeGreaterThan(0);
     }
   });
 
-  it('frames Impostazioni in the area the user works in', () => {
+  it('finds a page of Amministrazione under Amministrazione', () => {
+    const [result] = searchSettings('campi aggiuntivi', center(owner), () => '', 'Amministrazione');
+    expect([result?.path, result?.place, result?.matchedSynonym]).toEqual(['/app/account/properties', 'Amministrazione', 'campi aggiuntivi']);
+  });
+
+  it('picks the area the user works in', () => {
     expect(pickSettingsContext(['short-rent', 'account'], 'account')).toBe('account');
     expect(pickSettingsContext(['account'], 'account')).toBe('account');
     expect(pickSettingsContext(['supplier'], 'supplier')).toBeNull();
@@ -80,20 +121,61 @@ describe('legacy settings addresses', () => {
   it.each([
     ['/app/account/settings', '', '/app/settings'],
     ['/app/account/settings', '?section=company', '/app/settings/agency'],
-    ['/app/account/settings', '?section=billing', '/app/settings/subscription'],
+    ['/app/account/settings', '?section=billing', '/app/account/billing'],
     ['/app/account/settings', '?category=reference', '/app/settings/compliance'],
     ['/app/account/settings', '?portal=alloggiati', '/app/settings/compliance/portals'],
     ['/app/short-rent/settings', '', '/app/settings'],
-    ['/app/short-rent/vetrina', '', '/app/settings/website'],
-    ['/app/account/billing', '', '/app/settings/subscription'],
+    ['/app/short-rent/settings/invitations', '', '/app/account/billing/referrals'],
     ['/app/short-rent/compliance/identification', '?property=p1&tab=x', '/app/settings/guests/access-codes?property=p1'],
     ['/app/short-rent/properties/p%201/edit', '', '/app/settings/properties/p%201/general'],
   ])('%s%s lands on %s', (pathname, search, expected) => {
-    expect(canonicalSettingsPath(pathname, search)).toBe(expected);
+    expect(canonicalSettingsPath(pathname, search, ['short-rent', 'account'])).toBe(expected);
   });
 
-  it('leaves the operational pages where they are', () => {
-    expect(canonicalSettingsPath('/app/short-rent/bookings', '')).toBeNull();
-    expect(canonicalSettingsPath('/app/short-rent/properties/p1', '')).toBeNull();
+  it.each([
+    '/app/short-rent/bookings',
+    '/app/short-rent/properties/p1',
+    '/app/short-rent/vetrina',
+    '/app/account/people',
+    '/app/account/people/roles',
+    '/app/account/people/activities',
+    '/app/account/properties',
+    '/app/account/billing',
+  ])('leaves the page %s where it is', (pathname) => {
+    expect(canonicalSettingsPath(pathname, '', ['short-rent', 'account'])).toBeNull();
+  });
+
+  it('keeps the pages of the administration in the work area for who has no administration', () => {
+    expect(canonicalSettingsPath('/app/short-rent/settings/invitations', '', ['short-rent'])).toBeNull();
+    expect(canonicalSettingsPath('/app/short-rent/settings', '?section=billing', ['short-rent'])).toBe('/app/settings');
+  });
+});
+
+describe('old addresses of Impostazioni of the pages of Amministrazione', () => {
+  it.each([
+    ['/app/settings/agency/people', '', '/app/account/people'],
+    ['/app/settings/people', '', '/app/account/people'],
+    ['/app/settings/agency/roles', '', '/app/account/people/roles'],
+    ['/app/settings/roles', '', '/app/account/people/roles'],
+    ['/app/settings/agency/property-access', '', '/app/account/properties'],
+    ['/app/settings/agency/activity', '', '/app/account/people/activities'],
+    ['/app/settings/activity', '', '/app/account/people/activities'],
+    ['/app/settings/properties', '', '/app/account/properties'],
+    ['/app/settings/properties/', '', '/app/account/properties'],
+    ['/app/settings/subscription', '?checkout=success', '/app/account/billing?checkout=success'],
+    ['/app/settings/subscription/referrals', '', '/app/account/billing/referrals'],
+  ])('%s%s lands on %s', (pathname, search, expected) => {
+    expect(administrationPathForSettings(pathname, search, ['short-rent', 'account'])).toBe(expected);
+  });
+
+  it('leaves the settings and the property sheets in Impostazioni', () => {
+    for (const path of ['/app/settings', '/app/settings/agency', '/app/settings/agency/privacy', '/app/settings/properties/p1/general', '/app/settings/guests/house-guide']) {
+      expect(administrationPathForSettings(path, '', ['short-rent', 'account']), path).toBeNull();
+    }
+  });
+
+  it('sends the list of the properties to the work area where there is no administration, as in the demo', () => {
+    expect(administrationPathForSettings('/app/settings/properties', '', ['short-rent'])).toBe('/app/short-rent/properties');
+    expect(administrationPathForSettings('/app/settings/agency/people', '', ['short-rent'])).toBeNull();
   });
 });

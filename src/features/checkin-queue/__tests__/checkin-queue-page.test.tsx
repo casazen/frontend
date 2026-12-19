@@ -9,6 +9,8 @@ import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { checkinQueueApi } from '@/api/checkin-queue.api';
 import { stayJourneyApi } from '@/api/stay-journey.api';
+import { verificationApi } from '@/api/verification.api';
+import { bookingsApi } from '@/api/bookings.api';
 import { addDays, todayInRome } from '@/lib/stay-dates';
 import type { CheckinQueue, CheckinQueueItem } from '@/types/checkin-queue.types';
 import { CheckinQueuePage } from '../checkin-queue-page';
@@ -122,5 +124,40 @@ describe('checkin queue model', () => {
     expect(cardKindOf(manual, 'toVerify')).toBe('manualApproval');
     expect(taskTypeOf(manual, 'toVerify')).toBe('identity');
     expect(cardKindOf(item({ caseKind: 'Verification' }), 'toVerify')).toBe('identity');
+  });
+});
+
+describe('CheckinQueueCard inline actions', { timeout: 20000 }, () => {
+  it('CheckinQueueCard_ToVerify_AsksTheGuestForANewPhoto', async () => {
+    const ask = vi.spyOn(verificationApi, 'requestNewPhoto').mockResolvedValue({ channels: [] } as never);
+    vi.mocked(checkinQueueApi.list).mockResolvedValue(queue([item({ caseKind: 'Verification' })]));
+    renderPage();
+
+    const card = await screen.findByTestId('checkin-queue-card');
+    fireEvent.click(within(card).getByRole('button', { name: 'Chiedi nuova foto' }));
+    await waitFor(() => expect(ask).toHaveBeenCalledWith('b1'));
+    expect(within(card).queryByTestId('checkin-queue-resend-link')).not.toBeInTheDocument();
+  });
+
+  it('CheckinQueueCard_NewPhotoAwaited_SendsTheLinkAgain', async () => {
+    const resend = vi.spyOn(bookingsApi, 'resendCheckInLink').mockResolvedValue({} as never);
+    const photo = item({
+      arrivalBlocked: false, caseKind: 'PhotoRequested',
+      steps: [{ key: 'checkin', label: 'Check-in', state: 'Done', text: '2 di 2' }, { key: 'identity', label: 'Identità', state: 'GuestTurn', text: 'nuova foto chiesta' }],
+    });
+    vi.mocked(checkinQueueApi.list).mockResolvedValue(queue([photo]));
+    renderPage('/app/short-rent/check-ins?filter=awaitingGuest');
+
+    const card = await screen.findByTestId('checkin-queue-card');
+    expect(within(card).getByTestId('checkin-queue-open')).toHaveTextContent('Apri la verifica');
+    fireEvent.click(within(card).getByRole('button', { name: 'Invia di nuovo il link' }));
+    await waitFor(() => expect(resend).toHaveBeenCalledWith('b1'));
+    expect(within(card).queryByTestId('checkin-queue-new-photo')).not.toBeInTheDocument();
+  });
+
+  it('CheckinQueuePage_Side_SendsToProfileNotifications', async () => {
+    vi.mocked(checkinQueueApi.list).mockResolvedValue(queue([]));
+    renderPage();
+    expect(await screen.findByRole('link', { name: 'Cambia in Profilo › Notifiche' })).toHaveAttribute('href', '/app/short-rent/profile/notifications');
   });
 });

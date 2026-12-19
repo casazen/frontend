@@ -1,8 +1,12 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useContext, useEffect, useRef, type RefObject } from 'react';
+import { Link } from 'react-router-dom';
 import { Check, CircleAlert, Clock, Download, Paperclip, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { messageHubApi } from '@/api/message-hub.api';
 import { Button } from '@/components/ui/button';
+import { SETTINGS_ROOT } from '@/config/unified-navigation';
+import { WorkspaceContext } from '@/contexts/workspace-context';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getHttpStatus } from '@/lib/api-errors';
 import { saveBlobAs } from '@/lib/file-download';
@@ -208,6 +212,13 @@ function PendingProblem({ pending, actions }: { pending: PendingThreadMessage; a
   );
 }
 
+/** The templates live with the routines in Impostazioni, which only the administrators of the agency open. */
+function useTemplatesPath(): string | null {
+  const { flags } = useFeatureFlags();
+  const canConfigure = useContext(WorkspaceContext)?.hasPermission('account', 'org.settings.manage') ?? false;
+  return flags.unifiedNavigation && canConfigure ? `${SETTINGS_ROOT}/operations/routines` : null;
+}
+
 /**
  * One message of the conversation (NF-61, NF-63): who wrote it (the guest, you, a colleague or the channel's host by name, the assistant),
  * when (Rome time), its text as plain text, its file, where it is on its way when it is a message of a channel, and, for a message of the
@@ -223,6 +234,7 @@ export function MessageBubble({ item, threadKey, hostLanguage, canWrite, resent,
   const automatic = message?.origin === 'Automation';
   const text = automatic && !canWrite ? hideCheckInLink(item.text, t('messages.thread.linkHidden')) : item.text;
   const hasText = text.trim().length > 0;
+  const templatesPath = useTemplatesPath();
 
   return (
     <div
@@ -233,7 +245,14 @@ export function MessageBubble({ item, threadKey, hostLanguage, canWrite, resent,
     >
       <p className="flex flex-wrap items-center gap-x-1 px-1 text-xs text-muted-foreground">
         <span className="font-semibold text-foreground">{item.author}</span>
-        {message?.template?.name && <span data-testid="message-template">{`· ${t('messages.thread.template', { name: message.template.name })}`}</span>}
+        {message?.template?.name && (
+          <span data-testid="message-template">
+            {'· '}
+            {templatesPath ? (
+              <Link to={templatesPath} className="underline-offset-2 hover:underline" data-testid="message-template-link">{t('messages.thread.template', { name: message.template.name })}</Link>
+            ) : t('messages.thread.template', { name: message.template.name })}
+          </span>
+        )}
         {sending ? <span>{`· ${t('messageThread.sending')}`}</span> : item.at ? <span>{`· ${formatMessageTime(item.at, i18n.language)}`}</span> : null}
         {state === 'Sent' ? (
           <span className="inline-flex items-center gap-0.5" data-testid="delivery-sent">

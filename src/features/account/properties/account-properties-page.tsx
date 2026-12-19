@@ -6,8 +6,14 @@ import { PageHeader } from '@/components/layout/page-header';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { Button } from '@/components/ui/button';
+import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { houseGuidePath } from '@/features/properties/properties-paths';
+import { canOpenHouseGuide } from '@/features/settings/property-settings-options';
+import { propertySheetPath } from '@/features/settings-center/property-sheet/property-sheet-model';
+import { canManageSettings } from '@/features/settings-center/settings-access';
 import { ACCOUNT_BILLING_PATH } from '@/lib/billing-routes';
 import { getPlanLimitMessage, getPlanTierLabel, getPlanUpgradeCta } from '@/lib/i18n-labels';
 import { hasAccountBillingPage } from '@/lib/org-billing-admin';
@@ -17,7 +23,7 @@ import type { OrgMember } from '@/types/org-team.types';
 import { readPlanUsage } from '../billing/account-billing-model';
 import { AddPropertyDialog } from './add-property-dialog';
 import type { AccountPropertyRow } from './account-properties-model';
-import { useAccountPropertiesList } from './account-properties-list';
+import { useAccountPropertiesList, type AccountPropertyConfigure } from './account-properties-list';
 import { ACCOUNT_PROPERTY_DRAWER_KIND } from './account-property-drawer';
 import { DeletePropertyDialog } from './delete-property-dialog';
 import { ResponsiblePicker } from './responsible-picker';
@@ -90,6 +96,16 @@ export function AccountPropertiesPage() {
     [setResponsible],
   );
   const onAdd = useMemo(() => (rights.shortWrite || rights.longWrite ? () => setAdding(true) : undefined), [rights.shortWrite, rights.longWrite]);
+  const { hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
+  const canOpen = useCommercialRouteAccess();
+  // This is the one list of the properties; their configuration is in Impostazioni, which only the agency admin opens.
+  const canConfigure = flags.unifiedNavigation === true && canManageSettings(hasPermission);
+  const houseGuide = canConfigure && canOpenHouseGuide(hasPermission, flags, canOpen);
+  const configure = useMemo<AccountPropertyConfigure | null>(
+    () => (canConfigure ? { sheet: (id) => propertySheetPath(id), houseGuide: houseGuide ? (id) => houseGuidePath(id) : null } : null),
+    [canConfigure, houseGuide],
+  );
 
   const list = useAccountPropertiesList({
     rights,
@@ -101,6 +117,7 @@ export function AccountPropertiesPage() {
     onDelete: setDeleting,
     onWho,
     onAdd,
+    configure,
   });
 
   const unavailable = data.rows !== undefined && !data.othersLoading && !(data.membersKnown && data.peopleKnown && data.leasesKnown);

@@ -121,6 +121,15 @@
   border-inline-start: 0.3rem solid currentColor;
 }
 
+.planner-legend__clipped {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0;
+  height: 0;
+  border-block: 0.3rem solid transparent;
+  border-inline-start: 0.3rem solid currentColor;
+}
+
 .host-timeline__bars > li[data-dimmed] {
   opacity: 0.35;
 }

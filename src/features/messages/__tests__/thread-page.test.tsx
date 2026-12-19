@@ -9,6 +9,8 @@ import { bookingsApi } from '@/api/bookings.api';
 import { messageHubApi } from '@/api/message-hub.api';
 import type { Booking, MessageBookingCard, MessageHubMessage, MessageHubThreadDetail } from '@/types';
 import { ThreadPage } from '../thread-page';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 
 const permissions = vi.hoisted(() => ({ canWrite: true }));
 
@@ -34,6 +36,9 @@ vi.mock('@/hooks/use-workspace', () => ({
   useWorkspace: () => ({ hasPermission: (_context: string, permission: string) => permissions.canWrite || permission !== 'booking.write' }),
 }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [] }) }));
+vi.mock('@/features/stay-journey/stay-path-strip', () => ({
+  StayPathStrip: ({ bookingId }: { bookingId: string }) => createElement('p', { 'data-testid': 'stay-path-strip' }, bookingId),
+}));
 vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
 }));
@@ -88,16 +93,18 @@ function httpError(status: number, data: Record<string, unknown> = {}): AxiosErr
   return new AxiosError('failed', String(status), undefined, undefined, { status, data, statusText: '', headers: {}, config: {} as never });
 }
 
-function renderThread(threadKey = KEY, search = '') {
+function renderThread(threadKey = KEY, search = '', flags = DEFAULT_FEATURE_FLAGS) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
-    <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[`/app/short-rent/messages/${encodeURIComponent(threadKey)}${search}`]}>
-        <Routes>
-          <Route path="/app/short-rent/messages/:threadKey" element={<ThreadPage />} />
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <FeatureFlagsContext.Provider value={{ flags, isLoading: false }}>
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[`/app/short-rent/messages/${encodeURIComponent(threadKey)}${search}`]}>
+          <Routes>
+            <Route path="/app/short-rent/messages/:threadKey" element={<ThreadPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    </FeatureFlagsContext.Provider>,
   );
 }
 
@@ -155,11 +162,22 @@ describe('ThreadPage (NF-61, NF-63, NF-64)', () => {
     expect(amounts).toHaveTextContent('Commissione del canale');
     expect(amounts).toHaveTextContent('Netto per te');
     expect(amounts).toHaveTextContent('Già pagato');
-    expect(amounts).toHaveTextContent('Ancora da pagare');
+    expect(amounts).toHaveTextContent('Da incassare');
     expect(amounts).toHaveTextContent(/67,50/);
     expect(within(card).getByTestId('booking-card-open')).toHaveAttribute('href', '/app/short-rent/bookings/b-1');
     expect(within(card).getByTestId('booking-card-profile')).toHaveAttribute('href', '/app/short-rent/guests/g-1');
     expect(screen.getByTestId('channel-badge')).toHaveTextContent('Airbnb');
+  });
+
+  it('keeps the context of the booking beside the conversation, with the path of the stay, when the inbox is on two columns', async () => {
+    window.matchMedia = ((query: string) => ({ ...originalMatchMedia(query), matches: query !== '(width < 48rem)' })) as typeof window.matchMedia;
+    renderThread(KEY, '', { ...DEFAULT_FEATURE_FLAGS, inboxTwoColumns: true, stayJourney: true });
+
+    const card = await screen.findByTestId('booking-card');
+    expect(card.closest('[role="dialog"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Dettagli soggiorno' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('stay-path-strip')).toHaveTextContent('b-1');
+    expect(within(card).getByTestId('booking-card-amounts')).toHaveTextContent('Da incassare');
   });
 
   it('opens stay details from a narrow conversation and keeps the inbox filters in the back link', async () => {
