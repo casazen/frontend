@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/empty-state';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { ACCOUNT_BILLING_PATH, toBillingReturnPath } from '@/lib/billing-routes';
+import { ACCOUNT_BILLING_PATH, ACCOUNT_BILLING_PLAN_PATH, toBillingReturnPath } from '@/lib/billing-routes';
 import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import { needsOrgSetup } from '@/lib/onboarding';
 import { AccountBillingPage } from '@/features/account/billing/account-billing-page';
@@ -66,8 +67,11 @@ export function PlansPageContent() {
   const { contexts } = useWorkspace();
   const { search } = useLocation();
   const profile = useCommercialProfile();
+  const { flags } = useFeatureFlags();
 
-  if (hasAccountBillingPage(contexts)) return <Navigate to={{ pathname: ACCOUNT_BILLING_PATH, search }} replace />;
+  if (hasAccountBillingPage(contexts)) {
+    return <Navigate to={{ pathname: flags.unifiedNavigation ? ACCOUNT_BILLING_PLAN_PATH : ACCOUNT_BILLING_PATH, search }} replace />;
+  }
   if (isOrgBillingAdmin(contexts) && profile?.workspaceSubscriptionActive !== undefined) return <AccountBillingPage />;
   return <ClassicPlansPageContent />;
 }
