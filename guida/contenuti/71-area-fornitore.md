@@ -87,6 +87,18 @@ Il team condivide 2 milioni di token mensili per 9 € più IVA. Puoi aggiungere
 
 ## Come funziona
 
+### La nuova versione del portale
+Quando la nuova versione del portale è attiva per il tuo account, cambiano nomi e posizioni, non le funzioni:
+
+- nel menu **Oggi** sostituisce Dashboard e mostra prima «Da fare», poi «Oggi e prossimi giorni»; sui lavori in corso trovi **Completa**, sulle richieste da rispondere **Rispondi**;
+- **Incassi e fatture** riunisce le schede **Incassi** (se i pagamenti online sono attivi) e **Fatture**; una riga degli incassi apre la richiesta nel pannello laterale, e **Nuova fattura** si compila in un pannello laterale;
+- **Impostazioni** ha un menu a gruppi (Attività: Profilo e foto, Calendari; Richieste e soldi: Risposte alle richieste, Pagamenti online, Fatturazione elettronica; Piano e sito: Piano, Sito e widget, Assistente AI) e una ricerca che riconosce anche i sinonimi; su telefono è un elenco e ogni sezione si apre a schermo intero. Un pallino sulla voce indica che manca ancora un passo dell'attivazione;
+- la **Guida iCal** non è più nel menu: la trovi dentro **Impostazioni › Calendari**, con «Apri a pagina intera»;
+- in **Disponibilità** la settimana è una griglia per ora con la legenda; a destra vedi i tuoi orari in sola lettura e lo stato del calendario collegato. **Modifica gli orari** apre un pannello con il numero delle modifiche non salvate, **Annulla** e **Salva orari**. Un lavoro si apre nel pannello della richiesta, senza lasciare l'agenda;
+- in alto a destra vedi il nome dell'attività e il piano; **Fatturazione** è nel menu del tuo profilo;
+- la pagina **Vetrina** porta anche a **Impostazioni › Sito e widget**.
+
+
 ### Attivo, in attesa, sospeso
 Il tuo profilo ha tre stati:
 - **In attesa**: il profilo esiste ma non hai finito l'attivazione. I gestori **non** ti vedono.
