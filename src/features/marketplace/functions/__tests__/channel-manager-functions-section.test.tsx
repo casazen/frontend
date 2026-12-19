@@ -61,7 +61,7 @@ describe('ChannelManagerFunctionsSection', () => {
     renderSection();
 
     const section = screen.getByTestId('channel-manager-functions');
-    expect(within(section).getByRole('heading', { name: 'Funzioni del channel manager' })).toBeInTheDocument();
+    expect(within(section).getByRole('heading', { name: 'Funzioni del tuo channel manager' })).toBeInTheDocument();
     expect(screen.getByTestId('marketplace-entry-LicensedFunction-chat-status')).toHaveTextContent('In attesa');
     expect(screen.getByTestId('marketplace-entry-LicensedFunction-chat-action')).toHaveTextContent('Gestisci');
     const request = screen.getByTestId('marketplace-entry-LicensedFunction-rms-action');

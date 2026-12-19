@@ -69,3 +69,57 @@ describe('no name of the channel manager in the texts', () => {
     expect(named.map(([where, line]) => `${where}: …${line.slice(Math.max(0, line.search(NAME) - 60), line.search(NAME) + 60)}…`)).toEqual([]);
   });
 });
+
+/**
+ * Same decision: a host always reads «il tuo channel manager» («dal tuo», «al tuo», «nel tuo»…), never «il channel manager» or «il gestionale
+ * dei canali». «un channel manager» stays: it speaks of channel managers in general. «Channel Manager» with a capital M is the module of the
+ * plans in the price list, not the host's own service.
+ */
+const IT_NOT_YOURS = /\b(?:[Ii]l|[Dd]al|[Dd]el|[Aa]l|[Nn]el|[Ss]ul|[Cc]ol|[Ll]o)\s+[Cc]hannel manager\b|\bgest(?:ionale|ore) dei canali\b/;
+const EN_NOT_YOURS = /\b[Tt]he [Cc]hannel[- ]manager\b/;
+
+/** Staff console (where «il channel manager» is accepted) and the public site (where «Channel Manager» is CasaZen's own feature). */
+const NOT_HOST_TEXT = ['admin.', 'activationStaff.', 'istatRegions.', 'preparationChoice.', 'complianceJurisdiction.', 'onboardingPlan.assist.', 'site.'];
+
+function hostTexts(locale: 'it' | 'en'): Array<[string, string]> {
+  const all = texts(JSON.parse(readFileSync(join(LOCALES_DIR, `${locale}.json`), 'utf8')));
+  return all.filter(([key]) => !NOT_HOST_TEXT.some((prefix) => key.startsWith(prefix)));
+}
+
+describe('a host reads «il tuo channel manager»', () => {
+  it('it.json: no host text says «il channel manager»', () => {
+    const all = hostTexts('it');
+    expect(all.filter(([, text]) => text.includes('tuo channel manager')).length).toBeGreaterThan(100);
+
+    expect(all.filter(([, text]) => IT_NOT_YOURS.test(text)).map(([key, text]) => `${key}: ${text}`)).toEqual([]);
+  });
+
+  it('en.json: no host text says «the channel manager»', () => {
+    const all = hostTexts('en');
+    expect(all.filter(([, text]) => /your channel manager/i.test(text)).length).toBeGreaterThan(100);
+
+    expect(all.filter(([, text]) => EN_NOT_YOURS.test(text)).map(([key, text]) => `${key}: ${text}`)).toEqual([]);
+  });
+
+  it('the answers of the assistant say it too', () => {
+    expect(texts(askMessages.it).filter(([, text]) => IT_NOT_YOURS.test(text))).toEqual([]);
+    expect(texts(askMessages.en).filter(([, text]) => EN_NOT_YOURS.test(text))).toEqual([]);
+  });
+
+  it('the sources of the user guide say it too', () => {
+    const files = readdirSync(GUIDE_SOURCES_DIR).filter((name) => name.endsWith('.md'));
+    const found = files.flatMap((name) => lines(join(GUIDE_SOURCES_DIR, name))).filter(([, line]) => IT_NOT_YOURS.test(line));
+    expect(found.map(([where, line]) => `${where}: …${line.slice(Math.max(0, line.search(IT_NOT_YOURS) - 40), line.search(IT_NOT_YOURS) + 60)}…`)).toEqual([]);
+  });
+
+  it('the pattern flags «il channel manager» and lets «il tuo channel manager» and «un channel manager» pass', () => {
+    expect(IT_NOT_YOURS.test('Il channel manager ha rifiutato la richiesta.')).toBe(true);
+    expect(IT_NOT_YOURS.test('Quota del channel manager')).toBe(true);
+    expect(IT_NOT_YOURS.test('Date già occupate sul gestionale dei canali')).toBe(true);
+    expect(IT_NOT_YOURS.test('Il tuo channel manager ha rifiutato la richiesta.')).toBe(false);
+    expect(IT_NOT_YOURS.test('Per ridurre il rischio usa un channel manager.')).toBe(false);
+    expect(IT_NOT_YOURS.test('Host Base include il Channel Manager.')).toBe(false);
+    expect(EN_NOT_YOURS.test('Use the channel-manager version')).toBe(true);
+    expect(EN_NOT_YOURS.test('Your channel manager refused the request.')).toBe(false);
+  });
+});

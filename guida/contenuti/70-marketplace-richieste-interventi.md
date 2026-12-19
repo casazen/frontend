@@ -60,9 +60,9 @@ Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, 
 ### Che cosa c'è nel Marketplace
 Il **Marketplace** (**Affitti brevi › Marketplace**) ha due schede: «Scopri» e «Attivi». In «Scopri» scegli una categoria nel menu laterale o nella barra sopra l’elenco sul telefono. Premi il nome di un canale, una funzione o un servizio esterno per leggere i dettagli. La riga mostra il costo quando è disponibile. L’azione a destra apre direttamente il percorso previsto.
 
-Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepari il testo da inviare al channel manager. Con «Apri sito» controlli i dati da fornire al servizio esterno prima di continuare sul suo sito. Al ritorno verifica lo stato in «Attivi».
+Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepari il testo da inviare al tuo channel manager. Con «Apri sito» controlli i dati da fornire al servizio esterno prima di continuare sul suo sito. Al ritorno verifica lo stato in «Attivi».
 - «Strumenti collegati» ti permette di collegare Stripe e verificare lo stato degli incassi con carta.
-- «Canali di vendita» e «Add-on e ricariche» sono spiegati in [[canali-channel-manager]]. Le funzioni del channel manager si richiedono da Impostazioni › Canali e calendari.
+- «Canali di vendita» e «Add-on e ricariche» sono spiegati in [[canali-channel-manager]]. Le funzioni del tuo channel manager si richiedono da Impostazioni › Canali e calendari.
 - **«Servizi per la casa»**: i fornitori CasaZen della tua zona per pulizie, manutenzione e altri lavori. È la parte di cui parla questa pagina.
 - **«Servizi esterni»**: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
 

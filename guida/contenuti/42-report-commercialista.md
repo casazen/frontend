@@ -51,7 +51,7 @@ I numeri della pagina **Report** e dell'area Incassi non hanno tutti la stessa b
   - «Cedolare secca e regime fiscale» e «Ritenute dei portali» (CSV o PDF);
   - «Alloggiati Web» (apre la pagina Alloggiati) e «Estratto pagamenti» (apre i pagamenti del mese scorso);
   - le righe sull'imposta di soggiorno, che trovi spiegate in [[imposta-soggiorno-documenti]].
-- **Incassato e da incassare**: quanto è entrato nel periodo (per data, per canale o per metodo), i **saldi ancora da incassare** (con «Scaduto» sui soggiorni finiti con qualcosa da incassare) e gli **accrediti**: per i pagamenti con carta, giorno per giorno e al netto delle commissioni di incasso (non è un bonifico sul tuo conto); per i canali, gli importi netti indicati dal channel manager, «Atteso» o «Accreditato».
+- **Incassato e da incassare**: quanto è entrato nel periodo (per data, per canale o per metodo), i **saldi ancora da incassare** (con «Scaduto» sui soggiorni finiti con qualcosa da incassare) e gli **accrediti**: per i pagamenti con carta, giorno per giorno e al netto delle commissioni di incasso (non è un bonifico sul tuo conto); per i canali, gli importi netti indicati dal tuo channel manager, «Atteso» o «Accreditato».
 - **Costi dei canali**: per ogni canale il «Lordo», la «Commissione», il «Netto», il «Costo sul lordo» e «Come viene pagata» (trattenuta dal pagamento o fatturata a parte). Se un portale non ha comunicato la sua commissione la vedi come «n.d.»: **CasaZen non la conosce e non la inventa**, la prendi dagli estratti e dalle fatture del portale.
 
 ### Il pacchetto per il commercialista
@@ -212,7 +212,7 @@ Perché nessuno ha comunicato quel dato (per esempio la commissione di un portal
 L'invio automatico accetta un solo indirizzo. Se servono più persone, chi riceve lo gira.
 
 ### Il pacchetto include le prenotazioni dei portali?
-Sì: i documenti e gli incassi di ogni prenotazione, qualunque sia il canale. Per i pagamenti incassati dal portale gli accrediti e le commissioni dipendono dai dati comunicati dal channel manager.
+Sì: i documenti e gli incassi di ogni prenotazione, qualunque sia il canale. Per i pagamenti incassati dal portale gli accrediti e le commissioni dipendono dai dati comunicati dal tuo channel manager.
 
 ## Glossario
 - **ADR**: il ricavo medio per notte venduta (in app «Prezzo medio per notte»).

@@ -36,7 +36,7 @@ Il commercialista **non emette niente**: riceve soltanto i dati (vedi [[report-c
 | Invio allo SDI | Invia la fattura elettronica e ne segue l'esito | Dettaglio del documento › «Invio allo SDI» | gestore, amministratore | Su attivazione | Inviare una fattura allo SDI o dichiarare l'invio a mano |
 | Correzione di una fattura scartata | Rifà la fattura scartata con lo stesso numero | Dettaglio del documento › «Correggi» | gestore, amministratore | Su attivazione | Correggere una fattura scartata dallo SDI |
 | Scaricare PDF, XML ed elenco | PDF e XML di ogni documento; CSV ed Excel dell'elenco | Documenti fiscali | gestore, amministratore | Su attivazione | Scaricare PDF, XML e l'elenco |
-| Documenti dal channel manager | Mostra in sola lettura i documenti emessi dal tuo channel manager  | Documenti fiscali, filtro «Emesso da» | gestore, amministratore | Su attivazione | Capire i documenti «Dal tuo channel manager» |
+| Documenti dal tuo channel manager | Mostra in sola lettura i documenti emessi da lui | Documenti fiscali, filtro «Emesso da» | gestore, amministratore | Su attivazione | Capire i documenti «Dal tuo channel manager» |
 
 ## Come funziona
 
@@ -359,4 +359,4 @@ No. CasaZen stima l'imposta solo per la cedolare secca e solo come dato per il c
 - [[imposta-soggiorno-documenti]]: l'imposta di soggiorno sul documento e i suoi versamenti.
 - [[prenotazioni]]: il fine soggiorno che fa partire la bozza.
 - [[agenzie-proprietari]] e [[chiusura-mensile]]: fatture ai proprietari, autofatture e rendiconti delle agenzie.
-- [[canali-channel-manager]]: il channel manager da cui arrivano i documenti in sola lettura.
+- [[canali-channel-manager]]: il tuo channel manager da cui arrivano i documenti in sola lettura.

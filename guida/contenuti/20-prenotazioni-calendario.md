@@ -55,7 +55,7 @@ Ogni prenotazione ha uno di questi cinque stati.
 > **Attenzione:** «Check-in online» (i dati e i documenti che l'ospite compila) e «Check-in effettuato» (l'arrivo registrato) sono due cose diverse. Il primo si prepara prima dell'arrivo, il secondo è il momento in cui l'ospite entra. Lo spiega [[ospiti-checkin]].
 
 ### Da dove arriva una prenotazione e cosa cambia
-L'elenco mostra il **canale** (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali): per i portali vedi il loro logo, per gli altri il nome con un'icona. Sotto compare l'**origine** (Portale, Sito dell'agenzia, Sito CasaZen, Manuale) solo quando aggiunge qualcosa al canale: per esempio il portale dietro un channel manager, o il sito dell'agenzia finché non ne hai caricato il logo.
+L'elenco mostra il **canale** (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali): per i portali vedi il loro logo, per gli altri il nome con un'icona. Sotto compare l'**origine** (Portale, Sito dell'agenzia, Sito CasaZen, Manuale) solo quando aggiunge qualcosa al canale: per esempio il portale dietro il tuo channel manager, o il sito dell'agenzia finché non ne hai caricato il logo.
 
 Per un «Sito diretto» al posto della scritta vedi il **logo del sito da cui ha prenotato l'ospite**: il logo della tua agenzia se è arrivato dal sito dell'agenzia, il logo di CasaZen se è arrivato dal sito CasaZen. Il logo basta: nell'elenco, nel riquadro laterale e nel dettaglio della prenotazione sotto non compare anche «Sito dell'agenzia» o «Sito CasaZen»; quelle parole restano nel filtro «Origine» dell'elenco. Il logo dell'agenzia è quello caricato in **Aspetto sito** ([[sito-prenotazione]]): finché non ne carichi uno resta la scritta «Sito diretto». Lo stesso logo compare nel dettaglio della prenotazione, nel calendario, nei prossimi soggiorni dell'immobile, nei soggiorni dell'ospite e nella scheda della prenotazione dentro i messaggi.
 
@@ -64,12 +64,12 @@ Per un «Sito diretto» al posto della scritta vedi il **logo del sito da cui ha
 | Sito, pagamento online con carta | Appena l'ospite paga (ha 30 minuti per completare, poi scade) | CasaZen, sul tuo conto di pagamento | Sì, prima dell'arrivo; i pagamenti si adeguano | Da te, con rimborso |
 | Sito, «Paga in struttura» | Quando la accetti | Tu, in struttura | Non finché è una richiesta | Da te, o il rifiuto |
 | Inserita a mano | Subito | Tu (link di pagamento, bonifico o in struttura) | Sì, prima dell'arrivo | Da te |
-| Portale (Airbnb, Booking.com…) tramite channel manager | Quando arriva, già confermata | Il portale | Sul portale: lo chiede l'ospite | Dal portale, oppure con «Chiedi l'annullamento» dove il portale lo permette |
+| Portale (Airbnb, Booking.com…) tramite il tuo channel manager | Quando arriva, già confermata | Il portale | Sul portale: lo chiede l'ospite | Dal portale, oppure con «Chiedi l'annullamento» dove il portale lo permette |
 | Blocco di un calendario iCal | Non è una prenotazione: sono solo date occupate, senza il nome dell'ospite | Il portale | — | — |
 
 Per una prenotazione di un portale CasaZen non calcola i prezzi: mostra gli importi che comunica il canale, in «Importi del canale» nella scheda «Pagamento». Non registrare l'incasso anche in CasaZen: lo conteresti due volte nei ricavi.
 
-**Le richieste «Da confermare» non sono quelle dei portali.** Il passaggio «Da confermare» esiste solo per le richieste del tuo sito con «Paga in struttura». Le prenotazioni di Airbnb, Booking.com e degli altri portali non passano da lì: arrivano dal channel manager già confermate (se un portale ti chiede di approvare una richiesta, lo fai sul portale). Se i portali sono collegati solo con un calendario iCal, in CasaZen arrivano come date occupate senza il nome dell'ospite: per mandargli il check-in online e comunicarlo alla Questura trasformale in soggiorno ([[prenotazioni#creare-un-soggiorno-da-un-blocco-di-un-altro-canale]]).
+**Le richieste «Da confermare» non sono quelle dei portali.** Il passaggio «Da confermare» esiste solo per le richieste del tuo sito con «Paga in struttura». Le prenotazioni di Airbnb, Booking.com e degli altri portali non passano da lì: arrivano dal tuo channel manager già confermate (se un portale ti chiede di approvare una richiesta, lo fai sul portale). Se i portali sono collegati solo con un calendario iCal, in CasaZen arrivano come date occupate senza il nome dell'ospite: per mandargli il check-in online e comunicarlo alla Questura trasformale in soggiorno ([[prenotazioni#creare-un-soggiorno-da-un-blocco-di-un-altro-canale]]).
 
 ### Cosa fa CasaZen da solo e cosa devi fare tu
 Con le impostazioni iniziali CasaZen fa da solo questi passaggi, e ti avvisa quando li ha fatti:
@@ -156,7 +156,7 @@ Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date 
 7. Passo **Riepilogo**: leggi «Cosa succede quando crei la prenotazione» e premi «Crea la prenotazione».
 8. Nella schermata finale vedi che cosa è andato a buon fine e cosa resta da fare. Con «Crea e invia il link» mandi il link di pagamento. Con «Apri la prenotazione» passi alla scheda.
 
-Cosa succede dopo: le notti risultano occupate sul calendario, sul sito di prenotazione e nel calendario iCal che i portali leggono. Pochi giorni prima dell'arrivo l'ospite riceve per email il link per il check-in online. Se l'immobile è collegato al channel manager, la prenotazione viene creata anche lì e chiude le date sugli altri canali: se questo non riesce, la schermata finale lo dice e ti offre «Riprova l'invio».
+Cosa succede dopo: le notti risultano occupate sul calendario, sul sito di prenotazione e nel calendario iCal che i portali leggono. Pochi giorni prima dell'arrivo l'ospite riceve per email il link per il check-in online. Se l'immobile è collegato al tuo channel manager, la prenotazione viene creata anche lì e chiude le date sugli altri canali: se questo non riesce, la schermata finale lo dice e ti offre «Riprova l'invio».
 > **Attenzione:** se il pagamento lo incassa il portale, non registrare l'incasso anche in CasaZen: lo conteremmo due volte nei tuoi ricavi.
 > **Nota:** la bozza si salva da sola: se esci, ritrovi quello che avevi scritto.
 
@@ -204,7 +204,7 @@ Dopo «Chiudi soggiorno» la prenotazione risulta conclusa. La partenza registra
 1. Apri la prenotazione e scegli «Modifica prenotazione» dal menu. Se la voce non c'è, la prenotazione non si può modificare da CasaZen (vedi «Regole e limiti»).
 2. Cambia date, numero di ospiti e minori, oppure le note. Il prezzo viene ricalcolato, tassa di soggiorno compresa.
 3. Per una prenotazione del tuo sito già pagata si apre «Controlla prima di salvare»: ti dice il nuovo totale e che cosa succede ai soldi (rimborso sulla carta, addebito sulla carta salvata, link di pagamento per la differenza, oppure niente). Finché non premi «Conferma e salva» non è salvato nulla.
-4. Se l'immobile è collegato al channel manager, la modifica parte anche lì. La pagina ti dice a che punto è; se non è arrivata premi «Riprova ora». Se nel channel manager la prenotazione è stata cambiata, scegli «Tieni la versione di CasaZen» oppure «Usa la versione del channel manager».
+4. Se l'immobile è collegato al tuo channel manager, la modifica parte anche lì. La pagina ti dice a che punto è; se non è arrivata premi «Riprova ora». Se lì la prenotazione è stata cambiata, scegli «Tieni la versione di CasaZen» oppure «Usa la versione del tuo channel manager».
 
 Se i soldi si muovono serve anche il permesso di gestire i pagamenti; per cambiare solo le note basta quello delle prenotazioni. Se nuove date si sovrappongono a un altro soggiorno o a un blocco, il salvataggio è rifiutato.
 
@@ -218,7 +218,7 @@ Se i soldi si muovono serve anche il permesso di gestire i pagamenti; per cambia
 > **Attenzione:** se annulli tu una prenotazione pagata online, CasaZen rimborsa all'ospite **tutto** ciò che ha pagato con carta, qualunque siano le condizioni di cancellazione dell'immobile: la finestra non ti lascia rimborsare meno. L'annullamento e il rimborso non si possono annullare né ritirare. Se non vuoi rimborsare tutto, non annullare da qui.
 
 Quando annulli tu una prenotazione pagata online, CasaZen rimborsa all'ospite tutto ciò che ha pagato con carta. Un rimborso risulta fatto solo quando lo conferma il servizio di pagamento: fino ad allora lo vedi «in attesa». Gli importi pagati fuori da CasaZen (contanti, bonifico) non vengono restituiti da CasaZen: ti dice quanto resta da rimborsare e lo gestisci tu.
-Per una prenotazione di un portale la finestra è diversa: «Chiedi al tuo channel manager di annullare questa prenotazione». Premi «Chiedi l'annullamento»: la prenotazione risulta annullata in CasaZen solo quando il channel manager conferma. Da CasaZen non si muove nessun pagamento. Se il portale non lo permette, trovi la frase che dice come fare (di solito: l'ospite annulla sul portale).
+Per una prenotazione di un portale la finestra è diversa: «Chiedi al tuo channel manager di annullare questa prenotazione». Premi «Chiedi l'annullamento»: la prenotazione risulta annullata in CasaZen solo quando il tuo channel manager conferma. Da CasaZen non si muove nessun pagamento. Se il portale non lo permette, trovi la frase che dice come fare (di solito: l'ospite annulla sul portale).
 
 ### Controllare un soggiorno da verificare
 Quando il calendario del portale collegato non mostra più la prenotazione, o mostra date diverse, il soggiorno compare con «Da verificare» (elenco) e con il riquadro «Soggiorno da verificare» (nella scheda «Soggiorno» della prenotazione). CasaZen non modifica né cancella nulla: le date restano occupate.
@@ -255,7 +255,7 @@ Quando il calendario del portale collegato non mostra più la prenotazione, o mo
 2. Scegli la vista (Timeline, Mese, Settimana, Giorno), il periodo e, se vuoi, un solo immobile. Con una sola scelta nell'indirizzo puoi condividere o salvare la vista.
 3. Premi su un soggiorno per vederne il riepilogo e aprire la scheda. Premi su un blocco per leggerne il motivo.
 4. Se nella Timeline compare «date occupate due volte», due soggiorni si sovrappongono: aprili e decidi quale tenere.
-5. Sopra il calendario trovi «Ultime modifiche»: le variazioni di prezzo, restrizioni e blocchi mandate al channel manager, con il loro stato («Salvata in CasaZen», «In invio», «Accettata dal tuo channel manager», «Non inviata»). Dove non sono partite premi «Riprova».
+5. Sopra il calendario trovi «Ultime modifiche»: le variazioni di prezzo, restrizioni e blocchi mandate al tuo channel manager, con il loro stato («Salvata in CasaZen», «In invio», «Accettata dal tuo channel manager», «Non inviata»). Dove non sono partite premi «Riprova».
 
 Se non hai immobili, il calendario ti porta a «Vai alle proprietà» per crearne uno.
 
@@ -299,7 +299,7 @@ I passaggi che lasci in automatico non finiscono più nella tua lista «Da fare�
 8. Dopo la partenza chiedi la recensione all'ospite ([[messaggi-recensioni#chiedere-una-recensione-a-un-ospite]]) e controlli gli incassi ([[incassi]]).
 
 ### Flusso: prenotazione da un portale
-1. La prenotazione arriva dal channel manager già confermata, con l'icona del canale e il segno «OTA» ([[canali-channel-manager]]).
+1. La prenotazione arriva dal tuo channel manager già confermata, con l'icona del canale e il segno «OTA» ([[canali-channel-manager]]).
 2. L'incasso lo fa il portale: tu controlli gli «Importi del canale».
 3. CasaZen manda il link per il check-in online (per email o nella chat del portale, se il canale lo permette). Se non riesce, la scheda dice perché e ti offre «Copia link» per mandarlo tu.
 4. Se l'ospite cambia o cancella sul portale, il soggiorno compare «Da verificare»: lo controlli come descritto sopra.
@@ -342,7 +342,7 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 Se accetti riceve l'e-mail di conferma della prenotazione. Se rifiuti riceve un'e-mail con il tuo messaggio (se lo hai scritto) e le date tornano libere. Se non rispondi entro 24 ore riceve un'e-mail che dice che non hai risposto in tempo.
 
 ### Le richieste di Airbnb o Booking.com si accettano in CasaZen?
-No. «Da confermare» riguarda solo le richieste del tuo sito con «Paga in struttura». Le prenotazioni dei portali arrivano dal channel manager già confermate; se un portale ti chiede di approvare qualcosa, lo fai sul portale.
+No. «Da confermare» riguarda solo le richieste del tuo sito con «Paga in struttura». Le prenotazioni dei portali arrivano dal tuo channel manager già confermate; se un portale ti chiede di approvare qualcosa, lo fai sul portale.
 
 ### Devo fare il check-out guidato per ogni ospite?
 No. La partenza si registra anche da sola. Il check-out guidato serve per dichiarare come hai riscosso l'imposta di soggiorno, chiedere le pulizie a un fornitore e dichiarare la casa pronta: se lo salti, queste cose restano da fare a mano (la casa non dichiarata pronta resta in **Adempimenti › Da chiudere**). Vedi «Due modi di chiudere un soggiorno».
@@ -367,7 +367,7 @@ No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni a
 
 ## Glossario
 - **Canale**: da dove arriva la prenotazione (il tuo sito, un portale, tu).
-- **Channel manager**: il programma che collega CasaZen ai portali . Vedi [[canali-channel-manager]].
+- **Channel manager**: il programma che collega CasaZen ai portali. Vedi [[canali-channel-manager]].
 - **Check-in online**: il modulo con i dati e i documenti che l'ospite compila prima di arrivare.
 - **Check-in effettuato**: stato della prenotazione quando l'arrivo è registrato.
 - **Check-out guidato**: la procedura in cinque passi con cui chiudi il soggiorno dichiarando imposta di soggiorno, pulizie e casa pronta.

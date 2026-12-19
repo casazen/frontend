@@ -6,7 +6,7 @@ ordine: 11
 riassunto: Come evitare le doppie prenotazioni quando la stessa casa è su più portali (Airbnb, Booking.com e altri): calendari iCal (e perché CasaZen non fa da ponte tra i portali), il tuo channel manager, abbinamento degli annunci, canali e funzioni del Marketplace.
 chi: [gestore, amministratore]
 dove: Affitti brevi › Impostazioni › Canali e calendari
-parole_chiave: [iCal, calendario, Airbnb, Booking.com, doppie prenotazioni, overbooking, due prenotazioni stessa notte, collegare Airbnb, collegare Booking, link calendario, sincronizzare calendari, esportare calendario, link di esportazione, date occupate, il tuo channel manager, attivare il channel manager, channel manager, abbinamento, Marketplace, funzioni, OTA, canali, portali]
+parole_chiave: [iCal, calendario, Airbnb, Booking.com, doppie prenotazioni, overbooking, due prenotazioni stessa notte, collegare Airbnb, collegare Booking, link calendario, sincronizzare calendari, esportare calendario, link di esportazione, date occupate, il tuo channel manager, attivare il tuo channel manager, channel manager, abbinamento, Marketplace, funzioni, OTA, canali, portali]
 copre: [/app/short-rent/channels, /app/short-rent/ota, /app/short-rent/ota/create, /app/short-rent/integrations/channel-manager, /app/short-rent/marketplace/activate/:kind/:code, /app/short-rent/marketplace/request/:moduleCode, /app/short-rent/marketplace/partners/:code/activate]
 stato: disponibile
 fonte_codice: [frontend/src/features/channels/channels-page.tsx, frontend/src/features/channels/calendar-row.tsx, frontend/src/features/properties/components/ical-settings.tsx, frontend/src/features/properties/components/ical-export-section.tsx, frontend/src/features/ota/ota-page.tsx, frontend/src/features/ota/ota-setup-page.tsx, frontend/src/features/integrations/octorate/connect-wizard.tsx, frontend/src/features/marketplace/activation/activation-wizard-page.tsx, frontend/src/features/marketplace/functions/licensed-request-wizard-page.tsx, frontend/src/features/marketplace/partners/partner-wizard-page.tsx, frontend/src/i18n/locales/it.json, backend/docs/runbooks/ical.md, backend/docs/runbooks/octorate-webhooks.md, backend/Casazen.Core/Services/HostCalendarOverview.cs, backend/Casazen.Infrastructure/Services/ICalExportService.cs, backend/Casazen.Infrastructure/Services/PropertyICalSyncService.cs, backend/Casazen.Infrastructure/Octorate/BookingOctorateSyncService.cs, backend/Casazen.Infrastructure/Jobs/CalendarSyncJob.cs, backend/Casazen.Infrastructure/Jobs/OctorateBookingImportJob.cs, backend/Casazen.Infrastructure/Jobs/OctorateBookingSyncJob.cs, backend/Casazen.Core/Features/FeatureFlags.cs]
@@ -29,10 +29,10 @@ Con iCal le prenotazioni dei portali arrivano come **date occupate, senza nome d
 | Sincronizza ora | Rilegge subito un calendario | Canali e calendari; scheda immobile | gestore, amministratore (permesso di modifica) | Disponibile | Sincronizzare un calendario subito |
 | Scollega | Toglie un calendario e libera le sue date | Scheda immobile › Calendari iCal | gestore, amministratore (permesso di modifica) | Disponibile | Scollegare un calendario |
 | Rigenera link | Crea un nuovo link di esportazione e spegne il vecchio | Scheda immobile › Calendari iCal | gestore, amministratore (permesso di modifica) | Disponibile | Rigenerare il link di esportazione |
-| Collega i tuoi canali  | Procedura guidata che collega il channel manager e abbina gli annunci agli immobili | Si apre dall'attivazione degli immobili, dal Marketplace e dalla procedura «Aggiungi immobile» | gestore, amministratore (permesso sui canali) | Su attivazione | Collegare il tuo channel manager a CasaZen |
+| Collega i tuoi canali  | Procedura guidata che collega il tuo channel manager e abbina gli annunci agli immobili | Si apre dall'attivazione degli immobili, dal Marketplace e dalla procedura «Aggiungi immobile» | gestore, amministratore (permesso sui canali) | Su attivazione | Collegare il tuo channel manager a CasaZen |
 | Abbinamento degli annunci | Dice a quale immobile CasaZen corrisponde ogni annuncio | Dentro «Collega i tuoi canali» | gestore, amministratore | Su attivazione | Abbinare gli annunci ai tuoi immobili |
 | Attiva un canale | Collega un portale al tuo channel manager, immobile per immobile | Marketplace › scheda › «Attiva» | gestore, amministratore (permesso sui canali) | Su attivazione | Attivare un canale dal Marketplace |
-| Richiedi una funzione | Prepara la richiesta di una funzione che fa parte della licenza del channel manager, una volta sola per tutti gli immobili collegati | Impostazioni › Canali e calendari › «Funzioni del channel manager» › «Prepara richiesta» | gestore, amministratore (permesso sui canali) | Su attivazione | Richiedere una funzione del channel manager |
+| Richiedi una funzione | Prepara la richiesta di una funzione che fa parte della licenza del tuo channel manager, una volta sola per tutti gli immobili collegati | Impostazioni › Canali e calendari › «Funzioni del tuo channel manager» › «Prepara richiesta» | gestore, amministratore (permesso sui canali) | Su attivazione | Richiedere una funzione del tuo channel manager |
 | Attiva un servizio esterno | Ti accompagna sul sito di un'azienda esterna e registra l'attivazione | Marketplace › «Apri sito» | gestore, amministratore (permesso sui canali) | Disponibile | Attivare un servizio esterno |
 | OTA Sync | Configurazione separata per piattaforma, disponibile secondo installazione e funzioni supportate | Pagina OTA nel menu Immobili | gestore, amministratore | Su attivazione | Usare la pagina OTA |
 
@@ -78,7 +78,7 @@ Per scambiare solo le date puoi usare iCal. Per gestire i portali tramite il tuo
 
 Prenotazioni e date che registri tu in CasaZen vengono comunicate al tuo channel manager perché le date si chiudano anche sui portali.
 
-**Il tuo channel manager al posto di iCal.** Quando una casa ha un annuncio confermato sul tuo channel manager e il suo calendario è stato letto una volta, per i canali Airbnb e Booking.com il calendario arriva dal tuo channel manager e CasaZen smette di leggere in automatico il link iCal di quel canale (il link resta, e «Sincronizza ora» funziona ancora). Un calendario del tipo «Altro» non viene mai sostituito. Se scolleghi il channel manager, i link iCal tornano a essere letti.
+**Il tuo channel manager al posto di iCal.** Quando una casa ha un annuncio confermato sul tuo channel manager e il suo calendario è stato letto una volta, per i canali Airbnb e Booking.com il calendario arriva dal tuo channel manager e CasaZen smette di leggere in automatico il link iCal di quel canale (il link resta, e «Sincronizza ora» funziona ancora). Un calendario del tipo «Altro» non viene mai sostituito. Se scolleghi il tuo channel manager, i link iCal tornano a essere letti.
 
 **Abbinamento: un annuncio, un immobile.** In CasaZen un immobile è una sola unità. Per ogni annuncio del tuo channel manager dici a quale tuo immobile corrisponde e, se l'annuncio ha più camere, quale camera. CasaZen non scrive nulla su un immobile finché non confermi.
 
@@ -87,11 +87,11 @@ Prenotazioni e date che registri tu in CasaZen vengono comunicate al tuo channel
 - **Attiva**: un canale che CasaZen collega al tuo channel manager per te.
 - **Apri sito** ti guida nella preparazione dei dati per il servizio esterno. Completa la registrazione sul sito esterno e al ritorno indica se l’hai conclusa.
 
-**Funzioni del channel manager.** Le funzioni della licenza del channel manager non stanno nel Marketplace: le richiedi da **Impostazioni › Canali e calendari**, nella sezione «Funzioni del channel manager», che compare quando il channel manager è collegato. «Prepara richiesta» apre la procedura: controlli il testo e lo invii personalmente. Le funzioni attive restano visibili anche nella scheda «Attivi» del Marketplace.
+**Funzioni del tuo channel manager.** Le funzioni della licenza del tuo channel manager non stanno nel Marketplace: le richiedi da **Impostazioni › Canali e calendari**, nella sezione «Funzioni del tuo channel manager», che compare quando il tuo channel manager è collegato. «Prepara richiesta» apre la procedura: controlli il testo e lo invii personalmente. Le funzioni attive restano visibili anche nella scheda «Attivi» del Marketplace.
 
 **Pagina OTA.** Alcune installazioni mostrano anche il modulo «OTA Sync», con configurazioni specifiche per piattaforma. Per gli immobili gestiti tramite il tuo channel manager usa la scheda di attivazione dell’immobile.
 
-**Chi può fare cosa.** Vedere Canali e calendari richiede il permesso di lettura degli immobili. Collegare, sincronizzare, scollegare, copiare o rigenerare il link richiede il permesso di modifica degli immobili: senza, vedi lo stato e nessun pulsante. Collegare il tuo channel manager e attivare canali e funzioni richiede il permesso di gestire i canali (OTA); alcuni passaggi sul pannello del channel manager li può fare solo l'amministratore dell'organizzazione.
+**Chi può fare cosa.** Vedere Canali e calendari richiede il permesso di lettura degli immobili. Collegare, sincronizzare, scollegare, copiare o rigenerare il link richiede il permesso di modifica degli immobili: senza, vedi lo stato e nessun pulsante. Collegare il tuo channel manager e attivare canali e funzioni richiede il permesso di gestire i canali (OTA); alcuni passaggi sul suo pannello li può fare solo l'amministratore dell'organizzazione.
 
 ## Come fare
 
@@ -177,22 +177,22 @@ Apri **Affitti brevi › Immobili › Attivazione** e seleziona l’appartamento
 Cosa succede: «Importa come nuovo immobile» crea la casa solo in CasaZen, inattiva e da controllare; sui canali non crea nulla. «Non è un mio immobile» lo esclude e non te lo propone più (puoi ripensarci). «Lo faccio dopo» lascia l'annuncio da confermare: finché non lo confermi, CasaZen non scrive su quell'immobile.
 
 ### Attivare un canale dal Marketplace
-Su attivazione. Serve che il channel manager sia collegato e che gli immobili siano già abbinati.
+Su attivazione. Serve che il tuo channel manager sia collegato e che gli immobili siano già abbinati.
 1. Nel Marketplace premi «Attiva» accanto al canale. Si apre «Attiva …» con «Salva ed esci» a ogni passo.
-2. **Immobili.** Scegli gli immobili da collegare. Quelli non ancora collegati al channel manager sono elencati come «Non ancora collegati», con il link «Collega gli immobili».
-3. **Accesso.** CasaZen ti chiede solo ciò che serve a quel canale: nome utente e password (usati una sola volta, CasaZen non li conserva e valgono per tutti gli immobili scelti), oppure l'identificativo dell'immobile sul canale, oppure il consenso sul pannello del channel manager. Il consenso sul pannello lo dà l'amministratore dell'organizzazione; dopo premi «Controlla di nuovo». Se non serve altro leggi «Per collegare … non serve altro: puoi andare avanti».
-4. **Collegamento.** CasaZen crea il collegamento nel channel manager, un immobile alla volta: «In attesa», «Collego…», «Collegato». Se un immobile non va, leggi il motivo e premi «Correggi i dati di accesso» o «Riprova».
+2. **Immobili.** Scegli gli immobili da collegare. Quelli non ancora collegati al tuo channel manager sono elencati come «Non ancora collegati», con il link «Collega gli immobili».
+3. **Accesso.** CasaZen ti chiede solo ciò che serve a quel canale: nome utente e password (usati una sola volta, CasaZen non li conserva e valgono per tutti gli immobili scelti), oppure l'identificativo dell'immobile sul canale, oppure il consenso sul pannello del tuo channel manager. Il consenso sul pannello lo dà l'amministratore dell'organizzazione; dopo premi «Controlla di nuovo». Se non serve altro leggi «Per collegare … non serve altro: puoi andare avanti».
+4. **Collegamento.** CasaZen crea il collegamento nel tuo channel manager, un immobile alla volta: «In attesa», «Collego…», «Collegato». Se un immobile non va, leggi il motivo e premi «Correggi i dati di accesso» o «Riprova».
 5. **Importazione.** CasaZen legge tramite il tuo channel manager le camere disponibili sul canale.
 6. **Camere.** Per ogni camera del canale scegli la camera corrispondente o «Non collegare questa camera». Le camere che non si possono gestire da CasaZen restano fuori. Premi «Salva e continua».
 7. **Attivazione.** Rileggi il riepilogo e premi «Attiva …». Dopo l’abbinamento, CasaZen completa le operazioni previste per il portale, comprese prenotazioni ed eventuale calendario, e controlla l’esito.
 8. Il risultato è «Attivazione completata», «Attivazione quasi completata» o «Non siamo riusciti ad attivare», con «Correggi» per le case da sistemare. CasaZen controlla il collegamento ogni 30 minuti e, se qualcosa non va, te lo segnala in «Da fare».
 
-### Richiedere una funzione del channel manager
-Su attivazione. Alcune funzioni non le accende CasaZen: fanno parte della licenza del channel manager e le chiedi tu.
-1. Apri **Impostazioni › Canali e calendari** e, nella sezione «Funzioni del channel manager», premi «Prepara richiesta» accanto alla funzione. Il primo passo, «Cos'è …», dice cosa fa, per chi è e quanto costa (se il prezzo non è noto lo dice, e ricorda che lo fattura il channel manager).
+### Richiedere una funzione del tuo channel manager
+Su attivazione. Alcune funzioni non le accende CasaZen: fanno parte della licenza del tuo channel manager e le chiedi tu.
+1. Apri **Impostazioni › Canali e calendari** e, nella sezione «Funzioni del tuo channel manager», premi «Prepara richiesta» accanto alla funzione. Il primo passo, «Cos'è …», dice cosa fa, per chi è e quanto costa (se il prezzo non è noto lo dice, e ricorda che lo fattura il tuo channel manager).
 2. Non devi scegliere un immobile: la richiesta vale per tutti gli immobili collegati al tuo channel manager.
-3. Nel passo «Richiesta» CasaZen prepara il testo da mandare al channel manager. Premi «Copia il testo» e invialo tu.
-4. Poi premi «Ho fatto la richiesta». La funzione risulta «Richiesta» sugli immobili collegati che non ce l'hanno ancora, finché non compare nella licenza. Il risultato elenca gli immobili per cui è stata registrata, quelli dove è già attiva, quelli non collegati al channel manager (con il link per collegarli) e quelli rimasti da richiedere se il channel manager ha smesso di rispondere. CasaZen controlla la licenza ogni giorno: quando il modulo compare, la funzione diventa «Attiva».
+3. Nel passo «Richiesta» CasaZen prepara il testo da mandare al tuo channel manager. Premi «Copia il testo» e invialo tu.
+4. Poi premi «Ho fatto la richiesta». La funzione risulta «Richiesta» sugli immobili collegati che non ce l'hanno ancora, finché non compare nella licenza. Il risultato elenca gli immobili per cui è stata registrata, quelli dove è già attiva, quelli non collegati al tuo channel manager (con il link per collegarli) e quelli rimasti da richiedere perché le risposte si sono interrotte. CasaZen controlla la licenza ogni giorno: quando il modulo compare, la funzione diventa «Attiva».
 
 Se la licenza mostra già la funzione attiva su un immobile, quell'immobile non viene toccato. Se una funzione non risulta più nella licenza, passa a «Da correggere» e puoi chiederla di nuovo con lo stesso testo.
 
@@ -239,10 +239,10 @@ Quello che imposti resta sul sito del servizio esterno: CasaZen non lo cambia. S
 | Le date non si aggiornano | Calendario «Da ricontrollare» o link cambiato | Premi «Sincronizza ora»; controlla l'errore sulla riga |
 | Una prenotazione dal portale non compare | iCal porta solo le date | Cerca il blocco nel calendario e trasformalo in soggiorno: vedi [[prenotazioni]] |
 | Una prenotazione di Airbnb non chiude le date su Booking.com (o il contrario) | CasaZen non fa da ponte tra i portali | Fai leggere a ogni portale il calendario degli altri: [[canali-channel-manager#evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical]] |
-| Una modifica a prezzo o restrizioni risulta «Non inviata» | Il channel manager non l'ha accettata | Premi «Riprova ora» sulla riga; finché non va, il channel manager non ha quella modifica |
-| «La camera non ha una licenza attiva nel tuo channel manager» | Manca la licenza della camera | Attivala nel channel manager, poi riprova |
+| Una modifica a prezzo o restrizioni risulta «Non inviata» | Il tuo channel manager non l'ha accettata | Premi «Riprova ora» sulla riga; finché non va, il tuo channel manager non ha quella modifica |
+| «La camera non ha una licenza attiva nel tuo channel manager» | Manca la licenza della camera | Attivala nel tuo channel manager, poi riprova |
 | «Il tuo channel manager non ha accettato l'accesso di CasaZen: ricollega l'account e riprova» | Il consenso non vale più | Rifai «Collegare il tuo channel manager a CasaZen» |
-| «Il tuo channel manager ha quasi esaurito le richieste consentite» | Limite di richieste del channel manager | Non fare nulla: l'invio riprende da solo più tardi |
+| «Il tuo channel manager ha quasi esaurito le richieste consentite» | Limite di richieste del tuo channel manager | Non fare nulla: l'invio riprende da solo più tardi |
 
 ## Flussi completi
 
@@ -305,8 +305,8 @@ Sì: finché il tuo channel manager non ha letto il calendario CasaZen continua 
 ### Perché non vedo «Collega i tuoi canali» o il Marketplace dei canali?
 Sono funzioni su attivazione: compaiono solo se CasaZen le ha attivate. Scrivi all'assistenza di CasaZen: in alto premi **Guida** e scegli «Scrivi all'assistenza», e chiedi di attivare il collegamento con il tuo channel manager. Se usi un tuo account del tuo channel manager, tieni pronto l’accesso per autorizzare CasaZen. Per le strutture gestite dallo staff segui lo stato dell’immobile in Attivazione.
 
-### Perché «Attiva» mi chiede di collegare prima il channel manager?
-Perché i canali si collegano tramite il tuo channel manager: senza collegamento non c'è nulla a cui agganciarli. Premi «Collega il channel manager».
+### Perché «Attiva» mi chiede di collegare prima il tuo channel manager?
+Perché i canali si collegano tramite il tuo channel manager: senza collegamento non c'è nulla a cui agganciarli. Premi «Collega il tuo channel manager».
 
 ## Glossario
 - **iCal**: file di calendario che un portale pubblica con un link; porta solo le date occupate.
@@ -319,7 +319,7 @@ Perché i canali si collegano tramite il tuo channel manager: senza collegamento
 
 ## Vedi anche
 - [[immobili]]: aggiungere e attivare una casa; la scheda «Calendari iCal».
-- [[prezzi-tariffe]]: prezzi e restrizioni che CasaZen invia al channel manager.
+- [[prezzi-tariffe]]: prezzi e restrizioni che CasaZen invia al tuo channel manager.
 - [[prenotazioni]]: calendario, blocchi e soggiorni creati dalle date dei portali.
 - [[messaggi-recensioni]]: messaggi e recensioni dei portali.
 - [[marketplace]]: fornitori di servizi per la tua casa.

@@ -72,7 +72,7 @@ La scheda **Da fare** elenca tutte le attività «dalla più urgente alla meno u
 Le attività che puoi incontrare, per gruppi:
 - **Ospiti e soggiorni**: check-in da completare, link di check-in da consegnare, check-out da completare, richiesta speciale dell'ospite, messaggio a cui rispondere, identità dell'ospite da verificare.
 - **Adempimenti**: Alloggiati Web e ISTAT in scadenza, ricevuta da recuperare, imposta di soggiorno da inserire o in scadenza, credenziali da rinnovare, rimborso della tassa di soggiorno.
-- **Calendari e canali**: date già occupate, prenotazione cambiata anche sul gestionale dei canali, annuncio modificato sul canale, collegamento da sistemare, immobile importato da controllare.
+- **Calendari e canali**: date già occupate, prenotazione cambiata anche sul tuo channel manager, annuncio modificato sul canale, collegamento da sistemare, immobile importato da controllare.
 - **Pulizie e interventi**: pulizia da richiedere, pulizia da rivedere dopo un cambio di date.
 - **Soldi e documenti**: documento fiscale da sistemare, autofatture da controllare, rendiconto del proprietario.
 - **Messaggi automatici e AI**: messaggio da approvare, messaggio programmato da sistemare, promemoria manuale di una routine.
@@ -101,7 +101,7 @@ Ogni elemento mostra il contenuto, se è «Generato da AI», una **affidabilità
 - **Rifiutare**, scrivendo il **motivo**: viene registrato.
 
 Cosa succede dopo:
-- **Messaggio**: parte verso l'ospite («Messaggio inviato all'ospite»). Se il canale lo gestisce il channel manager: «Messaggio preso in carico dal tuo channel manager: sarà lui a inviarlo all'ospite». Se non siamo sicuri della consegna lo diciamo: controlla la conversazione prima di scriverlo di nuovo.
+- **Messaggio**: parte verso l'ospite («Messaggio inviato all'ospite»). Se il canale lo gestisce il tuo channel manager: «Messaggio preso in carico dal tuo channel manager: sarà lui a inviarlo all'ospite». Se non siamo sicuri della consegna lo diciamo: controlla la conversazione prima di scriverlo di nuovo.
 - **Risposta a una recensione**: viene pubblicata ed è **pubblica e non si può più ritirare**.
 - **Campagna**: viene approvata e, se ha una data di invio, programmata; altrimenti la programmi dalle campagne.
 - Un elemento già approvato non viene inviato due volte («Era già approvato»).
@@ -232,7 +232,7 @@ Se non c'è niente, vedi «Non c'è niente da fare». Se le attività non si car
 3. Per cambiare il testo premi «Modifica», correggi e premi «Salva e approva» (o «Salva»). Per una campagna preparata nello studio dei contenuti, con lo studio attivo, premi «Modifica nello studio», correggi e premi «Salva»: poi la approvi dalla coda.
 4. Per approvare premi «Approva» (o «Approva e invia» / «Approva e pubblica»).
 5. Per rifiutare premi «Rifiuta», scrivi il motivo e conferma («Rifiuta elemento»).
-6. Controlla il messaggio di esito: dice se il testo è partito, è in carico al channel manager o se serve riprovare.
+6. Controlla il messaggio di esito: dice se il testo è partito, è in carico al tuo channel manager o se serve riprovare.
 
 > **Attenzione:** una risposta a una recensione, una volta pubblicata, non si può ritirare. Rileggila prima.
 
@@ -292,7 +292,7 @@ Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il 
 2. **CasaZen** ti avvisa (campanella e, se l'hai chiesto, email o telefono: [[account-team-piano#impostare-le-preferenze-di-notifica]]).
 3. **L'assistente** (se attivo) prepara una bozza o crea un'attività in **Da fare**.
 4. **Tu** apri **Da approvare**, controlli, modifichi se serve e premi «Approva e invia».
-5. **CasaZen** manda il messaggio e lo segna come inviato, oppure lo passa al channel manager.
+5. **CasaZen** manda il messaggio e lo segna come inviato, oppure lo passa al tuo channel manager.
 6. La conversazione resta in [[messaggi-recensioni]].
 
 ### Flusso: una scadenza di legge
