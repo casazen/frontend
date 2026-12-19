@@ -18801,7 +18801,7 @@
     },
     "groups": {
       "channelManagerFunctions": {
-        "description": "Funzioni in più del tuo channel manager, da richiedere con il tuo abbonamento.",
+        "description": "Moduli della licenza del tuo channel manager: CasaZen non li accende. Prepara la richiesta e inviala al tuo channel manager: vale per tutti gli immobili collegati.",
         "title": "Funzioni del tuo channel manager"
       },
       "connectChannels": "Collega i tuoi canali",
@@ -18828,8 +18828,8 @@
       "showLess": "Mostra solo i principali",
       "showMore": "Visualizza altri canali ({{count}})",
       "subscriptionAddons": {
-        "title": "Add-on dell'abbonamento",
-        "description": "Funzioni di CasaZen che aggiungi a tutta l'organizzazione, non a un singolo immobile. Il costo si somma al tuo abbonamento."
+        "title": "Add-on e ricariche",
+        "description": "Moduli e ricariche di CasaZen per tutta l'organizzazione, non per un singolo immobile. I moduli si sommano al tuo abbonamento, le ricariche si pagano una volta."
       }
     },
     "activation": {
@@ -19364,7 +19364,23 @@
         "cancel": "Annulla",
         "working": "Aggiungo l'add-on…",
         "done": "«{{name}}» è attivo.",
-        "failed": "Non sono riuscito ad aggiungere l'add-on: l'abbonamento non è stato cambiato. Riprova tra poco."
+        "failed": "Non sono riuscito ad aggiungere l'add-on: l'abbonamento non è stato cambiato. Riprova tra poco.",
+        "perVat_one": "{{amount}} × {{count}} partita IVA",
+        "perVat_other": "{{amount}} × {{count}} partite IVA"
+      },
+      "modulesTitle": "Moduli",
+      "topUps": {
+        "title": "Ricariche",
+        "oneOff": "Si paga una volta con Stripe.",
+        "needsModule": "Disponibile dopo aver attivato «{{name}}».",
+        "ai": {
+          "title": "Ricarica AI",
+          "text": "Aggiunge token al credito AI del mese. Quando il credito finisce, le funzioni base restano attive."
+        },
+        "sdi": {
+          "title": "Più fatture SDI",
+          "text": "Aggiunge fatture alla partita IVA che scegli, fino a fine mese (ora italiana)."
+        }
       }
     }
   },
@@ -26065,7 +26081,7 @@
           "Il collegamento è completo quando la scheda mostra «Collegamento completato»: CasaZen e il tuo channel manager sono sincronizzati, cioè struttura e camera sono collegate, la disponibilità è accettata dal tuo channel manager e le sue prenotazioni sono importate in CasaZen; le prenotazioni dirette future già presenti in CasaZen vengono inviate al tuo channel manager al momento del collegamento, senza azioni da parte tua. Finché i passi non sono completati la scheda mostra «Collegamento in corso». Messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano il collegamento.",
           "A collegamento completato configuri i canali OTA: nella sezione «Canali OTA» della scheda scegli Booking.com, Airbnb o un altro canale disponibile e premi «Collega». CasaZen usa il tuo channel manager per configurare il canale e mostra lo stato di ogni collegamento.",
           "In «Strumenti collegati» puoi collegare Stripe e verificare se gli incassi con carta sono attivi.",
-          "Nel Marketplace, le «Funzioni del tuo channel manager» sono moduli della sua licenza: CasaZen non li accende. Dalla scheda premi «Richiedi», copia il testo e invialo al tuo channel manager: la richiesta vale per tutti gli immobili collegati, senza scegliere un immobile. La funzione resta «Richiesta» finché non compare nella licenza; quelle già attive risultano «Attive» dopo il controllo giornaliero.",
+          "Le «Funzioni del tuo channel manager» sono moduli della sua licenza: CasaZen non li accende. Le trovi in Impostazioni › Canali e calendari, quando il tuo channel manager è collegato. Premi «Prepara richiesta», copia il testo e invialo al tuo channel manager: la richiesta vale per tutti gli immobili collegati, senza scegliere un immobile. La funzione resta «Richiesta» finché non compare nella licenza; quelle già attive risultano «Attive» dopo il controllo giornaliero.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario. In Canali e calendari, apri l’aiuto «Come collegare i portali tra loro» e scegli «Come trovare il link iCal».",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",
           "iCal trasferisce occupazioni del calendario: non garantisce il trasferimento di prezzi, pagamenti, messaggi o anagrafiche complete. Verifica i dati del soggiorno e completa quelli mancanti.",
@@ -26174,7 +26190,7 @@
           "In Amministrazione › Persone, se autorizzato, invita chi collabora con te e assegna ruolo, aree e immobili. Host Base include due posti, uno per il titolare e uno per un collaboratore. Un invito in attesa occupa il posto fino all’accettazione, alla revoca o alla scadenza.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
-          "Nel Marketplace, in «Add-on dell’abbonamento», aggiungi le funzioni di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (quota fissa e per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
+          "Nel Marketplace, in «Add-on e ricariche», aggiungi i moduli di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (per organizzazione, per partita IVA o per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Con l’offerta Base, «Ricariche» aggiunge token AI o fatture SDI per il mese, con un pagamento una tantum, quando il modulo è attivo. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
           "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. La ricerca trova anche le pagine di Amministrazione, come Persone, Immobili e Abbonamento CasaZen, e ti porta lì. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
           "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi prima il canone Agency e il risparmio stimato per la gestione conto terzi, poi il piano per immobili propri. Gli extra sono esclusi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",

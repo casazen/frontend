@@ -1318,7 +1318,7 @@ Funzionalità: Rigenera link; Cosa fa: Crea un nuovo link di esportazione e speg
 Funzionalità: Collega i tuoi canali; Cosa fa: Procedura guidata che collega il tuo channel manager e abbina gli annunci agli immobili; Dove si trova: Si apre dall'attivazione degli immobili, dal Marketplace e dalla procedura «Aggiungi immobile»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Collegare il tuo channel manager a CasaZen
 Funzionalità: Abbinamento degli annunci; Cosa fa: Dice a quale immobile CasaZen corrisponde ogni annuncio; Dove si trova: Dentro «Collega i tuoi canali»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Abbinare gli annunci ai tuoi immobili
 Funzionalità: Attiva un canale; Cosa fa: Collega un portale al tuo channel manager, immobile per immobile; Dove si trova: Marketplace › scheda › «Attiva»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Attivare un canale dal Marketplace
-Funzionalità: Richiedi una funzione; Cosa fa: Prepara la richiesta di una funzione che fa parte della licenza del tuo channel manager, una volta sola per tutti gli immobili collegati; Dove si trova: Marketplace › «Prepara richiesta»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Richiedere una funzione del tuo channel manager
+Funzionalità: Richiedi una funzione; Cosa fa: Prepara la richiesta di una funzione che fa parte della licenza del tuo channel manager, una volta sola per tutti gli immobili collegati; Dove si trova: Impostazioni › Canali e calendari › «Funzioni del tuo channel manager» › «Prepara richiesta»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Richiedere una funzione del tuo channel manager
 Funzionalità: Attiva un servizio esterno; Cosa fa: Ti accompagna sul sito di un'azienda esterna e registra l'attivazione; Dove si trova: Marketplace › «Apri sito»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Disponibile; Come si usa: Attivare un servizio esterno
 Funzionalità: OTA Sync; Cosa fa: Configurazione separata per piattaforma, disponibile secondo installazione e funzioni supportate; Dove si trova: Pagina OTA nel menu Immobili; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Usare la pagina OTA
 
@@ -1349,11 +1349,11 @@ Cosa: Documenti fiscali; Verso: Il tuo channel manager → CasaZen; Quando: Funz
 Prenotazioni e date che registri tu in CasaZen vengono comunicate al tuo channel manager perché le date si chiudano anche sui portali.
 Il tuo channel manager al posto di iCal. Quando una casa ha un annuncio confermato sul tuo channel manager e il suo calendario è stato letto una volta, per i canali Airbnb e Booking.com il calendario arriva dal tuo channel manager e CasaZen smette di leggere in automatico il link iCal di quel canale (il link resta, e «Sincronizza ora» funziona ancora). Un calendario del tipo «Altro» non viene mai sostituito. Se scolleghi il tuo channel manager, i link iCal tornano a essere letti.
 Abbinamento: un annuncio, un immobile. In CasaZen un immobile è una sola unità. Per ogni annuncio del tuo channel manager dici a quale tuo immobile corrisponde e, se l'annuncio ha più camere, quale camera. CasaZen non scrive nulla su un immobile finché non confermi.
-Il Marketplace dei collegamenti. Il Marketplace ha quattro tipi di schede per i collegamenti (i fornitori di servizi sono spiegati in Marketplace dei servizi, interventi e fornitori fidati):
-- Add-on dell'abbonamento: una funzione di CasaZen che aggiungi a tutta l'organizzazione e il cui costo si somma all'abbonamento (vedi Aggiungere un add-on di CasaZen).
+Il Marketplace dei collegamenti. Il Marketplace ha tre tipi di schede per i collegamenti (i fornitori di servizi sono spiegati in Marketplace dei servizi, interventi e fornitori fidati):
+- Add-on e ricariche: un modulo di CasaZen che aggiungi a tutta l'organizzazione e il cui costo si somma all'abbonamento, oppure una ricarica che paghi una volta (vedi Aggiungere un add-on o una ricarica di CasaZen).
 - Attiva: un canale che CasaZen collega al tuo channel manager per te.
-- Prepara richiesta apre la procedura per chiedere una funzione della licenza del tuo channel manager. Controlli il testo e lo invii personalmente.
 - Apri sito ti guida nella preparazione dei dati per il servizio esterno. Completa la registrazione sul sito esterno e al ritorno indica se l’hai conclusa.
+Funzioni del tuo channel manager. Le funzioni della licenza del tuo channel manager non stanno nel Marketplace: le richiedi da Impostazioni › Canali e calendari, nella sezione «Funzioni del tuo channel manager», che compare quando il tuo channel manager è collegato. «Prepara richiesta» apre la procedura: controlli il testo e lo invii personalmente. Le funzioni attive restano visibili anche nella scheda «Attivi» del Marketplace.
 Pagina OTA. Alcune installazioni mostrano anche il modulo «OTA Sync», con configurazioni specifiche per piattaforma. Per gli immobili gestiti tramite il tuo channel manager usa la scheda di attivazione dell’immobile.
 Chi può fare cosa. Vedere Canali e calendari richiede il permesso di lettura degli immobili. Collegare, sincronizzare, scollegare, copiare o rigenerare il link richiede il permesso di modifica degli immobili: senza, vedi lo stato e nessun pulsante. Collegare il tuo channel manager e attivare canali e funzioni richiede il permesso di gestire i canali (OTA); alcuni passaggi sul suo pannello li può fare solo l'amministratore dell'organizzazione.
 
@@ -1454,19 +1454,20 @@ Su attivazione. Serve che il tuo channel manager sia collegato e che gli immobil
 #### Richiedere una funzione del tuo channel manager
 
 Su attivazione. Alcune funzioni non le accende CasaZen: fanno parte della licenza del tuo channel manager e le chiedi tu.
-1. Nel Marketplace premi «Prepara richiesta» accanto alla funzione. Il primo passo, «Cos'è …», dice cosa fa, per chi è e quanto costa (se il prezzo non è noto lo dice, e ricorda che lo fattura il tuo channel manager).
+1. Apri Impostazioni › Canali e calendari e, nella sezione «Funzioni del tuo channel manager», premi «Prepara richiesta» accanto alla funzione. Il primo passo, «Cos'è …», dice cosa fa, per chi è e quanto costa (se il prezzo non è noto lo dice, e ricorda che lo fattura il tuo channel manager).
 2. Non devi scegliere un immobile: la richiesta vale per tutti gli immobili collegati al tuo channel manager.
 3. Nel passo «Richiesta» CasaZen prepara il testo da mandare al tuo channel manager. Premi «Copia il testo» e invialo tu.
 4. Poi premi «Ho fatto la richiesta». La funzione risulta «Richiesta» sugli immobili collegati che non ce l'hanno ancora, finché non compare nella licenza. Il risultato elenca gli immobili per cui è stata registrata, quelli dove è già attiva, quelli non collegati al tuo channel manager (con il link per collegarli) e quelli rimasti da richiedere perché le risposte si sono interrotte. CasaZen controlla la licenza ogni giorno: quando il modulo compare, la funzione diventa «Attiva».
 Se la licenza mostra già la funzione attiva su un immobile, quell'immobile non viene toccato. Se una funzione non risulta più nella licenza, passa a «Da correggere» e puoi chiederla di nuovo con lo stesso testo.
 
-#### Aggiungere un add-on di CasaZen
+#### Aggiungere un add-on o una ricarica di CasaZen
 
 Gli add-on si attivano per tutta l'organizzazione. Il prezzo può dipendere dal numero di immobili. Servono un abbonamento attivo e il permesso di gestire la fatturazione. Ricavi e CRM sono disponibili da Pro. I moduli fiscali sono disponibili anche su Starter. Trovi limiti e prezzi in Account, persone, ruoli e piano.
-1. Apri il Marketplace e, in «Add-on dell'abbonamento», trova la scheda dell'add-on: mostra lo stato («Attivo» o «Non attivo»), il costo mensile (quota fissa e quota per immobile) e, se non si può acquistare, il motivo.
-2. Premi «Aggiungi all'abbonamento». Prima di confermare vedi il riepilogo del costo, calcolato sul numero dei tuoi immobili.
+1. Apri il Marketplace e, in «Add-on e ricariche», trova la scheda dell'add-on: mostra lo stato («Attivo» o «Non attivo»), il costo mensile (quota fissa e quota per immobile, oppure per organizzazione o per partita IVA) e, se non si può acquistare, il motivo.
+2. Premi «Aggiungi all'abbonamento» (con l'offerta Base il pulsante è «Attiva»). Per «Invio fatture allo SDI» indichi quante partite IVA coprire; se il modulo è già attivo, «Aumenta le partite IVA» ne aggiunge altre. Prima di confermare vedi il riepilogo del costo.
 3. Il costo mensile si somma al tuo abbonamento; per il periodo in corso paghi la parte proporzionale ai giorni rimasti, addebitata nella prossima fattura. L'importo è IVA esclusa.
 4. Al termine l'add-on risulta «Attivo» e le sue funzioni sono subito disponibili. La quota per immobile segue il numero dei tuoi immobili e si aggiorna da sola ogni giorno.
+Ricariche. Con l'offerta Base, sotto i moduli trovi «Ricariche»: «Ricarica AI» aggiunge token al credito AI del mese, «Più fatture SDI» aggiunge fatture alla partita IVA che scegli fino a fine mese. Sono disponibili solo con il modulo corrispondente attivo; senza, la scheda dice quale modulo attivare. Quantità e prezzo sono scritti sul pulsante. La ricarica si paga una volta con Stripe; dopo il pagamento torni alla pagina di fatturazione, dove vedi il credito aggiornato.
 Per togliere un add-on usa il portale di fatturazione. Con il piano Agency gli add-on si gestiscono dalla fatturazione o con l'assistenza.
 
 #### Attivare un servizio esterno
@@ -7071,7 +7072,7 @@ Funzionalità: Richieste di assistenza degli affitti lunghi; Cosa fa: Stessa ges
 Il Marketplace (Affitti brevi › Marketplace) ha due schede: «Scopri» e «Attivi». In «Scopri» scegli una categoria nel menu laterale o nella barra sopra l’elenco sul telefono. Premi il nome di un canale, una funzione o un servizio esterno per leggere i dettagli. La riga mostra il costo quando è disponibile. L’azione a destra apre direttamente il percorso previsto.
 Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepari il testo da inviare al tuo channel manager. Con «Apri sito» controlli i dati da fornire al servizio esterno prima di continuare sul suo sito. Al ritorno verifica lo stato in «Attivi».
 - «Strumenti collegati» ti permette di collegare Stripe e verificare lo stato degli incassi con carta.
-- «Canali di vendita» e «Funzioni del tuo channel manager» sono spiegati in Canali, calendari e channel manager.
+- «Canali di vendita» e «Add-on e ricariche» sono spiegati in Canali, calendari e channel manager. Le funzioni del tuo channel manager si richiedono da Impostazioni › Canali e calendari.
 - «Servizi per la casa»: i fornitori CasaZen della tua zona per pulizie, manutenzione e altri lavori. È la parte di cui parla questa pagina.
 - «Servizi esterni»: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
 

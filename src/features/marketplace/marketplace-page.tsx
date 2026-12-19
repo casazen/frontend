@@ -1,5 +1,5 @@
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
-import { Cable, Globe2, Handshake, House, PackagePlus, SlidersHorizontal } from 'lucide-react';
+import { Cable, Globe2, Handshake, House, PackagePlus } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +35,6 @@ const BUILT_IN_STATUS: Record<'active' | 'pending' | 'inactive', MarketplaceCard
 
 const DISCOVERY_GROUPS = [
   { id: 'salesChannels', icon: Globe2 },
-  { id: 'channelManagerFunctions', icon: SlidersHorizontal },
   { id: 'partners', icon: Handshake },
   { id: 'connectedTools', icon: Cable },
   { id: 'homeServices', icon: House },

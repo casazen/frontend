@@ -29,6 +29,9 @@ export const ADDON_ICONS: Readonly<Record<string, LucideIcon>> = {
   crm: Users,
 };
 
+// The server refuses more VAT numbers than this on one Base subscription (CommercialAddonPurchaseService.PrepareBase31).
+export const MAX_VAT_COUNT = 10_000;
+
 export function formatMoney(amount: number, currency: string, language: string): string {
   return new Intl.NumberFormat(language, { style: 'currency', currency }).format(amount);
 }
