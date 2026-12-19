@@ -16,6 +16,8 @@ export interface OrgMember {
   areas: string[];
   createdAt: string;
   deactivatedAt: string | null;
+  /** Backend `MemberLastAccess`: missing while the flag is off, null when no access was recorded since. */
+  lastAccessAt?: string | null;
 }
 
 export type OrgInvitationStatus = 'Pending' | 'Accepted' | 'Revoked' | 'Expired';

@@ -38471,7 +38471,11 @@
       "sent": "Invito inviato il",
       "since": "Nel team dal",
       "someOfThem": "Solo alcuni immobili",
-      "someProperties": "Solo alcuni immobili ({{total}})"
+      "someProperties": "Solo alcuni immobili ({{total}})",
+      "lastAccess": "Ultimo accesso",
+      "lastAccessToday": "oggi {{time}}",
+      "lastAccessOn": "{{day}} alle {{time}}",
+      "lastAccessNone": "Non ancora registrato"
     },
     "invitationsUnavailable": "Non riusciamo a leggere gli inviti: l'elenco mostra solo chi fa già parte del team.",
     "invite": {

@@ -38471,7 +38471,11 @@
       "sent": "Invitation sent on",
       "since": "In the team since",
       "someOfThem": "Only some properties",
-      "someProperties": "Only some properties ({{total}})"
+      "someProperties": "Only some properties ({{total}})",
+      "lastAccess": "Last access",
+      "lastAccessToday": "today {{time}}",
+      "lastAccessOn": "{{day}} at {{time}}",
+      "lastAccessNone": "Not recorded yet"
     },
     "invitationsUnavailable": "We could not read the invitations: the list shows only the people who are already in the team.",
     "invite": {
