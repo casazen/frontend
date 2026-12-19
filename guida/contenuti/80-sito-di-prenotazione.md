@@ -80,6 +80,8 @@ In alto, nella pagina «Sito di prenotazione», può comparire l'avviso **«Gli 
    - **Il soggiorno**. Con «Modifica» l’ospite cambia le date. Subito sotto può variare il numero di adulti e bambini e indicare se porta animali. Inserisce l’età dei bambini quando serve. «Il tuo preventivo» elenca le voci del prezzo anche sul telefono e indica quando l’imposta di soggiorno è esclusa. L’ospite sceglie «Prenotazione immediata» oppure «Paga in struttura» e può scriverti un messaggio.
    - **I tuoi dati**: nome, cognome, e-mail, telefono (facoltativo, ma serve per le offerte su WhatsApp), paese di residenza, orario di arrivo previsto e gli eventuali extra. I documenti dei viaggiatori non si chiedono qui: arrivano dopo, con il check-in online.
    - **Pagamento o invio della richiesta**. L’ospite verifica le condizioni, accetta termini e privacy e procede con il pagamento online, la verifica della carta o l’invio della richiesta, secondo l’opzione scelta.
+
+   Su attivazione la barra in alto mostra quattro passi con nome, «Soggiorno», «Ospiti», «Pagamento» e «Conferma»: i passi fatti sono in verde inchiostro, quello attuale in terracotta. «Conferma» resta da fare finché non si apre la pagina della conferma.
 5. **Conferma.** Solo dopo la conferma della prenotazione appare «Prenotazione confermata!» con un biglietto: codice prenotazione, arrivo, partenza e totale. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file `.ics`), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
 6. **Le mie prenotazioni.** Vedi più sotto.
 
@@ -173,6 +175,8 @@ Serve essere **amministratore**.
 6. Scrivi uno **Slogan** (massimo 160 caratteri), per esempio «Case vacanza a due passi dal mare».
 7. Premi **«Salva»**. CasaZen applica le modifiche in ordine, prima il logo, poi la copertina, infine lo stile. In caso di salvataggio parziale le modifiche già confermate restano pubblicate. Premi nuovamente «Salva» per riprovare le altre.
 8. Per vedere il risultato vero premi «Apri il sito» sopra l'anteprima.
+
+> **Su attivazione** il sito, la ricerca e il widget usano lo stile di CasaZen: fondo chiaro, primario terracotta e gli stessi angoli e pulsanti dell'app. In quel caso il tema non cambia più colori e angoli; restano il colore principale (se lo scegli), i caratteri, il logo, la copertina e lo slogan.
 
 > **Nota:** nome e indirizzo del sito non si cambiano qui: il link «Vai a Organizzazione» sotto l'anteprima ti porta nel posto giusto.
 

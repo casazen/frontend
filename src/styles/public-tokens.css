@@ -318,3 +318,57 @@
 .public-hero-fade {
   background: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0));
 }
+
+/*
+ * Boards 39 and 157–160 (`publicSiteTokens`, mark set on <html> by `PublicSiteTokensSync`): the public pages leave the cream palettes of the
+ * themes and of `public-brand.css` for the tokens of the app (Pietra, terracotta, ink, radii 6 · 8 · 10 · 12). The selector outranks every
+ * theme and brand block; the host's own color still wins because it is inline, and a font pair the host chose still applies.
+ * AA pairs (public-tokens.test.ts): text on the page 16.6, muted on the deepest surface 4.7, white on the primary 5.2 and under the pointer 6.5,
+ * the ink on its tint 6.6, white on the selected ink 12.1.
+ */
+html[data-public-tokens='casazen'] .public-site-root {
+  --cz-public-font-body: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --cz-public-primary: #c2410c;
+  --cz-public-on-primary: #ffffff;
+  --cz-public-primary-text: #9a3412;
+  --cz-public-hover: #a8380a;
+  --cz-public-ink: #9a3412;
+  --cz-public-soft: #fff1ea;
+  --cz-public-bg: #fbfaf8;
+  --cz-public-surface: #ffffff;
+  --cz-public-surface-2: #f6f4f0;
+  --cz-public-surface-3: #efece7;
+  --cz-public-text: #1c1a17;
+  --cz-public-muted: #6f685e;
+  --cz-public-border: #e4e0d9;
+  --cz-public-line-strong: #8c857a;
+  --cz-public-selected: #1f3a3d;
+  --cz-public-on-selected: #ffffff;
+  --cz-public-radius-sm: 6px;
+  --cz-public-radius-md: 8px;
+  --cz-public-radius-lg: 10px;
+  --cz-public-radius-xl: 12px;
+  --cz-public-radius: var(--cz-public-radius-md);
+  --cz-public-btn-radius: 6px;
+  --cz-public-shadow-card: 0 1px 2px rgb(28 26 23 / 0.06);
+  --cz-public-shadow-widget: 0 2px 6px rgb(28 26 23 / 0.08), 0 12px 32px rgb(28 26 23 / 0.12);
+  --cz-public-section-y: 3rem;
+  --cz-brand-paper: #ffffff;
+  --cz-brand-paper-deep: #f6f4f0;
+  --cz-brand-ink-soft: #f6f4f0;
+  --cz-brand-tint: #fff1ea;
+  --cz-brand-tint-strong: #ffe2d3;
+  --cz-brand-tint-text: #9a3412;
+}
+
+html[data-public-tokens='casazen'] .public-site-root:not([data-font]) {
+  --cz-public-font-display: 'Fraunces Variable', Fraunces, 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --cz-public-display-weight: 520;
+  --cz-public-display-tracking: -0.03em;
+}
+
+@media (max-width: 767px) {
+  html[data-public-tokens='casazen'] .public-site-root {
+    --cz-public-section-y: 2rem;
+  }
+}

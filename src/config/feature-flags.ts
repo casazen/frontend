@@ -113,7 +113,8 @@ export type FeatureFlagKey =
   | 'orgOverviewDetails'
   | 'memberLastAccess'
   | 'paymentDetailPanels'
-  | 'guestListInsights';
+  | 'guestListInsights'
+  | 'publicSiteTokens';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -546,6 +547,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // The guest list with status pills and their counts, country, language, property and order, and the columns of stays, spend and consent
   // (backend `GuestListInsights`). Off, the list is the search of before; the fields the server does not send are not drawn.
   guestListInsights: false,
+  // The booking site of a host, «Cerca casa», the embeddable widget and the supplier showcase on the CasaZen tokens (backend `PublicSiteTokens`).
+  // The host's color stays on the site; the widget takes it only for its button. Off, the public pages keep their themes.
+  publicSiteTokens: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

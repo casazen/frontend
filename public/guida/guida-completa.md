@@ -8148,7 +8148,7 @@ La vetrina ha un indirizzo suo (/fornitori/…), assegnato quando attivi il prof
 
 #### Stile e marchio
 
-Scegli uno stile tra quelli proposti: «Pronto intervento» (blu deciso, per idraulici e caldaisti), «Casa pulita» (verde acqua, per pulizie e lavanderia), «Verde e giardino» (verde bosco, per giardinieri) e «Impianti» (grafite e giallo, per elettricisti e tecnici). CasaZen segnala quello «Consigliato per il tuo mestiere». Poi i caratteri dei titoli («Classico», «Editoriale», «Moderno») e il marchio: «Sigla e nome» (un quadrato con le iniziali) o «Solo il nome»; in alternativa carichi il tuo logo (PNG, JPG o WebP fino a 200 KB). Il colore dei pulsanti si può lasciare quello dello stile, oppure scrivere un colore esadecimale (come #0B5FA5): il testo bianco deve leggersi bene, con un contrasto di almeno 4,5.
+Scegli uno stile tra quelli proposti: «Pronto intervento» (blu deciso, per idraulici e caldaisti), «Casa pulita» (verde acqua, per pulizie e lavanderia), «Verde e giardino» (verde bosco, per giardinieri) e «Impianti» (grafite e giallo, per elettricisti e tecnici). CasaZen segnala quello «Consigliato per il tuo mestiere». Poi i caratteri dei titoli («Classico», «Editoriale», «Moderno») e il marchio: «Sigla e nome» (un quadrato con le iniziali) o «Solo il nome»; in alternativa carichi il tuo logo (PNG, JPG o WebP fino a 200 KB). Il colore dei pulsanti si può lasciare quello dello stile, oppure scrivere un colore esadecimale (come #0B5FA5): il testo bianco deve leggersi bene, con un contrasto di almeno 4,5. Su attivazione la vetrina usa lo stesso schema dei siti di prenotazione di CasaZen (fondo chiaro, angoli e pulsanti dell'app, primario terracotta): lo stile non cambia più colori e angoli, mentre restano il colore dei pulsanti che scegli, i caratteri e il marchio.
 
 #### I testi
 
@@ -8692,6 +8692,7 @@ Cosa vede l'ospite se Stripe non è «Attivo». Apre il sito e, al momento di pr
    - Il soggiorno. Con «Modifica» l’ospite cambia le date. Subito sotto può variare il numero di adulti e bambini e indicare se porta animali. Inserisce l’età dei bambini quando serve. «Il tuo preventivo» elenca le voci del prezzo anche sul telefono e indica quando l’imposta di soggiorno è esclusa. L’ospite sceglie «Prenotazione immediata» oppure «Paga in struttura» e può scriverti un messaggio.
    - I tuoi dati: nome, cognome, e-mail, telefono (facoltativo, ma serve per le offerte su WhatsApp), paese di residenza, orario di arrivo previsto e gli eventuali extra. I documenti dei viaggiatori non si chiedono qui: arrivano dopo, con il check-in online.
    - Pagamento o invio della richiesta. L’ospite verifica le condizioni, accetta termini e privacy e procede con il pagamento online, la verifica della carta o l’invio della richiesta, secondo l’opzione scelta.
+Su attivazione la barra in alto mostra quattro passi con nome, «Soggiorno», «Ospiti», «Pagamento» e «Conferma»: i passi fatti sono in verde inchiostro, quello attuale in terracotta. «Conferma» resta da fare finché non si apre la pagina della conferma.
 5. Conferma. Solo dopo la conferma della prenotazione appare «Prenotazione confermata!» con un biglietto: codice prenotazione, arrivo, partenza e totale. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file .ics), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
 6. Le mie prenotazioni. Vedi più sotto.
 
@@ -8782,6 +8783,7 @@ Serve essere amministratore.
 6. Scrivi uno Slogan (massimo 160 caratteri), per esempio «Case vacanza a due passi dal mare».
 7. Premi «Salva». CasaZen applica le modifiche in ordine, prima il logo, poi la copertina, infine lo stile. In caso di salvataggio parziale le modifiche già confermate restano pubblicate. Premi nuovamente «Salva» per riprovare le altre.
 8. Per vedere il risultato vero premi «Apri il sito» sopra l'anteprima.
+Su attivazione il sito, la ricerca e il widget usano lo stile di CasaZen: fondo chiaro, primario terracotta e gli stessi angoli e pulsanti dell'app. In quel caso il tema non cambia più colori e angoli; restano il colore principale (se lo scegli), i caratteri, il logo, la copertina e lo slogan.
 Nota: nome e indirizzo del sito non si cambiano qui: il link «Vai a Organizzazione» sotto l'anteprima ti porta nel posto giusto.
 
 #### Pubblicare l'informativa privacy e i termini del sito
@@ -9030,7 +9032,7 @@ Shortcode: [casazen_property slug="…"]; Blocco: Alloggio CasaZen; Cosa mostra:
 Shortcode: [casazen_search target="/prenota/"]; Blocco: Barra di ricerca CasaZen; Cosa mostra: La barra per la home: porta alla pagina target
 Shortcode: [casazen_guest_access]; Blocco: Accesso ospiti CasaZen; Cosa mostra: Il punto in cui l'ospite apre la sua prenotazione con codice e ultime 4 cifre del telefono (o e-mail)
 Shortcode: [casazen_owner_login]; Blocco: Accesso proprietari CasaZen; Cosa mostra: Un collegamento all'accesso dei proprietari
-Negli shortcode puoi aggiungere, tra l'altro, lang, checkin, checkout, guests (date e ospiti con cui il widget si apre), primary (colore), radius, font. Un valore non valido viene ignorato.
+Negli shortcode puoi aggiungere, tra l'altro, lang, checkin, checkout, guests (date e ospiti con cui il widget si apre), primary (colore), radius, font. Un valore non valido viene ignorato. Su attivazione dello stile di CasaZen per i siti pubblici il widget prende dal tuo sito solo il colore del pulsante: radius e font non cambiano il widget, che tiene angoli, testi e stati di CasaZen.
 Procedura guidata. In Impostazioni › CasaZen, scheda «Procedura guidata», il plugin crea le pagine «Prenota», «Check-in online» e «Area proprietari» (nella lingua del sito) e, se vuoi, le aggiunge a un menu. Si può eseguire due volte senza danni: non sovrascrive né duplica nulla, e non cancella mai una pagina.
 Elementor. Aggiungi il widget Shortcode e incolla lo shortcode. Nell'editor di Elementor vedi un segnaposto: il widget vero compare nella pagina pubblicata.
 Lingue. Con Polylang o WPML il widget segue la lingua della pagina. Le tre pagine create dalla procedura nascono nella lingua predefinita: vanno tradotte.
