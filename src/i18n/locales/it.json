@@ -42262,7 +42262,8 @@
       "nothingToDo": "Nessuna azione da fare adesso.",
       "pending_one": "{{count}} da decidere",
       "pending_other": "{{count}} da decidere",
-      "stepLabel": "{{step}}: {{state}}. {{text}}"
+      "stepLabel": "{{step}}: {{state}}. {{text}}",
+      "guestThen": "Poi tocca all'ospite: {{text}}"
     },
     "panel": {
       "position": "Attività {{index}} di {{total}}",

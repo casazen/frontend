@@ -42262,7 +42262,8 @@
       "nothingToDo": "Nothing to do right now.",
       "pending_one": "{{count}} to decide",
       "pending_other": "{{count}} to decide",
-      "stepLabel": "{{step}}: {{state}}. {{text}}"
+      "stepLabel": "{{step}}: {{state}}. {{text}}",
+      "guestThen": "Then it is the guest's turn: {{text}}"
     },
     "panel": {
       "position": "Task {{index}} of {{total}}",
