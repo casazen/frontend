@@ -20,6 +20,8 @@ import { OwnerAccountingError } from '@/features/owner-accounting/components/own
 import { OWNER_ONBOARDING_PATH, mandateOfRow, ownerFinancialPath, shortId } from '@/features/owner-accounting/owner-accounting-model';
 import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
 import { StateChip } from './components/owner-ui';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
+import { useConfigureAction } from '@/features/settings-center/use-configure-action';
 
 const VISIBLE_OWNERS = 20;
 
@@ -43,6 +45,7 @@ function useCanAddOwners(): boolean {
 
 function OwnersBody() {
   const { t } = useTranslation();
+  const configure = useConfigureAction('owners', 'owners-configure');
   const owners = useOwnerNames();
   const canOpen = useCommercialRouteAccess();
   const canAdd = useCanAddOwners() && canOpen(OWNER_ONBOARDING_PATH);
@@ -54,6 +57,7 @@ function OwnersBody() {
       title={t('owners.title')}
       crumbs="auto"
       primary={canAdd ? { label: t('owners.add'), icon: UserPlus, to: OWNER_ONBOARDING_PATH, testId: 'owners-add' } : undefined}
+      secondary={configure ? [configure] : undefined}
     />
   );
 
@@ -119,6 +123,7 @@ function OwnersBody() {
 
 function OwnerRow({ owner, canView }: { owner: PropertyOwnerSummary; canView: boolean }) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { date, percent } = useOwnerFormat();
   const today = todayInRome();
   const settled = owner.mandateInForce ?? null;
@@ -174,7 +179,7 @@ function OwnerRow({ owner, canView }: { owner: PropertyOwnerSummary; canView: bo
       <div className="flex min-w-0 items-start gap-3">
         <div className="min-w-0 flex-1 space-y-1">
           <h3 className="break-words text-base font-semibold">
-            {canView ? <Link to={ownerFinancialPath(owner.id)} className="min-w-0 break-words underline-offset-4 hover:underline" data-testid={`owner-${owner.id}-open`}>
+            {canView ? <Link to={pathOf(ownerFinancialPath(owner.id))} className="min-w-0 break-words underline-offset-4 hover:underline" data-testid={`owner-${owner.id}-open`}>
               {name}
             </Link> : name}
           </h3>
@@ -190,7 +195,7 @@ function OwnerRow({ owner, canView }: { owner: PropertyOwnerSummary; canView: bo
         <div className="min-w-0 break-words">{mandateLine}</div>
       </div>
       {canView ? <Button asChild size="sm" variant="ghost" className="min-h-11 justify-self-start px-0 sm:px-2">
-        <Link to={ownerFinancialPath(owner.id) + '?tab=mandate'} aria-label={t('financeFlow.openMandate', { owner: name })}>
+        <Link to={pathOf(ownerFinancialPath(owner.id) + '?tab=mandate')} aria-label={t('financeFlow.openMandate', { owner: name })}>
           {t('ownerProfile.tabs.mandate')}
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>

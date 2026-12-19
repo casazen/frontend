@@ -50,6 +50,7 @@ import {
   type PathTab,
   type StepState,
 } from './owner-profile-model';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const TAB_ICON: Record<OwnerTab, LucideIcon> = {
   overview: ClipboardCheck,
@@ -81,6 +82,7 @@ export function OwnerFinancialProfilePage() {
 
 function ProfileBody({ ownerId }: { ownerId: string }) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { date, percent } = useOwnerFormat();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -105,7 +107,7 @@ function ProfileBody({ ownerId }: { ownerId: string }) {
   const today = todayInRome();
   const fromMonth = params.has('period');
   const period = parsePeriod(params.get('period'), defaultPeriod(todayInRome()));
-  const backTo = fromMonth ? closePath(period.year, period.month) : '/app/account/owners';
+  const backTo = pathOf(fromMonth ? closePath(period.year, period.month) : '/app/account/owners');
   const backLabel = fromMonth ? t('ownerAccounting.statement.backToClose') : t('owners.title');
 
   const profileList = useMemo(() => profiles.data ?? [], [profiles.data]);
@@ -227,7 +229,7 @@ function ProfileBody({ ownerId }: { ownerId: string }) {
               readiness={readiness}
               uncovered={startsAfterTheMonth ? period : null}
               canEdit={canEdit}
-              backTo={fromMonth ? backTo : OWNER_CLOSE_PATH}
+              backTo={fromMonth ? backTo : pathOf(OWNER_CLOSE_PATH)}
               onEdit={() => openProfile(0)}
               onApprove={setApproving}
               onNewPolicy={() => setDialog({ kind: 'policy' })}

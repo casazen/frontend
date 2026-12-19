@@ -11,6 +11,7 @@ import { Disclosure } from '../disclosure';
 import { OwnerCloseRow } from '../owner-close-row';
 import { ChoiceCards } from './choice-cards';
 import { StatementPipeline } from './statement-pipeline';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const WIRE_TRANSFERS_PATH = '/app/account/wire-transfers';
 
@@ -54,6 +55,7 @@ export function StatementsStep({ readiness, period, monthOver, nameOf, onBulk, o
 
 export function SettleStep({ readiness, period, monthOver, nameOf, onBulk, onNext, counts, focusOwner, onStatements }: OwnerStepProps & { onStatements: () => void }) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { date } = useOwnerFormat();
   const toSettle = ownersIn(readiness, 'published');
   const closed = ownersIn(readiness, 'closed');
@@ -87,7 +89,7 @@ export function SettleStep({ readiness, period, monthOver, nameOf, onBulk, onNex
       {mode === 'one' || !monthOver ? <OwnerGroupList group="published" owners={toSettle} period={period} monthOver={monthOver} nameOf={nameOf} /> : null}
 
       {toSettle.length > 1 ? (
-        <Link to={WIRE_TRANSFERS_PATH} className="flex min-h-11 items-center gap-3 rounded-xl bg-muted/60 p-3 text-sm hover:bg-muted" data-testid="settle-wires">
+        <Link to={pathOf(WIRE_TRANSFERS_PATH)} className="flex min-h-11 items-center gap-3 rounded-xl bg-muted/60 p-3 text-sm hover:bg-muted" data-testid="settle-wires">
           <Landmark className="size-5 shrink-0 text-primary-text" aria-hidden="true" />
           <span className="min-w-0 flex-1 break-words">{t('ownerAccounting.journey.steps.settle.wires')}</span>
           <ArrowRight className="size-4 shrink-0" aria-hidden="true" />

@@ -9,6 +9,7 @@ import { getBookingSourceLabel } from '@/lib/i18n-labels';
 import type { PayoutFacts, PayoutStayFact } from '@/types';
 import { factWords } from '../payout-facts-model';
 import { useOwnerFormat } from '../use-owner-format';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const WITHHOLDING_PATH = '/app/account/withholding';
 
@@ -21,6 +22,7 @@ interface StayRowProps {
 
 function StayRow({ stay, facts, propertyName, canDecide }: StayRowProps) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { money, date, percent } = useOwnerFormat();
   const qualifying = factWords(t, 'qualifying', stay.qualifyingReason);
   const collection = factWords(t, 'collection', stay.collection);
@@ -48,7 +50,7 @@ function StayRow({ stay, facts, propertyName, canDecide }: StayRowProps) {
           <li data-testid="payout-fact-decision-pending">
             {t('ownerAccounting.facts.decisionPending')}{' '}
             {canDecide ? (
-              <Link to={`${WITHHOLDING_PATH}?decision=${encodeURIComponent(stay.bookingId)}`} className="font-medium text-primary underline underline-offset-4">
+              <Link to={pathOf(`${WITHHOLDING_PATH}?decision=${encodeURIComponent(stay.bookingId)}`)} className="font-medium text-primary underline underline-offset-4">
                 {t('ownerAccounting.facts.decide')}
               </Link>
             ) : null}
