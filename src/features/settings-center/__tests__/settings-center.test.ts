@@ -55,7 +55,7 @@ describe('settings center', () => {
 
   it('links the pages of Amministrazione only for who may open them', () => {
     expect(center(owner, allAddons, { unifiedNavigation: true, fiscalDocumentIssuance: true, agencyTier: true }).administration.map((link) => link.def.id))
-      .toEqual(['people', 'properties', 'activity', 'subscription', 'invoices']);
+      .toEqual(['people', 'properties', 'activity', 'subscription']);
     expect(center(staff).administration).toEqual([]);
     expect(center(staff).sections.find((section) => section.id === 'properties')).toBeUndefined();
   });

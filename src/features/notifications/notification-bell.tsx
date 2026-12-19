@@ -27,6 +27,7 @@ import type { NotificationsChange } from './realtime-client';
 
 const CHECK_INS_PATH = '/app/short-rent/check-ins';
 import { useNotificationsRealtime } from './use-notifications-realtime';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const NEW_NOTIFICATION_TOAST_MS = 8_000;
 
@@ -108,11 +109,13 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
   const navigate = useNavigate();
   const shell = useAppShell();
   const hasPermission = useContext(WorkspaceContext)?.hasPermission;
+  const { pathOf } = useMovedPagePath();
   const [open, setOpen] = useState(false);
 
   const announceNew = (change: NotificationsChange) => {
     if (change.type === null || open) return;
-    const route = notificationRoute({ type: change.type, entityId: change.entityId }, shell?.contextKey ?? null, hasPermission);
+    const found = notificationRoute({ type: change.type, entityId: change.entityId }, shell?.contextKey ?? null, hasPermission);
+    const route = found && pathOf(found);
     toast(t(notificationKind(change.type).textKey), {
       id: `notification:${change.type}:${change.entityId ?? ''}`,
       duration: NEW_NOTIFICATION_TOAST_MS,
@@ -155,7 +158,7 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
     if (!readOnly && notification.readAt === null) markRead.mutate(notification.id);
     setOpen(false);
     const route = notificationRoute(notification, shell?.contextKey ?? null, hasPermission);
-    if (route) void navigate(route);
+    if (route) void navigate(pathOf(route));
   };
 
   const label = unread > 0 ? t('notifications.bellWithCount', { count: unread }) : t('notifications.bell');

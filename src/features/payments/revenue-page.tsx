@@ -14,7 +14,7 @@ import { useProperties } from '@/queries/use-properties';
 import { ArrowLeft } from 'lucide-react';
 import { startOfMonth, todayInRome } from '@/lib/stay-dates';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { REPORTS_PATH } from '@/features/reports/reports-pills';
+import { REPORT_REVENUE_PATH } from '@/features/reports/reports-pills';
 
 function defaultStartDate(): string {
   return startOfMonth(todayInRome());
@@ -146,7 +146,7 @@ export function RevenuePage() {
   const navigate = useNavigate();
   const { flags } = useFeatureFlags();
   // With the unified navigation the analysis is the view «Ricavi» of Report: the old address opens it.
-  if (flags.unifiedNavigation) return <Navigate to={REPORTS_PATH} replace />;
+  if (flags.unifiedNavigation) return <Navigate to={REPORT_REVENUE_PATH} replace />;
 
   return (
     <AppShell>

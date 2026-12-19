@@ -489,6 +489,13 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/account/owner-settlement',
       '/app/account/settlement-companies',
     ],
+    '/app/short-rent/monthly-close': [
+      '/app/short-rent/statements',
+      '/app/short-rent/owner-invoices',
+      '/app/short-rent/self-billing',
+      '/app/short-rent/withholding',
+      '/app/short-rent/wire-transfers',
+    ],
     '/app/account/people': ['/app/account/people/activities'],
     '/app/account/billing': ['/app/account/billing/plan', '/app/account/billing/details', '/app/account/billing/referrals'],
     '/app/admin/seo': ['/app/admin/marketing'],
@@ -545,7 +552,9 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
 
   it('lists the pages of each section in tab order, and no other page hangs', () => {
     // «Consiglia CasaZen» is a tab of the subscription only with the unified navigation (the product owner, 2026-12-18).
-    const flagsOf = (parent: string): Partial<FeatureFlags> => (parent === '/app/account/billing' ? { ...EVERY_FLAG, unifiedNavigation: true } : EVERY_FLAG);
+    // The close moves to Affitti brevi only with the unified navigation (the product owner, 2026-12-19).
+    const flagsOf = (parent: string): Partial<FeatureFlags> =>
+      (['/app/account/billing', '/app/short-rent/monthly-close'].includes(parent) ? { ...EVERY_FLAG, unifiedNavigation: true } : EVERY_FLAG);
     for (const [parent, pages] of Object.entries(SECTIONS)) {
       expect(paths(getNavChildren(parent, allowAll, flagsOf(parent))), parent).toEqual(pages);
     }
@@ -736,7 +745,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       checkinQueue: true,
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
-      const tabs = paths(getNavSection(entry.path, allowAll, entry.featureFlag === 'unifiedNavigation' ? { ...flags, unifiedNavigation: true } : flags));
+      const tabs = paths(getNavSection(entry.path, allowAll, entry.featureFlag === 'unifiedNavigation' || entry.permissionContext ? { ...flags, unifiedNavigation: true } : flags));
       expect(tabs[0], entry.path).toBe(entry.navParent);
       expect(tabs, entry.path).toContain(entry.path);
     }
@@ -760,7 +769,8 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
           continue;
         }
         const inMenu = visible.includes(entry.path);
-        const hangsFromVisible = entry.navParent !== undefined && visible.includes(entry.navParent);
+        const parent = entry.navParent === undefined ? undefined : navManifest(features).find((candidate) => candidate.path === entry.navParent);
+        const hangsFromVisible = entry.navParent !== undefined && (visible.includes(entry.navParent) || (parent?.navParent !== undefined && visible.includes(parent.navParent)));
         const hangsFromProfile = entry.navParent !== undefined && (entry.navParent === profilePathForContext(contextKey) || navManifest(features).find((candidate) => candidate.path === entry.navParent)?.navParent === profilePathForContext(contextKey));
         expect(inMenu || hangsFromVisible || hangsFromProfile, `${entry.path} for ${contextKey} user with ${label}`).toBe(true);
       }

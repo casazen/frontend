@@ -46,6 +46,7 @@ import {
   type DocumentFilters,
   type DocumentIntent,
 } from './document-model';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const NO_DOCUMENTS: readonly FiscalDocumentEntry[] = [];
 const NO_SELECTION: ReadonlyMap<string, FiscalDocumentEntry> = new Map();
@@ -121,10 +122,11 @@ function OtherRegisters() {
   const { contexts, hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const canOpen = useCommercialRouteAccess();
+  const { pathOf } = useMovedPagePath();
   const account = contexts.some(c => c.contextKey === 'account') || contexts.some(c => c.contextKey === 'short-rent' || c.contextKey === 'long-rent');
   const entries = [
-    ...(account ? getNavChildren('/app/account/owner-close', hasPermission, flags, canOpen)
-      .filter(e => e.path === '/app/account/owner-invoices' || e.path === '/app/account/self-billing') : []),
+    ...(account ? getNavChildren(pathOf('/app/account/owner-close'), hasPermission, flags, canOpen)
+      .filter(e => e.path === pathOf('/app/account/owner-invoices') || e.path === pathOf('/app/account/self-billing')) : []),
     ...(contexts.some(c => c.contextKey === 'supplier') ? getVisibleNavEntries('supplier', hasPermission, flags, canOpen).filter(e => e.path === '/app/supplier/inbox') : []),
     ...(account ? getVisibleNavEntries('account', hasPermission, flags, canOpen).filter(e => e.path === '/app/account/billing') : []),
   ];

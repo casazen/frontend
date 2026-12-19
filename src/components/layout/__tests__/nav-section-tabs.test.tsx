@@ -249,7 +249,7 @@ describe('every page of a section has the head that draws the tabs', () => {
 
   const sectionPages = [
     ...new Set(
-      ROUTE_MANIFEST.filter((entry) => entry.navParent && entry.context !== 'supplier').flatMap(
+      ROUTE_MANIFEST.filter((entry) => entry.navParent && entry.context !== 'supplier' && !entry.permissionContext).flatMap(
         (entry) => [entry.path, entry.navParent as string],
       ),
     ),

@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
+import { PAYMENTS_PATH } from '@/features/payments/lib/payment-list';
+import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListView } from '@/components/shared/list-view/list-view';
@@ -10,9 +11,9 @@ import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { isDownloadable, reportsFor, type DownloadableReport, type ReportDefinition } from '@/features/reports/report-catalog';
 import { ReportDownloadDialog } from '@/features/reports/report-download-dialog';
 import { ReportsOverview } from '@/features/reports/overview/reports-overview';
+import { ReportMonth } from '@/features/reports/overview/report-month';
 import { useReportsList } from '@/features/reports/reports-list';
 import { RevenueAnalysis } from '@/features/payments/revenue-page';
-import { PAYMENTS_PATH } from '@/features/payments/lib/payment-list';
 import { REPORTS_PATH, ReportsPills } from '@/features/reports/reports-pills';
 
 function ReportDownloads() {
@@ -46,8 +47,9 @@ function BackToPayments() {
 }
 
 /**
- * The reports of short rent. With the unified navigation the page is the view «Ricavi» of Report (the analysis of the revenue and
- * the overview), and the downloads are their own view, `ReportDownloadsPage`; without it, as it was. First the overview (NF-96): occupancy, revenue, ADR and RevPAR with the trend and the same days one
+ * The reports of short rent. With the unified navigation Report is an entry of Contabilità: the page is «Il mese» (the cards of the
+ * month, the revenue by week and the essential numbers, which left the Cruscotto), the view «Ricavi» (the analysis of the revenue and
+ * the overview) is `ReportRevenuePage`, and the downloads are their own view, `ReportDownloadsPage`; without it, as it was. First the overview (NF-96): occupancy, revenue, ADR and RevPAR with the trend and the same days one
  * year earlier, every number from the server. Below it the downloads (SR-10): nine fixed rows on the unified list. Three of them
  * are new and download a CSV from `GET /api/reports/*` (revenue and occupancy by property, bookings by channel); three are the
  * fiscal reports of today, asked with the same endpoints and the same download code as the fiscal reports page; three lead to the
@@ -66,8 +68,7 @@ export function ReportsPage() {
         <div className="space-y-6" data-testid="reports-page">
           <PageHeader title={t('reports.title')} description={t('reports.revenueDescription')} action={<BackToPayments />} />
           <ReportsPills />
-          <RevenueAnalysis />
-          <ReportsOverview />
+          <ReportMonth />
         </div>
       </AppShell>
     );
@@ -100,6 +101,23 @@ export function ReportDownloadsPage() {
         <PageHeader title={t('financeFlow.downloads')} crumbs="auto" action={<BackToPayments />} />
         <ReportsPills />
         <ReportDownloads />
+      </div>
+    </AppShell>
+  );
+}
+
+export function ReportRevenuePage() {
+  const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  if (!flags.unifiedNavigation) return <Navigate to={REPORTS_PATH} replace />;
+
+  return (
+    <AppShell>
+      <div className="space-y-6" data-testid="report-revenue-page">
+        <PageHeader title={t('reports.title')} description={t('reports.revenueDescription')} action={<BackToPayments />} />
+        <ReportsPills />
+        <RevenueAnalysis />
+        <ReportsOverview />
       </div>
     </AppShell>
   );

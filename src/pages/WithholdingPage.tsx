@@ -25,6 +25,7 @@ import { getHttpStatus } from '@/lib/api-errors';
 import { todayInRome } from '@/lib/stay-dates';
 import { useAnnualDataset, useF24Record, useTaxReconciliation } from '@/queries/use-owner-accounting';
 import { useWithholdingSummary } from '@/queries/withholding';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 /**
  * Withholding tax page (ADR-018, E06/F05/US01/T02): the withholding of the month by owner, the F24 of the month with its PDF and the registration of its payment.
@@ -46,6 +47,7 @@ export function WithholdingPage() {
 
 function WithholdingBody() {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { month: monthLabel, locale } = useOwnerFormat();
   const money = useExactMoney();
   const today = todayInRome();
@@ -209,7 +211,7 @@ function WithholdingBody() {
             variant="info"
             action={
               <Button asChild size="sm" variant="outline">
-                <Link to={`/app/account/owner-close?period=${selectedYear}-${String(selectedMonth).padStart(2, '0')}`}>{t('withholding.f24.openClose')}</Link>
+                <Link to={pathOf(`/app/account/owner-close?period=${selectedYear}-${String(selectedMonth).padStart(2, '0')}`)}>{t('withholding.f24.openClose')}</Link>
               </Button>
             }
             data-testid="f24-none"
@@ -233,7 +235,7 @@ function WithholdingBody() {
         month={owners.length > 0 || hasF24 ? selectedMonth : null}
         dataset={annual.isPending || annual.isError ? undefined : (annual.data ?? null)}
         datasetError={annual.isError ? { error: annual.error, onRetry: () => void annual.refetch() } : undefined}
-        closeHref={closePath(selectedYear, selectedMonth)}
+        closeHref={pathOf(closePath(selectedYear, selectedMonth))}
       />
 
       <CompanyTenantCasesSection />

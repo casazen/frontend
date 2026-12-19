@@ -145,7 +145,7 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
  * links to them, in the strip «Pagine in Amministrazione» and, for `section`, in a line of that section.
  */
 export interface AdministrationLinkDef {
-  id: 'people' | 'properties' | 'activity' | 'subscription' | 'invoices';
+  id: 'people' | 'properties' | 'activity' | 'subscription';
   path: string;
   section?: SettingsSectionId;
 }
@@ -155,7 +155,6 @@ export const ADMINISTRATION_LINKS: AdministrationLinkDef[] = [
   { id: 'properties', path: '/app/account/properties', section: 'properties' },
   { id: 'activity', path: '/app/account/people/activities' },
   { id: 'subscription', path: '/app/account/billing' },
-  { id: 'invoices', path: '/app/account/invoices' },
 ];
 
 export function settingsPagePath(def: Pick<SettingsPageDef, 'section' | 'slug' | 'source' | 'workPage'>): string {

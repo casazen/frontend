@@ -12,6 +12,8 @@ export interface AreaDefinition {
   key: AppContextKey;
   nameKey: string;
   descriptionKey: string;
+  /** What the area holds with the unified navigation, when its menu changes with it. */
+  unifiedDescriptionKey?: string;
   icon: string;
   accent: AppContextKey;
   footerKey?: string;
@@ -22,6 +24,7 @@ export const AREAS: Record<AppContextKey, AreaDefinition> = {
     key: 'short-rent',
     nameKey: 'areas.shortRent.name',
     descriptionKey: 'areas.shortRent.description',
+    unifiedDescriptionKey: 'areas.shortRent.unifiedDescription',
     icon: 'Sun',
     accent: 'short-rent',
   },
@@ -43,6 +46,7 @@ export const AREAS: Record<AppContextKey, AreaDefinition> = {
     key: 'account',
     nameKey: 'areas.account.name',
     descriptionKey: 'areas.account.description',
+    unifiedDescriptionKey: 'areas.account.unifiedDescription',
     icon: 'Shield',
     accent: 'account',
   },
@@ -55,6 +59,10 @@ export const AREAS: Record<AppContextKey, AreaDefinition> = {
     footerKey: 'shell.adminFooter',
   },
 };
+
+export function areaDescriptionKey(area: AreaDefinition, unified: boolean): string {
+  return unified ? area.unifiedDescriptionKey ?? area.descriptionKey : area.descriptionKey;
+}
 
 export const AREA_ORDER: readonly AppContextKey[] = ['short-rent', 'long-rent', 'supplier', 'account', 'admin'];
 
