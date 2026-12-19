@@ -19984,7 +19984,9 @@
     "verificationLog": "Registro verifiche",
     "ownerCloseBar": "Chiusura",
     "paymentsTab": "Pagamenti",
-    "documentArchive": "Archivio documenti"
+    "documentArchive": "Archivio documenti",
+    "billingPlan": "Piano e moduli",
+    "billingDetails": "Dati di fatturazione"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -26174,6 +26176,7 @@
         "keywords": "stripe rimborsi incassi messaggi whatsapp assistente invio automatico soglia fonti discordanti carrello extra",
         "steps": [
           "In Account, apri Abbonamento CasaZen per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SDI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
+          "Con la nuova navigazione Abbonamento CasaZen ha le schede Riepilogo, Piano e moduli, Dati di fatturazione e Consiglia CasaZen.",
           "In Incassi le schede sono Pagamenti, Report, Documenti fiscali, Regime fiscale, Commercialista e Archivio documenti (compaiono quelle attive che puoi aprire). Con il permesso di registrare i pagamenti, «Registra incasso» in alto apre la registrazione di un pagamento ricevuto fuori da CasaZen.",
           "Con la nuova navigazione, in Incassi › Report scegli il report dalle pillole: Ricavi (analisi per periodo e andamento), Incassato e da incassare, Costi dei canali, Report fiscali e Scarica report.",
           "In Impostazioni › Profilo fiscale inserisci la partita IVA (11 cifre), se ce l’hai, e il codice fiscale (16 caratteri, o 11 cifre per una società), poi salva dalla barra in fondo alla pagina. Con la partita IVA, «Vai a Regime fiscale» porta ai regimi d’impresa.",

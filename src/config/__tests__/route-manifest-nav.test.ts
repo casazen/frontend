@@ -490,7 +490,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/account/settlement-companies',
     ],
     '/app/account/people': ['/app/account/people/activities'],
-    '/app/account/billing': ['/app/account/billing/referrals'],
+    '/app/account/billing': ['/app/account/billing/plan', '/app/account/billing/details', '/app/account/billing/referrals'],
     '/app/admin/seo': ['/app/admin/marketing'],
     '/app/admin/suppliers': ['/app/admin/service-disputes'],
     '/app/admin/jobs': ['/app/admin/property-preparation'],

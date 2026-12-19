@@ -1709,6 +1709,32 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/account/billing/account-billing-page')).AccountBillingPage }),
   },
   {
+    // «Piano e moduli» and «Dati di fatturazione», tabs of «Abbonamento CasaZen» that show one part of the summary each (board 126).
+    // The summary keeps every part, so nothing is lost without the unified navigation.
+    path: '/app/account/billing/plan',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: 'unifiedNavigation',
+    navKey: 'nav.billingPlan',
+    navParent: '/app/account/billing',
+    navOrder: 0.5,
+    icon: 'CreditCard',
+    component: async () => ({ default: (await import('@/features/account/billing/account-billing-page')).AccountBillingPlanPage }),
+  },
+  {
+    path: '/app/account/billing/details',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: 'unifiedNavigation',
+    navKey: 'nav.billingDetails',
+    navParent: '/app/account/billing',
+    navOrder: 0.75,
+    icon: 'Receipt',
+    component: async () => ({ default: (await import('@/features/account/billing/account-billing-page')).AccountBillingDetailsPage }),
+  },
+  {
     // «Consiglia CasaZen», a tab of «Abbonamento CasaZen»: the subscription is a page of Amministrazione, not a setting (the product
     // owner, 2026-12-18). With the unified navigation only: without it the page stays among the settings of short rent.
     path: '/app/account/billing/referrals',

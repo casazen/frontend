@@ -102,6 +102,12 @@ describe('unified navigation keeps who sees what', () => {
           expect(after.has('/app/account/billing'), `${role}, ${flagLabel}`).toBe(true);
           after.delete(REFERRALS);
         }
+        // «Piano e moduli» and «Dati di fatturazione» show parts of the subscription summary, which stays.
+        for (const part of ['/app/account/billing/plan', '/app/account/billing/details']) {
+          if (!after.has(part)) continue;
+          expect(after.has('/app/account/billing'), `${role}, ${flagLabel}`).toBe(true);
+          after.delete(part);
+        }
         // The analysis of the revenue becomes the view «Ricavi» of Report, which opens it.
         if (before.has(REVENUE) && after.has(REPORTS)) before.delete(REVENUE);
         expect([...after].sort(), `${context}, ${role}, ${flagLabel}`).toEqual([...before].sort());
@@ -200,10 +206,10 @@ describe('unified navigation keeps who sees what', () => {
     expect(getNavSection(MERGE, () => true, allOn).map((entry) => entry.path)[0]).toBe(CRM);
   });
 
-  it('puts «Consiglia CasaZen» among the tabs of the subscription, after its summary', () => {
+  it('gives the subscription the tabs of the mockup: summary, plan, billing details and «Consiglia CasaZen»', () => {
     const tabs = getNavSection(REFERRALS, () => true, { ...allOn, unifiedNavigation: true });
-    expect(tabs.map((entry) => entry.path)).toEqual(['/app/account/billing', REFERRALS]);
-    expect(tabs.map((entry) => entry.navTabKey ?? entry.navKey)).toEqual(['nav.billingSummary', 'nav.hostInvites']);
+    expect(tabs.map((entry) => entry.path)).toEqual(['/app/account/billing', '/app/account/billing/plan', '/app/account/billing/details', REFERRALS]);
+    expect(tabs.map((entry) => entry.navTabKey ?? entry.navKey)).toEqual(['nav.billingSummary', 'nav.billingPlan', 'nav.billingDetails', 'nav.hostInvites']);
     expect(getNavSection(REFERRALS, () => true, allOn)).toEqual([]);
   });
 
