@@ -52,6 +52,7 @@ export interface HomeRow {
   property?: { id: string | null; name: string };
   sub?: string;
   note?: RowNote;
+  stayCleaning?: RowNote;
   to: string;
   bookingId?: string;
   checkInArrival?: string;
@@ -93,8 +94,9 @@ function arrivalNote(stay: DashboardTodayStay, t: TFunction): RowNote {
   }
 }
 
-function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context): HomeRow {
+function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context, cleaning?: DashboardTodayService): HomeRow {
   return {
+    ...(cleaning ? { stayCleaning: stayCleaningNote(cleaning, t) } : {}),
     id: `arrival-${stay.bookingId}`,
     kind: 'arrivals',
     bookingId: stay.bookingId,
@@ -109,7 +111,21 @@ function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context): HomeRow {
   };
 }
 
-function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = [], recordPayment = false): HomeRow {
+function serviceTime(service: DashboardTodayService): string {
+  return service.scheduledStart ? `${clock(service.scheduledStart)}${service.scheduledEnd ? `–${clock(service.scheduledEnd)}` : ''}` : '';
+}
+
+function stayCleaningNote(service: DashboardTodayService, t: TFunction): RowNote {
+  return {
+    text: [t('dashboard.today.note.cleaning', { status: getServiceRequestStatusLabel(service.status, t) }), service.supplierName, serviceTime(service)]
+      .filter(Boolean).join(' · '),
+    tone: SERVICE_TONES[service.status] ?? 'neutral',
+  };
+}
+
+function departureRow(
+  stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = [], recordPayment = false, stayCleaning?: DashboardTodayService,
+): HomeRow {
   const departed = stay.status === 'CheckedOut';
   const cleaning = stay.cleaning;
   const balanceDue = recordPayment && !departed && (stay.payment?.toCollect ?? 0) > 0;
@@ -117,6 +133,8 @@ function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readon
     ? { text: t('dashboard.today.note.balanceDue'), tone: stay.payment?.overdue ? 'danger' : 'warning' }
     : departed
     ? { text: t('dashboard.today.note.departed'), tone: 'success' }
+    : stayCleaning
+      ? undefined
     : cleaning
       ? { text: t('dashboard.today.note.cleaning', { status: getServiceRequestStatusLabel(cleaning.status, t) }), tone: SERVICE_TONES[cleaning.status] ?? 'neutral' }
       : activeStayRoutines(routines, stay).some(routine => routine.eventType !== 'BookingCanceled' &&
@@ -131,6 +149,7 @@ function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readon
     property: { id: stay.propertyId, name: stay.propertyName },
     sub: t('dashboard.today.guests', { count: stay.numberOfGuests }),
     note,
+    ...(stayCleaning ? { stayCleaning: stayCleaningNote(stayCleaning, t) } : {}),
     to: bookingPath(stay.bookingId),
     bookingId: stay.bookingId,
     ...(balanceDue ? { action: { kind: 'link' as const, label: t('dashboard.today.action.recordPayment'), to: `${bookingPath(stay.bookingId)}?tab=payment` } } : {}),
@@ -138,7 +157,7 @@ function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readon
 }
 
 function serviceRow(service: DashboardTodayService, { t }: Context): HomeRow {
-  const time = service.scheduledStart ? `${clock(service.scheduledStart)}${service.scheduledEnd ? `–${clock(service.scheduledEnd)}` : ''}` : '';
+  const time = serviceTime(service);
   return {
     id: `service-${service.id}`,
     startTime: service.scheduledStart || undefined,
@@ -154,15 +173,29 @@ function serviceRow(service: DashboardTodayService, { t }: Context): HomeRow {
 
 export function buildTodayRows(
   today: DashboardToday,
-  options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[]; recordPayment?: boolean },
+  options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[]; recordPayment?: boolean; mergeStayCleaning?: boolean },
   context: Context,
 ): HomeRow[] {
   const inScope = (item: { propertyId: string | null }) => !options.propertyId || item.propertyId === options.propertyId;
+  const arrivals = today.arrivals.items.filter(inScope);
+  const departures = today.departures.items.filter(inScope);
+  const services = today.services.items.filter(inScope);
+  const stayIds = new Set([...arrivals, ...departures].map(stay => stay.bookingId));
+  const ofStay = (service: DashboardTodayService) =>
+    options.mergeStayCleaning === true && service.category === 'cleaning' && service.bookingId !== null && stayIds.has(service.bookingId);
+  const cleanings = new Map<string, DashboardTodayService>();
+  for (const service of services) if (ofStay(service) && !cleanings.has(service.bookingId!)) cleanings.set(service.bookingId!, service);
+  // A stay is one row: its cleaning goes on the departure (else the arrival); a cleaning whose stay is not listed keeps its own row.
+  const departing = new Set(departures.map(stay => stay.bookingId));
   return [
-    ...today.arrivals.items.filter(inScope).map((stay) => arrivalRow(stay, context)),
-    ...today.departures.items.filter(inScope).map((stay) => departureRow(stay, context, options.routines, options.recordPayment)),
-    ...today.services.items.filter(inScope).map((service) => serviceRow(service, context)),
+    ...arrivals.map((stay) => arrivalRow(stay, context, departing.has(stay.bookingId) ? undefined : cleanings.get(stay.bookingId))),
+    ...departures.map((stay) => departureRow(stay, context, options.routines, options.recordPayment, cleanings.get(stay.bookingId))),
+    ...services.filter(service => !ofStay(service)).map((service) => serviceRow(service, context)),
   ];
+}
+
+export function matchesTodayKind(row: HomeRow, kind: TodayKind | 'all'): boolean {
+  return kind === 'all' || row.kind === kind || (kind === 'cleaning' && row.stayCleaning !== undefined);
 }
 
 /** «3 arrivi, 2 partenze e 1 pulizia»: the counts of the whole day, whatever the filter of the list. */

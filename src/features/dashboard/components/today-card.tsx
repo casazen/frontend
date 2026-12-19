@@ -9,7 +9,7 @@ import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
 import { formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import type { DashboardToday } from '@/types/dashboard.types';
-import type { HomeRow, TodayKind } from '../lib/home-model';
+import { matchesTodayKind, type HomeRow, type TodayKind } from '../lib/home-model';
 import { HomeRowItem } from './home-row';
 
 const KIND_ICONS: Record<TodayKind, LucideIcon> = { arrivals: LogIn, departures: LogOut, cleaning: BrushCleaning, jobs: Wrench };
@@ -32,7 +32,7 @@ export function TodayCard({ rows, onFindIncomplete, today, propertyId, propertyP
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const kind = KINDS.find(value => value === params.get('today')) ?? 'all';
-  const shown = kind === 'all' ? rows : rows.filter(row => row.kind === kind);
+  const shown = rows.filter(row => matchesTodayKind(row, kind));
   const partial = omitted(today, kind);
 
   const selectKind = (value: TodayKind | 'all') => {
@@ -49,7 +49,7 @@ export function TodayCard({ rows, onFindIncomplete, today, propertyId, propertyP
     bookingParams.set('f_property', propertyId);
   }
   const calendarPath = `${BOOKINGS_PATH}/calendar?${calendarParams}`;
-  const kinds: (TodayKind | 'all')[] = ['all', ...KINDS.filter(value => value === 'arrivals' || value === 'departures' || value === kind || rows.some(row => row.kind === value))];
+  const kinds: (TodayKind | 'all')[] = ['all', ...KINDS.filter(value => value === 'arrivals' || value === 'departures' || value === kind || rows.some(row => matchesTodayKind(row, value)))];
 
   return (
     <section aria-labelledby="home-today-title" data-testid="home-today" className="min-w-0 space-y-2">
@@ -66,7 +66,7 @@ export function TodayCard({ rows, onFindIncomplete, today, propertyId, propertyP
           onValueChange={selectKind}
           className="flex-wrap overflow-visible bg-transparent p-0 *:min-h-11 *:px-0 *:aria-pressed:bg-transparent *:aria-pressed:shadow-none"
           options={kinds.map(value => {
-            const count = value === 'all' ? rows.length : rows.filter(row => row.kind === value).length;
+            const count = rows.filter(row => matchesTodayKind(row, value)).length;
             return {
               value,
               label: (

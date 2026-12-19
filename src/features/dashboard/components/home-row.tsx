@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronRight, type LucideIcon } from 'lucide-react';
+import { BrushCleaning, Check, ChevronRight, type LucideIcon } from 'lucide-react';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { UnreadMessagesBadge } from '@/components/shared/unread-messages-badge';
@@ -106,6 +106,7 @@ export function HomeRowItem({ row, icon: Icon, noteFirst = false, className, pro
   const drawer = useDetailDrawer();
   const { search } = useLocation();
   const note = row.note ? <NoteLine note={row.note} /> : null;
+  const stayCleaning = row.stayCleaning ? <span className="block" data-testid="home-row-cleaning"><NoteLine note={row.stayCleaning} icon={BrushCleaning} /></span> : null;
   const done = row.done === true;
 
   if (row.kind === 'arrivals' && row.arrivalTask) {
@@ -153,6 +154,7 @@ export function HomeRowItem({ row, icon: Icon, noteFirst = false, className, pro
                 <RowSub row={{ ...row, sub: undefined }} propertyPhotos={propertyPhotos} className="text-muted-foreground" />
                 {note}
               </span>
+              {stayCleaning}
             </span>
             {!row.action && <ChevronRight aria-hidden="true" className="size-4 self-center" />}
           </span>
@@ -175,6 +177,7 @@ export function HomeRowItem({ row, icon: Icon, noteFirst = false, className, pro
             <span className="block break-words font-semibold">{row.title}</span>
             <RowSub row={row} propertyPhotos={propertyPhotos} className="text-muted-foreground" />
             {note}
+            {stayCleaning}
           </span>
           <span className="col-start-3 inline-flex items-center gap-1 self-center text-sm font-semibold text-muted-foreground group-hover:underline">
             <span className="max-sm:sr-only">{t('dashboard.today.action.openCheckIn')}</span><ChevronRight aria-hidden="true" className="size-4" />
