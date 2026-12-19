@@ -12,6 +12,9 @@ import { ROUTE_MANIFEST, type RouteManifestEntry } from '@/config/route-manifest
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { AdminConsoleApi } from '@/api/admin-console.api';
+import { longRentAgendaApi } from '@/api/long-rent-agenda.api';
+import { fetchAllLongRentServiceRequests } from '@/api/service-requests.api';
+import type { LongRentOverview, ServiceRequest } from '@/types';
 import { useNavCounts } from '../use-nav-counts';
 
 vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
@@ -27,6 +30,11 @@ vi.mock('@/features/settings-center/use-settings-todo', () => ({
     settingsTodo.enabled.push(enabled);
     return { items: enabled ? settingsTodo.items : [] };
   },
+}));
+vi.mock('@/api/long-rent-agenda.api', () => ({ longRentAgendaApi: { getOverview: vi.fn(), getDeadlines: vi.fn() } }));
+vi.mock('@/api/service-requests.api', async (original) => ({
+  ...(await original<typeof import('@/api/service-requests.api')>()),
+  fetchAllLongRentServiceRequests: vi.fn(),
 }));
 vi.mock('@/api/admin-console.api', () => ({ AdminConsoleApi: { getNavCounts: vi.fn(), getDashboard: vi.fn() } }));
 
@@ -72,6 +80,32 @@ describe('useNavCounts (UI-04a)', () => {
     expect(render([settings]).result.current).toEqual({ settingsTodo: 2 });
     expect(render([dashboard]).result.current).toEqual({});
     expect(settingsTodo.enabled).toContain(false);
+  });
+
+  it('NavCounts_LongRentMenu_CountsOverdueRentsLeasesWithAStepPastDatesAndRequestsThatWait', async () => {
+    vi.mocked(longRentAgendaApi.getOverview).mockResolvedValue({
+      leases: { active: 2, expiring: 1, inPreparation: 2, toSign: 1, toRegister: 2, ended: 0 },
+      rents: { overdue: { count: 3 } },
+    } as unknown as LongRentOverview);
+    vi.mocked(longRentAgendaApi.getDeadlines).mockResolvedValue({
+      from: '2026-12-01', to: '2027-04-01', truncated: false,
+      items: [{ isOverdue: true }, { isOverdue: false }, { isOverdue: true }],
+    } as never);
+    vi.mocked(fetchAllLongRentServiceRequests).mockResolvedValue([
+      { status: 'Richiesto', proposal: { id: 'p' } },
+      { status: 'Richiesto', proposal: null },
+    ] as unknown as ServiceRequest[]);
+    const withCount = (path: string, navCount: RouteManifestEntry['navCount']) => ({ ...entry(path), navCount });
+
+    const { result } = render([
+      withCount('/app/long-rent/rents', 'longRentRents'),
+      withCount('/app/long-rent/leases', 'longRentLeases'),
+      withCount('/app/long-rent/deadlines', 'longRentDeadlines'),
+      withCount('/app/long-rent/service-requests', 'longRentRequests'),
+    ]);
+
+    await waitFor(() => expect(result.current).toEqual({ longRentRents: 3, longRentLeases: 3, longRentDeadlines: 2, longRentRequests: 1 }));
+    expect(fetchAllLongRentServiceRequests).toHaveBeenCalledWith('open');
   });
 
   it('NavCounts_MenuWithoutCounters_AsksNothing', () => {

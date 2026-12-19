@@ -31,7 +31,7 @@ import {
  *   environments) → «Invia la pratica» → back to the sheet (it shows the STATE, not the form) → the test panel moves the practice → the
  *   two sample documents the service delivers (CF-DOCS-REAL: the contract with its attestation and its calculation sheet in ONE scan, and the
  *   receipt of the Agenzia delle Entrate) → «Carica i documenti» (the one file) → it is read by OCR and its three sections are recognized →
- *   «Completa e importa il contratto» → the wizard asks only what the contract does not say → the contract is imported (same lease, now
+ *   «Importa i dati nel contratto» → the wizard asks only what the contract does not say → the contract is imported (same lease, now
  *   Signed) → the receipt uploaded as a file of its own → the registration declared BY ITSELF from that receipt (CF-DONE: the lease follows
  *   the practice, so the number and the day the receipt carries are recorded with no window to fill in, and the lease is Registered).
  *
@@ -369,7 +369,7 @@ async function runRound(browser: Browser, request: APIRequestContext, access: Ac
       await uploadDocument(page, files.contract, 'Contratto firmato e attestazione');
     });
 
-    await step('The contract is read on the server; «Completa e importa il contratto» is offered', async () => {
+    await step('The contract is read on the server; «Importa i dati nel contratto» is offered', async () => {
       await expect(page.getByTestId('cf-import-panel')).toBeVisible({ timeout: 30_000 });
       await expectNoSupplierName(page, 'the panel of the contract that arrived');
       await expect

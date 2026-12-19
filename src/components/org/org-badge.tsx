@@ -17,6 +17,7 @@ export function OrgBadge({ area }: { area?: AppContextKey }) {
   const { org, isLoading } = useCurrentUser();
   const planPath = usePlanPagePath();
   const supplier = useMatch('/app/supplier/*');
+  const longRent = useMatch('/app/long-rent/*') !== null || area === 'long-rent';
   const { flags } = useFeatureFlags();
 
   const areaLabel = area ? (
@@ -50,7 +51,11 @@ export function OrgBadge({ area }: { area?: AppContextKey }) {
       <span className="hidden max-w-[12rem] truncate text-sm font-medium text-foreground sm:inline">
         {org.name}
       </span>
-      <PlanBadge planTier={org.planTier} />
+      {longRent ? (
+        <Badge variant="outline" data-testid="org-internal-use" className="font-normal">{t('areas.longRent.internalShort')}</Badge>
+      ) : (
+        <PlanBadge planTier={org.planTier} />
+      )}
     </>
   );
 

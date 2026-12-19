@@ -5105,19 +5105,20 @@ L'area è quella del locatore: la persona (o l'agenzia) che affitta una casa a u
 - Report fiscale;
 - Spese condominiali;
 - Impostazioni, in fondo.
-I contratti non hanno una voce di menu: si aprono dalla scheda della casa, nella scheda «Contratti». Anche Canoni, Scadenze e Inquilini si raggiungono da link (dalla Panoramica e dalle schede): li trovi spiegati in Canoni, scadenze e inquilini. Un vecchio indirizzo dell'elenco dei contratti porta da solo alla casa giusta, se conosce la casa, oppure all'elenco degli immobili. L'inquilino invece entra da un indirizzo suo, che gli comunichi tu: vedi Area conduttore e richieste di manutenzione.
+Con il nuovo menu (su attivazione) le voci sono raggruppate in quattro gruppi: Ogni giorno (Panoramica, Scadenze, Canoni), Contratti (Contratti, Inquilini), Immobili e servizi (Immobili, Interventi, Pagamenti) e Fisco (Report fiscale). Accanto a Scadenze, Canoni, Contratti e Interventi un numero indica quante cose aspettano te: scadenze passate, canoni in ritardo, contratti da firmare o registrare, interventi da approvare. Sul telefono la barra in basso mostra Panoramica, Canoni, Contratti e Immobili. La pagina Contratti elenca tutti i contratti dell'organizzazione, con «Crea contratto» e, nel menu «⋯», «Carica i documenti in CasaZen».
+Senza il nuovo menu i contratti non hanno una voce di menu: si aprono dalla scheda della casa, nella scheda «Contratti». Anche Canoni, Scadenze e Inquilini si raggiungono da link (dalla Panoramica e dalle schede): li trovi spiegati in Canoni, scadenze e inquilini. Un vecchio indirizzo dell'elenco dei contratti porta da solo alla casa giusta, se conosce la casa, oppure all'elenco degli immobili. L'inquilino invece entra da un indirizzo suo, che gli comunichi tu: vedi Area conduttore e richieste di manutenzione.
 
 #### La Panoramica
 
-La pagina ti saluta per nome («Buongiorno, …») e riassume la giornata.
+La pagina si chiama Panoramica: sotto il titolo ti saluta per nome («Buongiorno …») con la data di oggi.
 - In alto, se puoi creare contratti, c'è il pulsante «Crea contratto». Dal menu puoi caricare i documenti scegliendo prima il contratto. Se puoi modificare gli immobili c'è anche «Aggiungi immobile».
-- Se non hai ancora nessun contratto vedi solo la guida «Inizia da qui», con due passi: «Aggiungi il tuo primo immobile» e «Crea il primo contratto di locazione». Sotto il titolo vedi quanti passi hai già fatto («1 di 2 passi completati»).
+- Se non hai ancora nessun contratto vedi solo la guida «Tre passi per partire»: «Aggiungi l'immobile e il suo APE», «Crea il contratto» e «Registralo e segui i canoni». Ogni passo apre la pagina giusta e sotto il titolo vedi quanti passi hai già fatto («1 di 3 passi completati»). Se il contratto ce l'hai già, scegli «Ho già il contratto: caricalo» per caricare i documenti in CasaZen.
 - Se hai almeno un contratto la panoramica si adatta al lavoro aperto.
    - Adesso: il passo che non può aspettare (per esempio un canone in ritardo, la registrazione di un contratto, la copia firmata da caricare). Se non c'è nulla vedi «Niente di urgente». Il pulsante «Apri il contratto» ti porta al punto giusto.
-   - Canoni in ritardo appare solo quando il mese ha arretrati. Apri il nome per trovare la rata nel contratto o, se puoi gestirla, scegli «Registra incasso» per controllare il saldo. «Tutti i ritardi» apre il registro filtrato.
-   - I tuoi contratti: quattro contatori, «Attivi», «In preparazione», «In scadenza» e «Terminati». Il link «Apri gli immobili» porta all'elenco delle case.
+   - Canoni in ritardo appare solo quando il mese ha arretrati. Sul computer è una tabella con inquilino, importo, da quanti giorni il canone è in ritardo e le azioni; sul telefono è un elenco. Apri il nome per trovare la rata nel contratto; se puoi gestirla, scegli «Invia sollecito» per scrivere all'inquilino o «Registra incasso» per controllare il saldo. «Vai ai canoni» apre il registro filtrato sui ritardi.
+   - I tuoi contratti: quattro contatori, «In preparazione» (in revisione o in firma), «In corso», «In scadenza» e «Conclusi». Il link «Apri gli immobili» porta all'elenco delle case; con il nuovo menu c'è anche «Tutti i contratti».
    - Canoni di [mese]: «Incassati a [mese]» (con il confronto «su … attesi»), «In ritardo» e «Ancora da incassare». Il link «Vai ai canoni» apre la pagina dei canoni.
-   - Scadenze: le date dei prossimi quattro mesi (registrazioni, fine contratto, disdette, canoni). La panoramica mostra fino a quattro scadenze contrattuali e lascia spazio alla rata più vicina se presente. Con «Vedi tutte» apri la pagina completa. Se non c'è nulla vedi «Nessuna scadenza nei prossimi 4 mesi».
+   - Scadenze · prossimi 4 mesi: le date dei prossimi quattro mesi (registrazioni, fine contratto, disdette, canoni). La panoramica mostra fino a quattro scadenze contrattuali e lascia spazio alla rata più vicina se presente. Con «Vedi tutte» apri la pagina completa. Se non c'è nulla vedi «Nessuna scadenza nei prossimi 4 mesi».
 Tutti i numeri li calcola CasaZen: la pagina non fa conti suoi.
 
 #### Immobili: cosa serve per poter fare un contratto
@@ -5130,9 +5131,9 @@ Nell'elenco vedi se mancano: «APE mancante», «APE da confermare» o «APE B»
 
 #### Come si legge la scheda di una casa
 
-La scheda ha sei sezioni:
+La scheda ha sei sezioni, in quest'ordine (una casa senza contratti ne mostra solo quattro: Dati, Documenti, Spese condominiali e Interventi). Si apre su Contratti:
+- Dati: indirizzo, descrizione, camere e bagni, e i dati catastali (con «Modifica»). Su uno schermo largo restano visibili anche in una colonna a destra mentre consulti le altre sezioni.
 - Contratti: i contratti collegati, con il pulsante «Nuovo contratto». È qui che si trova l'elenco dei contratti della casa.
-- Dati: indirizzo, descrizione, camere e bagni, e i dati catastali (con «Modifica»).
 - Documenti: l'APE e gli altri documenti della casa.
 - Spese condominiali: la situazione condominiale della casa (acconti e conguagli del contratto in corso). I canoni restano nel contratto.
 - Manutenzione: le richieste di manutenzione del conduttore; vedi Approvare o rifiutare una richiesta di manutenzione.
@@ -5187,7 +5188,7 @@ Come funzionano i fornitori e i loro prezzi lo spiega Marketplace dei servizi, i
 
 #### Impostazioni dell'area
 
-In fondo al menu trovi Impostazioni, con le schede Organizzazione, Consiglia CasaZen (invita altri gestori), Piano e Fatturazione. Sono le stesse impostazioni dell'account: le spiega Account, persone, ruoli e piano. Il Profilo dell'utente è spiegato in Account, persone, ruoli e piano.
+In fondo al menu trovi Impostazioni, con le schede Organizzazione, Consiglia CasaZen (invita altri gestori), Piano e Fatturazione. Sono le stesse impostazioni dell'account: le spiega Account, persone, ruoli e piano. Dal menu del tuo nome apri «Il mio profilo», «Organizzazione e impostazioni» e «Preferenze di notifica»; il Profilo dell'utente è spiegato in Account, persone, ruoli e piano.
 
 ### Come fare
 
@@ -5323,7 +5324,7 @@ Sì: per aggiungere la casa bastano indirizzo e comune, e i passi dei dati catas
 
 #### Dove vedo l'elenco dei miei contratti?
 
-Nella scheda Contratti di ogni casa (Immobili › casa › Contratti). Nella Panoramica vedi solo i contatori.
+Nella scheda Contratti di ogni casa (Immobili › casa › Contratti). Con il nuovo menu (su attivazione) c'è anche la pagina Contratti, con tutti i contratti dell'organizzazione. Nella Panoramica vedi solo i contatori.
 
 #### Il report fiscale sostituisce il commercialista?
 
@@ -5931,7 +5932,7 @@ Attenzione: CasaZen propone, tu decidi. Prima di «Conferma n incassi» controll
 
 #### Le scadenze
 
-La pagina Scadenze (titolo «Scadenze») ordina per data tutto ciò che il tuo contratto ti chiede, con la finestra «Fino al [data]». Le scadenze «Da fare subito» (già passate) stanno in cima. I tipi sono:
+La pagina Scadenze (titolo «Scadenze») ordina per data tutto ciò che il tuo contratto ti chiede, con la finestra «Fino al [data]». Le scadenze «Da fare subito» (già passate) stanno in cima, in un riquadro rosso; le altre sono raggruppate per mese, con il numero di scadenze del mese. Sul computer ogni gruppo è una tabella con Data, Scadenza, Conduttore e immobile, Importo, Stato e l'azione «Apri il contratto»; sul telefono è un elenco per giorno. «Scarica CSV» sta accanto ai filtri. I tipi sono:
 - Registrazione del contratto (30 giorni dalla firma o dall'inizio);
 - Ultimo giorno per la disdetta (6 mesi prima della fine, per canone libero e concordato);
 - Fine del contratto;
@@ -6025,7 +6026,7 @@ Ti serve: un account Stripe attivo (Incassi e pagamenti) e almeno un conduttore 
 1. Apri Affitti lunghi › Panoramica › Scadenze › Vedi tutte (o la voce Scadenze del menu, se la vedi).
 2. Guarda prima «Da fare subito».
 3. Filtra per tipo («Rinnovi e disdette», «Firme e registrazioni»…).
-4. Premi una scadenza per aprire il contratto interessato.
+4. Premi una scadenza (o «Apri il contratto» nella tabella) per aprire il contratto interessato.
 
 #### Scaricare le scadenze in CSV
 

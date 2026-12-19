@@ -99,6 +99,8 @@ describe('OrgBadge plan link per shell', () => {
     renderInShell('/app/long-rent/leases', ['long-rent']);
 
     expect(screen.getByTestId('org-badge')).toHaveAttribute('href', '/app/long-rent/settings/plan');
+    expect(screen.getByTestId('org-internal-use')).toHaveTextContent(i18n.t('areas.longRent.internalShort'));
+    expect(screen.queryByTestId('plan-badge')).not.toBeInTheDocument();
   });
 
   it('OrgBadge_InTheShortRentShell_LinksToTheShortRentPlanPage', () => {
@@ -145,7 +147,7 @@ describe('OrgBadge plan link per shell', () => {
     const original = i18n.t('plan.tier.Scale');
     i18n.addResource(i18n.language, 'translation', 'plan.tier.Scale', 'Scale (tradotto)');
     try {
-      renderInShell('/app/long-rent/leases', ['long-rent']);
+      renderInShell('/app/short-rent', ['short-rent']);
 
       expect(screen.getByTestId('plan-badge')).toHaveTextContent('Scale (tradotto)');
     } finally {

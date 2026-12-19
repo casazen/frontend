@@ -23,6 +23,7 @@ import type { CommandItem, CommandKind, RemoteCommandSource } from './types';
 import { useAgencySettingsCommands } from '@/features/account/use-agency-settings-commands';
 import { useCommandContext } from './use-command-context';
 import { useRemoteCommands } from './use-remote-commands';
+import { searchPlaceholderKey } from './search-placeholder';
 
 // The keys are written out (`*Key:` properties) so that the i18n test finds a missing translation.
 const GROUP_LABELS: Record<CommandGroup['id'], { labelKey: string }> = {
@@ -144,7 +145,7 @@ function PaletteBody({ inputId, initialQuery, contextKey, userId, remoteSource, 
 
   const context = useCommandContext(contextKey);
   const staff = contextKey === 'admin';
-  const placeholder = staff ? t('admin.dashboard.search') : t('commandPalette.placeholder');
+  const placeholder = t(searchPlaceholderKey(contextKey));
   const registered = useRegisteredCommandSources();
   const settings = useAgencySettingsCommands();
   const items = useMemo(() => {

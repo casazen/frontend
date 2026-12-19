@@ -7,7 +7,9 @@ import {
   getNavMatchEntries,
   getNavSection,
   getPrimaryNavEntries,
+  getManifestEntry,
   getVisibleNavEntries,
+  hasEntryPermission,
   navManifest,
   type AppContextKey,
   type PermissionPredicate,
@@ -27,6 +29,16 @@ const REVENUE = '/app/short-rent/payments/revenue';
 const REPORTS = '/app/short-rent/reports';
 const REFERRALS = '/app/account/billing/referrals';
 const GUEST_REQUESTS = '/app/short-rent/guest-requests';
+// The menu of Affitti lunghi (board 130): pages that were reached only from the pages become entries, for the same people.
+const LONG_RENT_MENU = [
+  '/app/long-rent', '/app/long-rent/deadlines', '/app/long-rent/rents', '/app/long-rent/leases', '/app/long-rent/tenants',
+  '/app/long-rent/properties', '/app/long-rent/service-requests', '/app/long-rent/payments', '/app/long-rent/fiscal',
+];
+const longRentMenuFor = (hasPermission: PermissionPredicate) =>
+  LONG_RENT_MENU.filter((path) => {
+    const entry = getManifestEntry(path);
+    return entry !== undefined && hasEntryPermission(entry, hasPermission);
+  });
 const OWNER_SETTINGS = ['/app/account/channel-commissions', '/app/account/owner-settlement', '/app/account/settlement-companies'];
 
 const only = (...granted: string[]): PermissionPredicate => (_ctx, permission) => granted.includes(permission);
@@ -76,6 +88,9 @@ function expectedWithUnified(context: AppContextKey, hasPermission: PermissionPr
       expected[SETTINGS_ROOT] = 'footer';
     }
     for (const path of Object.keys(expected)) if (shortRentPathOf(path) || OWNER_SETTINGS.includes(path)) delete expected[path];
+  }
+  if (context === 'long-rent') {
+    for (const path of longRentMenuFor(hasPermission)) expected[path] = 'primary';
   }
   if (context === 'short-rent') {
     for (const path of [CHECK_INS, GUEST_REQUESTS, REPORTS]) if (before.includes(path)) expected[path] = 'primary';
@@ -129,6 +144,7 @@ describe('unified navigation keeps who sees what', () => {
         if (before.has(REVENUE) && after.has(REPORTS)) before.delete(REVENUE);
         // The pages of the owners and of the close go to Affitti brevi, their settings to Impostazioni only.
         for (const path of [...before]) if (context === 'account' && (shortRentPathOf(path) || OWNER_SETTINGS.includes(path))) before.delete(path);
+        if (context === 'long-rent') for (const path of longRentMenuFor(hasPermission)) before.add(path);
         if (context === 'short-rent') {
           for (const path of reachable('account', hasPermission, flags)) {
             const moved = shortRentPathOf(path);
@@ -285,5 +301,37 @@ describe('the counter of the Cruscotto', () => {
     expect(dashboard({ dashboardQueues: true, stayJourney: true })?.navCount).toBe('activities');
     expect(dashboard({ unifiedNavigation: true, dashboardQueues: true })?.navCount).toBeUndefined();
     expect(dashboard({ unifiedNavigation: true, stayJourney: true })?.navCount).toBeUndefined();
+  });
+});
+
+describe('unified navigation of Affitti lunghi', () => {
+  const unified = { ...allOn, unifiedNavigation: true };
+
+  it('groups the entries as the mockup: Ogni giorno, Contratti, Immobili e servizi, Fisco', () => {
+    const nav = getContextNav('long-rent', () => true, unified);
+    expect(nav.sections.map((section) => [section.group, section.entries.map((entry) => entry.path)])).toEqual([
+      ['everyday', ['/app/long-rent', '/app/long-rent/deadlines', '/app/long-rent/rents']],
+      ['contracts', ['/app/long-rent/leases', '/app/long-rent/tenants']],
+      ['estate', ['/app/long-rent/properties', '/app/long-rent/service-requests', '/app/long-rent/payments']],
+      ['fiscal', ['/app/long-rent/fiscal']],
+    ]);
+    expect(nav.more).toEqual([]);
+  });
+
+  it('puts Panoramica, Canoni, Contratti and Immobili in the bar at 390 px, with the counters of the area', () => {
+    const entries = getVisibleNavEntries('long-rent', () => true, unified);
+    const bar = entries.filter((entry) => entry.navBottom !== undefined).sort((a, b) => (a.navBottom ?? 0) - (b.navBottom ?? 0));
+    expect(bar.map((entry) => entry.path)).toEqual(['/app/long-rent', '/app/long-rent/rents', '/app/long-rent/leases', '/app/long-rent/properties']);
+    expect(Object.fromEntries(entries.filter((entry) => entry.navCount).map((entry) => [entry.path, entry.navCount]))).toEqual({
+      '/app/long-rent/deadlines': 'longRentDeadlines',
+      '/app/long-rent/rents': 'longRentRents',
+      '/app/long-rent/leases': 'longRentLeases',
+      '/app/long-rent/service-requests': 'longRentRequests',
+    });
+  });
+
+  it('keeps the menu of today without the flag', () => {
+    const nav = getContextNav('long-rent', () => true, allOn);
+    expect(nav.sections.flatMap((section) => section.entries.map((entry) => entry.path))).toEqual(['/app/long-rent', '/app/long-rent/properties']);
   });
 });

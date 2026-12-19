@@ -173,7 +173,7 @@ function GuidedContract() {
   if (checkoutResult === 'cancelled') {
     return (
       <div className="space-y-6">
-        <PageHeader title={t('concordatofacile.offer.title')} crumbs="auto" />
+        <PageHeader title={t('concordatofacile.offer.title')} description={t('concordatofacile.offer.description')} crumbs="auto" />
         <div className={cn(FOCUS_COLUMN, 'space-y-4')}>
           <Alert variant="warning">{t('concordatofacile.offer.cancelled')}</Alert>
           <Button onClick={() => navigate(`/app/long-rent/leases/${id}/guided-contract`, { replace: true })}>
@@ -191,7 +191,7 @@ function GuidedContract() {
     if (openError !== null) {
       return (
         <div className="space-y-6">
-          <PageHeader title={t('concordatofacile.offer.title')} crumbs="auto" />
+          <PageHeader title={t('concordatofacile.offer.title')} description={t('concordatofacile.offer.description')} crumbs="auto" />
           <div className={cn(FOCUS_COLUMN, 'space-y-4')}>
             <Alert variant="warning" role="alert" data-testid="cf-open-error">
               {getProblemMessage(openError, t) ?? t('guidedContract.openError')}
@@ -217,7 +217,7 @@ function GuidedContract() {
     }
     return (
       <div className="space-y-6">
-        <PageHeader title={t('concordatofacile.offer.title')} crumbs="auto" />
+        <PageHeader title={t('concordatofacile.offer.title')} description={t('concordatofacile.offer.description')} crumbs="auto" />
         <div className={cn(FOCUS_COLUMN, 'space-y-4')}>
           <Alert data-testid="cf-activation-pending">{t('guidedContract.paymentPending')}</Alert>
           <p className="text-sm text-muted-foreground">
@@ -240,7 +240,7 @@ function GuidedContract() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('concordatofacile.offer.title')} crumbs="auto" />
+      <PageHeader title={t('concordatofacile.offer.title')} description={t('concordatofacile.offer.description')} crumbs="auto" />
 
       <BackLink to={`/app/long-rent/leases/${id}`} label={t('concordatofacile.offer.backToLease')} />
 

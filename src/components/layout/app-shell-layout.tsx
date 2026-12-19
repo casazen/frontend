@@ -83,7 +83,7 @@ export function AppShellLayout({ contextKey, navigationContext: requestedNavigat
               <Header
                 search={(
                   <div className="flex items-center gap-1 md:gap-3">
-                    <CommandPaletteTrigger staff={staff} className="min-w-0 md:flex-1" />
+                    <CommandPaletteTrigger contextKey={navigationContext} className="min-w-0 md:flex-1" />
                     {!staff && <AskCasaZenButton />}
                   </div>
                 )}

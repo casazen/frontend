@@ -97,11 +97,12 @@ export function useLongRentServiceRequests(propertyId?: string) {
 
 const PAYMENT_POLL_MS = 4000;
 
-export function useAllLongRentServiceRequests(view?: ServiceRequestHostView) {
+export function useAllLongRentServiceRequests(view?: ServiceRequestHostView, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: [SERVICE_REQUESTS_KEY, 'long-rent', 'all', view ?? 'all'],
     queryFn: () => fetchAllLongRentServiceRequests(view),
     refetchOnMount: 'always',
+    enabled: options.enabled,
   });
 }
 

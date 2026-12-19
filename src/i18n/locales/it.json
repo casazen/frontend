@@ -3625,7 +3625,7 @@
           "serviceDisputeEvidence": "Nelle contestazioni sui servizi il cliente indica cosa chiede ed entrambe le parti possono aggiungere fino a 3 foto; il fornitore può offrirsi di tornare a sistemare.",
           "serviceWorkProof": "La prova del lavoro dei fornitori: lista delle cose da fare con gli orari e foto all’arrivo e a lavoro finito.",
           "guestExtraRequestInbox": "Mostra agli host la pagina Richieste degli ospiti, gli avvisi e il banner nella prenotazione per approvare o rifiutare gli extra chiesti dal portale ospite.",
-          "unifiedNavigation": "Una sola barra laterale con 13 voci in quattro gruppi e Impostazioni come centro unico, con le schede degli immobili e i reindirizzamenti dagli indirizzi storici.",
+          "unifiedNavigation": "Una sola barra laterale con 13 voci in quattro gruppi e Impostazioni come centro unico, con le schede degli immobili e i reindirizzamenti dagli indirizzi storici. Negli affitti lunghi: menu in quattro gruppi con contatori, barra in basso e la pagina Contratti con tutti i contratti.",
           "plannerCompact": "Planner con vista compatta, gruppi richiudibili, codice breve degli immobili, ricerca, arrivi e partenze di oggi e pannello laterale in due righe.",
           "bookingWorkspace": "Testata della prenotazione snella, schede in ordine fisso, addebiti e pagamenti su due colonne, note per destinatario e riepilogo PDF.",
           "stayJourney": "Percorso del soggiorno in otto tappe, pannello unico delle attività da fare con le decisioni in linea e soglia di arrivo bloccato.",
@@ -5030,7 +5030,9 @@
     },
     "longRent": {
       "description": "Contratti e canoni · uso interno",
-      "name": "Affitti lunghi"
+      "name": "Affitti lunghi",
+      "internal": "Solo uso interno",
+      "internalShort": "Uso interno"
     },
     "shortRent": {
       "description": "Prenotazioni, calendario, prezzi e sito diretto",
@@ -8351,7 +8353,7 @@
     "settings": "Impostazioni",
     "pricing": "Suggerimenti stagionali",
     "history": "Storico",
-    "taxRates": "Tassa di Soggiorno",
+    "taxRates": "Imposta di soggiorno",
     "create": "Nuovo",
     "edit": "Modifica",
     "users": "Utenti",
@@ -8533,15 +8535,15 @@
   },
   "cfDocuments": {
     "title": "Carica i documenti in CasaZen",
-    "description": "Conserva e consulta i documenti allegati al tuo contratto.",
+    "description": "Contratto firmato, attestazione, ricevuta di registrazione: CasaZen li tiene con il contratto.",
     "loading": "Caricamento dei documenti…",
     "documentsError": "Impossibile caricare i documenti del contratto.",
     "leaseError": "Il contratto non è disponibile o non hai accesso. Verifica di aver selezionato l’organizzazione corretta.",
-    "backToHouses": "Vai alle tue case",
-    "invalidLease": "Il riferimento del contratto nel link è mancante o non valido. Richiedi il link corretto oppure apri la tua casa.",
-    "house": "Casa associata al contratto",
+    "backToHouses": "Vai ai tuoi immobili",
+    "invalidLease": "Il riferimento del contratto nel link è mancante o non valido. Richiedi il link corretto oppure apri il tuo immobile.",
+    "house": "Immobile associato al contratto",
     "reference": "Riferimento contratto: {{id}}",
-    "openHouse": "Apri la casa",
+    "openHouse": "Apri l'immobile",
     "openLease": "Apri il contratto",
     "instructions": "Carica il contratto firmato con l’attestazione (anche in un unico file, come ti è arrivato) e, a parte, la ricevuta di registrazione. I file saranno allegati a questo contratto e consultabili nella sua sezione Documenti. Il caricamento non modifica i dati del contratto né richiede un nuovo pagamento.",
     "chooseLease": "Seleziona il contratto a cui allegare i documenti.",
@@ -8554,7 +8556,7 @@
       "notFound": "Non troviamo questa pratica tra i tuoi contratti."
     },
     "leaseLabel": "Contratto",
-    "documentsTitle": "Documenti del contratto",
+    "documentsTitle": "Documenti caricati",
     "kind": "Tipo di documento",
     "file": "Documento PDF (massimo 20 MB)",
     "upload": "Carica documento",
@@ -8572,11 +8574,11 @@
     "deleteConfirm": "Elimina",
     "deleteError": "Impossibile eliminare il documento.",
     "import": {
-      "action": "Completa e importa il contratto",
+      "action": "Importa i dati nel contratto",
       "description": "Controlla i dati letti dal contratto e importalo: la bozza diventa un contratto firmato, con lo stesso riferimento.",
       "instructions": "Carica il file che hai ricevuto, con il contratto firmato e l’attestazione: lo leggiamo, riconosciamo le sue parti e compiliamo noi i dati del contratto, senza che tu debba scrivere nulla: ti chiedo solo ciò che non riusciamo a leggere. La ricevuta di registrazione è un file a parte e si carica dopo. Il caricamento non richiede un nuovo pagamento.",
       "needsData": "Ho letto i documenti, ma per importare il contratto manca ancora qualche dato: ti chiedo solo quello che manca.",
-      "title": "Il contratto è arrivato",
+      "title": "Dati letti dai documenti",
       "waitingForSignature": "Ho letto i documenti. Il contratto passa a «firmato» da solo quando la pratica lo conferma: non devi fare altro."
     },
     "outcome": {
@@ -10160,7 +10162,8 @@
     "stay": {
       "dates": "{{from}} – {{to}}"
     },
-    "title": "Cerca"
+    "title": "Cerca",
+    "placeholderLongRent": "Cerca contratti, inquilini, immobili, canoni…"
   },
   "common": {
     "edit": "Modifica",
@@ -11551,17 +11554,17 @@
       "error": "Impossibile utilizzare la pratica omaggio. Riprova più tardi."
     },
     "offer": {
-      "title": "Crea il contratto",
+      "title": "Canone concordato",
       "price": "119,00 EUR totali IVA compresa",
       "steps": "Come funziona",
-      "stepsTitle": "Il processo in 5 passi:",
-      "step1": "Paghi 119 euro",
+      "stepsTitle": "Come funziona",
+      "step1": "Paghi il servizio",
       "step2": "Compili il modulo guidato con i dati del contratto",
       "step3": "Il contratto viene preparato per te",
       "step4": "Lo ricevi via e-mail, pronto da firmare",
       "step5": "Lo carichi qui: lo leggiamo e compiliamo i dati",
-      "payButton": "Paga 119 euro e continua",
-      "giftButton": "Usa la pratica omaggio e continua",
+      "payButton": "Paga e continua",
+      "giftButton": "Usa la pratica omaggio",
       "processing": "Caricamento in corso…",
       "error": "Errore",
       "cancelled": "Il pagamento è stato annullato. Se desideri procedere, riprova il pagamento.",
@@ -11580,7 +11583,8 @@
       "loadError": "Impossibile caricare i dati del contratto.",
       "accessError": "Impossibile verificare l'accesso al servizio.",
       "checkoutError": "Impossibile creare la sessione di pagamento. Riprova più tardi.",
-      "giftError": "Impossibile utilizzare la pratica omaggio. Riprova più tardi."
+      "giftError": "Impossibile utilizzare la pratica omaggio. Riprova più tardi.",
+      "description": "Il contratto a canone concordato preparato con il servizio guidato."
     },
     "status": {
       "statusLabels": {
@@ -16072,8 +16076,8 @@
   "leaseWizard": {
     "after": {
       "registration": {
-        "providerBody": "Paga la registrazione con Stripe, poi conferma la delega per inviare il contratto a OpenAPI. La registrazione sarà confermata solo alla ricezione della ricevuta.",
-        "pay": "Paga e registra con OpenAPI",
+        "providerBody": "Paga la registrazione con Stripe, poi conferma la delega per inviare il contratto all'Agenzia delle Entrate. La registrazione sarà confermata solo alla ricezione della ricevuta.",
+        "pay": "Paga e registra",
         "serviceCost": "Il costo del servizio è distinto dalle imposte stimate ed è indicato prima del pagamento.",
         "checkoutError": "Non è stato possibile aprire il pagamento per la registrazione.",
         "body": "Il contratto va registrato all'Agenzia delle Entrate. Poi segnalalo qui con la ricevuta: il contratto passa a «Registrato» e la scadenza sparisce.",
@@ -16847,7 +16851,7 @@
   },
   "leases": {
     "createLease": "Nuovo contratto",
-    "emptyTitle": "Nessun contratto",
+    "emptyTitle": "Qui trovi i tuoi contratti",
     "emptyDescription": "Crea il primo contratto di locazione lungo termine.",
     "guide": {
       "intro": "Tre passaggi, in ordine. Il contratto si salva solo dopo aver aggiunto l'immobile e caricato l'APE.",
@@ -17715,7 +17719,18 @@
       "RliRegistration": "Registrazione del contratto",
       "unknown": "Scadenza"
     },
-    "until": "Fino al {{date}}"
+    "until": "Fino al {{date}}",
+    "table": {
+      "date": "Data",
+      "deadline": "Scadenza",
+      "tenant": "Conduttore e immobile",
+      "amount": "Importo",
+      "status": "Stato",
+      "action": "Azione",
+      "open": "Apri il contratto"
+    },
+    "monthCount_one": "{{count}} scadenza",
+    "monthCount_other": "{{count}} scadenze"
   },
   "longRentFiscal": {
     "title": "Report fiscale",
@@ -17767,20 +17782,27 @@
     }
   },
   "longRentGuide": {
-    "title": "Inizia da qui",
+    "title": "Tre passi per partire",
     "progress": "{{count}} di {{total}} passi completati",
     "steps": {
       "property": {
-        "title": "Aggiungi il tuo primo immobile",
-        "hint": "Indirizzo e comune bastano: il resto (APE, documenti) lo aggiungi dopo.",
+        "title": "Aggiungi l'immobile e il suo APE",
+        "hint": "Indirizzo e comune bastano per iniziare: l'APE lo carichi anche dopo.",
         "cta": "Aggiungi immobile"
       },
       "lease": {
-        "title": "Crea il primo contratto di locazione",
+        "title": "Crea il contratto",
         "hint": "Ti guidiamo fino a firma e registrazione, con cedolare secca e scadenze.",
         "cta": "Crea contratto"
+      },
+      "register": {
+        "title": "Registralo e segui i canoni",
+        "hint": "Dopo la firma registri il contratto all'Agenzia delle Entrate e CasaZen ti ricorda i canoni.",
+        "cta": "Apri il contratto"
       }
-    }
+    },
+    "description": "Ogni passo apre la pagina giusta.",
+    "upload": "Ho già il contratto: caricalo"
   },
   "longRentOverview": {
     "actions": {
@@ -17790,7 +17812,17 @@
     "contracts": {
       "openProperties": "Apri gli immobili",
       "all": "Tutti i contratti",
-      "title": "I tuoi contratti"
+      "title": "I tuoi contratti",
+      "groups": {
+        "preparing": "In preparazione",
+        "preparingHint": "in revisione o in firma",
+        "active": "In corso",
+        "activeHint": "registrati e in vigore",
+        "expiring": "In scadenza",
+        "expiringHint": "entro sei mesi o con disdetta",
+        "ended": "Conclusi",
+        "endedHint": "documenti consultabili"
+      }
     },
     "description": "{{date}} · contratti, canoni e scadenze in un colpo d'occhio.",
     "loadError": "Impossibile caricare la panoramica.",
@@ -17821,13 +17853,26 @@
       "title": "Canoni di {{month}}"
     },
     "retry": "Riprova",
-    "title": "Buongiorno, {{name}}",
-    "titleNoName": "Buongiorno",
+    "title": "Panoramica",
     "upcoming": {
       "all": "Vedi tutte",
       "empty": "Nessuna scadenza nei prossimi 4 mesi.",
       "loadError": "Non riesco a caricare le scadenze.",
-      "title": "Scadenze"
+      "title": "Scadenze · prossimi 4 mesi"
+    },
+    "greeting": "Buongiorno {{name}}: {{date}} · contratti, canoni e scadenze in un colpo d'occhio.",
+    "overdue": {
+      "title": "Canoni in ritardo",
+      "rentOf": "{{property}} · canone di {{month}}",
+      "lateBy_one": "In ritardo da {{count}} giorno",
+      "lateBy_other": "In ritardo da {{count}} giorni",
+      "late": "In ritardo",
+      "columns": {
+        "tenant": "Inquilino",
+        "amount": "Importo",
+        "status": "Stato",
+        "action": "Azione"
+      }
     }
   },
   "longRentProperties": {
@@ -17979,7 +18024,12 @@
       "rent": "Canone",
       "tenant": "Inquilino",
       "term": "Durata",
-      "termValue": "dal {{from}} al {{to}}"
+      "termValue": "dal {{from}} al {{to}}",
+      "overdueOne_one": "Canone in ritardo da {{count}} giorno: {{amount}}.",
+      "overdueOne_other": "Canone in ritardo da {{count}} giorni: {{amount}}.",
+      "overdueMany_one": "{{count}} canone in ritardo: {{amount}}.",
+      "overdueMany_other": "{{count}} canoni in ritardo: {{amount}}.",
+      "openRents": "Apri i canoni"
     },
     "cadastral": {
       "title": "Dati catastali",
@@ -20166,7 +20216,10 @@
       "stays": "Soggiorni",
       "properties": "Immobili",
       "services": "Servizi",
-      "administration": "Contabilità"
+      "administration": "Contabilità",
+      "contracts": "Contratti",
+      "estate": "Immobili e servizi",
+      "fiscal": "Fisco"
     },
     "istatRegions": "Regioni ISTAT",
     "ltrReferenceData": "Dati normativi affitti lunghi",
@@ -20224,7 +20277,15 @@
       "staffJobs_one": "{{count}} processo fallito",
       "staffJobs_other": "{{count}} processi falliti",
       "staffWorkspaces_one": "{{count}} workspace con l'abbonamento da sistemare",
-      "staffWorkspaces_other": "{{count}} workspace con l'abbonamento da sistemare"
+      "staffWorkspaces_other": "{{count}} workspace con l'abbonamento da sistemare",
+      "longRentDeadlines_one": "{{count}} scadenza passata da chiudere",
+      "longRentDeadlines_other": "{{count}} scadenze passate da chiudere",
+      "longRentRents_one": "{{count}} canone in ritardo",
+      "longRentRents_other": "{{count}} canoni in ritardo",
+      "longRentLeases_one": "{{count}} contratto con un passo che tocca a te",
+      "longRentLeases_other": "{{count}} contratti con un passo che tocca a te",
+      "longRentRequests_one": "{{count}} intervento che aspetta te",
+      "longRentRequests_other": "{{count}} interventi che aspettano te"
     },
     "activities": "Attività",
     "inviteQr": "QR di invito",
@@ -26682,8 +26743,8 @@
           "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SDI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SDI, verifica la delega dell’emittente.",
           "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate. In Messaggi la conversazione con il messaggio più recente è sempre in cima; per vedere solo quelle in attesa usa Da rispondere. Se l'ultimo messaggio l'ha inviato l'assistente AI o un messaggio automatico di CasaZen, la conversazione non è più Da rispondere e la riga mostra Inviato con AI o Inviato in automatico.",
-          "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SdI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
-          "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente.",
+          "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SDI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
+          "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SDI, verifica la delega dell’emittente.",
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse (con la nuova navigazione Affitti brevi › Contabilità › Fatture emesse). Se è abilitato l’invio allo SDI, verifica la delega dell’emittente.",
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta, sia dal portale sia durante la prenotazione diretta. Le richieste scelte nella prenotazione diretta arrivano in Richieste ospiti quando la prenotazione è confermata. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi. Se la funzione non è attiva, l’ospite inserisce la carta: l’importo resta bloccato e viene addebitato quando approvi, senza altri pagamenti. Gli extra pagati compaiono subito nella pagina Soggiorno del portale, in «I tuoi servizi».",
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
@@ -26742,7 +26803,9 @@
           "Controlla il contratto prima di scaricarlo per la firma. Il download non dimostra che il documento sia firmato o registrato.",
           "Consulta nella scheda gli stati e le ricevute disponibili per la registrazione RLI e i canoni. Non considerare conclusa una registrazione solo perché il file è stato generato; verifica l’effettivo esito sul canale utilizzato.",
           "Gli affitti lunghi seguono le regole italiane (registrazione RLI, cedolare secca, APE) e sono disponibili solo per gli immobili in Italia: un immobile in Svizzera resta in affitto breve e non può avere contratti di locazione.",
-          "Apri un canone in ritardo per vedere la rata nel contratto. Se hai ricevuto un acconto, prima di registrare il saldo controlla quanto manca."
+          "Apri un canone in ritardo per vedere la rata nel contratto. Se hai ricevuto un acconto, prima di registrare il saldo controlla quanto manca.",
+          "La Panoramica guida i primi passi (immobile con APE, contratto, registrazione) e poi mostra i canoni in ritardo: da lì puoi inviare un sollecito o registrare un incasso. Scadenze raggruppa le date per mese e le scarica in CSV.",
+          "Con il nuovo menu (su attivazione) Affitti lunghi ha quattro gruppi (Ogni giorno, Contratti, Immobili e servizi, Fisco), contatori su Scadenze, Canoni, Contratti e Interventi e la pagina Contratti con tutti i contratti dell’organizzazione."
         ]
       },
       "suppliers": {
@@ -26809,7 +26872,7 @@
     "tokenCopied": "Token copiato negli appunti",
     "tokenCopyError": "Impossibile copiare il token",
     "copying": "Copia in corso...",
-    "copyToken": "Copia token",
+    "copyToken": "Copia il token",
     "tokenPasteInstructions": "Incolla il token in Authorize (con o senza prefisso Bearer )."
   },
   "property": {
@@ -31531,7 +31594,10 @@
     },
     "userMenu": {
       "profile": "Profilo",
-      "logout": "Esci"
+      "logout": "Esci",
+      "myProfile": "Il mio profilo",
+      "settings": "Organizzazione e impostazioni",
+      "notifications": "Preferenze di notifica"
     },
     "documentUpload": {
       "apeFileFormats": "PDF, JPG, JPEG, PNG — massimo 10 MB",
@@ -38458,7 +38524,7 @@
     "create": "Nuova aliquota",
     "edit": "Modifica aliquota",
     "delete": "Elimina aliquota",
-    "description": "Aliquote fiscali comunali per la tassa di soggiorno",
+    "description": "Gestisci le aliquote dell'imposta di soggiorno per tutti i comuni.",
     "loadError": "Impossibile caricare le aliquote fiscali.",
     "retry": "Riprova",
     "pageDescription": "Gestisci le aliquote dell’imposta di soggiorno per tutti i comuni.",
@@ -39736,7 +39802,8 @@
         "Paid": "Pagata",
         "Failed": "Addebito non riuscito",
         "Cancelled": "Annullata"
-      }
+      },
+      "subtitle": "{{address}} · le scadenze del contratto e come pagarle."
     },
     "declaration": {
       "amount": "Importo del bonifico",
@@ -39768,7 +39835,8 @@
         "Statement": "Consuntivo",
         "Report": "Resoconto",
         "Other": "Documento"
-      }
+      },
+      "subtitle": "{{address}} · i documenti che il gestore condivide con te."
     },
     "maintenance": {
       "new": "Nuova richiesta",
@@ -39797,7 +39865,8 @@
         "InProgress": "In corso",
         "Closed": "Chiusa",
         "Rejected": "Non accettata"
-      }
+      },
+      "subtitle": "Le richieste che mandi al gestore del contratto."
     }
   },
   "bankTransfer": {
@@ -39981,8 +40050,8 @@
   },
   "condoManual": {
     "title": "Spese condominiali",
-    "description": "Paga dal tuo home banking e registra qui il pagamento.",
-    "reminder": "Riceverai un promemoria via email nei cinque giorni precedenti la scadenza. Nessun pagamento viene avviato da CasaZen.",
+    "description": "Quanto versi al condominio per ogni immobile e cosa ricevi dal conduttore. I canoni restano in Canoni.",
+    "reminder": "Promemoria: paga le rate dal tuo home banking e usa «Segna come pagato» qui sotto. CasaZen non effettua il pagamento: ti manda un'email nei cinque giorni prima della scadenza.",
     "empty": "Nessuna rata condominiale configurata.",
     "paid": "Pagato",
     "markPaid": "Segna come pagato",
@@ -41268,9 +41337,6 @@
     "autoArrival": "Arrivo automatico · {{day}}"
   },
   "leaseDesk": {
-    "overdue_one": "{{count}} canone in ritardo",
-    "overdue_other": "{{count}} canoni in ritardo",
-    "openOverdue": "Tutti i ritardi",
     "received": "Ricevuti {{amount}}",
     "balance": "Residuo {{amount}}",
     "balanceConfirmation": "Già ricevuti {{paid}} · Saldo da registrare {{amount}}"
@@ -42974,5 +43040,14 @@
       "notConfirmed": "Stripe non ha ancora confermato la carta. Riprova."
     },
     "supplierLink": "Paga le fatture e gestisci la carta"
+  },
+  "settingsIndex": {
+    "longRentDescription": "Tutto quello che configuri per l'area affitti lunghi.",
+    "longRent": {
+      "organization": "Nome, indirizzo pubblico, contatti, lingua e fuso",
+      "invitations": "Inviti ad altri host",
+      "plan": "Piano attivo e utilizzo",
+      "billing": "Abbonamento, pagamenti e dati di fatturazione"
+    }
   }
 }

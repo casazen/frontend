@@ -38,6 +38,9 @@ const NAV_GROUP_LABELS: Record<NavGroup, { labelKey: string }> = {
   properties: { labelKey: 'nav.group.properties' },
   services: { labelKey: 'nav.group.services' },
   administration: { labelKey: 'nav.group.administration' },
+  contracts: { labelKey: 'nav.group.contracts' },
+  estate: { labelKey: 'nav.group.estate' },
+  fiscal: { labelKey: 'nav.group.fiscal' },
 };
 
 export function getNavGroupLabel(group: NavGroup, t: TFunction): string {
@@ -61,6 +64,10 @@ const NAV_COUNT_LABELS: Record<NavCountKey, { labelKey: string }> = {
   staffAssist: { labelKey: 'nav.count.staffAssist' },
   staffJobs: { labelKey: 'nav.count.staffJobs' },
   staffWorkspaces: { labelKey: 'nav.count.staffWorkspaces' },
+  longRentDeadlines: { labelKey: 'nav.count.longRentDeadlines' },
+  longRentRents: { labelKey: 'nav.count.longRentRents' },
+  longRentLeases: { labelKey: 'nav.count.longRentLeases' },
+  longRentRequests: { labelKey: 'nav.count.longRentRequests' },
 };
 
 export function getNavCountLabel(key: NavCountKey, count: number, t: TFunction): string {

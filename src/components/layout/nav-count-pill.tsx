@@ -26,6 +26,10 @@ const PILL_COLOR: Record<NavCountKey, string> = {
   staffAssist: 'bg-primary text-primary-foreground',
   staffJobs: 'bg-destructive text-destructive-foreground',
   staffWorkspaces: 'bg-destructive text-destructive-foreground',
+  longRentDeadlines: 'bg-destructive text-destructive-foreground',
+  longRentRents: 'bg-destructive text-destructive-foreground',
+  longRentLeases: 'bg-primary text-primary-foreground',
+  longRentRequests: 'bg-primary text-primary-foreground',
 };
 
 const DOT_COUNTS: ReadonlySet<NavCountKey> = new Set(['supplierSetup', 'settingsTodo']);

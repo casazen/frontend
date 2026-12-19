@@ -14,7 +14,7 @@ import {
 import { useRef, useState } from 'react';
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { WorkspaceViewDialog } from '@/components/layout/workspace-view-dialog';
-import { User, LogOut, Receipt, SlidersHorizontal } from 'lucide-react';
+import { Bell, User, LogOut, Receipt, Settings, SlidersHorizontal } from 'lucide-react';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getInitials } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
@@ -24,6 +24,9 @@ import { getAccessibleAreas } from '@/config/areas';
 import type { AppContextKey } from '@/config/route-manifest';
 import type { AppLocale } from '@/i18n/config';
 import { profilePathForContext } from '@/lib/profile-path';
+
+const LONG_RENT_SETTINGS_PATH = '/app/long-rent/settings';
+const LONG_RENT_NOTIFICATIONS_PATH = '/app/long-rent/profile/notifications';
 
 const ITEM_CLASS = 'min-h-9 gap-2 px-3 max-md:min-h-11 pointer-coarse:min-h-11';
 
@@ -42,6 +45,7 @@ export function UserMenu() {
 
   const displayName = user.name || user.email;
   const areas = getAccessibleAreas(contexts ?? []);
+  const longRent = activeContext === 'long-rent';
 
   return (
     <>
@@ -66,8 +70,20 @@ export function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem className={ITEM_CLASS} onClick={() => navigate(profilePathForContext(activeContext))}>
           <User className="h-4 w-4" />
-          {t('shared.userMenu.profile')}
+          {longRent ? t('shared.userMenu.myProfile') : t('shared.userMenu.profile')}
         </DropdownMenuItem>
+        {longRent ? (
+          <>
+            <DropdownMenuItem className={ITEM_CLASS} data-testid="user-menu-long-rent-settings" onClick={() => navigate(LONG_RENT_SETTINGS_PATH)}>
+              <Settings aria-hidden="true" className="h-4 w-4" />
+              {t('shared.userMenu.settings')}
+            </DropdownMenuItem>
+            <DropdownMenuItem className={ITEM_CLASS} data-testid="user-menu-long-rent-notifications" onClick={() => navigate(LONG_RENT_NOTIFICATIONS_PATH)}>
+              <Bell aria-hidden="true" className="h-4 w-4" />
+              {t('shared.userMenu.notifications')}
+            </DropdownMenuItem>
+          </>
+        ) : null}
         {/* The supplier's header shows its plan now: the billing data it used to link keep their way in from here. */}
         {activeContext === 'supplier' && flags.supplierPortalLayout ? (
           <DropdownMenuItem className={ITEM_CLASS} data-testid="user-menu-supplier-billing" onClick={() => navigate('/app/supplier/settings?tab=fatturazione')}>

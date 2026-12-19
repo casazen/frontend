@@ -27,7 +27,10 @@ export type NavGroup =
   | 'stays'
   | 'properties'
   | 'services'
-  | 'administration';
+  | 'administration'
+  | 'contracts'
+  | 'estate'
+  | 'fiscal';
 
 export type NavPlacement = 'primary' | 'secondary' | 'footer';
 
@@ -69,6 +72,8 @@ export function isSettingsHubPath(path: string): boolean {
  * `supplierSetup` is the number of the required steps of the supplier's activation still open: a dot «Da completare», not a number.
  * `settingsTodo` is the number of the items «Da completare» of the settings hub: an amber dot on Impostazioni, not a number.
  * The `staff…` keys come from one read of the staff console (`GET api/admin/nav-counts`, with `staffConsole` on only).
+ * The `longRent…` keys come from the overview of Affitti lunghi (rents overdue, leases with a step of the landlord), its agenda (dates
+ * past and still open) and the maintenance requests that wait for the landlord.
  */
 export type NavCountKey =
   | 'bookingRequests'
@@ -86,7 +91,11 @@ export type NavCountKey =
   | 'staffJobs'
   | 'staffWorkspaces'
   | 'supplierSetup'
-  | 'settingsTodo';
+  | 'settingsTodo'
+  | 'longRentDeadlines'
+  | 'longRentRents'
+  | 'longRentLeases'
+  | 'longRentRequests';
 
 // Sixteen since the owners, the reports, the issued invoices and the month-end close are entries of Affitti brevi (the product owner, 2026-12-19): five groups hold them.
 export const MAX_PRIMARY_NAV_ENTRIES = 16;
@@ -1223,7 +1232,7 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: ['lease.read'],
     navKey: 'nav.leases',
     icon: 'FileText',
-    component: async () => ({ default: (await import('@/features/leases/legacy-leases-redirect')).LegacyLeasesRedirect }),
+    component: async () => ({ default: (await import('@/features/leases/long-rent-leases-route')).LongRentLeasesRoute }),
     legacyPaths: ['/leases'],
   },
   {
@@ -1405,6 +1414,18 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     icon: 'User',
     component: async () => ({ default: (await import('@/features/profile/profile-content-page')).ProfileContentPage }),
     legacyPaths: ['/profile'],
+  },
+  {
+    path: '/app/long-rent/profile/notifications',
+    context: 'long-rent',
+    requiredPermissions: [],
+    navKey: 'nav.notificationPreferences',
+    navParent: '/app/long-rent/profile',
+    navOrder: 1,
+    icon: 'Bell',
+    component: async () => ({
+      default: (await import('@/features/profile/notification-preferences-page')).NotificationPreferencesPage,
+    }),
   },
   // Plan and billing of the org for a landlord with only long-term leases (PL-16, A1-36): same pages as in short-rent,
   // inside the long-rent shell; also the Stripe return pages of a checkout or portal started here. In no menu since

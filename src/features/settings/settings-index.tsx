@@ -29,15 +29,24 @@ export function SettingsIndex() {
   const [personalizing, setPersonalizing] = useState(false);
   const propertySettings = shell?.contextKey === 'short-rent' && hasPermission('short-rent', 'property.read') && canOpen('/app/short-rent/properties');
   const propertyOptions = propertySettings ? propertySettingsOptions(t, query, hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create'), canOpenHouseGuide(hasPermission, flags, canOpen)) : [];
+  const longRent = shell?.contextKey === 'long-rent';
   const descriptions = new Map([
     ['/app/admin/settings/e-invoicing-service', t('admin.sdiService.search')],
     ['/app/admin/settings/invoicing', t('admin.fiscalSettings.search')],
+    ...(longRent
+      ? [
+          ['/app/long-rent/settings/organization', t('settingsIndex.longRent.organization')],
+          ['/app/long-rent/settings/invitations', t('settingsIndex.longRent.invitations')],
+          ['/app/long-rent/settings/plan', t('settingsIndex.longRent.plan')],
+          ['/app/long-rent/settings/billing', t('settingsIndex.longRent.billing')],
+        ] as const
+      : []),
   ]);
   const visible = groupSettingsEntries(entries, query, t, undefined, descriptions);
   if (shell?.contextKey === 'admin' && flags.staffConsole) return <StaffSettingsIndex />;
   return (
     <div className="workspace-page space-y-8">
-      <PageHeader title={t('nav.settings')} action={shell?.viewKey && (
+      <PageHeader title={t('nav.settings')} description={longRent ? t('settingsIndex.longRentDescription') : undefined} action={shell?.viewKey && (
         <Button variant="outline" onClick={() => setPersonalizing(true)}>
           <SlidersHorizontal aria-hidden="true" className="size-4" />{t('workspaceView.title')}
         </Button>
