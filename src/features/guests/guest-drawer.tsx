@@ -26,9 +26,11 @@ import { GuestDocumentStatus } from './components/guest-document-status';
 import { hasDocumentOnFile } from './lib/guest-document';
 import { GuestDocumentsTab } from './components/guest-documents-tab';
 import { GuestStaysTab } from './components/guest-stays-tab';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useGuestsList } from './guests-list';
 import { focusStayOf, sortStays } from './lib/guest-stays';
 import { GUEST_DRAWER_KIND, GUESTS_PAGE_SIZE, guestsPageQuery } from './lib/guest-panel';
+import { guestListFilters } from './lib/guest-list-insights';
 
 const PILL = 'inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset';
 
@@ -43,9 +45,10 @@ export function GuestDrawerTitle({ id }: DetailTitleProps) {
 /** The page of Ospiti the list shows now (search and page are in the address), so the arrows follow the list. */
 function useShownGuests() {
   const [params] = useSearchParams();
+  const insights = useFeatureFlags().flags.guestListInsights === true;
   const list = useGuestsList({ panel: true });
   const state = readListState(list, params);
-  const { data } = useQuery(guestsPageQuery(state.q.trim(), state.page));
+  const { data } = useQuery(guestsPageQuery(state.q.trim(), state.page, insights ? guestListFilters(state) : undefined));
   return { rows: data?.items ?? [], offset: (state.page - 1) * GUESTS_PAGE_SIZE, total: data?.totalCount ?? 0 };
 }
 

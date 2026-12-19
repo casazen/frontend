@@ -112,7 +112,8 @@ export type FeatureFlagKey =
   | 'paymentLedgerTotals'
   | 'orgOverviewDetails'
   | 'memberLastAccess'
-  | 'paymentDetailPanels';
+  | 'paymentDetailPanels'
+  | 'guestListInsights';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -542,6 +543,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   memberLastAccess: false,
   // Incassi records and shows a payment in a panel over the list (backend `PaymentDetailPanels`): `?task=record-payment` and `?detail=payment:<id>`.
   paymentDetailPanels: false,
+  // The guest list with status pills and their counts, country, language, property and order, and the columns of stays, spend and consent
+  // (backend `GuestListInsights`). Off, the list is the search of before; the fields the server does not send are not drawn.
+  guestListInsights: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

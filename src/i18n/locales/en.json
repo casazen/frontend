@@ -3648,7 +3648,8 @@
           "memberLastAccess": "“Last access” in the panel of each team member, recorded at most every 15 minutes.",
           "subscriptionInAppPayments": "Paying the subscription invoices and saving the card inside CasaZen, with the secure Stripe form; the Stripe portal stays for cancellation and plan changes.",
           "paymentDetailPanels": "Payments: «Record a payment» and the detail of a payment open in a panel over the list, with arrows for the previous and the next payment; the old addresses open the same panel.",
-          "designPartnerProgram": "Design Partner code at signup: 30% off plan and modules for 36 months, with the Design Partner AI (10 M tokens) and SDI (300 documents per VAT number) packages."
+          "designPartnerProgram": "Design Partner code at signup: 30% off plan and modules for 36 months, with the Design Partner AI (10 M tokens) and SDI (300 documents per VAT number) packages.",
+          "guestListInsights": "Guests: pills with counts (In house, Arriving in the next 7 days, Returning, Marketing consent), filters by country, language and property, sorting and columns for stays, next or last stay, spend and consent; whoever cannot see personal data sees name and stays. Off: today's list."
         }
       },
       "operations": {
@@ -14022,6 +14023,65 @@
       "recurring": "Returning guest · {{count}} stays",
       "marketingConsent": "Marketing consent",
       "openStay": "Open the current booking"
+    },
+    "insights": {
+      "chips": {
+        "all": "All",
+        "inHouse": "In house",
+        "arrivingSoon": "Arriving in the next 7 days",
+        "returning": "Returning",
+        "marketingConsent": "Marketing consent"
+      },
+      "columns": {
+        "countryLanguage": "Country and language",
+        "stays": "Stays",
+        "stay": "Next or last stay",
+        "spent": "Total spent",
+        "consent": "Marketing consent"
+      },
+      "filters": {
+        "country": "Country",
+        "allCountries": "All countries",
+        "language": "Language",
+        "allLanguages": "All languages",
+        "property": "Property",
+        "allProperties_one": "All properties ({{count}})",
+        "allProperties_other": "All properties ({{count}})",
+        "order": "Sort by"
+      },
+      "sort": {
+        "NextArrival": "Next arrival",
+        "Name": "Name",
+        "TotalSpent": "Total spent",
+        "Stays": "Stays",
+        "LastStay": "Last stay",
+        "Recent": "Recently added"
+      },
+      "staysCount_one": "{{count}} stay",
+      "staysCount_other": "{{count}} stays",
+      "stayStatus": {
+        "inHouse": "In house",
+        "arrivesToday": "Arrives today",
+        "arrivesTomorrow": "Arrives tomorrow",
+        "arrivesIn_one": "In {{count}} day",
+        "arrivesIn_other": "In {{count}} days",
+        "leftToday": "Left today"
+      },
+      "consent": {
+        "Granted": "Yes",
+        "grantedWith": "Yes · {{channels}}",
+        "Refused": "No",
+        "ToAsk": "To ask",
+        "channels": {
+          "email": "email",
+          "whatsapp": "WhatsApp"
+        }
+      },
+      "mixedCurrencies": "Mixed currencies",
+      "personalDataHidden": {
+        "title": "No permission on personal data.",
+        "description": "You see names and stays, without email and consents."
+      }
     }
   },
   "guidedContract": {
@@ -26663,7 +26723,7 @@
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
           "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
-          "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state and the «Check-in until» time are shown with where they come from. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes."
+          "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state is shown read-only, and «Check-in until» is customised like «Arrival from» and must be later than it. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes."
         ]
       },
       "bookings": {
@@ -26734,7 +26794,8 @@
           "Where enabled, open group details to check who receives emails or campaign details to see the preview and status. In Social, choose List or Calendar. When you return from Facebook, confirm the property’s Page if prompted and check the outcome before retrying.",
           "With the Check-in and identity queue on, you find it under Stays: filter by To verify, Waiting for the guest, Ready or Closed, by property and by arrival days. «Arrival blocked» shows when, at the chosen threshold (24, 48 or 72 hours), check-in or identity are not complete; the access code is sent only after the identity is approved. Steps, threshold and reminders are chosen in Settings › Guests and stay › Stay path. The page lists the steps in a table with when, who acts and the module they depend on; the recommended threshold is 48 hours before arrival.",
           "With the new guest portal design, the House guide shows Entry code (Show the code and Copy), Wi-Fi with Copy, the address with Open in Maps and the hours at the top; below, In this guide lists the sections you wrote and the House rules. In Messages the guest sees the conversation grouped by day, writes at the bottom and, with I want to talk to the host, sends the message to you even when automatic replies are on. Your booking gathers the dates, arrival time, Payments, Documents and receipts, Privacy and My stays.",
-          "With the new menu the guests are the first tab of CRM & marketing, with the tabs List, Duplicate cards and Consents. «New guest» adds the name and contacts of a guest (the data for the police come from the check-in of the booking). In the «…» menu «Export» downloads as CSV every guest of the search, not only the page; «Import guests» opens the import from a file. In Consents you see for every guest whether you may write about news and offers and on which basis; you can ask them to confirm the address. Only the guest gives the consent: you withdraw it at their request from the record › Privacy."
+          "With the new menu the guests are the first tab of CRM & marketing, with the tabs List, Duplicate cards and Consents. «New guest» adds the name and contacts of a guest (the data for the police come from the check-in of the booking). In the «…» menu «Export» downloads as CSV every guest of the search, not only the page; «Import guests» opens the import from a file. In Consents you see for every guest whether you may write about news and offers and on which basis; you can ask them to confirm the address. Only the guest gives the consent: you withdraw it at their request from the record › Privacy.",
+          "If the guest columns are on, the Guests list has pills with the number of guests (All, In house, Arriving in the next 7 days, Returning, Marketing consent), filters by country, language and property, «Sort by» (starting from «Next arrival») and the columns Country and language, Stays, Next or last stay, Total spent and Marketing consent. The previous columns stay in «Choose the columns…». Without the permission on personal data you see names and stays, without email and consents."
         ]
       },
       "compliance": {

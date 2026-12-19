@@ -1,15 +1,56 @@
+import type { PagedResult } from './users.types';
+
 export type DocumentType = 'Passport' | 'IdentityCard' | 'DriversLicense' | 'Other';
 export type Gender = 'Male' | 'Female' | 'Other';
 
+export type GuestListStatus = 'All' | 'InHouse' | 'ArrivingSoon' | 'Returning' | 'MarketingConsent';
+export type GuestListSort = 'Recent' | 'Name' | 'NextArrival' | 'LastStay' | 'TotalSpent' | 'Stays';
+export type GuestMarketingConsent = 'Granted' | 'Refused' | 'ToAsk';
+
+export interface GuestStayReference {
+  bookingId: string;
+  propertyId: string;
+  propertyName: string;
+  propertyCode: string | null;
+  checkInDate: string;
+  checkOutDate: string;
+}
+
+/**
+ * A row of `POST api/guests/search`. The fields after `createdAt` come only with the backend flag `GuestListInsights`; `email`,
+ * `phoneNumber` and the consent are `null` for a caller who may not read the personal data of the guests.
+ */
 export interface GuestSummary {
   id: string;
   firstName: string;
   lastName: string;
-  email: string;
-  phoneNumber: string;
+  email: string | null;
+  phoneNumber: string | null;
   city: string;
   country: string;
   createdAt: Date | string;
+  language?: string | null;
+  staysCount?: number | null;
+  isInHouse?: boolean | null;
+  nextStay?: GuestStayReference | null;
+  lastStay?: GuestStayReference | null;
+  totalSpent?: number | null;
+  totalSpentCurrency?: string | null;
+  marketingConsent?: GuestMarketingConsent | null;
+  marketingConsentChannels?: string[] | null;
+}
+
+export interface GuestListCounts {
+  all: number;
+  inHouse: number;
+  arrivingSoon: number;
+  returning: number;
+  marketingConsent: number;
+}
+
+export interface GuestListPage extends PagedResult<GuestSummary> {
+  counts?: GuestListCounts | null;
+  personalDataHidden?: boolean | null;
 }
 
 export interface Guest {
@@ -63,6 +104,11 @@ export interface GuestListParams {
   search?: string;
   page?: number;
   pageSize?: number;
+  status?: GuestListStatus;
+  country?: string;
+  language?: string;
+  propertyId?: string;
+  sort?: GuestListSort;
 }
 
 export interface CreateGuestDto {
