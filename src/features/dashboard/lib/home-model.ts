@@ -109,10 +109,16 @@ function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context): HomeRow {
   };
 }
 
-function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = [], recordPayment = false): HomeRow {
+export interface PaymentAccess {
+  /** The Cruscotto shows the balance only in its new look; `payment` itself comes only to a caller who may read payments. */
+  show: boolean;
+  record: boolean;
+}
+
+function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = [], payment: PaymentAccess = { show: false, record: false }): HomeRow {
   const departed = stay.status === 'CheckedOut';
   const cleaning = stay.cleaning;
-  const balanceDue = recordPayment && !departed && (stay.payment?.toCollect ?? 0) > 0;
+  const balanceDue = payment.show && !departed && (stay.payment?.toCollect ?? 0) > 0;
   const note: RowNote | undefined = balanceDue
     ? { text: t('dashboard.today.note.balanceDue'), tone: stay.payment?.overdue ? 'danger' : 'warning' }
     : departed
@@ -133,7 +139,7 @@ function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readon
     note,
     to: bookingPath(stay.bookingId),
     bookingId: stay.bookingId,
-    ...(balanceDue ? { action: { kind: 'link' as const, label: t('dashboard.today.action.recordPayment'), to: `${bookingPath(stay.bookingId)}?tab=payment` } } : {}),
+    ...(balanceDue && payment.record ? { action: { kind: 'link' as const, label: t('dashboard.today.action.recordPayment'), to: `${bookingPath(stay.bookingId)}?tab=payment` } } : {}),
   };
 }
 
@@ -154,13 +160,13 @@ function serviceRow(service: DashboardTodayService, { t }: Context): HomeRow {
 
 export function buildTodayRows(
   today: DashboardToday,
-  options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[]; recordPayment?: boolean },
+  options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[]; payment?: PaymentAccess },
   context: Context,
 ): HomeRow[] {
   const inScope = (item: { propertyId: string | null }) => !options.propertyId || item.propertyId === options.propertyId;
   return [
     ...today.arrivals.items.filter(inScope).map((stay) => arrivalRow(stay, context)),
-    ...today.departures.items.filter(inScope).map((stay) => departureRow(stay, context, options.routines, options.recordPayment)),
+    ...today.departures.items.filter(inScope).map((stay) => departureRow(stay, context, options.routines, options.payment)),
     ...today.services.items.filter(inScope).map((service) => serviceRow(service, context)),
   ];
 }
