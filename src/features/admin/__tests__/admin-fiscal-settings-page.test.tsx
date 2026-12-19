@@ -247,4 +247,13 @@ describe('AdminFiscalSettingsPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(api.activateStorage).not.toHaveBeenCalled();
   });
+
+  it('shows the day the token was saved, never the token, and «Sostituisci» opens the field', async () => {
+    renderPage({ ...config, tokenSetAt: '2026-12-02T09:00:00Z' });
+
+    expect(await screen.findByTestId('admin-fiscal-token-set')).toHaveTextContent('Impostato il 02/12/2026');
+    expect(screen.queryByLabelText('Token Openapi')).toBeNull();
+    fireEvent.click(screen.getByTestId('admin-fiscal-token-set-replace'));
+    expect(screen.getByLabelText('Token Openapi')).toHaveValue('');
+  });
 });

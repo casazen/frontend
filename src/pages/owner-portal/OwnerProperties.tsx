@@ -9,6 +9,9 @@ import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { PortalPageHeading, PortalReadProblem, TOUCH } from '@/features/owner-portal/portal-parts';
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { useOwnerProperties } from '@/queries/ownerPortal';
+import { useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
+import { OwnerBreadcrumb } from '@/features/owner-portal/owner-breadcrumb';
+import { PropertyMonthTiles, RecentBookingsTable } from '@/features/owner-portal/owner-property-layout';
 import { formatStayDate, parseStayDate } from '@/lib/stay-dates';
 import { getBookingSourceLabel } from '@/lib/i18n-labels';
 import { ChannelName } from '@/features/bookings/components/booking-facts';
@@ -27,6 +30,7 @@ export function OwnerProperties() {
   const locale = i18n.language;
   const { propertyId } = useParams<{ propertyId: string }>();
   const properties = useOwnerProperties();
+  const layout = useOwnerPortalLayout();
 
   const property = properties.data?.find((p) => p.propertyId === propertyId);
 
@@ -68,12 +72,16 @@ export function OwnerProperties() {
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <Button asChild variant="ghost" className={`${TOUCH} -ml-3`}>
-          <Link to={ownerPortalPaths.home}>
-            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-            {t('ownerPortal.properties.backToDashboard')}
-          </Link>
-        </Button>
+        {layout ? (
+          <OwnerBreadcrumb items={[{ label: t('ownerPortal.shell.nav.home'), to: ownerPortalPaths.home }, { label: property.propertyName }]} />
+        ) : (
+          <Button asChild variant="ghost" className={`${TOUCH} -ml-3`}>
+            <Link to={ownerPortalPaths.home}>
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              {t('ownerPortal.properties.backToDashboard')}
+            </Link>
+          </Button>
+        )}
         <PortalPageHeading
           icon={Building2}
           title={property.propertyName}
@@ -98,10 +106,20 @@ export function OwnerProperties() {
       </div>
 
       <h2 className="sr-only">{t('ownerPortal.properties.summaryTitle')}</h2>
-      <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm" data-testid="owner-property-total-bookings">
-        <span className="text-muted-foreground">{t('ownerPortal.properties.totalBookings')}</span>
-        <span className="text-xl font-semibold tabular-nums">{property.totalBookings}</span>
-      </p>
+      {layout ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="min-w-0 rounded-2xl border bg-card p-4" data-testid="owner-property-total-bookings">
+            <p className="text-sm text-muted-foreground">{t('ownerPortal.properties.totalBookings')}</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{property.totalBookings}</p>
+          </div>
+          <PropertyMonthTiles propertyId={property.propertyId} />
+        </div>
+      ) : (
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm" data-testid="owner-property-total-bookings">
+          <span className="text-muted-foreground">{t('ownerPortal.properties.totalBookings')}</span>
+          <span className="text-xl font-semibold tabular-nums">{property.totalBookings}</span>
+        </p>
+      )}
 
       <Card>
         <CardHeader>
@@ -110,6 +128,8 @@ export function OwnerProperties() {
         <CardContent>
           {property.recentBookings.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">{t('ownerPortal.properties.noBookings')}</p>
+          ) : layout ? (
+            <RecentBookingsTable bookings={property.recentBookings} />
           ) : (
             <ul className="space-y-4" data-testid="owner-recent-bookings">
               {property.recentBookings.map((booking) => (

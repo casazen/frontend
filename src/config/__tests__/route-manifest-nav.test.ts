@@ -364,11 +364,19 @@ describe('route-manifest main menu (UI-04a)', () => {
       ['/app/short-rent/approval-queue', 'approvals'],
       ['/app/short-rent/check-ins', 'verifications'],
       ['/app/short-rent/guest-requests', 'guestRequests'],
+      // What the settings hub still asks to complete: a dot on Impostazioni.
+      ['/app/settings', 'settingsTodo'],
       ['/app/short-rent/activities', 'activities'],
       ['/app/short-rent/bookings', 'bookingRequests'],
       ['/app/short-rent/payments', 'paymentsToCollect'],
+      // The staff work queues, from the light counts of the console.
+      ['/app/admin/workspaces', 'staffWorkspaces'],
+      ['/app/admin/billing', 'staffInvoices'],
+      ['/app/admin/suppliers', 'staffDisputes'],
+      ['/app/admin/jobs', 'staffJobs'],
       ['/app/short-rent/messages', 'messages'],
       ['/app/supplier/inbox', 'supplierRequests'],
+      ['/app/admin/onboarding-assist', 'staffAssist'],
     ]);
   });
 });
@@ -1152,13 +1160,12 @@ describe('route-manifest nav helpers', () => {
     ]);
   });
 
-  it('gives a short name for the bar only to entries that are on the bar and have no counter', () => {
+  it('gives a short name for the bar only to entries that are on the bar', () => {
     const withShortName = ROUTE_MANIFEST.filter((entry) => entry.navBarKey);
 
     expect(withShortName.map((entry) => entry.path)).toEqual(['/app/account/owner-close', '/app/admin/billing', '/app/supplier/services']);
     for (const entry of withShortName) {
       expect(entry.navBottom, entry.path).toBeDefined();
-      expect(entry.navCount, entry.path).toBeUndefined();
     }
   });
 

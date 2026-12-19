@@ -161,10 +161,11 @@ export function useOwnerExternalDocuments() {
   });
 }
 
-export function useOwnerStatements() {
+export function useOwnerStatements(enabled = true) {
   return useQuery({
     queryKey: [OWNER_PORTAL_KEY, 'statements'],
     queryFn: () => ownerPortalApi.listStatements(),
+    enabled,
     ...PERSONAL,
   });
 }

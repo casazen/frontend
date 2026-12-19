@@ -24,6 +24,7 @@ vi.mock('@/queries/use-listing-status', () => ({ useListingStatusSummary: () => 
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
 vi.mock('@/hooks/use-list-views-scope', () => ({ useListViewsScope: () => null }));
 vi.mock('@/hooks/use-billing-context', () => ({ usePlanPagePath: () => null }));
+vi.mock('@/hooks/use-plan-tier-label', () => ({ usePlanTierLabel: () => (tier: string) => tier }));
 vi.mock('../properties-list', () => ({ usePropertiesList: () => ({}) }));
 vi.mock('@/components/shared/list-view/list-view', () => ({ ListView: () => createElement('div', { 'data-testid': 'properties-list' }) }));
 

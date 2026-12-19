@@ -14,6 +14,7 @@ import { WEEKDAYS, emptyWeekHours, type WeekdayName } from '../lib/supplier-agen
 import {
   MAX_BANDS_PER_DAY,
   bandAfter,
+  countHoursChanges,
   toDraft,
   toPayload,
   type BandDraft,
@@ -25,6 +26,8 @@ import {
 interface WeeklyHoursEditorProps {
   onSaved?: () => void;
   onCancel?: () => void;
+  /** In the side panel of the availability page (board 61b) the buttons stay at the foot, with the count of the changes not yet saved. */
+  panel?: boolean;
 }
 
 function hoursPayloadKey(data: { configuredAt?: string | null; days: unknown }): string {
@@ -32,7 +35,7 @@ function hoursPayloadKey(data: { configuredAt?: string | null; days: unknown }):
   return data.configuredAt ?? JSON.stringify(data.days);
 }
 
-export function WeeklyHoursEditor({ onSaved, onCancel }: WeeklyHoursEditorProps) {
+export function WeeklyHoursEditor({ onSaved, onCancel, panel = false }: WeeklyHoursEditorProps) {
   const { t } = useTranslation();
   const { data, isLoading, isError, error, refetch } = useSupplierHours();
   const saveHours = useSaveSupplierHours();
@@ -78,6 +81,8 @@ export function WeeklyHoursEditor({ onSaved, onCancel }: WeeklyHoursEditorProps)
       setSaveProblem(getProblemMessage(saveError, t) ?? t('supplier.hoursSaveError'));
     }
   };
+
+  const changes = data ? countHoursChanges(toDraft(data.days), draft, data.maxJobsPerDay ?? 3, daily) : 0;
 
   if (isLoading) return <SkeletonLine lines={4} label={t('supplier.hoursLoading')} />;
   if (isError) {
@@ -179,6 +184,21 @@ export function WeeklyHoursEditor({ onSaved, onCancel }: WeeklyHoursEditorProps)
           {saveProblem}
         </Alert>
       ) : null}
+      {panel ? (
+        <div className="sticky bottom-0 -mx-1 flex flex-wrap items-center gap-2 border-t border-border bg-background px-1 py-3" data-testid="supplier-hours-bar">
+          <p aria-live="polite" className="mr-auto text-sm font-medium" data-testid="supplier-hours-changes">
+            {changes > 0 ? t('supplier.agenda.hours.unsaved', { count: changes }) : t('supplier.settingsFrame.saveBar.saved')}
+          </p>
+          {onCancel ? (
+            <Button type="button" variant="outline" onClick={onCancel} data-testid="supplier-hours-cancel">
+              {t('shared.cancel')}
+            </Button>
+          ) : null}
+          <Button type="button" loading={saveHours.isPending} onClick={() => void save()} data-testid="supplier-hours-save">
+            {t('supplier.hoursSave')}
+          </Button>
+        </div>
+      ) : (
       <div className="flex flex-wrap gap-2">
         <Button type="button" loading={saveHours.isPending} className="w-full sm:w-auto" onClick={() => void save()} data-testid="supplier-hours-save">
           {t('supplier.hoursSave')}
@@ -189,6 +209,7 @@ export function WeeklyHoursEditor({ onSaved, onCancel }: WeeklyHoursEditorProps)
           </Button>
         ) : null}
       </div>
+      )}
     </div>
   );
 }

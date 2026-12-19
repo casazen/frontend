@@ -4,7 +4,8 @@ import { useAppShell } from '@/components/layout/app-shell-context';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookOpen, ArrowLeft, Globe, Building2, CalendarDays, Apple, Mail } from 'lucide-react';
+import { BookOpen, ArrowLeft, Globe, Building2, CalendarDays, Apple, Mail, ChevronDown } from 'lucide-react';
+import { PlainSection } from '@/components/shared/calm';
 import { BrandLogo } from '@/components/shared/brand-logo';
 
 interface PlatformGuide {
@@ -87,5 +88,39 @@ export function IcalHelpPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export const ICAL_HELP_PATH = '/app/supplier/help/ical';
+
+/**
+ * The same guide inside Impostazioni › Calendari (board 62): each platform closed until the supplier opens it, and the full page one
+ * link away, whose address emails and help still point to.
+ */
+export function IcalGuideInline() {
+  const { t } = useTranslation();
+  return (
+    <PlainSection title={t('supplier.help.inlineTitle')} data-testid="ical-guide-inline"
+      actionLabel={t('supplier.help.openFullPage')} href={ICAL_HELP_PATH} actionTestId="ical-guide-full-page">
+      <p className="text-sm text-foreground/70">{t('supplier.help.icalIntro')}</p>
+      <ul className="divide-y divide-border rounded-xl border">
+        {PLATFORM_GUIDES.map((guide) => (
+          <li key={guide.titleKey}>
+            <details className="group">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                {t(guide.titleKey)}
+                <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+              </summary>
+              <ol className="list-decimal space-y-1.5 px-4 pb-4 pl-9 text-sm text-foreground/80">
+                {(t(guide.stepsKey, { returnObjects: true }) as string[]).map((step, i) => (
+                  <li key={i}>{step}</li>
+                ))}
+              </ol>
+            </details>
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm text-foreground/70">{t('supplier.help.syncFrequencyNote')}</p>
+    </PlainSection>
   );
 }

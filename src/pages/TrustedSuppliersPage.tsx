@@ -196,7 +196,7 @@ export function TrustedSuppliersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={t('supplier.trusted.title')}
+        title={flags.supplierPortalLayout ? t('nav.trustedSuppliers') : t('supplier.trusted.title')}
         description={t('supplier.trusted.description')}
         action={
           <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>

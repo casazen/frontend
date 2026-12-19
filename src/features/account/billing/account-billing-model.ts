@@ -82,6 +82,22 @@ export function formatPlanPrice(price: number, currency: string, locale: string)
   }).format(price);
 }
 
+export type BaseOfferPrice = { kind: 'host'; first: string; extra: string } | { kind: 'agency'; perApartment: string };
+
+/** The price phrase of a price list 3.8 offer from the amounts the server gives; an earlier offer, or a missing amount, has none. */
+export function baseOfferPrice(plan: BillingPlan, locale: string): BaseOfferPrice | null {
+  const offer = plan.baseOffer;
+  if (!offer || offer.legacy) return null;
+  const money = (amount: number) => formatPlanPrice(amount, offer.currency, locale);
+  if (offer.audience === 'host' && offer.firstPropertyPriceMonthly != null && offer.extraPropertyPriceMonthly != null) {
+    return { kind: 'host', first: money(offer.firstPropertyPriceMonthly), extra: money(offer.extraPropertyPriceMonthly) };
+  }
+  if (offer.audience === 'agency' && offer.activeApartmentPriceMonthly != null) {
+    return { kind: 'agency', perApartment: money(offer.activeApartmentPriceMonthly) };
+  }
+  return null;
+}
+
 // Price list 3.8: Host Base and Agency Base are priced per property and have no maximum, so a cap is never presented as part of them.
 const UNCAPPED_TIERS: readonly PlanTier[] = ['Starter', 'Agency'];
 

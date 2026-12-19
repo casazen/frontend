@@ -20,6 +20,7 @@ import {
   type SettingsPageDef,
   type SettingsSectionId,
 } from './settings-catalog';
+import { SHEET_SECTIONS, propertySheetPath, type SheetSectionSlug } from './property-sheet/property-sheet-model';
 
 /**
  * `available` opens the editor; `notIncluded` is a page of a module the plan does not include, shown only to the billing
@@ -197,6 +198,64 @@ export function searchSettings(
     const direct = [candidate.title, candidate.place, candidate.description].some((text) => text && normalize(text).includes(needle));
     const synonym = direct ? null : synonyms.find((term) => normalize(term).includes(needle));
     if (direct || synonym) results.push({ ...candidate, matchedSynonym: synonym ?? null });
+  }
+  return results;
+}
+
+export interface SearchableProperty {
+  id: string;
+  name: string;
+  shortCode?: string | null;
+}
+
+// The settings of a property that answer the same need as a section of the agency: «invio schedine» finds the compliance of each property too.
+const SHEET_TOPICS: Partial<Record<SheetSectionSlug, SettingsSectionId>> = {
+  compliance: 'compliance',
+  access: 'guests',
+  cleaning: 'operations',
+  channels: 'channels',
+  pricing: 'bookings',
+  messages: 'communication',
+};
+
+const PROPERTIES_PER_TOPIC = 3;
+
+/**
+ * The pages of the sheet of each property: the general page of a property found by name or short code, and the section of the first
+ * properties whose topic the agency results already matched or whose title holds the words.
+ */
+export function searchPropertySheets(
+  query: string,
+  properties: readonly SearchableProperty[],
+  sheetTitle: (slug: SheetSectionSlug) => string,
+  matched: readonly SettingsSearchResult[],
+  labels: { place: string; title: (property: string, section: string) => string },
+): SettingsSearchResult[] {
+  const needle = normalize(query);
+  if (needle.length < 2 || properties.length === 0) return [];
+  const results: SettingsSearchResult[] = [];
+  const add = (property: SearchableProperty, slug: SheetSectionSlug) => {
+    const key = `property.${property.id}.${slug}`;
+    if (results.some((result) => result.key === key)) return;
+    results.push({
+      key,
+      path: propertySheetPath(property.id, slug),
+      title: labels.title(property.name, sheetTitle(slug)),
+      description: '',
+      place: labels.place,
+      notIncluded: false,
+      matchedSynonym: null,
+    });
+  };
+  for (const property of properties) {
+    if ([property.name, property.shortCode ?? ''].some((text) => text && normalize(text).includes(needle))) add(property, 'general');
+  }
+  const matchedSections = new Set(matched.map((result) => result.key.split('.')[0]));
+  for (const section of SHEET_SECTIONS) {
+    const topic = SHEET_TOPICS[section.slug];
+    if ((topic && matchedSections.has(topic)) || normalize(sheetTitle(section.slug)).includes(needle)) {
+      properties.slice(0, PROPERTIES_PER_TOPIC).forEach((property) => add(property, section.slug));
+    }
   }
   return results;
 }

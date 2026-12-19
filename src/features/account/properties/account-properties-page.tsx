@@ -15,7 +15,8 @@ import { canOpenHouseGuide } from '@/features/settings/property-settings-options
 import { propertySheetPath } from '@/features/settings-center/property-sheet/property-sheet-model';
 import { canManageSettings } from '@/features/settings-center/settings-access';
 import { ACCOUNT_BILLING_PATH } from '@/lib/billing-routes';
-import { getPlanLimitMessage, getPlanTierLabel, getPlanUpgradeCta } from '@/lib/i18n-labels';
+import { getPlanLimitMessage, getPlanUpgradeCta } from '@/lib/i18n-labels';
+import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import { hasAccountBillingPage } from '@/lib/org-billing-admin';
 import { useSetPropertyResponsible } from '@/queries/use-properties';
 import { useCurrentUser, useEntitlement } from '@/queries/use-users';
@@ -39,12 +40,13 @@ const NO_MEMBERS: readonly OrgMember[] = [];
  */
 function PlanFoot() {
   const { t } = useTranslation();
+  const planLabel = usePlanTierLabel();
   const { contexts } = useWorkspace();
   const { data: entitlement } = useEntitlement();
   const meter = readPlanUsage(entitlement).properties;
   if (!entitlement || !meter) return null;
 
-  const plan = getPlanTierLabel(entitlement.planTier, t);
+  const plan = planLabel(entitlement.planTier);
   return (
     <p className="text-sm text-foreground/70" data-testid="account-properties-plan">
       {meter.max === null ? t('property.list.plan.usageUnlimited', { plan, used: meter.used }) : t('property.list.plan.usage', { plan, used: meter.used, max: meter.max })}

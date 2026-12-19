@@ -17,6 +17,7 @@ export interface PersonRow {
   isMe: boolean;
   since: string;
   deactivatedAt: string | null;
+  lastAccessAt?: string | null;
   expiresAt: string | null;
   invitedByName: string | null;
   propertyCount: number;
@@ -43,6 +44,7 @@ export function personRows(members: readonly OrgMember[], invitations: readonly 
     isMe: me !== undefined && member.email.toLowerCase() === me,
     since: member.createdAt,
     deactivatedAt: member.deactivatedAt,
+    ...(member.lastAccessAt !== undefined ? { lastAccessAt: member.lastAccessAt } : {}),
     expiresAt: null,
     invitedByName: null,
     propertyCount: 0,

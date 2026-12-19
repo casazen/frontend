@@ -5,7 +5,12 @@ import i18n from '@/i18n/config';
 import { useCalendarSyncStatus, useSyncSupplierCalendarNow, useDecideFreeEvent, usePendingFreeEvents, useSupplierAgendaCalendar, useSupplierConflicts, useSupplierHours, useUpdateSupplierAvailability } from '@/queries/supplier/use-calendar';
 import { LATE_EVENING_UTC, NOON_UTC, freezeClock, withBrowserTimeZone } from '@/test/clock';
 import type { SupplierAgendaCalendar } from '@/types/supplier';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { SupplierAvailabilityPage } from '../supplier-availability-page';
+
+const openDrawer = vi.fn(() => true);
+vi.mock('@/components/shared/detail-drawer/use-detail-drawer', () => ({ useDetailDrawer: () => ({ open: openDrawer }) }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/queries/supplier/use-calendar', () => ({
@@ -16,6 +21,7 @@ vi.mock('@/queries/supplier/use-calendar', () => ({
   useSupplierAgendaCalendar: vi.fn(),
   useSupplierConflicts: vi.fn(),
   useSupplierHours: vi.fn(),
+  useSaveSupplierHours: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
   useUpdateSupplierAvailability: vi.fn()
 }));
 
@@ -287,5 +293,88 @@ describe('SupplierAvailabilityPage today (QA-CLOCK-FE)', () => {
     expect(screen.getByTestId('availability-2026-09-24')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: i18n.t('supplier.retry') }));
     expect(refetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SupplierAvailabilityPage with the portal layout (board 61)', () => {
+  withBrowserTimeZone('Europe/Rome');
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await i18n.changeLanguage('it');
+    mockFreeEvents();
+    vi.mocked(useSyncSupplierCalendarNow).mockReturnValue({ mutateAsync: startSync, isPending: false } as unknown as ReturnType<typeof useSyncSupplierCalendarNow>);
+    vi.mocked(useSupplierConflicts).mockReturnValue({
+      data: { from: '2026-09-24', to: '2026-10-24', timeZone: 'Europe/Rome', items: [], total: 0, truncated: false, limit: 200 },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useSupplierConflicts>);
+    vi.mocked(useUpdateSupplierAvailability).mockReturnValue({ mutateAsync, isPending: false } as unknown as ReturnType<typeof useUpdateSupplierAvailability>);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  function renderWithLayout(search = '') {
+    return render(
+      <MemoryRouter initialEntries={[`/app/supplier/availability${search}`]}>
+        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, supplierPortalLayout: true }, isLoading: false }}>
+          <SupplierAvailabilityPage />
+        </FeatureFlagsContext.Provider>
+      </MemoryRouter>,
+    );
+  }
+
+  function weekWithRequests() {
+    const agenda = emptyAgenda('2026-09-21', '2026-09-27');
+    agenda.requests = [
+      { id: 'r-job', date: '2026-09-22', startUtc: '2026-09-22T07:00:00Z', endUtc: '2026-09-22T09:00:00Z', status: 'PresoInCarico', category: 'Cleaning', serviceName: 'Pulizia TEST', clientLabel: 'Agenzia Demo' },
+      { id: 'r-new', date: '2026-09-23', startUtc: '2026-09-23T13:00:00Z', endUtc: '2026-09-23T14:00:00Z', status: 'Richiesto', category: 'Cleaning', serviceName: 'Biancheria TEST' },
+    ];
+    return agenda;
+  }
+
+  it('SupplierAvailabilityPage_Layout_ShowsTheTitleOfTheMenuAndTheHourGridWithItsLegend', () => {
+    freezeClock(NOON_UTC);
+    mockAgenda(weekWithRequests());
+
+    renderWithLayout();
+
+    expect(screen.getByRole('heading', { level: 1, name: i18n.t('nav.supplierAvailability') })).toBeInTheDocument();
+    const grid = screen.getByTestId('agenda-hour-grid');
+    expect(grid).toHaveTextContent('08:00');
+    expect(grid).toHaveTextContent('18:00');
+    expect(screen.getByTestId('agenda-grid-event-job')).toHaveTextContent('Pulizia TEST');
+    expect(screen.getByTestId('agenda-grid-event-request')).toHaveTextContent('Biancheria TEST');
+    expect(screen.getByTestId('agenda-grid-legend')).toHaveTextContent(i18n.t('supplier.agenda.grid.kinds.request'));
+    expect(screen.getByTestId('supplier-availability-side')).toContainElement(screen.getByTestId('supplier-weekly-hours'));
+  });
+
+  it('SupplierAvailabilityPage_Layout_OpensTheJobInTheDrawerWithoutLeavingTheWeek', () => {
+    freezeClock(NOON_UTC);
+    mockAgenda(weekWithRequests());
+
+    renderWithLayout();
+    fireEvent.click(screen.getByTestId('agenda-grid-event-job'));
+
+    expect(openDrawer).toHaveBeenCalledWith('supplier-request', 'r-job');
+    expect(screen.getByTestId('agenda-hour-grid')).toBeInTheDocument();
+  });
+
+  it('SupplierAvailabilityPage_Layout_EditsTheHoursInThePanelAndCountsTheChanges', async () => {
+    freezeClock(NOON_UTC);
+    mockAgenda(weekWithRequests());
+
+    renderWithLayout();
+    fireEvent.click(screen.getByTestId('supplier-availability-edit-hours'));
+
+    const panel = await screen.findByTestId('supplier-hours-panel');
+    expect(panel).toContainElement(screen.getByTestId('supplier-hours-save'));
+    expect(screen.getByTestId('supplier-hours-changes')).toHaveTextContent(i18n.t('supplier.settingsFrame.saveBar.saved'));
+    fireEvent.click(screen.getByRole('checkbox', { name: i18n.t('supplier.weekday.Saturday') }));
+    expect(screen.getByTestId('supplier-hours-changes')).toHaveTextContent(i18n.t('supplier.agenda.hours.unsaved', { count: 1 }));
+    expect(screen.getByTestId('supplier-weekly-hours')).toBeInTheDocument();
   });
 });

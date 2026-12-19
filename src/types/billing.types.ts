@@ -20,6 +20,18 @@ export interface BillingPlan {
   unitAllowance: number;
   features: string[];
   purchasable: boolean;
+  /** Price list 3.8 offer (backend `PlanCatalogV38`): the prices are the server's, the client never writes one. */
+  baseOffer?: BasePlanOffer | null;
+}
+
+export interface BasePlanOffer {
+  audience: 'host' | 'agency';
+  legacy: boolean;
+  firstPropertyPriceMonthly?: number | null;
+  extraPropertyPriceMonthly?: number | null;
+  activeApartmentPriceMonthly?: number | null;
+  currency: string;
+  pricesIncludeVat: boolean;
 }
 
 export interface BillingSubscription {

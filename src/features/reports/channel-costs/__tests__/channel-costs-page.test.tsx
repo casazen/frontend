@@ -9,6 +9,8 @@ import axios from '@/lib/axios';
 import { saveBlobAs } from '@/lib/file-download';
 import { freezeClock, NOON_UTC } from '@/test/clock';
 import type { ChannelCostRow, ChannelCostsReport } from '@/types';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { ChannelCostsPage } from '../channel-costs-page';
 
 // The page with the real hooks, line and table: only the HTTP layer, the permissions, the list of properties, the saving of a file and the
@@ -139,10 +141,12 @@ function serve(report: () => unknown, file?: (format: string) => Promise<unknown
   });
 }
 
-function renderPage() {
+function renderPage({ unifiedNavigation = false }: { unifiedNavigation?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const flags = { flags: { ...DEFAULT_FEATURE_FLAGS, unifiedNavigation }, isLoading: false };
   const view = render(
-    createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(ChannelCostsPage))),
+    createElement(FeatureFlagsContext.Provider, { value: flags },
+      createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(ChannelCostsPage)))),
   );
   return { client, ...view };
 }
@@ -228,6 +232,33 @@ describe('ChannelCostsPage (NF-98)', () => {
     await waitFor(() => expect(reads().at(-1)![1]).toMatchObject({ params: { currency: 'CHF' } }));
     await waitFor(() => expect(screen.getByTestId('channel-costs-total')).toHaveTextContent('CHF'));
     expect(screen.getByTestId('channel-costs-table')).not.toHaveTextContent('€');
+  });
+
+  it('Currency_AllCurrencies_OneRequestAndOneTablePerCurrency_NeverAddedUp', async () => {
+    const inEuros: ChannelCostsReport = { ...REPORT, currency: 'EUR', currencies: ['CHF', 'EUR'] };
+    const inFrancs: ChannelCostsReport = { ...inEuros, currency: 'CHF', rows: [AIRBNB], total: { ...AIRBNB, source: null, kind: null } };
+    get.mockImplementation((_url: string, config?: { params?: Record<string, string> }) =>
+      Promise.resolve(ok(config?.params?.currency === 'CHF' ? inFrancs : inEuros)) as never,
+    );
+    renderPage({ unifiedNavigation: true });
+
+    const select = await screen.findByTestId('channel-costs-currency');
+    expect(within(select).getByRole('option', { name: 'Tutte le valute' })).toBeInTheDocument();
+    fireEvent.change(select, { target: { value: 'all' } });
+
+    const groups = await screen.findAllByTestId('channel-costs-currency-group');
+    await waitFor(() => expect(screen.getAllByTestId('channel-costs-total')).toHaveLength(2));
+    expect(groups.map((group) => group.getAttribute('data-currency'))).toEqual(['CHF', 'EUR']);
+    expect(reads().map(([, config]) => (config as { params?: Record<string, string> }).params?.currency ?? '')).toEqual(expect.arrayContaining(['CHF', 'EUR']));
+    expect(screen.queryByTestId('channel-costs-currency-note')).toBeNull();
+  });
+
+  it('Currency_WithoutTheFlag_HasNoAllCurrenciesChoice', async () => {
+    serve(() => ok({ ...REPORT, currency: 'EUR', currencies: ['CHF', 'EUR'] }));
+    renderPage();
+
+    const select = await screen.findByTestId('channel-costs-currency');
+    expect(within(select).queryByRole('option', { name: 'Tutte le valute' })).toBeNull();
   });
 
   it('Currency_OneCurrencyOnly_FiguresAreWrittenInItWithNoChoiceAndNoNote', async () => {

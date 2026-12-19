@@ -15,6 +15,8 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 const AgencySettingsDetail = lazy(async () => ({ default: (await import('@/features/account/agency-settings-detail')).AgencySettingsDetail }));
 
+const SupplierSettingsFrame = lazy(async () => ({ default: (await import('@/features/supplier/settings/supplier-settings-frame')).SupplierSettingsFrame }));
+
 const StaffSettingsFrame = lazy(async () => ({ default: (await import('@/features/admin/staff-settings-frame')).StaffSettingsFrame }));
 
 const LAZY_ROUTE_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = Object.fromEntries(
@@ -52,6 +54,7 @@ export function ManifestRoute({ entry }: { entry: RouteManifestEntry }) {
     <Suspense fallback={<LoadingScreen className="h-auto flex-1" />}>
       {agencyDetail ? <AgencySettingsDetail><Component /></AgencySettingsDetail>
         : entry.context === 'admin' && flags.staffConsole ? <StaffSettingsFrame><Component /></StaffSettingsFrame>
+        : entry.context === 'supplier' && flags.supplierPortalLayout ? <SupplierSettingsFrame><Component /></SupplierSettingsFrame>
         : <Component />}
     </Suspense>
   );

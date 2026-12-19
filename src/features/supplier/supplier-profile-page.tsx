@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PAGE_COLUMNS_WIDE } from '@/components/layout/page-columns';
 import { ErrorState } from '@/components/shared/error-state';
 import { Face } from '@/components/shared/face';
@@ -23,13 +24,17 @@ export function SupplierProfilePage() {
   const { data: profile, isLoading, isError, error, refetch } = useSupplierProfile();
   const activation = useSupplierActivation();
   const hours = useSupplierHours();
+  const { flags } = useFeatureFlags();
+  const inSettings = flags.supplierPortalLayout;
+  const title = inSettings ? t('supplier.settingsFrame.sections.profilo.title') : t('supplier.profileTitle');
+  const description = inSettings ? t('supplier.settingsFrame.sections.profilo.description') : t('supplier.profileDescription');
 
   // An API error is not an endless spinner (SU-06, A4-25): say it failed and offer a retry. A refresh that fails under a profile that
   // is already on screen leaves the page as it is: what was typed in it must not be lost.
   if (isError && !profile) {
     return (
       <div className="w-full min-w-0 space-y-6">
-        <ServicePageHeader icon={ContactRound} title={t('supplier.profileTitle')} description={t('supplier.profileDescription')} crumbs="auto" />
+        <ServicePageHeader icon={ContactRound} title={title} description={description} crumbs="auto" />
         <ErrorState testId="supplier-profile-error" title={t('supplier.profileLoadError')} error={error} onRetry={() => void refetch()} />
       </div>
     );
@@ -38,7 +43,7 @@ export function SupplierProfilePage() {
   if (isLoading || !profile) {
     return (
       <div className="w-full min-w-0 space-y-6" data-testid="supplier-profile-loading" aria-busy="true">
-        <ServicePageHeader icon={ContactRound} title={t('supplier.profileTitle')} crumbs="auto" />
+        <ServicePageHeader icon={ContactRound} title={title} crumbs="auto" />
         <SkeletonLine lines={8} label={t('supplier.profileLoading')} />
       </div>
     );
@@ -49,7 +54,7 @@ export function SupplierProfilePage() {
 
   return (
     <div className="w-full min-w-0 space-y-8" data-testid="supplier-profile-page">
-      <ServicePageHeader action={<Button variant="outline" asChild><Link to="/app/supplier/settings">{t('nav.supplierSettings')}</Link></Button>} icon={ContactRound} media={face} title={t('supplier.profileTitle')} description={t('supplier.profileDescription')} crumbs="auto" />
+      <ServicePageHeader action={inSettings ? undefined : <Button variant="outline" asChild><Link to="/app/supplier/settings">{t('nav.supplierSettings')}</Link></Button>} icon={ContactRound} media={face} title={title} description={description} crumbs="auto" />
       <ProfileFocus
         profile={profile}
         activation={activation.data}

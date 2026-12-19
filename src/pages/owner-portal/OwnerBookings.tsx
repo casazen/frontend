@@ -1,36 +1,29 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarRange, ChevronLeft, ChevronRight, CircleCheck, Clock, Download, ShieldCheck, X } from 'lucide-react';
+import { CalendarRange, ChevronLeft, ChevronRight, Download, ShieldCheck, X } from 'lucide-react';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import {
   bookingsCsv, COUNT_BY, countByOf, NET_STATUS_FILTERS, netStatusOf, nightsByProperty, periodOf, shiftMonth, shownCurrencies, type ShownCurrency,
 } from '@/features/owner-portal/owner-bookings-model';
-import { formatMoney } from '@/features/owner-portal/owner-statement-model';
+import { formatMoney, periodLabel } from '@/features/owner-portal/owner-statement-model';
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
-import { PortalLoading, PortalPageHeading, PortalReadProblem, StatusPill, TOUCH } from '@/features/owner-portal/portal-parts';
+import { NetStatus } from '@/features/owner-portal/owner-booking-parts';
+import { ownerChannelLabel } from '@/features/owner-portal/owner-booking-channel';
+import { PortalLoading, PortalPageHeading, PortalReadProblem, TOUCH } from '@/features/owner-portal/portal-parts';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 import { saveBlobAs } from '@/lib/file-download';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useOwnerBookingNet, useOwnerBookings, useOwnerProperties } from '@/queries/ownerPortal';
-import type { OwnerBookingNetStatus, OwnerBookingRow } from '@/types';
+import type { OwnerBookingRow } from '@/types';
 
 const SHORT_DAY: Intl.DateTimeFormatOptions = { weekday: 'short', day: '2-digit', month: '2-digit' };
-const KNOWN_CHANNELS = ['Airbnb', 'BookingCom', 'Direct', 'Other'];
-
-function NetStatus({ status }: { status: OwnerBookingNetStatus }) {
-  const { t } = useTranslation();
-  const Icon = status === 'Final' ? CircleCheck : Clock;
-  return (
-    <StatusPill tone={status === 'Final' ? 'success' : 'warning'} className="gap-1" data-testid="owner-booking-status" data-status={status}>
-      <Icon aria-hidden="true" className="size-3.5" />
-      {t(`ownerPortal.bookings.status.${status}`)}
-    </StatusPill>
-  );
-}
 
 /**
  * The stays in the owner's properties with the one figure the owner looks for, the net, and the total of the period. A table per currency: euro and francs are
@@ -49,6 +42,8 @@ export function OwnerBookings() {
   const properties = useOwnerProperties();
   const read = useOwnerBookings({ ...period, countBy, propertyId: propertyId || undefined }, enabled);
   const language = i18n.language;
+  const layout = useOwnerPortalLayout();
+  const phone = useMediaQuery(PHONE_QUERY);
 
   if (!enabled) return <Navigate to={ownerPortalPaths.home} replace />;
 
@@ -71,7 +66,7 @@ export function OwnerBookings() {
 
   const groups = read.data ? shownCurrencies(read.data.currencies, status) : [];
   const rows = groups.flatMap((group) => group.rows);
-  const channelLabel = (channel: string) => (KNOWN_CHANNELS.includes(channel) ? t(`ownerPortal.bookings.channel.${channel}`) : channel);
+  const channelLabel = (channel: string) => ownerChannelLabel(channel, t);
   const periodText = `${formatStayDate(period.from, language, { day: 'numeric', month: 'short' })} – ${formatStayDate(period.to, language, { day: 'numeric', month: 'short', year: 'numeric' })}`;
   const exportCsv = () => {
     const header = ['ref', 'shortCode', 'property', 'arrival', 'departure', 'nights', 'nightsInPeriod', 'channel', 'stay', 'channelCommission', 'agencyCommission', 'costs', 'net', 'status', 'currency']
@@ -118,7 +113,22 @@ export function OwnerBookings() {
             options={COUNT_BY.map((value) => ({ value, label: t(`ownerPortal.bookings.countBy.${value}`), testId: `owner-bookings-count-${value}` }))}
           />
         </div>
-        <label className="space-y-1">
+        {layout && (properties.data?.length ?? 0) > 1 ? (
+          <div className="space-y-1 md:hidden">
+            <p className="text-xs font-medium text-muted-foreground">{t('ownerPortal.bookings.property')}</p>
+            <Segmented
+              label={t('ownerPortal.bookings.property')}
+              value={propertyId}
+              onValueChange={(value) => change({ property: value || null, detail: null })}
+              testId="owner-bookings-property-pills"
+              options={[
+                { value: '', label: t('ownerPortal.bookings.allProperties', { count: properties.data?.length ?? 0 }) },
+                ...(properties.data ?? []).map((property) => ({ value: property.propertyId, label: property.propertyName })),
+              ]}
+            />
+          </div>
+        ) : null}
+        <label className={layout && (properties.data?.length ?? 0) > 1 ? 'hidden space-y-1 md:block' : 'space-y-1'}>
           <span className="block text-xs font-medium text-muted-foreground">{t('ownerPortal.bookings.property')}</span>
           <select
             value={propertyId}
@@ -153,9 +163,13 @@ export function OwnerBookings() {
         <>
           <Summary groups={groups} />
           {groups.map((group) => (
-            <CurrencyTable key={group.currency} group={group} channelLabel={channelLabel} onDetail={(ref) => change({ detail: ref })} selected={detail} />
+            <CurrencyTable key={group.currency} group={group} channelLabel={channelLabel} onDetail={(ref) => change({ detail: ref })} selected={detail} layout={layout} />
           ))}
-          {detailRow ? <NetDetail row={detailRow} currency={groups.find((group) => group.rows.includes(detailRow))?.currency ?? ''} onClose={() => change({ detail: null })} /> : null}
+          {detailRow && layout && phone ? (
+            <NetDetailSheet rows={rows} row={detailRow} currencyOf={(item) => groups.find((group) => group.rows.includes(item))?.currency ?? ''} onMove={(ref) => change({ detail: ref })} onClose={() => change({ detail: null })} />
+          ) : detailRow ? (
+            <NetDetail row={detailRow} currency={groups.find((group) => group.rows.includes(detailRow))?.currency ?? ''} onClose={() => change({ detail: null })} />
+          ) : null}
         </>
       )}
 
@@ -199,7 +213,18 @@ function Summary({ groups }: { groups: ShownCurrency[] }) {
   );
 }
 
-function CurrencyTable({ group, channelLabel, onDetail, selected }: { group: ShownCurrency; channelLabel: (channel: string) => string; onDetail: (ref: string) => void; selected: string | null }) {
+const LAYOUT_COLUMNS = ['property', 'code', 'channel', 'arrival', 'departure', 'nights', 'total', 'net', 'status', 'actions'] as const;
+const LAYOUT_COLUMN_KEY: Partial<Record<(typeof LAYOUT_COLUMNS)[number], string>> = {
+  code: 'ownerPortal.layout.bookings.column.code',
+  total: 'ownerPortal.layout.bookings.column.total',
+};
+
+function singlePropertyOf(group: ShownCurrency): string | null {
+  const names = new Set(group.rows.map((row) => row.propertyName));
+  return names.size === 1 ? [...names][0] : null;
+}
+
+function CurrencyTable({ group, channelLabel, onDetail, selected, layout }: { group: ShownCurrency; channelLabel: (channel: string) => string; onDetail: (ref: string) => void; selected: string | null; layout: boolean }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const money = (value: number) => formatMoney(value, group.currency, language);
@@ -207,7 +232,13 @@ function CurrencyTable({ group, channelLabel, onDetail, selected }: { group: Sho
   const captionId = `owner-bookings-${group.currency}`;
   return (
     <section aria-labelledby={captionId} className="space-y-2" data-testid="owner-bookings-table">
-      <h2 id={captionId} className="text-lg font-semibold">{t('ownerPortal.bookings.tableTitle', { currency: group.currency })}</h2>
+      <h2 id={captionId} className="text-lg font-semibold">
+        {layout && singlePropertyOf(group)
+          ? t('ownerPortal.layout.bookings.tableTitleProperty', { property: singlePropertyOf(group), currency: group.currency })
+          : t('ownerPortal.bookings.tableTitle', { currency: group.currency })}
+      </h2>
+      {layout ? <BookingCards group={group} channelLabel={channelLabel} onDetail={onDetail} selected={selected} /> : null}
+      {layout ? <LayoutTable group={group} channelLabel={channelLabel} onDetail={onDetail} selected={selected} captionId={captionId} /> : (
       <div className="overflow-x-auto rounded-2xl border bg-card" tabIndex={0} role="region" aria-labelledby={captionId}>
         <table className="w-full min-w-[44rem] text-sm">
           <thead className="bg-muted/50 text-start text-xs text-muted-foreground">
@@ -249,13 +280,136 @@ function CurrencyTable({ group, channelLabel, onDetail, selected }: { group: Sho
           </tfoot>
         </table>
       </div>
+      )}
     </section>
   );
 }
 
-function NetDetail({ row, currency, onClose }: { row: OwnerBookingRow; currency: string; onClose: () => void }) {
+interface GroupViewProps {
+  group: ShownCurrency;
+  channelLabel: (channel: string) => string;
+  onDetail: (ref: string) => void;
+  selected: string | null;
+}
+
+function LayoutTable({ group, channelLabel, onDetail, selected, captionId }: GroupViewProps & { captionId: string }) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+  const money = (value: number) => formatMoney(value, group.currency, language);
+  const day = (value: string) => formatStayDate(value, language, SHORT_DAY);
+  return (
+    <div className="hidden overflow-x-auto rounded-2xl border bg-card md:block" tabIndex={0} role="region" aria-labelledby={captionId} data-testid="owner-bookings-layout-table">
+      <table className="w-full min-w-[52rem] text-sm">
+        <thead className="bg-muted/50 text-start text-xs text-muted-foreground">
+          <tr>
+            {LAYOUT_COLUMNS.map((column) => (
+              <th key={column} scope="col" className="px-3 py-2 text-start font-medium">{t(LAYOUT_COLUMN_KEY[column] ?? `ownerPortal.bookings.column.${column}`)}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {group.rows.map((row) => (
+            <tr key={row.bookingRef} className="border-t" data-testid="owner-booking-row" aria-current={selected === row.bookingRef || undefined}>
+              <td className="px-3 py-2 font-mono text-xs" title={row.propertyName}>{row.propertyShortCode || row.propertyName}</td>
+              <td className="px-3 py-2 font-mono text-xs">{row.bookingRef}</td>
+              <td className="px-3 py-2">{channelLabel(row.channel)}</td>
+              <td className="whitespace-nowrap px-3 py-2">{day(row.arrival)}</td>
+              <td className="whitespace-nowrap px-3 py-2">{day(row.departure)}</td>
+              <td className="px-3 py-2 tabular-nums">{row.nightsInPeriod}</td>
+              <td className="px-3 py-2 tabular-nums">{money(row.stay)}</td>
+              <td className="px-3 py-2 font-semibold tabular-nums">{money(row.net)}</td>
+              <td className="px-3 py-2"><NetStatus status={row.status} /></td>
+              <td className="px-3 py-2">
+                <Button type="button" variant="ghost" className="min-h-11" onClick={() => onDetail(row.bookingRef)}
+                  aria-label={t('ownerPortal.bookings.detailAria', { property: row.propertyName, from: day(row.arrival), to: day(row.departure) })} data-testid="owner-booking-detail">
+                  {t('ownerPortal.bookings.detail')}
+                </Button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t bg-muted/30 font-semibold">
+            <th scope="row" className="px-3 py-2 text-start" colSpan={5}>{t('ownerPortal.bookings.total')} · {t('ownerPortal.bookings.staysCount', { count: group.rows.length })}</th>
+            <td className="px-3 py-2 tabular-nums">{group.totals.nights}</td>
+            <td className="px-3 py-2 tabular-nums">{money(group.totals.stay)}</td>
+            <td className="px-3 py-2 tabular-nums" data-testid="owner-bookings-total-net">{money(group.totals.net)}</td>
+            <td colSpan={2} />
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+}
+
+/** The phone view of a currency (board 12·390): one card per stay with the net on the right, then the total. */
+function BookingCards({ group, channelLabel, onDetail, selected }: GroupViewProps) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+  const money = (value: number) => formatMoney(value, group.currency, language);
+  const day = (value: string) => formatStayDate(value, language, SHORT_DAY);
+  return (
+    <div className="space-y-2 md:hidden" data-testid="owner-bookings-cards">
+      <ul className="divide-y rounded-2xl border bg-card">
+        {group.rows.map((row) => (
+          <li key={row.bookingRef} className="flex items-start justify-between gap-3 p-3 text-sm" data-testid="owner-booking-card" aria-current={selected === row.bookingRef || undefined}>
+            <div className="min-w-0 space-y-0.5">
+              <p className="font-mono text-xs text-muted-foreground"><span title={row.propertyName}>{row.propertyShortCode || row.propertyName}</span> · {row.bookingRef}</p>
+              <p className="font-medium">{day(row.arrival)} → {day(row.departure)} · {t('ownerPortal.calendar.nights', { count: row.nightsInPeriod })}</p>
+              <p className="text-muted-foreground">{channelLabel(row.channel)} · {t('ownerPortal.layout.bookings.cardTotal', { amount: money(row.stay) })}</p>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <span className="font-semibold tabular-nums">{money(row.net)}</span>
+              <NetStatus status={row.status} />
+              <Button type="button" variant="ghost" className="min-h-11 px-2" onClick={() => onDetail(row.bookingRef)}
+                aria-label={t('ownerPortal.bookings.detailAria', { property: row.propertyName, from: day(row.arrival), to: day(row.departure) })} data-testid="owner-booking-card-detail">
+                {t('ownerPortal.bookings.detail')}
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-2xl border bg-muted/30 p-3 text-sm font-semibold" data-testid="owner-bookings-cards-total">
+        <dt className="col-span-2">{t('ownerPortal.layout.bookings.cardsTotal', { count: group.rows.length, nights: group.totals.nights })}</dt>
+        <dt className="font-normal text-muted-foreground">{t('ownerPortal.layout.bookings.column.total')}</dt>
+        <dd className="text-end tabular-nums">{money(group.totals.stay)}</dd>
+        <dt className="font-normal text-muted-foreground">{t('ownerPortal.bookings.column.net')}</dt>
+        <dd className="text-end tabular-nums">{money(group.totals.net)}</dd>
+      </dl>
+    </div>
+  );
+}
+
+/** On the phone the breakdown opens on the whole screen with the previous and the next stay (board 12·390). */
+function NetDetailSheet({ rows, row, currencyOf, onMove, onClose }: { rows: OwnerBookingRow[]; row: OwnerBookingRow; currencyOf: (row: OwnerBookingRow) => string; onMove: (ref: string) => void; onClose: () => void }) {
+  const { t } = useTranslation();
+  const index = rows.indexOf(row);
+  const previous = rows[index - 1];
+  const next = rows[index + 1];
+  return (
+    <Sheet open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <SheetContent side="right" className="w-full max-w-none overflow-y-auto p-4 sm:max-w-none" data-testid="owner-booking-net-sheet" aria-describedby={undefined}>
+        <div className="flex items-center gap-1 pe-10">
+          <SheetTitle className="flex-1 text-sm font-medium text-muted-foreground" data-testid="owner-booking-net-position">
+            {t('ownerPortal.layout.bookings.position', { index: index + 1, count: rows.length })}
+          </SheetTitle>
+          <Button type="button" variant="ghost" size="icon" className="size-11" disabled={!previous} onClick={() => previous && onMove(previous.bookingRef)} aria-label={t('ownerPortal.layout.bookings.previous')} data-testid="owner-booking-net-previous">
+            <ChevronLeft aria-hidden="true" />
+          </Button>
+          <Button type="button" variant="ghost" size="icon" className="size-11" disabled={!next} onClick={() => next && onMove(next.bookingRef)} aria-label={t('ownerPortal.layout.bookings.next')} data-testid="owner-booking-net-next">
+            <ChevronRight aria-hidden="true" />
+          </Button>
+        </div>
+        <NetDetail row={row} currency={currencyOf(row)} onClose={onClose} inSheet />
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function NetDetail({ row, currency, onClose, inSheet = false }: { row: OwnerBookingRow; currency: string; onClose: () => void; inSheet?: boolean }) {
   const { t, i18n } = useTranslation();
   const read = useOwnerBookingNet(row.bookingRef);
+  const layout = useOwnerPortalLayout();
   const heading = useRef<HTMLHeadingElement>(null);
   const language = i18n.language;
   useEffect(() => heading.current?.focus(), [row.bookingRef]);
@@ -268,9 +422,11 @@ function NetDetail({ row, currency, onClose }: { row: OwnerBookingRow; currency:
           {t('ownerPortal.bookings.how.title', { property: row.propertyName, dates })}
         </h2>
         <NetStatus status={net?.status ?? row.status} />
-        <Button type="button" variant="ghost" size="icon" className="ms-auto size-11" onClick={onClose} aria-label={t('ownerPortal.bookings.how.close')}>
-          <X aria-hidden="true" />
-        </Button>
+        {inSheet ? null : (
+          <Button type="button" variant="ghost" size="icon" className="ms-auto size-11" onClick={onClose} aria-label={t('ownerPortal.bookings.how.close')}>
+            <X aria-hidden="true" />
+          </Button>
+        )}
       </div>
       {read.isError ? (
         <PortalReadProblem error={read.error} failedTitle={t('ownerPortal.bookings.how.loadError')} onRetry={() => void read.refetch()} />
@@ -291,6 +447,11 @@ function NetDetail({ row, currency, onClose }: { row: OwnerBookingRow; currency:
           </tbody>
         </table>
       )}
+      {layout && (net?.status ?? row.status) === 'Estimate' ? (
+        <p className="text-sm text-muted-foreground" data-testid="owner-booking-net-final-when">
+          {t('ownerPortal.layout.texts.finalWhen', { period: periodLabel(Number(row.departure.slice(0, 4)), Number(row.departure.slice(5, 7)), language) })}
+        </p>
+      ) : null}
       <p className="text-sm text-muted-foreground">{t('ownerPortal.bookings.how.withholding')}</p>
     </section>
   );

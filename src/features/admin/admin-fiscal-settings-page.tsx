@@ -20,6 +20,7 @@ import { isValidFiscalCode, isValidNumericFiscalCode, normalizeFiscalCode } from
 import { cn } from '@/lib/utils';
 import { OpenapiActivationDialog } from './components/openapi-activation-dialog';
 import { OpenapiStoragePanel } from './components/openapi-storage-panel';
+import { SecretSetAt } from './components/secret-set-at';
 
 const setupKey = ['platform-issuance', 'settings'] as const;
 const selectClass = 'min-h-11 w-full rounded-md border bg-card px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm';
@@ -99,6 +100,7 @@ function FiscalSettingsForm({ setup, refresh }: { setup: PlatformSetup; refresh:
   const [storageResult, setStorageResult] = useState<(PlatformConnection & { tested: boolean }) | null>(null);
   const [activating, setActivating] = useState<'activate' | 'storageActivate' | null>(null);
   const [running, setRunning] = useState<Action | null>(null);
+  const [replacingToken, setReplacingToken] = useState(false);
   const [feedback, setNotice] = useState<'saveError' | 'conflict' | 'reloadError' | 'saved' | null>(null);
   const notice = version !== setup.settings.version && !running ? 'conflict' : feedback;
   const busy = !!running || isSubmitting;
@@ -113,6 +115,7 @@ function FiscalSettingsForm({ setup, refresh }: { setup: PlatformSetup; refresh:
 
   function accept(next: PlatformSetup) {
     form.reset(formValues(next.settings));
+    setReplacingToken(false);
     client.setQueryData(setupKey, next);
     for (const queryKey of [['admin', 'platform-health'], ['admin', 'platform-invoices'], ['admin', 'workspace-sdi', 'settings'], ['platform-fiscal']]) {
       void client.invalidateQueries({ queryKey });
@@ -275,10 +278,17 @@ function FiscalSettingsForm({ setup, refresh }: { setup: PlatformSetup; refresh:
           <div className="min-w-0 space-y-5">
             <Card id="connection" tabIndex={-1} className="scroll-mt-24 space-y-4 p-4 sm:p-6">
               <h2 className="flex items-center gap-2 text-lg font-semibold"><PlugZap aria-hidden="true" className="size-5 text-primary-text" />{t('admin.fiscalSettings.connection')}</h2>
-              <Field label={t('admin.fiscalSettings.token')} error={errors.token} hint={t(setup.hasToken ? 'admin.fiscalSettings.hasToken' : 'admin.fiscalSettings.tokenHint')}>
-                <Input type="password" autoComplete="off" spellCheck={false} readOnly={clearToken} className="min-h-11 read-only:opacity-50"
-                  {...register('token', { validate: value => clearToken || !value || /^[a-zA-Z0-9._~+/-]+=*$/.test(value) || 'admin.fiscalSettings.invalidToken' })} maxLength={8192} />
-              </Field>
+              {setup.hasToken && setup.tokenSetAt && !replacingToken && !clearToken ? (
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">{t('admin.fiscalSettings.token')}</p>
+                  <SecretSetAt label="token" setAt={setup.tokenSetAt} onReplace={() => setReplacingToken(true)} testId="admin-fiscal-token-set" />
+                </div>
+              ) : (
+                <Field label={t('admin.fiscalSettings.token')} error={errors.token} hint={t(setup.hasToken ? 'admin.fiscalSettings.hasToken' : 'admin.fiscalSettings.tokenHint')}>
+                  <Input type="password" autoComplete="off" spellCheck={false} readOnly={clearToken} className="min-h-11 read-only:opacity-50" autoFocus={replacingToken}
+                    {...register('token', { validate: value => clearToken || !value || /^[a-zA-Z0-9._~+/-]+=*$/.test(value) || 'admin.fiscalSettings.invalidToken' })} maxLength={8192} />
+                </Field>
+              )}
               {setup.hasToken && (
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                   <input type="checkbox" className="size-4 shrink-0 accent-primary" {...register('clearToken', {

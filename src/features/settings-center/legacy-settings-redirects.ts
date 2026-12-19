@@ -26,6 +26,15 @@ const ADMINISTRATION_ADDRESSES: Record<string, string> = {
   'subscription/referrals': ACCOUNT_REFERRALS_PATH,
 };
 
+// Old addresses of pages that are now a page of the catalog or a step of one (boards 116 and 117).
+const MOVED_SETTINGS: Record<string, () => string | undefined> = {
+  '/app/short-rent/settings/organization': () => `${SETTINGS_ROOT}/agency`,
+  '/app/short-rent/ota/create': () => {
+    const list = SOURCE_PATHS.get('/app/short-rent/ota');
+    return list ? `${list}?new=1` : undefined;
+  },
+};
+
 const ADMINISTRATION_SOURCES: Record<string, string> = {
   '/app/short-rent/settings/invitations': ACCOUNT_REFERRALS_PATH,
 };
@@ -96,6 +105,8 @@ export function canonicalSettingsPath(pathname: string, search: string, availabl
 
   const canonical = SOURCE_PATHS.get(path);
   if (canonical) return `${canonical}${keptQuery(params)}`;
+  const movedSetting = MOVED_SETTINGS[path]?.();
+  if (movedSetting) return movedSetting;
   const moved = administration ? ADMINISTRATION_SOURCES[path] : undefined;
   return moved ? `${moved}${search}` : null;
 }
