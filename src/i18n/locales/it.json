@@ -18128,6 +18128,13 @@
       "validation": {
         "apeNotConfirmed": "Conferma l’ordine delle pagine dell’APE, oppure toglile.",
         "income": "Scrivi la rendita come importo, ad esempio 750,50."
+      },
+      "aside": {
+        "title": "Riepilogo",
+        "complete": "Completi",
+        "toComplete": "Da completare",
+        "added": "Aggiunto",
+        "toAdd": "Da aggiungere"
       }
     }
   },

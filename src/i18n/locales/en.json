@@ -18128,6 +18128,13 @@
       "validation": {
         "apeNotConfirmed": "Confirm the order of the APE pages, or remove them.",
         "income": "Write the income as an amount, for example 750.50."
+      },
+      "aside": {
+        "title": "Summary",
+        "complete": "Complete",
+        "toComplete": "To complete",
+        "added": "Added",
+        "toAdd": "To add"
       }
     }
   },
