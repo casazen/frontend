@@ -18589,6 +18589,11 @@
       "proposalAccepted": "Time accepted: the job is confirmed",
       "proposalRejected": "Time declined: the request keeps waiting",
       "reminded": "Reminder sent to the supplier"
+    },
+    "panel": {
+      "position": "Maintenance · {{index}} of {{count}}",
+      "previous": "Previous request",
+      "next": "Next request"
     }
   },
   "longRentTenants": {

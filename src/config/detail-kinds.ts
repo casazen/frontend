@@ -8,6 +8,7 @@ import { PAYMENT_DRAWER_KIND, paymentFullPageHref } from '@/features/payments/li
 import { GUEST_DRAWER_KIND, guestPagePath } from '@/features/guests/lib/guest-panel';
 import { CRM_PROFILE_DRAWER_KIND, crmProfileFullPageHref } from '@/features/crm/profiles/profile-panel';
 import { longRentTenantPath, TENANT_DRAWER_KIND } from '@/features/leases/tenants/paths';
+import { LONG_RENT_REQUEST_DRAWER_KIND, longRentRequestPath } from '@/features/service-requests/long-rent/paths';
 
 /**
  * What the detail drawer (UI-15) can show, in the one file the shell loads: a kind exists only once its module has run, and
@@ -80,4 +81,11 @@ registerDetail(TENANT_DRAWER_KIND, {
   Content: lazy(() => import('@/features/leases/tenants/tenant-drawer').then((module) => ({ default: module.TenantDrawerContent }))),
   width: 'wide',
   pageHref: longRentTenantPath,
+});
+
+registerDetail(LONG_RENT_REQUEST_DRAWER_KIND, {
+  title: lazy(() => import('@/features/service-requests/long-rent/long-rent-request-drawer').then((module) => ({ default: module.LongRentRequestDrawerTitle }))),
+  Content: lazy(() => import('@/features/service-requests/long-rent/long-rent-request-drawer').then((module) => ({ default: module.LongRentRequestDrawerContent }))),
+  width: 'wide',
+  pageHref: longRentRequestPath,
 });

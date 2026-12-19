@@ -18589,6 +18589,11 @@
       "proposalAccepted": "Orario accettato: l'intervento è confermato",
       "proposalRejected": "Orario rifiutato: la richiesta resta in attesa",
       "reminded": "Sollecito inviato al fornitore"
+    },
+    "panel": {
+      "position": "Interventi · {{index}} di {{count}}",
+      "previous": "Intervento precedente",
+      "next": "Intervento successivo"
     }
   },
   "longRentTenants": {
