@@ -97,14 +97,14 @@ Le parti del piano sono: «Collega il tuo channel manager», «I tuoi immobili»
 - Passi che si fanno solo dal pannello del canale. Per alcuni passi (comunicazioni alla Questura, ISTAT, accesso a un canale) la pagina ti spiega cosa fare nel pannello del tuo channel manager. Li fa l'amministratore dell'organizzazione; chi non lo è legge chi se ne occupa.
 - Impostazioni › Integrazione. Scheda riservata all'amministratore: mostra lo stato del collegamento e ti fa riaprire una parte del piano (chi invia le comunicazioni di Alloggiati, un canale, gli immobili, qualsiasi parte).
 - Molti immobili (agenzie). Se hai più di 10 immobili il piano ti porta alla configurazione in blocco: applichi una scelta a tutti o a una selezione, compili da file i dati che cambiano per immobile, vedi quanti sono pronti e attivi prima un gruppo pilota. È riservata all'amministratore.
-- Proprietari (piano Agency). Un passo del piano ti fa importare o completare i proprietari, le associazioni e le quote, i dati per i rendiconti e gli inviti al portale (vedi Agenzie e proprietari, dati finanziari e portale del proprietario).
+- Proprietari (piano Agency Base). Un passo del piano ti fa importare o completare i proprietari, le associazioni e le quote, i dati per i rendiconti e gli inviti al portale (vedi Agenzie e proprietari, dati finanziari e portale del proprietario).
 
 #### Le aree di lavoro
 
 Un'area è un gruppo di pagine per un tipo di lavoro. Il nome e la descrizione sono quelli che vedi nel selettore:
 Area: Affitti brevi; A cosa serve: Prenotazioni, calendario, prezzi e sito diretto; Chi la vede: Chi gestisce affitti brevi
-Area: Affitti lunghi; A cosa serve: Contratti, inquilini, scadenze e canoni; Chi la vede: Chi gestisce affitti lunghi
-Area: Amministrazione; A cosa serve: Persone, immobili e stato del tuo account; Chi la vede: Titolare e amministratori; altri ruoli solo per le voci consentite
+Area: Affitti lunghi; A cosa serve: Contratti e canoni · uso interno; Chi la vede: Chi gestisce affitti lunghi
+Area: Amministrazione; A cosa serve: Persone, proprietari, fatture e abbonamento; Chi la vede: Titolare e amministratori; altri ruoli solo per le voci consentite
 Area: Portale fornitori; A cosa serve: Richieste, disponibilità, servizi e vetrina; Chi la vede: Chi ha un profilo fornitore
 C'è anche una «Console staff», riservata al personale di CasaZen: non la vedi e non serve a chi usa il prodotto.
 Vedi solo le aree che il tuo ruolo permette e solo gli immobili che ti sono assegnati. Se hai una sola area, non c'è nulla da scegliere: in alto vedi solo il nome dell'area e della tua organizzazione. L'area che usi viene ricordata alla visita successiva.
@@ -131,7 +131,7 @@ Gruppo: Gestione; Voce: Incassi; Schede in alto: Ricavi, Report, Commercialista 
 Gruppo: Gestione; Voce: Ospiti e marketing (su attivazione); Schede in alto: Ospiti, Gruppi, Campagne, Schede doppie
 Gruppo: In fondo; Voce: Impostazioni (titolare e amministratori); Schede in alto: Area di lavoro: Organizzazione, Consiglia CasaZen, Fornitori fidati · Sito di prenotazione: Aspetto sito, Dominio pubblico, Incorpora nel tuo sito (su attivazione), Documenti sito · Pagamenti e piano: Stripe Connect, Piano, Fatturazione · Fisco e adempimenti: Profilo fiscale, Fatturazione elettronica (su attivazione), Invio a Polizia e ISTAT, Identificazione · Canali e integrazioni: Canali e calendari, OTA (su attivazione), Il tuo channel manager (su attivazione), Integrazione (su attivazione) · Operatività: Flusso delle prenotazioni, Routine AI (su attivazione), Portale ospiti (su attivazione) · Comunicazione e AI: WhatsApp (su attivazione), AI, Marketing (su attivazione)
 Con la nuova navigazione, nel gruppo «Soggiorni», «Ospiti e marketing» si divide in «Ospiti» (con «Schede doppie») e «CRM e marketing» (con «Gruppi», «Campagne» e «Social»); «Recensioni» resta in «Prenotazioni».
-Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Amministrazione trovi «Home», «Persone», «Immobili», in fondo «Fatturazione» e «Impostazioni» (con il piano Agency anche «Proprietari» e «Chiusura mensile»). Affitti lunghi ha «Panoramica», «Immobili» e, in fondo, «Impostazioni» (schede «Organizzazione», «Consiglia CasaZen», «Piano», «Fatturazione»).
+Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Amministrazione trovi «Home», «Persone», «Immobili», in fondo «Fatturazione» e «Impostazioni» (con il piano Agency Base anche «Proprietari» e «Chiusura mensile»). Affitti lunghi ha «Panoramica», «Immobili» e, in fondo, «Impostazioni» (schede «Organizzazione», «Consiglia CasaZen», «Piano», «Fatturazione»).
 
 #### «Cerca» e «Cerca nel menu»
 
@@ -456,7 +456,7 @@ Il titolare è uno solo (chi ha creato l'organizzazione), non si può togliere n
 - In arrivo: funzione che non c'è ancora; non si può chiedere né attivare.
 - Modulo: funzione extra del piano (per esempio «CRM e Marketing»); lo stato dei moduli sta in Amministrazione › Fatturazione.
 - Piano indica l’abbonamento dell’organizzazione, con le funzioni incluse e i posti disponibili.
-- Accesso aperto: avviso in «Fatturazione e piano» con cui l'app dice che per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo; i pagamenti non cambiano.
+- Accesso aperto: avviso in «Abbonamento CasaZen» con cui l'app dice che per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo; i pagamenti non cambiano.
 - Stripe: il servizio di pagamento con carta usato da CasaZen; i dati della carta restano a Stripe.
 - CIN: codice nazionale che identifica ogni casa in affitto breve in Italia; va esposto fuori dalla casa e scritto negli annunci. Lo chiedi sul portale del Ministero del Turismo (BDSR).
 - Cruscotto / Home: la pagina iniziale di un'area; in Affitti brevi si chiama «Cruscotto».
@@ -1469,7 +1469,7 @@ Gli add-on si attivano per tutta l'organizzazione. Il prezzo può dipendere dal 
 2. Premi «Aggiungi all'abbonamento». Prima di confermare vedi il riepilogo del costo, calcolato sul numero dei tuoi immobili.
 3. Il costo mensile si somma al tuo abbonamento; per il periodo in corso paghi la parte proporzionale ai giorni rimasti, addebitata nella prossima fattura. L'importo è IVA esclusa.
 4. Al termine l'add-on risulta «Attivo» e le sue funzioni sono subito disponibili. La quota per immobile segue il numero dei tuoi immobili e si aggiorna da sola ogni giorno.
-Per togliere un add-on usa il portale di fatturazione. Con il piano Agency gli add-on si gestiscono dalla fatturazione o con l'assistenza.
+Per togliere un add-on usa il portale di fatturazione. Con il piano Agency Base gli add-on si gestiscono dalla fatturazione o con l'assistenza.
 
 #### Attivare un servizio esterno
 
@@ -6117,8 +6117,8 @@ Sezione: Agenzie e proprietari · Si trova in: Amministrazione › Proprietari �
 ### In breve
 
 Sei un proprietario invitato da un'agenzia? Vai a Entrare nel portale per la prima volta (per il proprietario): il resto della pagina è per l'agenzia. Il portale si apre dal browser, anche del telefono. Il link dell'invito si usa una volta sola: salva tra i preferiti l'indirizzo del portale.
-Chi gestisce gli immobili di altre persone usa il piano Agency (così si chiama nel manuale e nell'app). Ogni immobile ha uno o più proprietari, ciascuno con la sua quota e il suo mandato (la provvigione dell'agenzia). Con questi dati CasaZen prepara ogni mese il rendiconto di ogni proprietario. Il proprietario lo trova nel suo portale, dove può anche leggere i documenti, guardare il calendario, chiedere un soggiorno e scrivere all'agenzia.
-In Amministrazione › Proprietari vedi l'elenco e, per ognuno, apri i Dati finanziari. Questa parte è su attivazione (Cosa significa «Su attivazione»?): la accende CasaZen, per ambiente. Serve il piano Agency (si guarda in Amministrazione › Fatturazione) e il ruolo di titolare o di amministratore dell'organizzazione. Come si chiude il mese e come si pagano i proprietari lo trovi in Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari; ruoli e piani sono spiegati in Account, persone, ruoli e piano.
+Chi gestisce gli immobili di altre persone usa il piano Agency Base (così si chiama nel manuale e nell'app). Ogni immobile ha uno o più proprietari, ciascuno con la sua quota e il suo mandato (la provvigione dell'agenzia). Con questi dati CasaZen prepara ogni mese il rendiconto di ogni proprietario. Il proprietario lo trova nel suo portale, dove può anche leggere i documenti, guardare il calendario, chiedere un soggiorno e scrivere all'agenzia.
+In Amministrazione › Proprietari vedi l'elenco e, per ognuno, apri i Dati finanziari. Questa parte è su attivazione (Cosa significa «Su attivazione»?): la accende CasaZen, per ambiente. Serve il piano Agency Base (si guarda in Amministrazione › Fatturazione) e il ruolo di titolare o di amministratore dell'organizzazione. Come si chiude il mese e come si pagano i proprietari lo trovi in Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari; ruoli e piani sono spiegati in Account, persone, ruoli e piano.
 
 ### Funzionalità
 
@@ -6141,15 +6141,15 @@ Funzionalità: Prenotazioni nel portale; Cosa fa: Il proprietario vede ogni sogg
 
 ### Come funziona
 
-#### Chi ha il piano Agency e cosa sblocca
+#### Chi ha il piano Agency Base e cosa sblocca
 
-Non è un ruolo: è il piano Agency dell'organizzazione, che si paga per camera. Nell'elenco dei piani si chiama «Agency»; il messaggio che compare a chi non lo ha dice «Serve il piano Agency». Lo scegli quando crei l'organizzazione con il profilo «Agenzia / Property manager» (Per iniziare con CasaZen): chi la crea ne è titolare e le altre persone entrano solo su invito. Il piano si guarda in Amministrazione › Fatturazione; piani, ruoli e persone sono in Account, persone, ruoli e piano. Come si passa al piano Agency da un'organizzazione già esistente il manuale non lo descrive: se ti serve, scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»).
+Non è un ruolo: è il piano Agency Base dell'organizzazione, che si paga per appartamento attivo. Nell'elenco dei piani si chiama «Agency Base»; il messaggio che compare a chi non lo ha dice «Serve il piano Agency Base». Lo scegli quando crei l'organizzazione con il profilo «Agenzia / Property manager» (Per iniziare con CasaZen): chi la crea ne è titolare e le altre persone entrano solo su invito. Il piano si guarda in Amministrazione › Fatturazione; piani, ruoli e persone sono in Account, persone, ruoli e piano. Come si passa al piano Agency Base da un'organizzazione già esistente il manuale non lo descrive: se ti serve, scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»).
 Questa parte è su attivazione: la accende CasaZen per ambiente (Cosa significa «Su attivazione»?). Quando è accesa, il titolare e gli amministratori trovano nell'area Amministrazione queste voci:
 - Proprietari (questa pagina);
 - Chiusura mensile, con le schede «Rendiconti», «Fatture ai proprietari», «Autofatture (TD17)», «Ritenute d'acconto», «Bonifici proprietari» e «Commissioni dei canali» (vedi Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari).
 Cosa vedi se qualcosa manca:
 - Se la funzione non è accesa sul tuo ambiente, o se non sei titolare o amministratore, le due voci non ci sono nel menu.
-- Se la funzione è accesa e sei titolare o amministratore ma l'organizzazione non ha il piano Agency, le voci ci sono e, aprendole, vedi «Serve il piano Agency» con il pulsante «Vai al piano», che porta a Amministrazione › Fatturazione.
+- Se la funzione è accesa e sei titolare o amministratore ma l'organizzazione non ha il piano Agency Base, le voci ci sono e, aprendole, vedi «Serve il piano Agency Base» con il pulsante «Vai al piano», che porta a Amministrazione › Fatturazione.
 - Se apri una di queste pagine con un altro ruolo (gestore, collaboratore, contabile…), vedi «Serve l'amministratore dell'organizzazione».
 - «Questa pagina non è disponibile per il tuo accesso» vuol dire che il server ha rifiutato la pagina (ruolo o piano cambiati da poco): esci e rientra, o chiedi a un amministratore.
 
@@ -6161,7 +6161,7 @@ Chi ha accesso solo ad alcune strutture non può usare le pagine dei soldi dei p
 
 #### Dal proprietario al rendiconto: i quattro passi
 
-Il passo «Proprietari e rendiconti» di Inizia con CasaZen (vedi Per iniziare con CasaZen) è la guida per mettere in ordine i proprietari. Lo apri da Guida (in alto) › «Vedi tutti i passi», premendo «Apri» sulla riga «Proprietari e rendiconti»: la riga la vede solo il titolare o l'amministratore di un'organizzazione con il piano Agency, e solo se il percorso «Inizia con CasaZen» è attivo sul tuo ambiente. Se in Amministrazione › Proprietari non c'è ancora nessun proprietario, la pagina ti porta qui da sola.
+Il passo «Proprietari e rendiconti» di Inizia con CasaZen (vedi Per iniziare con CasaZen) è la guida per mettere in ordine i proprietari. Lo apri da Guida (in alto) › «Vedi tutti i passi», premendo «Apri» sulla riga «Proprietari e rendiconti»: la riga la vede solo il titolare o l'amministratore di un'organizzazione con il piano Agency Base, e solo se il percorso «Inizia con CasaZen» è attivo sul tuo ambiente. Se in Amministrazione › Proprietari non c'è ancora nessun proprietario, la pagina ti porta qui da sola.
 Regola della data. Le date che incontri (qui «Proprietario dal», nei dati finanziari «Vale dal», nel mandato «Valido dal») scegli per tutte il primo giorno del primo mese che devi ancora chiudere: i mesi prima restano bloccati e il primo profilo finanziario non si sposta indietro.
 Il passo ha quattro fasi, che CasaZen ricontrolla a ogni visita:
 1. Proprietari: chi sono. Li importi da un file o li aggiungi a mano.
@@ -6207,17 +6207,17 @@ La regola vale in base al giorno di partenza (check-out) del soggiorno. I mesi g
 
 ### Come fare
 
-#### Capire se la tua organizzazione ha il piano Agency
+#### Capire se la tua organizzazione ha il piano Agency Base
 
 Ti serve: essere titolare o amministratore dell'organizzazione.
 1. Apri Amministrazione › Fatturazione e, in «Il tuo piano», leggi il nome del piano. Se è «Agency», il piano c'è.
 2. Apri il menu dell'area Amministrazione e guarda se, nel gruppo «Gestione proprietari», ci sono Proprietari e Chiusura mensile.
-3. Se le voci ci sono ma, aprendole, vedi «Serve il piano Agency», l'organizzazione non ha il piano Agency. Come passarci da un'organizzazione già esistente il manuale non lo descrive: scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»).
+3. Se le voci ci sono ma, aprendole, vedi «Serve il piano Agency Base», l'organizzazione non ha il piano Agency Base. Come passarci da un'organizzazione già esistente il manuale non lo descrive: scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»).
 4. Se il piano è Agency ma le voci non ci sono, la funzione non è ancora accesa sul tuo ambiente (o non sei titolare né amministratore): scrivi all'assistenza nello stesso modo e chiedi l'attivazione.
 
 #### Vedere a che punto è l'attivazione dei proprietari
 
-Ti serve: essere titolare o amministratore, il piano Agency e il percorso «Inizia con CasaZen» attivo.
+Ti serve: essere titolare o amministratore, il piano Agency Base e il percorso «Inizia con CasaZen» attivo.
 1. Apri Guida (in alto) › «Vedi tutti i passi» e, nella pagina «Inizia con CasaZen», premi «Apri» sulla riga «Proprietari e rendiconti». La riga dice quanti proprietari ci sono e quanti hanno dati da completare.
 2. Leggi «Come stanno le due parti dell'attivazione»: «Strutture operative» (gli immobili funzionano con i canali) e «Rendicontazione proprietari» (finché è da completare, i rendiconti non partono; il riquadro elenca gli immobili e i proprietari che mancano, con il motivo).
 3. Leggi le quattro fasi («1. Proprietari», «2. Associazioni e quote», «3. Dati per rendiconti», «4. Accesso al portale»): ognuna è «Da iniziare», «Da completare» o «Completato». Parti dalla prima che non è completata.
@@ -6433,7 +6433,7 @@ Un proprietario può avere al massimo 10 contatti. Un invito scaduto conta ancor
 
 ### Regole e limiti
 
-- Le pagine di questa parte servono il piano Agency e il ruolo di titolare o amministratore, e sono su attivazione. Se il piano Agency risulta in fase di riduzione, puoi consultare ma le modifiche vengono rifiutate.
+- Le pagine di questa parte servono il piano Agency Base e il ruolo di titolare o amministratore, e sono su attivazione. Se il piano Agency Base risulta in fase di riduzione, puoi consultare ma le modifiche vengono rifiutate.
 - Chi ha accesso solo ad alcune strutture non può aprire rendiconti, ritenute e bonifici.
 - Le quote in vigore di un immobile devono fare esattamente 100%: finché non tornano, gli incassi di quell'immobile restano fuori dai rendiconti.
 - Il primo profilo finanziario di un proprietario vale dal giorno scelto in poi e non si sposta indietro. Una nuova versione di profilo o di mandato parte da un giorno dopo l'inizio dell'ultima.
@@ -6448,7 +6448,7 @@ Un proprietario può avere al massimo 10 contatti. Un invito scaduto conta ancor
 
 #### Perché non vedo la voce «Proprietari»?
 
-Perché la funzione non è ancora accesa sul tuo ambiente, oppure perché non sei titolare o amministratore: in entrambi i casi la voce non è nel menu. Se la voce c'è ma aprendola vedi «Serve il piano Agency», l'organizzazione non ha il piano Agency: controllalo in Amministrazione › Fatturazione. In tutti i casi puoi scrivere all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»).
+Perché la funzione non è ancora accesa sul tuo ambiente, oppure perché non sei titolare o amministratore: in entrambi i casi la voce non è nel menu. Se la voce c'è ma aprendola vedi «Serve il piano Agency Base», l'organizzazione non ha il piano Agency Base: controllalo in Amministrazione › Fatturazione. In tutti i casi puoi scrivere all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»).
 
 #### Come aggiungo un proprietario quando ne ho già inseriti molti?
 
@@ -6507,7 +6507,7 @@ Sono le percentuali che un portale trattiene quando la sua prenotazione non port
 - Piano Agency: il piano dell'organizzazione, a pagamento per camera, che sblocca i proprietari, i rendiconti, le ritenute e i bonifici. Non è un ruolo.
 - Agenzia / Property manager: chi gestisce immobili per conto di altri proprietari. Come profilo della registrazione è la scelta «Agenzia / Property manager»; come ruolo del team «Property manager» è un'altra cosa (vedi Account, persone, ruoli e piano). «PM», nella «Fattura del PM al proprietario», è l'agenzia.
 - Proprietario: il cliente dell'agenzia a cui appartiene un immobile. Non è il «Proprietario privato» della registrazione, cioè chi gestisce da solo le case sue.
-- Immobile, struttura, unità: in queste pagine sono la casa o l'appartamento che l'agenzia gestisce; la «camera» è l'unità su cui si calcola il piano Agency.
+- Immobile, struttura, unità: in queste pagine sono la casa o l'appartamento che l'agenzia gestisce; la «camera» è l'unità su cui si calcola il piano Agency Base.
 - Quota: la parte dell'immobile che spetta a un proprietario in un periodo. «Quota in vigore» è quella che vale oggi.
 - Forfait: importo fisso per soggiorno (per esempio pulizie o biancheria) che l'agenzia addebita oltre alla provvigione.
 - Giurisdizione: il paese o cantone (per esempio IT, CH o CH-TI) di cui valgono le regole fiscali del proprietario.
@@ -6537,7 +6537,7 @@ Sezione: Agenzie e proprietari · Si trova in: Amministrazione › Chiusura mens
 ### In breve
 
 Ogni mese, quando il mese è finito, chiudi i conti dei tuoi proprietari da Amministrazione › Chiusura mensile. La pagina ti guida in quattro passi (Controlla, Rendiconti, Paga e chiudi, Fisco), ti dice perché ognuno conta e ti mostra le scadenze dell'F24 e della Certificazione Unica con il conto alla rovescia. Per ogni proprietario CasaZen prepara un rendiconto: tu lo controlli, lo approvi, lo pubblichi (da quel momento il proprietario lo vede nel suo portale), registri il pagamento e infine chiudi il mese. Le altre schede della stessa sezione riguardano le fatture e i soldi che ne seguono: Fatture ai proprietari, Autofatture (TD17), Ritenute d'acconto e Bonifici proprietari.
-CasaZen prepara e conserva; non esegue i bonifici, non versa l'F24 e non trasmette niente all'Agenzia delle Entrate: lo fai tu o il tuo commercialista, e in CasaZen registri che è stato fatto (CasaZen non controlla che sia vero). Questa parte è su attivazione (Cosa significa «Su attivazione»?) e serve il piano Agency e il ruolo di titolare o amministratore: nomi, percorso e cosa vedi senza piano sono in Chi ha il piano Agency e cosa sblocca.
+CasaZen prepara e conserva; non esegue i bonifici, non versa l'F24 e non trasmette niente all'Agenzia delle Entrate: lo fai tu o il tuo commercialista, e in CasaZen registri che è stato fatto (CasaZen non controlla che sia vero). Questa parte è su attivazione (Cosa significa «Su attivazione»?) e serve il piano Agency Base e il ruolo di titolare o amministratore: nomi, percorso e cosa vedi senza piano sono in Chi ha il piano Agency Base e cosa sblocca.
 Attenzione, queste azioni non si annullano dall'app: «Pubblica» (avvisa subito il proprietario con un'e-mail; per cambiare qualcosa serve una nuova versione), «Registra il pagamento», «Chiudi il mese» (non c'è un comando per riaprirlo), «Emetti» (la fattura prende un numero e non si modifica più), la registrazione del pagamento dell'F24, «Confermato pagato» sul file dei bonifici e «Esegui per tutti», che ripete un passaggio per tutti i proprietari insieme. Controlla prima: dove puoi, prova con un solo proprietario.
 
 ### Funzionalità
@@ -6654,7 +6654,7 @@ Se il saldo non torna, o è negativo, si può chiudere solo con un motivo scritt
 3. Controlla l’avanzamento. Se hai i permessi, i collegamenti in alto aprono i movimenti, i documenti, le ritenute o il pacchetto per il commercialista dello stesso mese. Per le ritenute conta il mese del pagamento al proprietario.
 4. Se ci sono ritenute, sotto vedi le Scadenze del mese (Seguire le scadenze dell'F24 e della Certificazione Unica).
 5. Se nel mese non c'è niente vedi «Niente da chiudere in …».
-Se vedi «Serve il piano Agency» o «Serve l'amministratore dell'organizzazione», la tua organizzazione o il tuo ruolo non permettono questa pagina (Capire se la tua organizzazione ha il piano Agency).
+Se vedi «Serve il piano Agency Base» o «Serve l'amministratore dell'organizzazione», la tua organizzazione o il tuo ruolo non permettono questa pagina (Capire se la tua organizzazione ha il piano Agency Base).
 Prima di chiudere il primo mese tieni pronto: le commissioni dei portali (se le prenotazioni non le riportano), i cambi (se i proprietari sono pagati in valute diverse), il mandato e i dati finanziari di ogni proprietario validi dal primo mese da chiudere, le quote di ogni immobile al 100% e una regola fiscale approvata dal commercialista. Se manca qualcosa lo scopri comunque dalle anomalie dopo «Controlla il mese».
 
 #### Controllare il mese e risolvere le anomalie
@@ -6856,7 +6856,7 @@ Non si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il f
 
 #### Impostare la rendicontazione di un immobile
 
-Ti serve: essere titolare o amministratore, con il piano Agency.
+Ti serve: essere titolare o amministratore, con il piano Agency Base.
 1. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l'immobile.
 2. In «Percentuale Property Manager» scegli canali, periodo e percentuale con fino a quattro decimali. Puoi differenziare soggiorni brevi e lunghi con priorità, notti e compensi minimi o massimi. Attiva la ripartizione dei documenti per assegnare pulizie, extra pagati e tassa di soggiorno. Cedolare secca e «Separa commissioni nella ricevuta» restano annotazioni. Se scegli «Nessuno» per le commissioni, la commissione del portale resta fuori dal conto del proprietario.
 3. Con Copia da un altro immobile aggiungi alla bozza le righe attive e future della sezione scelta. Controlla le date e la priorità, poi riattiva la ripartizione se necessario. Puoi annullare l’ultima copia. «Nascondi configurazioni per periodi passati» conserva lo storico.
@@ -6917,7 +6917,7 @@ Scaricare la distinta non esegue il bonifico: lo fai tu in banca.
 
 ### Regole e limiti
 
-- Le pagine di questa parte servono il piano Agency e il ruolo di titolare o amministratore (con accesso a tutte le strutture), e sono su attivazione. Se il piano Agency risulta in fase di riduzione, puoi consultare ma le modifiche vengono rifiutate.
+- Le pagine di questa parte servono il piano Agency Base e il ruolo di titolare o amministratore (con accesso a tutte le strutture), e sono su attivazione. Se il piano Agency Base risulta in fase di riduzione, puoi consultare ma le modifiche vengono rifiutate.
 - Non si annullano dall'app: un rendiconto pubblicato (si sostituisce con una nuova versione), un pagamento registrato, un mese chiuso, una fattura emessa, il pagamento dell'F24 registrato e un file dei bonifici segnato come pagato.
 - Il mese si chiude solo dopo la sua fine. La pagina si apre sul mese scorso.
 - Una versione approvata o pubblicata non si modifica mai: serve una nuova versione. Un rendiconto «Da aggiornare» non si approva né si pubblica.
@@ -7024,7 +7024,7 @@ Sì, in due modi. Nella Chiusura mensile le «Scadenze» contano i giorni e «Pr
 
 ### Vedi anche
 
-- Agenzie e proprietari, dati finanziari e portale del proprietario: il piano Agency, i dati dei proprietari, il mandato e il portale.
+- Agenzie e proprietari, dati finanziari e portale del proprietario: il piano Agency Base, i dati dei proprietari, il mandato e il portale.
 - Regime fiscale e documenti fiscali: fatture, ricevute, numerazione e invio allo SDI.
 - Report e pacchetto per il commercialista: report e pacchetto per il commercialista.
 - Incassi e pagamenti: come arrivano i pagamenti delle prenotazioni che finiscono nei rendiconti.
@@ -7178,7 +7178,7 @@ Su attivazione una prima valutazione dell'AI legge la segnalazione, la risposta 
 #### Fornitori fidati
 
 I fornitori fidati sono i professionisti con cui lavori già: li inviti tu e, accettato l'invito, compaiono tra le proposte quando richiedi un intervento, accanto a quelli del Marketplace. Puoi assegnarli a tutte le tue case o solo ad alcune. Sotto il nome di ogni fornitore leggi da dove arriva: «Fornitore di fiducia · Commissione all'host» (lo hai invitato tu) oppure «Fornitore marketplace · Commissione a CasaZen».
-Su attivazione. Questa voce compare solo se l'organizzazione è sul piano Agency e solo a chi amministra l'organizzazione (Cosa significa «Su attivazione»?). Se non la vedi, chiedi l'attivazione all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza» (Assistenza: come scrivere a CasaZen).
+Su attivazione. Questa voce compare solo se l'organizzazione è sul piano Agency Base e solo a chi amministra l'organizzazione (Cosa significa «Su attivazione»?). Se non la vedi, chiedi l'attivazione all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza» (Assistenza: come scrivere a CasaZen).
 
 #### Il portale del fornitore gestito dall'agenzia
 
@@ -7399,7 +7399,7 @@ Cosa succede: annullare è sempre gratuito; il fornitore riceve subito un avviso
 #### Invitare un fornitore di fiducia
 
 Su attivazione e solo per l'amministratore (Cosa significa «Su attivazione»?).
-Ti serve: il piano Agency, l'e-mail del fornitore (la stessa con cui si registrerà) e, se vuoi, le case a cui assegnarlo.
+Ti serve: il piano Agency Base, l'e-mail del fornitore (la stessa con cui si registrerà) e, se vuoi, le case a cui assegnarlo.
 1. Apri Affitti brevi › Impostazioni › Fornitori fidati e premi «Invita fornitore».
 2. Scrivi l'«Email fornitore»: dev'essere quella con cui il fornitore si registrerà.
 3. Scegli le «Proprietà assegnate». Se non ne scegli nessuna, il fornitore lavora su tutte le tue proprietà.
@@ -7692,7 +7692,7 @@ Con Business e Pro, in Fatture › Scadenziario pagamenti seleziona il mese per 
 
 #### La commissione
 
-Quando è attiva la fatturazione elettronica di CasaZen, in Impostazioni › Pagamenti puoi completare indirizzo e recapito SDI. Ragione sociale e partita IVA vengono dal profilo del fornitore. In Impostazioni › Incassi trovi l’XML delle commissioni emesse da CasaZen dopo la chiusura del mese, per valuta. Se sei anche gestore, gli abbonamenti dell’organizzazione sono in Account › Fatturazione e piano. I documenti che rilasci agli ospiti vanno caricati nel singolo ordine.
+Quando è attiva la fatturazione elettronica di CasaZen, in Impostazioni › Pagamenti puoi completare indirizzo e recapito SDI. Ragione sociale e partita IVA vengono dal profilo del fornitore. In Impostazioni › Incassi trovi l’XML delle commissioni emesse da CasaZen dopo la chiusura del mese, per valuta. Se sei anche gestore, gli abbonamenti dell’organizzazione sono in Account › Abbonamento CasaZen. I documenti che rilasci agli ospiti vanno caricati nel singolo ordine.
 Per i clienti acquisiti direttamente dal profilo, dal sito o dal widget la commissione CasaZen è 0%, anche con Free. Sul marketplace CasaZen aggiunge il 10% al compenso concordato. Per un servizio da 200 €, il cliente paga 220 €. Al fornitore spettano 200 € e a CasaZen 20 €. Il beneficiario sostiene separatamente i costi di pagamento. Il fornitore fattura la vendita al cliente, al gestore o all’host che ha acquistato il servizio. CasaZen fattura al fornitore solo la propria commissione.
 
 #### La prova del lavoro
@@ -10236,7 +10236,7 @@ Funzionalità: Immobili dell'account; Cosa fa: Vista unica degli immobili in aff
 Funzionalità: Confronto e calcolatore; Cosa fa: Mostra canoni, moduli e risparmio potenziale per il numero di appartamenti; Dove si trova: Sito CasaZen › Prezzi; Chi può usarla: tutti; Disponibilità: Disponibile; Come si usa: Confrontare i piani e stimare il risparmio
 Funzionalità: Piano e limiti; Cosa fa: Piano scelto, immobili e posti usati, confronto piani; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Cambiare piano
 Funzionalità: Moduli e aree attive; Cosa fa: Funzioni extra e aree di gestione del piano; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Piano, limiti e moduli
-Funzionalità: Utilizzo dei moduli; Cosa fa: Credito AI e consumi SDI del mese, ricariche disponibili; Dove si trova: Amministrazione › Fatturazione e piano; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Piano, limiti e moduli
+Funzionalità: Utilizzo dei moduli; Cosa fa: Credito AI e consumi SDI del mese, ricariche disponibili; Dove si trova: Amministrazione › Abbonamento CasaZen; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Piano, limiti e moduli
 Funzionalità: Fatturazione dell'abbonamento; Cosa fa: Metodo di pagamento, dati e fatture dell'abbonamento; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Aggiornare pagamento e dati di fatturazione
 Funzionalità: «Consiglia CasaZen»; Cosa fa: Invita altri host con un link; Dove si trova: Impostazioni › Consiglia CasaZen (con la nuova navigazione: Amministrazione › Fatturazione › «Consiglia CasaZen»); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Consigliare CasaZen a un altro host
 Funzionalità: Profilo; Cosa fa: Dati del tuo account e tipo di operatore; Dove si trova: Menu profilo › Profilo; Chi può usarla: tutti; Disponibilità: Disponibile; Come si usa: Cambiare il tipo di operatore
@@ -10247,8 +10247,9 @@ Funzionalità: Privacy e dati; Cosa fa: Scarica i dati dell'organizzazione; Dove
 
 #### Dove trovi le cose
 
-- Amministrazione è l'area di chi gestisce l'account: voci «Home», «Persone», «Immobili», «Fatturazione» e «Impostazioni» (le ultime due sono fisse in fondo al menu). La vedono titolare e amministratori; a un altro ruolo compaiono solo le voci che può aprire.
-- Impostazioni di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi sono l'unico posto dove si configura l'area e le vedono solo il titolare e gli amministratori: raccolgono, divise per argomento, «Organizzazione», «Consiglia CasaZen», «Fornitori fidati», le pagine del sito («Aspetto sito», «Dominio pubblico», «Incorpora nel tuo sito», «Documenti sito»), «Stripe Connect», «Piano», «Fatturazione», il fisco e gli adempimenti («Profilo fiscale», «Fatturazione elettronica», «Invio a Polizia e ISTAT», «Identificazione»), i canali («Canali e calendari», «OTA», «Il tuo channel manager», «Integrazione»), l'operatività («Flusso delle prenotazioni», «Routine AI», «Portale ospiti») e la comunicazione («WhatsApp», «AI», «Marketing»); le voci su attivazione compaiono solo se attive; quelle del sito e dei pagamenti sono spiegate in Sito di prenotazione e Incassi e pagamenti. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Fatturazione e piano» di Amministrazione.
+- Amministrazione è l'area di chi gestisce l'account: voci «Home», «Persone», «Immobili», «Fatturazione» e «Impostazioni» (le ultime due sono fisse in fondo al menu). La vedono titolare e amministratori; a un altro ruolo compaiono solo le voci che può aprire. Su telefono la barra in basso porta a «Home», «Persone», «Proprietari» e «Chiusura»; le altre voci («Immobili», «Fatture emesse», «Fatturazione», «Impostazioni», «Il mio profilo», «Guida») sono in «Altro». Senza «Proprietari» e «Chiusura mensile» la barra mostra «Home», «Persone» e «Immobili».
+- Cambio d'area. Il selettore in alto nella barra laterale (su telefono in «Altro») elenca «Le tue aree» con la descrizione di ognuna (Amministrazione: «Persone, proprietari, fatture e abbonamento») e, in fondo, il tuo ruolo nell'area aperta: ogni area mostra solo ciò che il ruolo permette.
+- Impostazioni di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi sono l'unico posto dove si configura l'area e le vedono solo il titolare e gli amministratori: raccolgono, divise per argomento, «Organizzazione», «Consiglia CasaZen», «Fornitori fidati», le pagine del sito («Aspetto sito», «Dominio pubblico», «Incorpora nel tuo sito», «Documenti sito»), «Stripe Connect», «Piano», «Fatturazione», il fisco e gli adempimenti («Profilo fiscale», «Fatturazione elettronica», «Invio a Polizia e ISTAT», «Identificazione»), i canali («Canali e calendari», «OTA», «Il tuo channel manager», «Integrazione»), l'operatività («Flusso delle prenotazioni», «Routine AI», «Portale ospiti») e la comunicazione («WhatsApp», «AI», «Marketing»); le voci su attivazione compaiono solo se attive; quelle del sito e dei pagamenti sono spiegate in Sito di prenotazione e Incassi e pagamenti. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Abbonamento CasaZen» di Amministrazione.
 - Posti e titolare. Con Host Base i posti sono 2, uno per il titolare e uno per un’altra persona. Ogni invito in attesa riserva un posto. Di norma puoi reinviare lo stesso invito una volta all’ora.
 - Profilo: apri il menu in alto a destra (le tue iniziali) e scegli «Profilo».
 - Chi non è amministratore che apre una pagina riservata legge «Riservato all'amministratore dell'organizzazione» e a chi rivolgersi. Non vede errori né dati.
@@ -10300,7 +10301,7 @@ Piano: Agency Base; Canone: 14 € per appartamento attivo; Cosa comprende: Funz
 Modulo facoltativo: AI operativa; Canone e quota mensile: 9 € per organizzazione con 2 milioni di token; Ricarica: 3 € per 1 milione di token
 Modulo facoltativo: Fatturazione elettronica tramite SDI; Canone e quota mensile: 16,90 € per partita IVA con 50 documenti; Ricarica: 12,90 € per altri 50 documenti
 AI e invio SDI si attivano separatamente. Senza AI non vedi «Chiedi a CasaZen», le routine o i suggerimenti automatici. Senza SDI puoi preparare i documenti ed esportare l’XML. I comandi di invio, delega e gestione delle quote compaiono solo dopo l’attivazione. Puoi sempre consultare le fatture di abbonamento ricevute da CasaZen.
-Con Host Base e Agency Base, per attivare l’AI apri Amministrazione › Fatturazione e piano › Stato dei moduli e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SDI per emittente, acquista il piano e poi attiva in Impostazioni ogni partita IVA idonea. Tre abbonamenti SDI costano complessivamente 50,70 € al mese, IVA esclusa.
+Con Host Base e Agency Base, per attivare l’AI apri Amministrazione › Abbonamento CasaZen › Stato dei moduli e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SDI per emittente, acquista il piano e poi attiva in Impostazioni ogni partita IVA idonea. Tre abbonamenti SDI costano complessivamente 50,70 € al mese, IVA esclusa.
 Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo servizio di fatturazione ed esportare l’XML. Gli invii tramite CasaZen richiedono il modulo attivo, la delega e il collegamento dell’emittente. Per inviare oltre la quota mensile occorre una ricarica. Gli esiti delle pratiche prese in carico restano consultabili. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
 Come attivare il servizio per una partita IVA
 1. In Impostazioni completa il profilo fiscale italiano dell’emittente. Se gestisci più proprietari, seleziona il profilo autorizzato per il documento. Ogni partita IVA ha il proprio abbonamento e la propria delega.
@@ -10310,16 +10311,16 @@ Come attivare il servizio per una partita IVA
 5. Se revochi la delega, gli invii si fermano. Gestisci separatamente l’abbonamento. Verifica con il tuo conservatore il deposito dei file e delle ricevute ufficiali.
 Per i contratti già attivi
 - Se superi il limite di immobili, conservi quelli già inseriti. Per aggiungerne altri devi rientrare nel limite o cambiare piano.
-- Per controllare posti e immobili già usati, apri «Fatturazione e piano». Se una funzione è bloccata, segui «Gestisci piano e moduli» oppure chiedi all'amministratore. Un piano con «Prezzo in definizione» non è ancora acquistabile.
+- Per controllare posti e immobili già usati, apri «Abbonamento CasaZen». Se una funzione è bloccata, segui «Gestisci piano e moduli» oppure chiedi all'amministratore. Un piano con «Prezzo in definizione» non è ancora acquistabile.
 - Chi gestisce il piano può aprire «Gestisci piano e moduli» e aggiungere affitti brevi o lunghi da «Gestisci le aree attive».
 - Accesso aperto. Se vedi questo avviso, per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo. I pagamenti non cambiano: un abbonamento già attivo continua a essere addebitato, un piano scelto ora si paga da subito e i moduli a pagamento restano quelli che hai acquistato. Quando l'accesso aperto finirà valgono i limiti del piano che paghi; CasaZen ti avvisa prima. Se i prezzi dei piani sono ancora in definizione, l'avviso lo dice: per ora i piani non si possono acquistare.
 
 #### Fatturazione dell'abbonamento
 
 Se un pagamento è in ritardo usa l’azione in cima alla pagina. Al ritorno dal pagamento attendi la conferma. Se l’attesa si prolunga, usa il controllo dello stato prima di avviare altre operazioni. «Fatture dell’abbonamento», quando disponibile, apre i documenti emessi da CasaZen.
-In «Fatturazione e piano» trovi il riepilogo del contratto e le opzioni disponibili.
+In «Abbonamento CasaZen» (Amministrazione › Fatturazione) trovi il riepilogo del contratto e le opzioni disponibili. Con la nuova navigazione la pagina ha le schede «Riepilogo» (tutte le parti qui sotto), «Piano e moduli» (il tuo piano e il confronto dei piani, con gli esiti del pagamento), «Dati di fatturazione» (metodo di pagamento, dati delle fatture e significato degli stati) e «Consiglia CasaZen». Il vecchio indirizzo dell'abbonamento in Impostazioni apre «Piano e moduli».
 - Il tuo piano mostra le condizioni attive. Con Host Base o Agency Base trovi il canone mensile e, quando disponibile, il comando per modificare il numero di immobili.
-- Piani e prezzi mostra a chi ha un contratto precedente i canoni del listino 3.6 e il costo dei moduli facoltativi. Consultare il listino lascia invariato il contratto.
+- Piani e prezzi mostra a chi ha un contratto precedente i canoni del listino e il costo dei moduli facoltativi. Consultare il listino lascia invariato il contratto.
 - Metodo di pagamento: la carta si gestisce su Stripe; in CasaZen non la vediamo né la salviamo. Il pulsante è «Apri il portale di pagamento sicuro». Dal portale cambi piano, aggiorni la carta e scarichi le fatture dell'abbonamento.
 - Dati di fatturazione: Fatturazione elettronica, Codice fiscale, PEC e Codice SDI. Se mancano vedi «Da completare». Nel passaggio di pagamento puoi anche indicare Paese e Partita IVA: la Partita IVA viene verificata prima di essere usata in fattura.
 - Stato dei moduli mostra le funzioni incluse, gli extra attivi e quelli disponibili per il tuo piano. Dal Marketplace puoi aprire la stessa pagina per aggiungere un modulo Base.
@@ -10367,7 +10368,7 @@ In Portali istituzionali scegli l’immobile e apri Configurazione generale, All
 In Immobili e unità o Canali e calendari apri la voce relativa a regole, dotazioni, prezzi, documenti o calendari iCal e scegli la struttura. Nel dettaglio ISTAT la regione e il servizio dipendono dalla struttura. Il salvataggio delle credenziali, la capienza dell’immobile e l’attivazione degli invii hanno controlli distinti. Puoi anche raggiungere direttamente queste sezioni della pagina:
 - Organizzazione: gli stessi campi di «Impostazioni › Organizzazione» (vedi «Modificare i dati dell'organizzazione»);
 - Incassi online: compare se puoi aprire la pagina dei pagamenti e serve a collegare il tuo account Stripe per ricevere i pagamenti degli ospiti. I fondi vanno direttamente sul tuo conto Stripe: CasaZen non trattiene i tuoi incassi. Per i dettagli vedi Incassi e pagamenti;
-- Dati di fatturazione: rimando a «Fatturazione e piano» per Partita IVA, codice destinatario (SDI) e PEC;
+- Dati di fatturazione: rimando a «Abbonamento CasaZen» per Partita IVA, codice destinatario (SDI) e PEC;
 - Privacy e dati: il file con i dati dell'organizzazione (solo per l'amministratore).
 Se nome e indirizzo del sito sono ancora provvisori vedi «Scegli il nome e l'indirizzo del tuo sito» con «Compila i dati»; se manca il collegamento dei pagamenti compare un avviso analogo.
 
@@ -10380,7 +10381,7 @@ Il riquadro «Prima valutazione AI», in cima alla pagina, regola la «Decisione
 In Processi seleziona Processi non riusciti per isolare gli errori. Aggiorna rilegge gli esiti senza avviare i processi. In Ambiente demo verifica l’organizzazione prima di reimpostare la vetrina. Se annulli, alla riapertura serve una nuova conferma.
 In Impostazioni › Integrazioni, apri una voce di Funzioni attive per leggerne la descrizione. Selezionala di nuovo per richiuderla. Il pannello mostra lo stato dell’ambiente e non lo modifica.
 Se un servizio segnala Da completare o Non funziona, scegli Come risolvere. CasaZen ricontrolla il servizio e, se il problema persiste, chiede all’IA istruzioni mirate. Il controllo automatico della pagina non genera richieste IA. Valuta i passaggi suggeriti, applica le modifiche necessarie e scegli Verifica di nuovo. Se manca il servizio IA, puoi configurarlo in Impostazioni.
-Se amministri un’agenzia con il piano Agency e la funzione è attiva, trovi le attività interne in Persone → Attività nell’area di amministrazione del tuo workspace.
+Se amministri un’agenzia con il piano Agency Base e la funzione è attiva, trovi le attività interne in Persone → Attività nell’area di amministrazione del tuo workspace.
 
 ### Come fare
 
@@ -10548,7 +10549,7 @@ Per chiudere l'account o far cancellare i dati devi scrivere all'assistenza: non
 - Piano e fatturazione sono dell'amministratore dell'organizzazione. Organizzazione e persone dipendono dal permesso di gestire persone/impostazioni.
 - Inviti: validità 7 giorni, promemoria dopo 3 giorni; occupano un posto fino all'accettazione o alla scadenza. Solo il titolare nomina un amministratore.
 - Posti. Quando apri «Invita» vedi quanti posti restano nel tuo piano. Contano il titolare, gli altri membri attivi (anche il Contabile) e gli inviti in attesa ancora validi. I membri disattivati non occupano posti. Per i vecchi contratti i limiti standard sono 2 posti con Starter, 10 con Pro e posti illimitati con Scale e Agency.
-- Immobili inclusi nei vecchi contratti: Starter fino a 3, Pro fino a 50, Scale e Agency illimitati.
+- Immobili inclusi nei vecchi contratti: Pro fino a 50, Scale illimitati. Host Base e Agency Base si pagano per immobile: in «Abbonamento CasaZen» vedi quanti immobili conta il tuo piano.
 - Il titolare non si cambia né si disattiva; nessuno cambia il proprio ruolo da Persone.
 - Cambio di ruolo: vale entro un minuto. Disattivazione: vale dalla richiesta successiva.
 - Consiglia CasaZen: numero massimo di inviti al giorno (lo vedi nella pagina).
@@ -10577,7 +10578,7 @@ Non è previsto: il passaggio della titolarità non fa ancora parte di CasaZen.
 
 #### Dove scarico le fatture dell'abbonamento?
 
-In Account › Fatturazione e piano, i titolari e gli amministratori trovano le fatture di abbonamento emesse da CasaZen per la propria organizzazione. Le fatture delle commissioni si trovano in Fornitore › Impostazioni › Incassi. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SDI. Per i documenti di pagamento Stripe, seleziona Apri il portale di pagamento sicuro.
+In Account › Abbonamento CasaZen, i titolari e gli amministratori trovano le fatture di abbonamento emesse da CasaZen per la propria organizzazione. Le fatture delle commissioni si trovano in Fornitore › Impostazioni › Incassi. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SDI. Per i documenti di pagamento Stripe, seleziona Apri il portale di pagamento sicuro.
 L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le commissioni, CasaZen raggruppa i movimenti del mese chiuso per fornitore e valuta, tenendo conto dei rimborsi. Le fatture del tuo gestionale per ospiti e proprietari restano nell’area documenti fiscali e nella chiusura proprietari.
 
 #### Come emette una fattura il super admin CasaZen?
