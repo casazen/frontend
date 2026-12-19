@@ -9,12 +9,14 @@ export function useOwnerDownload() {
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
   const download = useCallback(
-    async (key: string, read: () => Promise<Blob>, fileName: string) => {
+    async (key: string, read: () => Promise<Blob>, fileName: string): Promise<boolean> => {
       setBusyKey(key);
       try {
         saveBlobAs(await read(), fileName);
+        return true;
       } catch (error) {
         toast.error(getProblemMessage(error, t) ?? t('ownerPortal.documents.downloadFailed'));
+        return false;
       } finally {
         setBusyKey(null);
       }

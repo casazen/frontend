@@ -10,6 +10,7 @@ export interface CommercialSelection {
   rooms: number;
   agencyName?: string;
   addons: string[];
+  partnerCode?: string;
 }
 export interface CommercialAddon {
   code: string;
@@ -87,5 +88,6 @@ export function availableForCheckout(selection: CommercialSelection, available: 
   const agency = selection.profile === 'agency';
   return selection.catalog === 4 && selection.rooms > 0 && selection.rooms <= 10000 &&
     available.includes(agency ? 'agency' : 'host') && (agency || selection.rooms === 1 || available.includes('extra-home')) &&
-    selection.addons.every(code => available.includes(code)) && (selection.vatCount ?? 0) <= 10000;
+    selection.addons.every(code => available.includes(code) && (!selection.partnerCode || available.includes(`${code}-partner`))) &&
+    (selection.vatCount ?? 0) <= 10000;
 }

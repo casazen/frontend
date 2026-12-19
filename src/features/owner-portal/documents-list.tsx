@@ -13,6 +13,7 @@ import { formatBytes, otherVersions, primaryVersion, safeDownloadName } from './
 import { ownerPortalPaths } from './paths';
 import { StatusPill, type PillTone, TOUCH } from './portal-parts';
 import { useOwnerDownload } from './use-owner-download';
+import { ReaderStatePill } from './owner-document-reader-state';
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 
@@ -35,9 +36,10 @@ interface DocumentsListProps {
   emptyHint: string;
   testId?: string;
   headingAs?: 'h2' | 'h3';
+  onDownloaded?: (document: OwnerDocument) => void;
 }
 
-export function DocumentsList({ documents, emptyText, emptyHint, testId = 'owner-documents', headingAs: Heading = 'h3' }: DocumentsListProps) {
+export function DocumentsList({ documents, emptyText, emptyHint, testId = 'owner-documents', headingAs: Heading = 'h3', onDownloaded }: DocumentsListProps) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
   const visible = documents.filter(document => matchesSearch([document.title, document.propertyName, t(`ownerPortal.documents.type.${document.type}`)].join(' '), query));
@@ -51,12 +53,13 @@ export function DocumentsList({ documents, emptyText, emptyHint, testId = 'owner
     );
   }
 
-  const fetchVersion = (document: OwnerDocument, version: OwnerDocumentVersion) => {
-    void download(
+  const fetchVersion = async (document: OwnerDocument, version: OwnerDocumentVersion) => {
+    const saved = await download(
       version.id,
       () => ownerPortalApi.downloadDocument(document.id, version.id),
       safeDownloadName(version.fileName, version.contentType, document.title),
     );
+    if (saved) onDownloaded?.(document);
   };
 
   const versionLine = (version: OwnerDocumentVersion) => {
@@ -90,13 +93,16 @@ export function DocumentsList({ documents, emptyText, emptyHint, testId = 'owner
                     {document.propertyName ? ` · ${document.propertyName}` : ''}
                   </p>
                 </div>
-                {document.expiryState !== 'none' ? (
-                  <StatusPill tone={EXPIRY_TONE[document.expiryState]} data-testid="owner-document-expiry">
-                    {document.expiresOn
-                      ? t(`ownerPortal.documents.expiry.${document.expiryState}`, { date: formatStayDate(document.expiresOn, i18n.language, DATE) })
-                      : t(`ownerPortal.documents.expiryNoDate.${document.expiryState}`)}
-                  </StatusPill>
-                ) : null}
+                <div className="flex flex-wrap items-center gap-2">
+                  {document.readerState ? <ReaderStatePill state={document.readerState} /> : null}
+                  {document.expiryState !== 'none' ? (
+                    <StatusPill tone={EXPIRY_TONE[document.expiryState]} data-testid="owner-document-expiry">
+                      {document.expiresOn
+                        ? t(`ownerPortal.documents.expiry.${document.expiryState}`, { date: formatStayDate(document.expiresOn, i18n.language, DATE) })
+                        : t(`ownerPortal.documents.expiryNoDate.${document.expiryState}`)}
+                    </StatusPill>
+                  ) : null}
+                </div>
               </div>
 
               {primary ? (
@@ -116,7 +122,7 @@ export function DocumentsList({ documents, emptyText, emptyHint, testId = 'owner
                       className={TOUCH}
                       disabled={busyKey !== null}
                       loading={busyKey === primary.id}
-                      onClick={() => fetchVersion(document, primary)}
+                      onClick={() => void fetchVersion(document, primary)}
                       aria-label={t('ownerPortal.documents.downloadAria', { title: document.title, number: primary.versionNumber })}
                       data-testid="owner-document-download"
                     >
@@ -155,7 +161,7 @@ export function DocumentsList({ documents, emptyText, emptyHint, testId = 'owner
                           className={TOUCH}
                           disabled={busyKey !== null}
                           loading={busyKey === version.id}
-                          onClick={() => fetchVersion(document, version)}
+                          onClick={() => void fetchVersion(document, version)}
                           aria-label={t('ownerPortal.documents.downloadAria', { title: document.title, number: version.versionNumber })}
                         >
                           <Download aria-hidden="true" className="h-4 w-4" />

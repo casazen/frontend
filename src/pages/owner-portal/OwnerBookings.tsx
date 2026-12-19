@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { CalendarRange, ChevronLeft, ChevronRight, Download, ShieldCheck, X } from 'lucide-react';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Button } from '@/components/ui/button';
@@ -9,11 +10,12 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import {
-  bookingsCsv, COUNT_BY, countByOf, NET_STATUS_FILTERS, netStatusOf, nightsByProperty, periodOf, shiftMonth, shownCurrencies, type ShownCurrency,
+  bookingsCsv, COUNT_BY, countByOf, NET_STATUS_FILTERS, netStatusOf, nightsByProperty, periodOf, placeOwnStays, shiftMonth, shownCurrencies, withOwnStays, type ShownCurrency,
 } from '@/features/owner-portal/owner-bookings-model';
 import { formatMoney, periodLabel } from '@/features/owner-portal/owner-statement-model';
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { NetStatus } from '@/features/owner-portal/owner-booking-parts';
+import { StatusPill } from '@/features/owner-portal/portal-parts';
 import { ownerChannelLabel } from '@/features/owner-portal/owner-booking-channel';
 import { PortalLoading, PortalPageHeading, PortalReadProblem, TOUCH } from '@/features/owner-portal/portal-parts';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -21,7 +23,7 @@ import { useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layou
 import { saveBlobAs } from '@/lib/file-download';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useOwnerBookingNet, useOwnerBookings, useOwnerProperties } from '@/queries/ownerPortal';
-import type { OwnerBookingRow } from '@/types';
+import type { OwnerBookingNetWithholding, OwnerBookingRow, OwnerOwnStayRow } from '@/types';
 
 const SHORT_DAY: Intl.DateTimeFormatOptions = { weekday: 'short', day: '2-digit', month: '2-digit' };
 
@@ -66,6 +68,9 @@ export function OwnerBookings() {
 
   const groups = read.data ? shownCurrencies(read.data.currencies, status) : [];
   const rows = groups.flatMap((group) => group.rows);
+  // An own stay has no net, so a filter on the state of the net leaves it out.
+  const ownStays = layout && status === 'all' ? read.data?.ownStays ?? [] : [];
+  const placed = placeOwnStays(groups, ownStays);
   const channelLabel = (channel: string) => ownerChannelLabel(channel, t);
   const periodText = `${formatStayDate(period.from, language, { day: 'numeric', month: 'short' })} – ${formatStayDate(period.to, language, { day: 'numeric', month: 'short', year: 'numeric' })}`;
   const exportCsv = () => {
@@ -157,14 +162,15 @@ export function OwnerBookings() {
         <PortalReadProblem error={read.error} failedTitle={t('ownerPortal.bookings.loadError')} onRetry={() => void read.refetch()} />
       ) : !read.data ? (
         <PortalLoading label={t('ownerPortal.bookings.loading')} />
-      ) : rows.length === 0 ? (
+      ) : rows.length === 0 && ownStays.length === 0 ? (
         <EmptyState icon={CalendarRange} title={t('ownerPortal.bookings.empty')} description={t('ownerPortal.bookings.emptyHint')} />
       ) : (
         <>
-          <Summary groups={groups} />
+          <Summary groups={groups} ownStays={ownStays.length} />
           {groups.map((group) => (
-            <CurrencyTable key={group.currency} group={group} channelLabel={channelLabel} onDetail={(ref) => change({ detail: ref })} selected={detail} layout={layout} />
+            <CurrencyTable key={group.currency} group={group} ownStays={placed.byCurrency.get(group.currency) ?? []} channelLabel={channelLabel} onDetail={(ref) => change({ detail: ref })} selected={detail} layout={layout} />
           ))}
+          {placed.apart.length > 0 ? <OwnStaysApart stays={placed.apart} /> : null}
           {detailRow && layout && phone ? (
             <NetDetailSheet rows={rows} row={detailRow} currencyOf={(item) => groups.find((group) => group.rows.includes(item))?.currency ?? ''} onMove={(ref) => change({ detail: ref })} onClose={() => change({ detail: null })} />
           ) : detailRow ? (
@@ -182,7 +188,7 @@ export function OwnerBookings() {
   );
 }
 
-function Summary({ groups }: { groups: ShownCurrency[] }) {
+function Summary({ groups, ownStays }: { groups: ShownCurrency[]; ownStays: number }) {
   const { t, i18n } = useTranslation();
   const stays = groups.reduce((total, group) => total + group.rows.length, 0);
   const nights = groups.reduce((total, group) => total + group.totals.nights, 0);
@@ -192,6 +198,7 @@ function Summary({ groups }: { groups: ShownCurrency[] }) {
       <div className="rounded-2xl border bg-card p-4">
         <dt className="text-sm text-muted-foreground">{t('ownerPortal.bookings.summary.stays')}</dt>
         <dd className="text-2xl font-semibold tabular-nums">{stays}</dd>
+        {ownStays > 0 ? <dd className="text-xs text-muted-foreground" data-testid="owner-bookings-own-count">{t('ownerPortal.layout.summary.ownStays', { count: ownStays })}</dd> : null}
       </div>
       <div className="rounded-2xl border bg-card p-4">
         <dt className="text-sm text-muted-foreground">{t('ownerPortal.bookings.summary.nights')}</dt>
@@ -224,7 +231,7 @@ function singlePropertyOf(group: ShownCurrency): string | null {
   return names.size === 1 ? [...names][0] : null;
 }
 
-function CurrencyTable({ group, channelLabel, onDetail, selected, layout }: { group: ShownCurrency; channelLabel: (channel: string) => string; onDetail: (ref: string) => void; selected: string | null; layout: boolean }) {
+function CurrencyTable({ group, ownStays, channelLabel, onDetail, selected, layout }: { group: ShownCurrency; ownStays: OwnerOwnStayRow[]; channelLabel: (channel: string) => string; onDetail: (ref: string) => void; selected: string | null; layout: boolean }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const money = (value: number) => formatMoney(value, group.currency, language);
@@ -237,8 +244,8 @@ function CurrencyTable({ group, channelLabel, onDetail, selected, layout }: { gr
           ? t('ownerPortal.layout.bookings.tableTitleProperty', { property: singlePropertyOf(group), currency: group.currency })
           : t('ownerPortal.bookings.tableTitle', { currency: group.currency })}
       </h2>
-      {layout ? <BookingCards group={group} channelLabel={channelLabel} onDetail={onDetail} selected={selected} /> : null}
-      {layout ? <LayoutTable group={group} channelLabel={channelLabel} onDetail={onDetail} selected={selected} captionId={captionId} /> : (
+      {layout ? <BookingCards group={group} ownStays={ownStays} channelLabel={channelLabel} onDetail={onDetail} selected={selected} /> : null}
+      {layout ? <LayoutTable group={group} ownStays={ownStays} channelLabel={channelLabel} onDetail={onDetail} selected={selected} captionId={captionId} /> : (
       <div className="overflow-x-auto rounded-2xl border bg-card" tabIndex={0} role="region" aria-labelledby={captionId}>
         <table className="w-full min-w-[44rem] text-sm">
           <thead className="bg-muted/50 text-start text-xs text-muted-foreground">
@@ -287,12 +294,13 @@ function CurrencyTable({ group, channelLabel, onDetail, selected, layout }: { gr
 
 interface GroupViewProps {
   group: ShownCurrency;
+  ownStays: OwnerOwnStayRow[];
   channelLabel: (channel: string) => string;
   onDetail: (ref: string) => void;
   selected: string | null;
 }
 
-function LayoutTable({ group, channelLabel, onDetail, selected, captionId }: GroupViewProps & { captionId: string }) {
+function LayoutTable({ group, ownStays, channelLabel, onDetail, selected, captionId }: GroupViewProps & { captionId: string }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const money = (value: number) => formatMoney(value, group.currency, language);
@@ -308,7 +316,23 @@ function LayoutTable({ group, channelLabel, onDetail, selected, captionId }: Gro
           </tr>
         </thead>
         <tbody>
-          {group.rows.map((row) => (
+          {withOwnStays(group.rows, ownStays).map((item) => {
+            if (item.own) return (
+            <tr key={`own-${item.stay.stayId}`} className="border-t" data-testid="owner-own-stay-row">
+              <td className="px-3 py-2 font-mono text-xs" title={item.stay.propertyName}>{item.stay.propertyShortCode || item.stay.propertyName}</td>
+              <td className="px-3 py-2">—</td>
+              <td className="px-3 py-2">—</td>
+              <td className="whitespace-nowrap px-3 py-2">{day(item.stay.arrival)}</td>
+              <td className="whitespace-nowrap px-3 py-2">{day(item.stay.departure)}</td>
+              <td className="px-3 py-2 tabular-nums">{item.stay.nightsInPeriod}</td>
+              <td className="px-3 py-2">—</td>
+              <td className="px-3 py-2"><StatusPill tone="neutral">{t('ownerPortal.layout.dashboard.strip.kind.ownerStay')}</StatusPill></td>
+              <td className="px-3 py-2">—</td>
+              <td />
+            </tr>
+          );
+            const { row } = item;
+            return (
             <tr key={row.bookingRef} className="border-t" data-testid="owner-booking-row" aria-current={selected === row.bookingRef || undefined}>
               <td className="px-3 py-2 font-mono text-xs" title={row.propertyName}>{row.propertyShortCode || row.propertyName}</td>
               <td className="px-3 py-2 font-mono text-xs">{row.bookingRef}</td>
@@ -326,11 +350,15 @@ function LayoutTable({ group, channelLabel, onDetail, selected, captionId }: Gro
                 </Button>
               </td>
             </tr>
-          ))}
+          );
+          })}
         </tbody>
         <tfoot>
           <tr className="border-t bg-muted/30 font-semibold">
-            <th scope="row" className="px-3 py-2 text-start" colSpan={5}>{t('ownerPortal.bookings.total')} · {t('ownerPortal.bookings.staysCount', { count: group.rows.length })}</th>
+            <th scope="row" className="px-3 py-2 text-start" colSpan={5}>
+              {t('ownerPortal.bookings.total')} · {t('ownerPortal.bookings.staysCount', { count: group.rows.length })}
+              {ownStays.length > 0 ? `, ${t('ownerPortal.layout.bookings.withoutOwn', { count: ownStays.length })}` : ''}
+            </th>
             <td className="px-3 py-2 tabular-nums">{group.totals.nights}</td>
             <td className="px-3 py-2 tabular-nums">{money(group.totals.stay)}</td>
             <td className="px-3 py-2 tabular-nums" data-testid="owner-bookings-total-net">{money(group.totals.net)}</td>
@@ -343,7 +371,7 @@ function LayoutTable({ group, channelLabel, onDetail, selected, captionId }: Gro
 }
 
 /** The phone view of a currency (board 12·390): one card per stay with the net on the right, then the total. */
-function BookingCards({ group, channelLabel, onDetail, selected }: GroupViewProps) {
+function BookingCards({ group, ownStays, channelLabel, onDetail, selected }: GroupViewProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const money = (value: number) => formatMoney(value, group.currency, language);
@@ -351,7 +379,18 @@ function BookingCards({ group, channelLabel, onDetail, selected }: GroupViewProp
   return (
     <div className="space-y-2 md:hidden" data-testid="owner-bookings-cards">
       <ul className="divide-y rounded-2xl border bg-card">
-        {group.rows.map((row) => (
+        {withOwnStays(group.rows, ownStays).map((item) => {
+            if (item.own) return (
+          <li key={`own-${item.stay.stayId}`} className="flex items-start justify-between gap-3 p-3 text-sm" data-testid="owner-own-stay-card">
+            <div className="min-w-0 space-y-0.5">
+              <p className="font-mono text-xs text-muted-foreground"><span title={item.stay.propertyName}>{item.stay.propertyShortCode || item.stay.propertyName}</span></p>
+              <p className="font-medium">{day(item.stay.arrival)} → {day(item.stay.departure)} · {t('ownerPortal.calendar.nights', { count: item.stay.nightsInPeriod })}</p>
+            </div>
+            <StatusPill tone="neutral">{t('ownerPortal.layout.dashboard.strip.kind.ownerStay')}</StatusPill>
+          </li>
+        );
+            const { row } = item;
+            return (
           <li key={row.bookingRef} className="flex items-start justify-between gap-3 p-3 text-sm" data-testid="owner-booking-card" aria-current={selected === row.bookingRef || undefined}>
             <div className="min-w-0 space-y-0.5">
               <p className="font-mono text-xs text-muted-foreground"><span title={row.propertyName}>{row.propertyShortCode || row.propertyName}</span> · {row.bookingRef}</p>
@@ -367,7 +406,8 @@ function BookingCards({ group, channelLabel, onDetail, selected }: GroupViewProp
               </Button>
             </div>
           </li>
-        ))}
+        );
+          })}
       </ul>
       <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-2xl border bg-muted/30 p-3 text-sm font-semibold" data-testid="owner-bookings-cards-total">
         <dt className="col-span-2">{t('ownerPortal.layout.bookings.cardsTotal', { count: group.rows.length, nights: group.totals.nights })}</dt>
@@ -452,7 +492,37 @@ function NetDetail({ row, currency, onClose, inSheet = false }: { row: OwnerBook
           {t('ownerPortal.layout.texts.finalWhen', { period: periodLabel(Number(row.departure.slice(0, 4)), Number(row.departure.slice(5, 7)), language) })}
         </p>
       ) : null}
-      <p className="text-sm text-muted-foreground">{t('ownerPortal.bookings.how.withholding')}</p>
+      <p className="text-sm text-muted-foreground" data-testid="owner-booking-net-withholding">{withholdingText(net?.withholding, t)}</p>
+    </section>
+  );
+}
+
+function withholdingText(withholding: OwnerBookingNetWithholding | null | undefined, t: TFunction): string {
+  if (!withholding) return t('ownerPortal.bookings.how.withholding');
+  if (!withholding.applies) return t('ownerPortal.layout.bookings.withholding.none');
+  const base = typeof withholding.ratePercent === 'number'
+    ? t('ownerPortal.layout.bookings.withholding.rate', { rate: withholding.ratePercent })
+    : t('ownerPortal.bookings.how.withholding');
+  return withholding.withheldByPortal ? `${base} ${t('ownerPortal.layout.bookings.withholding.byChannel')}` : base;
+}
+
+function OwnStaysApart({ stays }: { stays: OwnerOwnStayRow[] }) {
+  const { t, i18n } = useTranslation();
+  const day = (value: string) => formatStayDate(value, i18n.language, SHORT_DAY);
+  return (
+    <section aria-labelledby="owner-bookings-own-apart" className="space-y-2" data-testid="owner-own-stays-apart">
+      <h2 id="owner-bookings-own-apart" className="text-lg font-semibold">{t('ownerPortal.layout.property.ownerStays')}</h2>
+      <ul className="divide-y rounded-2xl border bg-card">
+        {stays.map((stay) => (
+          <li key={stay.stayId} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm" data-testid="owner-own-stay-row">
+            <p className="min-w-0">
+              <span className="me-2 font-mono text-xs text-muted-foreground" title={stay.propertyName}>{stay.propertyShortCode || stay.propertyName}</span>
+              {day(stay.arrival)} → {day(stay.departure)} · {t('ownerPortal.calendar.nights', { count: stay.nightsInPeriod })}
+            </p>
+            <StatusPill tone="neutral">{t('ownerPortal.layout.dashboard.strip.kind.ownerStay')}</StatusPill>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

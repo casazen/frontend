@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 import { DocumentsList } from '@/features/owner-portal/documents-list';
 import { PortalLoading, PortalPageHeading, PortalReadProblem } from '@/features/owner-portal/portal-parts';
-import { useOwnerDocuments } from '@/queries/ownerPortal';
+import { useMarkOwnerDocumentRead, useOwnerDocuments } from '@/queries/ownerPortal';
 
 /**
  * The documents the agency shares with the owner (E07/F07/US01/T03, AC-NF111-3): mandate, contract, insurance, statements, invoices and the rest, each with the version in
@@ -14,6 +14,7 @@ export function OwnerDocuments() {
   const { t } = useTranslation();
   const layout = useOwnerPortalLayout();
   const documents = useOwnerDocuments();
+  const markRead = useMarkOwnerDocumentRead();
 
   return (
     <div className="space-y-6">
@@ -28,7 +29,9 @@ export function OwnerDocuments() {
           testId="owner-documents-error"
         />
       ) : documents.data ? (
-        <DocumentsList documents={documents.data.documents} emptyText={t('ownerPortal.documents.empty')} emptyHint={t('ownerPortal.documents.emptyHint')} headingAs="h2" />
+        <DocumentsList documents={documents.data.documents} emptyText={t('ownerPortal.documents.empty')} emptyHint={t('ownerPortal.documents.emptyHint')} headingAs="h2"
+          onDownloaded={(document) => { if (document.readerState !== undefined) markRead.mutate(document.id); }}
+        />
       ) : null}
     </div>
   );

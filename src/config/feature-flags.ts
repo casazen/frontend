@@ -49,6 +49,7 @@ export type FeatureFlagKey =
   | 'accountantPackage'
   | 'platformFiscalAutomation'
   | 'subscriptionInAppPayments'
+  | 'designPartnerProgram'
   | 'sdiSubmission'
   | 'sdiChannelChoice'
   | 'taxReportingExports'
@@ -110,7 +111,8 @@ export type FeatureFlagKey =
   | 'planCatalogV38'
   | 'paymentLedgerTotals'
   | 'orgOverviewDetails'
-  | 'memberLastAccess';
+  | 'memberLastAccess'
+  | 'paymentDetailPanels';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -334,6 +336,11 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   subscriptionInAppPayments: false,
   /**
+   * The Design Partner code at signup (backend `DesignPartnerProgram`): in the payment step of the Base signup a valid code gives 30% off for 36 months and adds the partner packages
+   * (AI up to 10 million tokens, SDI up to 300 documents per VAT number) to the chosen modules. While it is off the field does not exist and the backend answers 404 to the check.
+   */
+  designPartnerProgram: false,
+  /**
    * The channel of each organization's electronic invoices to the SDI (backend `SdiChannelChoice`, decision of the product owner of 2026-12-04), off until the product owner turns it on in the test environment.
    * CasaZen pays its intermediary for every file it sends, so it sends only for an organization that chose its channel (the cost is in the subscription); every other organization uploads the XML to its own
    * service and declares it sent. While it is off nothing changes: the step «Invio allo SDI» of the wizard «Fatturazione» has no choice, the SDI panel of a document is the one of `sdiSubmission`, the page
@@ -533,6 +540,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   orgOverviewDetails: false,
   // «Ultimo accesso» in the panel of a team member (backend `MemberLastAccess`).
   memberLastAccess: false,
+  // Incassi records and shows a payment in a panel over the list (backend `PaymentDetailPanels`): `?task=record-payment` and `?detail=payment:<id>`.
+  paymentDetailPanels: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {
