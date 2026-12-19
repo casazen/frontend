@@ -147,4 +147,20 @@ describe('AdminWorkspacesPage', () => {
     }), expect.anything()));
     get.mockRestore();
   });
+
+  it('asPanel_GroupsWorkspaceDataAndPlanInASidePanel', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <ChangeOrgPlanDialog workspace={workspace} onClose={vi.fn()} asPanel />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const panel = screen.getByTestId('admin-workspace-panel');
+    expect(within(panel).getByText(i18n.t('admin.workspaces.panel.data'))).toBeVisible();
+    expect(within(panel).getByText(i18n.t('admin.workspaces.panel.plan'))).toBeVisible();
+    expect(within(panel).getByText('Scale', { selector: 'dd' })).toBeVisible();
+    expect(within(panel).getByRole('button', { name: i18n.t('admin.workspaces.save') })).toBeDisabled();
+  });
 });

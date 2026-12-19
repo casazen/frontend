@@ -2733,7 +2733,15 @@
       "grantAdmin": "This person will have access to the staff console, all users and CasaZen billing.",
       "revokeAdmin": "This person will lose access to the CasaZen staff console.",
       "self": "you",
-      "emptyDescription": "Registered CasaZen accounts will appear here."
+      "emptyDescription": "Registered CasaZen accounts will appear here.",
+      "rolePanel": {
+        "registered": "registered on {{date}}",
+        "roles": "Roles",
+        "workspace": "In the workspace",
+        "kind": "Type",
+        "deactivate": "Deactivate…",
+        "remove": "Remove…"
+      }
     },
     "workspaces": {
       "title": "Workspaces",
@@ -2776,7 +2784,11 @@
       "managed": "Stripe manages this subscription. To change the plan, use the Stripe billing portal.",
       "subscriptionRequired": "An active subscription is required to upgrade this plan.",
       "close": "Close",
-      "save": "Confirm plan change"
+      "save": "Confirm plan change",
+      "panel": {
+        "data": "Workspace details",
+        "plan": "Plan and subscription"
+      }
     },
     "ai": {
       "title": "AI configuration",

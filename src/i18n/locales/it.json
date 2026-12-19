@@ -2733,7 +2733,15 @@
       "grantAdmin": "Questa persona avrà accesso alla console staff, a tutti gli utenti e alla fatturazione di CasaZen.",
       "revokeAdmin": "Questa persona perderà l’accesso alla console staff di CasaZen.",
       "self": "tu",
-      "emptyDescription": "Gli account registrati su CasaZen appariranno qui."
+      "emptyDescription": "Gli account registrati su CasaZen appariranno qui.",
+      "rolePanel": {
+        "registered": "registrato il {{date}}",
+        "roles": "Ruoli",
+        "workspace": "Nel workspace",
+        "kind": "Tipo",
+        "deactivate": "Disattiva…",
+        "remove": "Rimuovi…"
+      }
     },
     "workspaces": {
       "title": "Workspace",
@@ -2776,7 +2784,11 @@
       "managed": "Stripe gestisce l’abbonamento. Per modificare il piano usa il portale di fatturazione Stripe.",
       "subscriptionRequired": "Per passare a un piano superiore serve un abbonamento attivo.",
       "close": "Chiudi",
-      "save": "Conferma cambio piano"
+      "save": "Conferma cambio piano",
+      "panel": {
+        "data": "Dati del workspace",
+        "plan": "Piano e abbonamento"
+      }
     },
     "ai": {
       "title": "Configurazione AI",
