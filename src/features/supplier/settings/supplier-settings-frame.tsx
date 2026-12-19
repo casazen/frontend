@@ -8,6 +8,7 @@ import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-c
 import { FROM_DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { usePageTitle } from '@/hooks/use-page-title';
 import { cn } from '@/lib/utils';
+import { useSupplierPortalScale } from '../lib/portal-scale';
 import {
   SUPPLIER_SETTINGS_GROUPS,
   SUPPLIER_SETTINGS_PATH,
@@ -123,6 +124,8 @@ export function SupplierSettingsFrame({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const [params] = useSearchParams();
   const desktop = useMediaQuery(FROM_DESKTOP_QUERY);
+  // The frame wraps every page of the new portal, so it is also where the portal takes the radii of the app.
+  useSupplierPortalScale(true);
   const isSettings = pathname.replace(/\/+$/, '') === SUPPLIER_SETTINGS_PATH;
   const current = findSupplierSettingsSection(pathname, params, desktop ? 'risposte' : null);
   if (!current && !isSettings) return <>{children}</>;
