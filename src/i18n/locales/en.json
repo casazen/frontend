@@ -39794,7 +39794,24 @@
       "nextDue": "Next due",
       "payDue": "Pay the due",
       "openDue": "See the due",
-      "noPayment": "There is nothing to pay. Payment status is in Payments, not on this page."
+      "noPayment": "There is nothing to pay. Payment status is in Payments, not on this page.",
+      "even": "Up to date",
+      "nextDueTitle": "{{amount}} by {{date}}",
+      "parts": {
+        "rent": "{{month}} rent {{amount}}",
+        "condominiumAdvance": "condominium advance {{amount}}",
+        "condominiumSettlement": "condominium balance {{amount}}",
+        "other": "other items {{amount}}"
+      },
+      "sections": {
+        "title": "Lease sections",
+        "duesHint": "Due dates, bank transfer, SEPA debit",
+        "documentsHint": "Budget, final statement, balance",
+        "maintenanceHint": "Maintenance requests",
+        "maintenanceOpen_one": "{{count}} open request",
+        "maintenanceOpen_other": "{{count}} open requests",
+        "maintenanceOpen_zero": "No open requests"
+      }
     },
     "bank": {
       "title": "Bank transfer details",
@@ -39907,7 +39924,8 @@
         "Rejected": "Not accepted"
       },
       "subtitle": "The requests you send to the manager of the lease."
-    }
+    },
+    "contractsDescription": "The leases where you are the tenant. Choose the one to open."
   },
   "bankTransfer": {
     "title": "Transfer from a linked account",

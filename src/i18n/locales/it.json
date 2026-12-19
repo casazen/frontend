@@ -39794,7 +39794,24 @@
       "nextDue": "Prossima scadenza",
       "payDue": "Paga la scadenza",
       "openDue": "Vedi la scadenza",
-      "noPayment": "Non c'è nulla da pagare. Lo stato dei pagamenti sta nella sezione Pagamenti, non su questa pagina."
+      "noPayment": "Non c'è nulla da pagare. Lo stato dei pagamenti sta nella sezione Pagamenti, non su questa pagina.",
+      "even": "In pari",
+      "nextDueTitle": "{{amount}} entro il {{date}}",
+      "parts": {
+        "rent": "Canone di {{month}} {{amount}}",
+        "condominiumAdvance": "acconto condominiale {{amount}}",
+        "condominiumSettlement": "conguaglio condominiale {{amount}}",
+        "other": "altre voci {{amount}}"
+      },
+      "sections": {
+        "title": "Sezioni del contratto",
+        "duesHint": "Scadenze, bonifico, addebito SEPA",
+        "documentsHint": "Preventivo, consuntivo, conguaglio",
+        "maintenanceHint": "Richieste di manutenzione",
+        "maintenanceOpen_one": "{{count}} richiesta aperta",
+        "maintenanceOpen_other": "{{count}} richieste aperte",
+        "maintenanceOpen_zero": "Nessuna richiesta aperta"
+      }
     },
     "bank": {
       "title": "Estremi per il bonifico",
@@ -39907,7 +39924,8 @@
         "Rejected": "Non accettata"
       },
       "subtitle": "Le richieste che mandi al gestore del contratto."
-    }
+    },
+    "contractsDescription": "I contratti in cui sei conduttore. Scegli quello da aprire."
   },
   "bankTransfer": {
     "title": "Bonifico con il conto collegato",
