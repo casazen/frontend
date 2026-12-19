@@ -25185,7 +25185,14 @@
         "next": "Next booking",
         "position": "Bookings · {{index}} of {{count}}",
         "previous": "Previous booking",
-        "tableTitleProperty": "{{property}} · {{currency}}"
+        "tableTitleProperty": "{{property}} · {{currency}}",
+        "withholding": {
+          "byChannel": "On this booking the channel already withholds it.",
+          "none": "No withholding tax applies to your tax regime.",
+          "rate": "The {{rate}}% withholding tax is applied in the monthly statement, not on the single booking."
+        },
+        "withoutOwn_one": "not counting your stay",
+        "withoutOwn_other": "not counting your {{count}} stays"
       },
       "bottomNav": {
         "label": "Portal sections",
@@ -25242,6 +25249,19 @@
         },
         "yourPropertiesInline": "your properties"
       },
+      "documents": {
+        "openAria": "Download {{title}}",
+        "seeAll": "See all",
+        "state": {
+          "downloaded": "Downloaded",
+          "new": "To read",
+          "read": "Read"
+        },
+        "title": "Documents"
+      },
+      "messages": {
+        "choose": "Choose a conversation to read it here."
+      },
       "newBadge": "New",
       "profile": {
         "account": "Your account",
@@ -25279,6 +25299,28 @@
         "to": "To",
         "total_one": "Total in {{currency}} · {{count}} statement",
         "total_other": "Total in {{currency}} · {{count}} statements"
+      },
+      "summary": {
+        "balanceDue": "Balance to be paid",
+        "balancePaid": "Balance {{amount}} paid on {{date}}",
+        "cardOccupancy": "occupancy {{value}}",
+        "column": {
+          "actions": "Actions",
+          "net": "Owner net {{month}}",
+          "occupancy": "Occupancy {{month}}",
+          "property": "Property",
+          "status": "Status"
+        },
+        "figures": "The figures of the year",
+        "nextPayout": "Next transfer · {{month}}",
+        "noFigures": "—",
+        "occupancy": "Occupancy {{month}}",
+        "occupancyHint_one": "average of your property",
+        "occupancyHint_other": "average of your {{count}} properties",
+        "ownStays_one": "plus {{count}} stay of yours",
+        "ownStays_other": "plus {{count}} stays of yours",
+        "yearNet": "Owner net of the year · {{currency}}",
+        "yearNights": "Nights let this year"
       },
       "texts": {
         "accountingDescription": "Every month the agency issues a statement. The figure that counts is the Owner net: open a statement to see where it comes from.",
@@ -26605,6 +26647,7 @@
           "In Owners, open a name to check current shares and portal status, or go straight to the agreement. From Monthly close, open transactions, documents, withholding or the accountant package for the same month. Filter statement entries by source while keeping the totals of that version.",
           "When the agency turns it on, the owner finds Bookings in the portal: each stay with the owner net, «Estimate» until the month's statement is issued and then «Final», one table per currency and no guest data. «Detail» shows the calculation read-only; the withholding stays in the statement.",
           "With the new portal layout (when turned on) the owner finds at the top the menu with name, language, «Profile and contacts» and «Sign out» and, on the phone, a bottom bar with Overview, Bookings, Statements and Messages (the other items are under «More»). The Overview shows the last statement with its transfers, the next 14 nights of the property and the upcoming stays. In Statements and reports (or Accounting) the owner filters with «From» and «To» and opens each statement in a side panel, with the previous and the next one. On the property page the owner sees the occupied nights of the month, their own stays and the recent bookings with only dates, channel and status; the calendar also has the month grid.",
+          "With the new layout on, the Overview also shows, for each currency and never adding them up, the owner net of the last statement with the balance apart (paid on the transfer day or still to be paid), the next transfer as an estimate, the net of the year with its estimated part, the occupancy of the month (let nights only) and the nights let this year with the owner's own stays apart; the properties show occupancy and net of the month with «Estimate» or «Final». The Documents block says what is «To read», «Read» or «Downloaded»: opening or downloading a document marks it read, but does not mean signing it. In Bookings the owner's own stays appear as «Your stay» rows with no amounts, and the detail states the withholding of their tax regime. On a wide screen Messages shows the list and the conversation side by side.",
           "In the Owners list, where CasaZen shows it, the «Properties and shares» column lists each owner's properties with their share, for example «VUL 100% · CAR 50%»."
         ]
       },

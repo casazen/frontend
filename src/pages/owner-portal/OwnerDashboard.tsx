@@ -12,6 +12,8 @@ import { formatStayDate, romeDateOf, todayInRome } from '@/lib/stay-dates';
 import { FourteenDayStrip, LastStatementCard, UpcomingStays } from '@/features/owner-portal/owner-dashboard-blocks';
 import { firstNameOf, greetingPlaces } from '@/features/owner-portal/owner-dashboard-model';
 import { useOwnerBookingsOpen, useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
+import { DocumentsToRead, NextPayoutCard, PropertiesMonthTable, SummaryFigures, SummaryLastStatementCard } from '@/features/owner-portal/owner-summary-blocks';
+import { useCurrentOwnerSummary } from '@/features/owner-portal/owner-summary-model';
 import { useAuth } from '@/hooks/use-auth';
 import { useOwnerProperties, useOwnerStatements } from '@/queries/ownerPortal';
 
@@ -65,6 +67,9 @@ export function OwnerDashboard() {
   const list = properties.data;
   const layout = useOwnerPortalLayout();
   const bookingsOpen = useOwnerBookingsOpen();
+  const summary = useCurrentOwnerSummary();
+  const statementsName = t(bookingsOpen ? 'ownerPortal.shell.nav.statements' : 'ownerPortal.shell.nav.accounting');
+  const summaryLast = summary?.currencies.some((item) => item.lastStatement) ?? false;
 
   return (
     <div className="space-y-6">
@@ -74,7 +79,14 @@ export function OwnerDashboard() {
         <PortalPageHeading icon={Building2} title={t('ownerPortal.dashboard.title')} />
       )}
 
-      {layout ? <LastStatementCard statementsName={t(bookingsOpen ? 'ownerPortal.shell.nav.statements' : 'ownerPortal.shell.nav.accounting')} /> : <LatestStatementFocus />}
+      {layout ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {summary && summaryLast ? <SummaryLastStatementCard summary={summary} statementsName={statementsName} /> : <LastStatementCard statementsName={statementsName} />}
+          {summary ? <NextPayoutCard summary={summary} /> : null}
+        </div>
+      ) : <LatestStatementFocus />}
+
+      {layout && summary ? <SummaryFigures summary={summary} propertyCount={list?.length ?? 0} /> : null}
 
       <section className="space-y-4" aria-labelledby="owner-properties-title">
         <h2 id="owner-properties-title" className={layout ? 'text-lg font-semibold' : 'sr-only'}>
@@ -94,6 +106,8 @@ export function OwnerDashboard() {
           />
         ) : !list || list.length === 0 ? (
           <EmptyState icon={Building2} title={t('ownerPortal.dashboard.noProperties')} description={t('ownerPortal.dashboard.emptyHint')} />
+        ) : layout && summary ? (
+          <PropertiesMonthTable properties={list} summary={summary} />
         ) : (
           <ul className="divide-y border-y" data-testid="owner-properties">
             {list.map((property) => (
@@ -128,6 +142,7 @@ export function OwnerDashboard() {
 
       {layout && list && list.length > 0 ? <FourteenDayStrip properties={list} /> : null}
       {layout && bookingsOpen ? <UpcomingStays /> : null}
+      {layout ? <DocumentsToRead /> : null}
     </div>
   );
 }

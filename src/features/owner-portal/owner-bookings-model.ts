@@ -1,5 +1,5 @@
 import { buildCsv, type CsvSeparator } from '@/components/shared/list-view/list-csv';
-import type { OwnerBookingCountBy, OwnerBookingCurrency, OwnerBookingNetStatus, OwnerBookingRow } from '@/types';
+import type { OwnerBookingCountBy, OwnerBookingCurrency, OwnerBookingNetStatus, OwnerBookingRow, OwnerOwnStayRow } from '@/types';
 
 export const COUNT_BY: readonly OwnerBookingCountBy[] = ['departure', 'arrival', 'nights'];
 export type NetStatusFilter = 'all' | OwnerBookingNetStatus;
@@ -83,4 +83,24 @@ export function bookingsCsv(groups: readonly ShownCurrency[], header: readonly s
     ]),
   );
   return buildCsv(header, lines, separator);
+}
+
+export type BookingOrOwnStay = { own: false; row: OwnerBookingRow } | { own: true; stay: OwnerOwnStayRow };
+
+/** An own stay goes in the table of the currency of its property; one whose property has no booking in the period is listed apart. Own stays carry no amounts. */
+export function placeOwnStays(groups: readonly { currency: string; rows: readonly OwnerBookingRow[] }[], ownStays: readonly OwnerOwnStayRow[]) {
+  const byCurrency = new Map<string, OwnerOwnStayRow[]>();
+  const apart: OwnerOwnStayRow[] = [];
+  for (const stay of ownStays) {
+    const group = groups.find((item) => item.rows.some((row) => row.propertyId === stay.propertyId));
+    if (!group) apart.push(stay);
+    else byCurrency.set(group.currency, [...(byCurrency.get(group.currency) ?? []), stay]);
+  }
+  return { byCurrency, apart };
+}
+
+export function withOwnStays(rows: readonly OwnerBookingRow[], ownStays: readonly OwnerOwnStayRow[]): BookingOrOwnStay[] {
+  const items: BookingOrOwnStay[] = [...rows.map((row) => ({ own: false as const, row })), ...ownStays.map((stay) => ({ own: true as const, stay }))];
+  const arrival = (item: BookingOrOwnStay) => (item.own ? item.stay.arrival : item.row.arrival);
+  return items.sort((a, b) => (arrival(a) < arrival(b) ? -1 : arrival(a) > arrival(b) ? 1 : 0));
 }
