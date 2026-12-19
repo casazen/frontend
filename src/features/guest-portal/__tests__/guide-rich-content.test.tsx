@@ -22,6 +22,7 @@ describe('inline house instructions', () => {
     const { container } = render(<HouseGuideSections mediaPath="/media" guide={{ content: { sections: [], media: [],
       layout: { arrival: [{ type: 'paragraph', runs: [{ src: 'https://youtu.be/abcdefghijk', kind: 'video' }] }] } } }} />);
     expect(container.querySelector('iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/abcdefghijk');
+    expect(container.querySelector('iframe')).toHaveAttribute('referrerpolicy', 'strict-origin');
     expect(videoEmbed('https://www.youtube.com.example.org/watch?v=abcdefghijk')).toBeUndefined();
   });
 
