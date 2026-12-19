@@ -309,7 +309,13 @@
     "confirmClose": {
       "title": "Process the month {{month}}?",
       "description": "CasaZen prepares the commission invoices of this closed month. Check the month before you confirm."
-    }
+    },
+    "aiCredit": "AI top-up",
+    "sdiCredit": "SDI document top-up",
+    "sdiModule": "SDI module",
+    "concordato": "Agreed-rent contract",
+    "leaseRegistration": "Lease registration",
+    "charge": "One-off charge"
   },
   "taskGroups": {
     "arrivals": "Arrivals",
@@ -18943,7 +18949,7 @@
     },
     "groups": {
       "channelManagerFunctions": {
-        "description": "Extra functions of your channel manager, to request with your subscription.",
+        "description": "Modules of your channel manager's license: CasaZen does not switch them on. Prepare the request and send it to your channel manager: it covers all linked properties.",
         "title": "Your channel manager's functions"
       },
       "connectChannels": "Connect your channels",
@@ -18970,8 +18976,8 @@
       "showLess": "Show only the main ones",
       "showMore": "Show other channels ({{count}})",
       "subscriptionAddons": {
-        "title": "Subscription add-ons",
-        "description": "CasaZen features you add to the whole organization, not to a single property. The cost is added to your subscription."
+        "title": "Add-ons and top-ups",
+        "description": "CasaZen modules and top-ups for the whole organization, not for a single property. Modules are added to your subscription, top-ups are paid once."
       }
     },
     "activation": {
@@ -19506,7 +19512,23 @@
         "cancel": "Cancel",
         "working": "Adding the add-on…",
         "done": "«{{name}}» is on.",
-        "failed": "I could not add the add-on: the subscription was not changed. Try again in a moment."
+        "failed": "I could not add the add-on: the subscription was not changed. Try again in a moment.",
+        "perVat_one": "{{amount}} × {{count}} VAT number",
+        "perVat_other": "{{amount}} × {{count}} VAT numbers"
+      },
+      "modulesTitle": "Modules",
+      "topUps": {
+        "title": "Top-ups",
+        "oneOff": "Paid once with Stripe.",
+        "needsModule": "Available once «{{name}}» is turned on.",
+        "ai": {
+          "title": "AI top-up",
+          "text": "Adds tokens to this month’s AI credit. When the credit runs out, the basic features keep working."
+        },
+        "sdi": {
+          "title": "More SDI invoices",
+          "text": "Adds invoices to the VAT number you choose, until the end of the month (Italian time)."
+        }
       }
     }
   },
@@ -19767,8 +19789,6 @@
       "empty": "No messages yet. Write first.",
       "fileOnly": "Only an attachment",
       "linkHidden": "[check-in link hidden]",
-      "sentByAssistant": "Sent with AI",
-      "sentAutomatically": "Sent automatically",
       "loadError": "I cannot load the conversation.",
       "loading": "Loading the conversation…",
       "logLabel": "Messages with {{name}}",
@@ -19785,7 +19805,11 @@
       "title": "Conversation",
       "translate": "Translate",
       "unassigned": "Property to link",
-      "template": "template “{{name}}”"
+      "template": "template “{{name}}”",
+      "sentBy": {
+        "assistant": "Sent with AI",
+        "automation": "Sent automatically"
+      }
     },
     "translate": {
       "error": "I cannot translate right now. Try again.",
@@ -26215,7 +26239,7 @@
           "The link is complete when the page shows “Link complete”: CasaZen and your channel manager are in sync, meaning accommodation and room are linked, availability is accepted by your channel manager and its bookings are imported into CasaZen; upcoming direct bookings already in CasaZen are sent to your channel manager when the property is linked, with nothing for you to do. Until every step is done the page shows “Link in progress”. Messages and police and ISTAT reporting stay your choice and never hold the link back.",
           "Once the link is complete, you set up the OTA channels: in the “OTA channels” section of the activation page choose Booking.com, Airbnb or another available channel and press “Connect”. CasaZen configures the channel through your channel manager and shows the status of each connection.",
           "In “Connected tools” you can connect Stripe and check whether card payments are enabled.",
-          "In the Marketplace, “Your channel manager's functions” are modules of its license: CasaZen does not switch them on. Press “Request” on the card, copy the text and send it to your channel manager: the request covers all linked properties, with no property to choose. The function stays “Requested” until it shows up in the license; those already on show as “Active” after the daily check.",
+          "“Your channel manager's functions” are modules of its license: CasaZen does not switch them on. You find them in Settings › Channels and calendars once your channel manager is connected. Press “Prepare request”, copy the text and send it to your channel manager: the request covers all linked properties, with no property to choose. The function stays “Requested” until it shows up in the license; those already on show as “Active” after the daily check.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar. In Channels and calendars, open “How to link portals directly” and select “How to find your iCal link”.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",
           "iCal exchanges calendar occupancy; it does not guarantee prices, payments, messages or complete guest details. Review each stay and fill in missing information.",
@@ -26294,10 +26318,12 @@
           "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded. In Messages the conversation with the latest message is always on top; to see only those waiting for you, use To respond.",
           "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SDI delivery have separate statuses. When there are rejections on the page, Review opens the document.",
           "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SDI submission is enabled, check the issuer’s authorization.",
+          "In Messages, if an open conversation needs a reply, you can review its pending draft in the list with approval permission. Reviews shows unanswered site reviews first, among those loaded. In Messages the conversation with the latest message is always on top; to see only those waiting for you, use To respond. If the last message was sent by the AI assistant or an automatic CasaZen message, the conversation no longer needs a reply and its row shows Sent with AI or Sent automatically.",
+          "On the payment page, open Fiscal documents to see the documents for that booking. Payment, issuance and SdI delivery have separate statuses. When there are rejections on the page, Review opens the document.",
+          "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices. If SdI submission is enabled, check the issuer’s authorization.",
           "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card, both in the portal and while booking directly. Requests chosen while booking directly reach Guest requests once the booking is confirmed. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost. When the feature is off, the guest adds a card: the amount is held and charged when you approve, with nothing else to pay. Paid extras appear straight away on the Stay page of the portal, under “Your services”.",
           "In the guest portal, when the extras cart is enabled, the guest adds the house extras with instant confirmation without paying for them, and also finds in the cart the ones you approved, with their deadline. They pay for all of them together in one payment from “View and pay” on a phone, from the right-hand column on a computer or from “Pay for all” on the stay page. They can change the quantity of instant extras and remove an extra before paying. Suppliers’ services are booked and paid separately.",
-          "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages.",
-          "With the two-column inbox on, Messages shows the list on the left and the chosen conversation on the right; on a wide screen the booking sits beside it with the stay, its path, the amounts to collect and Open booking. Views are pills (All, Unread, To respond, Guests, Reviews, Suppliers) with the number of conversations to look at, when available. If the last message was sent by the AI assistant or by an automatic CasaZen message, the row shows «Sent with AI» or «Sent automatically» instead of «To respond» and the conversation does not count among those to answer; channel, property and One booking only are in the Filters menu, with Clear filters. At the top you see how many WhatsApp numbers are active and, if you may change them, Configure."
+          "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages."
         ]
       },
       "owner-settlement": {
@@ -26329,7 +26355,7 @@
           "In Administration, on a phone, the bottom bar leads to Home, People, Owners and Close; Properties, Issued invoices, Billing, Settings, Profile and Guide are in More. Without Owners and Month-end close the bar shows Home, People and Properties. The area switcher lists «Your areas» and, at the bottom, your role in the open area.",
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
-          "In the Marketplace, under “Subscription add-ons”, you add CasaZen functions to the whole organisation, not to a single property. Before you confirm you see the monthly cost (flat and per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
+          "In the Marketplace, under “Add-ons and top-ups”, you add CasaZen modules to the whole organisation, not to a single property. Before you confirm you see the monthly cost (per organisation, per VAT number or per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. With the Base offer, “Top-ups” adds AI tokens or SDI invoices for the month with a one-off payment, once the module is active. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
           "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Search also finds Administration pages, such as People, Properties and CasaZen subscription, and takes you there. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity.",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
           "On the website, choose For hosts, then Pricing and enter just the number of apartments in the calculator. It shows the Agency fee and estimated savings for third-party management first, followed by the plan for your own properties. Add-ons are excluded. Use Compare to check seats, included services and add-on prices.",

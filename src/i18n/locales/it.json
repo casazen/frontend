@@ -309,7 +309,13 @@
     "confirmClose": {
       "title": "Elabora il mese {{month}}?",
       "description": "CasaZen prepara le fatture delle commissioni di questo mese concluso. Controlla il mese prima di confermare."
-    }
+    },
+    "aiCredit": "Ricarica AI",
+    "sdiCredit": "Ricarica documenti SDI",
+    "sdiModule": "Modulo SDI",
+    "concordato": "Contratto a canone concordato",
+    "leaseRegistration": "Registrazione contratto",
+    "charge": "Addebito singolo"
   },
   "taskGroups": {
     "arrivals": "Arrivi",
@@ -18943,7 +18949,7 @@
     },
     "groups": {
       "channelManagerFunctions": {
-        "description": "Funzioni in più del tuo channel manager, da richiedere con il tuo abbonamento.",
+        "description": "Moduli della licenza del tuo channel manager: CasaZen non li accende. Prepara la richiesta e inviala al tuo channel manager: vale per tutti gli immobili collegati.",
         "title": "Funzioni del tuo channel manager"
       },
       "connectChannels": "Collega i tuoi canali",
@@ -18970,8 +18976,8 @@
       "showLess": "Mostra solo i principali",
       "showMore": "Visualizza altri canali ({{count}})",
       "subscriptionAddons": {
-        "title": "Add-on dell'abbonamento",
-        "description": "Funzioni di CasaZen che aggiungi a tutta l'organizzazione, non a un singolo immobile. Il costo si somma al tuo abbonamento."
+        "title": "Add-on e ricariche",
+        "description": "Moduli e ricariche di CasaZen per tutta l'organizzazione, non per un singolo immobile. I moduli si sommano al tuo abbonamento, le ricariche si pagano una volta."
       }
     },
     "activation": {
@@ -19506,7 +19512,23 @@
         "cancel": "Annulla",
         "working": "Aggiungo l'add-on…",
         "done": "«{{name}}» è attivo.",
-        "failed": "Non sono riuscito ad aggiungere l'add-on: l'abbonamento non è stato cambiato. Riprova tra poco."
+        "failed": "Non sono riuscito ad aggiungere l'add-on: l'abbonamento non è stato cambiato. Riprova tra poco.",
+        "perVat_one": "{{amount}} × {{count}} partita IVA",
+        "perVat_other": "{{amount}} × {{count}} partite IVA"
+      },
+      "modulesTitle": "Moduli",
+      "topUps": {
+        "title": "Ricariche",
+        "oneOff": "Si paga una volta con Stripe.",
+        "needsModule": "Disponibile dopo aver attivato «{{name}}».",
+        "ai": {
+          "title": "Ricarica AI",
+          "text": "Aggiunge token al credito AI del mese. Quando il credito finisce, le funzioni base restano attive."
+        },
+        "sdi": {
+          "title": "Più fatture SDI",
+          "text": "Aggiunge fatture alla partita IVA che scegli, fino a fine mese (ora italiana)."
+        }
       }
     }
   },
@@ -19767,8 +19789,6 @@
       "empty": "Ancora nessun messaggio. Scrivi tu per primo.",
       "fileOnly": "Solo un allegato",
       "linkHidden": "[link del check-in nascosto]",
-      "sentByAssistant": "Inviato con AI",
-      "sentAutomatically": "Inviato in automatico",
       "loadError": "Non riesco a caricare la conversazione.",
       "loading": "Carico la conversazione…",
       "logLabel": "Messaggi con {{name}}",
@@ -19785,7 +19805,11 @@
       "title": "Conversazione",
       "translate": "Traduci",
       "unassigned": "Immobile da collegare",
-      "template": "modello «{{name}}»"
+      "template": "modello «{{name}}»",
+      "sentBy": {
+        "assistant": "Inviato con AI",
+        "automation": "Inviato in automatico"
+      }
     },
     "translate": {
       "error": "Non riesco a tradurre adesso. Riprova.",
@@ -26215,7 +26239,7 @@
           "Il collegamento è completo quando la scheda mostra «Collegamento completato»: CasaZen e il tuo channel manager sono sincronizzati, cioè struttura e camera sono collegate, la disponibilità è accettata dal tuo channel manager e le sue prenotazioni sono importate in CasaZen; le prenotazioni dirette future già presenti in CasaZen vengono inviate al tuo channel manager al momento del collegamento, senza azioni da parte tua. Finché i passi non sono completati la scheda mostra «Collegamento in corso». Messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano il collegamento.",
           "A collegamento completato configuri i canali OTA: nella sezione «Canali OTA» della scheda scegli Booking.com, Airbnb o un altro canale disponibile e premi «Collega». CasaZen usa il tuo channel manager per configurare il canale e mostra lo stato di ogni collegamento.",
           "In «Strumenti collegati» puoi collegare Stripe e verificare se gli incassi con carta sono attivi.",
-          "Nel Marketplace, le «Funzioni del tuo channel manager» sono moduli della sua licenza: CasaZen non li accende. Dalla scheda premi «Richiedi», copia il testo e invialo al tuo channel manager: la richiesta vale per tutti gli immobili collegati, senza scegliere un immobile. La funzione resta «Richiesta» finché non compare nella licenza; quelle già attive risultano «Attive» dopo il controllo giornaliero.",
+          "Le «Funzioni del tuo channel manager» sono moduli della sua licenza: CasaZen non li accende. Le trovi in Impostazioni › Canali e calendari, quando il tuo channel manager è collegato. Premi «Prepara richiesta», copia il testo e invialo al tuo channel manager: la richiesta vale per tutti gli immobili collegati, senza scegliere un immobile. La funzione resta «Richiesta» finché non compare nella licenza; quelle già attive risultano «Attive» dopo il controllo giornaliero.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario. In Canali e calendari, apri l’aiuto «Come collegare i portali tra loro» e scegli «Come trovare il link iCal».",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",
           "iCal trasferisce occupazioni del calendario: non garantisce il trasferimento di prezzi, pagamenti, messaggi o anagrafiche complete. Verifica i dati del soggiorno e completa quelli mancanti.",
@@ -26294,10 +26318,12 @@
           "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate. In Messaggi la conversazione con il messaggio più recente è sempre in cima; per vedere solo quelle in attesa usa Da rispondere.",
           "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SDI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SDI, verifica la delega dell’emittente.",
+          "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate. In Messaggi la conversazione con il messaggio più recente è sempre in cima; per vedere solo quelle in attesa usa Da rispondere. Se l'ultimo messaggio l'ha inviato l'assistente AI o un messaggio automatico di CasaZen, la conversazione non è più Da rispondere e la riga mostra Inviato con AI o Inviato in automatico.",
+          "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SdI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
+          "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente.",
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta, sia dal portale sia durante la prenotazione diretta. Le richieste scelte nella prenotazione diretta arrivano in Richieste ospiti quando la prenotazione è confermata. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi. Se la funzione non è attiva, l’ospite inserisce la carta: l’importo resta bloccato e viene addebitato quando approvi, senza altri pagamenti. Gli extra pagati compaiono subito nella pagina Soggiorno del portale, in «I tuoi servizi».",
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
-          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi.",
-          "Se la casella su due colonne è attiva, Messaggi mostra l'elenco a sinistra e la conversazione scelta a destra; su uno schermo largo accanto trovi la prenotazione con soggiorno, percorso, importi da incassare e Apri la prenotazione. Le viste sono pillole (Tutte, Non lette, Da rispondere, Ospiti, Recensioni, Fornitori) con il numero di conversazioni da guardare, quando è disponibile. Se l'ultimo messaggio l'ha inviato l'assistente AI o un messaggio automatico di CasaZen, la riga mostra «Inviato con AI» o «Inviato in automatico» al posto di «Da rispondere» e la conversazione non conta tra quelle da rispondere; canale, immobile e Solo una prenotazione stanno nel menu Filtri, con Azzera i filtri. In alto vedi quanti numeri WhatsApp sono attivi e, se puoi cambiarli, Configura."
+          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi."
         ]
       },
       "owner-settlement": {
@@ -26329,7 +26355,7 @@
           "In Amministrazione, su telefono, la barra in basso porta a Home, Persone, Proprietari e Chiusura; Immobili, Fatture emesse, Fatturazione, Impostazioni, Profilo e Guida sono in Altro. Senza Proprietari e Chiusura mensile la barra mostra Home, Persone e Immobili. Il selettore d’area elenca «Le tue aree» e, in fondo, il tuo ruolo nell’area aperta.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
-          "Nel Marketplace, in «Add-on dell’abbonamento», aggiungi le funzioni di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (quota fissa e per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
+          "Nel Marketplace, in «Add-on e ricariche», aggiungi i moduli di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (per organizzazione, per partita IVA o per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Con l’offerta Base, «Ricariche» aggiunge token AI o fatture SDI per il mese, con un pagamento una tantum, quando il modulo è attivo. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
           "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. La ricerca trova anche le pagine di Amministrazione, come Persone, Immobili e Abbonamento CasaZen, e ti porta lì. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
           "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi prima il canone Agency e il risparmio stimato per la gestione conto terzi, poi il piano per immobili propri. Gli extra sono esclusi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",

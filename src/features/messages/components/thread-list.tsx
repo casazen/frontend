@@ -13,7 +13,7 @@ import { messageThreadPath } from '@/lib/message-hub-routes';
 import { cn } from '@/lib/utils';
 import type { MessageHubPage, MessageHubThread } from '@/types';
 import { hideCheckInLink } from '../lib/automatic-message';
-import { awaitsReply, hasInboxFilters, sentForYou, type InboxState } from '../lib/inbox-state';
+import { hasInboxFilters, type InboxState } from '../lib/inbox-state';
 import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { formatListTime, formatStayRange } from '../lib/thread-format';
 import { ChannelBadge } from './channel-badge';
@@ -29,13 +29,12 @@ interface ThreadRowProps {
   search: string;
   now: Date;
   showNeedsReply: boolean;
-  showSentForYou: boolean;
   compact: boolean;
   canWrite: boolean;
   propertyPhotos?: ReadonlyMap<string, readonly string[]>;
 }
 
-function ThreadRow({ thread, selected, inlineDraft, search, now, showNeedsReply, showSentForYou, compact, canWrite, propertyPhotos }: ThreadRowProps) {
+function ThreadRow({ thread, selected, inlineDraft, search, now, showNeedsReply, compact, canWrite, propertyPhotos }: ThreadRowProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const guest = thread.guestName?.trim() || t('messages.thread.sender.guest');
@@ -54,8 +53,6 @@ function ThreadRow({ thread, selected, inlineDraft, search, now, showNeedsReply,
   const preview = body ? (prefix ? `${prefix}: ${body}` : body) : t(thread.source === 'WhatsApp' ? 'messages.whatsApp.contentUnavailable' : 'messages.thread.fileOnly');
   const stay = formatStayRange(thread.checkInDate, thread.checkOutDate, locale);
   const unread = thread.unreadCount > 0;
-  const sentBy = showSentForYou && thread.kind !== 'Review' ? sentForYou(thread) : null;
-  const needsReply = showSentForYou ? awaitsReply(thread) : thread.needsReply;
   const stateWord = thread.state === 'Closed' ? t('messages.thread.closed') : thread.state === 'Archived' ? t('messages.thread.archived') : null;
 
   return (
@@ -103,11 +100,11 @@ function ThreadRow({ thread, selected, inlineDraft, search, now, showNeedsReply,
           ) : null}
           {!compact && stay ? <span>{stay}</span> : null}
           {stateWord ? <span>{stateWord}</span> : null}
-          {showNeedsReply && needsReply ? <Badge variant="warning">{t('messages.filter.toRespond')}</Badge> : null}
-          {sentBy ? (
-            <Badge variant="outline" className="gap-1 border-info-border bg-info-soft text-info-foreground" data-testid="thread-sent-for-you">
-              {sentBy === 'assistant' ? <Sparkles className="size-3" aria-hidden="true" /> : <Clock className="size-3" aria-hidden="true" />}
-              {t(sentBy === 'assistant' ? 'messages.thread.sentByAssistant' : 'messages.thread.sentAutomatically')}
+          {showNeedsReply && thread.needsReply ? <Badge variant="warning">{t('messages.filter.toRespond')}</Badge> : null}
+          {!thread.needsReply && (origin === 'Assistant' || origin === 'Automation') ? (
+            <Badge variant="outline" className="gap-1 border-info-border bg-info-soft text-info-foreground" data-testid="thread-sent-by">
+              {origin === 'Assistant' ? <Sparkles className="size-3 shrink-0" aria-hidden="true" /> : <Clock className="size-3 shrink-0" aria-hidden="true" />}
+              {t(origin === 'Assistant' ? 'messages.thread.sentBy.assistant' : 'messages.thread.sentBy.automation')}
             </Badge>
           ) : null}
         </div>
@@ -134,7 +131,6 @@ interface ThreadListProps {
   noConversation?: ReactNode;
   canWrite?: boolean;
   propertyPhotos?: ReadonlyMap<string, readonly string[]>;
-  showSentForYou?: boolean;
 }
 
 /**
@@ -142,7 +138,7 @@ interface ThreadListProps {
  * (never an empty list for an error), the page empty because nothing waits for an answer, or because the search finds nothing, each in
  * simple words with the one thing to do about it. Pagination at the bottom when there is more than a page.
  */
-export function ThreadList({ draftKey, page, loading, error, onRetry, state, search, selectedKey, compact = false, onChange, noConversation, canWrite = false, propertyPhotos, showSentForYou = false }: ThreadListProps) {
+export function ThreadList({ draftKey, page, loading, error, onRetry, state, search, selectedKey, compact = false, onChange, noConversation, canWrite = false, propertyPhotos }: ThreadListProps) {
   const { t } = useTranslation();
   const nowMs = useNow();
   const now = useMemo(() => new Date(nowMs), [nowMs]);
@@ -213,7 +209,6 @@ export function ThreadList({ draftKey, page, loading, error, onRetry, state, sea
               search={search}
               now={now}
               showNeedsReply={state.view !== 'toRespond'}
-              showSentForYou={showSentForYou}
               compact={compact}
               canWrite={canWrite}
               propertyPhotos={propertyPhotos}

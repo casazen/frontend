@@ -7,7 +7,7 @@ import i18n from '@/i18n/config';
 import { messageHubApi } from '@/api/message-hub.api';
 import type { MessageHubPage, MessageHubThread } from '@/types';
 import { InboxPage } from '../inbox-page';
-import { awaitsReply, sentForYou, viewCountsOf } from '../lib/inbox-state';
+import { viewCountsOf } from '../lib/inbox-state';
 
 const state = vi.hoisted(() => ({ flags: {} as Record<string, boolean>, desktop: true, admin: true }));
 
@@ -98,24 +98,6 @@ describe('InboxPage with inboxTwoColumns', () => {
     expect(screen.getByTestId('messages-view-all')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('says «Inviato con AI» or «Inviato in automatico» instead of «Da rispondere» when CasaZen had the last word', async () => {
-    vi.mocked(messageHubApi.list).mockResolvedValue({
-      ...COUNTED,
-      items: [
-        thread('ota:1'),
-        { ...thread('ota:2'), guestName: 'Lorenzo TEST', lastMessageOrigin: 'Assistant', needsReply: true },
-        { ...thread('ota:3'), guestName: 'Sofia TEST Verdi', lastMessageOrigin: 'Automation', needsReply: false },
-      ],
-    });
-    renderInbox();
-    const rows = await screen.findAllByTestId('message-thread-row');
-    expect(within(rows[0]).getByText('Da rispondere')).toBeInTheDocument();
-    expect(within(rows[0]).queryByTestId('thread-sent-for-you')).not.toBeInTheDocument();
-    expect(within(rows[1]).getByTestId('thread-sent-for-you')).toHaveTextContent('Inviato con AI');
-    expect(within(rows[1]).queryByText('Da rispondere')).not.toBeInTheDocument();
-    expect(within(rows[2]).getByTestId('thread-sent-for-you')).toHaveTextContent('Inviato in automatico');
-  });
-
   it('hides the counts when the server sends none', async () => {
     vi.mocked(messageHubApi.list).mockResolvedValue(PAGE);
     renderInbox();
@@ -162,27 +144,6 @@ describe('InboxPage with inboxTwoColumns', () => {
     expect(screen.queryByTestId('messages-no-selection')).not.toBeInTheDocument();
     expect(screen.queryByTestId('messages-inbox-summary')).not.toBeInTheDocument();
     expect(screen.getByText(i18n.t('whatsAppSettings.manage'))).toBeInTheDocument();
-  });
-
-  it('keeps «Da rispondere» and no sent pill with the flag off', async () => {
-    state.flags = { whatsAppHub: true };
-    vi.mocked(messageHubApi.list).mockResolvedValue({ ...PAGE, items: [{ ...thread('ota:2'), lastMessageOrigin: 'Assistant' }] });
-    renderInbox();
-    const [row] = await screen.findAllByTestId('message-thread-row');
-    expect(within(row).getByText('Da rispondere')).toBeInTheDocument();
-    expect(within(row).queryByTestId('thread-sent-for-you')).not.toBeInTheDocument();
-  });
-});
-
-describe('sentForYou', () => {
-  it('tells the assistant from an automatic message and leaves the guest and the host out', () => {
-    expect(sentForYou({ lastMessageOrigin: 'Assistant' })).toBe('assistant');
-    expect(sentForYou({ lastMessageOrigin: 'Automation' })).toBe('automation');
-    expect(sentForYou({ lastMessageOrigin: 'Person' })).toBeNull();
-    expect(sentForYou({ lastMessageOrigin: null })).toBeNull();
-    expect(awaitsReply({ needsReply: true, lastMessageOrigin: 'Assistant' })).toBe(false);
-    expect(awaitsReply({ needsReply: true, lastMessageOrigin: 'Guest' })).toBe(true);
-    expect(awaitsReply({ needsReply: false, lastMessageOrigin: 'Guest' })).toBe(false);
   });
 });
 

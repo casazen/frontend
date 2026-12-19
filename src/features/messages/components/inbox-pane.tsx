@@ -10,7 +10,7 @@ import { useListReturn } from '@/hooks/use-list-return';
 import { MESSAGES_PATH } from '@/lib/message-hub-routes';
 import { useMessageHubThreads } from '@/queries/use-message-hub';
 import { useProperties } from '@/queries/use-properties';
-import { awaitsReply, inboxFilters, parseInboxState, viewCountsOf, withInboxState, type InboxState } from '../lib/inbox-state';
+import { inboxFilters, parseInboxState, viewCountsOf, withInboxState, type InboxState } from '../lib/inbox-state';
 import { InboxFilters, type InboxPropertyOption } from './inbox-filters';
 import { ThreadList } from './thread-list';
 
@@ -45,7 +45,7 @@ export function InboxPane({ selectedKey, compact = false, noConversation, canWri
   const pending = usePendingApprovals(canDecide);
   const candidates = flags.messageAssistant ? pending.data : pending.data?.filter(draft => draft.contentVersion === 'portal-local-v1');
   const draftKey = canDecide && pending.isSuccess ? threads.data?.items.find(thread =>
-    thread.state === 'Open' && (twoColumns ? awaitsReply(thread) : thread.needsReply) && thread.kind !== 'Review'
+    thread.state === 'Open' && thread.needsReply && thread.kind !== 'Review'
     && (thread.source === 'Direct' || (thread.source === 'Ota' && flags.messageAssistant))
     && pendingDraftOf(candidates, thread.threadKey))?.threadKey : undefined;
   const detail = useMessageThread(draftKey ?? '', Boolean(draftKey));
@@ -87,7 +87,6 @@ export function InboxPane({ selectedKey, compact = false, noConversation, canWri
           noConversation={noConversation ? noConversation(state) : undefined}
           canWrite={canWrite}
           propertyPhotos={propertyPhotos}
-          showSentForYou={twoColumns}
         />
       </div>
       {twoColumns && threads.data ? (
