@@ -3572,7 +3572,8 @@
           "guestExtrasCart": "Collects the house extras to pay in the guest portal cart and charges them together, with one payment on the host's Stripe account.",
           "serviceRequestWithoutProperty": "Service requests without a property: the host chooses “No property” and writes the address or meeting point in “Where”; only for people with access to the whole organization.",
           "inboxTwoColumns": "Messages on two columns: list and conversation side by side, views as pills with their counts, filters in the menu, WhatsApp numbers status with Configure and the booking beside the conversation. Off: today's Messages page.",
-          "bookingGuestSlots": "One row per expected guest in the Guests tab of the booking, with status, missing details and masked document. Off: the tab shows the count only."
+          "bookingGuestSlots": "One row per expected guest in the Guests tab of the booking, with status, missing details and masked document. Off: the tab shows the count only.",
+          "supplierPortalLayout": "Supplier portal as in the mockup: «Today» and «Earnings and invoices» in the menu, name and plan in the header, settings with a grouped menu and search, availability as an hour grid with the hours on the side, and actions on the rows of Today."
         }
       },
       "operations": {
@@ -10042,7 +10043,9 @@
       "users": "people|users|accounts|roles|permissions",
       "inviteQr": "qr|qr code|print|flyer|invite|poster",
       "adminBilling": "invoices|submit|sdi|vat|stripe|xml|e-invoicing",
-      "adminWorkspaces": "organizations|plans|subscriptions"
+      "adminWorkspaces": "organizations|plans|subscriptions",
+      "supplierToday": "start|overview|home|dashboard|day",
+      "supplierMoney": "earnings|invoices|payments|money|commissions|sdi|deadlines"
     },
     "kinds": {
       "action": "Action",
@@ -20073,7 +20076,9 @@
       "messages_one": "{{count}} unread message",
       "messages_other": "{{count}} unread messages",
       "guestRequests_one": "{{count}} guest request to decide",
-      "guestRequests_other": "{{count}} guest requests to decide"
+      "guestRequests_other": "{{count}} guest requests to decide",
+      "supplierSetup_one": "to complete",
+      "supplierSetup_other": "to complete"
     },
     "activities": "Activities",
     "inviteQr": "Invite QR codes",
@@ -20116,7 +20121,9 @@
     "documentArchive": "Document archive",
     "billingPlan": "Plan and modules",
     "billingDetails": "Billing details",
-    "supplierMarketplace": "Marketplace"
+    "supplierMarketplace": "Marketplace",
+    "supplierToday": "Today",
+    "supplierMoney": "Earnings and invoices"
   },
   "notFound": {
     "title": "Page not found",
@@ -36731,6 +36738,9 @@
         "acceptError": "Could not accept the request",
         "notAgencyRequest": "You can accept on the supplier’s behalf only your agency’s requests."
       }
+    },
+    "money": {
+      "earningsDescription": "What you are owed and what you have received, job by job, and the invoices to your clients."
     }
   },
   "supplierShowcase": {

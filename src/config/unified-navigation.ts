@@ -4,7 +4,7 @@ import type { NavGroup, RouteManifestEntry } from './route-manifest';
 export const SETTINGS_ROOT = '/app/settings';
 
 type NavPatch = Partial<Pick<RouteManifestEntry,
-  'navKey' | 'navTabKey' | 'navGroup' | 'navPlacement' | 'navOrder' | 'navParent' | 'navBottom' | 'icon' | 'navCount'>>;
+  'navKey' | 'navTabKey' | 'navGroup' | 'navPlacement' | 'navOrder' | 'navParent' | 'navBottom' | 'icon' | 'navCount' | 'settingsGroup'>>;
 
 const primary = (navGroup: NavGroup, navOrder: number, extra: NavPatch = {}): NavPatch => ({
   navGroup, navPlacement: 'primary', navOrder, ...extra,
@@ -126,15 +126,37 @@ const DASHBOARD_QUEUES_PATCHES: Record<string, NavPatch> = {
   '/app/short-rent': { navCount: 'activities' },
 };
 
+export const SUPPLIER_SETTINGS_PATH = '/app/supplier/settings';
+export const SUPPLIER_MONEY_PATH = '/app/supplier/invoices';
+
+/**
+ * The supplier portal of the mockup (board 60): «Oggi» names the home as the app does, «Incassi e fatture» is one entry whose tabs are the
+ * earnings (out of the settings: money received is no configuration) and the invoices, and the profile, the calendars and the iCal guide
+ * belong to Impostazioni, which carries the dot of what is still to complete. The addresses do not change.
+ */
+const SUPPLIER_PORTAL_PATCHES: Record<string, NavPatch> = {
+  '/app/supplier/dashboard': { navKey: 'nav.supplierToday' },
+  [SUPPLIER_MONEY_PATH]: { navKey: 'nav.supplierMoney', navTabKey: 'nav.supplierInvoices', icon: 'Wallet' },
+  '/app/supplier/earnings': { navParent: SUPPLIER_MONEY_PATH, settingsGroup: undefined },
+  '/app/supplier/help/ical': { navPlacement: undefined, navParent: SUPPLIER_SETTINGS_PATH },
+  '/app/supplier/profile': { navParent: SUPPLIER_SETTINGS_PATH },
+  [SUPPLIER_SETTINGS_PATH]: { navCount: 'supplierSetup' },
+};
+
 export interface UnifiedNavOptions {
   unified: boolean;
   checkinQueue: boolean;
   dashboardCount?: boolean;
   crm?: boolean;
+  supplierPortal?: boolean;
 }
 
-export function unifiedNavEntry(entry: RouteManifestEntry, { unified, checkinQueue, dashboardCount = false, crm = false }: UnifiedNavOptions): RouteManifestEntry {
+export function unifiedNavEntry(
+  entry: RouteManifestEntry,
+  { unified, checkinQueue, dashboardCount = false, crm = false, supplierPortal = false }: UnifiedNavOptions,
+): RouteManifestEntry {
   let patched = entry;
+  if (supplierPortal && SUPPLIER_PORTAL_PATCHES[entry.path]) patched = { ...patched, ...SUPPLIER_PORTAL_PATCHES[entry.path] };
   if (unified && entry.context === 'account' && shortRentPathOf(entry.path)) patched = { ...patched, ...OUT_OF_MENU };
   if (unified && PATCHES[entry.path]) patched = { ...patched, ...PATCHES[entry.path] };
   if (unified && crm && CRM_PATCHES[entry.path]) patched = { ...patched, ...CRM_PATCHES[entry.path] };

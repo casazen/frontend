@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { ApiClient } from '@/api/client';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useStayTasks } from '@/queries/use-stay-journey';
@@ -11,6 +13,7 @@ import { usePaymentsToCollectCount } from '@/queries/use-payments';
 import { useSupplierInboxCounts } from '@/queries/supplier/use-inbox';
 import { usePendingVerifications } from '@/queries/verification';
 import { toReview } from '@/features/verification/lib/verification-stage';
+import type { ActivationStatus } from '@/types/supplier';
 
 export type NavCounts = Partial<Record<NavCountKey, number>>;
 
@@ -24,6 +27,7 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const wantsPayments = entries.some((entry) => entry.navCount === 'paymentsToCollect');
   const wantsVerifications = entries.some((entry) => entry.navCount === 'verifications');
   const wantsGuestRequests = entries.some((entry) => entry.navCount === 'guestRequests');
+  const wantsSupplierSetup = entries.some((entry) => entry.navCount === 'supplierSetup');
 
   const bookingCounts = useBookingCounts({}, { enabled: wantsBookingRequests });
   const paymentsToCollect = usePaymentsToCollectCount(wantsPayments);
@@ -35,6 +39,12 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const unreadMessages = useMessageHubUnread(wantsMessages);
   const verifications = usePendingVerifications(wantsVerifications, true);
   const guestRequests = useGuestExtraRequestCount(wantsGuestRequests);
+  // The same query as the activation page (`useSupplierActivation`), so the dot goes away as soon as a step is saved there.
+  const supplierActivation = useQuery({
+    queryKey: ['supplier', 'activation'],
+    queryFn: () => ApiClient.get<ActivationStatus>('/supplier/profile/activation'),
+    enabled: wantsSupplierSetup,
+  });
 
   const counts: NavCounts = {};
   if (wantsBookingRequests && bookingCounts.isSuccess && typeof bookingCounts.data?.toConfirm === 'number') {
@@ -64,6 +74,10 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   }
   if (wantsGuestRequests && typeof guestRequests.data === 'number') {
     counts.guestRequests = guestRequests.data;
+  }
+  const steps = supplierActivation.data?.steps;
+  if (wantsSupplierSetup && Array.isArray(steps)) {
+    counts.supplierSetup = steps.filter((step) => step.required && step.status === 'pending').length;
   }
   return counts;
 }

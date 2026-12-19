@@ -104,7 +104,8 @@ export type FeatureFlagKey =
   | 'bookingGuestSlots'
   | 'inboxTwoColumns'
   | 'dashboardQueues'
-  | 'ownerPortalLayout';
+  | 'ownerPortalLayout'
+  | 'supplierPortalLayout';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -507,6 +508,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // The owner portal of the mockup (backend `OwnerPortalLayout`): user menu with language and «Profilo e contatti», agency line, bottom bar on the phone,
   // dashboard blocks, cards and panels. Off, the portal is the one it always was; the blocks that need data the API does not send yet are not drawn.
   ownerPortalLayout: false,
+  /**
+   * The supplier portal of the mockup (backend `SupplierPortalLayout`): «Oggi» and «Incassi e fatture» in the menu, the name and the plan in
+   * the header, the settings with their own grouped menu (profile and calendars inside), the availability with the hour grid and the hours on
+   * the side, and the actions on the rows of the home. Off, the portal is the one it always was. The tab Incassi still needs `supplierOnlinePayments`.
+   */
+  supplierPortalLayout: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

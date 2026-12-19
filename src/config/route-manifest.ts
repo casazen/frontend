@@ -66,8 +66,9 @@ export function isSettingsHubPath(path: string): boolean {
  * `activities` is the number of the urgent items of the "To do" list (`GET api/me/activities/count`, ADR-026-R12), in red too.
  * `messages` is the number of the guests' messages the host has not read, in all the conversations (`GET api/messages/unread?includeOta=true`).
  * `guestRequests` is the number of the extras the guests asked from the portal that wait for the host's decision (`GET api/guest-extra-requests/count`), in red.
+ * `supplierSetup` is the number of the required steps of the supplier's activation still open: a dot «Da completare», not a number.
  */
-export type NavCountKey = 'bookingRequests' | 'supplierRequests' | 'compliance' | 'activities' | 'messages' | 'approvals' | 'verifications' | 'paymentsToCollect' | 'guestRequests';
+export type NavCountKey = 'bookingRequests' | 'supplierRequests' | 'compliance' | 'activities' | 'messages' | 'approvals' | 'verifications' | 'paymentsToCollect' | 'guestRequests' | 'supplierSetup';
 
 // Sixteen since the owners, the reports, the issued invoices and the month-end close are entries of Affitti brevi (the product owner, 2026-12-19): five groups hold them.
 export const MAX_PRIMARY_NAV_ENTRIES = 16;
@@ -2428,11 +2429,12 @@ export function navManifest(features?: Partial<FeatureFlags>): RouteManifestEntr
   const checkinQueue = isFeatureEnabled(features, 'checkinQueue');
   const dashboardCount = isFeatureEnabled(features, 'dashboardQueues') && isFeatureEnabled(features, 'stayJourney');
   const crm = isFeatureEnabled(features, 'crmMarketing');
-  if (!unified && !checkinQueue && !dashboardCount) return ROUTE_MANIFEST;
-  const key = `${unified}:${checkinQueue}:${dashboardCount}:${crm}`;
+  const supplierPortal = isFeatureEnabled(features, 'supplierPortalLayout');
+  if (!unified && !checkinQueue && !dashboardCount && !supplierPortal) return ROUTE_MANIFEST;
+  const key = `${unified}:${checkinQueue}:${dashboardCount}:${crm}:${supplierPortal}`;
   let manifest = UNIFIED_MANIFESTS.get(key);
   if (!manifest) {
-    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, { unified, checkinQueue, dashboardCount, crm }));
+    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, { unified, checkinQueue, dashboardCount, crm, supplierPortal }));
     UNIFIED_MANIFESTS.set(key, manifest);
   }
   return manifest;

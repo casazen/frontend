@@ -3572,7 +3572,8 @@
           "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host.",
           "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione.",
           "inboxTwoColumns": "Messaggi su due colonne: elenco e conversazione affiancati, viste a pillole con i conteggi, filtri nel menu, stato dei numeri WhatsApp con Configura e prenotazione accanto alla conversazione. Spento: la pagina Messaggi di oggi.",
-          "bookingGuestSlots": "Una riga per ogni ospite previsto nel tab Ospiti della prenotazione, con stato, dati mancanti e documento mascherato. Spento: il tab mostra solo il conteggio."
+          "bookingGuestSlots": "Una riga per ogni ospite previsto nel tab Ospiti della prenotazione, con stato, dati mancanti e documento mascherato. Spento: il tab mostra solo il conteggio.",
+          "supplierPortalLayout": "Portale fornitori come nel mockup: «Oggi» e «Incassi e fatture» nel menu, nome e piano nell'intestazione, impostazioni con menu a gruppi e ricerca, disponibilità a griglia oraria con gli orari a lato e azioni sulle righe di Oggi."
         }
       },
       "operations": {
@@ -10042,7 +10043,9 @@
       "users": "persone|utenti|account|ruoli|permessi",
       "inviteQr": "qr|codice qr|stampa|volantino|invito|locandina",
       "adminBilling": "fatture|invio|sdi|iva|stripe|xml|fatturazione elettronica",
-      "adminWorkspaces": "aziende|organizzazioni|piani|abbonamenti"
+      "adminWorkspaces": "aziende|organizzazioni|piani|abbonamenti",
+      "supplierToday": "inizio|panoramica|home|dashboard|giornata",
+      "supplierMoney": "incassi|fatture|pagamenti|soldi|commissioni|sdi|scadenziario"
     },
     "kinds": {
       "action": "Azione",
@@ -20073,7 +20076,9 @@
       "messages_one": "{{count}} messaggio da leggere",
       "messages_other": "{{count}} messaggi da leggere",
       "guestRequests_one": "{{count}} richiesta di un ospite da decidere",
-      "guestRequests_other": "{{count}} richieste degli ospiti da decidere"
+      "guestRequests_other": "{{count}} richieste degli ospiti da decidere",
+      "supplierSetup_one": "da completare",
+      "supplierSetup_other": "da completare"
     },
     "activities": "Attività",
     "inviteQr": "QR di invito",
@@ -20116,7 +20121,9 @@
     "documentArchive": "Archivio documenti",
     "billingPlan": "Piano e moduli",
     "billingDetails": "Dati di fatturazione",
-    "supplierMarketplace": "Marketplace"
+    "supplierMarketplace": "Marketplace",
+    "supplierToday": "Oggi",
+    "supplierMoney": "Incassi e fatture"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -36731,6 +36738,9 @@
         "acceptError": "Impossibile accettare la richiesta",
         "notAgencyRequest": "Puoi accettare per conto del fornitore solo le richieste della tua agenzia."
       }
+    },
+    "money": {
+      "earningsDescription": "Quanto ti spetta e quanto hai incassato, lavoro per lavoro, e le fatture ai tuoi clienti."
     }
   },
   "supplierShowcase": {
