@@ -508,12 +508,12 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/activation',
     ],
     '/app/short-rent/payments': [
-      '/app/short-rent/payments/revenue',
       '/app/short-rent/reports',
+      '/app/short-rent/payments/revenue',
+      '/app/short-rent/fiscal/documents',
+      '/app/short-rent/fiscal',
       '/app/short-rent/accountant',
       '/app/short-rent/documents',
-      '/app/short-rent/fiscal',
-      '/app/short-rent/fiscal/documents',
     ],
     '/app/short-rent/profile': ['/app/short-rent/profile/notifications', '/app/short-rent/settings'],
     '/app/long-rent/profile': ['/app/long-rent/settings'],
@@ -604,7 +604,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     expect(paths(getSecondaryNavEntries('short-rent', noPayments))).toContain('/app/short-rent/documents');
   });
 
-  it('has the documents page as the tab after Report, for who may read the properties', () => {
+  it('has the document archive as the last tab of Incassi, for who may read the properties', () => {
     const entry = entryOf('/app/short-rent/documents');
     expect(entry.context).toBe('short-rent');
     expect(entry.requiredPermissions).toEqual(['property.read']);
@@ -613,7 +613,8 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     expect(entry.featureFlag).toBeUndefined();
 
     const tabs = paths(getNavChildren('/app/short-rent/payments', allowAll));
-    expect(tabs.indexOf('/app/short-rent/documents')).toBe(tabs.indexOf('/app/short-rent/reports') + 1);
+    expect(tabs.at(-1)).toBe('/app/short-rent/documents');
+    expect(entry.navTabKey).toBe('nav.documentArchive');
     expect(paths(getNavChildren('/app/short-rent/payments', without('property.read')))).not.toContain('/app/short-rent/documents');
   });
 
@@ -644,10 +645,10 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
 
     const payments = [
       '/app/short-rent/payments',
-      '/app/short-rent/payments/revenue',
       '/app/short-rent/reports',
-      '/app/short-rent/documents',
+      '/app/short-rent/payments/revenue',
       '/app/short-rent/fiscal',
+      '/app/short-rent/documents',
     ];
     for (const page of payments) expect(paths(getNavSection(page, allowAll)), page).toEqual(payments);
 

@@ -19978,7 +19978,9 @@
     "planner": "Planner",
     "checkIns": "Check-in and identity",
     "verificationLog": "Verification log",
-    "ownerCloseBar": "Close"
+    "ownerCloseBar": "Close",
+    "paymentsTab": "Payments",
+    "documentArchive": "Document archive"
   },
   "notFound": {
     "title": "Page not found",
@@ -26168,6 +26170,7 @@
         "keywords": "stripe refunds revenue conversation whatsapp assistant automatic sending threshold conflicting sources extras cart",
         "steps": [
           "In Account, open Billing and plan to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SDI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
+          "In Payments the tabs are Payments, Reports, Fiscal documents, Fiscal regime, Accountant and Document archive (the active ones you can open). With the permission to record payments, «Record a payment» at the top opens the recording of a payment received outside CasaZen.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
           "On the booking site, guests can edit the dates and party together. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",

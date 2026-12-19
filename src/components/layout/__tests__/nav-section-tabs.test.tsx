@@ -75,7 +75,7 @@ describe('NavSectionTabs (UI-04a)', () => {
   it('NavSectionTabs_SectionOfThePayments_NamesTheSectionAfterItsEntry', () => {
     renderAt('/app/short-rent/fiscal');
 
-    expect(labelsOf('Sezioni di Incassi')).toEqual(['Incassi', 'Ricavi', 'Report', 'Documenti', 'Regime fiscale']);
+    expect(labelsOf('Sezioni di Incassi')).toEqual(['Pagamenti', 'Report', 'Ricavi', 'Regime fiscale', 'Archivio documenti']);
   });
 
   it.each(['/app/long-rent/fiscal', '/app/long-rent/tenants', '/app/long-rent/deadlines', '/app/long-rent/leases'])('keeps %s free of the redundant contract-list tabs', (path) => {
@@ -93,7 +93,7 @@ describe('NavSectionTabs (UI-04a)', () => {
   it('NavSectionTabs_UserWhoMayNotOpenAPage_DoesNotSeeItsTab', () => {
     renderAt('/app/short-rent/payments', { hasPermission: (_ctx, permission) => permission !== 'property.write' });
 
-    expect(labelsOf('Sezioni di Incassi')).toEqual(['Incassi', 'Ricavi', 'Report', 'Documenti', 'Regime fiscale']);
+    expect(labelsOf('Sezioni di Incassi')).toEqual(['Pagamenti', 'Report', 'Ricavi', 'Regime fiscale', 'Archivio documenti']);
   });
 
   it('NavSectionTabs_PropertiesSection_HoldsNoConfiguration', () => {

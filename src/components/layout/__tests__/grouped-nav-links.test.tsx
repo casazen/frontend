@@ -362,8 +362,8 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Altro' }));
 
       expect(within(screen.getByTestId('nav-more')).getAllByRole('link').map((item) => item.textContent)).toEqual([
-        'Documenti',
         'Regime fiscale',
+        'Documenti',
       ]);
     });
   });

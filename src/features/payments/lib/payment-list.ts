@@ -2,6 +2,7 @@ import { addDays, endOfMonth, isStayDate, romeDateOf, startOfMonth } from '@/lib
 import type { PaymentListItem, PaymentStatus } from '@/types';
 
 export const PAYMENTS_PATH = '/app/short-rent/payments';
+export const PAYMENT_CREATE_PATH = `${PAYMENTS_PATH}/create`;
 
 export const paymentPath = (payment: Pick<PaymentListItem, 'id'>) => `${PAYMENTS_PATH}/${payment.id}`;
 
