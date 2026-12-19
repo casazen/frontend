@@ -9292,6 +9292,7 @@ Passaggio: Fornitori; Cosa fai: Scegli se offrire agli ospiti i servizi dei forn
 Passaggio: Chat; Cosa fai: Imposti le risposte automatiche dalle informazioni della guida; confermi con «Ho verificato le impostazioni della chat.»
 Passaggio: Recensioni; Cosa fai: Scegli se far lasciare una recensione dal portale (Sì/No)
 Passaggio: Regole OTA; Cosa fai: Controlli le condizioni dei canali per i servizi a pagamento; puoi nascondere i servizi a pagamento ai soggiorni Airbnb. Il rispetto delle condizioni resta tua responsabilità
+Gli extra hanno anche una pagina propria: Impostazioni › Ospiti e soggiorno › Extra per gli ospiti apre lo stesso passaggio «Extra dell'host» per la casa che scegli, senza gli altri passaggi del portale.
 Il passaggio Guida della casa non si può confermare se la guida è vuota: aggiungi almeno un'informazione e salva.
 
 #### La guida della casa
