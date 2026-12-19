@@ -13952,7 +13952,24 @@
     "documentNumberHide": "Hide",
     "documentNumberRevealFailed": "Could not show the document number.",
     "emptyTitle": "No guests yet",
-    "noResults": "No guests with these filters"
+    "noResults": "No guests with these filters",
+    "crmDescription": "Who has stayed or will stay in your properties, with stays, language and consents.",
+    "exportList": "Export",
+    "importGuests": "Import guests",
+    "exportTruncated": "Exported the first {{count}} guests: narrow the search to get the others.",
+    "exportFailed": "We could not export the guests. Try again.",
+    "newGuest": {
+      "action": "New guest",
+      "title": "New guest",
+      "description": "Name and contacts of a guest. The data for the police come from the check-in of the booking.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "required": "Required field",
+      "invalidEmail": "Enter a valid email address",
+      "save": "Add the guest",
+      "created": "Guest added",
+      "failed": "We could not add the guest. Try again."
+    }
   },
   "guidedContract": {
     "checkAgain": "Check again",

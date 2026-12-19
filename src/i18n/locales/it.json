@@ -13952,7 +13952,24 @@
     "documentNumberHide": "Nascondi",
     "documentNumberRevealFailed": "Impossibile mostrare il numero di documento.",
     "emptyTitle": "Ancora nessun ospite",
-    "noResults": "Nessun ospite con questi filtri"
+    "noResults": "Nessun ospite con questi filtri",
+    "crmDescription": "Chi ha soggiornato o soggiornerà nei tuoi immobili, con soggiorni, lingua e consensi.",
+    "exportList": "Esporta",
+    "importGuests": "Importa ospiti",
+    "exportTruncated": "Esportati i primi {{count}} ospiti: restringi la ricerca per avere gli altri.",
+    "exportFailed": "Non siamo riusciti a esportare gli ospiti. Riprova.",
+    "newGuest": {
+      "action": "Nuovo ospite",
+      "title": "Nuovo ospite",
+      "description": "Nome e contatti di un ospite. I dati per la Polizia arrivano dal check-in della prenotazione.",
+      "firstName": "Nome",
+      "lastName": "Cognome",
+      "required": "Campo obbligatorio",
+      "invalidEmail": "Scrivi un indirizzo email valido",
+      "save": "Aggiungi l'ospite",
+      "created": "Ospite aggiunto",
+      "failed": "Non siamo riusciti ad aggiungere l'ospite. Riprova."
+    }
   },
   "guidedContract": {
     "checkAgain": "Controlla di nuovo",
