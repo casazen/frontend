@@ -12,10 +12,20 @@ import { useGuestExtraRequestCount } from '@/queries/use-guest-extra-requests';
 import { usePaymentsToCollectCount } from '@/queries/use-payments';
 import { useSupplierInboxCounts } from '@/queries/supplier/use-inbox';
 import { usePendingVerifications } from '@/queries/verification';
+import { useStaffNavCounts } from '@/queries/use-admin-console';
+import type { StaffNavCounts } from '@/api/admin-console.api';
 import { toReview } from '@/features/verification/lib/verification-stage';
 import type { ActivationStatus } from '@/types/supplier';
 
 export type NavCounts = Partial<Record<NavCountKey, number>>;
+
+const STAFF_COUNTS: ReadonlyArray<[NavCountKey, keyof StaffNavCounts]> = [
+  ['staffInvoices', 'invoicesToCheck'],
+  ['staffDisputes', 'supplierDisputes'],
+  ['staffAssist', 'assistRequests'],
+  ['staffJobs', 'failedJobs'],
+  ['staffWorkspaces', 'workspacesAttention'],
+];
 
 export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts {
   const directBooking = useCommercialModule('direct-booking');
@@ -33,7 +43,9 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const paymentsToCollect = usePaymentsToCollectCount(wantsPayments);
   const supplierCounts = useSupplierInboxCounts({ enabled: wantsSupplierRequests, refetchOnMount: true });
   const complianceFines = useComplianceFineCount(wantsCompliance);
-  const stayJourney = useFeatureFlags().flags.stayJourney;
+  const { stayJourney, staffConsole } = useFeatureFlags().flags;
+  const wantsStaff = staffConsole && entries.some((entry) => STAFF_COUNTS.some(([key]) => entry.navCount === key));
+  const staffCounts = useStaffNavCounts(wantsStaff);
   const activityCount = useActivityCount({ enabled: wantsActivities && !stayJourney });
   const stayTasks = useStayTasks({}, wantsActivities && stayJourney);
   const unreadMessages = useMessageHubUnread(wantsMessages);
@@ -78,6 +90,12 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const steps = supplierActivation.data?.steps;
   if (wantsSupplierSetup && Array.isArray(steps)) {
     counts.supplierSetup = steps.filter((step) => step.required && step.status === 'pending').length;
+  }
+  if (wantsStaff && staffCounts.data) {
+    for (const [key, field] of STAFF_COUNTS) {
+      const value = staffCounts.data[field];
+      if (typeof value === 'number') counts[key] = value;
+    }
   }
   return counts;
 }

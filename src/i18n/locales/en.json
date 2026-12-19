@@ -20124,7 +20124,17 @@
       "guestRequests_one": "{{count}} guest request to decide",
       "guestRequests_other": "{{count}} guest requests to decide",
       "supplierSetup_one": "to complete",
-      "supplierSetup_other": "to complete"
+      "supplierSetup_other": "to complete",
+      "staffInvoices_one": "{{count}} invoice to check",
+      "staffInvoices_other": "{{count}} invoices to check",
+      "staffDisputes_one": "{{count}} dispute to decide",
+      "staffDisputes_other": "{{count}} disputes to decide",
+      "staffAssist_one": "{{count}} open help request",
+      "staffAssist_other": "{{count}} open help requests",
+      "staffJobs_one": "{{count}} failed job",
+      "staffJobs_other": "{{count}} failed jobs",
+      "staffWorkspaces_one": "{{count}} workspace with a subscription to fix",
+      "staffWorkspaces_other": "{{count}} workspaces with a subscription to fix"
     },
     "activities": "Activities",
     "inviteQr": "Invite QR codes",

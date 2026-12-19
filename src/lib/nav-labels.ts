@@ -17,7 +17,7 @@ export function getNavTabLabel(entry: RouteManifestEntry, t: TFunction): string 
 }
 
 export function getNavBarLabel(entry: RouteManifestEntry, t: TFunction): string | null {
-  return entry.navBarKey && !entry.navCount ? t(entry.navBarKey) : null;
+  return entry.navBarKey ? t(entry.navBarKey) : null;
 }
 
 // The keys are written out (`*Key:` properties) so that the i18n test finds a missing translation.
@@ -54,7 +54,15 @@ const NAV_COUNT_LABELS: Record<NavCountKey, { labelKey: string }> = {
   messages: { labelKey: 'nav.count.messages' },
   paymentsToCollect: { labelKey: 'nav.count.paymentsToCollect' },
   guestRequests: { labelKey: 'nav.count.guestRequests' },
+<<<<<<< HEAD
   supplierSetup: { labelKey: 'nav.count.supplierSetup' },
+=======
+  staffInvoices: { labelKey: 'nav.count.staffInvoices' },
+  staffDisputes: { labelKey: 'nav.count.staffDisputes' },
+  staffAssist: { labelKey: 'nav.count.staffAssist' },
+  staffJobs: { labelKey: 'nav.count.staffJobs' },
+  staffWorkspaces: { labelKey: 'nav.count.staffWorkspaces' },
+>>>>>>> bcb53776e (feat(admin): staff console menu counters (FE-3, ST-02))
 };
 
 export function getNavCountLabel(key: NavCountKey, count: number, t: TFunction): string {

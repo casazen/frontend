@@ -88,6 +88,7 @@ export const ONBOARDING_ROUTES: RouteManifestEntry[] = [
   },
   {
     path: '/app/admin/onboarding-assist',
+    navCount: 'staffAssist',
     context: 'admin',
     requiredPermissions: ['admin.users.read'],
     featureFlag: 'octorateOnboarding',

@@ -20124,7 +20124,17 @@
       "guestRequests_one": "{{count}} richiesta di un ospite da decidere",
       "guestRequests_other": "{{count}} richieste degli ospiti da decidere",
       "supplierSetup_one": "da completare",
-      "supplierSetup_other": "da completare"
+      "supplierSetup_other": "da completare",
+      "staffInvoices_one": "{{count}} fattura da verificare",
+      "staffInvoices_other": "{{count}} fatture da verificare",
+      "staffDisputes_one": "{{count}} contestazione da decidere",
+      "staffDisputes_other": "{{count}} contestazioni da decidere",
+      "staffAssist_one": "{{count}} richiesta di aiuto aperta",
+      "staffAssist_other": "{{count}} richieste di aiuto aperte",
+      "staffJobs_one": "{{count}} processo fallito",
+      "staffJobs_other": "{{count}} processi falliti",
+      "staffWorkspaces_one": "{{count}} workspace con l'abbonamento da sistemare",
+      "staffWorkspaces_other": "{{count}} workspace con l'abbonamento da sistemare"
     },
     "activities": "Attività",
     "inviteQr": "QR di invito",
