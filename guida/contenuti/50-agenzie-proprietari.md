@@ -106,6 +106,14 @@ Il menu del portale ha queste voci:
 | Messaggi | Le conversazioni con l'agenzia, con allegati PDF, JPEG o PNG fino a 10 MB. L'agenzia riceve il tuo messaggio come avviso ma, per ora, non può rispondere da una schermata dell'app: se non ricevi risposta o è urgente, scrivile o chiamala tu |
 | Contatti | Le altre persone che il proprietario fa entrare (solo per il proprietario, non per i suoi contatti) |
 
+#### La nuova veste del portale (su attivazione)
+Quando CasaZen la attiva, il portale cambia aspetto senza perdere nessuna voce:
+- In alto a destra il menu con il nome del proprietario, l'agenzia, la **Lingua**, «Profilo e contatti» (preferenze dei messaggi e, per il proprietario, i contatti) ed «Esci». Sul telefono una barra in basso porta a Panoramica, Prenotazioni, Distinte (o Contabilità) e Messaggi; le altre voci sono in «Altro».
+- La **Panoramica** saluta il proprietario e mostra l'ultimo rendiconto con i bonifici già fatti, le prossime 14 notti di un immobile (ogni notte con una parola: Prenotato, Tuo soggiorno, Bloccato, Libero) e i prossimi soggiorni dei 30 giorni.
+- In **Prenotazioni** sul telefono ogni soggiorno è una scheda; «Dettaglio» apre il calcolo del netto a tutto schermo, con la prenotazione precedente e la successiva.
+- In **Distinte e rendiconti** scegli «Dal» e «Al» e premi «Cerca»: vedi quante distinte ci sono e il totale per valuta. Ogni distinta si apre in un pannello laterale; «Apri la pagina della distinta» porta alla sua pagina, che sul telefono mostra il saldo in alto e le sezioni da aprire.
+- La pagina di un **immobile** mostra le notti occupate del mese, i tuoi soggiorni del mese e le prenotazioni recenti in una tabella con solo date, canale e stato. Nel **calendario** c'è anche la griglia del mese, con una parola per ogni notte; sul telefono «Chiedi un soggiorno» si apre dal basso.
+
 Cosa fa CasaZen da sola: quando l'agenzia pubblica un rendiconto, il proprietario riceve un'e-mail **senza importi**; il PDF del rendiconto compare anche tra i suoi documenti. Le e-mail di avviso dei messaggi dicono solo che c'è un messaggio e non contengono mai le parole del messaggio.
 
 Quello che il proprietario non può fare: modificare un rendiconto, vedere i dati di altri proprietari o degli ospiti, o aprire pagine dell'agenzia.
