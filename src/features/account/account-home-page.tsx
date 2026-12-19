@@ -31,12 +31,14 @@ import {
   type Reach,
 } from './account-home-model';
 import { activityActor, activityPhrase } from './activity-phrases';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { ACCOUNT_BILLING_PATH } from '@/lib/billing-routes';
 
 /** The words of an item of the home: what it says and, when there is something to add, why or since when. */
-function describeItem(item: HomeItem, t: TFunction): { title: string; body?: string } {
+function describeItem(item: HomeItem, t: TFunction, inAppPayments = false): { title: string; body?: string } {
   switch (item.kind) {
     case 'billing':
-      return { title: t('account.home.items.billing.title'), body: t('account.home.items.billing.body') };
+      return { title: t('account.home.items.billing.title'), body: t(inAppPayments ? 'account.home.items.billing.bodyInApp' : 'account.home.items.billing.body') };
     case 'invitations':
       return {
         title: t('account.home.items.invitations.title', { count: item.count }),
@@ -73,7 +75,7 @@ const ITEM_ICONS: Record<HomeItemKind, LucideIcon> = { billing: CreditCard, invi
 /** A thing that waits for a look: a link to the page that solves it when there is one, otherwise only the sentence. */
 function AttentionRow({ item, href }: { item: HomeItem; href: string | undefined }) {
   const { t } = useTranslation();
-  const { title, body } = describeItem(item, t);
+  const { title, body } = describeItem(item, t, useFeatureFlags().flags.subscriptionInAppPayments);
   const Icon = ITEM_ICONS[item.kind];
   const text = (
     <span className="flex min-w-0 items-start gap-3">
@@ -151,13 +153,16 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
   const { contexts, hasPermission, getDefaultRoute } = useWorkspace();
   const canEditOrganization = isOrgBillingAdmin(contexts) && hasPermission('account', 'org.settings.manage');
   const portal = useOpenBillingPortal('/app/account/billing');
+  const { flags } = useFeatureFlags();
   const reach: Reach = { contexts, hasPermission };
 
   const resolved: { item: HomeItem; action: CalmAction | null }[] = buildHomeItems(overview).map((item) => {
     const entry = item.kind === 'billing' ? undefined : reachableEntry(item.destinations, reach);
     const action: CalmAction | null =
       item.kind === 'billing'
-        ? { label: t('account.home.items.billing.action'), onClick: () => portal.mutate(), loading: portal.isPending }
+        ? flags.subscriptionInAppPayments
+          ? { label: t('account.home.items.billing.action'), href: `${ACCOUNT_BILLING_PATH}?section=payment` }
+          : { label: t('account.home.items.billing.action'), onClick: () => portal.mutate(), loading: portal.isPending }
         : entry
           ? { label: item.kind === 'invitations' ? t('teamView.manage') : t('account.home.open', { name: getNavLabel(entry, t) }), href: item.kind === 'invitations' ? manageInvitesPath(item.count) : entry.path + (entry.path === ACCOUNT_PROPERTIES_PATH ? '?chip=todo' : '') }
           : null;
@@ -166,7 +171,7 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
 
   const now = resolved.find((candidate): candidate is { item: HomeItem; action: CalmAction } => candidate.action !== null);
   const later = resolved.filter((candidate) => candidate !== now);
-  const nowText = now ? describeItem(now.item, t) : null;
+  const nowText = now ? describeItem(now.item, t, flags.subscriptionInAppPayments) : null;
 
   const people = activePeople(overview);
   const peopleHref = reachableEntry([ACCOUNT_PEOPLE_PATH], reach)?.path;

@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/empty-state';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { ACCOUNT_BILLING_PATH, toBillingReturnPath } from '@/lib/billing-routes';
 import { getPlanTierLabel } from '@/lib/i18n-labels';
 import { needsOrgSetup } from '@/lib/onboarding';
@@ -36,6 +37,8 @@ import {
 import { BillingAdminRequired } from './components/billing-admin-required';
 import { CheckoutDialog } from './components/checkout-dialog';
 import { SubscriptionPaymentNotice } from './components/subscription-status-notice';
+import { SubscriptionPaymentPanel } from './payments/subscription-payment-panel';
+import { revealSubscriptionPayment } from './payments/subscription-payment-model';
 
 type PlanAction = 'current' | 'portal' | 'unavailable' | 'checkout';
 
@@ -92,6 +95,7 @@ function ClassicPlansPageContent() {
   const { pathname } = useLocation();
   const portal = useOpenBillingPortal(toBillingReturnPath(pathname));
   const refreshPlan = useRefreshPlanAfterPayment();
+  const { flags } = useFeatureFlags();
 
   const subscription = subscriptionQuery.data;
   const status = subscription?.status ?? 'none';
@@ -250,7 +254,11 @@ function ClassicPlansPageContent() {
           )}
 
           {subscriptionQuery.isSuccess && (
-            <SubscriptionPaymentNotice status={status} onOpenPortal={openPortal} portalPending={portal.isPending} />
+            <>
+              <SubscriptionPaymentNotice status={status} onOpenPortal={flags.subscriptionInAppPayments ? () => void revealSubscriptionPayment() : openPortal}
+                portalPending={!flags.subscriptionInAppPayments && portal.isPending} />
+              {flags.subscriptionInAppPayments && needsPaymentAction(status) && <SubscriptionPaymentPanel scope="workspace" />}
+            </>
           )}
 
           {subscriptionQuery.isSuccess && live && !needsPaymentAction(status) && !alreadySubscribed && (

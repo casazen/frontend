@@ -48,6 +48,7 @@ export type FeatureFlagKey =
   | 'ownerInvoicing'
   | 'accountantPackage'
   | 'platformFiscalAutomation'
+  | 'subscriptionInAppPayments'
   | 'sdiSubmission'
   | 'sdiChannelChoice'
   | 'taxReportingExports'
@@ -319,6 +320,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   sdiSubmission: false,
   platformFiscalAutomation: false,
+  /**
+   * Paying the open invoices of the CasaZen subscription and saving the card inside CasaZen (backend `SubscriptionInAppPayments`), off until the product owner turns it on in the test environment.
+   * The card is typed in the Stripe Payment Element, so its data never reaches CasaZen. While it is off every payment entry point keeps opening the Stripe portal and the backend answers 404 to
+   * `api/billing/payment` and `api/supplier/billing/payment`. The portal stays the place to cancel the subscription and to change the plan.
+   */
+  subscriptionInAppPayments: false,
   /**
    * The channel of each organization's electronic invoices to the SDI (backend `SdiChannelChoice`, decision of the product owner of 2026-12-04), off until the product owner turns it on in the test environment.
    * CasaZen pays its intermediary for every file it sends, so it sends only for an organization that chose its channel (the cost is in the subscription); every other organization uploads the XML to its own

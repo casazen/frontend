@@ -25,6 +25,9 @@ import { BillingAdminRequired } from './components/billing-admin-required';
 import { BillingProfileForm } from './components/billing-profile-form';
 import { SubscriptionStatusBadge } from './components/subscription-status-badge';
 import { SubscriptionPaymentNotice } from './components/subscription-status-notice';
+import { SubscriptionPaymentPanel } from './payments/subscription-payment-panel';
+import { revealSubscriptionPayment } from './payments/subscription-payment-model';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 export function BillingSettingsPage() {
   return (
@@ -119,6 +122,7 @@ function SubscriptionCard({ subscription, effectiveTier }: SubscriptionCardProps
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const portal = useOpenBillingPortal(toBillingReturnPath(pathname));
+  const inAppPayments = useFeatureFlags().flags.subscriptionInAppPayments;
   const { status } = subscription;
   const hintKey = STATUS_HINT_KEY[status];
   const tier = effectiveTier ?? subscription.planTier;
@@ -177,7 +181,9 @@ function SubscriptionCard({ subscription, effectiveTier }: SubscriptionCardProps
           )}
         </dl>
 
-        <SubscriptionPaymentNotice status={status} onOpenPortal={() => portal.mutate()} portalPending={portal.isPending} />
+        <SubscriptionPaymentNotice status={status} onOpenPortal={inAppPayments ? () => void revealSubscriptionPayment() : () => portal.mutate()}
+          portalPending={!inAppPayments && portal.isPending} />
+        {inAppPayments && <SubscriptionPaymentPanel scope="workspace" />}
 
         {status === 'canceled' && (
           <p className="text-sm text-muted-foreground" data-testid="subscription-canceled-message">
@@ -194,7 +200,7 @@ function SubscriptionCard({ subscription, effectiveTier }: SubscriptionCardProps
             disabled={portal.isPending}
             data-testid="billing-portal-button"
           >
-            {portal.isPending ? t('billing.portal.opening') : t('billing.portal.managePayments')}
+            {portal.isPending ? t('billing.portal.opening') : t(inAppPayments ? 'subscriptionPayment.portal' : 'billing.portal.managePayments')}
           </Button>
           <Button asChild variant={status === 'canceled' ? 'default' : 'outline'}>
             <Link to="../plan" relative="path">
