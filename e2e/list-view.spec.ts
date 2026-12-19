@@ -752,7 +752,7 @@ test.describe('the list of guests', () => {
     for (const name of names) expect(name).toContain('Verdi');
 
     await page.getByRole('main').getByRole('searchbox').fill('zzzzzz');
-    await expect(page.getByText('Nessun risultato', { exact: true })).toBeVisible();
+    await expect(page.getByText('Nessun ospite con questi filtri', { exact: true })).toBeVisible();
     await page.getByTestId('guest-list').getByRole('button', { name: 'Azzera i filtri' }).last().click();
     await expect(guestTable(page).locator('tbody tr')).toHaveCount(20);
     await expect(page).toHaveURL(/\/app\/short-rent\/guests(\?.*)?$/);

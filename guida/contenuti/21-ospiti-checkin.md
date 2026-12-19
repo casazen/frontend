@@ -7,9 +7,9 @@ riassunto: L'anagrafica degli ospiti e il check-in online: come l'ospite compila
 chi: [gestore, amministratore, ospite]
 dove: Affitti brevi › Prenotazioni › Ospiti (con la nuova navigazione: Servizi › CRM e marketing › Ospiti) · scheda «Check-in online» di una prenotazione
 parole_chiave: [identificazione ospiti, NFC, ospiti, anagrafica, check-in online, check-in guidato, link, sollecito, documento, carta d'identità, passaporto, Questura, polizia, schedina, Alloggiati, no-show, tassa di soggiorno, privacy, GDPR, QR, codice serratura, verifica identità, selfie, ospite non ha fatto il check-in, consenso marketing, cancellare dati ospite]
-copre: [/app/short-rent/guests, /app/short-rent/check-ins, /app/short-rent/guests/:id, /app/short-rent/bookings/:id/check-in, /checkin/:token, /checkin/porta/:doorToken]
+copre: [/app/short-rent/guests, /app/short-rent/check-ins, /app/short-rent/guests/:id, /app/short-rent/crm/consents, /app/short-rent/bookings/:id/check-in, /checkin/:token, /checkin/porta/:doorToken]
 stato: disponibile
-fonte_codice: [frontend/src/features/guests/guests-page.tsx, frontend/src/features/guests/guests-list.ts, frontend/src/features/guests/guest-detail-page.tsx, frontend/src/features/guests/components/gdpr-tab.tsx, frontend/src/features/bookings/components/checkin-link-panel.tsx, frontend/src/features/checkin/checkin-page.tsx, frontend/src/features/checkin/wizard/checkin-wizard.tsx, frontend/src/features/checkin/wizard/steps/send-step.tsx, frontend/src/features/checkin/wizard/steps/checkin-wizard-done.tsx, backend/Casazen.Web/Controllers/BookingCheckInLinkController.cs, backend/Casazen.Web/Controllers/PublicGuestCheckInController.cs, backend/Casazen.Web/Controllers/GdprController.cs, backend/Casazen.Web/Controllers/GuestsController.cs, backend/Casazen.Infrastructure/Services/GuestCheckInAccessRules.cs, backend/Casazen.Infrastructure/Services/CheckInWizardService.cs, backend/Casazen.Infrastructure/Services/AccessCodeService.cs, backend/Casazen.Core/Options/GuestCheckInOptions.cs, backend/Casazen.Core/Regulatory/CheckInReadinessRules.cs]
+fonte_codice: [frontend/src/features/guests/guests-page.tsx, frontend/src/features/guests/guests-list.ts, frontend/src/features/guests/components/new-guest-dialog.tsx, frontend/src/features/crm/consents/consents-page.tsx, frontend/src/features/guests/guest-detail-page.tsx, frontend/src/features/guests/components/gdpr-tab.tsx, frontend/src/features/bookings/components/checkin-link-panel.tsx, frontend/src/features/checkin/checkin-page.tsx, frontend/src/features/checkin/wizard/checkin-wizard.tsx, frontend/src/features/checkin/wizard/steps/send-step.tsx, frontend/src/features/checkin/wizard/steps/checkin-wizard-done.tsx, backend/Casazen.Web/Controllers/BookingCheckInLinkController.cs, backend/Casazen.Web/Controllers/PublicGuestCheckInController.cs, backend/Casazen.Web/Controllers/GdprController.cs, backend/Casazen.Web/Controllers/GuestsController.cs, backend/Casazen.Infrastructure/Services/GuestCheckInAccessRules.cs, backend/Casazen.Infrastructure/Services/CheckInWizardService.cs, backend/Casazen.Infrastructure/Services/AccessCodeService.cs, backend/Casazen.Core/Options/GuestCheckInOptions.cs, backend/Casazen.Core/Regulatory/CheckInReadinessRules.cs]
 ---
 
 ## In breve
@@ -115,6 +115,21 @@ Se non c'è ancora nessun link, la scheda dice «Nessun link di check-in generat
 
 Il comando di esportazione salva l'elenco in un file CSV. Il CRM con tag e storico spesa è un'altra cosa: [[routine-ai-crm]].
 
+Con il nuovo menu gli ospiti sono il primo tab di **Affitti brevi › CRM e marketing**, con i tab «Elenco», «Schede doppie» e «Consensi».
+
+### Aggiungere un ospite ed esportare l'elenco
+Serve il nuovo menu. «Nuovo ospite» richiede il permesso di modificare gli ospiti; «Esporta» quello di vedere i dati personali.
+1. Apri **CRM e marketing › Ospiti**.
+2. Premi «Nuovo ospite», scrivi nome, cognome ed email (telefono, città e paese sono facoltativi) e premi «Aggiungi l'ospite». Si apre la scheda del nuovo ospite. I dati per la Polizia (nascita, documento) non si chiedono qui: arrivano dal check-in della prenotazione.
+3. Nel menu «…» premi «Esporta»: scarichi in CSV tutti gli ospiti che corrispondono alla ricerca, non solo la pagina sullo schermo. Il file contiene dati personali: trattalo con cura.
+4. Chi gestisce il marketing trova nello stesso menu «Importa ospiti», che apre l'importazione da file di [[routine-ai-crm]].
+
+### Vedere i consensi degli ospiti
+1. Apri **CRM e marketing › Ospiti › Consensi**.
+2. Per ogni ospite vedi lo stato dell'email, la base per le email («Consenso», «Cliente diretto», «Solo servizio» o «Nessuna») e quella per WhatsApp. Filtra con «Tutti», «Raggiungibili via e-mail» e «Non raggiungibili».
+3. Chi gestisce il marketing può premere «Chiedi la conferma» per un indirizzo ancora da confermare: l'ospite riceve un'email per confermarlo.
+4. Solo l'ospite dà il consenso al marketing. Lo revochi su sua richiesta dalla scheda dell'ospite › «Privacy» (vedi sotto).
+
 ### Mandare il link per il check-in online
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario»; una prenotazione «Confermata» o «Check-in effettuato»; l'e-mail dell'ospite (oppure lo mandi tu con «Genera link da copiare»); il check-in già aperto (di norma da 3 giorni prima dell'arrivo).
 1. Apri la prenotazione e scegli la scheda «Check-in online».
@@ -177,9 +192,9 @@ Dopo la conferma vedi «Ospite non arrivato» nella lista e nella scheda. Nello 
 ### Esportare, anonimizzare o cancellare i dati di un ospite
 Serve il permesso di gestire gli ospiti. Sono diritti dell'ospite (accesso, portabilità, cancellazione): li eserciti tu per lui, quando li chiede.
 1. Apri la scheda dell'ospite › «Privacy».
-2. Per una copia dei dati premi «Esporta dati». Il file contiene anche il documento in chiaro: trattalo con cura.
-3. Per rendere anonimi tutti i dati personali premi «Anonimizza» e conferma. Non sarà più possibile identificare l'ospite.
-4. Per cancellare tutto premi «Cancella dati» e conferma con «Cancella definitivamente». L'azione è irreversibile.
+2. Per una copia dei dati premi «Esporta i dati». Il file contiene anche il documento in chiaro: trattalo con cura.
+3. Per rendere anonimi tutti i dati personali premi «Anonimizza…» e conferma. Non sarà più possibile identificare l'ospite.
+4. Per cancellare tutto premi «Cancella i dati…» e conferma con «Cancella definitivamente». L'azione è irreversibile.
 
 Non puoi anonimizzare né cancellare finché l'ospite ha prenotazioni in corso o future: la scheda lo dice, e lo potrai fare quando saranno concluse o annullate.
 

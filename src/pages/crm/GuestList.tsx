@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarCheck, Clock, GitMerge, Heart, Languages, Mail, MailCheck, MailQuestionMark, MapPin, Repeat, SearchX, Send, Upload, Users, UsersRound } from 'lucide-react';
+import { CalendarCheck, Clock, GitMerge, Heart, Languages, Mail, MailCheck, MailQuestionMark, MapPin, Repeat, SearchX, Send, Settings2, Upload, UserPlus, Users, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/page-header';
@@ -13,10 +13,11 @@ import { CrmChannelChips } from '@/features/crm/lib/crm-channel';
 import { CrmEmptyState } from '@/features/crm/lib/crm-empty-state';
 import { formatDay, formatMoney, formatRelativeDay } from '@/features/crm/lib/crm-format';
 import { countryLabel, languageLabel } from '@/features/crm/lib/crm-labels';
-import { contactStateOf } from '@/features/crm/profiles/contact-state';
+import { profileEmailState } from '@/features/crm/profiles/contact-state';
 import { ContactStateBadge } from '@/features/crm/profiles/contact-state-badge';
 import { ImportedConfirmationsDialog } from '@/features/crm/profiles/imported-confirmations-dialog';
 import { useProfileFilters } from '@/features/crm/profiles/profile-filter-state';
+import { SettingsWizard } from '@/features/marketing/settings-wizard';
 import { ProfileFilters } from '@/features/crm/profiles/profile-filters';
 import { useCanOpenEntry } from '@/hooks/use-can-open-entry';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -33,6 +34,8 @@ const NEW_GROUP_PATH = `${CRM_PATH}/segments?new=1`;
 const IMPORT_PATH = `${CRM_PATH}/segments?import=1`;
 const GUESTS_HELP_PATH = '/app/short-rent/help#guide-guests';
 const GUESTS_PATH = '/app/short-rent/guests';
+const NEW_GUEST_PATH = `${GUESTS_PATH}?new=1`;
+const MERGE_PATH = `${CRM_PATH}/merge`;
 
 const TAGS_SHOWN = 3;
 
@@ -42,18 +45,6 @@ const NEXT_STEPS: Record<NextStepKind, { titleKey: string; detailKey: string; ct
   group: { titleKey: 'crm.nextStep.group.title', detailKey: 'crm.nextStep.group.detail', ctaKey: 'crm.nextStep.group.cta', href: NEW_GROUP_PATH },
   campaign: { titleKey: 'crm.nextStep.campaign.title', detailKey: 'crm.nextStep.campaign.detail', ctaKey: 'crm.nextStep.campaign.cta', href: NEW_CAMPAIGN_PATH },
 };
-
-function emailStateOfProfile(profile: CrmProfileListItem) {
-  const reason = profile.emailReachabilityReason;
-  return contactStateOf({
-    hasAddress: profile.emailMasked !== '',
-    basis: profile.emailBasis,
-    reachable: profile.emailReachable,
-    suppressed: reason === 'suppressed' || reason === 'undeliverable',
-    undeliverable: reason === 'undeliverable',
-    otaForward: reason === 'ota_forward',
-  });
-}
 
 function ProfileName({ profile }: { profile: CrmProfileListItem }) {
   const { t } = useTranslation();
@@ -133,7 +124,6 @@ function GuestCell({ profile }: { profile: CrmProfileListItem }) {
           {profile.hasMergeProposal ? <MergeMark /> : null}
         </div>
         <Origin profile={profile} />
-        <TagChips tags={profile.tags} />
       </div>
     </div>
   );
@@ -165,7 +155,7 @@ function LastStayCell({ profile }: { profile: CrmProfileListItem }) {
 function EmailCell({ profile }: { profile: CrmProfileListItem }) {
   return (
     <div className="min-w-0 space-y-1">
-      <ContactStateBadge state={emailStateOfProfile(profile)} />
+      <ContactStateBadge state={profileEmailState(profile)} />
       {profile.emailMasked ? <p className="break-all text-xs text-foreground/70">{profile.emailMasked}</p> : null}
     </div>
   );
@@ -232,7 +222,10 @@ export default function GuestList() {
   // With the unified menu «Ospiti» is the one list of the guests: this page is the same people seen for the marketing.
   const marketingEntry = flags.unifiedNavigation === true;
   const canOpenGuests = useCanOpenEntry(GUESTS_PATH);
+  const canOpenMerge = useCanOpenEntry(MERGE_PATH);
+  const canCreateGuest = marketingEntry && canOpenGuests && hasPermission('short-rent', 'guest.write');
   const [askingImported, setAskingImported] = useState(false);
+  const [configuring, setConfiguring] = useState(false);
   const controls = useProfileFilters();
   const { filters, params, activeCount, hasFilters, change, clear, searchOfPage } = controls;
   const { data, isLoading, isError, error, refetch, isPlaceholderData } = useGuestCrmProfiles(params);
@@ -262,6 +255,7 @@ export default function GuestList() {
     { key: 'stays', header: t('crm.list.columns.stays'), cell: (profile) => <StaysCell profile={profile} /> },
     { key: 'lastStay', header: t('crm.list.columns.lastStay'), cell: (profile) => <LastStayCell profile={profile} /> },
     { key: 'channels', header: t('crm.list.columns.channels'), cell: (profile) => <CrmChannelChips channels={profile.channels} directOrigins={profile.directOrigins} label={t('crm.list.channels')} /> },
+    { key: 'tags', header: t('crm.list.tags'), cell: (profile) => (profile.tags.length > 0 ? <TagChips tags={profile.tags} /> : <span className="text-foreground/70">—</span>) },
     { key: 'email', header: t('crm.list.columns.email'), cell: (profile) => <EmailCell profile={profile} /> },
   ];
 
@@ -274,7 +268,7 @@ export default function GuestList() {
           lead: <CrmAvatar name={profile.displayName} />,
           title: profile.displayName,
           sub: <Origin profile={profile} />,
-          status: <ContactStateBadge state={emailStateOfProfile(profile)} />,
+          status: <ContactStateBadge state={profileEmailState(profile)} />,
           meta: [
             {
               icon: CalendarCheck,
@@ -312,10 +306,19 @@ export default function GuestList() {
         icon={Users}
         title={t(marketingEntry ? 'crm.list.marketingTitle' : 'crm.list.title')}
         description={t(marketingEntry ? 'crm.list.marketingDescription' : 'crm.list.description')}
-        action={marketingEntry && canOpenGuests ? (
-          <Link to={GUESTS_PATH} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-text hover:underline" data-testid="crm-open-guests">
-            <Users aria-hidden="true" className="size-4" />{t('crm.list.openGuests')}
-          </Link>
+        action={marketingEntry && (canOpenGuests || canMarket) ? (
+          <div className="flex flex-wrap items-center gap-x-4">
+            {canOpenGuests ? (
+              <Link to={GUESTS_PATH} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-text hover:underline" data-testid="crm-open-guests">
+                <Users aria-hidden="true" className="size-4" />{t('crm.list.openGuests')}
+              </Link>
+            ) : null}
+            {canMarket ? (
+              <button type="button" onClick={() => setConfiguring(true)} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-text hover:underline" data-testid="crm-configure-marketing">
+                <Settings2 aria-hidden="true" className="size-4" />{t('crm.list.configureMarketing')}
+              </button>
+            ) : null}
+          </div>
         ) : undefined}
         primary={canMarket && !noGuestsAtAll ? { label: t('crm.list.actions.campaign'), icon: Send, to: NEW_CAMPAIGN_PATH, testId: 'crm-new-campaign' } : undefined}
         secondary={
@@ -326,10 +329,13 @@ export default function GuestList() {
                 ...(canAskImported
                   ? [{ label: t('crm.importedConfirmations.action'), icon: MailQuestionMark, onClick: () => setAskingImported(true), testId: 'crm-imported-confirmations' }]
                   : []),
+                ...(marketingEntry && canOpenMerge ? [{ label: t('crm.list.actions.reviewDuplicates'), icon: GitMerge, to: MERGE_PATH, testId: 'crm-review-duplicates' }] : []),
+                ...(canCreateGuest ? [{ label: t('guests.newGuest.action'), icon: UserPlus, to: NEW_GUEST_PATH, testId: 'crm-new-guest' }] : []),
               ]
             : undefined
         }
       />
+      {marketingEntry && canMarket ? <SettingsWizard open={configuring} onOpenChange={setConfiguring} /> : null}
       {canAskImported ? <ImportedConfirmationsDialog open={askingImported} onOpenChange={setAskingImported} propertyId={null} /> : null}
 
       {overview && overview.guests > 0 ? <GuestOverview overview={overview} controls={controls} /> : null}

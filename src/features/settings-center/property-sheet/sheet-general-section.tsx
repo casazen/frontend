@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { AlertTriangle, Check, MapPin } from 'lucide-react';
+import { StatusBadge } from '@/components/shared/status/status-badge';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -11,11 +12,12 @@ import { Input } from '@/components/ui/input';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { propertyStatus } from '@/lib/status-dictionary';
 import { getProblemCode, getProblemMessage } from '@/lib/api-errors';
 import { isValidCin, normalizeCin } from '@/lib/cin-format';
 import { useUpdateProperty } from '@/queries/use-properties';
 import { usePropertyGroups, useSavePlannerIdentity } from '@/queries/use-property-sheet';
-import type { Property } from '@/types';
+import { ACCOMMODATION_TYPES, type AccommodationType, type Property } from '@/types';
 import type { PropertyCompleteness } from '@/types/property-sheet.types';
 import { PLANNER_NAME_MAX, SHORT_CODE_PATTERN, normalizeShortCode } from './property-sheet-model';
 import { useSheetDirty } from './sheet-dirty-context';
@@ -23,6 +25,7 @@ import { SheetSaveBar } from './sheet-save-bar';
 
 interface GeneralForm {
   name: string;
+  accommodationType: AccommodationType | '';
   shortCode: string;
   plannerName: string;
   groupId: string;
@@ -37,6 +40,7 @@ type Times = PropertyCompleteness['times'];
 function formOf(property: Property, times: Times): GeneralForm {
   return {
     name: property.name,
+    accommodationType: property.accommodationType ?? '',
     shortCode: property.shortCode ?? '',
     plannerName: property.plannerName ?? '',
     groupId: property.groupId ?? '',
@@ -49,6 +53,7 @@ function formOf(property: Property, times: Times): GeneralForm {
 
 const FIELD_LABELS: Record<keyof GeneralForm, string> = {
   name: 'propertySheet.general.name',
+  accommodationType: 'propertySheet.general.type',
   shortCode: 'propertySheet.shortCode',
   plannerName: 'propertySheet.general.plannerName',
   groupId: 'propertySheet.general.group',
@@ -104,12 +109,13 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
     setSaveError(null);
     if ((cin && !isValidCin(cin)) || (shortCode && !SHORT_CODE_PATTERN.test(shortCode)) || !form.name.trim() || !(Number(form.maxGuests) >= 1)) return;
     try {
-      const propertyKeys: (keyof GeneralForm)[] = ['name', 'cinCode', 'maxGuests', 'checkInFrom', 'checkOutBy'];
+      const propertyKeys: (keyof GeneralForm)[] = ['name', 'accommodationType', 'cinCode', 'maxGuests', 'checkInFrom', 'checkOutBy'];
       if (changedKeys.some((key) => propertyKeys.includes(key))) {
         await update.mutateAsync({
           id: property.id,
           data: {
             ...(form.name !== saved.name && { name: form.name.trim() }),
+            ...(form.accommodationType !== saved.accommodationType && { accommodationType: form.accommodationType || null }),
             ...(form.cinCode !== saved.cinCode && { cinCode: cin }),
             ...(form.maxGuests !== saved.maxGuests && { maxGuests: Number(form.maxGuests) }),
             ...(form.checkInFrom !== saved.checkInFrom && { checkInFrom: form.checkInFrom }),
@@ -135,6 +141,21 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
             <Field label={t('propertySheet.general.name')} error={nameError}>
               <Input value={form.name} onChange={(event) => set('name', event.target.value)} required maxLength={120} />
             </Field>
+            <Field label={t('propertySheet.general.type')}>
+              <select
+                className="min-h-11 w-full rounded-md border border-input bg-background px-3"
+                value={form.accommodationType}
+                onChange={(event) => set('accommodationType', event.target.value as AccommodationType | '')}
+                data-testid="sheet-accommodation-type"
+              >
+                <option value="">{t('propertySheet.general.typeNone')}</option>
+                {ACCOMMODATION_TYPES.map((type) => <option key={type} value={type}>{t(`propertyWizard.base.type.options.${type}`)}</option>)}
+              </select>
+            </Field>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium">{t('propertySheet.general.state')}</span>
+              <span><StatusBadge kind="property" status={propertyStatus({ complianceStatus: property.complianceStatus, isPaused: property.isPaused })} /></span>
+            </div>
             {plannerIdentity && (
               <>
                 <Field label={t('propertySheet.shortCode')} hint={t('propertySheet.general.shortCodeHint')} error={shortCodeError}>
@@ -197,6 +218,7 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
               agency={times?.checkInFrom.source === 'Agency' ? times.checkInFrom.value : times ? null : undefined}
               onChange={(value) => set('checkInFrom', value)}
             />
+            {times?.checkInTo ? <ReadOnlyTime label={t('propertySheet.general.checkInTo')} time={times.checkInTo} /> : null}
             <InheritedTime
               label={t('propertySheet.general.checkOutBy')}
               value={form.checkOutBy}
@@ -276,6 +298,18 @@ function InheritedTime({ label, value, agency, onChange }: { label: string; valu
     ) : undefined}>
       <Input type="time" value={value?.slice(0, 5) ?? ''} onChange={(event) => onChange(event.target.value || null)} className="max-w-40" />
     </Field>
+  );
+}
+
+/** «Check-in fino alle» is shown with where it comes from; the API of the sheet does not save it yet, so it is not a field here. */
+function ReadOnlyTime({ label, time }: { label: string; time: NonNullable<Times>['checkInTo'] }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-1.5" data-testid="sheet-check-in-to">
+      <span className="text-sm font-medium">{label}</span>
+      <span className="text-sm">{time.value?.slice(0, 5) ?? '—'}</span>
+      <span className="text-xs text-muted-foreground">{t(time.source === 'Agency' ? 'propertySheet.general.agencyValue' : 'propertySheet.general.customized')}</span>
+    </div>
   );
 }
 
