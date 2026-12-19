@@ -145,7 +145,7 @@ La regola vale in base al giorno di **partenza** (check-out) del soggiorno. I me
 ### Controllare l'elenco dei proprietari
 1. Apri **Amministrazione › Proprietari**.
 2. Scrivi nel campo «Cerca per nome» sopra l'elenco per filtrare per nome.
-3. Leggi la riga di ogni proprietario: il nome, il tipo e la valuta (per esempio «Persona fisica · valuta EUR»), quanti immobili ha e il mandato in vigore (per esempio «Provvigione 20% + IVA, dal 1 gennaio 2026»).
+3. Leggi la riga di ogni proprietario: il nome, il tipo e la valuta (per esempio «Persona fisica · valuta EUR»), quanti immobili ha e il mandato in vigore (per esempio «Provvigione 20% + IVA, dal 1 gennaio 2026»). Dove CasaZen lo mostra, al posto del numero di immobili vedi gli immobili con la quota di ciascuno (per esempio «VUL 100% · CAR 50%») sotto la colonna «Immobili e quote»; «Nessun immobile» se non ne ha.
 4. Se vedi «Manca il mandato», il proprietario non ha un mandato valido oggi: apri i suoi dati finanziari e registralo.
 5. L'elenco mostra i primi 20: premi «Mostra tutti (N)» per vederli tutti e «Mostra meno» per richiuderli.
 6. Premi il nome per aprire i dati finanziari. In alto vedi gli immobili e le quote in corso alla data indicata e, quando disponibile, lo stato dell’accesso al portale. Per controllare subito la provvigione scegli «Mandato» nella riga.
