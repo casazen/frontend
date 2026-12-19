@@ -374,6 +374,12 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/reports/tourist-tax/tourist-tax-year-end-page')).TouristTaxYearEndPage }),
   },
   {
+    path: '/app/short-rent/reports/downloads',
+    context: 'short-rent',
+    requiredPermissions: ['payment.read'],
+    component: async () => ({ default: (await import('@/features/reports/reports-page')).ReportDownloadsPage }),
+  },
+  {
     path: '/app/short-rent/reports/collections',
     context: 'short-rent',
     requiredPermissions: ['payment.read'],

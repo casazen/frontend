@@ -14,7 +14,7 @@ fonte_codice: [frontend/src/features/reports/reports-page.tsx, frontend/src/feat
 ---
 
 ## In breve
-In **Affitti brevi › Incassi › Report** leggi come va la tua attività (ricavi, occupazione, **ADR**, cioè il prezzo medio per notte venduta, e **RevPAR**, cioè il ricavo per ogni notte disponibile) e scarichi i report in CSV o Excel. In **Incassi › Commercialista** scarichi in un solo file ZIP il **pacchetto** per il commercialista: documenti agli ospiti, IVA, incassi, imposta di soggiorno e un indice di tutti i file. Puoi anche far partire il pacchetto da solo ogni mese, per e-mail.
+In **Affitti brevi › Incassi › Report** leggi come va la tua attività (ricavi, occupazione, **ADR**, cioè il prezzo medio per notte venduta, e **RevPAR**, cioè il ricavo per ogni notte disponibile) e scarichi i report in CSV o Excel. Con la nuova navigazione Report ha in alto i report come pillole: «Ricavi» (l'analisi dei ricavi per periodo e, sotto, l'andamento dell'attività), «Incassato e da incassare», «Costi dei canali», «Report fiscali» e «Scarica report» (l'elenco dei report da scaricare); il vecchio indirizzo di «Analisi ricavi» apre «Ricavi». In **Incassi › Commercialista** scarichi in un solo file ZIP il **pacchetto** per il commercialista: documenti agli ospiti, IVA, incassi, imposta di soggiorno e un indice di tutti i file. Puoi anche far partire il pacchetto da solo ogni mese, per e-mail.
 
 Il commercialista **non emette niente**: riceve soltanto questi dati. I documenti li emette CasaZen ([[fisco-documenti]]). A fine mese trovi l'elenco di cosa controllare in [[report-commercialista#flusso-cosa-fare-a-fine-mese-fino-al-commercialista]].
 

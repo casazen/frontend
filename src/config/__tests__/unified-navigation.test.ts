@@ -22,6 +22,8 @@ const CHECK_INS = '/app/short-rent/check-ins';
 const GUESTS = '/app/short-rent/guests';
 const CRM = '/app/short-rent/crm/guests';
 const MERGE = '/app/short-rent/crm/merge';
+const REVENUE = '/app/short-rent/payments/revenue';
+const REPORTS = '/app/short-rent/reports';
 const REFERRALS = '/app/account/billing/referrals';
 
 const only = (...granted: string[]): PermissionPredicate => (_ctx, permission) => granted.includes(permission);
@@ -100,6 +102,8 @@ describe('unified navigation keeps who sees what', () => {
           expect(after.has('/app/account/billing'), `${role}, ${flagLabel}`).toBe(true);
           after.delete(REFERRALS);
         }
+        // The analysis of the revenue becomes the view «Ricavi» of Report, which opens it.
+        if (before.has(REVENUE) && after.has(REPORTS)) before.delete(REVENUE);
         expect([...after].sort(), `${context}, ${role}, ${flagLabel}`).toEqual([...before].sort());
       }
     }

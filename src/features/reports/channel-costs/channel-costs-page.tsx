@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { channelCostsFileName, reportChannelCostsApi } from '@/api/report-channel-costs.api';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
+import { ReportsPills } from '@/features/reports/reports-pills';
 import { Alert } from '@/components/ui/alert';
 import { MoneyCurrencyNote } from '@/features/reports/money-reports/money-currency-note';
 import { MoneyReportFilters } from '@/features/reports/money-reports/money-report-filters';
@@ -71,6 +72,7 @@ function ChannelCostsContent() {
           />
         }
       />
+      <ReportsPills />
 
       <MoneyReportFilters filters={filters} answer={costs.kind === 'ready' ? costs.data : null} testId="channel-costs" />
 

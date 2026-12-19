@@ -4076,7 +4076,7 @@ Funzionalità: Collegamento a Stripe; Cosa fa: Collega il conto che riceve i pag
 Funzionalità: Rimborso di un pagamento con carta; Cosa fa: Restituisce all'ospite tutto o parte di un pagamento fatto con carta, senza annullare la prenotazione; Dove si trova: Incassi › apri il pagamento › «Rimborsa»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Rimborsare un pagamento fatto con carta
 Funzionalità: Annullamento con rimborso; Cosa fa: Annulla la prenotazione e rimborsa all'ospite tutto ciò che ha pagato con carta; Dove si trova: Scheda della prenotazione › «Annulla prenotazione»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Annullare una prenotazione e rimborsare chi ha pagato
 Funzionalità: Politica di cancellazione; Cosa fa: Dice quanto rimborsi se l'ospite annulla da solo e fino a quando; Dove si trova: Immobili › modifica › regole della casa; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scegliere la politica di cancellazione di un immobile
-Funzionalità: Ricavi; Cosa fa: Somma i pagamenti completati per periodo; Dove si trova: Incassi › Ricavi; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Vedere i ricavi
+Funzionalità: Ricavi; Cosa fa: Somma i pagamenti completati per periodo; Dove si trova: Incassi › Ricavi (con la nuova navigazione Incassi › Report › Ricavi); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Vedere i ricavi
 
 ### Come funziona
 
@@ -4301,7 +4301,7 @@ I soggiorni di 28 notti o più restano sulla politica di CasaZen, senza queste m
 #### Vedere i ricavi
 
 Ti serve: il permesso di vedere i pagamenti.
-1. Apri Incassi › Ricavi (pagina «Analisi ricavi»).
+1. Apri Incassi › Ricavi (pagina «Analisi ricavi»). Con la nuova navigazione apri Incassi › Report: l'analisi è nella pillola «Ricavi».
 2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), la «Data inizio» e la «Data fine». Il periodo parte dal primo del mese e arriva a oggi.
 3. Leggi i numeri in alto («Ricavi totali», «Prenotazioni totali», «Valore medio prenotazione», «Periodi»), i due grafici e la tabella «Dettaglio analitico».
 4. Per ricominciare premi «Reimposta filtri».
@@ -4812,7 +4812,7 @@ Sezione: Incassi e fisco · Si trova in: Affitti brevi › Incassi › Report e 
 
 ### In breve
 
-In Affitti brevi › Incassi › Report leggi come va la tua attività (ricavi, occupazione, ADR, cioè il prezzo medio per notte venduta, e RevPAR, cioè il ricavo per ogni notte disponibile) e scarichi i report in CSV o Excel. In Incassi › Commercialista scarichi in un solo file ZIP il pacchetto per il commercialista: documenti agli ospiti, IVA, incassi, imposta di soggiorno e un indice di tutti i file. Puoi anche far partire il pacchetto da solo ogni mese, per e-mail.
+In Affitti brevi › Incassi › Report leggi come va la tua attività (ricavi, occupazione, ADR, cioè il prezzo medio per notte venduta, e RevPAR, cioè il ricavo per ogni notte disponibile) e scarichi i report in CSV o Excel. Con la nuova navigazione Report ha in alto i report come pillole: «Ricavi» (l'analisi dei ricavi per periodo e, sotto, l'andamento dell'attività), «Incassato e da incassare», «Costi dei canali», «Report fiscali» e «Scarica report» (l'elenco dei report da scaricare); il vecchio indirizzo di «Analisi ricavi» apre «Ricavi». In Incassi › Commercialista scarichi in un solo file ZIP il pacchetto per il commercialista: documenti agli ospiti, IVA, incassi, imposta di soggiorno e un indice di tutti i file. Puoi anche far partire il pacchetto da solo ogni mese, per e-mail.
 Il commercialista non emette niente: riceve soltanto questi dati. I documenti li emette CasaZen (Regime fiscale e documenti fiscali). A fine mese trovi l'elenco di cosa controllare in cosa fare a fine mese, fino al commercialista.
 Nota: il pacchetto per il commercialista e il suo invio sono su attivazione (Cosa significa «Su attivazione»?): li accende CasaZen. Per chiederli scrivi all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza». I report, invece, sono disponibili.
 

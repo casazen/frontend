@@ -42,7 +42,7 @@ Se la prenotazione ha una carta in garanzia utilizzabile, scegli **Incassa da ca
 | Rimborso di un pagamento con carta | Restituisce all'ospite tutto o parte di un pagamento fatto con carta, senza annullare la prenotazione | Incassi › apri il pagamento › «Rimborsa» | gestore, amministratore | Disponibile | Rimborsare un pagamento fatto con carta |
 | Annullamento con rimborso | Annulla la prenotazione e rimborsa all'ospite tutto ciò che ha pagato con carta | Scheda della prenotazione › «Annulla prenotazione» | gestore, amministratore | Disponibile | Annullare una prenotazione e rimborsare chi ha pagato |
 | Politica di cancellazione | Dice quanto rimborsi se l'ospite annulla da solo e fino a quando | Immobili › modifica › regole della casa | gestore, amministratore | Disponibile | Scegliere la politica di cancellazione di un immobile |
-| Ricavi | Somma i pagamenti completati per periodo | Incassi › Ricavi | gestore, amministratore | Disponibile | Vedere i ricavi |
+| Ricavi | Somma i pagamenti completati per periodo | Incassi › Ricavi (con la nuova navigazione Incassi › Report › Ricavi) | gestore, amministratore | Disponibile | Vedere i ricavi |
 
 ## Come funziona
 
@@ -279,7 +279,7 @@ I soggiorni di 28 notti o più restano sulla politica di CasaZen, senza queste m
 
 ### Vedere i ricavi
 **Ti serve:** il permesso di vedere i pagamenti.
-1. Apri **Incassi › Ricavi** (pagina «Analisi ricavi»).
+1. Apri **Incassi › Ricavi** (pagina «Analisi ricavi»). Con la nuova navigazione apri **Incassi › Report**: l'analisi è nella pillola «Ricavi».
 2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), la «Data inizio» e la «Data fine». Il periodo parte dal primo del mese e arriva a oggi.
 3. Leggi i numeri in alto («Ricavi totali», «Prenotazioni totali», «Valore medio prenotazione», «Periodi»), i due grafici e la tabella «Dettaglio analitico».
 4. Per ricominciare premi «Reimposta filtri».
