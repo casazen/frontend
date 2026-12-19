@@ -4209,7 +4209,7 @@ Suggerimento: l'elenco si apre su «In arrivo», che non mostra i soggiorni già
 3. Leggi la tabella: «Incasso» (da dove vengono i soldi e il giorno), «Prenotazione», «Lordo», «Commissione», «Netto», «Accredito», «Stato» e «Documento».
 4. Per aprire la prenotazione premi il suo codice. Se il documento fiscale è disponibile e hai il permesso, il suo nome apre la pagina di quel documento (Aprire un documento dalla prenotazione).
 Nella scheda «Pagamento» di una prenotazione l'elenco degli incassi non ripete la colonna «Documento» quando sopra ci sono già i «Documenti fiscali» della prenotazione.
-La tabella non fa totali, perché gli importi di un periodo possono essere in valute diverse. Sotto la tabella vedi quante righe ci sono nel periodo e le pagine.
+Euro e franchi non si sommano mai. Dove CasaZen calcola i totali, la tabella è divisa per valuta: per ognuna leggi «In tutto il periodo» con le righe, l'incassato, il da incassare e, se ci sono, i rimborsi di tutto il periodo, non solo della pagina. Una valuta senza righe nella pagina che stai guardando lo dice e rimanda alle altre pagine. Altrimenti la tabella non fa totali. Sotto la tabella vedi quante righe ci sono nel periodo e le pagine.
 
 #### Registrare un incasso ricevuto fuori da CasaZen
 
@@ -4915,6 +4915,7 @@ Ti serve: il permesso di vedere i pagamenti.
 3. Leggi la frase «Quanto costa ogni canale» (con «Il più costoso») e poi la tabella.
 4. Per le prenotazioni dirette vedi «commissioni di incasso con carta»: se non sono ancora registrate leggi «Non ancora registrate per questi pagamenti».
 5. Per salvare premi «Scarica CSV» o «Scarica Excel».
+Con immobili in valute diverse puoi scegliere «Tutte le valute» in «Valuta» (con la nuova navigazione): vedi una tabella per ogni valuta, una sotto l'altra, senza somme tra valute.
 I soggiorni per cui il canale non ha indicato la commissione sono contati a parte: non sono considerati gratuiti. I canali senza costi sono sotto «Senza costi per te». Gli importi sono nella valuta di ogni immobile, sommati senza conversione.
 
 #### Scaricare il pacchetto per il commercialista
@@ -6205,6 +6206,13 @@ Voce: Documenti; Cosa trova il proprietario: Mandato, contratti, assicurazioni e
 Voce: Documenti emessi; Cosa trova il proprietario: Le ricevute e le fatture che CasaZen ha emesso a nome del proprietario per i suoi soggiorni, con il file da dare al commercialista (su attivazione)
 Voce: Messaggi; Cosa trova il proprietario: Le conversazioni con l'agenzia, con allegati PDF, JPEG o PNG fino a 10 MB. L'agenzia riceve il tuo messaggio come avviso ma, per ora, non può rispondere da una schermata dell'app: se non ricevi risposta o è urgente, scrivile o chiamala tu
 Voce: Contatti; Cosa trova il proprietario: Le altre persone che il proprietario fa entrare (solo per il proprietario, non per i suoi contatti)
+La nuova veste del portale (su attivazione)
+Quando CasaZen la attiva, il portale cambia aspetto senza perdere nessuna voce:
+- In alto a destra il menu con il nome del proprietario, l'agenzia, la Lingua, «Profilo e contatti» (preferenze dei messaggi e, per il proprietario, i contatti) ed «Esci». Sul telefono una barra in basso porta a Panoramica, Prenotazioni, Distinte (o Contabilità) e Messaggi; le altre voci sono in «Altro».
+- La Panoramica saluta il proprietario e mostra l'ultimo rendiconto con i bonifici già fatti, le prossime 14 notti di un immobile (ogni notte con una parola: Prenotato, Tuo soggiorno, Bloccato, Libero) e i prossimi soggiorni dei 30 giorni.
+- In Prenotazioni sul telefono ogni soggiorno è una scheda; «Dettaglio» apre il calcolo del netto a tutto schermo, con la prenotazione precedente e la successiva.
+- In Distinte e rendiconti scegli «Dal» e «Al» e premi «Cerca»: vedi quante distinte ci sono e il totale per valuta. Ogni distinta si apre in un pannello laterale; «Apri la pagina della distinta» porta alla sua pagina, che sul telefono mostra il saldo in alto e le sezioni da aprire.
+- La pagina di un immobile mostra le notti occupate del mese, i tuoi soggiorni del mese e le prenotazioni recenti in una tabella con solo date, canale e stato. Nel calendario c'è anche la griglia del mese, con una parola per ogni notte; sul telefono «Chiedi un soggiorno» si apre dal basso.
 Cosa fa CasaZen da sola: quando l'agenzia pubblica un rendiconto, il proprietario riceve un'e-mail senza importi; il PDF del rendiconto compare anche tra i suoi documenti. Le e-mail di avviso dei messaggi dicono solo che c'è un messaggio e non contengono mai le parole del messaggio.
 Quello che il proprietario non può fare: modificare un rendiconto, vedere i dati di altri proprietari o degli ospiti, o aprire pagine dell'agenzia.
 
@@ -6239,7 +6247,7 @@ Ti serve: essere titolare o amministratore, il piano Agency Base e il percorso �
 
 1. Apri Amministrazione › Proprietari.
 2. Scrivi nel campo «Cerca per nome» sopra l'elenco per filtrare per nome.
-3. Leggi la riga di ogni proprietario: il nome, il tipo e la valuta (per esempio «Persona fisica · valuta EUR»), quanti immobili ha e il mandato in vigore (per esempio «Provvigione 20% + IVA, dal 1 gennaio 2026»).
+3. Leggi la riga di ogni proprietario: il nome, il tipo e la valuta (per esempio «Persona fisica · valuta EUR»), quanti immobili ha e il mandato in vigore (per esempio «Provvigione 20% + IVA, dal 1 gennaio 2026»). Dove CasaZen lo mostra, al posto del numero di immobili vedi gli immobili con la quota di ciascuno (per esempio «VUL 100% · CAR 50%») sotto la colonna «Immobili e quote»; «Nessun immobile» se non ne ha.
 4. Se vedi «Manca il mandato», il proprietario non ha un mandato valido oggi: apri i suoi dati finanziari e registralo.
 5. L'elenco mostra i primi 20: premi «Mostra tutti (N)» per vederli tutti e «Mostra meno» per richiuderli.
 6. Premi il nome per aprire i dati finanziari. In alto vedi gli immobili e le quote in corso alla data indicata e, quando disponibile, lo stato dell’accesso al portale. Per controllare subito la provvigione scegli «Mandato» nella riga.
@@ -7631,6 +7639,17 @@ Funzionalità: Profilo; Cosa fa: Dati dell'attività, presentazione, zona, orari
 Funzionalità: Vetrina; Cosa fa: La tua pagina pubblica; Dove si trova: Vetrina; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Vedi La vetrina del fornitore, pagina pubblica, prenotazioni e richieste su misura
 
 ### Come funziona
+
+#### La nuova versione del portale
+
+Quando la nuova versione del portale è attiva per il tuo account, cambiano nomi e posizioni, non le funzioni:
+- nel menu Oggi sostituisce Dashboard e mostra prima «Da fare», poi «Oggi e prossimi giorni»; sui lavori in corso trovi Completa, sulle richieste da rispondere Rispondi;
+- Incassi e fatture riunisce le schede Incassi (se i pagamenti online sono attivi) e Fatture; una riga degli incassi apre la richiesta nel pannello laterale, e Nuova fattura si compila in un pannello laterale;
+- Impostazioni ha un menu a gruppi (Attività: Profilo e foto, Calendari; Richieste e soldi: Risposte alle richieste, Pagamenti online, Fatturazione elettronica; Piano e sito: Piano, Sito e widget, Assistente AI) e una ricerca che riconosce anche i sinonimi; su telefono è un elenco e ogni sezione si apre a schermo intero. Un pallino sulla voce indica che manca ancora un passo dell'attivazione;
+- la Guida iCal non è più nel menu: la trovi dentro Impostazioni › Calendari, con «Apri a pagina intera»;
+- in Disponibilità la settimana è una griglia per ora con la legenda; a destra vedi i tuoi orari in sola lettura e lo stato del calendario collegato. Modifica gli orari apre un pannello con il numero delle modifiche non salvate, Annulla e Salva orari. Un lavoro si apre nel pannello della richiesta, senza lasciare l'agenda;
+- in alto a destra vedi il nome dell'attività e il piano; Fatturazione è nel menu del tuo profilo;
+- la pagina Vetrina porta anche a Impostazioni › Sito e widget.
 
 #### Attivo, in attesa, sospeso
 
@@ -10284,6 +10303,7 @@ La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 - Da controllare: l'elenco delle altre cose. Può contenere: un problema con il pagamento del piano («Aggiorna il pagamento»), inviti non ancora accettati (con i giorni di attesa del più vecchio), immobili che non possono ancora ricevere prenotazioni («Completa l'attivazione per poter ricevere prenotazioni») e immobili senza le credenziali di Alloggiati Web.
 - Numeri: «Persone attive» (con «su N posti» o «Nessun limite di posti») e «Immobili» (quanti in affitto breve e quanti in affitto lungo).
 - Attività recente: cosa ha fatto il team di importante (per esempio inviti, ruoli cambiati, immobili attivati).
+- Dove CasaZen ha i dettagli, «Da controllare» li scrive riga per riga: la data del rinnovo del piano, gli immobili da completare con quello che manca (per esempio «TOR Torretta · mancano CIN e documenti») e gli immobili senza credenziali di Alloggiati Web; oltre i primi vedi «e altri N».
 
 #### Persone
 
@@ -10450,7 +10470,7 @@ Si può annullare finché non è accettato (vedi «Reinviare, copiare o annullar
 
 #### Vedere cosa vede una persona
 
-1. Apri Persone e premi sul ruolo per vedere direttamente i permessi. Dal nome puoi aprire la scheda della persona.
+1. Apri Persone e premi sul ruolo per vedere direttamente i permessi. Dal nome puoi aprire la scheda della persona: dove CasaZen lo registra, la scheda mostra anche «Ultimo accesso» (per esempio «oggi 09:12»), oppure dice che la persona non è ancora entrata.
 2. Vedi aree, menu e immobili di quella persona, e «Cosa può fare».
 3. Per un'ipotesi premi «E se fosse…» e scegli un altro ruolo: vedi «Stai provando…». Non cambia niente finché non salvi il ruolo dalla modifica. Per cambiarlo davvero premi «Rendi [nome] [ruolo]».
 
@@ -10508,7 +10528,7 @@ Serve essere amministratore dell'organizzazione.
 1. Apri Amministrazione › Fatturazione e premi «Cambia piano» (o «Scegli un piano»).
 2. Confronta i piani e scegli.
 3. Se non hai un abbonamento, indichi paese e Partita IVA e completi il pagamento su Stripe. Se ne hai uno, il cambio si conferma sul portale di Stripe.
-4. Tornato su CasaZen vedi «Pagamento confermato: il piano [nome] è attivo». Se la conferma tarda, premi «Aggiorna lo stato».
+4. Tornato su CasaZen vedi «Pagamento confermato: il piano [nome] è attivo». Con la nuova navigazione torni direttamente nella scheda «Piano e moduli» (o in «Dati di fatturazione», se arrivi dal metodo di pagamento). Se la conferma tarda, premi «Aggiorna lo stato».
 
 #### Aggiornare pagamento e dati di fatturazione
 

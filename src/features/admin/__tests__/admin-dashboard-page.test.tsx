@@ -3,10 +3,14 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminApi } from '@/api/admin.api';
+import { AdminConsoleApi } from '@/api/admin-console.api';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
 import { AdminDashboardPage } from '../admin-dashboard-page';
 
 vi.mock('@/api/admin.api', () => ({ AdminApi: { getOverview: vi.fn() } }));
+vi.mock('@/api/admin-console.api', () => ({ AdminConsoleApi: { getDashboard: vi.fn(), getNavCounts: vi.fn() } }));
 
 const overview = {
   totalUsers: 120, activeUsers: 104, totalWorkspaces: 71, activeWorkspaces: 65,
@@ -15,11 +19,13 @@ const overview = {
   sdiSubmitted: 167, sdiManualIssued: 14, monthInvoices: 13, monthGrossEur: 483.41,
 };
 
-function setup() {
+function setup(staffConsole = false, platformFiscalAutomation = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <MemoryRouter initialEntries={['/app/admin']}>
-      <QueryClientProvider client={client}><AdminDashboardPage /></QueryClientProvider>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, staffConsole, platformFiscalAutomation }, isLoading: false }}>
+        <QueryClientProvider client={client}><AdminDashboardPage /></QueryClientProvider>
+      </FeatureFlagsContext.Provider>
     </MemoryRouter>,
   );
 }
@@ -49,6 +55,35 @@ describe('AdminDashboardPage', () => {
     expect(await screen.findByRole('alert')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Riprova' }));
     expect(await screen.findByText(/0,00/)).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('reads the new workspaces and the CasaZen invoicing only with the staff console', async () => {
+    vi.mocked(AdminConsoleApi.getDashboard).mockReset().mockResolvedValue({
+      newWorkspaces: [
+        { orgId: 'o1', name: 'Agenzia Lago Test', createdAt: '2026-12-18T09:00:00Z', properties: 2, activationState: 'channels_to_connect' },
+        { orgId: 'o2', name: 'Casa Monti Test', createdAt: '2026-12-17T09:00:00Z', properties: 1, activationState: 'active' },
+      ],
+      platformInvoicing: { sandbox: true, channelReady: true, sendingEnabled: true, toCheck: 0, rejected: 2, lastSentAt: null },
+    });
+    setup(true, true);
+    const workspaces = await screen.findByTestId('staff-new-workspaces');
+    expect(workspaces).toHaveTextContent('Agenzia Lago Test');
+    expect(workspaces).toHaveTextContent('Canali da collegare');
+    expect(workspaces).toHaveTextContent('18/12');
+    expect(screen.getByRole('link', { name: /Tutti i workspace/ })).toHaveAttribute('href', '/app/admin/workspaces');
+    const invoicing = screen.getByTestId('staff-platform-invoicing');
+    expect(invoicing).toHaveTextContent('Ambiente di prova');
+    expect(invoicing).toHaveTextContent('Nessun invio');
+    expect(screen.getByRole('link', { name: '2' })).toHaveAttribute('href', '/app/admin/billing?chip=rejected');
+    expect(screen.getByRole('link', { name: /Configura/ })).toHaveAttribute('href', '/app/admin/settings/invoicing');
+  });
+
+  it('keeps the overview whole without the staff console or when the extra read fails', async () => {
+    vi.mocked(AdminConsoleApi.getDashboard).mockReset().mockRejectedValue(new Error('404'));
+    setup(true);
+    expect(await screen.findByText(/483,41/)).toBeVisible();
+    expect(screen.queryByTestId('staff-new-workspaces')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

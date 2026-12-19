@@ -1051,8 +1051,9 @@
         "billing": {
           "action": "Update payment",
           "body": "Check the payment method: we will take you to Stripe's secure portal.",
-          "bodyInApp": "Pay the open invoices and check the card right here in CasaZen.",
-          "title": "There is a problem with the plan payment"
+          "title": "There is a problem with the plan payment",
+          "bodyDated": "The renewal of {{failed}} did not go through: update the payment method by {{payBy}}.",
+          "bodyInApp": "Pay the open invoices and check the card right here in CasaZen."
         },
         "invitations": {
           "title_one": "{{count}} invitation not accepted yet",
@@ -1064,8 +1065,12 @@
         "properties": {
           "body": "Complete the activation so they can receive bookings.",
           "title_one": "{{count}} property cannot receive bookings yet",
-          "title_other": "{{count}} properties cannot receive bookings yet"
-        }
+          "title_other": "{{count}} properties cannot receive bookings yet",
+          "missing_one": "{{property}} · missing {{list}}",
+          "missing_other": "{{property}} · missing {{list}}"
+        },
+        "more_one": "and {{count}} more",
+        "more_other": "and {{count}} more"
       },
       "loadError": "We cannot read the state of the account",
       "loading": "Loading the account Home",
@@ -1094,7 +1099,17 @@
         "securityBody": "Sign-in and two-step verification",
         "toProfile": "Profile"
       },
-      "loadErrorBody": "The rest of the page is still available."
+      "loadErrorBody": "The rest of the page is still available.",
+      "missing": {
+        "activation_base_data_incomplete": "base data",
+        "activation_cin_missing": "CIN",
+        "activation_cin_invalid": "valid CIN",
+        "activation_documents_missing": "documents",
+        "safety_extinguishers_below_minimum": "extinguishers",
+        "swiss_municipality_missing": "Swiss municipality",
+        "ticino_structure_id_missing": "structure number",
+        "other": "details to complete"
+      }
     },
     "roles": {
       "Accountant": "Accountant",
@@ -1307,7 +1322,11 @@
       "properties_one": "Up to {{count}} property",
       "properties_other": "Up to {{count}} properties",
       "propertiesUnlimited": "Unlimited properties",
-      "title": "Compare plans"
+      "title": "Compare plans",
+      "baseOffer": {
+        "host": "{{first}} a month + {{extra}} for each extra property",
+        "agency": "{{perApartment}} per active apartment a month"
+      }
     },
     "data": {
       "eInvoice": "E-invoicing",
@@ -2650,6 +2669,36 @@
         "empty": "No connections on this page.",
         "pages": "Connection pages",
         "page": "Page {{page}} of {{pages}}"
+      },
+      "newWorkspaces": {
+        "title": "New workspaces",
+        "empty": "No workspace created recently.",
+        "workspace": "Workspace",
+        "activation": "Activation",
+        "created": "Created",
+        "all": "All workspaces",
+        "state": {
+          "no_property": "No property",
+          "channels_to_connect": "Channels to connect",
+          "to_complete": "To complete",
+          "active": "Active",
+          "other": "To check"
+        }
+      },
+      "platformInvoicing": {
+        "title": "CasaZen invoicing",
+        "channel": "Channel",
+        "sandbox": "Openapi · Test environment",
+        "live": "Openapi · Live environment",
+        "notReady": "to configure",
+        "paused": "sending paused",
+        "lastSent": "Last sent",
+        "today": "today at {{time}}",
+        "onDay": "{{day}} at {{time}}",
+        "never": "Nothing sent yet",
+        "rejected": "Rejected",
+        "note": "Only the invoices issued by CasaZen, kept apart from the workspaces' ones.",
+        "configure": "Configure"
       }
     },
     "cin": {
@@ -2795,6 +2844,23 @@
       "panel": {
         "data": "Workspace details",
         "plan": "Plan and subscription"
+      },
+      "longRent": {
+        "title": "Long-term rentals · internal organization",
+        "label": "Internal organization",
+        "hint": "With the LongRentInternal feature on, only internal organizations see the Long-term rentals area.",
+        "column": "Long-term rentals",
+        "internal": "Internal",
+        "external": "Not internal",
+        "confirmOnTitle": "Make {{name}} internal?",
+        "confirmOnBody": "The members will see the Long-term rentals area at their next access. Long-term rentals are for internal use only.",
+        "confirmOn": "Make internal",
+        "confirmOffTitle": "Remove {{name}} from the internal organizations?",
+        "confirmOffBody": "At their next access the members will no longer see the Long-term rentals area. The data stays saved.",
+        "confirmOff": "Remove",
+        "madeInternal": "Organization made internal.",
+        "madeExternal": "Organization removed from the internal ones.",
+        "failed": "We could not change the internal organization."
       }
     },
     "ai": {
@@ -3476,7 +3542,6 @@
           "aiSupplierDiscovery": "AI explains why a supplier fits a request and looks for external options if no CasaZen supplier covers the area.",
           "rliProvider": "Lets landlords prepare and submit an RLI application to register a signed lease through a configured filing service.",
           "eSignProvider": "Enables electronic signature requests for leases only when an external signing service is configured.",
-          "subscriptionInAppPayments": "Paying the subscription invoices and saving the card inside CasaZen, with the secure Stripe form; the Stripe portal stays for cancellation and plan changes.",
           "supplierOnlinePayments": "Lets suppliers connect their Stripe account and request online payment for their work through CasaZen.",
           "supplierShowcaseBooking": "Lets customers check availability and book services on a supplier’s public page. They can also reschedule or cancel a booking.",
           "concordatoFacile": "Guides landlords through preparing a new lease under Italy’s agreed rent scheme.",
@@ -3531,6 +3596,7 @@
           "staySupplements": "Applies the property’s age-based child rates and pet fees to the price of a stay.",
           "paymentRecovery": "Lets hosts email reminders for pending or failed payments and charge the saved card when authorised.",
           "ownerMandateRepresentation": "Lets property managers specify in the agreement whether they act in the owner’s name or in their own name.",
+          "ownerPortalLayout": "Owner portal as in the mockup: user menu with language and «Profile and contacts», agency line, bottom bar on the phone, overview blocks, cards and panels.",
           "ownerSettlementRules": "Lets agencies configure fees, revenue and charges for owner statements by property and generate numbered payment slips.",
           "checkInSoftOptIn": "At check-in, the person who booked can opt out of marketing emails and other guests can opt in. Eligible addresses need no further email confirmation.",
           "staffConsole": "Enables tools for platform administrators, including CasaZen billing and AI guidance for service alerts.",
@@ -3574,7 +3640,13 @@
           "guestExtrasCart": "Collects the house extras to pay in the guest portal cart and charges them together, with one payment on the host's Stripe account.",
           "serviceRequestWithoutProperty": "Service requests without a property: the host chooses “No property” and writes the address or meeting point in “Where”; only for people with access to the whole organization.",
           "inboxTwoColumns": "Messages on two columns: list and conversation side by side, views as pills with their counts, filters in the menu, WhatsApp numbers status with Configure and the booking beside the conversation. Off: today's Messages page.",
-          "bookingGuestSlots": "One row per expected guest in the Guests tab of the booking, with status, missing details and masked document. Off: the tab shows the count only."
+          "bookingGuestSlots": "One row per expected guest in the Guests tab of the booking, with status, missing details and masked document. Off: the tab shows the count only.",
+          "supplierPortalLayout": "Supplier portal as in the mockup: «Today» and «Earnings and invoices» in the menu, name and plan in the header, settings with a grouped menu and search, availability as an hour grid with the hours on the side, and actions on the rows of Today.",
+          "planCatalogV38": "Plan names and offers of price list 3.8 (Host Base and Agency Base) read from the API, with no maximum number of properties in the plan comparisons.",
+          "paymentLedgerTotals": "Payment ledger by booking and period split by currency, with the totals of the whole period for each currency.",
+          "orgOverviewDetails": "Administration home with the renewal date and the deadline to pay, properties to complete with what is missing, and codes without Alloggiati credentials.",
+          "memberLastAccess": "“Last access” in the panel of each team member, recorded at most every 15 minutes.",
+          "subscriptionInAppPayments": "Paying the subscription invoices and saving the card inside CasaZen, with the secure Stripe form; the Stripe portal stays for cancellation and plan changes."
         }
       },
       "operations": {
@@ -3678,6 +3750,11 @@
         "profile": "profile account email token API",
         "guide": "guide help instructions"
       }
+    },
+    "secrets": {
+      "tokenSetOn": "Set on {{date}}",
+      "keySetOn": "Set on {{date}}",
+      "replace": "Replace"
     }
   },
   "agencyFinance": {
@@ -10048,7 +10125,9 @@
       "users": "people|users|accounts|roles|permissions",
       "inviteQr": "qr|qr code|print|flyer|invite|poster",
       "adminBilling": "invoices|submit|sdi|vat|stripe|xml|e-invoicing",
-      "adminWorkspaces": "organizations|plans|subscriptions"
+      "adminWorkspaces": "organizations|plans|subscriptions",
+      "supplierToday": "start|overview|home|dashboard|day",
+      "supplierMoney": "earnings|invoices|payments|money|commissions|sdi|deadlines"
     },
     "kinds": {
       "action": "Action",
@@ -12835,7 +12914,8 @@
     "currency": {
       "label": "Currency",
       "noteAll": "Figures cover only the properties in {{currency}}: different currencies are never added up.",
-      "noteMoney": "Amounts cover only the properties in {{currency}}; occupancy and arrivals cover all properties."
+      "noteMoney": "Amounts cover only the properties in {{currency}}; occupancy and arrivals cover all properties.",
+      "all": "All currencies"
     }
   },
   "fiscal": {
@@ -20079,7 +20159,19 @@
       "messages_one": "{{count}} unread message",
       "messages_other": "{{count}} unread messages",
       "guestRequests_one": "{{count}} guest request to decide",
-      "guestRequests_other": "{{count}} guest requests to decide"
+      "guestRequests_other": "{{count}} guest requests to decide",
+      "supplierSetup_one": "to complete",
+      "supplierSetup_other": "to complete",
+      "staffInvoices_one": "{{count}} invoice to check",
+      "staffInvoices_other": "{{count}} invoices to check",
+      "staffDisputes_one": "{{count}} dispute to decide",
+      "staffDisputes_other": "{{count}} disputes to decide",
+      "staffAssist_one": "{{count}} open help request",
+      "staffAssist_other": "{{count}} open help requests",
+      "staffJobs_one": "{{count}} failed job",
+      "staffJobs_other": "{{count}} failed jobs",
+      "staffWorkspaces_one": "{{count}} workspace with a subscription to fix",
+      "staffWorkspaces_other": "{{count}} workspaces with a subscription to fix"
     },
     "activities": "Activities",
     "inviteQr": "Invite QR codes",
@@ -20122,7 +20214,9 @@
     "documentArchive": "Document archive",
     "billingPlan": "Plan and modules",
     "billingDetails": "Billing details",
-    "supplierMarketplace": "Marketplace"
+    "supplierMarketplace": "Marketplace",
+    "supplierToday": "Today",
+    "supplierMoney": "Earnings and invoices"
   },
   "notFound": {
     "title": "Page not found",
@@ -23900,6 +23994,10 @@
       "signup": "Create your account",
       "title": "You are invited to an owner’s portal"
     },
+    "layout": {
+      "inviteDescription": "Sign in to enter the CasaZen owner portal with the permissions the owner chose for you.",
+      "opening": "Taking you to your portal"
+    },
     "loading": "One moment",
     "notFound": {
       "description": "The owner portal is not active yet. Try again later or ask whoever invited you.",
@@ -25073,6 +25171,132 @@
       "xml": "Download the XML",
       "xmlAria": "Download the XML of {{title}}"
     },
+    "layout": {
+      "agencyLine": "{{agency}} · manager of your properties",
+      "agencyLineMany": "{{agencies}} · managers of your properties",
+      "bookings": {
+        "cardTotal": "total {{amount}}",
+        "cardsTotal_one": "Total · {{count}} booking · {{nights}} nights",
+        "cardsTotal_other": "Total · {{count}} bookings · {{nights}} nights",
+        "column": {
+          "code": "Code",
+          "total": "Owner total"
+        },
+        "next": "Next booking",
+        "position": "Bookings · {{index}} of {{count}}",
+        "previous": "Previous booking",
+        "tableTitleProperty": "{{property}} · {{currency}}"
+      },
+      "bottomNav": {
+        "label": "Portal sections",
+        "more": "More",
+        "moreTitle": "More portal sections",
+        "statements": "Statements"
+      },
+      "breadcrumb": "Breadcrumb",
+      "calendar": {
+        "kind": {
+          "available": "Free",
+          "blocked": "Blocked",
+          "occupied": "Occupied",
+          "ownerStay": "Your stay"
+        },
+        "letter": {
+          "available": "—",
+          "blocked": "B",
+          "occupied": "O",
+          "ownerStay": "Y"
+        },
+        "nextMonth": "Next month",
+        "previousMonth": "Previous month",
+        "requestHint": "Choose arrival and departure within the property's rules."
+      },
+      "dashboard": {
+        "greeting": "Good morning {{name}}: here is {{month}} at {{places}}.",
+        "greetingNoName": "Good morning: here is {{month}} at {{places}}.",
+        "lastStatement": "Latest statement · {{period}}",
+        "netIn": "Owner net · {{currency}}",
+        "strip": {
+          "kind": {
+            "available": "Free",
+            "blocked": "Blocked",
+            "occupied": "Booked",
+            "ownerStay": "Your stay"
+          },
+          "legend": "Legend",
+          "letter": {
+            "available": "—",
+            "blocked": "X",
+            "occupied": "B",
+            "ownerStay": "Y"
+          },
+          "title": "{{property}} · next 14 days",
+          "unknown": "Outside your ownership period"
+        },
+        "transfer": "Transfer of {{date}}",
+        "upcoming": {
+          "empty": "No stays in the next 30 days.",
+          "error": "Unable to load the upcoming stays",
+          "seeAll": "See all",
+          "title": "Upcoming stays"
+        },
+        "yourPropertiesInline": "your properties"
+      },
+      "newBadge": "New",
+      "profile": {
+        "account": "Your account",
+        "contactsHint": "Let another person into the portal with their own account and only the permissions you choose.",
+        "contactsOpen": "Manage contacts",
+        "description": "Your account, the language of the portal and when the agency lets you know by e-mail.",
+        "email": "E-mail address",
+        "language": "Language of the portal",
+        "name": "Name",
+        "notifications": "Notices from the agency",
+        "title": "Profile and contacts"
+      },
+      "property": {
+        "column": {
+          "channel": "Channel",
+          "dates": "Dates",
+          "status": "Status"
+        },
+        "occupiedNights": "Occupied nights this month",
+        "ownerStays": "Your stays",
+        "privacy": "Only dates, channel and status: no guest data."
+      },
+      "statements": {
+        "count_one": "{{count}} statement · most recent first",
+        "count_other": "{{count}} statements · most recent first",
+        "from": "From",
+        "next": "Next statement",
+        "noneInRange": "No statements in this period.",
+        "openPage": "Open the statement page",
+        "panelTitle": "Statement",
+        "position": "Statements · {{index}} of {{count}}",
+        "previous": "Previous statement",
+        "rangeError": "The «To» date comes before the «From» date.",
+        "search": "Search",
+        "to": "To",
+        "total_one": "Total in {{currency}} · {{count}} statement",
+        "total_other": "Total in {{currency}} · {{count}} statements"
+      },
+      "texts": {
+        "accountingDescription": "Every month the agency issues a statement. The figure that counts is the Owner net: open a statement to see where it comes from.",
+        "calendarPrivacy": "For the guests’ privacy you only see the dates and one word here: never names, contacts or amounts.",
+        "contactsDescription": "Let another person into the portal with their own account and only the permissions you choose.",
+        "documentsDescription": "The documents the agency shares with you: mandate, contracts, insurance, statements.",
+        "finalWhen": "It becomes final when the agency issues the statement for {{period}}.",
+        "issuedDescription": "The receipts and invoices CasaZen issued in your name for your stays, with their SDI status.",
+        "linesTitle": "Statement lines",
+        "statementTitle": "Statement for {{period}}"
+      },
+      "userMenu": {
+        "fallbackName": "Your account",
+        "language": "Language",
+        "open": "Menu of {{name}}",
+        "profile": "Profile and contacts"
+      }
+    },
     "noAccess": {
       "description": "You are signed in, but this account is not linked to {{name}} as an owner. Sign out and sign in with the account you were invited with.",
       "home": "Back to the site",
@@ -25676,7 +25900,12 @@
       "properties_one": "{{count}} property",
       "properties_other": "{{count}} properties"
     },
-    "title": "Owners"
+    "title": "Owners",
+    "columns": {
+      "owner": "Owner",
+      "shares": "Properties and shares",
+      "mandate": "Mandate"
+    }
   },
   "pageHeader": {
     "moreActions": "More actions",
@@ -25987,7 +26216,18 @@
       "incomplete": "Choose the first and the last day of the period.",
       "label": "Period",
       "loadError": "We cannot read the payments of the period right now.",
-      "tableLabel": "Payments of the period"
+      "tableLabel": "Payments of the period",
+      "totals": {
+        "title": "Across the whole period:",
+        "lines_one": "{{count}} line",
+        "lines_other": "{{count}} lines",
+        "paid": "collected {{amount}}",
+        "toCollect": "to collect {{amount}}",
+        "refunded": "refunded {{amount}}",
+        "partiallyRefunded": "partly refunded {{amount}}"
+      },
+      "currencyTableLabel": "Payments of the period in {{currency}}",
+      "otherPages": "The lines in this currency are on the other pages."
     },
     "section": {
       "emptyDescription": "Card payments, bank transfers, cash and the payments collected by the channel appear here as soon as there are any.",
@@ -26341,7 +26581,8 @@
           "If you manage billing and invoice issuance is enabled, open Administration › Issued invoices (with the new navigation Short-term rentals › Accounting › Issued invoices). If SDI submission is enabled, check the issuer’s authorization.",
           "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card, both in the portal and while booking directly. Requests chosen while booking directly reach Guest requests once the booking is confirmed. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost. When the feature is off, the guest adds a card: the amount is held and charged when you approve, with nothing else to pay. Paid extras appear straight away on the Stay page of the portal, under “Your services”.",
           "In the guest portal, when the extras cart is enabled, the guest adds the house extras with instant confirmation without paying for them, and also finds in the cart the ones you approved, with their deadline. They pay for all of them together in one payment from “View and pay” on a phone, from the right-hand column on a computer or from “Pay for all” on the stay page. They can change the quantity of instant extras and remove an extra before paying. Suppliers’ services are booked and paid separately.",
-          "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages."
+          "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages.",
+          "In the «By booking and period» ledger, where CasaZen computes the totals, payments are split by currency with the totals of the whole period. In Reports › Channel costs you can choose «All currencies» to get one table per currency, never summed across currencies."
         ]
       },
       "owner-settlement": {
@@ -26362,7 +26603,9 @@
           "In the owner's tax rule, with the withholding, you can choose to round the withholding for each stay, as in the slip.",
           "In the owner portal, open Accounting. Choose Statements and slips or Invoices, then Preview to read the PDF or use the download button to save it. In Administration (with the new navigation in Short-term rentals › Month-end close), open Owner invoices and choose Payout slips to filter by owner and payment month.",
           "In Owners, open a name to check current shares and portal status, or go straight to the agreement. From Monthly close, open transactions, documents, withholding or the accountant package for the same month. Filter statement entries by source while keeping the totals of that version.",
-          "When the agency turns it on, the owner finds Bookings in the portal: each stay with the owner net, «Estimate» until the month's statement is issued and then «Final», one table per currency and no guest data. «Detail» shows the calculation read-only; the withholding stays in the statement."
+          "When the agency turns it on, the owner finds Bookings in the portal: each stay with the owner net, «Estimate» until the month's statement is issued and then «Final», one table per currency and no guest data. «Detail» shows the calculation read-only; the withholding stays in the statement.",
+          "With the new portal layout (when turned on) the owner finds at the top the menu with name, language, «Profile and contacts» and «Sign out» and, on the phone, a bottom bar with Overview, Bookings, Statements and Messages (the other items are under «More»). The Overview shows the last statement with its transfers, the next 14 nights of the property and the upcoming stays. In Statements and reports (or Accounting) the owner filters with «From» and «To» and opens each statement in a side panel, with the previous and the next one. On the property page the owner sees the occupied nights of the month, their own stays and the recent bookings with only dates, channel and status; the calendar also has the month grid.",
+          "In the Owners list, where CasaZen shows it, the «Properties and shares» column lists each owner's properties with their share, for example «VUL 100% · CAR 50%»."
         ]
       },
       "team": {
@@ -26379,7 +26622,8 @@
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
           "On the website, choose For hosts, then Pricing and enter just the number of apartments in the calculator. It shows the Agency fee and estimated savings for third-party management first, followed by the plan for your own properties. Add-ons are excluded. Use Compare to check seats, included services and add-on prices.",
           "The monthly estimate assumes 6 stays per apartment and 15 minutes of manual work saved per stay at €24 an hour. The calculator subtracts the plan fee from the value of this time. Potential savings do not reduce your bill.",
-          "For short-term rentals, Host Base and Agency Base include Channel Manager and direct bookings. Guest identification and NFC reading are available where the service is enabled and with the guest’s consent. For earlier offers, check your agreed terms."
+          "For short-term rentals, Host Base and Agency Base include Channel Manager and direct bookings. Guest identification and NFC reading are available where the service is enabled and with the guest’s consent. For earlier offers, check your agreed terms.",
+          "Where CasaZen records it, a person's sheet (People › name) shows «Last access», for example «today 09:12»; the Administration Home lists under «To check» the renewal date, the properties to complete with what is missing and those without Alloggiati Web credentials."
         ]
       },
       "leases": {
@@ -26421,7 +26665,8 @@
           "Open Invoices in the supplier menu or Settings at the bottom. Save your tax details in Settings › Invoicing. Open a paid request to check its invoice and download the XML when available. With submission enabled, you can correct eligible details and confirm resubmission after a rejection. Use New invoice in Invoices for sales without an order. Without the module, submit XML files through your own provider. Always check legal preservation.",
           "If the feature is on, from the agency settings → Trusted suppliers you can manage a supplier’s portal on its behalf. Tick the option in the invite or turn it on with Edit, then use «Open supplier portal». You can create services, manage the schedule and accept only your agency’s requests. The supplier’s other jobs show as busy time without the customer’s name, and the profile and billing stay out of reach. Leave with «Leave the portal».",
           "In Interventions, for short and long rentals, the “Problem reported” label next to the status marks an open report, “Dispute closed” one decided or withdrawn. While the report is open, the request page refreshes on its own every minute, for you, for the supplier and for whoever booked from the supplier’s site.",
-          "Whoever books from a supplier’s showcase site, without an account, follows everything on the “My request” page with the booking code and e-mail: they see the proof of work (list with its times, before and after photos), report a problem and, when the feature is on, say what they ask for and add up to 3 photos; then they read the supplier’s reply, accept or decline the offer to come back, see the AI assessment with its reasons and can ask for a person to review it. The same terms and the same refund limit apply."
+          "Whoever books from a supplier’s showcase site, without an account, follows everything on the “My request” page with the booking code and e-mail: they see the proof of work (list with its times, before and after photos), report a problem and, when the feature is on, say what they ask for and add up to 3 photos; then they read the supplier’s reply, accept or decline the offer to come back, see the AI assessment with its reasons and can ask for a person to review it. The same terms and the same refund limit apply.",
+          "If the new version of the supplier portal is on, the menu shows Today, Availability, Showcase, Earnings and invoices and Settings. In Settings pick the section from the grouped menu or search for it; the iCal guide is in Settings › Calendars. In Availability the week is an hour grid: «Edit your hours» opens a panel with «Cancel» and «Save hours», and a job opens in the request panel. In Earnings and invoices an earnings row opens the request and «New invoice» is filled in a side panel. Invoicing is in your profile menu."
         ]
       },
       "troubleshooting": {
@@ -29459,7 +29704,8 @@
       "withoutCommissionRow_one": "{{count}} stay without a reported commission: not counted as free",
       "withoutCommissionRow_other": "{{count}} stays without a reported commission: not counted as free",
       "withoutCommission_one": "{{count}} stay has no commission reported by the channel: it is counted apart, it is not taken as free and it is not in the commission, the net or the cost.",
-      "withoutCommission_other": "{{count}} stays have no commission reported by the channel: they are counted apart, they are not taken as free and they are not in the commission, the net or the cost."
+      "withoutCommission_other": "{{count}} stays have no commission reported by the channel: they are counted apart, they are not taken as free and they are not in the commission, the net or the cost.",
+      "ofCurrency": "Channel costs from {{from}} to {{to}} · {{currency}}"
     },
     "chips": {
       "all": "All",
@@ -34298,7 +34544,10 @@
         "remaining_other": "{{count}} places left",
         "check": "Check places by service",
         "soldOut": "No times available for this service.",
-        "missingDuration": "No services with a duration."
+        "missingDuration": "No services with a duration.",
+        "panelTitle": "Availability · working hours",
+        "unsaved_one": "{{count}} unsaved change",
+        "unsaved_other": "{{count}} unsaved changes"
       },
       "legend": {
         "events": "Jobs and commitments",
@@ -34327,7 +34576,20 @@
         "label": "Agenda view",
         "month": "Month",
         "week": "Week"
-      }
+      },
+      "grid": {
+        "label": "Week by hour",
+        "legend": "Week legend",
+        "kinds": {
+          "job": "Job taken",
+          "request": "Request to accept",
+          "guestOrder": "Guest order",
+          "calendar": "From your calendar",
+          "conflict": "Time to fix",
+          "closed": "Closed or rest"
+        }
+      },
+      "sideLabel": "Hours and calendar"
     },
     "allDay": "all day",
     "availabilityLoading": "Loading availability...",
@@ -34487,7 +34749,10 @@
         "openAvailability": "Open availability",
         "paymentLate": "Payment is late",
         "takeAria": "Accept: {{name}}",
-        "title": "Today and the next days"
+        "title": "Today and the next days",
+        "scheduled": "Scheduled",
+        "complete": "Complete",
+        "completeAria": "Complete: {{name}}"
       },
       "todo": {
         "allClear": "All clear",
@@ -35318,7 +35583,9 @@
         "Copy the ICS URL",
         "Paste it in the CasaZen iCal dialog"
       ],
-      "syncFrequencyNote": "CasaZen checks external calendars every 15 minutes. Choose Sync now to refresh appointments. To see CasaZen jobs in your calendar, create a private link and add a subscription by URL in your app. Your app controls the refresh interval."
+      "syncFrequencyNote": "CasaZen checks external calendars every 15 minutes. Choose Sync now to refresh appointments. To see CasaZen jobs in your calendar, create a private link and add a subscription by URL in your app. Your app controls the refresh interval.",
+      "inlineTitle": "Not sure where to find the iCal link?",
+      "openFullPage": "Open full page"
     },
     "statusLabel": {
       "Pending": "Pending",
@@ -36392,7 +36659,9 @@
         "openBookingsHint": "The showcase is ready: open the bookings whenever you like.",
         "pause": "Pause",
         "pauseHint": "Customers see that you are not taking bookings and the bookings close. You turn it back on with one tap.",
-        "title": "Other settings"
+        "title": "Other settings",
+        "siteLead": "Standalone site and widget:",
+        "siteLink": "Settings › Website and widget"
       },
       "share": {
         "description": "Copy the link or send the message: you send it, nothing leaves from here.",
@@ -36606,6 +36875,70 @@
         "accepted": "Request accepted on the supplier’s behalf",
         "acceptError": "Could not accept the request",
         "notAgencyRequest": "You can accept on the supplier’s behalf only your agency’s requests."
+      }
+    },
+    "money": {
+      "earningsDescription": "What you are owed and what you have received, job by job, and the invoices to your clients."
+    },
+    "settingsFrame": {
+      "menu": "Settings menu",
+      "groups": {
+        "activity": "Business",
+        "money": "Requests and money",
+        "plan": "Plan and website"
+      },
+      "search": {
+        "placeholder": "Search settings",
+        "empty": "No setting found.",
+        "foundAs": "Found as «{{term}}»"
+      },
+      "saveBar": {
+        "saved": "All saved",
+        "unsaved": "Unsaved changes"
+      },
+      "sections": {
+        "profilo": {
+          "title": "Profile and photos",
+          "summary": "Details, introduction, area",
+          "description": "The details, introduction, area and photos hosts and clients see.",
+          "synonyms": "profile|business name|vat number|phone|photos|description|area|towns|categories|currency"
+        },
+        "calendari": {
+          "title": "Calendars",
+          "summary": "Incoming and outgoing iCal",
+          "synonyms": "ical|calendar|google calendar|outlook|apple|sync|private link|agenda"
+        },
+        "risposte": {
+          "title": "Replies to requests",
+          "summary": "Automatic acceptance",
+          "description": "How you reply to requests.",
+          "synonyms": "automatic acceptance|accept automatically|regular clients|replies"
+        },
+        "pagamenti": {
+          "title": "Online payments",
+          "summary": "Stripe account",
+          "synonyms": "stripe|account|iban|payouts|online payments|card"
+        },
+        "fatturazione": {
+          "title": "E-invoicing",
+          "summary": "Tax profile and SDI delegation",
+          "synonyms": "sdi|electronic invoice|delegation|recipient code|pec|tax regime|xml"
+        },
+        "piano": {
+          "title": "Plan",
+          "summary": "Free, Smart, Business, Pro",
+          "synonyms": "subscription|plan|free|smart|business|pro|stripe"
+        },
+        "sito": {
+          "title": "Website and widget",
+          "summary": "Standalone website and domains",
+          "synonyms": "widget|domain|website|embed|seo"
+        },
+        "ai": {
+          "title": "AI assistant",
+          "summary": "Credit and drafts",
+          "synonyms": "ai|artificial intelligence|drafts|credits|assistant"
+        }
       }
     }
   },
@@ -38217,7 +38550,11 @@
       "sent": "Invitation sent on",
       "since": "In the team since",
       "someOfThem": "Only some properties",
-      "someProperties": "Only some properties ({{total}})"
+      "someProperties": "Only some properties ({{total}})",
+      "lastAccess": "Last access",
+      "lastAccessToday": "today {{time}}",
+      "lastAccessOn": "{{day}} at {{time}}",
+      "lastAccessNone": "Not recorded yet"
     },
     "invitationsUnavailable": "We could not read the invitations: the list shows only the people who are already in the team.",
     "invite": {

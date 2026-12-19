@@ -10,6 +10,8 @@ import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Spinner } from '@/components/ui/spinner';
 import { Stepper } from '@/components/ui/stepper';
 import { DraftLines } from '@/features/admin/components/platform-draft-lines';
@@ -53,6 +55,7 @@ export function SupplierDraftDialog(props: Props) {
   useWizardOpenFlag();
   const { t } = useTranslation();
   const { target, onClose } = props;
+  const layout = useFeatureFlags().flags.supplierPortalLayout;
   const id = target.correction?.id ?? target.credit?.id;
   const [discard, setDiscard] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -62,20 +65,36 @@ export function SupplierDraftDialog(props: Props) {
     enabled: !!id, retry: false, gcTime: 0, staleTime: Infinity,
   });
   const title = t(target.credit ? 'supplierInvoices.credit' : target.correction ? 'supplierInvoices.correct' : 'admin.draft.new');
+  const close = (open: boolean) => { if (!open && !busy) setDiscard(true); };
+  const body = <>
+    {id && !source.data ? <div className="px-5 pb-5">
+      {source.isError ? <Alert variant="danger" action={
+        <Button onClick={() => void source.refetch()}>{t('admin.draft.retry')}</Button>
+      }>{t('admin.draft.loadError')}</Alert> : <Spinner />}
+    </div> : <Editor {...props} source={source.data} setBusy={setBusy} />}
+    <ConfirmationDialog open={discard} onOpenChange={setDiscard} title={t('admin.draft.discardTitle')}
+      description={t('admin.draft.discardHint')} confirmLabel={t('admin.draft.discard')} cancelLabel={t('admin.draft.keep')} onConfirm={onClose} />
+  </>;
+  // Board 66b: in the new portal the invoice is written in a side panel, with the list of the documents still in sight.
+  if (layout) return (
+    <Sheet open onOpenChange={close}>
+      <SheetContent side="right" className="w-full gap-0 overflow-y-auto sm:max-w-3xl [overflow-wrap:anywhere]" data-testid="supplier-draft-panel">
+        <SheetHeader className="p-5 pr-14">
+          <SheetTitle>{title}</SheetTitle>
+          <SheetDescription>{props.issuer} · {props.regime}</SheetDescription>
+        </SheetHeader>
+        {body}
+      </SheetContent>
+    </Sheet>
+  );
   return (
-    <Dialog open onOpenChange={open => { if (!open && !busy) setDiscard(true); }}>
+    <Dialog open onOpenChange={close}>
       <DialogContent sheetOnPhone={false} className="max-h-[94dvh] w-full max-w-3xl gap-0 overflow-y-auto p-0 [overflow-wrap:anywhere]">
         <DialogHeader className="p-5 pr-14">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{props.issuer} · {props.regime}</DialogDescription>
         </DialogHeader>
-        {id && !source.data ? <div className="px-5 pb-5">
-          {source.isError ? <Alert variant="danger" action={
-            <Button onClick={() => void source.refetch()}>{t('admin.draft.retry')}</Button>
-          }>{t('admin.draft.loadError')}</Alert> : <Spinner />}
-        </div> : <Editor {...props} source={source.data} setBusy={setBusy} />}
-        <ConfirmationDialog open={discard} onOpenChange={setDiscard} title={t('admin.draft.discardTitle')}
-          description={t('admin.draft.discardHint')} confirmLabel={t('admin.draft.discard')} cancelLabel={t('admin.draft.keep')} onConfirm={onClose} />
+        {body}
       </DialogContent>
     </Dialog>
   );

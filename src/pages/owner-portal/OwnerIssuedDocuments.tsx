@@ -2,6 +2,7 @@ import { FileStack } from 'lucide-react';
 import { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 import { ownerPortalApi } from '@/api/ownerPortal.api';
 import { Button } from '@/components/ui/button';
 import { isFeatureEnabled } from '@/config/feature-flags';
@@ -47,12 +48,13 @@ function exportProblemOf(error: unknown, t: TFunction): string {
  */
 export function OwnerIssuedDocuments() {
   const { t } = useTranslation();
+  const layout = useOwnerPortalLayout();
   const { flags, isLoading } = useFeatureFlags();
   const open = isFeatureEnabled(flags, 'fiscalDocumentIssuance') && isFeatureEnabled(flags, 'agencyTier');
 
   return (
     <div className="space-y-6">
-      <PortalPageHeading icon={FileStack} title={t('ownerPortal.issued.title')} description={t('ownerPortal.issued.description')} />
+      <PortalPageHeading icon={FileStack} title={t('ownerPortal.issued.title')} description={layout ? t('ownerPortal.layout.texts.issuedDescription') : t('ownerPortal.issued.description')} />
       {isLoading ? <PortalLoading label={t('ownerPortal.issued.loading')} /> : open ? <IssuedDocumentsBody /> : <PortalNotice state="unavailable" testId="owner-issued-not-open" />}
     </div>
   );

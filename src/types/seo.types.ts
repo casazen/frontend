@@ -195,6 +195,8 @@ export interface AiAdminSettings {
   baseUrl: string;
   source: 'environment' | 'admin';
   hasStoredKey: boolean;
+  /** When the staff stored the key in force (backend, with `StaffConsole` on); missing for a key of the environment. */
+  apiKeySetAt?: string | null;
 }
 
 export interface UpdateAiSettingsRequest {

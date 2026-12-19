@@ -14,7 +14,8 @@ import {
 import { useRef, useState } from 'react';
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { WorkspaceViewDialog } from '@/components/layout/workspace-view-dialog';
-import { User, LogOut, SlidersHorizontal } from 'lucide-react';
+import { User, LogOut, Receipt, SlidersHorizontal } from 'lucide-react';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getInitials } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -35,6 +36,7 @@ export function UserMenu() {
   const shell = useAppShell();
   const [customizing, setCustomizing] = useState(false);
   const avatar = useRef<HTMLButtonElement>(null);
+  const { flags } = useFeatureFlags();
 
   if (!user) return null;
 
@@ -66,6 +68,13 @@ export function UserMenu() {
           <User className="h-4 w-4" />
           {t('shared.userMenu.profile')}
         </DropdownMenuItem>
+        {/* The supplier's header shows its plan now: the billing data it used to link keep their way in from here. */}
+        {activeContext === 'supplier' && flags.supplierPortalLayout ? (
+          <DropdownMenuItem className={ITEM_CLASS} data-testid="user-menu-supplier-billing" onClick={() => navigate('/app/supplier/settings?tab=fatturazione')}>
+            <Receipt className="h-4 w-4" />
+            {t('eInvoice.tab')}
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t('language.label')}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={locale} onValueChange={(value) => setLocale(value as AppLocale)}>

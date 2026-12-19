@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import type { ContextBootstrapDto } from '@/api/contexts';
 import type { OrgOverview } from '@/types/org-team.types';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { AccountHomePage } from '../account-home-page';
 
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: vi.fn() }));
@@ -18,7 +20,7 @@ function context(contextKey: ContextBootstrapDto['contextKey'], roleKey: string)
   return { contextKey, displayName: contextKey, roleKey, permissions: [], defaultRoute: `/app/${contextKey}` };
 }
 
-function arrange(overview: OrgOverview, { admin = true }: { admin?: boolean } = {}) {
+function arrange(overview: OrgOverview, { admin = true, details = false }: { admin?: boolean; details?: boolean } = {}) {
   vi.mocked(useWorkspace).mockReturnValue({
     contexts: [context('account', admin ? 'org_owner' : 'org_manager'), context('short-rent', admin ? 'property_owner' : 'property_manager')],
     activeContext: 'account',
@@ -29,9 +31,11 @@ function arrange(overview: OrgOverview, { admin = true }: { admin?: boolean } = 
   } as unknown as ReturnType<typeof useWorkspace>);
   vi.mocked(useOrgOverview).mockReturnValue({ data: overview, isError: false } as unknown as ReturnType<typeof useOrgOverview>);
   return render(
-    <MemoryRouter>
-      <AccountHomePage />
-    </MemoryRouter>,
+    <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, orgOverviewDetails: details }, isLoading: false }}>
+      <MemoryRouter>
+        <AccountHomePage />
+      </MemoryRouter>
+    </FeatureFlagsContext.Provider>,
   );
 }
 
@@ -73,5 +77,36 @@ describe('AccountHomePage', () => {
 
     const shortcuts = within(screen.getByRole('navigation', { name: 'Scorciatoie' }));
     expect(shortcuts.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/app/account/profile', '/app/account/profile']);
+  });
+
+  describe('with the details behind the counts', () => {
+    const overview: OrgOverview = {
+      standing: 'attention',
+      properties: { total: 7, short: 6, long: 1, toComplete: 2 },
+      alloggiati: { propertiesWithoutCredentials: 2 },
+      details: {
+        renewal: { currentPeriodEnd: '2026-12-15T00:00:00Z', paymentFailedAt: '2026-12-15T09:00:00Z', payBy: '2026-12-22T09:00:00Z' },
+        propertiesToComplete: [{ propertyId: 'p1', shortCode: 'TOR', name: 'Torretta', missing: ['activation_cin_missing', 'activation_documents_missing'] }],
+        propertiesWithoutAlloggiati: [
+          { propertyId: 'p2', shortCode: 'BLR', name: 'Baita Larice' },
+          { propertyId: 'p3', shortCode: 'LIM', name: 'Limonaia' },
+        ],
+      },
+    };
+
+    it('AccountHomePage_WithTheFlag_SaysTheDatesOfTheRenewalAndNamesTheProperties', () => {
+      arrange(overview, { details: true });
+
+      expect(screen.getByText('Il rinnovo del 15/12 non è andato a buon fine: aggiorna il metodo di pagamento entro il 22/12.')).toBeInTheDocument();
+      expect(screen.getAllByTestId('home-item-properties-line').map((line) => line.textContent)).toEqual(['TOR Torretta · mancano CIN e documenti', 'e altro 1']);
+      expect(screen.getByTestId('home-item-alloggiati-line')).toHaveTextContent('BLR · LIM');
+    });
+
+    it('AccountHomePage_WithoutTheFlag_KeepsTheCountsOnly', () => {
+      arrange(overview);
+
+      expect(screen.getByText(i18n.t('account.home.items.billing.body'))).toBeInTheDocument();
+      expect(screen.queryByTestId('home-item-properties-line')).toBeNull();
+    });
   });
 });

@@ -27,4 +27,5 @@ export const ownerPortalPaths = {
   messages: `${OWNER_PORTAL_ROOT}/messaggi`,
   conversation: (conversationId: string) => `${OWNER_PORTAL_ROOT}/messaggi/${encodeURIComponent(conversationId)}`,
   contacts: `${OWNER_PORTAL_ROOT}/contatti`,
+  profile: `${OWNER_PORTAL_ROOT}/profilo`,
 } as const;

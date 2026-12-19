@@ -29,6 +29,8 @@ export interface PlatformSetup {
   storagePaidUntil: string | null
   storageCheck: string | null
   problems: string[]
+  /** When the token in force was saved; null for a token saved before the date was recorded. */
+  tokenSetAt?: string | null
 }
 
 export interface PlatformSettingsUpdate {

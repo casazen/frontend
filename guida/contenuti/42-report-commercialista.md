@@ -111,6 +111,8 @@ Nei saldi non ci sono i nomi degli ospiti. Due valute non si sommano mai tra lor
 4. Per le prenotazioni dirette vedi «commissioni di incasso con carta»: se non sono ancora registrate leggi «Non ancora registrate per questi pagamenti».
 5. Per salvare premi «Scarica CSV» o «Scarica Excel».
 
+Con immobili in valute diverse puoi scegliere «Tutte le valute» in «Valuta» (con la nuova navigazione): vedi una tabella per ogni valuta, una sotto l'altra, senza somme tra valute.
+
 I soggiorni per cui il canale non ha indicato la commissione sono contati a parte: **non sono considerati gratuiti**. I canali senza costi sono sotto «Senza costi per te». Gli importi sono nella valuta di ogni immobile, sommati senza conversione.
 
 ### Scaricare il pacchetto per il commercialista

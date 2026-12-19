@@ -14,6 +14,9 @@ import * as userQueries from '@/queries/use-users';
 import { MEMBER_ROLE_KEYS, contextOf } from '@/test/org-contexts';
 import type { BillingPlan, BillingSubscription, PlanTier } from '@/types';
 import { CHECKOUT_CONFIRM_POLL_MS, CHECKOUT_CONFIRM_TIMEOUT_MS } from '../billing-utils';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { BillingSettingsContent } from '../billing-settings-page';
 import { PlansPage, PlansPageContent } from '../plans-page';
 import { toast } from 'sonner';
 
@@ -434,5 +437,41 @@ describe('PlansPage', () => {
     renderPage();
 
     expect(await screen.findByTestId('billing-settings-link')).toHaveAttribute('href', '/app/short-rent/settings/billing');
+  });
+
+  describe('the return of Stripe for an administrator of the account area', () => {
+    function renderHandover(path: string, unifiedNavigation: boolean) {
+      vi.mocked(useWorkspace).mockReturnValue({
+        contexts: [contextOf('short-rent'), { contextKey: 'account', displayName: 'account', roleKey: 'org_owner', permissions: [], defaultRoute: '/app/account' }],
+      } as unknown as WorkspaceResult);
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      render(
+        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, unifiedNavigation }, isLoading: false }}>
+          <QueryClientProvider client={client}>
+            <MemoryRouter initialEntries={[path]}>
+              <Routes>
+                <Route path={PLAN_PATH} element={<PlansPageContent />} />
+                <Route path="/app/short-rent/settings/billing" element={<BillingSettingsContent />} />
+                <Route path="*" element={null} />
+              </Routes>
+              <LocationProbe />
+            </MemoryRouter>
+          </QueryClientProvider>
+        </FeatureFlagsContext.Provider>,
+      );
+    }
+
+    it('lands on «Piano e moduli» and «Dati di fatturazione» with the unified navigation, query kept', () => {
+      renderHandover(`${PLAN_PATH}?checkout=success`, true);
+      expect(screen.getByTestId('location')).toHaveTextContent('/app/account/billing/plan?checkout=success');
+      cleanup();
+      renderHandover('/app/short-rent/settings/billing?portal=1', true);
+      expect(screen.getByTestId('location')).toHaveTextContent('/app/account/billing/details?portal=1');
+    });
+
+    it('lands on the summary without it', () => {
+      renderHandover(`${PLAN_PATH}?checkout=success`, false);
+      expect(screen.getByTestId('location')).toHaveTextContent(/^\/app\/account\/billing\?checkout=success$/);
+    });
   });
 });

@@ -1,5 +1,5 @@
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
-import { Settings2 } from 'lucide-react';
+import { Coins, Globe, Inbox, Receipt, Settings2, Star } from 'lucide-react';
 import { useContext } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +18,7 @@ import { SupplierInvoicingPanel } from '../invoicing/supplier-invoicing-panel';
 import { SupplierSitePanel } from '../showcase/supplier-site-panel';
 import { SupplierPlanPanel } from './supplier-plan-panel';
 import { AutoAcceptSection } from './auto-accept-section';
+import { requestedSupplierSettingsTab, type SupplierSettingsTab } from './supplier-settings-sections';
 
 const SETTINGS_PATH = '/app/supplier/settings';
 const ANSWERS_TAB = 'risposte';
@@ -32,6 +33,39 @@ type SettingsTab = 'piano' | 'sito' | typeof ANSWERS_TAB | typeof PAYMENTS_TAB |
  * open the payments.
  */
 export function SupplierSettingsPage() {
+  const { flags } = useFeatureFlags();
+  return flags.supplierPortalLayout ? <SupplierSettingsSectionPage /> : <SupplierSettingsTabsPage />;
+}
+
+const SECTION_ICONS: Record<SupplierSettingsTab, typeof Settings2> = {
+  risposte: Inbox,
+  [PAYMENTS_TAB]: Coins,
+  fatturazione: Receipt,
+  piano: Star,
+  sito: Globe,
+};
+
+/**
+ * One section of the settings in the menu of board 67 (`SupplierSettingsFrame` draws the menu): the section in the address, the payments
+ * when Stripe sends the supplier back, the answers otherwise. The sections keep their own saving: «Risposte alle richieste» has the save
+ * bar of the mockup.
+ */
+function SupplierSettingsSectionPage() {
+  const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const active = requestedSupplierSettingsTab(searchParams) ?? ANSWERS_TAB;
+  const description = active === ANSWERS_TAB ? t('supplier.settingsFrame.sections.risposte.description') : undefined;
+  return (
+    <div className={cn(FOCUS_COLUMN, 'space-y-6')} data-testid="supplier-settings-page" data-section={active}>
+      <ServicePageHeader icon={SECTION_ICONS[active]} title={t(`supplier.settingsFrame.sections.${active}.title`)} description={description} crumbs="auto" />
+      <div data-testid="supplier-settings-panel">
+        {active === 'piano' ? <SupplierPlanPanel /> : active === 'sito' ? <SupplierSitePanel /> : active === INVOICING_TAB ? <SupplierInvoicingPanel /> : active === PAYMENTS_TAB ? <SupplierPaymentsPanel /> : <AutoAcceptSection withSaveBar />}
+      </div>
+    </div>
+  );
+}
+
+function SupplierSettingsTabsPage() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const requested = searchParams.get('tab');

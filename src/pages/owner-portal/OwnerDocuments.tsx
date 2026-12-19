@@ -1,5 +1,6 @@
 import { FolderOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 import { DocumentsList } from '@/features/owner-portal/documents-list';
 import { PortalLoading, PortalPageHeading, PortalReadProblem } from '@/features/owner-portal/portal-parts';
 import { useOwnerDocuments } from '@/queries/ownerPortal';
@@ -11,11 +12,12 @@ import { useOwnerDocuments } from '@/queries/ownerPortal';
  */
 export function OwnerDocuments() {
   const { t } = useTranslation();
+  const layout = useOwnerPortalLayout();
   const documents = useOwnerDocuments();
 
   return (
     <div className="space-y-6">
-      <PortalPageHeading icon={FolderOpen} title={t('ownerPortal.documents.title')} description={t('ownerPortal.documents.description')} />
+      <PortalPageHeading icon={FolderOpen} title={t('ownerPortal.documents.title')} description={layout ? t('ownerPortal.layout.texts.documentsDescription') : t('ownerPortal.documents.description')} />
       {documents.isLoading ? (
         <PortalLoading label={t('ownerPortal.documents.loading')} />
       ) : documents.isError ? (

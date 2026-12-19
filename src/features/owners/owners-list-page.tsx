@@ -15,7 +15,7 @@ import { SkeletonCard } from '@/components/ui/skeleton';
 import { getHttpStatus } from '@/lib/api-errors';
 import { todayInRome } from '@/lib/stay-dates';
 import { useOwnerMandates, useOwnerNames } from '@/queries/use-owner-accounting';
-import type { PropertyOwnerSummary } from '@/types';
+import type { OwnerPropertyShare, PropertyOwnerSummary } from '@/types';
 import { OwnerAccountingError } from '@/features/owner-accounting/components/owner-accounting-error';
 import { OWNER_ONBOARDING_PATH, mandateOfRow, ownerFinancialPath, shortId } from '@/features/owner-accounting/owner-accounting-model';
 import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
@@ -24,6 +24,8 @@ import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 import { useConfigureAction } from '@/features/settings-center/use-configure-action';
 
 const VISIBLE_OWNERS = 20;
+const PLAIN_GRID = 'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]';
+const SHARES_GRID = 'sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]';
 
 export function OwnersListPage() {
   const { t } = useTranslation();
@@ -52,6 +54,7 @@ function OwnersBody() {
   const [showAll, setShowAll] = useState(false);
   const [unassigned, setUnassigned] = useState(false);
   const [query, setQuery] = useState('');
+  const { flags } = useFeatureFlags();
   const header = (
     <PageHeader
       title={t('owners.title')}
@@ -83,6 +86,7 @@ function OwnersBody() {
   const withoutHomes = list.filter(owner => owner.propertyCount === 0).length;
   const filtered = list.filter(owner => (!unassigned || owner.propertyCount === 0) && matchesSearch(nameOf(owner, id => t('ownerAccounting.owner.unnamed', { id })), query));
   const shown = showAll ? filtered : filtered.slice(0, VISIBLE_OWNERS);
+  const showShares = flags.agencyTier && list.some(owner => Array.isArray(owner.properties));
 
   return (
     <div className="space-y-6" data-testid="owners-page">
@@ -107,9 +111,19 @@ function OwnersBody() {
           ) : null}
         </div>
         {shown.length ? (
-          <ul role="list" className="divide-y border-y">
-            {shown.map(owner => <OwnerRow key={owner.id} owner={owner} canView={canOpen(ownerFinancialPath(owner.id))} />)}
-          </ul>
+          <div>
+            {showShares ? (
+              <div aria-hidden="true" className={`hidden gap-4 border-t py-2 text-xs font-medium uppercase tracking-wide text-foreground/70 sm:grid ${SHARES_GRID}`} data-testid="owners-columns">
+                <span>{t('owners.columns.owner')}</span>
+                <span>{t('owners.columns.shares')}</span>
+                <span>{t('owners.columns.mandate')}</span>
+                <span />
+              </div>
+            ) : null}
+            <ul role="list" className="divide-y border-y">
+              {shown.map(owner => <OwnerRow key={owner.id} owner={owner} canView={canOpen(ownerFinancialPath(owner.id))} showShares={showShares} />)}
+            </ul>
+          </div>
         ) : <p role="status" className="rounded-xl border bg-surface-2 p-4 text-sm">{t('listView.noResults.title')}</p>}
         {filtered.length > VISIBLE_OWNERS ? (
           <Button type="button" variant="ghost" size="sm" onClick={() => setShowAll(current => !current)} data-testid="owners-show-all">
@@ -121,7 +135,7 @@ function OwnersBody() {
   );
 }
 
-function OwnerRow({ owner, canView }: { owner: PropertyOwnerSummary; canView: boolean }) {
+function OwnerRow({ owner, canView, showShares }: { owner: PropertyOwnerSummary; canView: boolean; showShares: boolean }) {
   const { t } = useTranslation();
   const { pathOf } = useMovedPagePath();
   const { date, percent } = useOwnerFormat();
@@ -137,7 +151,8 @@ function OwnerRow({ owner, canView }: { owner: PropertyOwnerSummary; canView: bo
     const kind = t(`ownerProfile.options.entityKind.${owner.entityKind}`);
     facts.push(owner.settlementCurrency ? t('owners.row.kindAndCurrency', { kind, currency: owner.settlementCurrency }) : t('owners.row.kindNoCurrency', { kind }));
   }
-  if (typeof owner.propertyCount === 'number') {
+  const shares = showShares ? owner.properties : undefined;
+  if (!shares && typeof owner.propertyCount === 'number') {
     facts.push(owner.propertyCount > 0 ? t('owners.row.properties', { count: owner.propertyCount }) : t('owners.row.noProperties'));
   }
   const profileLine = facts.join(' · ');
@@ -175,7 +190,7 @@ function OwnerRow({ owner, canView }: { owner: PropertyOwnerSummary; canView: bo
   }
 
   return (
-    <li className="grid min-w-0 items-center gap-1 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:gap-4" data-testid="owner-row" data-owner={owner.id}>
+    <li className={`grid min-w-0 items-center gap-1 py-3 sm:gap-4 ${shares ? SHARES_GRID : PLAIN_GRID}`} data-testid="owner-row" data-owner={owner.id}>
       <div className="flex min-w-0 items-start gap-3">
         <div className="min-w-0 flex-1 space-y-1">
           <h3 className="break-words text-base font-semibold">
@@ -190,6 +205,7 @@ function OwnerRow({ owner, canView }: { owner: PropertyOwnerSummary; canView: bo
           ) : null}
         </div>
       </div>
+      {shares ? <OwnerShares shares={shares} /> : null}
       <div className="flex min-w-0 items-start gap-2 text-sm" data-testid="owner-mandate-line">
         {state?.kind === 'missing' ? null : <FileSignature aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/70" />}
         <div className="min-w-0 break-words">{mandateLine}</div>
@@ -201,5 +217,25 @@ function OwnerRow({ owner, canView }: { owner: PropertyOwnerSummary; canView: bo
         </Link>
       </Button> : null}
     </li>
+  );
+}
+
+function OwnerShares({ shares }: { shares: OwnerPropertyShare[] }) {
+  const { t } = useTranslation();
+  const { percent } = useOwnerFormat();
+  if (shares.length === 0) {
+    return <p className="text-sm text-foreground/70" data-testid="owner-shares">{t('owners.row.noProperties')}</p>;
+  }
+  return (
+    <p className="min-w-0 break-words text-sm" data-testid="owner-shares">
+      <span className="sr-only">{t('owners.columns.shares')}: </span>
+      {shares.map((share, index) => (
+        <span key={share.propertyId}>
+          {index > 0 ? ' · ' : null}
+          <abbr title={share.propertyName} className="font-medium no-underline">{share.shortCode || share.propertyName}</abbr>{' '}
+          {percent(share.sharePercent)}
+        </span>
+      ))}
+    </p>
   );
 }

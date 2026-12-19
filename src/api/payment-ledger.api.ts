@@ -1,7 +1,14 @@
 import { AxiosError } from 'axios';
 import { UnexpectedApiResponseError } from '@/lib/api-errors';
 import axios from '@/lib/axios';
-import type { PaymentLedgerBooking, PaymentLedgerCriteria, PaymentLedgerDocument, PaymentLedgerLine, PaymentLedgerPage } from '@/types';
+import type {
+  PaymentLedgerBooking,
+  PaymentLedgerCriteria,
+  PaymentLedgerCurrencyTotal,
+  PaymentLedgerDocument,
+  PaymentLedgerLine,
+  PaymentLedgerPage,
+} from '@/types';
 
 const PATH = '/payment-ledger';
 
@@ -86,7 +93,22 @@ function ensurePage(data: unknown, path: string): PaymentLedgerPage {
   ) {
     throw new UnexpectedApiResponseError(path);
   }
-  return { items: data.items, totalCount: data.totalCount, page: data.page, pageSize: data.pageSize };
+  const totals = Array.isArray(data.totals) ? data.totals.filter(isCurrencyTotal) : undefined;
+  return { items: data.items, totalCount: data.totalCount, page: data.page, pageSize: data.pageSize, ...(totals ? { totals } : {}) };
+}
+
+const isAmount = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+
+function isCurrencyTotal(value: unknown): value is PaymentLedgerCurrencyTotal {
+  return (
+    isRecord(value) &&
+    typeof value.currency === 'string' &&
+    isAmount(value.lines) &&
+    isAmount(value.paid) &&
+    isAmount(value.toCollect) &&
+    isAmount(value.refunded) &&
+    isAmount(value.partiallyRefunded)
+  );
 }
 
 /**

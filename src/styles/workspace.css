@@ -84,6 +84,10 @@ html[data-ui='v2'] [data-context] main {
   --shadow-xs: 0 1px 1px rgb(23 44 46 / 4%);
   --shadow-sm: 0 1px 3px rgb(23 44 46 / 6%);
 }
+/* The new supplier portal (flag supplierPortalLayout): its cards stop at the 8 px of the panels, as in boards 63 and 64. */
+html[data-ui='v2'][data-supplier-scale='app'] [data-context] main {
+  --radius-xl: var(--cz-radius-panel);
+}
 .workspace-data-table :is(th, td) { font-variant-numeric: tabular-nums; }
 .workspace-data-table th[aria-sort]:not([aria-sort='none']) {
   color: var(--color-primary-text);

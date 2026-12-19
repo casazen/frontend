@@ -54,6 +54,7 @@ La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 - **Da controllare**: l'elenco delle altre cose. Può contenere: un problema con il pagamento del piano («Aggiorna il pagamento»), inviti non ancora accettati (con i giorni di attesa del più vecchio), immobili che non possono ancora ricevere prenotazioni («Completa l'attivazione per poter ricevere prenotazioni») e immobili senza le credenziali di Alloggiati Web.
 - **Numeri**: «Persone attive» (con «su N posti» o «Nessun limite di posti») e «Immobili» (quanti in affitto breve e quanti in affitto lungo).
 - **Attività recente**: cosa ha fatto il team di importante (per esempio inviti, ruoli cambiati, immobili attivati).
+- Dove CasaZen ha i dettagli, «Da controllare» li scrive riga per riga: la data del rinnovo del piano, gli immobili da completare con quello che manca (per esempio «TOR Torretta · mancano CIN e documenti») e gli immobili senza credenziali di Alloggiati Web; oltre i primi vedi «e altri N».
 
 ### Persone
 La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha **Persona** (con le iniziali), **Ruolo** (con la sua icona), **Aree e immobili** e **Stato**. Stati: attiva, invitata (invito non ancora accettato) e disattivata. In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Inviti in attesa», «Inviti scaduti» o «Disattivate».
@@ -250,7 +251,7 @@ Si può annullare finché non è accettato (vedi «Reinviare, copiare o annullar
 3. Guarda la tabella «Chi può fare cosa»: Sì, Sola lettura o No per ogni argomento.
 
 ### Vedere cosa vede una persona
-1. Apri **Persone** e premi sul ruolo per vedere direttamente i permessi. Dal nome puoi aprire la scheda della persona.
+1. Apri **Persone** e premi sul ruolo per vedere direttamente i permessi. Dal nome puoi aprire la scheda della persona: dove CasaZen lo registra, la scheda mostra anche «Ultimo accesso» (per esempio «oggi 09:12»), oppure dice che la persona non è ancora entrata.
 2. Vedi aree, menu e immobili di quella persona, e «Cosa può fare».
 3. Per un'ipotesi premi «E se fosse…» e scegli un altro ruolo: vedi «Stai provando…». **Non cambia niente** finché non salvi il ruolo dalla modifica. Per cambiarlo davvero premi «Rendi [nome] [ruolo]».
 
@@ -305,7 +306,7 @@ Serve essere amministratore dell'organizzazione.
 1. Apri **Amministrazione › Fatturazione** e premi «Cambia piano» (o «Scegli un piano»).
 2. Confronta i piani e scegli.
 3. Se non hai un abbonamento, indichi paese e Partita IVA e completi il pagamento su Stripe. Se ne hai uno, il cambio si conferma sul portale di Stripe.
-4. Tornato su CasaZen vedi «Pagamento confermato: il piano [nome] è attivo». Se la conferma tarda, premi «Aggiorna lo stato».
+4. Tornato su CasaZen vedi «Pagamento confermato: il piano [nome] è attivo». Con la nuova navigazione torni direttamente nella scheda «Piano e moduli» (o in «Dati di fatturazione», se arrivi dal metodo di pagamento). Se la conferma tarda, premi «Aggiorna lo stato».
 
 ### Aggiornare pagamento e dati di fatturazione
 1. In **Amministrazione › Fatturazione** premi «Apri il portale di pagamento sicuro» per carta, fatture e disdetta.

@@ -31,6 +31,11 @@ export interface AdminWorkspace {
   currentPeriodEnd: string | null;
   billingCountry: string | null;
   invoiceCount: number;
+  /** Price list 3.8 name of the plan (backend `PlanCatalogV38`). */
+  planName?: string;
+  legacyPlan?: boolean;
+  /** Present only with the backend `LongRentInternal` flag on. */
+  longRentInternal?: boolean;
 }
 
 export interface AdminOverview {

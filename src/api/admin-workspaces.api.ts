@@ -7,8 +7,13 @@ export interface AdminWorkspaceQuery {
   search?: string;
   subscriptionStatus?: string;
   planTier?: string;
+  longRentInternal?: boolean;
 }
 
 export function getAdminWorkspaces(params: AdminWorkspaceQuery, signal?: AbortSignal) {
   return ApiClient.get<PagedResult<AdminWorkspace>>('/admin/workspaces', params, { signal });
+}
+
+export function setLongRentInternal(orgId: string, enabled: boolean) {
+  return ApiClient.put<{ orgId: string; enabled: boolean }>(`/admin/orgs/${encodeURIComponent(orgId)}/long-rent-internal`, { enabled });
 }

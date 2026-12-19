@@ -1051,8 +1051,9 @@
         "billing": {
           "action": "Aggiorna il pagamento",
           "body": "Controlla il metodo di pagamento: ti porteremo sul portale sicuro di Stripe.",
-          "bodyInApp": "Paga le fatture aperte e controlla la carta direttamente in CasaZen.",
-          "title": "C'è un problema con il pagamento del piano"
+          "title": "C'è un problema con il pagamento del piano",
+          "bodyDated": "Il rinnovo del {{failed}} non è andato a buon fine: aggiorna il metodo di pagamento entro il {{payBy}}.",
+          "bodyInApp": "Paga le fatture aperte e controlla la carta direttamente in CasaZen."
         },
         "invitations": {
           "title_one": "{{count}} invito non ancora accettato",
@@ -1064,8 +1065,12 @@
         "properties": {
           "body": "Completa l'attivazione per poter ricevere prenotazioni.",
           "title_one": "{{count}} immobile non può ancora ricevere prenotazioni",
-          "title_other": "{{count}} immobili non possono ancora ricevere prenotazioni"
-        }
+          "title_other": "{{count}} immobili non possono ancora ricevere prenotazioni",
+          "missing_one": "{{property}} · manca {{list}}",
+          "missing_other": "{{property}} · mancano {{list}}"
+        },
+        "more_one": "e altro {{count}}",
+        "more_other": "e altri {{count}}"
       },
       "loadError": "Non riusciamo a leggere lo stato dell'account",
       "loading": "Caricamento della Home dell'account",
@@ -1094,7 +1099,17 @@
         "securityBody": "Accesso e verifica in due passaggi",
         "toProfile": "Profilo"
       },
-      "loadErrorBody": "Il resto della pagina resta disponibile."
+      "loadErrorBody": "Il resto della pagina resta disponibile.",
+      "missing": {
+        "activation_base_data_incomplete": "dati base",
+        "activation_cin_missing": "CIN",
+        "activation_cin_invalid": "CIN valido",
+        "activation_documents_missing": "documenti",
+        "safety_extinguishers_below_minimum": "estintori",
+        "swiss_municipality_missing": "comune svizzero",
+        "ticino_structure_id_missing": "numero della struttura",
+        "other": "dati da completare"
+      }
     },
     "roles": {
       "Accountant": "Contabile",
@@ -1307,7 +1322,11 @@
       "properties_one": "Fino a {{count}} immobile",
       "properties_other": "Fino a {{count}} immobili",
       "propertiesUnlimited": "Immobili illimitati",
-      "title": "Confronta i piani"
+      "title": "Confronta i piani",
+      "baseOffer": {
+        "host": "{{first}} al mese + {{extra}} per immobile in più",
+        "agency": "{{perApartment}} per appartamento attivo al mese"
+      }
     },
     "data": {
       "eInvoice": "Fatturazione elettronica",
@@ -2650,6 +2669,36 @@
         "empty": "Nessuna connessione in questa pagina.",
         "pages": "Pagine delle connessioni",
         "page": "Pagina {{page}} di {{pages}}"
+      },
+      "newWorkspaces": {
+        "title": "Workspace nuovi",
+        "empty": "Nessun workspace creato di recente.",
+        "workspace": "Workspace",
+        "activation": "Attivazione",
+        "created": "Creato",
+        "all": "Tutti i workspace",
+        "state": {
+          "no_property": "Nessun immobile",
+          "channels_to_connect": "Canali da collegare",
+          "to_complete": "Da completare",
+          "active": "Attivo",
+          "other": "Da verificare"
+        }
+      },
+      "platformInvoicing": {
+        "title": "Fatturazione CasaZen",
+        "channel": "Canale",
+        "sandbox": "Openapi · Ambiente di prova",
+        "live": "Openapi · Ambiente reale",
+        "notReady": "da configurare",
+        "paused": "invii sospesi",
+        "lastSent": "Ultimo invio",
+        "today": "oggi alle {{time}}",
+        "onDay": "{{day}} alle {{time}}",
+        "never": "Nessun invio",
+        "rejected": "Scartate",
+        "note": "Solo le fatture emesse da CasaZen, separate da quelle dei workspace.",
+        "configure": "Configura"
       }
     },
     "cin": {
@@ -2795,6 +2844,23 @@
       "panel": {
         "data": "Dati del workspace",
         "plan": "Piano e abbonamento"
+      },
+      "longRent": {
+        "title": "Affitti lunghi · organizzazione interna",
+        "label": "Organizzazione interna",
+        "hint": "Con la funzione LongRentInternal accesa solo le organizzazioni interne vedono l'area Affitti lunghi.",
+        "column": "Affitti lunghi",
+        "internal": "Interna",
+        "external": "Non interna",
+        "confirmOnTitle": "Rendi interna {{name}}?",
+        "confirmOnBody": "I membri vedranno l'area Affitti lunghi al prossimo accesso. Gli affitti lunghi sono solo per uso interno.",
+        "confirmOn": "Rendi interna",
+        "confirmOffTitle": "Togli {{name}} dalle organizzazioni interne?",
+        "confirmOffBody": "Al prossimo accesso i membri non vedranno più l'area Affitti lunghi. I dati restano salvati.",
+        "confirmOff": "Togli",
+        "madeInternal": "Organizzazione resa interna.",
+        "madeExternal": "Organizzazione tolta dalle interne.",
+        "failed": "Non riusciamo a cambiare l'organizzazione interna."
       }
     },
     "ai": {
@@ -3476,7 +3542,6 @@
           "aiSupplierDiscovery": "L’IA spiega perché un fornitore è adatto alla richiesta e cerca alternative esterne se nessun fornitore di CasaZen copre la zona.",
           "rliProvider": "Permette di preparare e inviare la pratica RLI per registrare un contratto di locazione firmato tramite un intermediario configurato.",
           "eSignProvider": "Abilita le richieste di firma elettronica dei contratti di locazione solo se è configurato un servizio di firma esterno.",
-          "subscriptionInAppPayments": "Pagamento delle fatture dell'abbonamento e salvataggio della carta dentro CasaZen, con il modulo sicuro di Stripe; il portale Stripe resta per disdetta e cambio piano.",
           "supplierOnlinePayments": "Permette ai fornitori di collegare il proprio conto Stripe e chiedere il pagamento online degli interventi tramite CasaZen.",
           "supplierShowcaseBooking": "Permette ai clienti di consultare le disponibilità e prenotare dalla vetrina pubblica del fornitore. Possono anche spostare o annullare la prenotazione.",
           "concordatoFacile": "Offre a chi parte da zero un percorso guidato per preparare un contratto di locazione a canone concordato.",
@@ -3531,6 +3596,7 @@
           "staySupplements": "Applica al prezzo del soggiorno le tariffe per bambini in base all’età e i supplementi per animali impostati per la struttura.",
           "paymentRecovery": "Permette di sollecitare via email i pagamenti in sospeso o falliti e, quando consentito, di addebitare l’importo sulla carta registrata.",
           "ownerMandateRepresentation": "Permette di specificare nel mandato se il gestore agisce in nome del proprietario o in nome proprio.",
+          "ownerPortalLayout": "Portale proprietari come nel mockup: menu utente con lingua e «Profilo e contatti», riga dell'agenzia, barra in basso sul telefono, blocchi della panoramica, schede e pannelli.",
           "ownerSettlementRules": "Consente di impostare per ogni immobile le commissioni, i ricavi e gli addebiti dei rendiconti ai proprietari e di generare distinte di pagamento numerate.",
           "checkInSoftOptIn": "Al check-in chi ha prenotato può opporsi alle email promozionali e gli altri ospiti possono dare il consenso. Gli indirizzi idonei non richiedono un’ulteriore conferma via email.",
           "staffConsole": "Abilita gli strumenti riservati ai super amministratori, tra cui la gestione della fatturazione di CasaZen e le istruzioni IA per gli avvisi dei servizi.",
@@ -3574,7 +3640,13 @@
           "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host.",
           "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione.",
           "inboxTwoColumns": "Messaggi su due colonne: elenco e conversazione affiancati, viste a pillole con i conteggi, filtri nel menu, stato dei numeri WhatsApp con Configura e prenotazione accanto alla conversazione. Spento: la pagina Messaggi di oggi.",
-          "bookingGuestSlots": "Una riga per ogni ospite previsto nel tab Ospiti della prenotazione, con stato, dati mancanti e documento mascherato. Spento: il tab mostra solo il conteggio."
+          "bookingGuestSlots": "Una riga per ogni ospite previsto nel tab Ospiti della prenotazione, con stato, dati mancanti e documento mascherato. Spento: il tab mostra solo il conteggio.",
+          "supplierPortalLayout": "Portale fornitori come nel mockup: «Oggi» e «Incassi e fatture» nel menu, nome e piano nell'intestazione, impostazioni con menu a gruppi e ricerca, disponibilità a griglia oraria con gli orari a lato e azioni sulle righe di Oggi.",
+          "planCatalogV38": "Nomi e offerte dei piani del listino 3.8 (Host Base e Agency Base) letti dall'API, senza numero massimo di immobili nei confronti dei piani.",
+          "paymentLedgerTotals": "Registro degli incassi per prenotazione e periodo diviso per valuta, con i totali di tutto il periodo per ogni valuta.",
+          "orgOverviewDetails": "Home di Amministrazione con data del rinnovo e scadenza per pagare, immobili da completare con cosa manca e codici senza credenziali Alloggiati.",
+          "memberLastAccess": "«Ultimo accesso» nel pannello di ogni persona del team, registrato al massimo ogni 15 minuti.",
+          "subscriptionInAppPayments": "Pagamento delle fatture dell'abbonamento e salvataggio della carta dentro CasaZen, con il modulo sicuro di Stripe; il portale Stripe resta per disdetta e cambio piano."
         }
       },
       "operations": {
@@ -3678,6 +3750,11 @@
         "profile": "profilo account email token API",
         "guide": "guida aiuto istruzioni"
       }
+    },
+    "secrets": {
+      "tokenSetOn": "Impostato il {{date}}",
+      "keySetOn": "Impostata il {{date}}",
+      "replace": "Sostituisci"
     }
   },
   "agencyFinance": {
@@ -10048,7 +10125,9 @@
       "users": "persone|utenti|account|ruoli|permessi",
       "inviteQr": "qr|codice qr|stampa|volantino|invito|locandina",
       "adminBilling": "fatture|invio|sdi|iva|stripe|xml|fatturazione elettronica",
-      "adminWorkspaces": "aziende|organizzazioni|piani|abbonamenti"
+      "adminWorkspaces": "aziende|organizzazioni|piani|abbonamenti",
+      "supplierToday": "inizio|panoramica|home|dashboard|giornata",
+      "supplierMoney": "incassi|fatture|pagamenti|soldi|commissioni|sdi|scadenziario"
     },
     "kinds": {
       "action": "Azione",
@@ -12835,7 +12914,8 @@
     "currency": {
       "label": "Valuta",
       "noteAll": "Le cifre riguardano solo gli immobili in {{currency}}: valute diverse non si sommano.",
-      "noteMoney": "Gli importi riguardano solo gli immobili in {{currency}}; occupazione e arrivi riguardano tutti gli immobili."
+      "noteMoney": "Gli importi riguardano solo gli immobili in {{currency}}; occupazione e arrivi riguardano tutti gli immobili.",
+      "all": "Tutte le valute"
     }
   },
   "fiscal": {
@@ -20079,7 +20159,19 @@
       "messages_one": "{{count}} messaggio da leggere",
       "messages_other": "{{count}} messaggi da leggere",
       "guestRequests_one": "{{count}} richiesta di un ospite da decidere",
-      "guestRequests_other": "{{count}} richieste degli ospiti da decidere"
+      "guestRequests_other": "{{count}} richieste degli ospiti da decidere",
+      "supplierSetup_one": "da completare",
+      "supplierSetup_other": "da completare",
+      "staffInvoices_one": "{{count}} fattura da verificare",
+      "staffInvoices_other": "{{count}} fatture da verificare",
+      "staffDisputes_one": "{{count}} contestazione da decidere",
+      "staffDisputes_other": "{{count}} contestazioni da decidere",
+      "staffAssist_one": "{{count}} richiesta di aiuto aperta",
+      "staffAssist_other": "{{count}} richieste di aiuto aperte",
+      "staffJobs_one": "{{count}} processo fallito",
+      "staffJobs_other": "{{count}} processi falliti",
+      "staffWorkspaces_one": "{{count}} workspace con l'abbonamento da sistemare",
+      "staffWorkspaces_other": "{{count}} workspace con l'abbonamento da sistemare"
     },
     "activities": "Attività",
     "inviteQr": "QR di invito",
@@ -20122,7 +20214,9 @@
     "documentArchive": "Archivio documenti",
     "billingPlan": "Piano e moduli",
     "billingDetails": "Dati di fatturazione",
-    "supplierMarketplace": "Marketplace"
+    "supplierMarketplace": "Marketplace",
+    "supplierToday": "Oggi",
+    "supplierMoney": "Incassi e fatture"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -23900,6 +23994,10 @@
       "signup": "Crea il tuo account",
       "title": "Sei stato invitato nel portale di un proprietario"
     },
+    "layout": {
+      "inviteDescription": "Accedi per entrare nel portale proprietari di CasaZen con i permessi che il proprietario ha scelto per te.",
+      "opening": "Ti portiamo al tuo portale"
+    },
     "loading": "Un momento",
     "notFound": {
       "description": "Il portale proprietari non è ancora attivo. Riprova più tardi o chiedi a chi ti ha invitato.",
@@ -25073,6 +25171,132 @@
       "xml": "Scarica l’XML",
       "xmlAria": "Scarica l’XML di {{title}}"
     },
+    "layout": {
+      "agencyLine": "{{agency}} · gestore dei tuoi immobili",
+      "agencyLineMany": "{{agencies}} · gestori dei tuoi immobili",
+      "bookings": {
+        "cardTotal": "totale {{amount}}",
+        "cardsTotal_one": "Totale · {{count}} prenotazione · {{nights}} notti",
+        "cardsTotal_other": "Totale · {{count}} prenotazioni · {{nights}} notti",
+        "column": {
+          "code": "Codice",
+          "total": "Totale proprietario"
+        },
+        "next": "Prenotazione successiva",
+        "position": "Prenotazioni · {{index}} di {{count}}",
+        "previous": "Prenotazione precedente",
+        "tableTitleProperty": "{{property}} · {{currency}}"
+      },
+      "bottomNav": {
+        "label": "Sezioni del portale",
+        "more": "Altro",
+        "moreTitle": "Altre sezioni del portale",
+        "statements": "Distinte"
+      },
+      "breadcrumb": "Percorso",
+      "calendar": {
+        "kind": {
+          "available": "Libero",
+          "blocked": "Bloccato",
+          "occupied": "Occupato",
+          "ownerStay": "Tuo soggiorno"
+        },
+        "letter": {
+          "available": "—",
+          "blocked": "B",
+          "occupied": "O",
+          "ownerStay": "T"
+        },
+        "nextMonth": "Mese successivo",
+        "previousMonth": "Mese precedente",
+        "requestHint": "Scegli arrivo e partenza secondo le regole dell'immobile."
+      },
+      "dashboard": {
+        "greeting": "Buongiorno {{name}}: ecco come vanno {{places}} a {{month}}.",
+        "greetingNoName": "Buongiorno: ecco come vanno {{places}} a {{month}}.",
+        "lastStatement": "Ultima distinta · {{period}}",
+        "netIn": "Netto proprietario · {{currency}}",
+        "strip": {
+          "kind": {
+            "available": "Libero",
+            "blocked": "Bloccato",
+            "occupied": "Prenotato",
+            "ownerStay": "Tuo soggiorno"
+          },
+          "legend": "Legenda",
+          "letter": {
+            "available": "—",
+            "blocked": "B",
+            "occupied": "P",
+            "ownerStay": "T"
+          },
+          "title": "{{property}} · prossimi 14 giorni",
+          "unknown": "Fuori dal tuo periodo di proprietà"
+        },
+        "transfer": "Bonifico del {{date}}",
+        "upcoming": {
+          "empty": "Nessun soggiorno nei prossimi 30 giorni.",
+          "error": "Impossibile caricare i prossimi soggiorni",
+          "seeAll": "Vedi tutti",
+          "title": "Prossimi soggiorni"
+        },
+        "yourPropertiesInline": "i tuoi immobili"
+      },
+      "newBadge": "Nuovo",
+      "profile": {
+        "account": "Il tuo account",
+        "contactsHint": "Fai entrare nel portale un’altra persona con il suo account e solo i permessi che scegli.",
+        "contactsOpen": "Gestisci i contatti",
+        "description": "Il tuo account, la lingua del portale e quando l’agenzia ti avvisa con un’e-mail.",
+        "email": "Indirizzo e-mail",
+        "language": "Lingua del portale",
+        "name": "Nome",
+        "notifications": "Avvisi dall’agenzia",
+        "title": "Profilo e contatti"
+      },
+      "property": {
+        "column": {
+          "channel": "Canale",
+          "dates": "Date",
+          "status": "Stato"
+        },
+        "occupiedNights": "Notti occupate nel mese",
+        "ownerStays": "I tuoi soggiorni",
+        "privacy": "Solo date, canale e stato: nessun dato degli ospiti."
+      },
+      "statements": {
+        "count_one": "{{count}} distinta · dalla più recente",
+        "count_other": "{{count}} distinte · dalla più recente",
+        "from": "Dal",
+        "next": "Distinta successiva",
+        "noneInRange": "Nessuna distinta in questo periodo.",
+        "openPage": "Apri la pagina della distinta",
+        "panelTitle": "Distinta",
+        "position": "Distinte · {{index}} di {{count}}",
+        "previous": "Distinta precedente",
+        "rangeError": "La data «Al» viene prima della data «Dal».",
+        "search": "Cerca",
+        "to": "Al",
+        "total_one": "Totale in {{currency}} · {{count}} distinta",
+        "total_other": "Totale in {{currency}} · {{count}} distinte"
+      },
+      "texts": {
+        "accountingDescription": "Ogni mese l’agenzia emette una distinta (il rendiconto). La cifra che conta è il Netto proprietario: apri una distinta per vedere da dove nasce.",
+        "calendarPrivacy": "Per la privacy degli ospiti qui trovi solo le date e una parola: mai nomi, contatti o importi.",
+        "contactsDescription": "Fai entrare nel portale un’altra persona con il suo account e solo i permessi che scegli.",
+        "documentsDescription": "I documenti che l’agenzia condivide con te: mandato, contratti, assicurazioni, rendiconti.",
+        "finalWhen": "Diventa definitivo quando l’agenzia emette la distinta di {{period}}.",
+        "issuedDescription": "Le ricevute e le fatture che CasaZen ha emesso a tuo nome per i tuoi soggiorni, con lo stato dello SDI.",
+        "linesTitle": "Righe della distinta",
+        "statementTitle": "Distinta di {{period}}"
+      },
+      "userMenu": {
+        "fallbackName": "Il tuo account",
+        "language": "Lingua",
+        "open": "Menu di {{name}}",
+        "profile": "Profilo e contatti"
+      }
+    },
     "noAccess": {
       "description": "Hai effettuato l’accesso, ma questo account non è collegato come proprietario a {{name}}. Esci e accedi con l’account con cui hai ricevuto l’invito.",
       "home": "Torna al sito",
@@ -25676,7 +25900,12 @@
       "properties_one": "{{count}} immobile",
       "properties_other": "{{count}} immobili"
     },
-    "title": "Proprietari"
+    "title": "Proprietari",
+    "columns": {
+      "owner": "Proprietario",
+      "shares": "Immobili e quote",
+      "mandate": "Mandato"
+    }
   },
   "pageHeader": {
     "moreActions": "Altre azioni",
@@ -25987,7 +26216,18 @@
       "incomplete": "Scegli il primo e l’ultimo giorno del periodo.",
       "label": "Periodo",
       "loadError": "Non riusciamo a leggere gli incassi del periodo in questo momento.",
-      "tableLabel": "Incassi del periodo"
+      "tableLabel": "Incassi del periodo",
+      "totals": {
+        "title": "In tutto il periodo:",
+        "lines_one": "{{count}} riga",
+        "lines_other": "{{count}} righe",
+        "paid": "incassato {{amount}}",
+        "toCollect": "da incassare {{amount}}",
+        "refunded": "rimborsato {{amount}}",
+        "partiallyRefunded": "rimborsato in parte {{amount}}"
+      },
+      "currencyTableLabel": "Incassi del periodo in {{currency}}",
+      "otherPages": "Le righe in questa valuta sono nelle altre pagine."
     },
     "section": {
       "emptyDescription": "Qui compaiono i pagamenti con carta, i bonifici, i contanti e quelli incassati dal canale, appena ci sono.",
@@ -26341,7 +26581,8 @@
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse (con la nuova navigazione Affitti brevi › Contabilità › Fatture emesse). Se è abilitato l’invio allo SDI, verifica la delega dell’emittente.",
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta, sia dal portale sia durante la prenotazione diretta. Le richieste scelte nella prenotazione diretta arrivano in Richieste ospiti quando la prenotazione è confermata. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi. Se la funzione non è attiva, l’ospite inserisce la carta: l’importo resta bloccato e viene addebitato quando approvi, senza altri pagamenti. Gli extra pagati compaiono subito nella pagina Soggiorno del portale, in «I tuoi servizi».",
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
-          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi."
+          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi.",
+          "Nel registro «Per prenotazione e periodo», dove CasaZen calcola i totali, gli incassi sono divisi per valuta con i totali di tutto il periodo. In Report › Costi dei canali puoi scegliere «Tutte le valute» per avere una tabella per valuta, senza somme tra valute."
         ]
       },
       "owner-settlement": {
@@ -26362,7 +26603,9 @@
           "Nella regola fiscale del proprietario, con la ritenuta, puoi scegliere di arrotondare la ritenuta per singolo soggiorno, come nella distinta.",
           "Nell’area personale del proprietario, apri Contabilità. Scegli Rendiconti e distinte o Fatture, quindi Anteprima per leggere il PDF o il pulsante di download per salvarlo. In Amministrazione (con la nuova navigazione in Affitti brevi › Chiusura mensile), apri Fatture ai proprietari e scegli Distinte di pagamento per filtrare per proprietario e mese di pagamento.",
           "In Proprietari apri il nome per controllare le quote valide oggi e lo stato del portale, oppure vai direttamente al mandato. Da Chiusura mensile apri i movimenti, i documenti, le ritenute o il pacchetto del commercialista per lo stesso mese. Nel rendiconto filtra le righe per origine senza cambiare i totali della versione.",
-          "Se l'agenzia lo attiva, il proprietario trova nel portale la voce Prenotazioni: ogni soggiorno con il netto proprietario, «Stima» finché la distinta del mese non è emessa e poi «Definitivo», una tabella per valuta e nessun dato degli ospiti. «Dettaglio» mostra il calcolo in sola lettura; la ritenuta resta nella distinta."
+          "Se l'agenzia lo attiva, il proprietario trova nel portale la voce Prenotazioni: ogni soggiorno con il netto proprietario, «Stima» finché la distinta del mese non è emessa e poi «Definitivo», una tabella per valuta e nessun dato degli ospiti. «Dettaglio» mostra il calcolo in sola lettura; la ritenuta resta nella distinta.",
+          "Con la nuova veste del portale (su attivazione) il proprietario trova in alto il menu con nome, lingua, «Profilo e contatti» ed «Esci» e, sul telefono, una barra in basso con Panoramica, Prenotazioni, Distinte e Messaggi (le altre voci sono in «Altro»). La Panoramica mostra l'ultimo rendiconto con i bonifici, le prossime 14 notti dell'immobile e i prossimi soggiorni. In Distinte e rendiconti (o Contabilità) filtra con «Dal» e «Al» e apre ogni distinta in un pannello laterale, con la precedente e la successiva. Nella pagina dell'immobile vede le notti occupate del mese, i suoi soggiorni e le prenotazioni recenti con solo date, canale e stato; nel calendario c'è anche la griglia del mese.",
+          "Nell’elenco dei Proprietari, dove CasaZen lo mostra, la colonna «Immobili e quote» elenca gli immobili di ogni proprietario con la sua quota, per esempio «VUL 100% · CAR 50%»."
         ]
       },
       "team": {
@@ -26379,7 +26622,8 @@
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
           "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi prima il canone Agency e il risparmio stimato per la gestione conto terzi, poi il piano per immobili propri. Gli extra sono esclusi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
           "Il risparmio potenziale mensile sul lavoro manuale usa un esempio di 6 soggiorni per appartamento e 15 minuti recuperati per soggiorno, a 24 € l’ora. Dal valore del tempo il calcolatore sottrae il canone. La stima non dà diritto a uno sconto.",
-          "Per gli affitti brevi, Host Base e Agency Base includono il Channel Manager e le prenotazioni dirette. L’identificazione e la lettura NFC sono disponibili dove il servizio è attivo e con il consenso dell’ospite. Per le offerte precedenti controlla le condizioni sottoscritte."
+          "Per gli affitti brevi, Host Base e Agency Base includono il Channel Manager e le prenotazioni dirette. L’identificazione e la lettura NFC sono disponibili dove il servizio è attivo e con il consenso dell’ospite. Per le offerte precedenti controlla le condizioni sottoscritte.",
+          "Se CasaZen lo registra, nella scheda di una persona (Persone › nome) leggi «Ultimo accesso», per esempio «oggi 09:12»; la Home di Amministrazione scrive in «Da controllare» la data del rinnovo, gli immobili da completare con ciò che manca e quelli senza credenziali di Alloggiati Web."
         ]
       },
       "leases": {
@@ -26421,7 +26665,8 @@
           "Nel menu del fornitore trovi Fatture e, in fondo, Impostazioni. Apri Impostazioni › Fatturazione e salva i dati fiscali. Apri una richiesta pagata per verificare la fattura associata e scaricare l’XML quando disponibile. Con il servizio di invio attivo, puoi correggere i dati consentiti e confermare un nuovo invio in caso di scarto. Per le vendite senza ordine usa Nuova fattura in Fatture. Senza modulo, gestisci l’invio degli XML con il tuo servizio. Verifica sempre la conservazione a norma.",
           "Se la funzione è attiva, da Impostazioni dell’agenzia → Fornitori di fiducia puoi gestire il portale di un fornitore per suo conto. Spunta l’opzione nell’invito oppure attivala con Modifica, quindi usa «Apri portale fornitore». Puoi creare i servizi, gestire l’agenda e accettare solo le richieste della tua agenzia. Gli altri lavori del fornitore compaiono come impegni senza nome del cliente, e profilo e fatturazione restano esclusi. Esci dal portale con «Esci dal portale».",
           "In Interventi, negli affitti brevi e lunghi, l’etichetta «Problema segnalato» accanto allo stato indica una segnalazione aperta, «Contestazione chiusa» una decisa o ritirata. Finché la segnalazione è aperta, la pagina della richiesta si aggiorna da sola ogni minuto, per te, per il fornitore e per chi ha prenotato dal sito del fornitore.",
-          "Chi prenota dal sito vetrina di un fornitore, senza account, segue tutto dalla pagina «La mia richiesta» con il codice e l’e-mail della prenotazione: vede la prova del lavoro (lista con gli orari, foto di prima e dopo), segnala un problema e, se la funzione è attiva, indica cosa chiede e aggiunge fino a 3 foto; poi legge la risposta del fornitore, accetta o rifiuta che torni a sistemare, vede la valutazione AI con i motivi e può chiedere che la riveda una persona. Valgono gli stessi termini e lo stesso limite di rimborso."
+          "Chi prenota dal sito vetrina di un fornitore, senza account, segue tutto dalla pagina «La mia richiesta» con il codice e l’e-mail della prenotazione: vede la prova del lavoro (lista con gli orari, foto di prima e dopo), segnala un problema e, se la funzione è attiva, indica cosa chiede e aggiunge fino a 3 foto; poi legge la risposta del fornitore, accetta o rifiuta che torni a sistemare, vede la valutazione AI con i motivi e può chiedere che la riveda una persona. Valgono gli stessi termini e lo stesso limite di rimborso.",
+          "Se è attiva la nuova versione del portale fornitori, il menu mostra Oggi, Disponibilità, Vetrina, Incassi e fatture e Impostazioni. In Impostazioni scegli la sezione dal menu a gruppi o cercala; la Guida iCal è in Impostazioni › Calendari. In Disponibilità la settimana è una griglia per ora: «Modifica gli orari» apre un pannello con «Annulla» e «Salva orari», e un lavoro si apre nel pannello della richiesta. In Incassi e fatture una riga degli incassi apre la richiesta e «Nuova fattura» si compila in un pannello laterale. Fatturazione è nel menu del tuo profilo."
         ]
       },
       "troubleshooting": {
@@ -29459,7 +29704,8 @@
       "withoutCommissionRow_one": "{{count}} soggiorno senza commissione indicata: non contato come gratuito",
       "withoutCommissionRow_other": "{{count}} soggiorni senza commissione indicata: non contati come gratuiti",
       "withoutCommission_one": "{{count}} soggiorno non ha una commissione indicata dal canale: è contato a parte, non è considerato gratuito e non è nella commissione, nel netto e nel costo.",
-      "withoutCommission_other": "{{count}} soggiorni non hanno una commissione indicata dal canale: sono contati a parte, non sono considerati gratuiti e non sono nella commissione, nel netto e nel costo."
+      "withoutCommission_other": "{{count}} soggiorni non hanno una commissione indicata dal canale: sono contati a parte, non sono considerati gratuiti e non sono nella commissione, nel netto e nel costo.",
+      "ofCurrency": "Costi dei canali dal {{from}} al {{to}} · {{currency}}"
     },
     "chips": {
       "all": "Tutti",
@@ -34298,7 +34544,10 @@
         "remaining_other": "{{count}} posti liberi",
         "check": "Verifica i posti per servizio",
         "soldOut": "Nessun orario prenotabile per questo servizio.",
-        "missingDuration": "Nessun servizio con durata impostata."
+        "missingDuration": "Nessun servizio con durata impostata.",
+        "panelTitle": "Disponibilità · orari di lavoro",
+        "unsaved_one": "{{count}} modifica non salvata",
+        "unsaved_other": "{{count}} modifiche non salvate"
       },
       "legend": {
         "events": "Lavori e impegni",
@@ -34327,7 +34576,20 @@
         "label": "Vista dell'agenda",
         "month": "Mese",
         "week": "Settimana"
-      }
+      },
+      "grid": {
+        "label": "Settimana per ora",
+        "legend": "Legenda della settimana",
+        "kinds": {
+          "job": "Lavoro preso",
+          "request": "Richiesta da accettare",
+          "guestOrder": "Ordine ospite",
+          "calendar": "Dal tuo calendario",
+          "conflict": "Orario da sistemare",
+          "closed": "Chiuso o riposo"
+        }
+      },
+      "sideLabel": "Orari e calendario"
     },
     "allDay": "tutto il giorno",
     "availabilityLoading": "Caricamento disponibilità...",
@@ -34487,7 +34749,10 @@
         "openAvailability": "Apri la disponibilità",
         "paymentLate": "Pagamento in ritardo",
         "takeAria": "Accetta: {{name}}",
-        "title": "Oggi e prossimi giorni"
+        "title": "Oggi e prossimi giorni",
+        "scheduled": "Programmata",
+        "complete": "Completa",
+        "completeAria": "Completa: {{name}}"
       },
       "todo": {
         "allClear": "Tutto in ordine",
@@ -35318,7 +35583,9 @@
         "Copia l'URL ICS",
         "Incollalo nel dialog iCal di CasaZen"
       ],
-      "syncFrequencyNote": "CasaZen legge i calendari esterni ogni 15 minuti. Per aggiornare subito gli impegni scegli Sincronizza ora. Per vedere gli interventi di CasaZen nella tua agenda, crea un link privato e aggiungi un abbonamento tramite URL nella tua app. Sarà l’app a decidere quando aggiornarsi."
+      "syncFrequencyNote": "CasaZen legge i calendari esterni ogni 15 minuti. Per aggiornare subito gli impegni scegli Sincronizza ora. Per vedere gli interventi di CasaZen nella tua agenda, crea un link privato e aggiungi un abbonamento tramite URL nella tua app. Sarà l’app a decidere quando aggiornarsi.",
+      "inlineTitle": "Non sai dove trovare il link iCal?",
+      "openFullPage": "Apri a pagina intera"
     },
     "statusLabel": {
       "Pending": "In attesa",
@@ -36392,7 +36659,9 @@
         "openBookingsHint": "La vetrina è pronta: apri le prenotazioni quando vuoi.",
         "pause": "Metti in pausa",
         "pauseHint": "I clienti vedono che non accetti prenotazioni e le prenotazioni si chiudono. La riattivi con un tocco.",
-        "title": "Altre impostazioni"
+        "title": "Altre impostazioni",
+        "siteLead": "Sito autonomo e widget:",
+        "siteLink": "Impostazioni › Sito e widget"
       },
       "share": {
         "description": "Copia il link o manda il messaggio: lo invii tu, da qui non parte nulla.",
@@ -36606,6 +36875,70 @@
         "accepted": "Richiesta accettata per conto del fornitore",
         "acceptError": "Impossibile accettare la richiesta",
         "notAgencyRequest": "Puoi accettare per conto del fornitore solo le richieste della tua agenzia."
+      }
+    },
+    "money": {
+      "earningsDescription": "Quanto ti spetta e quanto hai incassato, lavoro per lavoro, e le fatture ai tuoi clienti."
+    },
+    "settingsFrame": {
+      "menu": "Menu delle impostazioni",
+      "groups": {
+        "activity": "Attività",
+        "money": "Richieste e soldi",
+        "plan": "Piano e sito"
+      },
+      "search": {
+        "placeholder": "Cerca nelle impostazioni",
+        "empty": "Nessuna impostazione trovata.",
+        "foundAs": "Trovata come «{{term}}»"
+      },
+      "saveBar": {
+        "saved": "Tutto salvato",
+        "unsaved": "Modifiche non salvate"
+      },
+      "sections": {
+        "profilo": {
+          "title": "Profilo e foto",
+          "summary": "Dati, presentazione, zona",
+          "description": "Dati, presentazione, zona e foto che vedono host e clienti.",
+          "synonyms": "profilo|ragione sociale|partita iva|telefono|foto|descrizione|zona|comuni|categorie|valuta"
+        },
+        "calendari": {
+          "title": "Calendari",
+          "summary": "iCal in entrata e in uscita",
+          "synonyms": "ical|calendario|google calendar|outlook|apple|sincronizzazione|link privato|agenda"
+        },
+        "risposte": {
+          "title": "Risposte alle richieste",
+          "summary": "Accettazione automatica",
+          "description": "Come rispondi alle richieste.",
+          "synonyms": "accettazione automatica|accetta in automatico|clienti abituali|risposte"
+        },
+        "pagamenti": {
+          "title": "Pagamenti online",
+          "summary": "Conto Stripe",
+          "synonyms": "stripe|conto|iban|versamenti|incassi online|carta"
+        },
+        "fatturazione": {
+          "title": "Fatturazione elettronica",
+          "summary": "Profilo fiscale e delega SDI",
+          "synonyms": "sdi|fattura elettronica|delega|codice destinatario|pec|regime fiscale|xml"
+        },
+        "piano": {
+          "title": "Piano",
+          "summary": "Free, Smart, Business, Pro",
+          "synonyms": "abbonamento|piano|free|smart|business|pro|stripe"
+        },
+        "sito": {
+          "title": "Sito e widget",
+          "summary": "Sito autonomo e domini",
+          "synonyms": "widget|dominio|sito|incorpora|seo"
+        },
+        "ai": {
+          "title": "Assistente AI",
+          "summary": "Credito e bozze",
+          "synonyms": "ai|intelligenza artificiale|bozze|crediti|assistente"
+        }
       }
     }
   },
@@ -38217,7 +38550,11 @@
       "sent": "Invito inviato il",
       "since": "Nel team dal",
       "someOfThem": "Solo alcuni immobili",
-      "someProperties": "Solo alcuni immobili ({{total}})"
+      "someProperties": "Solo alcuni immobili ({{total}})",
+      "lastAccess": "Ultimo accesso",
+      "lastAccessToday": "oggi {{time}}",
+      "lastAccessOn": "{{day}} alle {{time}}",
+      "lastAccessNone": "Non ancora registrato"
     },
     "invitationsUnavailable": "Non riusciamo a leggere gli inviti: l'elenco mostra solo chi fa già parte del team.",
     "invite": {

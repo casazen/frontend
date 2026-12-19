@@ -9,9 +9,10 @@ import { PlanBadge } from '@/components/org/plan-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { ACCOUNT_BILLING_PATH, toBillingReturnPath } from '@/lib/billing-routes';
-import { getPlanTierLabel } from '@/lib/i18n-labels';
+import { ACCOUNT_BILLING_PATH, ACCOUNT_BILLING_DETAILS_PATH, toBillingReturnPath } from '@/lib/billing-routes';
+import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import { needsOrgSetup } from '@/lib/onboarding';
 import { AccountBillingPage } from '@/features/account/billing/account-billing-page';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
@@ -27,7 +28,6 @@ import { SubscriptionStatusBadge } from './components/subscription-status-badge'
 import { SubscriptionPaymentNotice } from './components/subscription-status-notice';
 import { SubscriptionPaymentPanel } from './payments/subscription-payment-panel';
 import { revealSubscriptionPayment } from './payments/subscription-payment-model';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 export function BillingSettingsPage() {
   return (
@@ -50,8 +50,11 @@ export function BillingSettingsContent() {
   const { contexts } = useWorkspace();
   const { search } = useLocation();
   const profile = useCommercialProfile();
+  const { flags } = useFeatureFlags();
 
-  if (hasAccountBillingPage(contexts)) return <Navigate to={{ pathname: ACCOUNT_BILLING_PATH, search }} replace />;
+  if (hasAccountBillingPage(contexts)) {
+    return <Navigate to={{ pathname: flags.unifiedNavigation ? ACCOUNT_BILLING_DETAILS_PATH : ACCOUNT_BILLING_PATH, search }} replace />;
+  }
   if (isOrgBillingAdmin(contexts) && profile?.workspaceSubscriptionActive !== undefined) return <AccountBillingPage />;
   return <ClassicBillingSettingsContent />;
 }
@@ -120,6 +123,7 @@ interface SubscriptionCardProps {
 
 function SubscriptionCard({ subscription, effectiveTier }: SubscriptionCardProps) {
   const { t, i18n } = useTranslation();
+  const planLabel = usePlanTierLabel();
   const { pathname } = useLocation();
   const portal = useOpenBillingPortal(toBillingReturnPath(pathname));
   const inAppPayments = useFeatureFlags().flags.subscriptionInAppPayments;
@@ -137,7 +141,7 @@ function SubscriptionCard({ subscription, effectiveTier }: SubscriptionCardProps
         <CardHeader>
           <CardTitle className="text-xl">{t('billing.settings.noneTitle')}</CardTitle>
           <CardDescription>
-            {t('billing.settings.noneDescription', { plan: getPlanTierLabel(tier, t) })}
+            {t('billing.settings.noneDescription', { plan: planLabel(tier) })}
           </CardDescription>
         </CardHeader>
         <CardContent>

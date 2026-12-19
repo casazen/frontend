@@ -104,7 +104,13 @@ export type FeatureFlagKey =
   | 'plannerDragMove'
   | 'bookingGuestSlots'
   | 'inboxTwoColumns'
-  | 'dashboardQueues';
+  | 'dashboardQueues'
+  | 'ownerPortalLayout'
+  | 'supplierPortalLayout'
+  | 'planCatalogV38'
+  | 'paymentLedgerTotals'
+  | 'orgOverviewDetails'
+  | 'memberLastAccess';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -510,6 +516,23 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // The Cruscotto of the mockup (title, blocked arrival, queue tiles, KPI cards always open); the amounts to collect and the revenue per
   // currency come from the extended overview, and their cards stay hidden while the API does not send them.
   dashboardQueues: false,
+  // The owner portal of the mockup (backend `OwnerPortalLayout`): user menu with language and «Profilo e contatti», agency line, bottom bar on the phone,
+  // dashboard blocks, cards and panels. Off, the portal is the one it always was; the blocks that need data the API does not send yet are not drawn.
+  ownerPortalLayout: false,
+  /**
+   * The supplier portal of the mockup (backend `SupplierPortalLayout`): «Oggi» and «Incassi e fatture» in the menu, the name and the plan in
+   * the header, the settings with their own grouped menu (profile and calendars inside), the availability with the hour grid and the hours on
+   * the side, and the actions on the rows of the home. Off, the portal is the one it always was. The tab Incassi still needs `supplierOnlinePayments`.
+   */
+  supplierPortalLayout: false,
+  // Plan names and offers of price list 3.8 (backend `PlanCatalogV38`): the labels come from the API displayName and baseOffer, never from the client.
+  planCatalogV38: false,
+  // The ledger of Incassi split by currency with the totals of the whole period (backend `PaymentLedgerTotals`), since EUR and CHF never add up.
+  paymentLedgerTotals: false,
+  // Renewal dates, properties to complete and codes without Alloggiati credentials on the Amministrazione home (backend `OrgOverviewDetails`).
+  orgOverviewDetails: false,
+  // «Ultimo accesso» in the panel of a team member (backend `MemberLastAccess`).
+  memberLastAccess: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

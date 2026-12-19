@@ -43,6 +43,13 @@ export function AdminWorkspacesPage() {
           value, label: t(`status.subscription.${code}.label`),
         })),
       },
+      ...(flags.longRentInternal ? [{
+        type: 'select' as const, id: 'longRentInternal', label: t('admin.workspaces.longRent.column'),
+        options: [
+          { value: 'true', label: t('admin.workspaces.longRent.internal') },
+          { value: 'false', label: t('admin.workspaces.longRent.external') },
+        ],
+      }] : []),
     ],
     columns: [
       {
@@ -59,7 +66,7 @@ export function AdminWorkspacesPage() {
         id: 'planTier', label: t('admin.workspaces.plan'), default: true, priority: 2,
         render: (row) => (
           <span className="font-medium text-foreground">
-            {getPlanTierLabel(row.planTier, t)}
+            {(flags.planCatalogV38 && row.planName) || getPlanTierLabel(row.planTier, t)}
             {row.managedByStripe && <span className="ml-1 text-xs font-normal text-foreground/70">· {t('admin.workspaces.stripe')}</span>}
           </span>
         ),
@@ -102,18 +109,23 @@ export function AdminWorkspacesPage() {
         id: 'currentPeriodEnd', label: t('admin.workspaces.periodEnd'),
         render: (row) => row.currentPeriodEnd ? formatRomeDateTime(row.currentPeriodEnd, i18n.language, { dateStyle: 'medium' }) : '—',
       },
+      ...(flags.longRentInternal ? [{
+        id: 'longRentInternal', label: t('admin.workspaces.longRent.column'), default: true,
+        render: (row: AdminWorkspace) => row.longRentInternal ? t('admin.workspaces.longRent.internal') : '—',
+      }] : []),
     ],
     primaryAction: (row) => ({
       icon: Settings2, variant: 'soft', label: t('admin.workspaces.manage'), onSelect: () => setSelectedId(row.id),
     }),
     empty: { icon: Building2, title: t('admin.workspaces.empty'), description: t('admin.workspaces.emptyDescription') },
-  }), [t, i18n.language, users, billing]);
+  }), [t, i18n.language, users, billing, flags.planCatalogV38, flags.longRentInternal]);
 
   const { state } = useListState(list);
   const query = useAdminWorkspaces({
     search: state.q.trim() || undefined,
     planTier: state.filters.planTier,
     subscriptionStatus: state.filters.subscriptionStatus,
+    ...(flags.longRentInternal && state.filters.longRentInternal ? { longRentInternal: state.filters.longRentInternal === 'true' } : {}),
     page: state.page,
     pageSize: PAGE_SIZE,
   });

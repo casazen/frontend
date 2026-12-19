@@ -494,6 +494,14 @@ export interface PropertyOwnerSummary {
   entityKind?: OwnerEntityKind | null;
   settlementCurrency?: string | null;
   mandateInForce?: OwnerMandateInForce | null;
+  properties?: OwnerPropertyShare[];
+}
+
+export interface OwnerPropertyShare {
+  propertyId: string;
+  shortCode?: string | null;
+  propertyName: string;
+  sharePercent: number;
 }
 
 export interface OwnerOnboardingReason {

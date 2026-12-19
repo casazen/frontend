@@ -13,7 +13,8 @@ import { usePlanPagePath } from '@/hooks/use-billing-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { getPlanLimitMessage, getPlanTierLabel, getPlanUpgradeCta } from '@/lib/i18n-labels';
+import { getPlanLimitMessage, getPlanUpgradeCta } from '@/lib/i18n-labels';
+import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import { useCinCompliance } from '@/queries/use-cin';
 import { useListingStatusSummary } from '@/queries/use-listing-status';
 import { SHORT_PROPERTIES_OVERVIEW, useActivateProperty, useDeleteProperty, usePauseProperty, useProperties } from '@/queries/use-properties';
@@ -28,6 +29,7 @@ const UNLIMITED_PROPERTIES = 1_000_000;
 
 function PlanUsageNote() {
   const { t } = useTranslation();
+  const planLabel = usePlanTierLabel();
   const { data: entitlement } = useEntitlement();
   const planPath = usePlanPagePath();
   const max = entitlement?.limits?.maxProperties;
@@ -40,7 +42,7 @@ function PlanUsageNote() {
     typeof used !== 'number'
   ) return null;
 
-  const plan = getPlanTierLabel(entitlement.planTier, t);
+  const plan = planLabel(entitlement.planTier);
   const unlimited = max < 0 || max >= UNLIMITED_PROPERTIES;
 
   return (
