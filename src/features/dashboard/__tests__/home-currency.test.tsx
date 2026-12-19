@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -16,6 +16,17 @@ vi.mock('@/api/dashboard.api', () => ({
     getIcalFeeds: vi.fn().mockResolvedValue([]),
   },
 }));
+const commercial = vi.hoisted(() => ({ opensEverything: false }));
+vi.mock('@/hooks/use-commercial-profile', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/use-commercial-profile')>();
+  return {
+    ...actual,
+    useCommercialRouteAccess: () => {
+      const canOpen = actual.useCommercialRouteAccess();
+      return (path: string) => commercial.opensEverything || canOpen(path);
+    },
+  };
+});
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
 vi.mock('@/queries/use-users', () => ({ useCurrentUser: () => ({ user: null }) }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [], isSuccess: true }) }));
@@ -37,11 +48,11 @@ function overview(currency: string, currencies: string[]): DashboardOverview {
   };
 }
 
-function renderHome() {
+function renderHome(unifiedNavigation = false) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, otaPartnerApi: false }, isLoading: false }}>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, otaPartnerApi: false, unifiedNavigation }, isLoading: false }}>
         <MemoryRouter initialEntries={['/app/short-rent?view=analytics']}>
           <DashboardPage />
         </MemoryRouter>
@@ -53,6 +64,7 @@ function renderHome() {
 describe('Home numbers in the currency of the homes', () => {
   beforeEach(() => {
     vi.mocked(dashboardApi.getOverview).mockReset();
+    commercial.opensEverything = false;
   });
 
   it('writes the revenue of a Swiss-only org in francs, with no currency to choose', async () => {
@@ -90,5 +102,23 @@ describe('Home numbers in the currency of the homes', () => {
     await waitFor(() => expect(dashboardApi.getOverview).toHaveBeenLastCalledWith(expect.objectContaining({ currency: 'CHF' })));
     await waitFor(() => expect(screen.getByTestId('home-numbers')).toHaveTextContent(/CHF/));
     expect(screen.getByTestId('home-currency-note')).toHaveTextContent('CHF');
+  });
+
+  it('leaves the numbers to Report with the unified menu, so the Cruscotto is about the work of the day', async () => {
+    vi.mocked(dashboardApi.getOverview).mockResolvedValue(overview('EUR', ['EUR']));
+    commercial.opensEverything = true;
+    renderHome(true);
+
+    await screen.findByRole('heading', { level: 1 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+    expect(screen.queryByTestId('home-numbers')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('dashboard-currency')).not.toBeInTheDocument();
+  });
+
+  it('keeps the numbers on the Cruscotto for who may not open Report', async () => {
+    vi.mocked(dashboardApi.getOverview).mockResolvedValue(overview('EUR', ['EUR']));
+    renderHome(true);
+
+    expect(await screen.findByTestId('home-numbers')).toHaveTextContent(/€/);
   });
 });
