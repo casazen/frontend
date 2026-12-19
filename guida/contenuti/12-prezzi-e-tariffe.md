@@ -149,7 +149,7 @@ Il prezzo manuale di una data continua a prevalere anche se confermi una nuova t
 
 ### Cambiare prezzo e regole di più giorni e immobili
 Serve il permesso di modifica degli immobili. Si apre dal **Calendario** con «Cambia più giorni» (sul telefono è nel menu «⋯» in alto). Se il Planner è attivo si apre in un pannello largo sopra il Planner, che resta dietro e mostra le modifiche applicate; «Salva ed esci» o la chiusura del pannello riportano allo stesso punto.
-1. **Immobili.** Scegli le case da toccare (al massimo 50 alla volta; «Scegli tutti» e «Togli la scelta» aiutano). Per ognuna leggi se è collegata al channel manager («la modifica viene inviata anche lì») o no («la modifica resta in CasaZen»).
+1. **Immobili.** Scegli le case da toccare (al massimo 50 alla volta; «Scegli tutti» e «Togli la scelta» aiutano). Per ognuna leggi se è collegata al tuo channel manager («la modifica viene inviata anche lì») o no («la modifica resta in CasaZen»).
 2. **Periodo.** Scegli «Dal giorno» e «Al giorno» (al massimo 366 giorni; non solo giorni già passati) e i «Giorni della settimana» da toccare. Di solito sono tutti.
 3. **Cosa cambia.** Per ciascuno di questi sette valori scegli «Lascia com'è», «Imposta» o «Togli la regola»; devi cambiarne almeno uno:
    - **Prezzo** a notte (da € 0,01 a € 100.000, al massimo due decimali);
@@ -159,7 +159,7 @@ Serve il permesso di modifica degli immobili. Si apre dal **Calendario** con «C
 4. **Riepilogo.** Controlla il periodo e i giorni della settimana. Ogni riga riporta la casa e i soli valori da cambiare. Con «Indietro» puoi correggere le regole conservando la selezione. L’anteprima indica quanti giorni cambiano per casa, le prime modifiche «prima e dopo», le notti già occupate («la regola non cambia le prenotazioni») e i giorni già passati (non si toccano).
 5. Verifica il numero di notti e premi «Conferma». Se l’anteprima è incompleta o nessuna notte cambierebbe, il comando resta disattivato. Il salvataggio è unico per tutte le case e se qualcosa va storto leggi «Nulla è stato salvato: riprova.».
 6. Vedi «Modifica salvata in CasaZen». Nel calendario i nuovi prezzi e le nuove restrizioni sono sui giorni.
-7. Se la casa è collegata al channel manager, l'invio continua da solo: sopra il calendario vedi le «Ultime modifiche» con lo stato («In attesa di invio», «In invio», «Accettata dal tuo channel manager», «Confermata», «Non inviata»). Se una riga è «Non inviata» premi «Riprova ora». Il nuovo invio riguarda solo le case che hanno avuto un problema.
+7. Se la casa è collegata al tuo channel manager, l'invio continua da solo: sopra il calendario vedi le «Ultime modifiche» con lo stato («In attesa di invio», «In invio», «Accettata dal tuo channel manager», «Confermata», «Non inviata»). Se una riga è «Non inviata» premi «Riprova ora». Il nuovo invio riguarda solo le case che hanno avuto un problema.
 
 Puoi uscire in ogni momento con «Salva ed esci»: la scelta resta salvata come bozza.
 
@@ -188,7 +188,7 @@ Se non scegli nessuna politica, un ospite che annulla da solo dal tuo sito ricev
 1. Attivi i suggerimenti stagionali per ogni casa e controlli le notti proposte.
 2. Per le date che ti convincono premi «Applica»; per le altre scrivi un altro prezzo.
 3. Per un periodo uguale su più case (per esempio Ferragosto) usi «Cambia più giorni».
-4. Se le case sono collegate al channel manager, controlli le «Ultime modifiche» finché non sono «Accettate» ([[canali-channel-manager]]).
+4. Se le case sono collegate al tuo channel manager, controlli le «Ultime modifiche» finché non sono «Accettate» ([[canali-channel-manager]]).
 
 ## Regole e limiti
 - Prezzo base: da € 1,00 a € 100.000,00 per notte. Supplemento weekend: da 0 a 100%. Pulizia: da € 0,00 a € 10.000,00. Soggiorno minimo nella procedura: da 1 a 30 notti.
@@ -264,7 +264,7 @@ Può non essere attivo per la tua organizzazione, essere sospeso per il mese, o 
 
 ## Vedi anche
 - [[immobili]]: procedura «Aggiungi immobile», scheda e attivazione.
-- [[canali-channel-manager]]: come prezzi e restrizioni arrivano al channel manager.
+- [[canali-channel-manager]]: come prezzi e restrizioni arrivano al tuo channel manager.
 - [[prenotazioni]]: calendario e prezzo di un singolo giorno.
 - [[imposta-soggiorno-documenti]]: imposta di soggiorno.
 - [[incassi#politiche-di-cancellazione-e-importi]]: elenco delle politiche e importi di rimborso.

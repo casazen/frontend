@@ -711,7 +711,7 @@ describe('CheckInWizardPage', () => {
       fireEvent.click(screen.getByTestId('checkin-wizard-confirm'));
 
       await screen.findByTestId('checkin-wizard-done');
-      expect(screen.getByText(/non passa dal gestionale/)).toBeInTheDocument();
+      expect(screen.getByText(/non passa da lì/)).toBeInTheDocument();
       expect(screen.getByText(/La comunicazione alla Questura la fai tu sul portale Alloggiati Web/)).toBeInTheDocument();
       expect(screen.getByTestId('checkin-wizard-done-manual')).toBeInTheDocument();
       expect(screen.queryByTestId('checkin-wizard-register-arrival')).not.toBeInTheDocument();

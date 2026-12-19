@@ -21,7 +21,7 @@ Una casa nuova nasce «Da completare» e non riceve prenotazioni finché non la 
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
-| Elenco immobili | Mostra le tue case con stato, camere e ospiti, prezzo base e (se collegato un channel manager) lo stato sui canali | Affitti brevi › Immobili | gestore, amministratore | Disponibile | Leggere l'elenco degli immobili |
+| Elenco immobili | Mostra le tue case con stato, camere e ospiti, prezzo base e (se hai collegato il tuo channel manager) lo stato sui canali | Affitti brevi › Immobili | gestore, amministratore | Disponibile | Leggere l'elenco degli immobili |
 | Aggiungi immobile | Procedura guidata a passi che crea la casa e la porta fino all'attivazione | Immobili › «Aggiungi immobile» | gestore, amministratore (permesso di modifica degli immobili) | Disponibile | Aggiungere un immobile con la procedura guidata |
 | Primo immobile (modulo breve) | Dopo la registrazione chiede solo i dati essenziali | Si apre da solo al primo accesso | gestore, amministratore | Disponibile | Aggiungere il primo immobile |
 | Riprendi configurazione | Riapre la procedura dall'ultimo passo aperto | Immobili (riquadro in alto) o «Completa» sulla riga | gestore, amministratore | Disponibile | Riprendere una configurazione lasciata a metà |
@@ -58,10 +58,10 @@ La **scheda di sicurezza** (estintori e rilevatori) è un tuo obbligo di legge, 
 | Proprietario | Chi è il proprietario (solo per le agenzie) | Sì, per le agenzie |
 | Foto | Le foto della casa, con didascalie | No, consigliato |
 | Dotazioni | Cosa trovano gli ospiti; scheda di sicurezza | No |
-| Testi | Titolo e descrizione in italiano e inglese | Sì dove è collegato un channel manager, altrimenti no |
+| Testi | Titolo e descrizione in italiano e inglese | Sì dove è collegato il tuo channel manager, altrimenti no |
 | Regole | Orari, fumo, animali, feste, bambini, silenzio, cancellazione | No |
 | Prezzi | Prezzo base, weekend, pulizia, soggiorno minimo, sconti | Il prezzo serve per attivare |
-| Canali | Dove pubblicare l'annuncio | No; compare solo con un channel manager collegato |
+| Canali | Dove pubblicare l'annuncio | No; compare solo con il tuo channel manager collegato |
 | Adempimenti | Chi invia i dati degli ospiti a Polizia e ISTAT | Solo case in Italia, dove la funzione è attiva |
 | Fatturazione | Chi emette i documenti del soggiorno | Solo dove la funzione è attiva |
 | Attivazione | Calendari, CIN, documenti, riepilogo, Termini | Sì, per attivare |
@@ -77,7 +77,7 @@ La **scheda di sicurezza** (estintori e rilevatori) è un tuo obbligo di legge, 
 Nell’elenco la foto compare solo da 768 px in su, quando è disponibile. Su telefono lo spazio è dedicato al nome e all’indirizzo. Altrimenti il nome e l’indirizzo occupano lo spazio libero. La scheda mostra il prossimo passo sopra il riepilogo. Se mancano requisiti di attivazione, usa l’azione proposta per riprendere la procedura.
 1. Apri **Affitti brevi › Immobili**.
 2. Ogni riga mostra la foto, il nome e dove si trova la casa; poi lo stato, «Camere e ospiti» (per esempio «2 camere · 4 ospiti»; un monolocale è «Monolocale») e il «Prezzo base» a notte. Se non hai ancora messo un prezzo leggi «Non impostato».
-3. Con un channel manager collegato compare anche la colonna «Canali». Se non c'è ancora una pubblicazione leggi «Non pubblicato».
+3. Con il tuo channel manager collegato compare anche la colonna «Canali». Se non c'è ancora una pubblicazione leggi «Non pubblicato».
 4. Per filtrare usa i riquadri «Tutti», «Attivi», «Da completare» (con l'indicazione «Non possono ancora ricevere prenotazioni») e «In pausa». Puoi anche scrivere in «Cerca per nome, città o indirizzo» e scegliere una «Città».
 5. Premi il nome della casa: si apre un pannello con i dati chiave (indirizzo, CIN, prezzo base, spazi, prenotazioni) e il pulsante «Completa l'attivazione» se serve.
 6. Il pulsante di ogni riga dipende dallo stato: «Completa» per una casa da completare o sospesa, «Riattiva» per una casa in pausa, «Apri calendario» per una casa attiva. Gli altri comandi sono nel menu «⋯»: «Scheda completa», «Modifica», «Richiedi intervento», «Metti in pausa», «Elimina immobile».
@@ -109,7 +109,7 @@ Errori frequenti: «Scegli il comune dall'elenco» (il comune va scelto dall'ele
 11. **Testi.** Scrivi «Titolo (Italiano)» (fino a 60 caratteri) e «Descrizione (Italiano)» (fino a 10.000), poi gli stessi in inglese. Le altre lingue sono facoltative. Con «Suggerisci con l'AI» l'AI scrive una bozza guardando fino a 6 foto, il comune (non l'indirizzo) e gli annunci simili della zona; «Rigenera» ne chiede un'altra, «Annulla» torna al testo di prima. Rileggi sempre il testo. Se l'AI non è disponibile CasaZen compone il testo con i dati inseriti.
 12. **Regole.** Scegli «Check-in dalle» e «Check-out entro le» (già impostati alle 15:00 e alle 10:00), le regole su «Fumare», «Animali», «Feste ed eventi» e «Bambini», gli «Orari di silenzio» (vanno indicati tutti e due o nessuno), il «Supplemento per ospite in più (€ a notte)» (lascia vuoto se non accetti ospiti in più), la politica «Se l'ospite cancella» (vedi [[prezzi-tariffe#impostare-la-politica-di-cancellazione]]; se non ne scegli una, un ospite che cancella da solo riceve indietro soltanto l'imposta di soggiorno già pagata e il sito non promette nessuna cancellazione gratuita) e «Altre regole» (fino a 1000 caratteri).
 13. **Prezzi.** Scrivi il «Prezzo base per notte (€)». Senza prezzo la casa resta «Da completare». Il resto (weekend, pulizia, soggiorno minimo, sconti, calcolo con l'AI) è spiegato in [[prezzi-tariffe]].
-14. **Canali, Adempimenti, Fatturazione.** Compaiono solo dove la funzione è attiva. In «Adempimenti» devi confermare **chi invia i dati degli ospiti a Polizia e ISTAT**: per legge ogni ospite va comunicato alla Polizia con il portale Alloggiati Web, e i dati statistici vanno ai portali regionali. Alla domanda «Chi invia i dati alla Polizia?» le scelte sono tre: **«Lo faccio io, con il file»** (scarichi tu da CasaZen i file dei soggiorni e li carichi sul portale della Polizia; CasaZen ti ricorda le scadenze), **«Il tuo channel manager»** (invia lui, dopo il collegamento e la verifica di ogni immobile) e **«CasaZen»**, che compare nell'elenco ma non si sceglie da qui: la scheda dice «Non si sceglie da qui: dove è disponibile, l'invio diretto si attiva dalla scheda dell'immobile». La scelta di partenza è il channel manager se la casa è collegata al tuo channel manager (annuncio abbinato e confermato), altrimenti «Lo faccio io»: una scelta di partenza non vale come conferma, quindi devi confermarla tu. **Attenzione:** anche con il tuo channel manager collegato l'invio automatico degli ospiti è spento di partenza, quindi non dare per scontato che il tuo channel manager comunichi gli ospiti alla Polizia: controlla «Chi invia» e lo stato dell'invio. Puoi cambiare scelta quando vuoi. Scadenze, cosa fa CasaZen e cosa resta a te: [[alloggiati-istat#comunicare-gli-ospiti-alla-questura-alloggiati-web]].
+14. **Canali, Adempimenti, Fatturazione.** Compaiono solo dove la funzione è attiva. In «Adempimenti» devi confermare **chi invia i dati degli ospiti a Polizia e ISTAT**: per legge ogni ospite va comunicato alla Polizia con il portale Alloggiati Web, e i dati statistici vanno ai portali regionali. Alla domanda «Chi invia i dati alla Polizia?» le scelte sono tre: **«Lo faccio io, con il file»** (scarichi tu da CasaZen i file dei soggiorni e li carichi sul portale della Polizia; CasaZen ti ricorda le scadenze), **«Il tuo channel manager»** (invia lui, dopo il collegamento e la verifica di ogni immobile) e **«CasaZen»**, che compare nell'elenco ma non si sceglie da qui: la scheda dice «Non si sceglie da qui: dove è disponibile, l'invio diretto si attiva dalla scheda dell'immobile». La scelta di partenza è «Il tuo channel manager» se la casa è collegata (annuncio abbinato e confermato), altrimenti «Lo faccio io»: una scelta di partenza non vale come conferma, quindi devi confermarla tu. **Attenzione:** anche con il tuo channel manager collegato l'invio automatico degli ospiti è spento di partenza, quindi non dare per scontato che il tuo channel manager comunichi gli ospiti alla Polizia: controlla «Chi invia» e lo stato dell'invio. Puoi cambiare scelta quando vuoi. Scadenze, cosa fa CasaZen e cosa resta a te: [[alloggiati-istat#comunicare-gli-ospiti-alla-questura-alloggiati-web]].
 15. **Attivazione.** Nell'ultimo passo trovi: «Collega i calendari» (consigliato: le date prenotate su Airbnb o Booking.com risultano occupate anche da te, vedi [[canali-channel-manager#collegare-un-calendario-ical]]), «Codice CIN» con «Salva il CIN», i «Documenti richiesti», il «Riepilogo» (ogni sezione ha «Modifica») e «Cosa manca».
 16. Decidi «Mostra la casa sul sito»: di partenza è **acceso**. Acceso, gli ospiti possono prenotare dal tuo sito; spento, la casa sarà attiva ma non comparirà.
 17. Se non c'è nessun blocco, accetta i Termini (e conferma di sapere che documenti e scheda di sicurezza ancora aperti sono tuoi obblighi) e premi «Attiva l'immobile».
@@ -271,7 +271,7 @@ Sì, fino al giorno prima, con «Annulla il passaggio».
 
 ## Vedi anche
 - [[prezzi-tariffe]]: prezzo base, weekend, pulizia, sconti e prezzi per data.
-- [[canali-channel-manager]]: calendari iCal, channel manager e canali.
+- [[canali-channel-manager]]: calendari iCal, il tuo channel manager e i canali.
 - [[alloggiati-istat]]: chi invia i dati degli ospiti e la procedura di attivazione degli adempimenti.
 - [[cin-identificazione-ticino]]: CIN e regole per il Ticino.
 - [[prenotazioni]]: calendario e prenotazioni della casa.

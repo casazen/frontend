@@ -33,7 +33,7 @@ Quando sono presenti più stati, seleziona un conteggio per vedere solo le attiv
 | Invio diretto da CasaZen | CasaZen invia con le credenziali Alloggiati Web dell'immobile | Scheda immobile › «Portali istituzionali» | chi può modificare gli immobili | Su attivazione | Attivare l'invio diretto |
 | Chi invia (procedura guidata) | Sceglie e verifica chi trasmette i dati degli ospiti | Adempimenti › Alloggiati o scheda immobile | chi può modificare gli immobili | Disponibile | Scegliere chi invia i dati degli ospiti |
 | Archivio delle prove (Report Alloggiati) | Conserva ricevute Alloggiati, prove ISTAT e ricevute dell'imposta di soggiorno | Adempimenti › Report Alloggiati | gestore, amministratore | Disponibile | Caricare una ricevuta o una prova |
-| ISTAT | Ti dice se l'ISTAT della tua Regione parte dal channel manager o va fatto sul portale regionale, e conserva la prova | Adempimenti, procedura «Chi invia», scheda immobile | gestore, amministratore | Disponibile | Comunicare l'ISTAT della tua Regione |
+| ISTAT | Ti dice se l'ISTAT della tua Regione parte dal tuo channel manager o va fatto sul portale regionale, e conserva la prova | Adempimenti, procedura «Chi invia», scheda immobile | gestore, amministratore | Disponibile | Comunicare l'ISTAT della tua Regione |
 | ROSS1000 (Lombardia) | Anteprima e invio del movimento giornaliero | Scheda immobile › «Portali istituzionali» | chi può modificare gli immobili | Su attivazione | Comunicare l'ISTAT della tua Regione |
 | Attivazione dell'immobile | Procedura guidata con i requisiti per rendere prenotabile la casa | Scheda immobile › «Wizard attivazione» | chi può modificare gli immobili | Disponibile | Attivare gli adempimenti di un immobile |
 | «Gestisci con AI» | Fa al posto tuo alcune cose pratiche (chiedere i dati agli ospiti, chiudere partenze) | Adempimenti, pulsante in alto | chi può modificare le prenotazioni | Disponibile | Usare «Gestisci con AI» |
@@ -54,7 +54,7 @@ Sotto trovi due elenchi chiusi: «N adempimenti in regola» e «N case in regola
 
 Il **semaforo** dà a ogni voce uno stato: «Da fare», «In corso», «In regola» o «Da verificare». È su attivazione ([[per-iniziare#cosa-significa-su-attivazione]]): lo accende CasaZen per la tua organizzazione, chiedilo all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»). Il verde compare **solo quando CasaZen ha la prova** (per esempio la ricevuta archiviata). Senza la prova la voce resta gialla o «Da verificare», anche se hai già inviato.
 
-Il pulsante «Verifica nel tuo Cassetto Compliance» compare, con il semaforo, accanto alle voci il cui esito si vede solo nell'area del channel manager . CasaZen non legge quell'esito e non lo registra come prova: ti porta nella sezione giusta e ti dice cosa controllare.
+Il pulsante «Verifica nel tuo Cassetto Compliance» compare, con il semaforo, accanto alle voci il cui esito si vede solo nell'area del tuo channel manager. CasaZen non legge quell'esito e non lo registra come prova: ti porta nella sezione giusta e ti dice cosa controllare.
 
 ### Alloggiati Web: la regola, il termine, il portale
 Chi dà alloggio deve comunicare alla Questura i dati di ogni ospite, minori compresi (una «schedina» per persona), usando **Alloggiati Web**, il servizio della Polizia di Stato. La legge (art. 109 del Testo Unico delle Leggi di Pubblica Sicurezza) chiede di farlo **entro 24 ore dall'arrivo**, oppure **entro 6 ore** se il soggiorno non supera le 24 ore. Un'omissione può portare a una sanzione.
@@ -71,16 +71,16 @@ Per ogni ospite CasaZen tiene: tipo di ospite (ospite singolo, capofamiglia, cap
 ### Cosa ti serve per inviare: le credenziali di Alloggiati Web
 Per caricare il file sul portale servono le **credenziali di Alloggiati Web (nome utente e password)**, che rilascia la Questura. **CasaZen non le crea e non può chiederle per te.** Se non le hai ancora, chiedile alla Questura prima del primo ospite: senza non puoi inviare e il termine corre lo stesso.
 
-In CasaZen i tre campi delle credenziali («Nome utente», «Password», «Chiave web service (WSKey)») servono a due cose: scaricare in automatico le **ricevute** (consigliato con il channel manager) e, dove l'**invio diretto** è attivo (su attivazione), far trasmettere i dati ad Alloggiati Web da CasaZen. Per l'invio a mano non servono. La WSKey è una chiave del servizio web del portale, diversa dalla password. Dopo il salvataggio non si rivedono più.
+In CasaZen i tre campi delle credenziali («Nome utente», «Password», «Chiave web service (WSKey)») servono a due cose: scaricare in automatico le **ricevute** (consigliato con il tuo channel manager) e, dove l'**invio diretto** è attivo (su attivazione), far trasmettere i dati ad Alloggiati Web da CasaZen. Per l'invio a mano non servono. La WSKey è una chiave del servizio web del portale, diversa dalla password. Dopo il salvataggio non si rivedono più.
 
 ### Chi invia i dati degli ospiti
 Chi trasmette si sceglie **immobile per immobile**, nella procedura «Chi invia»:
 
 - **Lo faccio io, con il file** (invio manuale). CasaZen prepara i dati e il file; lo carichi tu sul portale Alloggiati Web e poi premi «Segna come inviato manualmente». CasaZen non riceve la ricevuta: registra la tua dichiarazione. Lo stato è «Inviato manualmente».
-- **Il tuo channel manager**. Se l'immobile è collegato al tuo channel manager, i dati degli ospiti passano al channel manager, che li invia alla Questura ogni giorno. Lo stato è «Affidato al channel manager, in attesa della ricevuta». Per CasaZen la comunicazione è fatta (verde) solo quando la **ricevuta è archiviata**. Su attivazione.
+- **Il tuo channel manager**. Se l'immobile è collegato al tuo channel manager, i dati degli ospiti passano a lui, che li invia alla Questura ogni giorno. Lo stato è «Affidato al tuo channel manager, in attesa della ricevuta». Per CasaZen la comunicazione è fatta (verde) solo quando la **ricevuta è archiviata**. Su attivazione.
 - **CasaZen** (invio diretto). Su attivazione, solo per gli immobili per cui è stato predisposto. Nella procedura «Chi invia» la voce «CasaZen» compare ma non si sceglie da lì: sotto la voce leggi «Non si sceglie da qui: dove è disponibile, l'invio diretto si attiva dalla scheda dell'immobile» (vedi «Attivare l'invio diretto»). Quando il diretto è già attivo, l’amministratore può cambiare mittente da **Impostazioni → Organizzazione → Mittente degli adempimenti**.
 
-**Cosa succede se non hai mai scelto.** Per un immobile non collegato al tuo channel manager vale «Lo faccio io, con il file». Per un immobile già collegato al tuo channel manager (annuncio abbinato e confermato) CasaZen parte da «Il tuo channel manager»: aprilo in «Chi invia» e controlla che lo stato sia **«Attivo»**. È «Attivo» solo se il tuo channel manager conferma che invia davvero. Se l'invio automatico degli ospiti è spento, sotto «Adesso» la procedura aggiunge «Di partenza non parte nulla da solo: gli ospiti vanno al tuo channel manager solo quando confermi tu il check-in. Controlla lo stato in Adempimenti.» In ogni caso una prenotazione resta «Da inviare manualmente» dal giorno di arrivo finché gli ospiti non risultano passati al channel manager o tu non dichiari l'invio: CasaZen non considera mai fatta una comunicazione senza motivo.
+**Cosa succede se non hai mai scelto.** Per un immobile non collegato al tuo channel manager vale «Lo faccio io, con il file». Per un immobile già collegato al tuo channel manager (annuncio abbinato e confermato) CasaZen parte da «Il tuo channel manager»: aprilo in «Chi invia» e controlla che lo stato sia **«Attivo»**. È «Attivo» solo se il tuo channel manager conferma che invia davvero. Se l'invio automatico degli ospiti è spento, sotto «Adesso» la procedura aggiunge «Di partenza non parte nulla da solo: gli ospiti vanno al tuo channel manager solo quando confermi tu il check-in. Controlla lo stato in Adempimenti.» In ogni caso una prenotazione resta «Da inviare manualmente» dal giorno di arrivo finché gli ospiti non risultano passati al tuo channel manager o tu non dichiari l'invio: CasaZen non considera mai fatta una comunicazione senza motivo.
 
 > **Nota:** CasaZen non ti toglie la responsabilità della comunicazione: restano tue la correttezza dei dati e il rispetto della scadenza. Se scegli un invio automatico, lo dichiari in una delega che ti viene mostrata e che devi accettare.
 
@@ -100,11 +100,11 @@ Per sapere se la Questura ha ricevuto i dati serve la **ricevuta** del portale, 
 
 ### Gli stati di una comunicazione
 - **Da inviare**: aspetta il giorno di arrivo.
-- **Da inviare manualmente**: è il giorno di arrivo (dalle 00:00 ora italiana) e la comunicazione è dovuta. Tocca a te (se per l'immobile non è attivo l'invio diretto di CasaZen, CasaZen non la trasmette), o al channel manager se gli ospiti non sono ancora passati da lui.
+- **Da inviare manualmente**: è il giorno di arrivo (dalle 00:00 ora italiana) e la comunicazione è dovuta. Tocca a te (se per l'immobile non è attivo l'invio diretto di CasaZen, CasaZen non la trasmette), o al tuo channel manager se gli ospiti non sono ancora passati da lui.
 - **Inviato manualmente**: hai dichiarato tu l'invio, con la data. CasaZen non ha la ricevuta: conserva quella rilasciata dal portale.
 - **Inviato (ricevuta)**: c'è la ricevuta vera. Con l'invio diretto compare anche il pulsante «Scarica ricevuta Questura».
-- **Affidato al channel manager, in attesa della ricevuta**: gli ospiti sono partiti verso il channel manager; mancano la ricevuta o l'esito.
-- **Da correggere**: il channel manager non ha accettato uno o più ospiti.
+- **Affidato al tuo channel manager, in attesa della ricevuta**: gli ospiti sono partiti verso di lui; mancano la ricevuta o l'esito.
+- **Da correggere**: il tuo channel manager non ha accettato uno o più ospiti.
 - **Errore** e **Rifiutato**: la preparazione è fallita o il portale ha rifiutato i dati. Vedi «Correggere un invio andato male».
 - **Trasmissione in corso**, **Acquisizione parziale · verifica gli ospiti sul portale**, **Esito incerto · verifica sul portale prima di ripetere l'invio**, **Inviato, ricevuta in attesa**: stati dell'invio diretto.
 - **Non dovuta**: non c'è niente da comunicare (per esempio l'ospite non è mai arrivato).
@@ -116,12 +116,12 @@ Quello che fa CasaZen:
 
 - Per ogni immobile ti dice **se il tuo channel manager invia l'ISTAT della tua Regione**: «copre», «non copre» oppure «da verificare». Dice «copre» o «non copre» solo quando lo staff di CasaZen ha controllato la Regione; altrimenti scrive «da verificare» e non promette niente.
 - Ti mostra il **portale della Regione** e la **scadenza** del flusso: un giorno del mese successivo, ogni giorno, oppure «da verificare». Le scadenze e i portali regionali li leggi nell'avviso ISTAT della scheda dell'immobile e nella procedura «Chi invia»: CasaZen non ne inventa.
-- Ti indica il passo successivo: collegare l'ISTAT nel pannello del channel manager, aprire la guida del portale regionale, oppure chiedere aiuto all'assistenza.
+- Ti indica il passo successivo: collegare l'ISTAT nel pannello del tuo channel manager, aprire la guida del portale regionale, oppure chiedere aiuto all'assistenza.
 - Tra gli adempimenti compare «Carica la prova ISTAT di {mese}»: serve la **prova** (la ricevuta del portale) caricata nell'archivio delle prove. La voce compare **solo per le Regioni di cui CasaZen conosce il giorno di scadenza** e solo per i mesi con soggiorni; è verde con la prova caricata, diventa rossa dopo la scadenza se la prova manca.
 
 **Se non vedi la voce ISTAT** non vuol dire che l'ISTAT non sia dovuto: vuol dire che CasaZen non conosce la scadenza della tua Regione. Apri la scheda dell'immobile, leggi l'avviso ISTAT e controlla sul portale della tua Regione se devi comunicare e quando. CasaZen non decide per te se sei obbligato.
 
-In «Chi invia» c'è anche il campo facoltativo **Credenziali ISTAT** (su attivazione): se vuoi, lasci le credenziali del portale regionale perché l'assistenza di CasaZen colleghi l'ISTAT per te nel pannello del channel manager. Le apre solo su tua richiesta, e ogni apertura compare nel registro delle attività. Può cambiare queste credenziali solo il titolare o un amministratore dell'organizzazione.
+In «Chi invia» c'è anche il campo facoltativo **Credenziali ISTAT** (su attivazione): se vuoi, lasci le credenziali del portale regionale perché l'assistenza di CasaZen colleghi l'ISTAT per te nel pannello del tuo channel manager. Le apre solo su tua richiesta, e ogni apertura compare nel registro delle attività. Può cambiare queste credenziali solo il titolare o un amministratore dell'organizzazione.
 
 **ROSS1000 Lombardia** (su attivazione): nella scheda immobile, sezione «Portali istituzionali», compare il pannello «Movimento giornaliero ROSS1000». Scegli il «Giorno di attività», indica se la «Struttura aperta» e i dati di capienza («Camere disponibili», «Camere occupate», «Posti letto disponibili») e premi «Prepara anteprima»: CasaZen ricava arrivi e partenze dai check-in e check-out registrati. Se l'invio diretto è attivo, premi «Invia il movimento alla Lombardia»; l'esito è per identificativo («Accettato» o «Respinto»). Un movimento accettato vale per quel giorno; per esiti incerti, correzioni e soggiorni arrivati prima dell'attivazione si usa il portale regionale. Servono il permesso di modificare gli immobili e quello di leggere i dati degli ospiti.
 
@@ -146,7 +146,7 @@ Per ogni comunicazione non ancora inviata o dichiarata CasaZen ti avvisa **una v
 
 Se premi «Segna come inviato manualmente» o il soggiorno viene annullato, gli avvisi si fermano: per questo premi il pulsante solo quando hai davvero caricato il file sul portale. Se sposti la data di arrivo gli avvisi ripartono per la nuova data. Se l'arrivo non è registrato, per gli avvisi la scadenza è la fine del giorno di arrivo (per i soggiorni di una notte la scadenza mostrata nella prenotazione è più stretta: 06:00 del giorno di arrivo).
 
-Con il semaforo attivo ci sono avvisi in più: «ricevuta mancante» il giorno dopo la comunicazione se la ricevuta non è archiviata; per i soggiorni di una notte e per quelli oltre 30 notti, che il channel manager non copre da solo, un avviso prima dell'arrivo.
+Con il semaforo attivo ci sono avvisi in più: «ricevuta mancante» il giorno dopo la comunicazione se la ricevuta non è archiviata; per i soggiorni di una notte e per quelli oltre 30 notti, che il tuo channel manager non copre da solo, un avviso prima dell'arrivo.
 
 ### Attivazione di un immobile
 Un immobile in attesa non si può prenotare dal sito. La procedura guidata ha questi passaggi: «Dati base proprietà», «Codice CIN», «Documenti richiesti», «Checklist sicurezza», «Imposta di soggiorno», «Sincronizzazione calendario» e, per gli immobili svizzeri, «Notifica degli ospiti», poi «Riepilogo e attivazione». Bloccano l'attivazione: dati base incompleti (nome, indirizzo, città, ospiti, tariffa), CIN mancante o non valido, documenti obbligatori mancanti, estintori sotto il minimo richiesto, e per la Svizzera il comune e il numero identificativo della struttura (Ticino). L'imposta di soggiorno e il calendario sono solo un avviso o un consiglio e non bloccano. L'immobile può essere **In attesa**, **Attivo** o **Sospeso**: un immobile sospeso non è visibile né prenotabile finché i punti obbligatori non sono di nuovo completi.
@@ -194,32 +194,32 @@ Il numero del documento compare mascherato; premi «Mostra» per vederlo (richie
 3. Scarica di nuovo il file e caricalo sul portale, oppure inserisci la schedina a mano.
 4. Registra l'invio con «Segna come inviato manualmente».
 
-**Channel manager, stato «Da correggere».** La scheda dice quali ospiti non sono stati presi e perché (accesso rifiutato, luogo non riconosciuto, troppe richieste, servizio non raggiungibile).
-1. Correggi il dato indicato in «Modifica ospiti» (per esempio il comune di nascita o il luogo di rilascio del documento che il channel manager non riconosce) e salva.
+**Il tuo channel manager, stato «Da correggere».** La scheda dice quali ospiti non sono stati presi e perché (accesso rifiutato, luogo non riconosciuto, troppe richieste, servizio non raggiungibile).
+1. Correggi il dato indicato in «Modifica ospiti» (per esempio il comune di nascita o il luogo di rilascio del documento che il tuo channel manager non riconosce) e salva.
 2. Premi «Riprova». Per correggere o riprovare serve il permesso di inviare i dati degli ospiti.
-3. Se serve, apri il check-in degli ospiti e premi «Conferma e invia»: è lì che l'ospite corretto passa al channel manager. Con l'invio automatico acceso parte da solo.
+3. Se serve, apri il check-in degli ospiti e premi «Conferma e invia»: è lì che l'ospite corretto passa al tuo channel manager. Con l'invio automatico acceso parte da solo.
 
 **Invio diretto.** Se la Questura rifiuta il controllo preliminare, vedi «La Questura ha rifiutato il controllo preliminare. Verifica i dati degli ospiti.» e, per ogni ospite, l'esito («Acquisito», «Respinto», «Convalidato», «In attesa»). Corregge i dati; non rifare l'invio prima di aver controllato sul portale se un esito è «Acquisizione parziale» o «Esito incerto».
 
 > **Attenzione:** se un ospite era già stato trasmesso e i suoi dati cambiano, quello che è andato alla Polizia può richiedere una correzione sul portale Alloggiati Web: CasaZen crea un'attività urgente nelle cose da fare.
 
 ### Scegliere chi invia i dati degli ospiti
-**Ti serve:** il permesso di modificare gli immobili; per il channel manager, l'immobile collegato al tuo channel manager (vedi [[canali-channel-manager]]); se vuoi le ricevute automatiche, le credenziali di Alloggiati Web.
+**Ti serve:** il permesso di modificare gli immobili; per il tuo channel manager, l'immobile collegato (vedi [[canali-channel-manager]]); se vuoi le ricevute automatiche, le credenziali di Alloggiati Web.
 
 L'invio si sceglie **immobile per immobile** (non vale per le case fuori Italia).
 1. Apri **Affitti brevi › Adempimenti** e premi «Controlla l'invio» sulla voce «Attiva l'invio automatico alla Questura», oppure apri la scheda immobile › «Portali istituzionali» › «Configura mittente e invio». Se l'immobile non è già scelto, scegline uno.
 2. Nel passo **Chi invia** scegli una delle voci: «Il tuo channel manager» (consigliata se l'immobile è collegato), «Lo faccio io, con il file», oppure «CasaZen» se disponibile. Per un invio automatico leggi il testo della delega e spunta «Ho letto il testo e affido la trasmissione dei dati degli ospiti.»
 3. Nel passo **Riepilogo** leggi «Cosa cambia», spunta «Ho capito cosa cambia e confermo» e premi «Conferma e continua».
 4. Passo **Credenziali** (facoltativo): scrivi «Nome utente», «Password» e «Chiave web service (WSKey)» di Alloggiati Web (devono esserci tutti e tre) perché CasaZen scarichi le ricevute. Non si vedono più dopo il salvataggio. Premi «Salva e continua», oppure salta il passo.
-5. Passo **Pannello** (solo channel manager, su attivazione): segui le istruzioni nel pannello del channel manager e premi «Vai alla verifica». Il channel manager può chiedere un suo modulo di gestione, di solito a pagamento: controlla il tuo abbonamento.
-6. Passo **Verifica**: «Controlla ora». Lo stato è «Attivo» solo se il channel manager lo conferma. Se non lo dice, la procedura ti chiede «Hai visto lo stato «Attivato»?»: rispondi «Sì, l'ho visto» solo se lo vedi nel pannello del channel manager. Lo stato diventa «Dichiarato attivo»: è una tua dichiarazione, CasaZen non può verificarla.
+5. Passo **Pannello** (solo con il tuo channel manager, su attivazione): segui le istruzioni nel suo pannello e premi «Vai alla verifica». Il tuo channel manager può chiedere un suo modulo di gestione, di solito a pagamento: controlla il tuo abbonamento.
+6. Passo **Verifica**: «Controlla ora». Lo stato è «Attivo» solo se il tuo channel manager lo conferma. Se non lo dice, la procedura ti chiede «Hai visto lo stato «Attivato»?»: rispondi «Sì, l'ho visto» solo se lo vedi nel pannello del tuo channel manager. Lo stato diventa «Dichiarato attivo»: è una tua dichiarazione, CasaZen non può verificarla.
 7. Premi «Conferma e concludi». Puoi uscire e riprendere dopo con «Salva ed esci»: la bozza resta. Le credenziali non vengono mai salvate nella bozza.
 
-> **Attenzione:** se dichiari «Attivato» senza averlo visto e il channel manager in realtà non sta inviando, **nessuno comunica gli ospiti alla Questura** e la responsabilità resta tua. Quando il tuo channel manager non permette di verificare, la tua dichiarazione fa anche sparire da Adempimenti l'avviso giallo su questo punto. Dichiaralo solo se lo hai controllato.
+> **Attenzione:** se dichiari «Attivato» senza averlo visto e il tuo channel manager in realtà non sta inviando, **nessuno comunica gli ospiti alla Questura** e la responsabilità resta tua. Quando il tuo channel manager non permette di verificare, la tua dichiarazione fa anche sparire da Adempimenti l'avviso giallo su questo punto. Dichiaralo solo se lo hai controllato.
 
 Se passi da un invio automatico a un altro o a quello manuale, **spegni anche l'invio automatico nel pannello del vecchio sistema**: altrimenti i dati partirebbero due volte. Finché lo stato del nuovo invio non è «Attivo», continui a inviare tu.
 
-L'impostazione **«Invia gli ospiti da solo quando i dati sono completi e l'identità è verificata»** vale per tutta l'organizzazione e la può cambiare solo il titolare o un amministratore. Spenta (impostazione di partenza), gli ospiti vanno al channel manager solo quando confermi tu il check-in.
+L'impostazione **«Invia gli ospiti da solo quando i dati sono completi e l'identità è verificata»** vale per tutta l'organizzazione e la può cambiare solo il titolare o un amministratore. Spenta (impostazione di partenza), gli ospiti vanno al tuo channel manager solo quando confermi tu il check-in.
 
 ### Attivare l'invio diretto
 **Ti serve:** una struttura italiana, il permesso di modificarla e il servizio di invio diretto abilitato. Per ROSS1000 serve una struttura della provincia di Como con credenziali e codice struttura.
@@ -231,7 +231,7 @@ L'impostazione **«Invia gli ospiti da solo quando i dati sono completi e l'iden
 5. Conferma con «Attiva Alloggiati Web da oggi» oppure «Attiva ROSS1000 da oggi». Per Alloggiati Web, CasaZen verifica le credenziali con la Questura durante l’attivazione. Per ROSS1000 la schermata indica se credenziali e codice struttura sono salvati. L’invio di una giornata richiede la conferma della sua anteprima.
 6. Controlla con «Verifica le credenziali Questura»: deve rispondere «Autenticazione confermata dalla Questura.»
 
-Da quel giorno compare «CasaZen invia direttamente dal {data}». Il passaggio interrompe tutti gli invii istituzionali tramite il channel manager per quell'immobile; l'altro adempimento (ISTAT o Alloggiati) resta manuale finché non lo attivi a sua volta. Da allora «Segna come inviato manualmente» non è più disponibile per i soggiorni dalla data di attivazione in poi. Per passare a Manuale o il tuo channel manager, apri **Impostazioni → Organizzazione → Mittente degli adempimenti**, scegli la struttura e controlla nel riepilogo l’effetto su entrambi i servizi.
+Da quel giorno compare «CasaZen invia direttamente dal {data}». Il passaggio interrompe tutti gli invii istituzionali tramite il tuo channel manager per quell'immobile; l'altro adempimento (ISTAT o Alloggiati) resta manuale finché non lo attivi a sua volta. Da allora «Segna come inviato manualmente» non è più disponibile per i soggiorni dalla data di attivazione in poi. Per passare a Manuale o al tuo channel manager, apri **Impostazioni → Organizzazione → Mittente degli adempimenti**, scegli la struttura e controlla nel riepilogo l’effetto su entrambi i servizi.
 
 ### Caricare una ricevuta o una prova
 **Ti serve:** la ricevuta scaricata dal portale (PDF, JPG o PNG) e il permesso di inviare i dati degli ospiti; per le prove dell'imposta di soggiorno anche quello sui pagamenti.
@@ -251,10 +251,10 @@ La scheda **Riepilogo** (su attivazione) dice cosa è richiesto nel periodo e co
 Nel **Riepilogo** le voci Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in un immobile in Svizzera, quando CasaZen segue l'obbligo del cantone, compare la voce «Notifica al cantone»: «Apri la notifica del giorno» porta alla notifica degli ospiti, e la voce risulta con prova solo quando la ricevuta della polizia è archiviata. Per i cantoni diversi dal Ticino non c'è ancora un modo di caricare la ricevuta, quindi la voce resta senza prova.
 
 ### Comunicare l'ISTAT della tua Regione
-**Ti serve:** sapere in che Regione è l'immobile e avere l'accesso al portale della Regione (o il channel manager che lo copre); la ricevuta del portale da caricare.
+**Ti serve:** sapere in che Regione è l'immobile e avere l'accesso al portale della Regione (o il tuo channel manager, se lo copre); la ricevuta del portale da caricare.
 1. Apri **Adempimenti** e premi «Carica la prova» sulla voce ISTAT del mese, oppure apri la scheda immobile (così leggi l'avviso anche se la voce non c'è).
 2. Leggi l'avviso: dice se il tuo channel manager invia l'ISTAT della tua Regione, qual è il portale regionale e quando scade.
-3. Se è coperto: collega l'ISTAT nel pannello del channel manager (passo guidato). Se non lo è: apri la guida del portale regionale e fai l'invio lì.
+3. Se è coperto: collega l'ISTAT nel pannello del tuo channel manager (passo guidato). Se non lo è: apri la guida del portale regionale e fai l'invio lì.
 4. Quando hai la ricevuta, caricala in **Report Alloggiati** come «Prova ISTAT» (vedi sopra). CasaZen non controlla il contenuto: conta che l'hai caricata tu.
 
 ### Usare «Gestisci con AI»
@@ -283,10 +283,10 @@ Se resta qualcosa di consigliato (per esempio la checklist di sicurezza o i docu
 5. Registri l'invio con «Segna come inviato manualmente»: la comunicazione diventa «Inviato manualmente».
 6. Il giorno dopo scarichi la ricevuta dal portale e la carichi in **Report Alloggiati**: ora CasaZen ha la prova.
 
-### Flusso: dall'arrivo alla ricevuta (con channel manager)
+### Flusso: dall'arrivo alla ricevuta (con il tuo channel manager)
 1. Dati degli ospiti completi e, se previsto, identità verificata ([[cin-identificazione-ticino#identificazione-degli-ospiti]]).
-2. Con l'invio automatico acceso gli ospiti passano al channel manager da soli; altrimenti li invii tu con «Conferma e invia» nel check-in.
-3. Il channel manager invia alla Questura: lo stato è «Affidato al channel manager, in attesa della ricevuta».
+2. Con l'invio automatico acceso gli ospiti passano al tuo channel manager da soli; altrimenti li invii tu con «Conferma e invia» nel check-in.
+3. Il tuo channel manager invia alla Questura: lo stato è «Affidato al tuo channel manager, in attesa della ricevuta».
 4. Carichi la ricevuta dell'account (una al giorno per account) o la controlli nel Cassetto Compliance: solo allora la voce diventa verde.
 
 ## Regole e limiti
@@ -302,7 +302,7 @@ Se resta qualcosa di consigliato (per esempio la checklist di sicurezza o i docu
 - **Nessun pulsante «Invia» verso la Questura**: nella scheda di una prenotazione non c'è un pulsante che trasmetta alla Questura; l'invio manuale si fa sul portale e poi si registra.
 - **ISTAT**: la voce compare solo per le Regioni di cui CasaZen conosce la scadenza; se non c'è, controlla sul portale della tua Regione.
 - **Conservazione**: le ricevute e le prove restano 5 anni; i dati degli ospiti vengono cancellati 5 anni dopo la partenza (vedi [[imposta-soggiorno-documenti#conservazione-e-privacy-dei-dati-degli-ospiti]]).
-- **Chi può cosa**: vedere Adempimenti e Alloggiati richiede il permesso di leggere le prenotazioni (e gli immobili); scaricare il file richiede quello di leggere i dati degli ospiti; registrare un invio, correggere gli ospiti («Modifica ospiti»), riprovare un invio al channel manager e caricare prove richiede il permesso di inviare i dati degli ospiti; scegliere chi invia e attivare un immobile richiede il permesso di modificare gli immobili.
+- **Chi può cosa**: vedere Adempimenti e Alloggiati richiede il permesso di leggere le prenotazioni (e gli immobili); scaricare il file richiede quello di leggere i dati degli ospiti; registrare un invio, correggere gli ospiti («Modifica ospiti»), riprovare un invio al tuo channel manager e caricare prove richiede il permesso di inviare i dati degli ospiti; scegliere chi invia e attivare un immobile richiede il permesso di modificare gli immobili.
 
 ## Domande frequenti
 
@@ -313,7 +313,7 @@ No. «Conferma e invia» (nel check-in guidato) salva i dati in CasaZen e, solo 
 Di norma no. Prepara i dati e il file, ti ricorda la scadenza e, se l'immobile è collegato, passa gli ospiti al tuo channel manager. L'invio diretto da CasaZen esiste solo per gli immobili in cui l'hai attivato.
 
 ### Come ottengo le credenziali di Alloggiati Web?
-Le rilascia la Questura: CasaZen non le crea e non può chiederle per te. Chiedile prima del primo ospite. Senza le credenziali non puoi caricare il file sul portale. Se il tuo channel manager invia per te, le credenziali nel pannello del channel manager servono a lui; in CasaZen le salvi solo se vuoi le ricevute automatiche.
+Le rilascia la Questura: CasaZen non le crea e non può chiederle per te. Chiedile prima del primo ospite. Senza le credenziali non puoi caricare il file sul portale. Se il tuo channel manager invia per te, le credenziali nel suo pannello servono a lui; in CasaZen le salvi solo se vuoi le ricevute automatiche.
 
 ### Ho inviato dal portale ma la voce non diventa verde. Perché?
 Il verde richiede la prova. Registrando l'invio con «Segna come inviato manualmente» la voce passa a «Inviato manualmente», ma CasaZen non ha la ricevuta. Scaricala dal portale il giorno dopo e caricala in **Report Alloggiati**: la voce si chiude.
@@ -336,8 +336,8 @@ Apri **Impostazioni → Organizzazione → Mittente degli adempimenti** e scegli
 
 Prima del passaggio, confronta le ricevute e disattiva gli automatismi esterni del vecchio mittente. Puoi tornare a Manuale o il tuo channel manager dalla stessa schermata. La scelta vale per la struttura selezionata. Per l'imposta di soggiorno segui la procedura del Comune.
 
-### Ho dichiarato «Attivato» ma non sono sicuro che il channel manager invii. Cosa rischio?
-Se non invia, nessuno comunica gli ospiti alla Questura e la responsabilità è tua. Apri **Adempimenti › Alloggiati › Chi invia** e rifai «Controlla ora»; controlla anche nel pannello del channel manager che l'invio automatico giornaliero sia acceso. Finché non sei sicuro, invia tu con il file.
+### Ho dichiarato «Attivato» ma non sono sicuro che il tuo channel manager invii. Cosa rischio?
+Se non invia, nessuno comunica gli ospiti alla Questura e la responsabilità è tua. Apri **Adempimenti › Alloggiati › Chi invia** e rifai «Controlla ora»; controlla anche nel pannello del tuo channel manager che l'invio automatico giornaliero sia acceso. Finché non sei sicuro, invia tu con il file.
 
 ### Devo comunicare anche l'ISTAT? Non vedo la voce in Adempimenti.
 L'ISTAT è la statistica sul movimento dei clienti che si comunica alla propria Regione, ognuna con il suo portale e le sue regole. La voce in Adempimenti compare solo se CasaZen conosce la scadenza della tua Regione. Se non c'è, apri la scheda dell'immobile, leggi l'avviso ISTAT e controlla sul portale regionale se devi comunicare.
@@ -352,17 +352,17 @@ No. L'e-mail con il link parte da CasaZen; i messaggi WhatsApp e SMS li invii tu
 - **Questura**: l'ufficio della Polizia di Stato che riceve la comunicazione degli ospiti e rilascia le credenziali di Alloggiati Web.
 - **WSKey (chiave web service)**: chiave del servizio web del portale Alloggiati Web, diversa dalla password.
 - **Gestione Appartamenti**: profilo del portale Alloggiati Web per chi gestisce appartamenti (si sceglie l'appartamento prima di caricare il file).
-- **Channel manager**: il servizio collegato  che gestisce i canali e può inviare i dati.
+- **Channel manager**: il servizio collegato che gestisce i canali e può inviare i dati.
 - **ISTAT**: la statistica regionale sul movimento dei clienti (arrivi e presenze).
 - **ROSS1000**: il portale della Regione Lombardia per la comunicazione ISTAT.
 - **Prova**: il file (per esempio la ricevuta) che CasaZen conserva come dimostrazione.
-- **Cassetto Compliance**: l'area del channel manager dove si vede l'esito degli invii.
+- **Cassetto Compliance**: l'area del tuo channel manager dove si vede l'esito degli invii.
 - **Semaforo**: lo stato colorato di ogni voce di Adempimenti (su attivazione).
-- **Delega**: il testo con cui affidi la trasmissione a CasaZen o al channel manager; la responsabilità resta tua.
-- **Dichiarato attivo**: stato che dice solo che l'hai dichiarato tu; il channel manager non l'ha confermato.
+- **Delega**: il testo con cui affidi la trasmissione a CasaZen o al tuo channel manager; la responsabilità resta tua.
+- **Dichiarato attivo**: stato che dice solo che l'hai dichiarato tu; il tuo channel manager non l'ha confermato.
 
 ## Vedi anche
 - [[cin-identificazione-ticino]]: CIN, identificazione degli ospiti e Svizzera.
 - [[imposta-soggiorno-documenti]]: imposta di soggiorno, archivio documenti e check-out.
 - [[ospiti-checkin]]: il check-in online dell'ospite.
-- [[canali-channel-manager]]: il collegamento con il channel manager.
+- [[canali-channel-manager]]: il collegamento con il tuo channel manager.

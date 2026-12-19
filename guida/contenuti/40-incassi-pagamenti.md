@@ -326,7 +326,7 @@ Questa pagina somma i **pagamenti «Completato»** del periodo, con l'importo pi
 - «Paga alla scadenza» richiede che il giorno dell'addebito sia dopo oggi.
 - I soggiorni di 28 notti o più non accettano le modifiche alla politica.
 - La cauzione non è gestita da CasaZen.
-- Le prenotazioni dei portali non si incassano da CasaZen; la loro cancellazione passa dal channel manager e non muove soldi.
+- Le prenotazioni dei portali non si incassano da CasaZen; la loro cancellazione passa dal tuo channel manager e non muove soldi.
 - Per l'imposta di soggiorno e i suoi pagamenti vedi [[imposta-soggiorno-documenti]].
 
 ## Domande frequenti

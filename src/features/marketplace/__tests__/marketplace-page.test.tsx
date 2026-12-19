@@ -192,7 +192,7 @@ describe('MarketplacePage · Scopri', () => {
     expect(await screen.findByTestId('marketplace-category-cleaning')).toBeInTheDocument();
     await screen.findByTestId('marketplace-partners-section');
     const groups = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
-    expect(groups).toEqual(['Canali di vendita', 'Funzioni del channel manager', 'Servizi esterni', 'Strumenti collegati', 'Servizi per la casa']);
+    expect(groups).toEqual(['Canali di vendita', 'Funzioni del tuo channel manager', 'Servizi esterni', 'Strumenti collegati', 'Servizi per la casa']);
     expect(screen.getByTestId('marketplace-group-salesChannels')).toHaveTextContent('I portali dove vendi i tuoi alloggi');
     expect(screen.getByTestId('marketplace-partners-section')).toHaveTextContent('non fornitori CasaZen');
     expect(hooks.catalog).toHaveBeenCalledWith(undefined);

@@ -1572,7 +1572,7 @@
       "ai": "Funzioni di intelligenza artificiale dell’agenzia.",
       "assistant": "Preferenze dell’assistente per i messaggi.",
       "ota": "Portali di prenotazione e relativi collegamenti.",
-      "octorate": "Stato e configurazione del channel manager.",
+      "octorate": "Stato e configurazione del tuo channel manager.",
       "trusted-suppliers": "Fornitori disponibili per gli interventi.",
       "automations": "Routine per le attività ricorrenti.",
       "identification": "Modalità di verifica degli ospiti.",
@@ -1805,20 +1805,20 @@
           "why": "Gli ospiti vanno comunicati alla Questura entro la scadenza."
         },
         "BookingOverlap": {
-          "title": "Date già occupate sul gestionale dei canali",
-          "why": "Le date di questa prenotazione risultano occupate anche sul gestionale dei canali: controlla la prenotazione e i calendari prima che arrivi un secondo ospite."
+          "title": "Date già occupate sul tuo channel manager",
+          "why": "Le date di questa prenotazione risultano occupate anche sul tuo channel manager: controlla la prenotazione e i calendari prima che arrivi un secondo ospite."
         },
         "BookingSpecialRequest": {
           "title": "Richiesta speciale dell'ospite",
           "why": "L'ospite ha scritto una richiesta particolare: leggila prima dell'arrivo."
         },
         "BookingSyncConflict": {
-          "title": "Prenotazione cambiata anche sul gestionale dei canali",
-          "why": "La prenotazione è stata cambiata anche lì mentre la modificavi: scegli se tenere la versione di CasaZen o quella del gestionale."
+          "title": "Prenotazione cambiata anche sul tuo channel manager",
+          "why": "La prenotazione è stata cambiata anche lì mentre la modificavi: scegli se tenere la versione di CasaZen o quella del tuo channel manager."
         },
         "CheckImportedListing": {
           "title": "Immobile importato da controllare",
-          "why": "L'immobile è stato creato da un annuncio del gestionale dei canali e resta inattivo finché non controlli i dati importati."
+          "why": "L'immobile è stato creato da un annuncio del tuo channel manager e resta inattivo finché non controlli i dati importati."
         },
         "CheckInLinkToSend": {
           "title": "Link del check-in da consegnare",
@@ -1854,7 +1854,7 @@
         },
         "ConfirmChannelMapping": {
           "title": "Annuncio da collegare a un immobile",
-          "why": "Un annuncio trovato sul gestionale dei canali potrebbe corrispondere a più immobili, o a nessuno: conferma o rifiuta il collegamento."
+          "why": "Un annuncio trovato sul tuo channel manager potrebbe corrispondere a più immobili, o a nessuno: conferma o rifiuta il collegamento."
         },
         "CredentialsToRenew": {
           "title": "Credenziali da rinnovare",
@@ -1902,7 +1902,7 @@
         },
         "OwnerStaySyncFailed": {
           "title": "Blocco del soggiorno del proprietario non accettato",
-          "why": "Il gestionale dei canali non ha accettato il blocco delle date: il soggiorno non è confermato finché non lo invii di nuovo."
+          "why": "Il tuo channel manager non ha accettato il blocco delle date: il soggiorno non è confermato finché non lo invii di nuovo."
         },
         "OwnerStayToReview": {
           "title": "Soggiorno del proprietario da decidere",
@@ -1917,8 +1917,8 @@
           "why": "Manca la ricevuta dell'invio: serve per archiviare la prova."
         },
         "ReconnectChannelManager": {
-          "title": "Riconnetti il gestionale dei canali",
-          "why": "Il collegamento con il gestionale dei canali si è interrotto."
+          "title": "Riconnetti il tuo channel manager",
+          "why": "Il collegamento con il tuo channel manager si è interrotto."
         },
         "GuestDataCopyRequested": {
           "title": "Copia dei dati ospite",
@@ -3642,7 +3642,7 @@
       },
       "fix": "Correggi i dati degli ospiti",
       "fixLayer": "Correggi il luogo che il tuo channel manager non riconosce e salva. Poi apri il check-in degli ospiti e premi «Conferma e invia»: è lì che l'ospite corretto passa al tuo channel manager (con l'invio automatico acceso parte da solo).",
-      "guestsLabel": "Ospiti che il channel manager non ha preso",
+      "guestsLabel": "Ospiti che il tuo channel manager non ha preso",
       "lastAttempt": "Ultimo tentativo: {{when}}",
       "needsPermission": "Per riprovare o correggere gli ospiti serve il permesso di inviare i dati degli ospiti: chiedilo a chi gestisce l'organizzazione.",
       "nextStep": "Dopo aver corretto e salvato, apri il check-in degli ospiti e premi «Conferma e invia»: è lì che l'ospite corretto passa al tuo channel manager. Con l'invio automatico acceso parte da solo.",
@@ -3707,7 +3707,7 @@
       "ChannelManagerWriteFailed": "Da correggere",
       "DaInviare": "Da inviare",
       "DaInviareManualmente": "Da inviare manualmente",
-      "EntrustedToChannelManager": "Affidato al channel manager, in attesa della ricevuta",
+      "EntrustedToChannelManager": "Affidato al tuo channel manager, in attesa della ricevuta",
       "InviatoManualmente": "Inviato manualmente",
       "Inviato": "Inviato (ricevuta)",
       "NotDue": "Non dovuta",
@@ -4019,9 +4019,9 @@
       "octorateAuthFailed": "Il tuo channel manager ha rifiutato l'accesso di CasaZen. Riprova più tardi; se succede ancora, collega di nuovo l'account.",
       "octoratePreparationReconcile": "Questo ID non corrisponde più all’immobile o è già assegnato. Aggiorna le proposte e controlla il nome e l’indirizzo.",
       "octoratePreparationProductRequired": "Questa camera non è disponibile per l’immobile. Aggiorna le camere prima di scegliere.",
-      "octorateCancelFailed": "Il channel manager non è riuscito ad annullare la prenotazione sul canale: la prenotazione è rimasta com'era.",
-      "octorateConflict": "Il channel manager segnala un conflitto: riprova.",
-      "octorateConnectionNeedsWholeOrg": "Il collegamento del channel manager riguarda tutti gli immobili dell'organizzazione: può gestirlo solo chi li vede tutti.",
+      "octorateCancelFailed": "Il tuo channel manager non è riuscito ad annullare la prenotazione sul canale: la prenotazione è rimasta com'era.",
+      "octorateConflict": "Il tuo channel manager segnala un conflitto: riprova.",
+      "octorateConnectionNeedsWholeOrg": "Il collegamento del tuo channel manager riguarda tutti gli immobili dell'organizzazione: può gestirlo solo chi li vede tutti.",
       "octorateExchangeFailed": "Il tuo channel manager non ha confermato l'autorizzazione. Ricomincia il collegamento.",
       "octorateExistingInventoryMustImport": "Questo immobile esiste già sui portali: va importato e abbinato, non creato di nuovo.",
       "octorateHandoffDestinationUnavailable": "L'area collegata non ha ancora un indirizzo da aprire da qui. Riprova più tardi; se succede ancora, contatta il supporto.",
@@ -4036,20 +4036,20 @@
       "octorateMappingPropertyTaken": "Questo immobile è già collegato a un altro annuncio. Torna indietro e scegline un altro.",
       "octorateMappingRefreshConflict": "Gli annunci si stanno già aggiornando. Riprova tra qualche istante.",
       "octorateNotConnected": "Il tuo channel manager non è collegato. Torna al collegamento e riprova.",
-      "octorateNotFound": "Il channel manager non trova questo annuncio.",
+      "octorateNotFound": "Il tuo channel manager non trova questo annuncio.",
       "octoratePanelUrlMissing": "L'indirizzo del pannello non è ancora configurato. Contatta il supporto.",
       "octoratePartnerFailed": "Il canale non ha accettato la richiesta (accesso non valido o canale non raggiungibile): controlla i dati di accesso e riprova più tardi.",
       "octoratePdfUnavailable": "Il tuo channel manager non ha il PDF di questo documento, oppure ora non è raggiungibile.",
       "octoratePropertyNotFound": "Non troviamo l'immobile scelto, oppure non hai accesso. Torna indietro e scegline un altro.",
-      "octorateRateLimited": "Troppe richieste al channel manager: riprova tra qualche minuto.",
-      "octorateRequestRejected": "Il channel manager ha rifiutato la richiesta.",
+      "octorateRateLimited": "Troppe richieste al tuo channel manager: riprova tra qualche minuto.",
+      "octorateRequestRejected": "Il tuo channel manager ha rifiutato la richiesta.",
       "octorateRoomInvalid": "La camera scelta non è una camera di questo annuncio. Torna indietro e scegli di nuovo.",
       "octorateRoomNotChosen": "Manca la camera di un annuncio: scegli quale.",
       "octorateManagedConsentUnavailable": "Le strutture sono cambiate o questa agenzia usa un account indipendente sul tuo channel manager. Aggiorna le pratiche e controlla il collegamento.",
       "octorateStateInvalid": "La richiesta di collegamento non è più valida (scaduta, già usata o avviata da un altro account). Ricomincia il collegamento.",
-      "octorateSyncNotRetryable": "Questa prenotazione non ha un invio al channel manager da ripetere.",
+      "octorateSyncNotRetryable": "Questa prenotazione non ha un invio al tuo channel manager da ripetere.",
       "octorateUnavailable": "Il tuo channel manager non risponde in questo momento. Riprova tra qualche minuto.",
-      "octorateWrongEnvironment": "L'account del channel manager appartiene a un altro ambiente (prova o produzione): il collegamento non è stato attivato.",
+      "octorateWrongEnvironment": "L'account del tuo channel manager appartiene a un altro ambiente (prova o produzione): il collegamento non è stato attivato.",
       "onboardingNeedsWholeOrg": "Questo passaggio riguarda tutta l'organizzazione: serve poter vedere tutti gli immobili.",
       "ownerBulkActionInvalid": "Questo passaggio del mese non esiste.",
       "ownerBulkJobNotFound": "Non troviamo più questa esecuzione: guarda a che punto sono i proprietari nell'elenco del mese.",
@@ -4226,7 +4226,7 @@
       "marketplaceChangeNotSupported": "Questa modifica non è possibile per questo tipo di attivazione: usa la procedura guidata della sua scheda.",
       "marketplaceConfirmationRequired": "Per disattivare serve una conferma esplicita: non è stato cambiato nulla.",
       "marketplaceConnectionExists": "Questo immobile ha già un collegamento a questo canale nel tuo channel manager, creato fuori da CasaZen. Toglilo da lì e riprova.",
-      "marketplaceConnectionMissing": "Il collegamento non c'è più sul channel manager: torna al passo «Collegamento».",
+      "marketplaceConnectionMissing": "Il collegamento non c'è più sul tuo channel manager: torna al passo «Collegamento».",
       "marketplaceCredentialsRequired": "Per questo canale servono i dati di accesso: torna al passo «Accesso».",
       "marketplaceDeclaredDateInvalid": "Il giorno dell'attivazione manca o è dopo oggi: scegli oggi o un giorno passato.",
       "marketplaceEntryNotFound": "Questa scheda non è disponibile per te.",
@@ -4469,9 +4469,9 @@
       "rentTrackFromInvalid": "Il giorno da cui tracciare i canoni non può essere dopo la fine del contratto.",
       "hostInviteQuotaExceeded": "Hai raggiunto il limite di inviti di oggi. Riprova domani.",
       "hostEmailTaken": "Questa email ha già un account su CasaZen: non serve invitarla.",
-      "connectionDisabled": "Il collegamento è spento sul channel manager: riaccendilo dal suo pannello, poi torna qui.",
-      "connectionMissing": "Il collegamento non risulta più sul channel manager (potrebbe essere stato rimosso): ricomincia l'attivazione del canale.",
-      "connectionNotEnabled": "Il channel manager non mostra ancora il collegamento come funzionante: controlla l'accesso al canale e riprova.",
+      "connectionDisabled": "Il collegamento è spento sul tuo channel manager: riaccendilo dal suo pannello, poi torna qui.",
+      "connectionMissing": "Il collegamento non risulta più sul tuo channel manager (potrebbe essere stato rimosso): ricomincia l'attivazione del canale.",
+      "connectionNotEnabled": "Il tuo channel manager non mostra ancora il collegamento come funzionante: controlla l'accesso al canale e riprova.",
       "consentsIncomplete": "Per entrare devi accettare tutti i documenti obbligatori.",
       "invitationDailyLimitReached": "Hai già mandato tanti inviti nelle ultime 24 ore. Riprova domani.",
       "invitationEmailMismatch": "Questo invito è per un altro indirizzo: accedi con quello a cui è arrivato.",
@@ -6662,15 +6662,15 @@
           },
           "invalidTitle": "Manca qualcosa nei passi precedenti",
           "loading": "Calcolo cosa succederebbe...",
-          "mirrored_one": "Per {{name}} la modifica viene inviata anche al tuo channel manager (circa {{count}} chiamata al channel manager).",
-          "mirrored_other": "Per {{name}} la modifica viene inviata anche al tuo channel manager (circa {{count}} chiamate al channel manager).",
+          "mirrored_one": "Per {{name}} la modifica viene inviata anche al tuo channel manager (circa {{count}} chiamata).",
+          "mirrored_other": "Per {{name}} la modifica viene inviata anche al tuo channel manager (circa {{count}} chiamate).",
           "notMirrored": "{{name}} non è collegato al tuo channel manager: la sua modifica resta in CasaZen.",
           "nothingChanges": "Nessun giorno cambierebbe: i valori sono già questi.",
           "nothingSent": "Non viene inviato nulla finché non premi «Applica le modifiche».",
           "previewFailed": "Non riusciamo a calcolare cosa succederebbe",
           "previewFailedHint": "Riprova tra poco: non è stato salvato né inviato nulla.",
-          "quota_one": "In tutto circa {{count}} chiamata al channel manager: è solo una stima.",
-          "quota_other": "In tutto circa {{count}} chiamate al channel manager: è solo una stima.",
+          "quota_one": "In tutto circa {{count}} chiamata al tuo channel manager: è solo una stima.",
+          "quota_other": "In tutto circa {{count}} chiamate al tuo channel manager: è solo una stima.",
           "retry": "Riprova",
           "roomNotChosen": "Per {{name}} la camera non è scelta nel tuo channel manager: la modifica resta in CasaZen finché non la scegli.",
           "samples": "Le prime modifiche, prima e dopo:",
@@ -7095,38 +7095,38 @@
         },
         "calendar": "Le notti dal {{from}} al {{to}} risultano subito occupate sul calendario e sul sito di prenotazione.",
         "channelManager": {
-          "blocked": "Il canale non permette questa operazione: la prenotazione non è stata creata nel channel manager.",
+          "blocked": "Il canale non permette questa operazione: la prenotazione non è stata creata nel tuo channel manager.",
           "conflict": "La prenotazione nel tuo channel manager risulta diversa da quella di CasaZen: finché non si risolve, le date possono restare aperte sugli altri canali.",
           "datesTaken": "Le date risultano già occupate nel tuo channel manager: la prenotazione è in CasaZen, ma lì non è stata creata e le stesse notti possono essere vendute due volte. Controlla il calendario dei canali e decidi quale prenotazione tenere.",
           "failed": "Non è andata a buon fine: finché non riesce, le date possono restare aperte sugli altri canali.",
           "notFound": "Non troviamo più questa prenotazione: controllala dall'elenco delle prenotazioni.",
           "pending": "In invio: stiamo creando la prenotazione nel tuo channel manager, che chiuderà le date su tutti i canali.",
           "reasons": {
-            "datesUnavailable": "Il channel manager dice che le date sono già occupate: controlla il calendario dei canali.",
-            "linkedElsewhere": "La prenotazione esiste già nel channel manager ed è collegata a un'altra prenotazione di CasaZen: controlla se è un doppione.",
-            "notMirrored": "L'immobile non è collegato al channel manager in questo momento: ricollegalo o conferma l'abbinamento, poi riprova.",
-            "paymentsNotRecorded": "La prenotazione è nel channel manager, ma non tutti gli incassi sono stati registrati lì: riprova.",
-            "rejected": "Il channel manager ha rifiutato la prenotazione: controlla i dati e riprova.",
-            "reservationChanged": "La prenotazione è stata cambiata nel channel manager dopo l'ultima lettura: controlla le differenze prima di riprovare.",
-            "roomNotChosen": "Manca la camera dell'immobile nel channel manager: scegli la camera nell'abbinamento, poi riprova.",
-            "unavailable": "Il channel manager non ha risposto: l'invio viene ripetuto e puoi riprovare anche tu.",
-            "unknown": "Il channel manager non ha completato l'operazione. Riprova tra poco."
+            "datesUnavailable": "Il tuo channel manager dice che le date sono già occupate: controlla il calendario dei canali.",
+            "linkedElsewhere": "La prenotazione esiste già nel tuo channel manager ed è collegata a un'altra prenotazione di CasaZen: controlla se è un doppione.",
+            "notMirrored": "L'immobile non è collegato al tuo channel manager in questo momento: ricollegalo o conferma l'abbinamento, poi riprova.",
+            "paymentsNotRecorded": "La prenotazione è nel tuo channel manager, ma non tutti gli incassi sono stati registrati lì: riprova.",
+            "rejected": "Il tuo channel manager ha rifiutato la prenotazione: controlla i dati e riprova.",
+            "reservationChanged": "La prenotazione è stata cambiata nel tuo channel manager dopo l'ultima lettura: controlla le differenze prima di riprovare.",
+            "roomNotChosen": "Manca la camera dell'immobile nel tuo channel manager: scegli la camera nell'abbinamento, poi riprova.",
+            "unavailable": "Il tuo channel manager non ha risposto: l'invio viene ripetuto e puoi riprovare anche tu.",
+            "unknown": "Il tuo channel manager non ha completato l'operazione. Riprova tra poco."
           },
           "refresh": "Controlla di nuovo",
           "retry": "Riprova l'invio",
           "retryFailed": "Non siamo riusciti a ripetere l'invio. Riprova tra poco.",
           "synced": "Fatto: la prenotazione è nel tuo channel manager e le date sono chiuse su tutti i canali.",
-          "title": "Channel manager",
-          "unreadable": "Non riusciamo a leggere a che punto è l'invio al channel manager.",
-          "waiting": "Non abbiamo ancora la conferma del channel manager: le date possono non essere ancora chiuse su tutti i canali."
+          "title": "Il tuo channel manager",
+          "unreadable": "Non riusciamo a leggere a che punto è l'invio al tuo channel manager.",
+          "waiting": "Non abbiamo ancora la conferma del tuo channel manager: le date possono non essere ancora chiuse su tutti i canali."
         },
         "checkin": "Pochi giorni prima dell'arrivo {{name}} riceve per email il link per il check-in online.",
         "description": "{{property}}, dal {{from}} al {{to}}",
         "guestFallback": "l'ospite",
         "next": {
-          "checkChannelManager": "Apri la prenotazione e controlla come risulta nel channel manager: finché non è a posto, le date possono restare aperte sugli altri canali o essere vendute due volte.",
+          "checkChannelManager": "Apri la prenotazione e controlla come risulta nel tuo channel manager: finché non è a posto, le date possono restare aperte sugli altri canali o essere vendute due volte.",
           "recordIncome": "Quando l'ospite paga, segna l'incasso con «Registra incasso» nella prenotazione.",
-          "retryChannelManager": "Riprova l'invio al channel manager: finché non va a buon fine, le date possono restare aperte sugli altri canali.",
+          "retryChannelManager": "Riprova l'invio al tuo channel manager: finché non va a buon fine, le date possono restare aperte sugli altri canali.",
           "sendPaymentLink": "Invia il link di pagamento a {{name}}: per ora non ha ricevuto nulla."
         },
         "open": "Apri la prenotazione",
@@ -7300,13 +7300,13 @@
       "backToBooking": "Torna alla prenotazione",
       "conflict": {
         "casazen": "Versione di CasaZen",
-        "channelManager": "Versione del channel manager",
+        "channelManager": "Versione del tuo channel manager",
         "description": "La modifica è salvata in CasaZen, ma nel tuo channel manager la prenotazione è diversa. Scegli quale versione tenere: finché non scegli, non si perde nulla.",
         "keepCasazen": "Tieni la versione di CasaZen",
-        "keepCasazenHint": "Scriviamo la versione di CasaZen nel channel manager al posto della sua.",
+        "keepCasazenHint": "Scriviamo la versione di CasaZen nel tuo channel manager al posto della sua.",
         "notAvailable": "non disponibile",
         "title": "La prenotazione è stata modificata nel tuo channel manager",
-        "useChannelManager": "Usa la versione del channel manager",
+        "useChannelManager": "Usa la versione del tuo channel manager",
         "useChannelManagerHint": "Il modulo si apre con le sue date e i suoi ospiti: salvi tu quando vuoi."
       },
       "review": {
@@ -7351,7 +7351,7 @@
           "retrying": "Riproviamo in automatico.",
           "title": "Salvata in CasaZen, non ancora nel tuo channel manager"
         },
-        "notAllowed": "Il canale non permette questa modifica: al channel manager non è stato inviato nulla.",
+        "notAllowed": "Il canale non permette questa modifica: al tuo channel manager non è stato inviato nulla.",
         "pending": "Sto inviando la modifica al tuo channel manager…",
         "retry": "Riprova ora",
         "retryFailed": "Non siamo riusciti a rimandare la modifica. Riprova.",
@@ -7360,7 +7360,7 @@
       "workspaceDescription": "Aggiorna date, ospiti e note di {{name}}."
     },
     "amountSource": {
-      "ChannelManager": "Channel manager",
+      "ChannelManager": "Dal tuo channel manager",
       "Manual": "Inserito da te",
       "Stripe": "Stripe"
     },
@@ -7573,7 +7573,7 @@
       "channel": {
         "confirm": "Chiedi l'annullamento",
         "confirmed": "Il tuo channel manager ha confermato l'annullamento.",
-        "description": "Il channel manager annulla la prenotazione sul canale: solo quando lo conferma, la prenotazione risulta annullata anche in CasaZen.",
+        "description": "Il tuo channel manager annulla la prenotazione sul canale: solo quando lo conferma, la prenotazione risulta annullata anche in CasaZen.",
         "noMoney": "Da CasaZen non si muove nessun pagamento.",
         "refused": "Il canale non l'ha annullata: la prenotazione è rimasta com'era.",
         "submitting": "Chiedo l'annullamento…",
@@ -7587,7 +7587,7 @@
           "retrying": "Riproviamo in automatico.",
           "title": "Annullata in CasaZen, non ancora nel tuo channel manager"
         },
-        "notAllowed": "Il canale non permette l'annullamento da qui: al channel manager non è stato inviato nulla.",
+        "notAllowed": "Il canale non permette l'annullamento da qui: al tuo channel manager non è stato inviato nulla.",
         "pending": "Sto annullando la prenotazione nel tuo channel manager…",
         "retry": "Riprova ora",
         "retryFailed": "Non siamo riusciti a rimandare l'annullamento. Riprova.",
@@ -7737,15 +7737,15 @@
       "failed": "Impossibile aggiornare il soggiorno. Riprova."
     },
     "syncReason": {
-      "datesUnavailable": "Le date risultano già occupate nel channel manager: controlla il calendario dei canali.",
-      "linkedElsewhere": "La prenotazione nel channel manager è già collegata a un'altra prenotazione di CasaZen: controlla se è un duplicato.",
-      "notMirrored": "L'immobile non è collegato al channel manager in questo momento (connessione interrotta o abbinamento da confermare): ricollegalo o confermalo, poi riprova.",
-      "paymentsNotRecorded": "Nel channel manager non sono stati registrati tutti gli incassi. Controlla e riprova.",
-      "rejected": "Il channel manager ha rifiutato la richiesta. Controlla i dati e riprova.",
-      "reservationChanged": "La prenotazione è cambiata nel channel manager dopo l'ultima lettura: controlla le differenze prima di riprovare.",
-      "roomNotChosen": "Manca la camera del channel manager per questo immobile: scegli quale, poi riprova.",
-      "unavailable": "Il channel manager non ha risposto.",
-      "unknown": "Il channel manager non l'ha confermata."
+      "datesUnavailable": "Le date risultano già occupate nel tuo channel manager: controlla il calendario dei canali.",
+      "linkedElsewhere": "La prenotazione nel tuo channel manager è già collegata a un'altra prenotazione di CasaZen: controlla se è un duplicato.",
+      "notMirrored": "L'immobile non è collegato al tuo channel manager in questo momento (connessione interrotta o abbinamento da confermare): ricollegalo o confermalo, poi riprova.",
+      "paymentsNotRecorded": "Nel tuo channel manager non sono stati registrati tutti gli incassi. Controlla e riprova.",
+      "rejected": "Il tuo channel manager ha rifiutato la richiesta. Controlla i dati e riprova.",
+      "reservationChanged": "La prenotazione è cambiata nel tuo channel manager dopo l'ultima lettura: controlla le differenze prima di riprovare.",
+      "roomNotChosen": "Manca la camera del tuo channel manager per questo immobile: scegli quale, poi riprova.",
+      "unavailable": "Il tuo channel manager non ha risposto.",
+      "unknown": "Il tuo channel manager non l'ha confermata."
     },
     "timeline": {
       "alloggiatiDeadline": "{{status}} · entro {{date}}",
@@ -8374,7 +8374,7 @@
     "sources": "Fonti del calendario",
     "reading": "Lettura iCal attiva",
     "mappingSummary": "Annunci da esaminare · {{open}}   /   Già abbinati · {{linked}}",
-    "firstRead": "Fino alla prima lettura riuscita dal gestore dei canali, CasaZen continua a leggere iCal. Poi sospende solo i calendari sostituiti. I calendari «Altro» restano attivi.",
+    "firstRead": "Fino alla prima lettura riuscita dal tuo channel manager, CasaZen continua a leggere iCal. Poi sospende solo i calendari sostituiti. I calendari «Altro» restano attivi.",
     "refreshSources": "Aggiorna stato iCal",
     "blockCount_one": "Questo calendario ha importato un blocco.",
     "blockCount_other": "Questo calendario ha importato {{count}} blocchi.",
@@ -9394,9 +9394,9 @@
           "nothingToSend": "Gli ospiti sono già sul tuo channel manager così come sono adesso.",
           "partlyFailed": "Alcuni ospiti sono sul tuo channel manager, altri no: {{reason}}.",
           "directSubmission": "CasaZen ha già avviato un invio diretto per questo soggiorno. Controlla l’esito in Alloggiati prima di procedere.",
-          "senderNotChannelManager": "Gli ospiti non sono stati inviati al tuo channel manager: per questa struttura la comunicazione alla Questura non passa dal gestionale.",
+          "senderNotChannelManager": "Gli ospiti non sono stati inviati al tuo channel manager: per questa struttura la comunicazione alla Questura non passa da lì.",
           "sent": "Gli ospiti sono stati inviati al tuo channel manager.",
-          "notActiveSwiss": "Gli ospiti non sono stati inviati al tuo channel manager: la notifica alla polizia del cantone non passa dal gestionale."
+          "notActiveSwiss": "Gli ospiti non sono stati inviati al tuo channel manager: la notifica alla polizia del cantone non passa da lì."
         },
         "octorateError": {
           "octorate_auth": "il collegamento con il tuo channel manager va rinnovato",
@@ -10099,13 +10099,13 @@
       "identity_verified": "L'identità dell'ospite è verificata.",
       "municipality_rate_missing": "Non conosciamo l'imposta di soggiorno del comune: inseriscila nel check-in guidato di un soggiorno, al passo «Imposta di soggiorno» (non vale zero).",
       "operator_decision_required": "Un operatore deve decidere sulla verifica dell'identità.",
-      "over_thirty_nights_not_sent": "Oltre 30 notti il channel manager non invia da solo: invia tu Alloggiati Web.",
+      "over_thirty_nights_not_sent": "Oltre 30 notti il tuo channel manager non invia da solo: invia tu Alloggiati Web.",
       "period_open": "Il periodo è ancora aperto: la scadenza non è arrivata.",
       "property_ready_not_confirmed": "Non hai ancora dichiarato la casa pronta per il prossimo ospite.",
       "receipt_archived": "La ricevuta è archiviata.",
       "receipt_missing": "È stato inviato, ma la ricevuta non è archiviata: caricala.",
       "selfie_awaited": "Aspettiamo il selfie dell'ospite prima dell'arrivo.",
-      "short_stay_at_risk": "Soggiorno breve (6 ore per l'invio): gli ospiti non sono affidati al channel manager. Invia tu Alloggiati Web."
+      "short_stay_at_risk": "Soggiorno breve (6 ore per l'invio): gli ospiti non sono affidati al tuo channel manager. Invia tu Alloggiati Web."
     },
     "row": {
       "named": "{{what}}: {{label}}"
@@ -10332,7 +10332,7 @@
           "lead": "Il tuo channel manager conferma che invia i dati alla Polizia.",
           "points": {
             "istat": "Lo stesso invio si occupa delle statistiche regionali (ISTAT), dove richieste.",
-            "istatSeeNotice": "Per l'ISTAT guarda l'avviso sulla tua regione: non è detto che lo invii il channel manager.",
+            "istatSeeNotice": "Per l'ISTAT guarda l'avviso sulla tua regione: non è detto che lo invii il tuo channel manager.",
             "send": "Ogni giorno il tuo channel manager invia alla Polizia i dati degli ospiti."
           },
           "title": "Invio automatico attivo"
@@ -10855,7 +10855,7 @@
         "alloggiatiSent": "La comunicazione Alloggiati risulta inviata.",
         "alloggiatiToSend": "La comunicazione Alloggiati non risulta ancora inviata: controllala dalla scheda della prenotazione.",
         "channelManager": {
-          "automatic": "Il check-out viene passato in automatico al channel manager. Qui CasaZen non mostra se è arrivato."
+          "automatic": "Il check-out viene passato in automatico al tuo channel manager. Qui CasaZen non mostra se è arrivato."
         },
         "cleaningNotSent": "La richiesta di pulizia non risulta inviata: controllala nel dettaglio della prenotazione.",
         "cleaningRequested": "La richiesta di pulizia è stata inviata al fornitore: la trovi nel dettaglio della prenotazione.",
@@ -11137,11 +11137,11 @@
       "external_verification_required": "L'esito è nell'area del tuo channel manager: CasaZen non ne ha una prova.",
       "guest_notification_pending": "Gli ospiti non sono ancora stati notificati all'autorità del cantone.",
       "no_show": "Gli ospiti non sono arrivati: non c'è niente da comunicare.",
-      "over_thirty_nights_not_sent": "Il soggiorno supera i 30 notti e il channel manager non lo invia da solo: va inviato a mano.",
+      "over_thirty_nights_not_sent": "Il soggiorno supera le 30 notti e il tuo channel manager non lo invia da solo: va inviato a mano.",
       "period_open": "Il periodo è ancora aperto: la scadenza non è passata.",
       "receipt_archived": "La ricevuta è archiviata.",
       "receipt_missing": "La comunicazione risulta inviata ma la ricevuta non è in archivio.",
-      "short_stay_at_risk": "Soggiorno breve (6 ore di tempo): gli ospiti non sono stati affidati al channel manager."
+      "short_stay_at_risk": "Soggiorno breve (6 ore di tempo): gli ospiti non sono stati affidati al tuo channel manager."
     },
     "source": {
       "casazen_receipt": "Scaricata da CasaZen",
@@ -11252,11 +11252,11 @@
     "reason": {
       "connection_not_checked_yet": "Non l'abbiamo ancora controllata: la leggiamo alla prossima apertura.",
       "credentials_refused": "Il portale ha rifiutato le credenziali salvate.",
-      "octorate_not_connected": "L'immobile non è collegato al channel manager.",
-      "octorate_police_account_invalid": "Il channel manager dice che l'account del portale della Polizia non è valido.",
-      "octorate_police_autorun_off": "L'invio automatico giornaliero è spento nel channel manager.",
-      "octorate_police_not_exposed": "Il channel manager non ci lascia leggere questo stato.",
-      "octorate_unavailable": "Non siamo riusciti a raggiungere il channel manager: riprova più tardi.",
+      "octorate_not_connected": "L'immobile non è collegato al tuo channel manager.",
+      "octorate_police_account_invalid": "Il tuo channel manager dice che l'account del portale della Polizia non è valido.",
+      "octorate_police_autorun_off": "L'invio automatico giornaliero è spento nel tuo channel manager.",
+      "octorate_police_not_exposed": "Il tuo channel manager non ci lascia leggere questo stato.",
+      "octorate_unavailable": "Non siamo riusciti a raggiungere il tuo channel manager: riprova più tardi.",
       "sender_casazen_not_available": "L'invio da parte di CasaZen non è ancora disponibile."
     },
     "refresh": "Controlla di nuovo",
@@ -11434,7 +11434,7 @@
         "GuestPage": "Pagina dell'ospite",
         "Imported": "Importato da un file",
         "Manual": "Inserito a mano",
-        "OctorateContactInfo": "Prenotazione del channel manager",
+        "OctorateContactInfo": "Prenotazione dal tuo channel manager",
         "OtaForward": "Indirizzo di inoltro del portale",
         "WelcomePage": "Pagina di benvenuto"
       },
@@ -14471,7 +14471,7 @@
     "detail": {
       "covered": "Il tuo channel manager invia i dati ISTAT di questa regione, dopo che lo hai collegato nel suo pannello.",
       "notCovered": "I dati ISTAT di questa regione non li invia il tuo channel manager: li comunichi tu dal portale regionale.",
-      "otherSender": "Adesso l'invio di questo immobile non lo fa il channel manager: l'ISTAT della tua regione si comunica dal suo portale.",
+      "otherSender": "Adesso l'invio di questo immobile non lo fa il tuo channel manager: l'ISTAT della tua regione si comunica dal portale regionale.",
       "toVerify": "Non sappiamo ancora se il tuo channel manager invia i dati ISTAT di questa regione: finché non è verificato non lo diamo per scontato."
     },
     "loadError": "Non riusciamo a leggere se il tuo channel manager invia l'ISTAT per la tua regione: per ora è da verificare.",
@@ -14491,7 +14491,7 @@
     "title": {
       "covered": "ISTAT: lo invia il tuo channel manager",
       "notCovered": "ISTAT: non lo invia il tuo channel manager",
-      "otherSender": "ISTAT: per questo immobile non passa dal channel manager",
+      "otherSender": "ISTAT: per questo immobile non passa dal tuo channel manager",
       "toVerify": "ISTAT: da verificare"
     },
     "unverified": "Questi dati vengono dal nostro elenco e non sono ancora verificati."
@@ -18712,7 +18712,7 @@
       },
       "manage": "Gestisci",
       "activate": "Attiva",
-      "externalStatus": "Da CasaZen puoi controllare lo stato del collegamento con {{name}} tramite il channel manager.",
+      "externalStatus": "Da CasaZen puoi controllare lo stato del collegamento con {{name}} tramite il tuo channel manager.",
       "externalActions": "Con i permessi necessari puoi scollegare il servizio e, se previsto, aggiornare i dati di accesso. Per le funzioni specifiche usa {{name}}.",
       "items": {
         "calendars": {
@@ -18753,7 +18753,7 @@
       "openSite": "Apri sito",
       "openSiteAria": "Apri sito di {{name}}",
       "cost": "Costo: {{text}} ({{invoicedBy}})",
-      "costLicensed": "Costo non specificato: dipende dalla tua licenza e lo fattura il channel manager",
+      "costLicensed": "Costo non specificato: dipende dalla tua licenza e lo fattura il tuo channel manager",
       "costUnknown": "Costo non specificato",
       "details": "Dettagli",
       "detailsAria": "Dettagli di {{name}}",
@@ -18772,7 +18772,7 @@
     "detail": {
       "audience": "Per chi è",
       "cost": "Costo e chi fattura",
-      "costLicensed": "Costo non specificato: dipende dalla tua licenza e lo fattura il channel manager",
+      "costLicensed": "Costo non specificato: dipende dalla tua licenza e lo fattura il tuo channel manager",
       "costUnknown": "Costo non specificato",
       "dataShared": "Quali dati si condividono",
       "deactivation": "Come si disattiva",
@@ -18796,7 +18796,7 @@
     "groups": {
       "channelManagerFunctions": {
         "description": "Funzioni in più del tuo channel manager, da richiedere con il tuo abbonamento.",
-        "title": "Funzioni del channel manager"
+        "title": "Funzioni del tuo channel manager"
       },
       "connectChannels": "Collega i tuoi canali",
       "connectedTools": {
@@ -18959,7 +18959,7 @@
         "loading": "Carico i tuoi immobili…",
         "none": "Non hai ancora immobili in Affitti brevi: aggiungine uno per collegare {{name}}.",
         "notConnected": {
-          "link": "Collega il channel manager",
+          "link": "Collega il tuo channel manager",
           "text": "Per attivare {{name}} il tuo channel manager deve essere collegato a CasaZen.",
           "title": "Prima collega il tuo channel manager"
         },
@@ -19039,7 +19039,7 @@
         "copyFailed": "Non riesco a copiare il testo: selezionalo e copialo a mano.",
         "explain": "CasaZen non può attivare questa funzione: fa parte della licenza del tuo channel manager e la chiedi tu, una volta sola per tutti i tuoi immobili collegati. Ti prepariamo il testo.",
         "finish": "Ho fatto la richiesta",
-        "textLabel": "Testo della richiesta al channel manager",
+        "textLabel": "Testo della richiesta al tuo channel manager",
         "text": "Buongiorno, vorrei attivare la funzione «{{name}}» sulla licenza di tutte le mie strutture collegate. Potete aggiungerla? Grazie."
       },
       "backToMarketplace": "Torna al Marketplace",
@@ -19055,7 +19055,7 @@
         "alreadyActive": "La tua licenza mostra già questa funzione come attiva.",
         "audience": "Per chi è",
         "cost": "Quanto costa",
-        "costUnknown": "Non specificato: dipende dalla tua licenza e lo fattura il channel manager.",
+        "costUnknown": "Non specificato: dipende dalla tua licenza e lo fattura il tuo channel manager.",
         "loading": "Carico la scheda…",
         "whatItDoes": "Cosa fa",
         "scopeTitle": "Per quali immobili",
@@ -19084,9 +19084,9 @@
           "requested": "Richiesta registrata per",
           "alreadyActive": "Già attiva su",
           "notDone": "Da richiedere di nuovo",
-          "notLinked": "Non collegati al channel manager"
+          "notLinked": "Non collegati al tuo channel manager"
         },
-        "notDone": "Il channel manager ha smesso di rispondere: ripeti la richiesta tra poco per questi immobili.",
+        "notDone": "Il tuo channel manager ha smesso di rispondere: ripeti la richiesta tra poco per questi immobili.",
         "notLinked": "Questi immobili non sono collegati al tuo channel manager, quindi la funzione non può essere richiesta per loro. Collega gli immobili e riprova.",
         "nothingToAsk": "Non ci sono immobili collegati al tuo channel manager per cui chiedere questa funzione."
       },
@@ -19181,8 +19181,8 @@
         "unknown": "Non sappiamo se l'operazione è andata a buon fine: controlla l'elenco prima di riprovare."
       },
       "settings": {
-        "connectionMissing": "Il collegamento non c'è più sul channel manager, quindi le impostazioni non si possono cambiare. Appena CasaZen lo controlla, la scheda mostra «Correggi» per rifarlo.",
-        "credentialsHint": "Il nome utente e la password vanno al channel manager in questa sola richiesta: CasaZen non li salva.",
+        "connectionMissing": "Il collegamento non c'è più sul tuo channel manager, quindi le impostazioni non si possono cambiare. Appena CasaZen lo controlla, la scheda mostra «Correggi» per rifarlo.",
+        "credentialsHint": "Il nome utente e la password vanno al tuo channel manager in questa sola richiesta: CasaZen non li salva.",
         "description": "{{name}} per l'immobile «{{property}}». Cambia solo quello che serve: i campi lasciati vuoti restano come sono.",
         "descriptionOrganization": "{{name}}. Cambia solo quello che serve: i campi lasciati vuoti restano come sono.",
         "failed": "Non sono riuscito a salvare le impostazioni.",
@@ -19250,12 +19250,12 @@
       "others_one": "Un'altra integrazione attiva non ha problemi segnalati.",
       "others_other": "Altre {{count}} integrazioni attive non hanno problemi segnalati.",
       "quota": {
-        "label": "Quota usata del channel manager",
+        "label": "Quota usata del tuo channel manager",
         "readAt": "Letta il {{when}}.",
-        "units": "Quota del channel manager: {{used}} unità usate su {{limit}}.",
-        "unknown": "La quota del channel manager non è ancora stata letta.",
-        "usage": "Quota del channel manager usata: {{percent}}% ({{used}} su {{limit}} unità).",
-        "warn": "La quota del channel manager è quasi esaurita: gli aggiornamenti potrebbero fermarsi finché non torna disponibile."
+        "units": "Quota del tuo channel manager: {{used}} unità usate su {{limit}}.",
+        "unknown": "La quota del tuo channel manager non è ancora stata letta.",
+        "usage": "Quota del tuo channel manager usata: {{percent}}% ({{used}} su {{limit}} unità).",
+        "warn": "La quota del tuo channel manager è quasi esaurita: gli aggiornamenti potrebbero fermarsi finché non torna disponibile."
       },
       "refresh": "Aggiorna",
       "title": "Stato dei collegamenti",
@@ -19277,7 +19277,7 @@
         "lastSync": "Ultimo controllo: {{when}}",
         "neverSynced": "Ultimo controllo: non ancora eseguito",
         "property": "Immobile: {{name}}",
-        "quotaWarn": "La quota del channel manager è quasi esaurita.",
+        "quotaWarn": "La quota del tuo channel manager è quasi esaurita.",
         "verified": "Attivazione verificata il {{date}}",
         "verifiedNoDate": "Attivazione verificata",
         "wholeOrganization": "Tutta l'organizzazione"
@@ -19916,7 +19916,7 @@
     "taxProfile": "Profilo fiscale",
     "billingSetup": "Fatturazione",
     "policeSender": "Invio a Polizia e ISTAT",
-    "octorateConnect": "Channel manager",
+    "octorateConnect": "Il tuo channel manager",
     "marketingSettings": "Marketing",
     "adminSdiService": "Servizio fatturazione elettronica",
     "adminFiscalSettings": "Fatturazione CasaZen",
@@ -20213,7 +20213,7 @@
       "consent": {
         "attention": {
           "text": "Il collegamento con il tuo channel manager non è più valido. Ricollegalo per ripartire.",
-          "title": "Serve ricollegare il channel manager"
+          "title": "Serve ricollegare il tuo channel manager"
         },
         "checking": "Controllo lo stato del collegamento...",
         "completing": "Stiamo completando il collegamento. Tieni aperta questa pagina.",
@@ -21468,7 +21468,7 @@
       },
       "channelAccess": {
         "alts": {
-          "1": "Il pannello del channel manager con la struttura da scegliere",
+          "1": "Il pannello del tuo channel manager con la struttura da scegliere",
           "2": "La sezione dei canali con il portale da collegare",
           "3": "La pagina di accesso del portale, dove inserisci le tue credenziali",
           "4": "L'elenco dei canali con lo stato Attivata"
@@ -21501,7 +21501,7 @@
       },
       "istat": {
         "alts": {
-          "1": "Il pannello del channel manager con la struttura da scegliere",
+          "1": "Il pannello del tuo channel manager con la struttura da scegliere",
           "2": "La sezione dell'ISTAT nel pannello",
           "3": "I campi delle credenziali ISTAT della tua regione",
           "4": "Il pulsante di prova della connessione e lo stato Attivata"
@@ -21522,7 +21522,7 @@
       },
       "police": {
         "alts": {
-          "1": "Il pannello del channel manager con la struttura da scegliere",
+          "1": "Il pannello del tuo channel manager con la struttura da scegliere",
           "2": "La sezione della Polizia di Stato nel pannello",
           "3": "I campi delle credenziali di Alloggiati Web e della chiave del web service",
           "4": "L'elenco delle camere con il numero di camera da indicare",
@@ -21706,7 +21706,7 @@
         "channel_content_to_fix": "Un canale ha rifiutato i contenuti dell'annuncio: vanno corretti.",
         "chat_not_licensed": "La licenza del tuo channel manager non comprende la chat con gli ospiti: i messaggi non si leggono da qui.",
         "cin_missing_or_invalid": "Il CIN di questo immobile manca o non è valido.",
-        "connection_lost": "Il collegamento con il channel manager non funziona più: va rifatto.",
+        "connection_lost": "Il collegamento con il tuo channel manager non funziona più: va rifatto.",
         "connection_missing": "Il tuo channel manager non è ancora collegato.",
         "content_managed_on_channel": "Il contenuto è gestito sul canale.",
         "flow_not_activated": "È tutto pronto: manca solo l'attivazione.",
@@ -21782,7 +21782,7 @@
         "state": "Stato"
       },
       "prerequisites": {
-        "bookings": "almeno una prenotazione arrivata dal channel manager",
+        "bookings": "almeno una prenotazione arrivata dal tuo channel manager",
         "cin": "il CIN",
         "connection": "il collegamento",
         "content": "i contenuti dell'annuncio",
@@ -21824,7 +21824,7 @@
       "property": "Immobile della prova",
       "reasons": {
         "booking_not_active": "La prenotazione non richiede la comunicazione alla Polizia.",
-        "booking_status_unmapped": "Lo stato della prenotazione non corrisponde tra CasaZen e il channel manager.",
+        "booking_status_unmapped": "Lo stato della prenotazione non corrisponde tra CasaZen e il tuo channel manager.",
         "channel_content_to_fix": "Un canale ha rifiutato i contenuti dell'annuncio.",
         "channel_states_missing": "L'immobile non è su nessun canale.",
         "content_managed_on_channel": "Il contenuto è gestito sul canale: CasaZen non invia niente.",
@@ -26059,7 +26059,7 @@
           "Il collegamento è completo quando la scheda mostra «Collegamento completato»: CasaZen e il tuo channel manager sono sincronizzati, cioè struttura e camera sono collegate, la disponibilità è accettata dal tuo channel manager e le sue prenotazioni sono importate in CasaZen; le prenotazioni dirette future già presenti in CasaZen vengono inviate al tuo channel manager al momento del collegamento, senza azioni da parte tua. Finché i passi non sono completati la scheda mostra «Collegamento in corso». Messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano il collegamento.",
           "A collegamento completato configuri i canali OTA: nella sezione «Canali OTA» della scheda scegli Booking.com, Airbnb o un altro canale disponibile e premi «Collega». CasaZen usa il tuo channel manager per configurare il canale e mostra lo stato di ogni collegamento.",
           "In «Strumenti collegati» puoi collegare Stripe e verificare se gli incassi con carta sono attivi.",
-          "Nel Marketplace, «Funzioni del channel manager» sono moduli della licenza del tuo channel manager: CasaZen non li accende. Dalla scheda premi «Richiedi», copia il testo e invialo al channel manager: la richiesta vale per tutti gli immobili collegati, senza scegliere un immobile. La funzione resta «Richiesta» finché non compare nella licenza; quelle già attive risultano «Attive» dopo il controllo giornaliero.",
+          "Nel Marketplace, le «Funzioni del tuo channel manager» sono moduli della sua licenza: CasaZen non li accende. Dalla scheda premi «Richiedi», copia il testo e invialo al tuo channel manager: la richiesta vale per tutti gli immobili collegati, senza scegliere un immobile. La funzione resta «Richiesta» finché non compare nella licenza; quelle già attive risultano «Attive» dopo il controllo giornaliero.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario. In Canali e calendari, apri l’aiuto «Come collegare i portali tra loro» e scegli «Come trovare il link iCal».",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",
           "iCal trasferisce occupazioni del calendario: non garantisce il trasferimento di prezzi, pagamenti, messaggi o anagrafiche complete. Verifica i dati del soggiorno e completa quelli mancanti.",
@@ -27364,8 +27364,8 @@
       "managed": "Contenuti gestiti su {{channel}}",
       "mapping": {
         "go": "Vai al collegamento dei canali",
-        "mustImport": "Gli annunci di questo immobile esistono già sul gestionale dei canali o sui portali: vanno importati e abbinati, non creati di nuovo.",
-        "unconfirmed": "Prima di pubblicare conferma o rifiuta l'abbinamento di questo immobile a un annuncio che esiste già sul gestionale dei canali."
+        "mustImport": "Gli annunci di questo immobile esistono già sul tuo channel manager o sui portali: vanno importati e abbinati, non creati di nuovo.",
+        "unconfirmed": "Prima di pubblicare conferma o rifiuta l'abbinamento di questo immobile a un annuncio che esiste già sul tuo channel manager."
       },
       "next": "Vai al riepilogo",
       "noneChosen": "Scegli almeno un canale su cui pubblicare.",
@@ -29281,7 +29281,7 @@
         "note": "«Scaduto» vuol dire che il soggiorno è finito e c’è ancora qualcosa da incassare. Qui non ci sono i nomi degli ospiti.",
         "noteSince": "«Scaduto» vuol dire che il soggiorno è finito e c’è ancora qualcosa da incassare. Sono elencati i soggiorni finiti dal {{date}} in poi e quelli ancora da fare. Qui non ci sono i nomi degli ospiti.",
         "overdue": "Scaduto",
-        "reported": "Saldo indicato dal channel manager",
+        "reported": "Saldo indicato dal tuo channel manager",
         "title": "Da incassare",
         "total_one": "Totale da incassare ({{count}} soggiorno)",
         "total_other": "Totale da incassare ({{count}} soggiorni)"
@@ -29303,7 +29303,7 @@
       },
       "credits": {
         "channels": "Accrediti dei canali",
-        "channelsCaption": "Accrediti dei canali indicati dal channel manager",
+        "channelsCaption": "Accrediti dei canali indicati dal tuo channel manager",
         "columns": {
           "amount": "Importo",
           "arrival": "Giorno di accredito",
@@ -29312,13 +29312,13 @@
           "status": "Stato",
           "stays": "Soggiorni"
         },
-        "reported": "Indicati dal channel manager: sono l’importo netto dei soggiorni che il canale incassa da sé, non un accredito sul tuo conto.",
+        "reported": "Indicati dal tuo channel manager: sono l’importo netto dei soggiorni che il canale incassa da sé, non un accredito sul tuo conto.",
         "status": {
           "Credited": "Accreditato",
           "Expected": "Atteso"
         },
-        "staysWithoutNet_one": "Per {{count}} soggiorno incassato dal canale il channel manager non ha indicato l’importo netto: non è in nessuna riga.",
-        "staysWithoutNet_other": "Per {{count}} soggiorni incassati dal canale il channel manager non ha indicato l’importo netto: non sono in nessuna riga.",
+        "staysWithoutNet_one": "Per {{count}} soggiorno incassato dal canale il tuo channel manager non ha indicato l’importo netto: non è in nessuna riga.",
+        "staysWithoutNet_other": "Per {{count}} soggiorni incassati dal canale il tuo channel manager non ha indicato l’importo netto: non sono in nessuna riga.",
         "stripe": "Accrediti dei pagamenti con carta",
         "stripeCaption": "Accrediti dei pagamenti con carta, giorno per giorno",
         "stripeNote": "Ogni riga somma i pagamenti accreditati lo stesso giorno, al netto delle commissioni di incasso: non è un bonifico sul tuo conto.",
@@ -33068,7 +33068,7 @@
   "status": {
     "channel": {
       "Accepted": {
-        "explain": "Il gestionale dei canali ha ricevuto i contenuti e li sta passando al canale.",
+        "explain": "Il tuo channel manager ha ricevuto i contenuti e li sta passando al canale.",
         "label": "Preso in carico"
       },
       "Draft": {
@@ -33084,7 +33084,7 @@
         "label": "Pubblicato"
       },
       "Sending": {
-        "explain": "Stiamo mandando i contenuti al gestionale dei canali.",
+        "explain": "Stiamo mandando i contenuti al tuo channel manager.",
         "label": "In invio"
       },
       "ToFix": {
@@ -33648,7 +33648,7 @@
         "explain": "Il tuo channel manager non ha preso tutti gli ospiti: guarda il motivo di ognuno, correggi i dati o riprova.",
         "need": [
           "Correggere i dati indicati, se un luogo non è riconosciuto",
-          "Riprovare a passare gli ospiti al channel manager"
+          "Riprovare a passare gli ospiti al tuo channel manager"
         ]
       },
       "DaInviare": {
@@ -33664,7 +33664,7 @@
         ]
       },
       "EntrustedToChannelManager": {
-        "label": "Affidato al channel manager, in attesa della ricevuta",
+        "label": "Affidato al tuo channel manager, in attesa della ricevuta",
         "explain": "Gli ospiti sono stati affidati al tuo channel manager, che li invia alla Questura. Per CasaZen la comunicazione è fatta solo quando la ricevuta è archiviata.",
         "need": [
           "Il tuo channel manager invia gli ospiti alla Questura",
@@ -40177,7 +40177,7 @@
     "title": "Chi invia i dati degli ospiti?",
     "description": "Per gli immobili italiani, scegli chi invia i dati alla Polizia e, dove richiesto, ai portali statistici regionali.",
     "channel": "Il tuo channel manager",
-    "channelHint": "Il channel manager invia i dati dopo il collegamento e la verifica di ogni immobile.",
+    "channelHint": "Il tuo channel manager invia i dati dopo il collegamento e la verifica di ogni immobile.",
     "manual": "Invio manuale",
     "manualHint": "Scarichi i file dei soggiorni da CasaZen e li invii tu ai portali.",
     "continue": "Rivedi la scelta",
@@ -41161,7 +41161,7 @@
         "synonyms": "iCal, sincronizzazione calendari, portali"
       },
       "channels_channel_manager": {
-        "title": "Channel manager",
+        "title": "Il tuo channel manager",
         "description": "Collegamento e stato",
         "synonyms": "sincronizzazione, connessione portali"
       },

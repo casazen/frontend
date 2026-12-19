@@ -339,7 +339,7 @@ describe('booking facts: channel and source of a figure', () => {
   });
 
   it.each([
-    ['ChannelManager', 'Channel manager'],
+    ['ChannelManager', 'Dal tuo channel manager'],
     ['Manual', 'Inserito da te'],
   ])('AmountSourceTag_%s_ShowsAnIconAndTheNameOfTheSource', (source, label) => {
     render(<AmountSourceTag source={source} />);
