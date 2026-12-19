@@ -6,7 +6,9 @@ import { SkipLink } from '@/components/layout/skip-link';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { useSeoMeta } from '@/lib/seo-meta';
+import { cn } from '@/lib/utils';
 import '@/styles/resident-portals.css';
+import { TenantBottomBar } from './tenant-bottom-bar';
 import { tenantContractPath, tenantDocumentsPath, tenantDuesPath, tenantMaintenancePath, TENANT_AREA_PATH } from './paths';
 
 const linkClass = 'resident-link min-h-11';
@@ -14,7 +16,7 @@ const linkClass = 'resident-link min-h-11';
 /**
  * The tenant portal: one contract at a time, no organisation menu. Pagamenti is the one place the tenant checks what is paid.
  * It has the same head as the owner portal (UX round 2026-11): the places of the portal, the way back to the contracts and the
- * way out in one row that wraps, and it is not indexed.
+ * way out in one row that wraps, and it is not indexed. Inside a lease, on a phone, the places are in a bar at the bottom instead.
  */
 export function TenantAreaShell() {
   const { t } = useTranslation();
@@ -36,6 +38,7 @@ export function TenantAreaShell() {
         <div className="resident-rail__inner">
           <p className="resident-title"><House aria-hidden="true" />{t('tenantArea.title')}</p>
           {leaseId ? (
+            <div className="hidden lg:block">
             <ResidentNavigation label={t('tenantArea.nav.label')}>
               <NavLink to={tenantContractPath(leaseId)} end className={linkClass}>
                 <FileText aria-hidden="true" />{t('tenantArea.nav.contract')}
@@ -54,6 +57,7 @@ export function TenantAreaShell() {
               </NavLink>
               {signOut}
             </ResidentNavigation>
+            </div>
           ) : (
             <ResidentNavigation label={t('tenantArea.nav.label')}>
               <NavLink to={TENANT_AREA_PATH} end className={linkClass}>
@@ -64,9 +68,10 @@ export function TenantAreaShell() {
           )}
         </div>
       </header>
-      <main id="tenant-portal-main" tabIndex={-1} className="resident-main focus:outline-none">
+      <main id="tenant-portal-main" tabIndex={-1} className={cn('resident-main focus:outline-none', leaseId && 'max-lg:pb-24')}>
         <Outlet />
       </main>
+      {leaseId ? <TenantBottomBar leaseId={leaseId} onSignOut={() => logout()} /> : null}
     </div>
   );
 }

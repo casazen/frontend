@@ -39786,7 +39786,9 @@
       "contract": "Contract",
       "dues": "Payments",
       "documents": "Documents",
-      "maintenance": "Maintenance"
+      "maintenance": "Maintenance",
+      "more": "More",
+      "moreTitle": "More sections"
     },
     "contract": {
       "term": "From {{from}} to {{to}}",
