@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { bookingWorkspaceApi } from '@/api/booking-workspace.api';
 import { BOOKINGS_KEY } from './use-bookings';
-import type { BookingNoteAudience } from '@/types/booking-workspace.types';
+import type { BookingNoteAudience, BookingPaymentReminder } from '@/types/booking-workspace.types';
 
 const MONEY_KEY = 'booking-money';
 const NOTES_KEY = 'booking-notes';
@@ -100,5 +100,33 @@ export function useBookingPaymentLink(bookingId: string) {
       client.invalidateQueries({ queryKey: [MONEY_KEY, bookingId] }),
       client.invalidateQueries({ queryKey: ['payments'] }),
     ]),
+  });
+}
+
+const REMINDER_KEY = 'booking-payment-reminder';
+
+export type ReminderTimes = Pick<BookingPaymentReminder, 'remindedAt' | 'nextAllowedAt'>;
+
+/** The last reminder sent from this session: the server does not say when the previous one left, so the panel remembers its own answer. */
+export function useLastPaymentReminder(bookingId: string) {
+  return useQuery<ReminderTimes | null>({
+    queryKey: [REMINDER_KEY, bookingId],
+    queryFn: () => null,
+    enabled: false,
+    initialData: null,
+    staleTime: Infinity,
+  });
+}
+
+export function useRemindPayment(bookingId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: () => bookingWorkspaceApi.remindPayment(bookingId),
+    onSuccess: (reminder) => {
+      // The answer carries the link, a credential: only the two times are kept.
+      client.setQueryData<ReminderTimes>([REMINDER_KEY, bookingId], { remindedAt: reminder.remindedAt, nextAllowedAt: reminder.nextAllowedAt });
+      return client.invalidateQueries({ queryKey: [MONEY_KEY, bookingId] });
+    },
   });
 }

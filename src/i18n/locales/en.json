@@ -4645,7 +4645,8 @@
       "bookingMoveSameProperty": "The booking is already in this unit.",
       "bookingMoveTargetInactive": "The unit is not active for short rentals.",
       "bookingMoveCurrencyMismatch": "The unit uses another currency: the price of the booking cannot move as it is.",
-      "bookingMoveCapacityExceeded": "The unit hosts fewer people than the booking."
+      "bookingMoveCapacityExceeded": "The unit hosts fewer people than the booking.",
+      "paymentReminderTooSoon": "You sent the payment link to the guest a short while ago: you can remind them again later."
     }
   },
   "appShell": {
@@ -41652,7 +41653,14 @@
         "failed": "The reminder could not be sent.",
         "byHand": "Complete manually"
       },
-      "moreActions": "More actions"
+      "moreActions": "More actions",
+      "payment": {
+        "remind": "Send reminder",
+        "reminded": "We sent the payment link to the guest again.",
+        "remindFailed": "The reminder could not be sent. Try again.",
+        "remindedAt": "Last reminder {{when}}.",
+        "remindedWait": "Reminded {{when}}: you can remind again from {{next}}."
+      }
     },
     "todo": {
       "title": "To do and alerts",

@@ -4645,7 +4645,8 @@
       "bookingMoveSameProperty": "La prenotazione è già in questa unità.",
       "bookingMoveTargetInactive": "L'unità non è attiva per gli affitti brevi.",
       "bookingMoveCurrencyMismatch": "L'unità usa un'altra valuta: il prezzo della prenotazione non si sposta così com'è.",
-      "bookingMoveCapacityExceeded": "L'unità ospita meno persone di quelle della prenotazione."
+      "bookingMoveCapacityExceeded": "L'unità ospita meno persone di quelle della prenotazione.",
+      "paymentReminderTooSoon": "Hai già inviato il link di pagamento all'ospite da poco: potrai sollecitarlo di nuovo più tardi."
     }
   },
   "appShell": {
@@ -41652,7 +41653,14 @@
         "failed": "Non è stato possibile inviare il sollecito.",
         "byHand": "Completa a mano"
       },
-      "moreActions": "Altre azioni"
+      "moreActions": "Altre azioni",
+      "payment": {
+        "remind": "Sollecita",
+        "reminded": "Abbiamo inviato di nuovo il link di pagamento all'ospite.",
+        "remindFailed": "Non è stato possibile inviare il sollecito. Riprova.",
+        "remindedAt": "Ultimo sollecito {{when}}.",
+        "remindedWait": "Sollecitato {{when}}: puoi sollecitare di nuovo da {{next}}."
+      }
     },
     "todo": {
       "title": "Da fare e avvisi",

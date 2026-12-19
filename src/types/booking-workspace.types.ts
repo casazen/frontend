@@ -1,3 +1,4 @@
+import type { BookingPaymentLink } from './booking.types';
 import type { AlloggiatiRecordField, StayGuestDataSource } from './alloggiati.types';
 import type { DocumentType } from './guest.types';
 import type { StayGuestType } from './public-checkin.types';
@@ -95,4 +96,11 @@ export interface BookingMoved {
   toPropertyId: string;
   movedAt: string;
   openServiceRequests: number;
+}
+
+/** `POST /bookings/{id}/payment-link/remind`: the guest gets the link again, and not before `nextAllowedAt` a second time. */
+export interface BookingPaymentReminder {
+  remindedAt: string;
+  nextAllowedAt: string;
+  link: BookingPaymentLink;
 }
