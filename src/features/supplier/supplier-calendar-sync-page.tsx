@@ -17,6 +17,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useCalendarSyncStatus, useDisconnectIcalFeed, useSetIcalFeed, useSyncSupplierCalendarNow } from '@/queries/supplier/use-calendar';
 import { getProblemMessage } from '@/lib/api-errors';
 import { CalendarDays, CalendarSync, Loader2, RefreshCw } from 'lucide-react';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { IcalGuideInline } from './ical-help-page';
 
 /** The calendars a supplier most often reads its iCal link from: their logos say «yours works too» faster than a list of names. */
 const ICAL_APPS = ['Apple Calendar', 'Outlook', 'Google Calendar', 'Airbnb', 'Booking.com'] as const;
@@ -33,8 +35,10 @@ export function SupplierCalendarSyncPage() {
   const [icalUrl, setIcalUrl] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const { flags } = useFeatureFlags();
+  const inSettings = flags.supplierPortalLayout;
   const header = (
-    <ServicePageHeader icon={CalendarSync} title={t('supplier.calendarSyncTitle')} description={t('supplier.calendarSyncDescription')} crumbs="auto" />
+    <ServicePageHeader icon={CalendarSync} title={inSettings ? t('supplier.settingsFrame.sections.calendari.title') : t('supplier.calendarSyncTitle')} description={t('supplier.calendarSyncDescription')} crumbs="auto" />
   );
 
   if (isLoading) {
@@ -192,6 +196,7 @@ export function SupplierCalendarSyncPage() {
       )}
 
       {syncStatus && <CalendarExport status={syncStatus} refresh={() => void refetch()} />}
+      {inSettings ? <IcalGuideInline /> : null}
       <Dialog open={showIcalDialog} onOpenChange={setShowIcalDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>

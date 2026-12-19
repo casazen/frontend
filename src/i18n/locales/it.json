@@ -35449,7 +35449,9 @@
         "Copia l'URL ICS",
         "Incollalo nel dialog iCal di CasaZen"
       ],
-      "syncFrequencyNote": "CasaZen legge i calendari esterni ogni 15 minuti. Per aggiornare subito gli impegni scegli Sincronizza ora. Per vedere gli interventi di CasaZen nella tua agenda, crea un link privato e aggiungi un abbonamento tramite URL nella tua app. Sarà l’app a decidere quando aggiornarsi."
+      "syncFrequencyNote": "CasaZen legge i calendari esterni ogni 15 minuti. Per aggiornare subito gli impegni scegli Sincronizza ora. Per vedere gli interventi di CasaZen nella tua agenda, crea un link privato e aggiungi un abbonamento tramite URL nella tua app. Sarà l’app a decidere quando aggiornarsi.",
+      "inlineTitle": "Non sai dove trovare il link iCal?",
+      "openFullPage": "Apri a pagina intera"
     },
     "statusLabel": {
       "Pending": "In attesa",
@@ -36741,6 +36743,67 @@
     },
     "money": {
       "earningsDescription": "Quanto ti spetta e quanto hai incassato, lavoro per lavoro, e le fatture ai tuoi clienti."
+    },
+    "settingsFrame": {
+      "menu": "Menu delle impostazioni",
+      "groups": {
+        "activity": "Attività",
+        "money": "Richieste e soldi",
+        "plan": "Piano e sito"
+      },
+      "search": {
+        "placeholder": "Cerca nelle impostazioni",
+        "empty": "Nessuna impostazione trovata.",
+        "foundAs": "Trovata come «{{term}}»"
+      },
+      "saveBar": {
+        "saved": "Tutto salvato",
+        "unsaved": "Modifiche non salvate"
+      },
+      "sections": {
+        "profilo": {
+          "title": "Profilo e foto",
+          "summary": "Dati, presentazione, zona",
+          "description": "Dati, presentazione, zona e foto che vedono host e clienti.",
+          "synonyms": "profilo|ragione sociale|partita iva|telefono|foto|descrizione|zona|comuni|categorie|valuta"
+        },
+        "calendari": {
+          "title": "Calendari",
+          "summary": "iCal in entrata e in uscita",
+          "synonyms": "ical|calendario|google calendar|outlook|apple|sincronizzazione|link privato|agenda"
+        },
+        "risposte": {
+          "title": "Risposte alle richieste",
+          "summary": "Accettazione automatica",
+          "description": "Come rispondi alle richieste.",
+          "synonyms": "accettazione automatica|accetta in automatico|clienti abituali|risposte"
+        },
+        "pagamenti": {
+          "title": "Pagamenti online",
+          "summary": "Conto Stripe",
+          "synonyms": "stripe|conto|iban|versamenti|incassi online|carta"
+        },
+        "fatturazione": {
+          "title": "Fatturazione elettronica",
+          "summary": "Profilo fiscale e delega SDI",
+          "synonyms": "sdi|fattura elettronica|delega|codice destinatario|pec|regime fiscale|xml"
+        },
+        "piano": {
+          "title": "Piano",
+          "summary": "Free, Smart, Business, Pro",
+          "synonyms": "abbonamento|piano|free|smart|business|pro|stripe"
+        },
+        "sito": {
+          "title": "Sito e widget",
+          "summary": "Sito autonomo e domini",
+          "synonyms": "widget|dominio|sito|incorpora|seo"
+        },
+        "ai": {
+          "title": "Assistente AI",
+          "summary": "Credito e bozze",
+          "synonyms": "ai|intelligenza artificiale|bozze|crediti|assistente"
+        }
+      }
     }
   },
   "supplierShowcase": {

@@ -35449,7 +35449,9 @@
         "Copy the ICS URL",
         "Paste it in the CasaZen iCal dialog"
       ],
-      "syncFrequencyNote": "CasaZen checks external calendars every 15 minutes. Choose Sync now to refresh appointments. To see CasaZen jobs in your calendar, create a private link and add a subscription by URL in your app. Your app controls the refresh interval."
+      "syncFrequencyNote": "CasaZen checks external calendars every 15 minutes. Choose Sync now to refresh appointments. To see CasaZen jobs in your calendar, create a private link and add a subscription by URL in your app. Your app controls the refresh interval.",
+      "inlineTitle": "Not sure where to find the iCal link?",
+      "openFullPage": "Open full page"
     },
     "statusLabel": {
       "Pending": "Pending",
@@ -36741,6 +36743,67 @@
     },
     "money": {
       "earningsDescription": "What you are owed and what you have received, job by job, and the invoices to your clients."
+    },
+    "settingsFrame": {
+      "menu": "Settings menu",
+      "groups": {
+        "activity": "Business",
+        "money": "Requests and money",
+        "plan": "Plan and website"
+      },
+      "search": {
+        "placeholder": "Search settings",
+        "empty": "No setting found.",
+        "foundAs": "Found as «{{term}}»"
+      },
+      "saveBar": {
+        "saved": "All saved",
+        "unsaved": "Unsaved changes"
+      },
+      "sections": {
+        "profilo": {
+          "title": "Profile and photos",
+          "summary": "Details, introduction, area",
+          "description": "The details, introduction, area and photos hosts and clients see.",
+          "synonyms": "profile|business name|vat number|phone|photos|description|area|towns|categories|currency"
+        },
+        "calendari": {
+          "title": "Calendars",
+          "summary": "Incoming and outgoing iCal",
+          "synonyms": "ical|calendar|google calendar|outlook|apple|sync|private link|agenda"
+        },
+        "risposte": {
+          "title": "Replies to requests",
+          "summary": "Automatic acceptance",
+          "description": "How you reply to requests.",
+          "synonyms": "automatic acceptance|accept automatically|regular clients|replies"
+        },
+        "pagamenti": {
+          "title": "Online payments",
+          "summary": "Stripe account",
+          "synonyms": "stripe|account|iban|payouts|online payments|card"
+        },
+        "fatturazione": {
+          "title": "E-invoicing",
+          "summary": "Tax profile and SDI delegation",
+          "synonyms": "sdi|electronic invoice|delegation|recipient code|pec|tax regime|xml"
+        },
+        "piano": {
+          "title": "Plan",
+          "summary": "Free, Smart, Business, Pro",
+          "synonyms": "subscription|plan|free|smart|business|pro|stripe"
+        },
+        "sito": {
+          "title": "Website and widget",
+          "summary": "Standalone website and domains",
+          "synonyms": "widget|domain|website|embed|seo"
+        },
+        "ai": {
+          "title": "AI assistant",
+          "summary": "Credit and drafts",
+          "synonyms": "ai|artificial intelligence|drafts|credits|assistant"
+        }
+      }
     }
   },
   "supplierShowcase": {
