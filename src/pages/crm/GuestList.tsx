@@ -3,6 +3,7 @@ import { CalendarCheck, Clock, GitMerge, Heart, Languages, Mail, MailCheck, Mail
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/page-header';
+import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { NextStepCard } from '@/components/shared/calm/next-step-card';
 import { ListCardBody } from '@/components/shared/list-view/list-card';
 import { ListPagination } from '@/components/shared/list-view/list-pagination';
@@ -17,6 +18,7 @@ import { profileEmailState } from '@/features/crm/profiles/contact-state';
 import { ContactStateBadge } from '@/features/crm/profiles/contact-state-badge';
 import { ImportedConfirmationsDialog } from '@/features/crm/profiles/imported-confirmations-dialog';
 import { useProfileFilters } from '@/features/crm/profiles/profile-filter-state';
+import { CRM_PROFILE_DRAWER_KIND } from '@/features/crm/profiles/profile-panel';
 import { SettingsWizard } from '@/features/marketing/settings-wizard';
 import { ProfileFilters } from '@/features/crm/profiles/profile-filters';
 import { useCanOpenEntry } from '@/hooks/use-can-open-entry';
@@ -215,6 +217,7 @@ function NextStep({ kind }: { kind: NextStepKind }) {
 export default function GuestList() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const drawer = useDetailDrawer();
   const { hasPermission } = useWorkspace();
   const canMarket = hasPermission('short-rent', 'marketing.manage');
   const { flags } = useFeatureFlags();
@@ -363,7 +366,9 @@ export default function GuestList() {
               rowKey={(profile) => profile.id}
               renderCard={renderCard}
               rowTestId={(profile) => `crm-profile-row-${profile.id}`}
-              onRowClick={(profile) => void navigate(profilePath(profile.id))}
+              onRowClick={(profile) => {
+                if (!marketingEntry || !drawer.open(CRM_PROFILE_DRAWER_KIND, profile.id)) void navigate(profilePath(profile.id));
+              }}
               cardsUntil="xl"
               isLoading={isLoading}
               isError={isError}

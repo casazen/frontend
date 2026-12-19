@@ -5,6 +5,8 @@ import { TICINO_LAYER_KIND } from '@/features/compliance/ticino/ticino-layer-add
 import { GUEST_REGISTER_LAYER_KIND } from '@/features/properties/lib/guest-register-address';
 import { interventionPath } from '@/features/service-requests/interventions/paths';
 import { PAYMENT_DRAWER_KIND, paymentFullPageHref } from '@/features/payments/lib/payment-panels';
+import { GUEST_DRAWER_KIND, guestPagePath } from '@/features/guests/lib/guest-panel';
+import { CRM_PROFILE_DRAWER_KIND, crmProfileFullPageHref } from '@/features/crm/profiles/profile-panel';
 
 /**
  * What the detail drawer (UI-15) can show, in the one file the shell loads: a kind exists only once its module has run, and
@@ -56,4 +58,18 @@ registerDetail(PAYMENT_DRAWER_KIND, {
   Content: lazy(() => import('@/features/payments/payment-drawer').then((module) => ({ default: module.PaymentDrawerContent }))),
   width: 'wide',
   pageHref: paymentFullPageHref,
+});
+
+registerDetail(GUEST_DRAWER_KIND, {
+  title: lazy(() => import('@/features/guests/guest-drawer').then((module) => ({ default: module.GuestDrawerTitle }))),
+  Content: lazy(() => import('@/features/guests/guest-drawer').then((module) => ({ default: module.GuestDrawerContent }))),
+  width: 'wide',
+  pageHref: guestPagePath,
+});
+
+registerDetail(CRM_PROFILE_DRAWER_KIND, {
+  title: lazy(() => import('@/features/crm/profiles/profile-drawer').then((module) => ({ default: module.CrmProfileDrawerTitle }))),
+  Content: lazy(() => import('@/features/crm/profiles/profile-drawer').then((module) => ({ default: module.CrmProfileDrawerContent }))),
+  width: 'wide',
+  pageHref: crmProfileFullPageHref,
 });

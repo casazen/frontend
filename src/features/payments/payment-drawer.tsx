@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { DetailContentProps, DetailTitleProps } from '@/components/shared/detail-drawer/detail-registry';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { filterListRows, sortListRows } from '@/components/shared/list-view/list-data';
 import { readListState } from '@/components/shared/list-view/list-state';
+import { DetailPosition } from '@/components/shared/detail-drawer/detail-position';
 import { ErrorState } from '@/components/shared/error-state';
-import { Button } from '@/components/ui/button';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { getHttpStatus } from '@/lib/api-errors';
 import { getPaymentMethodLabel } from '@/lib/i18n-labels';
@@ -74,17 +73,14 @@ function PaymentPanel({ payment }: { payment: Payment }) {
   return (
     <div className="space-y-4" data-testid="payment-panel">
       {index >= 0 ? (
-        <div className="flex items-center gap-1">
-          <p className="flex-1 text-sm text-muted-foreground" data-testid="payment-panel-position">
-            {t('payment.panel.position', { list: chipLabel ?? t('nav.payments'), index: index + 1, count: rows.length })}
-          </p>
-          <Button type="button" variant="ghost" size="icon" className="size-11" disabled={!previous} onClick={() => move(previous)} aria-label={t('payment.panel.previous')} data-testid="payment-panel-previous">
-            <ChevronLeft aria-hidden="true" />
-          </Button>
-          <Button type="button" variant="ghost" size="icon" className="size-11" disabled={!next} onClick={() => move(next)} aria-label={t('payment.panel.next')} data-testid="payment-panel-next">
-            <ChevronRight aria-hidden="true" />
-          </Button>
-        </div>
+        <DetailPosition
+          label={t('payment.panel.position', { list: chipLabel ?? t('nav.payments'), index: index + 1, count: rows.length })}
+          previousLabel={t('payment.panel.previous')}
+          nextLabel={t('payment.panel.next')}
+          onPrevious={previous ? () => move(previous) : undefined}
+          onNext={next ? () => move(next) : undefined}
+          testId="payment-panel"
+        />
       ) : null}
       <div>
         <p className="text-lg font-semibold" data-testid="payment-panel-headline">

@@ -1,6 +1,8 @@
 import { searchWithDetail } from '@/lib/detail-address';
 import { PAYMENTS_PATH } from './payment-list';
 
+export { neighbours } from '@/components/shared/detail-drawer/list-neighbours';
+
 export const PAYMENT_DRAWER_KIND = 'payment';
 export const RECORD_PAYMENT_TASK = 'record-payment';
 
@@ -25,11 +27,4 @@ export function withoutRecordPanel(params: URLSearchParams): URLSearchParams {
   next.delete('task');
   next.delete('booking');
   return next;
-}
-
-/** The previous and the next payment around `id` in the rows as the list shows them; `null` at the ends or when `id` is not among them. */
-export function neighbours<Row extends { id: string }>(rows: readonly Row[], id: string) {
-  const index = rows.findIndex((row) => row.id === id);
-  if (index < 0) return { index: -1, previous: null, next: null };
-  return { index, previous: rows[index - 1] ?? null, next: rows[index + 1] ?? null };
 }
