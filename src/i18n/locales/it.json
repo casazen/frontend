@@ -3573,7 +3573,11 @@
           "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione.",
           "inboxTwoColumns": "Messaggi su due colonne: elenco e conversazione affiancati, viste a pillole con i conteggi, filtri nel menu, stato dei numeri WhatsApp con Configura e prenotazione accanto alla conversazione. Spento: la pagina Messaggi di oggi.",
           "bookingGuestSlots": "Una riga per ogni ospite previsto nel tab Ospiti della prenotazione, con stato, dati mancanti e documento mascherato. Spento: il tab mostra solo il conteggio.",
-          "supplierPortalLayout": "Portale fornitori come nel mockup: «Oggi» e «Incassi e fatture» nel menu, nome e piano nell'intestazione, impostazioni con menu a gruppi e ricerca, disponibilità a griglia oraria con gli orari a lato e azioni sulle righe di Oggi."
+          "supplierPortalLayout": "Portale fornitori come nel mockup: «Oggi» e «Incassi e fatture» nel menu, nome e piano nell'intestazione, impostazioni con menu a gruppi e ricerca, disponibilità a griglia oraria con gli orari a lato e azioni sulle righe di Oggi.",
+          "planCatalogV38": "Nomi e offerte dei piani del listino 3.8 (Host Base e Agency Base) letti dall'API, senza numero massimo di immobili nei confronti dei piani.",
+          "paymentLedgerTotals": "Registro degli incassi per prenotazione e periodo diviso per valuta, con i totali di tutto il periodo per ogni valuta.",
+          "orgOverviewDetails": "Home di Amministrazione con data del rinnovo e scadenza per pagare, immobili da completare con cosa manca e codici senza credenziali Alloggiati.",
+          "memberLastAccess": "«Ultimo accesso» nel pannello di ogni persona del team, registrato al massimo ogni 15 minuti."
         }
       },
       "operations": {

@@ -105,7 +105,11 @@ export type FeatureFlagKey =
   | 'inboxTwoColumns'
   | 'dashboardQueues'
   | 'ownerPortalLayout'
-  | 'supplierPortalLayout';
+  | 'supplierPortalLayout'
+  | 'planCatalogV38'
+  | 'paymentLedgerTotals'
+  | 'orgOverviewDetails'
+  | 'memberLastAccess';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -514,6 +518,14 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * the side, and the actions on the rows of the home. Off, the portal is the one it always was. The tab Incassi still needs `supplierOnlinePayments`.
    */
   supplierPortalLayout: false,
+  // Plan names and offers of price list 3.8 (backend `PlanCatalogV38`): the labels come from the API displayName and baseOffer, never from the client.
+  planCatalogV38: false,
+  // The ledger of Incassi split by currency with the totals of the whole period (backend `PaymentLedgerTotals`), since EUR and CHF never add up.
+  paymentLedgerTotals: false,
+  // Renewal dates, properties to complete and codes without Alloggiati credentials on the Amministrazione home (backend `OrgOverviewDetails`).
+  orgOverviewDetails: false,
+  // «Ultimo accesso» in the panel of a team member (backend `MemberLastAccess`).
+  memberLastAccess: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

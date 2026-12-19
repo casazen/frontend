@@ -3573,7 +3573,11 @@
           "serviceRequestWithoutProperty": "Service requests without a property: the host chooses “No property” and writes the address or meeting point in “Where”; only for people with access to the whole organization.",
           "inboxTwoColumns": "Messages on two columns: list and conversation side by side, views as pills with their counts, filters in the menu, WhatsApp numbers status with Configure and the booking beside the conversation. Off: today's Messages page.",
           "bookingGuestSlots": "One row per expected guest in the Guests tab of the booking, with status, missing details and masked document. Off: the tab shows the count only.",
-          "supplierPortalLayout": "Supplier portal as in the mockup: «Today» and «Earnings and invoices» in the menu, name and plan in the header, settings with a grouped menu and search, availability as an hour grid with the hours on the side, and actions on the rows of Today."
+          "supplierPortalLayout": "Supplier portal as in the mockup: «Today» and «Earnings and invoices» in the menu, name and plan in the header, settings with a grouped menu and search, availability as an hour grid with the hours on the side, and actions on the rows of Today.",
+          "planCatalogV38": "Plan names and offers of price list 3.8 (Host Base and Agency Base) read from the API, with no maximum number of properties in the plan comparisons.",
+          "paymentLedgerTotals": "Payment ledger by booking and period split by currency, with the totals of the whole period for each currency.",
+          "orgOverviewDetails": "Administration home with the renewal date and the deadline to pay, properties to complete with what is missing, and codes without Alloggiati credentials.",
+          "memberLastAccess": "“Last access” in the panel of each team member, recorded at most every 15 minutes."
         }
       },
       "operations": {
