@@ -2065,12 +2065,15 @@ Ti serve: lo spazio di lavoro della prenotazione attivo per la tua organizzazion
 3. Sotto la testata il percorso del soggiorno mostra le tappe come punti: Pagamento, Check-in online, Identità, Alloggiati (in Ticino «Notifica cantonale»), Codice d'accesso, Arrivo, Pulizie, Partenza. Ogni tappa dice il suo stato a parole; una tappa di un modulo non attivo non compare.
 4. Premi una tappa o il pulsante della frase «chi deve agire» per aprire l'attività nel pannello laterale. «n da decidere» apre le decisioni che aspettano te.
 5. Passa da un tab all'altro: Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti (note per lo staff, per il proprietario o per le pulizie) e Storico.
+6. In Dettagli, se il server li indica, trovi la riga «Cancellazione» (per esempio «Non più rimborsabile (dal 11 dic)», oppure fino a quando il rimborso è intero o parziale) e, sotto il paese dell'ospite, la lingua che parla: quella scelta nel check-in online o, se manca, quella probabile del suo paese.
+7. Se gli ospiti per posto sono attivi, il tab Ospiti mostra una riga per ogni ospite previsto, anche senza dati: tipo, nascita, cittadinanza, documento con il numero mascherato e lo stato (Completo, Da completare, Documento da verificare), con i dati che mancano. «Completa» o «Apri» aprono i dati degli ospiti senza cambiare pagina; «Aggiungi ospite» aggiunge una persona.
+8. In Addebiti e pagamenti, quando il server lo indica, ogni addebito dice se il documento fiscale è Emesso (con il numero), Da emettere o Non previsto. Nel netto al proprietario la riga dei costi addebitati a mano è evidenziata con «Modificato a mano», e sotto trovi ogni costo con chi l'ha inserito e quando; un costo in attesa di approvazione non entra nel netto.
 
 #### Sbrigare le attività dal pannello laterale
 
 Ti serve: il percorso del soggiorno attivo per la tua organizzazione.
 1. Apri Da fare dalla barra laterale, oppure «Da fare oggi» nel Cruscotto. Le attività sono divise in Oggi, Domani e Prossimi giorni; puoi vedere solo le tue, quelle dell'ospite o tutte.
-2. Premi una riga: si apre il pannello dell'attività, non la prenotazione. Nel pannello decidi una verifica d'identità, rispondi a una richiesta, sollecita il check-in, registri un incasso o mandi il codice d'accesso.
+2. Premi una riga: si apre il pannello dell'attività, non la prenotazione. Nel pannello decidi una verifica d'identità, rispondi a una richiesta, sollecita il check-in, registri un incasso o mandi il codice d'accesso. Nel pannello di un pagamento di una prenotazione inserita in CasaZen, «Sollecita» manda di nuovo all'ospite il link di pagamento: sotto vedi quando l'hai sollecitato e da quando puoi farlo di nuovo.
 3. Dopo una decisione il pannello passa da solo all'attività successiva. Per muoverti usa «Precedente» e «Successiva» oppure i tasti J e K.
 4. «Apri la prenotazione» porta alla scheda già sulla tappa giusta. I conflitti di date aprono invece il Planner sui giorni interessati.
 
@@ -2083,6 +2086,7 @@ Ti serve: il Planner attivo per la tua organizzazione.
 4. Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni. «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare, e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo.
 5. Con il mouse puoi scegliere la densità «Compatta»; sugli schermi touch resta «Comoda». «Schermo intero», o il tasto F, allarga il Planner.
 6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale, il percorso del soggiorno e i pulsanti «Apri la prenotazione», «Messaggio», «Registra incasso» e «Sposta». Lo spostamento chiede conferma e ricorda di aggiornare il canale; le barre non si trascinano. Sul telefono il riepilogo si apre dal basso e le frecce «Precedente» e «Successiva» passano alle prenotazioni vicine senza chiuderlo.
+7. Se lo spostamento tra unità è attivo, «Sposta» elenca le altre unità libere nelle stesse date (quelle occupate o non adatte dicono perché) e chiede «Spostare la prenotazione?» con «Sposta in» e il codice dell'unità: date, prezzo e ospiti restano gli stessi. Sullo schermo largo puoi anche trascinare la barra di una prenotazione inserita in CasaZen sulla riga di un'altra unità: la barra resta tratteggiata al suo posto finché non confermi. Sul telefono «Sposta» è nel menu «…» del riepilogo. Le prenotazioni dei canali e quelle già inviate ad Alloggiati non si spostano da CasaZen: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager. Gli interventi già richiesti restano sull'unità di prima: un avviso ti dice quanti sono.
 
 #### Aprire e leggere il calendario
 
