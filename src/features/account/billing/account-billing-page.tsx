@@ -30,6 +30,8 @@ import { PlanFocus } from './plan-focus';
 import { WorkspaceAddons } from './workspace-addons';
 import { SubscriptionStates } from './subscription-states';
 import { needsPaymentAction } from '@/features/billing/billing-utils';
+import { SubscriptionPaymentPanel } from '@/features/billing/payments/subscription-payment-panel';
+import { revealSubscriptionPayment } from '@/features/billing/payments/subscription-payment-model';
 import { isCheckoutSettled, useAccountSubscription } from './use-account-subscription';
 
 export type AccountBillingView = 'summary' | 'plan' | 'details';
@@ -49,6 +51,10 @@ function AccountBillingBody({ view }: { view: AccountBillingView }) {
   const compareRef = useRef<HTMLDetailsElement>(null);
 
   const portal: PortalHandle = { open: () => portalMutation.mutate(), pending: portalMutation.isPending };
+  const inAppPayments = flags.subscriptionInAppPayments;
+  const payment: PortalHandle = inAppPayments
+    ? { open: () => { if (!revealSubscriptionPayment()) navigate('/app/account/billing?section=payment'); }, pending: false }
+    : portal;
 
   const subscription = subscriptionQuery.data;
   const recovering = subscription && needsPaymentAction(subscription.status);
@@ -110,9 +116,11 @@ function AccountBillingBody({ view }: { view: AccountBillingView }) {
               pricesPending={pricesPending}
               plansLabel={reactivate ? t('commercial.resumePayment') : t('site.pricing.title')}
               onOpenPlans={reactivate ? () => navigate('/onboarding?mode=reactivate') : openPlans}
-              portal={portal}
+              portal={payment}
             />);
-    const paymentSection = !recovering && !confirming && <PlainSection title={t('accountBilling.payment.title')} data-testid="account-billing-payment">
+    const paymentSection = inAppPayments && subscription.status !== 'none' ? <SubscriptionPaymentPanel scope="workspace" portal={portal}
+      reveal={new URLSearchParams(search).get('section') === 'payment'} />
+      : !recovering && !confirming && <PlainSection title={t('accountBilling.payment.title')} data-testid="account-billing-payment">
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
                   <BrandLogo brand="Stripe" className="shrink-0" />

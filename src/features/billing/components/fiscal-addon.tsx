@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { sdiModuleApi, type SdiModule, type SupplierSdiPlan } from '@/api/sdi-module.api';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { formatEuro } from '@/site/site-pricing';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { redirectToStripe } from '../billing-utils';
 
 interface Props {
@@ -107,6 +109,7 @@ export function FiscalAddon({ onActivated, supplier = false, issuerProfileId }: 
 
 export function SupplierBillingPortal() {
   const { t } = useTranslation();
+  const inAppPayments = useFeatureFlags().flags.subscriptionInAppPayments;
   const portal = useMutation({
     retry: false, gcTime: 0,
     mutationFn: async () => {
@@ -120,6 +123,11 @@ export function SupplierBillingPortal() {
         loading={portal.isPending} onClick={() => portal.mutate()}>
         {t('fiscalAddon.manage')}
       </Button>
+      {inAppPayments && (
+        <Button asChild variant="ghost" className="h-auto min-h-11 whitespace-normal">
+          <Link to="/app/supplier/settings?tab=piano&section=payment">{t('subscriptionPayment.supplierLink')}</Link>
+        </Button>
+      )}
       {portal.isError && <p role="alert" className="text-sm text-destructive">{t('fiscalAddon.portalError')}</p>}
     </div>
   );
