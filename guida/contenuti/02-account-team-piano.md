@@ -134,6 +134,7 @@ In «Abbonamento CasaZen» (Amministrazione › Fatturazione) trovi il riepilogo
 - **Il tuo piano** mostra le condizioni attive. Con Host Base o Agency Base trovi il canone mensile e, quando disponibile, il comando per modificare il numero di immobili.
 - **Piani e prezzi** mostra a chi ha un contratto precedente i canoni del listino e il costo dei moduli facoltativi. Consultare il listino lascia invariato il contratto.
 - **Metodo di pagamento**: la carta si gestisce su Stripe; in CasaZen non la vediamo né la salviamo. Il pulsante è «Apri il portale di pagamento sicuro». Dal portale cambi piano, aggiorni la carta e scarichi le fatture dell'abbonamento.
+- **Pagamenti dentro CasaZen** (su attivazione): al posto del portale compaiono «Fatture da pagare» e «Metodo di pagamento». «Paga» o «Paga tutte» chiedono conferma con l'importo e la carta, poi addebitano la carta salvata; se la banca chiede l'autenticazione si apre la finestra di Stripe. L'esito è «Pagamento riuscito», «Pagamento in conferma» oppure il rifiuto della banca con «Cambia carta». «Aggiungi una carta» o «Cambia carta» apre il modulo sicuro di Stripe dentro la pagina: i dati della carta li riceve Stripe, non CasaZen. Salvata la carta, anche i rinnovi si pagano da soli («Rinnovi addebitati in automatico»). Per disdire o cambiare piano resta «Disdetta e cambio piano su Stripe». Lo stesso blocco compare in Impostazioni › Piano, nell'iscrizione e, per i fornitori, in Impostazioni › Piano del portale fornitori.
 - **Dati di fatturazione**: Fatturazione elettronica, Codice fiscale, PEC e Codice SDI. Se mancano vedi «Da completare». Nel passaggio di pagamento puoi anche indicare Paese e Partita IVA: la Partita IVA viene verificata prima di essere usata in fattura.
 - **Stato dei moduli** mostra le funzioni incluse, gli extra attivi e quelli disponibili per il tuo piano. Dal Marketplace puoi aprire la stessa pagina per aggiungere un modulo Base.
 - **Utilizzo dei moduli** mostra il credito AI del mese e le eventuali ricariche. Per lo SDI Base puoi controllare i documenti disponibili per ogni partita IVA e, quando abilitato, acquistare un blocco di 50 fatture per quella partita IVA. Nei contratti precedenti trovi il conteggio degli invii inclusi e delle eccedenze.
@@ -311,6 +312,7 @@ Serve essere amministratore dell'organizzazione.
 1. In **Amministrazione › Fatturazione** premi «Apri il portale di pagamento sicuro» per carta, fatture e disdetta.
 2. Nei «Dati di fatturazione» completa Codice fiscale, PEC e Codice SDI per le fatture elettroniche.
 3. Se vedi «C'è un problema con il pagamento del piano», premi «Aggiorna il pagamento».
+4. Con i pagamenti dentro CasaZen attivi, in «Fatture da pagare» premi «Paga» su una fattura o «Paga tutte», controlla importo e carta e conferma. Senza carta salvata si apre prima «Nuova carta»: inserisci i dati nel modulo di Stripe e premi «Salva la carta».
 
 ### Consigliare CasaZen a un altro host
 1. Apri **Impostazioni › Consiglia CasaZen**.

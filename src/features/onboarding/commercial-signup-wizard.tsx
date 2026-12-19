@@ -26,6 +26,8 @@ import { SupplierPlanSummary } from '@/site/components/supplier-plans';
 import { EXTRA_HOME, MODULES, SITE_PLANS } from '@/site/site-pricing';
 import { quote } from '@/site/site-estimate';
 import { BaseOffer } from './base-offer';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { SubscriptionPaymentPanel } from '@/features/billing/payments/subscription-payment-panel';
 
 const PROFILES = [
   { id: 'agency', icon: Building2 }, { id: 'owner', icon: Home },
@@ -78,6 +80,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const plans = useBillingPlans(!base31 && step !== 'profile');
   const checkout = useStartCheckout();
   const portal = useOpenBillingPortal('/onboarding');
+  const { flags } = useFeatureFlags();
   const subscription = useBillingSubscription({
     enabled: provisioned,
     pollInterval: data => step === 'payment' && params.get('checkout') === 'success' && data?.status !== 'active' && data?.status !== 'trialing' ? 2500 : false,
@@ -485,7 +488,9 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
                   if (base31 && (!canPay || checkout.isPending || checkout.isSuccess)) return;
                   checkout.mutate({ planTier: selection.planTier, commercialSignup: checkoutBase ?? selection, returnPath: '/onboarding', ...toBillingProfileRequest(values) }, { onError: err => setError(getProblemMessage(err, t) ?? t('commercial.failed')) });
                 }} />
-                {hasSubscription && <Button variant="outline" loading={portal.isPending} onClick={() => portal.mutate()}>{t('commercial.resumePayment')}</Button>}
+                {hasSubscription && (flags.subscriptionInAppPayments
+                  ? <SubscriptionPaymentPanel scope="workspace" />
+                  : <Button variant="outline" loading={portal.isPending} onClick={() => portal.mutate()}>{t('commercial.resumePayment')}</Button>)}
                 {!canPay && !pricingError && !loadingPrices && (!base31 || (canEditBase && baseQuote)) && <p role="status" className="text-sm text-muted-foreground">{t('commercial.notPurchasable')}</p>}
                 <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground"><LockKeyhole className="size-4 shrink-0" aria-hidden="true" />{t(isAgency && !base31 ? 'commercial.agency.setupDescription' : 'commercial.stripeNotice')}</p>
               </>}

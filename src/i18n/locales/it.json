@@ -1052,7 +1052,8 @@
           "action": "Aggiorna il pagamento",
           "body": "Controlla il metodo di pagamento: ti porteremo sul portale sicuro di Stripe.",
           "title": "C'è un problema con il pagamento del piano",
-          "bodyDated": "Il rinnovo del {{failed}} non è andato a buon fine: aggiorna il metodo di pagamento entro il {{payBy}}."
+          "bodyDated": "Il rinnovo del {{failed}} non è andato a buon fine: aggiorna il metodo di pagamento entro il {{payBy}}.",
+          "bodyInApp": "Paga le fatture aperte e controlla la carta direttamente in CasaZen."
         },
         "invitations": {
           "title_one": "{{count}} invito non ancora accettato",
@@ -3644,7 +3645,8 @@
           "planCatalogV38": "Nomi e offerte dei piani del listino 3.8 (Host Base e Agency Base) letti dall'API, senza numero massimo di immobili nei confronti dei piani.",
           "paymentLedgerTotals": "Registro degli incassi per prenotazione e periodo diviso per valuta, con i totali di tutto il periodo per ogni valuta.",
           "orgOverviewDetails": "Home di Amministrazione con data del rinnovo e scadenza per pagare, immobili da completare con cosa manca e codici senza credenziali Alloggiati.",
-          "memberLastAccess": "«Ultimo accesso» nel pannello di ogni persona del team, registrato al massimo ogni 15 minuti."
+          "memberLastAccess": "«Ultimo accesso» nel pannello di ogni persona del team, registrato al massimo ogni 15 minuti.",
+          "subscriptionInAppPayments": "Pagamento delle fatture dell'abbonamento e salvataggio della carta dentro CasaZen, con il modulo sicuro di Stripe; il portale Stripe resta per disdetta e cambio piano."
         }
       },
       "operations": {
@@ -4844,7 +4846,11 @@
       "bookingMoveCurrencyMismatch": "L'unità usa un'altra valuta: il prezzo della prenotazione non si sposta così com'è.",
       "bookingMoveCapacityExceeded": "L'unità ospita meno persone di quelle della prenotazione.",
       "paymentReminderTooSoon": "Hai già inviato il link di pagamento all'ospite da poco: potrai sollecitarlo di nuovo più tardi.",
-      "cmAuthFailed": "Il tuo channel manager ha rifiutato l'accesso di CasaZen. Riprova più tardi; se succede ancora, collega di nuovo l'account."
+      "cmAuthFailed": "Il tuo channel manager ha rifiutato l'accesso di CasaZen. Riprova più tardi; se succede ancora, collega di nuovo l'account.",
+      "subscriptionPaymentsUnavailable": "I pagamenti non sono disponibili in questo momento. Riprova più tardi.",
+      "subscriptionInvoiceNotPayable": "Questa fattura non è più da pagare. Aggiorna la pagina.",
+      "paymentMethodMissing": "Aggiungi una carta prima di pagare.",
+      "cardSetupInvalid": "Stripe non ha confermato la carta. Riprova a salvarla."
     }
   },
   "appShell": {
@@ -26610,6 +26616,7 @@
           "In Amministrazione, su telefono, la barra in basso porta a Home, Persone, Proprietari e Chiusura; Immobili, Fatture emesse, Fatturazione, Impostazioni, Profilo e Guida sono in Altro. Senza Proprietari e Chiusura mensile, e sempre con la nuova navigazione, la barra mostra Home, Persone e Immobili: Proprietari, Chiusura mensile e Fatture emesse sono in Affitti brevi. Il selettore d’area elenca «Le tue aree» e, in fondo, il tuo ruolo nell’area aperta.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
+          "Con i pagamenti dentro CasaZen attivi, in Amministrazione › Fatturazione trovi «Fatture da pagare» e «Metodo di pagamento»: «Paga» o «Paga tutte» chiedono conferma con importo e carta e addebitano la carta salvata; se la banca chiede l’autenticazione si apre la finestra di Stripe. «Aggiungi una carta» o «Cambia carta» apre il modulo sicuro di Stripe nella pagina: CasaZen non vede i dati della carta. Con la carta salvata anche i rinnovi si pagano da soli. Per disdire o cambiare piano usa «Disdetta e cambio piano su Stripe».",
           "Nel Marketplace, in «Add-on e ricariche», aggiungi i moduli di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (per organizzazione, per partita IVA o per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Il gruppo compare anche con un contratto precedente all’offerta Base, con i moduli del tuo contratto. «Ricariche» aggiunge token AI o fatture SDI per il mese, con un pagamento una tantum, quando il modulo è attivo; se il contratto non ha una quota di fatture SDI, la scheda dice che non serve ricaricare. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
           "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. La ricerca trova anche le pagine di Amministrazione, come Persone, Immobili e Abbonamento CasaZen, e ti porta lì. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
@@ -42696,5 +42703,61 @@
       "needsModule": "Disponibile con la fatturazione elettronica di Business o Pro.",
       "buy": "Aggiungi {{documents}} fatture a {{price}} + IVA"
     }
+  },
+  "subscriptionPayment": {
+    "loading": "Caricamento dei pagamenti dell'abbonamento…",
+    "loadError": "Impossibile leggere i pagamenti dell'abbonamento.",
+    "portal": "Disdetta e cambio piano su Stripe",
+    "invoices": {
+      "title": "Fatture da pagare",
+      "draftNumber": "Fattura in preparazione",
+      "subscription": "Fattura dell'abbonamento",
+      "other": "Altro addebito di CasaZen",
+      "overdue": "Scaduta il {{date}}",
+      "dueOn": "Scade il {{date}}",
+      "pay": "Paga {{amount}}",
+      "payAria": "Paga la fattura {{number}} di {{amount}}",
+      "payAll": "Paga tutte · {{amount}}",
+      "chargeOn": "Addebito su {{card}}. Importi IVA inclusa.",
+      "noCard": "Aggiungi una carta per pagare. Importi IVA inclusa.",
+      "refresh": "Aggiorna lo stato"
+    },
+    "confirm": {
+      "title_one": "Confermi il pagamento?",
+      "title_other": "Confermi il pagamento di {{count}} fatture?",
+      "description": "Paghi {{amount}} con {{card}}?",
+      "pay": "Paga {{amount}}"
+    },
+    "outcome": {
+      "paying": "Pagamento in corso…",
+      "paid_one": "Pagamento riuscito: {{numbers}} compare tra le Fatture dell'abbonamento.",
+      "paid_other": "Pagamento riuscito: {{numbers}} compaiono tra le Fatture dell'abbonamento.",
+      "processing": "Pagamento in conferma: lo stato si aggiorna appena la banca risponde.",
+      "declined": "La banca ha rifiutato il pagamento: prova un'altra carta.",
+      "authFailed": "L'autenticazione della carta non è riuscita: riprova o cambia carta.",
+      "failed": "Il pagamento non è riuscito. Riprova."
+    },
+    "method": {
+      "title": "Metodo di pagamento",
+      "label": "{{brand}} •••• {{last4}}",
+      "card": "Carta",
+      "sepa": "Addebito SEPA",
+      "expires": "scade {{month}}/{{year}}",
+      "automatic": "Rinnovi addebitati in automatico",
+      "manual": "Rinnovi da pagare a mano",
+      "none": "Nessuna carta salvata.",
+      "change": "Cambia carta",
+      "add": "Aggiungi una carta",
+      "newCard": "Nuova carta",
+      "save": "Salva la carta",
+      "saving": "Salvataggio della carta…",
+      "cancel": "Annulla",
+      "secure": "Modulo sicuro di Stripe dentro CasaZen.",
+      "privacy": "I dati della carta li riceve Stripe: CasaZen non li vede e non li salva. La carta salvata paga i rinnovi e le fatture che paghi da qui.",
+      "saved": "Carta salvata: i prossimi rinnovi si pagano da soli.",
+      "setupFailed": "Impossibile salvare la carta. Riprova.",
+      "notConfirmed": "Stripe non ha ancora confermato la carta. Riprova."
+    },
+    "supplierLink": "Paga le fatture e gestisci la carta"
   }
 }

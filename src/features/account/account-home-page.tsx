@@ -35,6 +35,7 @@ import {
   type Reach,
 } from './account-home-model';
 import { activityActor, activityPhrase } from './activity-phrases';
+import { ACCOUNT_BILLING_PATH } from '@/lib/billing-routes';
 
 interface ItemWords {
   title: string;
@@ -44,7 +45,7 @@ interface ItemWords {
 }
 
 /** The words of an item of the home: what it says and, when there is something to add, why, since when or which properties. */
-function describeItem(item: HomeItem, t: TFunction, details?: OrgOverviewDetails, language = 'it'): ItemWords {
+function describeItem(item: HomeItem, t: TFunction, details?: OrgOverviewDetails, language = 'it', inAppPayments = false): ItemWords {
   switch (item.kind) {
     case 'billing': {
       const renewal = details?.renewal;
@@ -52,7 +53,7 @@ function describeItem(item: HomeItem, t: TFunction, details?: OrgOverviewDetails
       const body =
         renewal?.paymentFailedAt && renewal.payBy
           ? t('account.home.items.billing.bodyDated', { failed: day(renewal.paymentFailedAt), payBy: day(renewal.payBy) })
-          : t('account.home.items.billing.body');
+          : t(inAppPayments ? 'account.home.items.billing.bodyInApp' : 'account.home.items.billing.body');
       return { title: t('account.home.items.billing.title'), body };
     }
     case 'invitations':
@@ -113,7 +114,7 @@ const ITEM_ICONS: Record<HomeItemKind, LucideIcon> = { billing: CreditCard, invi
 /** A thing that waits for a look: a link to the page that solves it when there is one, otherwise only the sentence. */
 function AttentionRow({ item, href, details }: { item: HomeItem; href: string | undefined; details?: OrgOverviewDetails }) {
   const { t, i18n } = useTranslation();
-  const { title, body, lines } = describeItem(item, t, details, i18n.language);
+  const { title, body, lines } = describeItem(item, t, details, i18n.language, useFeatureFlags().flags.subscriptionInAppPayments);
   const Icon = ITEM_ICONS[item.kind];
   const text = (
     <span className="flex min-w-0 items-start gap-3">
@@ -224,7 +225,9 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
     const entry = item.kind === 'billing' ? undefined : reachableEntry(item.destinations, reach);
     const action: CalmAction | null =
       item.kind === 'billing'
-        ? { label: t('account.home.items.billing.action'), onClick: () => portal.mutate(), loading: portal.isPending }
+        ? flags.subscriptionInAppPayments
+          ? { label: t('account.home.items.billing.action'), href: `${ACCOUNT_BILLING_PATH}?section=payment` }
+          : { label: t('account.home.items.billing.action'), onClick: () => portal.mutate(), loading: portal.isPending }
         : item.kind === 'alloggiati' && canEditOrganization
           ? { label: t('account.home.items.alloggiati.action'), href: ACCOUNT_PORTALS_SETTINGS_PATH }
           : entry
@@ -235,7 +238,7 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
 
   const now = resolved.find((candidate): candidate is { item: HomeItem; action: CalmAction } => candidate.action !== null);
   const later = resolved.filter((candidate) => candidate !== now);
-  const nowWords = now ? describeItem(now.item, t, details, i18n.language) : null;
+  const nowWords = now ? describeItem(now.item, t, details, i18n.language, flags.subscriptionInAppPayments) : null;
   const nowText = nowWords ? { title: nowWords.title, body: nowWords.body ?? nowWords.lines?.join(' · ') } : null;
 
   const people = activePeople(overview);
