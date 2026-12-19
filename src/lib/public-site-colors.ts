@@ -134,3 +134,10 @@ export function publicSiteColorStyle(
   const vars = publicSiteColorVars(primaryHex, themeId);
   return vars ? (vars as CSSProperties) : undefined;
 }
+
+const BUTTON_COLOR_VARS = ['--cz-public-primary', '--cz-public-on-primary', '--cz-public-hover'] as const;
+
+export function buttonColorVars(vars: Record<string, string> | null): Record<string, string> | null {
+  if (!vars) return null;
+  return Object.fromEntries(BUTTON_COLOR_VARS.filter((name) => vars[name]).map((name) => [name, vars[name]]));
+}

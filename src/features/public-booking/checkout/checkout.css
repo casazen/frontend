@@ -992,3 +992,32 @@ a.co-steps__a:hover .co-steps__label {
     animation: pp-flash 1s ease-out;
   }
 }
+
+/* Board 40, note 1 (`publicSiteTokens`): four named steps, the ones done in ink, the current one in terracotta. */
+html[data-public-tokens='casazen'] .co-steps__item:not(:last-child)::after,
+html[data-public-tokens='casazen'] .co-steps__item.is-done::after {
+  height: 1px;
+  background: var(--cz-public-border);
+}
+
+html[data-public-tokens='casazen'] .co-steps__n {
+  width: 24px;
+  height: 24px;
+  border-width: 1px;
+  font-size: 0.75rem;
+}
+
+html[data-public-tokens='casazen'] .is-done .co-steps__n {
+  border-color: var(--cz-public-selected);
+  background: var(--cz-public-selected);
+  color: var(--cz-public-on-selected);
+}
+
+html[data-public-tokens='casazen'] .is-now .co-steps__n {
+  box-shadow: none;
+}
+
+html[data-public-tokens='casazen'] .is-now .co-steps__a {
+  color: var(--cz-public-primary-text);
+  font-weight: 600;
+}

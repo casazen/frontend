@@ -1002,3 +1002,8 @@
     transform: none;
   }
 }
+
+/* Board 39, note 2 (`publicSiteTokens`): the title is a Fraunces of 48 px, 32 px on a phone. */
+html[data-public-tokens='casazen'] .hm-hero__title {
+  font-size: clamp(2rem, 4vw, 3rem);
+}

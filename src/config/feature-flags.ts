@@ -112,7 +112,8 @@ export type FeatureFlagKey =
   | 'paymentLedgerTotals'
   | 'orgOverviewDetails'
   | 'memberLastAccess'
-  | 'paymentDetailPanels';
+  | 'paymentDetailPanels'
+  | 'publicSiteTokens';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -542,6 +543,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   memberLastAccess: false,
   // Incassi records and shows a payment in a panel over the list (backend `PaymentDetailPanels`): `?task=record-payment` and `?detail=payment:<id>`.
   paymentDetailPanels: false,
+  /**
+   * The booking site of a host, «Cerca casa», the embeddable widget and the supplier showcase on the tokens of CasaZen (backend `PublicSiteTokens`):
+   * Pietra page, terracotta primary, the radii of the app, filters selected in ink and the checkout in four named steps. The host's color stays on
+   * the site; the widget takes it only for its button. Off, the public pages keep their themes.
+   */
+  publicSiteTokens: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

@@ -3648,6 +3648,7 @@
           "memberLastAccess": "«Ultimo accesso» nel pannello di ogni persona del team, registrato al massimo ogni 15 minuti.",
           "subscriptionInAppPayments": "Pagamento delle fatture dell'abbonamento e salvataggio della carta dentro CasaZen, con il modulo sicuro di Stripe; il portale Stripe resta per disdetta e cambio piano.",
           "paymentDetailPanels": "Incassi: «Registra un incasso» e il dettaglio di un incasso si aprono in un pannello sopra l'elenco, con le frecce per l'incasso precedente e successivo; gli indirizzi di prima aprono lo stesso pannello.",
+          "publicSiteTokens": "Sito di prenotazione, «Cerca casa», widget e vetrina del fornitore con lo stile di CasaZen: fondo Pietra, primario terracotta, raggi dell'app, filtri selezionati in ink e checkout in quattro passi (Soggiorno, Ospiti, Pagamento, Conferma). Il widget prende dall'host solo il colore del pulsante. Spento: i temi di oggi.",
           "designPartnerProgram": "Codice Design Partner all'iscrizione: sconto del 30% per 36 mesi su piano e moduli, con i pacchetti AI (10 M token) e SDI (300 documenti per partita IVA) Design Partner."
         }
       },
@@ -29225,7 +29226,14 @@
     "steps": {
       "done": "fatto",
       "label": "Passi della prenotazione",
+      "named": {
+        "step1": "Soggiorno",
+        "step2": "Ospiti",
+        "step3": "Pagamento",
+        "step4": "Conferma"
+      },
       "phone": "Passo {{step}} di 3",
+      "phoneOfTotal": "Passo {{step}} di {{total}}",
       "step1": "Il soggiorno",
       "step2": "I tuoi dati",
       "step3": "Pagamento"
