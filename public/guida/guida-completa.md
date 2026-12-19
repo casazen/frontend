@@ -4562,8 +4562,8 @@ Ti serve: la partita IVA (11 cifre), se ce l'hai, e il codice fiscale del titola
 1. Apri Impostazioni › Profilo fiscale (solo titolare e amministratori).
 2. Se hai la partita IVA, spunta «Ho una Partita IVA» e scrivila (11 cifre).
 3. Scrivi il «Codice fiscale» (16 caratteri; 11 cifre per una società).
-4. Premi «Salva». Vedi «Profilo fiscale salvato». Se non hai cambiato nulla vedi «Nessuna modifica da salvare».
-Con la partita IVA nel profilo diventano disponibili i regimi d'impresa.
+4. Nella barra in fondo alla pagina vedi «Modifiche non salvate» e i campi cambiati: premi «Salva» (o «Annulla» per tornare ai valori salvati). Vedi «Profilo fiscale salvato» e resti nella pagina.
+Con la partita IVA nel profilo diventano disponibili i regimi d'impresa: dalla pagina premi «Vai a Regime fiscale». Se apri il profilo da Regime fiscale, premi «Salva» sotto i campi: dopo il salvataggio torni a Regime fiscale.
 
 #### Scaricare un report fiscale
 

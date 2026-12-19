@@ -12755,7 +12755,11 @@
       "cfInvalid": "The tax code has 16 characters (11 digits for a company).",
       "noChanges": "No changes to save.",
       "saved": "Tax profile saved",
-      "saveFailed": "Unable to save the tax profile"
+      "saveFailed": "Unable to save the tax profile",
+      "pivaHint": "11 digits.",
+      "cfHint": "16 characters, or 11 digits for a company.",
+      "regimeHint": "With a VAT number you can also choose the business regimes (ordinary and flat-rate) in Fiscal regime.",
+      "toRegime": "Go to Fiscal regime"
     },
     "reports": {
       "title": "Fiscal reports",
@@ -26172,6 +26176,7 @@
           "In Account, open Billing and plan to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SDI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
           "In Payments the tabs are Payments, Reports, Fiscal documents, Fiscal regime, Accountant and Document archive (the active ones you can open). With the permission to record payments, «Record a payment» at the top opens the recording of a payment received outside CasaZen.",
           "With the new navigation, in Payments › Reports choose the report from the pills: Revenue (analysis by period and trend), Collected and still to collect, Channel costs, Fiscal reports and Download reports.",
+          "In Settings › Tax profile enter the VAT number (11 digits), if you have one, and the fiscal code (16 characters, or 11 digits for a company), then save from the bar at the foot of the page. With a VAT number, «Go to Fiscal regime» takes you to the business regimes.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
           "On the booking site, guests can edit the dates and party together. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",
