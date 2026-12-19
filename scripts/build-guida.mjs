@@ -68,7 +68,8 @@ const SECTION_KEYS = [
 const FORBIDDEN = [
   [/concordato\s*facile/i, 'nome del fornitore del contratto guidato (mai nominarlo)'],
   [/octorate/i, 'nome del channel manager (scrivi «il tuo channel manager»)'],
-  [/partner/i, '«partner»: scrivi «servizio esterno» o «servizi esterni»'],
+  // «Design Partner» is the name of the commercial programme; any other use of «partner» describes an external service.
+  [/(?<!design )partner/i, '«partner»: scrivi «servizio esterno» o «servizi esterni»'],
   [/quokka|kross|helix/i, 'nome di cliente pilota o strumento interno'],
   [/\b(?:SR|LR|PO|AM|SP|DB|UI|BK|MO|FT|NL|LT|E\d{2})-\d{1,3}[a-z]?\b/, 'codice di ticket interno'],
   [/\bPR\s*#?\d{3,4}\b|#\d{3,4}\b/, 'numero di pull request o issue'],

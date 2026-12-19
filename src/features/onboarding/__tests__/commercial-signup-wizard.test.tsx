@@ -6,6 +6,7 @@ import '@/i18n/config';
 import type { UserDetail } from '@/types';
 import { CommercialSignupApi } from '@/api/commercial-signup.api';
 import { UsersApi } from '@/api/users.api';
+import { DesignPartnerApi } from '@/api/design-partner.api';
 import { CommercialSignupWizard } from '../commercial-signup-wizard';
 const checkout = vi.fn();
 const subscription = { status: 'none', billablePropertyCount: 0, billingCountry: 'IT' };
@@ -14,6 +15,9 @@ vi.mock('@/api/users.api', () => ({ UsersApi: { postOnboarding: vi.fn(async () =
 vi.mock('../components/consents-step', () => ({
   ConsentsStep: ({ onContinue }: { onContinue: () => void }) => <button onClick={onContinue}>Conferma consensi</button>,
 }));
+const flags = vi.hoisted(() => ({ value: {} as Record<string, boolean> }));
+vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: flags.value, isLoading: false }) }));
+vi.mock('@/api/design-partner.api', () => ({ DesignPartnerApi: { check: vi.fn() } }));
 vi.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ refreshAccessToken }) }));
 vi.mock('@/queries/use-billing', () => ({
   useBillingPlans: () => ({ data: ['Starter', 'Pro', 'Scale', 'Agency'].map(tier => ({ tier, displayName: tier, priceMonthly: tier === 'Agency' ? 11 : 20, agencyTariff: tier === 'Agency' ? { purchasable: true, minimum: 100, minimumUnits: 10, quoteFrom: 400, bands: [{ upTo: 49, unitPrice: 11 }, { upTo: 149, unitPrice: 9.9 }, { upTo: 399, unitPrice: 8.8 }] } : null, currency: 'EUR', unitAllowance: tier === 'Starter' ? 3 : tier === 'Pro' ? 50 : -1, features: ['Calendario'], purchasable: true })) }),
@@ -337,6 +341,60 @@ describe('Base checkout', () => {
     });
     expect(saved).toMatchObject({ rooms: 1, addons: [] });
     expect(UsersApi.postOnboarding).not.toHaveBeenCalled();
+  });
+
+  it('applies a Design Partner code at 30% off with the partner packages and sends it to checkout', async () => {
+    checkout.mockClear();
+    flags.value = { designPartnerProgram: true };
+    vi.mocked(DesignPartnerApi.check).mockRejectedValueOnce({ isAxiosError: true, response: { status: 422, data: { code: 'design_partner_code_invalid' } } })
+      .mockResolvedValueOnce({ code: 'TEST-PARTNER', percentOff: 30, durationMonths: 36 });
+    const saved: NonNullable<UserDetail['commercialSignup']> = {
+      catalog: 4, profile: 'agency', planTier: 'Agency', rentalArea: 'ShortTerm', agencyName: 'Test agency',
+      rooms: 3, addons: ['ai', 'sdi'], vatCount: 1,
+    };
+    const purchasable = ['agency', 'ai', 'sdi', 'ai-partner', 'sdi-partner'];
+    start({ ...profile, orgId: 'agency', commercialSignup: saved, base31Purchasable: purchasable }, false);
+    const field = screen.getByRole('textbox', { name: 'Hai un codice Design Partner?' });
+    fireEvent.change(field, { target: { value: 'x' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Applica' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('non è valido');
+    expect(DesignPartnerApi.check).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: ' wrong-code ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Applica' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Design Partner non è valido');
+    expect(DesignPartnerApi.check).toHaveBeenLastCalledWith('WRONG-CODE', expect.anything());
+    fireEvent.change(field, { target: { value: 'test-partner' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Applica' }));
+    expect(await screen.findByText(/Codice TEST-PARTNER applicato/)).toBeVisible();
+    const summary = screen.getByTestId('base-checkout-summary');
+    expect(summary).toHaveTextContent(/Pacchetto AI Design Partner.*24,00/);
+    expect(summary).toHaveTextContent(/Pacchetto SDI Design Partner.*64,50/);
+    expect(summary).toHaveTextContent(/listino · 156,40/);
+    expect(summary).toHaveTextContent(/36 mesi · -46,92/);
+    expect(summary).toHaveTextContent(/Totale mensile · 109,48/);
+    fireEvent.click(screen.getByRole('button', { name: /Vai al pagamento sicuro/ }));
+    await waitFor(() => expect(checkout).toHaveBeenCalledTimes(1));
+    expect(checkout.mock.calls[0][0].commercialSignup).toEqual({ ...saved, partnerCode: 'TEST-PARTNER' });
+    fireEvent.click(screen.getByRole('button', { name: 'Rimuovi' }));
+    expect(screen.getByTestId('base-checkout-summary')).not.toHaveTextContent('Pacchetto');
+    flags.value = {};
+  });
+
+  it('blocks a Design Partner checkout when the partner packages are not on sale', async () => {
+    checkout.mockClear();
+    flags.value = { designPartnerProgram: true };
+    vi.mocked(DesignPartnerApi.check).mockResolvedValueOnce({ code: 'TEST-PARTNER', percentOff: 30, durationMonths: 36 });
+    const saved: NonNullable<UserDetail['commercialSignup']> = {
+      catalog: 4, profile: 'agency', planTier: 'Agency', rentalArea: 'ShortTerm', agencyName: 'Test agency', rooms: 3, addons: ['ai'],
+    };
+    start({ ...profile, orgId: 'agency', commercialSignup: saved, base31Purchasable: ['agency', 'ai'] }, false);
+    const pay = screen.getByRole('button', { name: /Vai al pagamento sicuro/ });
+    expect(pay).toBeEnabled();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Hai un codice Design Partner?' }), { target: { value: 'TEST-PARTNER' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Applica' }));
+    expect(await screen.findByText(/Codice TEST-PARTNER applicato/)).toBeVisible();
+    expect(pay).toBeDisabled();
+    flags.value = {};
   });
 
   it('reactivates an agency with at least its billable properties and lets it drop unavailable modules', async () => {

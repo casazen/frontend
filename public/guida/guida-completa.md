@@ -10524,6 +10524,13 @@ Per riattivare premi «Riattiva» e conferma. La persona torna con la password d
 4. In fondo a ciascuna offerta vedi il totale con AI e SDI per una partita IVA, senza ricariche.
 Esempio con 260 appartamenti. Agency Base costa 3.640 € al mese. Il risparmio potenziale è 5.720 €. Con 10 milioni di token e 300 fatture per una partita IVA, il costo del mese diventa 3.754,40 € (3.640 € + 33 € + 81,40 €).
 
+#### Iscriversi con un codice Design Partner
+
+La funzione compare su attivazione, solo nel passaggio di pagamento dell'iscrizione con il piano Base.
+1. Nel passaggio di pagamento, in «Hai un codice Design Partner?», inserisci il codice che trovi nell'accordo e premi «Applica». Se il codice non è valido o non è più utilizzabile, compare un avviso sotto il campo.
+2. Con il codice applicato, il riepilogo aggiunge ai moduli scelti un pacchetto AI (fino a 10 milioni di token al mese) e un pacchetto SDI (fino a 300 documenti al mese per partita IVA). Mostra anche il prezzo di listino, lo «Sconto Design Partner» con la durata e il totale mensile, IVA esclusa.
+3. «Rimuovi» toglie il codice prima del pagamento. Dopo l'attivazione, i moduli di un abbonamento Design Partner si cambiano con l'assistenza CasaZen.
+
 #### Cambiare piano
 
 Serve essere amministratore dell'organizzazione.
