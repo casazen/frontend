@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { ManualHint } from '@/components/shared/manual-hint';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
+import { ChannelManagerFunctionsSection } from '@/features/marketplace/functions/channel-manager-functions-section';
 import { PROPERTIES_PATH } from '@/features/properties/properties-paths';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -138,6 +139,7 @@ export function ChannelsPage() {
             </div>
           </>
         )}
+        <ChannelManagerFunctionsSection />
       </div>
     </AppShell>
   );

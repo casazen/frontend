@@ -192,7 +192,9 @@ describe('MarketplacePage · Scopri', () => {
     expect(await screen.findByTestId('marketplace-category-cleaning')).toBeInTheDocument();
     await screen.findByTestId('marketplace-partners-section');
     const groups = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
-    expect(groups).toEqual(['Canali di vendita', 'Funzioni del tuo channel manager', 'Servizi esterni', 'Strumenti collegati', 'Servizi per la casa']);
+    expect(groups).toEqual(['Canali di vendita', 'Servizi esterni', 'Strumenti collegati', 'Servizi per la casa']);
+    expect(screen.queryByTestId('marketplace-group-channelManagerFunctions')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('marketplace-entry-LicensedFunction-chat')).not.toBeInTheDocument();
     expect(screen.getByTestId('marketplace-group-salesChannels')).toHaveTextContent('I portali dove vendi i tuoi alloggi');
     expect(screen.getByTestId('marketplace-partners-section')).toHaveTextContent('non fornitori CasaZen');
     expect(hooks.catalog).toHaveBeenCalledWith(undefined);
@@ -311,22 +313,8 @@ describe('MarketplacePage · Scopri', () => {
     expect(screen.getByTestId('marketplace-entry-Channel-PORTAL3-action')).toHaveTextContent('Correggi');
     expect(target('marketplace-entry-Channel-PORTAL3-action').path).toBe('/app/short-rent/marketplace/activate/channel/PORTAL3');
 
-    expect(screen.getByTestId('marketplace-entry-LicensedFunction-chat-status')).toHaveTextContent('In attesa');
-    expect(screen.getByTestId('marketplace-entry-LicensedFunction-chat-action')).toHaveTextContent('Gestisci');
-
-    expect(screen.getByTestId('marketplace-entry-LicensedFunction-rms-action')).toHaveAccessibleName(/^Prepara richiesta per /);
     expect(screen.getByTestId('marketplace-entry-Partner-test-cleaners-action')).toHaveAccessibleName('Apri sito di TEST Cleaners');
-    expect(target('marketplace-entry-LicensedFunction-rms-action').path).toBe('/app/short-rent/marketplace/request/rms');
     expect(target('marketplace-entry-Partner-test-cleaners-action').path).toBe('/app/short-rent/marketplace/partners/test-cleaners/activate');
-  });
-
-  it('MarketplacePage_Scopri_CannotBeActivated_HasNoButtonAndSaysWhy', async () => {
-    renderAt(<MarketplacePage />);
-
-    const locked = await screen.findByTestId('marketplace-entry-LicensedFunction-rateChecker');
-    expect(within(locked).queryByTestId('marketplace-entry-LicensedFunction-rateChecker-action')).not.toBeInTheDocument();
-    expect(within(locked).getByTestId('marketplace-entry-LicensedFunction-rateChecker-reason')).toHaveTextContent('Al momento non si può attivare da qui.');
-    expect(within(locked).getByRole('button', { name: 'Dettagli di TEST Checker' })).toBeInTheDocument();
   });
 
   it('MarketplacePage_Scopri_Details_SetsTheEntryParameterAndKeepsTheOtherOnes', async () => {
@@ -476,7 +464,8 @@ describe('MarketplacePage · Scopri', () => {
     await screen.findByTestId('marketplace-partners-section');
     expect(screen.queryByTestId('marketplace-octorate-off-connectedTools')).not.toBeInTheDocument();
     expect(screen.getByTestId('marketplace-integration-payments')).toBeInTheDocument();
-    for (const id of ['salesChannels', 'channelManagerFunctions']) {
+    expect(screen.queryByTestId('marketplace-octorate-off-channelManagerFunctions')).not.toBeInTheDocument();
+    for (const id of ['salesChannels']) {
       const note = await screen.findByTestId(`marketplace-octorate-off-${id}`);
       expect(note).toHaveTextContent('Per vedere queste schede devi prima collegare il tuo channel manager a CasaZen.');
       const target = new URL(within(note).getByRole('link', { name: 'Apri il collegamento al tuo channel manager' }).getAttribute('href')!, location.origin);
@@ -509,7 +498,7 @@ describe('MarketplacePage · Scopri', () => {
     renderAt(<MarketplacePage />);
 
     await screen.findByTestId('marketplace-partners-section');
-    expect(await screen.findAllByText('Non riesco a caricare questa parte del Marketplace.')).toHaveLength(3);
+    expect(await screen.findAllByText('Non riesco a caricare questa parte del Marketplace.')).toHaveLength(2);
     expect(screen.queryByTestId('marketplace-partners-empty')).not.toBeInTheDocument();
     expect(await screen.findByTestId('marketplace-integration-calendars')).toBeInTheDocument();
 
