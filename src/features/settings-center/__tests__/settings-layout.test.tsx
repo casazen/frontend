@@ -111,7 +111,7 @@ describe('SettingsLayout', () => {
     ['/app/settings/agency/people', admin, '/app/account/people'],
     ['/app/settings/agency/roles', collaborator, '/app/account/people/roles'],
     ['/app/settings/properties', admin, '/app/account/properties'],
-    ['/app/settings/subscription', admin, '/app/account/billing'],
+    ['/app/settings/subscription', admin, '/app/account/billing/plan'],
   ])('sends the old address %s of a page of Amministrazione to its page', (path, contexts, expected) => {
     renderAt(path, contexts);
     expect(screen.getByTestId('where')).toHaveTextContent(expected);

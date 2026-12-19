@@ -43,7 +43,7 @@ describe('areas (UI-04a)', () => {
       admin: 'Console staff',
     });
     expect(lookup(it_ as Tree, AREAS['short-rent'].descriptionKey)).toBe('Prenotazioni, calendario, prezzi e sito diretto');
-    expect(lookup(it_ as Tree, AREAS['long-rent'].descriptionKey)).toBe('Contratti, inquilini, scadenze e canoni');
+    expect(lookup(it_ as Tree, AREAS['long-rent'].descriptionKey)).toBe('Contratti e canoni · uso interno');
     expect(lookup(it_ as Tree, AREAS.supplier.descriptionKey)).toBe('Richieste, disponibilità, servizi e vetrina');
   });
 

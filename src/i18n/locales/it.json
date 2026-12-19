@@ -218,7 +218,7 @@
   "platformFiscal": {
     "supplierInvoices": "Fatture CasaZen per commissioni",
     "supplierHint": "Qui trovi gli XML emessi da CasaZen per le tue commissioni. Carica i documenti per gli ospiti nella richiesta di servizio.",
-    "address": "Indirizzo di fatturazione e recapito SdI",
+    "address": "Indirizzo di fatturazione e recapito SDI",
     "addressError": "Controlla indirizzo, CAP e dati fiscali del fornitore.",
     "saved": "Dati di fatturazione del fornitore salvati.",
     "version": "XML v{{revision}}",
@@ -233,14 +233,8 @@
     "allStatuses": "Tutti gli stati",
     "subscription": "Abbonamento",
     "commission": "Commissioni",
-    "aiCredit": "Ricarica AI",
-    "sdiCredit": "Ricarica documenti SDI",
-    "sdiModule": "Modulo SDI",
-    "concordato": "Contratto a canone concordato",
-    "leaseRegistration": "Registrazione contratto",
-    "charge": "Addebito singolo",
     "kind": "Origine fattura",
-    "status": "Stato SdI",
+    "status": "Stato SDI",
     "xml": "Scarica XML",
     "detail": "Dettaglio fattura",
     "close": "Chiudi",
@@ -265,13 +259,13 @@
     "movements": "Movimenti riconciliati",
     "history": "Storico degli invii",
     "monthly": "Chiusura commissioni",
-    "monthlyHint": "Elabora un mese concluso per preparare le commissioni per fornitore e valuta. CasaZen tiene conto dei rimborsi. Conferma l’invio di ogni documento da Fatturazione e SdI.",
+    "monthlyHint": "Elabora un mese concluso per preparare le commissioni per fornitore e valuta. CasaZen tiene conto dei rimborsi. Conferma l’invio di ogni documento da Fatturazione e SDI.",
     "period": "Mese concluso",
     "runClose": "Elabora il mese",
     "created_one": "Nuova fattura: {{count}}.",
     "created_other": "Nuove fatture: {{count}}.",
     "open": "Apri pratica",
-    "rejections": "Scarti SdI",
+    "rejections": "Scarti SDI",
     "reload": "Aggiorna",
     "empty": "Nessuna fattura per questa selezione.",
     "previous": "Precedente",
@@ -280,7 +274,7 @@
       "queued": "In preparazione",
       "ready": "XML pronto",
       "submitted": "Trasmessa · in attesa di esito",
-      "delivered": "Emessa · esito SdI acquisito",
+      "delivered": "Emessa · esito SDI acquisito",
       "rejected": "Scartata",
       "failed": "Invio da verificare",
       "review": "Dati da verificare",
@@ -292,7 +286,7 @@
       "issuer_incomplete": "Completa il profilo fiscale dell’emittente CasaZen.",
       "buyer_incomplete": "Completa i dati fiscali del destinatario.",
       "commission_tax_review": "Verifica il trattamento IVA e l’importo delle commissioni.",
-      "provider_unconfigured": "Canale SdI da configurare. Il file attende l’invio.",
+      "provider_unconfigured": "Canale SDI da configurare. Il file attende l’invio.",
       "00311": "00311 · Codice destinatario non valido. Verifica il recapito prima del reinvio.",
       "tax_review": "Verifica imponibile e IVA.",
       "openapi_invalid_xml": "Openapi ha rifiutato il file XML. Riapri la bozza, correggila e verifica di nuovo l’anteprima.",
@@ -311,7 +305,17 @@
       "guest_payout": "Liquidazione ordine ospite"
     },
     "direct": "Prestazione",
-    "credit": "Nota di credito"
+    "credit": "Nota di credito",
+    "confirmClose": {
+      "title": "Elabora il mese {{month}}?",
+      "description": "CasaZen prepara le fatture delle commissioni di questo mese concluso. Controlla il mese prima di confermare."
+    },
+    "aiCredit": "Ricarica AI",
+    "sdiCredit": "Ricarica documenti SDI",
+    "sdiModule": "Modulo SDI",
+    "concordato": "Contratto a canone concordato",
+    "leaseRegistration": "Registrazione contratto",
+    "charge": "Addebito singolo"
   },
   "taskGroups": {
     "arrivals": "Arrivi",
@@ -688,7 +692,8 @@
       "octorate_preparation_environment_mismatch": "L’account principale del channel manager risponde da un ambiente diverso da quello configurato. Correggi il collegamento prima di riprovare.",
       "octorate_preparation_master_check_failed": "CasaZen non ha potuto verificare l’account principale del channel manager. Controlla il collegamento dello staff e riprova.",
       "octorate_preparation_create_precondition_failed": "Il channel manager non ha confermato la creazione. Verifica la rete configurata e cerca la struttura prima di indicare un ID.",
-      "octorate_preparation_existing_account": "L’organizzazione usa già un proprio account separato sul channel manager. Verifica il collegamento esistente prima di riprovare."
+      "octorate_preparation_existing_account": "L’organizzazione usa già un proprio account separato sul channel manager. Verifica il collegamento esistente prima di riprovare.",
+      "cm_auth_failed": "Il channel manager ha rifiutato l’accesso. Controlla il passaggio interrotto per questa struttura. Se serve un nuovo consenso per l’agenzia, usa «Autorizza l’accesso alle strutture»."
     }
   },
   "activationJourney": {
@@ -950,7 +955,9 @@
     "current": "Attuale · {{score}}/{{total}}",
     "candidate": "Candidata · {{score}}/{{total}}",
     "publish": "Pubblica versione",
-    "restore": "Ripristina {{version}}"
+    "restore": "Ripristina {{version}}",
+    "cardDescription": "Affina gli agenti predefiniti con soggiorni inventati.",
+    "open": "Apri il Playground"
   },
   "registrationPreparation": {
     "providerAction": "Dati per la registrazione · OpenAPI",
@@ -1027,9 +1034,10 @@
     },
     "home": {
       "activity": {
-        "empty": "Quando il team lavora, le attività compaiono qui.",
+        "empty": "Nessuna attività recente",
         "seeAll": "Vedi tutto",
-        "title": "Attività recente"
+        "title": "Attività recente",
+        "emptyBody": "Le azioni del team compariranno qui."
       },
       "attention": "Da controllare",
       "description": "Persone, immobili e stato del tuo account.",
@@ -1037,7 +1045,8 @@
         "alloggiati": {
           "body": "Servono per comunicare gli ospiti alla Questura.",
           "title_one": "Alloggiati Web: mancano le credenziali di {{count}} immobile",
-          "title_other": "Alloggiati Web: mancano le credenziali di {{count}} immobili"
+          "title_other": "Alloggiati Web: mancano le credenziali di {{count}} immobili",
+          "action": "Configura"
         },
         "billing": {
           "action": "Aggiorna il pagamento",
@@ -1057,10 +1066,10 @@
           "title_other": "{{count}} immobili non possono ancora ricevere prenotazioni"
         }
       },
-      "loadError": "Non riusciamo a caricare i dati dell'account.",
+      "loadError": "Non riusciamo a leggere lo stato dell'account",
       "loading": "Caricamento della Home dell'account",
       "noUrgent": {
-        "body": "Non c'è niente che richieda subito la tua attenzione.",
+        "body": "Piano pagato, inviti accettati, immobili pronti.",
         "title": "Niente di urgente"
       },
       "now": "Adesso",
@@ -1070,10 +1079,21 @@
         "properties": "Immobili",
         "seatsOf_one": "su {{count}} posto",
         "seatsOf_other": "su {{count}} posti",
-        "seatsUnlimited": "Posti illimitati"
+        "seatsUnlimited": "Nessun limite di posti"
       },
       "open": "Apri {{name}}",
-      "retry": "Riprova"
+      "retry": "Riprova",
+      "shortcuts": {
+        "title": "Scorciatoie",
+        "open": "Apri",
+        "integrations": "Integrazioni",
+        "integrationsBody": "Canali, pagamenti, Alloggiati",
+        "toSettings": "Impostazioni",
+        "security": "Sicurezza dell'account",
+        "securityBody": "Accesso e verifica in due passaggi",
+        "toProfile": "Profilo"
+      },
+      "loadErrorBody": "Il resto della pagina resta disponibile."
     },
     "roles": {
       "Accountant": "Contabile",
@@ -1277,7 +1297,7 @@
   "accountBilling": {
     "compare": {
       "current": "Il tuo piano",
-      "modulesNote": "Su Starter puoi aggiungere Documenti fiscali e Invio fatture allo SDI. Per i moduli {{modules}} serve almeno il piano Pro. Senza i relativi moduli non puoi attivare gli invii automatici ad Alloggiati Web e ISTAT, Stripe Connect o la gestione dei canali e degli interventi.",
+      "modulesNote": "Con Host Base puoi aggiungere Documenti fiscali e Invio fatture allo SDI. Per i moduli {{modules}} serve almeno il piano Pro. Senza i relativi moduli non puoi attivare gli invii automatici ad Alloggiati Web e ISTAT, Stripe Connect o la gestione dei canali e degli interventi.",
       "note": "Prezzi IVA esclusa. Con un abbonamento attivo il cambio si conferma sul portale di Stripe.",
       "overLimit_one": "Hai {{count}} immobile e il piano ne include {{allowance}}: resta, ma non potrai aggiungerne finché non rientri.",
       "overLimit_other": "Hai {{count}} immobili e il piano ne include {{allowance}}: restano tutti, ma non potrai aggiungerne finché non rientri.",
@@ -1329,7 +1349,7 @@
       "now": "Ora: {{status}}",
       "title": "Cosa significano gli stati dell'abbonamento"
     },
-    "title": "Fatturazione e piano"
+    "title": "Abbonamento CasaZen"
   },
   "accountProperties": {
     "add": {
@@ -1481,7 +1501,12 @@
       "titleOne": "Responsabile di {{name}}"
     },
     "retry": "Riprova",
-    "unavailable": "Alcune colonne non si leggono ora (responsabile, accesso o stato degli affitti lunghi): le trovi con un trattino."
+    "unavailable": "Alcune colonne non si leggono ora (responsabile, accesso o stato degli affitti lunghi): le trovi con un trattino.",
+    "views": {
+      "label": "Vista degli immobili",
+      "list": "Elenco",
+      "access": "Responsabili e accessi"
+    }
   },
   "accountSettings": {
     "searchFromMenu": "Cerca «{{query}}» nelle impostazioni",
@@ -1606,8 +1631,8 @@
       "communication": "Comunicazione"
     },
     "billing": {
-      "action": "Apri Fatturazione e piano",
-      "body": "Partita IVA, codice destinatario (SDI) e PEC per le fatture si gestiscono in Fatturazione e piano.",
+      "action": "Apri Abbonamento CasaZen",
+      "body": "Partita IVA, codice destinatario (SDI) e PEC per le fatture si gestiscono in Abbonamento CasaZen.",
       "title": "Dati di fatturazione"
     },
     "description": "I dati dell'account che valgono in tutte le aree.",
@@ -1978,7 +2003,7 @@
       }
     },
     "staff": {
-      "title": "Le mie attività",
+      "title": "Attività",
       "description": "Visualizza e aggiorna le attività assegnate",
       "loading": "Caricamento attività…",
       "loadError": "Impossibile caricare le attività.",
@@ -2080,18 +2105,18 @@
       "showXml": "Mostra anteprima XML",
       "confirmTest": "Ho verificato la bozza e autorizzo l’invio in ambiente di prova.",
       "testHint": "Il documento sarà inviato alla sandbox di Openapi. La simulazione non produce effetti fiscali.",
-      "confirmLive": "Ho verificato la bozza e autorizzo l’emissione e l’invio reale allo SdI.",
+      "confirmLive": "Ho verificato la bozza e autorizzo l’emissione e l’invio reale allo SDI.",
       "liveHint": "Dopo la conferma il documento entrerà nella coda di invio. Non potrai più modificarlo.",
-      "saved": "Bozza salvata in Fatturazione e SdI.",
+      "saved": "Bozza salvata in Fatturazione e SDI.",
       "testQueued": "Simulazione in coda. Verifica l’esito di prova nel registro.",
-      "liveQueued": "Invio autorizzato. Segui l’esito SdI nel registro.",
+      "liveQueued": "Invio autorizzato. Segui l’esito SDI nel registro.",
       "changed": "Lo stato potrebbe essere cambiato. Chiudi la bozza e verifica il registro prima di riprovare.",
       "back": "Indietro",
       "save": "Salva bozza",
       "continue": "Continua",
       "verify": "Salva e verifica",
       "simulate": "Simula invio",
-      "issue": "Emetti e invia allo SdI",
+      "issue": "Emetti e invia allo SDI",
       "closeSaved": "Chiudi bozza salvata",
       "discardTitle": "Uscire senza salvare?",
       "discardHint": "Le modifiche non salvate andranno perse.",
@@ -2125,20 +2150,20 @@
       "proPrice": "Il canone Pro deve essere superiore al canone Business.",
       "hostPlan": "Host e gestori immobiliari",
       "supplierPlans": "Piani per i fornitori",
-      "supplierHint": "Business e Pro includono l’invio allo SdI per una partita IVA italiana. Configura per ciascun piano il prezzo mensile IVA esclusa, i documenti inclusi e un ID prezzo Stripe ricorrente. Free e Smart consentono l’esportazione XML.",
-      "supplierBusinessPrice": "Canone Business (€)",
-      "supplierBusinessDocuments": "Documenti Business al mese",
-      "supplierBusinessPriceId": "ID prezzo Stripe Business",
-      "supplierProPrice": "Canone Pro (€)",
-      "supplierProDocuments": "Documenti Pro al mese",
-      "supplierProPriceId": "ID prezzo Stripe Pro",
+      "supplierHint": "Business e Pro includono l’invio allo SDI per una partita IVA italiana. Configura per ciascun piano il prezzo mensile IVA esclusa, i documenti inclusi e un ID prezzo Stripe ricorrente. Free e Smart consentono l’esportazione XML.",
+      "supplierBusinessPrice": "Business · canone (€)",
+      "supplierBusinessDocuments": "Business · documenti al mese",
+      "supplierBusinessPriceId": "Stripe price ID Business",
+      "supplierProPrice": "Pro · canone (€)",
+      "supplierProDocuments": "Pro · documenti al mese",
+      "supplierProPriceId": "Stripe price ID Pro",
       "active": "Abilitato",
       "paused": "Sospeso",
       "invalidAmount": "Usa un valore fino a 100.000 € e due decimali, oppure quattro per il costo per operazione. I prezzi devono essere maggiori di zero.",
       "disabled": "La fatturazione elettronica o la scelta del canale è disattivata per questo ambiente. Puoi salvare i dati e controllare il token. Gli invii restano sospesi.",
       "distinctPrices": "Usa un prezzo Stripe diverso per ogni abbonamento e per la ricarica.",
-      "search": "Servizio SdI per host, gestori e fornitori. Openapi, prezzi Stripe, consumi e deleghe.",
-      "description": "Configura l’invio allo SdI per i clienti di CasaZen. Le fatture emesse dalla piattaforma hanno un canale separato in Fatturazione CasaZen.",
+      "search": "Servizio SDI per host, gestori e fornitori. Openapi, prezzi Stripe, consumi e deleghe.",
+      "description": "Il canale SDI che CasaZen offre a host, PM e fornitori: separato dalle fatture di CasaZen.",
       "overview": "Andamento del mese",
       "activeIssuers": "Emittenti attivi",
       "used": "Invii del mese",
@@ -2164,11 +2189,11 @@
       "operationCost": "Costo per operazione (€)",
       "annualCost": "Costo annuo per emittente (€)",
       "stripe": "Per vendere il modulo inserisci gli ID prezzo Stripe corrispondenti agli importi. Usa un prezzo ricorrente mensile per il canone e uno una tantum per la ricarica.",
-      "monthlyPriceId": "ID prezzo Stripe del canone",
-      "topUpPriceId": "ID prezzo Stripe della ricarica",
+      "monthlyPriceId": "Stripe price ID canone",
+      "topUpPriceId": "Stripe price ID ricarica",
       "invalidPriceId": "Inserisci price_ seguito dalle lettere e cifre dell’ID prezzo Stripe.",
       "invalidDocuments": "Inserisci un numero intero da 1 a 100.000.",
-      "liveHint": "Se abiliti il servizio i clienti autorizzati potranno inviare fatture reali allo SdI.",
+      "liveHint": "Se abiliti il servizio i clienti autorizzati potranno inviare fatture reali allo SDI.",
       "issuers": "Emittenti dei clienti",
       "filter": "Workspace o ultime 4 cifre IVA",
       "revokeFailed": "Impossibile revocare l’autorizzazione. Riprova.",
@@ -2182,21 +2207,21 @@
       "revokeHint": "Blocchi gli invii di {{name}} per la partita IVA che termina con {{suffix}}. L’abbonamento rimane attivo e i documenti già inviati restano invariati."
     },
     "fiscalSettings": {
-      "search": "Emittente, partita IVA, numerazione, canale SdI Openapi e conservazione.",
-      "description": "Gestisci i dati fiscali della piattaforma e il canale Openapi per le fatture di CasaZen.",
+      "search": "Emittente, partita IVA, numerazione, canale SDI Openapi e conservazione.",
+      "description": "Emittente, serie, IVA, credenziali, verifiche del canale, interruttore degli invii e conservazione delle fatture emesse da CasaZen.",
       "invoices": "Vai alle fatture",
       "loading": "Caricamento delle impostazioni di fatturazione",
       "loadError": "Impossibile caricare le impostazioni di fatturazione.",
       "sandbox": "Ambiente di prova",
       "sandboxHint": "Usa un token sandbox di Openapi e dati di prova. Le simulazioni non hanno valore fiscale.",
       "live": "Ambiente di produzione",
-      "liveHint": "Le fatture confermate vengono trasmesse allo SdI tramite Openapi. Verifica la numerazione prima di abilitare gli invii.",
+      "liveHint": "Le fatture confermate vengono trasmesse allo SDI tramite Openapi. Verifica la numerazione prima di abilitare gli invii.",
       "savedStatus": "Stato della configurazione salvata",
       "complete": "Completato",
       "pending": "Da completare",
       "issuer": "Emittente",
       "connection": "Connessione Openapi",
-      "sending": "Invii SdI",
+      "sending": "Invii SDI",
       "enabled": "Abilitati",
       "paused": "Sospesi",
       "issuerHint": "Inserisci la sede legale italiana di CasaZen. Puoi salvare i dati parziali e completarli prima del test. Per emettere fatture, indica nella bozza il codice destinatario o la PEC del cliente quando richiesto.",
@@ -2223,7 +2248,7 @@
       "commissionHint": "Specifica aliquota e trattamento IVA per fatturare le commissioni.",
       "token": "Token Openapi",
       "hasToken": "Token salvato. Lascia il campo vuoto per mantenerlo o inserisci un nuovo token per sostituirlo.",
-      "tokenHint": "Incolla il token del servizio SdI per questo ambiente. Dopo il salvataggio rimane nascosto.",
+      "tokenHint": "Incolla il token del servizio SDI per questo ambiente. Dopo il salvataggio rimane nascosto.",
       "clearToken": "Rimuovi il token salvato e disabilita gli invii",
       "environmentChanged": "L’ambiente è cambiato. Inserisci un nuovo token e ripeti il test.",
       "saveBeforeTest": "Salva le modifiche prima di eseguire il test.",
@@ -2242,8 +2267,8 @@
       "external": "Servizio esterno già attivo",
       "storage": {
         "option": "Openapi",
-        "token": "La conservazione usa il token cifrato di CasaZen e richiede permessi aggiuntivi per le API SdI di Openapi. Tieni separati i token dei clienti.",
-        "deposit": "Dopo l’esito positivo dello SdI, la fattura si importa separatamente senza reinviare l’XML allo SdI. Verifica la ricevuta di conservazione per ogni fattura.",
+        "token": "La conservazione usa il token cifrato di CasaZen e richiede permessi aggiuntivi per le API SDI di Openapi. Tieni separati i token dei clienti.",
+        "deposit": "Dopo l’esito positivo dello SDI, la fattura si importa separatamente senza reinviare l’XML allo SDI. Verifica la ricevuta di conservazione per ogni fattura.",
         "saveFirst": "Salva le modifiche prima di verificare la conservazione.",
         "pause": "Salvare questa scelta sospende gli invii reali. Dopo la verifica della conservazione potrai riabilitarli.",
         "channelFirst": "Salva i dati dell’emittente e il token, poi verifica la connessione Openapi.",
@@ -2262,7 +2287,7 @@
         "confirmTest": "Conferma simulazione"
       },
       "enableTest": "Abilita invii in sandbox",
-      "enableLive": "Abilita invii reali allo SdI",
+      "enableLive": "Abilita invii reali allo SDI",
       "retest": "Se cambi token o partita IVA, gli invii si sospendono. Salva e verifica di nuovo la connessione.",
       "preservationRequired": "Per abilitare gli invii reali serve un servizio di conservazione attivo.",
       "testRequired": "Completa i dati e verifica la connessione prima di abilitare gli invii.",
@@ -2285,7 +2310,7 @@
       "invalidRate": "Inserisci un valore tra 0,01 e 100 con al massimo due decimali.",
       "invalidToken": "Inserisci il token senza spazi o caratteri speciali non ammessi.",
       "results": {
-        "channel_disabled": "Gli invii SdI sono sospesi per questo ambiente. Controlla lo stato del servizio in Impostazioni, Integrazioni.",
+        "channel_disabled": "Gli invii SDI sono sospesi per questo ambiente. Controlla lo stato del servizio in Impostazioni, Integrazioni.",
         "ok": "Connessione verificata. L’emittente è attivo su Openapi.",
         "activated": "Emittente attivato su Openapi. Controlla la conservazione prima di abilitare gli invii reali.",
         "connection_required": "Verifica prima la connessione Openapi dell’emittente.",
@@ -2293,7 +2318,7 @@
         "storage_unconfigured": "Verifica la configurazione della conservazione Openapi e il token di CasaZen.",
         "storage_live_forbidden": "La conservazione reale non è disponibile in questo ambiente.",
         "storage_unauthorized": "Token Openapi non valido o scaduto. Salva un nuovo token di CasaZen e verifica la connessione.",
-        "storage_forbidden": "Verifica che il token di CasaZen abbia i permessi per la conservazione nelle API SdI di Openapi.",
+        "storage_forbidden": "Verifica che il token di CasaZen abbia i permessi per la conservazione nelle API SDI di Openapi.",
         "storage_credit": "Controlla il credito Openapi e il pagamento del canone di conservazione.",
         "storage_rate_limited": "Troppe richieste a Openapi. Riprova tra qualche minuto.",
         "storage_issuer_missing": "La partita IVA non risulta registrata per la conservazione Openapi.",
@@ -2316,7 +2341,7 @@
         "openapi_issuer_inactive": "Contatta Openapi per riattivare l’emittente.",
         "openapi_customer_invoice_disabled": "Attiva il servizio di fatturazione per questo emittente.",
         "openapi_unauthorized": "Token non valido o scaduto. Inseriscine uno nuovo per questo ambiente.",
-        "openapi_forbidden": "Verifica le autorizzazioni SdI del token.",
+        "openapi_forbidden": "Verifica le autorizzazioni SDI del token.",
         "openapi_credit": "Credito Openapi insufficiente. Verifica il saldo.",
         "openapi_rate_limited": "Troppe richieste a Openapi. Riprova tra qualche minuto.",
         "openapi_unavailable": "Impossibile verificare il servizio. Ripeti il test prima di un’altra attivazione.",
@@ -2331,25 +2356,25 @@
       "title": "Guida alla console staff",
       "users": "Host e Agency indicano il tipo di workspace. Proprietario e Admin si riferiscono al workspace. Super admin gestisce la piattaforma. Un utente può anche essere Fornitore.",
       "workspaces": "Cerca il workspace e apri Gestisci. Verifica il piano e lo stato dell’abbonamento. Per gli abbonamenti gestiti da Stripe si applicano i vincoli del contratto.",
-      "billing": "In Fatturazione e SdI apri un incasso o scegli Nuova fattura. Completa i dati, salva la bozza e verifica l’anteprima. In ambiente di prova puoi simulare l’invio. Gestisci emittente e Openapi in Impostazioni › Fatturazione CasaZen. Per la conservazione Openapi, verifica il servizio per la partita IVA e conferma il deposito dal dettaglio della fattura emessa.",
+      "billing": "In Fatturazione e SDI apri un incasso o scegli Nuova fattura. Completa i dati, salva la bozza e verifica l’anteprima. In ambiente di prova puoi simulare l’invio. Gestisci emittente e Openapi in Impostazioni › Fatturazione CasaZen. Per la conservazione Openapi, verifica il servizio per la partita IVA e conferma il deposito dal dettaglio della fattura emessa.",
       "failed": "Se l’esito è incerto, scegli Cerca invio su Openapi prima di riprovare. Per uno scarto verifica il motivo e correggi la bozza. In caso di mancata consegna avvisa il cliente.",
       "review": "Controlla il trattamento IVA e documenta l’esito nella bozza. Se hai già emesso la fattura fuori da CasaZen, apri la pratica e usa Registra emissione esterna prima di creare una bozza.",
       "jobs": "Controlla l’ultima esecuzione dei processi di sistema. In Impostazioni trovi le integrazioni, la configurazione IA e l’ambiente demo.",
       "integrations": "In Impostazioni apri Integrazioni. Seleziona Come risolvere accanto a un avviso per ricevere istruzioni dall’IA. Dopo il tuo intervento scegli Verifica di nuovo. In Funzioni attive apri una voce per leggere cosa fa senza modificarne lo stato."
     },
     "billing": {
-      "title": "Fatturazione e SdI",
-      "description": "Consulta abbonamenti e commissioni di CasaZen. Apri una fattura per verificare i dati fiscali e seguire l’invio allo SdI.",
+      "title": "Fatturazione e SDI",
+      "description": "Le fatture emesse da CasaZen ai propri clienti.",
       "refresh": "Aggiorna",
       "provider": "Invio dei file XML esterni tramite {{name}}",
       "noProvider": "Invio di file XML esterni disattivato. Per le fatture da emettere manualmente, registra il riferimento dopo l’emissione.",
-      "checkReceipt": "Verifica esito SdI",
-      "receiptError": "Esito SdI non disponibile. Riprova o verifica la ricevuta sul portale del provider.",
-      "rejected": "Fattura scartata dallo SdI",
+      "checkReceipt": "Verifica esito SDI",
+      "receiptError": "Esito SDI non disponibile. Riprova o verifica la ricevuta sul portale del provider.",
+      "rejected": "Fattura scartata dallo SDI",
       "rejectedHint": "Consulta la notifica di scarto sul portale del provider prima di correggere la fattura.",
       "rejectionCode": "Codice di scarto {{code}}",
       "delivered": "Il provider conferma la consegna della fattura.",
-      "awaitingReceipt": "Il provider ha ricevuto la fattura. L’esito SdI è ancora in attesa.",
+      "awaitingReceipt": "Il provider ha ricevuto la fattura. L’esito SDI è ancora in attesa.",
       "configError": "Impossibile verificare il canale per i file XML esterni. Aggiorna la pagina prima di procedere.",
       "loadError": "Impossibile caricare le fatture CasaZen.",
       "empty": "Nessuna fattura",
@@ -2384,7 +2409,7 @@
       "net": "Imponibile",
       "vat": "IVA",
       "total": "Totale",
-      "sdiStatus": "Stato SdI",
+      "sdiStatus": "Stato SDI",
       "updated": "Ultimo aggiornamento",
       "taxReview": "Verifica fiscale",
       "onlyReview": "Solo fatture segnalate",
@@ -2418,10 +2443,10 @@
         "reverse_charge_vat_id_not_verified": "Inversione contabile con partita IVA non verificata",
         "multiple_tax_rates": "Più aliquote IVA"
       },
-      "submit": "Invia allo SdI",
-      "retry": "Riprova invio SdI",
+      "submit": "Invia allo SDI",
+      "retry": "Riprova invio SDI",
       "manual": "Registra emissione manuale",
-      "manualHint": "Inserisci il numero della fattura già emessa o il nome del file SdI. La registrazione non invia nulla.",
+      "manualHint": "Inserisci il numero della fattura già emessa o il nome del file SDI. La registrazione non invia nulla.",
       "xml": "File XML FatturaPA",
       "xmlHint": "Carica una sola fattura FPR12 senza firma, in UTF-8, fino a 1 MiB. Numero, dati fiscali e importi devono corrispondere.",
       "xmlError": "Scegli un file .xml leggibile in UTF-8, non vuoto e di dimensione massima 1 MiB.",
@@ -2430,7 +2455,7 @@
       "register": "Registra emissione",
       "confirmSend": "Conferma invio",
       "registered": "Emissione manuale registrata.",
-      "submittedHint": "Il provider ha preso in carico la fattura. Verifica l’esito SdI nel dettaglio della fattura.",
+      "submittedHint": "Il provider ha preso in carico la fattura. Verifica l’esito SDI nel dettaglio della fattura.",
       "unknownResult": "Esito non disponibile. Aggiorna l’elenco e verifica lo stato prima di riprovare.",
       "automationOff": "La gestione automatica di questa fattura è disattivata. Verifica lo stato del canale prima di procedere.",
       "ossHint": "Per le fatture in regime OSS verifica il trattamento fiscale prima dell’emissione manuale.",
@@ -2460,7 +2485,7 @@
         "live": "Openapi · Invii abilitati",
         "draftHint": "Puoi salvare le bozze. Verifica le impostazioni prima di confermare un invio.",
         "testHint": "Gli invii di prova non hanno valore fiscale.",
-        "liveHint": "Ogni documento richiede la tua conferma prima della trasmissione allo SdI.",
+        "liveHint": "Ogni documento richiede la tua conferma prima della trasmissione allo SDI.",
         "settings": "Impostazioni"
       },
       "next": {
@@ -2489,7 +2514,7 @@
         "preserved": "Conservazione registrata",
         "reference": "Riferimento della ricevuta",
         "preserveHint": "Inserisci il riferimento della ricevuta di conservazione per il documento {{number}}. Questa operazione registra la prova di un deposito già avvenuto.",
-        "retryHint": "Richiedi di nuovo l’invio del documento {{number}} allo SdI tramite Openapi. Verifica che il precedente tentativo non sia andato a buon fine.",
+        "retryHint": "Richiedi di nuovo l’invio del documento {{number}} allo SDI tramite Openapi. Verifica che il precedente tentativo non sia andato a buon fine.",
         "retryTestHint": "Ripeti la simulazione di {{number}} nell’ambiente di prova di Openapi.",
         "preserveCheck": "Confermo di aver verificato la ricevuta e il documento conservato.",
         "storage": {
@@ -2502,8 +2527,8 @@
           "settings": "Impostazioni › Fatturazione CasaZen",
           "deposit": "Invia in conservazione",
           "test": "Simula deposito",
-          "depositHint": "Invii a Openapi l’XML del documento {{number}} già emesso da CasaZen. Il deposito è a pagamento. CasaZen non effettua un nuovo invio allo SdI.",
-          "testHint": "Invii l’XML del documento {{number}} all’ambiente di prova di Openapi. La simulazione non ha valore fiscale e non comporta un nuovo invio allo SdI.",
+          "depositHint": "Invii a Openapi l’XML del documento {{number}} già emesso da CasaZen. Il deposito è a pagamento. CasaZen non effettua un nuovo invio allo SDI.",
+          "testHint": "Invii l’XML del documento {{number}} all’ambiente di prova di Openapi. La simulazione non ha valore fiscale e non comporta un nuovo invio allo SDI.",
           "depositCheck": "Confermo il deposito a pagamento di questo documento presso Openapi.",
           "testCheck": "Confermo il deposito nell’ambiente di prova.",
           "simulated": "Deposito di prova completato, senza valore fiscale",
@@ -2512,7 +2537,7 @@
           "reload": "Aggiorna stato",
           "reloadHint": "Operazione senza esito confermato. Aggiorna lo stato prima di proseguire.",
           "identifier": "ID deposito Openapi",
-          "lookupHint": "Inserisci l’UUID del deposito fornito da Openapi. L’ID di trasmissione allo SdI è diverso.",
+          "lookupHint": "Inserisci l’UUID del deposito fornito da Openapi. L’ID di trasmissione allo SDI è diverso.",
           "invalidId": "Inserisci un UUID valido di 36 caratteri, inclusi i trattini.",
           "disabled": "Gli invii a Openapi sono disabilitati in questo ambiente.",
           "events": {
@@ -2566,6 +2591,10 @@
         "preserved": "Conservazione registrata",
         "retry": "Nuovo tentativo richiesto",
         "external": "Emissione esterna registrata"
+      },
+      "environment": {
+        "live": "Produzione · invii reali allo SDI",
+        "test": "Prova · simulazioni senza valore fiscale"
       }
     },
     "staffInvite": {
@@ -2595,7 +2624,7 @@
       "gross": "Lordo del mese",
       "month_one": "{{count}} fattura · solo importi in EUR",
       "month_other": "{{count}} fatture · solo importi in EUR",
-      "invoices": "Fatture e invii SdI",
+      "invoices": "Fatture e invii SDI",
       "failed": "Invio non riuscito",
       "manual": "Da emettere",
       "pending": "In attesa",
@@ -2623,8 +2652,8 @@
       }
     },
     "cin": {
-      "title": "Conformità CIN",
-      "description": "Verifica dei codici identificativi nazionali (D.L. 145/2023)",
+      "title": "Conformità",
+      "description": "Verifica dei codici identificativi nazionali (D.L. 145/2023).",
       "filters": "Filtri",
       "loadError": "Impossibile caricare i dati CIN. Riprova più tardi.",
       "retry": "Riprova",
@@ -2644,7 +2673,9 @@
         "cin": "CIN",
         "status": "Stato",
         "empty": "Nessun dato trovato."
-      }
+      },
+      "referenceTables": "Tabelle normative (imposta di soggiorno, dati affitti lunghi, regioni ISTAT) stanno in Impostazioni › Tabelle normative.",
+      "referenceTablesLink": "Tabelle normative"
     },
     "users": {
       "title": "Utenti",
@@ -2708,11 +2739,19 @@
       "grantAdmin": "Questa persona avrà accesso alla console staff, a tutti gli utenti e alla fatturazione di CasaZen.",
       "revokeAdmin": "Questa persona perderà l’accesso alla console staff di CasaZen.",
       "self": "tu",
-      "emptyDescription": "Gli account registrati su CasaZen appariranno qui."
+      "emptyDescription": "Gli account registrati su CasaZen appariranno qui.",
+      "rolePanel": {
+        "registered": "registrato il {{date}}",
+        "roles": "Ruoli",
+        "workspace": "Nel workspace",
+        "kind": "Tipo",
+        "deactivate": "Disattiva…",
+        "remove": "Rimuovi…"
+      }
     },
     "workspaces": {
       "title": "Workspace",
-      "description": "Verifica abbonamenti, piani e accessi per ogni workspace di CasaZen.",
+      "description": "Abbonamenti, piani e accessi dei workspace.",
       "search": "Cerca per nome, email, slug o ID",
       "name": "Workspace",
       "checkActivation": "Verifica attivazione",
@@ -2751,7 +2790,11 @@
       "managed": "Stripe gestisce l’abbonamento. Per modificare il piano usa il portale di fatturazione Stripe.",
       "subscriptionRequired": "Per passare a un piano superiore serve un abbonamento attivo.",
       "close": "Chiudi",
-      "save": "Conferma cambio piano"
+      "save": "Conferma cambio piano",
+      "panel": {
+        "data": "Dati del workspace",
+        "plan": "Piano e abbonamento"
+      }
     },
     "ai": {
       "title": "Configurazione AI",
@@ -2788,8 +2831,8 @@
       "save": "Salva provider"
     },
     "jobs": {
-      "title": "Processi in background",
-      "description": "Stato dei job Hangfire (aggiornato ogni 30 secondi)",
+      "title": "Processi",
+      "description": "Processi in background della piattaforma.",
       "loadError": "Impossibile caricare i job. Riprova più tardi.",
       "retry": "Riprova",
       "table": {
@@ -2799,11 +2842,12 @@
         "nextRun": "Prossima esecuzione",
         "status": "Stato",
         "empty": "Nessun job trovato."
-      }
+      },
+      "refreshInterval": "Aggiornato ogni 30 secondi"
     },
     "demo": {
       "title": "Ambiente demo",
-      "description": "Dati inventati, nei formati richiesti, per pubblicare gli annunci di test e per mostrare il prodotto.",
+      "description": "La vetrina e i dati di prova della piattaforma.",
       "unavailableTitle": "Non disponibile",
       "unavailable": "Questa installazione è di produzione: la modalità demo non esiste qui.",
       "enabled": "Modalità demo attiva",
@@ -2853,8 +2897,8 @@
       "comune": "Comune"
     },
     "seo": {
-      "title": "SEO Compliance",
-      "description": "Pagine programmatiche per affitti brevi e tassa di soggiorno. Ogni testo generato resta in bozza finché non lo approvi dopo averlo letto.",
+      "title": "SEO e contenuti",
+      "description": "Pagine pubbliche per comune: guide agli adempimenti, tassa di soggiorno e microsite dei fornitori.",
       "generateAll": "Genera tutti",
       "aiBudget": "Budget AI piattaforma",
       "budgetTokens": "{{used}} / {{cap}} token questo mese",
@@ -2981,14 +3025,27 @@
       "description": "Dati di tracciamento già raccolti: attribuzioni signup e comuni che convertono dal funnel SEO.",
       "scopeNotice": "Questi dati riflettono il tracciamento attualmente attivo. Nessun nuovo evento è stato aggiunto.",
       "attributions": {
-        "title": "Attribuzioni signup (UTM & referrer)",
+        "title": "Attribuzioni signup (UTM e referrer)",
         "description": "Da dove arrivano i nuovi host: UTM source, medium, campaign e host del sito di provenienza, raccolti al momento del signup.",
-        "apiNote": "I dati aggregati saranno disponibili tramite l'endpoint API seguente (in sviluppo):"
+        "loadError": "Impossibile caricare le attribuzioni.",
+        "retry": "Riprova",
+        "empty": "Nessuna registrazione con attribuzione negli ultimi {{days}} giorni.",
+        "period_one": "Ultimi {{days}} giorni · {{count}} registrazione",
+        "period_other": "Ultimi {{days}} giorni · {{count}} registrazioni",
+        "pagination": "Pagina {{page}} di {{pageCount}}",
+        "table": {
+          "recordedAt": "Registrata il",
+          "source": "Source",
+          "medium": "Medium",
+          "campaign": "Campaign",
+          "referrer": "Sito di provenienza",
+          "comune": "Comune"
+        }
       }
     },
     "profile": {
-      "title": "Profilo utente",
-      "description": "Informazioni account e strumenti per il test API"
+      "title": "Profilo",
+      "description": "Informazioni account e strumenti per il test API."
     },
     "badges": {
       "job": {
@@ -3095,6 +3152,16 @@
         "reactivated": "{{name}} è stato riattivato.",
         "inviteResent": "Invito reinviato a {{email}}.",
         "inviteRevoked": "Invito per {{email}} revocato."
+      },
+      "marketplace": {
+        "search": "Fornitori nel marketplace CasaZen",
+        "submit": "Cerca",
+        "searching": "Ricerca in corso…",
+        "empty": "Nessun fornitore trovato.",
+        "searchError": "Ricerca non riuscita.",
+        "publish": "Pubblica nel marketplace",
+        "unpublish": "Rimuovi dal marketplace",
+        "updateError": "Impossibile aggiornare il marketplace."
       }
     },
     "inviteQr": {
@@ -3128,7 +3195,8 @@
       "type": {
         "supplier": "Fornitore",
         "host": "Host"
-      }
+      },
+      "qrLink": "QR di invito"
     },
     "sdiUsage": {
       "title": "Invii allo SDI per cliente",
@@ -3149,7 +3217,8 @@
       "channel": {
         "CasaZen": "CasaZen",
         "Own": "Proprio"
-      }
+      },
+      "monthTotal": "Totale del mese"
     },
     "serviceDisputes": {
       "title": "Contestazioni sui servizi",
@@ -3356,7 +3425,7 @@
       }
     },
     "integrations": {
-      "description": "Lo stato dei servizi esterni da cui dipende la piattaforma, le funzioni attive in questo ambiente e le pagine dove si gestiscono le connessioni.",
+      "description": "Lo stato dei servizi esterni e delle funzioni attive.",
       "status": {
         "healthy": "Funziona",
         "degraded": "Da completare",
@@ -3435,9 +3504,9 @@
           "octorateDocumentImport": "Importa in CasaZen i documenti fiscali emessi dal channel manager e rende disponibili i relativi PDF.",
           "ownerInvoicing": "Permette al gestore di preparare dai rendiconti le fatture per i proprietari, emetterle e creare note di credito.",
           "accountantPackage": "Raccoglie i documenti e i riepiloghi contabili per il commercialista e permette di programmarne l’invio mensile.",
-          "platformFiscalAutomation": "Consente allo staff di emettere le fatture di CasaZen per abbonamenti e commissioni. Invia quelle approvate allo SdI tramite Openapi e ne aggiorna gli esiti.",
-          "sdiSubmission": "Permette di inviare le fatture elettroniche allo SdI, registrare gli invii manuali e correggere i documenti scartati.",
-          "sdiChannelChoice": "Consente di scegliere tra il servizio di invio allo SdI di CasaZen e l’esportazione XML per un altro intermediario. Mostra allo staff i consumi del servizio.",
+          "platformFiscalAutomation": "Consente allo staff di emettere le fatture di CasaZen per abbonamenti e commissioni. Invia quelle approvate allo SDI tramite Openapi e ne aggiorna gli esiti.",
+          "sdiSubmission": "Permette di inviare le fatture elettroniche allo SDI, registrare gli invii manuali e correggere i documenti scartati.",
+          "sdiChannelChoice": "Consente di scegliere tra il servizio di invio allo SDI di CasaZen e l’esportazione XML per un altro intermediario. Mostra allo staff i consumi del servizio.",
           "taxReportingExports": "Abilita i controlli fiscali sui proprietari e l’esportazione dei dati per Certificazione Unica, modello 770 e comunicazione delle locazioni brevi.",
           "routines": "Consente agli host di creare, simulare e avviare automazioni che eseguono azioni in risposta a eventi o a orari prestabiliti.",
           "purgeDocumentsAfterReceipt": "Elimina definitivamente le immagini dei documenti degli ospiti quando la ricevuta Alloggiati del soggiorno è archiviata. I dati anagrafici restano disponibili.",
@@ -3472,8 +3541,8 @@
           "octorateWebhookHmac": "Rifiuta le notifiche del channel manager se la firma digitale del messaggio manca o non è valida.",
           "octorateWebhookSubscriptions": "Controlla ogni giorno le notifiche configurate sul channel manager per questo ambiente e aggiunge le sottoscrizioni mancanti.",
           "publicExactPosition": "Mostra le coordinate esatte dell’immobile nella sua scheda pubblica. Gli elenchi e la ricerca mantengono la posizione approssimativa.",
-          "sdiQuota31": "Gestisce i documenti inclusi e le ricariche del modulo SdI Base per ogni partita IVA.",
-          "sdiSendMetering": "Conta una volta gli invii accettati dal canale SdI per ciascun workspace e comunica a Stripe le eccedenze se la tariffazione è configurata.",
+          "sdiQuota31": "Gestisce i documenti inclusi e le ricariche del modulo SDI Base per ogni partita IVA.",
+          "sdiSendMetering": "Conta una volta gli invii accettati dal canale SDI per ciascun workspace e comunica a Stripe le eccedenze se la tariffazione è configurata.",
           "seoSignupCta": "Mostra nelle pagine pubbliche l’invito a registrarsi per pubblicare la propria casa.",
           "supplierRequestAutoCancel": "Annulla le richieste scadute che il fornitore ha lasciato senza risposta e avvisa entrambe le parti.",
           "ticinoNotificationAlerts": "Segnala le notifiche degli ospiti in scadenza o in ritardo in Ticino e negli altri cantoni svizzeri supportati.",
@@ -3498,11 +3567,12 @@
           "longRentInternal": "Gli affitti lunghi restano solo per uso interno: nessuna voce, sezione, scelta in iscrizione o sinonimo per le organizzazioni clienti.",
           "bookingDeposits": "Acconti della prenotazione. Per ora solo la sezione chiusa nella prenotazione, senza un nuovo flusso di incasso.",
           "bookingDueDates": "Scadenze di pagamento della prenotazione. Per ora solo la sezione chiusa nella prenotazione, senza un nuovo flusso di incasso.",
-          "plannerDragMove": "Spostamento delle prenotazioni trascinandole nel planner. Spento: si sposta dal pannello con conferma e avviso sul canale.",
+          "plannerDragMove": "Spostamento di una prenotazione su un'altra unità nelle stesse date, con «Sposta» o trascinando la barra nel planner, sempre con conferma. Spento: «Sposta» propone nuove date nella modifica.",
           "dashboardQueues": "Cruscotto con titolo e riepilogo della giornata, avviso per l'arrivo bloccato, tessere delle code, numeri del mese sempre visibili con «Da incassare» e ricavi per valuta, e grafico dei ricavi per settimana.",
           "guestExtrasCart": "Raccoglie nel carrello del portale ospite gli extra della casa da pagare e li fa pagare insieme con un solo pagamento sull'account Stripe dell'host.",
           "serviceRequestWithoutProperty": "Richieste di servizio senza immobile: l'host sceglie «Nessun immobile» e scrive in «Dove» l'indirizzo o il punto d'incontro; solo per chi ha accesso a tutta l'organizzazione.",
-          "inboxTwoColumns": "Messaggi su due colonne: elenco e conversazione affiancati, viste a pillole con i conteggi, filtri nel menu, stato dei numeri WhatsApp con Configura e prenotazione accanto alla conversazione. Spento: la pagina Messaggi di oggi."
+          "inboxTwoColumns": "Messaggi su due colonne: elenco e conversazione affiancati, viste a pillole con i conteggi, filtri nel menu, stato dei numeri WhatsApp con Configura e prenotazione accanto alla conversazione. Spento: la pagina Messaggi di oggi.",
+          "bookingGuestSlots": "Una riga per ogni ospite previsto nel tab Ospiti della prenotazione, con stato, dati mancanti e documento mascherato. Spento: il tab mostra solo il conteggio."
         }
       },
       "operations": {
@@ -3532,7 +3602,7 @@
       "groups": {
         "support": "Assistenza e attivazione",
         "suppliers": "Fornitori",
-        "fiscal": "Fatture CasaZen e SdI",
+        "fiscal": "Fatture CasaZen e SDI",
         "rules": "Dati normativi",
         "operations": "Operatività della piattaforma",
         "content": "Contenuti, AI e demo"
@@ -3540,14 +3610,14 @@
       "guide": {
         "support": "Apri il numero dei membri per verificare gli utenti del workspace. Prima di modificare il piano controlla cliente, piano pagato e accesso effettivo. Nelle richieste di assistenza verifica l’esito e lascia una nota quando serve.",
         "suppliers": "Controlla lo stato del fornitore e lo storico delle sospensioni. Nelle contestazioni verifica la scadenza, leggi entrambe le versioni e controlla la somma rimborsabile prima della decisione.",
-        "fiscal": "Le fatture di CasaZen sono separate dal servizio SdI dei clienti. Verifica emittente, documento e ultimo esito prima di un nuovo invio. Se arrivi da un workspace, controlla il filtro attivo.",
+        "fiscal": "Le fatture di CasaZen sono separate dal servizio SDI dei clienti. Verifica emittente, documento e ultimo esito prima di un nuovo invio. Se arrivi da un workspace, controlla il filtro attivo.",
         "rules": "Per un CIN mancante apri l’elenco filtrato dalla panoramica. Per le regole territoriali verifica località, fonte e data di validità prima di modificare i dati.",
         "operations": "Apri i processi non riusciti e verifica l’ultima esecuzione. Dopo aver controllato le integrazioni, aggiorna i risultati. Le impostazioni della piattaforma sono distinte dal profilo personale.",
         "content": "Verifica l’anteprima prima di pubblicare. Il laboratorio AI richiede un’autorizzazione specifica. In demo controlla l’organizzazione e la rimozione degli annunci prima di confermare il ripristino."
       },
       "qr": "Invito QR",
       "issuer": "Emittente",
-      "service": "SdI dei clienti",
+      "service": "SDI dei clienti",
       "priority": "Da verificare",
       "clear": "Nessuna verifica in sospeso nelle code disponibili.",
       "remaining": "Altri stati",
@@ -3562,6 +3632,50 @@
       "target": "Organizzazione selezionata",
       "orgError": "Impossibile caricare le organizzazioni.",
       "onlyOrg": "Scegli un’organizzazione per gestire i suoi dati demo."
+    },
+    "staffSettings": {
+      "menu": "Menu delle impostazioni",
+      "search": "Cerca nelle impostazioni (anche «SDI», «Openapi», «aliquote»)",
+      "groups": {
+        "personal": "Personali"
+      },
+      "summary": {
+        "integrations": "Servizi esterni e funzioni attive",
+        "invoicing": "Emittente, serie, canale, conservazione",
+        "service": "Canale SDI dei clienti, prezzi, deleghe",
+        "demo": "Vetrina e dati di prova",
+        "ai": "Provider, chiave, playground",
+        "taxRates": "Aliquote per comune",
+        "ltr": "Accordi territoriali e canali IMU",
+        "istat": "Portale, scadenza, campi",
+        "profile": "Account e token API",
+        "guide": "Come si lavora nella console"
+      },
+      "description": {
+        "index": "La configurazione della piattaforma CasaZen. Le preferenze personali stanno in Profilo.",
+        "integrations": "Stato dei servizi esterni, funzioni attive e gestione delle connessioni.",
+        "invoicing": "Emittente, serie, IVA, credenziali Openapi, invii e conservazione.",
+        "service": "Canale SDI per host, PM e fornitori: prezzi, piani, emittenti.",
+        "demo": "Vetrina, dati di prova e verifiche di test.",
+        "ai": "Provider, modello e chiave; Playground AI Agents.",
+        "taxRates": "Aliquote per comune, fonte e verifica.",
+        "ltr": "Accordi territoriali e canali IMU.",
+        "istat": "Portale, scadenza e campi richiesti per regione.",
+        "profile": "Email, ID utente, ruolo e token API.",
+        "guide": "Come si lavora in ogni area della console."
+      },
+      "keywords": {
+        "integrations": "servizi esterni salute flag funzioni connessioni stato",
+        "invoicing": "SDI SdI Openapi fatture emittente serie IVA token conservazione",
+        "service": "SDI SdI Openapi fatturazione elettronica clienti deleghe prezzi Stripe",
+        "demo": "vetrina demo dati di prova test reset",
+        "ai": "AI intelligenza artificiale provider modello chiave playground agenti",
+        "taxRates": "aliquote tassa imposta soggiorno comuni",
+        "ltr": "affitti lunghi canone concordato accordi territoriali IMU PEC",
+        "istat": "ISTAT regioni portale scadenza statistiche",
+        "profile": "profilo account email token API",
+        "guide": "guida aiuto istruzioni"
+      }
     }
   },
   "agencyFinance": {
@@ -3573,11 +3687,11 @@
     "planError": "Impossibile verificare il piano dell'organizzazione",
     "planRequired": {
       "action": "Vai al piano",
-      "description": "I rendiconti, le ritenute e i bonifici dei proprietari sono per le organizzazioni con il piano Agency, e la tua non lo ha. Puoi cambiare piano dalla pagina del piano e della fatturazione.",
-      "title": "Serve il piano Agency"
+      "description": "I rendiconti, le ritenute e i bonifici dei proprietari sono per le organizzazioni con il piano Agency Base, e la tua non lo ha. Puoi cambiare piano dalla pagina del piano e della fatturazione.",
+      "title": "Serve il piano Agency Base"
     },
     "refused": {
-      "description": "Il server non ti mostra i soldi dei proprietari: servono il piano Agency e il ruolo di titolare o amministratore dell'organizzazione. Se pensi che sia un errore, esci e rientra o chiedi a un amministratore.",
+      "description": "Il server non ti mostra i soldi dei proprietari: servono il piano Agency Base e il ruolo di titolare o amministratore dell'organizzazione. Se pensi che sia un errore, esci e rientra o chiedi a un amministratore.",
       "title": "Questa pagina non è disponibile per il tuo accesso"
     }
   },
@@ -4641,9 +4755,19 @@
       "addonAlreadyActive": "Questo add-on è già attivo.",
       "addonNoSubscription": "Per aggiungere un add-on serve un abbonamento attivo: attivalo dalla pagina di fatturazione.",
       "addonPlanTooLow": "Gli add-on richiedono il piano Pro o superiore.",
-      "addonNotSelfService": "Gli add-on del piano Agency si gestiscono dal portale di fatturazione o con l'assistenza.",
+      "addonNotSelfService": "Gli add-on del piano Agency Base si gestiscono dal portale di fatturazione o con l'assistenza.",
       "addonNotOffered": "Questo add-on non è ancora acquistabile.",
-      "addonRequiresOther": "Per aggiungere questo add-on serve prima un altro add-on."
+      "addonRequiresOther": "Per aggiungere questo add-on serve prima un altro add-on.",
+      "bookingNotFound": "Non troviamo la prenotazione, oppure non hai accesso.",
+      "bookingMoveNotMovable": "Si spostano solo le prenotazioni confermate con l'arrivo da oggi in poi.",
+      "bookingMoveOnChannel": "Le prenotazioni dei canali (Airbnb, Booking…) e quelle già inviate ad Alloggiati non si spostano qui: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager.",
+      "bookingMoveAlreadyReported": "Le prenotazioni dei canali (Airbnb, Booking…) e quelle già inviate ad Alloggiati non si spostano qui: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager.",
+      "bookingMoveSameProperty": "La prenotazione è già in questa unità.",
+      "bookingMoveTargetInactive": "L'unità non è attiva per gli affitti brevi.",
+      "bookingMoveCurrencyMismatch": "L'unità usa un'altra valuta: il prezzo della prenotazione non si sposta così com'è.",
+      "bookingMoveCapacityExceeded": "L'unità ospita meno persone di quelle della prenotazione.",
+      "paymentReminderTooSoon": "Hai già inviato il link di pagamento all'ospite da poco: potrai sollecitarlo di nuovo più tardi.",
+      "cmAuthFailed": "Il tuo channel manager ha rifiutato l'accesso di CasaZen. Riprova più tardi; se succede ancora, collega di nuovo l'account."
     }
   },
   "appShell": {
@@ -4808,15 +4932,16 @@
   },
   "areas": {
     "account": {
-      "description": "Persone, immobili e stato del tuo account",
+      "description": "Persone, proprietari, fatture e abbonamento",
       "name": "Amministrazione"
     },
     "admin": {
       "description": "Utenti, workspace, fatturazione e servizi di CasaZen",
-      "name": "Console staff"
+      "name": "Console staff",
+      "owner": "CasaZen · Super admin"
     },
     "longRent": {
-      "description": "Contratti, inquilini, scadenze e canoni",
+      "description": "Contratti e canoni · uso interno",
       "name": "Affitti lunghi"
     },
     "shortRent": {
@@ -4828,7 +4953,10 @@
       "name": "Portale fornitori"
     },
     "switcher": {
-      "current": "Area attuale: {{name}}. Cambia area"
+      "current": "Area attuale: {{name}}. Cambia area",
+      "heading": "Le tue aree · {{organization}}",
+      "headingAlone": "Le tue aree",
+      "roleNote": "Ruolo: {{role}} · ogni area mostra solo ciò che il ruolo permette"
     }
   },
   "assistant": {
@@ -7448,7 +7576,21 @@
       "checkInFrom": "dalle {{time}}",
       "checkOutBy": "entro le {{time}}",
       "paymentDetails": "Dettagli",
-      "collectedOf": "{{paid}} di {{total}}"
+      "collectedOf": "{{paid}} di {{total}}",
+      "cancellation": {
+        "label": "Cancellazione",
+        "full": "Rimborsabile per intero",
+        "fullUntil": "Rimborsabile per intero fino al {{date}}",
+        "partial": "Rimborso del {{percent}}%",
+        "partialUntil": "Rimborso del {{percent}}% fino al {{date}}",
+        "none": "Non rimborsabile",
+        "noneFrom": "Non più rimborsabile (dal {{date}})",
+        "channelTerms": "valgono le condizioni del canale"
+      },
+      "guestLanguage": {
+        "speaks": "Parla {{language}}",
+        "likely": "Lingua probabile: {{language}}"
+      }
     },
     "next": {
       "allInOrder": {
@@ -12091,6 +12233,7 @@
       }
     },
     "kpi": {
+      "title": "Il mese",
       "occupancyIn": "Occupazione {{when}}",
       "revenueIn": "Ricavi {{when}} · {{currency}}",
       "revenuePeriod": "{{label}} · {{currency}}",
@@ -12333,7 +12476,7 @@
       "loading": "Caricamento impostazioni dominio…",
       "noOrg": "Nessuna organizzazione trovata per il tuo account.",
       "modeTitle": "Modalità di pubblicazione",
-      "modeDescription": "Starter supporta percorso e sottodominio. I domini personalizzati richiedono Pro.",
+      "modeDescription": "Host Base supporta percorso e sottodominio. I domini personalizzati richiedono Pro.",
       "subdomainLabel": "Etichetta sottodominio",
       "customDomainLabel": "Dominio personalizzato",
       "save": "Salva impostazioni dominio",
@@ -12713,7 +12856,11 @@
       "cfInvalid": "Il codice fiscale ha 16 caratteri (11 cifre per una società).",
       "noChanges": "Nessuna modifica da salvare.",
       "saved": "Profilo fiscale salvato",
-      "saveFailed": "Impossibile salvare il profilo fiscale"
+      "saveFailed": "Impossibile salvare il profilo fiscale",
+      "pivaHint": "11 cifre.",
+      "cfHint": "16 caratteri, o 11 cifre per una società.",
+      "regimeHint": "Con la partita IVA puoi scegliere anche i regimi d'impresa (ordinario e forfettario) in Regime fiscale.",
+      "toRegime": "Vai a Regime fiscale"
     },
     "reports": {
       "title": "Report fiscali",
@@ -18337,7 +18484,7 @@
     "title": "Inquilini"
   },
   "ltrReferenceData": {
-    "title": "Dati normativi LTR",
+    "title": "Dati normativi affitti lunghi",
     "description": "Accordi territoriali del canone concordato e canali IMU dei Comuni: nessun deploy per aggiornare una PEC o una fascia.",
     "onlyWithData": "Solo con dati",
     "agreementsTitle": "Accordi territoriali",
@@ -18485,7 +18632,8 @@
       "saveFailed": "Salvataggio non riuscito.",
       "verified": "Verifica registrata.",
       "verifyFailed": "Verifica non riuscita."
-    }
+    },
+    "internalOnly": "Solo uso interno"
   },
   "marketing": {
     "confirm": {
@@ -19343,7 +19491,7 @@
       "reason": {
         "noSubscription": "Per aggiungerlo serve un abbonamento attivo.",
         "planTooLow": "Disponibile dal piano Pro.",
-        "notSelfService": "Con il piano Agency si gestisce dalla fatturazione o con l'assistenza.",
+        "notSelfService": "Con il piano Agency Base si gestisce dalla fatturazione o con l'assistenza.",
         "notOffered": "Non ancora acquistabile.",
         "requiresOther": "Richiede prima «{{names}}»."
       },
@@ -19655,14 +19803,14 @@
         "guest": "Ospite",
         "you": "Tu"
       },
-      "sentBy": {
-        "assistant": "Inviato con AI",
-        "automation": "Inviato in automatico"
-      },
       "title": "Conversazione",
       "translate": "Traduci",
       "unassigned": "Immobile da collegare",
-      "template": "modello «{{name}}»"
+      "template": "modello «{{name}}»",
+      "sentBy": {
+        "assistant": "Inviato con AI",
+        "automation": "Inviato in automatico"
+      }
     },
     "translate": {
       "error": "Non riesco a tradurre adesso. Riprova.",
@@ -19834,8 +19982,8 @@
     "trustedSuppliers": "Fornitori fidati",
     "guests": "Ospiti",
     "messages": "Messaggi",
-    "taxRates": "Tassa di Soggiorno",
-    "seo": "SEO & Contenuti",
+    "taxRates": "Imposta di soggiorno",
+    "seo": "SEO e contenuti",
     "ai": "Configurazione AI",
     "approvalQueue": "Coda di approvazione",
     "assistant": "Assistente",
@@ -19874,7 +20022,7 @@
       "administration": "Contabilità"
     },
     "istatRegions": "Regioni ISTAT",
-    "ltrReferenceData": "Dati normativi LTR",
+    "ltrReferenceData": "Dati normativi affitti lunghi",
     "siteAppearance": "Aspetto sito",
     "siteDocuments": "Documenti sito",
     "staffActivities": "Attività",
@@ -19946,7 +20094,7 @@
     "adminIntegrations": "Integrazioni",
     "ownerSettlement": "Rendicontazione immobili",
     "settlementCompanies": "Società e numerazione",
-    "adminBilling": "Fatturazione e SdI",
+    "adminBilling": "Fatturazione e SDI",
     "adminInvoices": "Fatture",
     "adminWorkspaces": "Workspace",
     "organizationInvoices": "Fatture emesse",
@@ -19955,6 +20103,11 @@
     "planner": "Planner",
     "checkIns": "Check-in e identità",
     "verificationLog": "Registro verifiche",
+    "ownerCloseBar": "Chiusura",
+    "paymentsTab": "Pagamenti",
+    "documentArchive": "Archivio documenti",
+    "billingPlan": "Piano e moduli",
+    "billingDetails": "Dati di fatturazione",
     "supplierMarketplace": "Marketplace"
   },
   "notFound": {
@@ -21881,9 +22034,9 @@
   },
   "org": {
     "tier": {
-      "agency": "Agency",
+      "agency": "Agency Base",
       "badge": "Piano",
-      "requires_agency": "Questa funzionalità richiede il piano Agency"
+      "requires_agency": "Questa funzionalità richiede il piano Agency Base"
     }
   },
   "orgSettings": {
@@ -23030,7 +23183,7 @@
       "loadError": "Non riusciamo a leggere il rendiconto.",
       "loading": "Leggo il rendiconto…",
       "nonFiscal": "Questo rendiconto non è un documento fiscale: è il riepilogo di quello che l'agenzia deve al proprietario. Se serve una fattura, la emette il sistema fiscale della tua agenzia e qui la colleghi.",
-      "nonFiscalInvoicing": "Questo rendiconto non è un documento fiscale: è il riepilogo di quello che l'agenzia deve al proprietario. La fattura dell'agenzia al proprietario si crea e si emette qui sotto, in «Fattura del PM».",
+      "nonFiscalInvoicing": "Questo rendiconto non è un documento fiscale: è il riepilogo di quello che l'agenzia deve al proprietario. La fattura dell'agenzia al proprietario si crea e si emette qui sotto, in «Fattura del PM al proprietario».",
       "notFound": "Questo rendiconto non c'è",
       "notFoundBody": "Non esiste, o è di un'altra organizzazione. Torna alla chiusura mensile.",
       "openLatest": "Apri la versione più recente",
@@ -23934,7 +24087,7 @@
       "review": "Rivedi la bozza",
       "reviewFirst": "Prima di emettere, rivedi le righe: la bozza si ricalcola dalla versione e dal mandato di adesso.",
       "superseded": "Questa versione è stata sostituita: la fattura si fa dall'ultima versione.",
-      "title": "Fattura del PM",
+      "title": "Fattura del PM al proprietario",
       "unknownState": "Stato della fattura non riconosciuto: {{status}}."
     },
     "settlement": {
@@ -25854,10 +26007,10 @@
     "choosePlan": "Scegli piano",
     "managePlan": "Gestisci piano",
     "tier": {
-      "Agency": "Agency",
+      "Agency": "Agency Base",
       "Pro": "Pro",
       "Scale": "Scale",
-      "Starter": "Starter"
+      "Starter": "Host Base"
     },
     "upToProperties_one": "Fino a {{count}} proprietà",
     "upToProperties_other": "Fino a {{count}} proprietà"
@@ -26033,7 +26186,7 @@
           "Nel Cruscotto, premi «Apri check-in» sulla riga dell’arrivo per completare i dati. Se nascondi gli arrivi, ritrovi il compito tra le priorità.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza.",
           "Nell’app mobile in prova, tocca il nome dell’area in alto per passare tra i profili disponibili. Da gestore usa «Oggi» nel Calendario per vedere i soggiorni e i blocchi della giornata. Da fornitore trovi prima i lavori in corso, da inquilino la prossima scadenza. Da ospite puoi cercare una casa anche senza accedere.",
-          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, Impostazioni contiene solo le configurazioni: le pagine con elenchi e documenti (Persone, Ruoli, Immobili, Registro attività, Abbonamento CasaZen, Fatture) restano in Amministrazione. In Amministrazione › Immobili, «Configura» nel menu della riga apre la scheda dell'immobile. I vecchi indirizzi delle impostazioni portano alla pagina giusta. In Soggiorni, Ospiti raccoglie elenco, schede e dati degli ospiti, mentre CRM e marketing raccoglie contatti, gruppi, campagne e social. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi."
+          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, Impostazioni contiene solo le configurazioni: le pagine con elenchi e documenti (Persone, Ruoli, Immobili, Attività, Abbonamento CasaZen, Fatture) restano in Amministrazione. In Amministrazione › Immobili, «Configura» nel menu della riga apre la scheda dell'immobile. I vecchi indirizzi delle impostazioni portano alla pagina giusta. In Soggiorni, Ospiti raccoglie elenco, schede e dati degli ospiti, mentre CRM e marketing raccoglie contatti, gruppi, campagne e social. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi."
         ]
       },
       "properties": {
@@ -26049,7 +26202,8 @@
           "Per un immobile in Svizzera scegli Svizzera come Paese e la località dall’elenco ufficiale: prezzi e importi sono in franchi. Il CIN è un obbligo italiano, quindi per una casa in Svizzera non viene chiesto né mostrato nelle pagine pubbliche, e tra i documenti dell’immobile non compaiono certificato CIN e APE. Se non hai immobili in Italia, il percorso di attivazione segna il passo CIN come non richiesto.",
           "In Impostazioni › Dominio pubblico copia nome e valore del record DNS richiesto e premi Controlla ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli WordPress per il plugin oppure Codice HTML per configurare e copiare il widget.",
           "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
-          "In Sito di prenotazione › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica»."
+          "In Sito di prenotazione › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
+          "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile."
         ]
       },
       "bookings": {
@@ -26071,8 +26225,12 @@
           "Se lo spazio di lavoro della prenotazione è attivo, l'elenco Prenotazioni mostra sotto l'ospite il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e dalla scelta delle colonne puoi aggiungere Check-in, Check-out e Ospiti.",
           "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi 7 giorni (Prossimi giorni se arrivi dal Planner con un periodo). Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
           "Nel pannello di un check-in online puoi sollecitare l'ospite, copiare un nuovo link con «Copia link» o completare a mano; sul telefono l'ultima azione è nel menu «…». Se la coda Check-in e identità è attiva, la card di un'identità da verificare offre «Chiedi nuova foto» e quella con una nuova foto chiesta offre «Invia di nuovo il link». La notifica «Identità da verificare» apre la prenotazione sulla tappa Identità e in fondo alle notifiche c'è «Vedi check-in e identità».",
-          "Se il cruscotto delle code è attivo, il Cruscotto riassume la giornata sotto il titolo e offre «Apri il planner» e «Nuova prenotazione». Un arrivo di oggi bloccato compare in un solo avviso in cima, con l'azione che apre il pannello dell'attività. Le tessere delle code aprono la coda già filtrata e «Vedi tutto in Da fare» apre l'elenco completo. I numeri del mese restano visibili in card, una per valuta, con il grafico dei ricavi per settimana e il collegamento al Report; «Da incassare» compare quando il server ne invia gli importi.",
-          "Se il Planner è attivo, la vista Per unità mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di unità richiudibili, il codice breve di ogni unità e la casa sui soggiorni del proprietario; accanto alle viste Per unità, Mese, Settimana e Giorno c'è «Vista elenco», che apre Prenotazioni. Cerca per nome o codice, usa Arrivi oggi e Partenze oggi e Schermo intero (tasto F). «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo. «Cambia più giorni» si apre in un pannello largo sopra il Planner, con gli stessi quattro passi: chiudendolo torni allo stesso punto. Per spostare una prenotazione aprila e scegli «Sposta»: indica le nuove date (la partenza segue l'arrivo con le stesse notti) e «Continua» apre la modifica con quelle date, dove vedi cosa cambia nel prezzo prima di salvare. Il pannello della prenotazione mostra il saldo (Totale dovuto, Incassato, Da incassare dall'ospite e dal canale, con l'accredito atteso), il soggiorno (arrivo con l'orario da cui si entra e quello previsto, partenza con l'orario entro cui lasciare l'alloggio e, se il percorso del soggiorno è attivo, check-in online con «Invia promemoria», Alloggiati e pulizie), i contatti e il paese dell'ospite e, per una richiesta da approvare, «Rispondi alla richiesta»; «Messaggio» indica i messaggi non letti. La legenda spiega anche i pagamenti (Pagata, Incassata in parte, Da incassare), le pulizie e la freccia «Continua fuori dalla finestra». Sul telefono il Planner si apre sulle unità: la vista si sceglie da un elenco, «Blocca date» resta visibile, ricerca e filtri stanno in «Ricerca e filtri», la Legenda e «Vista elenco» nel menu ⋯, e nel pannello di una prenotazione le frecce Precedente e Successiva passano alle prenotazioni vicine senza chiuderlo."
+          "Se il cruscotto delle code è attivo, il Cruscotto riassume la giornata sotto il titolo e offre «Apri il planner» e «Nuova prenotazione». Un arrivo di oggi bloccato compare in un solo avviso in cima, con l'azione che apre il pannello dell'attività. Le tessere delle code aprono la coda già filtrata e «Vedi tutto in Da fare» apre l'elenco completo. I numeri del mese restano visibili in card, una per valuta, con il grafico dei ricavi per settimana e il collegamento al Report; «Da incassare» compare quando il server ne invia gli importi, con quante prenotazioni aspettano il saldo e quante sono scadute; ogni card dei ricavi dice quanto ne resta da incassare. In Oggi una partenza con un saldo aperto mostra «Saldo da incassare» e, se puoi registrare gli incassi, «Registra incasso». Gli importi li vede solo chi può leggere i pagamenti.",
+          "Se il Planner è attivo, la vista Per unità mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di unità richiudibili, il codice breve di ogni unità e la casa sui soggiorni del proprietario; accanto alle viste Per unità, Mese, Settimana e Giorno c'è «Vista elenco», che apre Prenotazioni. Cerca per nome o codice, usa Arrivi oggi e Partenze oggi e Schermo intero (tasto F). «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo. «Cambia più giorni» si apre in un pannello largo sopra il Planner, con gli stessi quattro passi: chiudendolo torni allo stesso punto. Per spostare una prenotazione aprila e scegli «Sposta»: indica le nuove date (la partenza segue l'arrivo con le stesse notti) e «Continua» apre la modifica con quelle date, dove vedi cosa cambia nel prezzo prima di salvare. Il pannello della prenotazione mostra il saldo (Totale dovuto, Incassato, Da incassare dall'ospite e dal canale, con l'accredito atteso), il soggiorno (arrivo con l'orario da cui si entra e quello previsto, partenza con l'orario entro cui lasciare l'alloggio e, se il percorso del soggiorno è attivo, check-in online con «Invia promemoria», Alloggiati e pulizie), i contatti e il paese dell'ospite e, per una richiesta da approvare, «Rispondi alla richiesta»; «Messaggio» indica i messaggi non letti. La legenda spiega anche i pagamenti (Pagata, Incassata in parte, Da incassare), le pulizie e la freccia «Continua fuori dalla finestra». Sul telefono il Planner si apre sulle unità: la vista si sceglie da un elenco, «Blocca date» resta visibile, ricerca e filtri stanno in «Ricerca e filtri», la Legenda e «Vista elenco» nel menu ⋯, e nel pannello di una prenotazione le frecce Precedente e Successiva passano alle prenotazioni vicine senza chiuderlo.",
+          "Se gli ospiti per posto sono attivi, nel tab Ospiti della prenotazione trovi una riga per ogni ospite previsto, anche senza dati, con tipo, nascita, cittadinanza, documento mascherato e stato (Completo, Da completare, Documento da verificare). «Completa» e «Aggiungi ospite» aprono i dati degli ospiti senza cambiare pagina.",
+          "Se lo spostamento tra unità è attivo, «Sposta» (nel menu «Altro» della prenotazione, nel riepilogo del Planner o, sul telefono, nel suo menu «…») sposta il soggiorno su un'altra unità libera nelle stesse date, dopo la conferma «Sposta in» e il codice dell'unità. Sullo schermo largo puoi trascinare la barra sulla riga dell'unità. Le prenotazioni dei canali e quelle già inviate ad Alloggiati si cambiano sul canale: la modifica arriva tramite il tuo channel manager. Gli interventi aperti restano sull'unità di prima.",
+          "In Dettagli trovi, quando ci sono, le condizioni di cancellazione di oggi e la lingua dell'ospite. In Addebiti e pagamenti ogni addebito può dire se il documento fiscale è Emesso, Da emettere o Non previsto, e nel netto al proprietario i costi addebitati a mano sono segnati con chi li ha inseriti e quando.",
+          "Nel pannello di un pagamento di Da fare, «Sollecita» rimanda all'ospite il link di pagamento; il pulsante resta spento finché non puoi sollecitare di nuovo."
         ]
       },
       "ical": {
@@ -26139,7 +26297,11 @@
         "title": "Pagamenti e comunicazioni agli ospiti",
         "keywords": "stripe rimborsi incassi messaggi whatsapp assistente invio automatico soglia fonti discordanti carrello extra",
         "steps": [
-          "In Account, apri Fatturazione e piano per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SdI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
+          "In Account, apri Abbonamento CasaZen per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SDI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
+          "Con la nuova navigazione Abbonamento CasaZen ha le schede Riepilogo, Piano e moduli, Dati di fatturazione e Consiglia CasaZen.",
+          "In Incassi le schede sono Pagamenti, Report, Documenti fiscali, Regime fiscale, Commercialista e Archivio documenti (compaiono quelle attive che puoi aprire). Con il permesso di registrare i pagamenti, «Registra incasso» in alto apre la registrazione di un pagamento ricevuto fuori da CasaZen.",
+          "Con la nuova navigazione, in Incassi › Report scegli il report dalle pillole: Ricavi (analisi per periodo e andamento), Incassato e da incassare, Costi dei canali, Report fiscali e Scarica report.",
+          "In Impostazioni › Profilo fiscale inserisci la partita IVA (11 cifre), se ce l’hai, e il codice fiscale (16 caratteri, o 11 cifre per una società), poi salva dalla barra in fondo alla pagina. Con la partita IVA, «Vai a Regime fiscale» porta ai regimi d’impresa.",
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se il recupero crediti è attivo, apri un pagamento da incassare. Puoi inviare un sollecito all’indirizzo mostrato oppure addebitare la carta in garanzia quando disponibile. Controlla importo e destinatario o ultime quattro cifre prima di confermare.",
           "Sul sito di prenotazione l’ospite può modificare date e ospiti insieme. «Il tuo preventivo» mostra le singole voci e indica se l’imposta di soggiorno è esclusa. Con «Paga in struttura» la conferma dell’email invia la richiesta all’host. L’ospite vede il termine di risposta quando disponibile e può aprire la richiesta con codice ed email. La prenotazione è valida solo dopo l’accettazione.",
@@ -26155,13 +26317,15 @@
           "In Extra della casa, Nuovo extra e Gestisci aprono i passaggi per dettagli, prezzo, disponibilità e pubblicazione. In Fornitori di fiducia, scegli Aggiungi un nuovo fornitore, inserisci l’email, aggiungi eventuali identificativi e invia l’invito. In «Cambia l'orario del soggiorno» scegli «Early check-in» o «Late check-out» perché l'extra sposti l'orario della prenotazione; se la gestione degli orari è attiva, con «Orario predefinito» la prenotazione prende quell'orario quando l'ospite paga.",
           "Il portale mostra solo servizi con prezzo fisso per intervento, IVA inclusa, nella valuta della casa. In Portale ospiti apri Fornitori di fiducia, cerca per servizio o fornitore e usa i filtri. Apri Configura sulla scheda, scegli la commissione e salva per esporre il servizio nella casa. Le schede mostrano la foto del servizio o una copertina predefinita.",
           "Per scrivere a un ospite su WhatsApp, quando hai il suo numero, scegli «Scrivi su WhatsApp» nella scheda dell'ospite del soggiorno, nel dettaglio dell'ospite o nei dettagli del soggiorno accanto a una conversazione in Messaggi. Si apre in una nuova scheda la chat con il suo numero e un messaggio già pronto sul soggiorno, scritto nella lingua in cui usi CasaZen: lo modifichi e lo invii tu da WhatsApp o WhatsApp Business, poi torni a CasaZen. La conversazione resta solo in WhatsApp e non compare in Messaggi. Un numero senza prefisso internazionale è considerato italiano.",
+          "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate. In Messaggi la conversazione con il messaggio più recente è sempre in cima; per vedere solo quelle in attesa usa Da rispondere.",
+          "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SDI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
+          "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SDI, verifica la delega dell’emittente.",
           "In Messaggi, quando una conversazione aperta attende risposta, puoi gestire la bozza disponibile dalla lista se hai il permesso di decidere. In Recensioni trovi per prime quelle del sito ancora senza risposta fra quelle caricate. In Messaggi la conversazione con il messaggio più recente è sempre in cima; per vedere solo quelle in attesa usa Da rispondere. Se l'ultimo messaggio l'ha inviato l'assistente AI o un messaggio automatico di CasaZen, la conversazione non è più Da rispondere e la riga mostra Inviato con AI o Inviato in automatico.",
           "Nel dettaglio del pagamento apri «Documenti fiscali» per vedere quelli della prenotazione. Pagamento, emissione ed esito SdI sono distinti. Se ci sono scarti nella pagina, «Controlla» apre il documento da verificare.",
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse. Se è abilitato l’invio allo SdI, verifica la delega dell’emittente.",
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta, sia dal portale sia durante la prenotazione diretta. Le richieste scelte nella prenotazione diretta arrivano in Richieste ospiti quando la prenotazione è confermata. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi. Se la funzione non è attiva, l’ospite inserisce la carta: l’importo resta bloccato e viene addebitato quando approvi, senza altri pagamenti. Gli extra pagati compaiono subito nella pagina Soggiorno del portale, in «I tuoi servizi».",
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
-          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi.",
-          "Se la casella su due colonne è attiva, Messaggi mostra l'elenco a sinistra e la conversazione scelta a destra; su uno schermo largo accanto trovi la prenotazione con soggiorno, percorso, importi da incassare e Apri la prenotazione. Le viste sono pillole (Tutte, Non lette, Da rispondere, Ospiti, Recensioni, Fornitori) con il numero di conversazioni da guardare, quando è disponibile; canale, immobile e Solo una prenotazione stanno nel menu Filtri, con Azzera i filtri. In alto vedi quanti numeri WhatsApp sono attivi e, se puoi cambiarli, Configura."
+          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi."
         ]
       },
       "owner-settlement": {
@@ -26169,7 +26333,7 @@
         "keywords": "rendicontazione proprietari percentuale property manager commissioni canale ricavi per prenotazione addebiti percentuale ricavi fissi società numerazione distinta di pagamento fattura ritenuta arrotondamento",
         "steps": [
           "Apri la scheda «Simulatore», scegli un modello e modifica le regole e le prenotazioni di prova. In «Documenti» scarica il fascicolo PDF o le singole schede PDF e CSV. Puoi tornare a «Regole dell’immobile» e riprendere la simulazione finché la pagina rimane aperta.",
-          "Questa parte è su attivazione ed è per il titolare e gli amministratori di un’organizzazione con piano Agency. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l’immobile.",
+          "Questa parte è su attivazione ed è per il titolare e gli amministratori di un’organizzazione con piano Agency Base. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l’immobile.",
           "In «Percentuale Property Manager» scegli canali, periodo e percentuale con un massimo di quattro decimali. Puoi differenziare soggiorni brevi e lunghi con priorità, notti e compensi minimi o massimi. Attiva la ripartizione dei documenti per assegnare pulizie, extra pagati e tassa di soggiorno. Cedolare secca e «Separa commissioni nella ricevuta» restano annotazioni. Se scegli «Nessuno» per le commissioni, la commissione del canale resta fuori dal conto del proprietario.",
           "Puoi copiare una sezione da un altro immobile e scegliere la base di ogni addebito. Prima di salvare, calcola l’anteprima del mese sui dati reali ed esportala in PDF o CSV per proprietario e valuta.",
           "In «Ricavi per prenotazione» indica le voci aggiunte a ogni soggiorno; in «Addebiti mensili automatici in percentuale - Proprietario» le percentuali addebitate ogni mese, nell’ordine dell’elenco (frecce su e giù); in «Commissioni canale per immobile» la commissione di ogni canale per periodo.",
@@ -26190,6 +26354,7 @@
         "keywords": "agenzia amministrazione inviti piano fatturazione impostazioni configurazione",
         "steps": [
           "In Amministrazione › Persone, se autorizzato, invita chi collabora con te e assegna ruolo, aree e immobili. Host Base include due posti, uno per il titolare e uno per un collaboratore. Un invito in attesa occupa il posto fino all’accettazione, alla revoca o alla scadenza.",
+          "In Amministrazione, su telefono, la barra in basso porta a Home, Persone, Proprietari e Chiusura; Immobili, Fatture emesse, Fatturazione, Impostazioni, Profilo e Guida sono in Altro. Senza Proprietari e Chiusura mensile la barra mostra Home, Persone e Immobili. Il selettore d’area elenca «Le tue aree» e, in fondo, il tuo ruolo nell’area aperta.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
           "Nel Marketplace, in «Add-on e ricariche», aggiungi i moduli di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (per organizzazione, per partita IVA o per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Il gruppo compare anche con un contratto precedente all’offerta Base, con i moduli del tuo contratto. «Ricariche» aggiunge token AI o fatture SDI per il mese, con un pagamento una tantum, quando il modulo è attivo; se il contratto non ha una quota di fatture SDI, la scheda dice che non serve ricaricare. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
@@ -26261,7 +26426,7 @@
     "email": "Email",
     "userId": "ID utente",
     "role": "Ruolo",
-    "notAvailable": "N/D",
+    "notAvailable": "—",
     "unknownUser": "Utente sconosciuto",
     "user": "Utente",
     "operatorType": "Tipo di operatore",
@@ -29799,7 +29964,13 @@
       "financial": "Finanziario",
       "fiscal": "Fiscale",
       "operational": "Operativo"
-    }
+    },
+    "pills": {
+      "label": "Report disponibili",
+      "revenue": "Ricavi"
+    },
+    "trend": "Andamento",
+    "revenueDescription": "Monitora e analizza l'andamento dei ricavi."
   },
   "requestWizard": {
     "housekeeping": {
@@ -31238,7 +31409,7 @@
         "name": "Proprietari e rendiconti",
         "line": "Gestisci mandati, compensi e bonifici.",
         "detail": "L’AI può leggere il mandato e precompilare le commissioni da verificare. Prepara il rendiconto mensile per immobile e metti a disposizione di ogni proprietario i suoi documenti nel portale dedicato.",
-        "plan": "Il piano Agency include gestione dei proprietari, rendiconti e bonifici."
+        "plan": "Il piano Agency Base include gestione dei proprietari, rendiconti e bonifici."
       },
       "rentals": {
         "name": "Affitti lunghi",
@@ -31966,7 +32137,7 @@
       "showcaseTitle": "Una vetrina da condividere",
       "showcaseText": "Una pagina pubblica con le tue categorie, i comuni in cui lavori, la descrizione e le foto.",
       "billing": "Piani per fornitori",
-      "terms": "Canoni mensili per organizzazione, IVA esclusa. Le quote SdI si riferiscono a una partita IVA italiana.",
+      "terms": "Canoni mensili per organizzazione, IVA esclusa. Le quote SDI si riferiscono a una partita IVA italiana.",
       "plans": {
         "free": "Free",
         "smart": "Smart",
@@ -31976,7 +32147,7 @@
       "xml": "Esporta gli XML dei servizi e inviali con il tuo canale.",
       "xmlText": "Scarica gli XML delle fatture dei servizi da Impostazioni › Fatturazione. Puoi usare il tuo canale per invio e conservazione.",
       "smartPlanned": "Sito autonomo con SEO e prenotazione integrabile.",
-      "quota": "Invio allo SdI per {{invoices}} fatture al mese.",
+      "quota": "Invio allo SDI per {{invoices}} fatture al mese.",
       "offer": "Per inviare da CasaZen scegli Business o Pro in Impostazioni › Piano, se disponibili. Conferma la delega e collega la partita IVA. Puoi creare anche fatture libere e note di credito.",
       "categoriesTitle": "Categorie di servizi",
       "categoryCleaning": "Pulizie",
@@ -37807,7 +37978,7 @@
     }
   },
   "taxRates": {
-    "title": "Aliquote Tassa di Soggiorno",
+    "title": "Imposta di soggiorno",
     "listTitle": "Elenco aliquote",
     "city": "Città",
     "ratePerNight": "Tariffa per notte",
@@ -37821,7 +37992,7 @@
     "description": "Aliquote fiscali comunali per la tassa di soggiorno",
     "loadError": "Impossibile caricare le aliquote fiscali.",
     "retry": "Riprova",
-    "pageDescription": "Gestisci le aliquote della tassa di soggiorno per tutti i comuni",
+    "pageDescription": "Gestisci le aliquote dell’imposta di soggiorno per tutti i comuni.",
     "actions": "Azioni",
     "editAction": "Modifica",
     "deleteAction": "Elimina",
@@ -38007,7 +38178,8 @@
       "rents": "Canoni e solleciti",
       "security": "Sicurezza e registro attività",
       "settings": "Impostazioni dell'azienda",
-      "suppliers": "Fornitori di fiducia"
+      "suppliers": "Fornitori di fiducia",
+      "marketing": "Marketing"
     },
     "description": "Chi lavora con te, con quale ruolo e cosa vede ognuno.",
     "drawer": {
@@ -38236,7 +38408,8 @@
       "openPeople": "Vai alle persone",
       "people_one": "{{count}} persona",
       "people_other": "{{count}} persone",
-      "title": "Ruoli e permessi"
+      "title": "Ruoli e permessi",
+      "compareRole": "Ruolo da confrontare"
     },
     "title": "Persone"
   },
@@ -39956,7 +40129,7 @@
       "owner": {
         "title": "Host · Immobili di proprietà",
         "text": "Gestisco gli immobili di mia proprietà.",
-        "hint": "Starter, Pro o Scale in base agli appartamenti"
+        "hint": "Host Base, Pro o Scale in base agli appartamenti"
       },
       "supplier": {
         "title": "Fornitore di servizi",
@@ -40014,7 +40187,7 @@
     "included": "Incluso nel piano",
     "extras": "Di cosa hai bisogno in più?",
     "extrasDescription": "Seleziona gli add-on utili. Il riepilogo si aggiorna mentre scegli.",
-    "proRequired": "La fatturazione elettronica è disponibile a pagamento già dal piano Starter. Gli altri extra richiedono Pro o Scale.",
+    "proRequired": "La fatturazione elettronica è disponibile a pagamento già dal piano Host Base. Gli altri extra richiedono Pro o Scale.",
     "unavailable": "Non ancora acquistabile",
     "loading": "Carichiamo piani e funzionalità…",
     "catalogError": "Non riusciamo a caricare il catalogo. Riprova per visualizzare prezzi e disponibilità aggiornati.",
@@ -40353,7 +40526,7 @@
     "simulate": "Simula invio",
     "confirmTest": "Simula la trasmissione con dati di prova. L’operazione utilizza un invio di test e non ha valore fiscale.",
     "confirmLive": "Conferma di aver verificato il documento e di non averlo già trasmesso. L’invio è reale e utilizza un documento della quota mensile.",
-    "send": "Conferma invio allo SdI",
+    "send": "Conferma invio allo SDI",
     "own": "Hai scelto un servizio esterno. Per affidare gli invii a CasaZen cambia il canale nella procedura dei dati fiscali dell’emittente.",
     "issuer": "Seleziona l’emittente",
     "usage": "Invii di questo mese",
@@ -40364,11 +40537,11 @@
     "activate": "Attiva invio per questa partita IVA",
     "activateOwner": "Autorizza l’invio per il proprietario",
     "activationHint": "Per collegare questo emittente, CasaZen comunica a Openapi la denominazione, la partita IVA e l’email. Si applicano i costi del modulo selezionato. La conservazione a norma resta a carico dell’emittente.",
-    "test": "Ambiente di prova. Le simulazioni non inviano fatture reali allo SdI.",
-    "live": "Ambiente reale. Gli invii allo SdI hanno valore fiscale.",
+    "test": "Ambiente di prova. Le simulazioni non inviano fatture reali allo SDI.",
+    "live": "Ambiente reale. Gli invii allo SDI hanno valore fiscale.",
     "email": "Email dell’emittente",
     "invalidEmail": "Inserisci un indirizzo email valido.",
-    "ownerConsent": "Confermo di avere l’autorizzazione del proprietario e delego CasaZen a trasmettere le fatture della partita IVA {{vat}} allo SdI. Accetto i costi del servizio.",
+    "ownerConsent": "Confermo di avere l’autorizzazione del proprietario e delego CasaZen a trasmettere le fatture della partita IVA {{vat}} allo SDI. Accetto i costi del servizio.",
     "consent": "Autorizzo l’attivazione per la partita IVA {{vat}} e accetto i costi del servizio.",
     "confirm": "Conferma attivazione",
     "revokeHint": "CasaZen non invierà più le fatture di {{name}} per la partita IVA {{vat}}. L’abbonamento rimane attivo. Potrai scaricare e inviare gli XML dal tuo servizio.",
@@ -40397,7 +40570,7 @@
     "manual": "Puoi scaricare l’XML di ogni fattura e inviarlo con il tuo servizio o dal portale dell’Agenzia delle Entrate.",
     "automatic": "L’invio da CasaZen è disponibile per gli emittenti autorizzati con invii residui. Verifica gli esiti di ogni fattura.",
     "platform": "L’emittente provvede alla conservazione a norma con un servizio esterno. Le fatture dei canoni e delle commissioni di CasaZen sono gestite separatamente.",
-    "consent": "Delego CasaZen a trasmettere le mie fatture allo SdI per conto dell’emittente indicato.",
+    "consent": "Delego CasaZen a trasmettere le mie fatture allo SDI per conto dell’emittente indicato.",
     "grant": "Conferma delega",
     "revoke": "Revoca delega",
     "revokeHint": "Dovrai gestire personalmente l’invio allo SDI e la conservazione dei nuovi documenti. La revoca lascia attivo l’abbonamento al modulo.",
@@ -40453,25 +40626,25 @@
     "sameTotal": "Mantieni data e totale della fattura originale. Correggi i dati prima del nuovo invio.",
     "archive": "Archivio XML delle fatture libere",
     "signup": "Inizia con Free e confronta i piani",
-    "shortOffer": "Export XML con Free e Smart ({{smart}}). Invio allo SdI con Business a {{business}} per {{businessQuota}} fatture o Pro a {{pro}} per {{proQuota}} fatture. Canoni mensili per organizzazione, IVA esclusa, per una partita IVA italiana.",
+    "shortOffer": "Export XML con Free e Smart ({{smart}}). Invio allo SDI con Business a {{business}} per {{businessQuota}} fatture o Pro a {{pro}} per {{proQuota}} fatture. Canoni mensili per organizzazione, IVA esclusa, per una partita IVA italiana.",
     "setup": "Apri Impostazioni › Fatturazione dopo l’attivazione",
     "noCharge": "Questa scelta apre la configurazione. Acquisto e delega richiedono due conferme separate.",
     "open": "Apri Fatture",
     "settings": "Impostazioni fatturazione",
-    "description": "Segui gli invii allo SdI per i servizi e crea fatture anche per i clienti senza un ordine CasaZen.",
+    "description": "Segui gli invii allo SDI per i servizi e crea fatture anche per i clienti senza un ordine CasaZen.",
     "exhausted": "Hai esaurito i documenti disponibili. Acquista una ricarica in Impostazioni o attendi il rinnovo della quota.",
-    "complete": "Per emettere e inviare documenti, controlla il profilo fiscale, la delega e il collegamento allo SdI in Impostazioni.",
+    "complete": "Per emettere e inviare documenti, controlla il profilo fiscale, la delega e il collegamento allo SDI in Impostazioni.",
     "remaining": "{{name}} · {{remaining}} documenti disponibili su {{total}} nel mese in corso.",
     "services": "Servizi CasaZen",
     "free": "Fatture libere",
     "correct": "Correggi documento",
     "credit": "Crea nota di credito",
     "absorbed": "Bollo a carico dell’emittente",
-    "failure": "Controlla i dati fiscali, le righe e il collegamento allo SdI prima di riprovare."
+    "failure": "Controlla i dati fiscali, le righe e il collegamento allo SDI prima di riprovare."
   },
   "fiscalAddon": {
     "legacy": "Abbonamento attivo. Verifica le condizioni nel portale di fatturazione.",
-    "supplierPlans": "Scegli il piano per inviare le fatture della tua partita IVA italiana allo SdI. Con Free e Smart puoi esportare gli XML e inviarli in autonomia.",
+    "supplierPlans": "Scegli il piano per inviare le fatture della tua partita IVA italiana allo SDI. Con Free e Smart puoi esportare gli XML e inviarli in autonomia.",
     "plan": {
       "business": "Business",
       "pro": "Pro"
@@ -40632,8 +40805,8 @@
     "noShares": "Nessuna quota in corso",
     "portalState": "Portale · {{state}}",
     "allDocuments": "Tutti i documenti fiscali",
-    "rejectedHere_one": "{{count}} scarto SdI in questa pagina",
-    "rejectedHere_other": "{{count}} scarti SdI in questa pagina",
+    "rejectedHere_one": "{{count}} scarto SDI in questa pagina",
+    "rejectedHere_other": "{{count}} scarti SDI in questa pagina",
     "reviewRejection": "Controlla {{name}}",
     "ledger": "Movimenti del mese",
     "monthLinks": "Altri registri dello stesso mese",
@@ -41060,9 +41233,9 @@
           "synonyms": "schede degli immobili, campi aggiuntivi, strutture, appartamenti, unità, annunci"
         },
         "activity": {
-          "title": "Registro attività",
-          "description": "Chi ha fatto cosa",
-          "synonyms": "log, storico operazioni, audit"
+          "title": "Attività",
+          "description": "Le attività interne assegnate al team",
+          "synonyms": "registro attività, pulizie, manutenzioni, compiti interni"
         },
         "subscription": {
           "title": "Abbonamento CasaZen",
@@ -41260,7 +41433,7 @@
         "synonyms": "fatture, ricevute, numerazione, emittente"
       },
       "owners_settlement_rules": {
-        "title": "Regole di rendicontazione",
+        "title": "Rendicontazione immobili",
         "description": "Ripartizione fino al netto proprietario",
         "synonyms": "distinte, partitari, rendiconti, estratto conto proprietario"
       },
@@ -41672,7 +41845,14 @@
         "failed": "Non è stato possibile inviare il sollecito.",
         "byHand": "Completa a mano"
       },
-      "moreActions": "Altre azioni"
+      "moreActions": "Altre azioni",
+      "payment": {
+        "remind": "Sollecita",
+        "reminded": "Abbiamo inviato di nuovo il link di pagamento all'ospite.",
+        "remindFailed": "Non è stato possibile inviare il sollecito. Riprova.",
+        "remindedAt": "Ultimo sollecito {{when}}.",
+        "remindedWait": "Sollecitato {{when}}: puoi sollecitare di nuovo da {{next}}."
+      }
     },
     "todo": {
       "title": "Da fare e avvisi",
@@ -41796,7 +41976,14 @@
       "deposit": "Deposito cauzionale",
       "noDeposit": "Nessun deposito richiesto per questa prenotazione.",
       "dueDates": "Scadenze di pagamento",
-      "noDueDates": "Nessuna scadenza programmata."
+      "noDueDates": "Nessuna scadenza programmata.",
+      "fiscal": {
+        "title": "Documento fiscale",
+        "Issued": "Emesso",
+        "ToIssue": "Da emettere",
+        "NotRequired": "Non previsto",
+        "number": "n. {{number}}"
+      }
     },
     "ownerNet": {
       "loadError": "Non è stato possibile calcolare il netto al proprietario.",
@@ -41816,7 +42003,12 @@
       "explain": {
         "Estimate": "È una stima: diventa definitiva quando emetti la distinta del mese.",
         "Final": "Definitivo: compreso nella distinta emessa."
-      }
+      },
+      "manual": "Modificato a mano",
+      "manualList": "Costi addebitati a mano",
+      "manualBy": "Modificato a mano · {{name}}, {{date}}",
+      "manualOn": "Modificato a mano il {{date}}",
+      "pending": "in attesa di approvazione, fuori dal netto"
     },
     "paymentLink": {
       "title": "Link di pagamento",
@@ -41874,6 +42066,66 @@
       "scheduled": "Programmati {{count}}",
       "scheduledShort": "Programmati",
       "scheduledHint": "I messaggi che le routine invieranno all'ospite di questa prenotazione."
+    },
+    "guestSlots": {
+      "title": "Ospiti",
+      "summary_one": "{{complete}} di {{count}} completo",
+      "summary_other": "{{complete}} di {{count}} completi",
+      "allComplete": "I dati di tutti gli ospiti sono completi.",
+      "add": "Aggiungi ospite",
+      "slot": "Ospite {{position}}",
+      "expectedSlot": "Posto previsto",
+      "columns": {
+        "type": "Tipo",
+        "born": "Nato il",
+        "citizenship": "Cittadinanza",
+        "document": "Documento"
+      },
+      "age": {
+        "Adult": "Adulto",
+        "Minor": "Minore"
+      },
+      "source": {
+        "GuestPortal": "dal check-in online",
+        "Host": "inserito a mano"
+      },
+      "documentMissing": "Mancante",
+      "documentNotRequired": "Non richiesto",
+      "status": {
+        "Empty": "Da completare",
+        "ToComplete": "Da completare",
+        "DocumentToVerify": "Documento da verificare",
+        "Complete": "Completo"
+      },
+      "missing": "Mancano: {{fields}}",
+      "complete": "Completa",
+      "open": "Apri",
+      "completeFor": "Completa i dati di {{name}}",
+      "openFor": "Apri i dati di {{name}}",
+      "loadError": "Non è stato possibile leggere gli ospiti previsti.",
+      "privacy": "I dati e le immagini dei documenti servono per la schedina Alloggiati e vengono conservati per il tempo previsto. Li vede solo chi ha il permesso sui dati degli ospiti; il portale proprietari non li mostra mai."
+    },
+    "moveUnit": {
+      "stay_one": "{{guest}} · {{from}} → {{to}} · {{count}} notte.",
+      "stay_other": "{{guest}} · {{from}} → {{to}} · {{count}} notti.",
+      "fromTo": "Da {{from}} a {{to}}. Stesse date e stesso prezzo.",
+      "loading": "Cerchiamo le unità libere in queste date…",
+      "loadError": "Non è stato possibile leggere le unità disponibili.",
+      "unavailable": "Lo spostamento su un'altra unità non è disponibile per questa prenotazione.",
+      "atSource": "Le prenotazioni dei canali (Airbnb, Booking…) e quelle già inviate ad Alloggiati non si spostano qui: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager.",
+      "notMovable": "Questa prenotazione non si può spostare.",
+      "noUnits": "Non ci sono altre unità per gli affitti brevi.",
+      "chooseUnit": "Sposta in un'altra unità, nelle stesse date",
+      "taken": "Occupata in queste date",
+      "cannot": "Non disponibile",
+      "notice": "Avvisa l'ospite se cambiano indirizzo o istruzioni. Gli interventi già richiesti restano sull'unità di prima.",
+      "changeDates": "Cambia invece le date",
+      "confirm": "Sposta in {{unit}}",
+      "confirmNone": "Sposta",
+      "done": "Prenotazione spostata in {{unit}}.",
+      "openRequests_one": "{{count}} intervento aperto resta su {{unit}}: spostalo o annullalo da Interventi.",
+      "openRequests_other": "{{count}} interventi aperti restano su {{unit}}: spostali o annullali da Interventi.",
+      "failed": "Non è stato possibile spostare la prenotazione. Riprova."
     }
   },
   "checkinQueue": {
@@ -42021,7 +42273,8 @@
       "stayTitle": "Soggiorno",
       "expectedAt": "previsto {{time}}",
       "stepLine": "{{step}}: {{text}}",
-      "checkinReminder": "Invia promemoria"
+      "checkinReminder": "Invia promemoria",
+      "more": "Altre azioni"
     },
     "legend": {
       "confirmed": "Confermata",

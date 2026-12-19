@@ -31,8 +31,9 @@ export function PreparationSelectionForm({ row }: { row: PreparationRow }) {
   const selected = manual ? typed.trim() : options.data?.items.find(item => item.id === choice)?.id;
   const error = save.error ?? options.error;
   const errorCode = isAxiosError(error) ? getProblemCode(error.response?.data) : undefined;
-  const errorMessage = errorCode === 'octorate_auth_failed'
-    ? t('activationStaff.reasons.octorate_auth_failed')
+  // An older backend still answers with the old name of the same refusal.
+  const errorMessage = errorCode === 'cm_auth_failed' || errorCode === 'octorate_auth_failed'
+    ? t('activationStaff.reasons.cm_auth_failed')
     : getProblemMessage(error, t) ?? t('preparationChoice.failed');
   return (
     <div className="space-y-2">

@@ -3,7 +3,7 @@ import { Mail, Phone } from 'lucide-react';
 import type { Booking } from '@/types';
 import { bookingOriginName } from '../lib/ota-stay';
 
-/** Who is expected: adults and minors, and the holder's contacts. One row per expected guest needs an API that does not exist yet. */
+/** Who is expected: adults and minors, and the holder's contacts. The row of each expected guest is `BookingGuestSlotsSection` (`bookingGuestSlots`). */
 export function BookingGuestsSummary({ booking, guestName }: { booking: Booking; guestName: string }) {
   const { t } = useTranslation();
   const adults = booking.numberOfAdults ?? booking.numberOfGuests;

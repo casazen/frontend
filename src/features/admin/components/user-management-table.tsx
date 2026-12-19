@@ -18,12 +18,14 @@ import type { UserRole, UserSummary } from '@/types';
 import { getRoleLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useReactivateUser, useUsers } from '@/queries/use-users';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 const PAGE_SIZE = 20;
 const ROLES: UserRole[] = ['PropertyManager', 'Guest', 'Staff', 'LongTermLandlord'];
 
 export function UserManagementTable({ viewerId, canManage = true }: { viewerId?: string; canManage?: boolean }) {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
   const [params, setParams] = useSearchParams();
   const orgId = params.get('orgId') || undefined;
   const [roleTarget, setRoleTarget] = useState<UserSummary | null>(null);
@@ -162,6 +164,13 @@ export function UserManagementTable({ viewerId, canManage = true }: { viewerId?:
         user={roleTarget}
         open={canManage && roleTarget !== null}
         onOpenChange={(open) => { if (!open) setRoleTarget(null); }}
+        panel={flags.staffConsole && roleTarget ? {
+          workspaceHref: roleTarget.orgId ? `/app/admin/workspaces?q=${encodeURIComponent(roleTarget.orgId)}` : undefined,
+          ...(roleTarget.id === viewerId ? {} : {
+            ...(roleTarget.isActive ? { onDeactivate: () => { setDeactivateTarget(roleTarget); setRoleTarget(null); } } : {}),
+            onRemove: () => { setDeleteTarget(roleTarget); setRoleTarget(null); },
+          }),
+        } : undefined}
       />
       <DeactivateUserDialog
         user={deactivateTarget}

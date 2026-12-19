@@ -35,12 +35,14 @@ const savedWithVat: FiscalTaxProfile = {
   fiscalDataRetentionUntil: '2036-12-31T00:00:00Z',
 };
 
-function renderPage() {
+const SETTINGS_PATH = '/app/settings/payments/tax-profile';
+
+function renderPage(path = '/app/short-rent/fiscal/wizard') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     createElement(
       MemoryRouter,
-      { initialEntries: ['/app/short-rent/fiscal/wizard'] },
+      { initialEntries: [path] },
       createElement(
         QueryClientProvider,
         { client },
@@ -48,6 +50,7 @@ function renderPage() {
           Routes,
           null,
           createElement(Route, { path: '/app/short-rent/fiscal/wizard', element: createElement(FiscalWizardPage) }),
+          createElement(Route, { path: SETTINGS_PATH, element: createElement(FiscalWizardPage) }),
           createElement(Route, { path: '/app/short-rent/fiscal', element: createElement('p', null, 'dashboard') }),
         ),
       ),
@@ -168,5 +171,47 @@ describe('FiscalWizardPage (CO-19)', () => {
     unmount();
 
     expect(useUiStore.getState().openWizards).toBe(0);
+  });
+  it('FiscalWizard_Fields_ExplainTheExpectedFormatAndLinkToTheRegime', async () => {
+    vi.mocked(fiscalApi.getTaxProfile).mockResolvedValueOnce(savedWithVat);
+
+    renderPage();
+
+    expect(await screen.findByTestId('fiscal-piva-input')).toHaveAccessibleDescription('11 cifre.');
+    expect(screen.getByTestId('fiscal-cf-input')).toHaveAccessibleDescription('16 caratteri, o 11 cifre per una società.');
+    const regime = screen.getByTestId('fiscal-wizard-regime');
+    expect(within(regime).getByRole('link', { name: 'Vai a Regime fiscale' })).toHaveAttribute('href', '/app/short-rent/fiscal');
+  });
+
+  it('FiscalWizard_InSettings_SavesFromTheBarAndStaysOnThePage', async () => {
+    vi.mocked(fiscalApi.getTaxProfile).mockResolvedValue(savedWithVat);
+    vi.mocked(fiscalApi.putTaxProfile).mockResolvedValueOnce({ ...savedWithVat, fiscalCode: 'VRDLGU75B12F205X' });
+
+    renderPage(SETTINGS_PATH);
+    const cf = await screen.findByTestId('fiscal-cf-input');
+    expect(screen.queryByTestId('fiscal-wizard-save')).not.toBeInTheDocument();
+    expect(screen.getByTestId('sheet-save')).toBeDisabled();
+
+    fireEvent.change(cf, { target: { value: 'vrdlgu75b12f205x' } });
+    expect(screen.getByTestId('sheet-save-bar')).toHaveTextContent('Modifiche non salvate');
+    expect(screen.getByTestId('sheet-save-bar')).toHaveTextContent('Codice fiscale');
+    fireEvent.click(screen.getByTestId('sheet-save'));
+
+    await waitFor(() => expect(fiscalApi.putTaxProfile).toHaveBeenCalledWith({ fiscalCode: 'VRDLGU75B12F205X' }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(screen.queryByText('dashboard')).not.toBeInTheDocument();
+    expect(screen.getByTestId('fiscal-wizard-form')).toBeInTheDocument();
+  });
+
+  it('FiscalWizard_InSettings_CancelRestoresTheSavedValues', async () => {
+    vi.mocked(fiscalApi.getTaxProfile).mockResolvedValue(savedWithVat);
+
+    renderPage(SETTINGS_PATH);
+    const cf = await screen.findByTestId('fiscal-cf-input');
+    fireEvent.change(cf, { target: { value: 'XYZ' } });
+    fireEvent.click(within(screen.getByTestId('sheet-save-bar')).getByRole('button', { name: i18n.t('common.cancel') }));
+
+    expect(cf).toHaveValue('RSSMRA80A01H501U');
+    expect(screen.getByTestId('sheet-save')).toBeDisabled();
   });
 });

@@ -4,11 +4,18 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18n from '@/i18n/config';
 import { AdminSeoApi } from '@/api/admin-seo.api';
+import { AdminApi } from '@/api/admin.api';
 import { MarketingPage } from '../marketing-page';
 
 vi.mock('@/api/admin-seo.api', () => ({
   AdminSeoApi: {
     getTopComuni: vi.fn(),
+  },
+}));
+
+vi.mock('@/api/admin.api', () => ({
+  AdminApi: {
+    getSignupAttributions: vi.fn(),
   },
 }));
 
@@ -25,6 +32,7 @@ function renderPage() {
 describe('MarketingPage', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    vi.mocked(AdminApi.getSignupAttributions).mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 20 });
     await i18n.changeLanguage('it');
   });
 
@@ -45,14 +53,30 @@ describe('MarketingPage', () => {
     expect(screen.getByText(i18n.t('admin.marketing.scopeNotice'))).toBeInTheDocument();
   });
 
-  it('render_Default_ShowsAttributionsPlaceholderWithApiEndpoint', () => {
+  it('render_Attributions_ShowsTheSignupsOfTheLastDaysFromTheApi', async () => {
+    vi.mocked(AdminSeoApi.getTopComuni).mockResolvedValue({ items: [], days: 30, retentionDays: 90 });
+    vi.mocked(AdminApi.getSignupAttributions).mockResolvedValue({
+      items: [{
+        orgId: 'org-1', recordedAt: '2026-12-18T10:00:00Z', utmSource: 'newsletter', utmMedium: 'email', utmCampaign: 'volantino-test',
+        utmTerm: null, utmContent: null, comuneCode: '058091', comuneName: 'Comune Test', landingPath: '/', referrerHost: null,
+      }],
+      totalCount: 1, page: 1, pageSize: 20,
+    });
+
+    renderPage();
+
+    expect(await screen.findByTestId('marketing-attributions-table')).toHaveTextContent('volantino-test');
+    expect(screen.getByText('Comune Test')).toBeInTheDocument();
+    expect(AdminApi.getSignupAttributions).toHaveBeenCalledWith(30, 1, 20);
+    expect(screen.queryByText(/\/api\/admin\/attributions/)).not.toBeInTheDocument();
+  });
+
+  it('render_NoAttributions_SaysSo', async () => {
     vi.mocked(AdminSeoApi.getTopComuni).mockResolvedValue({ items: [], days: 30, retentionDays: 90 });
 
     renderPage();
 
-    expect(screen.getByTestId('marketing-attributions-placeholder')).toBeInTheDocument();
-    expect(screen.getByTestId('marketing-attributions-api-note')).toBeInTheDocument();
-    expect(screen.getByText(/\/api\/admin\/attributions/)).toBeInTheDocument();
+    expect(await screen.findByText(i18n.t('admin.marketing.attributions.empty', { days: 30 }))).toBeInTheDocument();
   });
 
   it('render_TopComuniData_ShowsTopComuniWidget', async () => {

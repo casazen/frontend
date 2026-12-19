@@ -395,6 +395,26 @@ describe('route-manifest bottom bar (UI-04a, drawn by UI-04b)', () => {
     expect(places.sort()).toEqual(places.map((_, index) => index + 1));
   });
 
+  it('puts the owners and the month-end close on the bar of the administration, the properties in «Altro»', () => {
+    const agency = { agencyTier: true };
+    expect(paths(getBottomNavEntries('account', allowAll, agency))).toEqual([
+      '/app/account',
+      '/app/account/people',
+      '/app/account/owners',
+      '/app/account/owner-close',
+    ]);
+    const phoneMenu = getContextNav('account', allowAll, agency, { withoutBottom: true });
+    expect(phoneMenu.sections.flatMap((section) => paths(section.entries))).toContain('/app/account/properties');
+  });
+
+  it('keeps the properties on the bar of the administration without the owners', () => {
+    const bar = ['/app/account', '/app/account/people', '/app/account/properties'];
+    expect(paths(getBottomNavEntries('account', allowAll, { agencyTier: false }))).toEqual(bar);
+    expect(paths(getBottomNavEntries('account', notBillingAdmin, { agencyTier: true }))).toEqual(bar);
+    const phoneMenu = getContextNav('account', allowAll, { agencyTier: false }, { withoutBottom: true });
+    expect(phoneMenu.sections.flatMap((section) => paths(section.entries))).not.toContain('/app/account/properties');
+  });
+
   it('leaves a destination out when the user cannot open it', () => {
     const bottom = getBottomNavEntries('short-rent', without('property.read'));
     expect(paths(bottom)).not.toContain('/app/short-rent/properties');
@@ -471,7 +491,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/account/settlement-companies',
     ],
     '/app/account/people': ['/app/account/people/activities'],
-    '/app/account/billing': ['/app/account/billing/referrals'],
+    '/app/account/billing': ['/app/account/billing/plan', '/app/account/billing/details', '/app/account/billing/referrals'],
     '/app/admin/seo': ['/app/admin/marketing'],
     '/app/admin/suppliers': ['/app/admin/service-disputes'],
     '/app/admin/jobs': ['/app/admin/property-preparation'],
@@ -489,12 +509,12 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/activation',
     ],
     '/app/short-rent/payments': [
-      '/app/short-rent/payments/revenue',
       '/app/short-rent/reports',
+      '/app/short-rent/payments/revenue',
+      '/app/short-rent/fiscal/documents',
+      '/app/short-rent/fiscal',
       '/app/short-rent/accountant',
       '/app/short-rent/documents',
-      '/app/short-rent/fiscal',
-      '/app/short-rent/fiscal/documents',
     ],
     '/app/short-rent/profile': ['/app/short-rent/profile/notifications', '/app/short-rent/settings'],
     '/app/long-rent/profile': ['/app/long-rent/settings'],
@@ -585,7 +605,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     expect(paths(getSecondaryNavEntries('short-rent', noPayments))).toContain('/app/short-rent/documents');
   });
 
-  it('has the documents page as the tab after Report, for who may read the properties', () => {
+  it('has the document archive as the last tab of Incassi, for who may read the properties', () => {
     const entry = entryOf('/app/short-rent/documents');
     expect(entry.context).toBe('short-rent');
     expect(entry.requiredPermissions).toEqual(['property.read']);
@@ -594,7 +614,8 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     expect(entry.featureFlag).toBeUndefined();
 
     const tabs = paths(getNavChildren('/app/short-rent/payments', allowAll));
-    expect(tabs.indexOf('/app/short-rent/documents')).toBe(tabs.indexOf('/app/short-rent/reports') + 1);
+    expect(tabs.at(-1)).toBe('/app/short-rent/documents');
+    expect(entry.navTabKey).toBe('nav.documentArchive');
     expect(paths(getNavChildren('/app/short-rent/payments', without('property.read')))).not.toContain('/app/short-rent/documents');
   });
 
@@ -625,10 +646,10 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
 
     const payments = [
       '/app/short-rent/payments',
-      '/app/short-rent/payments/revenue',
       '/app/short-rent/reports',
-      '/app/short-rent/documents',
+      '/app/short-rent/payments/revenue',
       '/app/short-rent/fiscal',
+      '/app/short-rent/documents',
     ];
     for (const page of payments) expect(paths(getNavSection(page, allowAll)), page).toEqual(payments);
 
@@ -1124,7 +1145,7 @@ describe('route-manifest nav helpers', () => {
   it('gives a short name for the bar only to entries that are on the bar and have no counter', () => {
     const withShortName = ROUTE_MANIFEST.filter((entry) => entry.navBarKey);
 
-    expect(withShortName.map((entry) => entry.path)).toEqual(['/app/admin/billing', '/app/supplier/services']);
+    expect(withShortName.map((entry) => entry.path)).toEqual(['/app/account/owner-close', '/app/admin/billing', '/app/supplier/services']);
     for (const entry of withShortName) {
       expect(entry.navBottom, entry.path).toBeDefined();
       expect(entry.navCount, entry.path).toBeUndefined();

@@ -1,17 +1,20 @@
 import { useTranslation } from 'react-i18next';
 import { Info, TrendingUp } from 'lucide-react';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SeoTopComuniWidget } from './components/seo-top-comuni-widget';
+import { SignupAttributionsTable } from './components/signup-attributions-table';
 
 export function MarketingPage() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
 
   return (
     <div className="space-y-6" data-testid="marketing-page">
       <PageHeader
-        title={t('admin.marketing.title')}
-        description={t('admin.marketing.description')}
+        title={t(flags.staffConsole ? 'admin.seo.title' : 'admin.marketing.title')}
+        description={t(flags.staffConsole ? 'admin.seo.description' : 'admin.marketing.description')}
       />
 
       <SeoTopComuniWidget />
@@ -21,7 +24,7 @@ export function MarketingPage() {
         {t('admin.marketing.scopeNotice')}
       </p>
 
-      <Card data-testid="marketing-attributions-placeholder">
+      <Card data-testid="marketing-attributions">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <TrendingUp className="h-4 w-4" aria-hidden />
@@ -30,12 +33,7 @@ export function MarketingPage() {
           <CardDescription>{t('admin.marketing.attributions.description')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground" data-testid="marketing-attributions-api-note">
-            {t('admin.marketing.attributions.apiNote')}
-          </p>
-          <code className="mt-2 block rounded bg-muted px-3 py-2 text-xs text-muted-foreground">
-            GET /api/admin/attributions
-          </code>
+          <SignupAttributionsTable />
         </CardContent>
       </Card>
     </div>

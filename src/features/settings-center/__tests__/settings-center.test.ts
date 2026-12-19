@@ -162,7 +162,7 @@ describe('old addresses of Impostazioni of the pages of Amministrazione', () => 
     ['/app/settings/activity', '', '/app/account/people/activities'],
     ['/app/settings/properties', '', '/app/account/properties'],
     ['/app/settings/properties/', '', '/app/account/properties'],
-    ['/app/settings/subscription', '?checkout=success', '/app/account/billing?checkout=success'],
+    ['/app/settings/subscription', '?checkout=success', '/app/account/billing/plan?checkout=success'],
     ['/app/settings/subscription/referrals', '', '/app/account/billing/referrals'],
   ])('%s%s lands on %s', (pathname, search, expected) => {
     expect(administrationPathForSettings(pathname, search, ['short-rent', 'account'])).toBe(expected);

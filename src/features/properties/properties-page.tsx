@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Plus, Sparkles } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
+import { PropertyViewSwitch } from '@/features/account/properties/property-view-switch';
 import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { ListView } from '@/components/shared/list-view/list-view';
@@ -129,6 +130,8 @@ export function PropertiesPage() {
             : undefined
         }
       />
+
+      <PropertyViewSwitch current="list" />
 
       {cinCompliance?.summary ? <CinDeadlineBanner summary={cinCompliance.summary} /> : null}
 

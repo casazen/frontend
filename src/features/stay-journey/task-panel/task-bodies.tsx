@@ -32,6 +32,7 @@ import { useRemindCheckIn } from '@/queries/use-stay-journey';
 import type { GuestExtraRequest } from '@/types/guest-extra-request.types';
 import type { StayTaskType } from '@/types/stay-journey.types';
 import { plannerPathOf } from '../stay-journey-model';
+import { PaymentReminder } from './payment-reminder';
 
 export interface TaskBodyProps {
   type: StayTaskType;
@@ -188,6 +189,10 @@ function PaymentBody({ bookingId, text }: TaskBodyProps) {
   const [recording, setRecording] = useState(false);
   if (!canRead || !money.data || !booking.data) return <TaskText text={text} />;
   const amount = (value: number) => formatCurrency(value, money.data.currency);
+  // The link is the one of a stay entered in CasaZen: a channel collects its own bookings, and the server refuses a reminder for them.
+  const channelBooking = Boolean(booking.data.changeOptions?.channel) || money.data.collector === 'Channel';
+  const canRemind = hasPermission('short-rent', 'payment.write') && hasPermission('short-rent', 'booking.write') && !channelBooking
+    && booking.data.status !== 'Cancelled' && money.data.toCollectFromGuest > 0;
   return (
     <div className="space-y-3">
       <TaskText text={text} />
@@ -201,6 +206,7 @@ function PaymentBody({ bookingId, text }: TaskBodyProps) {
           <HandCoins aria-hidden="true" />{t('bookingWorkspace.recordPayment')}
         </Button>
       )}
+      {canRemind && <PaymentReminder bookingId={bookingId} />}
       <PaymentLinkPanel booking={booking.data} money={money.data} />
       <RecordPaymentDialog bookingId={bookingId} balance={money.data.toCollectFromGuest} currency={money.data.currency} open={recording} onOpenChange={setRecording} />
     </div>

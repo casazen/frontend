@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { AdminApi, type AdminOtaStatus } from '@/api/admin.api';
 
 const ADMIN_KEY = 'admin';
@@ -28,6 +28,23 @@ export function useCinCompliance(
   });
 }
 
+const CIN_STATUSES = ['all', 'valid', 'missing', 'invalid'] as const;
+
+/** How many properties each CIN status has: one request of a single row per status, which the API answers with its total. */
+export function useCinStatusCounts(enabled: boolean): Partial<Record<(typeof CIN_STATUSES)[number], number>> {
+  const results = useQueries({
+    queries: CIN_STATUSES.map(status => ({
+      queryKey: [ADMIN_KEY, 'cin-compliance', 1, 1, status],
+      queryFn: () => AdminApi.getCinCompliance({ page: 1, pageSize: 1, ...(status === 'all' ? {} : { cinStatus: status }) }),
+      enabled,
+    })),
+  });
+  return Object.fromEntries(CIN_STATUSES.flatMap((status, index) => {
+    const count = results[index].data?.totalCount;
+    return count === undefined ? [] : [[status, count]];
+  }));
+}
+
 export function useAdminOtaSync(status: AdminOtaStatus, page: number, pageSize: number) {
   return useQuery({
     queryKey: [ADMIN_KEY, 'ota-sync', status, page, pageSize],
@@ -49,5 +66,13 @@ export function useSdiUsage(year: number, month: number, enabled: boolean) {
     queryKey: [ADMIN_KEY, 'sdi-usage', year, month],
     queryFn: () => AdminApi.getSdiUsage(year, month),
     enabled,
+  });
+}
+
+export function useSignupAttributions(days: number, page: number, pageSize: number) {
+  return useQuery({
+    queryKey: [ADMIN_KEY, 'signup-attributions', days, page, pageSize],
+    queryFn: () => AdminApi.getSignupAttributions(days, page, pageSize),
+    retry: false,
   });
 }

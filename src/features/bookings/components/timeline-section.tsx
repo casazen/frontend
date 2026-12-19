@@ -30,6 +30,13 @@ import { PlannerBar } from '../planner/planner-bar';
 import { PLANNER_KINDS, PLANNER_MARKS } from '../planner/planner-legend';
 import { useCollapsedGroups, usePlannerDensity } from '../planner/planner-prefs';
 import { flattenTasks } from '@/features/stay-journey/stay-journey-model';
+import { WorkspaceContext } from '@/contexts/workspace-context';
+import { MoveToUnitDialog, type MovingStay } from '../workspace/move-to-unit-dialog';
+
+// A channel or a calendar feed holds its stays on the unit it booked: only the stays entered in CasaZen are dragged; «Sposta» explains the others.
+function dragsToAnotherUnit(item: HostCalendarItem): boolean {
+  return item.type === 'Booking' && item.status === 'Confirmed' && !item.icalFeedId && (item.channel === undefined || item.channel === 'Direct' || item.channel === 'Manual');
+}
 
 const BOOKINGS_PATH = '/app/short-rent/bookings';
 
@@ -112,9 +119,19 @@ export function TimelineSection({
       ),
     [setSearchParams],
   );
+  const workspace = useContext(WorkspaceContext);
+  const canMove = plannerOn && flags.plannerDragMove && wideScreen && (workspace?.hasPermission('short-rent', 'booking.write') ?? false);
+  const [moving, setMoving] = useState<{ stay: MovingStay; targetId: string } | null>(null);
+  const move = useMemo(() => (canMove ? {
+    canDrag: dragsToAnotherUnit,
+    onDrop: (item: HostCalendarItem, propertyId: string) => setMoving({
+      stay: { bookingId: item.id, guestName: item.type === 'Booking' ? item.guestName ?? '' : '', checkIn: item.from, checkOut: item.to, fromPropertyId: item.propertyId },
+      targetId: propertyId,
+    }),
+  } : undefined), [canMove]);
   const planner = useMemo<PlannerView | undefined>(
-    () => (plannerOn ? { density, groups: data?.groups ?? [], collapsed, onToggleGroup: toggleGroup, quick, today } : undefined),
-    [plannerOn, density, data?.groups, collapsed, toggleGroup, quick, today],
+    () => (plannerOn ? { density, groups: data?.groups ?? [], collapsed, onToggleGroup: toggleGroup, quick, today, move } : undefined),
+    [plannerOn, density, data?.groups, collapsed, toggleGroup, quick, today, move],
   );
 
   useEffect(() => {
@@ -247,6 +264,10 @@ export function TimelineSection({
             <Link to={connectHref}>{t('booking.calendar.timeline.connect')}</Link>
           </Button>
         </div>
+      ) : null}
+      {moving ? (
+        <MoveToUnitDialog key={`${moving.stay.bookingId}-${moving.targetId}`} stay={moving.stay} targetId={moving.targetId} open
+          onOpenChange={(open) => { if (!open) setMoving(null); }} />
       ) : null}
       {legendInMenu ? null : planner ? <CalendarLegend kinds={PLANNER_KINDS} marks={PLANNER_MARKS} /> : <CalendarLegend kinds={TIMELINE_KINDS} />}
     </div>

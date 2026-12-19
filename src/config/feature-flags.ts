@@ -101,6 +101,7 @@ export type FeatureFlagKey =
   | 'bookingDeposits'
   | 'bookingDueDates'
   | 'plannerDragMove'
+  | 'bookingGuestSlots'
   | 'inboxTwoColumns'
   | 'dashboardQueues';
 
@@ -489,8 +490,10 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // Declared off: only the closed sections are drawn, there is no new way to collect money behind them yet.
   bookingDeposits: false,
   bookingDueDates: false,
-  // Moving a booking by dragging it in the planner stays off: today a booking moves with «Sposta», which asks for confirmation.
+  // Moving a stay to another unit on the same dates (backend `PlannerDragMove`): dragging its bar in the planner or «Sposta», always with a confirmation. Off, «Sposta» proposes new dates.
   plannerDragMove: false,
+  // One row per expected guest in the Ospiti tab of the booking workspace (backend `BookingGuestSlots`): off, the tab shows the count only.
+  bookingGuestSlots: false,
   /**
    * Messaggi on two columns (backend `InboxTwoColumns`): the list and the conversation side by side from the start, the views as pills with their
    * counts, channel, property and booking in the filter menu, the status of the WhatsApp numbers with «Configura», and the context of the booking

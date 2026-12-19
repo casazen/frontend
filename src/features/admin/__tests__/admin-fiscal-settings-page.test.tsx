@@ -113,7 +113,7 @@ describe('AdminFiscalSettingsPage', () => {
     const live = { ...config, sandbox: false, channelReady: true };
     renderPage(live);
     vi.mocked(api.saveSettings).mockResolvedValue({ ...live, settings: { ...config.settings, preservation: 'external', enabled: true } });
-    const allow = await screen.findByRole('switch', { name: 'Abilita invii reali allo SdI' });
+    const allow = await screen.findByRole('switch', { name: 'Abilita invii reali allo SDI' });
     expect(allow).toBeDisabled();
     change('Conservazione a norma', 'external');
     expect(allow).toBeEnabled();
@@ -140,7 +140,7 @@ describe('AdminFiscalSettingsPage', () => {
   it('reports a server-wide pause and leaves drafts accessible', async () => {
     renderPage({ ...config, problems: ['channel_disabled'] });
     expect(await testConnection()).toBeDisabled();
-    expect(screen.getByText(/Gli invii SdI sono sospesi/)).toBeInTheDocument();
+    expect(screen.getByText(/Gli invii SDI sono sospesi/)).toBeInTheDocument();
     expect(screen.getByLabelText('Partita IVA')).toBeEnabled();
   });
 
@@ -221,7 +221,7 @@ describe('AdminFiscalSettingsPage', () => {
 
   it('displays the stored permission failure without offering a purchase or sending any request', async () => {
     renderPage({ ...storage, storageCheck: 'storage_forbidden' });
-    expect(await screen.findByText(/permessi per la conservazione nelle API SdI/)).toBeInTheDocument();
+    expect(await screen.findByText(/permessi per la conservazione nelle API SDI/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Attiva conservazione' })).not.toBeInTheDocument();
     change('Token Openapi', 'dummy-write-only-value');
     expect(screen.getByRole('button', { name: 'Verifica conservazione' })).toBeDisabled();

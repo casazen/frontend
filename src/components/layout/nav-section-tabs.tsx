@@ -55,7 +55,8 @@ function SectionTabs({ className }: NavSectionTabsProps) {
   const canOpenPath = useCommercialRouteAccess();
   const hasQueryClient = useContext(QueryClientContext) !== undefined;
 
-  if (pathname.startsWith('/app/admin/')) {
+  // With the staff console of the mockup a section is a menu entry and its tabs, as in the other areas, and the settings have their menu.
+  if (pathname.startsWith('/app/admin/') && !flags.staffConsole) {
     const place = pathname.replace(/\/+$/, '');
     const group = (Object.keys(STAFF_PATHS) as StaffPath[]).find(key =>
       STAFF_PATHS[key].some(step => '/app/admin/' + step === place));
