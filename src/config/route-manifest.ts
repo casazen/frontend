@@ -1406,6 +1406,18 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/profile/profile-content-page')).ProfileContentPage }),
     legacyPaths: ['/profile'],
   },
+  {
+    path: '/app/long-rent/profile/notifications',
+    context: 'long-rent',
+    requiredPermissions: [],
+    navKey: 'nav.notificationPreferences',
+    navParent: '/app/long-rent/profile',
+    navOrder: 1,
+    icon: 'Bell',
+    component: async () => ({
+      default: (await import('@/features/profile/notification-preferences-page')).NotificationPreferencesPage,
+    }),
+  },
   // Plan and billing of the org for a landlord with only long-term leases (PL-16, A1-36): same pages as in short-rent,
   // inside the long-rent shell; also the Stripe return pages of a checkout or portal started here. In no menu since
   // UI-04a (the org badge of the header leads to the plan page, which links to the billing one).

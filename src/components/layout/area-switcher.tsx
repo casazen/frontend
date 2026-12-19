@@ -9,6 +9,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Badge } from '@/components/ui/badge';
 import { accountRoleLabel } from '@/features/account/account-roles';
 import { areaDescriptionKey, getAccessibleAreas, getArea } from '@/config/areas';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -82,6 +83,9 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
             <span className="mt-0.5 block truncate text-xs text-muted-foreground">{organizationName}{role && role !== currentName && <span> · {role}</span>}</span>
           ) : contextKey === 'admin' ? (
             <span className="mt-0.5 block truncate text-xs text-muted-foreground">{t('areas.admin.owner')}</span>
+          ) : null}
+          {contextKey === 'long-rent' ? (
+            <Badge variant="outline" data-testid="area-internal-use" className="mt-1 font-normal">{t('areas.longRent.internal')}</Badge>
           ) : null}
         </span>
       )}

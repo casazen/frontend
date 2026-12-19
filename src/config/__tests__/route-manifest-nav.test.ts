@@ -532,7 +532,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/documents',
     ],
     '/app/short-rent/profile': ['/app/short-rent/profile/notifications', '/app/short-rent/settings'],
-    '/app/long-rent/profile': ['/app/long-rent/settings'],
+    '/app/long-rent/profile': ['/app/long-rent/profile/notifications', '/app/long-rent/settings'],
     '/app/supplier/settings': ['/app/supplier/calendar', '/app/supplier/earnings', '/app/supplier/ai'],
   };
   const EVERY_FLAG: Partial<FeatureFlags> = {

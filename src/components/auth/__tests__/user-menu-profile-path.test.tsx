@@ -39,10 +39,10 @@ function renderMenu(activeContext: AppContextKey | null) {
   );
 }
 
-async function chooseProfile() {
+async function chooseProfile(label = i18n.t('shared.userMenu.profile')) {
   // The menu opens from the keyboard: Radix opens it on pointer-down otherwise, which jsdom cannot send.
   fireEvent.keyDown(screen.getByRole('button'), { key: 'Enter' });
-  fireEvent.click(await screen.findByRole('menuitem', { name: i18n.t('shared.userMenu.profile') }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: label }));
 }
 
 describe('UserMenu profile link (UI-00)', () => {
@@ -63,7 +63,18 @@ describe('UserMenu profile link (UI-00)', () => {
   ] as const)('UserMenuProfile_ActiveArea_%s_OpensThePathOfThatArea', async (area, path) => {
     renderMenu(area);
 
-    await chooseProfile();
+    await chooseProfile(area === 'long-rent' ? i18n.t('shared.userMenu.myProfile') : undefined);
+
+    expect(screen.getByTestId('address')).toHaveTextContent(path);
+  });
+
+  it.each([
+    ['shared.userMenu.settings', '/app/long-rent/settings'],
+    ['shared.userMenu.notifications', '/app/long-rent/profile/notifications'],
+  ])('UserMenu_LongRent_%s_OpensItsPage', async (key, path) => {
+    renderMenu('long-rent');
+
+    await chooseProfile(i18n.t(key));
 
     expect(screen.getByTestId('address')).toHaveTextContent(path);
   });

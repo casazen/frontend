@@ -62,7 +62,7 @@ export function TenantDuesPage() {
 
   return (
     <div className="space-y-4" data-testid="tenant-dues">
-      <PageHeader title={t('tenantArea.dues.title')} />
+      <PageHeader title={t('tenantArea.dues.title')} description={t('tenantArea.dues.subtitle', { address: area.property.address || area.property.name })} />
       {selected && (
         <>
           <Link className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text hover:underline" to={tenantDuesPath(area.contract.id)}>

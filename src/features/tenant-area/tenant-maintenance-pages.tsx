@@ -45,6 +45,7 @@ export function TenantMaintenanceListPage() {
     <div className="space-y-4" data-testid="tenant-maintenance">
       <PageHeader
         title={t('tenantArea.nav.maintenance')}
+        description={t('tenantArea.maintenance.subtitle')}
         action={
           <Button asChild>
             <Link to={tenantMaintenancePath(leaseId, 'nuova')}>{t('tenantArea.maintenance.new')}</Link>

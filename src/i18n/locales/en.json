@@ -5030,7 +5030,9 @@
     },
     "longRent": {
       "description": "Contracts and rents · internal use",
-      "name": "Long-term rentals"
+      "name": "Long-term rentals",
+      "internal": "Internal use only",
+      "internalShort": "Internal use"
     },
     "shortRent": {
       "description": "Bookings, calendar, prices and your direct booking site",
@@ -8351,7 +8353,7 @@
     "settings": "Settings",
     "pricing": "Seasonal suggestions",
     "history": "History",
-    "taxRates": "Tourist Tax",
+    "taxRates": "Tourist tax",
     "create": "New",
     "edit": "Edit",
     "users": "Users",
@@ -8533,7 +8535,7 @@
   },
   "cfDocuments": {
     "title": "Upload documents to CasaZen",
-    "description": "Keep and view documents attached to your lease.",
+    "description": "Signed lease, attestation, registration receipt: CasaZen keeps them with the lease.",
     "loading": "Loading documents…",
     "documentsError": "The lease documents could not be loaded.",
     "leaseError": "The lease is unavailable or you do not have access. Check that you have selected the correct organization.",
@@ -8554,7 +8556,7 @@
       "notFound": "We cannot find this practice among your leases."
     },
     "leaseLabel": "Lease",
-    "documentsTitle": "Lease documents",
+    "documentsTitle": "Uploaded documents",
     "kind": "Document type",
     "file": "PDF document (up to 20 MB)",
     "upload": "Upload document",
@@ -8572,11 +8574,11 @@
     "deleteConfirm": "Delete",
     "deleteError": "The document could not be deleted.",
     "import": {
-      "action": "Complete and import the contract",
+      "action": "Import the data into the lease",
       "description": "Check the data read from the contract and import it: the draft becomes a signed contract, with the same reference.",
       "instructions": "Upload the file you received, with the signed contract and the attestation: we read it, recognize its parts and fill in the data of the contract ourselves, so you do not have to type anything: we only ask you for what we cannot read. The registration receipt is a file of its own, uploaded afterwards. Uploading needs no new payment.",
       "needsData": "I have read the documents, but some data is still missing to import the contract: I only ask you for what is missing.",
-      "title": "The contract has arrived",
+      "title": "Data read from the documents",
       "waitingForSignature": "I have read the documents. The contract becomes “signed” on its own once the practice confirms it: there is nothing else for you to do."
     },
     "outcome": {
@@ -10160,7 +10162,8 @@
     "stay": {
       "dates": "{{from}} – {{to}}"
     },
-    "title": "Search"
+    "title": "Search",
+    "placeholderLongRent": "Search leases, tenants, properties, rents…"
   },
   "common": {
     "edit": "Edit",
@@ -11551,17 +11554,17 @@
       "error": "Unable to use complimentary practice. Please try again later."
     },
     "offer": {
-      "title": "Create the contract",
+      "title": "Agreed rent",
       "price": "119.00 EUR total VAT included",
       "steps": "How it works",
-      "stepsTitle": "The 5-step process:",
-      "step1": "You pay 119 euros",
+      "stepsTitle": "How it works",
+      "step1": "You pay for the service",
       "step2": "You fill in the guided form with the data of the contract",
       "step3": "The contract is prepared for you",
       "step4": "You receive it by e-mail, ready to sign",
       "step5": "You upload it here: we read it and fill in the data",
-      "payButton": "Pay 119 euros and continue",
-      "giftButton": "Use complimentary practice and continue",
+      "payButton": "Pay and continue",
+      "giftButton": "Use the complimentary practice",
       "processing": "Loading…",
       "error": "Error",
       "cancelled": "Payment was cancelled. If you wish to proceed, please try again.",
@@ -11580,7 +11583,8 @@
       "loadError": "Unable to load contract data.",
       "accessError": "Unable to verify service access.",
       "checkoutError": "Unable to create payment session. Please try again later.",
-      "giftError": "Unable to use complimentary practice. Please try again later."
+      "giftError": "Unable to use complimentary practice. Please try again later.",
+      "description": "The agreed-rent lease prepared with the guided service."
     },
     "status": {
       "statusLabels": {
@@ -16072,8 +16076,8 @@
   "leaseWizard": {
     "after": {
       "registration": {
-        "providerBody": "Pay for registration with Stripe, then confirm the authorization to send the contract to OpenAPI. Registration is confirmed only when the receipt arrives.",
-        "pay": "Pay and register with OpenAPI",
+        "providerBody": "Pay for registration with Stripe, then confirm the authorization to send the contract to the Agenzia delle Entrate. Registration is confirmed only when the receipt arrives.",
+        "pay": "Pay and register",
         "serviceCost": "The service fee is separate from estimated taxes and is shown before payment.",
         "checkoutError": "Unable to open the registration payment.",
         "body": "The contract has to be registered with the Agenzia delle Entrate (the Italian Revenue Agency). Then declare it here with the receipt: the contract becomes “Registered” and the deadline goes away.",
@@ -17767,20 +17771,27 @@
     }
   },
   "longRentGuide": {
-    "title": "Start here",
+    "title": "Three steps to get going",
     "progress": "{{count}} of {{total}} steps done",
     "steps": {
       "property": {
-        "title": "Add your first property",
-        "hint": "Address and comune are enough: you add the rest (energy certificate, documents) later.",
+        "title": "Add the property and its energy certificate",
+        "hint": "Address and comune are enough to start: you can upload the energy certificate later.",
         "cta": "Add property"
       },
       "lease": {
-        "title": "Create your first lease",
+        "title": "Create the lease",
         "hint": "We guide you through signing and registration, with flat-rate tax and deadlines.",
         "cta": "Create lease"
+      },
+      "register": {
+        "title": "Register it and follow the rents",
+        "hint": "After signing you register the lease with the Agenzia delle Entrate and CasaZen reminds you of the rents.",
+        "cta": "Open the lease"
       }
-    }
+    },
+    "description": "Each step opens the right page.",
+    "upload": "I already have the lease: upload it"
   },
   "longRentOverview": {
     "actions": {
@@ -17821,14 +17832,14 @@
       "title": "Rents of {{month}}"
     },
     "retry": "Retry",
-    "title": "Good morning, {{name}}",
-    "titleNoName": "Good morning",
+    "title": "Overview",
     "upcoming": {
       "all": "See all",
       "empty": "No deadlines in the next 4 months.",
       "loadError": "The deadlines could not be loaded.",
       "title": "Deadlines"
-    }
+    },
+    "greeting": "Good morning {{name}}: {{date}} · leases, rents and deadlines at a glance."
   },
   "longRentProperties": {
     "retry": "Retry",
@@ -26809,7 +26820,7 @@
     "tokenCopied": "Token copied to clipboard",
     "tokenCopyError": "Unable to copy the token",
     "copying": "Copying...",
-    "copyToken": "Copy token",
+    "copyToken": "Copy the token",
     "tokenPasteInstructions": "Paste the token in Authorize (with or without the Bearer prefix)."
   },
   "property": {
@@ -31531,7 +31542,10 @@
     },
     "userMenu": {
       "profile": "Profile",
-      "logout": "Logout"
+      "logout": "Logout",
+      "myProfile": "My profile",
+      "settings": "Organization and settings",
+      "notifications": "Notification preferences"
     },
     "documentUpload": {
       "apeFileFormats": "PDF, JPG, JPEG, PNG — up to 10 MB",
@@ -38458,7 +38472,7 @@
     "create": "New rate",
     "edit": "Edit rate",
     "delete": "Delete rate",
-    "description": "Municipal tax rates for the tourist tax",
+    "description": "Manage the tourist tax rates for every comune.",
     "loadError": "Failed to load tax rates.",
     "retry": "Retry",
     "pageDescription": "Manage the tourist tax rates for all municipalities.",
@@ -39736,7 +39750,8 @@
         "Paid": "Paid",
         "Failed": "Debit failed",
         "Cancelled": "Cancelled"
-      }
+      },
+      "subtitle": "{{address}} · the dues of the lease and how to pay them."
     },
     "declaration": {
       "amount": "Transfer amount",
@@ -39768,7 +39783,8 @@
         "Statement": "Statement",
         "Report": "Report",
         "Other": "Document"
-      }
+      },
+      "subtitle": "{{address}} · the documents the manager shares with you."
     },
     "maintenance": {
       "new": "New request",
@@ -39797,7 +39813,8 @@
         "InProgress": "In progress",
         "Closed": "Closed",
         "Rejected": "Not accepted"
-      }
+      },
+      "subtitle": "The requests you send to the manager of the lease."
     }
   },
   "bankTransfer": {
@@ -39981,8 +39998,8 @@
   },
   "condoManual": {
     "title": "Condominium expenses",
-    "description": "Pay through your home banking and record the payment here.",
-    "reminder": "An email reminder is sent within five days before the due date. CasaZen never initiates the payment.",
+    "description": "What you pay to the condominium for each property and what you receive from the tenant. Rents stay in Rents.",
+    "reminder": "Reminder: pay the instalments through your home banking and use “Mark as paid” below. CasaZen does not make the payment: it sends you an email within five days before the due date.",
     "empty": "No condominium installments configured.",
     "paid": "Paid",
     "markPaid": "Mark as paid",
@@ -42974,5 +42991,14 @@
       "notConfirmed": "Stripe has not confirmed the card yet. Try again."
     },
     "supplierLink": "Pay invoices and manage the card"
+  },
+  "settingsIndex": {
+    "longRentDescription": "Everything you configure for the long-term rentals area.",
+    "longRent": {
+      "organization": "Name, public address, contacts, language and time zone",
+      "invitations": "Invitations to other hosts",
+      "plan": "Active plan and usage",
+      "billing": "Subscription, payments and billing details"
+    }
   }
 }
