@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
-import { CircleCheck, Clock, Copy, Lock, Plus } from 'lucide-react';
+import { CircleCheck, Clock, Copy, Lock, Minus, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ErrorState } from '@/components/shared/error-state';
 import { StatusPill } from '@/components/shared/status/status-pill';
@@ -15,10 +15,10 @@ import { useSeePlanPath } from '@/features/settings-center/use-see-plan-path';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemCode } from '@/lib/api-errors';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { cn, formatCurrency, formatDate } from '@/lib/utils';
 import { useBookingOwnerNet, useBookingPaymentLink } from '@/queries/use-booking-workspace';
 import type { Booking } from '@/types';
-import type { BookingMoney, BookingOwnerNet } from '@/types/booking-workspace.types';
+import type { BookingMoney, BookingMoneyLine, BookingOwnerNet, OwnerNetAdjustment } from '@/types/booking-workspace.types';
 import { BookingFiscalDocuments } from '../components/booking-fiscal-documents';
 import { useFiscalDocumentsOn } from '../lib/fiscal-documents-on';
 import { BookingLedgerSection } from '../components/booking-ledger-section';
@@ -37,6 +37,7 @@ export function BookingPaymentsWorkspace({ booking, money, onRecordPayment }: Pr
   const fromChannel = money.lines.filter((line) => line.payer === 'Channel').reduce((sum, line) => sum + line.amount, 0);
   const fromGuest = money.lines.filter((line) => line.payer === 'Guest').reduce((sum, line) => sum + line.amount, 0);
   const documentsOn = useFiscalDocumentsOn();
+  const fiscalColumn = money.lines.some((line) => line.fiscalDocument !== undefined);
 
   return (
     <div className="min-w-0 space-y-4" data-testid="booking-payments-workspace">
@@ -50,6 +51,7 @@ export function BookingPaymentsWorkspace({ booking, money, onRecordPayment }: Pr
                   <th scope="col" className="py-2 font-medium">{t('bookingWorkspace.payments.item')}</th>
                   <th scope="col" className="py-2 text-right font-medium">{t('bookingWorkspace.payments.amount')}</th>
                   <th scope="col" className="py-2 ps-3 font-medium">{t('bookingWorkspace.payments.collector')}</th>
+                  {fiscalColumn && <th scope="col" className="py-2 ps-3 font-medium">{t('bookingWorkspace.payments.fiscal.title')}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -58,6 +60,7 @@ export function BookingPaymentsWorkspace({ booking, money, onRecordPayment }: Pr
                     <th scope="row" className="py-2 text-left font-normal">{line.label}</th>
                     <td className="py-2 text-right tabular-nums">{amount(line.amount)}</td>
                     <td className="py-2 ps-3 text-muted-foreground">{t(`bookingWorkspace.payments.payer.${line.payer}`)}</td>
+                    {fiscalColumn && <td className="py-2 ps-3" data-testid={`booking-money-fiscal-${index}`}><FiscalState line={line} /></td>}
                   </tr>
                 ))}
               </tbody>
@@ -65,7 +68,7 @@ export function BookingPaymentsWorkspace({ booking, money, onRecordPayment }: Pr
                 <tr>
                   <th scope="row" className="pt-3 text-left font-semibold">{t('bookingWorkspace.payments.total')}</th>
                   <td className="pt-3 text-right font-semibold tabular-nums">{amount(money.total)}</td>
-                  <td className="pt-3 ps-3 text-xs text-muted-foreground">
+                  <td className="pt-3 ps-3 text-xs text-muted-foreground" colSpan={fiscalColumn ? 2 : undefined}>
                     {t('bookingWorkspace.payments.split', { channel: amount(fromChannel), guest: amount(fromGuest) })}
                   </td>
                 </tr>
@@ -131,6 +134,22 @@ export function BookingPaymentsWorkspace({ booking, money, onRecordPayment }: Pr
   );
 }
 
+const FISCAL_VIEW = { Issued: { tone: 'success', icon: CircleCheck }, ToIssue: { tone: 'warning', icon: Clock }, NotRequired: { tone: 'neutral', icon: Minus } } as const;
+
+function FiscalState({ line }: { line: BookingMoneyLine }) {
+  const { t } = useTranslation();
+  if (!line.fiscalDocument) return <span className="text-muted-foreground">—</span>;
+  const view = FISCAL_VIEW[line.fiscalDocument];
+  return (
+    <span className="flex flex-col items-start gap-0.5">
+      <StatusPill tone={view.tone} icon={view.icon}>{t(`bookingWorkspace.payments.fiscal.${line.fiscalDocument}`)}</StatusPill>
+      {line.fiscalDocument === 'Issued' && line.fiscalDocumentNumber && (
+        <span className="text-xs text-muted-foreground">{t('bookingWorkspace.payments.fiscal.number', { number: line.fiscalDocumentNumber })}</span>
+      )}
+    </span>
+  );
+}
+
 function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="rounded-xl border bg-card p-4">
@@ -143,10 +162,10 @@ function Panel({ title, action, children }: { title: string; action?: ReactNode;
   );
 }
 
-function Row({ label, value, strong, sub, testId }: { label: string; value: string; strong?: boolean; sub?: boolean; testId?: string }) {
+function Row({ label, value, strong, sub, testId, manual }: { label: string; value: string; strong?: boolean; sub?: boolean; testId?: string; manual?: string | false }) {
   return (
-    <div className={sub ? 'flex justify-between gap-3 ps-4 text-muted-foreground' : 'flex justify-between gap-3'}>
-      <dt className={strong ? 'font-semibold' : undefined}>{label}</dt>
+    <div className={cn('flex justify-between gap-3', sub && 'ps-4 text-muted-foreground', manual && '-mx-2 rounded-md bg-warning-soft/50 px-2')} data-manual={manual ? '' : undefined}>
+      <dt className={strong ? 'font-semibold' : undefined}>{label}{manual ? <span className="ms-2 text-xs font-medium text-warning-foreground">{manual}</span> : null}</dt>
       <dd className={strong ? 'font-semibold tabular-nums' : 'tabular-nums'} data-testid={testId}>{value}</dd>
     </div>
   );
@@ -186,9 +205,11 @@ export function OwnerNetCascade({ net }: { net: BookingOwnerNet }) {
           <p className="text-sm font-medium">{t('bookingWorkspace.ownerNet.owner', { name: owner.ownerName, share: owner.sharePercent })}</p>
           <dl className="mt-1 space-y-1 text-sm">
             {owner.lines.map((line, index) => (
-              <Row key={`${line.kind}-${index}`} strong={line.kind === 'Net' || line.subtotal} label={line.label} value={amount(line.amount)} />
+              <Row key={`${line.kind}-${index}`} strong={line.kind === 'Net' || line.subtotal} label={line.label} value={amount(line.amount)}
+                manual={line.manual && t('bookingWorkspace.ownerNet.manual')} />
             ))}
           </dl>
+          {owner.lines.some((line) => line.manual) && (owner.adjustments ?? []).length > 0 && <ManualCosts adjustments={owner.adjustments ?? []} currency={net.currency} />}
         </div>
       ))}
       {net.issues.length > 0 && (
@@ -198,6 +219,29 @@ export function OwnerNetCascade({ net }: { net: BookingOwnerNet }) {
       )}
       <p className="mt-3 text-xs text-muted-foreground">{t(`bookingWorkspace.ownerNet.explain.${net.status}`)}</p>
     </Panel>
+  );
+}
+
+// A cost charged by hand is signed with its author and date, as the reporting to the owner asks: the owner can be told who changed what.
+function ManualCosts({ adjustments, currency }: { adjustments: OwnerNetAdjustment[]; currency: string }) {
+  const { t } = useTranslation();
+  return (
+    <ul className="mt-2 space-y-1 border-s-2 border-warning-foreground/40 ps-3 text-xs" aria-label={t('bookingWorkspace.ownerNet.manualList')} data-testid="owner-net-adjustments">
+      {adjustments.filter((adjustment) => adjustment.status !== 'Cancelled').map((adjustment) => (
+        <li key={adjustment.chargeId} className="flex justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block">{adjustment.description}</span>
+            <span className="block text-muted-foreground">
+              {adjustment.authorName
+                ? t('bookingWorkspace.ownerNet.manualBy', { name: adjustment.authorName, date: formatDate(adjustment.editedAt) })
+                : t('bookingWorkspace.ownerNet.manualOn', { date: formatDate(adjustment.editedAt) })}
+              {adjustment.counted ? '' : ` · ${t('bookingWorkspace.ownerNet.pending')}`}
+            </span>
+          </span>
+          <span className="shrink-0 tabular-nums">{formatCurrency(-Math.abs(adjustment.amount), currency)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

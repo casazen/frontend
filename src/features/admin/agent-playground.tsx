@@ -36,6 +36,21 @@ export function AgentPlaygroundLink() {
   return access.data?.allowed ? <Button asChild variant="outline"><Link to="/app/admin/ai/playground">{t('agentPlayground.title')}</Link></Button> : null;
 }
 
+export function AgentPlaygroundCard() {
+  const { t } = useTranslation();
+  const access = useAgentPlaygroundAccess();
+  if (!access.data?.allowed) return null;
+  return (
+    <section className="flex flex-wrap items-center gap-4 rounded-xl border border-primary/30 bg-primary-soft p-4 sm:p-5" data-testid="agent-playground-card">
+      <div className="min-w-0 flex-1 basis-64">
+        <h2 className="font-semibold">{t('agentPlayground.title')}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t('agentPlayground.cardDescription')}</p>
+      </div>
+      <Button asChild><Link to="/app/admin/ai/playground">{t('agentPlayground.open')}</Link></Button>
+    </section>
+  );
+}
+
 function emptyDraft(preset: Preset): Draft {
   const example: Example = { channel: 'Direct', status: preset === 'review' || preset === 'cleaning' ? 'CheckedOut' : 'Confirmed',
     nights: 2, guests: 2, noShow: false, execute: true };

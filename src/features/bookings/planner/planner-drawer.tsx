@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRightLeft, ChevronDown, ChevronUp, ExternalLink, Flag, HandCoins, Mail, MessageSquare, Phone } from 'lucide-react';
+import { ArrowRightLeft, ChevronDown, ChevronUp, ExternalLink, Flag, HandCoins, Mail, MessageSquare, MoreHorizontal, Phone } from 'lucide-react';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { canRecordPayment } from '@/features/payments/lib/record-payment';
 import { StayPathStrip } from '@/features/stay-journey/stay-path-strip';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -18,7 +19,7 @@ import type { BookingMoney } from '@/types/booking-workspace.types';
 import { BookingAttendanceBadge } from '../components/booking-attendance-badge';
 import { BookingDrawerNextStep } from '../components/booking-drawer-next-step';
 import { ChannelOriginBadge } from '../components/booking-origin-badge';
-import { bookingCanEdit } from '../lib/booking-change';
+import { bookingCanOfferMove } from '../lib/booking-change';
 import { BOOKINGS_PATH } from '../lib/booking-list-query';
 import { bookingSourceName } from '../lib/ota-stay';
 import { BookingSentence } from '../workspace/booking-workspace-header';
@@ -28,7 +29,7 @@ import { PlannerStayCard } from './planner-stay-card';
 
 const CONTACT_LINK = 'inline-flex min-h-11 min-w-0 items-center gap-2 break-all text-sm hover:underline';
 
-/** Moving happens only from here, with a confirmation: the bars of the planner are not dragged while `plannerDragMove` is off. */
+/** «Sposta» is the keyboard way to move a stay; on a phone, where nothing is dragged, it sits in the «…» menu of the panel. */
 export function PlannerBookingDrawer({ booking }: { booking: Booking }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -41,10 +42,12 @@ export function PlannerBookingDrawer({ booking }: { booking: Booking }) {
   const [moveOpen, setMoveOpen] = useState(false);
   const guestName = `${booking.guest.firstName} ${booking.guest.lastName ?? ''}`.trim();
   const page = `${BOOKINGS_PATH}/${booking.id}`;
-  const canMove = hasPermission('short-rent', 'booking.write') && bookingCanEdit(booking);
+  const canMove = hasPermission('short-rent', 'booking.write') && bookingCanOfferMove(booking, flags.plannerDragMove);
   const canRecord = canRecordPayment(booking) && hasPermission('short-rent', 'payment.write') && (money.data?.toCollectFromGuest ?? 0) > 0;
   const amount = (value: number) => formatCurrency(value, money.data?.currency ?? booking.currency);
   const onPlanner = pathname.startsWith(`${BOOKINGS_PATH}/calendar`);
+  const wideScreen = useMediaQuery(FROM_TABLET_QUERY);
+  const moveInMenu = canMove && flags.plannerDragMove && !wideScreen;
 
   return (
     <div className="space-y-4 pb-2" data-testid="planner-booking-drawer">
@@ -91,10 +94,24 @@ export function PlannerBookingDrawer({ booking }: { booking: Booking }) {
             <Link to={`${page}?tab=payment`} data-testid="planner-drawer-record"><HandCoins aria-hidden="true" />{t('planner.drawer.record')}</Link>
           </Button>
         ) : null}
-        {canMove ? (
+        {canMove && !moveInMenu ? (
           <Button type="button" variant="outline" className="min-h-11" onClick={() => setMoveOpen(true)} data-testid="planner-drawer-move">
             <ArrowRightLeft aria-hidden="true" />{t('planner.drawer.move')}
           </Button>
+        ) : null}
+        {moveInMenu ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="outline" className="min-h-11" aria-label={t('planner.drawer.more')} data-testid="planner-drawer-more">
+                <MoreHorizontal aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setMoveOpen(true)} data-testid="planner-drawer-move">
+                <ArrowRightLeft aria-hidden="true" />{t('planner.drawer.move')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         ) : null}
       </div>
       {canMove ? <MoveBookingDialog booking={booking} open={moveOpen} onOpenChange={setMoveOpen} /> : null}

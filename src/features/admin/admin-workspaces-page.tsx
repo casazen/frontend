@@ -13,11 +13,13 @@ import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useAdminWorkspaces } from '@/queries/use-admin-orgs';
 import { useStaffAccess } from './use-staff-access';
 import { ChangeOrgPlanDialog } from './components/change-org-plan-dialog';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 const PAGE_SIZE = 20;
 
 export function AdminWorkspacesPage() {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
   const allowed = useStaffAccess();
   const users = allowed('/app/admin/users');
   const billing = allowed('/app/admin/billing');
@@ -135,7 +137,7 @@ export function AdminWorkspacesPage() {
         testId="admin-workspaces"
       />
       {selected && (
-        <ChangeOrgPlanDialog workspace={selected} onClose={() => setSelectedId(null)} />
+        <ChangeOrgPlanDialog workspace={selected} onClose={() => setSelectedId(null)} asPanel={flags.staffConsole} />
       )}
     </div>
   );

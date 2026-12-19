@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Plus, TrendingUp } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { StatStrip, StatTile } from '@/components/shared/calm';
@@ -8,6 +9,9 @@ import { ListView } from '@/components/shared/list-view/list-view';
 import { Segmented } from '@/components/ui/segmented';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { REPORTS_PATH } from '@/features/reports/reports-pills';
 import { usePayments } from '@/queries/use-payments';
 import { useProperties } from '@/queries/use-properties';
 import { formatStayDate, startOfMonth, todayInRome } from '@/lib/stay-dates';
@@ -15,7 +19,7 @@ import { formatCurrency } from '@/lib/utils';
 import type { PaymentListItem } from '@/types';
 import { PaymentLedgerPeriod } from './components/payment-ledger-period';
 import { usePaymentsList } from './payments-list';
-import { PAYMENTS_PATH, monthRange, summarizeMonth, type PaymentsMonth } from './lib/payment-list';
+import { PAYMENT_CREATE_PATH, PAYMENTS_PATH, monthRange, summarizeMonth, type PaymentsMonth } from './lib/payment-list';
 
 const NO_PAYMENTS: readonly PaymentListItem[] = [];
 
@@ -100,11 +104,26 @@ export function PaymentsPage() {
   const rows = Array.isArray(payments.data) ? payments.data : NO_PAYMENTS;
   const today = todayInRome();
   const months = useMemo(() => summarizeMonth(rows, today), [rows, today]);
+  const { flags } = useFeatureFlags();
+  const canOpenPath = useCommercialRouteAccess();
+  // Report is an entry of its own with the unified navigation: the payments keep the way to it.
+  const openReport = flags.unifiedNavigation && canOpenPath(REPORTS_PATH)
+    ? [{ label: t('dashboard.kpi.openReport'), icon: TrendingUp, to: REPORTS_PATH, testId: 'payments-open-report' }]
+    : undefined;
 
   return (
     <AppShell>
       <div className="space-y-4">
-        <PageHeader title={t('payment.list.title')} />
+        <PageHeader
+          title={t('nav.payments')}
+          description={t('payment.list.description')}
+          primary={
+            hasPermission('short-rent', 'payment.write')
+              ? { label: t('payment.list.actions.record'), icon: Plus, to: PAYMENT_CREATE_PATH, testId: 'payments-record' }
+              : undefined
+          }
+          secondary={openReport}
+        />
 
         <Segmented<PaymentsView>
           label={t('paymentLedger.switch.label')}

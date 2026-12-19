@@ -36,6 +36,7 @@ import { getHttpStatus } from '@/lib/api-errors';
 import { isStayDate, todayInRome } from '@/lib/stay-dates';
 import { useCreateBatch, usePayablePayouts, useWireBatches } from '@/queries/wireTransfer';
 import type { CreateBatchResponse, WireBatch, WireCurrency } from '@/types';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const NO_BATCHES: readonly WireBatch[] = [];
 
@@ -73,6 +74,7 @@ export function WireTransferPage() {
 
 function WireTransferBody() {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const format = useOwnerFormat();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [batchedIds, setBatchedIds] = useState<ReadonlySet<string>>(new Set());
@@ -261,7 +263,7 @@ function WireTransferBody() {
           icon={AlertCircle}
           action={
             <Button asChild size="sm" variant="outline">
-              <Link to={OWNER_CLOSE_PATH}>{t('wire.openClose')}</Link>
+              <Link to={pathOf(OWNER_CLOSE_PATH)}>{t('wire.openClose')}</Link>
             </Button>
           }
         >
@@ -336,7 +338,7 @@ function WireTransferBody() {
                       {!row.hasIban && (
                         <p id={reasonId} className="mt-2 pl-7 text-sm" data-testid="wire-payout-iban-missing">
                           {t('wire.row.ibanMissing')}{' '}
-                          <Link to={ownerFinancialPath(row.ownerId)} className="font-medium underline">
+                          <Link to={pathOf(ownerFinancialPath(row.ownerId))} className="font-medium underline">
                             {t('wire.openOwner')}
                           </Link>
                         </p>
@@ -442,7 +444,7 @@ function WireTransferBody() {
                       {attempt.owners.map((owner) => (
                         <li key={owner.id} data-testid={`wire-owner-problem-${owner.id}`}>
                           <span className="font-medium">{owner.name}</span>{' '}
-                          <Link to={ownerFinancialPath(owner.id)} className="underline">
+                          <Link to={pathOf(ownerFinancialPath(owner.id))} className="underline">
                             {t('wire.openOwner')}
                           </Link>
                         </li>

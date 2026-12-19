@@ -91,7 +91,7 @@ Trova chi sei in «Quale percorso è il tuo?» e segui i passi.
 
 1. **Crea l'account come «Agenzia / Property manager»,** con nome dell'agenzia e camere previste. L'addebito è a fine mese, sulle unità attive. *Cosa ottieni:* sei titolare e amministratore. Vedi [[per-iniziare#creare-il-tuo-account-e-la-tua-attivita]].
 2. **Invita i collaboratori** da **Amministrazione › Persone**, scegliendo ruolo, aree e immobili. Se sei un collaboratore, parti dal passo 3. Vedi [[account-team-piano#invitare-una-persona-nel-team]].
-3. **Controlla di avere il livello agenzia.** In **Amministrazione** devi vedere «Proprietari» e «Chiusura mensile». Se non li vedi sono su attivazione: chiedi l'attivazione all'assistenza di CasaZen. Vedi [[agenzie-proprietari]].
+3. **Controlla di avere il livello agenzia.** In **Amministrazione** devi vedere «Proprietari» e «Chiusura mensile» (con la nuova navigazione sono in **Affitti brevi**, nei gruppi «Immobili» e «Contabilità»). Se non li vedi sono su attivazione: chiedi l'attivazione all'assistenza di CasaZen. Vedi [[agenzie-proprietari]].
 4. **Aggiungi proprietari, quote e mandato** di ogni immobile. *Cosa ottieni:* i dati per i rendiconti. Vedi [[agenzie-proprietari]].
 5. **Invita i proprietari al portale.** L'invito parte solo quando lo confermi tu. Vedi [[agenzie-proprietari]].
 6. **A fine mese apri «Chiusura mensile»:** controlla il mese, approva e pubblica i rendiconti, registra i pagamenti ai proprietari. Pubblicare un rendiconto avvisa il proprietario e chiudere il mese non si annulla: controlla prima. Vedi [[chiusura-mensile]].

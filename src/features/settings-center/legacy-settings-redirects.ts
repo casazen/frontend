@@ -22,7 +22,7 @@ const ADMINISTRATION_ADDRESSES: Record<string, string> = {
   'agency/activity': '/app/account/people/activities',
   activity: '/app/account/people/activities',
   properties: '/app/account/properties',
-  subscription: ACCOUNT_BILLING_PATH,
+  subscription: `${ACCOUNT_BILLING_PATH}/plan`,
   'subscription/referrals': ACCOUNT_REFERRALS_PATH,
 };
 

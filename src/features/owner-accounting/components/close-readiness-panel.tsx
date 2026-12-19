@@ -20,6 +20,7 @@ import {
   type IssueAction,
   type Period,
 } from '../owner-accounting-model';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const VISIBLE_ANOMALIES = 5;
 
@@ -112,6 +113,7 @@ interface AnomalyRowProps {
 
 function AnomalyRow({ group, names, period, onPost, posting, onFix, onOpenOwner }: AnomalyRowProps) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { issue } = group;
   const action = actionForIssue(issue);
   const known = isKnownIssue(group.code);
@@ -129,13 +131,14 @@ function AnomalyRow({ group, names, period, onPost, posting, onFix, onOpenOwner 
         </p>
         <p className="break-words text-sm text-foreground/70">{known ? t(`ownerAccounting.issue.${key}.how`) : t('ownerAccounting.issue.unknown.how')}</p>
       </div>
-      <div className="shrink-0">{renderAction(action, group, { t, period, onPost, posting, onFix, onOpenOwner })}</div>
+      <div className="shrink-0">{renderAction(action, group, { t, pathOf, period, onPost, posting, onFix, onOpenOwner })}</div>
     </li>
   );
 }
 
 interface ActionEnv {
   t: ReturnType<typeof useTranslation>['t'];
+  pathOf: (path: string) => string;
   period: Period;
   onPost: () => void;
   posting: boolean;
@@ -143,7 +146,7 @@ interface ActionEnv {
   onOpenOwner: CloseReadinessPanelProps['onOpenOwner'];
 }
 
-function renderAction(action: IssueAction, group: AnomalyGroup, { t, period, onPost, posting, onFix, onOpenOwner }: ActionEnv) {
+function renderAction(action: IssueAction, group: AnomalyGroup, { t, pathOf, period, onPost, posting, onFix, onOpenOwner }: ActionEnv) {
   const ownerId = group.ownerId;
   switch (action.kind) {
     case 'post':
@@ -162,7 +165,7 @@ function renderAction(action: IssueAction, group: AnomalyGroup, { t, period, onP
     case 'profile':
       return group.ownerId ? (
         <Button asChild size="sm" variant="outline">
-          <Link to={ownerFinancialPath(group.ownerId, period)}>{t('ownerAccounting.anomalies.actions.profile')}</Link>
+          <Link to={pathOf(ownerFinancialPath(group.ownerId, period))}>{t('ownerAccounting.anomalies.actions.profile')}</Link>
         </Button>
       ) : null;
     case 'onboarding':

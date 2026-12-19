@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { DashboardPage } from '../dashboard-page';
 import { blockedArrivalOf } from '@/features/stay-journey/stay-journey-model';
+import { buildTodayRows } from '../lib/home-model';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
 import { dashboardApi } from '@/api/dashboard.api';
@@ -161,12 +162,40 @@ describe('Cruscotto with dashboardQueues', () => {
     expect(screen.getByText('Saldo da incassare')).toBeInTheDocument();
   });
 
+  it('says only the amount of «Da incassare» when no booking is waiting for money', async () => {
+    vi.mocked(dashboardApi.getOverview).mockResolvedValue(overview({ toCollect: { amount: 0, currency: 'EUR', bookingCount: 0, overdueCount: 0 }, revenueByCurrency: [] }));
+    renderHome({ dashboardQueues: true, stayJourney: true });
+    const toCollect = await screen.findByTestId('home-kpi-to-collect');
+    expect(toCollect).toHaveTextContent(/^Da incassare0,00\s€$/);
+    expect(screen.getByTestId('home-kpi-revenue-EUR')).toHaveTextContent('Ricavi dicembre · EUR');
+    expect(screen.getByRole('heading', { level: 2, name: 'Il mese' })).toBeInTheDocument();
+  });
+
   it('keeps the page of today with the flag off', async () => {
     renderHome({ stayJourney: true });
     expect(await screen.findByRole('heading', { level: 1, name: 'Buongiorno, Marta' })).toBeInTheDocument();
     expect(screen.getByTestId('home-performance')).toBeInTheDocument();
     expect(screen.queryByTestId('home-queues')).not.toBeInTheDocument();
     expect(screen.queryByText('Registra incasso')).not.toBeInTheDocument();
+  });
+});
+
+describe('payment of a departure in «Oggi»', () => {
+  const rowsWith = (payment: { show: boolean; record: boolean }, item = stay('d1', { payment: { toCollect: 80, currency: 'EUR', overdue: true } })) =>
+    buildTodayRows({ ...today, arrivals: { count: 0, items: [] }, services: { count: 0, items: [] }, departures: { count: 1, items: [item] } },
+      { propertyId: '', canWrite: true, payment }, { t: i18n.getFixedT('it'), locale: 'it' });
+
+  it('shows the overdue balance to whoever reads payments and offers «Registra incasso» only to whoever records them', () => {
+    const [readOnly] = rowsWith({ show: true, record: false });
+    expect(readOnly.note).toEqual({ text: 'Saldo da incassare', tone: 'danger' });
+    expect(readOnly.action).toBeUndefined();
+    expect(rowsWith({ show: true, record: true })[0].action).toMatchObject({ label: 'Registra incasso', to: '/app/short-rent/bookings/d1?tab=payment' });
+  });
+
+  it('says nothing about money without the field or with the flag off', () => {
+    expect(rowsWith({ show: true, record: true }, stay('d1'))[0].note?.text).not.toBe('Saldo da incassare');
+    expect(rowsWith({ show: false, record: false })[0].action).toBeUndefined();
+    expect(rowsWith({ show: true, record: true }, stay('d1', { status: 'CheckedOut', payment: { toCollect: 80, currency: 'EUR', overdue: true } }))[0].note?.text).toBe('Partenza registrata');
   });
 });
 

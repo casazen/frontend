@@ -1,0 +1,77 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import i18n from '@/i18n/config';
+import type { ContextBootstrapDto } from '@/api/contexts';
+import type { OrgOverview } from '@/types/org-team.types';
+import { AccountHomePage } from '../account-home-page';
+
+vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: vi.fn() }));
+vi.mock('@/queries/use-users', () => ({ useCurrentUser: () => ({ org: { name: 'Agenzia TEST' } }) }));
+vi.mock('@/queries/use-billing', () => ({ useOpenBillingPortal: () => ({ mutate: vi.fn(), isPending: false }) }));
+vi.mock('@/queries/use-org-team', () => ({ useOrgOverview: vi.fn(), useOrgMembers: () => ({ data: { items: [] }, isPending: false, isError: false }) }));
+
+import { useWorkspace } from '@/hooks/use-workspace';
+import { useOrgOverview } from '@/queries/use-org-team';
+
+function context(contextKey: ContextBootstrapDto['contextKey'], roleKey: string): ContextBootstrapDto {
+  return { contextKey, displayName: contextKey, roleKey, permissions: [], defaultRoute: `/app/${contextKey}` };
+}
+
+function arrange(overview: OrgOverview, { admin = true }: { admin?: boolean } = {}) {
+  vi.mocked(useWorkspace).mockReturnValue({
+    contexts: [context('account', admin ? 'org_owner' : 'org_manager'), context('short-rent', admin ? 'property_owner' : 'property_manager')],
+    activeContext: 'account',
+    isReady: true,
+    setActiveContext: vi.fn(),
+    hasPermission: (_context: string, permission: string) => admin || permission !== 'org.settings.manage',
+    getDefaultRoute: (key: string) => `/app/${key}`,
+  } as unknown as ReturnType<typeof useWorkspace>);
+  vi.mocked(useOrgOverview).mockReturnValue({ data: overview, isError: false } as unknown as ReturnType<typeof useOrgOverview>);
+  return render(
+    <MemoryRouter>
+      <AccountHomePage />
+    </MemoryRouter>,
+  );
+}
+
+const linkTo = (name: RegExp) => screen.getByRole('link', { name }).getAttribute('href');
+
+describe('AccountHomePage', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await i18n.changeLanguage('it');
+  });
+  afterEach(() => cleanup());
+
+  it('AccountHomePage_AlloggiatiCredentialsMissing_LeadsTheAdminToThePortalsSettings', () => {
+    arrange({ standing: 'ok', alloggiati: { propertiesWithoutCredentials: 2 } });
+
+    expect(screen.getByText('Alloggiati Web: mancano le credenziali di 2 immobili')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Configura' })).toHaveAttribute('href', '/app/account/settings?portal=alloggiati');
+  });
+
+  it('AccountHomePage_AlloggiatiCredentialsMissingForAManager_LeadsToTheCompliancePage', () => {
+    arrange({ standing: 'ok', alloggiati: { propertiesWithoutCredentials: 1 } }, { admin: false });
+
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toContain('/app/short-rent/compliance');
+    expect(screen.queryByRole('link', { name: 'Configura' })).not.toBeInTheDocument();
+  });
+
+  it('AccountHomePage_Shortcuts_LeadToTheRealPagesOfIntegrationsAndSecurity', () => {
+    arrange({ standing: 'ok' });
+
+    const shortcuts = within(screen.getByRole('navigation', { name: 'Scorciatoie' }));
+    expect(shortcuts.getAllByRole('link')).toHaveLength(4);
+    expect(linkTo(/Integrazioni/)).toBe('/app/account/settings?category=channels');
+    expect(linkTo(/Sicurezza dell'account/)).toBe('/app/account/profile');
+    expect(linkTo(/Organizzazione/)).toBe('/app/account/settings?section=company');
+  });
+
+  it('AccountHomePage_ShortcutsForAManager_LeaveOutWhatOnlyTheAdminConfigures', () => {
+    arrange({ standing: 'ok' }, { admin: false });
+
+    const shortcuts = within(screen.getByRole('navigation', { name: 'Scorciatoie' }));
+    expect(shortcuts.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/app/account/profile', '/app/account/profile']);
+  });
+});

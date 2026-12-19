@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { useAddonUsage, useBuyAiCreditTopUp, useBuySdiCreditTopUp } from '@/queries/use-billing';
-import type { AiCreditUsage, SdiQuotaUsage } from '@/types';
+import type { AiCreditUsage, SdiQuotaUsage, SdiSendsUsage } from '@/types';
 import { MarketplaceCards } from '../components/marketplace-group';
 import { AddonIcon } from './addon-icon';
 
@@ -11,10 +11,11 @@ interface AddonTopUpsProps {
   ai: { offered: boolean; active: boolean };
   sdi: { offered: boolean; active: boolean };
   returnPath?: string;
+  quotaBased: boolean;
 }
 
 // Top-ups are one-off Stripe payments on top of an active module: without the module there is no credit to add to.
-export function AddonTopUps({ ai, sdi, returnPath }: AddonTopUpsProps) {
+export function AddonTopUps({ ai, sdi, returnPath, quotaBased }: AddonTopUpsProps) {
   const { t } = useTranslation();
   const usage = useAddonUsage(ai.active || sdi.active);
   if (!ai.offered && !sdi.offered) return null;
@@ -44,6 +45,8 @@ export function AddonTopUps({ ai, sdi, returnPath }: AddonTopUpsProps) {
                 <NeedsModule name={t('commercial.addons.sdi.title')} />
               ) : usage.data?.sdiQuotas ? (
                 <SdiTopUps quotas={usage.data.sdiQuotas} returnPath={returnPath} />
+              ) : !quotaBased ? (
+                <SdiWithoutQuota sends={usage.data?.sdi ?? null} />
               ) : (
                 <p className="text-sm text-foreground/70">{t('addonUsage.sdiQuotas.unavailable')}</p>
               )}
@@ -78,6 +81,23 @@ function TopUpCard({ code, title, text, children }: { code: string; title: strin
 function NeedsModule({ name }: { name: string }) {
   const { t } = useTranslation();
   return <p className="text-foreground/70">{t('marketplace.addons.topUps.needsModule', { name })}</p>;
+}
+
+function SdiWithoutQuota({ sends }: { sends: SdiSendsUsage | null }) {
+  const { t, i18n } = useTranslation();
+  const number = new Intl.NumberFormat(i18n.language).format;
+  return (
+    <>
+      {sends ? (
+        <p className="font-medium">
+          {t('addonUsage.sdi.sent', { sent: number(sends.sent) })} · {sends.excess > 0
+            ? t('addonUsage.sdi.excess', { excess: number(sends.excess) })
+            : t('addonUsage.sdi.within')}
+        </p>
+      ) : null}
+      <p className="text-foreground/70" data-testid="marketplace-top-up-sdi-no-quota">{t('marketplace.addons.topUps.sdi.noQuota')}</p>
+    </>
+  );
 }
 
 function AiTopUp({ credit, returnPath }: { credit: AiCreditUsage; returnPath?: string }) {

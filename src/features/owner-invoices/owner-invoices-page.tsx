@@ -29,6 +29,7 @@ import { InvoiceSettlement } from './invoice-settlement';
 import { OwnerInvoiceDrawer } from './owner-invoice-drawer';
 import { isDraft, isIssued } from './owner-invoice-model';
 import { hasNoCurrency, useInvoiceMoney } from './use-invoice-money';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const MONTHS_OFFERED = 24;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -49,6 +50,7 @@ export function OwnerInvoicesPage() {
 
 function OwnerInvoicesBody() {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const [params, setParams] = useSearchParams();
   const today = todayInRome();
   const thisMonth = useMemo(() => ({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) }), [today]);
@@ -96,7 +98,7 @@ function OwnerInvoicesBody() {
         <div className="space-y-3" data-testid="owner-invoices-empty">
           <p className="break-words text-sm text-foreground/70">{period || ownerId ? t('ownerInvoice.page.emptyFiltered') : t('ownerInvoice.page.empty')}</p>
           <Button asChild size="sm" variant="outline">
-            <Link to={OWNER_CLOSE_PATH}>{t('ownerInvoice.page.emptyAction')}</Link>
+            <Link to={pathOf(OWNER_CLOSE_PATH)}>{t('ownerInvoice.page.emptyAction')}</Link>
           </Button>
         </div>
       ) : (
@@ -208,6 +210,7 @@ interface InvoiceRowProps {
 
 function InvoiceRow({ invoice, downloading, locked, onOpen, onPdf }: InvoiceRowProps) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { month } = useOwnerFormat();
   const money = useInvoiceMoney();
   const owner = invoice.ownerName?.trim() || t('ownerAccounting.owner.unnamed', { id: shortId(invoice.ownerId) });
@@ -260,7 +263,7 @@ function InvoiceRow({ invoice, downloading, locked, onOpen, onPdf }: InvoiceRowP
         ) : null}
         {invoice.statementVersionId ? (
           <Button asChild size="sm" variant="ghost">
-            <Link to={statementPath(invoice.statementVersionId)} data-testid="owner-invoice-row-statement">
+            <Link to={pathOf(statementPath(invoice.statementVersionId))} data-testid="owner-invoice-row-statement">
               {t('ownerInvoice.page.row.statement')}
             </Link>
           </Button>

@@ -9,12 +9,14 @@ import { useEmptyWorkspaceRecovery } from '@/hooks/use-empty-workspace-recovery'
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { CasaZenLogo } from '@/components/brand/casazen-mark';
 import { NavIcon } from '@/components/layout/nav-icon';
-import { getAccessibleAreas } from '@/config/areas';
+import { areaDescriptionKey, getAccessibleAreas } from '@/config/areas';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Link, Navigate } from 'react-router-dom';
 import { useMe } from '@/queries/use-users';
 
 export function ContextPickerPage() {
   const { t } = useTranslation();
+  const unifiedNavigation = useFeatureFlags().flags.unifiedNavigation;
   const { contexts, isReady, setActiveContext } = useWorkspace();
   const { data: profile, isLoading: profileLoading } = useMe();
   const isRecovering = useEmptyWorkspaceRecovery(contexts.length, isReady);
@@ -64,7 +66,7 @@ export function ContextPickerPage() {
               <ArrowUpRight aria-hidden="true" className="absolute end-4 top-4 size-4 text-muted-foreground" />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{t(area.nameKey)}</span>
-                <span className="block text-sm font-normal leading-snug text-muted-foreground">{t(area.descriptionKey)}</span>
+                <span className="block text-sm font-normal leading-snug text-muted-foreground">{t(areaDescriptionKey(area, unifiedNavigation))}</span>
               </span>
             </Button>
           ))}

@@ -13,6 +13,8 @@ import { ReservedPage } from './reserved-page';
 interface ContextRouteGuardProps {
   contextKey: AppContextKey;
   requiredPermissions?: string[];
+  /** The area whose permissions `requiredPermissions` are, when it is not `contextKey` (`permissionContext` of the route manifest). */
+  permissionContext?: AppContextKey;
   permissionMode?: 'any';
   featureFlag?: FeatureFlagRule;
   /**
@@ -34,6 +36,7 @@ interface ContextRouteGuardProps {
 export function ContextRouteGuard({
   contextKey,
   requiredPermissions = [],
+  permissionContext,
   permissionMode,
   featureFlag,
   alternatePaths,
@@ -67,8 +70,11 @@ export function ContextRouteGuard({
 
   // The user is in the area but the role lacks the permission of this page (UI-03): say so, instead of a silent redirect.
   // Being an administrator of the organization is not a permission of the area: the workspace reads it from the roles of every area.
+  const permissionArea = permissionContext ? contexts.find((ctx) => ctx.contextKey === permissionContext) : current;
   const hasRequiredPermission = (permission: string) =>
-    permission === ORG_BILLING_ADMIN_PERMISSION ? hasPermission(current.contextKey, permission) : current.permissions.includes(permission);
+    permission === ORG_BILLING_ADMIN_PERMISSION
+      ? hasPermission(permissionArea?.contextKey ?? current.contextKey, permission)
+      : permissionArea?.permissions.includes(permission) === true;
   const allowed =
     (!adminOnly || hasRequiredPermission(ORG_BILLING_ADMIN_PERMISSION)) &&
     (permissionMode === 'any' ? requiredPermissions.some(hasRequiredPermission) : requiredPermissions.every(hasRequiredPermission));

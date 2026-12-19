@@ -86,7 +86,25 @@ export interface SdiUsage {
   organizations: SdiOrgUsage[];
 }
 
+/** Where a new organization came from at signup (`GET api/admin/signup-attributions`, newest first). */
+export interface SignupAttribution {
+  orgId: string;
+  recordedAt: string;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  utmTerm: string | null;
+  utmContent: string | null;
+  comuneCode: string | null;
+  comuneName: string | null;
+  landingPath: string | null;
+  referrerHost: string | null;
+}
+
 export const AdminApi = {
+  getSignupAttributions: (days: number, page: number, pageSize: number) =>
+    ApiClient.get<BackendPagedResult<SignupAttribution>>('/admin/signup-attributions', { days, page, pageSize }),
+
   getOverview: (): Promise<AdminOverview> =>
     ApiClient.get<AdminOverview>('/admin/overview'),
 

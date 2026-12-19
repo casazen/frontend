@@ -102,6 +102,7 @@ export type FeatureFlagKey =
   | 'bookingDeposits'
   | 'bookingDueDates'
   | 'plannerDragMove'
+  | 'bookingGuestSlots'
   | 'inboxTwoColumns'
   | 'dashboardQueues';
 
@@ -496,8 +497,10 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // Declared off: only the closed sections are drawn, there is no new way to collect money behind them yet.
   bookingDeposits: false,
   bookingDueDates: false,
-  // Moving a booking by dragging it in the planner stays off: today a booking moves with «Sposta», which asks for confirmation.
+  // Moving a stay to another unit on the same dates (backend `PlannerDragMove`): dragging its bar in the planner or «Sposta», always with a confirmation. Off, «Sposta» proposes new dates.
   plannerDragMove: false,
+  // One row per expected guest in the Ospiti tab of the booking workspace (backend `BookingGuestSlots`): off, the tab shows the count only.
+  bookingGuestSlots: false,
   /**
    * Messaggi on two columns (backend `InboxTwoColumns`): the list and the conversation side by side from the start, the views as pills with their
    * counts, channel, property and booking in the filter menu, the status of the WhatsApp numbers with «Configura», and the context of the booking
@@ -522,10 +525,12 @@ export function isFeatureEnabled(flags: Partial<FeatureFlags> | undefined, key: 
   return flags?.[key] === true;
 }
 
-export type FeatureFlagRule = FeatureFlagKey | readonly FeatureFlagKey[];
+export type FeatureFlagRule = FeatureFlagKey | readonly FeatureFlagKey[] | { readonly all: readonly FeatureFlagRule[] };
 
-/** No rule is no limit; otherwise the rule is met when its flag, or any flag of its list, is on. */
+/** No rule is no limit; otherwise the rule is met when its flag, or any flag of its list, is on; `all` asks every rule of it. */
 export function isFeatureRuleEnabled(flags: Partial<FeatureFlags> | undefined, rule: FeatureFlagRule | undefined): boolean {
   if (rule === undefined) return true;
-  return typeof rule === 'string' ? isFeatureEnabled(flags, rule) : rule.some((key) => isFeatureEnabled(flags, key));
+  if (typeof rule === 'string') return isFeatureEnabled(flags, rule);
+  if ('all' in rule) return rule.all.every((part) => isFeatureRuleEnabled(flags, part));
+  return rule.some((key) => isFeatureEnabled(flags, key));
 }

@@ -17,8 +17,26 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { StartWhatsAppChat } from './components/start-whatsapp-chat';
 import { ChatAvailabilityBanner } from './components/chat-availability-banner';
+import { hasInboxFilters, inboxFilters, parseInboxState, viewCountsOf } from './lib/inbox-state';
 import { ContactOptionsPanel } from './components/contact-options-panel';
 import { InboxPane } from './components/inbox-pane';
+
+/**
+ * How many conversations wait for an answer in the whole inbox. Without filters the list of the page asks the same thing and its
+ * `counts` already hold the answer, so no second request goes out; an older server without `counts` is asked for it on its own.
+ */
+function useToRespondCount(enabled: boolean) {
+  const { flags } = useFeatureFlags();
+  const [params] = useSearchParams();
+  const state = parseInboxState(params);
+  const fromList = enabled && flags.inboxTwoColumns && !hasInboxFilters(state);
+  const list = useMessageHubThreads(inboxFilters(state), fromList);
+  const counted = fromList ? viewCountsOf(list.data)?.toRespond : undefined;
+  const settled = !fromList || list.isError || (list.isSuccess && counted === undefined);
+  const pending = useMessageHubThreads({ needsReply: true, pageSize: 1 }, enabled && settled);
+  if (counted !== undefined) return { count: counted, isError: false };
+  return { count: pending.data?.totalCount ?? 0, isError: pending.isError };
+}
 
 function AssistantSuggestion() {
   const { t } = useTranslation();
@@ -27,9 +45,8 @@ function AssistantSuggestion() {
   const visible = !dismissed && !params.has('booking') && ['all', 'toRespond', null].includes(params.get('view'));
   const rules = useAssistantRules(visible);
   const suggest = visible && rules.isSuccess && !rules.data.enabled;
-  const pending = useMessageHubThreads({ needsReply: true, pageSize: 1 }, suggest);
-  const count = pending.data?.totalCount ?? 0;
-  if (!suggest || pending.isError || count < 5) return null;
+  const { count, isError } = useToRespondCount(suggest);
+  if (!suggest || isError || count < 5) return null;
 
   return (
     <aside className="flex flex-wrap items-center gap-3 rounded-xl border bg-muted/40 p-3 text-sm">

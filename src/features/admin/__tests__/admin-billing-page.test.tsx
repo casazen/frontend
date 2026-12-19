@@ -37,7 +37,7 @@ function setup(row = invoice, configured = true, search = '', automation = false
     if (url === '/admin/platform-issuance/settings') return {
       settings: { enabled: configured }, sandbox: true, issuerReady: configured, channelReady: configured, hasToken: configured,
     };
-    if (url === base + '/sdi-config') return { configured, providerName: configured ? 'Test SdI' : null };
+    if (url === base + '/sdi-config') return { configured, providerName: configured ? 'Test SDI' : null };
     if (url === '/admin/platform-issuance/' + row.id + '/storage') return {
       state: row.approvedSandbox ? 'ready' : 'external', sandbox: row.approvedSandbox,
     };
@@ -153,7 +153,7 @@ describe('AdminBillingPage', () => {
     setup(invoice, true, '', true);
     const detail = await openInvoice();
     expect(detail.getByRole('button', { name: 'Prepara fattura' })).toBeVisible();
-    expect(detail.queryByRole('button', { name: 'Invia allo SdI' })).toBeNull();
+    expect(detail.queryByRole('button', { name: 'Invia allo SDI' })).toBeNull();
     fireEvent.click(detail.getByRole('button', { name: 'Registra emissione esterna' }));
     expect(screen.getByRole('button', { name: 'Registra emissione' })).toBeDisabled();
     expect(client.post).not.toHaveBeenCalled();
@@ -170,7 +170,7 @@ describe('AdminBillingPage', () => {
     fireEvent.click(await detail.findByRole('button', { name: 'Correggi scarto' }));
     expect(screen.getByTestId('draft')).toHaveAttribute('data-id', 'invoice-1');
     expect(client.post).not.toHaveBeenCalled();
-    expect(detail.queryByRole('button', { name: 'Invia allo SdI' })).toBeNull();
+    expect(detail.queryByRole('button', { name: 'Invia allo SDI' })).toBeNull();
     expect(detail.queryByRole('button', { name: 'Registra emissione manuale' })).toBeNull();
   });
 
@@ -183,7 +183,7 @@ describe('AdminBillingPage', () => {
       expect(detail.getByText(i18n.t('admin.billing.automationOff'))).toBeInTheDocument();
       expect(client.get.mock.calls.some(([url]) => url.includes('/platform-fiscal/'))).toBe(false);
     }
-    expect(detail.queryByRole('button', { name: 'Riprova invio SdI' })).toBeNull();
+    expect(detail.queryByRole('button', { name: 'Riprova invio SDI' })).toBeNull();
     expect(detail.queryByRole('button', { name: 'Registra emissione manuale' })).toBeNull();
   });
 
@@ -251,14 +251,14 @@ describe('AdminBillingPage', () => {
     setup({ ...invoice, ossApplied: true });
     const detail = await openInvoice();
     expect(detail.getByText(i18n.t('admin.billing.ossHint'))).toBeInTheDocument();
-    expect(detail.queryByRole('button', { name: 'Invia allo SdI' })).toBeNull();
+    expect(detail.queryByRole('button', { name: 'Invia allo SDI' })).toBeNull();
   });
 
   it('requires a checked declaration and non-blank reference for manual issue, without a provider', async () => {
     setup(invoice, false);
     const detail = await openInvoice();
     expect(detail.getByRole('link', { name: 'Rossi Srl' })).toHaveAttribute('href', '/app/admin/workspaces?q=workspace-1');
-    expect(detail.queryByRole('button', { name: 'Invia allo SdI' })).toBeNull();
+    expect(detail.queryByRole('button', { name: 'Invia allo SDI' })).toBeNull();
     fireEvent.click(detail.getByRole('button', { name: 'Registra emissione manuale' }));
     const register = screen.getByRole('button', { name: 'Registra emissione' });
     const input = screen.getByLabelText('Riferimento di emissione');
@@ -278,21 +278,21 @@ describe('AdminBillingPage', () => {
     setup({ ...invoice, taxReviewReason: 'multiple_tax_rates' });
     const detail = await openInvoice();
     expect(detail.getByText('Più aliquote IVA')).toBeInTheDocument();
-    expect(detail.queryByRole('button', { name: 'Invia allo SdI' })).toBeNull();
+    expect(detail.queryByRole('button', { name: 'Invia allo SDI' })).toBeNull();
   });
 
   it.each(['submitted', 'manual_issued'] as const)('offers no reissue for %s', async (sdiStatus) => {
     setup({ ...invoice, sdiStatus, sdiTransmissionId: 'REF-123' });
     const detail = await openInvoice();
     expect(detail.getByText('REF-123')).toBeInTheDocument();
-    expect(detail.queryByRole('button', { name: 'Invia allo SdI' })).toBeNull();
+    expect(detail.queryByRole('button', { name: 'Invia allo SDI' })).toBeNull();
     expect(detail.queryByRole('button', { name: 'Registra emissione manuale' })).toBeNull();
   });
 
   it('checks the provider only on request, distinguishing rejection, unavailable status and delivery', async () => {
     setup({ ...invoice, sdiStatus: 'submitted', sdiTransmissionId: 'REF-123' });
     const detail = await openInvoice();
-    const check = detail.getByRole('button', { name: 'Verifica esito SdI' });
+    const check = detail.getByRole('button', { name: 'Verifica esito SDI' });
     expect(client.get).toHaveBeenCalledTimes(2);
     client.get.mockResolvedValueOnce({ status: 'rejected', errorCode: '00404' });
     fireEvent.click(check);
@@ -300,7 +300,7 @@ describe('AdminBillingPage', () => {
     expect(client.get).toHaveBeenCalledWith(base + '/invoice-1/sdi-status', undefined, { signal: expect.anything() });
     client.get.mockRejectedValueOnce(new Error('unavailable'));
     fireEvent.click(check);
-    expect(await detail.findByText(/Esito SdI non disponibile/)).toBeInTheDocument();
+    expect(await detail.findByText(/Esito SDI non disponibile/)).toBeInTheDocument();
     expect(detail.queryByText('Codice di scarto 00404')).toBeNull();
     client.get.mockResolvedValueOnce({ status: 'delivered', errorCode: null });
     fireEvent.click(check);
@@ -311,7 +311,7 @@ describe('AdminBillingPage', () => {
   it('rejects invalid files locally and submits the selected XML with explicit confirmation', async () => {
     setup();
     const detail = await openInvoice();
-    fireEvent.click(detail.getByRole('button', { name: 'Invia allo SdI' }));
+    fireEvent.click(detail.getByRole('button', { name: 'Invia allo SDI' }));
     expect(screen.getByRole('button', { name: 'Conferma invio' })).toBeDisabled();
     upload('invoice.pdf');
     expect(await screen.findByText(/Scegli un file .xml/)).toBeInTheDocument();
@@ -319,13 +319,13 @@ describe('AdminBillingPage', () => {
     client.post.mockResolvedValueOnce({ ...invoice, sdiStatus: 'submitted' });
     upload();
     await waitFor(() => expect(client.post).toHaveBeenCalledWith(base + '/invoice-1/sdi-submit', { xml: '<invoice />' }, { timeout: 60_000 }));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Verifica l’esito SdI')));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Verifica l’esito SDI')));
   });
 
   it('keeps validation failures in the form and does not report a rejected retry as sent', async () => {
     setup({ ...invoice, sdiStatus: 'failed' });
     const detail = await openInvoice();
-    fireEvent.click(detail.getByRole('button', { name: 'Riprova invio SdI' }));
+    fireEvent.click(detail.getByRole('button', { name: 'Riprova invio SDI' }));
     client.post.mockRejectedValueOnce({ isAxiosError: true, response: { status: 422, data: { detail: 'Dati non corrispondenti.' } } });
     upload();
     expect(await screen.findByText('Dati non corrispondenti.')).toBeInTheDocument();

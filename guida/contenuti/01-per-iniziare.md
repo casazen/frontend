@@ -119,7 +119,7 @@ Le parti del piano sono: «Collega il tuo channel manager», «I tuoi immobili»
 - **Passi che si fanno solo dal pannello del canale.** Per alcuni passi (comunicazioni alla Questura, ISTAT, accesso a un canale) la pagina ti spiega cosa fare nel pannello del tuo channel manager. Li fa l'amministratore dell'organizzazione; chi non lo è legge chi se ne occupa.
 - **Impostazioni › Integrazione.** Scheda riservata all'amministratore: mostra lo stato del collegamento e ti fa riaprire una parte del piano (chi invia le comunicazioni di Alloggiati, un canale, gli immobili, qualsiasi parte).
 - **Molti immobili (agenzie).** Se hai più di 10 immobili il piano ti porta alla configurazione in blocco: applichi una scelta a tutti o a una selezione, compili da file i dati che cambiano per immobile, vedi quanti sono pronti e attivi prima un gruppo pilota. È riservata all'amministratore.
-- **Proprietari (piano Agency).** Un passo del piano ti fa importare o completare i proprietari, le associazioni e le quote, i dati per i rendiconti e gli inviti al portale (vedi [[agenzie-proprietari]]).
+- **Proprietari (piano Agency Base).** Un passo del piano ti fa importare o completare i proprietari, le associazioni e le quote, i dati per i rendiconti e gli inviti al portale (vedi [[agenzie-proprietari]]).
 
 ### Le aree di lavoro
 Un'area è un gruppo di pagine per un tipo di lavoro. Il nome e la descrizione sono quelli che vedi nel selettore:
@@ -127,8 +127,8 @@ Un'area è un gruppo di pagine per un tipo di lavoro. Il nome e la descrizione s
 | Area | A cosa serve | Chi la vede |
 |---|---|---|
 | **Affitti brevi** | Prenotazioni, calendario, prezzi e sito diretto | Chi gestisce affitti brevi |
-| **Affitti lunghi** | Contratti, inquilini, scadenze e canoni | Chi gestisce affitti lunghi |
-| **Amministrazione** | Persone, immobili e stato del tuo account | Titolare e amministratori; altri ruoli solo per le voci consentite |
+| **Affitti lunghi** | Contratti e canoni · uso interno | Chi gestisce affitti lunghi |
+| **Amministrazione** | Persone, proprietari, fatture e abbonamento | Titolare e amministratori; altri ruoli solo per le voci consentite |
 | **Portale fornitori** | Richieste, disponibilità, servizi e vetrina | Chi ha un profilo fornitore |
 
 C'è anche una «Console staff», riservata al personale di CasaZen: non la vedi e non serve a chi usa il prodotto.
@@ -160,9 +160,19 @@ Vedi solo le aree che il tuo ruolo permette e solo gli immobili che ti sono asse
 | Gestione | Ospiti e marketing (su attivazione) | Ospiti, Gruppi, Campagne, Schede doppie |
 | In fondo | Impostazioni (titolare e amministratori) | Area di lavoro: Organizzazione, Consiglia CasaZen, Fornitori fidati · Sito di prenotazione: Aspetto sito, Dominio pubblico, Incorpora nel tuo sito (su attivazione), Documenti sito · Pagamenti e piano: Stripe Connect, Piano, Fatturazione · Fisco e adempimenti: Profilo fiscale, Fatturazione elettronica (su attivazione), Invio a Polizia e ISTAT, Identificazione · Canali e integrazioni: Canali e calendari, OTA (su attivazione), Il tuo channel manager (su attivazione), Integrazione (su attivazione) · Operatività: Flusso delle prenotazioni, Routine AI (su attivazione), Portale ospiti (su attivazione) · Comunicazione e AI: WhatsApp (su attivazione), AI, Marketing (su attivazione) |
 
-Con la nuova navigazione, nel gruppo «Soggiorni», «Ospiti e marketing» si divide in «Ospiti» (con «Schede doppie») e «CRM e marketing» (con «Gruppi», «Campagne» e «Social»); «Recensioni» resta in «Prenotazioni».
+**Con la nuova navigazione** il menu di Affitti brevi ha cinque gruppi, in quest'ordine (su telefono le stesse voci sono in «Altro», nello stesso ordine; la barra in basso mostra Cruscotto, Planner, Prenotazioni e Messaggi):
 
-Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Amministrazione trovi «Home», «Persone», «Immobili», in fondo «Fatturazione» e «Impostazioni» (con il piano Agency anche «Proprietari» e «Chiusura mensile»). Affitti lunghi ha «Panoramica», «Immobili» e, in fondo, «Impostazioni» (schede «Organizzazione», «Consiglia CasaZen», «Piano», «Fatturazione»).
+| Gruppo | Voci |
+|---|---|
+| Ogni giorno | Cruscotto (solo il lavoro del giorno: Oggi, Da fare, Da approvare, Richieste ospiti), Planner, Prenotazioni |
+| Soggiorni | Messaggi, Check-in e identità, Adempimenti, Richieste ospiti |
+| Immobili | Immobili, Proprietari (piano Agency Base) |
+| Servizi | CRM e marketing (tab Ospiti con Elenco e Schede doppie, poi Contatti, Gruppi, Campagne, Social), Booking engine (il sito di prenotazione), Marketplace |
+| Contabilità | Incassi, Report (prima vista «Il mese»: le card del mese, «Ricavi per settimana» e «I numeri essenziali», che non sono più nel Cruscotto), Fatture emesse, Chiusura mensile (piano Agency Base) |
+
+Proprietari, Chiusura mensile e Fatture emesse non sono più in Amministrazione: i vecchi indirizzi, anche quelli nelle e-mail e nelle notifiche, aprono le nuove pagine. Le loro regole restano solo in **Impostazioni** (titolare e amministratori), raggiungibili con «Configura». «Recensioni» resta in «Prenotazioni».
+
+Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Amministrazione trovi «Home», «Persone», «Immobili», in fondo «Fatturazione» e «Impostazioni» (con il piano Agency Base anche «Proprietari» e «Chiusura mensile», che con la nuova navigazione sono in Affitti brevi; su telefono la barra di Amministrazione mostra allora Home, Persone, Immobili e «Altro»). Affitti lunghi ha «Panoramica», «Immobili» e, in fondo, «Impostazioni» (schede «Organizzazione», «Consiglia CasaZen», «Piano», «Fatturazione»).
 
 ### «Cerca» e «Cerca nel menu»
 
@@ -462,7 +472,7 @@ Il titolare è uno solo (chi ha creato l'organizzazione), non si può togliere n
 - **In arrivo**: funzione che non c'è ancora; non si può chiedere né attivare.
 - **Modulo**: funzione extra del piano (per esempio «CRM e Marketing»); lo stato dei moduli sta in Amministrazione › Fatturazione.
 - **Piano** indica l’abbonamento dell’organizzazione, con le funzioni incluse e i posti disponibili.
-- **Accesso aperto**: avviso in «Fatturazione e piano» con cui l'app dice che per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo; i pagamenti non cambiano.
+- **Accesso aperto**: avviso in «Abbonamento CasaZen» con cui l'app dice che per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo; i pagamenti non cambiano.
 - **Stripe**: il servizio di pagamento con carta usato da CasaZen; i dati della carta restano a Stripe.
 - **CIN**: codice nazionale che identifica ogni casa in affitto breve in Italia; va esposto fuori dalla casa e scritto negli annunci. Lo chiedi sul portale del Ministero del Turismo (BDSR).
 - **Cruscotto / Home**: la pagina iniziale di un'area; in Affitti brevi si chiama «Cruscotto».

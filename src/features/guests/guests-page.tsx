@@ -11,6 +11,7 @@ import { useCanOpenEntry } from '@/hooks/use-can-open-entry';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { guestsApi } from '@/api/guests.api';
 import { useGuestsList } from './guests-list';
+import { GuestsSubTabs } from './guests-sub-tabs';
 
 const PAGE_SIZE = 20;
 const CRM_GROUPS_PATH = '/app/short-rent/crm/segments';
@@ -41,6 +42,7 @@ export function GuestsPage() {
             </Link>
           ) : undefined}
         />
+        <GuestsSubTabs />
 
         <ListView
           list={list}

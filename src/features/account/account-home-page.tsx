@@ -20,7 +20,9 @@ import { useOrgMembers, useOrgOverview } from '@/queries/use-org-team';
 import type { OrgActivityEntry, OrgOverview } from '@/types/org-team.types';
 import {
   ACCOUNT_ACTIVITY_PATH,
+  ACCOUNT_CHANNELS_SETTINGS_PATH,
   ACCOUNT_PEOPLE_PATH,
+  ACCOUNT_PORTALS_SETTINGS_PATH,
   ACCOUNT_PROFILE_PATH,
   ACCOUNT_PROPERTIES_PATH,
   activePeople,
@@ -106,6 +108,23 @@ function AttentionRow({ item, href }: { item: HomeItem; href: string | undefined
   );
 }
 
+function Shortcut({ to, title, body, action }: { to: string; title: string; body: string; action: string }) {
+  return (
+    <li className="min-w-0">
+      <Link to={to} className="flex min-h-11 items-center justify-between gap-3 p-3 outline-hidden hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+        <span className="min-w-0">
+          <strong className="block break-words">{title}</strong>
+          <span className="block break-words text-sm text-muted-foreground">{body}</span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+          {action}
+          <ChevronRight aria-hidden="true" className="size-4" />
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 function RecentActivity({ entries, reach }: { entries: OrgActivityEntry[]; reach: Reach }) {
   const { t } = useTranslation();
   const members = useOrgMembers(entries.length > 0);
@@ -125,7 +144,10 @@ function RecentActivity({ entries, reach }: { entries: OrgActivityEntry[]; reach
 
   const list =
     entries.length === 0 ? (
-      <p className="text-sm text-foreground/70">{t('account.home.activity.empty')}</p>
+      <div className="text-sm">
+        <p className="font-medium">{t('account.home.activity.empty')}</p>
+        <p className="text-foreground/70">{t('account.home.activity.emptyBody')}</p>
+      </div>
     ) : members.isPending ? (
       <SkeletonLine lines={3} label={t('account.home.loading')} />
     ) : (
@@ -163,7 +185,9 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
         ? flags.subscriptionInAppPayments
           ? { label: t('account.home.items.billing.action'), href: `${ACCOUNT_BILLING_PATH}?section=payment` }
           : { label: t('account.home.items.billing.action'), onClick: () => portal.mutate(), loading: portal.isPending }
-        : entry
+        : item.kind === 'alloggiati' && canEditOrganization
+          ? { label: t('account.home.items.alloggiati.action'), href: ACCOUNT_PORTALS_SETTINGS_PATH }
+          : entry
           ? { label: item.kind === 'invitations' ? t('teamView.manage') : t('account.home.open', { name: getNavLabel(entry, t) }), href: item.kind === 'invitations' ? manageInvitesPath(item.count) : entry.path + (entry.path === ACCOUNT_PROPERTIES_PATH ? '?chip=todo' : '') }
           : null;
     return { item, action };
@@ -201,14 +225,30 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
         </PlainSection>
       ) : null}
 
-      <nav className="grid divide-y border-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-        {canEditOrganization && <Link className="relative p-3 pr-8 hover:bg-muted" to="/app/account/settings?section=company">
-          <ChevronRight aria-hidden="true" className="absolute right-2 top-4 size-4" /><strong>{t('nav.organization')}</strong><span className="block text-sm text-muted-foreground">{t('teamView.company')}</span>
-        </Link>}
-        <Link className="relative p-3 pr-8 hover:bg-muted" to={ACCOUNT_PROFILE_PATH}>
-          <ChevronRight aria-hidden="true" className="absolute right-2 top-4 size-4" /><strong>{t('nav.profile')}</strong><span className="block text-sm text-muted-foreground">{t('teamView.personal')}</span>
-        </Link>
-      </nav>
+      <PlainSection title={t('account.home.shortcuts.title')}>
+        <nav aria-label={t('account.home.shortcuts.title')}>
+          <ul role="list" className="grid divide-y border-y sm:grid-cols-2">
+            {canEditOrganization ? (
+              <Shortcut to="/app/account/settings?section=company" title={t('nav.organization')} body={t('teamView.company')} action={t('account.home.shortcuts.open')} />
+            ) : null}
+            <Shortcut to={ACCOUNT_PROFILE_PATH} title={t('nav.profile')} body={t('teamView.personal')} action={t('account.home.shortcuts.open')} />
+            {canEditOrganization ? (
+              <Shortcut
+                to={ACCOUNT_CHANNELS_SETTINGS_PATH}
+                title={t('account.home.shortcuts.integrations')}
+                body={t('account.home.shortcuts.integrationsBody')}
+                action={t('account.home.shortcuts.toSettings')}
+              />
+            ) : null}
+            <Shortcut
+              to={ACCOUNT_PROFILE_PATH}
+              title={t('account.home.shortcuts.security')}
+              body={t('account.home.shortcuts.securityBody')}
+              action={t('account.home.shortcuts.toProfile')}
+            />
+          </ul>
+        </nav>
+      </PlainSection>
 
       <StatStrip>
         {overview.seats && people !== null ? (
@@ -249,7 +289,10 @@ export function AccountHomePage() {
         <HomeBody overview={overview.data} />
       ) : overview.isError ? (
         <div role="alert" className="space-y-3">
-          <p className="text-sm text-destructive">{getProblemMessage(overview.error, t) ?? t('account.home.loadError')}</p>
+          <div className="text-sm">
+            <p className="font-medium text-destructive">{getProblemMessage(overview.error, t) ?? t('account.home.loadError')}</p>
+            <p className="text-foreground/70">{t('account.home.loadErrorBody')}</p>
+          </div>
           <Button type="button" variant="outline" onClick={() => void overview.refetch()}>
             {t('account.home.retry')}
           </Button>

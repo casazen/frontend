@@ -32,7 +32,7 @@ test('staff billing opens the invoice on mobile, confirms one XML submission and
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(demoUrl('/app/admin/billing', 'admin'));
   await page.getByRole('button', { name: 'CZ-001' }).click();
-  await page.getByRole('button', { name: 'Invia allo SdI' }).click();
+  await page.getByRole('button', { name: 'Invia allo SDI' }).click();
   const confirm = page.getByRole('button', { name: 'Conferma invio' });
   await expect(confirm).toBeDisabled();
   await page.getByLabel('File XML FatturaPA').setInputFiles({
@@ -41,7 +41,7 @@ test('staff billing opens the invoice on mobile, confirms one XML submission and
   await expect(confirm).toBeDisabled();
   await page.getByRole('checkbox', { name: /Ho verificato il documento/ }).check();
   await confirm.click();
-  await page.getByRole('button', { name: 'Verifica esito SdI' }).click();
+  await page.getByRole('button', { name: 'Verifica esito SDI' }).click();
   await expect(page.getByText('Il provider conferma la consegna della fattura.')).toBeVisible();
   expect(submits).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

@@ -14,6 +14,7 @@ import { ACCOUNT_BILLING_PATH, toBillingReturnPath } from '@/lib/billing-routes'
 import { getPlanTierLabel } from '@/lib/i18n-labels';
 import { needsOrgSetup } from '@/lib/onboarding';
 import { AccountBillingPage } from '@/features/account/billing/account-billing-page';
+import { propertyAllowance } from '@/features/account/billing/account-billing-model';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { hasAccountBillingPage, isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { cn } from '@/lib/utils';
@@ -315,6 +316,7 @@ interface BillingPlanCardProps {
 
 function BillingPlanCard({ plan, action, portalPending, onCheckout, onPortal }: BillingPlanCardProps) {
   const { t } = useTranslation();
+  const allowance = propertyAllowance(plan);
 
   return (
     <Card
@@ -328,11 +330,13 @@ function BillingPlanCard({ plan, action, portalPending, onCheckout, onPortal }: 
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
-        <p className="text-sm text-muted-foreground">
-          {plan.unitAllowance < 0
-            ? t('plan.unlimitedProperties')
-            : t('plan.upToProperties', { count: plan.unitAllowance })}
-        </p>
+        {allowance ? (
+          <p className="text-sm text-muted-foreground">
+            {allowance.kind === 'unlimited'
+              ? t('plan.unlimitedProperties')
+              : t('plan.upToProperties', { count: allowance.count })}
+          </p>
+        ) : null}
         {plan.features.length > 0 && (
           <ul className="space-y-2 border-t pt-4 text-sm">
             {plan.features.map((feature) => (

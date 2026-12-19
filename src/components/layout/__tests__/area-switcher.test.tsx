@@ -66,6 +66,15 @@ describe('AreaSwitcher (UI-04a)', () => {
       expect(within(screen.getByTestId('area-header')).getByText('Affitti brevi')).toBeInTheDocument();
       expect(screen.queryByText('Casa Rossi Srl')).not.toBeInTheDocument();
     });
+
+    it('AreaSwitcher_StaffConsole_NamesThePlatformAndTheRole', () => {
+      arrange(['admin'], null);
+      renderSwitcher('admin');
+
+      const heading = screen.getByTestId('area-header');
+      expect(within(heading).getByText('Console staff')).toBeInTheDocument();
+      expect(within(heading).getByText('CasaZen · Super admin')).toBeInTheDocument();
+    });
   });
 
   describe('with several areas', () => {
@@ -100,6 +109,24 @@ describe('AreaSwitcher (UI-04a)', () => {
       expect(options[1]).toHaveTextContent('Richieste, disponibilità, servizi e vetrina');
       expect(within(menu).queryByText(/backend/)).not.toBeInTheDocument();
       expect(within(menu).queryByText(/Affitti lunghi/)).not.toBeInTheDocument();
+    });
+
+    it('AreaSwitcher_Opened_NamesTheOrganizationAndTheRoleOfTheCurrentArea', async () => {
+      vi.mocked(useWorkspace).mockReturnValue({
+        contexts: [context('short-rent'), { ...context('account'), roleKey: 'org_owner' }],
+        activeContext: 'account',
+        isReady: true,
+        setActiveContext,
+        hasPermission: () => true,
+        getDefaultRoute: (key) => `/app/${key}`,
+      });
+      renderSwitcher('account');
+      openByKeyboard(screen.getByTestId('area-switcher'));
+
+      const menu = await screen.findByRole('menu');
+      expect(within(menu).getByText('Le tue aree · Casa Rossi Srl')).toBeInTheDocument();
+      expect(within(menu).getByRole('menuitemradio', { name: /Amministrazione/ })).toHaveTextContent('Persone, proprietari, fatture e abbonamento');
+      expect(within(menu).getByTestId('area-switcher-role')).toHaveTextContent('Ruolo: Titolare · ogni area mostra solo ciò che il ruolo permette');
     });
 
     it('AreaSwitcher_Opened_TicksTheCurrentAreaAndStartsTheFocusOnIt', async () => {

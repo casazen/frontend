@@ -279,6 +279,41 @@ describe('SubscriptionAddonsGroup', () => {
     await waitFor(() => expect(redirectToStripe).toHaveBeenCalledWith('https://checkout.stripe.com/ai'));
   });
 
+  it('sells AI top-ups to an agency of an earlier offer that already pays for AI and SDI, and says its SDI sends need none', async () => {
+    workspace.contexts = [{ contextKey: 'account', roleKey: 'org_owner' }];
+    api.getSubscription.mockResolvedValue({ planTier: 'Agency', commercialCatalog: 2, status: 'active', enabledAddons: ['ai', 'sdi', 'fiscal'] });
+    api.getOrgAddons.mockResolvedValue([
+      { ...base, code: 'ai', state: 'active', priceMonthly: 9 },
+      { ...base, code: 'sdi', state: 'active', priceMonthly: 12 },
+    ]);
+    api.getAddonUsage.mockResolvedValue({ ai: {
+      period: '2026-12-01', includedTokens: 2_000_000, topUpTokens: 0, usedTokens: 500_000, remainingTokens: 1_500_000,
+      topUpSize: 1_000_000, topUpAvailable: true, topUpEurCents: 300,
+    }, sdi: { period: '2026-12-01', sent: 12, included: 50, excess: 0 }, sdiQuotas: null });
+    api.buyAiCreditTopUp.mockResolvedValue({ checkoutUrl: 'https://checkout.stripe.com/ai' });
+    renderGroup();
+
+    const ai = await screen.findByTestId('marketplace-top-up-ai');
+    expect(await within(ai).findByText('Restano 1.500.000 token')).toBeInTheDocument();
+    fireEvent.click(within(ai).getByTestId('marketplace-top-up-ai-action'));
+    await waitFor(() => expect(api.buyAiCreditTopUp).toHaveBeenCalled());
+    const sdi = screen.getByTestId('marketplace-top-up-sdi');
+    expect(within(sdi).getByText('12 invii questo mese · Sei entro gli invii inclusi.')).toBeInTheDocument();
+    expect(within(sdi).getByTestId('marketplace-top-up-sdi-no-quota')).toHaveTextContent('non ha una quota mensile');
+  });
+
+  it('counts the two AI add-ons of the first offer as the AI module for top-ups', async () => {
+    workspace.contexts = [{ contextKey: 'account', roleKey: 'org_owner' }];
+    api.getSubscription.mockResolvedValue({ planTier: 'Scale', commercialCatalog: 1, status: 'active', enabledAddons: ['messages-ai', 'ai'] });
+    api.getOrgAddons.mockResolvedValue([{ ...base, code: 'messages-ai', state: 'active' }, { ...base, code: 'ai-agents' }]);
+    api.getAddonUsage.mockResolvedValue({ ai: null, sdi: null, sdiQuotas: null });
+    renderGroup();
+
+    const ai = await screen.findByTestId('marketplace-top-up-ai');
+    expect(await within(ai).findByText('La ricarica non è ancora disponibile.')).toBeInTheDocument();
+    expect(screen.queryByTestId('marketplace-top-up-sdi')).toBeNull();
+  });
+
   it('turns on an add-on the plan includes without talking about a price', async () => {
     api.buyOrgAddon.mockResolvedValue({ status: 'already_active' });
     renderGroup();

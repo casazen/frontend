@@ -19,6 +19,7 @@ import { useOwnerActions } from '../use-owner-actions';
 import { useOwnerFormat } from '../use-owner-format';
 import { OwnerActionButtons } from './owner-action-buttons';
 import { OwnerActionDialogs } from './owner-action-dialogs';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 interface OwnerCloseRowProps {
   period: Period;
@@ -29,6 +30,7 @@ interface OwnerCloseRowProps {
 
 export function OwnerCloseRow({ period, owner, name, monthOver }: OwnerCloseRowProps) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { money } = useOwnerFormat();
   const hasVersion = owner.latestVersion !== null;
   const versions = useOwnerVersions(period.year, period.month, owner.ownerId, hasVersion);
@@ -54,7 +56,7 @@ export function OwnerCloseRow({ period, owner, name, monthOver }: OwnerCloseRowP
         <h4 className="flex min-w-0 items-center gap-2.5 break-words text-base font-semibold">
           <Monogram name={name} className="size-8 rounded-lg text-xs" />
           {latest ? (
-            <Link to={statementPath(latest.id)} className="underline-offset-4 hover:underline" data-testid={`${testId}-open`}>
+            <Link to={pathOf(statementPath(latest.id))} className="underline-offset-4 hover:underline" data-testid={`${testId}-open`}>
               {name}
             </Link>
           ) : (
@@ -77,7 +79,7 @@ export function OwnerCloseRow({ period, owner, name, monthOver }: OwnerCloseRowP
           {actions.stale ? <Badge variant="warning">{t('ownerAccounting.row.stale')}</Badge> : null}
           {blocking > 0 ? <Badge variant="destructive">{t('ownerAccounting.row.blocking', { count: blocking })}</Badge> : anomalies.length > 0 ? <Badge variant="outline">{t('ownerAccounting.row.warnings', { count: anomalies.length })}</Badge> : null}
           <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
-            <Link to={ownerFinancialPath(owner.ownerId, period)}>{t('ownerAccounting.row.profile')}</Link>
+            <Link to={pathOf(ownerFinancialPath(owner.ownerId, period))}>{t('ownerAccounting.row.profile')}</Link>
           </Button>
         </div>
         {failed ? (

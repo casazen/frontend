@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/shared/error-state';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ListPanel } from '@/components/shared/list-view/list-panels';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useAssistRequestDetail } from '@/queries/use-admin-onboarding-assist';
 import type { AdminAssistRequest } from '@/types/onboarding.types';
@@ -22,6 +24,7 @@ interface AssistRequestDetailDialogProps {
  */
 export function AssistRequestDetailDialog({ request, onClose }: AssistRequestDetailDialogProps) {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const detail = useAssistRequestDetail(request.id);
   const notFound = detail.isError && getHttpStatus(detail.error) === 404;
   const failed = detail.isError && (!detail.data || notFound);
@@ -63,6 +66,21 @@ export function AssistRequestDetailDialog({ request, onClose }: AssistRequestDet
     );
   }
 
+  const note = hostNote ? (
+    <p className="break-words rounded-md bg-muted p-3 text-sm" data-testid="assist-detail-host-note">
+      <span className="font-medium">{t('onboardingPlan.assist.row.hostNote')}</span> {hostNote}
+    </p>
+  ) : null;
+
+  if (flags.staffConsole) {
+    return (
+      <ListPanel open onOpenChange={(open) => !open && onClose()} title={assistRequestTitle(shown, t)}
+        description={t('onboardingPlan.assist.detail.description')} testId="assist-detail-dialog" wide>
+        <div className="space-y-4">{note}{body}</div>
+      </ListPanel>
+    );
+  }
+
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-h-[90dvh] sm:max-w-2xl sm:overflow-y-auto" data-testid="assist-detail-dialog">
@@ -70,11 +88,7 @@ export function AssistRequestDetailDialog({ request, onClose }: AssistRequestDet
           <DialogTitle className="break-words leading-snug">{assistRequestTitle(shown, t)}</DialogTitle>
           <DialogDescription>{t('onboardingPlan.assist.detail.description')}</DialogDescription>
         </DialogHeader>
-        {hostNote ? (
-          <p className="break-words rounded-md bg-muted p-3 text-sm" data-testid="assist-detail-host-note">
-            <span className="font-medium">{t('onboardingPlan.assist.row.hostNote')}</span> {hostNote}
-          </p>
-        ) : null}
+        {note}
         {body}
       </DialogContent>
     </Dialog>

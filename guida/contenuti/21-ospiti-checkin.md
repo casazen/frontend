@@ -5,7 +5,7 @@ sezione: Affitti brevi
 ordine: 21
 riassunto: L'anagrafica degli ospiti e il check-in online: come l'ospite compila i suoi dati e i documenti con un link, come segui lo stato, come completi tu i dati mancanti con il check-in guidato e cosa fa (e cosa non fa) «Conferma e invia» verso la Questura.
 chi: [gestore, amministratore, ospite]
-dove: Affitti brevi › Prenotazioni › Ospiti · scheda «Check-in online» di una prenotazione
+dove: Affitti brevi › Prenotazioni › Ospiti (con la nuova navigazione: Servizi › CRM e marketing › Ospiti) · scheda «Check-in online» di una prenotazione
 parole_chiave: [identificazione ospiti, NFC, ospiti, anagrafica, check-in online, check-in guidato, link, sollecito, documento, carta d'identità, passaporto, Questura, polizia, schedina, Alloggiati, no-show, tassa di soggiorno, privacy, GDPR, QR, codice serratura, verifica identità, selfie, ospite non ha fatto il check-in, consenso marketing, cancellare dati ospite]
 copre: [/app/short-rent/guests, /app/short-rent/check-ins, /app/short-rent/guests/:id, /app/short-rent/bookings/:id/check-in, /checkin/:token, /checkin/porta/:doorToken]
 stato: disponibile
@@ -13,6 +13,8 @@ fonte_codice: [frontend/src/features/guests/guests-page.tsx, frontend/src/featur
 ---
 
 ## In breve
+> **Con la nuova navigazione** l'elenco **Ospiti** è il primo tab di **Servizi › CRM e marketing** (se il modulo è attivo), con i tab «Elenco» e «Schede doppie»; senza il modulo resta una scheda di Prenotazioni. L'indirizzo non cambia.
+
 Nella lista **Ospiti** cerca per nome, email o telefono e apri la scheda dal nome. In **Colonne, ordine ed esportazione → Scegli le colonne** scegli quali dati vedere anche nelle righe su telefono. Nella prenotazione, **Check-in online** distingue lo stato del link dalla registrazione automatica dell’arrivo, quando prevista. Le routine attive della casa sono consultabili in base ai permessi.
 
 Il **check-in online** è un modulo che l'ospite compila dal telefono, con un link personale, prima di arrivare: i dati di tutte le persone che soggiornano, il documento di chi fa da capofamiglia o è ospite singolo e qualche consenso. Tu segui lo stato dalla prenotazione e, se mancano dati, li completi con il **check-in guidato**. Gli ospiti sono raccolti nell'elenco **Ospiti**, con una scheda per ognuno.

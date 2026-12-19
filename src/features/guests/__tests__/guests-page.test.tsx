@@ -118,6 +118,26 @@ describe('GuestsPage: the way to CRM e marketing', () => {
   });
 });
 
+describe('GuestsPage: the tabs of «Ospiti» in CRM e marketing', () => {
+  it('shows «Elenco» and the duplicate cards under the tabs of the section with the unified menu', async () => {
+    vi.mocked(guestsApi.getAll).mockResolvedValue(page([], 0));
+    renderWithMenu(true, true);
+    const tabs = await screen.findByRole('navigation', { name: i18n.t('guests.tabs.label') });
+    expect(within(tabs).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/app/short-rent/guests',
+      '/app/short-rent/crm/merge',
+    ]);
+    expect(within(tabs).getByRole('link', { name: i18n.t('guests.tabs.list') })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('has no such tabs without the unified menu', async () => {
+    vi.mocked(guestsApi.getAll).mockResolvedValue(page([], 0));
+    renderWithMenu(false, true);
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('navigation', { name: i18n.t('guests.tabs.label') })).not.toBeInTheDocument();
+  });
+});
+
 describe('GuestsPage', () => {
   it('renders the items of the paged response', async () => {
     vi.mocked(guestsApi.getAll).mockResolvedValue(page([guest('g1', 'Mario')], 1));

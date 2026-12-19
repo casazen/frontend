@@ -166,7 +166,7 @@ describe('BillingSettingsPage', () => {
     renderPage();
 
     const empty = await screen.findByTestId('subscription-empty');
-    expect(empty).toHaveTextContent(i18n.t('billing.settings.noneDescription', { plan: 'Starter' }));
+    expect(empty).toHaveTextContent(i18n.t('billing.settings.noneDescription', { plan: 'Host Base' }));
     expect(within(empty).getByRole('link', { name: i18n.t('billing.settings.choosePlan') })).toHaveAttribute(
       'href',
       '/app/short-rent/settings/plan',
@@ -210,7 +210,7 @@ describe('BillingSettingsPage', () => {
     const notice = await screen.findByTestId('subscription-notice-incomplete');
     expect(notice).toHaveTextContent(i18n.t('billing.notice.incomplete'));
     expect(statusBadge()).toHaveTextContent(i18n.t('billing.status.incomplete'));
-    expect(screen.getByTestId('plan-badge')).toHaveTextContent('Starter');
+    expect(screen.getByTestId('plan-badge')).toHaveTextContent('Host Base');
 
     fireEvent.click(within(notice).getByRole('button', { name: i18n.t('billing.portal.completePayment') }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith(PORTAL_URL));

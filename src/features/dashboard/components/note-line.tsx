@@ -11,8 +11,8 @@ const NOTE_TEXT: Record<NoteTone, string> = {
   danger: 'text-danger-foreground',
 };
 
-export function NoteLine({ note }: { note: RowNote }) {
-  const Icon = NOTE_ICONS[note.tone];
+export function NoteLine({ note, icon }: { note: RowNote; icon?: LucideIcon }) {
+  const Icon = icon ?? NOTE_ICONS[note.tone];
   return (
     <span className={cn('inline-flex items-start gap-1.5 text-sm font-medium', NOTE_TEXT[note.tone])}>
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

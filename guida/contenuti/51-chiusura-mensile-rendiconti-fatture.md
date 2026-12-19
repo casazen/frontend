@@ -6,17 +6,19 @@ sezione: Agenzie e proprietari
 ordine: 51
 riassunto: Come un'agenzia chiude ogni mese i conti dei proprietari, dal controllo al rendiconto, dall'approvazione e dalla pubblicazione al pagamento e alla chiusura, poi fatture, autofatture, ritenute d'acconto, F24 e file dei bonifici. Chi emette cosa e cosa resta a te.
 chi: [amministratore]
-dove: Amministrazione › Chiusura mensile
+dove: Amministrazione › Chiusura mensile (con la nuova navigazione: Affitti brevi › Contabilità › Chiusura mensile)
 parole_chiave: [chiusura mensile, chiudere il mese, passi della chiusura, scadenze, promemoria, campanella, uno per uno, tutti insieme, rendiconto, pubblicare rendiconto, versione, approvazione, pubblicazione, riconciliazione, rettifica, cambio, fattura al proprietario, fattura del PM, autofattura, TD17, SDI, ritenuta d'acconto, F24, Certificazione Unica, 770, bonifici, pagare proprietario, ISO 20022, SEPA, esegui per tutti, anomalie]
-copre: [/app/account/owner-close, /app/account/owner-close/versions/:versionId, /app/account/statements, /app/account/owner-invoices, /app/account/self-billing, /app/account/withholding, /app/account/wire-transfers, /app/account/owner-settlement, /app/account/settlement-companies]
+copre: [/app/account/owner-close, /app/account/owner-close/versions/:versionId, /app/short-rent/monthly-close, /app/short-rent/monthly-close/versions/:versionId, /app/short-rent/statements, /app/short-rent/owner-invoices, /app/short-rent/self-billing, /app/short-rent/withholding, /app/short-rent/wire-transfers, /app/account/statements, /app/account/owner-invoices, /app/account/self-billing, /app/account/withholding, /app/account/wire-transfers, /app/account/owner-settlement, /app/account/settlement-companies]
 stato: su-attivazione
 fonte_codice: [frontend/src/features/owner-accounting/month-end-close-page.tsx, frontend/src/features/owner-accounting/close-journey-model.ts, frontend/src/features/owner-accounting/components/close-journey/owner-steps.tsx, frontend/src/features/owner-accounting/components/close-journey/deadline-strip.tsx, frontend/src/features/owner-accounting/components/close-journey/choice-cards.tsx, frontend/src/features/notifications/notification-model.ts, backend/Casazen.Core/Services/OwnerCloseDeadlines.cs, frontend/src/features/owner-accounting/statement-detail-page.tsx, frontend/src/features/owner-accounting/owner-accounting-model.ts, frontend/src/features/owner-accounting/components/owner-close-row.tsx, frontend/src/features/owner-accounting/components/close-dialog.tsx, frontend/src/features/owner-accounting/components/tax-filing-panel.tsx, frontend/src/features/owner-accounting/components/tax-exports-section.tsx, frontend/src/features/owner-accounting/components/owner-invoice-panel.tsx, frontend/src/features/owner-accounting/components/external-invoices-panel.tsx, frontend/src/features/owner-accounting/components/bulk-close-dialog.tsx, frontend/src/features/owner-invoices/owner-invoices-page.tsx, frontend/src/features/fiscal/self-billing/self-billing-page.tsx, frontend/src/pages/StatementsPage.tsx, frontend/src/components/statements/StatementDetail.tsx, frontend/src/pages/WithholdingPage.tsx, frontend/src/pages/WireTransferPage.tsx, frontend/src/components/finance/agency-finance-gate.tsx, backend/Casazen.Web/Controllers/OwnerAccountingController.cs, backend/Casazen.Web/Controllers/StatementsController.cs, backend/Casazen.Web/Controllers/OwnerPayoutsController.cs, backend/Casazen.Web/Controllers/OwnerInvoicesController.cs, backend/Casazen.Web/Controllers/SelfBillingController.cs, backend/Casazen.Web/Controllers/WithholdingController.cs, backend/Casazen.Web/Controllers/WireTransferController.cs, backend/Casazen.Core/Services/IOwnerAccountingService.cs, backend/Casazen.Core/Authorization/AgencyPermissions.cs, frontend/src/features/owner-settlement/property-settlement-page.tsx, frontend/src/features/owner-settlement/settlement-companies-page.tsx]
 ---
 
 ## In breve
+> **Con la nuova navigazione** «Chiusura mensile» è nel gruppo «Contabilità» di **Affitti brevi**, con le sue schede (Rendiconti, Fatture ai proprietari, Autofatture, Ritenute, Bonifici), e non più in Amministrazione: dove questa pagina dice «Amministrazione › Chiusura mensile» apri **Affitti brevi › Chiusura mensile**. I vecchi indirizzi, anche quelli nelle e-mail e nelle notifiche, portano alla nuova pagina. «Rendicontazione immobili», «Società e numerazione» e «Commissioni dei canali» sono impostazioni: le trovi solo in **Impostazioni › Proprietari** (titolare e amministratori), con «Configura» in alto.
+
 Ogni mese, quando il mese è finito, **chiudi i conti dei tuoi proprietari** da **Amministrazione › Chiusura mensile**. La pagina ti guida in **quattro passi** (Controlla, Rendiconti, Paga e chiudi, Fisco), ti dice perché ognuno conta e ti mostra le **scadenze** dell'F24 e della Certificazione Unica con il conto alla rovescia. Per ogni proprietario CasaZen prepara un **rendiconto**: tu lo controlli, lo **approvi**, lo **pubblichi** (da quel momento il proprietario lo vede nel suo portale), registri il **pagamento** e infine **chiudi il mese**. Le altre schede della stessa sezione riguardano le fatture e i soldi che ne seguono: **Fatture ai proprietari**, **Autofatture (TD17)**, **Ritenute d'acconto** e **Bonifici proprietari**.
 
-CasaZen prepara e conserva; **non esegue** i bonifici, **non versa** l'F24 e **non trasmette** niente all'Agenzia delle Entrate: lo fai tu o il tuo commercialista, e in CasaZen registri che è stato fatto (CasaZen non controlla che sia vero). Questa parte è **su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]) e serve il **piano Agency** e il ruolo di titolare o amministratore: nomi, percorso e cosa vedi senza piano sono in [[agenzie-proprietari#chi-ha-il-piano-agency-e-cosa-sblocca]].
+CasaZen prepara e conserva; **non esegue** i bonifici, **non versa** l'F24 e **non trasmette** niente all'Agenzia delle Entrate: lo fai tu o il tuo commercialista, e in CasaZen registri che è stato fatto (CasaZen non controlla che sia vero). Questa parte è **su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]) e serve il **piano Agency Base** e il ruolo di titolare o amministratore: nomi, percorso e cosa vedi senza piano sono in [[agenzie-proprietari#chi-ha-il-piano-agency-base-e-cosa-sblocca]].
 
 > **Attenzione, queste azioni non si annullano dall'app:** «Pubblica» (avvisa subito il proprietario con un'e-mail; per cambiare qualcosa serve una nuova versione), «Registra il pagamento», «Chiudi il mese» (non c'è un comando per riaprirlo), «Emetti» (la fattura prende un numero e non si modifica più), la registrazione del pagamento dell'F24, «Confermato pagato» sul file dei bonifici e «Esegui per tutti», che ripete un passaggio per tutti i proprietari insieme. Controlla prima: dove puoi, prova con un solo proprietario.
 
@@ -36,7 +38,7 @@ CasaZen prepara e conserva; **non esegue** i bonifici, **non versa** l'F24 e **n
 | Cambio | Aggiunge un cambio tra due valute per un giorno | Anomalia «Manca un cambio» › «Aggiungi il cambio» | amministratore | Su attivazione | Aggiungere un cambio |
 | Rendiconto di un proprietario | Mostra le righe, i totali, le versioni e i file | Chiusura mensile › nome del proprietario | amministratore | Su attivazione | Leggere il rendiconto di un proprietario |
 | Rendiconti | Elenca i rendiconti per immobile con approvazione, pubblicazione, PDF e CSV | Chiusura mensile › Rendiconti | amministratore | Su attivazione | Usare la scheda Rendiconti |
-| Fatture ai proprietari | Crea ed emette la fattura dell'agenzia al proprietario | Chiusura mensile › Fatture ai proprietari; riquadro «Fattura del PM» del rendiconto | amministratore | Su attivazione | Creare ed emettere la fattura al proprietario |
+| Fatture ai proprietari | Crea ed emette la fattura dell'agenzia al proprietario | Chiusura mensile › Fatture ai proprietari; riquadro «Fattura del PM al proprietario» del rendiconto | amministratore | Su attivazione | Creare ed emettere la fattura al proprietario |
 | Fatture emesse fuori da CasaZen | Collega al rendiconto una fattura emessa dal tuo sistema | Rendiconto › «Fatture emesse fuori da CasaZen» | amministratore | Su attivazione | Collegare una fattura emessa fuori da CasaZen |
 | Autofatture (TD17) | Prepara, controlla ed emette l'autofattura per le commissioni dei portali esteri | Chiusura mensile › Autofatture (TD17) | amministratore | Su attivazione | Preparare ed emettere le autofatture |
 | Ritenute d'acconto | Mostra le ritenute del mese, l'F24 e permette di registrare il pagamento | Chiusura mensile › Ritenute d'acconto | amministratore | Su attivazione | Versare la ritenuta con il modello F24 |
@@ -54,7 +56,7 @@ CasaZen prepara e conserva; **non esegue** i bonifici, **non versa** l'F24 e **n
 | Cosa | Chi lo prepara o lo emette | Cosa resta a te |
 |---|---|---|
 | **Rendiconto** del proprietario | CasaZen lo prepara dal libro del mese. **Non è un documento fiscale**: è il riepilogo di quello che l'agenzia deve al proprietario | Controllarlo, approvarlo, pubblicarlo |
-| **Fattura dell'agenzia al proprietario** («Fattura del PM»; «PM» è la tua agenzia, il property manager) | Con la funzione attiva, **CasaZen** prepara la bozza dal rendiconto e la **emette** quando premi «Emetti» (numero, PDF). Senza la funzione, CasaZen non emette: fatturi dal tuo sistema e **colleghi** la fattura al rendiconto. Come capisci quale è il tuo caso: nel rendiconto vedi «Crea la fattura» (CasaZen emette) oppure «Collega una fattura» (emetti tu, fuori da CasaZen) | Rivedere la bozza ed emetterla. L'invio allo SDI è automatico solo se CasaZen è collegata allo SDI (su attivazione: riquadro «Invio allo SDI», pulsante «Invia»); altrimenti l'invio resta a te, a mano ([[fisco-documenti]]) |
+| **Fattura dell'agenzia al proprietario** («Fattura del PM al proprietario»; «PM» è la tua agenzia, il property manager) | Con la funzione attiva, **CasaZen** prepara la bozza dal rendiconto e la **emette** quando premi «Emetti» (numero, PDF). Senza la funzione, CasaZen non emette: fatturi dal tuo sistema e **colleghi** la fattura al rendiconto. Come capisci quale è il tuo caso: nel rendiconto vedi «Crea la fattura» (CasaZen emette) oppure «Collega una fattura» (emetti tu, fuori da CasaZen) | Rivedere la bozza ed emetterla. L'invio allo SDI è automatico solo se CasaZen è collegata allo SDI (su attivazione: riquadro «Invio allo SDI», pulsante «Invia»); altrimenti l'invio resta a te, a mano ([[fisco-documenti]]) |
 | **Autofattura TD17** (commissioni dei portali esteri senza IVA) | CasaZen prepara le bozze dal libro del mese; **la emetti tu** e CasaZen le dà il numero e crea PDF e XML | Emettere entro il giorno 15 del mese dopo (data prudente, da confermare con il commercialista) e inviarla allo SDI come le altre fatture. Quando le bozze sono pronte, in «Da fare» compare «Autofatture da controllare ed emettere» con quella scadenza |
 | Ricevute e fatture dei **soggiorni** a nome del proprietario | CasaZen le emette a suo nome se il suo profilo emittente è completo (su attivazione) | Completare il profilo ([[agenzie-proprietari]]) |
 | **Ritenuta d'acconto** | CasaZen la **decide** quando registri il pagamento, con la regola approvata dal commercialista, e conserva la prova | Versare l'F24 (tu o il commercialista) e registrare il giorno |
@@ -147,7 +149,7 @@ Se il saldo non torna, o è negativo, si può chiudere solo con un **motivo scri
 4. Se ci sono ritenute, sotto vedi le **Scadenze** del mese ([[chiusura-mensile#seguire-le-scadenze-dell-f24-e-della-certificazione-unica]]).
 5. Se nel mese non c'è niente vedi «Niente da chiudere in …».
 
-Se vedi «Serve il piano Agency» o «Serve l'amministratore dell'organizzazione», la tua organizzazione o il tuo ruolo non permettono questa pagina ([[agenzie-proprietari#capire-se-la-tua-organizzazione-ha-il-piano-agency]]).
+Se vedi «Serve il piano Agency Base» o «Serve l'amministratore dell'organizzazione», la tua organizzazione o il tuo ruolo non permettono questa pagina ([[agenzie-proprietari#capire-se-la-tua-organizzazione-ha-il-piano-agency-base]]).
 
 **Prima di chiudere il primo mese tieni pronto:** le commissioni dei portali (se le prenotazioni non le riportano), i cambi (se i proprietari sono pagati in valute diverse), il mandato e i dati finanziari di ogni proprietario validi dal primo mese da chiudere, le quote di ogni immobile al 100% e una regola fiscale approvata dal commercialista. Se manca qualcosa lo scopri comunque dalle anomalie dopo «Controlla il mese».
 
@@ -248,7 +250,7 @@ In questa scheda non c'è un pulsante per creare rendiconti: vedi «Non ci sono 
 
 ### Creare ed emettere la fattura al proprietario
 Questa parte è **su attivazione**. La fattura dell'agenzia al proprietario comprende la provvigione, i riaddebiti e le spese anticipate di quel rendiconto, con la loro IVA.
-1. Apri il rendiconto più recente del proprietario e vai al riquadro «Fattura del PM». Su una versione sostituita il riquadro dice «Questa versione è stata sostituita: la fattura si fa dall'ultima versione».
+1. Apri il rendiconto più recente del proprietario e vai al riquadro «Fattura del PM al proprietario». Su una versione sostituita il riquadro dice «Questa versione è stata sostituita: la fattura si fa dall'ultima versione».
 2. Premi «Crea la fattura». CasaZen prepara una **bozza** e scrive «Bozza pronta: totale…». Se nel frattempo il rendiconto o il mandato sono cambiati, premi «Ricalcola la bozza».
 3. Controlla le righe e l'«IVA per aliquota» (premi «Rivedi la bozza»). La bozza si ricalcola dalla versione e dal mandato di adesso.
 4. Premi «Emetti». La finestra «Emettere la fattura al proprietario?» mostra la serie, il totale e cosa segue: la fattura riceve **adesso** il suo numero, in ordine e senza buchi (il numero non si riusa); una volta emessa **non si modifica più**; l'IVA che aggiunge entra nel libro del proprietario una volta sola.
@@ -350,7 +352,7 @@ Non si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il f
 4. In **Documenti** verifica il saldo e scarica le schede PDF o CSV o il fascicolo completo. Le modifiche valgono per la sessione di prova. Per emettere un documento o registrare un pagamento usa la chiusura mensile.
 
 ### Impostare la rendicontazione di un immobile
-**Ti serve:** essere titolare o amministratore, con il piano Agency.
+**Ti serve:** essere titolare o amministratore, con il piano Agency Base.
 1. Apri **Amministrazione › Chiusura mensile › Rendicontazione immobili** e scegli l'immobile.
 2. In «Percentuale Property Manager» scegli canali, periodo e percentuale con fino a quattro decimali. Puoi differenziare soggiorni brevi e lunghi con priorità, notti e compensi minimi o massimi. Attiva la ripartizione dei documenti per assegnare pulizie, extra pagati e tassa di soggiorno. Cedolare secca e «Separa commissioni nella ricevuta» restano annotazioni. Se scegli «Nessuno» per le commissioni, la commissione del portale resta fuori dal conto del proprietario.
 
@@ -394,7 +396,7 @@ Scaricare la distinta non esegue il bonifico: lo fai tu in banca.
 5. Il proprietario vede le sue ritenute e i dati della Certificazione Unica quando l'agenzia li ha verificati.
 
 ### Flusso: la fattura dell'agenzia al proprietario (su attivazione)
-1. Il rendiconto è approvato. Nel riquadro «Fattura del PM» l'amministratore preme «Crea la fattura».
+1. Il rendiconto è approvato. Nel riquadro «Fattura del PM al proprietario» l'amministratore preme «Crea la fattura».
 2. Rivede la bozza e preme «Emetti»: la fattura riceve il numero.
 3. L'IVA della fattura entra nel libro del proprietario; il rendiconto la include (con una nuova versione se era già approvato).
 4. Il proprietario trova la fattura in «Contabilità › Fatture del gestore» con il suo PDF.
@@ -407,7 +409,7 @@ Scaricare la distinta non esegue il bonifico: lo fai tu in banca.
 4. L'autofattura va allo SDI; se è scartata la correggi con lo stesso numero ([[fisco-documenti]]).
 
 ## Regole e limiti
-- Le pagine di questa parte servono il **piano Agency** e il ruolo di **titolare o amministratore** (con accesso a tutte le strutture), e sono su attivazione. Se il piano Agency risulta in fase di riduzione, puoi consultare ma le modifiche vengono rifiutate.
+- Le pagine di questa parte servono il **piano Agency Base** e il ruolo di **titolare o amministratore** (con accesso a tutte le strutture), e sono su attivazione. Se il piano Agency Base risulta in fase di riduzione, puoi consultare ma le modifiche vengono rifiutate.
 - Non si annullano dall'app: un rendiconto pubblicato (si sostituisce con una nuova versione), un pagamento registrato, un mese chiuso, una fattura emessa, il pagamento dell'F24 registrato e un file dei bonifici segnato come pagato.
 - Il mese si chiude solo **dopo la sua fine**. La pagina si apre sul mese scorso.
 - Una versione approvata o pubblicata **non si modifica mai**: serve una nuova versione. Un rendiconto «Da aggiornare» non si approva né si pubblica.
@@ -496,7 +498,7 @@ Sì, in due modi. Nella Chiusura mensile le «Scadenze» contano i giorni e «Pr
 - **ISO 20022**: il formato del file che la banca legge per eseguire i bonifici.
 
 ## Vedi anche
-- [[agenzie-proprietari]]: il piano Agency, i dati dei proprietari, il mandato e il portale.
+- [[agenzie-proprietari]]: il piano Agency Base, i dati dei proprietari, il mandato e il portale.
 - [[fisco-documenti]]: fatture, ricevute, numerazione e invio allo SDI.
 - [[report-commercialista]]: report e pacchetto per il commercialista.
 - [[incassi]]: come arrivano i pagamenti delle prenotazioni che finiscono nei rendiconti.

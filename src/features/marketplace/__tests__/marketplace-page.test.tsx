@@ -20,7 +20,7 @@ const api = vi.hoisted(() => ({
   getConnectStatus: vi.fn(),
 }));
 const workspace = vi.hoisted(() => ({ permissions: new Set<string>() }));
-const hooks = vi.hoisted(() => ({ catalog: vi.fn(), entry: vi.fn() }));
+const hooks = vi.hoisted(() => ({ catalog: vi.fn(), entry: vi.fn(), addons: [] as Array<{ code: string }> }));
 
 vi.mock('@/api/service-categories.api', () => ({ fetchServiceCategories: api.fetchServiceCategories }));
 vi.mock('@/api/service-requests.api', () => ({
@@ -36,7 +36,10 @@ vi.mock('@/queries/use-marketplace', () => ({
 }));
 vi.mock('@/queries/use-billing', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/queries/use-billing')>()),
-  useOrgAddons: () => ({ data: [], isPending: false, isError: false, refetch: vi.fn() }),
+  useOrgAddons: () => ({ data: hooks.addons, isPending: false, isError: false, refetch: vi.fn() }),
+}));
+vi.mock('../addons/subscription-addons-group', () => ({
+  SubscriptionAddonsGroup: () => <section data-testid="subscription-addons-group" />,
 }));
 vi.mock('@/hooks/use-workspace', () => ({
   useWorkspace: () => ({
@@ -168,6 +171,7 @@ function target(testId: string) {
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  hooks.addons = [];
   workspace.permissions = new Set(['short-rent:booking.read', 'short-rent:property.read', 'short-rent:property.write', 'short-rent:org.billing.admin']);
   hooks.catalog.mockReturnValue(catalogAnswer(catalog()));
   hooks.entry.mockReturnValue({ data: undefined, isLoading: true, isError: false, error: null, refetch: vi.fn() });
@@ -200,6 +204,14 @@ describe('MarketplacePage · Scopri', () => {
     expect(hooks.catalog).toHaveBeenCalledWith(undefined);
     expect(api.fetchMarketplaceSuppliers).toHaveBeenCalledWith(expect.objectContaining({ accountScope: true }));
     expect(api.getProperties).not.toHaveBeenCalled();
+  });
+
+  it('MarketplacePage_Scopri_AddonsOfAnyOffer_ShowTheAddonsGroupFirst', async () => {
+    hooks.addons = [{ code: 'ai' }, { code: 'sdi' }];
+    renderAt(<MarketplacePage />);
+
+    expect(await screen.findByTestId('subscription-addons-group')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Add-on e ricariche/ })[0]).toHaveAttribute('href', '#catalog-subscriptionAddons');
   });
 
   it('keeps the benefit and inactive status visible on phones', async () => {

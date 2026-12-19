@@ -68,6 +68,7 @@ import {
 } from './owner-accounting-model';
 import { useOwnerActions } from './use-owner-actions';
 import { useOwnerFormat } from './use-owner-format';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 /**
  * The statement of an owner for a month, one version of it (E06/F05/US02/T04, NF-110): where the version stands and the next step, the figures and the
@@ -93,6 +94,7 @@ export function StatementDetailPage() {
 
 function StatementLoader({ versionId }: { versionId: string }) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const detail = useVersionDetail(versionId);
 
   if (detail.isPending) {
@@ -118,7 +120,7 @@ function StatementLoader({ versionId }: { versionId: string }) {
             title={t('ownerAccounting.statement.immutableTitle')}
             action={
               <Button asChild size="sm" variant="outline">
-                <Link to={OWNER_CLOSE_PATH}>{t('ownerAccounting.statement.backToClose')}</Link>
+                <Link to={pathOf(OWNER_CLOSE_PATH)}>{t('ownerAccounting.statement.backToClose')}</Link>
               </Button>
             }
             data-testid="statement-immutable"
@@ -131,7 +133,7 @@ function StatementLoader({ versionId }: { versionId: string }) {
             title={t('ownerAccounting.statement.notFound')}
             action={
               <Button asChild size="sm" variant="outline">
-                <Link to={OWNER_CLOSE_PATH}>{t('ownerAccounting.statement.backToClose')}</Link>
+                <Link to={pathOf(OWNER_CLOSE_PATH)}>{t('ownerAccounting.statement.backToClose')}</Link>
               </Button>
             }
             data-testid="statement-not-found"
@@ -152,6 +154,7 @@ const VISIBLE_LINES = 25;
 
 function StatementContent({ version, entries, touristTax }: { version: OwnerStatementVersion; entries: OwnerLedgerEntry[]; touristTax?: OwnerPortalTouristTax[] }) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { money, dateTime, month } = useOwnerFormat();
   const { flags } = useFeatureFlags();
   // With the invoice of the property manager on, CasaZen issues it (panel «Fattura del PM»): nobody issues outside it, so the links to invoices issued elsewhere are not offered.
@@ -212,7 +215,7 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
     ...otherActionsOf(actions).map((action: ActionKey) => ({ label: t(`ownerAccounting.actions.${action}.label`), onClick: () => controller.ask(action), testId: `statement-menu-${action}` })),
     ...(published ? [{ label: t('ownerAccounting.statement.downloadPublished'), onClick: saveFile, testId: 'statement-menu-download' }] : []),
     ...(closed ? [] : [{ label: t('ownerAccounting.correction.open'), onClick: () => setCorrecting(true), testId: 'statement-menu-correction' }]),
-    { label: t('ownerAccounting.statement.ownerProfile'), to: ownerFinancialPath(version.ownerId, period), testId: 'statement-menu-profile' },
+    { label: t('ownerAccounting.statement.ownerProfile'), to: pathOf(ownerFinancialPath(version.ownerId, period)), testId: 'statement-menu-profile' },
   ];
 
   // A version a newer one replaced: the block says so (warning) and leads to the newer one; with no newer one named it leads back to the close like any other.
@@ -221,10 +224,10 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
   const focusPrimary = primary
     ? { label: t(`ownerAccounting.actions.${primary}.label`), onClick: () => controller.ask(primary), loading: controller.generating, testId: 'statement-primary' }
     : superseded && version.supersededByVersionId
-      ? { label: t('ownerAccounting.statement.openLatest'), href: statementPath(version.supersededByVersionId), testId: 'statement-open-latest' }
+      ? { label: t('ownerAccounting.statement.openLatest'), href: pathOf(statementPath(version.supersededByVersionId)), testId: 'statement-open-latest' }
       : published && version.status === 'Published'
         ? { label: t('ownerAccounting.statement.downloadPublished'), onClick: saveFile, loading: download.isPending, testId: 'statement-download' }
-        : { label: t('ownerAccounting.statement.backToClose'), href: closePath(period.year, period.month), testId: 'statement-back' };
+        : { label: t('ownerAccounting.statement.backToClose'), href: pathOf(closePath(period.year, period.month)), testId: 'statement-back' };
 
   const charges = version.charges;
   const withheld = entries.filter((entry) => entry.type === 'Withholding').reduce((sum, entry) => sum + entry.amount, 0);
@@ -234,7 +237,7 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
       <PageHeader
         title={title}
         media={<Monogram name={ownerName} className="size-10 rounded-xl" />}
-        crumbs={[{ label: t('ownerAccounting.title'), to: closePath(period.year, period.month) }, { label: title }]}
+        crumbs={[{ label: t('ownerAccounting.title'), to: pathOf(closePath(period.year, period.month)) }, { label: title }]}
         secondary={menu}
       />
 
@@ -384,7 +387,7 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
                   {candidate.id === version.id ? (
                     <span className="font-medium">{t('ownerAccounting.changes.versionLine', { version: candidate.version, status: t(`ownerAccounting.version.status.${candidate.status}`), cutoff: dateTime(candidate.cutoffAt) })}</span>
                   ) : (
-                    <Link to={statementPath(candidate.id)} className="underline underline-offset-4">
+                    <Link to={pathOf(statementPath(candidate.id))} className="underline underline-offset-4">
                       {t('ownerAccounting.changes.versionLine', { version: candidate.version, status: t(`ownerAccounting.version.status.${candidate.status}`), cutoff: dateTime(candidate.cutoffAt) })}
                     </Link>
                   )}

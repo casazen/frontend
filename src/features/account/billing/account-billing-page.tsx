@@ -34,7 +34,9 @@ import { SubscriptionPaymentPanel } from '@/features/billing/payments/subscripti
 import { revealSubscriptionPayment } from '@/features/billing/payments/subscription-payment-model';
 import { isCheckoutSettled, useAccountSubscription } from './use-account-subscription';
 
-function AccountBillingBody() {
+export type AccountBillingView = 'summary' | 'plan' | 'details';
+
+function AccountBillingBody({ view }: { view: AccountBillingView }) {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
   const { pathname, search } = useLocation();
@@ -49,7 +51,9 @@ function AccountBillingBody() {
 
   const portal: PortalHandle = { open: () => portalMutation.mutate(), pending: portalMutation.isPending };
   const inAppPayments = flags.subscriptionInAppPayments;
-  const payment: PortalHandle = inAppPayments ? { open: () => void revealSubscriptionPayment(), pending: false } : portal;
+  const payment: PortalHandle = inAppPayments
+    ? { open: () => { if (!revealSubscriptionPayment()) navigate('/app/account/billing?section=payment'); }, pending: false }
+    : portal;
 
   const subscription = subscriptionQuery.data;
   const recovering = subscription && needsPaymentAction(subscription.status);
@@ -90,18 +94,15 @@ function AccountBillingBody() {
       </div>
     );
   } else {
-    content = (
-      <div className="space-y-8">
-        <CheckoutReturnNote
-          checkoutReturn={checkoutReturn}
-          subscription={subscription}
-          timedOut={timedOut}
-          onRefresh={() => void subscriptionQuery.refetch()}
-        />
-
-        <div className={PAGE_MAIN_ASIDE}>
-          <div className="min-w-0 space-y-8">
-            {!confirming && (base31 && !recovering ? <BasePlan key={JSON.stringify([commercialProfile?.orgId, subscription.roomQuantity])}
+    const returnNote = (
+      <CheckoutReturnNote
+        checkoutReturn={checkoutReturn}
+        subscription={subscription}
+        timedOut={timedOut}
+        onRefresh={() => void subscriptionQuery.refetch()}
+      />
+    );
+    const planBlock = !confirming && (base31 && !recovering ? <BasePlan key={JSON.stringify([commercialProfile?.orgId, subscription.roomQuantity])}
               subscription={subscription}
               editable={!!commercialProfile?.base31Purchasable?.includes(subscription.planTier === 'Agency' ? 'agency' : 'extra-home')
                 && (subscription.status === 'active' || subscription.status === 'trialing')}
@@ -115,25 +116,10 @@ function AccountBillingBody() {
               plansLabel={reactivate ? t('commercial.resumePayment') : t('site.pricing.title')}
               onOpenPlans={reactivate ? () => navigate('/onboarding?mode=reactivate') : openPlans}
               portal={payment}
-            />)}
-
-            <nav className="flex flex-wrap gap-x-5 border-y text-sm font-medium">
-              <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => {
-                const details = document.getElementById('subscription-billing-data');
-                if (!(details instanceof HTMLDetailsElement)) return;
-                details.open = true;
-                details.querySelector('summary')?.focus({ preventScroll: true });
-                details.scrollIntoView({ block: 'start' });
-              }}>{t('planView.data')}</button>
-              {flags.platformFiscalAutomation && commercialProfile?.org?.id && <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => {
-                const invoices = document.getElementById('subscription-invoices');
-                invoices?.focus({ preventScroll: true });
-                invoices?.scrollIntoView({ block: 'start' });
-              }}>{t('planView.invoices')}</button>}
-            </nav>
-            {inAppPayments && subscription.status !== 'none' ? <SubscriptionPaymentPanel scope="workspace" portal={portal}
-              reveal={new URLSearchParams(search).get('section') === 'payment'} />
-              : !recovering && !confirming ? <PlainSection title={t('accountBilling.payment.title')} data-testid="account-billing-payment">
+            />);
+    const paymentSection = inAppPayments && subscription.status !== 'none' ? <SubscriptionPaymentPanel scope="workspace" portal={portal}
+      reveal={new URLSearchParams(search).get('section') === 'payment'} />
+      : !recovering && !confirming && <PlainSection title={t('accountBilling.payment.title')} data-testid="account-billing-payment">
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
                   <BrandLogo brand="Stripe" className="shrink-0" />
@@ -154,7 +140,56 @@ function AccountBillingBody() {
                   <p className="break-words text-sm text-foreground/70">{t('accountBilling.payment.noSubscription')}</p>
                 )}
               </div>
-            </PlainSection> : null}
+            </PlainSection>;
+    const compare = !recovering && !confirming && !base31 && !reactivate && (previousInvitation ? (
+              <PlanCompare detailsRef={compareRef} plansQuery={plansQuery} subscription={subscription}
+                tier={tier} usage={usage} portal={portal} onAlreadySubscribed={() => void subscriptionQuery.refetch()} />
+            ) : <CurrentOffer detailsRef={compareRef} />);
+    const billingData = <BillingDataSection subscription={subscription} reveal={view === 'details' || new URLSearchParams(search).get('section') === 'billing'} />;
+    const states = <SubscriptionStates status={subscription.status} />;
+
+    if (view === 'plan') {
+      content = (
+        <div className="space-y-8" data-testid="account-billing-plan-view">
+          {returnNote}
+          {planBlock}
+          <div className="border-b border-border">{compare}</div>
+        </div>
+      );
+    } else if (view === 'details') {
+      content = (
+        <div className="space-y-8" data-testid="account-billing-details-view">
+          {returnNote}
+          {paymentSection}
+          <div className="border-b border-border">
+            {billingData}
+            {states}
+          </div>
+        </div>
+      );
+    } else content = (
+      <div className="space-y-8">
+        {returnNote}
+
+        <div className={PAGE_MAIN_ASIDE}>
+          <div className="min-w-0 space-y-8">
+            {planBlock}
+
+            <nav className="flex flex-wrap gap-x-5 border-y text-sm font-medium">
+              <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => {
+                const details = document.getElementById('subscription-billing-data');
+                if (!(details instanceof HTMLDetailsElement)) return;
+                details.open = true;
+                details.querySelector('summary')?.focus({ preventScroll: true });
+                details.scrollIntoView({ block: 'start' });
+              }}>{t('planView.data')}</button>
+              {flags.platformFiscalAutomation && commercialProfile?.org?.id && <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => {
+                const invoices = document.getElementById('subscription-invoices');
+                invoices?.focus({ preventScroll: true });
+                invoices?.scrollIntoView({ block: 'start' });
+              }}>{t('planView.invoices')}</button>}
+            </nav>
+            {paymentSection}
             {(signup || base31) && <AddonUsageSection returnPath={toBillingReturnPath(pathname)} />}
             {!confirming && base31 && commercialProfile?.workspaceSubscriptionActive && <WorkspaceAddons
               key={commercialProfile.org?.id}
@@ -165,13 +200,10 @@ function AccountBillingBody() {
           </div>
 
           <div className="min-w-0 border-b border-border">
-            {!recovering && !confirming && !base31 && !reactivate && (previousInvitation ? (
-              <PlanCompare detailsRef={compareRef} plansQuery={plansQuery} subscription={subscription}
-                tier={tier} usage={usage} portal={portal} onAlreadySubscribed={() => void subscriptionQuery.refetch()} />
-            ) : <CurrentOffer detailsRef={compareRef} />)}
+            {compare}
             {commercialProfile?.workspaceSubscriptionActive && <HostFiscalDelegation />}
-            <BillingDataSection subscription={subscription} reveal={new URLSearchParams(search).get('section') === 'billing'} />
-            <SubscriptionStates status={subscription.status} />
+            {billingData}
+            {states}
             {commercialProfile?.commercialSignup && <div className="space-y-3 py-5"><h2 className="font-semibold">{t('commercial.rentalAreas')}</h2>{commercialProfile.commercialSignup.profile === 'agency' && <p className="text-sm">{t('commercial.agency.count', { count: subscription.roomQuantity ?? 0 })}</p>}<p className="text-sm text-muted-foreground">{t('commercial.manageAreasText')}</p><Button asChild variant="outline"><Link to="/onboarding?mode=edit">{t('commercial.manageAreas')}</Link></Button></div>}
           </div>
         </div>
@@ -187,7 +219,7 @@ function AccountBillingBody() {
         crumbs="auto"
       />
       {content}
-      <div id="subscription-invoices" tabIndex={-1} className="scroll-mt-6"><CustomerPlatformInvoices orgKey={commercialProfile?.org?.id} /></div>
+      {view === 'summary' && <div id="subscription-invoices" tabIndex={-1} className="scroll-mt-6"><CustomerPlatformInvoices orgKey={commercialProfile?.org?.id} /></div>}
     </div>
   );
 }
@@ -200,7 +232,7 @@ function AccountBillingBody() {
  * billing data and the meaning of the states open on request. The seats of each plan and the
  * closing of the account wait for their backend (see the report of the task).
  */
-export function AccountBillingPage() {
+export function AccountBillingPage({ view = 'summary' }: { view?: AccountBillingView }) {
   const { t } = useTranslation();
   const { contexts } = useWorkspace();
 
@@ -212,5 +244,13 @@ export function AccountBillingPage() {
       </div>
     );
   }
-  return <AccountBillingBody />;
+  return <AccountBillingBody view={view} />;
+}
+
+export function AccountBillingPlanPage() {
+  return <AccountBillingPage view="plan" />;
+}
+
+export function AccountBillingDetailsPage() {
+  return <AccountBillingPage view="details" />;
 }

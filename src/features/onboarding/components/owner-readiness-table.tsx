@@ -15,6 +15,7 @@ import type { StatusTone } from '@/lib/status-dictionary';
 import { cn } from '@/lib/utils';
 import type { OwnerOnboardingProperty, OwnerOnboardingReason, OwnershipIssue } from '@/types/owner-accounting.types';
 import type { OwnerPortalState, OwnerReadinessFlags, OwnerReadinessOwner } from '@/types/owner-onboarding.types';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const TOUCH_LINK = 'inline-flex min-h-11 items-center underline underline-offset-4';
 
@@ -112,6 +113,7 @@ function hasCompleteLink(canComplete: OwnerReadinessTableProps['canComplete'], o
 
 export function OwnerReadinessTable({ owners, dimensions, properties, canComplete, allReadyLabel, testId }: OwnerReadinessTableProps) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const names = new Map(properties.map((property) => [property.propertyId, property.name] as const));
   const incomplete = owners.filter((owner) => dimensions.some((dimension) => !owner.ready[dimension]));
 
@@ -150,7 +152,7 @@ export function OwnerReadinessTable({ owners, dimensions, properties, canComplet
                 <th scope="row" className="py-3 pr-3 font-medium">
                   <span className="break-words">{owner.displayName}</span>
                   {hasCompleteLink(canComplete, owner) ? (
-                    <Link to={ownerFinancialPath(owner.ownerId)} className={cn(TOUCH_LINK, 'mt-1 block text-sm font-normal')} data-testid={`${testId}-complete`}>
+                    <Link to={pathOf(ownerFinancialPath(owner.ownerId))} className={cn(TOUCH_LINK, 'mt-1 block text-sm font-normal')} data-testid={`${testId}-complete`}>
                       {t('ownerOnboarding.table.complete')}
                       <span className="sr-only">{` - ${owner.displayName}`}</span>
                     </Link>
