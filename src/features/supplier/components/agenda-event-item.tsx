@@ -1,47 +1,18 @@
 import { createElement } from 'react';
 import { Link } from 'react-router-dom';
+import '../requests/supplier-request-drawer';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
-import { AlertCircle, AlertTriangle, Ban, CalendarClock, CheckCircle2, DoorOpen, Lock, Moon, Plane, Wrench, type LucideIcon } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Ban, CheckCircle2, Moon, Plane, type LucideIcon } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
-import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { cn } from '@/lib/utils';
 import type { ServiceRequestStatus } from '@/types/service-request';
 import type { SupplierConflictSeverity } from '@/types/supplier';
-import { useSupplierPortal } from '../delegation/supplier-portal-context';
-import { DAY_STATE_LABEL_KEYS, type DayEvent, type DayEventKind, type DayState } from '../lib/supplier-agenda';
+import { DAY_STATE_LABEL_KEYS, type DayEvent, type DayState } from '../lib/supplier-agenda';
+import { KINDS, eventSubtitle, eventTitle, useAgendaEventTarget } from './agenda-event-model';
 
-// Each kind of entry has its icon, its color and its name, so that none is told apart by color alone.
-const KINDS: Record<DayEventKind, { icon: LucideIcon; labelKey: string; tone: string }> = {
-  guestOrder: { icon: Wrench, labelKey: 'supplier.eventGuestOrder', tone: 'bg-primary-soft text-primary-text' },
-  request: { icon: Wrench, labelKey: 'supplier.eventRequest', tone: 'bg-primary-soft text-primary-text' },
-  calendar: { icon: CalendarClock, labelKey: 'supplier.eventFromCalendar', tone: 'bg-muted text-foreground' },
-  block: { icon: Lock, labelKey: 'supplier.eventBlock', tone: 'bg-muted text-foreground' },
-  extra: { icon: DoorOpen, labelKey: 'supplier.eventExtraOpening', tone: 'bg-success-soft text-success-foreground' },
-  timeOff: { icon: Plane, labelKey: 'supplier.eventTimeOff', tone: 'bg-info-soft text-info-foreground' },
-};
-
-const TIME_OFF_REASONS = ['Vacation', 'Holiday', 'Illness', 'Other'];
 const ROW_ICON = 'size-4';
 const STACK_ICON = 'size-3.5 shrink-0';
-
-function eventTitle(event: DayEvent, t: TFunction): string {
-  if (event.kind === 'request') return event.serviceName?.trim() || getServiceCategoryLabel(event.label, t);
-  if (event.label) return event.label;
-  if (event.kind === 'timeOff' && event.reason && TIME_OFF_REASONS.includes(event.reason)) {
-    return t(`supplier.agenda.reasons.${event.reason}`);
-  }
-  return t(KINDS[event.kind].labelKey);
-}
-
-function eventSubtitle(event: DayEvent, t: TFunction): string {
-  const kind = t(KINDS[event.kind].labelKey);
-  if (event.kind !== 'request') return kind;
-  return [kind, event.clientLabel?.trim(), event.comune?.trim(), event.fromShowcase ? t('supplier.agenda.fromShowcase') : null]
-    .filter(Boolean)
-    .join(' · ');
-}
 
 function ConflictPill({ severity }: { severity: SupplierConflictSeverity }) {
   const { t } = useTranslation();
@@ -68,8 +39,8 @@ interface AgendaEventItemProps {
 }
 
 export function AgendaEventItem({ event, layout }: AgendaEventItemProps) {
-  const { paths, delegation } = useSupplierPortal();
   const { t } = useTranslation();
+  const { href: target, open } = useAgendaEventTarget(event);
   const meta = KINDS[event.kind];
   // The label of a request is its category code; the subtitle still names the kind.
   const icon = event.kind === 'request' ? categoryIcon(event.label) : meta.icon;
@@ -95,8 +66,15 @@ export function AgendaEventItem({ event, layout }: AgendaEventItemProps) {
         </span>
       </span>
     );
-  const target = event.guestOrderId ? (delegation ? null : paths.guestOrder(event.guestOrderId)) : event.requestId ? paths.request(event.requestId) : null;
-  const content = target ? (
+  const content = open ? (
+    <button
+      type="button"
+      onClick={open}
+      className="flex min-h-11 min-w-0 items-start gap-2 rounded-md py-1 text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {body}
+    </button>
+  ) : target ? (
     <Link
       to={target}
       className="flex min-h-11 min-w-0 items-start gap-2 rounded-md py-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

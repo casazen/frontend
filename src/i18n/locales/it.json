@@ -34429,7 +34429,10 @@
         "remaining_other": "{{count}} posti liberi",
         "check": "Verifica i posti per servizio",
         "soldOut": "Nessun orario prenotabile per questo servizio.",
-        "missingDuration": "Nessun servizio con durata impostata."
+        "missingDuration": "Nessun servizio con durata impostata.",
+        "panelTitle": "Disponibilità · orari di lavoro",
+        "unsaved_one": "{{count}} modifica non salvata",
+        "unsaved_other": "{{count}} modifiche non salvate"
       },
       "legend": {
         "events": "Lavori e impegni",
@@ -34458,7 +34461,20 @@
         "label": "Vista dell'agenda",
         "month": "Mese",
         "week": "Settimana"
-      }
+      },
+      "grid": {
+        "label": "Settimana per ora",
+        "legend": "Legenda della settimana",
+        "kinds": {
+          "job": "Lavoro preso",
+          "request": "Richiesta da accettare",
+          "guestOrder": "Ordine ospite",
+          "calendar": "Dal tuo calendario",
+          "conflict": "Orario da sistemare",
+          "closed": "Chiuso o riposo"
+        }
+      },
+      "sideLabel": "Orari e calendario"
     },
     "allDay": "tutto il giorno",
     "availabilityLoading": "Caricamento disponibilità...",

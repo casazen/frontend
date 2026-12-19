@@ -34429,7 +34429,10 @@
         "remaining_other": "{{count}} places left",
         "check": "Check places by service",
         "soldOut": "No times available for this service.",
-        "missingDuration": "No services with a duration."
+        "missingDuration": "No services with a duration.",
+        "panelTitle": "Availability · working hours",
+        "unsaved_one": "{{count}} unsaved change",
+        "unsaved_other": "{{count}} unsaved changes"
       },
       "legend": {
         "events": "Jobs and commitments",
@@ -34458,7 +34461,20 @@
         "label": "Agenda view",
         "month": "Month",
         "week": "Week"
-      }
+      },
+      "grid": {
+        "label": "Week by hour",
+        "legend": "Week legend",
+        "kinds": {
+          "job": "Job taken",
+          "request": "Request to accept",
+          "guestOrder": "Guest order",
+          "calendar": "From your calendar",
+          "conflict": "Time to fix",
+          "closed": "Closed or rest"
+        }
+      },
+      "sideLabel": "Hours and calendar"
     },
     "allDay": "all day",
     "availabilityLoading": "Loading availability...",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PlainSection } from '@/components/shared/calm';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
@@ -14,23 +15,38 @@ import { WeeklyHoursEditor } from './weekly-hours-editor';
 interface WeeklyHoursSectionProps {
   editing: boolean;
   onEditingChange: (editing: boolean) => void;
+  /** Board 61b: the hours change in a side panel, so that the week stays in sight; the section shows them read-only. */
+  panel?: boolean;
 }
 
-export function WeeklyHoursSection({ editing, onEditingChange }: WeeklyHoursSectionProps) {
+export function WeeklyHoursSection({ editing, onEditingChange, panel = false }: WeeklyHoursSectionProps) {
   const { t } = useTranslation();
   const { data, isLoading, isError, refetch } = useSupplierHours();
   const todayName = weekdayOf(todayInRome());
   const configured = (data?.days ?? []).some((day) => day.bands.length > 0);
 
-  useEffect(() => {
-    if (editing) focusHoursSection();
-  }, [editing]);
+  const inline = editing && !panel;
 
-  const action = editing ? {} : { actionLabel: t('supplier.agenda.hours.edit'), onAction: () => onEditingChange(true) };
+  useEffect(() => {
+    if (inline) focusHoursSection();
+  }, [inline]);
+
+  const action = inline ? {} : { actionLabel: t('supplier.agenda.hours.edit'), onAction: () => onEditingChange(true) };
 
   return (
-    <PlainSection id={HOURS_SECTION_ID} title={t('supplier.agenda.hours.title')} data-testid="supplier-weekly-hours" {...action}>
-      {editing ? (
+    <PlainSection id={HOURS_SECTION_ID} title={t('supplier.agenda.hours.title')} data-testid="supplier-weekly-hours" actionTestId="supplier-hours-edit" {...action}>
+      {panel ? (
+        <Sheet open={editing} onOpenChange={onEditingChange}>
+          <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl" data-testid="supplier-hours-panel">
+            <SheetHeader>
+              <SheetTitle>{t('supplier.agenda.hours.panelTitle')}</SheetTitle>
+              <SheetDescription>{t('supplier.hoursDescription')}</SheetDescription>
+            </SheetHeader>
+            {editing ? <WeeklyHoursEditor panel onSaved={() => onEditingChange(false)} onCancel={() => onEditingChange(false)} /> : null}
+          </SheetContent>
+        </Sheet>
+      ) : null}
+      {inline ? (
         <>
           <p className="text-sm text-foreground/70">{t('supplier.hoursDescription')}</p>
           <WeeklyHoursEditor onSaved={() => onEditingChange(false)} onCancel={() => onEditingChange(false)} />
