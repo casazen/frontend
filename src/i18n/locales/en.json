@@ -18705,7 +18705,12 @@
       "label": "Search tenants",
       "placeholder": "Search by name or property"
     },
-    "title": "Tenants"
+    "title": "Tenants",
+    "panel": {
+      "position": "Tenants · {{index}} of {{count}}",
+      "previous": "Previous tenant",
+      "next": "Next tenant"
+    }
   },
   "ltrReferenceData": {
     "title": "Long-term rental reference data",

@@ -18705,7 +18705,12 @@
       "label": "Cerca inquilini",
       "placeholder": "Cerca per nome o immobile"
     },
-    "title": "Inquilini"
+    "title": "Inquilini",
+    "panel": {
+      "position": "Inquilini · {{index}} di {{count}}",
+      "previous": "Inquilino precedente",
+      "next": "Inquilino successivo"
+    }
   },
   "ltrReferenceData": {
     "title": "Dati normativi affitti lunghi",
