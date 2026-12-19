@@ -16,7 +16,7 @@ fonte_codice: [frontend/src/features/owner-accounting/month-end-close-page.tsx, 
 ## In breve
 Ogni mese, quando il mese è finito, **chiudi i conti dei tuoi proprietari** da **Amministrazione › Chiusura mensile**. La pagina ti guida in **quattro passi** (Controlla, Rendiconti, Paga e chiudi, Fisco), ti dice perché ognuno conta e ti mostra le **scadenze** dell'F24 e della Certificazione Unica con il conto alla rovescia. Per ogni proprietario CasaZen prepara un **rendiconto**: tu lo controlli, lo **approvi**, lo **pubblichi** (da quel momento il proprietario lo vede nel suo portale), registri il **pagamento** e infine **chiudi il mese**. Le altre schede della stessa sezione riguardano le fatture e i soldi che ne seguono: **Fatture ai proprietari**, **Autofatture (TD17)**, **Ritenute d'acconto** e **Bonifici proprietari**.
 
-CasaZen prepara e conserva; **non esegue** i bonifici, **non versa** l'F24 e **non trasmette** niente all'Agenzia delle Entrate: lo fai tu o il tuo commercialista, e in CasaZen registri che è stato fatto (CasaZen non controlla che sia vero). Questa parte è **su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]) e serve il **piano Agency** e il ruolo di titolare o amministratore: nomi, percorso e cosa vedi senza piano sono in [[agenzie-proprietari#chi-ha-il-piano-agency-e-cosa-sblocca]].
+CasaZen prepara e conserva; **non esegue** i bonifici, **non versa** l'F24 e **non trasmette** niente all'Agenzia delle Entrate: lo fai tu o il tuo commercialista, e in CasaZen registri che è stato fatto (CasaZen non controlla che sia vero). Questa parte è **su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]) e serve il **piano Agency Base** e il ruolo di titolare o amministratore: nomi, percorso e cosa vedi senza piano sono in [[agenzie-proprietari#chi-ha-il-piano-agency-base-e-cosa-sblocca]].
 
 > **Attenzione, queste azioni non si annullano dall'app:** «Pubblica» (avvisa subito il proprietario con un'e-mail; per cambiare qualcosa serve una nuova versione), «Registra il pagamento», «Chiudi il mese» (non c'è un comando per riaprirlo), «Emetti» (la fattura prende un numero e non si modifica più), la registrazione del pagamento dell'F24, «Confermato pagato» sul file dei bonifici e «Esegui per tutti», che ripete un passaggio per tutti i proprietari insieme. Controlla prima: dove puoi, prova con un solo proprietario.
 
@@ -147,7 +147,7 @@ Se il saldo non torna, o è negativo, si può chiudere solo con un **motivo scri
 4. Se ci sono ritenute, sotto vedi le **Scadenze** del mese ([[chiusura-mensile#seguire-le-scadenze-dell-f24-e-della-certificazione-unica]]).
 5. Se nel mese non c'è niente vedi «Niente da chiudere in …».
 
-Se vedi «Serve il piano Agency» o «Serve l'amministratore dell'organizzazione», la tua organizzazione o il tuo ruolo non permettono questa pagina ([[agenzie-proprietari#capire-se-la-tua-organizzazione-ha-il-piano-agency]]).
+Se vedi «Serve il piano Agency Base» o «Serve l'amministratore dell'organizzazione», la tua organizzazione o il tuo ruolo non permettono questa pagina ([[agenzie-proprietari#capire-se-la-tua-organizzazione-ha-il-piano-agency-base]]).
 
 **Prima di chiudere il primo mese tieni pronto:** le commissioni dei portali (se le prenotazioni non le riportano), i cambi (se i proprietari sono pagati in valute diverse), il mandato e i dati finanziari di ogni proprietario validi dal primo mese da chiudere, le quote di ogni immobile al 100% e una regola fiscale approvata dal commercialista. Se manca qualcosa lo scopri comunque dalle anomalie dopo «Controlla il mese».
 
@@ -350,7 +350,7 @@ Non si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il f
 4. In **Documenti** verifica il saldo e scarica le schede PDF o CSV o il fascicolo completo. Le modifiche valgono per la sessione di prova. Per emettere un documento o registrare un pagamento usa la chiusura mensile.
 
 ### Impostare la rendicontazione di un immobile
-**Ti serve:** essere titolare o amministratore, con il piano Agency.
+**Ti serve:** essere titolare o amministratore, con il piano Agency Base.
 1. Apri **Amministrazione › Chiusura mensile › Rendicontazione immobili** e scegli l'immobile.
 2. In «Percentuale Property Manager» scegli canali, periodo e percentuale con fino a quattro decimali. Puoi differenziare soggiorni brevi e lunghi con priorità, notti e compensi minimi o massimi. Attiva la ripartizione dei documenti per assegnare pulizie, extra pagati e tassa di soggiorno. Cedolare secca e «Separa commissioni nella ricevuta» restano annotazioni. Se scegli «Nessuno» per le commissioni, la commissione del portale resta fuori dal conto del proprietario.
 
@@ -407,7 +407,7 @@ Scaricare la distinta non esegue il bonifico: lo fai tu in banca.
 4. L'autofattura va allo SDI; se è scartata la correggi con lo stesso numero ([[fisco-documenti]]).
 
 ## Regole e limiti
-- Le pagine di questa parte servono il **piano Agency** e il ruolo di **titolare o amministratore** (con accesso a tutte le strutture), e sono su attivazione. Se il piano Agency risulta in fase di riduzione, puoi consultare ma le modifiche vengono rifiutate.
+- Le pagine di questa parte servono il **piano Agency Base** e il ruolo di **titolare o amministratore** (con accesso a tutte le strutture), e sono su attivazione. Se il piano Agency Base risulta in fase di riduzione, puoi consultare ma le modifiche vengono rifiutate.
 - Non si annullano dall'app: un rendiconto pubblicato (si sostituisce con una nuova versione), un pagamento registrato, un mese chiuso, una fattura emessa, il pagamento dell'F24 registrato e un file dei bonifici segnato come pagato.
 - Il mese si chiude solo **dopo la sua fine**. La pagina si apre sul mese scorso.
 - Una versione approvata o pubblicata **non si modifica mai**: serve una nuova versione. Un rendiconto «Da aggiornare» non si approva né si pubblica.
@@ -496,7 +496,7 @@ Sì, in due modi. Nella Chiusura mensile le «Scadenze» contano i giorni e «Pr
 - **ISO 20022**: il formato del file che la banca legge per eseguire i bonifici.
 
 ## Vedi anche
-- [[agenzie-proprietari]]: il piano Agency, i dati dei proprietari, il mandato e il portale.
+- [[agenzie-proprietari]]: il piano Agency Base, i dati dei proprietari, il mandato e il portale.
 - [[fisco-documenti]]: fatture, ricevute, numerazione e invio allo SDI.
 - [[report-commercialista]]: report e pacchetto per il commercialista.
 - [[incassi]]: come arrivano i pagamenti delle prenotazioni che finiscono nei rendiconti.

@@ -50,7 +50,7 @@ describe('ChangeOrgPlanDialog', () => {
 
   it('distinguishes stored, paid and effective tiers and offers only changes allowed by the server', () => {
     renderDialog();
-    for (const tier of ['Pro', 'Starter', 'Scale']) {
+    for (const tier of ['Pro', 'Host Base', 'Scale']) {
       expect(screen.getByText(tier, { selector: 'dd' })).toBeVisible();
     }
     expect(screen.getByText(i18n.t('admin.workspaces.openAccess'))).toBeVisible();

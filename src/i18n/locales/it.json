@@ -1285,7 +1285,7 @@
   "accountBilling": {
     "compare": {
       "current": "Il tuo piano",
-      "modulesNote": "Su Starter puoi aggiungere Documenti fiscali e Invio fatture allo SDI. Per i moduli {{modules}} serve almeno il piano Pro. Senza i relativi moduli non puoi attivare gli invii automatici ad Alloggiati Web e ISTAT, Stripe Connect o la gestione dei canali e degli interventi.",
+      "modulesNote": "Con Host Base puoi aggiungere Documenti fiscali e Invio fatture allo SDI. Per i moduli {{modules}} serve almeno il piano Pro. Senza i relativi moduli non puoi attivare gli invii automatici ad Alloggiati Web e ISTAT, Stripe Connect o la gestione dei canali e degli interventi.",
       "note": "Prezzi IVA esclusa. Con un abbonamento attivo il cambio si conferma sul portale di Stripe.",
       "overLimit_one": "Hai {{count}} immobile e il piano ne include {{allowance}}: resta, ma non potrai aggiungerne finché non rientri.",
       "overLimit_other": "Hai {{count}} immobili e il piano ne include {{allowance}}: restano tutti, ma non potrai aggiungerne finché non rientri.",
@@ -1337,7 +1337,7 @@
       "now": "Ora: {{status}}",
       "title": "Cosa significano gli stati dell'abbonamento"
     },
-    "title": "Fatturazione e piano"
+    "title": "Abbonamento CasaZen"
   },
   "accountProperties": {
     "add": {
@@ -1619,8 +1619,8 @@
       "communication": "Comunicazione"
     },
     "billing": {
-      "action": "Apri Fatturazione e piano",
-      "body": "Partita IVA, codice destinatario (SDI) e PEC per le fatture si gestiscono in Fatturazione e piano.",
+      "action": "Apri Abbonamento CasaZen",
+      "body": "Partita IVA, codice destinatario (SDI) e PEC per le fatture si gestiscono in Abbonamento CasaZen.",
       "title": "Dati di fatturazione"
     },
     "description": "I dati dell'account che valgono in tutte le aree.",
@@ -3587,11 +3587,11 @@
     "planError": "Impossibile verificare il piano dell'organizzazione",
     "planRequired": {
       "action": "Vai al piano",
-      "description": "I rendiconti, le ritenute e i bonifici dei proprietari sono per le organizzazioni con il piano Agency, e la tua non lo ha. Puoi cambiare piano dalla pagina del piano e della fatturazione.",
-      "title": "Serve il piano Agency"
+      "description": "I rendiconti, le ritenute e i bonifici dei proprietari sono per le organizzazioni con il piano Agency Base, e la tua non lo ha. Puoi cambiare piano dalla pagina del piano e della fatturazione.",
+      "title": "Serve il piano Agency Base"
     },
     "refused": {
-      "description": "Il server non ti mostra i soldi dei proprietari: servono il piano Agency e il ruolo di titolare o amministratore dell'organizzazione. Se pensi che sia un errore, esci e rientra o chiedi a un amministratore.",
+      "description": "Il server non ti mostra i soldi dei proprietari: servono il piano Agency Base e il ruolo di titolare o amministratore dell'organizzazione. Se pensi che sia un errore, esci e rientra o chiedi a un amministratore.",
       "title": "Questa pagina non è disponibile per il tuo accesso"
     }
   },
@@ -4655,7 +4655,7 @@
       "addonAlreadyActive": "Questo add-on è già attivo.",
       "addonNoSubscription": "Per aggiungere un add-on serve un abbonamento attivo: attivalo dalla pagina di fatturazione.",
       "addonPlanTooLow": "Gli add-on richiedono il piano Pro o superiore.",
-      "addonNotSelfService": "Gli add-on del piano Agency si gestiscono dal portale di fatturazione o con l'assistenza.",
+      "addonNotSelfService": "Gli add-on del piano Agency Base si gestiscono dal portale di fatturazione o con l'assistenza.",
       "addonNotOffered": "Questo add-on non è ancora acquistabile.",
       "addonRequiresOther": "Per aggiungere questo add-on serve prima un altro add-on.",
       "bookingNotFound": "Non troviamo la prenotazione, oppure non hai accesso.",
@@ -12375,7 +12375,7 @@
       "loading": "Caricamento impostazioni dominio…",
       "noOrg": "Nessuna organizzazione trovata per il tuo account.",
       "modeTitle": "Modalità di pubblicazione",
-      "modeDescription": "Starter supporta percorso e sottodominio. I domini personalizzati richiedono Pro.",
+      "modeDescription": "Host Base supporta percorso e sottodominio. I domini personalizzati richiedono Pro.",
       "subdomainLabel": "Etichetta sottodominio",
       "customDomainLabel": "Dominio personalizzato",
       "save": "Salva impostazioni dominio",
@@ -19389,7 +19389,7 @@
       "reason": {
         "noSubscription": "Per aggiungerlo serve un abbonamento attivo.",
         "planTooLow": "Disponibile dal piano Pro.",
-        "notSelfService": "Con il piano Agency si gestisce dalla fatturazione o con l'assistenza.",
+        "notSelfService": "Con il piano Agency Base si gestisce dalla fatturazione o con l'assistenza.",
         "notOffered": "Non ancora acquistabile.",
         "requiresOther": "Richiede prima «{{names}}»."
       },
@@ -21910,9 +21910,9 @@
   },
   "org": {
     "tier": {
-      "agency": "Agency",
+      "agency": "Agency Base",
       "badge": "Piano",
-      "requires_agency": "Questa funzionalità richiede il piano Agency"
+      "requires_agency": "Questa funzionalità richiede il piano Agency Base"
     }
   },
   "orgSettings": {
@@ -25883,10 +25883,10 @@
     "choosePlan": "Scegli piano",
     "managePlan": "Gestisci piano",
     "tier": {
-      "Agency": "Agency",
+      "Agency": "Agency Base",
       "Pro": "Pro",
       "Scale": "Scale",
-      "Starter": "Starter"
+      "Starter": "Host Base"
     },
     "upToProperties_one": "Fino a {{count}} proprietà",
     "upToProperties_other": "Fino a {{count}} proprietà"
@@ -26173,7 +26173,7 @@
         "title": "Pagamenti e comunicazioni agli ospiti",
         "keywords": "stripe rimborsi incassi messaggi whatsapp assistente invio automatico soglia fonti discordanti carrello extra",
         "steps": [
-          "In Account, apri Fatturazione e piano per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SDI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
+          "In Account, apri Abbonamento CasaZen per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SDI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
           "In Incassi le schede sono Pagamenti, Report, Documenti fiscali, Regime fiscale, Commercialista e Archivio documenti (compaiono quelle attive che puoi aprire). Con il permesso di registrare i pagamenti, «Registra incasso» in alto apre la registrazione di un pagamento ricevuto fuori da CasaZen.",
           "Con la nuova navigazione, in Incassi › Report scegli il report dalle pillole: Ricavi (analisi per periodo e andamento), Incassato e da incassare, Costi dei canali, Report fiscali e Scarica report.",
           "In Impostazioni › Profilo fiscale inserisci la partita IVA (11 cifre), se ce l’hai, e il codice fiscale (16 caratteri, o 11 cifre per una società), poi salva dalla barra in fondo alla pagina. Con la partita IVA, «Vai a Regime fiscale» porta ai regimi d’impresa.",
@@ -26206,7 +26206,7 @@
         "keywords": "rendicontazione proprietari percentuale property manager commissioni canale ricavi per prenotazione addebiti percentuale ricavi fissi società numerazione distinta di pagamento fattura ritenuta arrotondamento",
         "steps": [
           "Apri la scheda «Simulatore», scegli un modello e modifica le regole e le prenotazioni di prova. In «Documenti» scarica il fascicolo PDF o le singole schede PDF e CSV. Puoi tornare a «Regole dell’immobile» e riprendere la simulazione finché la pagina rimane aperta.",
-          "Questa parte è su attivazione ed è per il titolare e gli amministratori di un’organizzazione con piano Agency. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l’immobile.",
+          "Questa parte è su attivazione ed è per il titolare e gli amministratori di un’organizzazione con piano Agency Base. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l’immobile.",
           "In «Percentuale Property Manager» scegli canali, periodo e percentuale con un massimo di quattro decimali. Puoi differenziare soggiorni brevi e lunghi con priorità, notti e compensi minimi o massimi. Attiva la ripartizione dei documenti per assegnare pulizie, extra pagati e tassa di soggiorno. Cedolare secca e «Separa commissioni nella ricevuta» restano annotazioni. Se scegli «Nessuno» per le commissioni, la commissione del canale resta fuori dal conto del proprietario.",
           "Puoi copiare una sezione da un altro immobile e scegliere la base di ogni addebito. Prima di salvare, calcola l’anteprima del mese sui dati reali ed esportala in PDF o CSV per proprietario e valuta.",
           "In «Ricavi per prenotazione» indica le voci aggiunte a ogni soggiorno; in «Addebiti mensili automatici in percentuale - Proprietario» le percentuali addebitate ogni mese, nell’ordine dell’elenco (frecce su e giù); in «Commissioni canale per immobile» la commissione di ogni canale per periodo.",
@@ -31282,7 +31282,7 @@
         "name": "Proprietari e rendiconti",
         "line": "Gestisci mandati, compensi e bonifici.",
         "detail": "L’AI può leggere il mandato e precompilare le commissioni da verificare. Prepara il rendiconto mensile per immobile e metti a disposizione di ogni proprietario i suoi documenti nel portale dedicato.",
-        "plan": "Il piano Agency include gestione dei proprietari, rendiconti e bonifici."
+        "plan": "Il piano Agency Base include gestione dei proprietari, rendiconti e bonifici."
       },
       "rentals": {
         "name": "Affitti lunghi",
@@ -40002,7 +40002,7 @@
       "owner": {
         "title": "Host · Immobili di proprietà",
         "text": "Gestisco gli immobili di mia proprietà.",
-        "hint": "Starter, Pro o Scale in base agli appartamenti"
+        "hint": "Host Base, Pro o Scale in base agli appartamenti"
       },
       "supplier": {
         "title": "Fornitore di servizi",
@@ -40060,7 +40060,7 @@
     "included": "Incluso nel piano",
     "extras": "Di cosa hai bisogno in più?",
     "extrasDescription": "Seleziona gli add-on utili. Il riepilogo si aggiorna mentre scegli.",
-    "proRequired": "La fatturazione elettronica è disponibile a pagamento già dal piano Starter. Gli altri extra richiedono Pro o Scale.",
+    "proRequired": "La fatturazione elettronica è disponibile a pagamento già dal piano Host Base. Gli altri extra richiedono Pro o Scale.",
     "unavailable": "Non ancora acquistabile",
     "loading": "Carichiamo piani e funzionalità…",
     "catalogError": "Non riusciamo a caricare il catalogo. Riprova per visualizzare prezzi e disponibilità aggiornati.",

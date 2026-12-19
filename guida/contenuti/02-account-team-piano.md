@@ -29,7 +29,7 @@ Qui gestisci chi lavora con te, cosa può fare, quanto paghi e come ti avvisa Ca
 | Confronto e calcolatore | Mostra canoni, moduli e risparmio potenziale per il numero di appartamenti | Sito CasaZen › Prezzi | tutti | Disponibile | Confrontare i piani e stimare il risparmio |
 | Piano e limiti | Piano scelto, immobili e posti usati, confronto piani | Amministrazione › Fatturazione | amministratore | Disponibile | Cambiare piano |
 | Moduli e aree attive | Funzioni extra e aree di gestione del piano | Amministrazione › Fatturazione | amministratore | Disponibile | Piano, limiti e moduli |
-| Utilizzo dei moduli | Credito AI e consumi SDI del mese, ricariche disponibili | Amministrazione › Fatturazione e piano | amministratore | Su attivazione | Piano, limiti e moduli |
+| Utilizzo dei moduli | Credito AI e consumi SDI del mese, ricariche disponibili | Amministrazione › Abbonamento CasaZen | amministratore | Su attivazione | Piano, limiti e moduli |
 | Fatturazione dell'abbonamento | Metodo di pagamento, dati e fatture dell'abbonamento | Amministrazione › Fatturazione | amministratore | Disponibile | Aggiornare pagamento e dati di fatturazione |
 | «Consiglia CasaZen» | Invita altri host con un link | Impostazioni › Consiglia CasaZen (con la nuova navigazione: Amministrazione › Fatturazione › «Consiglia CasaZen») | gestore, amministratore | Disponibile | Consigliare CasaZen a un altro host |
 | Profilo | Dati del tuo account e tipo di operatore | Menu profilo › Profilo | tutti | Disponibile | Cambiare il tipo di operatore |
@@ -41,7 +41,7 @@ Qui gestisci chi lavora con te, cosa può fare, quanto paghi e come ti avvisa Ca
 ### Dove trovi le cose
 - **Amministrazione** è l'area di chi gestisce l'account: voci «Home», «Persone», «Immobili», «Fatturazione» e «Impostazioni» (le ultime due sono fisse in fondo al menu). La vedono titolare e amministratori; a un altro ruolo compaiono solo le voci che può aprire. Su telefono la barra in basso porta a «Home», «Persone», «Proprietari» e «Chiusura»; le altre voci («Immobili», «Fatture emesse», «Fatturazione», «Impostazioni», «Il mio profilo», «Guida») sono in «Altro». Senza «Proprietari» e «Chiusura mensile» la barra mostra «Home», «Persone» e «Immobili».
 - **Cambio d'area.** Il selettore in alto nella barra laterale (su telefono in «Altro») elenca «Le tue aree» con la descrizione di ognuna (Amministrazione: «Persone, proprietari, fatture e abbonamento») e, in fondo, il tuo ruolo nell'area aperta: ogni area mostra solo ciò che il ruolo permette.
-- **Impostazioni** di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi sono l'unico posto dove si configura l'area e le vedono solo il titolare e gli amministratori: raccolgono, divise per argomento, «Organizzazione», «Consiglia CasaZen», «Fornitori fidati», le pagine del sito («Aspetto sito», «Dominio pubblico», «Incorpora nel tuo sito», «Documenti sito»), «Stripe Connect», «Piano», «Fatturazione», il fisco e gli adempimenti («Profilo fiscale», «Fatturazione elettronica», «Invio a Polizia e ISTAT», «Identificazione»), i canali («Canali e calendari», «OTA», «Il tuo channel manager», «Integrazione»), l'operatività («Flusso delle prenotazioni», «Routine AI», «Portale ospiti») e la comunicazione («WhatsApp», «AI», «Marketing»); le voci su attivazione compaiono solo se attive; quelle del sito e dei pagamenti sono spiegate in [[sito-prenotazione]] e [[incassi]]. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Fatturazione e piano» di Amministrazione.
+- **Impostazioni** di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi sono l'unico posto dove si configura l'area e le vedono solo il titolare e gli amministratori: raccolgono, divise per argomento, «Organizzazione», «Consiglia CasaZen», «Fornitori fidati», le pagine del sito («Aspetto sito», «Dominio pubblico», «Incorpora nel tuo sito», «Documenti sito»), «Stripe Connect», «Piano», «Fatturazione», il fisco e gli adempimenti («Profilo fiscale», «Fatturazione elettronica», «Invio a Polizia e ISTAT», «Identificazione»), i canali («Canali e calendari», «OTA», «Il tuo channel manager», «Integrazione»), l'operatività («Flusso delle prenotazioni», «Routine AI», «Portale ospiti») e la comunicazione («WhatsApp», «AI», «Marketing»); le voci su attivazione compaiono solo se attive; quelle del sito e dei pagamenti sono spiegate in [[sito-prenotazione]] e [[incassi]]. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Abbonamento CasaZen» di Amministrazione.
 - **Posti e titolare.** Con Host Base i posti sono 2, uno per il titolare e uno per un’altra persona. Ogni invito in attesa riserva un posto. Di norma puoi reinviare lo stesso invito una volta all’ora.
 - **Profilo**: apri il menu in alto a destra (le tue iniziali) e scegli «Profilo».
 - Chi non è amministratore che apre una pagina riservata legge «Riservato all'amministratore dell'organizzazione» e a chi rivolgersi. Non vede errori né dati.
@@ -107,7 +107,7 @@ Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito.
 
 AI e invio SDI si attivano separatamente. Senza AI non vedi «Chiedi a CasaZen», le routine o i suggerimenti automatici. Senza SDI puoi preparare i documenti ed esportare l’XML. I comandi di invio, delega e gestione delle quote compaiono solo dopo l’attivazione. Puoi sempre consultare le fatture di abbonamento ricevute da CasaZen.
 
-Con Host Base e Agency Base, per attivare l’AI apri **Amministrazione › Fatturazione e piano › Stato dei moduli** e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SDI per emittente, acquista il piano e poi attiva in **Impostazioni** ogni partita IVA idonea. Tre abbonamenti SDI costano complessivamente 50,70 € al mese, IVA esclusa.
+Con Host Base e Agency Base, per attivare l’AI apri **Amministrazione › Abbonamento CasaZen › Stato dei moduli** e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SDI per emittente, acquista il piano e poi attiva in **Impostazioni** ogni partita IVA idonea. Tre abbonamenti SDI costano complessivamente 50,70 € al mese, IVA esclusa.
 
 Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo servizio di fatturazione ed esportare l’XML. Gli invii tramite CasaZen richiedono il modulo attivo, la delega e il collegamento dell’emittente. Per inviare oltre la quota mensile occorre una ricarica. Gli esiti delle pratiche prese in carico restano consultabili. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
 
@@ -121,14 +121,14 @@ Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo 
 
 **Per i contratti già attivi**
 - Se superi il limite di immobili, conservi quelli già inseriti. Per aggiungerne altri devi rientrare nel limite o cambiare piano.
-- Per controllare posti e immobili già usati, apri «Fatturazione e piano». Se una funzione è bloccata, segui «Gestisci piano e moduli» oppure chiedi all'amministratore. Un piano con «Prezzo in definizione» non è ancora acquistabile.
+- Per controllare posti e immobili già usati, apri «Abbonamento CasaZen». Se una funzione è bloccata, segui «Gestisci piano e moduli» oppure chiedi all'amministratore. Un piano con «Prezzo in definizione» non è ancora acquistabile.
 - Chi gestisce il piano può aprire «Gestisci piano e moduli» e aggiungere affitti brevi o lunghi da «Gestisci le aree attive».
 - **Accesso aperto.** Se vedi questo avviso, per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo. I pagamenti non cambiano: un abbonamento già attivo continua a essere addebitato, un piano scelto ora si paga da subito e i moduli a pagamento restano quelli che hai acquistato. Quando l'accesso aperto finirà valgono i limiti del piano che paghi; CasaZen ti avvisa prima. Se i prezzi dei piani sono ancora in definizione, l'avviso lo dice: per ora i piani non si possono acquistare.
 
 ### Fatturazione dell'abbonamento
 Se un pagamento è in ritardo usa l’azione in cima alla pagina. Al ritorno dal pagamento attendi la conferma. Se l’attesa si prolunga, usa il controllo dello stato prima di avviare altre operazioni. «Fatture dell’abbonamento», quando disponibile, apre i documenti emessi da CasaZen.
 
-In «Fatturazione e piano» trovi il riepilogo del contratto e le opzioni disponibili.
+In «Abbonamento CasaZen» trovi il riepilogo del contratto e le opzioni disponibili.
 
 - **Il tuo piano** mostra le condizioni attive. Con Host Base o Agency Base trovi il canone mensile e, quando disponibile, il comando per modificare il numero di immobili.
 - **Piani e prezzi** mostra a chi ha un contratto precedente i canoni del listino 3.6 e il costo dei moduli facoltativi. Consultare il listino lascia invariato il contratto.
@@ -181,7 +181,7 @@ In **Portali istituzionali** scegli l’immobile e apri Configurazione generale,
 In **Immobili e unità** o **Canali e calendari** apri la voce relativa a regole, dotazioni, prezzi, documenti o calendari iCal e scegli la struttura. Nel dettaglio ISTAT la regione e il servizio dipendono dalla struttura. Il salvataggio delle credenziali, la capienza dell’immobile e l’attivazione degli invii hanno controlli distinti. Puoi anche raggiungere direttamente queste sezioni della pagina:
 - **Organizzazione**: gli stessi campi di «Impostazioni › Organizzazione» (vedi «Modificare i dati dell'organizzazione»);
 - **Incassi online**: compare se puoi aprire la pagina dei pagamenti e serve a collegare il tuo account Stripe per ricevere i pagamenti degli ospiti. I fondi vanno direttamente sul tuo conto Stripe: CasaZen non trattiene i tuoi incassi. Per i dettagli vedi [[incassi]];
-- **Dati di fatturazione**: rimando a «Fatturazione e piano» per Partita IVA, codice destinatario (SDI) e PEC;
+- **Dati di fatturazione**: rimando a «Abbonamento CasaZen» per Partita IVA, codice destinatario (SDI) e PEC;
 - **Privacy e dati**: il file con i dati dell'organizzazione (solo per l'amministratore).
 
 Se nome e indirizzo del sito sono ancora provvisori vedi «Scegli il nome e l'indirizzo del tuo sito» con «Compila i dati»; se manca il collegamento dei pagamenti compare un avviso analogo.
@@ -201,7 +201,7 @@ In **Impostazioni › Integrazioni**, apri una voce di **Funzioni attive** per l
 
 Se un servizio segnala **Da completare** o **Non funziona**, scegli **Come risolvere**. CasaZen ricontrolla il servizio e, se il problema persiste, chiede all’IA istruzioni mirate. Il controllo automatico della pagina non genera richieste IA. Valuta i passaggi suggeriti, applica le modifiche necessarie e scegli **Verifica di nuovo**. Se manca il servizio IA, puoi configurarlo in **Impostazioni**.
 
-Se amministri un’agenzia con il piano Agency e la funzione è attiva, trovi le attività interne in **Persone → Attività** nell’area di amministrazione del tuo workspace.
+Se amministri un’agenzia con il piano Agency Base e la funzione è attiva, trovi le attività interne in **Persone → Attività** nell’area di amministrazione del tuo workspace.
 
 ## Come fare
 
@@ -361,7 +361,7 @@ Per chiudere l'account o far cancellare i dati devi scrivere all'assistenza: non
 - Piano e fatturazione sono dell'**amministratore dell'organizzazione**. Organizzazione e persone dipendono dal permesso di gestire persone/impostazioni.
 - **Inviti**: validità 7 giorni, promemoria dopo 3 giorni; occupano un posto fino all'accettazione o alla scadenza. Solo il titolare nomina un amministratore.
 - **Posti**. Quando apri «Invita» vedi quanti posti restano nel tuo piano. Contano il titolare, gli altri membri attivi (anche il Contabile) e gli inviti in attesa ancora validi. I membri disattivati non occupano posti. Per i vecchi contratti i limiti standard sono 2 posti con Starter, 10 con Pro e posti illimitati con Scale e Agency.
-- **Immobili inclusi nei vecchi contratti**: Starter fino a 3, Pro fino a 50, Scale e Agency illimitati.
+- **Immobili inclusi nei vecchi contratti**: Pro fino a 50, Scale illimitati. Host Base e Agency Base si pagano per immobile: in «Abbonamento CasaZen» vedi quanti immobili conta il tuo piano.
 - **Il titolare** non si cambia né si disattiva; nessuno cambia il proprio ruolo da Persone.
 - **Cambio di ruolo**: vale entro un minuto. **Disattivazione**: vale dalla richiesta successiva.
 - **Consiglia CasaZen**: numero massimo di inviti al giorno (lo vedi nella pagina).
@@ -385,7 +385,7 @@ Sì, ma solo se ha il ruolo Collaboratore. Gli altri ruoli vedono tutti gli immo
 Non è previsto: il passaggio della titolarità non fa ancora parte di CasaZen.
 
 ### Dove scarico le fatture dell'abbonamento?
-In **Account › Fatturazione e piano**, i titolari e gli amministratori trovano le fatture di abbonamento emesse da CasaZen per la propria organizzazione. Le fatture delle commissioni si trovano in **Fornitore › Impostazioni › Incassi**. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SDI. Per i documenti di pagamento Stripe, seleziona **Apri il portale di pagamento sicuro**.
+In **Account › Abbonamento CasaZen**, i titolari e gli amministratori trovano le fatture di abbonamento emesse da CasaZen per la propria organizzazione. Le fatture delle commissioni si trovano in **Fornitore › Impostazioni › Incassi**. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SDI. Per i documenti di pagamento Stripe, seleziona **Apri il portale di pagamento sicuro**.
 
 L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le commissioni, CasaZen raggruppa i movimenti del mese chiuso per fornitore e valuta, tenendo conto dei rimborsi. Le fatture del tuo gestionale per ospiti e proprietari restano nell’area documenti fiscali e nella chiusura proprietari.
 

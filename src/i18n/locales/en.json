@@ -1285,7 +1285,7 @@
   "accountBilling": {
     "compare": {
       "current": "Your plan",
-      "modulesNote": "On Starter, you can add fiscal documents and send invoices through SDI. You need Pro or higher for {{modules}}. Automatic Alloggiati Web and ISTAT submissions, Stripe Connect, channel management and maintenance requests require the corresponding modules.",
+      "modulesNote": "On Host Base, you can add fiscal documents and send invoices through SDI. You need Pro or higher for {{modules}}. Automatic Alloggiati Web and ISTAT submissions, Stripe Connect, channel management and maintenance requests require the corresponding modules.",
       "note": "Prices exclude VAT. With an active subscription the change is confirmed in the Stripe portal.",
       "overLimit_one": "You have {{count}} property and the plan includes {{allowance}}: it stays, but you will not be able to add more until you are back within the limit.",
       "overLimit_other": "You have {{count}} properties and the plan includes {{allowance}}: they all stay, but you will not be able to add more until you are back within the limit.",
@@ -1337,7 +1337,7 @@
       "now": "Now: {{status}}",
       "title": "What the subscription states mean"
     },
-    "title": "Billing and plan"
+    "title": "CasaZen subscription"
   },
   "accountProperties": {
     "add": {
@@ -1619,8 +1619,8 @@
       "communication": "Communications"
     },
     "billing": {
-      "action": "Open Billing and plan",
-      "body": "VAT number, recipient code (SDI) and PEC for your invoices are managed in Billing and plan.",
+      "action": "Open CasaZen subscription",
+      "body": "VAT number, recipient code (SDI) and PEC for your invoices are managed in CasaZen subscription.",
       "title": "Billing details"
     },
     "description": "The account details that apply across all areas.",
@@ -3587,11 +3587,11 @@
     "planError": "Could not check the plan of the organization",
     "planRequired": {
       "action": "Go to the plan",
-      "description": "The owners' statements, withholding and wire transfers are for organizations on the Agency plan, and yours is not. You can change the plan from the plan and billing page.",
-      "title": "The Agency plan is needed"
+      "description": "The owners' statements, withholding and wire transfers are for organizations on the Agency Base plan, and yours is not. You can change the plan from the plan and billing page.",
+      "title": "The Agency Base plan is needed"
     },
     "refused": {
-      "description": "The server does not show you the owners' money: it needs the Agency plan and the role of owner or administrator of the organization. If you think this is a mistake, sign out and in again or ask an administrator.",
+      "description": "The server does not show you the owners' money: it needs the Agency Base plan and the role of owner or administrator of the organization. If you think this is a mistake, sign out and in again or ask an administrator.",
       "title": "This page is not available for your access"
     }
   },
@@ -4655,7 +4655,7 @@
       "addonAlreadyActive": "This add-on is already active.",
       "addonNoSubscription": "An active subscription is needed to add an add-on: activate it from the billing page.",
       "addonPlanTooLow": "Add-ons need the Pro plan or higher.",
-      "addonNotSelfService": "Agency plan add-ons are managed from the billing portal or with support.",
+      "addonNotSelfService": "Agency Base plan add-ons are managed from the billing portal or with support.",
       "addonNotOffered": "This add-on cannot be purchased yet.",
       "addonRequiresOther": "To add this add-on you first need another add-on.",
       "bookingNotFound": "We can't find the booking, or you don't have access to it.",
@@ -12375,7 +12375,7 @@
       "loading": "Loading domain settings...",
       "noOrg": "No organization found for your account.",
       "modeTitle": "Publication mode",
-      "modeDescription": "Starter supports path and subdomain. Custom domains require Pro.",
+      "modeDescription": "Host Base supports path and subdomain. Custom domains require Pro.",
       "subdomainLabel": "Subdomain label",
       "customDomainLabel": "Custom domain",
       "save": "Save domain settings",
@@ -19389,7 +19389,7 @@
       "reason": {
         "noSubscription": "An active subscription is needed to add it.",
         "planTooLow": "Available from the Pro plan.",
-        "notSelfService": "With the Agency plan it is managed from billing or with support.",
+        "notSelfService": "With the Agency Base plan it is managed from billing or with support.",
         "notOffered": "Not purchasable yet.",
         "requiresOther": "Needs «{{names}}» first."
       },
@@ -21910,9 +21910,9 @@
   },
   "org": {
     "tier": {
-      "agency": "Agency",
+      "agency": "Agency Base",
       "badge": "Plan",
-      "requires_agency": "This feature requires the Agency plan"
+      "requires_agency": "This feature requires the Agency Base plan"
     }
   },
   "orgSettings": {
@@ -25883,10 +25883,10 @@
     "choosePlan": "Choose plan",
     "managePlan": "Manage plan",
     "tier": {
-      "Agency": "Agency",
+      "Agency": "Agency Base",
       "Pro": "Pro",
       "Scale": "Scale",
-      "Starter": "Starter"
+      "Starter": "Host Base"
     },
     "upToProperties_one": "Up to {{count}} property",
     "upToProperties_other": "Up to {{count}} properties"
@@ -26173,7 +26173,7 @@
         "title": "Payments and guest messages",
         "keywords": "stripe refunds revenue conversation whatsapp assistant automatic sending threshold conflicting sources extras cart",
         "steps": [
-          "In Account, open Billing and plan to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SDI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
+          "In Account, open CasaZen subscription to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SDI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
           "In Payments the tabs are Payments, Reports, Fiscal documents, Fiscal regime, Accountant and Document archive (the active ones you can open). With the permission to record payments, «Record a payment» at the top opens the recording of a payment received outside CasaZen.",
           "With the new navigation, in Payments › Reports choose the report from the pills: Revenue (analysis by period and trend), Collected and still to collect, Channel costs, Fiscal reports and Download reports.",
           "In Settings › Tax profile enter the VAT number (11 digits), if you have one, and the fiscal code (16 characters, or 11 digits for a company), then save from the bar at the foot of the page. With a VAT number, «Go to Fiscal regime» takes you to the business regimes.",
@@ -26206,7 +26206,7 @@
         "keywords": "owner settlement property manager percent channel commissions revenue per booking percent charges fixed revenue companies numbering payment slip invoice withholding rounding",
         "steps": [
           "Open the Simulator tab, choose a template and edit its sample rules and bookings. Under Documents, download the PDF dossier or individual PDF and CSV worksheets. You can return to Property rules and resume the simulation while the page stays open.",
-          "This part is available on activation, for the owner and the administrators of an organization on the Agency plan. Open Administration › Month-end close › Property settlement and choose the property.",
+          "This part is available on activation, for the owner and the administrators of an organization on the Agency Base plan. Open Administration › Month-end close › Property settlement and choose the property.",
           "In Property Manager percent, choose channels, dates and a percentage with up to four decimal places. Set different rates for short and long stays with priority, nights and fee limits. Enable document routing to allocate cleaning, paid extras and tourist tax. Cedolare secca and “Show commissions separately in the receipt” remain notes. Choosing None for commissions leaves the portal commission out of the owner’s account.",
           "Copy a section from another property and choose a basis for each charge. Before saving, preview a month on actual data and export PDF or CSV by owner and currency.",
           "In «Revenue per booking» enter the items added to each stay; in «Automatic monthly percent charges - Owner» the percents charged every month, in the order of the list (up and down arrows); in «Channel commissions per property» the commission of each channel by period.",
@@ -40002,7 +40002,7 @@
       "owner": {
         "title": "Host · Your own properties",
         "text": "I manage properties that I own.",
-        "hint": "Starter, Pro or Scale based on your apartment count"
+        "hint": "Host Base, Pro or Scale based on your apartment count"
       },
       "supplier": {
         "title": "Service provider",
@@ -40060,7 +40060,7 @@
     "included": "Included in your plan",
     "extras": "What else do you need?",
     "extrasDescription": "Select useful add-ons. Your summary updates as you choose.",
-    "proRequired": "Paid electronic invoicing is available from Starter. Other extras require Pro or Scale.",
+    "proRequired": "Paid electronic invoicing is available from Host Base. Other extras require Pro or Scale.",
     "unavailable": "Not available to purchase yet",
     "loading": "Loading plans and features…",
     "catalogError": "We could not load the catalog. Retry for current pricing and availability.",

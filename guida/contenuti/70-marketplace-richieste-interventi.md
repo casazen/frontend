@@ -168,7 +168,7 @@ Nella finestra «Segnala un problema» scegli il motivo e descrivi il problema: 
 ### Fornitori fidati
 I **fornitori fidati** sono i professionisti con cui lavori già: li inviti tu e, accettato l'invito, compaiono tra le proposte quando richiedi un intervento, accanto a quelli del Marketplace. Puoi assegnarli a tutte le tue case o solo ad alcune. Sotto il nome di ogni fornitore leggi da dove arriva: «Fornitore di fiducia · Commissione all'host» (lo hai invitato tu) oppure «Fornitore marketplace · Commissione a CasaZen».
 
-> **Su attivazione.** Questa voce compare solo se l'organizzazione è sul piano Agency e solo a chi amministra l'organizzazione ([[per-iniziare#cosa-significa-su-attivazione]]). Se non la vedi, chiedi l'attivazione all'assistenza di CasaZen: in alto premi **Guida** e scegli «Scrivi all'assistenza» ([[per-iniziare#assistenza-come-scrivere-a-casazen]]).
+> **Su attivazione.** Questa voce compare solo se l'organizzazione è sul piano Agency Base e solo a chi amministra l'organizzazione ([[per-iniziare#cosa-significa-su-attivazione]]). Se non la vedi, chiedi l'attivazione all'assistenza di CasaZen: in alto premi **Guida** e scegli «Scrivi all'assistenza» ([[per-iniziare#assistenza-come-scrivere-a-casazen]]).
 
 ### Il portale del fornitore gestito dall'agenzia
 Molti fornitori abituali non hanno tempo di configurare il proprio profilo. Se la funzione è attiva, l'amministratore dell'agenzia può aprire il portale di un fornitore di fiducia e lavorare **per suo conto**. Può creare e modificare i servizi, gestire l'agenda (orari, giorni chiusi, assenze e blocchi) e accettare le richieste che **la tua agenzia** ha inviato a quel fornitore.
@@ -388,7 +388,7 @@ Cosa succede: annullare è **sempre gratuito**; il fornitore riceve subito un av
 ### Invitare un fornitore di fiducia
 > **Su attivazione** e solo per l'amministratore ([[per-iniziare#cosa-significa-su-attivazione]]).
 
-**Ti serve:** il piano Agency, l'e-mail del fornitore (la stessa con cui si registrerà) e, se vuoi, le case a cui assegnarlo.
+**Ti serve:** il piano Agency Base, l'e-mail del fornitore (la stessa con cui si registrerà) e, se vuoi, le case a cui assegnarlo.
 
 1. Apri **Affitti brevi › Impostazioni › Fornitori fidati** e premi «Invita fornitore».
 2. Scrivi l'«Email fornitore»: dev'essere quella con cui il fornitore si registrerà.

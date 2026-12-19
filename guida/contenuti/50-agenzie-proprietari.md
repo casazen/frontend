@@ -7,7 +7,7 @@ ordine: 50
 riassunto: Come un'agenzia fa lavorare i proprietari in CasaZen, con l'elenco Proprietari, i dati finanziari e il mandato, gli inviti, il portale che il proprietario usa per rendiconti, documenti e calendario, e le commissioni dei canali.
 chi: [amministratore, proprietario]
 dove: Amministrazione › Proprietari
-parole_chiave: [agenzia, piano Agency, property manager, proprietario, proprietari, mandato, provvigione, quote, dati finanziari, IBAN, regola fiscale, ritenuta, commercialista, invito, portale proprietari, rendiconto, commissioni dei canali, soggiorno del proprietario, impresa presunta, importare proprietari, attivazione proprietari, Serve il piano Agency]
+parole_chiave: [agenzia, piano Agency Base, property manager, proprietario, proprietari, mandato, provvigione, quote, dati finanziari, IBAN, regola fiscale, ritenuta, commercialista, invito, portale proprietari, rendiconto, commissioni dei canali, soggiorno del proprietario, impresa presunta, importare proprietari, attivazione proprietari, Serve il piano Agency Base]
 copre: [/app/account/owners, /app/account/owners/:ownerId/financial, /app/account/channel-commissions, /app/short-rent/onboarding/owners, /portale-proprietari, /portale-proprietari/accedi, /portale-proprietari/accesso-negato, /portale-proprietari/invito, /portale-proprietari/contatto, /portale-proprietari/immobili/:propertyId, /portale-proprietari/calendario, /portale-proprietari/calendario/:propertyId, /portale-proprietari/contabilita, /portale-proprietari/contabilita/:statementId, /portale-proprietari/rendiconti, /portale-proprietari/documenti, /portale-proprietari/documenti-emessi, /portale-proprietari/messaggi, /portale-proprietari/messaggi/:conversationId, /portale-proprietari/contatti]
 stato: su-attivazione
 fonte_codice: [frontend/src/features/owners/owners-list-page.tsx, frontend/src/features/owners/owner-financial-profile-page.tsx, frontend/src/features/owners/owner-profile-model.ts, frontend/src/features/owners/components/owner-profile-overview.tsx, frontend/src/features/owners/components/owner-profile-panels.tsx, frontend/src/features/owners/components/owner-ui.tsx, frontend/src/features/owners/components/issued-documents-export.tsx, frontend/src/features/owners/components/owner-mandate-form.tsx, frontend/src/features/owners/components/owner-address-form.tsx, frontend/src/features/owners/components/owner-issuer-profile-form.tsx, frontend/src/features/owners/components/owner-tax-checks-section.tsx, frontend/src/features/owner-accounting/channel-commission-rules-page.tsx, frontend/src/features/onboarding/owner-onboarding-page.tsx, frontend/src/components/finance/agency-finance-gate.tsx, frontend/src/routes/ownerPortalRoutes.tsx, frontend/src/features/owner-portal/owner-portal-shell.tsx, frontend/src/features/owner-portal/paths.ts, frontend/src/pages/owner-portal/OwnerStatements.tsx, frontend/src/pages/owner-portal/OwnerCalendar.tsx, frontend/src/config/feature-flags.ts, frontend/src/config/route-manifest.ts, backend/Casazen.Core/Authorization/AgencyPermissions.cs, backend/Casazen.Core/Authorization/OrgRoleCatalog.cs, backend/Casazen.Web/Authorization/AgencyTierAuthorizationHandler.cs, backend/Casazen.Web/Controllers/OwnersController.cs, backend/Casazen.Web/Controllers/OwnerCollaborationController.cs, backend/Casazen.Web/Controllers/OwnerStaysController.cs, backend/Casazen.Web/Controllers/AdminOwnerLoginHostsController.cs, backend/Casazen.Core/Services/IOwnerCollaborationService.cs]
@@ -16,9 +16,9 @@ fonte_codice: [frontend/src/features/owners/owners-list-page.tsx, frontend/src/f
 ## In breve
 > **Sei un proprietario invitato da un'agenzia?** Vai a [[agenzie-proprietari#entrare-nel-portale-per-la-prima-volta-per-il-proprietario]]: il resto della pagina è per l'agenzia. Il portale si apre dal browser, anche del telefono. Il link dell'invito si usa una volta sola: salva tra i preferiti l'indirizzo del portale.
 
-Chi gestisce gli immobili di altre persone usa il **piano Agency** (così si chiama nel manuale e nell'app). Ogni immobile ha uno o più **proprietari**, ciascuno con la sua quota e il suo **mandato** (la provvigione dell'agenzia). Con questi dati CasaZen prepara ogni mese il **rendiconto** di ogni proprietario. Il proprietario lo trova nel suo **portale**, dove può anche leggere i documenti, guardare il calendario, chiedere un soggiorno e scrivere all'agenzia.
+Chi gestisce gli immobili di altre persone usa il **piano Agency Base** (così si chiama nel manuale e nell'app). Ogni immobile ha uno o più **proprietari**, ciascuno con la sua quota e il suo **mandato** (la provvigione dell'agenzia). Con questi dati CasaZen prepara ogni mese il **rendiconto** di ogni proprietario. Il proprietario lo trova nel suo **portale**, dove può anche leggere i documenti, guardare il calendario, chiedere un soggiorno e scrivere all'agenzia.
 
-In **Amministrazione › Proprietari** vedi l'elenco e, per ognuno, apri i **Dati finanziari**. Questa parte è **su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]): la accende CasaZen, per ambiente. Serve il **piano Agency** (si guarda in **Amministrazione › Fatturazione**) e il ruolo di titolare o di amministratore dell'organizzazione. Come si chiude il mese e come si pagano i proprietari lo trovi in [[chiusura-mensile]]; ruoli e piani sono spiegati in [[account-team-piano]].
+In **Amministrazione › Proprietari** vedi l'elenco e, per ognuno, apri i **Dati finanziari**. Questa parte è **su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]): la accende CasaZen, per ambiente. Serve il **piano Agency Base** (si guarda in **Amministrazione › Fatturazione**) e il ruolo di titolare o di amministratore dell'organizzazione. Come si chiude il mese e come si pagano i proprietari lo trovi in [[chiusura-mensile]]; ruoli e piani sono spiegati in [[account-team-piano]].
 
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
@@ -42,8 +42,8 @@ In **Amministrazione › Proprietari** vedi l'elenco e, per ognuno, apri i **Dat
 
 ## Come funziona
 
-### Chi ha il piano Agency e cosa sblocca
-Non è un ruolo: è il **piano Agency** dell'organizzazione, che si paga per camera. Nell'elenco dei piani si chiama «Agency»; il messaggio che compare a chi non lo ha dice «Serve il piano Agency». Lo scegli quando crei l'organizzazione con il profilo «Agenzia / Property manager» ([[per-iniziare]]): chi la crea ne è titolare e le altre persone entrano solo su invito. Il piano si guarda in **Amministrazione › Fatturazione**; piani, ruoli e persone sono in [[account-team-piano]]. Come si passa al piano Agency da un'organizzazione già esistente il manuale non lo descrive: se ti serve, scrivi all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»).
+### Chi ha il piano Agency Base e cosa sblocca
+Non è un ruolo: è il **piano Agency Base** dell'organizzazione, che si paga per appartamento attivo. Nell'elenco dei piani si chiama «Agency Base»; il messaggio che compare a chi non lo ha dice «Serve il piano Agency Base». Lo scegli quando crei l'organizzazione con il profilo «Agenzia / Property manager» ([[per-iniziare]]): chi la crea ne è titolare e le altre persone entrano solo su invito. Il piano si guarda in **Amministrazione › Fatturazione**; piani, ruoli e persone sono in [[account-team-piano]]. Come si passa al piano Agency Base da un'organizzazione già esistente il manuale non lo descrive: se ti serve, scrivi all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»).
 
 Questa parte è **su attivazione**: la accende CasaZen per ambiente ([[per-iniziare#cosa-significa-su-attivazione]]). Quando è accesa, il titolare e gli amministratori trovano nell'area **Amministrazione** queste voci:
 - **Proprietari** (questa pagina);
@@ -51,7 +51,7 @@ Questa parte è **su attivazione**: la accende CasaZen per ambiente ([[per-inizi
 
 Cosa vedi se qualcosa manca:
 - Se la funzione non è accesa sul tuo ambiente, o se non sei titolare o amministratore, le due voci non ci sono nel menu.
-- Se la funzione è accesa e sei titolare o amministratore ma l'organizzazione non ha il piano Agency, le voci ci sono e, aprendole, vedi «Serve il piano Agency» con il pulsante «Vai al piano», che porta a **Amministrazione › Fatturazione**.
+- Se la funzione è accesa e sei titolare o amministratore ma l'organizzazione non ha il piano Agency Base, le voci ci sono e, aprendole, vedi «Serve il piano Agency Base» con il pulsante «Vai al piano», che porta a **Amministrazione › Fatturazione**.
 - Se apri una di queste pagine con un altro ruolo (gestore, collaboratore, contabile…), vedi «Serve l'amministratore dell'organizzazione».
 - «Questa pagina non è disponibile per il tuo accesso» vuol dire che il server ha rifiutato la pagina (ruolo o piano cambiati da poco): esci e rientra, o chiedi a un amministratore.
 
@@ -64,7 +64,7 @@ Cosa vedi se qualcosa manca:
 Chi ha accesso solo ad **alcune strutture** non può usare le pagine dei soldi dei proprietari (rendiconti, ritenute, bonifici): riguardano tutti i proprietari dell'organizzazione. Un amministratore con accesso a tutte le strutture può aprirle.
 
 ### Dal proprietario al rendiconto: i quattro passi
-Il passo «Proprietari e rendiconti» di **Inizia con CasaZen** (vedi [[per-iniziare]]) è la guida per mettere in ordine i proprietari. Lo apri da **Guida** (in alto) › «Vedi tutti i passi», premendo «Apri» sulla riga «Proprietari e rendiconti»: la riga la vede solo il titolare o l'amministratore di un'organizzazione con il piano Agency, e solo se il percorso «Inizia con CasaZen» è attivo sul tuo ambiente. Se in **Amministrazione › Proprietari** non c'è ancora nessun proprietario, la pagina ti porta qui da sola.
+Il passo «Proprietari e rendiconti» di **Inizia con CasaZen** (vedi [[per-iniziare]]) è la guida per mettere in ordine i proprietari. Lo apri da **Guida** (in alto) › «Vedi tutti i passi», premendo «Apri» sulla riga «Proprietari e rendiconti»: la riga la vede solo il titolare o l'amministratore di un'organizzazione con il piano Agency Base, e solo se il percorso «Inizia con CasaZen» è attivo sul tuo ambiente. Se in **Amministrazione › Proprietari** non c'è ancora nessun proprietario, la pagina ti porta qui da sola.
 
 **Regola della data.** Le date che incontri (qui «Proprietario dal», nei dati finanziari «Vale dal», nel mandato «Valido dal») scegli per tutte il **primo giorno del primo mese che devi ancora chiudere**: i mesi prima restano bloccati e il primo profilo finanziario non si sposta indietro.
 
@@ -118,15 +118,15 @@ La regola vale in base al giorno di **partenza** (check-out) del soggiorno. I me
 
 ## Come fare
 
-### Capire se la tua organizzazione ha il piano Agency
+### Capire se la tua organizzazione ha il piano Agency Base
 **Ti serve:** essere titolare o amministratore dell'organizzazione.
 1. Apri **Amministrazione › Fatturazione** e, in «Il tuo piano», leggi il nome del piano. Se è «Agency», il piano c'è.
 2. Apri il menu dell'area **Amministrazione** e guarda se, nel gruppo «Gestione proprietari», ci sono **Proprietari** e **Chiusura mensile**.
-3. Se le voci ci sono ma, aprendole, vedi «Serve il piano Agency», l'organizzazione non ha il piano Agency. Come passarci da un'organizzazione già esistente il manuale non lo descrive: scrivi all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»).
+3. Se le voci ci sono ma, aprendole, vedi «Serve il piano Agency Base», l'organizzazione non ha il piano Agency Base. Come passarci da un'organizzazione già esistente il manuale non lo descrive: scrivi all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»).
 4. Se il piano è Agency ma le voci non ci sono, la funzione non è ancora accesa sul tuo ambiente (o non sei titolare né amministratore): scrivi all'assistenza nello stesso modo e chiedi l'attivazione.
 
 ### Vedere a che punto è l'attivazione dei proprietari
-**Ti serve:** essere titolare o amministratore, il piano Agency e il percorso «Inizia con CasaZen» attivo.
+**Ti serve:** essere titolare o amministratore, il piano Agency Base e il percorso «Inizia con CasaZen» attivo.
 1. Apri **Guida** (in alto) › «Vedi tutti i passi» e, nella pagina «Inizia con CasaZen», premi «Apri» sulla riga «Proprietari e rendiconti». La riga dice quanti proprietari ci sono e quanti hanno dati da completare.
 2. Leggi «Come stanno le due parti dell'attivazione»: «Strutture operative» (gli immobili funzionano con i canali) e «Rendicontazione proprietari» (finché è da completare, i rendiconti non partono; il riquadro elenca gli immobili e i proprietari che mancano, con il motivo).
 3. Leggi le quattro fasi («1. Proprietari», «2. Associazioni e quote», «3. Dati per rendiconti», «4. Accesso al portale»): ognuna è «Da iniziare», «Da completare» o «Completato». Parti dalla prima che non è completata.
@@ -342,7 +342,7 @@ Un proprietario può avere al massimo 10 contatti. Un invito scaduto conta ancor
 4. L'amministratore ricontrolla gli stati: «Accettato» per chi è entrato, «Scaduto» per chi non ha fatto in tempo (si reinvia).
 
 ## Regole e limiti
-- Le pagine di questa parte servono il **piano Agency** e il ruolo di **titolare o amministratore**, e sono su attivazione. Se il piano Agency risulta in fase di riduzione, puoi consultare ma le modifiche vengono rifiutate.
+- Le pagine di questa parte servono il **piano Agency Base** e il ruolo di **titolare o amministratore**, e sono su attivazione. Se il piano Agency Base risulta in fase di riduzione, puoi consultare ma le modifiche vengono rifiutate.
 - Chi ha accesso solo ad alcune strutture non può aprire rendiconti, ritenute e bonifici.
 - Le quote in vigore di un immobile devono fare esattamente 100%: finché non tornano, gli incassi di quell'immobile restano fuori dai rendiconti.
 - Il **primo profilo finanziario** di un proprietario vale dal giorno scelto in poi e non si sposta indietro. Una nuova versione di profilo o di mandato parte da un giorno dopo l'inizio dell'ultima.
@@ -356,7 +356,7 @@ Un proprietario può avere al massimo 10 contatti. Un invito scaduto conta ancor
 ## Domande frequenti
 
 ### Perché non vedo la voce «Proprietari»?
-Perché la funzione non è ancora accesa sul tuo ambiente, oppure perché non sei titolare o amministratore: in entrambi i casi la voce non è nel menu. Se la voce c'è ma aprendola vedi «Serve il piano Agency», l'organizzazione non ha il piano Agency: controllalo in **Amministrazione › Fatturazione**. In tutti i casi puoi scrivere all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»).
+Perché la funzione non è ancora accesa sul tuo ambiente, oppure perché non sei titolare o amministratore: in entrambi i casi la voce non è nel menu. Se la voce c'è ma aprendola vedi «Serve il piano Agency Base», l'organizzazione non ha il piano Agency Base: controllalo in **Amministrazione › Fatturazione**. In tutti i casi puoi scrivere all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»).
 
 ### Come aggiungo un proprietario quando ne ho già inseriti molti?
 Apri **Amministrazione › Proprietari** e premi «Aggiungi proprietari» in alto (oppure **Guida** in alto › «Vedi tutti i passi» › «Apri» sulla riga «Proprietari e rendiconti»). Nel passo che si apre usa «Aggiungi a mano» oppure un nuovo file ([[agenzie-proprietari#aggiungere-i-proprietari-da-un-file]]).
@@ -401,7 +401,7 @@ Sono le percentuali che un portale trattiene quando la sua prenotazione non port
 - **Piano Agency**: il piano dell'organizzazione, a pagamento per camera, che sblocca i proprietari, i rendiconti, le ritenute e i bonifici. Non è un ruolo.
 - **Agenzia / Property manager**: chi gestisce immobili per conto di altri proprietari. Come profilo della registrazione è la scelta «Agenzia / Property manager»; come ruolo del team «Property manager» è un'altra cosa (vedi [[account-team-piano]]). «PM», nella «Fattura del PM al proprietario», è l'agenzia.
 - **Proprietario**: il cliente dell'agenzia a cui appartiene un immobile. Non è il «Proprietario privato» della registrazione, cioè chi gestisce da solo le case sue.
-- **Immobile, struttura, unità**: in queste pagine sono la casa o l'appartamento che l'agenzia gestisce; la «camera» è l'unità su cui si calcola il piano Agency.
+- **Immobile, struttura, unità**: in queste pagine sono la casa o l'appartamento che l'agenzia gestisce; la «camera» è l'unità su cui si calcola il piano Agency Base.
 - **Quota**: la parte dell'immobile che spetta a un proprietario in un periodo. «Quota in vigore» è quella che vale oggi.
 - **Forfait**: importo fisso per soggiorno (per esempio pulizie o biancheria) che l'agenzia addebita oltre alla provvigione.
 - **Giurisdizione**: il paese o cantone (per esempio IT, CH o CH-TI) di cui valgono le regole fiscali del proprietario.

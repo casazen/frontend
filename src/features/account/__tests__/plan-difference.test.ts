@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BillingPlan } from '@/types';
-import { monthlyBaseDifference } from '../billing/account-billing-model';
+import { monthlyBaseDifference, propertyAllowance } from '../billing/account-billing-model';
 
 const plan: BillingPlan = {
   tier: 'Agency', displayName: 'Agency', currency: 'EUR', features: [], priceMonthly: 40,
@@ -23,5 +23,17 @@ describe('monthly base fee comparison', () => {
   it('does not invent missing usage or a baseline', () => {
     expect(monthlyBaseDifference(plan, plan, undefined)).toBeNull();
     expect(monthlyBaseDifference(undefined, plan, 4)).toBeNull();
+  });
+});
+
+describe('property allowance shown with a plan', () => {
+  it('never shows a cap for Host Base or Agency Base (price list 3.8)', () => {
+    expect(propertyAllowance({ ...plan, tier: 'Starter', unitAllowance: 3 })).toBeNull();
+    expect(propertyAllowance({ ...plan, tier: 'Agency', unitAllowance: 4 })).toBeNull();
+  });
+
+  it('shows unlimited plans and the cap of the earlier plans', () => {
+    expect(propertyAllowance({ ...plan, unitAllowance: -1 })).toEqual({ kind: 'unlimited' });
+    expect(propertyAllowance({ ...plan, tier: 'Pro', unitAllowance: 50 })).toEqual({ kind: 'upTo', count: 50 });
   });
 });
