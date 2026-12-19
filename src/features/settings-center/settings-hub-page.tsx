@@ -8,10 +8,13 @@ import { StatusPill } from '@/components/shared/status/status-pill';
 import { Input } from '@/components/ui/input';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
 import { SETTINGS_SECTION_ICONS, type SettingsSectionId } from './settings-catalog';
-import { searchSettings, useSettingsCenter, type AdministrationLinkView, type SettingsPageView, type SettingsSectionView } from './use-settings-center';
+import { searchPropertySheets, searchSettings, useSettingsCenter, type AdministrationLinkView, type SettingsPageView, type SettingsSectionView } from './use-settings-center';
 import { useSeePlanPath } from './use-see-plan-path';
 import { useSettingsTodo } from './use-settings-todo';
 import { WorkspaceViewLink } from './workspace-view-link';
+import { useProperties } from '@/queries/use-properties';
+import { useWorkspace } from '@/hooks/use-workspace';
+import type { SheetSectionSlug } from './property-sheet/property-sheet-model';
 
 export function SettingsHubPage() {
   const { t } = useTranslation();
@@ -21,10 +24,20 @@ export function SettingsHubPage() {
   const houseGuide = center.sections.find((section) => section.id === 'guests')?.pages.find((page) => page.def.id === 'guests.house-guide');
   const [query, setQuery] = useState('');
   const searchId = useId();
-  const results = useMemo(
-    () => searchSettings(query, center, (id: SettingsSectionId) => t(`settingsCenter.sections.${id}.title`), t('settingsCenter.administration.place')),
-    [query, center, t],
-  );
+  const { contexts } = useWorkspace();
+  const searching = query.trim().length >= 2;
+  const properties = useProperties({ mode: 'short' }, { enabled: searching && contexts.some((item) => item.contextKey === 'short-rent') });
+  const results = useMemo(() => {
+    const found = searchSettings(query, center, (id: SettingsSectionId) => t(`settingsCenter.sections.${id}.title`), t('settingsCenter.administration.place'));
+    const sheets = searchPropertySheets(
+      query,
+      Array.isArray(properties.data) ? properties.data : [],
+      (slug: SheetSectionSlug) => t(`propertySheet.sections.${slug.replace(/-/g, '_')}`),
+      found,
+      { place: t('settingsCenter.search.propertyPlace'), title: (property, section) => t('settingsCenter.search.propertyTitle', { property, section }) },
+    );
+    return [...found, ...sheets];
+  }, [query, center, t, properties.data]);
 
   return (
     <div className="min-w-0 space-y-6" data-testid="settings-hub">
@@ -44,7 +57,7 @@ export function SettingsHubPage() {
           data-testid="settings-search"
           aria-describedby={query ? `${searchId}-count` : undefined}
         />
-        {query.trim().length >= 2 && (
+        {searching && (
           <div className="mt-2 rounded-xl border bg-card p-2 shadow-sm" data-testid="settings-search-results">
             <p id={`${searchId}-count`} className="px-2 py-1 text-xs text-muted-foreground" aria-live="polite">
               {t('settingsCenter.search.count', { count: results.length })}
@@ -56,7 +69,7 @@ export function SettingsHubPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{result.title}</span>
                       <span className="block text-sm text-muted-foreground">
-                        {result.place} · {result.description}
+                        {[result.place, result.description].filter(Boolean).join(' · ')}
                         {result.matchedSynonym ? ` · ${t('settingsCenter.search.foundAs', { term: result.matchedSynonym })}` : ''}
                       </span>
                     </span>
@@ -65,6 +78,7 @@ export function SettingsHubPage() {
                 </li>
               ))}
             </ul>
+            {results.length === 0 && <p className="px-2 py-1 text-sm text-muted-foreground" data-testid="settings-search-empty">{t('settingsCenter.search.empty')}</p>}
           </div>
         )}
       </search>

@@ -16,6 +16,7 @@ import { useStaffNavCounts } from '@/queries/use-admin-console';
 import type { StaffNavCounts } from '@/api/admin-console.api';
 import { toReview } from '@/features/verification/lib/verification-stage';
 import type { ActivationStatus } from '@/types/supplier';
+import { useSettingsTodo } from '@/features/settings-center/use-settings-todo';
 
 export type NavCounts = Partial<Record<NavCountKey, number>>;
 
@@ -38,6 +39,8 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const wantsVerifications = entries.some((entry) => entry.navCount === 'verifications');
   const wantsGuestRequests = entries.some((entry) => entry.navCount === 'guestRequests');
   const wantsSupplierSetup = entries.some((entry) => entry.navCount === 'supplierSetup');
+  const wantsSettingsTodo = entries.some((entry) => entry.navCount === 'settingsTodo');
+  const settingsTodo = useSettingsTodo(wantsSettingsTodo);
 
   const bookingCounts = useBookingCounts({}, { enabled: wantsBookingRequests });
   const paymentsToCollect = usePaymentsToCollectCount(wantsPayments);
@@ -90,6 +93,9 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const steps = supplierActivation.data?.steps;
   if (wantsSupplierSetup && Array.isArray(steps)) {
     counts.supplierSetup = steps.filter((step) => step.required && step.status === 'pending').length;
+  }
+  if (wantsSettingsTodo && settingsTodo.items.length > 0) {
+    counts.settingsTodo = settingsTodo.items.length;
   }
   if (wantsStaff && staffCounts.data) {
     for (const [key, field] of STAFF_COUNTS) {

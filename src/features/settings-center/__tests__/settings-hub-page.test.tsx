@@ -12,6 +12,7 @@ import { SettingsFrame } from '../settings-section-page';
 import { buildSettingsCenter } from '../use-settings-center';
 
 vi.mock('../use-settings-todo', () => ({ useSettingsTodo: () => ({ items: [] }) }));
+vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [{ id: 'p1', name: 'Villa Ulivo TEST', shortCode: 'VUL' }] }) }));
 vi.mock('../workspace-view-link', () => ({ WorkspaceViewLink: () => null }));
 vi.mock('@/components/layout/page-header', () => ({ PageHeader: ({ title }: { title: string }) => <h1>{title}</h1> }));
 
@@ -89,6 +90,15 @@ describe('SettingsHubPage', () => {
     const link = results.getByRole('link', { name: /Immobili/ });
     expect(link).toHaveAttribute('href', '/app/account/properties');
     expect(link).toHaveTextContent('Amministrazione');
+  });
+
+  it('finds the sheet of a property and suggests the words of other software when nothing is found', () => {
+    renderHub();
+    fireEvent.change(screen.getByTestId('settings-search'), { target: { value: 'ulivo' } });
+    expect(within(screen.getByTestId('settings-search-results')).getByRole('link', { name: /Villa Ulivo TEST › Generale/ }))
+      .toHaveAttribute('href', '/app/settings/properties/p1/general');
+    fireEvent.change(screen.getByTestId('settings-search'), { target: { value: 'zzzz' } });
+    expect(screen.getByTestId('settings-search-empty')).toHaveTextContent('Nessun risultato? Prova «campi aggiuntivi»');
   });
 });
 

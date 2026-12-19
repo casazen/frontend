@@ -24,6 +24,7 @@ import { useInterventionsList } from './interventions-list';
 import { INTERVENTIONS_PATH, requestInterventionPath } from './paths';
 import { useHostPermissions } from './use-host-permissions';
 import { useInterventionActions } from './use-intervention-actions';
+import { InterventionsSections, TrustedSuppliersLine } from './interventions-sections';
 
 const NO_PROPERTIES: readonly Property[] = [];
 const NO_REQUESTS: readonly ServiceRequest[] = [];
@@ -89,6 +90,9 @@ function InterventionsListPage() {
         mobilePrimary="fab"
       />
 
+      <InterventionsSections />
+      <TrustedSuppliersLine />
+
       {bookingId ? (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid="interventions-stay-filter">
           <span>{t('interventions.list.forStay')}</span>
@@ -99,7 +103,7 @@ function InterventionsListPage() {
       ) : null}
 
       {nothingAtAll ? (
-        <div className="rounded-lg border bg-card text-card-foreground shadow-sm" data-testid="interventions-empty">
+        <div className="rounded-lg border bg-card text-card-foreground" data-testid="interventions-empty">
           <EmptyState icon={emptyIcon ?? Wrench} {...empty} />
         </div>
       ) : (

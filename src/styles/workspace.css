@@ -2,6 +2,10 @@
    Content and menus rendered in portals keep the semantic colours of their area. */
 html[data-ui='v2'] {
   --workspace-canvas: var(--stone-25);
+  --row-selected: #fff8f3;
+  /* The radii stop at 12 px, also in the dialogs, popovers and sheets that render in portals outside the page. */
+  --radius-3xl: 12px;
+  --radius-4xl: 12px;
   --rail-surface: var(--ink-800);
   --rail-label: var(--ink-100);
   --rail-muted: #c0d2cf;
@@ -58,6 +62,27 @@ html[data-ui='v2'] {
   color: var(--ink-300);
 }
 .workspace-group-toggle:hover { color: white; }
+
+/* The sidebar of the unified navigation: ink-700 with ink-600 for the open entry, the terra-400 mark on the edge of
+   the menu, 13 px groups and 15 px entries, counters always in terracotta and never under 12 px when the menu is reduced. */
+html[data-ui='v2'] .workspace-rail[data-nav='unified'] {
+  --rail-surface: var(--ink-700);
+  --rail-hover: var(--ink-600);
+  --rail-highlight: var(--terra-400);
+  --color-input: var(--ink-500);
+}
+html[data-ui='v2'] .workspace-rail[data-nav='unified'] .workspace-group-toggle { font-size: .8125rem; }
+html[data-ui='v2'] .workspace-rail[data-nav='unified'] nav a { font-size: .9375rem; }
+html[data-ui='v2'] .workspace-rail[data-nav='unified'] nav a[aria-current='page'] > span[aria-hidden='true']:first-child { left: -.75rem; }
+html[data-ui='v2'] .workspace-rail[data-nav='unified'] [data-testid='nav-count']:not([data-count-kind='supplierSetup'], [data-count-kind='settingsTodo']) {
+  background: var(--terra-600);
+  color: white;
+}
+html[data-ui='v2'] .workspace-rail[data-nav='unified'][data-collapsed='true'] [data-testid='nav-count']:not([data-count-kind='supplierSetup'], [data-count-kind='settingsTodo']) {
+  height: 1.125rem;
+  min-width: 1.125rem;
+  font-size: .75rem;
+}
 .workspace-page-heading {
   padding-block-start: .25rem;
 }

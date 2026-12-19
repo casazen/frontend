@@ -55,6 +55,7 @@ const NAV_COUNT_LABELS: Record<NavCountKey, { labelKey: string }> = {
   paymentsToCollect: { labelKey: 'nav.count.paymentsToCollect' },
   guestRequests: { labelKey: 'nav.count.guestRequests' },
   supplierSetup: { labelKey: 'nav.count.supplierSetup' },
+  settingsTodo: { labelKey: 'nav.count.supplierSetup' },
   staffInvoices: { labelKey: 'nav.count.staffInvoices' },
   staffDisputes: { labelKey: 'nav.count.staffDisputes' },
   staffAssist: { labelKey: 'nav.count.staffAssist' },

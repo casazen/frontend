@@ -12570,7 +12570,7 @@
       "save": "Salva impostazioni dominio",
       "saved": "Impostazioni dominio salvate",
       "saveFailed": "Impossibile salvare le impostazioni dominio",
-      "verify": "Controlla ora",
+      "verify": "Verifica ora",
       "verifySuccess": "Dominio verificato con successo",
       "verifyFailed": "Controllo non riuscito: riprova tra poco",
       "upgradeCta": "I domini personalizzati sono disponibili con Pro.",
@@ -12591,7 +12591,7 @@
     },
     "dns": {
       "title": "Record DNS da creare",
-      "description": "Crea questi record presso il provider del tuo dominio (dove l'hai registrato). Poi premi Controlla ora.",
+      "description": "Crea questi record presso il provider del tuo dominio (dove l'hai registrato). Poi premi Verifica ora.",
       "txt": "Record TXT di proprietà",
       "txtHint": "Dimostra che il dominio è tuo. Tipo TXT.",
       "cname": "Record CNAME",
@@ -12626,7 +12626,7 @@
     },
     "stateDescription": {
       "verified": "I tuoi ospiti possono prenotare dal tuo dominio. Continuiamo a controllare i record DNS: se vengono rimossi, il dominio smette di essere attivo.",
-      "waitingDns": "Crea i record DNS indicati qui sotto presso il tuo provider e attendi la propagazione (può richiedere alcune ore). Poi premi Controlla ora, oppure aspetta il controllo automatico.",
+      "waitingDns": "Crea i record DNS indicati qui sotto presso il tuo provider e attendi la propagazione (può richiedere alcune ore). Poi premi Verifica ora, oppure aspetta il controllo automatico.",
       "activating": "I record DNS non sono il problema: stiamo completando l'attivazione del dominio sulla piattaforma e riproveremo in automatico.",
       "failed": "Il dominio non può essere attivato. Controlla che sia scritto correttamente o scegli un altro dominio."
     },
@@ -12646,7 +12646,7 @@
     "verifiedAt": "Attivo dal",
     "autoCheck": {
       "active": "Ricontrolliamo il dominio in automatico: non serve tornare qui.",
-      "stopped": "Il controllo automatico è sospeso perché il dominio non risulta configurato da troppo tempo: premi Controlla ora dopo aver sistemato i record DNS."
+      "stopped": "Il controllo automatico è sospeso perché il dominio non risulta configurato da troppo tempo: premi Verifica ora dopo aver sistemato i record DNS."
     },
     "activationUnavailable": "L'attivazione dei domini personalizzati non è ancora disponibile sulla piattaforma: il dominio resterà in attesa finché il servizio non sarà configurato. Non devi fare nulla di diverso sul tuo DNS.",
     "siteAddress": {
@@ -14512,7 +14512,14 @@
     "whatsApp": {
       "message": "Ciao, ti scrivo per la richiesta «{{title}}» per {{place}} che ti ho inviato su CasaZen.",
       "messageWithDay": "Ciao, ti scrivo per la richiesta «{{title}}» per {{place}}, {{day}}, che ti ho inviato su CasaZen."
-    }
+    },
+    "sections": {
+      "label": "Sezioni di Interventi",
+      "interventions": "Interventi",
+      "findSupplier": "Trova un fornitore"
+    },
+    "trustedSuppliers_one": "{{count}} fornitore fidato",
+    "trustedSuppliers_other": "{{count}} fornitori fidati"
   },
   "invitation": {
     "accountStep": "1. Accedi con l’indirizzo invitato",
@@ -22231,7 +22238,8 @@
       "minAgo_other": "{{count}} min fa",
       "hourAgo_one": "{{count}} ora fa",
       "hourAgo_other": "{{count}} ore fa",
-      "never": "Mai"
+      "never": "Mai",
+      "newConnection": "Nuovo collegamento"
     },
     "setup": {
       "suggest": "Genera suggerimenti",
@@ -26503,7 +26511,7 @@
           "Per cambiare tra affitto breve e lungo usa l’azione dedicata dell’immobile e leggi l’anteprima: prenotazioni, contratti o bozze possono richiedere interventi prima del passaggio.",
           "Nella pagina pubblica dell’immobile la sezione «Dove si trova» mostra la posizione della casa su una mappa stradale (dati OpenStreetMap) che si carica da sola: l’ospite vede le singole vie, con «Vista 3D» inclina la mappa e accanto trova il collegamento a Google Maps. Se sul sito è attiva la posizione esatta, la mappa mette il segnaposto nel punto di Latitudine e Longitudine della scheda dell’immobile, visibile a chiunque già prima della prenotazione: controlla che sia giusto. Altrimenti, o se Latitudine e Longitudine mancano, l’ospite vede solo una zona di circa 1 km (o il centro del comune), mai l’indirizzo.",
           "Per un immobile in Svizzera scegli Svizzera come Paese e la località dall’elenco ufficiale: prezzi e importi sono in franchi. Il CIN è un obbligo italiano, quindi per una casa in Svizzera non viene chiesto né mostrato nelle pagine pubbliche, e tra i documenti dell’immobile non compaiono certificato CIN e APE. Se non hai immobili in Italia, il percorso di attivazione segna il passo CIN come non richiesto.",
-          "In Impostazioni › Dominio pubblico copia nome e valore del record DNS richiesto e premi Controlla ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli WordPress per il plugin oppure Codice HTML per configurare e copiare il widget.",
+          "In Impostazioni › Dominio pubblico copia nome e valore del record DNS richiesto e premi Verifica ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli WordPress per il plugin oppure Codice HTML per configurare e copiare il widget.",
           "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
           "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
           "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile."
@@ -26575,7 +26583,7 @@
           "Per un immobile in Svizzera il check-in chiede solo i dati della registrazione degli ospiti richiesta dal cantone: nome, cognome, data di nascita, cittadinanza, indirizzo di casa (facoltativo) e tipo e numero del documento dell’ospite singolo, del capofamiglia o del capogruppo (in Ticino di ogni adulto). Non chiede sesso, luogo di nascita né luogo di rilascio del documento, e l’informativa descrive la registrazione richiesta dal cantone, non la comunicazione alla Questura.",
           "Nella rubrica seleziona un conteggio per vedere il gruppo corrispondente. Controlla il pubblico effettivamente raggiungibile nella campagna prima di approvarla.",
           "Se abilitati, apri il dettaglio di un gruppo per verificare chi riceve le e-mail e quello di una campagna per controllare anteprima e stato. In Social puoi scegliere Elenco o Calendario. Al rientro da Facebook conferma la Pagina della struttura se richiesto e controlla l’esito prima di riprovare.",
-          "Se la coda Check-in e identità è attiva, la trovi in Soggiorni: filtra per Da verificare, Aspettano l'ospite, Pronti o Chiusi, per immobile e per giorni d'arrivo. «Arrivo bloccato» compare quando, alla soglia scelta (24, 48 o 72 ore), check-in o identità non sono completi; il codice d'accesso parte solo dopo l'identità approvata. Tappe, soglia e solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno.",
+          "Se la coda Check-in e identità è attiva, la trovi in Soggiorni: filtra per Da verificare, Aspettano l'ospite, Pronti o Chiusi, per immobile e per giorni d'arrivo. «Arrivo bloccato» compare quando, alla soglia scelta (24, 48 o 72 ore), check-in o identità non sono completi; il codice d'accesso parte solo dopo l'identità approvata. Tappe, soglia e solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. La pagina elenca le tappe in una tabella con quando, chi agisce e il modulo da cui dipendono; la soglia consigliata è 48 ore dall'arrivo.",
           "Con la nuova grafica del portale ospite, la Guida della casa mostra in alto Codice di ingresso (Mostra il codice e Copia), Wi-Fi con Copia, indirizzo con Apri in Mappe e orari; sotto, In questa guida elenca le sezioni che hai scritto e le Regole della casa. In Messaggi l’ospite vede la conversazione divisa per giorno, scrive in basso e con Voglio parlare con l’host fa arrivare a te il messaggio anche se le risposte automatiche sono attive. La tua prenotazione raccoglie date, orario di arrivo, Pagamenti, Documenti e ricevute, Privacy e I miei soggiorni."
         ]
       },
@@ -26668,7 +26676,7 @@
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
           "Con i pagamenti dentro CasaZen attivi, in Amministrazione › Fatturazione trovi «Fatture da pagare» e «Metodo di pagamento»: «Paga» o «Paga tutte» chiedono conferma con importo e carta e addebitano la carta salvata; se la banca chiede l’autenticazione si apre la finestra di Stripe. «Aggiungi una carta» o «Cambia carta» apre il modulo sicuro di Stripe nella pagina: CasaZen non vede i dati della carta. Con la carta salvata anche i rinnovi si pagano da soli. Per disdire o cambiare piano usa «Disdetta e cambio piano su Stripe».",
           "Nel Marketplace, in «Add-on e ricariche», aggiungi i moduli di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (per organizzazione, per partita IVA o per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Il gruppo compare anche con un contratto precedente all’offerta Base, con i moduli del tuo contratto. «Ricariche» aggiunge token AI o fatture SDI per il mese, con un pagamento una tantum, quando il modulo è attivo; se il contratto non ha una quota di fatture SDI, la scheda dice che non serve ricaricare. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
-          "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. La ricerca trova anche le pagine di Amministrazione, come Persone, Immobili e Abbonamento CasaZen, e ti porta lì. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
+          "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. La ricerca trova anche le pagine di Amministrazione, come Persone, Immobili e Abbonamento CasaZen, e ti porta lì. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza. Se manca qualcosa (dati dell’agenzia, incassi online, CIN, credenziali di Alloggiati Web, descrizioni degli immobili) la voce Impostazioni ha un punto ambra e la pagina mostra «Da completare» con il collegamento giusto. La ricerca trova anche le schede di ogni immobile, per esempio «Villa Ulivo › Adempimenti». Una pagina di un modulo non incluso, come Fatturazione elettronica, dice cosa puoi fare già oggi e porta a «Vedi il piano».",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
           "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi prima il canone Agency e il risparmio stimato per la gestione conto terzi, poi il piano per immobili propri. Gli extra sono esclusi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
           "Il risparmio potenziale mensile sul lavoro manuale usa un esempio di 6 soggiorni per appartamento e 15 minuti recuperati per soggiorno, a 24 € l’ora. Dal valore del tempo il calcolatore sottrae il canone. La stima non dà diritto a uno sconto.",
@@ -26693,7 +26701,7 @@
         "keywords": "pulizie manutenzione disponibilità marketplace add-on ricariche preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare colazione etichetta problema segnalato vetrina la mia richiesta torni pure revisione entro richiedi il servizio prenota e paga riprova il pagamento servizio prenotato senza immobile nessun immobile dove punto d’incontro",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
-          "Nel Marketplace, «Richiedi» sulla scheda di un servizio apre «Richiedi il servizio», una sola pagina: in cima vedi il servizio scelto con foto, fornitore, prezzo e durata, e la garanzia CasaZen quando il servizio si paga in app. Compili solo quello che serve al fornitore: per quale immobile, il giorno e un orario libero, le note e la lista delle cose da fare; con un immobile puoi anche collegare un soggiorno (facoltativo). Poi premi «Invia la richiesta». Per scegliere categoria e fornitore passo per passo usa «Richiedi un intervento» in Interventi.",
+          "Nel Marketplace, «Richiedi» sulla scheda di un servizio apre «Richiedi il servizio», una sola pagina: in cima vedi il servizio scelto con foto, fornitore, prezzo e durata, e la garanzia CasaZen quando il servizio si paga in app. Compili solo quello che serve al fornitore: per quale immobile, il giorno e un orario libero, le note e la lista delle cose da fare; con un immobile puoi anche collegare un soggiorno (facoltativo). Poi premi «Invia la richiesta». Per scegliere categoria e fornitore passo per passo usa «Richiedi un intervento» in Interventi. Con la nuova navigazione, sotto il titolo di Interventi trovi due sezioni, «Interventi» e «Trova un fornitore» (la ricerca del Marketplace); l'amministratore vede anche quanti sono i fornitori fidati e «Configura», che apre Impostazioni › Operatività › Fornitori fidati.",
           "Se il servizio ha un prezzo fisso e lo paghi in app a un fornitore del marketplace, il pulsante è «Prenota e paga»: la richiesta viene registrata e si apre subito il pagamento con carta. L’importo viene solo autorizzato: si addebita quando il fornitore accetta e, se il fornitore rifiuta, si sblocca sulla carta. Dopo l’autorizzazione vedi «Servizio prenotato» con il termine entro cui il fornitore conferma; «Vedi il servizio» apre la richiesta. Se chiudi il pagamento o la carta non viene autorizzata, la richiesta resta registrata: scegli «Riprova il pagamento», che paga la stessa richiesta senza crearne un’altra. Il fornitore può confermare solo dopo l’autorizzazione. I servizi su preventivo, senza prezzo fisso o con un tuo fornitore seguono l’invio normale della richiesta.",
           "Se la funzione è attiva puoi chiedere un servizio anche senza immobile, per esempio un’escursione, una consegna o un evento: scegli «Nessun immobile» nel primo passo della richiesta o nell’elenco «Per quale immobile?» e scrivi in «Dove» l’indirizzo o il punto d’incontro. «Dove» è obbligatorio per i lavori sul posto, le consegne e i noleggi, facoltativo per i servizi agli ospiti (check-in, escursioni) e per gli eventi. Senza immobile non colleghi un soggiorno e la richiesta non va a fornitori di riserva. Solo chi ha accesso a tutta l’organizzazione può chiedere e vedere queste richieste. In Interventi, nella Home e per il fornitore compaiono come «Senza immobile», con il luogo indicato.",
           "In Interventi riconosci le pulizie richieste da una routine AI e vedi chi deve rispondere entro la scadenza indicata. Con Valuta preventivo controlli voci e orario prima della scelta. Negli ordini ospiti trovi prima le richieste che richiedono una risposta.",
@@ -41657,7 +41665,10 @@
       "placeholder": "Cerca un'impostazione (anche: invio schedine, campi aggiuntivi, distinte…)",
       "count_one": "{{count}} risultato",
       "count_other": "{{count}} risultati",
-      "foundAs": "trovato come «{{term}}»"
+      "foundAs": "trovato come «{{term}}»",
+      "empty": "Nessun risultato? Prova «campi aggiuntivi», «distinte», «partitari», «turnover».",
+      "propertyPlace": "Immobili e annunci",
+      "propertyTitle": "{{property}} › {{section}}"
     },
     "todo": {
       "title": "Da completare ({{count}})",
@@ -41668,6 +41679,21 @@
       "payments": {
         "title": "Incassi online da collegare",
         "detail": "Collega il conto Stripe per incassare dagli ospiti."
+      },
+      "cin": {
+        "title": "CIN da completare",
+        "detail": "Almeno un immobile in Italia ha il CIN mancante o non valido.",
+        "where": "Adempimenti › CIN"
+      },
+      "alloggiati": {
+        "title": "Credenziali di Alloggiati Web mancanti",
+        "detail": "Almeno un immobile in Italia non ha ancora le credenziali per l'invio alla Questura.",
+        "where": "Adempimenti › Portali istituzionali"
+      },
+      "descriptions": {
+        "title": "Descrizioni degli immobili da scrivere",
+        "detail": "Almeno un immobile non ha ancora la descrizione per gli ospiti.",
+        "where": "Amministrazione › Immobili"
       }
     },
     "personal": {
@@ -41680,7 +41706,7 @@
       "language": "Lingua",
       "languageHint": "Lingua dell'interfaccia",
       "workspace": "Personalizza area di lavoro",
-      "workspaceHint": "Vista del planner, voci in primo piano, pagina iniziale"
+      "workspaceHint": "Vista compatta del planner, voci in primo piano, pagina iniziale"
     },
     "notIncluded": {
       "title": "Non incluse nel tuo piano ({{count}})",
@@ -41690,7 +41716,18 @@
       "state": "Non incluso nel tuo piano",
       "seePlan": "Vedi il piano",
       "module": "Fa parte del modulo «{{module}}».",
-      "adminOnly": "Questa pagina la vedono solo gli amministratori della fatturazione. Prezzo e condizioni sono in Amministrazione › Abbonamento CasaZen."
+      "adminOnly": "Questa pagina la vedono solo gli amministratori della fatturazione. Prezzo e condizioni sono in Amministrazione › Abbonamento CasaZen.",
+      "modules": {
+        "sdi": "Con il modulo «SDI e conservazione» CasaZen trasmette allo SDI le fatture ai tuoi clienti e le conserva a norma, per ogni partita IVA."
+      },
+      "today": {
+        "title": "Cosa puoi fare già oggi",
+        "sdi": {
+          "prepare": "Preparare i documenti fiscali in <page>Fatturazione ai clienti</page>.",
+          "xml": "Scaricare l'XML di ogni documento e inviarlo con il servizio che usi già.",
+          "action": "Scarica gli XML del mese"
+        }
+      }
     },
     "sections": {
       "agency": {
@@ -41734,7 +41771,7 @@
         "description": "Cosa e come scrivi agli ospiti."
       },
       "website": {
-        "title": "Sito di prenotazione",
+        "title": "Booking engine",
         "description": "Il tuo canale diretto."
       }
     },
@@ -41796,12 +41833,12 @@
       },
       "guests_identity": {
         "title": "Verifica dell'identità",
-        "description": "Modalità, biometria, regole Ticino",
+        "description": "Modalità, biometria, Ticino",
         "synonyms": "riconoscimento facciale, documenti, selfie, biometria"
       },
       "guests_access_codes": {
         "title": "Codici d'accesso",
-        "description": "Stato del codice di ogni immobile",
+        "description": "Stato del codice per immobile",
         "synonyms": "serratura, keybox, cassetta chiavi, codice portone"
       },
       "compliance_portals": {
@@ -41835,7 +41872,7 @@
         "synonyms": "fatture, ricevute, numerazione, emittente"
       },
       "owners_settlement_rules": {
-        "title": "Rendicontazione immobili",
+        "title": "Regole di rendicontazione",
         "description": "Ripartizione fino al netto proprietario",
         "synonyms": "distinte, partitari, rendiconti, estratto conto proprietario"
       },
@@ -41861,22 +41898,22 @@
       },
       "communication_whatsapp": {
         "title": "WhatsApp Business",
-        "description": "Numero e collegamento",
+        "description": "Numero e modelli approvati",
         "synonyms": "WhatsApp, messaggistica"
       },
       "communication_ai": {
         "title": "AI",
-        "description": "Funzioni di intelligenza artificiale",
+        "description": "Uso e limiti dell'AI",
         "synonyms": "intelligenza artificiale, assistente"
       },
       "communication_assistant": {
         "title": "Assistente messaggi",
-        "description": "Tono e risposte suggerite",
+        "description": "Bozze e risposte automatiche",
         "synonyms": "risposte automatiche, tono di voce"
       },
       "communication_marketing": {
         "title": "Marketing",
-        "description": "Consensi e mittente delle campagne",
+        "description": "Mittente, consensi e stile",
         "synonyms": "newsletter, campagne, consensi"
       },
       "website": {
@@ -41903,7 +41940,16 @@
         "title": "Documenti del sito",
         "description": "Termini e privacy",
         "synonyms": "termini e condizioni, informativa privacy"
+      },
+      "payments_e_invoicing": {
+        "title": "Fatturazione elettronica",
+        "description": "Servizio SDI per partita IVA",
+        "synonyms": "SDI, fattura elettronica, conservazione a norma, Sistema di Interscambio, invio fatture"
       }
+    },
+    "eInvoicing": {
+      "included": "Il servizio SDI di ogni partita IVA si attiva e si controlla dove hai il modulo, in Amministrazione › Abbonamento CasaZen.",
+      "openService": "Apri il servizio SDI"
     }
   },
   "propertySheet": {
@@ -42152,19 +42198,17 @@
     },
     "settings": {
       "title": "Percorso del soggiorno",
-      "description": "Le tappe che CasaZen segue per ogni prenotazione, dalla conferma alla partenza.",
+      "description": "Le tappe che compaiono in ogni prenotazione, quando un arrivo si blocca e quando sollecitare l'ospite. Vale per tutta l'agenzia.",
       "loadError": "Non riusciamo a caricare il percorso del soggiorno.",
       "stepsTitle": "Tappe",
-      "stepsHelp": "Una tappa di un modulo non attivo non compare. Check-in, identità, Alloggiati, arrivo e partenza restano sempre.",
+      "stepsHelp": "Ordine fisso · una tappa di un modulo spento non compare",
       "required": "Sempre attiva",
-      "thresholdTitle": "Quando un arrivo è bloccato",
-      "thresholdHelp": "Se a quest'ora dall'arrivo il check-in o l'identità non sono completi, la prenotazione compare come «Arrivo bloccato».",
-      "hours_one": "{{count}} ora prima",
-      "hours_other": "{{count}} ore prima",
+      "thresholdTitle": "Arrivo bloccato",
+      "thresholdHelp": "Il codice d'accesso non parte e la prenotazione mostra «Arrivo bloccato». Nel planner compare solo il lucchetto.",
       "remindersTitle": "Solleciti all'ospite",
       "reminders": {
         "sevenDaysBefore": "7 giorni prima dell'arrivo",
-        "twoDaysBefore": "2 giorni prima dell'arrivo",
+        "twoDaysBefore": "48 ore prima dell'arrivo",
         "arrivalDayAt10": "Il giorno dell'arrivo alle 10:00"
       },
       "save": "Salva",
@@ -42174,7 +42218,52 @@
         "threshold": "Scegli 24, 48 o 72 ore.",
         "generic": "Non siamo riusciti a salvare. Riprova."
       },
-      "remindersHelp": "Scegli quando sollecitare l'ospite. Oggi CasaZen gli ricorda di completare il check-in prima dell'arrivo con il promemoria dei dati mancanti; gli orari scelti qui si applicano quando l'invio programmato sarà attivo."
+      "remindersHelp": "Scegli quando sollecitare l'ospite. Oggi CasaZen gli ricorda di completare il check-in prima dell'arrivo con il promemoria dei dati mancanti; gli orari scelti qui si applicano quando l'invio programmato sarà attivo.",
+      "table": {
+        "step": "Tappa",
+        "when": "Quando",
+        "actor": "Chi agisce",
+        "dependsOn": "Dipende da",
+        "active": "Attiva",
+        "ticino": "In Ticino diventa «Notifica cantonale»",
+        "whenOf": {
+          "payment": "Dalla conferma",
+          "checkin": "Entro {{count}} ore dall'arrivo",
+          "identity": "Prima dell'arrivo",
+          "alloggiati": "Entro 24 ore dall'ingresso",
+          "accessCode": "Dopo l'identità approvata",
+          "arrival": "Orario previsto",
+          "cleaning": "Dopo la partenza",
+          "departure": "Orario di check-out"
+        },
+        "actorOf": {
+          "payment": "Ospite o canale",
+          "checkin": "Ospite",
+          "identity": "Tu (banco di verifica)",
+          "alloggiati": "CasaZen, poi tu se fallisce",
+          "accessCode": "CasaZen",
+          "arrival": "Ospite",
+          "cleaning": "Fornitore",
+          "departure": "Ospite"
+        },
+        "dependsOnOf": {
+          "payment": "—",
+          "checkin": "Portale ospiti",
+          "identity": "Modulo Identificazione",
+          "alloggiati": "Modulo Adempimenti",
+          "accessCode": "Modulo Identificazione",
+          "arrival": "—",
+          "cleaning": "Modulo Operatività",
+          "departure": "—"
+        }
+      },
+      "thresholdLead": "Blocca l'arrivo se l'identità non è approvata a meno di",
+      "thresholdOption_one": "{{count}} ora dall'arrivo",
+      "thresholdOption_other": "{{count}} ore dall'arrivo",
+      "thresholdRecommended_one": "{{count}} ora dall'arrivo (consigliato)",
+      "thresholdRecommended_other": "{{count}} ore dall'arrivo (consigliato)",
+      "remindersLinks": "I testi dei messaggi agli ospiti si preparano in <templates>Routine AI</templates>. Chi riceve gli avvisi si sceglie in <notifications>Personali › Notifiche</notifications>.",
+      "lastChange": "Ultima modifica: {{date}}"
     },
     "actor": {
       "host": "Tocca a te",
@@ -42230,7 +42319,8 @@
       "nothingToDo": "Nessuna azione da fare adesso.",
       "pending_one": "{{count}} da decidere",
       "pending_other": "{{count}} da decidere",
-      "stepLabel": "{{step}}: {{state}}. {{text}}"
+      "stepLabel": "{{step}}: {{state}}. {{text}}",
+      "guestThen": "Poi tocca all'ospite: {{text}}"
     },
     "panel": {
       "position": "Attività {{index}} di {{total}}",

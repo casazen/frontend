@@ -343,12 +343,12 @@ export function ListToolbar<Row>({
                 data-testid={`list-chip-${chip.id}`}
                 onClick={() => listState.setChip(chip.id)}
                 className={cn(
-                  'inline-flex min-h-9 min-w-0 max-w-full items-center justify-center gap-1.5 rounded-md border px-2.5 text-sm font-medium transition-colors pointer-coarse:min-h-11',
+                  'inline-flex min-h-9 min-w-0 max-w-full items-center justify-center gap-1.5 rounded-full border px-2.5 text-sm font-medium transition-colors pointer-coarse:min-h-11',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                   compact && 'max-md:min-h-11 max-md:gap-1 max-md:px-1.5 max-md:text-[13px]',
                   bookings && 'max-md:px-1 md:px-3.5',
                   invoiceStatus && 'max-md:min-h-11 max-md:shrink-0',
-                  bookings && active ? 'border-(--ink-700) bg-(--ink-700) text-white' : active ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-foreground/80 hover:bg-muted hover:text-foreground',
+                  active ? 'border-(--ink-700) bg-(--ink-700) text-white' : 'bg-background text-foreground/80 hover:bg-muted hover:text-foreground',
                 )}
               >
                 {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
@@ -364,7 +364,7 @@ export function ListToolbar<Row>({
                           : alarm
                           ? 'bg-danger-soft text-danger-foreground ring-danger-border'
                           : active
-                            ? 'bg-primary-foreground/20 text-primary-foreground ring-primary-foreground/30'
+                            ? 'bg-white/20 text-white ring-white/30'
                             : 'bg-muted text-foreground ring-border',
                       )}
                     >

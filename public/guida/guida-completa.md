@@ -2431,7 +2431,7 @@ Ti serve: la coda Check-in e identità attiva per la tua organizzazione.
 2. Restringi per immobile e per arrivi di oggi, di domani o dei prossimi 7 giorni.
 3. Ogni scheda dice cosa manca a parole (check-in, identità, Alloggiati, codice d'accesso), quando arriva l'ospite e, se c'è, il motivo della verifica. «Arrivo bloccato» compare quando, alla soglia scelta dall'agenzia (24, 48 o 72 ore prima), check-in o identità non sono completi.
 4. «Apri la verifica» apre il pannello laterale dell'identità; per un check-in non completo puoi sollecitare l'ospite. Il codice d'accesso parte solo dopo che l'identità è approvata.
-5. Le tappe facoltative, la soglia e i solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. Il registro e le esportazioni restano in Adempimenti › Registro verifiche.
+5. Le tappe facoltative, la soglia e i solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. La pagina mostra le tappe in una tabella (quando, chi agisce, da quale modulo dipendono); la soglia «Arrivo bloccato» consigliata è 48 ore dall'arrivo. «Annulla» e «Salva» stanno nella barra in fondo, con la data dell'ultima modifica. Il registro e le esportazioni restano in Adempimenti › Registro verifiche.
 
 ### Flussi completi
 
@@ -7079,6 +7079,7 @@ Funzionalità: Richiesta senza immobile; Cosa fa: Chiede un servizio che non rig
 Funzionalità: Descrivi a parole; Cosa fa: L'AI propone servizio, urgenza e chi chiamare da poche righe di testo; Dove si trova: Richiedi un intervento › passo «Chi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Descrivere il lavoro a parole
 Funzionalità: Invio anche alle riserve; Cosa fa: La richiesta va anche ad altri fornitori, che subentrano se il primo non risponde; Dove si trova: Richiedi un intervento › «Riepilogo»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Inviare le richieste anche ai fornitori di riserva
 Funzionalità: Elenco Interventi; Cosa fa: Tutte le richieste fatte, con stato, prezzo e azione da fare; Dove si trova: Immobili › Interventi; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
+Funzionalità: Sezioni «Interventi» e «Trova un fornitore»; Cosa fa: Sotto il titolo di Interventi, con la nuova navigazione: «Trova un fornitore» apre la ricerca del Marketplace; l'amministratore vede anche «N fornitori fidati · Configura», che apre Impostazioni › Operatività › Fornitori fidati; Dove si trova: Immobili › Interventi; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un fornitore
 Funzionalità: Pagina dell'intervento; Cosa fa: «Prossimo passo», dettagli, foto del lavoro, fornitore e cronologia; Dove si trova: Interventi › apri una riga; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
 Funzionalità: Scrivi su WhatsApp; Cosa fa: Apre la chat WhatsApp con il numero di un tuo fornitore di fiducia, con un messaggio già pronto sulla richiesta (non per i fornitori del Marketplace); Dove si trova: Pagina dell'intervento › scheda «Fornitore»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scrivere a un fornitore su WhatsApp
 Funzionalità: Sollecita; Cosa fa: Ricorda al fornitore di rispondere; Dove si trova: Pagina dell'intervento › «Sollecita»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Sollecitare un fornitore
@@ -8924,7 +8925,7 @@ Tutto questo lo gestisce l'amministratore dell'organizzazione. Il dominio propri
 
 Funzionalità: Indirizzo del sito: percorso, sottodominio o dominio proprio; Cosa fa: Sceglie l'indirizzo con cui gli ospiti arrivano al sito; Dove si trova: Impostazioni › Dominio pubblico; Chi può usarla: amministratore; Disponibilità: Disponibile (dominio proprio con il piano Pro o Scale); Come si usa: Scegliere l'indirizzo del sito
 Funzionalità: Collegamento di un dominio proprio; Cosa fa: Verifica il dominio con i record DNS e lo attiva; Dove si trova: Impostazioni › Dominio pubblico; Chi può usarla: amministratore; Disponibilità: Disponibile (piano Pro o Scale); Come si usa: Collegare un dominio tuo
-Funzionalità: Stato e controllo del dominio; Cosa fa: Dice se il dominio è «Attivo», in attesa o non attivo; «Controlla ora»; Dove si trova: Impostazioni › Dominio pubblico › «Configurazione attuale»; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Controllare lo stato del dominio
+Funzionalità: Stato e controllo del dominio; Cosa fa: Dice se il dominio è «Attivo», in attesa o non attivo; «Verifica ora»; Dove si trova: Impostazioni › Dominio pubblico › «Configurazione attuale»; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Controllare lo stato del dominio
 Funzionalità: Cosa passa dal tuo dominio; Cosa fa: Area ospite, portale proprietari e link delle e-mail con il tuo indirizzo; Dove si trova: Impostazioni › Dominio pubblico › «Cosa passa dal tuo dominio»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Far passare area ospite e link dal tuo dominio
 Funzionalità: Widget da incollare; Cosa fa: Prenotazione, un alloggio, area ospite, barra di ricerca; Dove si trova: Impostazioni › Incorpora nel tuo sito; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Incollare un widget nel tuo sito
 Funzionalità: Plugin per WordPress; Cosa fa: Blocchi, shortcode e pagine già pronte per un sito WordPress; con «Connetti a CasaZen» l'indirizzo si compila da solo e il dominio si gestisce da WordPress; Dove si trova: Impostazioni › Incorpora nel tuo sito › «Plugin per WordPress»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Installare il plugin per WordPress
@@ -8952,13 +8953,13 @@ Cambiare modalità o dominio ha effetto subito sui link che CasaZen ti dà da co
    - Record A (in alternativa al CNAME): per un dominio senza www (la radice del dominio non può avere un CNAME) crei un record A per ogni indirizzo indicato.
    - Record TXT del fornitore del servizio: compare solo se il dominio risulta già usato su un altro account dello stesso fornitore; serve a confermare che è tuo.
 3. Il DNS impiega un po' a propagarsi, di solito alcune ore. CasaZen ricontrolla da solo ogni 30 minuti e, appena i record sono a posto, attiva il dominio. Il certificato di sicurezza (SSL, il lucchetto «https») si crea da solo dopo l'attivazione.
-4. Se non vuoi aspettare, premi «Controlla ora».
-Se per 14 giorni dal salvataggio il dominio non si attiva, il controllo automatico si ferma («Il controllo automatico è sospeso…»): dopo aver sistemato i record premi «Controlla ora». Quando il dominio è attivo CasaZen continua a controllarlo ogni giorno: se i record vengono tolti, dopo due controlli andati male il dominio smette di risultare attivo.
+4. Se non vuoi aspettare, premi «Verifica ora».
+Se per 14 giorni dal salvataggio il dominio non si attiva, il controllo automatico si ferma («Il controllo automatico è sospeso…»): dopo aver sistemato i record premi «Verifica ora». Quando il dominio è attivo CasaZen continua a controllarlo ogni giorno: se i record vengono tolti, dopo due controlli andati male il dominio smette di risultare attivo.
 
 #### Gli stati del dominio
 
 Stato: Attivo; Cosa vedi: «Il tuo dominio è attivo»; l'ospite può prenotare da lì; Cosa fai: Niente
-Stato: In attesa del DNS; Cosa vedi: «In attesa dei record DNS»; Cosa fai: Crea o controlla i record e premi «Controlla ora»
+Stato: In attesa del DNS; Cosa vedi: «In attesa dei record DNS»; Cosa fai: Crea o controlla i record e premi «Verifica ora»
 Stato: In attivazione; Cosa vedi: «Attivazione in corso»: i record non sono il problema, la piattaforma sta completando l'attivazione e riprova da sola; Cosa fai: Aspetta; se il problema dura, scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»)
 Stato: Non attivo; Cosa vedi: «Il dominio non può essere attivato»; Cosa fai: Controlla che il dominio sia scritto bene o scegline un altro
 Sotto lo stato vedi «Ultimo controllo», «Attivo dal» e se il controllo automatico è in corso. Se il motivo è noto, la pagina lo spiega: record TXT non trovato, dominio che non punta ancora a CasaZen, dominio già usato da un altro sito CasaZen, dominio già collegato a un altro progetto del fornitore, dominio rifiutato.
@@ -9040,7 +9041,7 @@ Ti serve: il piano Pro o Scale; un dominio che hai già comprato (CasaZen non ve
 3. Premi «Salva impostazioni dominio». Sotto al nome del dominio vedi lo stato e le istruzioni. La pagina apre per primo il record da correggere, quando il controllo lo identifica.
 4. Apri ciascun record e copia separatamente Nome e Valore con le icone accanto ai campi. Nel pannello DNS del tuo provider crea il TXT di proprietà e il CNAME. Per un dominio senza sottodominio usa i record A indicati al posto del CNAME.
 5. Se la pagina mostra anche il TXT del fornitore del servizio, creane uno anche per questo.
-6. Aspetta la propagazione (alcune ore) e premi «Controlla ora». Quando vedi «Il tuo dominio è attivo» il dominio funziona.
+6. Aspetta la propagazione (alcune ore) e premi «Verifica ora». Quando vedi «Il tuo dominio è attivo» il dominio funziona.
 Cosa succede dopo: gli ospiti che aprono il tuo dominio vedono il sito di prenotazione; i link da copiare nel tuo gestionale usano il tuo indirizzo. È reversibile: puoi tornare a «Percorso CasaZen» quando vuoi (i link già condivisi con il dominio smetteranno di funzionare).
 Attenzione: se cambi dominio, quello vecchio smette di rispondere e il nuovo riparte da zero (nuovi record TXT).
 
@@ -9048,7 +9049,7 @@ Attenzione: se cambi dominio, quello vecchio smette di rispondere e il nuovo rip
 
 1. Apri Impostazioni › Dominio pubblico.
 2. Accanto al nome del dominio guarda il segno («Attivo», «In attesa del DNS», «In attivazione», «Non attivo») e la frase sotto.
-3. Premi «Controlla ora» per un controllo subito.
+3. Premi «Verifica ora» per un controllo subito.
 
 #### Far passare area ospite e link dal tuo dominio
 
@@ -9115,7 +9116,7 @@ Ti serve: la funzione «Incorpora nel tuo sito» attiva e un contenitore Google 
 - Dominio e widget li gestisce solo l'amministratore. Chi non lo è vede «Riservato all'amministratore dell'organizzazione» nella pagina «Incorpora nel tuo sito».
 - Il dominio personalizzato richiede il piano Pro o Scale. Senza il piano il sito torna sul percorso CasaZen.
 - Un dominio può servire un solo sito CasaZen alla volta.
-- Controllo automatico: ogni 30 minuti per 14 giorni; poi solo con «Controlla ora». A dominio attivo: una volta al giorno; dopo due controlli andati male il dominio non risulta più attivo.
+- Controllo automatico: ogni 30 minuti per 14 giorni; poi solo con «Verifica ora». A dominio attivo: una volta al giorno; dopo due controlli andati male il dominio non risulta più attivo.
 - Un sottodominio è lungo al massimo 63 caratteri e non può essere uno dei nomi riservati.
 - I widget funzionano solo su siti https.
 - Il campo del contenitore di Google Tag Manager accetta solo GTM- più 4-12 lettere o cifre.
@@ -9135,11 +9136,11 @@ Non in CasaZen: lo compri presso un gestore di domini a tua scelta (il «registr
 
 #### Non so cosa sono i record DNS: come faccio?
 
-Apri la pagina del dominio, copia i valori dei record (TXT e CNAME o A) e mandali a chi gestisce il tuo dominio o al supporto di chi te l'ha venduto: sa cosa farne. Poi torna in CasaZen e premi «Controlla ora».
+Apri la pagina del dominio, copia i valori dei record (TXT e CNAME o A) e mandali a chi gestisce il tuo dominio o al supporto di chi te l'ha venduto: sa cosa farne. Poi torna in CasaZen e premi «Verifica ora».
 
 #### Ho creato i record DNS ma il dominio non diventa «Attivo». Cosa faccio?
 
-Aspetta la propagazione (può servire qualche ora) e premi «Controlla ora». Se dopo 14 giorni dal salvataggio il controllo automatico si è fermato, premi «Controlla ora» dopo aver verificato i record. Leggi la frase sotto lo stato: spiega se manca il TXT o se il CNAME non punta ancora a CasaZen.
+Aspetta la propagazione (può servire qualche ora) e premi «Verifica ora». Se dopo 14 giorni dal salvataggio il controllo automatico si è fermato, premi «Verifica ora» dopo aver verificato i record. Leggi la frase sotto lo stato: spiega se manca il TXT o se il CNAME non punta ancora a CasaZen.
 
 #### Posso usare il dominio senza `www`?
 
@@ -10296,6 +10297,7 @@ Funzionalità: Privacy e dati; Cosa fa: Scarica i dati dell'organizzazione; Dove
 - Amministrazione è l'area di chi gestisce l'account: voci «Home», «Persone», «Immobili», «Fatturazione» e «Impostazioni» (le ultime due sono fisse in fondo al menu). La vedono titolare e amministratori; a un altro ruolo compaiono solo le voci che può aprire. Su telefono la barra in basso porta a «Home», «Persone», «Proprietari» e «Chiusura»; le altre voci («Immobili», «Fatture emesse», «Fatturazione», «Impostazioni», «Il mio profilo», «Guida») sono in «Altro». Senza «Proprietari» e «Chiusura mensile» la barra mostra «Home», «Persone» e «Immobili».
 - Cambio d'area. Il selettore in alto nella barra laterale (su telefono in «Altro») elenca «Le tue aree» con la descrizione di ognuna (Amministrazione: «Persone, proprietari, fatture e abbonamento») e, in fondo, il tuo ruolo nell'area aperta: ogni area mostra solo ciò che il ruolo permette.
 - Impostazioni di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi sono l'unico posto dove si configura l'area e le vedono solo il titolare e gli amministratori: raccolgono, divise per argomento, «Organizzazione», «Consiglia CasaZen», «Fornitori fidati», le pagine del sito («Aspetto sito», «Dominio pubblico», «Incorpora nel tuo sito», «Documenti sito»), «Stripe Connect», «Piano», «Fatturazione», il fisco e gli adempimenti («Profilo fiscale», «Fatturazione elettronica», «Invio a Polizia e ISTAT», «Identificazione»), i canali («Canali e calendari», «OTA», «Il tuo channel manager», «Integrazione»), l'operatività («Flusso delle prenotazioni», «Routine AI», «Portale ospiti») e la comunicazione («WhatsApp», «AI», «Marketing»); le voci su attivazione compaiono solo se attive; quelle del sito e dei pagamenti sono spiegate in Sito di prenotazione e Incassi e pagamenti. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Abbonamento CasaZen» di Amministrazione.
+- Con la nuova navigazione Impostazioni è una pagina di Amministrazione con le sezioni a card. Se manca qualcosa (dati dell'agenzia, incassi online, CIN, credenziali di Alloggiati Web, descrizioni degli immobili) la voce «Impostazioni» del menu ha un punto ambra e in cima alla pagina compare «Da completare» con il collegamento alla pagina giusta. La ricerca trova anche le schede di ogni immobile (per esempio «Villa Ulivo › Adempimenti»); se non trova nulla suggerisce le parole dei gestionali più diffusi. Una pagina di un modulo non incluso nel piano, come «Fatturazione elettronica», la vedono solo gli amministratori della fatturazione: dice cosa puoi fare già oggi (preparare i documenti e scaricarne l'XML) e porta a «Vedi il piano». La sezione del sito si chiama «Booking engine».
 - Posti e titolare. Con Host Base i posti sono 2, uno per il titolare e uno per un’altra persona. Ogni invito in attesa riserva un posto. Di norma puoi reinviare lo stesso invito una volta all’ora.
 - Profilo: apri il menu in alto a destra (le tue iniziali) e scegli «Profilo».
 - Chi non è amministratore che apre una pagina riservata legge «Riservato all'amministratore dell'organizzazione» e a chi rivolgersi. Non vede errori né dati.

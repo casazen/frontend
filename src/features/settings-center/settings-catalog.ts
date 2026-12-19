@@ -116,6 +116,12 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   page('payments', 'online', { source: '/app/short-rent/settings/payments' }),
   page('payments', 'tax-profile', { source: '/app/short-rent/fiscal/wizard' }),
   page('payments', 'invoicing', { source: '/app/short-rent/fiscal/setup' }),
+  page('payments', 'e-invoicing', {
+    billingAdmin: true,
+    module: 'sdi',
+    flag: { all: ['fiscalDocumentIssuance', 'sdiSubmission'] },
+    render: async () => ({ default: (await import('./pages/e-invoicing-settings-page')).EInvoicingSettingsPage }),
+  }),
 
   page('owners', 'settlement-rules', { source: '/app/account/owner-settlement' }),
   page('owners', 'companies', { source: '/app/account/settlement-companies' }),

@@ -79,7 +79,7 @@ export function RouteTabs({ label, items, className, selectTestId }: RouteTabsPr
 
   return (
     <nav aria-label={label} className={cn('min-w-0', className)}>
-      {isPhone || items.length > 5 ? (
+      {isPhone ? (
         <div className="mb-4 max-w-sm">
           <label htmlFor={`${baseId}-select`} className="sr-only">
             {label}

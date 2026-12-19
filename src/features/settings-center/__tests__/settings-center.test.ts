@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import i18n from '@/i18n/config';
 import type { ContextBootstrapDto } from '@/api/contexts';
-import { buildSettingsCenter, searchSettings } from '../use-settings-center';
+import { buildSettingsCenter, searchPropertySheets, searchSettings } from '../use-settings-center';
+import { sectionTodoItems } from '../use-settings-todo';
 import { administrationPathForSettings, canonicalSettingsPath } from '../legacy-settings-redirects';
 import { pickSettingsContext } from '../settings-context';
 
@@ -128,6 +129,8 @@ describe('legacy settings addresses', () => {
     ['/app/short-rent/settings/invitations', '', '/app/account/billing/referrals'],
     ['/app/short-rent/compliance/identification', '?property=p1&tab=x', '/app/settings/guests/access-codes?property=p1'],
     ['/app/short-rent/properties/p%201/edit', '', '/app/settings/properties/p%201/general'],
+    ['/app/short-rent/settings/organization', '', '/app/settings/agency'],
+    ['/app/short-rent/ota/create', '', '/app/settings/channels/ota?new=1'],
   ])('%s%s lands on %s', (pathname, search, expected) => {
     expect(canonicalSettingsPath(pathname, search, ['short-rent', 'account'])).toBe(expected);
   });
@@ -177,5 +180,45 @@ describe('old addresses of Impostazioni of the pages of Amministrazione', () => 
   it('sends the list of the properties to the work area where there is no administration, as in the demo', () => {
     expect(administrationPathForSettings('/app/settings/properties', '', ['short-rent'])).toBe('/app/short-rent/properties');
     expect(administrationPathForSettings('/app/settings/agency/people', '', ['short-rent'])).toBeNull();
+  });
+});
+
+describe('pages of the properties in the search', () => {
+  const properties = [{ id: 'p1', name: 'Villa Ulivo TEST', shortCode: 'VUL' }, { id: 'p2', name: 'Casa Glicine TEST', shortCode: 'CGL' }];
+  const labels = { place: 'Immobili e annunci', title: (property: string, section: string) => `${property} › ${section}` };
+  const sheetTitle = (slug: string) => i18n.t(`propertySheet.sections.${slug.replace(/-/g, '_')}`);
+
+  beforeAll(async () => {
+    await i18n.changeLanguage('it');
+  });
+
+  it('finds a property by its name or short code and opens its sheet', () => {
+    const results = searchPropertySheets('vul', properties, sheetTitle, [], labels);
+    expect(results.map((result) => [result.title, result.path])).toEqual([['Villa Ulivo TEST › Generale', '/app/settings/properties/p1/general']]);
+  });
+
+  it('adds the compliance of each property when the agency results match the compliance', () => {
+    const built = center(owner);
+    const found = searchSettings('invio schedine', built, (id) => i18n.t(`settingsCenter.sections.${id}.title`));
+    const results = searchPropertySheets('invio schedine', properties, sheetTitle, found, labels);
+    expect(results.map((result) => result.path)).toEqual(['/app/settings/properties/p1/compliance', '/app/settings/properties/p2/compliance']);
+    expect(results[0].title).toBe('Villa Ulivo TEST › Adempimenti');
+  });
+});
+
+describe('what is still to complete', () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage('it');
+  });
+
+  it('explains the codes of the sections and leaves out what it cannot fix', () => {
+    const items = sectionTodoItems(i18n.t.bind(i18n), [
+      { key: 'compliance', module: 'compliance', state: 'Active', toComplete: ['cin', 'alloggiati_credentials', 'later_code'], canEdit: true },
+      { key: 'properties', module: null, state: 'Active', toComplete: ['description'], canEdit: true },
+    ], (id) => id !== 'compliance.portals');
+    expect(items.map((item) => [item.id, item.to, item.where])).toEqual([
+      ['cin', '/app/settings/compliance/cin', 'Adempimenti › CIN'],
+      ['descriptions', '/app/account/properties', 'Amministrazione › Immobili'],
+    ]);
   });
 });
