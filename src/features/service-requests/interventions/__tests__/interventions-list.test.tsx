@@ -161,4 +161,13 @@ describe('useInterventionsList (SR-08)', () => {
     const plain = render(<>{state?.render(request({ status: 'Completato', dispute: null }), cell)}</>);
     expect(within(plain.container).queryByTestId('dispute-list-badge')).toBeNull();
   });
+  it('useInterventionsList_QuoteRequest_SaysItIsAQuoteNextToTheTitle', () => {
+    const list = listFor(MANAGER);
+    const cell = { open: (children: ReactNode) => children };
+    const column = list.columns.find((candidate) => candidate.id === 'request');
+    const quote = render(<>{column?.render(request({ kind: 'Quote' }), cell)}</>);
+    expect(within(quote.container).getByTestId('intervention-kind-quote')).toHaveTextContent(i18n.t('interventions.kind.Quote'));
+    const standard = render(<>{column?.render(request({ kind: 'Standard' }), cell)}</>);
+    expect(within(standard.container).queryByTestId('intervention-kind-quote')).toBeNull();
+  });
 });

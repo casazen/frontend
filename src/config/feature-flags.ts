@@ -114,7 +114,9 @@ export type FeatureFlagKey =
   | 'memberLastAccess'
   | 'paymentDetailPanels'
   | 'guestListInsights'
-  | 'publicSiteTokens';
+  | 'publicSiteTokens'
+  | 'propertyGeneralDetails'
+  | 'marketplaceQuoteRequest';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -550,6 +552,11 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // The booking site of a host, «Cerca casa», the embeddable widget and the supplier showcase on the CasaZen tokens (backend `PublicSiteTokens`).
   // The host's color stays on the site; the widget takes it only for its button. Off, the public pages keep their themes.
   publicSiteTokens: false,
+  // Regional code, standard and minimum occupancy, late arrival with its supplement in the sheet, and Duplica, Archivia and the archived
+  // properties (backend `PropertyGeneralDetails`). Off, the sheet and the list are the ones of before.
+  propertyGeneralDetails: false,
+  // «Richiedi un preventivo» on a Marketplace supplier: a request of kind Quote without a service (backend `MarketplaceQuoteRequest`).
+  marketplaceQuoteRequest: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

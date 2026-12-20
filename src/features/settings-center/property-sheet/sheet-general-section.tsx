@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
@@ -9,7 +10,10 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { ApiClient } from '@/api/client';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
+import type { Extra } from '@/features/bookings/components/host-extra-model';
+import { formatExtraPrice } from '@/features/guest-portal/guest-host-extra-model';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { propertyStatus } from '@/lib/status-dictionary';
@@ -34,6 +38,11 @@ interface GeneralForm {
   checkInFrom: string | null;
   checkInTo: string | null;
   checkOutBy: string | null;
+  regionalCode: string;
+  standardOccupancy: string;
+  minimumOccupancy: string;
+  lateArrivalUntil: string | null;
+  lateArrivalSupplementId: string;
 }
 
 type Times = PropertyCompleteness['times'];
@@ -50,6 +59,11 @@ function formOf(property: Property, times: Times): GeneralForm {
     checkInFrom: times ? (times.checkInFrom.source === 'Property' ? times.checkInFrom.value : null) : property.checkInFrom ?? null,
     checkInTo: times ? (times.checkInTo.source === 'Property' ? times.checkInTo.value : null) : property.checkInTo ?? null,
     checkOutBy: times ? (times.checkOutBy.source === 'Property' ? times.checkOutBy.value : null) : property.checkOutBy ?? null,
+    regionalCode: property.regionalCode ?? '',
+    standardOccupancy: property.standardOccupancy != null ? String(property.standardOccupancy) : '',
+    minimumOccupancy: property.minimumOccupancy != null ? String(property.minimumOccupancy) : '',
+    lateArrivalUntil: property.lateArrivalUntil ?? null,
+    lateArrivalSupplementId: property.lateArrivalSupplement?.id ?? '',
   };
 }
 
@@ -64,7 +78,45 @@ const FIELD_LABELS: Record<keyof GeneralForm, string> = {
   checkInFrom: 'propertySheet.general.checkInFrom',
   checkInTo: 'propertySheet.general.checkInTo',
   checkOutBy: 'propertySheet.general.checkOutBy',
+  regionalCode: 'propertySheet.general.regionalCode',
+  standardOccupancy: 'propertySheet.general.standardOccupancy',
+  minimumOccupancy: 'propertySheet.general.minimumOccupancyChange',
+  lateArrivalUntil: 'propertySheet.general.lateArrival',
+  lateArrivalSupplementId: 'propertySheet.general.lateSupplement',
 };
+
+type DetailField = 'regionalCode' | 'standardOccupancy' | 'minimumOccupancy' | 'lateArrivalUntil' | 'lateArrivalSupplementId';
+
+const DETAIL_ERRORS: Record<string, { field: DetailField; key: string }> = {
+  property_regional_code_invalid: { field: 'regionalCode', key: 'propertySheet.general.errors.regionalCode' },
+  property_standard_occupancy_invalid: { field: 'standardOccupancy', key: 'propertySheet.general.errors.standardOccupancy' },
+  property_minimum_occupancy_invalid: { field: 'minimumOccupancy', key: 'propertySheet.general.errors.minimumOccupancy' },
+  property_late_arrival_invalid: { field: 'lateArrivalUntil', key: 'propertySheet.general.errors.lateArrival' },
+  property_late_arrival_supplement_invalid: { field: 'lateArrivalSupplementId', key: 'propertySheet.general.errors.lateSupplement' },
+};
+
+const REGIONAL_CODE_MAX = 40;
+const REGIONAL_CODE_PATTERN = /^[A-Z0-9][A-Z0-9./:_-]*$/;
+
+function normalizeRegionalCode(value: string) {
+  return value.replace(/\s+/g, '').toUpperCase();
+}
+
+function isRegionalCodeValid(code: string) {
+  return !code || (code.length <= REGIONAL_CODE_MAX && REGIONAL_CODE_PATTERN.test(code));
+}
+
+function occupancyOf(value: string) {
+  return value.trim() === '' ? null : Number(value);
+}
+
+/** 1 ≤ minimum ≤ standard ≤ maximum guests, each optional: the same rule as the server. */
+function occupancyErrors(maxGuests: number, standard: number | null, minimum: number | null) {
+  const standardWrong = standard !== null && !(Number.isInteger(standard) && standard >= 1 && standard <= maxGuests);
+  const minimumWrong = minimum !== null
+    && !(Number.isInteger(minimum) && minimum >= 1 && minimum <= maxGuests && (standard === null || minimum <= standard));
+  return { standardWrong, minimumWrong };
+}
 
 const SHORT_CODE_ERRORS: Record<string, string> = {
   property_short_code_invalid: 'propertySheet.general.errors.shortCodeInvalid',
@@ -79,6 +131,12 @@ function minutesOf(time: string | null | undefined) {
   return time ? time.slice(0, 5) : null;
 }
 
+function isLateArrivalValid(checkInTo: string | null | undefined, lateArrival: string | null | undefined) {
+  const latest = minutesOf(checkInTo);
+  const late = minutesOf(lateArrival);
+  return !latest || !late || late > latest;
+}
+
 function isCheckInWindowValid(from: string | null | undefined, to: string | null | undefined) {
   const earliest = minutesOf(from);
   const latest = minutesOf(to);
@@ -91,12 +149,15 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
   const { hasPermission } = useWorkspace();
   const canWrite = hasPermission('short-rent', 'property.write');
   const plannerIdentity = flags.plannerCompact;
+  const details = flags.propertyGeneralDetails;
   const groups = usePropertyGroups(plannerIdentity);
+  const supplements = useLateArrivalSupplements(property.id, details && canWrite);
   const saved = useMemo(() => formOf(property, times), [property, times]);
   const [form, setForm] = useState(saved);
   const [submitted, setSubmitted] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [windowRefused, setWindowRefused] = useState(false);
+  const [refusedField, setRefusedField] = useState<{ field: DetailField; message: string } | null>(null);
   const [addressOpen, setAddressOpen] = useState(false);
   const update = useUpdateProperty();
   const identity = useSavePlannerIdentity(property.id);
@@ -124,8 +185,24 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
     form.checkInTo ?? (times?.checkInTo.source === 'Agency' ? times.checkInTo.value : null),
   );
   const windowError = (submitted && !windowValid) || windowRefused ? t('propertySheet.general.errors.checkInWindow') : undefined;
+  const regionalCode = normalizeRegionalCode(form.regionalCode);
+  const standardOccupancy = occupancyOf(form.standardOccupancy);
+  const minimumOccupancy = occupancyOf(form.minimumOccupancy);
+  const { standardWrong, minimumWrong } = occupancyErrors(Number(form.maxGuests), standardOccupancy, minimumOccupancy);
+  const effectiveCheckInTo = form.checkInTo ?? (times?.checkInTo.source === 'Agency' ? times.checkInTo.value : null);
+  const lateArrivalValid = (form.lateArrivalUntil === saved.lateArrivalUntil && form.checkInTo === saved.checkInTo)
+    || isLateArrivalValid(effectiveCheckInTo, form.lateArrivalUntil);
+  const detailsValid = !details || (isRegionalCodeValid(regionalCode) && !standardWrong && !minimumWrong && lateArrivalValid);
+  const detailError = (field: DetailField, wrong: boolean, key: string) =>
+    refusedField?.field === field ? refusedField.message : submitted && wrong ? t(key) : undefined;
+  const regionalCodeError = detailError('regionalCode', !isRegionalCodeValid(regionalCode), 'propertySheet.general.errors.regionalCode');
+  const standardError = detailError('standardOccupancy', standardWrong, 'propertySheet.general.errors.standardOccupancy');
+  const minimumError = detailError('minimumOccupancy', minimumWrong, 'propertySheet.general.errors.minimumOccupancy');
+  const lateArrivalError = detailError('lateArrivalUntil', !lateArrivalValid, 'propertySheet.general.errors.lateArrival');
+  const supplementError = detailError('lateArrivalSupplementId', false, 'propertySheet.general.errors.lateSupplement');
   const set = <K extends keyof GeneralForm>(key: K, value: GeneralForm[K]) => {
     if (key === 'checkInFrom' || key === 'checkInTo') setWindowRefused(false);
+    setRefusedField(null);
     setForm((current) => ({ ...current, [key]: value }));
   };
 
@@ -133,9 +210,13 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
     setSubmitted(true);
     setSaveError(null);
     setWindowRefused(false);
-    if ((cin && !isValidCin(cin)) || (shortCode && !SHORT_CODE_PATTERN.test(shortCode)) || !form.name.trim() || !(Number(form.maxGuests) >= 1) || !windowValid) return;
+    setRefusedField(null);
+    if ((cin && !isValidCin(cin)) || (shortCode && !SHORT_CODE_PATTERN.test(shortCode)) || !form.name.trim() || !(Number(form.maxGuests) >= 1) || !windowValid || !detailsValid) return;
     try {
-      const propertyKeys: (keyof GeneralForm)[] = ['name', 'accommodationType', 'cinCode', 'maxGuests', 'checkInFrom', 'checkInTo', 'checkOutBy'];
+      const propertyKeys: (keyof GeneralForm)[] = [
+        'name', 'accommodationType', 'cinCode', 'maxGuests', 'checkInFrom', 'checkInTo', 'checkOutBy',
+        ...(details ? ['regionalCode', 'standardOccupancy', 'minimumOccupancy', 'lateArrivalUntil', 'lateArrivalSupplementId'] as const : []),
+      ];
       if (changedKeys.some((key) => propertyKeys.includes(key))) {
         await update.mutateAsync({
           id: property.id,
@@ -147,6 +228,11 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
             ...(form.checkInFrom !== saved.checkInFrom && { checkInFrom: form.checkInFrom }),
             ...(form.checkInTo !== saved.checkInTo && { checkInTo: form.checkInTo }),
             ...(form.checkOutBy !== saved.checkOutBy && { checkOutBy: form.checkOutBy }),
+            ...(details && form.regionalCode !== saved.regionalCode && { regionalCode: regionalCode || null }),
+            ...(details && form.standardOccupancy !== saved.standardOccupancy && { standardOccupancy }),
+            ...(details && form.minimumOccupancy !== saved.minimumOccupancy && { minimumOccupancy }),
+            ...(details && form.lateArrivalUntil !== saved.lateArrivalUntil && { lateArrivalUntil: form.lateArrivalUntil }),
+            ...(details && form.lateArrivalSupplementId !== saved.lateArrivalSupplementId && { lateArrivalSupplementId: form.lateArrivalSupplementId || null }),
           },
         });
       }
@@ -158,6 +244,10 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
       const code = isAxiosError(error) ? getProblemCode(error.response?.data) : undefined;
       if (code === CHECK_IN_WINDOW_INVALID) {
         setWindowRefused(true);
+        return;
+      }
+      if (code && DETAIL_ERRORS[code]) {
+        setRefusedField({ field: DETAIL_ERRORS[code].field, message: t(DETAIL_ERRORS[code].key) });
         return;
       }
       setSaveError(code && SHORT_CODE_ERRORS[code] ? t(SHORT_CODE_ERRORS[code]) : getProblemMessage(error, t) ?? t('propertySheet.save.failed'));
@@ -232,13 +322,39 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
             >
               <Input value={form.cinCode} onChange={(event) => set('cinCode', event.target.value)} className="font-mono uppercase" data-testid="sheet-cin" />
             </Field>
+            {details && (
+              <Field label={t('propertySheet.general.regionalCode')} optional hint={t('propertySheet.general.regionalCodeHint')} error={regionalCodeError} className="mt-4">
+                <Input
+                  value={form.regionalCode}
+                  onChange={(event) => set('regionalCode', event.target.value)}
+                  maxLength={80}
+                  className="font-mono uppercase"
+                  autoCapitalize="characters"
+                  data-testid="sheet-regional-code"
+                />
+              </Field>
+            )}
           </Card>
         )}
 
         <Card title={t('propertySheet.general.guestsTitle')}>
-          <Field label={t('propertySheet.general.maxGuests')} error={guestsError} className="max-w-48">
-            <Input type="number" min={1} max={100} value={form.maxGuests} onChange={(event) => set('maxGuests', event.target.value)} />
-          </Field>
+          {details ? (
+            <div className="grid gap-4 sm:grid-cols-3" data-testid="sheet-occupancy">
+              <Field label={t('propertySheet.general.standardOccupancy')} hint={t('propertySheet.general.standardOccupancyHint')} error={standardError}>
+                <Input type="number" inputMode="numeric" min={1} max={100} value={form.standardOccupancy} onChange={(event) => set('standardOccupancy', event.target.value)} />
+              </Field>
+              <Field label={t('propertySheet.general.minimumOccupancy')} error={minimumError}>
+                <Input type="number" inputMode="numeric" min={1} max={100} value={form.minimumOccupancy} onChange={(event) => set('minimumOccupancy', event.target.value)} />
+              </Field>
+              <Field label={t('propertySheet.general.maximumOccupancy')} error={guestsError}>
+                <Input type="number" inputMode="numeric" min={1} max={100} value={form.maxGuests} onChange={(event) => set('maxGuests', event.target.value)} />
+              </Field>
+            </div>
+          ) : (
+            <Field label={t('propertySheet.general.maxGuests')} error={guestsError} className="max-w-48">
+              <Input type="number" min={1} max={100} value={form.maxGuests} onChange={(event) => set('maxGuests', event.target.value)} />
+            </Field>
+          )}
         </Card>
 
         <Card title={t('propertySheet.general.timesTitle')}>
@@ -259,6 +375,18 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
                 onChange={(value) => set('checkInTo', value)}
               />
             </div>
+            {details && (
+              <div data-testid="sheet-late-arrival">
+                <InheritedTime
+                  label={t('propertySheet.general.lateArrival')}
+                  value={form.lateArrivalUntil}
+                  agency={null}
+                  fallback="22:00"
+                  error={lateArrivalError}
+                  onChange={(value) => set('lateArrivalUntil', value)}
+                />
+              </div>
+            )}
             <InheritedTime
               label={t('propertySheet.general.checkOutBy')}
               value={form.checkOutBy}
@@ -266,6 +394,16 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
               onChange={(value) => set('checkOutBy', value)}
             />
           </div>
+          {details && (
+            <LateArrivalSupplementField
+              property={property}
+              value={form.lateArrivalSupplementId}
+              options={supplements.data}
+              after={minutesOf(effectiveCheckInTo)}
+              error={supplementError}
+              onChange={(value) => set('lateArrivalSupplementId', value)}
+            />
+          )}
         </Card>
 
         <Card title={t('propertySheet.general.positionTitle')}>
@@ -289,12 +427,72 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
         <SheetSaveBar
           changes={changes}
           saving={update.isPending || identity.isPending}
-          onCancel={() => { setForm(saved); setSubmitted(false); setSaveError(null); setWindowRefused(false); }}
+          onCancel={() => { setForm(saved); setSubmitted(false); setSaveError(null); setWindowRefused(false); setRefusedField(null); }}
           onSave={() => void save()}
           error={saveError}
         />
       )}
       {addressOpen && <AddressChangeDialog property={property} onClose={() => setAddressOpen(false)} />}
+    </div>
+  );
+}
+
+function useLateArrivalSupplements(propertyId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['host-extras', propertyId],
+    queryFn: () => ApiClient.get<Extra[]>(`/properties/${encodeURIComponent(propertyId)}/guest-host-extras`),
+    enabled,
+  });
+}
+
+/**
+ * The late arrival fee is one of the agency's supplements offered on this property: the sheet only picks it, the supplement itself is
+ * configured in Settings › Ospiti › Supplementi.
+ */
+function LateArrivalSupplementField({ property, value, options, after, error, onChange }: {
+  property: Property;
+  value: string;
+  options: Extra[] | undefined;
+  after: string | null;
+  error?: string;
+  onChange: (value: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const offered = (options ?? []).filter((extra) => extra.published);
+  const saved = property.lateArrivalSupplement;
+  const priceOf = (price: number) => formatExtraPrice(i18n.language, price, property.currency);
+  const chosen = offered.find((extra) => extra.id === value) ?? (saved?.id === value ? saved : undefined);
+  const known = offered.some((extra) => extra.id === value);
+  const configure = (
+    <Link to={`${SETTINGS_ROOT}/guests/extras?propertyId=${encodeURIComponent(property.id)}`} className="font-medium text-primary-text underline" data-testid="sheet-late-supplement-configure">
+      {t('propertySheet.general.configureSupplements')}
+    </Link>
+  );
+  return (
+    <div className="mt-4" data-testid="sheet-late-supplement">
+      <Field
+        label={t('propertySheet.general.lateSupplement')}
+        optional
+        error={error}
+        hint={(
+          <>
+            {chosen
+              ? t(after ? 'propertySheet.general.lateSupplementSummary' : 'propertySheet.general.lateSupplementSummaryNoTime', { price: priceOf(chosen.price), time: after })
+              : options && offered.length === 0 ? t('propertySheet.general.noSupplements') : null}
+            {' '}{configure}
+          </>
+        )}
+      >
+        <select className="min-h-11 w-full max-w-md rounded-md border border-input bg-background px-3" value={value} onChange={(event) => onChange(event.target.value)}>
+          <option value="">{t('propertySheet.general.noSupplement')}</option>
+          {saved && !known && saved.id === value && (
+            <option value={saved.id}>{t('propertySheet.general.supplementOption', { name: saved.name, price: priceOf(saved.price) })}</option>
+          )}
+          {offered.map((extra) => (
+            <option key={extra.id} value={extra.id}>{t('propertySheet.general.supplementOption', { name: extra.name, price: priceOf(extra.price) })}</option>
+          ))}
+        </select>
+      </Field>
     </div>
   );
 }

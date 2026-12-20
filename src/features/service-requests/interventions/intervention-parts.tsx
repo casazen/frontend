@@ -39,6 +39,7 @@ export function InterventionFacts({ request, compact = false }: { request: Servi
       {request.createdByCleaningRoutine && <Fact label={t('workQueue.origin')}>{t('workQueue.fromRoutine')}</Fact>}
       {deadline && <Fact label={t('workQueue.deadline')}>{deadline}</Fact>}
       <Fact label={t('longRentRequests.detail.type')}>{getServiceCategoryLabel(request.category, t)}</Fact>
+      {request.kind === 'Quote' ? <Fact label={t('interventions.kind.label')}><span data-testid="intervention-fact-kind">{t('interventions.kind.QuoteLong')}</span></Fact> : null}
       {request.serviceName?.trim() ? <Fact label={t('longRentRequests.detail.service')}>{request.serviceName.trim()}</Fact> : null}
       {request.propertyId ? (
         <Fact label={t('longRentRequests.detail.property')}>

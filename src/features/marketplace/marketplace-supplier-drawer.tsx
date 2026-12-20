@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   registerDetail,
@@ -8,6 +9,8 @@ import {
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { QuoteRequestPanel } from '@/features/service-requests/interventions/request/quote-request-panel';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useMarketplaceSuppliers } from '@/queries/use-service-requests';
 import type { SupplierPicker } from '@/types/service-request';
 import {
@@ -35,11 +38,17 @@ export function SupplierDrawerTitle({ id }: DetailTitleProps) {
 
 function SupplierDetails({ supplier }: { supplier: SupplierPicker }) {
   const { t } = useTranslation();
+  const quotes = useFeatureFlags().flags.marketplaceQuoteRequest;
+  const [search] = useSearchParams();
+  const [quoting, setQuoting] = useState(false);
   return (
     <div className="space-y-6 pb-2" data-testid="marketplace-supplier-detail">
       <SupplierPhotos supplier={supplier} />
 
       <div className="flex flex-wrap gap-2">
+        {quotes ? (
+          <Button type="button" onClick={() => setQuoting(true)} data-testid="marketplace-drawer-request-quote">{t('marketplace.card.requestQuote')}</Button>
+        ) : null}
         <Button asChild variant="outline" data-testid="marketplace-open-page">
           <Link to={marketplaceSupplierPath(supplier.orgId)}>{t('marketplace.drawer.openPage')}</Link>
         </Button>
@@ -55,6 +64,7 @@ function SupplierDetails({ supplier }: { supplier: SupplierPicker }) {
       <SupplierServices supplier={supplier} />
       <SupplierCoverage supplier={supplier} />
       <SupplierContacts supplier={supplier} />
+      {quotes ? <QuoteRequestPanel supplier={quoting ? supplier : null} propertyId={search.get('propertyId') ?? undefined} onClose={() => setQuoting(false)} /> : null}
     </div>
   );
 }
