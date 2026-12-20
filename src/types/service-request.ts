@@ -25,6 +25,8 @@ export interface ServiceRequest {
   orgId: string;
   bookingId?: string | null;
   rentalContext?: ServiceRequestRentalContext;
+  /** `Quote`: a price asked of the supplier without a chosen service (`marketplaceQuoteRequest`). */
+  kind?: ServiceRequestKind;
   /** `null` for a request without a property: the host asked it for the organization, and `location` says where the supplier goes. */
   propertyId: string | null;
   propertyName?: string | null;
@@ -429,7 +431,11 @@ export interface CreateServiceRequestDto {
   durationMinutes?: number;
   useBackupSuppliers?: boolean;
   checklistExtras?: string[];
+  /** `Quote` asks the supplier for a price, with no `serviceListingId`; only with `marketplaceQuoteRequest` on. */
+  kind?: 'Standard' | 'Quote';
 }
+
+export type ServiceRequestKind = 'Standard' | 'Custom' | 'Quote';
 
 export interface CreateLongRentServiceRequestDto {
   propertyId: string;

@@ -18,6 +18,7 @@ vi.mock('@/queries/use-properties', () => ({
   usePauseProperty: () => ({ mutate: vi.fn(), isPending: false }),
   useActivateProperty: () => ({ mutate: vi.fn(), isPending: false }),
   useDeleteProperty: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useArchiveProperty: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock('@/queries/use-users', () => ({ useCurrentUser: () => ({ user: null, org: null }), useEntitlement: () => ({ data: undefined }) }));
 vi.mock('@/queries/use-listing-status', () => ({ useListingStatusSummary: () => ({ data: [], isSuccess: false }) }));

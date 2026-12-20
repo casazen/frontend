@@ -3650,7 +3650,9 @@
           "paymentDetailPanels": "Payments: «Record a payment» and the detail of a payment open in a panel over the list, with arrows for the previous and the next payment; the old addresses open the same panel.",
           "designPartnerProgram": "Design Partner code at signup: 30% off plan and modules for 36 months, with the Design Partner AI (10 M tokens) and SDI (300 documents per VAT number) packages.",
           "guestListInsights": "Guests: pills with counts (In house, Arriving in the next 7 days, Returning, Marketing consent), filters by country, language and property, sorting and columns for stays, next or last stay, spend and consent; whoever cannot see personal data sees name and stays. Off: today's list.",
-          "publicSiteTokens": "Booking site, «Find a home», widget and supplier showcase in the CasaZen style: Pietra background, terracotta primary, the radii of the app, selected filters in ink and the checkout in four steps (Stay, Guests, Payment, Confirmation). The widget takes only the button color from the host. The supplier showcase takes the header and cards of the booking site but keeps the colors of the style the supplier chose. Off: today's themes."
+          "publicSiteTokens": "Booking site, «Find a home», widget and supplier showcase in the CasaZen style: Pietra background, terracotta primary, the radii of the app, selected filters in ink and the checkout in four steps (Stay, Guests, Payment, Confirmation). The widget takes only the button color from the host. The supplier showcase takes the header and cards of the booking site but keeps the colors of the style the supplier chose. Off: today's themes.",
+          "propertyGeneralDetails": "Property sheet: optional regional code (never used for the CIN), standard and minimum occupancy, «Late arrival until» with the linked agency supplement; Duplicate, Archive and Restore in the «…» menu; «Archived» filter in the property list. Off: today's sheet and list.",
+          "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service."
         }
       },
       "operations": {
@@ -14657,7 +14659,12 @@
       "findSupplier": "Find a supplier"
     },
     "trustedSuppliers_one": "{{count}} trusted supplier",
-    "trustedSuppliers_other": "{{count}} trusted suppliers"
+    "trustedSuppliers_other": "{{count}} trusted suppliers",
+    "kind": {
+      "label": "Type of request",
+      "Quote": "Quote",
+      "QuoteLong": "Quote request"
+    }
   },
   "invitation": {
     "accountStep": "1. Sign in with the invited email",
@@ -19222,7 +19229,9 @@
       },
       "logoAlt": "{{name}} logo",
       "manage": "Manage",
-      "manageAria": "Manage {{name}}"
+      "manageAria": "Manage {{name}}",
+      "viewSheet": "See the profile",
+      "requestQuote": "Request a quote"
     },
     "detail": {
       "audience": "Who it is for",
@@ -26730,7 +26739,8 @@
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
           "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
-          "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state is shown read-only, and «Check-in until» is customised like «Arrival from» and must be later than it. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes."
+          "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state is shown read-only, and «Check-in until» is customised like «Arrival from» and must be later than it. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes.",
+          "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until», and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are under Properties › «Archived», where «Restore» brings them back."
         ]
       },
       "bookings": {
@@ -26944,7 +26954,8 @@
           "If the feature is on, from the agency settings → Trusted suppliers you can manage a supplier’s portal on its behalf. Tick the option in the invite or turn it on with Edit, then use «Open supplier portal». You can create services, manage the schedule and accept only your agency’s requests. The supplier’s other jobs show as busy time without the customer’s name, and the profile and billing stay out of reach. Leave with «Leave the portal».",
           "In Interventions, for short and long rentals, the “Problem reported” label next to the status marks an open report, “Dispute closed” one decided or withdrawn. While the report is open, the request page refreshes on its own every minute, for you, for the supplier and for whoever booked from the supplier’s site.",
           "Whoever books from a supplier’s showcase site, without an account, follows everything on the “My request” page with the booking code and e-mail: they see the proof of work (list with its times, before and after photos), report a problem and, when the feature is on, say what they ask for and add up to 3 photos; then they read the supplier’s reply, accept or decline the offer to come back, see the AI assessment with its reasons and can ask for a person to review it. The same terms and the same refund limit apply. With the CasaZen look of the site the “My request” link is also at the top of the showcase (on a phone, in the menu).",
-          "If the new version of the supplier portal is on, the menu shows Today, Availability, Showcase, Earnings and invoices and Settings. In Settings pick the section from the grouped menu or search for it; the iCal guide is in Settings › Calendars. In Availability the week is an hour grid: «Edit your hours» opens a panel with «Cancel» and «Save hours», and a job opens in the request panel. In Earnings and invoices an earnings row opens the request and «New invoice» is filled in a side panel. Invoicing is in your profile menu."
+          "If the new version of the supplier portal is on, the menu shows Today, Availability, Showcase, Earnings and invoices and Settings. In Settings pick the section from the grouped menu or search for it; the iCal guide is in Settings › Calendars. In Availability the week is an hour grid: «Edit your hours» opens a panel with «Cancel» and «Save hours», and a job opens in the request panel. In Earnings and invoices an earnings row opens the request and «New invoice» is filled in a side panel. Invoicing is in your profile menu.",
+          "When the feature is on for your organisation, a supplier card in the Marketplace has «See the profile» and «Request a quote». «Request a quote» (also in the supplier panel) opens the «Request a job» panel with the supplier already chosen and no service: pick the property and the type of job, describe what is needed and send. The request goes only to that supplier, who answers with a quote; in Jobs you recognise it by the «Quote» label and, in the detail, by «Type of request: Quote request»."
         ]
       },
       "troubleshooting": {
@@ -27043,7 +27054,16 @@
         "usageUnlimited": "{{plan}} plan: {{used}} properties (short and long term)."
       },
       "search": "Search properties",
-      "searchPlaceholder": "Search by name, city or address"
+      "searchPlaceholder": "Search by name, city or address",
+      "archived": {
+        "show": "Archived",
+        "title": "Archived properties",
+        "back": "Back to the properties",
+        "empty": "No archived properties.",
+        "restore": "Restore",
+        "sheet": "Open the sheet",
+        "emptyHint": "The properties you archive from their sheet show here and are restored with «Restore»."
+      }
     },
     "drawer": {
       "address": "Address",
@@ -42407,12 +42427,32 @@
         "plannerNameTooLong": "The planner name can have at most 24 characters.",
         "groupNotFound": "The chosen group no longer exists. Choose another one.",
         "maxGuests": "Enter at least one guest.",
-        "checkInWindow": "«Check-in until» must be later than «Arrival from»."
+        "checkInWindow": "«Check-in until» must be later than «Arrival from».",
+        "regionalCode": "The regional code may contain only letters, digits and the signs . / : _ - and at most 40 characters.",
+        "standardOccupancy": "The standard occupancy must be between 1 and the maximum number of guests.",
+        "minimumOccupancy": "The minimum occupancy must be between 1 and the standard occupancy, and not above the maximum number of guests.",
+        "lateArrival": "«Late arrival until» must be after «Check-in until».",
+        "lateSupplement": "Choose an agency supplement active for this property."
       },
       "type": "Type",
       "typeNone": "Not set",
       "state": "State",
-      "checkInTo": "Check-in until"
+      "checkInTo": "Check-in until",
+      "regionalCode": "Regional code",
+      "regionalCodeHint": "The CIN is never derived from the regional code.",
+      "standardOccupancy": "Standard occupancy",
+      "standardOccupancyHint": "Guests included in the base price.",
+      "minimumOccupancy": "Minimum",
+      "minimumOccupancyChange": "Minimum occupancy",
+      "maximumOccupancy": "Maximum",
+      "lateArrival": "Late arrival until",
+      "lateSupplement": "Late arrival supplement",
+      "lateSupplementSummary": "{{price}} after {{time}}.",
+      "lateSupplementSummaryNoTime": "{{price}}.",
+      "noSupplement": "No supplement",
+      "noSupplements": "No agency supplement is active for this property.",
+      "supplementOption": "{{name}} · {{price}}",
+      "configureSupplements": "Configure in Settings"
     },
     "address": {
       "title": "Edit address",
@@ -42523,6 +42563,48 @@
         "showCode": "«Show code» button · each view is logged",
         "nothing": "No fields."
       }
+    },
+    "archivedPill": "Archived",
+    "actions": {
+      "more": "More actions",
+      "duplicate": "Duplicate",
+      "archive": "Archive",
+      "unarchive": "Restore"
+    },
+    "duplicate": {
+      "title": "Duplicate the property",
+      "description": "Creates a new property with the details of «{{name}}». CIN, regional code, photos, cadastral and tax data, house guide, access codes, channels, iCal calendars, bookings and owners are not copied: the new property still has to be completed.",
+      "defaultName": "{{name}} (copy)",
+      "name": "Name of the new property",
+      "unit": "Unit",
+      "unitHint": "Same address ({{address}}): enter a unit different from the original's.",
+      "confirm": "Duplicate",
+      "seePlan": "See the plan",
+      "done": "Property duplicated.",
+      "errors": {
+        "nameRequired": "Enter the name of the new property.",
+        "sameAddress": "A property with this address and unit already exists: enter a different unit.",
+        "planLimit": "You have reached the number of properties included in your plan.",
+        "failed": "We could not duplicate the property. Try again."
+      }
+    },
+    "archive": {
+      "title": "Archive the property?",
+      "description": "«{{name}}» leaves the property lists and the booking site; its history is kept. You can restore it from the «Archived» filter of the properties.",
+      "confirm": "Archive",
+      "done": "Property archived.",
+      "failed": "We could not archive the property. Try again.",
+      "errors": {
+        "upcomingBookings": "This property cannot be archived: it has a booking (pending, confirmed or with guests already in) whose check-out has not passed yet.",
+        "activeLeases": "This property cannot be archived: it has a lease in progress or in preparation that has not ended yet."
+      }
+    },
+    "unarchive": {
+      "title": "Restore the property?",
+      "description": "«{{name}}» returns to the property lists and, if it is published, to the booking site.",
+      "confirm": "Restore",
+      "done": "Property restored.",
+      "failed": "We could not restore the property. Try again."
     }
   },
   "stayJourney": {
@@ -43246,6 +43328,31 @@
       "invitations": "Invitations to other hosts",
       "plan": "Active plan and usage",
       "billing": "Subscription, payments and billing details"
+    }
+  },
+  "quoteRequest": {
+    "title": "Request a job",
+    "description": "Ask the supplier for a quote without choosing a service: they answer with a price and you decide whether to accept it.",
+    "supplier": "Supplier",
+    "kind": "Type of request",
+    "kindQuote": "Quote request",
+    "property": "Property",
+    "chooseProperty": "Choose the property",
+    "category": "Type of job",
+    "chooseCategory": "Choose the type of job",
+    "notes": "What is needed",
+    "notesHint": "Describe the job: the supplier reads it to price it.",
+    "send": "Send the quote request",
+    "errors": {
+      "property": "Choose the property.",
+      "category": "Choose the type of job.",
+      "notes": "Describe what is needed."
+    },
+    "sent": {
+      "title": "Quote request sent",
+      "description": "{{supplier}} receives the request and answers with a quote: you find it in the jobs.",
+      "open": "See the job",
+      "close": "Close"
     }
   }
 }

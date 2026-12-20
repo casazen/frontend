@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { Link, Navigate, UNSAFE_DataRouterContext, useBlocker, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ArrowLeft, ArrowUpRight, CalendarRange, Check, ChevronRight, Eye } from 'lucide-react';
+import { AlertTriangle, Archive, ArrowLeft, ArrowUpRight, CalendarRange, Check, ChevronRight, Eye } from 'lucide-react';
 import { NavIcon } from '@/components/layout/nav-icon';
 import { ErrorState } from '@/components/shared/error-state';
 import { StatusPill } from '@/components/shared/status/status-pill';
@@ -28,6 +28,7 @@ import { SheetEditorSection } from './sheet-editor-section';
 import { SheetAccessSection } from './sheet-access-section';
 import { SheetTextsSection } from './sheet-texts-section';
 import { SheetDirtyProvider } from './sheet-dirty';
+import { PropertySheetActions } from './property-sheet-actions';
 import { useSheetDirty } from './sheet-dirty-context';
 
 const HOUSE_GUIDE_OPTION = 'house-guide';
@@ -70,6 +71,7 @@ function PropertySheet({ property, completeness, section }: { property: Property
   const sectionTitle = t(`propertySheet.sections.${section}`);
   usePageTitle(`${sectionTitle} · ${property.name}`);
   const cinValid = isValidCin(property.cinCode);
+  const canWrite = hasPermission('short-rent', 'property.write');
 
   return (
     <div className="min-w-0 space-y-4" data-testid="property-sheet">
@@ -88,6 +90,9 @@ function PropertySheet({ property, completeness, section }: { property: Property
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-2xl font-semibold">{property.name}</h1>
             {property.shortCode && <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold" title={t('propertySheet.shortCode')}>{property.shortCode}</span>}
+            {flags.propertyGeneralDetails && property.archivedAt && (
+              <StatusPill tone="neutral" icon={Archive} data-testid="property-sheet-archived">{t('propertySheet.archivedPill')}</StatusPill>
+            )}
             {property.cinCode && (
               <StatusPill tone={cinValid ? 'success' : 'danger'} icon={cinValid ? Check : AlertTriangle}>
                 {t(cinValid ? 'propertySheet.cinValid' : 'propertySheet.cinInvalid')}
@@ -106,6 +111,7 @@ function PropertySheet({ property, completeness, section }: { property: Property
           <Button asChild variant="outline" size="sm" className="min-h-11">
             <Link to={`/app/short-rent/bookings/calendar?propertyId=${encodeURIComponent(property.id)}`}><CalendarRange aria-hidden="true" />{t('propertySheet.planner')}</Link>
           </Button>
+          {flags.propertyGeneralDetails && canWrite && <PropertySheetActions property={property} />}
         </div>
       </header>
 

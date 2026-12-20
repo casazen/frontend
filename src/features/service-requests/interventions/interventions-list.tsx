@@ -4,7 +4,7 @@ import { needsAuthorization } from '../prepayment';
 import { useMemo, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, BellRing, CalendarCheck, CalendarDays, CreditCard, Euro, ExternalLink, MessageCircle, Phone, RotateCcw, UserRound, Wrench, X, XCircle } from 'lucide-react';
+import { BadgeCheck, BellRing, CalendarCheck, CalendarDays, CreditCard, Euro, ExternalLink, FileText, MessageCircle, Phone, RotateCcw, UserRound, Wrench, X, XCircle } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
 import { Monogram } from '@/components/shared/monogram';
@@ -16,6 +16,7 @@ import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { displayableMediaUrls } from '@/lib/media-url';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { ServiceRequest } from '@/types/service-request';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { priceText, whenText } from '../long-rent/long-rent-request-model';
 import {
@@ -169,6 +170,9 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
                 <CategoryMark category={request.category} className="size-9 rounded-lg" />
                 <span className="block min-w-0">
                   {cell.open(requestTitle(request, t))}
+                  {request.kind === 'Quote' ? (
+                    <StatusPill tone="info" icon={FileText} className="ms-2 align-middle" data-testid="intervention-kind-quote">{t('interventions.kind.Quote')}</StatusPill>
+                  ) : null}
                   {sub ? <span className="mt-0.5 block break-words text-sm font-normal text-foreground/70">{sub}</span> : null}
                 </span>
               </span>

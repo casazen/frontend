@@ -6,10 +6,10 @@ ordine: 10
 riassunto: Come aggiungere e gestire le case che affitti a notte. L'elenco, la procedura guidata «Aggiungi immobile», la scheda, l'attivazione (con il CIN), la pausa, l'eliminazione, il passaggio tra affitto breve e lungo e il codice QR.
 chi: [gestore, amministratore]
 dove: Affitti brevi › Immobili
-parole_chiave: [immobile, appartamento, aggiungere appartamento, inserire casa, aggiungere immobile, procedura guidata, attivazione, non riesco ad attivare, Da completare, mostra sul sito, pausa, eliminare immobile, foto, dotazioni, regole della casa, capienza, CIN, chi invia, cambio modalità, affitto lungo, QR]
+parole_chiave: [immobile, duplica, duplicare un immobile, archivia, archiviati, ripristina, codice regionale, occupazione standard, occupazione minima, arrivo tardi, supplemento per arrivo tardi, appartamento, aggiungere appartamento, inserire casa, aggiungere immobile, procedura guidata, attivazione, non riesco ad attivare, Da completare, mostra sul sito, pausa, eliminare immobile, foto, dotazioni, regole della casa, capienza, CIN, chi invia, cambio modalità, affitto lungo, QR]
 copre: [/app/short-rent/properties, /app/short-rent/properties/create, /app/short-rent/properties/:id, /app/short-rent/properties/:id/edit, /app/short-rent/properties/:id/mode, /app/short-rent/properties/:propertyId/qr, /app/short-rent/activation, /app/long-rent/properties/:id/mode]
 stato: disponibile
-fonte_codice: [frontend/src/features/properties/properties-page.tsx, frontend/src/features/properties/properties-list.tsx, frontend/src/features/properties/property-create-page.tsx, frontend/src/features/properties/components/quick-property-form.tsx, frontend/src/features/properties/wizard/property-wizard.tsx, frontend/src/features/properties/wizard/property-wizard-model.ts, frontend/src/features/properties/property-detail-page.tsx, frontend/src/features/properties/property-edit-page.tsx, frontend/src/features/properties/property-activation-page.tsx, frontend/src/features/properties/mode/property-mode-wizard-page.tsx, frontend/src/pages/PropertyQrCode.tsx, frontend/src/i18n/locales/it.json, frontend/src/i18n/locales/property-setup.it.json, backend/Casazen.Web/Controllers/PropertiesController.cs, backend/Casazen.Core/Entities/Property.cs, backend/docs/runbooks/property-rental-mode.md]
+fonte_codice: [frontend/src/features/properties/properties-page.tsx, frontend/src/features/settings-center/property-sheet/sheet-general-section.tsx, frontend/src/features/settings-center/property-sheet/property-sheet-actions.tsx, frontend/src/features/properties/properties-list.tsx, frontend/src/features/properties/property-create-page.tsx, frontend/src/features/properties/components/quick-property-form.tsx, frontend/src/features/properties/wizard/property-wizard.tsx, frontend/src/features/properties/wizard/property-wizard-model.ts, frontend/src/features/properties/property-detail-page.tsx, frontend/src/features/properties/property-edit-page.tsx, frontend/src/features/properties/property-activation-page.tsx, frontend/src/features/properties/mode/property-mode-wizard-page.tsx, frontend/src/pages/PropertyQrCode.tsx, frontend/src/i18n/locales/it.json, frontend/src/i18n/locales/property-setup.it.json, backend/Casazen.Web/Controllers/PropertiesController.cs, backend/Casazen.Core/Entities/Property.cs, backend/docs/runbooks/property-rental-mode.md]
 ---
 
 ## In breve
@@ -31,6 +31,8 @@ Una casa nuova nasce «Da completare» e non riceve prenotazioni finché non la 
 | Pausa e riattivazione | Toglie la casa dalla vendita senza cancellarla | Riga › «⋯» › «Metti in pausa» / «Riattiva» | gestore, amministratore (permesso di modifica) | Disponibile | Mettere in pausa e riattivare un immobile |
 | Elimina immobile | Nasconde la casa dall'elenco | Riga o scheda › «⋯» › «Elimina immobile» | gestore, amministratore (permesso di modifica) | Disponibile | Eliminare un immobile |
 | Cambia modalità | Programma il passaggio da affitto breve a lungo (e viceversa) | Scheda › «⋯» › «Cambia modalità» | gestore, amministratore (permesso di modifica) | Disponibile | Passare un immobile all'affitto lungo (o breve) |
+| Duplica immobile | Crea un nuovo immobile con i dati di uno esistente, da completare | Impostazioni › Immobili e annunci › immobile › «…» › «Duplica» | amministratore (permesso di modifica) | Su attivazione | Duplicare un immobile |
+| Archivia e ripristina | Toglie la casa dagli elenchi e dal sito tenendo lo storico; la riporta con «Ripristina» | Scheda in Impostazioni › «…» › «Archivia»; Immobili › «Archiviati» | amministratore (permesso di modifica) | Su attivazione | Archiviare e ripristinare un immobile |
 | Codice QR | Foglio stampabile con il codice QR per gli ospiti | Pagina del codice QR dell'immobile | gestore, amministratore | Disponibile | Stampare il codice QR |
 | QR di benvenuto | Cartello da mettere in casa: chi lo inquadra lascia un contatto e sceglie se ricevere le tue offerte | Scheda › Panoramica › «QR di benvenuto» | gestore, amministratore (permesso di modifica) | Su attivazione | Stampare il QR di benvenuto |
 | Chi invia Polizia e ISTAT, fatturazione | Due passi della procedura, presenti solo dove le funzioni sono attive | Procedura «Aggiungi immobile» | gestore, amministratore | Su attivazione | Vedi [[alloggiati-istat]] e [[fisco-documenti]] |
@@ -133,6 +135,24 @@ Errori frequenti: «Scegli il comune dall'elenco» (il comune va scelto dall'ele
 5. Ogni riquadro ha un'icona, un titolo e i dati che contano: niente paragrafi. Il «?» accanto al titolo apre una frase di spiegazione e il link «Apri nel manuale», che porta alla sezione di questa guida che racconta tutto.
 6. Se la casa è pubblicata, «Vedi sul sito pubblico» apre la sua pagina sul tuo sito di prenotazione.
 7. Con il nuovo menu, chi amministra l'agenzia trova in alto «Configura l'immobile» e in **Panoramica** la card «Stato della scheda»: ogni sezione della scheda con il suo stato e «Configura», che apre quella sezione in **Impostazioni**. Qui non si modifica nulla: la configurazione resta nella scheda. Nella sezione «Generale» della scheda scegli anche la «Tipologia»; «Stato» è mostrato in sola lettura. Gli orari «Arrivo dalle», «Check-in fino alle» e «Partenza entro le» mostrano la provenienza («Valore dell'agenzia» o «Personalizzato»): con «Personalizza» scegli l'orario di questo immobile, con «Torna al valore dell'agenzia» lo togli. «Check-in fino alle» deve essere dopo «Arrivo dalle»: altrimenti la scheda lo segnala sotto il campo e non salva.
+8. Quando la funzione è attiva, in «Generale» trovi anche «Codice regionale (facoltativo)» (il CIN non si ricava mai da qui), «Occupazione standard» (gli ospiti inclusi nel prezzo base), «Minima» e «Massima», «Arrivo tardi fino alle» e «Supplemento per arrivo tardi». L'occupazione minima non supera la standard e nessuna supera la massima. «Arrivo tardi fino alle» deve essere dopo «Check-in fino alle». Il supplemento si sceglie tra i supplementi dell'agenzia attivi su questo immobile: si creano e si modificano in **Impostazioni › Ospiti › Supplementi** («Configura in Impostazioni»). Se un valore non va bene, la scheda lo dice sotto il campo e non salva.
+
+### Duplicare un immobile
+**Ti serve:** il permesso di modifica degli immobili e la funzione attiva per la tua organizzazione.
+1. Apri la scheda dell'immobile in **Impostazioni › Immobili e annunci** e premi «…» in alto, poi **«Duplica»**.
+2. Il nome è già «[nome] (copia)»: cambialo se vuoi.
+3. In «Interno o unità» scrivi un interno diverso da quello dell'originale: due immobili attivi non possono avere lo stesso indirizzo e lo stesso interno.
+4. Premi «Duplica». Si apre la scheda del nuovo immobile, che resta da completare: CIN, codice regionale, foto, dati catastali e fiscali, guida della casa, codici di accesso, canali, calendari iCal, prenotazioni e proprietari non si copiano.
+
+Errori comuni:
+- «Esiste già un immobile con questo indirizzo e questo interno»: scrivi un interno diverso.
+- «Hai raggiunto il numero di immobili incluso nel tuo piano»: «Vedi il piano» apre il tuo abbonamento.
+
+### Archiviare e ripristinare un immobile
+**Ti serve:** il permesso di modifica degli immobili e la funzione attiva per la tua organizzazione.
+1. Nella scheda dell'immobile in **Impostazioni** premi «…» e poi **«Archivia»**, e conferma. L'immobile esce dagli elenchi e dal sito di prenotazione; lo storico resta e la scheda mostra «Archiviato».
+2. Non si archivia un immobile con una prenotazione il cui check-out non è ancora passato o con un contratto di locazione non ancora scaduto: la finestra ti dice quale dei due blocca.
+3. Per vedere gli immobili archiviati apri **Immobili** e premi **«Archiviati»**. «Ripristina» sulla riga, o «…» › «Ripristina» nella scheda, lo riporta negli elenchi.
 
 #### Gestire le foto dalla scheda
 1. Apri la scheda **Foto**.
