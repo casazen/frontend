@@ -11557,7 +11557,8 @@
     },
     "offer": {
       "title": "Agreed rent",
-      "price": "119.00 EUR total VAT included",
+      "price": "Total: {{price}}",
+      "priceToConfirm": "Price to be confirmed",
       "steps": "How it works",
       "stepsTitle": "How it works",
       "step1": "You pay for the service",
@@ -14106,6 +14107,10 @@
     "opening": "Taking you to the guided form…",
     "paymentPending": "The activation takes a few moments. Check again shortly.",
     "paymentReceived": "Payment received, activating the form…",
+    "price": {
+      "vatIncluded": "{{amount}} VAT included",
+      "vatExcluded": "{{amount}} VAT excluded"
+    },
     "privacyLabel": "I have read and accept the privacy notice",
     "privacyRead": "Read the notice",
     "reading": "Reading the contract…",
@@ -14113,7 +14118,8 @@
     "resume": "Resume filling in the form",
     "sent": "The form has been sent. When you receive the documents, upload them here: we read them and fill in the data.",
     "statusLabel": "Status of the practice",
-    "stepPayOrGift": "You pay 119 euros or use the complimentary practice",
+    "stepPayOrGift": "You pay {{price}} or use the complimentary practice",
+    "stepPayOrGiftToConfirm": "You pay for the service (price to be confirmed) or use the complimentary practice",
     "taxesNote": "Registration tax and stamp duty, where due, are not included in the price.",
     "uploadDocuments": "Upload the documents"
   },

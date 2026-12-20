@@ -10,6 +10,13 @@ export interface CfAccessResponse {
   privacyAccepted?: boolean;
   privacyAcceptedAt?: string | null;
   linkOpenedAt?: string | null;
+  offerPrice?: CfOfferPrice | null;
+}
+
+export interface CfOfferPrice {
+  amountCents: number;
+  currency: string;
+  taxBehavior?: string | null;
 }
 
 export interface CfCheckoutResponse {

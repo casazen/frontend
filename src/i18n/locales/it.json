@@ -11557,7 +11557,8 @@
     },
     "offer": {
       "title": "Canone concordato",
-      "price": "119,00 EUR totali IVA compresa",
+      "price": "Totale: {{price}}",
+      "priceToConfirm": "Prezzo da confermare",
       "steps": "Come funziona",
       "stepsTitle": "Come funziona",
       "step1": "Paghi il servizio",
@@ -14106,6 +14107,10 @@
     "opening": "Ti porto al modulo guidato…",
     "paymentPending": "L’attivazione richiede qualche istante. Controlla di nuovo tra poco.",
     "paymentReceived": "Pagamento ricevuto, attivo il modulo…",
+    "price": {
+      "vatIncluded": "{{amount}} IVA inclusa",
+      "vatExcluded": "{{amount}} IVA esclusa"
+    },
     "privacyLabel": "Ho letto e accetto l’informativa privacy",
     "privacyRead": "Leggi l’informativa",
     "reading": "Sto leggendo il contratto…",
@@ -14113,7 +14118,8 @@
     "resume": "Riprendi la compilazione",
     "sent": "Il modulo è stato inviato. Quando ricevi i documenti, caricali qui: li leggiamo e compiliamo i dati.",
     "statusLabel": "Stato della pratica",
-    "stepPayOrGift": "Paghi 119 euro o usi la pratica omaggio",
+    "stepPayOrGift": "Paghi {{price}} o usi la pratica omaggio",
+    "stepPayOrGiftToConfirm": "Paghi il servizio (prezzo da confermare) o usi la pratica omaggio",
     "taxesNote": "Registro e bollo, se dovuti, non sono compresi nel prezzo.",
     "uploadDocuments": "Carica i documenti"
   },
