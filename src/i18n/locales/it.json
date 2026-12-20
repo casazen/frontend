@@ -3650,7 +3650,7 @@
           "paymentDetailPanels": "Incassi: «Registra un incasso» e il dettaglio di un incasso si aprono in un pannello sopra l'elenco, con le frecce per l'incasso precedente e successivo; gli indirizzi di prima aprono lo stesso pannello.",
           "designPartnerProgram": "Codice Design Partner all'iscrizione: sconto del 30% per 36 mesi su piano e moduli, con i pacchetti AI (10 M token) e SDI (300 documenti per partita IVA) Design Partner.",
           "guestListInsights": "Ospiti: pillole con i conteggi (In casa, Arrivi nei prossimi 7 giorni, Ritornati, Consenso al marketing), filtri per paese, lingua e immobile, ordinamento e colonne di soggiorni, prossimo o ultimo soggiorno, speso e consenso; chi non vede i dati personali vede nome e soggiorni. Spento: l'elenco di oggi.",
-          "publicSiteTokens": "Sito di prenotazione, «Cerca casa», widget e vetrina del fornitore con lo stile di CasaZen: fondo Pietra, primario terracotta, raggi dell'app, filtri selezionati in ink e checkout in quattro passi (Soggiorno, Ospiti, Pagamento, Conferma). Il widget prende dall'host solo il colore del pulsante. Spento: i temi di oggi."
+          "publicSiteTokens": "Sito di prenotazione, «Cerca casa», widget e vetrina del fornitore con lo stile di CasaZen: fondo Pietra, primario terracotta, raggi dell'app, filtri selezionati in ink e checkout in quattro passi (Soggiorno, Ospiti, Pagamento, Conferma). Il widget prende dall'host solo il colore del pulsante. La vetrina del fornitore prende la testata e le card del sito di prenotazione ma tiene i colori dello stile scelto dal fornitore. Spento: i temi di oggi."
         }
       },
       "operations": {
@@ -11557,7 +11557,8 @@
     },
     "offer": {
       "title": "Canone concordato",
-      "price": "119,00 EUR totali IVA compresa",
+      "price": "Totale: {{price}}",
+      "priceToConfirm": "Prezzo da confermare",
       "steps": "Come funziona",
       "stepsTitle": "Come funziona",
       "step1": "Paghi il servizio",
@@ -14106,6 +14107,10 @@
     "opening": "Ti porto al modulo guidato…",
     "paymentPending": "L’attivazione richiede qualche istante. Controlla di nuovo tra poco.",
     "paymentReceived": "Pagamento ricevuto, attivo il modulo…",
+    "price": {
+      "vatIncluded": "{{amount}} IVA inclusa",
+      "vatExcluded": "{{amount}} IVA esclusa"
+    },
     "privacyLabel": "Ho letto e accetto l’informativa privacy",
     "privacyRead": "Leggi l’informativa",
     "reading": "Sto leggendo il contratto…",
@@ -14113,7 +14118,8 @@
     "resume": "Riprendi la compilazione",
     "sent": "Il modulo è stato inviato. Quando ricevi i documenti, caricali qui: li leggiamo e compiliamo i dati.",
     "statusLabel": "Stato della pratica",
-    "stepPayOrGift": "Paghi 119 euro o usi la pratica omaggio",
+    "stepPayOrGift": "Paghi {{price}} o usi la pratica omaggio",
+    "stepPayOrGiftToConfirm": "Paghi il servizio (prezzo da confermare) o usi la pratica omaggio",
     "taxesNote": "Registro e bollo, se dovuti, non sono compresi nel prezzo.",
     "uploadDocuments": "Carica i documenti"
   },
@@ -33102,6 +33108,13 @@
         "buttonLight": "Il testo dei pulsanti sarà bianco (contrasto {{ratio}}:1, conforme a WCAG AA).",
         "buttonDark": "Il testo dei pulsanti sarà scuro (contrasto {{ratio}}:1, conforme a WCAG AA): il bianco su questo colore sarebbe poco leggibile.",
         "textAdjusted": "Questo colore è troppo chiaro per essere letto come testo sullo sfondo del tema: link, icone e contorno del focus useranno una variante più scura ({{color}})."
+      }
+    },
+    "colorScheme": {
+      "label": "Tema",
+      "options": {
+        "light": "Chiaro",
+        "dark": "Scuro"
       }
     },
     "tagline": {

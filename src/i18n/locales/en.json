@@ -3650,7 +3650,7 @@
           "paymentDetailPanels": "Payments: «Record a payment» and the detail of a payment open in a panel over the list, with arrows for the previous and the next payment; the old addresses open the same panel.",
           "designPartnerProgram": "Design Partner code at signup: 30% off plan and modules for 36 months, with the Design Partner AI (10 M tokens) and SDI (300 documents per VAT number) packages.",
           "guestListInsights": "Guests: pills with counts (In house, Arriving in the next 7 days, Returning, Marketing consent), filters by country, language and property, sorting and columns for stays, next or last stay, spend and consent; whoever cannot see personal data sees name and stays. Off: today's list.",
-          "publicSiteTokens": "Booking site, «Find a home», widget and supplier showcase in the CasaZen style: Pietra background, terracotta primary, the radii of the app, selected filters in ink and the checkout in four steps (Stay, Guests, Payment, Confirmation). The widget takes only the button color from the host. Off: today's themes."
+          "publicSiteTokens": "Booking site, «Find a home», widget and supplier showcase in the CasaZen style: Pietra background, terracotta primary, the radii of the app, selected filters in ink and the checkout in four steps (Stay, Guests, Payment, Confirmation). The widget takes only the button color from the host. The supplier showcase takes the header and cards of the booking site but keeps the colors of the style the supplier chose. Off: today's themes."
         }
       },
       "operations": {
@@ -11557,7 +11557,8 @@
     },
     "offer": {
       "title": "Agreed rent",
-      "price": "119.00 EUR total VAT included",
+      "price": "Total: {{price}}",
+      "priceToConfirm": "Price to be confirmed",
       "steps": "How it works",
       "stepsTitle": "How it works",
       "step1": "You pay for the service",
@@ -14106,6 +14107,10 @@
     "opening": "Taking you to the guided form…",
     "paymentPending": "The activation takes a few moments. Check again shortly.",
     "paymentReceived": "Payment received, activating the form…",
+    "price": {
+      "vatIncluded": "{{amount}} VAT included",
+      "vatExcluded": "{{amount}} VAT excluded"
+    },
     "privacyLabel": "I have read and accept the privacy notice",
     "privacyRead": "Read the notice",
     "reading": "Reading the contract…",
@@ -14113,7 +14118,8 @@
     "resume": "Resume filling in the form",
     "sent": "The form has been sent. When you receive the documents, upload them here: we read them and fill in the data.",
     "statusLabel": "Status of the practice",
-    "stepPayOrGift": "You pay 119 euros or use the complimentary practice",
+    "stepPayOrGift": "You pay {{price}} or use the complimentary practice",
+    "stepPayOrGiftToConfirm": "You pay for the service (price to be confirmed) or use the complimentary practice",
     "taxesNote": "Registration tax and stamp duty, where due, are not included in the price.",
     "uploadDocuments": "Upload the documents"
   },
@@ -33102,6 +33108,13 @@
         "buttonLight": "Button text will be white (contrast {{ratio}}:1, WCAG AA compliant).",
         "buttonDark": "Button text will be dark (contrast {{ratio}}:1, WCAG AA compliant): white on this color would be hard to read.",
         "textAdjusted": "This color is too light to be read as text on the theme background: links, icons and the focus outline will use a darker variant ({{color}})."
+      }
+    },
+    "colorScheme": {
+      "label": "Theme",
+      "options": {
+        "light": "Light",
+        "dark": "Dark"
       }
     },
     "tagline": {

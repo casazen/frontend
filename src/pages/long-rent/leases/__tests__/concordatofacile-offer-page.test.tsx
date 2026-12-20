@@ -51,6 +51,7 @@ interface Access {
   source: Source;
   privacy?: boolean;
   gift?: boolean;
+  offerPrice?: { amountCents: number; currency: string; taxBehavior: string | null } | null;
 }
 
 function mockService(access: () => Access) {
@@ -59,8 +60,8 @@ function mockService(access: () => Access) {
       return Promise.resolve({ data: { id: leaseId, propertyId: 'property-1', property: { id: 'property-1', name: 'Casa Trastevere', city: 'Roma' }, status: 'Draft' } });
     }
     if (url === accessUrl) {
-      const { source, privacy = true, gift = false } = access();
-      return Promise.resolve({ data: { hasAccess: source !== null, source, giftAvailable: gift, giftConsumed: false, privacyAccepted: privacy } });
+      const { source, privacy = true, gift = false, offerPrice = null } = access();
+      return Promise.resolve({ data: { hasAccess: source !== null, source, giftAvailable: gift, giftConsumed: false, privacyAccepted: privacy, offerPrice } });
     }
     return Promise.reject(httpError(404));
   });
@@ -190,8 +191,8 @@ describe('ConcordatoFacileOfferPage (CF-FIX, CF-FLOW): the page of payment', () 
   });
 
   it.each([
-    ['there is a gift practice', true, 'guidedContract.stepPayOrGift', 'concordatofacile.offer.step1'],
-    ['there is none', false, 'concordatofacile.offer.step1', 'guidedContract.stepPayOrGift'],
+    ['there is a gift practice', true, 'guidedContract.stepPayOrGiftToConfirm', 'concordatofacile.offer.step1'],
+    ['there is none', false, 'concordatofacile.offer.step1', 'guidedContract.stepPayOrGiftToConfirm'],
   ] as const)('the first step of the page of payment, when %s, says what can be done and no plan of 24 months', async (_label, gift, shown, hidden) => {
     mockService(() => ({ source: null, gift }));
 
@@ -201,6 +202,26 @@ describe('ConcordatoFacileOfferPage (CF-FIX, CF-FLOW): the page of payment', () 
     expect(within(steps).getByText(i18n.t(shown))).toBeInTheDocument();
     expect(within(steps).queryByText(i18n.t(hidden))).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/biennal|biennial/i);
+  });
+
+  it('the price is the one the service configured, with the VAT it says, in the price card and in the step with the gift practice', async () => {
+    mockService(() => ({ source: null, gift: true, offerPrice: { amountCents: 11900, currency: 'eur', taxBehavior: 'inclusive' } }));
+
+    renderGuided({ concordatoFacile: true });
+
+    const spaced = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim();
+    const amount = spaced(new Intl.NumberFormat('it', { style: 'currency', currency: 'EUR' }).format(119));
+    expect(spaced((await screen.findByTestId('cf-offer-price')).textContent)).toBe(`Totale: ${amount} IVA inclusa`);
+    expect(spaced(screen.getByTestId('cf-offer-steps').textContent)).toContain(`Paghi ${amount} IVA inclusa o usi la pratica omaggio`);
+  });
+
+  it('without a configured price the page says it is still to be confirmed and shows no figure', async () => {
+    mockService(() => ({ source: null, gift: true, offerPrice: null }));
+
+    renderGuided({ concordatoFacile: true });
+
+    expect(await screen.findByTestId('cf-offer-price')).toHaveTextContent('Prezzo da confermare');
+    expect(document.body.textContent).not.toMatch(/119|€/);
   });
 
   it('a checkout refused because the contract is already paid reads the access again and sends the person to the sheet, which opens the form', async () => {

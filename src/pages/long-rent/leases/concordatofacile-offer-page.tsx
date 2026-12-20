@@ -24,6 +24,7 @@ import { redirectToStripe } from '@/features/billing/billing-utils';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { cn, formatDateTime } from '@/lib/utils';
+import { formatGuidedContractPrice } from '@/features/leases/lib/guided-contract-price';
 
 /**
  * The page of payment of the guided contract of a canone concordato (NF-02, ADR-005-R11-R14; CF-FLOW).
@@ -56,7 +57,7 @@ function checkoutResultOf(value: string | null): 'success' | 'cancelled' | null 
 }
 
 function GuidedContract() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -170,6 +171,9 @@ function GuidedContract() {
     return <LoadingScreen />;
   }
 
+  const price = formatGuidedContractPrice(access.offerPrice, i18n.language, t);
+  const payOrGift = price ? t('guidedContract.stepPayOrGift', { price }) : t('guidedContract.stepPayOrGiftToConfirm');
+
   if (checkoutResult === 'cancelled') {
     return (
       <div className="space-y-6">
@@ -273,7 +277,7 @@ function GuidedContract() {
           <CardContent className="space-y-4">
             <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
               <p className="text-2xl font-semibold tracking-tight" data-testid="cf-offer-price">
-                {t('concordatofacile.offer.price')}
+                {price ? t('concordatofacile.offer.price', { price }) : t('concordatofacile.offer.priceToConfirm')}
               </p>
               <p className="mt-1 text-sm text-muted-foreground" data-testid="cf-offer-taxes">
                 {t('guidedContract.taxesNote')}
@@ -285,7 +289,7 @@ function GuidedContract() {
               <ol className="space-y-3 text-sm" data-testid="cf-offer-steps">
                 <li className="flex items-baseline gap-3">
                   <span aria-hidden="true" className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">1.</span>
-                  <span>{giftOffered ? t('guidedContract.stepPayOrGift') : t('concordatofacile.offer.step1')}</span>
+                  <span>{giftOffered ? payOrGift : t('concordatofacile.offer.step1')}</span>
                 </li>
                 <li className="flex items-baseline gap-3">
                   <span aria-hidden="true" className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">2.</span>

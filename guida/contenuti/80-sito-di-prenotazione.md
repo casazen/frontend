@@ -176,7 +176,7 @@ Serve essere **amministratore**.
 7. Premi **«Salva»**. CasaZen applica le modifiche in ordine, prima il logo, poi la copertina, infine lo stile. In caso di salvataggio parziale le modifiche già confermate restano pubblicate. Premi nuovamente «Salva» per riprovare le altre.
 8. Per vedere il risultato vero premi «Apri il sito» sopra l'anteprima.
 
-> **Su attivazione** il sito, la ricerca e il widget usano lo stile di CasaZen: fondo chiaro, primario terracotta e gli stessi angoli e pulsanti dell'app. In quel caso il tema non cambia più colori e angoli; restano il colore principale (se lo scegli), i caratteri, il logo, la copertina e lo slogan.
+> **Su attivazione** il sito, la ricerca e il widget usano lo stile di CasaZen: fondo chiaro, primario terracotta e gli stessi angoli e pulsanti dell'app. In quel caso il tema non cambia più colori e angoli; restano il colore principale (se lo scegli), i caratteri, il logo, la copertina e lo slogan. In «Stile» compare anche **Tema** con «Chiaro» o «Scuro»: con «Scuro» il sito delle tue case usa fondi scuri e testi chiari, l'anteprima lo mostra subito e del tuo colore principale resta il colore dei pulsanti. Il widget incorporato nel tuo sito resta chiaro.
 
 > **Nota:** nome e indirizzo del sito non si cambiano qui: il link «Vai a Organizzazione» sotto l'anteprima ti porta nel posto giusto.
 

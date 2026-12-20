@@ -302,4 +302,20 @@ describe('SupplierShowcasePage: public showcase /fornitori/:slug (SU-13, A4-16, 
     fireEvent.click(screen.getByRole('button', { name: 'Apri il menu' }));
     expect(await screen.findByRole('link', { name: 'La mia richiesta' })).toBeInTheDocument();
   });
+
+  it.each([false, true])('SupplierSiteShell_PublicSiteTokens%s_KeepsTheStyleAndTheButtonColourTheSupplierChose', async (publicSiteTokens) => {
+    api.getShowcase.mockResolvedValue({
+      ...SHOWCASE,
+      services: [SERVICE],
+      bookingsOpen: true,
+      paused: false,
+      content: { style: 'naturale', color: '#7c3aed' },
+    });
+    renderAt('/fornitori/pulizie-roma', publicSiteTokens);
+
+    await screen.findByTestId('supplier-site-service-pulizia-standard');
+    const root = screen.getByTestId('supplier-site');
+    expect(root).toHaveAttribute('data-vz-style', 'naturale');
+    expect(root.getAttribute('style') ?? '').toContain('--vz-cta: #7c3aed');
+  });
 });

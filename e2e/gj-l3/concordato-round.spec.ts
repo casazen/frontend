@@ -216,7 +216,7 @@ async function runRound(browser: Browser, request: APIRequestContext, access: Ac
       await acceptPrivacyAndProceed(page, snap);
       if (access === 'gift') {
         await expect(page).toHaveURL(new RegExp(`/app/long-rent/leases/${leaseId}/guided-contract`), { timeout: 20_000 });
-        await expect(page.getByTestId('cf-offer-price')).toContainText('119', { timeout: 20_000 });
+        await expect(page.getByTestId('cf-offer-price')).toContainText(/Prezzo da confermare|€/, { timeout: 20_000 });
         await expect(page.getByTestId('cf-offer-taxes')).toBeVisible();
         await expect(page.getByTestId('cf-pay-button')).toHaveCount(0);
         await expectNoSupplierName(page, 'the page of payment');
