@@ -3293,35 +3293,19 @@ html[data-supplier-scale='app'] :is(.vz, .vz-dialog) {
 }
 
 /*
- * Board 39, note 7 (`publicSiteTokens`, mark on <html> by `PublicSiteTokensSync`): the showcase of a supplier wears the scheme of the booking
- * sites, Pietra, the radii of the app and buttons of 6 px. The color the supplier chose for its buttons is inline and still wins.
+ * Board 69, note 1 (`publicSiteTokens`, mark on <html> by `PublicSiteTokensSync`): the showcase takes the structure of the booking sites
+ * (board 39, note 7), the radii of the app and buttons of 6 px, but its colours stay those of the style the supplier chose (decision of
+ * 2026-12-20), so no colour token is set here: the AA pairs of each style and the inline button colour keep applying.
  */
 html[data-public-tokens='casazen'] :is(.vz, .vz-dialog) {
-  --vz-bg: #fbfaf8;
-  --vz-surface: #ffffff;
-  --vz-surface-2: #f6f4f0;
-  --vz-surface-3: #efece7;
-  --vz-line: #e4e0d9;
-  --vz-line-strong: #a39c91;
-  --vz-text: #1c1a17;
-  --vz-muted: #6f685e;
-  --vz-cta: #c2410c;
-  --vz-cta-hover: #a8380a;
-  --vz-cta-ink: #9a3412;
-  --vz-cta-soft: #fff1ea;
   --vz-r-sm: 6px;
   --vz-r: 8px;
   --vz-r-lg: 10px;
   --vz-r-xl: 12px;
   --vz-btn-r: 6px;
-  --vz-shadow-1: 0 1px 2px rgb(28 26 23 / 0.06);
-  --vz-shadow-2: 0 1px 2px rgb(28 26 23 / 0.06), 0 4px 12px rgb(28 26 23 / 0.08);
-  --vz-shadow-3: 0 2px 6px rgb(28 26 23 / 0.08), 0 12px 32px rgb(28 26 23 / 0.14);
-}
-
-html[data-public-tokens='casazen'] .vz .vl-chip[aria-current] {
-  border-color: #1f3a3d;
-  background: #1f3a3d;
+  --vz-shadow-1: 0 1px 2px rgb(16 32 48 / 0.06);
+  --vz-shadow-2: 0 1px 2px rgb(16 32 48 / 0.06), 0 4px 12px rgb(16 32 48 / 0.08);
+  --vz-shadow-3: 0 2px 6px rgb(16 32 48 / 0.08), 0 12px 32px rgb(16 32 48 / 0.14);
 }
 
 html[data-public-tokens='casazen'] .vz-header {
@@ -3348,9 +3332,15 @@ html[data-public-tokens='casazen'] .vz .vz-nav a {
   opacity: 1;
 }
 
-html[data-public-tokens='casazen'] .vz .vz-nav a:hover,
-html[data-public-tokens='casazen'] .vz .vz-nav a[aria-current] {
+html[data-public-tokens='casazen'] .vz .vz-nav a:hover {
   background: rgb(0 0 0 / 0.05);
+}
+
+html[data-public-tokens='casazen'] .vz .vz-nav a[aria-current] {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -2px var(--vz-cta);
+  color: var(--vz-cta-ink);
 }
 
 html[data-public-tokens='casazen'] .vz .vz-brand {
