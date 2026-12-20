@@ -33,6 +33,8 @@ import { useRequestSuppliers, useWorkProofTemplate } from '@/queries/use-service
 import { useProperties } from '@/queries/use-properties';
 import type { HostSupplierService } from '@/types/host-supplier-catalog';
 import { useServicePaymentTerms } from '@/queries/use-service-payment-terms';
+import { PayerChoices } from '../intervention-payer';
+import { statementMonth } from '../intervention-payer-model';
 import { ChecklistSection } from './request-checklist';
 import { assign, NO_SERVICE, useTurnoverWindow, useUpcomingStays } from './request-form';
 import { paidInApp, priceLine } from './request-price';
@@ -52,6 +54,7 @@ import {
   proposedSchedule,
   REQUEST_NOTES_MAX,
   slotsInWindow,
+  startInstant,
   slotsOfDay,
   daysWithSlots,
   SUPPLIER_SEES,
@@ -541,6 +544,31 @@ function BackupChoice() {
   );
 }
 
+export function PayerChoice() {
+  const { i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const { control, setValue } = useFormContext<RequestValues>();
+  const [payer, bookingId, day] = useWatch({ control, name: ['payer', 'bookingId', 'day'] });
+  const noBooking = !bookingId;
+
+  useEffect(() => {
+    if (payer === 'Guest' && noBooking) setValue('payer', undefined, { shouldDirty: true });
+  }, [payer, noBooking, setValue]);
+
+  if (!isFeatureEnabled(flags, 'interventionPayer')) return null;
+  const startsOn = startInstant(day, '12:00');
+
+  return (
+    <PayerChoices
+      value={payer ?? 'Agency'}
+      onChange={(next) => setValue('payer', next, { shouldDirty: true })}
+      month={statementMonth({ scheduledStart: startsOn, createdAt: new Date().toISOString() }, i18n.language)}
+      guestDisabled={noBooking}
+      testId="request-payer"
+    />
+  );
+}
+
 const PAYMENT_STEPS = ['authorize', 'accept', 'guarantee', 'problem'] as const;
 
 export function PaymentNotice() {
@@ -629,6 +657,8 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
       <WizardSummary items={items} />
 
       {none ? null : <BackupChoice />}
+
+      <PayerChoice />
 
       <PlainSection title={t('requestWizard.review.sees.title')} data-testid="request-supplier-sees">
         <div className="space-y-4 text-sm">

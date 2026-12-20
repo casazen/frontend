@@ -7133,6 +7133,8 @@ Funzionalità: Segnala un problema; Cosa fa: Ferma il pagamento al fornitore e a
 Funzionalità: Risposta al ritorno del fornitore; Cosa fa: Accetti o rifiuti che il fornitore torni a sistemare («Va bene, torni pure» / «No, preferisco il rimborso»); Dove si trova: Pagina dell'intervento › scheda «La tua segnalazione»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile, quando il fornitore lo propone; Come si usa: Rispondere al fornitore che propone di tornare
 Funzionalità: Etichetta della segnalazione; Cosa fa: «Problema segnalato» o «Contestazione chiusa» accanto allo stato, nell'elenco degli interventi; Dove si trova: Interventi (affitti brevi e lunghi); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
 Funzionalità: Segna come pagato; Cosa fa: Registri che hai già pagato il fornitore fuori da CasaZen; Dove si trova: Pagina dell'intervento › «Segna come pagato»; Chi può usarla: gestore, amministratore (anche collaboratori che possono richiedere interventi); Disponibilità: Disponibile; Come si usa: Segnare un intervento come pagato
+Funzionalità: Chi paga; Cosa fa: Registra sull'intervento chi paga il lavoro: proprietario, agenzia oppure ospite (solo con una prenotazione collegata); Dove si trova: Pannello e pagina dell'intervento › «Chi paga»; Richiedi un intervento › «Riepilogo»; Richiedi il servizio; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Scegliere chi paga un intervento
+Funzionalità: Cambia fornitore; Cosa fa: Manda a un altro fornitore una richiesta che nessuno ha ancora preso in carico; Dove si trova: Pannello e pagina dell'intervento › «Fornitore» › «Cambia»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Cambiare il fornitore di una richiesta inviata
 Funzionalità: Annulla intervento; Cosa fa: Chiude la richiesta e avvisa il fornitore; Dove si trova: Pagina dell'intervento › menu «⋯»; Chi può usarla: gestore, amministratore (serve poter modificare gli immobili); Disponibilità: Disponibile; Come si usa: Annullare un intervento
 Funzionalità: Richiedi di nuovo; Cosa fa: Riparte dalla stessa richiesta dopo un rifiuto, un annullamento o un lavoro concluso; Dove si trova: Pagina dell'intervento; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Richiedere di nuovo un intervento
 Funzionalità: Fornitori fidati; Cosa fa: Elenco dei fornitori che inviti tu, con le case a cui sono assegnati; Dove si trova: Impostazioni › Fornitori fidati; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Invitare un fornitore di fiducia
@@ -7228,6 +7230,15 @@ Inviare la richiesta non addebita nulla: si paga a lavoro finito (stato «Comple
 - «Online, in CasaZen» (su attivazione): paghi con la carta dentro CasaZen, con Stripe. L'intervento risulta pagato quando Stripe lo conferma a CasaZen; la pagina si aggiorna da sola. Gli importi molto piccoli (sotto 0,50 €) non si pagano online.
 - «Fuori da CasaZen: lo segni tu»: paghi il fornitore come vi siete accordati (contanti, bonifico…) e poi premi «Segna come pagato». CasaZen non effettua il pagamento: registra solo che lo hai fatto.
 Commissioni. Come gestore non vedi nessun importo di commissione né sulle schede né nel pagamento: paghi l'importo del lavoro (solo nella pagina «Fornitori fidati» un'etichetta dice a chi va la commissione, senza cifre). La commissione di CasaZen, quando c'è, la vede il fornitore nei suoi incassi (vedi Area Fornitori, richieste, agenda, servizi e incassi).
+
+#### Chi paga l'intervento
+
+Su attivazione. Dove è attiva, ogni intervento dice anche chi paga il lavoro: «Proprietario · va nella distinta di…» (con il mese del lavoro), «Agenzia» oppure «Ospite · addebito sulla prenotazione». Se non scegli nulla vale «Agenzia».
+Le regole:
+- Ospite si sceglie solo se l'intervento è collegato a una prenotazione; senza, l'opzione resta spenta con il motivo. Negli affitti lunghi non c'è una prenotazione, quindi l'ospite non si sceglie mai.
+- Proprietario si sceglie solo se l'immobile ha oggi un proprietario attivo; altrimenti un messaggio sotto la scelta te lo dice.
+- Puoi cambiare chi paga finché l'intervento è richiesto, preso in carico o in corso. Quando è concluso, rifiutato o annullato la scelta resta visibile ma non si modifica più.
+Attenzione: CasaZen per ora registra solo chi paga. Non aggiunge la riga nella distinta del proprietario e non crea l'addebito sulla prenotazione: preparali tu come fai oggi. Chi paga non cambia il prezzo del fornitore.
 
 #### La prova del lavoro e le contestazioni
 
@@ -7410,6 +7421,22 @@ Attenzione: la conversazione resta solo in WhatsApp: CasaZen non la vede e non l
 2. Nel «Prossimo passo» premi «Sollecita». Compare «Sollecito inviato al fornitore».
 3. Se hai già sollecitato da poco, il pulsante dice «Puoi sollecitare tra…»: aspetta e riprova. Vedi anche «Ultimo sollecito».
 Serve poter modificare gli immobili. Il sollecito non si può ritirare.
+
+#### Scegliere chi paga un intervento
+
+Su attivazione.
+1. Apri l'intervento da Interventi (riquadro o pagina completa) e trova «Chi paga».
+2. Scegli «Proprietario», «Agenzia» oppure «Ospite». La scelta si salva subito.
+3. Se l'opzione non si può usare (per esempio l'immobile non ha un proprietario attivo), sotto compare il motivo e resta la scelta precedente.
+4. Puoi scegliere chi paga già quando chiedi il lavoro: in «Richiedi un intervento» la scelta è nel passo «Riepilogo», in «Richiedi il servizio» prima dell'invio.
+
+#### Cambiare il fornitore di una richiesta inviata
+
+Su attivazione.
+1. Apri l'intervento in stato «Richiesto». «Cambia» compare accanto al fornitore solo finché nessuno ha preso in carico la richiesta e se non l'hai mandata anche a fornitori di riserva.
+2. Premi «Cambia»: si apre l'elenco dei fornitori disponibili per quell'immobile e quel tipo di lavoro.
+3. Scegli il nuovo fornitore e leggi cosa succede: il fornitore precedente non vede più la richiesta, il nuovo risponde con il proprio prezzo (un preventivo o un orario proposti dal precedente vengono ritirati) e il tempo di risposta riparte.
+4. Premi «Invia a…» con il nome del fornitore. Se il fornitore non è più disponibile o ha già un impegno in quell'orario, il messaggio resta nella finestra e puoi sceglierne un altro.
 
 #### Rispondere a un nuovo orario proposto
 

@@ -17,6 +17,8 @@ import { InterventionGroup } from './intervention-group';
 import { canDo } from './intervention-model';
 import { noPropertyLabel } from '../lib/place';
 import { InterventionNow } from './intervention-now';
+import { InterventionPayerSection } from './intervention-payer';
+import { ChangeSupplierButton } from './reassign-supplier';
 import { InterventionFacts, InterventionHistory, InterventionPhotos, InterventionSupplier } from './intervention-parts';
 import { INTERVENTIONS_PATH } from './paths';
 import { useHostPermissions } from './use-host-permissions';
@@ -90,11 +92,16 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
       <InterventionFacts request={request} compact />
 
       <section aria-labelledby="intervention-drawer-supplier" className="space-y-3">
-        <h3 id="intervention-drawer-supplier" className="text-sm font-semibold">
-          {t('interventions.detail.supplierTitle')}
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="intervention-drawer-supplier" className="text-sm font-semibold">
+            {t('interventions.detail.supplierTitle')}
+          </h3>
+          <ChangeSupplierButton request={request} canEdit={permissions.canRequest} />
+        </div>
         <InterventionSupplier request={request} />
       </section>
+
+      <InterventionPayerSection request={request} canEdit={permissions.canRequest} />
 
       {photos.length > 0 ? (
         <section aria-labelledby="intervention-drawer-photos" className="space-y-3">

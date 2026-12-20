@@ -13,6 +13,8 @@ export type ServiceRequestStatus =
 
 export type ServiceRequestUrgency = 'Normal' | 'High' | 'Emergency';
 
+export type ServiceRequestPayer = 'Agency' | 'Owner' | 'Guest';
+
 type ServiceRequestRentalContext = 'ShortRent' | 'LongRent';
 
 export type ServiceRequestContextKey = 'short-rent' | 'long-rent';
@@ -82,6 +84,9 @@ export interface ServiceRequest {
    * its own: the group is inside the request it made, or inside the backup that took the job.
    */
   group?: ServiceRequestGroup | null;
+  /** Who pays the work (backend `InterventionPayer`): `null`/absent while the flag is off, and always for a supplier. */
+  payer?: ServiceRequestPayer | null;
+  reassignedAt?: string | null;
 }
 
 type ServiceRequestGroupPhase = 'PrimaryWindow' | 'BackupWindow' | 'Closed';
@@ -433,6 +438,7 @@ export interface CreateServiceRequestDto {
   checklistExtras?: string[];
   /** `Quote` asks the supplier for a price, with no `serviceListingId`; only with `marketplaceQuoteRequest` on. */
   kind?: 'Standard' | 'Quote';
+  payer?: ServiceRequestPayer;
 }
 
 export type ServiceRequestKind = 'Standard' | 'Custom' | 'Quote';
@@ -447,6 +453,7 @@ export interface CreateLongRentServiceRequestDto {
   scheduledStartUtc?: string;
   durationMinutes?: number;
   checklistExtras?: string[];
+  payer?: ServiceRequestPayer;
 }
 
 export interface SupplierPickerService {

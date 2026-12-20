@@ -6,7 +6,7 @@ import { getProblemCode } from '@/lib/api-errors';
 import { isStayDate, romeWallClock, romeWallTimeToUtc, todayInRome } from '@/lib/stay-dates';
 import type { Booking } from '@/types';
 import type { HostSupplierSlot } from '@/types/host-supplier-catalog';
-import type { CreateServiceRequestDto, ServiceRequestUrgency, WorkProofKind } from '@/types/service-request';
+import type { CreateServiceRequestDto, ServiceRequestPayer, ServiceRequestUrgency, WorkProofKind } from '@/types/service-request';
 import type { ServiceRequestAssist } from '@/types/service-request-assist';
 import { NO_PROPERTY } from '../paths';
 
@@ -93,6 +93,7 @@ export interface RequestValues {
    */
   useBackups?: boolean;
   checklistExtras?: string[];
+  payer?: ServiceRequestPayer;
 }
 
 export const REQUEST_DRAFT_EXCLUDE: readonly string[] = [
@@ -405,6 +406,7 @@ export function toCreateRequest(values: RequestValues): CreateServiceRequestDto 
   if (values.useBackups === false) request.useBackupSuppliers = false;
   const extras = normalizeChecklistExtras(values.checklistExtras ?? []);
   if (extras.length > 0) request.checklistExtras = extras;
+  if (values.payer) request.payer = values.payer;
   return request;
 }
 
@@ -419,11 +421,13 @@ export type RequestProblemKind =
   | 'stayMismatch'
   | 'checklistExtras'
   | 'locationRequired'
-  | 'bookingRequiresProperty';
+  | 'bookingRequiresProperty'
+  | 'payerGuestNeedsBooking'
+  | 'payerOwnerMissing';
 
 export interface RequestProblem {
   kind: RequestProblemKind;
-  step: 'property' | 'proposals' | 'details';
+  step: 'property' | 'proposals' | 'details' | 'review';
 }
 
 const PROBLEMS: Readonly<Record<string, RequestProblem>> = {
@@ -442,6 +446,8 @@ const PROBLEMS: Readonly<Record<string, RequestProblem>> = {
   service_request_checklist_extras_invalid: { kind: 'checklistExtras', step: 'details' },
   service_request_location_required: { kind: 'locationRequired', step: 'details' },
   service_request_booking_requires_property: { kind: 'bookingRequiresProperty', step: 'property' },
+  service_request_payer_guest_needs_booking: { kind: 'payerGuestNeedsBooking', step: 'review' },
+  service_request_payer_owner_missing: { kind: 'payerOwnerMissing', step: 'review' },
 };
 
 export function requestProblemOf(error: unknown): RequestProblem | null {
