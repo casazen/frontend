@@ -224,7 +224,7 @@ Senza il modulo AI, CasaZen legge il documento con OCR. L’ospite conferma o co
 2. Restringi per immobile e per arrivi di oggi, di domani o dei prossimi 7 giorni.
 3. Ogni scheda dice cosa manca a parole (check-in, identità, Alloggiati, codice d'accesso), quando arriva l'ospite e, se c'è, il motivo della verifica. «Arrivo bloccato» compare quando, alla soglia scelta dall'agenzia (24, 48 o 72 ore prima), check-in o identità non sono completi.
 4. «Apri la verifica» apre il pannello laterale dell'identità; per un check-in non completo puoi sollecitare l'ospite. Il codice d'accesso parte solo dopo che l'identità è approvata.
-5. Le tappe facoltative, la soglia e i solleciti si scelgono in **Impostazioni › Ospiti e soggiorno › Percorso del soggiorno**. La pagina mostra le tappe in una tabella (quando, chi agisce, da quale modulo dipendono); la soglia «Arrivo bloccato» consigliata è 48 ore dall'arrivo. «Annulla» e «Salva» stanno nella barra in fondo, con la data dell'ultima modifica. Il registro e le esportazioni restano in **Adempimenti › Registro verifiche**.
+5. Le tappe facoltative, la soglia e i solleciti si scelgono in **Impostazioni › Ospiti e soggiorno › Percorso del soggiorno**. La pagina mostra le tappe in una tabella (quando, chi agisce, da quale modulo dipendono); la soglia «Arrivo bloccato» consigliata è 48 ore dall'arrivo. «Annulla» e «Salva» stanno nella barra in fondo, con chi ha fatto l'ultima modifica e quando (se il nome non è disponibile vedi solo la data). Il registro e le esportazioni restano in **Adempimenti › Registro verifiche**.
 
 ## Flussi completi
 

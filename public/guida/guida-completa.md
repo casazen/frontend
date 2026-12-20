@@ -1,4 +1,4 @@
-# Guida CasaZen (aggiornata il 19 dicembre 2026)
+# Guida CasaZen (aggiornata il 20 dicembre 2026)
 
 ## Per iniziare con CasaZen
 
@@ -2449,7 +2449,7 @@ Ti serve: la coda Check-in e identità attiva per la tua organizzazione.
 2. Restringi per immobile e per arrivi di oggi, di domani o dei prossimi 7 giorni.
 3. Ogni scheda dice cosa manca a parole (check-in, identità, Alloggiati, codice d'accesso), quando arriva l'ospite e, se c'è, il motivo della verifica. «Arrivo bloccato» compare quando, alla soglia scelta dall'agenzia (24, 48 o 72 ore prima), check-in o identità non sono completi.
 4. «Apri la verifica» apre il pannello laterale dell'identità; per un check-in non completo puoi sollecitare l'ospite. Il codice d'accesso parte solo dopo che l'identità è approvata.
-5. Le tappe facoltative, la soglia e i solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. La pagina mostra le tappe in una tabella (quando, chi agisce, da quale modulo dipendono); la soglia «Arrivo bloccato» consigliata è 48 ore dall'arrivo. «Annulla» e «Salva» stanno nella barra in fondo, con la data dell'ultima modifica. Il registro e le esportazioni restano in Adempimenti › Registro verifiche.
+5. Le tappe facoltative, la soglia e i solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. La pagina mostra le tappe in una tabella (quando, chi agisce, da quale modulo dipendono); la soglia «Arrivo bloccato» consigliata è 48 ore dall'arrivo. «Annulla» e «Salva» stanno nella barra in fondo, con chi ha fatto l'ultima modifica e quando (se il nome non è disponibile vedi solo la data). Il registro e le esportazioni restano in Adempimenti › Registro verifiche.
 
 ### Flussi completi
 
@@ -10473,7 +10473,7 @@ Serve essere amministratore dell'organizzazione.
 2. Cambia i campi: «Nome organizzazione», «Indirizzo pubblico» (da 3 a 63 caratteri tra lettere, numeri e trattini), «Email di contatto», «Telefono», «Ragione sociale», «Sede legale».
 3. Spunta «Mostra l'email di contatto agli ospiti» solo se vuoi che compaia sul tuo sito di prenotazione (di base non è pubblicata).
 4. Scegli la «Lingua dell'account»: è la lingua delle email che mandi al team, come gli inviti. I tuoi ospiti scelgono la loro.
-5. Premi «Salva impostazioni».
+5. Premi «Salva impostazioni». Con la nuova navigazione, in Impostazioni › Agenzia › Dati dell'agenzia, «Annulla» e «Salva» stanno nella barra in fondo alla pagina: dice «Modifiche non salvate» con i campi cambiati, oppure «Tutto salvato», e chi ha fatto l'ultima modifica e quando (per esempio «Ultima modifica: Marta R., 12/12/2026»). «Annulla» riporta i campi ai valori salvati.
 CasaZen controlla se l'indirizzo è libero. Se lo cambi, il vecchio indirizzo continua a portare al tuo sito e resta riservato a te, ma aggiorna comunque i link che hai condiviso (annunci, QR code, social). Ragione sociale e sede legale compaiono nel piè di pagina del sito di prenotazione e in fondo alle e-mail delle campagne (Ospiti e marketing). L'«Email di contatto» è anche l'indirizzo a cui arrivano le risposte degli ospiti alle campagne, anche se non la mostri sul sito: chi riceve l'e-mail la vede. Logo, colori e tema del sito si cambiano in «Aspetto sito».
 In questa pagina trovi anche Richieste ai fornitori: l'opzione «Invia le richieste anche a fornitori di riserva». Quando chiedi un intervento, la richiesta va al fornitore che scegli e anche ad altri fornitori della zona dichiarati come riserve. Il fornitore scelto ha un'ora per accettare: se non lo fa, il lavoro passa alla prima riserva che accetta. Per ogni richiesta puoi scegliere diversamente.
 

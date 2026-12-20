@@ -8,7 +8,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
 import { getProblemCode } from '@/lib/api-errors';
-import { formatDate } from '@/lib/utils';
 import { useSaveStayJourneySettings, useStayJourneySettings } from '@/queries/use-stay-journey';
 import type { StayGuestReminders, StayJourneySettings, StayStepKey } from '@/types/stay-journey.types';
 import { SheetSaveBar } from '../property-sheet/sheet-save-bar';
@@ -154,7 +153,7 @@ function StayJourneyForm({ settings }: { settings: StayJourneySettings }) {
         onCancel={reset}
         onSave={() => void submit()}
         error={error}
-        lastChange={settings.updatedAt ? t('stayJourney.settings.lastChange', { date: formatDate(settings.updatedAt) }) : null}
+        lastChange={settings}
       />
     </form>
   );
