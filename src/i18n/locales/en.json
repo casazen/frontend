@@ -32118,7 +32118,7 @@
       },
       "aiPms": {
         "title": "AI PMS: what it is, how it works and what it automates | CasaZen",
-        "description": "What an AI PMS is and what it automates: guest replies, cleaning, prices, listings and compliance, with the autonomy you choose. What it does not do, and plans from €29 a month."
+        "description": "What an AI PMS is and what it automates: guest replies, cleaning, prices, listings and compliance, with the autonomy you choose. What it does not do, and plans from {{price}} a month."
       }
     },
     "areas": {

@@ -32118,7 +32118,7 @@
       },
       "aiPms": {
         "title": "PMS AI: cos'è, come funziona e cosa automatizza | CasaZen",
-        "description": "Cos'è un PMS AI e cosa automatizza: risposte agli ospiti, pulizie, prezzi, annunci e adempimenti, con l'autonomia che scegli tu. Cosa non fa, e piani da € 29 al mese."
+        "description": "Cos'è un PMS AI e cosa automatizza: risposte agli ospiti, pulizie, prezzi, annunci e adempimenti, con l'autonomia che scegli tu. Cosa non fa, e piani da {{price}} al mese."
       }
     },
     "areas": {
