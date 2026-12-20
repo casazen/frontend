@@ -34,6 +34,7 @@ describe('notification model', () => {
       'service-request-quote-sent', 'service-request-quote-accepted', 'service-request-quote-rejected', 'service-request-quote-expired',
       'service-request-day-before', 'service-payment-received',
       'service-request-backup-invited', 'service-request-backup-active', 'service-request-backup-won', 'service-request-backup-closed',
+      'service-request-reassigned-away',
       'verification-required',
       'assist-requested',
       'checkin-link-failed',
@@ -279,6 +280,12 @@ describe('notification model', () => {
     expect(notificationRoute({ type: 'service-request-created', entityId: 'sr-1' }, 'supplier')).toBe('/app/supplier/inbox/sr-1');
     expect(notificationRoute({ type: 'service-request-taken', entityId: 'sr-1' }, 'short-rent')).toBe('/app/short-rent/marketplace/mine');
     expect(notificationRoute({ type: 'service-request-taken', entityId: 'sr-1' }, 'long-rent')).toBe('/app/short-rent/marketplace/mine');
+  });
+
+  it('notificationRoute_ServiceRequestReassignedAway_OpensTheInboxOfTheSupplier_NeverTheDetailItCanNoLongerRead', () => {
+    expect(lookup(it_, notificationKind('service-request-reassigned-away').textKey)).toBe('Una richiesta è stata assegnata a un altro fornitore.');
+    expect(notificationRoute({ type: 'service-request-reassigned-away', entityId: 'sr-1' }, 'supplier')).toBe('/app/supplier/inbox');
+    expect(notificationRoute({ type: 'service-request-reassigned-away', entityId: 'sr-1' }, null)).toBe('/app/supplier/inbox');
   });
 
   it('notificationRoute_UnknownTypeOrNoEntity_GoesNowhere', () => {

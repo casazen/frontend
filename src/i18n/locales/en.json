@@ -20622,6 +20622,7 @@
       "serviceRequestBackupActive": "A request is free: the first to accept gets the job.",
       "serviceRequestBackupWon": "The job of a request has passed to you.",
       "serviceRequestBackupClosed": "A request you were a backup for was closed.",
+      "serviceRequestReassignedAway": "A request was assigned to another supplier.",
       "verificationRequired": "A guest's identity is waiting for you to verify it.",
       "assistRequested": "New «Do it for me» request to handle.",
       "checkinLinkFailed": "A check-in link did not reach a guest: copy it and send it yourself.",
@@ -23392,6 +23393,7 @@
         "attachment": "Open the attachment",
         "attachmentText": "Attachment: {{reference}}",
         "booking": "Open the booking",
+        "intervention": "Open the intervention",
         "payment": "Open the payment",
         "title": "Open the source",
         "wires": "Open the transfers"
@@ -23400,12 +23402,15 @@
       "reverses": "Cancels line {{id}}.",
       "source": {
         "Booking": "Booking",
+        "CleaningRequest": "Recharged cleaning",
+        "InterventionRequest": "Intervention",
         "MandateFlatFee": "Flat fee of the mandate",
         "Manual": "Manual correction",
         "OwnerCharge": "Charge or expense",
         "OwnerInvoice": "Invoice of the agency",
         "OwnerPayout": "Payout to the owner",
         "Payment": "Payment",
+        "PercentCharge": "Percentage charge",
         "WireBatch": "Wire transfer"
       },
       "steps": {

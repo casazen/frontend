@@ -512,9 +512,16 @@ export function sourcePathOf(entry: Pick<OwnerLedgerEntry, 'source' | 'sourceId'
     }
     case 'WireBatch':
       return '/app/account/wire-transfers';
+    case 'InterventionRequest':
+      return entry.sourceId ? `/app/short-rent/interventions/${entry.sourceId}` : null;
     default:
       return null;
   }
+}
+
+export function sourceLinkLabelOf(source: OwnerLedgerEntry['source']): 'wires' | 'intervention' | 'booking' {
+  if (source === 'WireBatch') return 'wires';
+  return source === 'InterventionRequest' ? 'intervention' : 'booking';
 }
 
 export function paymentPathOf(entry: Pick<OwnerLedgerEntry, 'source' | 'sourceId'>): string | null {
