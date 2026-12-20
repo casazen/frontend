@@ -8,6 +8,7 @@ import { aiPmsFaq } from './site-faq';
 import { isPublicSiteEnabled } from './site-gate';
 import { buildSiteHead } from './site-head';
 import { buildSiteSitemap, SITE_ASSET_DIR, SITE_PAGES, type SitePage } from './site-pages';
+import { formatEuro, LOWEST_MONTHLY_PRICE } from './site-pricing';
 
 export interface RenderedSitePage {
   page: SitePage;
@@ -29,7 +30,7 @@ export function renderSitePages(year: number): RenderedSitePage[] {
     const head = buildSiteHead({
       page,
       title: i18n.t(`site.meta.${page.id}.title`),
-      description: i18n.t(`site.meta.${page.id}.description`),
+      description: i18n.t(`site.meta.${page.id}.description`, { price: formatEuro(LOWEST_MONTHLY_PRICE, i18n.language) }),
       origin,
       legal,
       faq: page.id === 'aiPms' ? aiPmsFaq(i18n.t, i18n.language) : undefined,
