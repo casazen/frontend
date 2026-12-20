@@ -221,7 +221,7 @@ Serve essere amministratore dell'organizzazione.
 2. Cambia i campi: «Nome organizzazione», «Indirizzo pubblico» (da 3 a 63 caratteri tra lettere, numeri e trattini), «Email di contatto», «Telefono», «Ragione sociale», «Sede legale».
 3. Spunta «Mostra l'email di contatto agli ospiti» solo se vuoi che compaia sul tuo sito di prenotazione (di base non è pubblicata).
 4. Scegli la «Lingua dell'account»: è la lingua delle email che mandi al team, come gli inviti. I tuoi ospiti scelgono la loro.
-5. Premi «Salva impostazioni».
+5. Premi «Salva impostazioni». Con la nuova navigazione, in **Impostazioni › Agenzia › Dati dell'agenzia**, «Annulla» e «Salva» stanno nella barra in fondo alla pagina: dice «Modifiche non salvate» con i campi cambiati, oppure «Tutto salvato», e chi ha fatto l'ultima modifica e quando (per esempio «Ultima modifica: Marta R., 12/12/2026»). «Annulla» riporta i campi ai valori salvati.
 
 CasaZen controlla se l'indirizzo è libero. Se lo cambi, il vecchio indirizzo continua a portare al tuo sito e resta riservato a te, ma aggiorna comunque i link che hai condiviso (annunci, QR code, social). Ragione sociale e sede legale compaiono nel piè di pagina del sito di prenotazione e in fondo alle e-mail delle campagne ([[routine-ai-crm#ospiti-e-marketing]]). L'«Email di contatto» è anche l'indirizzo a cui arrivano le risposte degli ospiti alle campagne, anche se non la mostri sul sito: chi riceve l'e-mail la vede. Logo, colori e tema del sito si cambiano in «Aspetto sito».
 

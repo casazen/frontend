@@ -1,3 +1,5 @@
+import type { UserReference } from './settings-audit.types';
+
 export type PlanTier = 'Starter' | 'Pro' | 'Scale' | 'Agency';
 
 export type PublicColorScheme = 'light' | 'dark';
@@ -128,6 +130,8 @@ export interface OrgSettings {
   registeredOffice?: string | null;
   contactPhone?: string | null;
   defaultLanguage?: OrgLanguage;
+  updatedAt?: string | null;
+  updatedBy?: UserReference | null;
 }
 
 export type OrgLanguage = 'it' | 'en';

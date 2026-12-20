@@ -42366,7 +42366,11 @@
     "save": {
       "unsaved": "Unsaved changes",
       "allSaved": "All saved",
-      "failed": "We could not save. Try again."
+      "failed": "We could not save. Try again.",
+      "save": "Save",
+      "saving": "Saving…",
+      "lastChange": "Last change: {{date}}",
+      "lastChangeBy": "Last change: {{name}}, {{date}}"
     },
     "general": {
       "identityTitle": "Identity",
@@ -42598,8 +42602,7 @@
       "thresholdOption_other": "{{count}} hours before arrival",
       "thresholdRecommended_one": "{{count}} hour before arrival (recommended)",
       "thresholdRecommended_other": "{{count}} hours before arrival (recommended)",
-      "remindersLinks": "The texts of the messages to guests are prepared in <templates>AI routines</templates>. Who receives the alerts is chosen in <notifications>Personal › Notifications</notifications>.",
-      "lastChange": "Last change: {{date}}"
+      "remindersLinks": "The texts of the messages to guests are prepared in <templates>AI routines</templates>. Who receives the alerts is chosen in <notifications>Personal › Notifications</notifications>."
     },
     "actor": {
       "host": "Your turn",

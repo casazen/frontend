@@ -1,3 +1,5 @@
+import type { UserReference } from './settings-audit.types';
+
 export const STAY_STEP_KEYS = ['payment', 'checkin', 'identity', 'alloggiati', 'accessCode', 'arrival', 'cleaning', 'departure'] as const;
 export type StayStepKey = (typeof STAY_STEP_KEYS)[number];
 
@@ -74,6 +76,7 @@ export interface StayJourneySettings {
   steps: { key: StayStepKey; enabled: boolean; optional: boolean; module: string | null; available: boolean }[];
   guestReminders: StayGuestReminders;
   updatedAt: string | null;
+  updatedBy?: UserReference | null;
 }
 
 export interface StayJourneySettingsUpdate {

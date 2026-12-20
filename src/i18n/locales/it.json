@@ -42366,7 +42366,11 @@
     "save": {
       "unsaved": "Modifiche non salvate",
       "allSaved": "Tutto salvato",
-      "failed": "Non siamo riusciti a salvare. Riprova."
+      "failed": "Non siamo riusciti a salvare. Riprova.",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "lastChange": "Ultima modifica: {{date}}",
+      "lastChangeBy": "Ultima modifica: {{name}}, {{date}}"
     },
     "general": {
       "identityTitle": "Identità",
@@ -42598,8 +42602,7 @@
       "thresholdOption_other": "{{count}} ore dall'arrivo",
       "thresholdRecommended_one": "{{count}} ora dall'arrivo (consigliato)",
       "thresholdRecommended_other": "{{count}} ore dall'arrivo (consigliato)",
-      "remindersLinks": "I testi dei messaggi agli ospiti si preparano in <templates>Routine AI</templates>. Chi riceve gli avvisi si sceglie in <notifications>Personali › Notifiche</notifications>.",
-      "lastChange": "Ultima modifica: {{date}}"
+      "remindersLinks": "I testi dei messaggi agli ospiti si preparano in <templates>Routine AI</templates>. Chi riceve gli avvisi si sceglie in <notifications>Personali › Notifiche</notifications>."
     },
     "actor": {
       "host": "Tocca a te",
