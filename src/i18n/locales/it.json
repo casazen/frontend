@@ -20622,6 +20622,7 @@
       "serviceRequestBackupActive": "Una richiesta è libera: il primo che accetta ha il lavoro.",
       "serviceRequestBackupWon": "Il lavoro di una richiesta è passato a te.",
       "serviceRequestBackupClosed": "Una richiesta come riserva è stata chiusa.",
+      "serviceRequestReassignedAway": "Una richiesta è stata assegnata a un altro fornitore.",
       "verificationRequired": "L'identità di un ospite aspetta la tua verifica.",
       "assistRequested": "Nuova richiesta «Fallo per me» da gestire.",
       "checkinLinkFailed": "Il link del check-in non è arrivato a un ospite: copialo e mandalo tu.",
@@ -23392,6 +23393,7 @@
         "attachment": "Apri l'allegato",
         "attachmentText": "Allegato: {{reference}}",
         "booking": "Apri la prenotazione",
+        "intervention": "Apri l'intervento",
         "payment": "Apri il pagamento",
         "title": "Apri l'origine",
         "wires": "Apri i bonifici"
@@ -23400,12 +23402,15 @@
       "reverses": "Annulla la riga {{id}}.",
       "source": {
         "Booking": "Prenotazione",
+        "CleaningRequest": "Pulizia riaddebitata",
+        "InterventionRequest": "Intervento",
         "MandateFlatFee": "Forfait del mandato",
         "Manual": "Rettifica manuale",
         "OwnerCharge": "Addebito o spesa",
         "OwnerInvoice": "Fattura dell'agenzia",
         "OwnerPayout": "Pagamento al proprietario",
         "Payment": "Pagamento",
+        "PercentCharge": "Addebito percentuale",
         "WireBatch": "Bonifico"
       },
       "steps": {
