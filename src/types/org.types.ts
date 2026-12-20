@@ -1,5 +1,7 @@
 export type PlanTier = 'Starter' | 'Pro' | 'Scale' | 'Agency';
 
+export type PublicColorScheme = 'light' | 'dark';
+
 /** Public projection of the caller's organization (AC9/AC11). Never carries Stripe/billing ids. */
 export interface Org {
   isAgency?: boolean;
@@ -61,6 +63,7 @@ export interface PublicOrgDto {
   tagline?: string | null;
   publicThemeId?: string | null;
   publicFontId?: string | null;
+  publicColorScheme?: PublicColorScheme | null;
   showPoweredBy?: boolean;
   /**
    * Version of the text of the optional «send me offers» consent (DB-03, `Gdpr:MarketingConsentVersion`), or null while the text has no
@@ -100,6 +103,7 @@ export interface OrgBranding {
   primaryColor: string | null;
   publicThemeId: string;
   publicFontId?: string | null;
+  publicColorScheme?: PublicColorScheme | null;
   tagline: string | null;
   slug: string;
   displayName: string;
@@ -110,6 +114,7 @@ export interface UpdateOrgBrandingRequest {
   primaryColor: string | null;
   publicThemeId: string;
   publicFontId?: string | null;
+  publicColorScheme?: PublicColorScheme | null;
   tagline: string | null;
 }
 

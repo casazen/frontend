@@ -372,3 +372,52 @@ html[data-public-tokens='casazen'] .public-site-root:not([data-font]) {
     --cz-public-section-y: 2rem;
   }
 }
+
+/*
+ * Board 125b, the dark scheme an org can choose for its site (`Org.PublicColorScheme`): only on the tokens of CasaZen, with the mark
+ * `data-public-scheme` set on <html> by `PublicSiteTokensSync` (or on the preview of Settings › Aspetto). Warm stone surfaces, the same
+ * terracotta fill, and the readable terracotta, ink and states lightened for the dark page. The host's own color keeps only its fill here
+ * (`buttonColorVars`): the readable variants derived from it are meant for a light page.
+ * AA pairs (public-tokens.test.ts): text on the page and on the deepest surface, muted on the page, the cards and the deepest surface, white
+ * on the primary and under the pointer, the readable primary on the page and the cards, the ink on its tint, the selected pair and the states.
+ */
+html[data-public-tokens='casazen'][data-public-scheme='dark'] .public-site-root,
+html[data-public-tokens='casazen'] .public-site-root[data-public-scheme='dark'] {
+  color-scheme: dark;
+  --cz-public-primary: #c2410c;
+  --cz-public-on-primary: #ffffff;
+  --cz-public-primary-text: #fb9a6a;
+  --cz-public-hover: #a8380a;
+  --cz-public-ink: #fdba95;
+  --cz-public-soft: #3d2519;
+  --cz-public-bg: #171512;
+  --cz-public-surface: #211e1a;
+  --cz-public-surface-2: #2a2621;
+  --cz-public-surface-3: #332e28;
+  --cz-public-text: #f4f1ec;
+  --cz-public-muted: #bcb4a8;
+  --cz-public-border: #3a352f;
+  --cz-public-line-strong: #857d72;
+  --cz-public-selected: #f4f1ec;
+  --cz-public-on-selected: #1c1a17;
+  --cz-public-ok: #5fd08f;
+  --cz-public-ok-soft: #16301f;
+  --cz-public-warn: #f2b65c;
+  --cz-public-warn-soft: #362812;
+  --cz-public-err: #f59393;
+  --cz-public-err-soft: #3a1c1c;
+  --cz-public-star: #f0b44a;
+  --cz-public-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --cz-public-shadow-widget: 0 2px 6px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
+  --cz-brand-paper: #211e1a;
+  --cz-brand-paper-deep: #2a2621;
+  --cz-brand-ink-soft: #2a2621;
+  --cz-brand-tint: #3d2519;
+  --cz-brand-tint-strong: #4d2d1d;
+  --cz-brand-tint-text: #fdba95;
+}
+
+html[data-public-tokens='casazen'][data-public-scheme='dark'] {
+  color-scheme: dark;
+  background: #171512;
+}

@@ -40,6 +40,9 @@ const themes: Record<string, Tokens> = Object.fromEntries(
 );
 const CASAZEN_TOKENS = "html[data-public-tokens='casazen'] .public-site-root";
 const casazenTokens = tokenRules.get(CASAZEN_TOKENS) ?? {};
+const DARK_SITE_TOKENS = "html[data-public-tokens='casazen'][data-public-scheme='dark'] .public-site-root";
+const DARK_PREVIEW_TOKENS = "html[data-public-tokens='casazen'] .public-site-root[data-public-scheme='dark']";
+const darkTokens = tokenRules.get(DARK_SITE_TOKENS) ?? {};
 const fontPairs: Record<string, Tokens> = Object.fromEntries(
   PUBLIC_SITE_FONTS.map((id) => [id, tokenRules.get(`.public-site-root[data-font='${id}']`) ?? {}]),
 );
@@ -198,6 +201,46 @@ describe('public-tokens.css', () => {
       [states['--cz-public-ok'], casazenTokens['--cz-public-bg']],
       [states['--cz-public-warn'], casazenTokens['--cz-public-bg']],
       [states['--cz-public-err'], casazenTokens['--cz-public-bg']],
+    ];
+
+    for (const [foreground, background] of pairs) {
+      expect(contrastRatio(foreground, background), `${foreground} on ${background}`).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST);
+    }
+  });
+
+  it('CasazenDarkScheme_SiteAndPreviewSelectors_CarryTheSameTokens', () => {
+    expect(Object.keys(darkTokens).length).toBeGreaterThan(0);
+    expect(tokenRules.get(DARK_PREVIEW_TOKENS)).toEqual(darkTokens);
+  });
+
+  it('CasazenDarkScheme_OverridesEveryColorOfTheLightOne', () => {
+    const colors = [...Object.values(PALETTE_TOKENS), ...STATE_TOKENS, '--cz-public-selected', '--cz-public-on-selected'];
+    expect(colors.filter((token) => !darkTokens[token])).toEqual([]);
+  });
+
+  it('CasazenDarkScheme_EveryTextPairMeetsWcagAA', () => {
+    const d = darkTokens;
+    const pairs: [string, string][] = [
+      [d['--cz-public-text'], d['--cz-public-bg']],
+      [d['--cz-public-text'], d['--cz-public-surface']],
+      [d['--cz-public-text'], d['--cz-public-surface-3']],
+      [d['--cz-public-muted'], d['--cz-public-bg']],
+      [d['--cz-public-muted'], d['--cz-public-surface']],
+      [d['--cz-public-muted'], d['--cz-public-surface-3']],
+      [d['--cz-public-on-primary'], d['--cz-public-primary']],
+      [d['--cz-public-on-primary'], d['--cz-public-hover']],
+      [d['--cz-public-primary-text'], d['--cz-public-bg']],
+      [d['--cz-public-primary-text'], d['--cz-public-surface']],
+      [d['--cz-public-ink'], d['--cz-public-soft']],
+      [d['--cz-public-ink'], d['--cz-public-bg']],
+      [d['--cz-public-on-selected'], d['--cz-public-selected']],
+      [d['--cz-public-ok'], d['--cz-public-bg']],
+      [d['--cz-public-ok'], d['--cz-public-ok-soft']],
+      [d['--cz-public-warn'], d['--cz-public-bg']],
+      [d['--cz-public-warn'], d['--cz-public-warn-soft']],
+      [d['--cz-public-err'], d['--cz-public-bg']],
+      [d['--cz-public-err'], d['--cz-public-err-soft']],
+      [d['--cz-brand-tint-text'], d['--cz-brand-tint']],
     ];
 
     for (const [foreground, background] of pairs) {

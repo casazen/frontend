@@ -33104,6 +33104,13 @@
         "textAdjusted": "This color is too light to be read as text on the theme background: links, icons and the focus outline will use a darker variant ({{color}})."
       }
     },
+    "colorScheme": {
+      "label": "Theme",
+      "options": {
+        "light": "Light",
+        "dark": "Dark"
+      }
+    },
     "tagline": {
       "label": "Tagline",
       "placeholder": "For example: Holiday homes a short walk from the sea",

@@ -33104,6 +33104,13 @@
         "textAdjusted": "Questo colore è troppo chiaro per essere letto come testo sullo sfondo del tema: link, icone e contorno del focus useranno una variante più scura ({{color}})."
       }
     },
+    "colorScheme": {
+      "label": "Tema",
+      "options": {
+        "light": "Chiaro",
+        "dark": "Scuro"
+      }
+    },
     "tagline": {
       "label": "Slogan",
       "placeholder": "Per esempio: Case vacanza a due passi dal mare",

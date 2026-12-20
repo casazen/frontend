@@ -37,6 +37,7 @@ import { StayBooking } from './stay-booking';
 import { StayChat } from './stay-chat';
 import { StayGuide } from './stay-guide';
 import { StayPageHead } from './stay-page-head';
+import type { PublicColorScheme } from '@/types';
 import './guest-portal.css';
 
 const poweredBy = 'Powered by CasaZen';
@@ -156,7 +157,7 @@ const copy = {
 } satisfies Record<string, readonly [string, string, string, string, string]>;
 
 interface StayOverview {
-  branding: { name: string; logoUrl: string | null; primaryColor: string | null; phone?: string | null };
+  branding: { name: string; logoUrl: string | null; primaryColor: string | null; phone?: string | null; colorScheme?: PublicColorScheme | null };
   stay: {
     propertyName: string;
     city: string;
