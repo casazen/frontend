@@ -108,7 +108,7 @@ function InterventionDetail({ request, returned, actions }: InterventionDetailPr
 
       <HostGuaranteePanel context="short-rent" request={request} canAct={permissions.canRequest} />
 
-      <InterventionCards request={request} />
+      <InterventionCards request={request} canEdit={permissions.canRequest} />
 
       {actions.dialogs}
     </div>

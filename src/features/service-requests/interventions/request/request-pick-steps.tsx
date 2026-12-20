@@ -1,6 +1,5 @@
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { useEffect, useMemo, type ChangeEvent, type ReactNode } from 'react';
-import type { TFunction } from 'i18next';
+import { useEffect, useMemo, type ChangeEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -12,12 +11,8 @@ import { Button } from '@/components/ui/button';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { PartnerCard } from '@/features/marketplace/components/partner-card';
-import { SupplierFace } from '@/features/marketplace/components/supplier-card';
-import { RecommendedBadge } from '@/features/marketplace/components/recommended-badge';
-import { VerifiedBadge } from '@/features/marketplace/components/verified-badge';
 import { countByCategory } from '@/features/marketplace/lib/category-groups';
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
-import { supplierFacts } from '@/features/marketplace/lib/supplier-labels';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyEditPath } from '@/features/properties/properties-paths';
 import { formatStayDate } from '@/lib/stay-dates';
@@ -31,6 +26,7 @@ import { isFeatureEnabled } from '@/config/feature-flags';
 import { NO_PROPERTY } from '../paths';
 import type { SupplierPicker } from '@/types/service-request';
 import { AssistChoiceLine, RequestAssistCard } from './request-assist-card';
+import { SupplierChoices } from './supplier-choices';
 import { assign, NO_SUPPLIER } from './request-form';
 import { propertyScopeOf, withoutProperty, type RequestChannel, type RequestValues } from './request-model';
 
@@ -232,17 +228,6 @@ export function ServiceStep({ channel }: { channel: RequestChannel }) {
   );
 }
 
-function supplierDescription(supplier: SupplierPicker, t: TFunction, language: string): ReactNode {
-  const facts = supplierFacts(supplier, t, language) ?? t('requestWizard.who.priceOnRequest');
-  const services = (supplier.services ?? []).slice(0, 3).map((service) => service.name);
-  return (
-    <span className="flex flex-col gap-1">
-      <span>{facts}</span>
-      {services.length > 0 ? <span className="text-xs text-foreground/70">{services.join(' · ')}</span> : null}
-    </span>
-  );
-}
-
 /** The brief stays above the supplier choice, where similar names and price ranges can otherwise hide the job itself. */
 export function CleaningBrief() {
   const { t, i18n } = useTranslation();
@@ -267,7 +252,7 @@ export function CleaningBrief() {
 
 export function ProposalsStep({ onChannel, goTo }: { onChannel: ChangeChannel; goTo: (stepId: string) => void }) {
   const { aiAccess } = useFeatureFlags();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { control, setValue, formState } = useFormContext<RequestValues>();
   const [propertyId, category, chosen] = useWatch({ control, name: ['propertyId', 'category', 'supplierOrgId'] });
   const suppliers = useRequestSuppliers(propertyScopeOf(propertyId), category);
@@ -331,28 +316,7 @@ export function ProposalsStep({ onChannel, goTo }: { onChannel: ChangeChannel; g
         </Alert>
       ) : null}
       {items.length > 1 ? <p className="text-sm text-foreground/70">{t('requestWizard.proposals.ranking')}</p> : null}
-      <ChoiceGroup legend={t('requestWizard.who.suppliers')} minCardWidth={16}>
-        {items.map((supplier) => (
-          <ChoiceCard
-            key={supplier.orgId}
-            name="request-supplier"
-            value={supplier.orgId}
-            checked={chosen === supplier.orgId}
-            onChange={() => choose(supplier)}
-            media={<SupplierFace supplier={supplier} />}
-            title={
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                {supplier.legalName}
-                {supplier.hostOrigin !== undefined && <Badge variant="outline">{t(supplier.hostOrigin ? 'supplier.trusted.privateSupplier' : 'supplier.trusted.marketplace')}</Badge>}
-                {supplier.recommended ? <RecommendedBadge /> : null}
-                {supplier.verified ? <VerifiedBadge /> : null}
-              </span>
-            }
-            description={supplierDescription(supplier, t, i18n.language)}
-            data-testid={`request-supplier-${supplier.orgId}`}
-          />
-        ))}
-      </ChoiceGroup>
+      <SupplierChoices items={items} chosen={chosen} onChoose={choose} name="request-supplier" testIdPrefix="request-supplier" />
       <FormFieldError error={formState.errors.supplierOrgId} />
       {partners.length > 0 ? (
         <p className="text-sm text-foreground/70">

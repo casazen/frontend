@@ -3652,7 +3652,8 @@
           "guestListInsights": "Guests: pills with counts (In house, Arriving in the next 7 days, Returning, Marketing consent), filters by country, language and property, sorting and columns for stays, next or last stay, spend and consent; whoever cannot see personal data sees name and stays. Off: today's list.",
           "publicSiteTokens": "Booking site, «Find a home», widget and supplier showcase in the CasaZen style: Pietra background, terracotta primary, the radii of the app, selected filters in ink and the checkout in four steps (Stay, Guests, Payment, Confirmation). The widget takes only the button color from the host. The supplier showcase takes the header and cards of the booking site but keeps the colors of the style the supplier chose. Off: today's themes.",
           "propertyGeneralDetails": "Property sheet: optional regional code (never used for the CIN), standard and minimum occupancy, «Late arrival until» with the linked agency supplement; Duplicate, Archive and Restore in the «…» menu; «Archived» filter in the property list. Off: today's sheet and list.",
-          "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service."
+          "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service.",
+          "interventionPayer": "Jobs: «Who pays» (owner, agency, guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. The choice is recorded on the job: it does not yet create lines on the owner statement or charges on the booking. Off: everything as before."
         }
       },
       "operations": {
@@ -14664,6 +14665,48 @@
       "label": "Type of request",
       "Quote": "Quote",
       "QuoteLong": "Quote request"
+    },
+    "payer": {
+      "title": "Who pays",
+      "options": {
+        "Owner": "Owner · goes on the {{month}} statement",
+        "Agency": "Agency",
+        "Guest": "Guest · charged to the booking"
+      },
+      "guestNeedsBooking": "The job needs a linked booking.",
+      "locked": "It can no longer change: the job is completed, declined or cancelled.",
+      "errors": {
+        "locked": "Who pays can no longer change: the job is already completed, declined or cancelled.",
+        "guestNeedsBooking": "To have the guest pay, the job needs a linked booking.",
+        "ownerMissing": "The property has no active owner today: link it to an owner in Owners or choose another payer."
+      }
+    },
+    "reassign": {
+      "button": "Change",
+      "open": "Change supplier: {{supplier}}",
+      "title": "Change supplier",
+      "description": "Nobody has taken the request yet. Choose who to send it to instead of {{supplier}}.",
+      "legend": "Available suppliers",
+      "empty": "There are no other suppliers available for this job.",
+      "consequences": {
+        "moved": "The request moves to {{to}}: {{from}} no longer sees it.",
+        "price": "The new supplier answers with its own price; a quote or a time proposed by the previous supplier is withdrawn.",
+        "clock": "The response time starts again now."
+      },
+      "back": "Back",
+      "confirm": "Send to {{supplier}}",
+      "confirmEmpty": "Choose a supplier",
+      "done": "Request sent to {{supplier}}",
+      "errors": {
+        "notAllowed": "You can no longer change the supplier: the request has already been taken or also went to backup suppliers.",
+        "sameSupplier": "This is already the supplier of this request: choose another one.",
+        "supplierInactive": "This supplier is not available right now: choose another one.",
+        "outsideComune": "This supplier does not work in the property's municipality: choose another one.",
+        "currencyMismatch": "This supplier works in another currency: choose one that uses the property's currency.",
+        "supplierNotFound": "This supplier cannot be reached for this request: choose another one.",
+        "commitmentConflict": "The supplier already has a commitment at that time: choose another one.",
+        "stateChanged": "The request changed in the meantime: close the window, check its status and try again."
+      }
     }
   },
   "invitation": {
@@ -26928,7 +26971,7 @@
       },
       "suppliers": {
         "title": "Suppliers and service requests",
-        "keywords": "cleaning maintenance availability marketplace add-ons top-ups quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by request the service book and pay retry the payment service booked without property no property where meeting point",
+        "keywords": "cleaning maintenance availability marketplace add-ons top-ups quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by request the service book and pay retry the payment service booked without property no property where meeting point who pays owner statement agency guest charge change supplier",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In the Marketplace, “Request” on a service card opens “Request the service”, a single page: at the top you see the chosen service with its photo, supplier, price and duration, and the CasaZen guarantee when the service is paid in the app. You fill in only what the supplier needs: for which property, the day and a free time, the notes and the to-do list; with a property you can also link a stay (optional). Then press “Send the request”. To choose the category and the supplier step by step, use “Request a job” in Jobs. With the new navigation, under the title of Interventions you find two sections, «Interventions» and «Find a supplier» (the Marketplace search); the admin also sees how many trusted suppliers there are and «Configure», which opens Settings › Operations › Trusted suppliers.",
@@ -26955,7 +26998,8 @@
           "In Interventions, for short and long rentals, the “Problem reported” label next to the status marks an open report, “Dispute closed” one decided or withdrawn. While the report is open, the request page refreshes on its own every minute, for you, for the supplier and for whoever booked from the supplier’s site.",
           "Whoever books from a supplier’s showcase site, without an account, follows everything on the “My request” page with the booking code and e-mail: they see the proof of work (list with its times, before and after photos), report a problem and, when the feature is on, say what they ask for and add up to 3 photos; then they read the supplier’s reply, accept or decline the offer to come back, see the AI assessment with its reasons and can ask for a person to review it. The same terms and the same refund limit apply. With the CasaZen look of the site the “My request” link is also at the top of the showcase (on a phone, in the menu).",
           "If the new version of the supplier portal is on, the menu shows Today, Availability, Showcase, Earnings and invoices and Settings. In Settings pick the section from the grouped menu or search for it; the iCal guide is in Settings › Calendars. In Availability the week is an hour grid: «Edit your hours» opens a panel with «Cancel» and «Save hours», and a job opens in the request panel. In Earnings and invoices an earnings row opens the request and «New invoice» is filled in a side panel. Invoicing is in your profile menu.",
-          "When the feature is on for your organisation, a supplier card in the Marketplace has «See the profile» and «Request a quote». «Request a quote» (also in the supplier panel) opens the «Request a job» panel with the supplier already chosen and no service: pick the property and the type of job, describe what is needed and send. The request goes only to that supplier, who answers with a quote; in Jobs you recognise it by the «Quote» label and, in the detail, by «Type of request: Quote request»."
+          "When the feature is on for your organisation, a supplier card in the Marketplace has «See the profile» and «Request a quote». «Request a quote» (also in the supplier panel) opens the «Request a job» panel with the supplier already chosen and no service: pick the property and the type of job, describe what is needed and send. The request goes only to that supplier, who answers with a quote; in Jobs you recognise it by the «Quote» label and, in the detail, by «Type of request: Quote request».",
+          "If the feature is on, the job panel shows «Who pays»: Owner, Agency or Guest. You can change it until the job is completed; Guest can be chosen only when the job is linked to a booking, Owner only when the property has an active owner today. The same choice appears in the summary of «Request a job» and in «Request the service». CasaZen records who pays on the job: you prepare the line on the owner statement or the charge on the booking yourself. While nobody has taken the request and it has not gone to backup suppliers, «Change» next to the supplier opens the list of available suppliers: pick the new one and confirm with «Send to…». The previous supplier no longer sees the request, the new one answers with its own price and the response time starts again."
         ]
       },
       "troubleshooting": {
@@ -30683,7 +30727,9 @@
       "checklistExtras": "Check the points you added to the list: there are too many or they are too long.",
       "locationRequired": "Say where: an address or a meeting point.",
       "locationTooLong": "At most 200 characters.",
-      "bookingRequiresProperty": "A stay can only be linked to a request for a property."
+      "bookingRequiresProperty": "A stay can only be linked to a request for a property.",
+      "payerGuestNeedsBooking": "To have the guest pay, link a booking in the details, or choose another payer.",
+      "payerOwnerMissing": "The property has no active owner today: link it to an owner in Owners or choose another payer."
     },
     "finish": "Send the request",
     "finishExternal": "I chose an external service",

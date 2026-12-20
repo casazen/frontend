@@ -13,6 +13,7 @@ import type {
   ServiceRequestHostView,
   SendServiceRequestQuoteDto,
   ServiceRequestListResponse,
+  ServiceRequestPayer,
   SupplierListResponse,
   SupplierPicker,
   SupplierPickerSort,
@@ -262,4 +263,18 @@ export async function answerServiceRequestQuote(id: string, quoteSentAt: string,
   const path = (longRent ? '/long-rent' : '') + '/service-requests/' + encodeURIComponent(id);
   const response = await axios.post<ServiceRequest>(path + '/quote/' + choice, { quoteSentAt });
   return response.data;
+}
+
+function hostRequestPath(id: string, longRent: boolean): string {
+  return `${longRent ? '/long-rent' : ''}/service-requests/${encodeURIComponent(id)}`;
+}
+
+export async function setServiceRequestPayer(id: string, payer: ServiceRequestPayer, longRent = false): Promise<ServiceRequest> {
+  const { data } = await axios.patch<ServiceRequest>(`${hostRequestPath(id, longRent)}/payer`, { payer });
+  return data;
+}
+
+export async function reassignServiceRequest(id: string, supplierOrgId: string, longRent = false): Promise<ServiceRequest> {
+  const { data } = await axios.post<ServiceRequest>(`${hostRequestPath(id, longRent)}/reassign`, { supplierOrgId });
+  return data;
 }

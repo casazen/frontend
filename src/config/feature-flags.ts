@@ -116,7 +116,8 @@ export type FeatureFlagKey =
   | 'guestListInsights'
   | 'publicSiteTokens'
   | 'propertyGeneralDetails'
-  | 'marketplaceQuoteRequest';
+  | 'marketplaceQuoteRequest'
+  | 'interventionPayer';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -557,6 +558,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   propertyGeneralDetails: false,
   // «Richiedi un preventivo» on a Marketplace supplier: a request of kind Quote without a service (backend `MarketplaceQuoteRequest`).
   marketplaceQuoteRequest: false,
+  // «Chi paga» and «Cambia» on the panel of an intervention, and the payer chosen with a new request (backend `InterventionPayer`).
+  interventionPayer: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

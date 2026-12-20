@@ -29,6 +29,8 @@ import { MarkPaidDialog } from '../components/mark-paid-dialog';
 import { ServiceRequestForm } from '../components/service-request-form';
 import { HostGuaranteePanel } from '../guarantee/host-guarantee-panel';
 import { InterventionPhotos } from '../interventions/intervention-parts';
+import { InterventionPayerSection } from '../interventions/intervention-payer';
+import { ChangeSupplierButton } from '../interventions/reassign-supplier';
 import { CancelLongRentRequestDialog } from './cancel-long-rent-request-dialog';
 import { RequestNextStep } from './long-rent-request-next-step';
 import { canCancelRequest, historyEvents, PRICE_BASIS_KEYS, priceText, whenText } from './long-rent-request-model';
@@ -163,6 +165,8 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent, panel =
 
       <HostGuaranteePanel context="long-rent" request={request} canAct={canManage} />
 
+      <InterventionPayerSection request={request} canEdit={canManage} longRent />
+
       <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(16rem,2fr)]">
         <PlainSection className="rounded-2xl border border-border bg-card p-4 sm:p-5" title={t('longRentRequests.detail.detailsTitle')} data-testid="long-rent-request-details">
           <Facts>
@@ -209,14 +213,17 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent, panel =
           <div className="space-y-6 pt-4">
             <Facts>
               <Fact label={t('longRentRequests.detail.supplier')}>
-                {supplierName ? (
-                  <span className="inline-flex min-w-0 items-center gap-2">
-                    <Monogram name={supplierName} className="size-7 rounded-lg text-[0.65rem]" />
-                    <span className="min-w-0 break-words">{supplierName}</span>
-                  </span>
-                ) : (
-                  t('longRentRequests.detail.supplierFallback')
-                )}
+                <span className="flex flex-wrap items-center gap-2">
+                  {supplierName ? (
+                    <span className="inline-flex min-w-0 items-center gap-2">
+                      <Monogram name={supplierName} className="size-7 rounded-lg text-[0.65rem]" />
+                      <span className="min-w-0 break-words">{supplierName}</span>
+                    </span>
+                  ) : (
+                    t('longRentRequests.detail.supplierFallback')
+                  )}
+                  <ChangeSupplierButton request={request} canEdit={canManage} longRent />
+                </span>
               </Fact>
             </Facts>
             <section aria-labelledby="long-rent-request-history-title" className="min-w-0 space-y-3">

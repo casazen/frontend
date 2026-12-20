@@ -33,10 +33,12 @@ import {
   recordOfflineServiceRequestPayment,
   rejectLongRentProposal,
   rejectServiceRequest,
+  reassignServiceRequest,
   rejectServiceRequestProposal,
   remindLongRentServiceRequest,
   requestServiceRequestPayment,
   sendServiceRequestQuote,
+  setServiceRequestPayer,
   remindServiceRequest,
   takeServiceRequest,
   withdrawServiceRequestQuote,
@@ -50,6 +52,7 @@ import type {
   ServiceRequest,
   ServiceRequestContextKey,
   ServiceRequestHostView,
+  ServiceRequestPayer,
   SupplierPickerSort,
 } from '@/types/service-request';
 import { toast } from 'sonner';
@@ -551,4 +554,25 @@ export function useMarkLongRentServiceRequestPaid() {
       toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('serviceRequest.actionFailed'));
     },
   });
+}
+
+function useRequestUpdate<Variables>(run: (variables: Variables) => Promise<ServiceRequest>, longRent: boolean) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSuccess: (request) => {
+      queryClient.setQueryData(longRent ? [SERVICE_REQUESTS_KEY, 'long-rent', 'detail', request.id] : interventionDetailKey(request.id), request);
+      refreshSupplierRequests(queryClient);
+      void queryClient.invalidateQueries({ queryKey: ['latest-interventions'] });
+    },
+    onError: () => refreshSupplierRequests(queryClient),
+  });
+}
+
+export function useSetInterventionPayer(longRent = false) {
+  return useRequestUpdate(({ id, payer }: { id: string; payer: ServiceRequestPayer }) => setServiceRequestPayer(id, payer, longRent), longRent);
+}
+
+export function useReassignIntervention(longRent = false) {
+  return useRequestUpdate(({ id, supplierOrgId }: { id: string; supplierOrgId: string }) => reassignServiceRequest(id, supplierOrgId, longRent), longRent);
 }
