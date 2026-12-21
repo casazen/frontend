@@ -74,6 +74,7 @@ it('queues only eligible suppliers without a pending invitation', () => {
     />,
   );
   expect(screen.getByText('1 destinatari · 3 esclusi')).toBeInTheDocument();
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toMatch(/\{azienda\}.*\{zona\}/);
   fireEvent.click(screen.getByRole('checkbox'));
   fireEvent.click(screen.getByRole('button', { name: /Metti in coda/ }));
   expect(submit).toHaveBeenCalledWith(expect.objectContaining({ channel: 'invite', recipients: { one: 3 } }));

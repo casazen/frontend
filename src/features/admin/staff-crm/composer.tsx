@@ -6,6 +6,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { type Prospect, type Snapshot, type Channel, exclusion, personalize } from './model';
 
+// Keep the CRM tokens literal until each recipient is known.
+const invitationTokens = { company: '{azienda}', area: '{zona}' };
+
 export function Composer({
   list,
   config,
@@ -22,7 +25,7 @@ export function Composer({
   const { t } = useTranslation();
   const suppliers = list.length > 0 && list.every((p) => p.supplier);
   const channels: Channel[] = suppliers ? ['invite', 'email', 'whatsapp'] : ['email', 'whatsapp'];
-  const [message, setMessage] = useState(() => t('supplierCrm.message'));
+  const [message, setMessage] = useState(() => t('supplierCrm.message', invitationTokens));
   const single = list.length === 1;
   const [channel, setChannel] = useState<Channel>(suppliers ? 'invite' : 'email');
   const [subject, setSubject] = useState(single ? list[0].subject : '');
@@ -94,7 +97,7 @@ export function Composer({
           )}
           {invite ? (
             <>
-              <p className="rounded-lg bg-muted p-3">{t('supplierCrm.hint')}</p>
+              <p className="rounded-lg bg-muted p-3">{t('supplierCrm.hint', invitationTokens)}</p>
               <label className="block">
                 {t('supplierCrm.note')}
                 <Textarea
