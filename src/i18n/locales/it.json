@@ -32114,8 +32114,8 @@
         "description": "CasaZen è il gestionale per host e property manager di affitti brevi e lunghi in Italia, costruito sulle regole italiane. Come lavoriamo, dati societari e contatti."
       },
       "shortRent": {
-        "title": "Affitti brevi: adempimenti, calendario e prenotazioni dirette | CasaZen",
-        "description": "Per host e property manager di affitti brevi: CIN, Alloggiati Web, imposta di soggiorno, calendario, sito di prenotazione diretta e collegamento ai canali come Booking.com, Airbnb, Vrbo ed Expedia."
+        "title": "PMS per case vacanze e affitti brevi | CasaZen",
+        "description": "Con CasaZen gestisci calendario, prenotazioni dirette e check-in delle tue case vacanze. Prepara i dati per Alloggiati Web e calcola l’imposta di soggiorno."
       },
       "longRent": {
         "title": "Affitti lunghi: contratti, canoni e scadenze | CasaZen",
@@ -32629,7 +32629,7 @@
         "caption": "Schermata registrata dall'app con dati di esempio."
       },
       "links": {
-        "shortRent": "Affitti brevi in regola",
+        "shortRent": "PMS per case vacanze",
         "tax": "Tassa di soggiorno a {{comune}}"
       }
     },
@@ -32951,11 +32951,11 @@
       "subject": "Richiesta di invito a CasaZen"
     },
     "shortRent": {
-      "title": "Affitti brevi",
-      "intro": "Per host e property manager: regole italiane sotto controllo, un calendario solo e un sito di prenotazione diretta, insieme ai canali che già usi.",
+      "title": "PMS per case vacanze e affitti brevi",
+      "intro": "CasaZen è il gestionale per host e property manager che affittano case vacanze in Italia. In un unico calendario vedi le prenotazioni dai portali e quelle dal tuo sito.",
       "otherLink": "Vai agli affitti lunghi",
-      "featuresTitle": "Tutto quello che serve per affittare in regola",
-      "featuresIntro": "Dagli adempimenti alle prenotazioni, spiegato senza giri di parole.",
+      "featuresTitle": "Dalla prenotazione al check-in",
+      "featuresIntro": "Un ospite parte al mattino e il successivo arriva nel pomeriggio. Dal calendario controlli gli orari, organizzi le pulizie e raccogli i dati per il check-in online.",
       "siteTitle": "Il tuo sito di prenotazione",
       "siteIntro": "Un sito pubblico con il tuo nome e i tuoi colori, dove gli ospiti prenotano e pagano direttamente."
     },

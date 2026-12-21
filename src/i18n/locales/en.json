@@ -32114,8 +32114,8 @@
         "description": "CasaZen is the management app for hosts and property managers of short- and long-term rentals in Italy, built on Italian rules. How we work, company details and contacts."
       },
       "shortRent": {
-        "title": "Short rentals: compliance, calendar and direct bookings | CasaZen",
-        "description": "For short-term rental hosts and property managers: CIN, Alloggiati Web, tourist tax, calendar, direct booking site and connections to channels such as Booking.com, Airbnb, Vrbo and Expedia."
+        "title": "PMS for vacation rentals and short stays | CasaZen",
+        "description": "Manage bookings and check-ins, accept direct reservations and prepare guest data for Alloggiati Web and tourist tax reporting with CasaZen."
       },
       "longRent": {
         "title": "Long rentals: contracts, rent and deadlines | CasaZen",
@@ -32629,7 +32629,7 @@
         "caption": "Screen recorded from the app with sample data."
       },
       "links": {
-        "shortRent": "Compliant short-term rentals",
+        "shortRent": "Vacation rental PMS",
         "tax": "Tourist tax in {{comune}}"
       }
     },
@@ -32951,11 +32951,11 @@
       "subject": "Invitation request for CasaZen"
     },
     "shortRent": {
-      "title": "Short rentals",
-      "intro": "For hosts and property managers: Italian rules under control, a single calendar and a direct booking site, alongside the channels you already use.",
+      "title": "PMS for vacation rentals and short stays",
+      "intro": "CasaZen is property management software for hosts and property managers in Italy. See bookings from rental platforms and your own website in one calendar.",
       "otherLink": "Go to long rentals",
-      "featuresTitle": "Everything you need to rent by the rules",
-      "featuresIntro": "From compliance to bookings, explained plainly.",
+      "featuresTitle": "From booking to check-in",
+      "featuresIntro": "One guest leaves in the morning and the next arrives that afternoon. Check the times in your calendar, arrange cleaning and collect guest details for online check-in.",
       "siteTitle": "Your booking site",
       "siteIntro": "A public site with your name and colours, where guests book and pay directly."
     },
