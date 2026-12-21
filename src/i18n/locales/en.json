@@ -3653,7 +3653,8 @@
           "publicSiteTokens": "Booking site, «Find a home», widget and supplier showcase in the CasaZen style: Pietra background, terracotta primary, the radii of the app, selected filters in ink and the checkout in four steps (Stay, Guests, Payment, Confirmation). The widget takes only the button color from the host. The supplier showcase takes the header and cards of the booking site but keeps the colors of the style the supplier chose. Off: today's themes.",
           "propertyGeneralDetails": "Property sheet: optional regional code (never used for the CIN), standard and minimum occupancy, «Late arrival until» with the linked agency supplement; Duplicate, Archive and Restore in the «…» menu; «Archived» filter in the property list. Off: today's sheet and list.",
           "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service.",
-          "interventionPayer": "Jobs: «Who pays» (owner or agency, as set out in the mandate; never the guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. A job charged to the owner, completed and with the supplier's amount, goes on the month's statement as an «Intervention» line. Off: everything as before."
+          "interventionPayer": "Jobs: «Who pays» (owner or agency, as set out in the mandate; never the guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. A job charged to the owner, completed and with the supplier's amount, goes on the month's statement as an «Intervention» line. Off: everything as before.",
+          "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before."
         }
       },
       "operations": {
@@ -26498,6 +26499,60 @@
       "position": "{{list}} · {{index}} of {{count}}",
       "previous": "Previous payment",
       "next": "Next payment"
+    },
+    "receivables": {
+      "title": "Collection list",
+      "filtersLabel": "With «To collect»",
+      "filters": {
+        "link_sent": "Payment link",
+        "overdue": "Overdue",
+        "due_soon": "Within 7 days",
+        "from_guest": "From the guest",
+        "from_channel": "From the channel"
+      },
+      "state": {
+        "overdue": "Overdue",
+        "linkSent": "Link sent",
+        "dueSoon": "Due soon",
+        "upcoming": "To collect",
+        "fromChannel": "From the channel"
+      },
+      "tableTitle": "To collect · {{currency}}",
+      "columns": {
+        "booking": "Booking",
+        "property": "Property",
+        "payer": "Who pays",
+        "due": "Due",
+        "amount": "To collect",
+        "state": "Status",
+        "actions": "Actions"
+      },
+      "payer": {
+        "guest": "Guest",
+        "channel": "Channel"
+      },
+      "today": "today",
+      "totalLabel_one": "Total in {{currency}} · {{count}} row",
+      "totalLabel_other": "Total in {{currency}} · {{count}} rows",
+      "total_one": "Total {{amount}} · {{count}} row",
+      "total_other": "Total {{amount}} · {{count}} rows",
+      "actions": {
+        "sendLink": "Send link",
+        "record": "Record",
+        "remind": "Remind",
+        "sendLinkFor": "Send link to {{name}}",
+        "recordFor": "Record the payment of {{name}}",
+        "remindFor": "Remind {{name}}"
+      },
+      "loadError": "Couldn't load the collection list.",
+      "retry": "Try again",
+      "empty": "Nothing to collect.",
+      "emptyFiltered": "No rows with this filter.",
+      "clearFilter": "Clear filters",
+      "pagination": "Pages of the collection list",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{pages}}"
     }
   },
   "paymentLedger": {
@@ -26880,7 +26935,7 @@
       },
       "payments": {
         "title": "Payments and guest messages",
-        "keywords": "stripe refunds revenue conversation whatsapp assistant automatic sending threshold conflicting sources extras cart",
+        "keywords": "stripe refunds revenue conversation whatsapp assistant automatic sending threshold conflicting sources extras cart collection list overdue within 7 days from the channel remind",
         "steps": [
           "In Account, open CasaZen subscription to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SDI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
           "With the new navigation, CasaZen subscription has the tabs Summary, Plan and modules, Billing details and Recommend CasaZen.",
@@ -26913,7 +26968,8 @@
           "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card, both in the portal and while booking directly. Requests chosen while booking directly reach Guest requests once the booking is confirmed. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost. When the feature is off, the guest adds a card: the amount is held and charged when you approve, with nothing else to pay. Paid extras appear straight away on the Stay page of the portal, under “Your services”.",
           "In the guest portal, when the extras cart is enabled, the guest adds the house extras with instant confirmation without paying for them, and also finds in the cart the ones you approved, with their deadline. They pay for all of them together in one payment from “View and pay” on a phone, from the right-hand column on a computer or from “Pay for all” on the stay page. They can change the quantity of instant extras and remove an extra before paying. Suppliers’ services are booked and paid separately.",
           "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages.",
-          "In the «By booking and period» ledger, where CasaZen computes the totals, payments are split by currency with the totals of the whole period. In Reports › Channel costs you can choose «All currencies» to get one table per currency, never summed across currencies."
+          "In the «By booking and period» ledger, where CasaZen computes the totals, payments are split by currency with the totals of the whole period. In Reports › Channel costs you can choose «All currencies» to get one table per currency, never summed across currencies.",
+          "If the collection list is on, in Payments the «To collect» filter shows the «Collection list» under the list: one table per currency with its total and «of which overdue», with booking, property, who pays (Guest or Channel), due date (the arrival day), amount, status («Due soon», «Overdue», «Link sent», «From the channel») and one action: «Send link», «Remind» or «Record». The filters «Payment link», «Overdue», «Within 7 days», «From the guest» and «From the channel» narrow the list; currencies are never summed. «Waiting to be collected» also says «of which overdue»."
         ]
       },
       "owner-settlement": {

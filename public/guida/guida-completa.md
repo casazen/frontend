@@ -4120,6 +4120,7 @@ Funzionalità: Registro per prenotazione e periodo; Cosa fa: Una riga per ogni i
 Funzionalità: Dettaglio di un pagamento; Cosa fa: Importo, metodo, stato, rimborsi e cronologia; Dove si trova: Incassi › apri un pagamento; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un pagamento
 Funzionalità: Recupero crediti; Cosa fa: Invia un sollecito o incassa da una carta in garanzia utilizzabile; Dove si trova: Incassi › apri un pagamento da incassare; Chi può usarla: gestore con permesso di incasso; Disponibilità: Se attivato; Come si usa: Recuperare un pagamento aperto
 Funzionalità: Registra incasso; Cosa fa: Segna un pagamento ricevuto fuori da CasaZen (contanti o bonifico); Dove si trova: Incassi › «Registra incasso» in alto, menu della riga › «Registra incasso», oppure dalla prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Registrare un incasso ricevuto fuori da CasaZen
+Funzionalità: Lista da incassare; Cosa fa: Con il filtro «Da incassare», una tabella per valuta di quanto devono ancora ospiti e canali, con totale, chi paga, scadenza, stato e un'azione per riga; Dove si trova: Incassi › filtro «Da incassare» › «Lista da incassare»; Chi può usarla: gestore, amministratore (serve poter leggere i pagamenti; le azioni chiedono di poterli registrare); Disponibilità: Su attivazione; Come si usa: Sapere chi deve ancora pagare
 Funzionalità: Link di pagamento; Cosa fa: Manda all'ospite un link per pagare il saldo con la carta; Dove si trova: Scheda della prenotazione › «Link di pagamento»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Inviare il link di pagamento a un ospite
 Funzionalità: Collegamento a Stripe; Cosa fa: Collega il conto che riceve i pagamenti online degli ospiti; Dove si trova: Impostazioni › Stripe Connect («Incassi online»); Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Collegare Stripe per ricevere i pagamenti online
 Funzionalità: Rimborso di un pagamento con carta; Cosa fa: Restituisce all'ospite tutto o parte di un pagamento fatto con carta, senza annullare la prenotazione; Dove si trova: Incassi › apri il pagamento › «Rimborsa»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Rimborsare un pagamento fatto con carta
@@ -4155,7 +4156,7 @@ Il metodo è mostrato come: «Carta di credito», «Bonifico bancario», «Apple
 
 Sopra l'elenco vedi tre numeri, solo se hai già almeno un pagamento. Ognuno è un link che apre l'elenco già filtrato.
 - Incassato in [mese]: i pagamenti arrivati in quel mese, al netto di ciò che hai già restituito.
-- In attesa di incasso: i pagamenti non ancora arrivati, qualunque sia la data.
+- In attesa di incasso: i pagamenti non ancora arrivati, qualunque sia la data. Dove è attiva la lista da incassare, sotto compare anche «di cui scaduto …», una cifra per valuta.
 - Rimborsato in [mese]: quanto hai restituito sui pagamenti del mese.
 
 #### Che cosa c'è nell'elenco
@@ -4362,6 +4363,10 @@ Questa pagina somma i pagamenti «Completato» del periodo, con l'importo pieno 
 1. Apri Incassi e premi il filtro «Da incassare».
 2. Se vuoi, aggiungi il filtro «Immobile» o «Metodo».
 3. Per un saldo da riscuotere online, apri la prenotazione e usa «Crea e invia il link» (o «Invia di nuovo»).
+Su attivazione. Dove è attiva, sotto l'elenco compare la «Lista da incassare»: quanto devono ancora ospiti e canali, una riga per chi paga di ogni soggiorno confermato, in corso o concluso. C'è una tabella per valuta, con il suo totale e «di cui scaduto»: euro e franchi non si sommano mai.
+1. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; premi di nuovo il filtro per toglierlo. Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
+2. Leggi lo stato: «In scadenza» (l'arrivo è entro 7 giorni), «Scaduto» (l'ospite è già arrivato e non ha pagato), «Link inviato» (l'ospite ha già il link) o «Dal canale» (paga il canale: nessuna azione). La scadenza è il giorno di arrivo, perché l'ospite paga al più tardi quando arriva.
+3. Usa l'azione della riga: «Invia link» manda all'ospite il link per pagare il saldo (solo per le prenotazioni inserite da te); «Sollecita» gli rimanda il link; «Registra» apre «Registra incasso» sulla prenotazione. Per inviare il link o sollecitare serve poter modificare le prenotazioni e registrare gli incassi.
 
 ### Flussi completi
 

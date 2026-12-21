@@ -3653,7 +3653,8 @@
           "publicSiteTokens": "Sito di prenotazione, «Cerca casa», widget e vetrina del fornitore con lo stile di CasaZen: fondo Pietra, primario terracotta, raggi dell'app, filtri selezionati in ink e checkout in quattro passi (Soggiorno, Ospiti, Pagamento, Conferma). Il widget prende dall'host solo il colore del pulsante. La vetrina del fornitore prende la testata e le card del sito di prenotazione ma tiene i colori dello stile scelto dal fornitore. Spento: i temi di oggi.",
           "propertyGeneralDetails": "Scheda immobile: codice regionale facoltativo (mai usato per il CIN), occupazione standard e minima, «Arrivo tardi fino alle» con il supplemento dell'agenzia collegato; nel menu «…» Duplica, Archivia e Ripristina; filtro «Archiviati» nell'elenco degli immobili. Spento: la scheda e l'elenco di oggi.",
           "marketplaceQuoteRequest": "Marketplace: «Richiedi un preventivo» sulla card del fornitore apre «Richiedi un intervento» già compilato con quel fornitore, senza servizio scelto; la richiesta compare negli interventi come preventivo. Spento: solo «Richiedi» con un servizio.",
-          "interventionPayer": "Interventi: «Chi paga» (proprietario o agenzia, come previsto dal mandato; mai l'ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese come riga «Intervento». Spento: tutto come prima."
+          "interventionPayer": "Interventi: «Chi paga» (proprietario o agenzia, come previsto dal mandato; mai l'ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese come riga «Intervento». Spento: tutto come prima.",
+          "paymentReceivables": "Incassi: con il filtro «Da incassare» compare la lista da incassare, una tabella per valuta con il suo totale, chi paga, scadenza, stato (In scadenza, Scaduto, Link inviato, Dal canale) e le azioni Invia link, Registra e Sollecita; filtri Link di pagamento, Scaduti, Entro 7 giorni, Dall'ospite, Dal canale. «In attesa di incasso» dice anche quanto è scaduto. Spento: tutto come prima."
         }
       },
       "operations": {
@@ -26498,6 +26499,60 @@
       "position": "{{list}} · {{index}} di {{count}}",
       "previous": "Incasso precedente",
       "next": "Incasso successivo"
+    },
+    "receivables": {
+      "title": "Lista da incassare",
+      "filtersLabel": "Con «Da incassare»",
+      "filters": {
+        "link_sent": "Link di pagamento",
+        "overdue": "Scaduti",
+        "due_soon": "Entro 7 giorni",
+        "from_guest": "Dall'ospite",
+        "from_channel": "Dal canale"
+      },
+      "state": {
+        "overdue": "Scaduto",
+        "linkSent": "Link inviato",
+        "dueSoon": "In scadenza",
+        "upcoming": "Da incassare",
+        "fromChannel": "Dal canale"
+      },
+      "tableTitle": "Da incassare · {{currency}}",
+      "columns": {
+        "booking": "Prenotazione",
+        "property": "Immobile",
+        "payer": "Chi paga",
+        "due": "Scadenza",
+        "amount": "Da incassare",
+        "state": "Stato",
+        "actions": "Azioni"
+      },
+      "payer": {
+        "guest": "Ospite",
+        "channel": "Canale"
+      },
+      "today": "oggi",
+      "totalLabel_one": "Totale in {{currency}} · {{count}} riga",
+      "totalLabel_other": "Totale in {{currency}} · {{count}} righe",
+      "total_one": "Totale {{amount}} · {{count}} riga",
+      "total_other": "Totale {{amount}} · {{count}} righe",
+      "actions": {
+        "sendLink": "Invia link",
+        "record": "Registra",
+        "remind": "Sollecita",
+        "sendLinkFor": "Invia link a {{name}}",
+        "recordFor": "Registra l'incasso di {{name}}",
+        "remindFor": "Sollecita {{name}}"
+      },
+      "loadError": "Impossibile caricare la lista da incassare.",
+      "retry": "Riprova",
+      "empty": "Nessun importo da incassare.",
+      "emptyFiltered": "Nessuna riga con questo filtro.",
+      "clearFilter": "Azzera i filtri",
+      "pagination": "Pagine della lista da incassare",
+      "previous": "Precedente",
+      "next": "Successiva",
+      "page": "Pagina {{page}} di {{pages}}"
     }
   },
   "paymentLedger": {
@@ -26880,7 +26935,7 @@
       },
       "payments": {
         "title": "Pagamenti e comunicazioni agli ospiti",
-        "keywords": "stripe rimborsi incassi messaggi whatsapp assistente invio automatico soglia fonti discordanti carrello extra",
+        "keywords": "stripe rimborsi incassi messaggi whatsapp assistente invio automatico soglia fonti discordanti carrello extra lista da incassare scaduti entro 7 giorni dal canale sollecita",
         "steps": [
           "In Account, apri Abbonamento CasaZen per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SDI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
           "Con la nuova navigazione Abbonamento CasaZen ha le schede Riepilogo, Piano e moduli, Dati di fatturazione e Consiglia CasaZen.",
@@ -26913,7 +26968,8 @@
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta, sia dal portale sia durante la prenotazione diretta. Le richieste scelte nella prenotazione diretta arrivano in Richieste ospiti quando la prenotazione è confermata. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi. Se la funzione non è attiva, l’ospite inserisce la carta: l’importo resta bloccato e viene addebitato quando approvi, senza altri pagamenti. Gli extra pagati compaiono subito nella pagina Soggiorno del portale, in «I tuoi servizi».",
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
           "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi.",
-          "Nel registro «Per prenotazione e periodo», dove CasaZen calcola i totali, gli incassi sono divisi per valuta con i totali di tutto il periodo. In Report › Costi dei canali puoi scegliere «Tutte le valute» per avere una tabella per valuta, senza somme tra valute."
+          "Nel registro «Per prenotazione e periodo», dove CasaZen calcola i totali, gli incassi sono divisi per valuta con i totali di tutto il periodo. In Report › Costi dei canali puoi scegliere «Tutte le valute» per avere una tabella per valuta, senza somme tra valute.",
+          "Se la lista da incassare è attiva, in Incassi il filtro «Da incassare» mostra sotto l'elenco la «Lista da incassare»: una tabella per valuta con il suo totale e «di cui scaduto», con prenotazione, immobile, chi paga (Ospite o Canale), scadenza (il giorno di arrivo), importo, stato («In scadenza», «Scaduto», «Link inviato», «Dal canale») e un'azione: «Invia link», «Sollecita» o «Registra». I filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale» restringono la lista; le valute non si sommano mai. Anche «In attesa di incasso» dice «di cui scaduto»."
         ]
       },
       "owner-settlement": {
