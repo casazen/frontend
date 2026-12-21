@@ -1,3 +1,5 @@
+import { supplierStages } from './model';
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -8,9 +10,44 @@ import { Input } from '@/components/ui/input';
 import { ApiClient } from '@/api/client';
 import { Editor } from './editor';
 import { Composer } from './composer';
-import { endpoint, initial, exclusion, selectClass, states, stages, type Prospect, type Snapshot } from './model';
+import {
+  endpoint,
+  initial,
+  exclusion,
+  selectClass,
+  states,
+  stages,
+  type Prospect,
+  type Snapshot,
+} from './model';
 
 export function StaffCrmPage() {
+  const [supplier, choose] = useState(false);
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-4">
+      <div
+        role="group"
+        aria-label={t('supplierCrm.list')}
+        className="inline-flex gap-1 rounded-xl bg-muted p-1"
+      >
+        {[false, true].map((value) => (
+          <Button
+            key={String(value)}
+            aria-pressed={supplier === value}
+            variant={supplier === value ? 'default' : 'ghost'}
+            onClick={() => choose(value)}
+          >
+            {t(value ? 'supplierCrm.suppliers' : 'supplierCrm.agencies')}
+          </Button>
+        ))}
+      </div>
+      <Directory key={String(supplier)} supplier={supplier} />
+    </div>
+  );
+}
+function Directory({ supplier }: { supplier: boolean }) {
+  const { t } = useTranslation();
   const query = useQuery({
     queryKey: ['admin', 'staff-crm'],
     queryFn: () => ApiClient.get<Snapshot>(endpoint),
@@ -25,7 +62,18 @@ export function StaffCrmPage() {
   const [draft, compose] = useState<Prospect[]>();
   const [page, go] = useState(0);
   const [log, toggle] = useState(false);
-  const data = query.data;
+  const snapshot = query.data;
+  const records = snapshot?.prospects.filter((p) => !!p.supplier === supplier) ?? [];
+  const keys = new Set(records.map((p) => p.id));
+  const data = snapshot && {
+    ...snapshot,
+    prospects: records,
+    history: snapshot.history.filter((h) => keys.has(h.prospect)),
+  };
+  const invites = new Map(snapshot?.invitations?.map((i) => [i.prospect, i]));
+  const category = (code: string) =>
+    supplier && code ? t('serviceRequest.categories.' + code, { defaultValue: code }) : code;
+  const status = (p: Prospect) => invites.get(p.id)?.status ?? 'none';
   const update = (k: string, v: string) => {
     setFilter({ ...filter, [k]: v });
     go(0);
@@ -68,12 +116,16 @@ export function StaffCrmPage() {
       </div>
     );
   const all = data.prospects;
-  const options = (key: keyof Prospect) => [...new Set(all.map((p) => String(p[key])).filter(Boolean))].sort();
+  const options = (key: keyof Prospect) =>
+    [...new Set(all.map((p) => String(p[key])).filter(Boolean))].sort();
   const filtered = all.filter((p) => {
     const q = filter.search?.trim().toLowerCase();
     if (
       q &&
-      ![p.name, p.area, p.contact, p.role, p.email, p.id, p.phone, p.whatsapp].join(' ').toLowerCase().includes(q)
+      ![p.name, p.area, p.contact, p.role, p.email, p.id, p.phone, p.whatsapp]
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
     )
       return false;
     if (
@@ -82,6 +134,7 @@ export function StaffCrmPage() {
       )
     )
       return false;
+    if (filter.invitation && status(p) !== filter.invitation) return false;
     switch (filter.channel) {
       case 'Email':
         return !exclusion(p, 'email');
@@ -105,7 +158,9 @@ export function StaffCrmPage() {
     >
       <option value="">{label}</option>
       {items.map((x) => (
-        <option key={x}>{x}</option>
+        <option key={x} value={x}>
+          {key === 'invitation' ? t('supplierCrm.' + x) : key === 'segment' ? category(x) : x}
+        </option>
       ))}
     </select>
   );
@@ -118,12 +173,12 @@ export function StaffCrmPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="CRM commerciale"
-        description="Console staff · Agenzie e gestori"
+        title={supplier ? t('supplierCrm.title') : 'CRM commerciale'}
+        description={supplier ? t('supplierCrm.description') : 'Console staff · Agenzie e gestori'}
         action={
-          <Button onClick={() => edit({ ...initial, id: crypto.randomUUID() })}>
+          <Button onClick={() => edit({ ...initial, supplier, id: crypto.randomUUID() })}>
             <Plus size={16} />
-            Nuovo prospect
+            {supplier ? t('supplierCrm.new') : 'Nuovo prospect'}
           </Button>
         }
       />
@@ -132,7 +187,9 @@ export function StaffCrmPage() {
           ['Prospect', all.length],
           ['Email autorizzate', all.filter((p) => !exclusion(p, 'email')).length],
           ['WhatsApp autorizzati', all.filter((p) => !exclusion(p, 'whatsapp')).length],
-          ['Demo fissate', all.filter((p) => p.stage === 'Demo fissata').length],
+          supplier
+            ? [t('supplierCrm.count'), all.filter((p) => status(p) === 'joined').length]
+            : ['Demo fissate', all.filter((p) => p.stage === 'Demo fissata').length],
         ].map(([label, n]) => (
           <div key={label} className="rounded-xl border bg-card p-4">
             <div className="text-sm text-muted-foreground">{label}</div>
@@ -164,13 +221,16 @@ export function StaffCrmPage() {
               if (!file) return;
               try {
                 const rows = JSON.parse(await file.text());
-                if (!Array.isArray(rows)) throw Error();
+                if (!Array.isArray(rows) || rows.some((row) => !!row.supplier !== supplier)) throw Error();
                 if (
                   window.confirm(
                     `Importare ${rows.length} schede? Le autorizzazioni non vengono importate. Le schede esistenti rimangono invariate.`,
                   )
                 )
-                  await post('import', rows);
+                  await post(
+                    'import',
+                    rows.map((row) => ({ ...row, supplier })),
+                  );
               } catch {
                 toast.error('Seleziona un file JSON CRM valido.');
               }
@@ -179,6 +239,11 @@ export function StaffCrmPage() {
         </label>
       </div>
       <p className="text-sm text-muted-foreground">
+        {supplier && (
+          <span>
+            {t('supplierCrm.invite')} · {data.invite ? '✓' : '—'} ·{' '}
+          </span>
+        )}
         Invii server · Email {data.email ? 'attiva' : 'disattivata'} · WhatsApp{' '}
         {data.whatsapp ? 'attivo' : 'disattivato'}. I canali richiedono una verifica per ciascun contatto.
       </p>
@@ -225,8 +290,16 @@ export function StaffCrmPage() {
             </div>
             {picker('country', 'Paese', ['IT', 'CH'])}
             {picker('priority', 'Priorità', options('priority'))}
-            {picker('segment', 'Segmento', options('segment'))}
-            {picker('stage', 'Stato', stages)}
+            {picker('segment', supplier ? t('supplierCrm.category') : 'Segmento', options('segment'))}
+            {supplier &&
+              picker('invitation', t('supplierCrm.status'), [
+                'none',
+                'pending',
+                'joined',
+                'expired',
+                'revoked',
+              ])}
+            {picker('stage', 'Stato', supplier ? supplierStages : stages)}
             {picker('language', 'Lingua', options('language'))}
             {picker('channel', 'Canale verificato', ['Email', 'WhatsApp', 'Telefono', 'Non contattare'])}
           </div>
@@ -245,7 +318,9 @@ export function StaffCrmPage() {
             </Button>
             <Button className="ml-auto" disabled={!selected.length} onClick={() => compose(selected)}>
               <Send size={16} />
-              Scrivi a {selected.length} selezionati
+              {supplier
+                ? t('supplierCrm.send', { count: selected.length })
+                : `Scrivi a ${selected.length} selezionati`}
             </Button>
           </div>
           <div className="overflow-x-auto rounded-xl border bg-card">
@@ -260,13 +335,18 @@ export function StaffCrmPage() {
                       onChange={(e) => setIds(e.target.checked ? filtered.map((x) => x.id) : [])}
                     />
                   </th>
-                  {['Agenzia', 'Mercato', 'Segmento', 'Stato', 'Prossima attività', 'Canali verificati'].map(
-                    (label) => (
-                      <th key={label} className="whitespace-nowrap p-3 font-medium">
-                        {label}
-                      </th>
-                    ),
-                  )}
+                  {[
+                    supplier ? t('supplierCrm.company') : 'Agenzia',
+                    'Mercato',
+                    supplier ? t('supplierCrm.category') : 'Segmento',
+                    'Stato',
+                    'Prossima attività',
+                    'Canali verificati',
+                  ].map((label) => (
+                    <th key={label} className="whitespace-nowrap p-3 font-medium">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -277,7 +357,9 @@ export function StaffCrmPage() {
                         type="checkbox"
                         aria-label={'Seleziona ' + p.name}
                         checked={ids.includes(p.id)}
-                        onChange={(e) => setIds(e.target.checked ? [...ids, p.id] : ids.filter((i) => i !== p.id))}
+                        onChange={(e) =>
+                          setIds(e.target.checked ? [...ids, p.id] : ids.filter((i) => i !== p.id))
+                        }
                       />
                     </td>
                     <td className="min-w-48 p-3">
@@ -292,7 +374,7 @@ export function StaffCrmPage() {
                     <td className="p-3">
                       {p.country} · {p.area}
                     </td>
-                    <td className="p-3">{p.segment || '—'}</td>
+                    <td className="p-3">{category(p.segment) || '—'}</td>
                     <td className="p-3">
                       <span
                         className={
@@ -300,6 +382,11 @@ export function StaffCrmPage() {
                         }
                       >
                         {p.blocked ? 'Non contattare' : p.stage}
+                        {supplier && (
+                          <span className="block text-xs text-muted-foreground">
+                            {t('supplierCrm.' + status(p))}
+                          </span>
+                        )}
                       </span>
                     </td>
                     <td className="p-3">{p.next || '—'}</td>
@@ -320,7 +407,9 @@ export function StaffCrmPage() {
               <div className="p-10 text-center text-muted-foreground">
                 {all.length
                   ? 'Nessun prospect corrisponde ai filtri.'
-                  : 'Importa CasaZen-CRM-import.json oppure crea il primo prospect.'}
+                  : supplier
+                    ? t('supplierCrm.empty')
+                    : 'Importa CasaZen-CRM-import.json oppure crea il primo prospect.'}
               </div>
             )}
           </div>
@@ -343,6 +432,8 @@ export function StaffCrmPage() {
       {editing && (
         <Editor
           record={editing}
+          categories={data.categories ?? []}
+          invitation={invites.get(editing.id)}
           close={() => edit(undefined)}
           save={(p) => void post(p.revision ? 'save' : 'import', p.revision ? p : [p])}
           busy={busy}
