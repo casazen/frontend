@@ -30156,6 +30156,27 @@
       "fromPerNight": "{{price}} a notte",
       "viewAndBook": "Vedi e prenota"
     },
+    "costs": {
+      "title": "Calcola il costo del soggiorno e dividi le spese",
+      "hint": "Inserisci il costo dell’intera casa per notte, senza imposta di soggiorno. Aggiungi le pulizie e le altre spese una sola volta. Il totale include l’imposta appena calcolata e viene diviso in parti uguali.",
+      "price": "Prezzo per notte (€)",
+      "extra": "Extra totali (€)",
+      "people": "Quote da dividere",
+      "total": "Soggiorno e imposta · {{amount}}",
+      "average": "Media per notte · {{amount}}",
+      "shares": "Quote da {{amount}} × {{people}}",
+      "invalid": "Indica gli importi in euro con al massimo due decimali e da 1 a 200 quote intere.",
+      "exemptLabel": "Esenzione confermata · {{guest}}",
+      "adult": "Adulto {{index}}",
+      "other": "Altre esenzioni già confermate",
+      "explain": "L’età viene considerata automaticamente. Seleziona solo gli ospiti per cui il Comune o il gestore ha già confermato un’altra esenzione per tutto il soggiorno. Non servono documenti o motivazioni.",
+      "count": "Indica da 1 a 100 adulti e da 0 a 100 minori, in numeri interi.",
+      "dates": "La partenza deve seguire l’arrivo di almeno una notte e al massimo 366.",
+      "age": "Esenzione per età",
+      "confirmed": "Esenzione indicata da te",
+      "nights": "Notti imponibili · {{nights}}",
+      "unavailable": "Impossibile confermare il totale con queste esenzioni. Verifica con il gestore."
+    },
     "quoteStatus": {
       "Calculated": "Tassa calcolata.",
       "RateUnavailable": "Tariffa non disponibile per queste date: verifica sul sito del Comune.",
