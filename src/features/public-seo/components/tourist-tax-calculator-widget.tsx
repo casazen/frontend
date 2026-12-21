@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatCurrency } from '@/lib/utils';
 import { getProblemMessage } from '@/lib/api-errors';
-import { addDays, todayInRome } from '@/lib/stay-dates';
+import { addDays, nightsBetween, todayInRome } from '@/lib/stay-dates';
 import {
   completeChildrenAges,
   resizeChildrenAges,
@@ -17,6 +17,8 @@ import {
   touristTaxRuleDetails,
 } from '@/lib/tourist-tax';
 import { ChildrenAgesFields } from '@/features/tourist-tax/components/children-ages-fields';
+
+import { StayBudget } from './stay-budget';
 
 interface TouristTaxCalculatorWidgetProps {
   comuneSlug: string;
@@ -48,7 +50,11 @@ export function TouristTaxRateUnavailableNotice({ comuneName }: { comuneName: st
   );
 }
 
-export function TouristTaxCalculatorWidget({ comuneSlug, comuneName, rates }: TouristTaxCalculatorWidgetProps) {
+export function TouristTaxCalculatorWidget(props: TouristTaxCalculatorWidgetProps) {
+  return <TaxCalculator key={props.comuneSlug} {...props} />;
+}
+
+function TaxCalculator({ comuneSlug, comuneName, rates }: TouristTaxCalculatorWidgetProps) {
   const { t } = useTranslation();
   const [today] = useState(() => todayInRome());
   const [numberOfAdults, setNumberOfAdults] = useState(2);
@@ -59,30 +65,45 @@ export function TouristTaxCalculatorWidget({ comuneSlug, comuneName, rates }: To
   const [category, setCategory] = useState('');
   const [nightlyPrice, setNightlyPrice] = useState('');
 
+  const [exemptions, setExemptions] = useState<number[]>([]);
+  const [attempted, setAttempted] = useState(false);
+  const [needsAges, setNeedsAges] = useState(false);
   const calculateMutation = useCalculateTouristTax();
 
   if (rates.length === 0) return <TouristTaxRateUnavailableNotice comuneName={comuneName} />;
 
   const categories = [...new Set(rates.map((rate) => rate.accommodationCategory).filter((c): c is string => !!c))];
   const needsPrice = rates.some((rate) => rate.calculationMethod === 'PercentOfNightlyPrice');
-  const askAges = touristTaxAgeRulesApply(rates);
-  const childrenCount = Number.isInteger(numberOfChildren) && numberOfChildren > 0 ? numberOfChildren : 0;
+  const askAges = touristTaxAgeRulesApply(rates) || needsAges;
+  const childrenCount = Number.isInteger(numberOfChildren) && numberOfChildren > 0 && numberOfChildren <= 100 ? numberOfChildren : 0;
   const childrenAges = askAges ? resizeChildrenAges(childrenAgesState, childrenCount) : [];
   const result = calculateMutation.data;
 
-  async function handleCalculate() {
+  const nights = nightsBetween(checkInDate, checkOutDate);
+  const validGuests = Number.isInteger(numberOfAdults) && numberOfAdults > 0 && numberOfAdults <= 100 &&
+    childrenCount === numberOfChildren;
+  const validDates = nights > 0 && nights <= 366;
+  const missingAge = childrenAges.some(age => age == null);
+  const guestName = (position: number) => position <= numberOfAdults
+    ? t('publicSeo.costs.adult', { index: position })
+    : t('touristTaxRules.childAgeLabel', { index: position - numberOfAdults });
+
+  function handleCalculate() {
+    setAttempted(true);
+    if (!validGuests || !validDates || missingAge) return;
     const ages = completeChildrenAges(childrenAges);
     const price = Number(nightlyPrice);
-    await calculateMutation.mutateAsync({
+    calculateMutation.mutate({
       comuneSlug,
       numberOfAdults,
       numberOfChildren,
       checkInDate,
       checkOutDate,
+      ...(exemptions.length ? { confirmedExemptions: exemptions } : {}),
       ...(ages ? { childrenAges: ages } : {}),
       ...(category ? { accommodationCategory: category } : {}),
       ...(needsPrice && nightlyPrice !== '' && Number.isFinite(price) ? { nightlyPrice: price } : {}),
-    });
+    }, { onSuccess: quote => setNeedsAges(quote.status === 'ChildAgesRequired' || quote.ageRulesApply) });
   }
 
   return (
@@ -97,6 +118,10 @@ export function TouristTaxCalculatorWidget({ comuneSlug, comuneName, rates }: To
         ))}
       </ul>
 
+      <fieldset disabled={calculateMutation.isPending} onChangeCapture={() => {
+        calculateMutation.reset?.();
+        setAttempted(false);
+      }}>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {categories.length > 0 && (
           <div className="space-y-2 sm:col-span-2">
@@ -123,8 +148,9 @@ export function TouristTaxCalculatorWidget({ comuneSlug, comuneName, rates }: To
             id="tax-adults"
             type="number"
             min={1}
+            max={100}
             value={numberOfAdults}
-            onChange={(e) => setNumberOfAdults(Number(e.target.value))}
+            onChange={(e) => { setNumberOfAdults(Number(e.target.value)); setExemptions([]); }}
             data-testid="tax-adults-input"
           />
         </div>
@@ -134,8 +160,14 @@ export function TouristTaxCalculatorWidget({ comuneSlug, comuneName, rates }: To
             id="tax-children"
             type="number"
             min={0}
+            max={100}
             value={numberOfChildren}
-            onChange={(e) => setNumberOfChildren(Number(e.target.value))}
+            onChange={(e) => {
+              const next = Number(e.target.value);
+              setNumberOfChildren(next);
+              setChildrenAges(current => current.slice(0, Math.max(0, next)));
+              setExemptions([]);
+            }}
             data-testid="tax-children-input"
           />
         </div>
@@ -177,10 +209,26 @@ export function TouristTaxCalculatorWidget({ comuneSlug, comuneName, rates }: To
 
       {childrenAges.length > 0 && (
         <div className="mt-4">
-          <ChildrenAgesFields ages={childrenAges} onChange={setChildrenAges} idPrefix="tax" />
+          <ChildrenAgesFields ages={childrenAges} onChange={setChildrenAges} idPrefix="tax" showMissing={attempted} />
         </div>
       )}
 
+      {validGuests && <details className="mt-5 rounded-xl border p-4">
+        <summary className="cursor-pointer font-semibold">{t('publicSeo.costs.other')}</summary>
+        <p className="my-3 text-sm">{t('publicSeo.costs.explain')}</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {Array.from({ length: numberOfAdults + childrenCount }, (_, index) => index + 1).map(position =>
+            <label key={position} className="flex items-center gap-2">
+              <input type="checkbox" checked={exemptions.includes(position)}
+                onChange={event => setExemptions(event.target.checked ? [...exemptions, position] : exemptions.filter(value => value !== position))} />
+              {t('publicSeo.costs.exemptLabel', { guest: guestName(position) })}
+            </label>)}
+        </div>
+      </details>}
+      </fieldset>
+      {attempted && (!validGuests || !validDates || missingAge) && <p role="alert" className="mt-3 text-sm text-destructive">
+        {!validGuests ? t('publicSeo.costs.count') : !validDates ? t('publicSeo.costs.dates') : t('publicSeo.quoteStatus.ChildAgesRequired')}
+      </p>}
       <Button
         className="mt-4"
         onClick={() => void handleCalculate().catch(() => undefined)}
@@ -198,15 +246,27 @@ export function TouristTaxCalculatorWidget({ comuneSlug, comuneName, rates }: To
       </Button>
 
       {result && !calculateMutation.isError && (
-        <div className="mt-4 rounded-md bg-muted p-4" data-testid="tax-calculation-result">
-          {result.status === 'Calculated' ? (
+        <div aria-live="polite" className="mt-4 rounded-md bg-muted p-4" data-testid="tax-calculation-result">
+          {result.status === 'Calculated' && (result.taxAmount == null || (exemptions.length > 0 && !result.guests?.length)) ? (
+            <p role="alert">{t('publicSeo.costs.unavailable')}</p>
+          ) : result.status === 'Calculated' && result.taxAmount != null ? (
             <>
               <p className="text-lg font-semibold">
-                {t('publicSeo.estimatedTax', { amount: formatCurrency(result.taxAmount ?? 0) })}
+                {t('publicSeo.estimatedTax', { amount: formatCurrency(result.taxAmount) })}
               </p>
               <p className="text-sm text-muted-foreground">
                 {t('publicSeo.taxableNights', { count: result.nights, taxable: result.taxableNights })}
               </p>
+              {result.guests?.length ? <ul className="my-4 divide-y">
+                {result.guests.map(guest => <li key={guest.position} className="flex flex-wrap justify-between gap-2 py-2">
+                  <div><strong>{guestName(guest.position)}</strong>
+                    <p className="text-sm">{guest.ageExempt ? t('publicSeo.costs.age') : guest.confirmedExempt
+                      ? t('publicSeo.costs.confirmed') : t('publicSeo.costs.nights', { nights: guest.taxableNights })}</p>
+                  </div>
+                  <span className="font-semibold tabular-nums">{formatCurrency(guest.amount)}</span>
+                </li>)}
+              </ul> : null}
+              {result.nights > 0 && <StayBudget nights={result.nights} tax={result.taxAmount} price={needsPrice ? nightlyPrice : ''} adults={numberOfAdults} />}
             </>
           ) : (
             <p className="font-medium" data-testid="tax-calculation-status">

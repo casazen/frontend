@@ -29950,6 +29950,27 @@
       "fromPerNight": "{{price}} per night",
       "viewAndBook": "View and book"
     },
+    "costs": {
+      "title": "Calculate your trip budget and split costs",
+      "hint": "Enter the nightly price of the entire home before tourist tax. Add cleaning and other charges once. The total includes the tax just calculated and is split equally.",
+      "price": "Nightly price (€)",
+      "extra": "Total extras (€)",
+      "people": "Number of shares",
+      "total": "Stay and tax · {{amount}}",
+      "average": "Average per night · {{amount}}",
+      "shares": "Shares of {{amount}} × {{people}}",
+      "invalid": "Enter prices in euros with up to two decimals and 1 to 200 whole shares.",
+      "exemptLabel": "Confirmed exemption · {{guest}}",
+      "adult": "Adult {{index}}",
+      "other": "Other confirmed exemptions",
+      "explain": "Age is applied automatically. Select only guests whose other exemption has been confirmed by the municipality or host for the entire stay. No documents or reasons are needed.",
+      "count": "Enter 1 to 100 adults and 0 to 100 children in whole numbers.",
+      "dates": "Departure must be between 1 and 366 nights after arrival.",
+      "age": "Age exemption",
+      "confirmed": "Exemption you selected",
+      "nights": "Taxable nights · {{nights}}",
+      "unavailable": "Total unavailable with these exemptions. Check with the host."
+    },
     "quoteStatus": {
       "Calculated": "Tax calculated.",
       "RateUnavailable": "Rate not available for these dates: check the municipality's website.",
