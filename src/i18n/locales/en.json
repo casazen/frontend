@@ -3907,7 +3907,8 @@
           "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service.",
           "interventionPayer": "Jobs: «Who pays» (owner or agency, as set out in the mandate; never the guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. A job charged to the owner, completed and with the supplier's amount, goes on the month's statement as an «Intervention» line. Off: everything as before.",
           "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before.",
-          "dashboardPlanner": "Dashboard: «What to work on» at the top, grouped into Now, Today and Next days, with the property, the guest, the booking, the reason and the deadline of each task; choosing one opens «What it is about» with the stay, what comes next and the status, and below «The week in the planner», read-only, highlights the row and the bar. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. The list also has the balances to collect of who arrives or leaves today (with «Record payment») and, with the stay journey, its tasks: the button opens the task's panel as before, and «Assign» takes the cleaning to the Interventions page. When the booking has an expected arrival time, the item says it («arrives today at 15:30»). Off: everything as before."
+          "dashboardPlanner": "Dashboard: «What to work on» at the top, grouped into Now, Today and Next days, with the property, the guest, the booking, the reason and the deadline of each task; choosing one opens «What it is about» with the stay, what comes next and the status, and below «The week in the planner», read-only, highlights the row and the bar. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. The list also has the balances to collect of who arrives or leaves today (with «Record payment») and, with the stay journey, its tasks: the button opens the task's panel as before, and «Assign» takes the cleaning to the Interventions page. When the booking has an expected arrival time, the item says it («arrives today at 15:30»). Off: everything as before.",
+          "ownerMonthlyStatement": "Month-end close: «Owner statement» (one statement per owner and month with all its properties, stays without guest data, expenses and extras, owner net per property and one total per currency, then withholding, transfers and balance), «Transfer calendar» (one table per currency with planned date and status) and «Balance per property» (one table per currency, «Owed to the agency» when the owner owes the agency). In the owner portal, «Monthly statement» in Statements and reports. Off: everything as before."
         }
       },
       "operations": {
@@ -4537,6 +4538,7 @@
       "ownerInvoiceVersionSuperseded": "This version of the statement was replaced: the invoice is made from the latest version.",
       "ownerInvoiceNothingToInvoice": "There is nothing to invoice in this statement: no commission, recharge or expense of the agency.",
       "ownerPeriodInvalid": "The month is not valid.",
+      "ownerPayoutScheduleInvalid": "The period of the transfers is not valid: the end must come after the start and the period cannot exceed one year.",
       "ownerAttachmentNotFound": "This attachment is not available.",
       "ownerCalendarRangeInvalid": "The chosen period is not valid.",
       "ownerContactAgencyRequired": "Your profile is linked to more than one agency: to invite a contact write to the agency concerned.",
@@ -20814,7 +20816,10 @@
     "supplierMarketplace": "Marketplace",
     "supplierToday": "Today",
     "supplierMoney": "Earnings and invoices",
-    "crmConsents": "Consents"
+    "crmConsents": "Consents",
+    "ownerStatement": "Owner statement",
+    "payoutSchedule": "Transfer calendar",
+    "propertyBalances": "Balance per property"
   },
   "notFound": {
     "title": "Page not found",
@@ -27303,7 +27308,7 @@
       },
       "owner-settlement": {
         "title": "Owner settlement: rules, companies and numbering",
-        "keywords": "owner settlement property manager percent channel commissions revenue per booking percent charges fixed revenue companies numbering payment slip invoice withholding rounding",
+        "keywords": "owner settlement property manager percent channel commissions revenue per booking percent charges fixed revenue companies numbering payment slip invoice withholding rounding owner statement transfer calendar balance per property owner net",
         "steps": [
           "Open the Simulator tab, choose a template and edit its sample rules and bookings. Under Documents, download the PDF dossier or individual PDF and CSV worksheets. You can return to Property rules and resume the simulation while the page stays open.",
           "This part is available on activation, for the owner and the administrators of an organization on the Agency Base plan. Open Administration › Month-end close › Property settlement and choose the property. With the new navigation the rules are only in Settings › Owners, and Month-end close and Owners have «Configure» for the administrator.",
@@ -27322,7 +27327,8 @@
           "When the agency turns it on, the owner finds Bookings in the portal: each stay with the owner net, «Estimate» until the month's statement is issued and then «Final», one table per currency and no guest data. «Detail» shows the calculation read-only; the withholding stays in the statement.",
           "With the new portal layout (when turned on) the owner finds at the top the menu with name, language, «Profile and contacts» and «Sign out» and, on the phone, a bottom bar with Overview, Bookings, Statements and Messages (the other items are under «More»). The Overview shows the last statement with its transfers, the next 14 nights of the property and the upcoming stays. In Statements and reports (or Accounting) the owner filters with «From» and «To» and opens each statement in a side panel, with the previous and the next one. On the property page the owner sees the occupied nights of the month, their own stays and the recent bookings with only dates, channel and status; the calendar also has the month grid.",
           "With the new layout on, the Overview also shows, for each currency and never adding them up, the owner net of the last statement with the balance apart (paid on the transfer day or still to be paid), the next transfer as an estimate, the net of the year with its estimated part, the occupancy of the month (let nights only) and the nights let this year with the owner's own stays apart; the properties show occupancy and net of the month with «Estimate» or «Final». The Documents block says what is «To read», «Read» or «Downloaded»: opening or downloading a document marks it read, but does not mean signing it. In Bookings the owner's own stays appear as «Your stay» rows with no amounts, and the detail states the withholding of their tax regime. On a wide screen Messages shows the list and the conversation side by side.",
-          "In the Owners list, where CasaZen shows it, the «Properties and shares» column lists each owner's properties with their share, for example «VUL 100% · CAR 50%»."
+          "In the Owners list, where CasaZen shows it, the «Properties and shares» column lists each owner's properties with their share, for example «VUL 100% · CAR 50%».",
+          "With the monthly statement on, the month-end close has three more tabs. «Owner statement»: choose owner and month and read one statement with all their properties, stays (without guest data), expenses and extras, the Owner net per property and one total per currency; below, after the net, withholding, transfers and balance. «Transfer calendar»: the transfers of the month with planned date and status, one table per currency. «Balance per property»: what each owner is due, property by property; the «No property» row gathers the owner's transfers and withholding. The owner reads the same statement in the portal, in Statements and reports › «Monthly statement»."
         ]
       },
       "team": {
@@ -43919,6 +43925,169 @@
       "description": "{{supplier}} receives the request and answers with a quote: you find it in the jobs.",
       "open": "See the job",
       "close": "Close"
+    }
+  },
+  "ownerMonthly": {
+    "balances": {
+      "columns": {
+        "balance": "Current balance",
+        "owner": "Owner",
+        "property": "Property"
+      },
+      "debit": "Owed to the agency",
+      "debitCard": "Owed to the agency · {{currency}}",
+      "description": "What each owner is due, property by property.",
+      "due": "To pay to the owners · {{currency}}",
+      "empty": "No open balance",
+      "hint": "A positive balance is what the agency owes the owner; a negative one («Owed to the agency») is what the owner owes the agency. Currencies are never added up.",
+      "loadError": "We cannot read the balances",
+      "loading": "Loading the balances…",
+      "noMatch": "No open balance for this owner",
+      "ownerLevel": "No property · transfers and withholding",
+      "ownerLevelHint": "Movements of the owner not tied to a property",
+      "rows_one": "{{count}} row",
+      "rows_other": "{{count}} rows",
+      "tableTitle": "{{name}} ({{currency}})",
+      "title": "Balance per property",
+      "total": "Total {{currency}}",
+      "totalLine": "Total {{currency}}: {{amount}}",
+      "unnamedProperty": "Unnamed property"
+    },
+    "columns": {
+      "agencyCommission": "Agency commission",
+      "arrival": "Check-in",
+      "channel": "Channel",
+      "channelCommission": "Channel commission",
+      "code": "Code",
+      "costs": "Cleaning and costs",
+      "departure": "Check-out",
+      "gross": "Gross",
+      "net": "Net",
+      "nights": "Nights"
+    },
+    "filters": {
+      "allOwners": "All owners",
+      "allStates": "All",
+      "chooseOwner": "Choose an owner",
+      "clear": "Clear filters",
+      "month": "Month",
+      "owner": "Owner",
+      "state": "Status"
+    },
+    "lineKind": {
+      "AgencyVat": "Agency VAT",
+      "Charge": "Recharge",
+      "Cleaning": "Cleaning",
+      "Correction": "Correction",
+      "Expense": "Expense",
+      "FlatFee": "Flat fee",
+      "Intervention": "Intervention",
+      "Other": "Other movement"
+    },
+    "payouts": {
+      "columns": {
+        "actions": "Actions",
+        "amount": "Amount",
+        "date": "Planned date",
+        "owner": "Owner",
+        "state": "Status",
+        "statement": "Statement month",
+        "withholding": "Withholding"
+      },
+      "count_one": "{{count}} transfer",
+      "count_other": "{{count}} transfers",
+      "description": "When each transfer to the owners leaves and how much it is.",
+      "empty": "No transfer scheduled in {{month}}",
+      "emptyHint": "Transfers appear when you record the payment to the owners in the month-end close.",
+      "loadError": "We cannot read the transfer calendar",
+      "loading": "Loading the transfer calendar…",
+      "next": "Next transfer",
+      "noMatch": "No transfer with these filters",
+      "noMatchHint": "Change the owner or the status, or clear the filters.",
+      "open": "Open the close",
+      "openFor": "Open the month-end close of {{name}}",
+      "pastAmount": "already paid {{amount}}",
+      "pastCurrency": "Already past · {{name}} ({{currency}})",
+      "pastTitle": "Already past · {{month}}",
+      "phoneNote": "Bank files are made from a computer, in Owner transfers.",
+      "slip": "Slip no. {{number}} · {{month}}",
+      "title": "Transfer calendar",
+      "toPay": "To pay in {{month}} · {{currency}}",
+      "toWires": "Go to Owner transfers",
+      "total": "Total {{currency}}",
+      "totalLine": "Total {{currency}}: {{amount}}",
+      "upcomingCount_one": "{{count}} upcoming transfer",
+      "upcomingCount_other": "{{count}} upcoming transfers",
+      "upcomingTitle": "{{name}} ({{currency}})"
+    },
+    "portal": {
+      "agency": "Agency: {{name}}",
+      "description": "One statement a month with all your properties. The figure that counts is the Owner net; the Balance is the transfer you receive.",
+      "empty": "No statement for {{month}}",
+      "emptyHint": "The statement appears when the agency records the movements of the month.",
+      "loadError": "We cannot read the statement",
+      "loading": "Loading the statement…",
+      "open": "Monthly statement",
+      "privacy": "To respect the guests' privacy the statement shows no names or contacts.",
+      "questions": "For questions about the statement write to the agency from Messages.",
+      "title": "Statement of {{month}}"
+    },
+    "statement": {
+      "afterNet": "After the net",
+      "chooseHint": "The statement brings together all the owner's properties in the chosen month.",
+      "chooseTitle": "Choose an owner",
+      "description": "One statement a month with all the owner's properties.",
+      "expensesTitle": "Expenses and extras",
+      "interventionNote": "Expense advanced on behalf of the owner, outside the scope of VAT (art. 15).",
+      "loadError": "We cannot read the statement",
+      "loading": "Loading the statement…",
+      "month": "Month",
+      "netHint": "The net is after channel commission, cleaning, agency commission, expenses and extras, before the withholding and the transfers.",
+      "netTotal": "Total owner net",
+      "neverSummed": "never added to the other currency",
+      "nights": "Nights",
+      "nightsBooked_one": "{{count}} night rented out of {{available}} · occupancy {{occupancy}}",
+      "nightsBooked_other": "{{count}} nights rented out of {{available}} · occupancy {{occupancy}}",
+      "nightsOwn_one": "plus {{count}} night of the owner's own stay, not counted",
+      "nightsOwn_other": "plus {{count}} nights of the owner's own stays, not counted",
+      "noProperties": "No property of the owner in this month.",
+      "noStays": "No stay in the month.",
+      "noTransfers": "No transfer recorded for this month.",
+      "openClose": "Open in the month-end close",
+      "ownStaysHint": "The owner's own stays do not count as rented nights and carry no amounts.",
+      "ownStaysTitle": "Owner's own stays",
+      "owner": "Owner",
+      "ownerLinesHint": "Movements of the month not tied to a property.",
+      "ownerLinesTitle": "Owner movements",
+      "ownerLinesTotal": "Movements without a property",
+      "properties": "Properties",
+      "propertyNet": "Owner net · {{code}}",
+      "propertyNetNamed": "Owner net · {{code}} {{name}}",
+      "propertySummary": "Stays: {{stays}} · rented nights: {{count}}",
+      "saldo": "Balance · transfers to the owner",
+      "status": "Status",
+      "stayBreakdown": "Gross {{gross}} · channel {{channel}} · cleaning and costs {{costs}} · agency {{agency}}",
+      "stayDates_one": "{{from}} → {{to}} · {{count}} night",
+      "stayDates_other": "{{from}} → {{to}} · {{count}} nights",
+      "staysTitle": "Stays of the month",
+      "staysTotal": "Total stays ({{currency}})",
+      "title": "Owner statement",
+      "totalIn": "Total in {{name}} ({{currency}})",
+      "totalProperties_one": "{{count}} property",
+      "totalProperties_other": "{{count}} properties",
+      "transfer": "Transfer of {{date}}",
+      "withholding": "Withholding",
+      "withholdingNone": "none"
+    },
+    "status": {
+      "Estimate": "Estimate",
+      "Final": "Final"
+    },
+    "transferState": {
+      "Paid": "Paid",
+      "Recorded": "Recorded",
+      "Scheduled": "In the bank file",
+      "Sent": "File downloaded"
     }
   }
 }

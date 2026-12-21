@@ -92,3 +92,8 @@ export function displayNameOf(user: { name?: string; email?: string } | undefine
 }
 
 export const BOTTOM_KEYS: readonly OwnerNavKey[] = ['home', 'bookings', 'accounting', 'messages'];
+
+export function useOwnerMonthlyStatementOpen(): boolean {
+  const { flags } = useFeatureFlags();
+  return isFeatureEnabled(flags, 'ownerMonthlyStatement') && isFeatureEnabled(flags, 'agencyTier');
+}
