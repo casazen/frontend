@@ -8,12 +8,18 @@ import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
 import { calendarApi } from '@/api/calendar.api';
 import { dashboardApi } from '@/api/dashboard.api';
+import { stayJourneyApi } from '@/api/stay-journey.api';
 import i18n from '@/i18n/config';
 import type { DashboardOverview, DashboardToday, DashboardTodayStay } from '@/types/dashboard.types';
 import type { HostCalendarResponse } from '@/types/host-calendar.types';
+import type { StayTask, StayTaskList } from '@/types/stay-journey.types';
 
 vi.mock('@/api/dashboard.api', () => ({
   dashboardApi: { getToday: vi.fn(), getOverview: vi.fn(), getIcalFeeds: vi.fn().mockResolvedValue([]) },
+}));
+vi.mock('@/api/stay-journey.api', () => ({ stayJourneyApi: { tasks: vi.fn(), journey: vi.fn(), remindCheckIn: vi.fn() } }));
+vi.mock('@/features/stay-journey/task-panel/task-bodies', () => ({
+  TaskBody: ({ type }: { type: string }) => createElement('p', { 'data-testid': 'task-body' }, `body ${type}`),
 }));
 vi.mock('@/api/calendar.api', () => ({ calendarApi: { getHostCalendar: vi.fn() } }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
@@ -76,6 +82,17 @@ const calendar: HostCalendarResponse = {
     { type: 'Booking', id: 'tor', propertyId: 'p2', from: '2026-12-20', to: '2026-12-23', status: 'Confirmed', guestName: 'Moreau Test', bookingCode: 'TEST-tor' },
     { type: 'Booking', id: 'old', propertyId: 'p2', from: '2026-12-15', to: '2026-12-19', status: 'CheckedIn', guestName: 'Brandt Test', bookingCode: 'TEST-old' },
   ],
+};
+
+const stayTask = (overrides: Partial<StayTask>): StayTask => ({
+  id: 'checkin:arr', type: 'checkin', bookingId: 'arr', bookingCode: 'TEST-arr', guestName: 'Ospite arr', propertyId: 'p1', propertyName: 'Villa Test',
+  propertyShortCode: 'VTS', arrival: TODAY, dueAt: null, actor: 'Host', arrivalBlocked: false, text: 'Il check-in online non è ancora compilato', refId: null, canDecide: true,
+  ...overrides,
+});
+
+const stayTasks: StayTaskList = {
+  from: TODAY, to: '2026-12-31', counts: { all: 2, me: 2, guest: 0, byType: { checkin: 1, cleaning: 1 } },
+  days: [{ day: TODAY, tasks: [stayTask({}), stayTask({ id: 'cleaning:arr', type: 'cleaning', text: 'Nessuno pulisce dopo la partenza' })] }],
 };
 
 function renderHome(flags: Partial<FeatureFlags>) {
@@ -171,5 +188,47 @@ describe('Cruscotto with dashboardPlanner', () => {
     expect(screen.queryByTestId('home-work')).not.toBeInTheDocument();
     expect(screen.queryByTestId('home-week')).not.toBeInTheDocument();
     expect(calendarApi.getHostCalendar).not.toHaveBeenCalled();
+  });
+
+  it('lists the balances to collect of the stays of today with the action of the old card', async () => {
+    vi.mocked(dashboardApi.getToday).mockResolvedValue({
+      ...today,
+      departures: { count: 1, items: [stay('dep', { checkInDate: '2026-12-15', checkOutDate: TODAY, status: 'CheckedIn', payment: { toCollect: 120, currency: 'EUR', overdue: true } })] },
+    });
+    renderHome({ dashboardQueues: true, dashboardPlanner: true });
+
+    const now = await screen.findByTestId('home-work-now');
+    const balance = within(now).getAllByTestId('home-work-item').find((item) => item.textContent?.includes('Saldo da incassare'))!;
+    expect(within(balance).getByTestId('home-work-reason')).toHaveTextContent(/Il soggiorno non è ancora saldato\. Da incassare: 120,00\s€/);
+    expect(within(balance).getByRole('link', { name: /Registra incasso/ })).toHaveAttribute('href', '/app/short-rent/bookings/dep?tab=payment');
+  });
+
+  it('with the stay journey lists its tasks once, opens their task panel and assigns the cleaning from «Di cosa si tratta»', async () => {
+    vi.mocked(stayJourneyApi.tasks).mockResolvedValue(stayTasks);
+    renderHome({ dashboardQueues: true, dashboardPlanner: true, stayJourney: true });
+
+    const now = await screen.findByTestId('home-work-now');
+    await within(now).findByText('Check-in online');
+    expect(screen.queryByRole('button', { name: /Completa i dati dell'ospite Ospite arr/ })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('stay-today-card')).not.toBeInTheDocument();
+
+    fireEvent.click(within(now).getByRole('button', { name: /Pulizie/ }));
+    const context = await screen.findByTestId('home-work-context');
+    expect(within(context).getByTestId('home-work-why')).toHaveTextContent('Nessuno pulisce dopo la partenza');
+    expect(within(context).getByRole('link', { name: /Assegna/ })).toHaveAttribute('href', '/app/short-rent/interventions?bookingId=arr');
+
+    fireEvent.click(within(now).getByRole('button', { name: /Sollecita/ }));
+    const panel = await screen.findByTestId('stay-task-panel');
+    expect(within(panel).getByTestId('task-body')).toHaveTextContent('body checkin');
+  });
+
+  it('says the time of the arrival when the booking has one', async () => {
+    vi.mocked(calendarApi.getHostCalendar).mockResolvedValue({
+      ...calendar,
+      items: calendar.items.map((item) => (item.id === 'arr' ? { ...item, expectedArrivalTime: '15:30:00' } : item)),
+    });
+    renderHome({ dashboardQueues: true, dashboardPlanner: true });
+
+    expect(await screen.findByText('VTS Villa Test · Ospite arr · TEST-arr · arriva oggi alle 15:30')).toBeInTheDocument();
   });
 });

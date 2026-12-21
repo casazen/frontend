@@ -1,4 +1,5 @@
 import type { Routine } from '@/types/routine.types';
+import type { StayTaskType } from '@/types/stay-journey.types';
 import { activeStayRoutines } from '@/features/bookings/lib/booking-routines';
 import { parseActions } from '@/lib/routine-model';
 import type { TFunction } from 'i18next';
@@ -32,7 +33,8 @@ export interface RowNote {
 
 export type RowAction =
   | { kind: 'link'; label: string; to: string }
-  | { kind: 'respond'; label: string; bookingId: string };
+  | { kind: 'respond'; label: string; bookingId: string }
+  | { kind: 'task'; label: string; type: StayTaskType; bookingId: string };
 
 export type TodayKind = 'arrivals' | 'departures' | 'cleaning' | 'jobs';
 
@@ -62,6 +64,10 @@ export interface HomeRow {
   /** When the work is due and how the server ranks it (lower first), for «Su cosa lavorare». */
   dueAt?: string | null;
   priority?: number;
+  /** The day the work belongs to when it has no deadline: the arrival or the departure of the stay. */
+  day?: string;
+  stayTask?: StayTaskType;
+  arrivalBlocked?: boolean;
 }
 
 interface Context {

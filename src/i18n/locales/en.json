@@ -3659,7 +3659,7 @@
           "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service.",
           "interventionPayer": "Jobs: «Who pays» (owner or agency, as set out in the mandate; never the guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. A job charged to the owner, completed and with the supplier's amount, goes on the month's statement as an «Intervention» line. Off: everything as before.",
           "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before.",
-          "dashboardPlanner": "Dashboard: «What to work on» at the top, grouped into Now, Today and Next days, with the property, the guest, the booking, the reason and the deadline of each task; choosing one opens «What it is about» with the stay, what comes next and the status, and below «The week in the planner», read-only, highlights the row and the bar. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. Off: everything as before."
+          "dashboardPlanner": "Dashboard: «What to work on» at the top, grouped into Now, Today and Next days, with the property, the guest, the booking, the reason and the deadline of each task; choosing one opens «What it is about» with the stay, what comes next and the status, and below «The week in the planner», read-only, highlights the row and the bar. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. The list also has the balances to collect of who arrives or leaves today (with «Record payment») and, with the stay journey, its tasks: the button opens the task's panel as before, and «Assign» takes the cleaning to the Interventions page. When the booking has an expected arrival time, the item says it («arrives today at 15:30»). Off: everything as before."
         }
       },
       "operations": {
@@ -12415,7 +12415,8 @@
         "RespondToServiceRequest": "The supplier is waiting for your answer.",
         "ConfirmFinalAmount": "The supplier is waiting for you to confirm the final amount.",
         "PayServiceRequest": "The supplier is waiting for the payment.",
-        "ResolveCalendarConflict": "The same night is taken twice."
+        "ResolveCalendarConflict": "The same night is taken twice.",
+        "CollectBalance": "The stay is not paid in full yet."
       },
       "status": {
         "toCollect": "Balance to collect"
@@ -12436,7 +12437,10 @@
         "status": "Status",
         "openBooking": "Open the booking",
         "openPlanner": "Open in the planner"
-      }
+      },
+      "arrivesAt": "arrives {{when}} at {{time}}",
+      "balance": "Balance to collect",
+      "toCollect": "To collect: {{amount}}."
     },
     "week": {
       "title": "The week in the planner",
@@ -26936,7 +26940,7 @@
           "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
           "In Details you find, when available, today's cancellation terms and the guest's language. In Charges and payments each charge can say whether its tax document is Issued, To issue or Not required, and in the owner's net the costs charged by hand show who entered them and when.",
           "In the payment panel of To do, «Send reminder» sends the payment link to the guest again; the button stays off until you can remind again.",
-          "When «What to work on» is on, the Dashboard shows under the tiles one list of what waits for you, split into Now (overdue, or an arrival or departure of today waiting for it), Today and Next days, most urgent first. Each item gives the property, the guest, the booking code and when the guest arrives or leaves, why it must be done and by when, with its button. Choose an item: beside it (on a phone in a sheet from the bottom) «What it is about» shows the stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner», which opens the Planner on that day with the booking open. Below, «The week in the planner» shows today and the next six days with the Planner's bars, read-only, for the properties with a stay or a task («Show all properties» for the others): it highlights the row and the bar of the chosen item, and choosing a bar narrows the list to the tasks of that booking until you clear the selection. The icons for check-in and identity, payment, Alloggiati and approval also appear on the booking's day in the Planner. «Today» stays below, and the full list is in To do."
+          "When «What to work on» is on, the Dashboard shows under the tiles one list of what waits for you, split into Now (overdue, or an arrival or departure of today waiting for it), Today and Next days, most urgent first. Each item gives the property, the guest, the booking code and when the guest arrives or leaves, why it must be done and by when, with its button. Choose an item: beside it (on a phone in a sheet from the bottom) «What it is about» shows the stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner», which opens the Planner on that day with the booking open. Below, «The week in the planner» shows today and the next six days with the Planner's bars, read-only, for the properties with a stay or a task («Show all properties» for the others): it highlights the row and the bar of the chosen item, and choosing a bar narrows the list to the tasks of that booking until you clear the selection. The icons for check-in and identity, payment, Alloggiati and approval also appear on the booking's day in the Planner. «Today» stays below, and the full list is in To do. The list also has the balances to collect of who arrives or leaves today and, with the stay journey, its tasks with their panel; for the cleaning «Assign» opens the Interventions page. When the booking has an expected arrival time, the item shows it."
         ]
       },
       "ical": {

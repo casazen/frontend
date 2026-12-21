@@ -5,6 +5,7 @@ import {
 import { PlainSection } from '@/components/shared/calm';
 import { cn } from '@/lib/utils';
 import type { HostCalendarResponse } from '@/types/host-calendar.types';
+import { TASK_ICONS } from '@/features/stay-journey/stay-journey-model';
 import { groupWork, workReason, workSubject, type WorkItem } from '../lib/work-model';
 import { RowActionControl } from './home-row';
 
@@ -21,9 +22,11 @@ const ICONS: Readonly<Record<string, LucideIcon>> = {
   ConfirmPropertyReady: CheckCircle2,
   ResolveCalendarConflict: CalendarX2,
   CheckOut: LogOut,
+  CollectBalance: Coins,
 };
 
 function workIconOf(item: WorkItem): LucideIcon {
+  if (item.row.stayTask) return TASK_ICONS[item.row.stayTask];
   if (item.row.taskType) return ICONS[item.row.taskType] ?? ListChecks;
   if (item.row.id.startsWith('message-')) return MessageSquare;
   return item.row.id.startsWith('ical-') ? RefreshCw : ListChecks;

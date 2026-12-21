@@ -1,13 +1,17 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CalendarActivityLayer } from '@/features/bookings/components/calendar-activities';
 import { timelineQuery } from '@/features/bookings/lib/host-timeline';
 import type { CalendarActivity } from '@/features/bookings/use-calendar-activities';
 import { addDays } from '@/lib/stay-dates';
+import { flattenTasks } from '@/features/stay-journey/stay-journey-model';
+import { StayTaskPanel } from '@/features/stay-journey/task-panel/stay-task-panel';
 import { useHostCalendar } from '@/queries/use-host-calendar';
+import { useStayTasks } from '@/queries/use-stay-journey';
 import type { DashboardToday } from '@/types/dashboard.types';
 import type { HostCalendarItem } from '@/types/host-calendar.types';
 import type { HomeRow } from '../lib/home-model';
-import { buildWorkItems, propertyLabel, stayOf } from '../lib/work-model';
+import { balanceRows, buildWorkItems, propertyLabel, stayOf, stayTaskRows, workRows } from '../lib/work-model';
 import { HomeWeek, WEEK_DAYS } from './home-week';
 import { WorkContext, type WorkSubject } from './work-context';
 import { WorkList } from './work-list';
@@ -24,17 +28,28 @@ interface HomeWorkProps {
   phone: boolean;
   allHref?: string;
   canReadProperties: boolean;
+  /** The stay tasks of the agency, with their panel, as the «Da fare oggi» card of the stay journey had them. */
+  stayJourney: boolean;
+  canRecordPayment: boolean;
 }
 
 /**
  * «Su cosa lavorare», «Di cosa si tratta» and the week of the Planner share one choice: what is picked in one is lit in the others, and
  * a bar of the week narrows the work to its booking.
  */
-export function HomeWork({ today, rows, propertyId, phone, allHref, canReadProperties }: HomeWorkProps) {
+export function HomeWork({ today, rows, propertyId, phone, allHref, canReadProperties, stayJourney, canRecordPayment }: HomeWorkProps) {
+  const { t, i18n } = useTranslation();
   const [pick, setPick] = useState<WorkPick | null>(null);
   const query = useMemo(() => timelineQuery(today.today, WEEK_DAYS, propertyId), [today.today, propertyId]);
   const calendar = useHostCalendar(query);
-  const items = useMemo(() => buildWorkItems(rows, today, calendar.data), [rows, today, calendar.data]);
+  const stayList = useStayTasks({ who: 'me' }, stayJourney);
+  const stayTasks = useMemo(() => (stayJourney ? flattenTasks(stayList.data) : []), [stayJourney, stayList.data]);
+  const allRows = useMemo(() => workRows(
+    rows,
+    stayTaskRows(stayTasks, propertyId, t),
+    balanceRows(today, { propertyId, canRecord: canRecordPayment }, t, i18n.language),
+  ), [rows, stayTasks, propertyId, today, canRecordPayment, t, i18n.language]);
+  const items = useMemo(() => buildWorkItems(allRows, today, calendar.data), [allRows, today, calendar.data]);
 
   const picked = pick?.kind === 'item' ? items.find((item) => item.row.id === pick.id) : undefined;
   const bar = pick?.kind === 'bar' ? pick.item : undefined;
@@ -80,6 +95,7 @@ export function HomeWork({ today, rows, propertyId, phone, allHref, canReadPrope
         {phone ? null : <WorkContext subject={subject} today={today} calendar={calendar.data} onClose={clear} phone={false} />}
       </div>
       {phone ? <WorkContext subject={subject} today={today} calendar={calendar.data} onClose={clear} phone /> : null}
+      {stayJourney ? <StayTaskPanel tasks={stayTasks} /> : null}
       <CalendarActivityLayer
         enabled={canReadProperties}
         query={{ from: query.from, to: addDays(query.from, WEEK_DAYS - 1), propertyId: propertyId || undefined }}

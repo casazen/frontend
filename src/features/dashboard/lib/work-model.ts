@@ -1,7 +1,10 @@
 import type { TFunction } from 'i18next';
+import { clockOf } from '@/features/bookings/lib/clock-of';
+import { formatMoney } from '@/lib/money-format';
 import { addDays, formatStayDate, romeDateOf } from '@/lib/stay-dates';
 import type { DashboardToday, DashboardTodayService, DashboardTodayStay } from '@/types/dashboard.types';
 import type { HostCalendarItem, HostCalendarProperty, HostCalendarResponse } from '@/types/host-calendar.types';
+import type { StayTask, StayTaskType } from '@/types/stay-journey.types';
 import type { HomeRow } from './home-model';
 
 export type WorkGroup = 'now' | 'today' | 'later';
@@ -20,6 +23,7 @@ export interface WorkStay {
   status?: string;
   channel?: CalendarBooking['channel'];
   paymentState?: CalendarBooking['paymentState'];
+  arrivalTime?: string;
   today?: DashboardTodayStay;
 }
 
@@ -35,7 +39,7 @@ export interface WorkItem {
 // Each line says a fact of the action, never a guess: an action without one shows only its deadline.
 const REASONS = new Set([
   'IdentityVerification', 'CompleteGuestCheckIn', 'SendAlloggiati', 'ResolveAlloggiatiFailure', 'RespondToRequest', 'ReviewFailedPayment',
-  'CheckOut', 'RespondToServiceRequest', 'ConfirmFinalAmount', 'PayServiceRequest', 'ResolveCalendarConflict',
+  'CheckOut', 'RespondToServiceRequest', 'ConfirmFinalAmount', 'PayServiceRequest', 'ResolveCalendarConflict', 'CollectBalance',
 ]);
 
 export function workReason(row: Pick<HomeRow, 'taskType' | 'note'>, t: TFunction): string {
@@ -54,6 +58,7 @@ function fromCalendar(item: CalendarBooking): WorkStay {
   return {
     bookingId: item.id, propertyId: item.propertyId, bookingCode: item.bookingCode, guestName: item.guestName, numberOfGuests: item.numberOfGuests,
     checkIn: item.from, checkOut: item.to, status: item.status, channel: item.channel, paymentState: item.paymentState,
+    arrivalTime: clockOf(item.expectedArrivalTime) || undefined,
   };
 }
 
@@ -63,7 +68,10 @@ export function stayOf(bookingId: string | null | undefined, today: DashboardTod
   if (!bookingId) return undefined;
   const listed = [...today.arrivals.items, ...today.departures.items].find((stay) => stay.bookingId === bookingId);
   const booked = calendar?.items.find((item): item is CalendarBooking => isBooking(item) && item.id === bookingId);
-  if (listed && booked) return { ...fromCalendar(booked), ...fromToday(listed), channel: booked.channel, paymentState: booked.paymentState };
+  if (listed && booked) {
+    const calendarStay = fromCalendar(booked);
+    return { ...calendarStay, ...fromToday(listed), channel: booked.channel, paymentState: booked.paymentState, arrivalTime: calendarStay.arrivalTime };
+  }
   if (listed) return fromToday(listed);
   return booked ? fromCalendar(booked) : undefined;
 }
@@ -81,7 +89,7 @@ export function cleaningOf(stay: WorkStay | undefined, today: DashboardToday): D
 }
 
 function dayOf(row: HomeRow): string {
-  return romeDateOf(row.dueAt) || row.checkInArrival || '';
+  return romeDateOf(row.dueAt) || row.day || row.checkInArrival || '';
 }
 
 /**
@@ -92,14 +100,16 @@ export function groupOf(row: HomeRow, stay: WorkStay | undefined, today: string,
   const day = dayOf(row);
   const overdue = row.note?.overdue === true || (row.dueAt ? Date.parse(row.dueAt) < now.getTime() : false);
   const touchesToday = stay !== undefined && (stay.checkIn === today || stay.checkOut === today);
-  if (overdue || (touchesToday && (!day || day <= today)) || (row.identityPending && (!day || day <= today))) return 'now';
+  const blocking = row.identityPending === true || row.arrivalBlocked === true;
+  if (overdue || (touchesToday && (!day || day <= today)) || (blocking && (!day || day <= today))) return 'now';
   if (!day || day <= today) return 'today';
   return 'later';
 }
 
 function dueTime(row: HomeRow): number {
   if (row.dueAt) return Date.parse(row.dueAt);
-  return row.checkInArrival ? Date.parse(`${row.checkInArrival}T00:00:00Z`) : Number.POSITIVE_INFINITY;
+  const day = row.day || row.checkInArrival;
+  return day ? Date.parse(`${day}T00:00:00Z`) : Number.POSITIVE_INFINITY;
 }
 
 export function buildWorkItems(rows: readonly HomeRow[], today: DashboardToday, calendar: HostCalendarResponse | undefined, now = new Date()): WorkItem[] {
@@ -126,7 +136,11 @@ export function stayMoment(stay: WorkStay, today: string, t: TFunction, locale: 
   const date = (day: string) => day === today ? t('dashboard.work.day.today')
     : day === addDays(today, 1) ? t('dashboard.work.day.tomorrow')
       : formatStayDate(day, locale, { weekday: 'short', day: 'numeric' });
-  if (stay.checkIn >= today) return t('dashboard.work.arrives', { when: date(stay.checkIn) });
+  if (stay.checkIn >= today) {
+    return stay.arrivalTime
+      ? t('dashboard.work.arrivesAt', { when: date(stay.checkIn), time: stay.arrivalTime })
+      : t('dashboard.work.arrives', { when: date(stay.checkIn) });
+  }
   return t('dashboard.work.leaves', { when: date(stay.checkOut) });
 }
 
@@ -151,4 +165,83 @@ export function plannerHrefOf(day: string, bookingId?: string | null, propertyId
   if (bookingId) params.set('focus', bookingId);
   else if (propertyId) params.set('propertyId', propertyId);
   return `/app/short-rent/bookings/calendar?${params}`;
+}
+
+const bookingPath = (bookingId: string) => `/app/short-rent/bookings/${bookingId}`;
+const inScope = (propertyId: string) => (item: { propertyId: string | null }) => !propertyId || item.propertyId === propertyId;
+
+/** The tasks of the stays, with the action the old «Da fare oggi» card gave them: the task panel, or the assignment of the cleaning. */
+export function stayTaskRows(tasks: readonly StayTask[], propertyId: string, t: TFunction): HomeRow[] {
+  return tasks.filter(inScope(propertyId)).map((task): HomeRow => ({
+    id: `stay-${task.id}`,
+    title: t(`stayJourney.taskType.${task.type}`),
+    subject: task.guestName,
+    property: { id: task.propertyId, name: [task.propertyShortCode, task.propertyName].filter(Boolean).join(' ') },
+    to: bookingPath(task.bookingId),
+    bookingId: task.bookingId,
+    dueAt: task.dueAt,
+    day: task.arrival.slice(0, 10),
+    stayTask: task.type,
+    ...(task.arrivalBlocked ? { arrivalBlocked: true } : {}),
+    ...(task.text ? { note: { text: task.text, tone: task.arrivalBlocked ? 'danger' as const : 'warning' as const } } : {}),
+    action: task.type === 'cleaning'
+      ? { kind: 'link', label: t('stayJourney.taskAction.cleaning'), to: cleaningAssignPath(task.bookingId) }
+      : { kind: 'task', label: t(`stayJourney.taskAction.${task.type}`), type: task.type, bookingId: task.bookingId },
+  }));
+}
+
+export function cleaningAssignPath(bookingId: string): string {
+  return `/app/short-rent/interventions?bookingId=${encodeURIComponent(bookingId)}`;
+}
+
+/** The balance still to collect on a stay that arrives or leaves today. */
+export function balanceRows(
+  today: DashboardToday,
+  options: { propertyId: string; canRecord: boolean },
+  t: TFunction,
+  locale: string,
+): HomeRow[] {
+  const departing = new Set(today.departures.items.map((stay) => stay.bookingId));
+  const seen = new Set<string>();
+  return [...today.departures.items, ...today.arrivals.items].filter(inScope(options.propertyId)).flatMap((stay): HomeRow[] => {
+    const payment = stay.payment;
+    if (!payment || payment.toCollect <= 0 || stay.status === 'CheckedOut' || seen.has(stay.bookingId)) return [];
+    seen.add(stay.bookingId);
+    const to = `${bookingPath(stay.bookingId)}?tab=payment`;
+    return [{
+      id: `balance-${stay.bookingId}`,
+      title: t('dashboard.work.balance'),
+      subject: stay.guestName,
+      property: { id: stay.propertyId, name: stay.propertyName },
+      to,
+      bookingId: stay.bookingId,
+      taskType: 'CollectBalance',
+      day: (departing.has(stay.bookingId) ? stay.checkOutDate : stay.checkInDate).slice(0, 10),
+      note: {
+        text: t('dashboard.work.toCollect', { amount: formatMoney(payment.toCollect, payment.currency, locale, t) }),
+        tone: payment.overdue ? 'danger' : 'warning',
+        ...(payment.overdue ? { overdue: true } : {}),
+      },
+      ...(options.canRecord ? { action: { kind: 'link' as const, label: t('dashboard.today.action.recordPayment'), to } } : {}),
+    }];
+  });
+}
+
+// The stay tasks say the same thing as these server to-dos, with the panel that does them: the stay task wins.
+const SAME_AS_STAY: Readonly<Record<string, StayTaskType>> = {
+  IdentityVerification: 'identity',
+  CompleteGuestCheckIn: 'checkin',
+  SendAlloggiati: 'alloggiati',
+};
+
+/** Everything the old cards listed, once: the server to-dos, the stay tasks and the balances to collect. */
+export function workRows(
+  todo: readonly HomeRow[],
+  stayTasks: readonly HomeRow[],
+  balances: readonly HomeRow[],
+): HomeRow[] {
+  const tasks = new Set(stayTasks.map((row) => `${row.stayTask}:${row.bookingId}`));
+  const paying = new Set(stayTasks.filter((row) => row.stayTask === 'payment').map((row) => row.bookingId));
+  const kept = todo.filter((row) => !(row.taskType && SAME_AS_STAY[row.taskType] && tasks.has(`${SAME_AS_STAY[row.taskType]}:${row.bookingId}`)));
+  return [...kept, ...stayTasks, ...balances.filter((row) => !paying.has(row.bookingId))];
 }

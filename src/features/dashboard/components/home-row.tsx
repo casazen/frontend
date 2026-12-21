@@ -11,6 +11,7 @@ import { useRefreshDashboard } from '@/queries/use-dashboard';
 import { cn } from '@/lib/utils';
 import { ChannelBadge } from '@/features/messages/components/channel-badge';
 import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
+import { useTaskPanelParams } from '@/features/stay-journey/task-panel-params';
 import type { HomeRow, RowAction } from '../lib/home-model';
 import { ReminderStatus } from './reminder-status';
 import { NoteLine } from './note-line';
@@ -61,6 +62,16 @@ function RespondButtons({ action, name }: { action: Extract<RowAction, { kind: '
   );
 }
 
+function TaskButton({ action, ariaLabel }: { action: Extract<RowAction, { kind: 'task' }>; ariaLabel: string }) {
+  const { openTask } = useTaskPanelParams();
+  return (
+    <Button type="button" variant="outline" size="sm" className={TOUCH} aria-label={ariaLabel} onClick={() => openTask(action.type, action.bookingId)}
+      data-testid="home-work-task-action">
+      {action.label}
+    </Button>
+  );
+}
+
 export function RowActionControl({ action, name }: { action: RowAction; name: string }) {
   const { t } = useTranslation();
   const ariaLabel = t('dashboard.row.actionFor', { action: action.label, name });
@@ -75,6 +86,8 @@ export function RowActionControl({ action, name }: { action: RowAction; name: st
       );
     case 'respond':
       return <RespondButtons action={action} name={name} />;
+    case 'task':
+      return <TaskButton action={action} ariaLabel={ariaLabel} />;
   }
 }
 

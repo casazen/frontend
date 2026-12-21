@@ -219,6 +219,8 @@ export function DashboardPage() {
             propertyId={propertyId}
             phone={phone}
             allHref={flags.stayJourney ? '/app/short-rent/activities' : undefined}
+            stayJourney={flags.stayJourney}
+            canRecordPayment={hasPermission('short-rent', 'payment.write')}
             canReadProperties={canReadProperties}
           />
         ) : null}
