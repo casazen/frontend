@@ -376,9 +376,11 @@ describe('CheckInWizardPage', () => {
     next();
 
     await waitFor(() => expect(screen.getByTestId('checkin-wizard-form')).toHaveAttribute('data-step', 'guests'));
-    const card = within(screen.getByTestId('stay-guest-0'));
-    expect(await card.findByText('Sigla non valida.')).toBeInTheDocument();
-    expect(card.getByLabelText(/^Provincia/)).toHaveAttribute('aria-invalid', 'true');
+    await waitFor(() => {
+      const card = within(screen.getByTestId('stay-guest-0'));
+      expect(card.getByText('Sigla non valida.')).toBeInTheDocument();
+      expect(card.getByLabelText(/^Provincia/)).toHaveAttribute('aria-invalid', 'true');
+    });
   });
 
   describe('Save and exit', () => {
