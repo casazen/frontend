@@ -20,6 +20,7 @@ import { useOrgStays, usePlatformStays } from '@/queries/use-public-stays';
 import type { PublicOrgDto } from '@/types';
 import type { PublicStayAlternative, PublicStayCard } from '@/types/public-stays.types';
 import { ActiveFilterChips } from './active-filter-chips';
+import { ExampleHomes } from '@/features/search/example-homes';
 import { NoResults, type NoResultsReason } from './no-results';
 import { ResultsMapPane } from './results-map-pane';
 import { facetsOfCards, facetsOfServer } from './search-facets';
@@ -94,6 +95,9 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE, compact = false }: {
   const showMap = items.length > 0 && ((desktop && !platform) || search.view === 'map');
   const showList = desktop || search.view !== 'map' || items.length === 0;
 
+  const showExamples = platform && !embed && !compact && !address.toString() && !hasFilters &&
+    !stays.isError && !stays.isPlaceholderData && result?.totalCount === 0 &&
+    result.items.length === 0 && !result.alternatives.length && destinations?.length === 0;
   const freeCount = platform ? (result?.availableCount ?? 0) : free.length;
   const title = !result
     ? t(platform ? 'platformSearch.title.homes' : 'siteSearch.title.homes')
@@ -178,10 +182,10 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE, compact = false }: {
           <div className="sr-main" aria-busy={stays.isPlaceholderData || undefined} data-stale={stays.isPlaceholderData || undefined}>
             <header className="sr-head" aria-live="polite">
               <ResultsHeading id="page-title" tabIndex={-1}>
-                {title}
+                {showExamples ? t('platformSearch.examples.title') : title}
               </ResultsHeading>
               <p className="sr-head__sub">
-                {sharedTax
+                {showExamples ? t('platformSearch.examples.intro') : sharedTax
                   ? t(taxStates.has('notIncluded') ? 'platformSearch.taxExcluded' : 'platformSearch.taxIncluded', { count: result?.nights })
                   : sub}
               </p>
@@ -217,7 +221,7 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE, compact = false }: {
                       {free.map(renderCard)}
                     </div>
                   )
-                ) : (
+                ) : showExamples ? <ExampleHomes /> : (
                   <NoResults
                     reason={reasonOfNothing()}
                     scope={scope}
