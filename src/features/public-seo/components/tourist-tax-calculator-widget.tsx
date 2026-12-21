@@ -231,7 +231,7 @@ function TaxCalculator({ comuneSlug, comuneName, rates }: TouristTaxCalculatorWi
       </p>}
       <Button
         className="mt-4"
-        onClick={() => void handleCalculate().catch(() => undefined)}
+        onClick={handleCalculate}
         disabled={calculateMutation.isPending}
         data-testid="tax-calculate-button"
       >
