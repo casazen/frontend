@@ -22,8 +22,9 @@ import { Tabs, type TabItem } from '@/components/ui/tabs';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
-import { initialStepOf } from '@/features/checkin/wizard/lib/checkin-wizard-model';
-import { useCheckInWizardState } from '@/queries/use-checkin-wizard';
+import { OTA_STAY_SOURCES } from '@/types/booking.types';
+import { BookingTaxReminder } from './components/booking-tax-reminder';
+import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useBookingCheckInSession } from '@/queries/use-checkin';
 import { useBooking } from '@/queries/use-bookings';
 import { useBookingThread } from '@/queries/use-booking-messages';
@@ -147,11 +148,8 @@ export function BookingDetailPage() {
     && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
   const session = useBookingCheckInSession(!noShow && identification && (flags.checkInFollowUp || canOpenCheckInWizard) && activeTab === 'guest' ? id ?? '' : '');
   const submitted = session.data?.status === 'Completo' || session.data?.status === 'AlloggiatiInviato';
-  const review = useCheckInWizardState(id ?? '', activeTab === 'guest' && canOpenCheckInWizard && submitted);
-  const checkInStep = submitted && review.isSuccess ? initialStepOf(review.data, true) : null;
-  const wizardLabel = checkInStep === 'tax' ? t('checkin.wizard.steps.tax.label')
-    : checkInStep === 'send' ? t('checkin.wizard.steps.send.title')
-    : t('booking.detailPage.openCheckInWizard');
+  const guestStatus = useAlloggiatiStatus(id ?? '', activeTab === 'guest' && canOpenCheckInWizard && submitted);
+  const needsGuestData = !submitted || (guestStatus.isSuccess && guestStatus.data.dataComplete === false);
   const showMessages = activeTab === 'messages';
 
   // The links of the arrival and of the cockpit ask for Alloggiati Web (`?tab=alloggiati`): Documenti opens at its section.
@@ -387,6 +385,11 @@ export function BookingDetailPage() {
 
         {!workspace && activeTab !== 'details' && !showMessages && activeTab !== 'guest' ? <BookingHero booking={booking} /> : null}
 
+        {!noShow && (booking.status === 'Confirmed' || booking.status === 'CheckedIn') && (showDetails || activeTab === 'guest') && (
+          <BookingTaxReminder key={booking.id} bookingId={booking.id} canWrite={canWrite}
+            portal={booking.origin === 'Portal' || booking.source === 'OtherChannel' || OTA_STAY_SOURCES.some((source) => source === booking.source)} />
+        )}
+
         <Tabs<string>
           label={t('booking.detailPage.tabsLabel')}
           items={workspace ? workspaceTabs : tabs}
@@ -426,7 +429,7 @@ export function BookingDetailPage() {
                     icon={Smartphone}
                     tone="info"
                     title={t(arrivalActionsReady ? 'checkInFollowUp.arrivalActions' : 'booking.detailPage.checkInOnline')}
-                    action={canOpenCheckInWizard && !arrivalActionsReady && !session.isLoading && !review.isLoading ? { label: wizardLabel, href: checkInWizardPath(booking.id, true) + (submitted ? '&resume=1' : ''), testId: 'booking-open-checkin-wizard' } : undefined}
+                    action={canOpenCheckInWizard && !arrivalActionsReady && !session.isLoading && needsGuestData ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
                   >
                     <CheckInLinkPanel
                       key={booking.id}
