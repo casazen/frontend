@@ -1,5 +1,6 @@
-import { useContext, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Download, EyeOff, Megaphone, Upload, UserPlus } from 'lucide-react';
@@ -14,11 +15,13 @@ import { useCanOpenEntry } from '@/hooks/use-can-open-entry';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { NewGuestDialog } from './components/new-guest-dialog';
-import { useGuestsList } from './guests-list';
+import { useCanFilterGuestGroups, useGuestsList } from './guests-list';
 import { GuestsSubTabs } from './guests-sub-tabs';
 import { exportGuests } from './lib/export-guests';
 import { GUESTS_PAGE_SIZE, guestsPageQuery } from './lib/guest-panel';
-import { guestListChipCounts, guestListFilters } from './lib/guest-list-insights';
+import { GUEST_GROUP_FILTER, guestListChipCounts, guestListFilters } from './lib/guest-list-insights';
+import { getProblemCode } from '@/lib/api-errors';
+import { refreshSegmentList } from '@/queries/campaigns';
 
 const CRM_GROUPS_PATH = '/app/short-rent/crm/segments';
 const IMPORT_PATH = '/app/short-rent/crm/segments?import=1';
@@ -30,9 +33,11 @@ export function GuestsPage() {
   const panel = flags.unifiedNavigation === true;
   const query = useGuestsList({ panel });
   const viewsScope = useListViewsScope();
-  const { state } = useListState(query);
+  const { state, setFilters } = useListState(query);
   const search = state.q.trim();
-  const filters = insights ? guestListFilters(state) : undefined;
+  const canFilterGroups = useCanFilterGuestGroups();
+  const filters = insights ? guestListFilters(state, { groups: canFilterGroups }) : undefined;
+  const queryClient = useQueryClient();
   const workspace = useContext(WorkspaceContext);
   const can = (permission: string) => workspace?.hasPermission('short-rent', permission) === true;
   const canOpenGroups = useCanOpenEntry(CRM_GROUPS_PATH);
@@ -60,6 +65,19 @@ export function GuestsPage() {
   const { data, isLoading, isError, error, refetch, isPlaceholderData } = useQuery(guestsPageQuery(search, state.page, filters));
   // The columns follow what the server says the person may read: the state of the list (search, pills, filters) does not depend on them.
   const personalDataHidden = insights && data?.personalDataHidden === true;
+  const groupGone = Boolean(filters?.segmentId) && isAxiosError(error) && getProblemCode(error.response?.data) === 'segment_not_found';
+
+  // A group deleted elsewhere, or out of reach now: the list goes back to every guest and the groups are read again.
+  const goneGroup = groupGone ? filters?.segmentId : undefined;
+  const handledGroup = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!goneGroup || handledGroup.current === goneGroup) return;
+    handledGroup.current = goneGroup;
+    const rest = Object.fromEntries(Object.entries(state.filters).filter(([id]) => id !== GUEST_GROUP_FILTER));
+    setFilters(rest);
+    void refreshSegmentList(queryClient);
+    toast.warning(t('guests.insights.groupNotFound'));
+  }, [goneGroup, state.filters, setFilters, queryClient, t]);
   const list = useGuestsList({ panel, personalDataHidden });
 
   const runExport = async () => {

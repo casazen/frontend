@@ -24,6 +24,7 @@ export const guestsApi = {
         ...(params.language ? { language: params.language } : {}),
         ...(params.propertyId ? { propertyId: params.propertyId } : {}),
         ...(params.sort ? { sort: params.sort } : {}),
+        ...(params.segmentId ? { segmentId: params.segmentId } : {}),
       },
       { read: true },
     ),

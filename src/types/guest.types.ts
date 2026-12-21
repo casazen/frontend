@@ -109,6 +109,8 @@ export interface GuestListParams {
   language?: string;
   propertyId?: string;
   sort?: GuestListSort;
+  /** A marketing group (`GuestSegment`): only who may read guests and work on the marketing filters by one. */
+  segmentId?: string;
 }
 
 export interface CreateGuestDto {

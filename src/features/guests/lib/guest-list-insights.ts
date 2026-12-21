@@ -15,9 +15,13 @@ export const GUEST_LIST_DEFAULT_SORT: GuestListSort = 'NextArrival';
 
 export const GUEST_LIST_OTHER_SORTS: readonly GuestListSort[] = ['Name', 'TotalSpent', 'Stays', 'LastStay', 'Recent'];
 
-export type GuestListFilters = Pick<GuestListParams, 'status' | 'country' | 'language' | 'propertyId' | 'sort'>;
+export type GuestListFilters = Pick<GuestListParams, 'status' | 'country' | 'language' | 'propertyId' | 'sort' | 'segmentId'>;
 
-export function guestListFilters(state: Pick<ListState, 'chip' | 'filters'>): GuestListFilters {
+export const GUEST_GROUP_FILTER = 'group';
+
+// The group is sent only to who may filter by it: an address with a group, opened by someone else, would otherwise be refused.
+export function guestListFilters(state: Pick<ListState, 'chip' | 'filters'>, { groups = false }: { groups?: boolean } = {}): GuestListFilters {
+  const group = groups ? state.filters[GUEST_GROUP_FILTER] : undefined;
   const status = GUEST_LIST_CHIPS.find((chip) => chip.id === state.chip)?.status ?? 'All';
   const sort = GUEST_LIST_OTHER_SORTS.find((value) => value === state.filters.order) ?? GUEST_LIST_DEFAULT_SORT;
   return {
@@ -25,6 +29,7 @@ export function guestListFilters(state: Pick<ListState, 'chip' | 'filters'>): Gu
     ...(state.filters.country ? { country: state.filters.country } : {}),
     ...(state.filters.language ? { language: state.filters.language } : {}),
     ...(state.filters.property ? { propertyId: state.filters.property } : {}),
+    ...(group ? { segmentId: group } : {}),
     sort,
   };
 }
