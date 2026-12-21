@@ -251,7 +251,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   marketingMediaLibrary: false,
   /**
    * The e-mail templates by theme (backend `MarketingEmailTemplates`): preset templates and the org's own, written by hand or by the AI, from
-   * which an e-mail starts. While it is off an e-mail starts from a blank text.
+   * which an e-mail starts, and the «Modelli» tab of «Marketing» (`/app/short-rent/crm/templates`, with `crmMarketing` and `marketingContentStudio`).
+   * While it is off an e-mail starts from a blank text and the tab is in no menu.
    */
   marketingEmailTemplates: false,
   /**
