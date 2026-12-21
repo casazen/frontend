@@ -1,0 +1,175 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { createElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import { DashboardPage } from '../dashboard-page';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
+import { calendarApi } from '@/api/calendar.api';
+import { dashboardApi } from '@/api/dashboard.api';
+import i18n from '@/i18n/config';
+import type { DashboardOverview, DashboardToday, DashboardTodayStay } from '@/types/dashboard.types';
+import type { HostCalendarResponse } from '@/types/host-calendar.types';
+
+vi.mock('@/api/dashboard.api', () => ({
+  dashboardApi: { getToday: vi.fn(), getOverview: vi.fn(), getIcalFeeds: vi.fn().mockResolvedValue([]) },
+}));
+vi.mock('@/api/calendar.api', () => ({ calendarApi: { getHostCalendar: vi.fn() } }));
+vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
+vi.mock('@/hooks/use-commercial-profile', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/use-commercial-profile')>()),
+  useCommercialRouteAccess: () => () => true,
+}));
+const screenSize = vi.hoisted(() => ({ phone: false }));
+vi.mock('@/hooks/use-media-query', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/hooks/use-media-query')>();
+  return { ...actual, useMediaQuery: (query: string) => (query === actual.PHONE_QUERY ? screenSize.phone : !screenSize.phone) };
+});
+vi.mock('@/queries/use-users', () => ({ useCurrentUser: () => ({ user: { firstName: 'Marta' } }) }));
+vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [], isSuccess: true }) }));
+vi.mock('@/queries/use-message-hub', () => ({ useMessageHubThreads: () => ({ data: { items: [] }, isLoading: false, isError: false }) }));
+vi.mock('@/components/layout/app-shell', () => ({
+  AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
+}));
+
+const TODAY = '2026-12-18';
+
+function stay(id: string, extra: Partial<DashboardTodayStay> = {}): DashboardTodayStay {
+  return {
+    bookingId: id, bookingCode: `TEST-${id}`, propertyId: 'p1', propertyName: 'Villa Test', guestName: `Ospite ${id}`, numberOfGuests: 2,
+    checkInDate: TODAY, checkOutDate: '2026-12-21', status: 'Confirmed', checkIn: null, cleaning: null, ...extra,
+  };
+}
+
+const today: DashboardToday = {
+  today: TODAY,
+  arrivals: { count: 1, items: [stay('arr')] },
+  departures: { count: 0, items: [] },
+  approvals: { count: 0, items: [] },
+  todo: {
+    count: 2,
+    items: [
+      { action: 'CompleteGuestCheckIn', priority: 2, dueAt: '2026-12-18T16:30:00Z', label: 'Ospite arr', propertyId: 'p1', propertyName: 'Villa Test', bookingId: 'arr', serviceRequestId: null, missing: [] },
+      { action: 'SendAlloggiati', priority: 3, dueAt: '2026-12-21T09:00:00Z', label: 'Moreau Test', propertyId: 'p2', propertyName: 'Torre Test', bookingId: 'tor', serviceRequestId: null, missing: [] },
+    ],
+  },
+  services: { count: 0, items: [] },
+};
+
+const overview = {
+  period: { kind: 'Month', from: '2026-12-01', to: '2026-12-31', nights: 31 }, today: TODAY, propertyCount: 3,
+  occupancy: { occupiedNights: 1, availableNights: 2, closedNights: 0, rate: 0.5, deltaPoints: 0 },
+  revenue: { amount: 1, currency: 'EUR', stayCount: 1, deltaPercent: null }, upcoming: { count: 0, previousCount: 0, pendingApproval: 0 },
+  nextArrivals: [], series: { unit: 'week', buckets: [] }, currency: 'EUR', currencies: ['EUR'],
+} as DashboardOverview;
+
+const property = (id: string, name: string, shortCode: string) => ({
+  id, name, shortCode, city: 'Como', rentalMode: 'Short', status: 'Active' as const, minNights: null, baseRateCents: 0, weekendSurchargePercent: 0, cleaningFeeCents: 0,
+});
+
+const calendar: HostCalendarResponse = {
+  today: TODAY, from: TODAY, to: '2026-12-24', timezone: 'Europe/Rome', utcOffsetMinutes: 60, propertiesTotal: 3,
+  properties: [property('p1', 'Villa Test', 'VTS'), property('p2', 'Torre Test', 'TTS'), property('p3', 'Baita Vuota', 'BVT')],
+  items: [
+    { type: 'Booking', id: 'arr', propertyId: 'p1', from: TODAY, to: '2026-12-21', status: 'Confirmed', guestName: 'Ospite arr', bookingCode: 'TEST-arr', channel: 'Airbnb', paymentState: 'Paid' },
+    { type: 'Booking', id: 'tor', propertyId: 'p2', from: '2026-12-20', to: '2026-12-23', status: 'Confirmed', guestName: 'Moreau Test', bookingCode: 'TEST-tor' },
+    { type: 'Booking', id: 'old', propertyId: 'p2', from: '2026-12-15', to: '2026-12-19', status: 'CheckedIn', guestName: 'Brandt Test', bookingCode: 'TEST-old' },
+  ],
+};
+
+function renderHome(flags: Partial<FeatureFlags>) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false }}>
+        <MemoryRouter initialEntries={['/app/short-rent']}>
+          <DashboardPage />
+        </MemoryRouter>
+      </FeatureFlagsContext.Provider>
+    </QueryClientProvider>,
+  );
+}
+
+describe('Cruscotto with dashboardPlanner', () => {
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-18T08:00:00Z'));
+    await i18n.changeLanguage('it');
+    vi.mocked(dashboardApi.getToday).mockResolvedValue(today);
+    vi.mocked(dashboardApi.getOverview).mockResolvedValue(overview);
+    vi.mocked(calendarApi.getHostCalendar).mockClear().mockResolvedValue(calendar);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    screenSize.phone = false;
+  });
+
+  it('puts «Su cosa lavorare» first, grouped, with what each work is about and why now', async () => {
+    renderHome({ dashboardQueues: true, dashboardPlanner: true });
+
+    const now = await screen.findByTestId('home-work-now');
+    expect(await within(now).findByText('VTS Villa Test · Ospite arr · TEST-arr · arriva oggi')).toBeInTheDocument();
+    expect(within(now).getByTestId('home-work-reason')).toHaveTextContent("Servono i dati dell'ospite per la schedina Alloggiati. Entro oggi alle 17:30");
+    expect(within(screen.getByTestId('home-work-later')).getByText(/Alloggiati Web da inviare: Moreau Test/)).toBeInTheDocument();
+    expect(screen.getByTestId('home-today')).toBeInTheDocument();
+    expect(screen.queryByTestId('stay-today-card')).not.toBeInTheDocument();
+  });
+
+  it('opens «Di cosa si tratta» beside the list and lights the row and the bar in the week', async () => {
+    renderHome({ dashboardQueues: true, dashboardPlanner: true });
+
+    fireEvent.click(await screen.findByRole('button', { name: /Completa i dati dell'ospite Ospite arr/ }));
+
+    const panel = await screen.findByTestId('home-work-context');
+    expect(within(panel).getByTestId('home-work-why')).toHaveTextContent('Perché adesso');
+    expect(panel).toHaveTextContent('TEST-arr · Airbnb');
+    expect(panel).toHaveTextContent('Ospite arr · 2 ospiti');
+    expect(within(panel).getByTestId('home-work-status')).toHaveTextContent('Pagata');
+    expect(within(panel).getByTestId('home-work-open-planner')).toHaveAttribute('href', '/app/short-rent/bookings/calendar?view=timeline&from=2026-12-18&focus=arr');
+    const week = screen.getByTestId('home-week');
+    expect(within(week).getAllByTestId('timeline-row').find((row) => row.dataset.propertyId === 'p1')).toHaveAttribute('data-highlight', 'true');
+    expect(within(week).getAllByTestId('timeline-bar').find((bar) => bar.dataset.itemId === 'arr')).toHaveAttribute('data-focus', 'true');
+  });
+
+  it('shows the Planner read-only: only the properties with something this week, and a bar narrows the work to its booking', async () => {
+    renderHome({ dashboardQueues: true, dashboardPlanner: true });
+
+    const week = await screen.findByTestId('home-week');
+    const rows = await within(week).findAllByTestId('timeline-row');
+    expect(rows.map((row) => row.dataset.propertyId)).toEqual(['p1', 'p2']);
+    expect(within(week).queryAllByTestId('timeline-cell').every((cell) => !cell.hasAttribute('tabindex'))).toBe(true);
+    expect(within(week).getAllByTestId('timeline-bar').find((bar) => bar.dataset.itemId === 'old')).toHaveAttribute('data-clipped-start', 'true');
+
+    fireEvent.click(within(week).getByRole('checkbox', { name: 'Mostra tutti gli immobili' }));
+    expect(within(week).getAllByTestId('timeline-row')).toHaveLength(3);
+
+    fireEvent.click(within(week).getAllByTestId('timeline-bar').find((bar) => bar.dataset.itemId === 'tor')!);
+    expect(screen.getByTestId('home-work-filter')).toHaveTextContent('Selezionata: Moreau Test · TEST-tor');
+    expect(screen.getAllByTestId('home-work-item')).toHaveLength(1);
+
+    fireEvent.click(within(screen.getByTestId('home-work-filter')).getByRole('button', { name: 'Togli la selezione' }));
+    expect(screen.getAllByTestId('home-work-item')).toHaveLength(2);
+  });
+
+  it('opens the same facts in a bottom sheet on the phone', async () => {
+    screenSize.phone = true;
+    renderHome({ dashboardQueues: true, dashboardPlanner: true });
+
+    expect(screen.queryByTestId('home-work-panel')).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: /Completa i dati dell'ospite Ospite arr/ }));
+
+    const sheet = await screen.findByTestId('home-work-sheet');
+    expect(within(sheet).getByRole('heading', { name: 'Di cosa si tratta' })).toBeInTheDocument();
+    expect(within(sheet).getByTestId('home-work-open-planner')).toHaveTextContent('Apri nel planner');
+  });
+
+  it('keeps the Cruscotto of before with the flag off', async () => {
+    renderHome({ dashboardQueues: true });
+
+    expect(await screen.findByTestId('home-today')).toBeInTheDocument();
+    expect(screen.queryByTestId('home-work')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('home-week')).not.toBeInTheDocument();
+    expect(calendarApi.getHostCalendar).not.toHaveBeenCalled();
+  });
+});

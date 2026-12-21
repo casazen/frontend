@@ -73,7 +73,11 @@
     "previous": "Giorno precedente con attività",
     "next": "Giorno successivo con attività",
     "untimed": "Da definire",
-    "open": "Apri scheda"
+    "open": "Apri scheda",
+    "identity": "Check-in e identità",
+    "payment": "Incasso",
+    "alloggiati": "Alloggiati",
+    "approval": "Da approvare"
   },
   "accessReview": {
     "reactivate": "{{name}} riavrà gli stessi accessi e occuperà un posto nel team.",
@@ -3654,7 +3658,8 @@
           "propertyGeneralDetails": "Scheda immobile: codice regionale facoltativo (mai usato per il CIN), occupazione standard e minima, «Arrivo tardi fino alle» con il supplemento dell'agenzia collegato; nel menu «…» Duplica, Archivia e Ripristina; filtro «Archiviati» nell'elenco degli immobili. Spento: la scheda e l'elenco di oggi.",
           "marketplaceQuoteRequest": "Marketplace: «Richiedi un preventivo» sulla card del fornitore apre «Richiedi un intervento» già compilato con quel fornitore, senza servizio scelto; la richiesta compare negli interventi come preventivo. Spento: solo «Richiedi» con un servizio.",
           "interventionPayer": "Interventi: «Chi paga» (proprietario o agenzia, come previsto dal mandato; mai l'ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese come riga «Intervento». Spento: tutto come prima.",
-          "paymentReceivables": "Incassi: con il filtro «Da incassare» compare la lista da incassare, una tabella per valuta con il suo totale, chi paga, scadenza, stato (In scadenza, Scaduto, Link inviato, Dal canale) e le azioni Invia link, Registra e Sollecita; filtri Link di pagamento, Scaduti, Entro 7 giorni, Dall'ospite, Dal canale. «In attesa di incasso» dice anche quanto è scaduto. Spento: tutto come prima."
+          "paymentReceivables": "Incassi: con il filtro «Da incassare» compare la lista da incassare, una tabella per valuta con il suo totale, chi paga, scadenza, stato (In scadenza, Scaduto, Link inviato, Dal canale) e le azioni Invia link, Registra e Sollecita; filtri Link di pagamento, Scaduti, Entro 7 giorni, Dall'ospite, Dal canale. «In attesa di incasso» dice anche quanto è scaduto. Spento: tutto come prima.",
+          "dashboardPlanner": "Cruscotto: «Su cosa lavorare» in cima, raggruppato in Adesso, Oggi e Prossimi giorni, con l'immobile, l'ospite, la prenotazione, il perché e la scadenza di ogni attività; scegliendone una si apre «Di cosa si tratta» con il soggiorno, cosa viene dopo e lo stato, e sotto «La settimana nel planner», in sola lettura, evidenzia la riga e la barra. Planner: le icone delle attività da fare (check-in e identità, incasso, Alloggiati, approvazione) sul giorno della prenotazione. Spento: tutto come prima."
         }
       },
       "operations": {
@@ -12382,6 +12387,64 @@
       "perCurrency": "Una card per valuta: le somme non mescolano euro e franchi.",
       "openReport": "Apri Report",
       "ofWhichOverdue": "di cui scaduto {{amount}}"
+    },
+    "work": {
+      "title": "Su cosa lavorare",
+      "openTodo": "Apri Da fare",
+      "groups": {
+        "now": "Adesso",
+        "today": "Oggi",
+        "later": "Prossimi giorni"
+      },
+      "empty": "Niente da fare: tutto in ordine.",
+      "emptyBooking": "Nessuna attività da fare per questa prenotazione.",
+      "arrives": "arriva {{when}}",
+      "leaves": "parte {{when}}",
+      "day": {
+        "today": "oggi",
+        "tomorrow": "domani"
+      },
+      "reason": {
+        "IdentityVerification": "Il codice d'accesso parte solo dopo la verifica dell'identità.",
+        "CompleteGuestCheckIn": "Servono i dati dell'ospite per la schedina Alloggiati.",
+        "SendAlloggiati": "La schedina va inviata entro 24 ore dall'arrivo.",
+        "ResolveAlloggiatiFailure": "La schedina non è stata accettata e va inviata di nuovo.",
+        "RespondToRequest": "Se non rispondi in tempo la richiesta scade.",
+        "ReviewFailedPayment": "Il pagamento dell'ospite non è andato a buon fine.",
+        "CheckOut": "La partenza non è ancora registrata.",
+        "RespondToServiceRequest": "Il fornitore aspetta la tua risposta.",
+        "ConfirmFinalAmount": "Il fornitore aspetta la conferma dell'importo finale.",
+        "PayServiceRequest": "Il fornitore aspetta il pagamento.",
+        "ResolveCalendarConflict": "La stessa notte è occupata due volte."
+      },
+      "status": {
+        "toCollect": "Saldo da incassare"
+      },
+      "context": {
+        "title": "Di cosa si tratta",
+        "close": "Chiudi il dettaglio",
+        "hint": "Scegli un'attività per vedere di cosa si tratta: immobile, prenotazione, ospite, cosa viene dopo e lo stato.",
+        "activity": "Attività",
+        "why": "Perché adesso",
+        "property": "Immobile",
+        "booking": "Prenotazione",
+        "guest": "Ospite",
+        "stay": "Soggiorno",
+        "when": "Quando",
+        "next": "Dopo",
+        "nothingNext": "Nessun arrivo nella settimana",
+        "status": "Stato",
+        "openBooking": "Apri la prenotazione",
+        "openPlanner": "Apri nel planner"
+      }
+    },
+    "week": {
+      "title": "La settimana nel planner",
+      "showAll": "Mostra tutti gli immobili",
+      "selected": "Selezionata: {{label}}",
+      "clear": "Togli la selezione",
+      "empty": "Nessun immobile ha soggiorni o attività questa settimana.",
+      "legendNote": "Le icone sono solo le attività che chiedono il tuo intervento; quelle già fatte non compaiono."
     }
   },
   "dataView": {
@@ -26850,7 +26913,7 @@
       },
       "bookings": {
         "title": "Prenotazioni e calendario",
-        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario",
+        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario su cosa lavorare di cosa si tratta settimana nel planner",
         "steps": [
           "Con la routine «Pulizia al check-out» attiva e il fornitore configurato, CasaZen invia la richiesta al check-in per il giorno della partenza. Nello storico del soggiorno trovi la richiesta, poi l’accettazione e il completamento quando vengono registrati. In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione.",
           "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
@@ -26872,7 +26935,8 @@
           "Se gli ospiti per posto sono attivi, nel tab Ospiti della prenotazione trovi una riga per ogni ospite previsto, anche senza dati, con tipo, nascita, cittadinanza, documento mascherato e stato (Completo, Da completare, Documento da verificare). «Completa» e «Aggiungi ospite» aprono i dati degli ospiti senza cambiare pagina.",
           "Se lo spostamento tra unità è attivo, «Sposta» (nel menu «Altro» della prenotazione, nel riepilogo del Planner o, sul telefono, nel suo menu «…») sposta il soggiorno su un'altra unità libera nelle stesse date, dopo la conferma «Sposta in» e il codice dell'unità. Sullo schermo largo puoi trascinare la barra sulla riga dell'unità. Le prenotazioni dei canali e quelle già inviate ad Alloggiati si cambiano sul canale: la modifica arriva tramite il tuo channel manager. Gli interventi aperti restano sull'unità di prima.",
           "In Dettagli trovi, quando ci sono, le condizioni di cancellazione di oggi e la lingua dell'ospite. In Addebiti e pagamenti ogni addebito può dire se il documento fiscale è Emesso, Da emettere o Non previsto, e nel netto al proprietario i costi addebitati a mano sono segnati con chi li ha inseriti e quando.",
-          "Nel pannello di un pagamento di Da fare, «Sollecita» rimanda all'ospite il link di pagamento; il pulsante resta spento finché non puoi sollecitare di nuovo."
+          "Nel pannello di un pagamento di Da fare, «Sollecita» rimanda all'ospite il link di pagamento; il pulsante resta spento finché non puoi sollecitare di nuovo.",
+          "Se «Su cosa lavorare» è attivo, il Cruscotto mostra sotto le tessere un solo elenco di ciò che aspetta te, diviso in Adesso (scaduto, o un arrivo o una partenza di oggi che lo attende), Oggi e Prossimi giorni, dal più urgente. Ogni voce dice immobile, ospite, codice della prenotazione e quando arriva o parte, perché va fatta e entro quando, con il suo pulsante. Scegli una voce: accanto (su telefono in un foglio dal basso) «Di cosa si tratta» mostra soggiorno, canale, ospiti, chi arriva dopo e lo stato di saldo, check-in e pulizia, con «Apri la prenotazione» e «Apri nel planner», che apre il Planner su quel giorno con la prenotazione aperta. Sotto, «La settimana nel planner» mostra oggi e i sei giorni dopo con le barre del Planner, solo da leggere, per gli immobili con un soggiorno o un'attività («Mostra tutti gli immobili» per gli altri): evidenzia la riga e la barra della voce scelta, e scegliendo una barra l'elenco mostra solo le attività di quella prenotazione finché non togli la selezione. Le icone di check-in e identità, incasso, Alloggiati e approvazione compaiono sul giorno della prenotazione anche nel Planner. «Oggi» resta sotto, e l'elenco completo è in Da fare."
         ]
       },
       "ical": {
@@ -26944,7 +27008,7 @@
           "In Account, apri Abbonamento CasaZen per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SDI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
           "Con la nuova navigazione Abbonamento CasaZen ha le schede Riepilogo, Piano e moduli, Dati di fatturazione e Consiglia CasaZen.",
           "In Incassi le schede sono Pagamenti, Report (con la nuova navigazione Report è una voce di Contabilità e Incassi ha «Apri Report»), Documenti fiscali, Regime fiscale, Commercialista e Archivio documenti (compaiono quelle attive che puoi aprire). Con il permesso di registrare i pagamenti, «Registra incasso» in alto apre la registrazione di un pagamento ricevuto fuori da CasaZen.",
-          "Con la nuova navigazione apri Contabilità › Report e scegli il report dalle pillole: Il mese (le card del mese, «Ricavi per settimana» e «I numeri essenziali», che non sono più nel Cruscotto), Ricavi (analisi per periodo e andamento), Incassato e da incassare, Costi dei canali, Report fiscali e Scarica report.",
+          "Con la nuova navigazione apri Contabilità › Report e scegli il report dalle pillole: Il mese (le card del mese, «Ricavi per settimana» e «I numeri essenziali», che non sono più nel Cruscotto), Ricavi (analisi per periodo e andamento), Incassato e da incassare, Costi dei canali, Report fiscali e Scarica report. Con la nuova navigazione «Il mese» è incluso in ogni piano e lo apre chi può leggere gli incassi; le altre pillole compaiono solo se il piano le include.",
           "In Impostazioni › Profilo fiscale inserisci la partita IVA (11 cifre), se ce l’hai, e il codice fiscale (16 caratteri, o 11 cifre per una società), poi salva dalla barra in fondo alla pagina. Con la partita IVA, «Vai a Regime fiscale» porta ai regimi d’impresa.",
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se il recupero crediti è attivo, apri un pagamento da incassare. Puoi inviare un sollecito all’indirizzo mostrato oppure addebitare la carta in garanzia quando disponibile. Controlla importo e destinatario o ultime quattro cifre prima di confermare.",

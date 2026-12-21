@@ -61,7 +61,7 @@ function RespondButtons({ action, name }: { action: Extract<RowAction, { kind: '
   );
 }
 
-function RowActionControl({ action, name }: { action: RowAction; name: string }) {
+export function RowActionControl({ action, name }: { action: RowAction; name: string }) {
   const { t } = useTranslation();
   const ariaLabel = t('dashboard.row.actionFor', { action: action.label, name });
   switch (action.kind) {
