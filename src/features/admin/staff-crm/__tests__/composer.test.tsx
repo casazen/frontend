@@ -48,8 +48,33 @@ describe('CRM commerciale', () => {
     fireEvent.change(screen.getByLabelText('Messaggio'), { target: { value: 'Ciao {azienda}' } });
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(send);
-    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ recipients: { one: 3 }, channel: 'email' }));
+    expect(submit).toHaveBeenCalledWith(
+      expect.objectContaining({ recipients: { one: 3 }, channel: 'email' }),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'WhatsApp' }));
     expect(send).toBeDisabled();
   });
+});
+
+it('queues only eligible suppliers without a pending invitation', () => {
+  const supplier = { ...lead, supplier: true, segment: 'cleaning', comuneCode: '013075' };
+  const submit = vi.fn();
+  render(
+    <Composer
+      list={[
+        supplier,
+        { ...supplier, id: 'b', blocked: true },
+        { ...supplier, id: 'c', country: 'CH' },
+        { ...supplier, id: 'd' },
+      ]}
+      config={{ ...config, invite: true, invitations: [{ prospect: 'd', status: 'pending', expires: '' }] }}
+      close={vi.fn()}
+      busy={false}
+      submit={submit}
+    />,
+  );
+  expect(screen.getByText('1 destinatari · 3 esclusi')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(screen.getByRole('button', { name: /Metti in coda/ }));
+  expect(submit).toHaveBeenCalledWith(expect.objectContaining({ channel: 'invite', recipients: { one: 3 } }));
 });

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,22 +19,43 @@ export function Composer({
   busy: boolean;
   submit: (body: unknown) => void;
 }) {
+  const { t } = useTranslation();
+  const suppliers = list.length > 0 && list.every((p) => p.supplier);
+  const channels: Channel[] = suppliers ? ['invite', 'email', 'whatsapp'] : ['email', 'whatsapp'];
+  const [message, setMessage] = useState(() => t('supplierCrm.message'));
   const single = list.length === 1;
-  const [channel, setChannel] = useState<Channel>('email');
+  const [channel, setChannel] = useState<Channel>(suppliers ? 'invite' : 'email');
   const [subject, setSubject] = useState(single ? list[0].subject : '');
   const [text, setText] = useState(single ? list[0].draft : '');
   const [batch] = useState(() => crypto.randomUUID());
   const [confirmed, confirm] = useState(false);
   const email = channel === 'email';
-  const body = email ? text : config.templateText;
-  const ready = list.filter((p) => !exclusion(p, channel));
+  const invite = channel === 'invite';
+  const reasonFor = (p: Prospect) => {
+    const missing = exclusion(p, channel);
+    if (!invite || missing) return missing;
+    if (
+      config.invitations?.some((i) => i.prospect === p.id && ['pending', 'joined'].includes(i.status)) ||
+      config.history.some(
+        (h) => h.prospect === p.id && h.channel === 'invite' && ['queued', 'sending'].includes(h.state),
+      )
+    )
+      return t('supplierCrm.active');
+    return '';
+  };
+  const body = invite ? message : email ? text : config.templateText;
+  const ready = list.filter((p) => !reasonFor(p));
   const incomplete =
+    (invite && ready.some((p) => personalize(body, p).length > 1000)) ||
     ready.some((p) =>
       [personalize(body, p), email ? personalize(subject, p) : 'ok'].some(
         (v) => !v.trim() || /\[[^\]]+\]|\{[^}]+\}/.test(v),
       ),
     ) ||
-    (email && [subject, body].some((s) => s.includes('{referente}') && ready.some((p) => !p.contact.trim())));
+    ((email || invite) &&
+      [email ? subject : '', body].some(
+        (s) => s.includes('{referente}') && ready.some((p) => !p.contact.trim()),
+      ));
   const valid = !!ready.length && ready.length <= 500 && config[channel] && !incomplete;
   return (
     <Sheet
@@ -50,8 +72,8 @@ export function Composer({
           </SheetDescription>
         </SheetHeader>
         <div className="mt-5 space-y-4 text-sm">
-          <div className="flex gap-2">
-            {(['email', 'whatsapp'] as const).map((c) => (
+          <div className="flex flex-wrap gap-2">
+            {channels.map((c) => (
               <Button
                 key={c}
                 variant={channel === c ? 'default' : 'outline'}
@@ -60,17 +82,33 @@ export function Composer({
                   confirm(false);
                 }}
               >
-                {c === 'email' ? 'Email' : 'WhatsApp'}
+                {c === 'invite' ? t('supplierCrm.invite') : c === 'email' ? 'Email' : 'WhatsApp'}
               </Button>
             ))}
           </div>
           {!config[channel] && (
             <p role="status" className="rounded-lg bg-muted p-3">
-              Invio disattivato. Verificare configurazione CRM e {email ? 'Resend' : 'modello approvato da Meta'}{' '}
-              sul server.
+              Invio disattivato. Verificare configurazione CRM e{' '}
+              {email || invite ? 'Resend' : 'modello approvato da Meta'} sul server.
             </p>
           )}
-          {email ? (
+          {invite ? (
+            <>
+              <p className="rounded-lg bg-muted p-3">{t('supplierCrm.hint')}</p>
+              <label className="block">
+                {t('supplierCrm.note')}
+                <Textarea
+                  rows={5}
+                  value={message}
+                  maxLength={1000}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    confirm(false);
+                  }}
+                />
+              </label>
+            </>
+          ) : email ? (
             <>
               <label className="block">
                 Oggetto
@@ -112,11 +150,11 @@ export function Composer({
           </h3>
           <div className="max-h-72 divide-y overflow-auto rounded-lg border">
             {list.map((p) => {
-              const reason = exclusion(p, channel);
+              const reason = reasonFor(p);
               return (
                 <details key={p.id} className="p-3" open={single}>
                   <summary className="cursor-pointer break-words">
-                    {p.name} · {reason || p[channel]}
+                    {p.name} · {reason || p[invite ? 'email' : channel]}
                   </summary>
                   {!reason && (
                     <div className="mt-2 whitespace-pre-wrap break-words">
@@ -126,6 +164,12 @@ export function Composer({
                           {'\n'}
                         </strong>
                       )}
+                      {invite && (
+                        <p className="font-medium">
+                          {p.area} · {p.comuneCode} ·{' '}
+                          {t('serviceRequest.categories.' + p.segment, { defaultValue: p.segment })}
+                        </p>
+                      )}
                       {personalize(body, p)}
                     </div>
                   )}
@@ -134,7 +178,11 @@ export function Composer({
             })}
           </div>
           {incomplete && (
-            <p role="alert">Completa il testo e sostituisci i segnaposto tra parentesi prima di inviare.</p>
+            <p role="alert">
+              {invite
+                ? t('supplierCrm.incomplete')
+                : 'Completa il testo e sostituisci i segnaposto tra parentesi prima di inviare.'}
+            </p>
           )}
           {ready.length > 500 && <p>Seleziona al massimo 500 destinatari per campagna.</p>}
           <label className="flex items-start gap-2">
