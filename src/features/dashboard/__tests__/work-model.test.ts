@@ -143,6 +143,9 @@ describe('everything the old cards listed', () => {
     expect(rows[0].action).toEqual({ kind: 'task', label: 'Sollecita', type: 'checkin', bookingId: 'arr' });
     expect(rows[1].action).toEqual({ kind: 'link', label: 'Assegna', to: '/app/short-rent/interventions?bookingId=arr' });
 
+    const onTheSpot = stayTaskRows([stayTask({ id: 'cleaning:arr', type: 'cleaning' })], 'p1', i18n.t, true);
+    expect(onTheSpot[0].action).toEqual({ kind: 'cleaning', label: 'Assegna', bookingId: 'arr', to: '/app/short-rent/interventions?bookingId=arr' });
+
     const blocked = stayTaskRows([stayTask({ arrival: '2026-12-17', arrivalBlocked: true })], '', i18n.t);
     expect(blocked[0].note?.tone).toBe('danger');
     expect(buildWorkItems(blocked, today, undefined, NOW)[0].group).toBe('now');

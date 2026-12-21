@@ -225,6 +225,7 @@ export function ReceivablesSection(props: ReceivablesSectionProps) {
   const receivables = usePaymentReceivables({ filter, page, pageSize: RECEIVABLES_PAGE_SIZE }, true);
   const data = receivables.data;
   const pages = data ? Math.max(1, Math.ceil(data.totalCount / data.pageSize)) : 1;
+  const counts = data?.counts;
   const groups = data ? groupByCurrency(data.items, data.totals.map((total) => total.currency)) : [];
 
   const go = (next: { filter?: string; page?: number }) =>
@@ -263,6 +264,12 @@ export function ReceivablesSection(props: ReceivablesSectionProps) {
               )}
             >
               {t(`payment.receivables.filters.${pill}`)}
+              {counts?.[pill] !== undefined ? (
+                <>
+                  {' '}
+                  <span className="ms-1 tabular-nums opacity-80" data-testid={`receivables-filter-${pill}-count`}>{counts[pill]}</span>
+                </>
+              ) : null}
             </button>
           );
         })}

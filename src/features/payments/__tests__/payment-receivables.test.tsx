@@ -169,6 +169,24 @@ describe('the list «Da incassare»', { timeout: 20000 }, () => {
     await waitFor(() => expect(screen.getByTestId('search').textContent).not.toContain('rf='));
   });
 
+  it('shows the count of each pill when the server sends it, and the pills alone when it does not', async () => {
+    vi.mocked(paymentReceivablesApi.list).mockResolvedValue({
+      ...PAGE, counts: { all: 5, overdue: 3, due_soon: 2, link_sent: 1, from_guest: 4, from_channel: 1 },
+    });
+    renderPage(true);
+    await screen.findByTestId('receivables-EUR-table');
+    expect(screen.getByRole('button', { name: 'Scaduti 3' })).toBeInTheDocument();
+    expect(screen.getByTestId('receivables-filter-link_sent-count')).toHaveTextContent('1');
+    expect(screen.getByRole('button', { name: 'Dal canale 1' })).toBeInTheDocument();
+    cleanup();
+
+    vi.mocked(paymentReceivablesApi.list).mockResolvedValue(PAGE);
+    renderPage(true);
+    await screen.findByTestId('receivables-EUR-table');
+    expect(screen.getByRole('button', { name: 'Scaduti' })).toBeInTheDocument();
+    expect(screen.queryByTestId('receivables-filter-overdue-count')).not.toBeInTheDocument();
+  });
+
   it('pages through the rows', async () => {
     vi.mocked(paymentReceivablesApi.list).mockResolvedValue({ ...PAGE, totalCount: 120 });
     renderPage(true);
