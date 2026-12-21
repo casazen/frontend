@@ -22,6 +22,8 @@ import { Tabs, type TabItem } from '@/components/ui/tabs';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
+import { initialStepOf } from '@/features/checkin/wizard/lib/checkin-wizard-model';
+import { useCheckInWizardState } from '@/queries/use-checkin-wizard';
 import { useBookingCheckInSession } from '@/queries/use-checkin';
 import { useBooking } from '@/queries/use-bookings';
 import { useBookingThread } from '@/queries/use-booking-messages';
@@ -140,7 +142,16 @@ export function BookingDetailPage() {
   const stayJourneyOn = flags.stayJourney && !noShow;
   const journey = useStayJourney(id ?? '', stayJourneyOn && booking !== undefined);
   const taskPanel = useTaskPanelParams(id);
-  const session = useBookingCheckInSession(!noShow && identification && flags.checkInFollowUp && activeTab === 'guest' ? id ?? '' : '');
+  const canWrite = hasPermission('short-rent', 'booking.write');
+  const canOpenCheckInWizard = !!booking && !noShow && identification && canWrite && hasPermission('short-rent', 'alloggiati.submit')
+    && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
+  const session = useBookingCheckInSession(!noShow && identification && (flags.checkInFollowUp || canOpenCheckInWizard) && activeTab === 'guest' ? id ?? '' : '');
+  const submitted = session.data?.status === 'Completo' || session.data?.status === 'AlloggiatiInviato';
+  const review = useCheckInWizardState(id ?? '', activeTab === 'guest' && canOpenCheckInWizard && submitted);
+  const checkInStep = submitted && review.isSuccess ? initialStepOf(review.data) : null;
+  const wizardLabel = checkInStep === 'tax' ? t('checkin.wizard.steps.tax.label')
+    : checkInStep === 'send' ? t('checkin.wizard.steps.send.title')
+    : t('booking.detailPage.openCheckInWizard');
   const showMessages = activeTab === 'messages';
 
   // The links of the arrival and of the cockpit ask for Alloggiati Web (`?tab=alloggiati`): Documenti opens at its section.
@@ -148,7 +159,7 @@ export function BookingDetailPage() {
   const arrivalRef = useRef<HTMLDivElement>(null);
   const scrollToAlloggiati = tabParam === 'alloggiati' && booking !== undefined;
   const focusArrival = activeTab === 'guest' && searchParams.get('focus') === 'arrival';
-  const arrivalActionsReady = focusArrival && booking !== undefined && session.data?.showCheckInFollowUp === true;
+  const arrivalActionsReady = flags.checkInFollowUp && focusArrival && booking !== undefined && session.data?.showCheckInFollowUp === true;
   useEffect(() => {
     if (scrollToAlloggiati) alloggiatiRef.current?.scrollIntoView?.({ block: 'start' });
   }, [scrollToAlloggiati]);
@@ -197,9 +208,6 @@ export function BookingDetailPage() {
     return <Navigate to={verificationPath(booking.id)} replace />;
   }
 
-  const canWrite = hasPermission('short-rent', 'booking.write');
-  const canOpenCheckInWizard = !noShow && identification && canWrite && hasPermission('short-rent', 'alloggiati.submit')
-    && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
   const pendingManual = booking.status === 'Pending' && booking.source === 'Manual';
   const canConfirm = canWrite && (pendingManual || (booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval'));
   const canDecline = canWrite && booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval';
@@ -418,7 +426,7 @@ export function BookingDetailPage() {
                     icon={Smartphone}
                     tone="info"
                     title={t(arrivalActionsReady ? 'checkInFollowUp.arrivalActions' : 'booking.detailPage.checkInOnline')}
-                    action={canOpenCheckInWizard && !arrivalActionsReady ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
+                    action={canOpenCheckInWizard && !arrivalActionsReady && !session.isLoading && !review.isLoading ? { label: wizardLabel, href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
                   >
                     <CheckInLinkPanel
                       key={booking.id}
