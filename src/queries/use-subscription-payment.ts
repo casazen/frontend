@@ -33,7 +33,9 @@ export function useSaveCard(scope: SubscriptionPaymentScope) {
   return useMutation({
     mutationFn: (setupIntentId: string) => SubscriptionPaymentApi.saveCard(scope, setupIntentId),
     retry: false,
-    onSuccess: (state: SubscriptionPayment) => client.setQueryData(subscriptionPaymentKey(scope), state),
+    onSuccess: (state: SubscriptionPayment) => client.setQueryData<SubscriptionPayment>(subscriptionPaymentKey(scope), previous => ({
+      ...state, paidInvoices: state.paidInvoices ?? previous?.paidInvoices,
+    })),
   });
 }
 

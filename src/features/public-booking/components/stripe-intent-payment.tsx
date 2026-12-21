@@ -17,7 +17,7 @@ interface StripeIntentFormProps {
   mode: StripeIntentMode;
   returnUrl: string;
   /** The intent was submitted without a redirect: its status as far as Stripe.js knows (never the booking's). */
-  onSubmitted: (status: ClientPaymentStatus) => void;
+  onSubmitted: (status: ClientPaymentStatus, setupIntentId?: string) => void;
   onError: (message: string) => void;
   onRefusal?: (refusal: PaymentRefusal) => void;
   submitLabel?: string;
@@ -62,7 +62,7 @@ function StripeIntentForm({ mode, returnUrl, onSubmitted, onError, onRefusal, su
           onRefusal?.({ type: error.type, code: error.code });
           return;
         }
-        onSubmitted(clientStatusFromIntent(setupIntent?.status) ?? 'processing');
+        await onSubmitted(clientStatusFromIntent(setupIntent?.status) ?? 'processing', setupIntent?.id);
       }
     } finally {
       confirming.current = false;

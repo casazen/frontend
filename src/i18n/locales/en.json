@@ -43428,6 +43428,11 @@
     }
   },
   "subscriptionPayment": {
+    "history": {
+      "title": "Recent Stripe payments",
+      "note": "Stripe PDFs document payments. CasaZen tax invoices appear separately after delivery or manual issuance.",
+      "download": "Open Stripe PDF {{number}}"
+    },
     "loading": "Loading the subscription payments…",
     "loadError": "Could not read the subscription payments.",
     "portal": "Cancel or change plan on Stripe",
@@ -43461,6 +43466,7 @@
       "failed": "The payment failed. Try again."
     },
     "method": {
+      "renewals": "Saving your card authorizes automatic charges for future renewals.",
       "title": "Payment method",
       "label": "{{brand}} •••• {{last4}}",
       "card": "Card",

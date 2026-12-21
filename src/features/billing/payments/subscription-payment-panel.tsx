@@ -40,6 +40,8 @@ export function SubscriptionPaymentPanel({ scope, portal, reveal }: Subscription
   const saveCard = useSaveCard(scope);
   const pay = usePayInvoice(scope);
   const [setup, setSetup] = useState<CardSetup | null>(null);
+  const [confirmingCard, setConfirmingCard] = useState(false);
+  const [confirmedId, setConfirmedId] = useState<string | null>(null);
   const [cardError, setCardError] = useState<string | null>(null);
   const [cardSaved, setCardSaved] = useState(false);
   const [payAfterCard, setPayAfterCard] = useState<string[] | null>(null);
@@ -77,6 +79,7 @@ export function SubscriptionPaymentPanel({ scope, portal, reveal }: Subscription
   const numberOf = (id: string) => invoices.find(invoice => invoice.id === id)?.number ?? id;
 
   const openCardForm = async (thenPay: string[] | null = null) => {
+    if (setup || startSetup.isPending || paying) return;
     setCardError(null);
     setCardSaved(false);
     setPayAfterCard(thenPay);
@@ -88,13 +91,18 @@ export function SubscriptionPaymentPanel({ scope, portal, reveal }: Subscription
   };
 
   const closeCardForm = () => {
+    setConfirmedId(null);
+    setCardError(null);
     setSetup(null);
     setPayAfterCard(null);
   };
 
   const onCardConfirmed = async (setupIntentId: string) => {
     try {
+      setCardError(null);
+      setConfirmedId(setupIntentId);
       await saveCard.mutateAsync(setupIntentId);
+      setConfirmedId(null);
       setSetup(null);
       setCardSaved(true);
       if (payAfterCard) setConfirm(payAfterCard);
@@ -170,7 +178,7 @@ export function SubscriptionPaymentPanel({ scope, portal, reveal }: Subscription
                   </Badge>
                 )}
                 <span className="font-medium tabular-nums">{money(invoice)}</span>
-                <Button type="button" size="sm" variant="outline" disabled={paying || startSetup.isPending} onClick={() => askToPay([invoice.id])}
+                <Button type="button" size="sm" variant="outline" disabled={paying || startSetup.isPending || !!setup} onClick={() => askToPay([invoice.id])}
                   aria-label={t('subscriptionPayment.invoices.payAria', { number: invoice.number ?? '', amount: money(invoice) })}>
                   {t('subscriptionPayment.invoices.pay', { amount: money(invoice) })}
                 </Button>
@@ -183,7 +191,7 @@ export function SubscriptionPaymentPanel({ scope, portal, reveal }: Subscription
               <RefreshCw className="size-4" aria-hidden="true" />{t('subscriptionPayment.invoices.refresh')}
             </Button>
             {invoices.length > 1 && total && (
-              <Button type="button" onClick={() => askToPay(invoices.map(invoice => invoice.id))} loading={paying} disabled={startSetup.isPending} data-testid="subscription-pay-all">
+              <Button type="button" onClick={() => askToPay(invoices.map(invoice => invoice.id))} loading={paying} disabled={startSetup.isPending || !!setup} data-testid="subscription-pay-all">
                 {t('subscriptionPayment.invoices.payAll', { amount: formatAmount(total.amount, total.currency, i18n.language) })}
               </Button>
             )}
@@ -212,26 +220,35 @@ export function SubscriptionPaymentPanel({ scope, portal, reveal }: Subscription
               {t(state.automaticCharge ? 'subscriptionPayment.method.automatic' : 'subscriptionPayment.method.manual')}
             </Badge>
           )}
-          {cardSaved && <p role="status">{t('subscriptionPayment.method.saved')}</p>}
+          {cardSaved && state.automaticCharge && <p role="status">{t('subscriptionPayment.method.saved')}</p>}
           {setup ? (
             <div className="space-y-3 rounded-md border bg-muted/40 p-4" data-testid="subscription-card-form">
               <p className="font-semibold">{t('subscriptionPayment.method.newCard')}</p>
-              <StripeIntentPayment
-                publishableKey={setup.publishableKey}
-                clientSecret={setup.clientSecret}
-                mode="setup"
-                locale={stripeLocale(i18n.language)}
-                returnUrl={window.location.href}
-                submitLabel={saveCard.isPending ? t('subscriptionPayment.method.saving') : t('subscriptionPayment.method.save')}
-                busyLabel={t('subscriptionPayment.method.saving')}
-                onSubmitted={status => {
-                  if (status === 'succeeded') void onCardConfirmed(setup.setupIntentId);
-                  else setCardError(t('subscriptionPayment.method.notConfirmed'));
-                }}
-                onError={message => setCardError(message)}
-              />
+              <p className="text-sm">{t('subscriptionPayment.method.renewals')}</p>
+              {confirmedId ? (
+                <Button type="button" loading={saveCard.isPending} onClick={() => void onCardConfirmed(confirmedId)}>
+                  {t('subscriptionPayment.method.save')}
+                </Button>
+              ) : (
+                <StripeIntentPayment
+                  key={setup.setupIntentId}
+                  onProcessingChange={setConfirmingCard}
+                  publishableKey={setup.publishableKey}
+                  clientSecret={setup.clientSecret}
+                  mode="setup"
+                  locale={stripeLocale(i18n.language)}
+                  returnUrl={window.location.href}
+                  submitLabel={t('subscriptionPayment.method.save')}
+                  busyLabel={t('subscriptionPayment.method.saving')}
+                  onSubmitted={async (status, id) => {
+                    if (status === 'succeeded' && id) await onCardConfirmed(id);
+                    else setCardError(t('subscriptionPayment.method.notConfirmed'));
+                  }}
+                  onError={message => setCardError(message)}
+                />
+              )}
               <p className="text-xs text-foreground/70">{t('subscriptionPayment.method.secure')}</p>
-              <Button type="button" variant="ghost" size="sm" onClick={closeCardForm}>{t('subscriptionPayment.method.cancel')}</Button>
+              <Button type="button" variant="ghost" size="sm" disabled={confirmingCard || saveCard.isPending} onClick={closeCardForm}>{t('subscriptionPayment.method.cancel')}</Button>
             </div>
           ) : (
             <Button type="button" variant="outline" size="sm" loading={startSetup.isPending} onClick={() => void openCardForm()} data-testid="subscription-card-change">
@@ -248,6 +265,25 @@ export function SubscriptionPaymentPanel({ scope, portal, reveal }: Subscription
           )}
         </div>
       </PlainSection>
+
+      {!!state.paidInvoices?.length && (
+        <PlainSection title={t('subscriptionPayment.history.title')}>
+          <p className="text-sm text-foreground/70">{t('subscriptionPayment.history.note')}</p>
+          <ul className="divide-y rounded-md border">
+            {state.paidInvoices.map(invoice => (
+              <li key={invoice.number} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 text-sm">
+                <span className="font-semibold">{invoice.number}</span>
+                <span>{date(invoice.paidAt)}</span>
+                <span className="ml-auto">{formatAmount(invoice.amountPaid, invoice.currency, i18n.language)}</span>
+                {invoice.pdfUrl?.startsWith('https://pay.stripe.com/') && (
+                  <a href={invoice.pdfUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4"
+                    aria-label={t('subscriptionPayment.history.download', { number: invoice.number })}>PDF</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </PlainSection>
+      )}
 
       {confirm && confirmTotal && card && (
         <ConfirmationDialog
