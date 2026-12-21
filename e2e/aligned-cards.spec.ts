@@ -686,7 +686,7 @@ test.describe('Aligned cards', () => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await openSitePage(page, 'shortRent');
 
-      const cards = cardsUnder(page, 'Tutto quello che serve per affittare in regola');
+      const cards = cardsUnder(page, 'Dalla prenotazione al check-in');
       await expect(cards).toHaveCount(5);
       const firstRow = [0, 1, 2].map((index) => cards.nth(index));
       const each = (selector: string) => firstRow.map((card) => card.locator(selector).first());
@@ -736,7 +736,7 @@ test.describe('Aligned cards', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openSitePage(page, 'shortRent');
 
-      const card = cardsUnder(page, 'Tutto quello che serve per affittare in regola').first();
+      const card = cardsUnder(page, 'Dalla prenotazione al check-in').first();
       await expect(card).toBeVisible();
       expect(await card.evaluate((node) => getComputedStyle(node).display)).toBe('flex');
     });
