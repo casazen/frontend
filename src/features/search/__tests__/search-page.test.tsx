@@ -133,6 +133,17 @@ describe('SearchPage (SEARCH-GLOBAL): the public search across all the booking s
     expect(await screen.findByTestId('search-no-results')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Destinazioni con alloggi' })).not.toBeInTheDocument();
     expect(document.querySelector('a[href^="/p/"]')).toBeNull();
+    const examples = screen.getByTestId('example-homes');
+    expect(within(examples).getAllByText('Demo · Non prenotabile')).toHaveLength(3);
+    expect(examples.querySelector('a, button, [itemtype]')).toBeNull();
+    expect(screen.queryByTestId('house-card')).toBeNull();
+  });
+
+  it.each(['/search?where=Como', '/search?guests=4', '/search?checkin=2030-07-01&checkout=2030-07-05'])('never substitutes examples for %s', async entry => {
+    vi.mocked(publicSiteSearchApi.getPlatformStays).mockResolvedValue(result([]));
+    renderSearch(entry);
+    expect(await screen.findByTestId('search-no-results')).toBeInTheDocument();
+    expect(screen.queryByTestId('example-homes')).toBeNull();
   });
 
   it('SearchPage_Results_LinkEachHomeToTheSiteOfItsHostAndNameTheHost', async () => {
@@ -143,6 +154,7 @@ describe('SearchPage (SEARCH-GLOBAL): the public search across all the booking s
 
     const homes = await screen.findAllByTestId('house-card');
     expect(homes).toHaveLength(2);
+    expect(screen.queryByTestId('example-homes')).toBeNull();
     expect(within(homes[0]).getByRole('link', { name: 'Casa del Faro' })).toHaveAttribute('href', '/book/villa-mare/property/casa-del-faro');
     expect(within(homes[1]).getByRole('link', { name: 'Baita Verde' })).toHaveAttribute('href', '/book/casa-monti/property/p-2');
     expect(within(homes[0]).getByTestId('house-card-host')).toHaveTextContent('Villa Mare');

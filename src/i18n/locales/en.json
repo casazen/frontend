@@ -27004,6 +27004,26 @@
     "upToProperties_other": "Up to {{count}} properties"
   },
   "platformSearch": {
+    "examples": {
+      "title": "Sample homes",
+      "intro": "No homes are open for booking yet. Here are three examples with illustrative photos.",
+      "badge": "Demo · Not bookable",
+      "lake": {
+        "name": "Villa Lago",
+        "facts": "6 guests · 3 bedrooms",
+        "detail": "Lakefront terrace and private garden"
+      },
+      "brera": {
+        "name": "Appartamento Brera",
+        "facts": "4 guests · 2 bedrooms",
+        "detail": "Equipped kitchen and work area"
+      },
+      "balcony": {
+        "name": "Bilocale Bellavista",
+        "facts": "2 guests · 1 bedroom",
+        "detail": "Balcony and breakfast nook"
+      }
+    },
     "portal": {
       "title": "Where would you like to stay?",
       "direct": "Choose a holiday home and book directly with the host.",
