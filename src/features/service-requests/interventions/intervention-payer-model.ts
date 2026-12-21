@@ -2,7 +2,7 @@ import { isAxiosError } from 'axios';
 import { getProblemCode } from '@/lib/api-errors';
 import type { ServiceRequest, ServiceRequestPayer, ServiceRequestStatus } from '@/types/service-request';
 
-export const PAYERS: readonly ServiceRequestPayer[] = ['Owner', 'Agency', 'Guest'];
+export const PAYERS: readonly ServiceRequestPayer[] = ['Owner', 'Agency'];
 
 // The server changes the payer only while the work is still to be done; afterwards it answers `service_request_payer_locked`.
 const PAYER_OPEN: ReadonlySet<ServiceRequestStatus> = new Set(['Richiesto', 'PresoInCarico', 'InCorso']);
@@ -10,8 +10,6 @@ const PAYER_OPEN: ReadonlySet<ServiceRequestStatus> = new Set(['Richiesto', 'Pre
 export const payerOf = (request: Pick<ServiceRequest, 'payer'>): ServiceRequestPayer => request.payer ?? 'Agency';
 
 export const payerLocked = (request: Pick<ServiceRequest, 'status'>): boolean => !PAYER_OPEN.has(request.status);
-
-export const guestNeedsBooking = (request: Pick<ServiceRequest, 'bookingId' | 'stay'>): boolean => !request.bookingId && !request.stay;
 
 // A request with backup suppliers follows its group to the end: the server moves only a lone request nobody has taken yet.
 export const mayReassign = (request: Pick<ServiceRequest, 'status' | 'group'>): boolean => request.status === 'Richiesto' && !request.group;
@@ -22,11 +20,10 @@ export function statementMonth(request: Pick<ServiceRequest, 'scheduledStart' | 
   return new Intl.DateTimeFormat(language, { month: 'long', timeZone: 'Europe/Rome' }).format(date);
 }
 
-export type PayerProblem = 'locked' | 'guestNeedsBooking' | 'ownerMissing';
+export type PayerProblem = 'locked' | 'ownerMissing';
 
 const PAYER_PROBLEMS: Readonly<Record<string, PayerProblem>> = {
   service_request_payer_locked: 'locked',
-  service_request_payer_guest_needs_booking: 'guestNeedsBooking',
   service_request_payer_owner_missing: 'ownerMissing',
 };
 

@@ -3653,7 +3653,7 @@
           "publicSiteTokens": "Sito di prenotazione, «Cerca casa», widget e vetrina del fornitore con lo stile di CasaZen: fondo Pietra, primario terracotta, raggi dell'app, filtri selezionati in ink e checkout in quattro passi (Soggiorno, Ospiti, Pagamento, Conferma). Il widget prende dall'host solo il colore del pulsante. La vetrina del fornitore prende la testata e le card del sito di prenotazione ma tiene i colori dello stile scelto dal fornitore. Spento: i temi di oggi.",
           "propertyGeneralDetails": "Scheda immobile: codice regionale facoltativo (mai usato per il CIN), occupazione standard e minima, «Arrivo tardi fino alle» con il supplemento dell'agenzia collegato; nel menu «…» Duplica, Archivia e Ripristina; filtro «Archiviati» nell'elenco degli immobili. Spento: la scheda e l'elenco di oggi.",
           "marketplaceQuoteRequest": "Marketplace: «Richiedi un preventivo» sulla card del fornitore apre «Richiedi un intervento» già compilato con quel fornitore, senza servizio scelto; la richiesta compare negli interventi come preventivo. Spento: solo «Richiedi» con un servizio.",
-          "interventionPayer": "Interventi: «Chi paga» (proprietario, agenzia, ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. La scelta resta registrata sull'intervento: non crea ancora righe nella distinta del proprietario né addebiti sulla prenotazione. Spento: tutto come prima."
+          "interventionPayer": "Interventi: «Chi paga» (proprietario o agenzia, come previsto dal mandato; mai l'ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese come riga «Intervento». Spento: tutto come prima."
         }
       },
       "operations": {
@@ -14670,14 +14670,11 @@
       "title": "Chi paga",
       "options": {
         "Owner": "Proprietario · va nella distinta di {{month}}",
-        "Agency": "Agenzia",
-        "Guest": "Ospite · addebito sulla prenotazione"
+        "Agency": "Agenzia"
       },
-      "guestNeedsBooking": "Serve una prenotazione collegata all'intervento.",
       "locked": "Non si può più cambiare: l'intervento è concluso, rifiutato o annullato.",
       "errors": {
         "locked": "Chi paga non si può più cambiare: l'intervento è già concluso, rifiutato o annullato.",
-        "guestNeedsBooking": "Per far pagare l'ospite serve una prenotazione collegata all'intervento.",
         "ownerMissing": "L'immobile oggi non ha un proprietario attivo: collegalo a un proprietario in Proprietari oppure scegli un altro pagatore."
       }
     },
@@ -27004,7 +27001,7 @@
           "Chi prenota dal sito vetrina di un fornitore, senza account, segue tutto dalla pagina «La mia richiesta» con il codice e l’e-mail della prenotazione: vede la prova del lavoro (lista con gli orari, foto di prima e dopo), segnala un problema e, se la funzione è attiva, indica cosa chiede e aggiunge fino a 3 foto; poi legge la risposta del fornitore, accetta o rifiuta che torni a sistemare, vede la valutazione AI con i motivi e può chiedere che la riveda una persona. Valgono gli stessi termini e lo stesso limite di rimborso. Con la grafica CasaZen del sito il collegamento «La mia richiesta» è anche in alto nella vetrina (sul telefono nel menu).",
           "Se è attiva la nuova versione del portale fornitori, il menu mostra Oggi, Disponibilità, Vetrina, Incassi e fatture e Impostazioni. In Impostazioni scegli la sezione dal menu a gruppi o cercala; la Guida iCal è in Impostazioni › Calendari. In Disponibilità la settimana è una griglia per ora: «Modifica gli orari» apre un pannello con «Annulla» e «Salva orari», e un lavoro si apre nel pannello della richiesta. In Incassi e fatture una riga degli incassi apre la richiesta e «Nuova fattura» si compila in un pannello laterale. Fatturazione è nel menu del tuo profilo.",
           "Quando la funzione è attiva per la tua organizzazione, la card di un fornitore del Marketplace ha «Vedi la scheda» e «Richiedi un preventivo». «Richiedi un preventivo» (anche nella scheda del fornitore) apre il pannello «Richiedi un intervento» con il fornitore già scelto e senza servizio: scegli l'immobile e il tipo di intervento, descrivi cosa serve e invia. La richiesta va solo a quel fornitore, che risponde con il preventivo; negli Interventi la riconosci dall'etichetta «Preventivo» e, nel dettaglio, da «Tipo di richiesta: Richiesta di preventivo».",
-          "Se la funzione è attiva, nel pannello dell'intervento trovi «Chi paga»: Proprietario, Agenzia oppure Ospite. Puoi cambiarlo finché l'intervento non è concluso; Ospite si sceglie solo se l'intervento è collegato a una prenotazione, Proprietario solo se l'immobile ha oggi un proprietario attivo. La stessa scelta compare nel riepilogo di «Richiedi un intervento» e in «Richiedi il servizio». CasaZen registra chi paga sull'intervento: la riga nella distinta del proprietario o l'addebito sulla prenotazione li prepari tu. Finché nessuno ha preso in carico la richiesta e non è andata a fornitori di riserva, «Cambia» accanto al fornitore apre l'elenco dei fornitori disponibili: scegli quello nuovo e conferma con «Invia a…». Il fornitore precedente non vede più la richiesta, il nuovo risponde con il proprio prezzo e il tempo di risposta riparte."
+          "Se la funzione è attiva, nel pannello dell'intervento trovi «Chi paga»: Proprietario oppure Agenzia, come previsto dal mandato; i costi non si addebitano all'ospite. Se l'ospite rompe qualcosa, vi accordate con lui a fine soggiorno. Puoi cambiarlo finché l'intervento non è concluso; Proprietario si sceglie solo se l'immobile ha oggi un proprietario attivo. La stessa scelta compare nel riepilogo di «Richiedi un intervento» e in «Richiedi il servizio». Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese del lavoro come riga «Intervento». Finché nessuno ha preso in carico la richiesta e non è andata a fornitori di riserva, «Cambia» accanto al fornitore apre l'elenco dei fornitori disponibili: scegli quello nuovo e conferma con «Invia a…». Il fornitore precedente non vede più la richiesta, il nuovo risponde con il proprio prezzo e il tempo di risposta riparte."
         ]
       },
       "troubleshooting": {
@@ -30733,7 +30730,6 @@
       "locationRequired": "Scrivi dove: un indirizzo o un punto d'incontro.",
       "locationTooLong": "Al massimo 200 caratteri.",
       "bookingRequiresProperty": "Un soggiorno si può collegare solo a una richiesta per un immobile.",
-      "payerGuestNeedsBooking": "Per far pagare l'ospite collega una prenotazione nei dettagli, oppure scegli un altro pagatore.",
       "payerOwnerMissing": "L'immobile oggi non ha un proprietario attivo: collegalo a un proprietario in Proprietari oppure scegli un altro pagatore."
     },
     "finish": "Invia la richiesta",

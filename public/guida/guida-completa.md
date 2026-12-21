@@ -1,4 +1,4 @@
-# Guida CasaZen (aggiornata il 20 dicembre 2026)
+# Guida CasaZen (aggiornata il 21 dicembre 2026)
 
 ## Per iniziare con CasaZen
 
@@ -7133,7 +7133,7 @@ Funzionalità: Segnala un problema; Cosa fa: Ferma il pagamento al fornitore e a
 Funzionalità: Risposta al ritorno del fornitore; Cosa fa: Accetti o rifiuti che il fornitore torni a sistemare («Va bene, torni pure» / «No, preferisco il rimborso»); Dove si trova: Pagina dell'intervento › scheda «La tua segnalazione»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile, quando il fornitore lo propone; Come si usa: Rispondere al fornitore che propone di tornare
 Funzionalità: Etichetta della segnalazione; Cosa fa: «Problema segnalato» o «Contestazione chiusa» accanto allo stato, nell'elenco degli interventi; Dove si trova: Interventi (affitti brevi e lunghi); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
 Funzionalità: Segna come pagato; Cosa fa: Registri che hai già pagato il fornitore fuori da CasaZen; Dove si trova: Pagina dell'intervento › «Segna come pagato»; Chi può usarla: gestore, amministratore (anche collaboratori che possono richiedere interventi); Disponibilità: Disponibile; Come si usa: Segnare un intervento come pagato
-Funzionalità: Chi paga; Cosa fa: Registra sull'intervento chi paga il lavoro: proprietario, agenzia oppure ospite (solo con una prenotazione collegata); Dove si trova: Pannello e pagina dell'intervento › «Chi paga»; Richiedi un intervento › «Riepilogo»; Richiedi il servizio; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Scegliere chi paga un intervento
+Funzionalità: Chi paga; Cosa fa: Registra sull'intervento chi paga il lavoro: proprietario o agenzia, come previsto dal mandato; i costi non si addebitano all'ospite; Dove si trova: Pannello e pagina dell'intervento › «Chi paga»; Richiedi un intervento › «Riepilogo»; Richiedi il servizio; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Scegliere chi paga un intervento
 Funzionalità: Cambia fornitore; Cosa fa: Manda a un altro fornitore una richiesta che nessuno ha ancora preso in carico; Dove si trova: Pannello e pagina dell'intervento › «Fornitore» › «Cambia»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Cambiare il fornitore di una richiesta inviata
 Funzionalità: Annulla intervento; Cosa fa: Chiude la richiesta e avvisa il fornitore; Dove si trova: Pagina dell'intervento › menu «⋯»; Chi può usarla: gestore, amministratore (serve poter modificare gli immobili); Disponibilità: Disponibile; Come si usa: Annullare un intervento
 Funzionalità: Richiedi di nuovo; Cosa fa: Riparte dalla stessa richiesta dopo un rifiuto, un annullamento o un lavoro concluso; Dove si trova: Pagina dell'intervento; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Richiedere di nuovo un intervento
@@ -7233,12 +7233,12 @@ Commissioni. Come gestore non vedi nessun importo di commissione né sulle sched
 
 #### Chi paga l'intervento
 
-Su attivazione. Dove è attiva, ogni intervento dice anche chi paga il lavoro: «Proprietario · va nella distinta di…» (con il mese del lavoro), «Agenzia» oppure «Ospite · addebito sulla prenotazione». Se non scegli nulla vale «Agenzia».
+Su attivazione. Dove è attiva, ogni intervento dice anche chi paga il lavoro: «Proprietario · va nella distinta di…» (con il mese del lavoro) oppure «Agenzia». Se non scegli nulla vale «Agenzia».
 Le regole:
-- Ospite si sceglie solo se l'intervento è collegato a una prenotazione; senza, l'opzione resta spenta con il motivo. Negli affitti lunghi non c'è una prenotazione, quindi l'ospite non si sceglie mai.
+- Paga il proprietario o l'agenzia, come previsto dal mandato: i costi non si addebitano all'ospite. Se l'ospite rompe qualcosa, vi accordate con lui a fine soggiorno, fuori da questa scelta.
 - Proprietario si sceglie solo se l'immobile ha oggi un proprietario attivo; altrimenti un messaggio sotto la scelta te lo dice.
 - Puoi cambiare chi paga finché l'intervento è richiesto, preso in carico o in corso. Quando è concluso, rifiutato o annullato la scelta resta visibile ma non si modifica più.
-Attenzione: CasaZen per ora registra solo chi paga. Non aggiunge la riga nella distinta del proprietario e non crea l'addebito sulla prenotazione: preparali tu come fai oggi. Chi paga non cambia il prezzo del fornitore.
+Un intervento a carico del proprietario, concluso e con l'importo indicato o accettato dal fornitore, entra nella distinta del mese del lavoro come riga «Intervento», divisa tra i proprietari secondo le quote. Finché l'importo non è definito la riga non compare. Chi paga non cambia il prezzo del fornitore.
 
 #### La prova del lavoro e le contestazioni
 
@@ -7426,7 +7426,7 @@ Serve poter modificare gli immobili. Il sollecito non si può ritirare.
 
 Su attivazione.
 1. Apri l'intervento da Interventi (riquadro o pagina completa) e trova «Chi paga».
-2. Scegli «Proprietario», «Agenzia» oppure «Ospite». La scelta si salva subito.
+2. Scegli «Proprietario» oppure «Agenzia», come previsto dal mandato: i costi non si addebitano all'ospite. La scelta si salva subito.
 3. Se l'opzione non si può usare (per esempio l'immobile non ha un proprietario attivo), sotto compare il motivo e resta la scelta precedente.
 4. Puoi scegliere chi paga già quando chiedi il lavoro: in «Richiedi un intervento» la scelta è nel passo «Riepilogo», in «Richiedi il servizio» prima dell'invio.
 
