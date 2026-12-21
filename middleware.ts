@@ -1,3 +1,4 @@
+import { buildRobotsTxt, parsePublicSiteUrl } from './src/config/robots-txt';
 import { next, rewrite } from '@vercel/functions';
 
 /**
@@ -17,7 +18,7 @@ import { next, rewrite } from '@vercel/functions';
  *   (art. 35 DPR 633/1972). The owner can choose to publish without one (`VITE_PUBLIC_SITE_WITHOUT_VAT_ID=true`, with the
  *   name and contact e-mail of the holder). Until then every request goes on unchanged. Same rule as `src/site/site-gate.ts`.
  *
- * Self-contained on purpose (no imports from `src/`): Vercel bundles it on its own. `src/test/site-middleware.test.ts`
+ * Only the pure robots generator is shared with the static fallback. `src/test/site-middleware.test.ts`
  * checks that the paths below are the pages of `src/site/site-pages.ts` and that the gate is the one of `site-gate.ts`.
  */
 
@@ -25,6 +26,7 @@ import { next, rewrite } from '@vercel/functions';
 export const SITE_PAGE_FILES: Readonly<Record<string, string>> = {
   '/': 'index.html',
   '/pms-ai': 'pms-ai.html',
+  '/channel-manager-case-vacanze': 'channel-manager-case-vacanze.html',
   '/affitti-brevi': 'affitti-brevi.html',
   '/affitti-lunghi': 'affitti-lunghi.html',
   '/funzionalita': 'funzionalita.html',
@@ -33,7 +35,7 @@ export const SITE_PAGE_FILES: Readonly<Record<string, string>> = {
 };
 
 export const config = {
-  matcher: ['/', '/pms-ai', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo'],
+  matcher: ['/robots.txt', '/indexnow-key.txt', '/', '/pms-ai', '/channel-manager-case-vacanze', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo'],
 };
 
 const SITE_ASSET_DIR = '_site';
@@ -88,7 +90,60 @@ export function sitePagePath(request: Request, env: Record<string, string | unde
   return `/${SITE_ASSET_DIR}/${file}`;
 }
 
-export default function middleware(request: Request): Response {
+type Availability = 'available' | 'empty' | 'retry';
+const recent = new Map<string, { until: number; active: boolean }>();
+
+export async function discoveryResponse(request: Request, env: Record<string, string | undefined>): Promise<Response> {
+  const url = new URL(request.url);
+  const domain = parsePublicSiteUrl(env.VITE_PUBLIC_SITE_URL);
+  const production = env.VERCEL_ENV === 'production' && 'origin' in domain && domain.origin === url.origin;
+  const text = (value: string, ttl: number, status = 200) => new Response(value, { status, headers: {
+    'content-type': 'text/plain; charset=utf-8', 'cache-control': ttl ? 'public, max-age=0, s-maxage=' + ttl : 'no-store',
+  } });
+  if (url.pathname === '/indexnow-key.txt') {
+    const key = env.INDEXNOW_PUBLIC_KEY ?? '';
+    return production && isSiteEnabled(env) && /^[A-Za-z0-9-]{8,128}$/.test(key) ? text(key, 120) : text('', 0, 404);
+  }
+  if (!production) return text('User-agent: *\nDisallow: /\n', 0);
+  let status: Partial<Record<'book' | 'supplier', Availability>> = {};
+  try {
+    const api = new URL((env.VITE_API_BASE_URL ?? '').replace(/\/$/, '') + '/public/sitemap-status');
+    if (api.protocol !== 'https:') throw new Error('HTTPS required');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2500);
+    try {
+      const result = await fetch(api, { signal: controller.signal, redirect: 'error' });
+      if (result.ok) status = await result.json() ?? {};
+    } finally { clearTimeout(timeout); }
+  } catch { /* Reuse each last known state independently, then omit unverified sitemaps. */ }
+  let retry = false;
+  function active(name: 'book' | 'supplier') {
+    const key = url.origin + '/' + name;
+    const value = status[name];
+    const now = Date.now();
+    if (value === 'available' || value === 'empty') {
+      recent.set(key, { until: now + 900000, active: value === 'available' });
+      return value === 'available';
+    }
+    retry = true;
+    const cached = recent.get(key);
+    return !!cached && cached.until > now && cached.active;
+  }
+  const body = buildRobotsTxt({
+    vercelEnv: env.VERCEL_ENV, publicSiteUrl: url.origin, publicSiteEnabled: isSiteEnabled(env),
+    booking: active('book'), supplier: active('supplier'),
+  });
+  return text(body, retry ? 30 : 120);
+}
+
+export default async function middleware(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  if (url.pathname === '/robots.txt' || url.pathname === '/indexnow-key.txt') return discoveryResponse(request, process.env);
+  if (url.pathname.length > 1 && url.pathname.endsWith('/') && isSiteEnabled(process.env)
+      && isAppHost(url.host, process.env.VITE_PUBLIC_SITE_URL) && SITE_PAGE_FILES[url.pathname.slice(0, -1)]) {
+    url.pathname = url.pathname.slice(0, -1);
+    return Response.redirect(url, 308);
+  }
   const path = sitePagePath(request, process.env);
   return path ? rewrite(new URL(path, request.url)) : next();
 }

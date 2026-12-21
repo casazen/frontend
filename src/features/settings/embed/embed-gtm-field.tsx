@@ -48,7 +48,7 @@ export function EmbedGtmField({ orgId, config }: EmbedGtmFieldProps) {
 
   return (
     <section className="space-y-3" aria-labelledby={titleId} data-testid="embed-gtm">
-      <h2 id={titleId} className="text-sm font-semibold">
+      <h2 id={titleId} className="sr-only">
         {t('embed.settings.gtm.title')}
       </h2>
       <p className="text-sm text-muted-foreground">{t('embed.settings.gtm.description')}</p>

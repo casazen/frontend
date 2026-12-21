@@ -49,6 +49,7 @@ interface DayRulesFormProps {
   selection: DaySelection;
   days?: readonly CalendarDayInfo[];
   currency: string;
+  showCurrentPrice?: boolean;
   pending: boolean;
   error: unknown;
   onSubmit: (request: CalendarChangeRequest) => void;
@@ -59,7 +60,7 @@ interface DayRulesFormProps {
  * "Clear" that removes the rule. The price is typed as text (`120`, `120,5`, `120.50`) and sent as the number typed, at most two decimals between 0,01 and 100.000: a price that
  * does not meet that is refused here, before anything is sent, and never rounded.
  */
-export function DayRulesForm({ mode, selection, days, currency, pending, error, onSubmit }: DayRulesFormProps) {
+export function DayRulesForm({ mode, selection, days, currency, showCurrentPrice = true, pending, error, onSubmit }: DayRulesFormProps) {
   const { t, i18n } = useTranslation();
   const [values, setValues] = useState<DayRulesValues>(emptyDayRules);
   const [submitted, setSubmitted] = useState(false);
@@ -181,7 +182,7 @@ export function DayRulesForm({ mode, selection, days, currency, pending, error, 
               data-testid="day-price-input"
             />
           </Field>
-          {priceNowText ? <p className="text-sm text-muted-foreground" data-testid="day-price-now">{priceNowText}</p> : null}
+          {showCurrentPrice && priceNowText ? <p className="text-sm text-muted-foreground" data-testid="day-price-now">{priceNowText}</p> : null}
           {priceClearButton}
         </div>
       ) : (

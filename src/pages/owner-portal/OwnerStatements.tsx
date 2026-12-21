@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Banknote, ExternalLink, Files, FileText, Landmark, MessageSquare, ReceiptText } from 'lucide-react';
 import { ownerPortalApi } from '@/api/ownerPortal.api';
@@ -13,6 +13,9 @@ import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { PortalLoading, PortalPageHeading, PortalReadProblem, StatusPill, TOUCH } from '@/features/owner-portal/portal-parts';
 import { MoneyNote, PdfButton, StatementNet, StatementTotalsList } from '@/features/owner-portal/statement-parts';
 import { useOwnerDownload } from '@/features/owner-portal/use-owner-download';
+import { StatementFilter, StatementPanel, StatementTotals } from '@/features/owner-portal/statements-layout';
+import { statementsInRange, statementRangeOf } from '@/features/owner-portal/statements-layout-model';
+import { useOwnerBookingsOpen, useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 import { OwnerWithholdingSection } from '@/features/owner-portal/withholding-section';
 import { formatStayDate, romeDateOf } from '@/lib/stay-dates';
 import { useOwnerExternalDocuments, useOwnerInvoices, useOwnerStatements } from '@/queries/ownerPortal';
@@ -38,9 +41,10 @@ function SectionHeading({ id, title, agency }: { id: string; title: string; agen
   );
 }
 
-function StatementCard({ statement, downloads, latest = false, showAgency }: { statement: OwnerPortalStatement; downloads: Downloads; latest?: boolean; showAgency: boolean }) {
+function StatementCard({ statement, downloads, latest = false, showAgency, panelHref }: { statement: OwnerPortalStatement; downloads: Downloads; latest?: boolean; showAgency: boolean; panelHref?: string }) {
   const { t, i18n } = useTranslation();
   const { download, busyKey } = downloads;
+  const layout = useOwnerPortalLayout();
   const language = i18n.language;
   const period = periodLabel(statement.year, statement.month, language);
   const key = `statement:${statement.statementId}`;
@@ -53,7 +57,7 @@ function StatementCard({ statement, downloads, latest = false, showAgency }: { s
         <div className="flex min-w-0 items-start gap-3">
           <span className="cz-icon-tile shrink-0 bg-card text-[var(--resident-ink)]"><Landmark aria-hidden="true" /></span>
           <div className="min-w-0">
-            <h3 className="break-words text-base font-semibold">{t('ownerPortal.accounting.statementTitle', { period })}</h3>
+            <h3 className="break-words text-base font-semibold">{t(layout ? 'ownerPortal.layout.texts.statementTitle' : 'ownerPortal.accounting.statementTitle', { period })}</h3>
             <p className="break-words text-sm text-muted-foreground">
               {t('ownerPortal.accounting.version', { number: statement.version })} ·{' '}
               {t('ownerPortal.accounting.publishedOn', { date: formatStayDate(romeDateOf(statement.publishedAt), language, DATE) })}
@@ -63,7 +67,11 @@ function StatementCard({ statement, downloads, latest = false, showAgency }: { s
         </div>
         <div className="min-w-0 sm:text-right"><StatementNet net={statement.totals.net} currency={statement.currency} /></div>
       </div>
-      {statement.superseded ? <StatusPill tone="neutral">{t('ownerPortal.accounting.status.superseded')}</StatusPill> : null}
+      {statement.superseded ? (
+        <StatusPill tone="neutral">{t('ownerPortal.accounting.status.superseded')}</StatusPill>
+      ) : layout ? (
+        <StatusPill tone="info" data-testid="owner-statement-published">{t('ownerPortal.accounting.status.published')}</StatusPill>
+      ) : null}
       <details className="text-sm">
         <summary className="min-h-11 w-fit cursor-pointer rounded py-3 font-medium text-muted-foreground focus-visible:ring-2">
           {t('ownerPortal.accounting.detail.summaryTitle')}
@@ -75,7 +83,7 @@ function StatementCard({ statement, downloads, latest = false, showAgency }: { s
 
       <div className="flex flex-wrap gap-2">
         <Button asChild variant={latest ? 'default' : 'outline'} className={TOUCH}>
-          <Link to={ownerPortalPaths.statement(statement.statementId)} aria-label={t('ownerPortal.accounting.openAria', { period, number: statement.version })} data-testid="owner-statement-open">
+          <Link to={panelHref ?? ownerPortalPaths.statement(statement.statementId)} aria-label={t('ownerPortal.accounting.openAria', { period, number: statement.version })} data-testid="owner-statement-open">
             {t('ownerPortal.accounting.open')}
           </Link>
         </Button>
@@ -278,18 +286,51 @@ function LinkedInvoicesSection({ statements }: { statements: readonly OwnerPorta
  */
 export function OwnerStatements() {
   const { t } = useTranslation();
+  const layout = useOwnerPortalLayout();
+  const bookingsOpen = useOwnerBookingsOpen();
+  const statementsName = layout && bookingsOpen;
   const [view, setView] = useState<'all' | 'statements' | 'invoices'>('all');
   const statements = useOwnerStatements();
   const invoices = useOwnerInvoices();
   const downloads = useOwnerDownload();
-  const statementList = sortedStatements(currentData(statements) ?? []);
+  const [params, setParams] = useSearchParams();
+  const range = statementRangeOf(params.get('from'), params.get('to'));
+  const allStatements = sortedStatements(currentData(statements) ?? []);
+  const statementList = layout ? statementsInRange(allStatements, range) : allStatements;
+  const panelId = layout ? params.get('distinta') : null;
+  const panelHref = (statementId: string) => {
+    const next = new URLSearchParams(params);
+    next.set('distinta', statementId);
+    return `?${next.toString()}`;
+  };
+  const setPanel = (statementId: string | null) =>
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (statementId) next.set('distinta', statementId);
+      else next.delete('distinta');
+      return next;
+    });
+  const setRange = (from: string, to: string) =>
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      for (const [key, value] of [['from', from], ['to', to]] as const) {
+        if (value) next.set(key, value);
+        else next.delete(key);
+      }
+      next.delete('distinta');
+      return next;
+    }, { replace: true });
   const invoiceList = sortedInvoices(currentData(invoices) ?? []);
   const statementAgency = commonAgency(statementList);
   const invoiceAgency = commonAgency(invoiceList);
 
   return (
     <div className="space-y-8">
-      <PortalPageHeading icon={Landmark} title={t('ownerPortal.accounting.title')} description={t('ownerPortal.accounting.description')} />
+      <PortalPageHeading
+        icon={Landmark}
+        title={statementsName ? t('ownerPortal.shell.nav.statements') : t('ownerPortal.accounting.title')}
+        description={layout ? t('ownerPortal.layout.texts.accountingDescription') : t('ownerPortal.accounting.description')}
+      />
 
       <Segmented label={t('ownerDocumentDesk.type')} value={view} onValueChange={setView} className="flex-wrap [&>button]:min-h-11" options={[
         { value: 'all', label: t('ownerDocumentDesk.all'), icon: Files },
@@ -299,21 +340,29 @@ export function OwnerStatements() {
 
       {view !== 'invoices' && <section aria-labelledby="owner-statements-title" className="space-y-3">
         <SectionHeading id="owner-statements-title" title={t('ownerPortal.accounting.statementsTitle')} agency={statementAgency} />
+        {layout ? <StatementFilter key={`${range.from}|${range.to}`} from={range.from} to={range.to} onSearch={setRange} /> : null}
         {statements.isLoading ? (
           <PortalLoading label={t('ownerPortal.accounting.loading')} />
         ) : statements.isError ? (
           <PortalReadProblem error={statements.error} failedTitle={t('ownerPortal.accounting.error')} onRetry={() => void statements.refetch()} testId="owner-accounting-error" />
+        ) : layout && allStatements.length > 0 && statementList.length === 0 ? (
+          <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground" data-testid="owner-statements-none-in-range">{t('ownerPortal.layout.statements.noneInRange')}</p>
         ) : statementList.length === 0 ? (
           <div data-testid="owner-statements-empty">
             <EmptyState icon={Landmark} title={t('ownerPortal.accounting.noStatements')} description={t('ownerPortal.accounting.emptyHint')} />
           </div>
         ) : (
-          <ul className="space-y-3" data-testid="owner-statements">
-            {statementList.map((statement, index) => (
-              <StatementCard key={statement.statementId} statement={statement} downloads={downloads} latest={index === 0} showAgency={statementAgency === null} />
-            ))}
-          </ul>
+          <>
+            {layout ? <p className="text-sm text-muted-foreground" data-testid="owner-statements-count">{t('ownerPortal.layout.statements.count', { count: statementList.length })}</p> : null}
+            <ul className="space-y-3" data-testid="owner-statements">
+              {statementList.map((statement, index) => (
+                <StatementCard key={statement.statementId} statement={statement} downloads={downloads} latest={index === 0} showAgency={statementAgency === null} panelHref={layout ? panelHref(statement.statementId) : undefined} />
+              ))}
+            </ul>
+            {layout ? <StatementTotals statements={statementList} /> : null}
+          </>
         )}
+        {panelId && statements.data ? <StatementPanel statements={statementList} statementId={panelId} onMove={setPanel} onClose={() => setPanel(null)} /> : null}
       </section>}
 
       {view !== 'statements' && <section aria-labelledby="owner-pm-invoices-title" className="space-y-3">

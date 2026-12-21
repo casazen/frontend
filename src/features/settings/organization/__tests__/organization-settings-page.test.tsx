@@ -194,6 +194,7 @@ describe('OrganizationSettingsPage', () => {
       }),
     );
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith(i18n.t('orgSettings.saved')));
+    expect(await screen.findByTestId('org-save-success')).toBeVisible();
   });
 
   it('OrganizationSettingsPage_SaveSlugConflict_ShowsTranslatedMessage', async () => {
@@ -205,6 +206,9 @@ describe('OrganizationSettingsPage', () => {
     fireEvent.click(screen.getByTestId('save-org-settings'));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(i18n.t('apiErrors.codes.orgSlugTaken')));
+    expect(await screen.findByTestId('org-save-error')).toHaveTextContent(i18n.t('apiErrors.codes.orgSlugTaken'));
+    fireEvent.change(screen.getByTestId('org-name-input'), { target: { value: 'Studio Aurora' } });
+    expect(screen.queryByTestId('org-save-error')).not.toBeInTheDocument();
   });
 
   it('OrganizationSettingsPage_MissingFields_ShowsErrorsWithoutCallingTheApi', async () => {

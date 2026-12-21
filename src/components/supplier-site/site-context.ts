@@ -19,9 +19,10 @@ export function useSupplierSite(): SupplierSiteContextValue {
   return value;
 }
 
-export function useSiteDialogTheme(): SiteThemeProps {
-  const { model } = useSupplierSite();
-  return siteThemeProps(model.style, model.font, model.buttonColor);
+// Like useSiteMoney, it does not need the shell: a dialog opened outside it keeps the default look.
+export function useSiteDialogTheme(): SiteThemeProps | undefined {
+  const model = useContext(SupplierSiteContext)?.model;
+  return model ? siteThemeProps(model.style, model.font, model.buttonColor) : undefined;
 }
 
 export function useSiteMoney(currency?: string | null): (cents: number) => string {

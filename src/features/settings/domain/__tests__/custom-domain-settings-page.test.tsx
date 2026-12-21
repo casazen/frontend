@@ -11,6 +11,9 @@ import type { DomainSurfaces, OrgDomainConfig } from '@/types/domain.types';
 import { CustomDomainSettingsPage } from '../custom-domain-settings-page';
 import { ORG_DOMAIN_QUERY_KEY } from '../use-org-domain';
 
+vi.mock('@/hooks/use-workspace', () => ({
+  useWorkspace: () => ({ contexts: [{ contextKey: 'short-rent', roleKey: 'property_owner' }], hasPermission: () => true }),
+}));
 vi.mock('@/api/domain.api', () => ({
   DomainApi: {
     getDomain: vi.fn(),
@@ -135,6 +138,30 @@ describe('CustomDomainSettingsPage (BK-17, A3-25)', () => {
     expect(dns).toHaveTextContent(i18n.t('domain.dns.sslNote'));
     expect(dns).not.toHaveTextContent('nota server');
     expect(screen.queryByText(i18n.t('domain.settings.customDomainUrl'), { exact: false })).not.toBeInTheDocument();
+  });
+
+  it('copies the host and TXT independently, keeps the public link usable and offers the address editor', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    vi.mocked(DomainApi.getDomain).mockResolvedValue(config());
+    renderPage();
+    const txt = await screen.findByTestId('dns-record-txt');
+    expect(txt).toHaveAttribute('open');
+    expect(screen.getByTestId('dns-record-cname')).not.toHaveAttribute('open');
+    fireEvent.click(within(txt).getByRole('button', { name: i18n.t('domain.dns.copyHost', { record: i18n.t('domain.dns.txt') }) }));
+    fireEvent.click(screen.getByTestId('copy-txt-value'));
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('domain.settings.copy') }));
+    expect(writeText.mock.calls).toEqual([['_casazen-challenge.www.tuavilla.it'], ['token-123'], [BASE.publicUrls.pathUrl]]);
+    expect(screen.getByTestId('custom-domain-input')).not.toBeVisible();
+    fireEvent.click(screen.getByText(i18n.t('domain.settings.edit')));
+    expect(screen.getByTestId('custom-domain-input')).toBeVisible();
+  });
+
+  it('opens the CNAME instructions when routing is the outstanding issue', async () => {
+    vi.mocked(DomainApi.getDomain).mockResolvedValue(config({}, { detail: 'dns_not_pointing' }));
+    renderPage();
+    expect(await screen.findByTestId('dns-record-cname')).toHaveAttribute('open');
+    expect(screen.getByTestId('dns-record-txt')).not.toHaveAttribute('open');
   });
 
   it('page_VercelAsksItsOwnTxt_ShowsThatRecordToo', async () => {

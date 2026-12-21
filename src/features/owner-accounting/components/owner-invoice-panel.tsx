@@ -28,6 +28,7 @@ import { messageOf, periodParam, problemFacts, statementPath } from '../owner-ac
 import { useOwnerFormat } from '../use-owner-format';
 import { Disclosure } from './disclosure';
 import { OwnerAccountingError } from './owner-accounting-error';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 interface OwnerInvoicePanelProps {
   version: OwnerStatementVersion;
@@ -50,6 +51,7 @@ export function OwnerInvoicePanel({ version }: OwnerInvoicePanelProps) {
 
 function PanelBody({ version }: OwnerInvoicePanelProps) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const isCurrent = version.status !== 'Superseded';
   const { contexts } = useWorkspace();
   const money = useInvoiceMoney();
@@ -124,7 +126,7 @@ function PanelBody({ version }: OwnerInvoicePanelProps) {
           <p className="break-words text-sm">
             {ofMonth.number ? t('ownerInvoice.panel.otherVersionIssued', { number: ofMonth.number }) : t('ownerInvoice.panel.otherVersionDraft')}{' '}
             {ofMonth.statementVersionId ? (
-              <Link to={statementPath(ofMonth.statementVersionId)} className="font-medium underline underline-offset-4" data-testid="owner-invoice-other-version">
+              <Link to={pathOf(statementPath(ofMonth.statementVersionId))} className="font-medium underline underline-offset-4" data-testid="owner-invoice-other-version">
                 {t('ownerInvoice.panel.otherVersionOpen')}
               </Link>
             ) : null}

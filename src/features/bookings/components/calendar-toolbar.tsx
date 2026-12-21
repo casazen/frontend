@@ -1,5 +1,6 @@
-import { Building2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, List } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { Select } from '@/components/ui/select';
@@ -27,6 +28,9 @@ interface CalendarToolbarProps {
   onZoomChange: (zoom: TimelineZoom) => void;
   onDateChange: (date: string) => void;
   showPeriod: boolean;
+  viewSelect?: boolean;
+  planner?: boolean;
+  listHref?: string;
 }
 
 export function CalendarToolbar({
@@ -40,24 +44,27 @@ export function CalendarToolbar({
   onZoomChange,
   onDateChange,
   showPeriod,
+  viewSelect = false,
+  planner = false,
+  listHref,
 }: CalendarToolbarProps) {
   const { t, i18n } = useTranslation();
   const timeline = view === 'timeline';
+  const viewLabel = (value: CalendarPageView) => t(planner && value === 'timeline' ? 'planner.view.timeline' : `booking.calendar.toolbar.${value}`);
 
   const shift = (direction: -1 | 1) =>
     onDateChange(timeline ? shiftTimelineStart(date, zoom, direction) : shiftHostCalendarDate(view, date, direction));
 
   return (
-    <div role="group" aria-label={t('booking.calendar.filters.label')} className="flex flex-wrap items-center gap-x-3 gap-y-3 rounded-xl border bg-card p-3 sm:p-4" data-testid="calendar-filters">
-      <div className="relative w-full min-w-0 sm:w-64">
+    <div role="group" aria-label={t('booking.calendar.filters.label')} className="flex flex-wrap items-center gap-x-5 gap-y-2" data-testid="calendar-filters">
+      <div className="relative w-full min-w-0 sm:w-56">
         <label htmlFor="calendar-property" className="sr-only">
           {t('booking.calendar.property')}
         </label>
-        <Building2 className="pointer-events-none absolute left-3 top-1/2 z-[2] size-4 -translate-y-1/2 text-foreground/60" aria-hidden="true" />
         <Select
           id="calendar-property"
           value={propertyId}
-          className="pl-9"
+          className="font-medium"
           onChange={(event) => onPropertyChange(event.target.value)}
         >
           {timeline ? <option value="">{t('booking.calendar.timeline.allProperties')}</option> : null}
@@ -71,14 +78,37 @@ export function CalendarToolbar({
 
       {showPeriod && (
         <>
-          <Segmented
-            label={t('booking.calendar.filters.view')}
-            value={view}
-            onValueChange={onViewChange}
-            options={CALENDAR_PAGE_VIEWS.map((value) => ({ value, label: t(`booking.calendar.toolbar.${value}`) }))}
-          />
+          {viewSelect ? (
+            <label className="flex min-w-0 items-center gap-2 text-sm font-medium">
+              <span>{t('booking.calendar.filters.view')}</span>
+              <Select value={view} className="min-h-11 w-auto" onChange={(event) => onViewChange(event.target.value as CalendarPageView)} data-testid="calendar-view-select">
+                {CALENDAR_PAGE_VIEWS.map((value) => (
+                  <option key={value} value={value}>{viewLabel(value)}</option>
+                ))}
+              </Select>
+            </label>
+          ) : (
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:w-auto">
+              <Segmented
+                className="w-full justify-between gap-1 rounded-none border-b bg-transparent p-0 sm:w-auto sm:gap-3 *:min-h-11 *:rounded-none *:border-b-2 *:border-transparent *:px-1 *:aria-pressed:border-(--ink-700) *:aria-pressed:bg-transparent *:aria-pressed:shadow-none"
+                label={t('booking.calendar.filters.view')}
+                value={view}
+                onValueChange={onViewChange}
+                options={CALENDAR_PAGE_VIEWS.map((value) => ({ value, label: viewLabel(value) }))}
+              />
+              {listHref ? (
+                <Button asChild variant="ghost" className="min-h-11 px-2">
+                  <Link to={listHref} data-testid="calendar-list-view">
+                    <List className="mr-1.5 size-4" aria-hidden="true" />
+                    {t('booking.calendar.listView')}
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
+          )}
           {timeline ? (
             <Segmented
+              className="sm:ml-auto"
               label={t('booking.calendar.timeline.zoom')}
               value={String(zoom) as `${TimelineZoom}`}
               onValueChange={(value) => onZoomChange(Number(value) as TimelineZoom)}
@@ -93,28 +123,28 @@ export function CalendarToolbar({
               }))}
             />
           ) : null}
-          <div className="flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-t pt-3" role="group" aria-label={t('booking.calendar.filters.period')}>
-            <label className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm font-medium">
-              {t('booking.calendar.toolbar.date')}
-              <Input type="date" value={date} className="w-auto max-w-full"
+          <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:justify-start" role="group" aria-label={t('booking.calendar.filters.period')}>
+            <label className="flex min-w-0 items-center text-sm font-medium sm:ml-auto">
+              <span className="sr-only">{t('booking.calendar.toolbar.date')}</span>
+              <Input type="date" value={date} className="min-h-11 w-auto max-w-full px-2"
                 onChange={event => { if (isStayDate(event.target.value)) onDateChange(event.target.value); }} />
             </label>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 sm:-order-1">
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="icon"
                 aria-label={t('booking.calendar.toolbar.previous')}
                 onClick={() => shift(-1)}
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
               </Button>
-              <Button type="button" variant="outline" onClick={() => onDateChange(resolveCalendarAnchor(null, view, todayInRome()))}>
+              <Button type="button" variant="ghost" onClick={() => onDateChange(resolveCalendarAnchor(null, view, todayInRome()))}>
                 {t('booking.calendar.toolbar.today')}
               </Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="icon"
                 aria-label={t('booking.calendar.toolbar.next')}
                 onClick={() => shift(1)}
@@ -122,7 +152,7 @@ export function CalendarToolbar({
                 <ChevronRight className="size-4" aria-hidden="true" />
               </Button>
             </div>
-            <p className="min-w-0 break-words text-base font-semibold tabular-nums md:ms-auto first-letter:uppercase" aria-live="polite" aria-atomic="true">
+            <p className="-order-2 w-full min-w-0 break-words font-display text-2xl font-medium tracking-tight text-(--ink-800) first-letter:uppercase sm:w-auto" aria-live="polite" aria-atomic="true">
               {timeline ? timelineLabel(date, zoom, i18n.language) : hostCalendarLabel(view, date, i18n.language)}
             </p>
           </div>

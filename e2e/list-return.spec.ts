@@ -85,7 +85,7 @@ async function filterTheList(page: Page) {
   await page.goto(demoUrl(LIST, 'short-stay'), { waitUntil: 'domcontentloaded' });
   await expect(rows(page)).toHaveCount(1);
 
-  await chip(page, 'Tutte').click();
+  await chip(page, 'Tutte 3 elementi').click();
   await expect(page).toHaveURL(/chip=all/);
   await expect(rows(page)).toHaveCount(3);
   await search(page).fill('mar');
@@ -172,7 +172,7 @@ test.describe('Filters of the list in the address (UI-05, SR-04)', () => {
       await expect(rows(page)).toHaveCount(1);
       await expect(search(page)).toHaveValue('');
       expect(new URL(page.url()).searchParams.get('chip')).toBeNull();
-      await expect(chip(page, 'In arrivo')).toHaveAttribute('aria-pressed', 'true');
+      await expect(chip(page, 'In arrivo 1 elemento')).toHaveAttribute('aria-pressed', 'true');
     });
 
     test('changing a chip does not scroll the page to the top', async ({ page }) => {
@@ -182,7 +182,7 @@ test.describe('Filters of the list in the address (UI-05, SR-04)', () => {
       await mockBookings(page, many, viewOf);
       await page.goto(demoUrl(LIST, 'short-stay'), { waitUntil: 'domcontentloaded' });
       await expect(rows(page).first()).toBeVisible();
-      const inProgress = chip(page, 'In corso');
+      const inProgress = chip(page, 'In corso 0 elementi');
       await inProgress.scrollIntoViewIfNeeded();
       await page.evaluate(() => window.scrollTo(0, 120));
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(120);

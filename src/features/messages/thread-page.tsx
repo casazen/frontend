@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { messageHubApi } from '@/api/message-hub.api';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, Link2, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
@@ -26,6 +26,7 @@ import { MESSAGES_PATH } from '@/lib/message-hub-routes';
 import { useMarkHubThreadRead, useMessageThread, useSendHubReply } from '@/queries/use-message-thread';
 import { useProperties } from '@/queries/use-properties';
 import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
+import { StayPathStrip } from '@/features/stay-journey/stay-path-strip';
 import type { MessageHubMessage, MessageHubThreadDetail } from '@/types';
 import { BookingCard } from './components/booking-card';
 import { ChannelBadge } from './components/channel-badge';
@@ -180,11 +181,14 @@ function Conversation({ threadKey, thread, title, listPath, bookingDetails, hist
   );
 }
 
+const bookingPath = (bookingId: string) => `/app/short-rent/bookings/${encodeURIComponent(bookingId)}`;
+
 function ThreadView({ threadKey }: { threadKey: string }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const { search } = useLocation();
+  const navigate = useNavigate();
   const canWrite = hasPermission('short-rent', 'booking.write');
   const visible = usePageVisible();
   const withList = useMediaQuery(FROM_DESKTOP_QUERY);
@@ -269,25 +273,32 @@ function ThreadView({ threadKey }: { threadKey: string }) {
       );
   } else {
     const isWhatsApp = data.source === 'WhatsApp';
-    const withBookingPane = isWhatsApp && laptop;
+    const contextColumn = isWhatsApp || flags.inboxTwoColumns;
+    const withBookingPane = contextColumn && laptop;
+    const stayBookingId = flags.inboxTwoColumns && flags.stayJourney ? data.booking?.bookingId : undefined;
     const DetailIcon = isWhatsApp ? Link2 : CalendarDays;
     const detailsTitle = t(isWhatsApp ? 'messages.whatsApp.context.title' : 'messages.bookingCard.details');
     const booking = isWhatsApp ? (
       <WhatsAppContextPanel threadKey={threadKey} canWrite={canWrite} canSaveLead={hasPermission('short-rent', 'guest.write')}
         canReadProperties={hasPermission('short-rent', 'property.read')} canRequestService={hasPermission('short-rent', 'servicerequest.write')} />
     ) : data.booking ? (
-      <BookingCard
-        card={data.booking}
-        bookingPath={`/app/short-rent/bookings/${encodeURIComponent(data.booking.bookingId)}`}
-        profilePath={guestProfilePath(data.customer?.guestId, hasPermission, flags)}
-      />
+      <div className="space-y-3">
+        {stayBookingId ? (
+          <StayPathStrip bookingId={stayBookingId} onOpenStep={(step) => navigate(`${bookingPath(stayBookingId)}?step=${step}`)} />
+        ) : null}
+        <BookingCard
+          card={data.booking}
+          bookingPath={bookingPath(data.booking.bookingId)}
+          profilePath={guestProfilePath(data.customer?.guestId, hasPermission, flags)}
+        />
+      </div>
     ) : (
       <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground" data-testid="booking-card-none">
         {t('messages.bookingCard.none')}
       </p>
     );
     content = (
-      <div className={`grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-2xl border bg-card lg:min-h-[26rem] lg:grid-cols-[minmax(16rem,30%)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] ${isWhatsApp ? 'xl:grid-cols-[minmax(15rem,25%)_minmax(0,1fr)_minmax(16rem,25%)]' : ''}`} data-testid="messages-workspace">
+      <div className={`grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-2xl border bg-card lg:min-h-[26rem] lg:grid-cols-[minmax(16rem,30%)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] ${contextColumn ? 'xl:grid-cols-[minmax(15rem,25%)_minmax(0,1fr)_minmax(16rem,25%)]' : ''}`} data-testid="messages-workspace">
         {withList ? (
           <aside aria-label={t('messages.inbox.title')} className="flex min-h-0 min-w-0 flex-col">
             <InboxPane selectedKey={threadKey} compact canWrite={canWrite} />

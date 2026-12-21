@@ -30,10 +30,10 @@ describe('AI settings module cards', () => {
     await i18n.changeLanguage('it');
   });
 
-  it('explains unavailable modules to a property writer without an account billing destination', () => {
+  it.each([false, true])('hides the page without AI even for billing admins (%s)', admin => {
+    access.accountBilling = admin;
     openSettings();
-    expect(screen.getByRole('heading', { name: 'Routine AI' })).toBeVisible();
-    expect(screen.getAllByText(i18n.t('commercial.moduleRequiredText'))).toHaveLength(2);
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
@@ -43,11 +43,5 @@ describe('AI settings module cards', () => {
     expect(screen.getByRole('link', { name: i18n.t('aiSettings.openRoutines') })).toHaveAttribute('href', '/app/short-rent/automations');
     expect(screen.getByRole('link', { name: i18n.t('aiSettings.browseTemplates') })).toHaveAttribute('href', '/app/short-rent/automations?view=library');
     expect(screen.getAllByRole('link', { name: /Assistente/ }).length).toBeGreaterThan(0);
-  });
-
-  it('gives the billing administrator an entry to the plan for an excluded module', () => {
-    access.accountBilling = true;
-    openSettings();
-    expect(screen.getByRole('link', { name: i18n.t('commercial.managePlan'), exact: true })).toHaveAttribute('href', '/app/account/billing');
   });
 });

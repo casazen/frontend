@@ -233,7 +233,7 @@ describe('IntegrationSettingsDialog', () => {
     fireEvent.click(screen.getByTestId('settings-save'));
 
     const error = await within(dialog).findByTestId('settings-error');
-    expect(error).toHaveTextContent("Il collegamento non c'è più sul channel manager, quindi le impostazioni non si possono cambiare.");
+    expect(error).toHaveTextContent("Il collegamento non c'è più sul tuo channel manager, quindi le impostazioni non si possono cambiare.");
     expect(error).toHaveTextContent('«Correggi»');
     expect(error).not.toHaveTextContent('torna al passo');
     expect(error).toHaveTextContent('Non è stato cambiato nulla.');

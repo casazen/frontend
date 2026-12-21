@@ -83,9 +83,26 @@ describe('LongRentGuide', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('withALeaseNotYetRegistered_OpensTheLeaseForTheRegistration', () => {
+    queries.properties.data = [{ id: 'p1' }];
+    queries.leases.data = [{ id: 'l1', status: 'Signed' }];
+    renderGuide();
+    expect(screen.getByTestId('long-rent-guide-lease')).toHaveAttribute('data-state', 'done');
+    expect(screen.getByTestId('long-rent-guide-register')).toHaveAttribute('data-state', 'todo');
+    expect(screen.getByRole('link', { name: i18n.t('longRentGuide.steps.register.cta') })).toHaveAttribute('href', '/app/long-rent/leases/l1');
+    expect(screen.queryByTestId('long-rent-guide-upload')).not.toBeInTheDocument();
+  });
+
+  it('withoutALease_OffersToUploadTheLeaseAlreadySigned', () => {
+    queries.properties.data = [];
+    queries.leases.data = [];
+    renderGuide();
+    expect(screen.getByRole('link', { name: i18n.t('longRentGuide.upload') })).toHaveAttribute('href', '/app/long-rent/documents/upload');
+  });
+
   it('everyStepDone_TheGuideGoesAway', () => {
     queries.properties.data = [{ id: 'p1' }];
-    queries.leases.data = [{ id: 'l1' }];
+    queries.leases.data = [{ id: 'l1', status: 'Registered' }];
     renderGuide();
     expect(screen.queryByTestId('long-rent-guide')).not.toBeInTheDocument();
   });

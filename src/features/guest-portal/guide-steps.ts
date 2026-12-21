@@ -14,3 +14,9 @@ export function guideSteps(value: string): string[] {
   if (lines.length > 1 && lines.every((line) => MARKER.test(line))) return lines.map((line) => line.replace(MARKER, ''));
   return [];
 }
+
+const PASSWORD = /^\s*(?:password|passwort|kennwort|pass|pwd|pw|chiave|mot de passe|contraseña|clave)\s*[:=]\s*(\S.*)$/im;
+
+export function wifiPassword(text: string): string | undefined {
+  return text.match(PASSWORD)?.[1].trim();
+}

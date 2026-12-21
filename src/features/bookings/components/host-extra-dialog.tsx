@@ -8,13 +8,15 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { PortalSetupDialog } from '@/features/guest-portal/portal-setup-dialog';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
-import { calendars, emptyHostExtra, priceModes, type Extra } from './host-extra-model';
+import { calendars, emptyHostExtra, looksLikeStayTime, priceModes, type Extra } from './host-extra-model';
 
 export function HostExtraDialog({ item, catalogPath, onClose, refresh }: {
   item: Extra; catalogPath: string; onClose: () => void; refresh: () => Promise<unknown>;
 }) {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
   const [draft, setDraft] = useState(item);
   const existing = item.id !== emptyHostExtra.id;
   const save = useMutation({
@@ -58,10 +60,22 @@ export function HostExtraDialog({ item, catalogPath, onClose, refresh }: {
             onChange={(event) => setDraft({ ...draft, cutoffHours: event.target.valueAsNumber || 0 })} /></label>
           <label className="grid gap-1">{t('portalSetupDialog.calendar')}<Select value={draft.calendar} onChange={(event) => {
             const calendar = event.target.value as Extra['calendar'];
-            setDraft({ ...draft, calendar, duringStay: calendar === 'EarlyCheckIn' ? false : draft.duringStay });
+            setDraft({ ...draft, calendar, duringStay: calendar === 'EarlyCheckIn' ? false : draft.duringStay,
+              defaultTime: calendar === 'None' ? null : draft.defaultTime });
           }}>
             {calendars.map((value) => <option key={value} value={value}>{t(`portalSetupDialog.${value}`)}</option>)}
           </Select></label>
+          {flags.bookingFlowAgreedTimes && draft.calendar !== 'None' && (
+            <div className="grid gap-1">
+              <label className="grid gap-1">{t('portalSetupDialog.defaultTime')}<Input type="time" value={draft.defaultTime ?? ''}
+                aria-describedby="host-extra-default-time-hint"
+                onChange={(event) => setDraft({ ...draft, defaultTime: event.target.value || null })} /></label>
+              <span id="host-extra-default-time-hint" className="text-xs text-foreground/70">{t('portalSetupDialog.defaultTimeHint')}</span>
+            </div>
+          )}
+          {looksLikeStayTime(draft) && (
+            <p className="text-sm text-warning-foreground sm:col-span-2" data-testid="host-extra-calendar-hint">{t('portalSetupDialog.calendarHint')}</p>
+          )}
           <div className="grid gap-2">
             <label><input type="checkbox" checked={draft.duringStay} disabled={draft.calendar === 'EarlyCheckIn'}
               onChange={(event) => setDraft({ ...draft, duringStay: event.target.checked })} /> {t('portalSetupDialog.duringStay')}</label>

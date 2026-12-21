@@ -1,3 +1,5 @@
+import { needsAuthorization } from '../prepayment';
+import { HostAuthorization } from '../host-authorization';
 import { HostQuote } from '../host-quote';
 import { grossCents } from '@/lib/supplier-pricing';
 import type { ReactNode } from 'react';
@@ -37,7 +39,10 @@ export function InterventionNow({ request, steps, busy, permissions, paymentSent
   const language = i18n.language;
   const kind = hostActionKind(request);
   if (request.status === 'Richiesto' && request.quote) {
-    return <HostQuote key={request.quote.sentAt} request={request} quote={request.quote} canManage={permissions.canManage} />;
+    return <HostQuote onPay={() => steps.pay(request)} paying={busy || paymentSent} key={request.quote.sentAt} request={request} quote={request.quote} canManage={permissions.canManage} />;
+  }
+  if (needsAuthorization(request) && (request.proposal || hostAmountCents(request))) {
+    return <HostAuthorization request={request} canManage={permissions.canManage} onPay={() => steps.pay(request)} busy={busy || paymentSent} onReject={() => steps.rejectProposal(request)} />;
   }
   const names = supplierRef(request, t);
   const when = whenText(request, language, t, true);
@@ -82,7 +87,7 @@ export function InterventionNow({ request, steps, busy, permissions, paymentSent
       title: t('longRentRequests.next.waiting.title', names),
       body: (
         <>
-          <span className="block">{t('longRentRequests.next.waiting.body')}</span>
+          <span className="block">{t(request.requiresPrepayment && request.paymentStatus === 'Authorized' ? 'serviceAuthorization.authorized' : 'longRentRequests.next.waiting.body')}</span>
           {request.group?.phase === 'PrimaryWindow' || request.group?.phase === 'BackupWindow' ? (
             <span className="mt-1 block text-foreground/70" data-testid="intervention-next-step-backups">
               {t(request.group.phase === 'PrimaryWindow' ? 'interventions.group.waitingNote' : 'interventions.group.waitingNoteOpen')}

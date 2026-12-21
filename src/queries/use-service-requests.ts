@@ -1,3 +1,5 @@
+import { refreshSupplierRequests } from './refresh-supplier-requests';
+import { awaitingStripe as awaitingPayment } from '@/features/service-requests/prepayment';
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
   acceptLongRentProposal,
@@ -24,15 +26,19 @@ import {
   fetchServiceRequestPhoto,
   fetchServiceRequests,
   fetchSuppliersByProperty,
+  fetchSuppliersForOrganization,
+  fetchWorkProofTemplate,
   markLongRentServiceRequestPaid,
   markServiceRequestPaid,
   recordOfflineServiceRequestPayment,
   rejectLongRentProposal,
   rejectServiceRequest,
+  reassignServiceRequest,
   rejectServiceRequestProposal,
   remindLongRentServiceRequest,
   requestServiceRequestPayment,
   sendServiceRequestQuote,
+  setServiceRequestPayer,
   remindServiceRequest,
   takeServiceRequest,
   withdrawServiceRequestQuote,
@@ -44,7 +50,9 @@ import type {
   InterventionFilterParams,
   InterventionListParams,
   ServiceRequest,
+  ServiceRequestContextKey,
   ServiceRequestHostView,
+  ServiceRequestPayer,
   SupplierPickerSort,
 } from '@/types/service-request';
 import { toast } from 'sonner';
@@ -53,7 +61,6 @@ import { isAxiosError } from 'axios';
 import { getProblemCode, getProblemMessage } from '@/lib/api-errors';
 
 const SERVICE_REQUESTS_KEY = 'service-requests';
-const SUPPLIER_DASHBOARD_KEY = ['supplier', 'dashboard'];
 
 /** 422 code of a supplier action refused because the supplier is suspended or not active (SU-12). */
 const SUPPLIER_NOT_ACTIVE_CODE = 'service_request_supplier_not_active';
@@ -93,17 +100,21 @@ export function useLongRentServiceRequests(propertyId?: string) {
 
 const PAYMENT_POLL_MS = 4000;
 
-// The request remains scheduled after Stripe has collected the money. Only the payment changes to Held.
-function awaitingPayment(request?: ServiceRequest) {
-  return request && (request.status === 'PresoInCarico' || request.status === 'Completato')
-    && (!request.paymentStatus || request.paymentStatus === 'Requested' || request.paymentStatus === 'Processing');
-}
-
-export function useAllLongRentServiceRequests(view?: ServiceRequestHostView) {
+export function useAllLongRentServiceRequests(view?: ServiceRequestHostView, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: [SERVICE_REQUESTS_KEY, 'long-rent', 'all', view ?? 'all'],
     queryFn: () => fetchAllLongRentServiceRequests(view),
     refetchOnMount: 'always',
+    enabled: options.enabled,
+  });
+}
+
+/** The requests of a tab from the cache the list filled: the panel over the list moves through them without reading them again. */
+export function useShownLongRentServiceRequests(view?: ServiceRequestHostView) {
+  return useQuery({
+    queryKey: [SERVICE_REQUESTS_KEY, 'long-rent', 'all', view ?? 'all'],
+    queryFn: () => fetchAllLongRentServiceRequests(view),
+    staleTime: Infinity,
   });
 }
 
@@ -200,13 +211,27 @@ export function useLatestInterventions() {
   });
 }
 
+export const interventionDetailKey = (id: string) => [SERVICE_REQUESTS_KEY, 'host', 'detail', id] as const;
+
 export function useIntervention(id: string, options: { poll?: boolean } = {}) {
   return useQuery({
-    queryKey: [SERVICE_REQUESTS_KEY, 'host', 'detail', id],
+    queryKey: interventionDetailKey(id),
     queryFn: () => fetchIntervention(id),
     enabled: id !== '',
     refetchOnMount: 'always',
     refetchInterval: (query) => (options.poll && awaitingPayment(query.state.data) ? PAYMENT_POLL_MS : false),
+  });
+}
+
+export const workProofTemplateKey = (category: string, context: ServiceRequestContextKey = 'short-rent') =>
+  [SERVICE_REQUESTS_KEY, 'work-proof-template', context, category] as const;
+
+export function useWorkProofTemplate(category: string, context: ServiceRequestContextKey = 'short-rent') {
+  return useQuery({
+    queryKey: workProofTemplateKey(category, context),
+    queryFn: () => fetchWorkProofTemplate(category, context),
+    enabled: category !== '',
+    staleTime: Infinity,
   });
 }
 
@@ -225,11 +250,11 @@ function useInterventionAction<Variables>({ run, doneKey }: { run: (variables: V
     mutationFn: run,
     onSuccess: (request) => {
       queryClient.setQueryData([SERVICE_REQUESTS_KEY, 'host', 'detail', request.id], request);
-      void queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
+      refreshSupplierRequests(queryClient);
       toast.success(i18n.t(doneKey));
     },
     onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
+      refreshSupplierRequests(queryClient);
       const code = isAxiosError(error) ? getProblemCode(error.response?.data) : undefined;
       if (code === STATE_CHANGED_CODE) {
         toast.error(i18n.t('interventions.errors.stateChanged'));
@@ -290,6 +315,18 @@ export function useSuppliersByProperty(propertyId?: string, category?: string, o
     queryFn: () => fetchSuppliersByProperty(propertyId!, category),
     enabled: !!propertyId,
     ...(options.fresh ? { refetchOnMount: 'always' as const, staleTime: 0 } : {}),
+  });
+}
+
+/**
+ * The suppliers a short-rent request can go to: those of the property, or, with `null`, those of the whole organization for a request
+ * without a property. `''` is a property not chosen yet: nothing is read. The key of a property is the one of `useSuppliersByProperty`.
+ */
+export function useRequestSuppliers(propertyId: string | null, category?: string) {
+  return useQuery({
+    queryKey: propertyId === null ? ['suppliers', 'organization', category] : ['suppliers', 'property', propertyId, category],
+    queryFn: () => (propertyId === null ? fetchSuppliersForOrganization(category) : fetchSuppliersByProperty(propertyId, category)),
+    enabled: propertyId !== '',
   });
 }
 
@@ -376,9 +413,7 @@ export function useTakeServiceRequest() {
   return useMutation({
     mutationFn: (id: string) => takeServiceRequest(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
-      queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
-      queryClient.invalidateQueries({ queryKey: SUPPLIER_DASHBOARD_KEY });
+      refreshSupplierRequests(queryClient);
       toast.success(i18n.t('serviceRequest.taken'));
     },
     onError: (error) => onSupplierActionError(queryClient, error),
@@ -402,9 +437,7 @@ export function useCompleteServiceRequest() {
   return useMutation({
     mutationFn: ({ id, notes }: { id: string; notes?: string }) => completeServiceRequest(id, notes),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
-      queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
-      queryClient.invalidateQueries({ queryKey: SUPPLIER_DASHBOARD_KEY });
+      refreshSupplierRequests(queryClient);
       toast.success(i18n.t('serviceRequest.completed'));
     },
     onError: (error) => onSupplierActionError(queryClient, error),
@@ -416,9 +449,7 @@ export function useRejectServiceRequest() {
   return useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) => rejectServiceRequest(id, reason),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
-      queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
-      queryClient.invalidateQueries({ queryKey: SUPPLIER_DASHBOARD_KEY });
+      refreshSupplierRequests(queryClient);
       toast.success(i18n.t('serviceRequest.rejected'));
     },
     onError: (error) => onSupplierActionError(queryClient, error),
@@ -430,19 +461,11 @@ export function useCancelServiceRequest() {
   return useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) => cancelServiceRequest(id, reason),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
-      queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
-      queryClient.invalidateQueries({ queryKey: SUPPLIER_DASHBOARD_KEY });
+      refreshSupplierRequests(queryClient);
       toast.success(i18n.t('supplier.requests.cancel.done'));
     },
     onError: (error) => onSupplierActionError(queryClient, error),
   });
-}
-
-function refreshSupplierRequests(queryClient: QueryClient) {
-  void queryClient.invalidateQueries({ queryKey: [SERVICE_REQUESTS_KEY] });
-  void queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
-  void queryClient.invalidateQueries({ queryKey: SUPPLIER_DASHBOARD_KEY });
 }
 
 export function useSendServiceRequestQuote() {
@@ -531,4 +554,25 @@ export function useMarkLongRentServiceRequestPaid() {
       toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('serviceRequest.actionFailed'));
     },
   });
+}
+
+function useRequestUpdate<Variables>(run: (variables: Variables) => Promise<ServiceRequest>, longRent: boolean) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSuccess: (request) => {
+      queryClient.setQueryData(longRent ? [SERVICE_REQUESTS_KEY, 'long-rent', 'detail', request.id] : interventionDetailKey(request.id), request);
+      refreshSupplierRequests(queryClient);
+      void queryClient.invalidateQueries({ queryKey: ['latest-interventions'] });
+    },
+    onError: () => refreshSupplierRequests(queryClient),
+  });
+}
+
+export function useSetInterventionPayer(longRent = false) {
+  return useRequestUpdate(({ id, payer }: { id: string; payer: ServiceRequestPayer }) => setServiceRequestPayer(id, payer, longRent), longRent);
+}
+
+export function useReassignIntervention(longRent = false) {
+  return useRequestUpdate(({ id, supplierOrgId }: { id: string; supplierOrgId: string }) => reassignServiceRequest(id, supplierOrgId, longRent), longRent);
 }

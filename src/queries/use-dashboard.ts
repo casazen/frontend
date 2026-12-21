@@ -1,9 +1,10 @@
 import { useCallback } from 'react';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { dashboardApi } from '@/api/dashboard.api';
 import type { DashboardOverviewQuery } from '@/types/dashboard.types';
 
-export const DASHBOARD_KEY = 'dashboard';
+import { DASHBOARD_KEY } from '@/lib/work-queries';
+export { DASHBOARD_KEY } from '@/lib/work-queries';
 
 export function useDashboardToday(enabled = true) {
   return useQuery({
@@ -19,7 +20,6 @@ export function useDashboardOverview(query: DashboardOverviewQuery, enabled = tr
     queryKey: [DASHBOARD_KEY, 'overview', query],
     queryFn: () => dashboardApi.getOverview(query),
     enabled,
-    placeholderData: keepPreviousData,
     refetchOnMount: 'always',
   });
 }

@@ -17,7 +17,11 @@ export function QuoteLinesFields({
   setForm,
   problems,
   tried,
+  direct,
+  requestCurrency,
 }: {
+  direct?: boolean;
+  requestCurrency?: string;
   form: QuoteForm;
   setForm: Dispatch<SetStateAction<QuoteForm>>;
   problems: QuoteProblems;
@@ -26,7 +30,8 @@ export function QuoteLinesFields({
   const { t, i18n } = useTranslation();
   const [focusKey, setFocusKey] = useState<string | null>(null);
   const total = totalCentsOf(form.rows);
-  const currency = useSupplierCurrency();
+  const primary = useSupplierCurrency();
+  const currency = requestCurrency ?? primary;
 
   useEffect(() => {
     if (focusKey) document.getElementById(`${focusKey}-label`)?.focus();
@@ -128,7 +133,7 @@ export function QuoteLinesFields({
             {formatMoney(total, i18n.language, currency)}
           </strong>
         </p>
-        <SupplierPriceBreakdown currency={currency} net={total} />
+        <SupplierPriceBreakdown direct={direct} currency={currency} net={total} />
         {tried && problems.total ? (
           <p role="alert" className="text-sm font-medium text-danger-foreground">
             {t(`${T}.errors.${problems.total}`)}

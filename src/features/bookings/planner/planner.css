@@ -1,0 +1,162 @@
+/*
+ * The planner on top of the Timeline (flag PlannerCompact): compact density, groups that fold, the short code of a unit and the
+ * fixed order of what a bar says. Colours come from the kind of the entry and from the semantic tokens, as in host-timeline.css.
+ */
+.host-timeline[data-density='compact'] {
+  --lane-h: 2.25rem;
+  --chip-h: 1.5rem;
+}
+
+.host-timeline[data-density='compact'] .host-timeline__row,
+.host-timeline[data-density='compact'] .host-timeline__label {
+  min-height: max(2.25rem, var(--row-h));
+}
+
+.host-timeline[data-density='compact'] .host-timeline__thumb {
+  display: none;
+}
+
+/* In compact the price and the minimum stay of a free night show on hover or focus only, so the bars stay readable. */
+.host-timeline[data-density='compact'] .host-timeline__cell > * {
+  opacity: 0;
+}
+
+.host-timeline[data-density='compact'] .host-timeline__cell:hover > *,
+.host-timeline[data-density='compact'] .host-timeline__cell:focus-visible > * {
+  opacity: 1;
+}
+
+.planner-code {
+  display: inline-block;
+  margin-inline-end: 0.375rem;
+  padding: 0 0.25rem;
+  border-radius: 4px;
+  background: var(--color-muted);
+  color: var(--color-foreground);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.planner-group {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-muted);
+}
+
+.planner-group__toggle {
+  position: sticky;
+  left: 0;
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.planner-group__toggle:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
+}
+
+.planner-group__toggle[aria-expanded='false'] .planner-group__chevron {
+  transform: rotate(-90deg);
+}
+
+.planner-group__chevron {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 150ms ease;
+}
+
+.planner-group__dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 999px;
+}
+
+.planner-group__meta {
+  color: var(--color-muted-foreground);
+  font-weight: 500;
+}
+
+.planner-bar > svg,
+.planner-bar__guests svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+.planner-bar__guests {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  flex-shrink: 0;
+}
+
+.planner-bar__lock {
+  color: var(--color-destructive);
+}
+
+.planner-bar[data-clipped-start]::before,
+.planner-bar[data-clipped-end]::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-block: 0.3rem solid transparent;
+  transform: translateY(-50%);
+}
+
+.planner-bar[data-clipped-start]::before {
+  left: 0;
+  border-inline-end: 0.3rem solid currentColor;
+}
+
+.planner-bar[data-clipped-end]::after {
+  right: 0;
+  border-inline-start: 0.3rem solid currentColor;
+}
+
+.planner-legend__clipped {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0;
+  height: 0;
+  border-block: 0.3rem solid transparent;
+  border-inline-start: 0.3rem solid currentColor;
+}
+
+.host-timeline__bars > li[data-dimmed] {
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planner-group__chevron {
+    transition: none;
+  }
+}
+
+.planner-bar[data-draggable] {
+  cursor: grab;
+}
+
+.planner-bar[data-drag-origin] {
+  opacity: 0.55;
+  outline: 2px dashed currentColor;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.host-timeline__row[data-drop-target] .host-timeline__track {
+  background: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.host-timeline__row[data-highlight] .host-timeline__label {
+  background: var(--color-primary-soft);
+  box-shadow: inset 4px 0 var(--color-primary);
+}

@@ -5,11 +5,13 @@ import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import i18n from '@/i18n/config';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import type { PublicSupplierService, SupplierShowcaseDto } from '@/api/public-supplier.api';
 import { SupplierSiteShell } from '@/components/supplier-site/supplier-site-shell';
 import { LegacySupplierShowcaseRedirect, SupplierShowcasePage } from '../supplier-showcase';
 
-const api = vi.hoisted(() => ({ getShowcase: vi.fn(), quote: vi.fn() }));
+const api = vi.hoisted(() => ({ getSite: vi.fn(), getShowcase: vi.fn(), quote: vi.fn() }));
 vi.mock('@/api/public-supplier.api', () => ({ publicSupplierApi: api }));
 
 vi.mock('@/queries/use-comuni', () => ({
@@ -61,21 +63,24 @@ function Where() {
   return <div data-testid="where">{location.pathname}</div>;
 }
 
-function renderAt(path: string) {
+function renderAt(path: string, publicSiteTokens = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={[path]}>
-          <Routes>
-            <Route path="/fornitori/:slug" element={<SupplierSiteShell />}>
-              <Route index element={<SupplierShowcasePage />} />
-            </Route>
-            <Route path="/s/:slug" element={<LegacySupplierShowcaseRedirect />} />
-          </Routes>
-          <Where />
-        </MemoryRouter>
-      </QueryClientProvider>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, publicSiteTokens }, isLoading: false }}>
+        <QueryClientProvider client={client}>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route path="/fornitori/:slug" element={<SupplierSiteShell />}>
+                <Route index element={<SupplierShowcasePage />} />
+                <Route path="sito" element={<SupplierShowcasePage />} />
+              </Route>
+              <Route path="/s/:slug" element={<LegacySupplierShowcaseRedirect />} />
+            </Routes>
+            <Where />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </FeatureFlagsContext.Provider>
     </I18nextProvider>,
   );
 }
@@ -88,6 +93,25 @@ describe('SupplierShowcasePage: public showcase /fornitori/:slug (SU-13, A4-16, 
     await i18n.changeLanguage('it');
   });
   afterEach(cleanup);
+
+  it('keeps the Free catalogue and direct enquiry open without exposing scheduled booking', async () => {
+    api.getShowcase.mockResolvedValue({ ...SHOWCASE, services: [SERVICE], siteEnabled: false, bookingEnabled: false, bookingsOpen: true });
+    renderAt('/fornitori/pulizie-roma');
+    await screen.findByTestId('supplier-showcase-name', {}, { timeout: 15000 });
+    expect(document.querySelector('a[href="/fornitori/pulizie-roma/preventivo"]')).toBeVisible();
+    expect(document.querySelector('a[href*="/prenota"]')).toBeNull();
+    expect(screen.queryByTestId('supplier-site-finder')).toBeNull();
+    expect(robots()).toContain('noindex');
+  });
+
+  it('loads the published standalone website from the gated endpoint with a canonical URL', async () => {
+    api.getSite.mockResolvedValue({ ...SHOWCASE, services: [SERVICE], siteEnabled: true, bookingEnabled: true, bookingsOpen: true });
+    renderAt('/fornitori/pulizie-roma/sito');
+    await screen.findByTestId('supplier-site-finder');
+    expect(api.getSite).toHaveBeenCalledWith('pulizie-roma');
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', window.location.origin + '/fornitori/pulizie-roma/sito');
+  });
+
 
   it('shows the supplier with translated categories, the comuni, the bio, only a displayable photo and the days', async () => {
     api.getShowcase.mockResolvedValue(SHOWCASE);
@@ -245,5 +269,53 @@ describe('SupplierShowcasePage: public showcase /fornitori/:slug (SU-13, A4-16, 
 
     expect(await screen.findByTestId('supplier-showcase-paused')).toHaveTextContent('Pulizie Roma Srl non accetta prenotazioni per ora');
     expect(screen.queryByTestId('supplier-site-finder')).not.toBeInTheDocument();
+  });
+  it('SupplierSiteShell_TokensOff_KeepsTheHeaderOverTheFullHeroAndTheCardsWithoutTheZone', async () => {
+    api.getShowcase.mockResolvedValue({ ...SHOWCASE, categories: ['plumbing'], services: [SERVICE], bookingsOpen: true, paused: false });
+    const { container } = renderAt('/fornitori/pulizie-roma');
+
+    const card = await screen.findByTestId('supplier-site-service-pulizia-standard');
+    expect(container.querySelector('.vz-header')).toHaveClass('vz-header--over');
+    expect(screen.queryByTestId('supplier-site-my-request')).not.toBeInTheDocument();
+    expect(within(card).queryByTestId('supplier-site-service-zone')).not.toBeInTheDocument();
+  });
+
+  it('SupplierSiteShell_TokensOn_UsesTheSolidHeaderOfTheBookingSitesWithMyRequestAndTheZoneOnTheCards', async () => {
+    api.getShowcase.mockResolvedValue({
+      ...SHOWCASE,
+      categories: ['plumbing'],
+      services: [SERVICE],
+      bookingsOpen: true,
+      paused: false,
+      content: { color: '#0b5fa5' },
+    });
+    const { container } = renderAt('/fornitori/pulizie-roma', true);
+
+    const card = await screen.findByTestId('supplier-site-service-pulizia-standard');
+    expect(container.querySelector('.vz-header')).toHaveClass('vz-header--solid');
+    expect(screen.getByTestId('supplier-site-my-request')).toHaveAttribute('href', '/fornitori/pulizie-roma/richiesta');
+    expect(screen.getByTestId('supplier-site-my-request')).toHaveTextContent('La mia richiesta');
+    expect(within(card).getByTestId('supplier-site-service-zone')).toHaveTextContent('Roma e un altro comune');
+    expect(card).toHaveTextContent('da');
+    expect(screen.getByTestId('supplier-site').getAttribute('style') ?? '').toContain('--vz-cta: #0b5fa5');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Apri il menu' }));
+    expect(await screen.findByRole('link', { name: 'La mia richiesta' })).toBeInTheDocument();
+  });
+
+  it.each([false, true])('SupplierSiteShell_PublicSiteTokens%s_KeepsTheStyleAndTheButtonColourTheSupplierChose', async (publicSiteTokens) => {
+    api.getShowcase.mockResolvedValue({
+      ...SHOWCASE,
+      services: [SERVICE],
+      bookingsOpen: true,
+      paused: false,
+      content: { style: 'naturale', color: '#7c3aed' },
+    });
+    renderAt('/fornitori/pulizie-roma', publicSiteTokens);
+
+    await screen.findByTestId('supplier-site-service-pulizia-standard');
+    const root = screen.getByTestId('supplier-site');
+    expect(root).toHaveAttribute('data-vz-style', 'naturale');
+    expect(root.getAttribute('style') ?? '').toContain('--vz-cta: #7c3aed');
   });
 });

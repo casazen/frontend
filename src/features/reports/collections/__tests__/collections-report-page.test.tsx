@@ -438,7 +438,7 @@ describe('CollectionsReportPage (NF-97)', () => {
     expect(within(rows[1]!).getByTestId('collections-credits-stripe-status')).toHaveTextContent('Atteso');
     expect(screen.getByTestId('collections-credits-stripe-partial')).toHaveTextContent('Su 5 pagamenti con carta, 2 non hanno ancora le cifre');
 
-    expect(screen.getByTestId('collections-credits-reported')).toHaveTextContent('Indicati dal channel manager');
+    expect(screen.getByTestId('collections-credits-reported')).toHaveTextContent('Indicati dal tuo channel manager');
     expect(screen.getByTestId('collections-credits-channel-row')).toHaveTextContent('412,30 €');
     expect(screen.getByTestId('collections-credits-channels-partial')).toHaveTextContent('1 soggiorno');
     expect(screen.getByTestId('collections-credits')).not.toHaveTextContent(/stripe|octorate/i);

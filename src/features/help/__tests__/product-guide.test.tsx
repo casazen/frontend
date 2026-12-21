@@ -14,6 +14,9 @@ describe('Product guide', () => {
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '  WSKEY-no-match  ' } });
     expect(screen.getByRole('status')).toHaveTextContent('Nessun argomento trovato');
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ricevuta del portale' } });
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /^Rendicontazione proprietari/ })).toHaveAttribute('href', '/app/short-rent/help#guide-owner-settlement');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ricevuta del portale Alloggiati' } });
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Alloggiati e adempimenti' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Alloggiati e adempimenti' })).toHaveAttribute('href', '/app/short-rent/help#guide-compliance');

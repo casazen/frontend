@@ -1,11 +1,11 @@
 import { ArrowDown, Calculator } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { INTEGRATION_GROUPS } from '../integrations-catalog';
-import { formatEuro, SITE_PLANS } from '../site-pricing';
+import { EXTRA_HOME, formatEuro, SITE_PLANS } from '../site-pricing';
 import { ModuleDirectory, ModuleMap } from './product-modules';
 import { useModulePreview } from './use-module-preview';
 
-const starter = SITE_PLANS.find(plan => plan.id === 'starter')!;
+const host = SITE_PLANS.find(plan => plan.id === 'host')!;
 const ota = INTEGRATION_GROUPS.find(group => group.id === 'ota')!;
 const channels = ['Airbnb', 'Booking.com', 'Vrbo', 'Expedia', 'Agoda'].map(name =>
   ota.entries.find(entry => entry.name === name)!,
@@ -26,8 +26,8 @@ export function HomeHero() {
               <a href="#calcolatore" className="cz-saving-link"><Calculator aria-hidden="true" />{t('site.overview.calculate')}</a>
             </div>
             <p className="cz-overview-price">
-              {t('site.overview.from')} <a href="#prezzi">{t('site.overview.monthly', { price: formatEuro(starter.monthly, i18n.language) })}</a>
-              {' '}{t('site.overview.vat')} <span>{t('site.overview.limit', { properties: starter.properties })}</span>
+              {t('site.overview.from')} <a href="#prezzi">{t('site.overview.monthly', { price: formatEuro(host.monthly, i18n.language) })}</a>
+              {' '}{t('site.overview.vat')} <span>{t('site.overview.limit', { price: formatEuro(EXTRA_HOME, i18n.language) })}</span>
               <br />{t('site.overview.tiers')}
             </p>
           </div>

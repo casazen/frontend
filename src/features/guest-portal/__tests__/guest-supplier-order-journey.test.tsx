@@ -1,3 +1,4 @@
+import i18n from '@/i18n/config';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -10,6 +11,7 @@ import type { GuestSupplierOrder } from '../guest-supplier-order-model';
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 it('carries a guest request through the supplier quote and completion using the simulated payment', async () => {
+  await i18n.changeLanguage('it');
   const guest = '/guest/test/supplier-orders';
   const supplier = '/supplier/guest-orders';
   let orders: GuestSupplierOrder[] = [];
@@ -72,8 +74,20 @@ it('carries a guest request through the supplier quote and completion using the 
 
   view = showSupplier();
   fireEvent.click(await screen.findByRole('button', { name: 'Accetta ordine' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Completa servizio' }));
+  await screen.findByText(/Puoi completare il lavoro a partire/);
+  expect(screen.queryByRole('button', { name: 'Completa servizio' })).toBeNull();
+  view.unmount();
+  orders = [{ ...orders[0], requestedFor: '2021-07-01T10:00:00Z', scheduledEndUtc: '2021-07-01T11:00:00Z' }];
+  view = showSupplier();
+  const complete = await screen.findByRole('button', { name: 'Completa servizio' });
+  const report = screen.getByLabelText('Resoconto del servizio');
+  fireEvent.change(report, { target: { value: 'OK!!!!!!!!!!!!!!!' } });
+  expect(complete).toBeDisabled();
+  const text = 'Escursione completata come previsto';
+  fireEvent.change(report, { target: { value: text } });
+  fireEvent.click(complete);
   await screen.findByText(/Servizio completato/);
+  expect(post.mock.calls.at(-1)?.[1]).toEqual({ action: 'complete', text });
   view.unmount();
 
   showGuest();

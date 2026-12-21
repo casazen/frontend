@@ -68,11 +68,13 @@ export interface PublicCheckInGuestPrefill {
 }
 
 export interface PublicCheckInContextDto {
+  aiDocumentReviewAvailable?: boolean;
   houseRules?: string | null;
   houseRulesVersion?: string | null;
   completed: boolean;
   status: GuestCheckInSessionStatus;
   sessionId?: string;
+  identityRequested?: boolean;
   documentCorrectionNeeded?: boolean;
   propertyName?: string;
   checkInDate?: string;
@@ -454,6 +456,11 @@ export interface DoorCheckInRequest {
 
 export interface DoorCheckInResponse {
   token: string;
+}
+
+export interface CheckInAccessCode {
+  code: string | null;
+  held: string | null;
 }
 
 export interface DoorQr {

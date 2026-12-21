@@ -51,6 +51,30 @@ export interface DashboardOverview {
   series?: { unit: 'week' | 'month'; buckets: DashboardSeriesBucket[] };
   currency?: string;
   currencies?: string[];
+  /** In `currency` only. Absent from an API without it: the card «Da incassare» is not drawn. */
+  toCollect?: DashboardToCollect | null;
+  /** One entry per currency of the stays, never summed together. Absent from an API without it: the revenue stays one card in `currency`. */
+  revenueByCurrency?: DashboardCurrencyRevenue[] | null;
+}
+
+export interface DashboardToCollect {
+  amount: number;
+  currency: string;
+  bookingCount: number;
+  overdueCount: number;
+  /** The part of `amount` owed by guests who already arrived. Absent from an API without it. */
+  overdueAmount?: number;
+}
+
+export interface DashboardCurrencyRevenue {
+  currency: string;
+  amount: number;
+  toCollect: number;
+  toCollectBookingCount?: number;
+  toCollectOverdue?: number;
+  toCollectOverdueCount?: number;
+  stayCount: number;
+  propertyNames?: string[];
 }
 
 export interface DashboardList<T> {
@@ -70,6 +94,7 @@ export interface DashboardTodayStay {
   status: string;
   checkIn: { state: 'NotSent' | 'Sent' | 'InProgress' | 'Completed' | 'Expired'; dataComplete: boolean } | null;
   cleaning: { serviceRequestId: string; status: string } | null;
+  payment?: { toCollect: number; currency: string; overdue: boolean } | null;
 }
 
 export interface DashboardTodayService {
@@ -80,8 +105,10 @@ export interface DashboardTodayService {
   scheduledEnd: string | null;
   status: string;
   supplierName: string;
-  propertyId: string;
-  propertyName: string;
+  /** `null` for a service requested without a property; `location` then says where it is. */
+  propertyId: string | null;
+  propertyName: string | null;
+  location?: string | null;
   bookingId: string | null;
 }
 

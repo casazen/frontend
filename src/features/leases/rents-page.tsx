@@ -1,9 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Euro, Plus, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
-import { StatStrip, StatTile } from '@/components/shared/calm';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
@@ -19,65 +18,28 @@ import { RecordRentPaymentDialog } from './components/record-rent-payment-dialog
 import { RentMonthPicker } from './components/rent-month-picker';
 import { RentReminderDialog } from './components/rent-reminder-dialog';
 import { BANK_IMPORT_KEY } from './lib/bank-import';
-import { isRentMonth, monthName, monthOfDate, rentRegisterPath, rentStatusOfChip } from './lib/rent-register';
+import { isRentMonth, monthName, monthOfDate, rentStatusOfChip } from './lib/rent-register';
 import { useRentsList } from './rents-list';
 
 const LEASE_CREATE_PATH = '/app/long-rent/leases/new';
 const PAGE_SIZE = 25;
 const NO_ROWS: readonly RentRegisterRow[] = [];
 
-function RentMonthNumbers({ data, month, currentMonth, dimmed }: { data: RentRegisterPage; month: string; currentMonth: string; dimmed: boolean }) {
+function RentMonthNumbers({ data, month, dimmed }: { data: RentRegisterPage; month: string; dimmed: boolean }) {
   const { t, i18n } = useTranslation();
   const { counters } = data;
   const euros = (amount: number) => formatCurrency(amount);
-  const late = counters.overdue.count > 0;
-
   return (
-    <StatStrip label={t('longRentRents.stats.label')} className={cn('transition-opacity', dimmed && 'opacity-60')} data-testid="rents-numbers">
-      <StatTile
-        label={t('longRentRents.stats.collected', { month: monthName(month, i18n.language, false) })}
-        value={euros(counters.collected.amount)}
-        delta={t('longRentRents.stats.collectedDelta', {
-          count: counters.expected.count,
-          paid: counters.collected.count,
-          expected: euros(counters.expected.amount),
-        })}
-        href={rentRegisterPath(month, currentMonth, 'paid')}
-        data-testid="rents-numbers-collected"
-      />
-      <StatTile
-        label={t('longRentRents.stats.overdue')}
-        value={euros(counters.overdue.amount)}
-        tone={late ? 'danger' : 'neutral'}
-        delta={late ? t('longRentRents.stats.overdueDelta', { count: counters.overdue.count }) : t('longRentRents.stats.noOverdue')}
-        href={rentRegisterPath(month, currentMonth, 'overdue')}
-        data-testid="rents-numbers-overdue"
-      />
-      <StatTile
-        label={t('longRentRents.stats.pending')}
-        value={euros(counters.pending.amount)}
-        delta={
-          counters.pending.count > 0
-            ? t('longRentRents.stats.pendingDelta', { count: counters.pending.count })
-            : t('longRentRents.stats.nothingPending')
-        }
-        href={rentRegisterPath(month, currentMonth, 'pending')}
-        data-testid="rents-numbers-pending"
-      />
-    </StatStrip>
+    <p className={cn('text-sm tabular-nums text-muted-foreground', dimmed && 'opacity-60')} data-testid="rents-numbers">
+      {t('longRentRents.stats.collected', { month: monthName(month, i18n.language, false) })}{' '}
+      <strong className="text-foreground">{euros(counters.collected.amount)}</strong>{' '}
+      {t('longRentRents.stats.collectedDelta', {
+        count: counters.expected.count, paid: counters.collected.count, expected: euros(counters.expected.amount),
+      })}
+    </p>
   );
 }
 
-/**
- * Canoni (LR-04b): who has paid, who still has to and who is late, month by month. The month is in the address (`?mese=2026-10`),
- * the quick filter and the page are the list's (`?chip=overdue&page=2`), and the numbers of the month come from the server, whole,
- * whatever the filter. The landlord declares a payment received (a window of its own) and sends a reminder to a tenant who is late
- * (another one): nothing is written to anyone unless they press the button, and an e-mail waits six seconds with an «Annulla».
- * Instead of declaring payments one by one they can import the statement of their bank («Importa estratto conto», its own window):
- * the server proposes which rents the credits pay and nothing is recorded until they confirm. The way in is the menu of the page
- * and, when something is still to collect, one quiet line under the numbers (the one block of the page stays the numbers).
- * Who may only read the leases sees the register and no button.
- */
 export function RentsPage() {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
@@ -94,17 +56,28 @@ export function RentsPage() {
   const [importing, setImporting] = useState(false);
   const recordRow = useCallback((row: RentRegisterRow) => setRecording({ row }), []);
 
-  const list = useRentsList({
+  const actions = {
     canManage,
     held,
     onRecord: recordRow,
     onRemind: setReminding,
-  });
-  const { state } = useListState(list);
+  };
+  const definition = useRentsList(actions);
+  const { state } = useListState(definition);
   const status = rentStatusOfChip(state.chip);
 
   const register = useRentRegister({ month, status, page: state.page, pageSize: PAGE_SIZE });
   const data = register.data;
+  const counters = register.isPlaceholderData ? undefined : data?.counters;
+  const list = useMemo(() => ({
+    ...definition,
+    chips: definition.chips?.map((chip) => {
+      const key = chip.id === 'paid' ? 'collected' : chip.id;
+      if (!counters || (key !== 'overdue' && key !== 'pending' && key !== 'collected')) return chip;
+      return { ...chip, label: `${chip.label} · ${formatCurrency(counters[key].amount)}` };
+    }),
+  }), [definition, counters]);
+  const showImport = canManage && data && !register.isError && data.counters.overdue.count + data.counters.pending.count > 0;
   const rows = data?.items ?? NO_ROWS;
   const shownMonth = data && isRentMonth(data.month) ? data.month : month;
 
@@ -121,10 +94,9 @@ export function RentsPage() {
   };
 
   return (
-    <div className="min-w-0 space-y-6" data-testid="rents-page">
+    <div className="min-w-0 space-y-3" data-testid="rents-page">
       <PageHeader
         title={t('nav.rents')}
-        description={t('longRentRents.description')}
         crumbs="auto"
         primary={
           canManage
@@ -132,7 +104,7 @@ export function RentsPage() {
             : undefined
         }
         secondary={
-          canManage
+          canManage && (!showImport || held.has(BANK_IMPORT_KEY))
             ? [
                 {
                   label: t('longRentRents.bankImport.action'),
@@ -144,18 +116,19 @@ export function RentsPage() {
               ]
             : undefined
         }
-        mobilePrimary="fab"
+        mobilePrimary="none"
       />
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
       <RentMonthPicker month={month} currentMonth={currentMonth} onChange={goToMonth} />
 
       {data && !register.isError && !noContracts ? (
-        <RentMonthNumbers data={data} month={shownMonth} currentMonth={currentMonth} dimmed={register.isPlaceholderData} />
+        <RentMonthNumbers data={data} month={shownMonth} dimmed={register.isPlaceholderData} />
       ) : null}
 
-      {canManage && data && !register.isError && !noContracts && data.counters.overdue.count + data.counters.pending.count > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm" data-testid="rents-import-hint">
-          {t('longRentRents.bankImport.hint')}{' '}
+      {showImport && !noContracts ? (
+        <div className="text-sm" data-testid="rents-import-hint">
+          <span className="sr-only">{t('longRentRents.bankImport.hint')}</span>
           <button
             type="button"
             className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-background px-3 font-medium text-primary disabled:opacity-60"
@@ -167,6 +140,8 @@ export function RentsPage() {
           </button>
         </div>
       ) : null}
+
+      </div>
 
       {noContracts ? (
         <div className="rounded-lg border bg-card" data-testid="rents-no-contracts">
@@ -190,7 +165,7 @@ export function RentsPage() {
           error={register.error}
           errorTitle={t('longRentRents.loadError')}
           onRetry={() => void register.refetch()}
-          chipCounts={{ overdue: data?.counters.overdue.count }}
+          chipCounts={{ overdue: counters?.overdue.count, pending: counters?.pending.count, paid: counters?.collected.count }}
           testId="rents-list"
         />
       )}

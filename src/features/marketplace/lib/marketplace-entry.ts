@@ -11,8 +11,6 @@ import {
 } from './marketplace-paths';
 import { withReturnTo } from './return-to';
 
-export const INTEGRATION_GROUP_IDS: readonly MarketplaceGroupId[] = ['salesChannels', 'connectedTools', 'channelManagerFunctions'];
-
 export function findMarketplaceGroup(catalog: MarketplaceCatalogResponse | undefined, id: MarketplaceGroupId): MarketplaceCatalogGroup | undefined {
   return catalog?.groups.find((group) => group.id === id);
 }
@@ -26,6 +24,13 @@ export type MarketplaceCardActionKind = 'activate' | 'manage' | 'fix';
 export interface MarketplaceCardAction {
   kind: MarketplaceCardActionKind;
   to: string;
+}
+
+export function marketplaceActionLabel(action: MarketplaceCardAction, entryKind: string, activationType?: string) {
+  if (action.kind !== 'activate') return action.kind;
+  if (activationType === 'licenseRequest' || (!activationType && entryKind === 'LicensedFunction')) return 'prepareRequest';
+  if (activationType === 'partnerSite' || (!activationType && entryKind === 'Partner')) return 'openSite';
+  return 'activate';
 }
 
 export function marketplaceWizardPath(kind: string, code: string): string {

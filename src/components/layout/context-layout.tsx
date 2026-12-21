@@ -27,11 +27,12 @@ export function ContextLayout() {
 
   const agencyNavigation = new URLSearchParams(location.search).get('from') === 'agency-settings'
     && contexts.some(item => item.contextKey === 'account') && hasPermission('account', 'org.settings.manage');
+  const navigationContext = agencyNavigation ? 'account' : contextKey;
   return (
     <>
       <WorkspaceFeatureFlags area={contextKey}>
         <AgencyLogoProvider>
-          <AppShellLayout contextKey={contextKey} navigationContext={agencyNavigation ? 'account' : contextKey}>
+          <AppShellLayout contextKey={contextKey} navigationContext={navigationContext}>
             <Outlet />
           </AppShellLayout>
         </AgencyLogoProvider>

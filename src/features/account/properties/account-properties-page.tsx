@@ -6,10 +6,17 @@ import { PageHeader } from '@/components/layout/page-header';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { Button } from '@/components/ui/button';
+import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { houseGuidePath } from '@/features/properties/properties-paths';
+import { canOpenHouseGuide } from '@/features/settings/property-settings-options';
+import { propertySheetPath } from '@/features/settings-center/property-sheet/property-sheet-model';
+import { canManageSettings } from '@/features/settings-center/settings-access';
 import { ACCOUNT_BILLING_PATH } from '@/lib/billing-routes';
-import { getPlanLimitMessage, getPlanTierLabel, getPlanUpgradeCta } from '@/lib/i18n-labels';
+import { getPlanLimitMessage, getPlanUpgradeCta } from '@/lib/i18n-labels';
+import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import { hasAccountBillingPage } from '@/lib/org-billing-admin';
 import { useSetPropertyResponsible } from '@/queries/use-properties';
 import { useCurrentUser, useEntitlement } from '@/queries/use-users';
@@ -17,9 +24,10 @@ import type { OrgMember } from '@/types/org-team.types';
 import { readPlanUsage } from '../billing/account-billing-model';
 import { AddPropertyDialog } from './add-property-dialog';
 import type { AccountPropertyRow } from './account-properties-model';
-import { useAccountPropertiesList } from './account-properties-list';
+import { useAccountPropertiesList, type AccountPropertyConfigure } from './account-properties-list';
 import { ACCOUNT_PROPERTY_DRAWER_KIND } from './account-property-drawer';
 import { DeletePropertyDialog } from './delete-property-dialog';
+import { PropertyViewSwitch } from './property-view-switch';
 import { ResponsiblePicker } from './responsible-picker';
 import { useAccountPropertyRights, useAccountPropertyRows } from './use-account-property-rows';
 
@@ -32,12 +40,13 @@ const NO_MEMBERS: readonly OrgMember[] = [];
  */
 function PlanFoot() {
   const { t } = useTranslation();
+  const planLabel = usePlanTierLabel();
   const { contexts } = useWorkspace();
   const { data: entitlement } = useEntitlement();
   const meter = readPlanUsage(entitlement).properties;
   if (!entitlement || !meter) return null;
 
-  const plan = getPlanTierLabel(entitlement.planTier, t);
+  const plan = planLabel(entitlement.planTier);
   return (
     <p className="text-sm text-foreground/70" data-testid="account-properties-plan">
       {meter.max === null ? t('property.list.plan.usageUnlimited', { plan, used: meter.used }) : t('property.list.plan.usage', { plan, used: meter.used, max: meter.max })}
@@ -90,6 +99,16 @@ export function AccountPropertiesPage() {
     [setResponsible],
   );
   const onAdd = useMemo(() => (rights.shortWrite || rights.longWrite ? () => setAdding(true) : undefined), [rights.shortWrite, rights.longWrite]);
+  const { hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
+  const canOpen = useCommercialRouteAccess();
+  // This is the one list of the properties; their configuration is in Impostazioni, which only the agency admin opens.
+  const canConfigure = flags.unifiedNavigation === true && canManageSettings(hasPermission);
+  const houseGuide = canConfigure && canOpenHouseGuide(hasPermission, flags, canOpen);
+  const configure = useMemo<AccountPropertyConfigure | null>(
+    () => (canConfigure ? { sheet: (id) => propertySheetPath(id), houseGuide: houseGuide ? (id) => houseGuidePath(id) : null } : null),
+    [canConfigure, houseGuide],
+  );
 
   const list = useAccountPropertiesList({
     rights,
@@ -101,6 +120,7 @@ export function AccountPropertiesPage() {
     onDelete: setDeleting,
     onWho,
     onAdd,
+    configure,
   });
 
   const unavailable = data.rows !== undefined && !data.othersLoading && !(data.membersKnown && data.peopleKnown && data.leasesKnown);
@@ -113,6 +133,8 @@ export function AccountPropertiesPage() {
         crumbs="auto"
         primary={onAdd ? { label: t('accountProperties.add.button'), icon: Plus, onClick: onAdd, testId: 'account-property-add' } : undefined}
       />
+
+      <PropertyViewSwitch current="access" />
 
       {unavailable ? (
         <div role="status" className="flex flex-wrap items-center gap-3 text-sm text-foreground/70" data-testid="account-properties-unavailable">

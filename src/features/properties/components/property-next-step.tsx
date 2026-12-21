@@ -91,7 +91,7 @@ export function PropertyNextStep({ property, status, canWrite, canReadBookings, 
   const activationBody = (explainKey: string): ReactNode => (
     <>
       {t(explainKey)}
-      {missing.length > 0 ? <span className="mt-1 block font-medium">{t('property.next.pending.missing', { steps: missing.join(', ') })}</span> : null}
+      {missing.length > 0 ? <span className="mt-2 block font-semibold wrap-anywhere">{t('property.next.pending.missing', { steps: missing.join(', ') })}</span> : null}
     </>
   );
 
@@ -208,7 +208,7 @@ export function PropertyNextStep({ property, status, canWrite, canReadBookings, 
       data-testid="property-next-step"
       data-next-step={kind}
       tone={tone}
-      className={cn('rounded-2xl border p-4 sm:p-5', PANELS[tone])}
+      className={cn('rounded-md border-l-4 px-4 py-3', PANELS[tone])}
       kicker={t('property.next.heading')}
       who={hostTurn ? t('property.next.whoHost') : undefined}
       {...view}

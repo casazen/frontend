@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
+import { metaPlatform, useDirectPublishingOnly } from '../social/use-direct-publishing';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, Copy, ExternalLink, Link2, RefreshCw, Send, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -85,7 +86,8 @@ export function SocialPublishPanel({ asset, subject, creative, dirty, initialPla
   });
   const linked = new Set((status.data?.accounts ?? []).map((account) => account.platform));
   const meta = status.data?.connectMode === 'redirect';
-  const offered: readonly string[] = status.data?.platforms ?? socialPlatforms;
+  const direct = useDirectPublishingOnly();
+  const offered = (status.data?.platforms ?? socialPlatforms).filter(platform => !direct || metaPlatform(platform));
   // Under Meta the first «Pubblica» is also the login: the form shows before any connection, and the login keeps the request.
   const publishable = Boolean(status.data?.connected || (status.data?.configured && meta && status.data.canManage));
   const usable = (platform: string) => offered.includes(platform) && (status.data?.connected ? linked.has(platform) : meta);

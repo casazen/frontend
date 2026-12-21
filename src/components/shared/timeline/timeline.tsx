@@ -130,7 +130,7 @@ export function Timeline({ events, order = 'desc', limit = DEFAULT_LIMIT, label,
                     event.title
                   )}
                 </p>
-                {event.description ? <p className="mt-0.5 break-words text-sm text-foreground/70">{event.description}</p> : null}
+                {event.description ? <p className="mt-0.5 whitespace-pre-line break-words text-sm text-foreground/70">{event.description}</p> : null}
                 {time || event.actor ? (
                   <p className="mt-0.5 break-words text-xs text-foreground/70">
                     {time ? (

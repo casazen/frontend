@@ -19,6 +19,7 @@ export const ownerPortalPaths = {
   property: (propertyId: string) => `${OWNER_PORTAL_ROOT}/immobili/${encodeURIComponent(propertyId)}`,
   /** The calendar and the owner stays: of one property when the id is given, of the first one the owner has otherwise. */
   calendar: (propertyId?: string) => `${OWNER_PORTAL_ROOT}/calendario${propertyId ? `/${encodeURIComponent(propertyId)}` : ''}`,
+  bookings: `${OWNER_PORTAL_ROOT}/prenotazioni`,
   accounting: `${OWNER_PORTAL_ROOT}/contabilita`,
   statement: (statementId: string) => `${OWNER_PORTAL_ROOT}/contabilita/${encodeURIComponent(statementId)}`,
   documents: `${OWNER_PORTAL_ROOT}/documenti`,
@@ -26,4 +27,5 @@ export const ownerPortalPaths = {
   messages: `${OWNER_PORTAL_ROOT}/messaggi`,
   conversation: (conversationId: string) => `${OWNER_PORTAL_ROOT}/messaggi/${encodeURIComponent(conversationId)}`,
   contacts: `${OWNER_PORTAL_ROOT}/contatti`,
+  profile: `${OWNER_PORTAL_ROOT}/profilo`,
 } as const;

@@ -154,7 +154,7 @@ describe('IntegrationSettingsPage, the integration settings (E10/F03/US03/T01)',
     expect(notice).toHaveAttribute('role', 'alert');
     expect(notice).toHaveTextContent(i18n.t('onboardingPlan.integration.connection.reconnect.notice'));
     const action = within(notice).getByTestId('connection-reconnect-action');
-    expect(action).toHaveAttribute('href', '/app/short-rent/integrations/octorate?step=consent');
+    expect(action).toHaveAttribute('href', '/app/short-rent/integrations/channel-manager?step=consent');
     expect(action).not.toHaveAttribute('target');
     expect(within(notice).getByTestId('connection-reconnect-todo')).toHaveAttribute('href', '/app/short-rent/activities');
   });
@@ -214,7 +214,7 @@ describe('IntegrationSettingsPage, the integration settings (E10/F03/US03/T01)',
 
     await waitFor(() => expect(screen.getByTestId('where')).toBeInTheDocument());
     expect(onboardingApi.reopenPart).toHaveBeenCalledWith('octorateConnection');
-    expect(screen.getByTestId('where')).toHaveTextContent('/app/short-rent/integrations/octorate?step=consent');
+    expect(screen.getByTestId('where')).toHaveTextContent('/app/short-rent/integrations/channel-manager?step=consent');
   });
 
   it('ReopenPartsList_ATargetWithNoPageYet_KeepsThePersonOnThePageWithNonAncoraDisponibile', async () => {

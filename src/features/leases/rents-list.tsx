@@ -10,7 +10,7 @@ import { rentStatus, statusTextKey } from '@/lib/status-dictionary';
 import { todayInRome } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
 import type { RentRegisterRow } from '@/types';
-import { RentComposition } from './components/rent-composition';
+import { RentBalance } from './components/rent-composition';
 import { leaseTenantName } from './lib/lease-list-format';
 import { rentBreakdown } from './lib/rent-breakdown';
 import {
@@ -18,7 +18,7 @@ import {
   lastReminderText,
   paymentKey,
   reminderKey,
-  rentLeasePath,
+  rentInstallmentPath,
   rentPeriodText,
   rentStatusNote,
   shortDay,
@@ -54,7 +54,6 @@ export function buildRentsList(t: TFunction, language: string, options: RentsLis
   const today = todayInRome();
   const { canManage, held, onRecord, onRemind } = options;
   const tenantOf = (row: RentRegisterRow) => leaseTenantName(row, t);
-  const amountOf = (row: RentRegisterRow) => formatCurrency(rentBreakdown(row).total, row.currency);
   const partOf = (row: RentRegisterRow, field: 'rent' | 'condominiumAdvance' | 'condominiumSettlement' | 'other' | 'paid' | 'residual') =>
     rentBreakdown(row)[field];
   const stateOf = (row: RentRegisterRow) => t(statusTextKey('rent', rentStatus(row), 'label'));
@@ -97,7 +96,7 @@ export function buildRentsList(t: TFunction, language: string, options: RentsLis
         label: t('longRentRents.columns.amount'),
         default: true,
         align: 'end',
-        render: (row) => <RentComposition row={row} currency={row.currency} />,
+        render: (row) => <RentBalance row={row} />,
         csv: (row) => rentBreakdown(row).total,
       },
       ...(['rent', 'advance', 'settlement', 'other', 'paid', 'residual'] as const).map((id) => {
@@ -139,9 +138,9 @@ export function buildRentsList(t: TFunction, language: string, options: RentsLis
       { id: 'paid', label: t('longRentRents.chips.paid'), hint: t('longRentRents.chips.paidHint') },
     ],
     defaultChip: 'all',
-    rowHref: (row) => rentLeasePath(row.leaseId),
+    rowHref: (row) => rentInstallmentPath(row.leaseId, row.id),
     primaryAction: (row) =>
-      canManage && isOpenInstallment(row.status)
+      canManage && isOpenInstallment(row.status) && rentBreakdown(row).residual > 0
         ? {
             id: 'record',
             label: t('longRentRents.actions.record'),
@@ -150,7 +149,7 @@ export function buildRentsList(t: TFunction, language: string, options: RentsLis
             disabled: held.has(paymentKey(row.id)),
             testId: `rent-record-${row.id}`,
           }
-        : { id: 'lease', label: t('longRentRents.actions.openLease'), href: rentLeasePath(row.leaseId) },
+        : { id: 'lease', label: t('longRentRents.actions.openLease'), href: rentInstallmentPath(row.leaseId, row.id) },
     menu: (row): readonly ListMenuEntry[] => {
       const entries: ListMenuEntry[] = [];
       if (canManage && (row.canRemind || row.canWhatsAppRemind)) {
@@ -164,8 +163,8 @@ export function buildRentsList(t: TFunction, language: string, options: RentsLis
           testId: `rent-remind-${row.id}`,
         });
       }
-      if (canManage && isOpenInstallment(row.status)) {
-        entries.push({ id: 'lease', label: t('longRentRents.actions.openLease'), href: rentLeasePath(row.leaseId) });
+      if (canManage && isOpenInstallment(row.status) && rentBreakdown(row).residual > 0) {
+        entries.push({ id: 'lease', label: t('longRentRents.actions.openLease'), href: rentInstallmentPath(row.leaseId, row.id) });
       }
       return entries;
     },
@@ -179,7 +178,7 @@ export function buildRentsList(t: TFunction, language: string, options: RentsLis
         status: <StatusBadge kind="rent" status={rentStatus(row)} />,
         meta: [
           { icon: CalendarDays, label: t('longRentRents.columns.due'), text: shortDay(row.dueDate, language) },
-          { icon: Wallet, label: t('rent.composition.total'), text: amountOf(row) },
+          { icon: Wallet, label: t('longRentRents.columns.due'), text: rentPeriodText(row, t, language) },
         ],
         foot: (
           <div className="min-w-0 space-y-2">
@@ -188,7 +187,7 @@ export function buildRentsList(t: TFunction, language: string, options: RentsLis
                 {note.text}
               </p>
             ) : null}
-            <RentComposition row={row} currency={row.currency} />
+            <RentBalance row={row} />
             {canManage && (row.canRemind || row.canWhatsAppRemind) ? (
               <Button
                 type="button"

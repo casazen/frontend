@@ -80,7 +80,8 @@ function renderPage() {
         <MemoryRouter initialEntries={['/app/supplier/activation']}>
           <Routes>
             <Route path="/app/supplier/activation" element={<SupplierActivationPage />} />
-            <Route path="/app/supplier/dashboard" element={<div data-testid="dashboard" />} />
+            <Route path="/app/supplier/settings" element={<div data-testid="settings" />} />
+            <Route path="/app/supplier/dashboard"  element={<div data-testid="dashboard" />} />
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
@@ -158,7 +159,7 @@ describe('SupplierActivationPage: wizard persisted by the server (SU-05, A4-09)'
     expect(api.completeSupplierActivation).not.toHaveBeenCalled();
   });
 
-  it('activates with the Terms version it showed once every requirement is met', async () => {
+  it.each([true, false])('opens the optional invoice setup only when requested (%s), without changing the activation payload', async setup => {
     api.fetchSupplierActivation.mockResolvedValue(
       activation({
         currentStep: 5,
@@ -170,11 +171,19 @@ describe('SupplierActivationPage: wizard persisted by the server (SU-05, A4-09)'
     );
     renderPage();
 
+    const choice = await screen.findByRole('checkbox', { name: /Apri Impostazioni/ });
+    expect(choice).not.toBeChecked();
+    expect(screen.getByText('Free').closest('li')).toHaveTextContent('XML');
+    expect(screen.getByText('Smart').closest('li')).toHaveTextContent(/6,90.*XML/);
+    expect(screen.getByText('Business').closest('li')).toHaveTextContent(/12,90.*20 fatture/);
+    expect(screen.getByText('Pro').closest('li')).toHaveTextContent(/18,90.*50 fatture/);
+    expect(screen.queryByText(/16,90/)).toBeNull();
+    if (setup) fireEvent.click(choice);
     fireEvent.click(await screen.findByLabelText(/versione 2026-10-v1/));
     fireEvent.click(screen.getByRole('button', { name: 'Attiva profilo' }));
 
     await waitFor(() => expect(api.completeSupplierActivation).toHaveBeenCalledWith(true, TOS_VERSION));
-    expect(await screen.findByTestId('dashboard')).toBeInTheDocument();
+    expect(await screen.findByTestId(setup ? 'settings' : 'dashboard')).toBeInTheDocument();
   });
 
   it('links the published Terms of Service from the acceptance checkbox, in a new tab', async () => {

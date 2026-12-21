@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { PropertySettingsLinks } from '@/features/settings/property-settings-links';
-import { propertySettingsOptions } from '@/features/settings/property-settings-options';
+import { canOpenHouseGuide, propertySettingsOptions } from '@/features/settings/property-settings-options';
 import { AgencyPortalsPage } from './agency-portals-page';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
@@ -14,6 +14,9 @@ import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { reachableEntry, type Reach } from './account-home-model';
+import { canOpenMandates } from './use-agency-settings-catalog';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { AgencyMandates } from './agency-mandates';
 import { AgencySettingsDirectory } from './agency-settings-directory';
 import { AccountPrivacySection } from './account-privacy-section';
 import { settingsSectionId, settingsSectionOf } from './settings-sections';
@@ -28,9 +31,16 @@ export function AccountSettingsPage() {
   const canOpen = useCommercialRouteAccess();
   const { t } = useTranslation();
   const shortProperties = contexts.some(c => c.contextKey === 'short-rent') && hasPermission('short-rent', 'property.read') && canOpen('/app/short-rent/properties');
+  const { flags } = useFeatureFlags();
+  if (params.get('section') === 'mandates' && canOpenMandates({ contexts, hasPermission }, flags, canOpen)) {
+    return <div className="space-y-5">
+      <PageHeader title={t('ownerMandate.clause.settings')} crumbs="auto" />
+      <AgencyMandates />
+    </div>;
+  }
   if (params.has('portal') && shortProperties) return <AgencyPortalsPage />;
   if (params.has('option') && shortProperties) {
-    const options = propertySettingsOptions(t, '', hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create')).filter(option => option.key === params.get('option'));
+    const options = propertySettingsOptions(t, '', hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create'), canOpenHouseGuide(hasPermission, flags, canOpen)).filter(option => option.key === params.get('option'));
     if (options.length) return <div className="space-y-5">
       <PageHeader title={options[0].label} crumbs="auto" />
       <PropertySettingsLinks options={options} searching fromAgency />
@@ -79,6 +89,7 @@ function AccountSettingsOverview() {
       {selected === 'payments' && focus === 'payments' ? <PaymentsFocus payments={payments} /> : null}
 
       {selected === 'company' && <PlainSection id={settingsSectionId('company')} className="scroll-mt-4" title={t('nav.organization')} data-testid="account-settings-organization">
+          <p className="text-sm font-medium">{t('teamView.companyNote')}</p>
           <p className="text-sm text-foreground/70">{t('orgSettings.formDescription')}</p>
           <OrganizationSettings showSiteAppearanceLink={canOpen(SITE_APPEARANCE_PATH) && reachableEntry([SITE_APPEARANCE_PATH], reach) !== undefined} />
         </PlainSection>}

@@ -68,7 +68,7 @@ vi.mock('@/api/owner-accounting.api', () => ({ ownerAccountingApi: api }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/lib/file-download', () => ({ saveBlobAs: vi.fn() }));
 const workspace = vi.hoisted(() => ({ contexts: [{ contextKey: 'account', roleKey: 'org_owner' }] }));
-vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ contexts: workspace.contexts }) }));
+vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ contexts: workspace.contexts, hasPermission: () => true }) }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [{ id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', name: 'Casa Mare' }] }) }));
 vi.mock('@/components/layout/page-header', () => ({
   PageHeader: ({ title, secondary }: { title: string; secondary?: { label?: string; onClick?: () => void; testId?: string }[] }) =>
@@ -264,6 +264,11 @@ describe('the month-end close (E06/F05/US02/T04)', () => {
     });
     renderStatement();
     await screen.findByTestId('statement-lines');
+    const filter = screen.getByTestId('statement-source-filter');
+    fireEvent.change(filter, { target: { value: 'Booking' } });
+    expect(screen.getAllByTestId('statement-line')).toHaveLength(1);
+    expect(screen.getByTestId('statement-line')).toHaveTextContent('Casa Mare');
+    fireEvent.change(filter, { target: { value: '' } });
     const rows = screen.getAllByTestId('statement-line');
     expect(rows).toHaveLength(2);
 

@@ -9,6 +9,7 @@ import { CrmEmptyState } from '@/features/crm/lib/crm-empty-state';
 import { cn } from '@/lib/utils';
 import { useMergeCandidates } from '@/queries/crm-merge';
 import { MergeCandidateCard } from './merge-candidate-card';
+import { GuestsSubTabs } from '@/features/guests/guests-sub-tabs';
 
 const LIST_PATH = '/app/short-rent/crm/guests';
 
@@ -42,6 +43,7 @@ export function MergePage() {
   return (
     <div className="min-w-0 space-y-6" data-testid="crm-merge-page">
       <PageHeader icon={GitMerge} title={t('crm.merge.title')} description={t('crm.merge.description')} />
+      <GuestsSubTabs />
 
       {isLoading ? <SkeletonCard lines={6} label={t('crm.merge.loading')} /> : null}
 

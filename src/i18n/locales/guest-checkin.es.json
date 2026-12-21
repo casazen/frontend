@@ -1,6 +1,15 @@
 {
   "checkin": {
-    "guestActions": {"documentTitle": "Corrige el número de documento", "documentText": "En el paso Documento, escribe el número que figura en el documento original.", "identityTitle": "Completa la verificación de identidad", "identityText": "En el paso Verificación de identidad, sigue las instrucciones de la pantalla."},
+    "identityRequested": {
+      "title": "Confirma de nuevo tu identidad",
+      "text": "El alojamiento pide una nueva verificación: haz una foto de tu documento y un selfie. Los datos de los huéspedes ya están guardados."
+    },
+    "guestActions": {
+      "documentTitle": "Corrige el número de documento",
+      "documentText": "En el paso Documento, escribe el número que figura en el documento original.",
+      "identityTitle": "Completa la verificación de identidad",
+      "identityText": "En el paso Verificación de identidad, sigue las instrucciones de la pantalla."
+    },
     "documentType": {
       "Passport": "Pasaporte",
       "IdentityCard": "Documento de identidad",
@@ -414,8 +423,7 @@
         "title": "¿Cómo quiere que verifiquemos su identidad?"
       },
       "document": {
-        "unavailableForSelfie": "La foto del documento necesaria para la comparación no está disponible. Vuelve al paso Documento para completarla.",
-        "backToDocument": "Volver al documento",
+        "unavailableForSelfie": "Para la comparación con tu cara necesitamos una nueva foto del documento. Hazla aquí abajo: los datos que ya has introducido se mantienen guardados.",
         "back": {
           "fileLabel": "Foto del reverso del documento de identidad",
           "illustration": "El reverso de un documento de identidad: las líneas de letras y números están abajo, dentro del recuadro.",
@@ -527,7 +535,7 @@
         "example": "Ejemplo",
         "centreFace": "Centra la cara en el óvalo",
         "guidedInstructions": "Sigue una flecha cada vez, sin prisa. Mantén la posición hasta la siguiente indicación.",
-        "instructions": "Colóquese en un lugar bien iluminado y mantenga el rostro dentro del óvalo. Pulse «Empezar» y siga las indicaciones de la pantalla: tendrá que girar la cabeza y subir o bajar la mirada. Dura unos segundos.",
+        "instructions": "Colóquese en un lugar bien iluminado y mantenga el rostro dentro del óvalo. La grabación empieza sola: siga las indicaciones de la pantalla: tendrá que girar la cabeza y subir o bajar la mirada. Dura unos segundos.",
         "kept": {
           "offline": "Sin conexión. No hemos podido enviar su grabación, pero sigue aquí: cuando vuelva la conexión pulse «Enviar de nuevo».",
           "sendAgain": "Enviar de nuevo",
@@ -773,6 +781,30 @@
     "vehiclePlate": {
       "hint": "Una sola matrícula para toda la estancia, si viene en coche. Letras, cifras y guiones.",
       "label": "Matrícula de su coche (opcional)"
+    },
+    "doorCode": {
+      "pending": "El código de la puerta aún no está disponible. Aparecerá aquí en cuanto tu anfitrión lo active, por ejemplo tras la verificación de tu identidad o a la hora de llegada.",
+      "heldTouristTax": "El código de la puerta aparecerá aquí cuando se pague la tasa turística.",
+      "pendingLink": "El código de la puerta aún no está disponible. Aparecerá aquí tras la verificación de tu identidad; si tu anfitrión lo envía el día de llegada, te llegará por correo electrónico o en el chat.",
+      "error": "No hemos podido cargar el código de la puerta.",
+      "retry": "Reintentar"
+    },
+    "redesign": {
+      "eyebrow": "Check-in · {{property}}",
+      "back": "Volver a la estancia",
+      "title_one": "Un paso y la casa está lista",
+      "title_other": "{{count}} pasos y la casa está lista",
+      "done": "Hecho",
+      "current": "Ahora",
+      "next": "Después",
+      "privacy": "Tus datos van solo a {{host}}, que los transmite a las autoridades como exige la ley.",
+      "count": "{{step}} de {{total}}",
+      "unlock": "Al terminar el check-in, aquí aparecen el código de la puerta y el Wi-Fi.",
+      "doneTitle": "Check-in completado. ¡Te esperamos!",
+      "doneText": "Hemos enviado tus datos a {{host}}.",
+      "wifi": "Wi-Fi",
+      "copy": "Copiar",
+      "copied": "Copiado"
     }
   }
 }

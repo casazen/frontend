@@ -10,6 +10,14 @@ import axios from '@/lib/axios';
 import { LandlordMaintenancePage } from '../landlord-page';
 import { TenantMaintenanceRequestPage } from '../tenant-wizard';
 
+const access = vi.hoisted(() => ({ manage: true }));
+vi.mock('@/hooks/use-workspace', () => ({
+  useWorkspace: () => ({
+    hasPermission: () => access.manage,
+    contexts: access.manage ? [{ contextKey: 'long-rent', roleKey: 'long_term_landlord' }] : [],
+  }),
+}));
+
 vi.mock('@/lib/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -163,6 +171,20 @@ describe('landlord maintenance approval', () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+  });
+
+  it('keeps maintenance visible without offering decisions to a read-only role', async () => {
+    access.manage = false;
+    try {
+      renderAt('/app/long-rent/leases/lease-1/manutenzione', <LandlordMaintenancePage />);
+      expect(await screen.findByTestId('maintenance-status')).toHaveTextContent('In attesa');
+      expect(screen.queryByTestId('maintenance-approve')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('maintenance-reject')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('maintenance-pay')).not.toBeInTheDocument();
+      expect(post).not.toHaveBeenCalled();
+    } finally {
+      access.manage = true;
+    }
   });
 
   it('hides pay until approval, then shows it', async () => {

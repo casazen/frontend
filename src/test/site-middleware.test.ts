@@ -16,7 +16,7 @@ describe('site middleware (SEO-VETRINA)', () => {
   it('pathsAndFiles_areThePagesOfTheSite', () => {
     // middleware.ts is bundled on its own by Vercel: its copy of the pages must match src/site/site-pages.ts.
     expect(SITE_PAGE_FILES).toEqual(Object.fromEntries(SITE_PAGES.map((page) => [page.path, page.file])));
-    expect([...config.matcher].sort()).toEqual(SITE_PAGES.map((page) => page.path).sort());
+    expect(config.matcher.filter(p => !p.endsWith('.txt')).sort()).toEqual(SITE_PAGES.map((page) => page.path).sort());
   });
 
   it.each([
@@ -115,16 +115,16 @@ describe('site middleware (SEO-VETRINA)', () => {
     expect(isAuthRedirect(new URL(`${PUBLIC_SITE}/${search}`))).toBe(expected);
   });
 
-  it('middleware_rewritesTheAppHostAndPassesTheOrgHostOn', () => {
+  it('middleware_rewritesTheAppHostAndPassesTheOrgHostOn', async () => {
     const previous = process.env.VITE_PUBLIC_SITE_URL;
     const previousEnv = process.env.VERCEL_ENV;
     process.env.VITE_PUBLIC_SITE_URL = PUBLIC_SITE;
     delete process.env.VERCEL_ENV;
     try {
-      const rewritten = middleware(request(`${PUBLIC_SITE}/`));
+      const rewritten = await middleware(request(`${PUBLIC_SITE}/`));
       expect(rewritten.headers.get('x-middleware-rewrite')).toBe(`${PUBLIC_SITE}/${SITE_ASSET_DIR}/index.html`);
 
-      const passed = middleware(request('https://www.villa-rossi.example.test/'));
+      const passed = await middleware(request('https://www.villa-rossi.example.test/'));
       expect(passed.headers.get('x-middleware-next')).toBe('1');
       expect(passed.headers.get('x-middleware-rewrite')).toBeNull();
     } finally {

@@ -66,9 +66,10 @@ function InviteDetails({ invite }: { invite: OrgInvitationLookup }) {
     { id: 'expires', icon: CalendarClock, label: t('invitation.details.expires'), value: dayOf(invite.expiresAt, i18n.language) },
   ];
   return (
-    <dl className="grid grid-cols-2 gap-x-3 gap-y-4 rounded-lg bg-muted/60 p-3 text-sm sm:p-4" data-testid="invite-accept-details">
+    <dl className="divide-y border-y text-sm" data-testid="invite-accept-details">
+      <div className="py-2 font-semibold text-(--ink-800)"><dt>{t('startFlow.team')}</dt><dd className="sr-only">{invite.orgName}</dd></div>
       {rows.map(({ id, icon: Icon, label, value }) => (
-        <div key={id} className="min-w-0 space-y-1">
+        <div key={id} className="grid min-w-0 grid-cols-[minmax(6rem,1fr)_minmax(0,1.5fr)] gap-3 py-3">
           <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Icon aria-hidden="true" className="size-4 shrink-0" />{label}
           </dt>

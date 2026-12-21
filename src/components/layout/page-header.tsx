@@ -172,8 +172,18 @@ function PageHeaderWithTrail({ title, description, icon: Icon, media, status, ac
         {hasActions ? (
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
             {action}
-            {secondary?.length ? <PageHeaderMenu items={secondary} /> : null}
-            {primary ? <PageHeaderPrimary action={primary} mode={mobilePrimary} /> : null}
+            {mobilePrimary === 'plus' ? (
+              <>
+                {secondary?.length ? <PageHeaderMenu items={secondary} className="max-md:hidden" /> : null}
+                {primary ? <div className="max-md:hidden"><PageHeaderPrimary action={primary} mode="none" /></div> : null}
+                {primary || secondary?.length ? <PageHeaderMenu items={[...(primary ? [primary] : []), ...(secondary ?? [])]} trigger="plus" className="md:hidden" /> : null}
+              </>
+            ) : (
+              <>
+                {secondary?.length ? <PageHeaderMenu items={secondary} /> : null}
+                {primary ? <PageHeaderPrimary action={primary} mode={mobilePrimary} /> : null}
+              </>
+            )}
           </div>
         ) : null}
       </div>

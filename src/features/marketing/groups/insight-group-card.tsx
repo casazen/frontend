@@ -28,7 +28,7 @@ function ReachLine({ segmentId }: { segmentId: string }) {
         {matching === 0 ? t('marketingGroups.card.nobody') : t('marketingHub.count.reachableOf', { count: preview.data.count, total: matching })}
       </p>
       {matching > 0 ? <ReachBar result={preview.data} /> : null}
-      {matching > 0 ? (
+      {matching > 0 && (top || matching === preview.data.count) ? (
         <p className="text-xs text-foreground/75" data-testid="group-card-top-reason">
           {top ? t(`marketingGroups.top.${top.reason}`, { count: top.count }) : t('marketingGroups.card.allReachable')}
         </p>
@@ -55,9 +55,9 @@ export function InsightGroupCard({ segment, env, onWrite, onEdit, onDuplicate }:
   const editable = !system && segment.canEdit !== false;
 
   return (
-    <article className="relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-md" data-testid="group-card">
-      <div className={`flex items-center gap-3 px-4 py-3 sm:px-5 ${tone.badge}`}>
-        <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-xl bg-card shadow-sm ${tone.accent}`}>
+    <article className="relative grid min-w-0 items-center gap-2 border-b py-3 hover:bg-muted/30 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-6" data-testid="group-card">
+      <div className="flex items-center gap-2">
+        <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center ${tone.accent}`}>
           <look.icon className="size-5" strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
@@ -81,27 +81,27 @@ export function InsightGroupCard({ segment, env, onWrite, onEdit, onDuplicate }:
         </div>
         <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-foreground/60" />
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
+      <div className="grid min-w-0 items-center gap-2 xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-5">
         <ReachLine segmentId={segment.id} />
         {!system && rules.length > 0 ? (
           <ul role="list" aria-label={t('marketingHub.groups.rulesLabel')} className="flex flex-wrap gap-1.5">
             {rules.map((rule, index) => (
-              <li key={`${rule.fieldId}-${index}`} className="max-w-full break-words rounded-full bg-muted px-2.5 py-1 text-xs text-foreground/85">
+              <li key={`${rule.fieldId}-${index}`} className="max-w-full break-words border-s-2 ps-2 text-xs text-foreground/85">
                 {describeRule(rule, env)}
               </li>
             ))}
           </ul>
         ) : null}
         <SegmentUsageChips segment={segment} />
-        <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2">
-          <Button type="button" size="sm" variant="soft" onClick={() => onWrite(segment)} data-testid="group-write-campaign">
+        <div className="relative z-10 flex flex-wrap items-center gap-2 xl:col-start-2 xl:row-start-1">
+          <Button type="button" size="sm" className="min-h-11" variant="soft" onClick={() => onWrite(segment)} data-testid="group-write-campaign">
             <Send aria-hidden="true" className="size-4" />
             {t('marketingHub.groups.write')}
           </Button>
           {system ? (
             <Button
               type="button"
-              size="sm"
+              size="sm" className="min-h-11"
               variant="outline"
               aria-label={t('marketingGroups.card.duplicateLabel', { name: segment.name })}
               onClick={() => onDuplicate(segment)}
@@ -115,7 +115,7 @@ export function InsightGroupCard({ segment, env, onWrite, onEdit, onDuplicate }:
             <>
               <Button
                 type="button"
-                size="sm"
+                size="sm" className="min-h-11"
                 variant="outline"
                 aria-label={t('marketingHub.groups.editLabel', { name: segment.name })}
                 onClick={() => onEdit(segment)}

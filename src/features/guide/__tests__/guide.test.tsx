@@ -6,6 +6,7 @@ import { I18nextProvider } from 'react-i18next';
 import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { onboardingApi } from '@/api/onboarding.api';
+import { orgComplianceSenderApi } from '@/api/org-compliance-sender.api';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { useUiStore } from '@/store/ui-store';
@@ -20,6 +21,7 @@ import { GuideButton } from '../guide-panel';
 vi.mock('@/api/onboarding.api', () => ({
   onboardingApi: { getStatus: vi.fn(), getPath: vi.fn(), getPlan: vi.fn() },
 }));
+vi.mock('@/api/org-compliance-sender.api', () => ({ orgComplianceSenderApi: { get: vi.fn() } }));
 vi.mock('@/api/internal-activities.api', () => ({
   internalActivitiesApi: { getPending: vi.fn(), getUrgentCount: vi.fn() },
 }));
@@ -56,9 +58,10 @@ function Where() {
   return <p data-testid="where">{location.pathname}</p>;
 }
 
-function renderWith(node: React.ReactNode, at = '/app/short-rent', octorateOnboarding = true, ask: AskContextValue | null = null) {
+function renderWith(node: React.ReactNode, at = '/app/short-rent', octorateOnboarding = true, ask: AskContextValue | null = null, addons?: string[]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  client.setQueryData(['me'], buildDemoProfile('short-stay'));
+  const profile = buildDemoProfile('short-stay');
+  client.setQueryData(['me'], { ...profile, commercialEnabledAddons: addons ?? profile.commercialEnabledAddons });
   return render(
     <I18nextProvider i18n={i18n}>
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding, octorateConnector: true }, isLoading: false }}>
@@ -128,6 +131,8 @@ describe('the guide of the header', () => {
     expect(within(topics).getByRole('link', { name: /Come fare/ })).toHaveAttribute('href', '/guida/come-fare.html');
     expect(within(topics).getByRole('link', { name: /Domande frequenti/ })).toHaveAttribute('href', '/guida/domande-frequenti.html');
     expect(within(topics).getByRole('link', { name: /Glossario/ })).toHaveAttribute('href', '/guida/glossario.html');
+    fireEvent.click(within(topics).getByText('Percorsi di avvio'));
+    expect(within(topics).getByRole('link', { name: /Fornitore/ })).toHaveAttribute('href', '/guida/inizia-qui.html#iniziare-come-fornitore');
     const fullManual = within(panel).getByTestId('guide-full-manual');
     expect(fullManual).toHaveAttribute('href', '/guida/');
     expect(fullManual).toHaveAttribute('target', '_blank');
@@ -267,6 +272,7 @@ describe('the welcome of the first access («Inizia con CasaZen» as the first w
     renderWith(<FirstRunWizard />);
 
     const welcome = await screen.findByTestId('first-run-welcome');
+    expect(within(welcome).getByRole('progressbar')).toHaveAccessibleName('Passaggi completati');
     expect(welcome).toHaveTextContent('Ciao Luca, iniziamo insieme');
     fireEvent.click(screen.getByTestId('first-run-next'));
 
@@ -279,10 +285,17 @@ describe('the welcome of the first access («Inizia con CasaZen» as the first w
     expect(window.localStorage.getItem('casazen:welcome-seen:u-1')).toBe('1');
   });
 
+  it('opens the next permitted part directly from welcome', async () => {
+    renderWith(<FirstRunWizard />);
+    await screen.findByTestId('first-run-welcome');
+    fireEvent.click(screen.getByTestId('first-run-start'));
+    expect(screen.getByTestId('where').textContent).toMatch(/^\/app\/short-rent\/onboarding\/parts\//);
+  });
+
   it('opens the organization setup plan from the welcome while the parts remain available in the preview', async () => {
     renderWith(<FirstRunWizard />);
     await screen.findByTestId('first-run-welcome');
-    const start = screen.getByTestId('first-run-start');
+    const start = screen.getByTestId('first-run-plan');
     expect(start).toHaveAccessibleName(i18n.t('onboardingPlan.title'));
     fireEvent.click(start);
     expect(screen.getByTestId('where').textContent).toBe('/app/short-rent/onboarding');
@@ -299,10 +312,31 @@ describe('the welcome of the first access («Inizia con CasaZen» as the first w
     expect(onboardingApi.getPath).not.toHaveBeenCalled();
   });
 
+  it('omits all three booking site milestones when direct bookings are not included', async () => {
+    vi.mocked(onboardingApi.getStatus).mockResolvedValue({ steps: [
+      { key: 'property', state: 'todo' }, { key: 'payments', state: 'todo' },
+      { key: 'sitePublished', state: 'blocked' }, { key: 'firstBooking', state: 'blocked' },
+    ] } as never);
+    renderWith(<FirstRunWizard />, '/app/short-rent', false, null, []);
+    fireEvent.click(await screen.findByTestId('first-run-next'));
+    const path = await screen.findByTestId('first-run-path');
+    expect(path).toHaveTextContent(i18n.t('activation.steps.property.title'));
+    for (const step of ['payments', 'sitePublished', 'firstBooking']) {
+      expect(path).not.toHaveTextContent(i18n.t(`activation.steps.${step}.title`));
+    }
+  });
+
+  it('does not reload an old sender choice after losing the compliance module', async () => {
+    savePlanResume('u-1', 'org-a', 'mittente');
+    renderWith(<FirstRunWizard />, '/app/short-rent', true, null, ['channels']);
+    expect(await screen.findByTestId('first-run-welcome')).toBeVisible();
+    expect(orgComplianceSenderApi.get).not.toHaveBeenCalled();
+  });
+
   it('Later_ClosesItForGoodAndAddsNoOtherLayer', async () => {
     renderWith(<FirstRunWizard />);
 
-    expect(await screen.findByTestId('first-run-welcome')).toHaveTextContent('La Guida in alto a destra');
+    expect(await screen.findByTestId('first-run-welcome')).toBeVisible();
     fireEvent.click(screen.getByTestId('first-run-later'));
 
     await waitFor(() => expect(screen.queryByTestId('first-run-wizard')).not.toBeInTheDocument());

@@ -45,7 +45,7 @@ describe('site links (SEO-VETRINA)', () => {
   });
 
   it('sitePages_includeThePmsAiPageAndNoPricingPageOrSignupPath', () => {
-    expect(SITE_PAGES.map((page) => page.path)).toEqual(['/', '/pms-ai', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo']);
+    expect(SITE_PAGES.map((page) => page.path)).toEqual(['/', '/pms-ai', '/channel-manager-case-vacanze', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo']);
   });
 });
 

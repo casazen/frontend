@@ -10,9 +10,11 @@ import {
 } from '@/components/shared/detail-drawer/detail-registry';
 import { ErrorState } from '@/components/shared/error-state';
 import { StatusExplainer } from '@/components/shared/status/status-explainer';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { WorkspaceContext } from '@/contexts/workspace-context';
+import { leaseSheetPath } from '@/features/leases/lib/lease-next-step';
 import { getLeaseStatusLabel } from '@/lib/i18n-labels';
 import { formatCurrency } from '@/lib/utils';
 import { formatPropertyLocation } from '../property-location';
@@ -58,6 +60,13 @@ function LeaseSection({ row }: { row: LongRentPropertyRow }) {
           <strong>{formatCurrency(lease.monthlyRent)}</strong> {t('longRentProperties.list.perMonth')}
         </dd>
       </dl>
+      {lease.overdueRentCount ? (
+        <Alert variant="danger" data-testid="long-rent-property-overdue" action={<Link to={leaseSheetPath(lease.id, 'pagamenti')} className="inline-flex min-h-11 items-center font-medium underline">{t('longRentProperties.drawer.openRents')}</Link>}>
+          {lease.overdueRentCount === 1 && lease.overdueDays
+            ? t('longRentProperties.drawer.overdueOne', { count: lease.overdueDays, amount: formatCurrency(lease.overdueRentAmount ?? 0) })
+            : t('longRentProperties.drawer.overdueMany', { count: lease.overdueRentCount, amount: formatCurrency(lease.overdueRentAmount ?? 0) })}
+        </Alert>
+      ) : null}
     </PlainSection>
   );
 }

@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { QueryClientContext } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { GuidePath, type GuidePathStep } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -80,20 +80,25 @@ function WelcomeBody({ journey, firstName, organization, onOpen, onLater }: Welc
             {planHref ? t('guide.welcome.promise.steps') : t('guide.welcome.intro', { count: left })}
           </DialogDescription>
         </DialogHeader>
-        {planHref ? (
-          <Button type="button" className={TOUCH_TARGET} iconRight={<ArrowRight />} onClick={() => onOpen(planHref)} data-testid="first-run-start">
-            {t('onboardingPlan.title')}
-          </Button>
-        ) : task?.href && <section className="space-y-3 rounded-xl border bg-card p-4">
+        <div className="space-y-2">
+          <p className="flex justify-between gap-3 text-sm text-muted-foreground"><span>{t('startFlow.completed')}</span><span className="tabular-nums">{journey.done} / {journey.total}</span></p>
+          <progress className="block h-1.5 w-full accent-(--ink-700)" value={journey.done} max={Math.max(1, journey.total)} aria-label={t('startFlow.completed')} />
+        </div>
+        {task?.href && <section className="space-y-3 border-l-2 border-(--ink-700) pl-4">
           <h2 className="text-sm font-semibold">{t('guide.setup.now')}</h2>
           <p className="break-words text-lg font-semibold">{task.title}</p>
           <Button type="button" className={TOUCH_TARGET} iconRight={<ArrowRight />} onClick={openTask} data-testid="first-run-start">
             {task.cta || t('guide.welcome.start', { step: task.title })}
           </Button>
         </section>}
-        <p className="flex gap-2 text-sm text-muted-foreground"><Compass aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{t('guide.welcome.promise.guide')}</p>
+        {planHref && (
+          <Button type="button" variant={task?.href ? 'outline' : 'default'} className={TOUCH_TARGET}
+            onClick={() => onOpen(planHref)} data-testid={task?.href ? 'first-run-plan' : 'first-run-start'}>
+            {t('onboardingPlan.title')}
+          </Button>
+        )}
         <div className="flex flex-wrap justify-between gap-2">
-          <Button type="button" variant="outline" className={TOUCH_TARGET} onClick={() => setScreen('path')} data-testid="first-run-next">
+          <Button type="button" variant="link" className={TOUCH_TARGET} onClick={() => setScreen('path')} data-testid="first-run-next">
             {t('guide.welcome.next')}
           </Button>
           <Button type="button" variant="ghost" className={TOUCH_TARGET} onClick={onLater} data-testid="first-run-later">

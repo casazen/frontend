@@ -10,7 +10,7 @@ import i18n from '@/i18n/config';
 import type { SupplierServiceRequestDetail } from '@/types/service-request';
 import { SupplierRequestDetailPage } from '../supplier-request-detail-page';
 import { emptyQuoteForm, payloadOf, problemsOf, totalCentsOf, type QuoteForm } from '../requests/quote-form';
-import { actionsOf } from '../requests/request-model';
+import { actionsOf, canBulkAccept } from '../requests/request-model';
 
 const supplierApi = vi.hoisted(() => ({ fetchSupplierInboxItem: vi.fn(), fetchSupplierProfile: vi.fn() }));
 const requestsApi = vi.hoisted(() => ({
@@ -209,6 +209,16 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     await i18n.changeLanguage('it');
   });
 
+  it('quotes a CHF cleaning in the request currency when the catalogue is in EUR', async () => {
+    supplierApi.fetchSupplierProfile.mockResolvedValue({ status: 'Active', currency: 'EUR' });
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...NEW_REQUEST, price: { currency: 'CHF' } });
+    renderPage();
+    fireEvent.click(await screen.findByTestId('supplier-request-quote'));
+    const sheet = await screen.findByTestId('quote-sheet');
+    fireEvent.change(within(sheet).getByTestId('quote-line-amount'), { target: { value: '70' } });
+    expect(within(sheet).getByTestId('quote-total')).toHaveTextContent('CHF');
+  });
+
   it('SupplierRequestDetailPage_NewRequestWithoutPrice_SendsTheQuoteInCentsAndWaitsForTheCustomer', async () => {
     supplierApi.fetchSupplierInboxItem.mockResolvedValueOnce(NEW_REQUEST).mockResolvedValue(QUOTE_PENDING);
     renderPage();
@@ -382,4 +392,13 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     expect(how).toHaveTextContent('Fuori da CasaZen');
     expect(how.querySelector('[data-brand-logo]')).toBeNull();
   });
+});
+
+it('blocks individual and bulk acceptance until the host authorizes the agreed amount', () => {
+  const pending = { ...NEW_REQUEST, price: { amountCents: 20000 }, requiresPrepayment: true };
+  expect(actionsOf(pending)).toEqual({ more: ['quote', 'reject'] });
+  expect(canBulkAccept(pending)).toBe(false);
+  const authorized = { ...pending, payment: { status: 'Authorized' } } as SupplierServiceRequestDetail;
+  expect(actionsOf(authorized).primary).toBe('take');
+  expect(canBulkAccept(authorized)).toBe(true);
 });

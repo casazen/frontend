@@ -105,14 +105,14 @@ function PriceExplain({ service }: { service: PublicSupplierServiceDetail }) {
 function ServiceBar({ model, service }: { model: SiteModel; service: PublicSupplierServiceDetail }) {
   const { t, i18n } = useTranslation();
   const onQuote = service.requiresQuote || service.priceFromCents === null;
-  if (!model.bookingsOpen) return null;
+  if (!model.bookingsOpen && !model.inquiryOnly) return null;
   return (
     <div className="vz-stickybar is-on" data-testid="supplier-site-service-bar">
       <div className="vz-stickybar__price">
         <strong>{onQuote ? t('supplier.services.price.onQuote') : `${t('supplierSite.services.from')} ${formatMoney(service.priceFromCents ?? 0, i18n.language)}`}</strong>
         {onQuote ? null : <span>{priceUnitLabel(service.priceUnit, t)}</span>}
       </div>
-      {onQuote ? (
+      {onQuote || model.inquiryOnly ? (
         <Link className="vz-btn vz-btn--primary" to={buildInquiryPath(model.slug, { service: service.slug })}>
           <FileText aria-hidden="true" />
           <span>{t('supplierSite.cta.inquiry')}</span>
@@ -158,7 +158,7 @@ export function SupplierServicePage() {
   const onQuote = service.requiresQuote || service.priceFromCents === null;
 
   return (
-    <div data-testid="supplier-site-service-page" className={model.bookingsOpen ? 'vd-has-bar' : undefined}>
+    <div data-testid="supplier-site-service-page" className={model.bookingsOpen || model.inquiryOnly ? 'vd-has-bar' : undefined}>
       <section className="vd-top">
         <div className="vz-container">
           <SiteCrumbs slug={model.slug} items={[{ label: t('supplierSite.nav.services'), to: supplierSitePaths.services(model.slug) }, { label: service.name }]} />

@@ -1,14 +1,12 @@
+import { responseDeadline } from './response-deadline';
 import { HostPriceBreakdown } from '../host-price-breakdown';
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ImageOff, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { Monogram } from '@/components/shared/monogram';
+import { PhotoGallery, PhotoThumbButton, type PhotoThumbProps } from '@/components/shared/photo-gallery';
 import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { Timeline } from '@/components/shared/timeline/timeline';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
 import { FACT_LINK, Fact, Facts } from '@/features/bookings/components/booking-facts';
 import { propertyPath } from '@/features/properties/properties-paths';
 import { requestTitle } from '@/features/supplier/requests/request-model';
@@ -32,18 +30,28 @@ export function InterventionFacts({ request, compact = false }: { request: Servi
   const basisKey = priceBasisKey(request);
   const paymentKey = paymentModeKey(request);
   const urgency = URGENCY_KEYS[request.urgency];
+  const deadline = !request.quote && responseDeadline(request, language, t);
   const stay = request.stay;
   const place = placeLabel(request, t);
 
   return (
     <Facts>
+      {request.createdByCleaningRoutine && <Fact label={t('workQueue.origin')}>{t('workQueue.fromRoutine')}</Fact>}
+      {deadline && <Fact label={t('workQueue.deadline')}>{deadline}</Fact>}
       <Fact label={t('longRentRequests.detail.type')}>{getServiceCategoryLabel(request.category, t)}</Fact>
+      {request.kind === 'Quote' ? <Fact label={t('interventions.kind.label')}><span data-testid="intervention-fact-kind">{t('interventions.kind.QuoteLong')}</span></Fact> : null}
       {request.serviceName?.trim() ? <Fact label={t('longRentRequests.detail.service')}>{request.serviceName.trim()}</Fact> : null}
-      <Fact label={t('longRentRequests.detail.property')}>
-        <Link to={propertyPath(request.propertyId)} className={FACT_LINK}>
-          {place}
-        </Link>
-      </Fact>
+      {request.propertyId ? (
+        <Fact label={t('longRentRequests.detail.property')}>
+          <Link to={propertyPath(request.propertyId)} className={FACT_LINK}>
+            {place}
+          </Link>
+        </Fact>
+      ) : (
+        <Fact label={t('serviceRequest.place.where')}>
+          <span data-testid="intervention-fact-no-property">{place}</span>
+        </Fact>
+      )}
       {stay ? (
         <Fact label={t('interventions.detail.stay')}>
           <Link to={`/app/short-rent/bookings/${stay.bookingId}`} className={FACT_LINK} data-testid="intervention-stay-link">
@@ -134,60 +142,34 @@ export function InterventionHistory({ request, limit = Infinity }: { request: Se
   );
 }
 
-function WorkPhotoButton({ photo, index, count, onOpen }: { photo: ServiceRequestWorkPhoto; index: number; count: number; onOpen: (src: string) => void }) {
+function WorkPhotoButton({ photo, index, count, onOpen }: PhotoThumbProps<ServiceRequestWorkPhoto>) {
   const { t } = useTranslation();
   const { data: src, isError } = useWorkPhoto(photo.url);
-  const label = t('interventions.photos.open', { index: index + 1, count });
-
-  if (isError) {
-    return (
-      <div className="grid aspect-square place-items-center rounded-md bg-muted text-foreground/70" role="img" aria-label={t('interventions.photos.unavailable')}>
-        <ImageOff aria-hidden="true" className="size-6" />
-      </div>
-    );
-  }
-  if (!src) return <Skeleton className="aspect-square w-full rounded-md motion-reduce:animate-none" />;
-
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={() => onOpen(src)}
-      className="block aspect-square min-w-0 overflow-hidden rounded-md bg-muted outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-      data-testid="intervention-photo"
-    >
-      <img src={src} alt="" className="size-full object-cover" loading="lazy" />
-    </button>
-  );
+  return <PhotoThumbButton src={src} failed={isError} label={t('interventions.photos.open', { index: index + 1, count })} onOpen={onOpen} />;
 }
 
-export function InterventionPhotos({ request }: { request: Pick<ServiceRequest, 'workPhotos' | 'serviceName' | 'category'> }) {
+export function InterventionPhotos({
+  request,
+  label,
+  title,
+  testId = 'intervention-photos',
+}: {
+  request: Pick<ServiceRequest, 'workPhotos' | 'serviceName' | 'category'>;
+  label?: string;
+  title?: string;
+  testId?: string;
+}) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState<string | null>(null);
-  const photos = request.workPhotos ?? [];
-  if (photos.length === 0) return null;
-
+  const name = requestTitle(request, t);
   return (
-    <>
-      <ul role="list" aria-label={t('interventions.photos.title')} className="grid grid-cols-3 gap-2 sm:grid-cols-4" data-testid="intervention-photos">
-        {photos.map((photo, index) => (
-          <li key={photo.id} className="min-w-0">
-            <WorkPhotoButton photo={photo} index={index} count={photos.length} onOpen={setOpen} />
-          </li>
-        ))}
-      </ul>
-      <Dialog open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>{t('interventions.photos.title')}</DialogTitle>
-            <DialogDescription>{requestTitle(request, t)}</DialogDescription>
-          </DialogHeader>
-          {open ? <img src={open} alt={t('interventions.photos.alt', { title: requestTitle(request, t) })} className="mx-auto max-h-[70vh] w-auto max-w-full rounded-md" /> : null}
-          <Button type="button" variant="outline" onClick={() => setOpen(null)}>
-            {t('interventions.photos.close')}
-          </Button>
-        </DialogContent>
-      </Dialog>
-    </>
+    <PhotoGallery
+      photos={request.workPhotos ?? []}
+      Thumb={WorkPhotoButton}
+      label={label ?? t('interventions.photos.title')}
+      title={title ?? t('interventions.photos.title')}
+      description={name}
+      alt={t('interventions.photos.alt', { title: name })}
+      testId={testId}
+    />
   );
 }

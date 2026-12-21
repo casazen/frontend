@@ -42,8 +42,8 @@ export function StatusBadge<K extends StatusKind>({
       data-status-kind={kind}
       data-status={status}
       className={cn(
-        "inline-flex max-w-full items-center gap-1 rounded-full font-semibold ring-1 ring-inset",
-        size === "lg" ? "px-3 py-1 text-sm" : "px-2.5 py-0.5 text-xs",
+        "inline-flex max-w-full items-center gap-1 rounded-sm font-medium ring-1 ring-inset",
+        size === "lg" ? "px-3 py-1 text-sm" : "px-2 py-0.5 text-xs",
         STATUS_TONE_CLASSES[tone ?? view.tone],
         className
       )}

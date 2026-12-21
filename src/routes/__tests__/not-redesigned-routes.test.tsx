@@ -34,7 +34,6 @@ describe('routes that keep the current look (NOT_REDESIGNED_ROUTE_HANDLE)', () =
     ...Object.values(LEGAL_DOCUMENT_PATHS),
     supplierShowcasePath('splendore-pulizie'),
     '/checkin/abc123',
-    '/rent/pay/installment-1',
     '/service/pay/payment-1',
     '/documents/view/document-1',
     UNSUBSCRIBE_PATH,

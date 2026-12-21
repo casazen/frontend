@@ -1,17 +1,22 @@
+import { requestPlaceName } from '../lib/place';
+import { responseDeadline } from './response-deadline';
+import { needsAuthorization } from '../prepayment';
 import { useMemo, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, BellRing, CalendarCheck, CalendarDays, CreditCard, Euro, ExternalLink, MessageCircle, Phone, RotateCcw, UserRound, Wrench, X, XCircle } from 'lucide-react';
+import { BadgeCheck, BellRing, CalendarCheck, CalendarDays, CreditCard, Euro, ExternalLink, FileText, MessageCircle, Phone, RotateCcw, UserRound, Wrench, X, XCircle } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
+import { DisputeListBadge } from '../guarantee/dispute-list-badge';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { displayableMediaUrls } from '@/lib/media-url';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { ServiceRequest } from '@/types/service-request';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { priceText, whenText } from '../long-rent/long-rent-request-model';
 import {
@@ -42,7 +47,7 @@ export interface InterventionsListOptions {
 
 function subLine(request: ServiceRequest, t: TFunction): string {
   const urgency = request.urgency === 'Normal' ? null : t(`interventions.list.urgency.${request.urgency}`);
-  return [request.propertyName, request.propertyCity, urgency].filter(Boolean).join(' · ');
+  return [requestPlaceName(request, t), request.propertyCity, request.createdByCleaningRoutine && t('workQueue.fromRoutine'), urgency].filter(Boolean).join(' · ');
 }
 
 function whenCell(request: ServiceRequest, t: TFunction, language: string): ReactNode {
@@ -61,7 +66,9 @@ function whenLine(request: ServiceRequest, t: TFunction, language: string): stri
   return [when.day, when.time].filter(Boolean).join(' · ') || t('interventions.list.noTime');
 }
 
-function stateNote(request: ServiceRequest, t: TFunction): string | null {
+function stateNote(request: ServiceRequest, t: TFunction, language: string): string | null {
+  const deadline = responseDeadline(request, language, t);
+  if (deadline) return deadline;
   switch (hostActionKind(request)) {
     case 'acceptProposal':
       return t('interventions.list.note.proposal');
@@ -81,8 +88,6 @@ function stateNote(request: ServiceRequest, t: TFunction): string | null {
  * the rest is in the menu «⋯». A person who may not write sees no button (decision SR-D30). The name of a row opens its drawer (UI-15, the
  * same one the calendar opens); «Apri la scheda» leads to the page.
  *
- * The chips are the views of the API (`?chip=topay` in the address, `view=topay` in the request); only «Da pagare» carries its number: it is
- * what asks something of the host (UI-14 puts a number on the chips that need attention, and on those alone).
  */
 export function useInterventionsList({ steps, busy, permissions, properties, suppliers, categories }: InterventionsListOptions) {
   const { t, i18n } = useTranslation();
@@ -93,6 +98,12 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
     const coverOf = new Map(properties.map((property) => [property.id, displayableMediaUrls(property.photoUrls)]));
 
     const primaryOf = (request: ServiceRequest): ListRowAction | null => {
+      if (canManage && request.status === 'Richiesto' && request.quote) {
+        return { id: 'quote', label: t('workQueue.reviewQuote'), icon: ExternalLink, href: interventionPath(request.id) };
+      }
+      if (canManage && needsAuthorization(request) && (request.quote || request.proposal || request.price?.amountCents)) {
+        return { id: 'authorize', label: t('serviceAuthorization.title'), icon: CreditCard, href: interventionPath(request.id) };
+      }
       const kind = hostActionKind(request);
       const may = (action: string) => mayDo(action, { canManage, canRequest });
 
@@ -121,10 +132,11 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
     };
 
     const stateCell = (request: ServiceRequest) => {
-      const note = stateNote(request, t);
+      const note = stateNote(request, t, language);
       return (
         <div className="flex min-w-0 flex-col items-start gap-1">
           <StatusBadge kind="request" status={request.status} />
+          <DisputeListBadge dispute={request.dispute} perspective="payer" />
           {note ? (
             <span className="text-xs font-medium text-warning-foreground" data-testid="intervention-state-note">
               {note}
@@ -143,7 +155,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
       key: 'interventions',
       title: t('interventions.title'),
       rowKey: (request) => request.id,
-      rowLabel: (request) => [requestTitle(request, t), request.propertyName].filter(Boolean).join(' · '),
+      rowLabel: (request) => [requestTitle(request, t), requestPlaceName(request, t)].filter(Boolean).join(' · '),
       columns: [
         {
           id: 'request',
@@ -158,6 +170,9 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
                 <CategoryMark category={request.category} className="size-9 rounded-lg" />
                 <span className="block min-w-0">
                   {cell.open(requestTitle(request, t))}
+                  {request.kind === 'Quote' ? (
+                    <StatusPill tone="info" icon={FileText} className="ms-2 align-middle" data-testid="intervention-kind-quote">{t('interventions.kind.Quote')}</StatusPill>
+                  ) : null}
                   {sub ? <span className="mt-0.5 block break-words text-sm font-normal text-foreground/70">{sub}</span> : null}
                 </span>
               </span>
@@ -214,11 +229,11 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
 
       search: { label: t('interventions.list.searchLabel'), placeholder: t('interventions.list.searchPlaceholder') },
       chips: [
-        { id: 'all', label: t('interventions.list.chips.all') },
-        { id: 'pending', label: t('interventions.list.chips.pending'), hint: t('interventions.list.chips.pendingHint') },
-        { id: 'active', label: t('interventions.list.chips.active'), hint: t('interventions.list.chips.activeHint') },
+        { id: 'all', label: t('interventions.list.chips.all'), counted: true },
+        { id: 'pending', label: t('interventions.list.chips.pending'), counted: true, hint: t('interventions.list.chips.pendingHint') },
+        { id: 'active', label: t('interventions.list.chips.active'), counted: true, hint: t('interventions.list.chips.activeHint') },
         { id: 'topay', label: t('interventions.list.chips.topay'), urgent: true, hint: t('interventions.list.chips.topayHint') },
-        { id: 'done', label: t('interventions.list.chips.done'), hint: t('interventions.list.chips.doneHint') },
+        { id: 'done', label: t('interventions.list.chips.done'), counted: true, hint: t('interventions.list.chips.doneHint') },
       ],
       defaultChip: DEFAULT_INTERVENTION_CHIP,
       filters: [
@@ -266,13 +281,18 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
       },
 
       card: (request): ListCardContent => {
-        const note = stateNote(request, t);
-        const cover = coverOf.get(request.propertyId);
+        const note = stateNote(request, t, language);
+        const cover = request.propertyId ? coverOf.get(request.propertyId) : undefined;
         return {
           lead: cover?.length ? <PropertyThumb photoUrls={cover} className="size-12 rounded-lg" /> : <CategoryMark category={request.category} className="size-12 rounded-lg" />,
           title: requestTitle(request, t),
           sub: subLine(request, t) || undefined,
-          status: <StatusBadge kind="request" status={request.status} />,
+          status: (
+            <span className="flex flex-wrap items-center gap-1">
+              <StatusBadge kind="request" status={request.status} />
+              <DisputeListBadge dispute={request.dispute} perspective="payer" />
+            </span>
+          ),
           meta: [
             { icon: CalendarDays, label: t('interventions.list.columns.when'), text: whenLine(request, t, language) },
             { icon: UserRound, label: t('interventions.list.columns.supplier'), text: request.supplierName || '—' },
@@ -290,7 +310,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
 
       rowHref: (request) => interventionPath(request.id),
       detail: { drawerKind: INTERVENTION_DRAWER_KIND },
-      rowTone: (request) => (waitsForHost(request) ? 'urgent' : isOver(request.status) ? 'done' : undefined),
+      rowTone: (request) => (waitsForHost(request) || (request.status === 'Richiesto' && request.quote) ? 'urgent' : isOver(request.status) ? 'done' : undefined),
       cardsUntil: 'xl',
       csv: false,
 

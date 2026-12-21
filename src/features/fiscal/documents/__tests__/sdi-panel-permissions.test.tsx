@@ -109,10 +109,10 @@ describe('the SDI panel of a document follows the flag and the permissions (E17/
     expect(within(panel).queryByTestId('fiscal-document-sdi-correct')).toBeNull();
   });
 
-  it('allows external declaration without the delegated sending add-on', async () => {
-    renderPanel(document(), { addons: [] });
-    expect(await screen.findByTestId('fiscal-document-sdi-declare')).toBeEnabled();
-    expect(screen.queryByTestId('fiscal-document-sdi-submit')).not.toBeInTheDocument();
+  it('hides the entire panel and skips the SDI query without the add-on', () => {
+    const { container } = renderPanel(document(), { addons: ['fiscal'] });
+    expect(container).toBeEmptyDOMElement();
+    expect(read).not.toHaveBeenCalled();
   });
 
   it('SdiPanel_ADeliveredInvoice_OffersNoActionAndSaysItIsCorrectedWithACreditNote', async () => {

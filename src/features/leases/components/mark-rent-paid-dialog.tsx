@@ -1,3 +1,4 @@
+import { rentBreakdown } from '../lib/rent-breakdown';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
@@ -34,7 +35,7 @@ export function MarkRentPaidDialog({ leaseId, installment, onOpenChange }: MarkR
   const [note, setNote] = useState('');
 
   const dateValid = isStayDate(paidOn) && paidOn <= today;
-  const canSubmit = installment !== null && dateValid && note.length <= MAX_NOTE_LENGTH && !markPaid.isPending;
+  const canSubmit = installment !== null && rentBreakdown(installment).residual > 0 && dateValid && note.length <= MAX_NOTE_LENGTH && !markPaid.isPending;
 
   function close() {
     setPaidOn(todayInRome());
@@ -58,7 +59,7 @@ export function MarkRentPaidDialog({ leaseId, installment, onOpenChange }: MarkR
           <DialogDescription>
             {installment &&
               t('rent.markPaidDialog.description', {
-                amount: formatCurrency(installment.amount, installment.currency),
+                amount: formatCurrency(rentBreakdown(installment).residual, installment.currency),
                 start: formatDate(installment.periodStart),
                 end: formatDate(installment.periodEnd),
               })}

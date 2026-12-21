@@ -68,6 +68,8 @@ export interface SiteModel {
   sections: PublicShowcaseSections;
   paused: boolean;
   bookingsOpen: boolean;
+  inquiryOnly?: boolean;
+  siteEnabled?: boolean;
   /** Published, not paused, and the server says the bookings are closed: the page says so instead of staying silent. */
   bookingsClosed: boolean;
   services: PublicSupplierService[] | null;
@@ -158,7 +160,8 @@ export function buildSiteModel(dto: SupplierShowcaseDto): SiteModel {
     : null;
 
   const sections: PublicShowcaseSections = { ...EMPTY_SECTIONS, ...content?.sections };
-  const bookingsOpen = dto.bookingsOpen === true && !paused;
+  const inquiryOnly = !paused && dto.bookingEnabled != null && (!dto.bookingEnabled || !dto.bookingsOpen);
+  const bookingsOpen = dto.bookingsOpen === true && !paused && !inquiryOnly;
   const comuni = texts(dto.comuni);
   const bio = text(content?.bio) ?? text(dto.bio);
   const values = texts(content?.values);
@@ -208,7 +211,9 @@ export function buildSiteModel(dto: SupplierShowcaseDto): SiteModel {
     sections,
     paused,
     bookingsOpen,
-    bookingsClosed: dto.bookingsOpen === false && !paused,
+    inquiryOnly,
+    siteEnabled: dto.siteEnabled,
+    bookingsClosed: dto.bookingsOpen === false && !paused && !inquiryOnly,
     services,
     firstSlot: bookingsOpen ? firstSlotOf(services) : null,
     trust,

@@ -37,6 +37,7 @@ export async function completeCommercialSignup(
   if (legacy) {
     await provisionLegacyCommercialSignup(page, profile);
   } else {
+    await page.getByTestId('previous-offer').click();
     await profileCard.click();
     if (profile === 'long-rent') await page.locator('input[name="rental-area"][value="LongTerm"]').check();
     await page.getByRole('button', { name: /^Pro\b/ }).click();
@@ -47,14 +48,14 @@ export async function completeCommercialSignup(
     }
     if (guestIdentification) {
       const extra = page.getByRole('checkbox', { name: /Identificazione ospiti/i });
-      const native = page.getByRole('listitem').filter({ hasText: /^Identificazione ospiti$/i });
+      const native = page.getByRole('listitem').filter({ hasText: /^Check-in e identificazione ospiti, anche NFC, senza costi per verifica$/i });
       await expect(native.or(extra)).toBeVisible();
       includedIdentification = await native.isVisible();
       if (includedIdentification) await expect(extra).toHaveCount(0);
       else await extra.check();
     }
     await page.getByRole('button', { name: 'Vai al riepilogo' }).click();
-    await page.getByRole('button', { name: 'Continua al pagamento' }).click();
+    await page.getByRole('button', { name: 'Rivedi i documenti', exact: true }).click();
     await acceptConsents(page);
     await page.getByTestId('onboarding-consents-continue').click();
   }

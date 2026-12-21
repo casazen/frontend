@@ -13,6 +13,7 @@ import { useExactMoney } from '@/hooks/use-exact-money';
 import { F24_CURRENCY, failureMessage } from '@/lib/agency-finance';
 import { useDownloadF24, useRecordPayment } from '@/queries/withholding';
 import type { TaxF24Record } from '@/types';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 interface F24CardProps {
   /** The F24 of the month as the server has it (the amount, the due date and the payment are the server's). */
@@ -27,6 +28,7 @@ interface F24CardProps {
  */
 export function F24Card({ record }: F24CardProps) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { date, dateTime, month } = useOwnerFormat();
   const money = useExactMoney();
   const download = useDownloadF24();
@@ -131,7 +133,7 @@ export function F24Card({ record }: F24CardProps) {
             {t('withholding.f24.download')}
           </Button>
           <Button asChild variant="ghost">
-            <Link to={`/app/account/owner-close?period=${record.referenceYear}-${String(record.referenceMonth).padStart(2, '0')}`}>
+            <Link to={pathOf(`/app/account/owner-close?period=${record.referenceYear}-${String(record.referenceMonth).padStart(2, '0')}`)}>
               {t('withholding.f24.filingLink')}
             </Link>
           </Button>

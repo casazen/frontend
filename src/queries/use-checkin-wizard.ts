@@ -37,14 +37,14 @@ export function useCheckInWizardState(bookingId: string, enabled = true, refetch
 }
 
 /** What changes when the guests of the stay change: the tax, the Alloggiati summary and status, the cockpit, the booking. */
-function useRefreshAfterGuestsChange(bookingId: string) {
+function useRefreshAfterGuestsChange(bookingId: string, refreshLists = false) {
   const queryClient = useQueryClient();
   return () => {
     void queryClient.invalidateQueries({ queryKey: [TOURIST_TAX_KEY, bookingId] });
     void queryClient.invalidateQueries({ queryKey: ['alloggiati'] });
     void queryClient.invalidateQueries({ queryKey: ['compliance'] });
     void queryClient.invalidateQueries({ queryKey: [INTERNAL_ACTIVITIES_KEY] });
-    void queryClient.invalidateQueries({ queryKey: [BOOKINGS_KEY, bookingId] });
+    void queryClient.invalidateQueries({ queryKey: refreshLists ? [BOOKINGS_KEY] : [BOOKINGS_KEY, bookingId] });
   };
 }
 
@@ -101,7 +101,7 @@ export function useConfirmCheckIn(bookingId: string) {
 
 /** The guests never came. The booking changes (the no-show mark), and so do the Alloggiati status and the cockpit. */
 export function useMarkNoShow(bookingId: string) {
-  const refresh = useRefreshAfterGuestsChange(bookingId);
+  const refresh = useRefreshAfterGuestsChange(bookingId, true);
 
   return useMutation({
     mutationFn: () => checkInWizardApi.markNoShow(bookingId),

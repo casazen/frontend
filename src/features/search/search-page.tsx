@@ -50,6 +50,7 @@ function DestinationLinks() {
 export function SearchPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
+  const hasCriteria = Boolean(params.get(WHERE_PARAM)?.trim() || params.get('checkin') || params.get('checkout'));
   const searched = [...params.keys()].length > 0;
 
   useEffect(() => {
@@ -70,12 +71,13 @@ export function SearchPage() {
 
   return (
     <div className="rental-portal">
-      <header className="rental-hero">
+      {!hasCriteria && <header className="rental-hero">
         <h1>{t('platformSearch.portal.title')}</h1>
         <p>{t('platformSearch.portal.direct')}</p>
         <DestinationLinks />
-      </header>
-      <SearchResultsPage scope={PLATFORM_SCOPE} />
+      </header>}
+      <SearchResultsPage scope={PLATFORM_SCOPE} compact={hasCriteria} />
+      {hasCriteria && <DestinationLinks />}
     </div>
   );
 }

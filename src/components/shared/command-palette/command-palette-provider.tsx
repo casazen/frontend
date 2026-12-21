@@ -32,6 +32,7 @@ interface CommandPaletteProviderProps {
  */
 export function CommandPaletteProvider({ contextKey, userId = null, remoteSource, children }: CommandPaletteProviderProps) {
   const { pathname } = useLocation();
+  const [initialQuery, setInitialQuery] = useState('');
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   if (openedOn !== null && openedOn !== pathname) setOpenedOn(null);
   const isOpen = openedOn === pathname;
@@ -40,7 +41,8 @@ export function CommandPaletteProvider({ contextKey, userId = null, remoteSource
   const leaveFocusToThePage = useRef(false);
 
   const open = useCallback(
-    (from?: HTMLElement | null) => {
+    (from?: HTMLElement | null, query = '') => {
+      setInitialQuery(query);
       const focused = document.activeElement;
       opener.current = from ?? (focused instanceof HTMLElement && focused !== document.body ? focused : null);
       leaveFocusToThePage.current = false;
@@ -92,6 +94,7 @@ export function CommandPaletteProvider({ contextKey, userId = null, remoteSource
       {children}
       <CommandPalette
         open={isOpen}
+        initialQuery={initialQuery}
         onOpenChange={(next) => (next ? open() : close())}
         contextKey={contextKey}
         userId={userId}

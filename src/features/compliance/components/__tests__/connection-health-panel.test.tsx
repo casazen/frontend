@@ -121,7 +121,7 @@ describe('ConnectionHealthPanel', () => {
     expect(state('Alloggiati')).toHaveTextContent('Non verificabile');
     expect(state('Alloggiati')).not.toHaveTextContent('Attivo');
     expect(screen.getByTestId('connection-health-Alloggiati-instructions')).toHaveTextContent("Controlla nel pannello del tuo channel manager");
-    expect(screen.getByTestId('connection-health-Alloggiati')).toHaveTextContent('Il channel manager non ci lascia leggere questo stato.');
+    expect(screen.getByTestId('connection-health-Alloggiati')).toHaveTextContent('Il tuo channel manager non ci lascia leggere questo stato.');
     expect(screen.queryByTestId('connection-health-Alloggiati-last-run')).not.toBeInTheDocument();
   });
 
@@ -145,7 +145,7 @@ describe('ConnectionHealthPanel', () => {
 
     await screen.findByTestId('connection-health-Alloggiati');
     expect(state('Alloggiati')).toHaveTextContent('Non attivo');
-    expect(screen.getByTestId('connection-health-Alloggiati')).toHaveTextContent("L'invio automatico giornaliero è spento nel channel manager.");
+    expect(screen.getByTestId('connection-health-Alloggiati')).toHaveTextContent("L'invio automatico giornaliero è spento nel tuo channel manager.");
     expect(screen.getByTestId('connection-health-Alloggiati-instructions')).toHaveTextContent("Accendi l'invio automatico");
   });
 

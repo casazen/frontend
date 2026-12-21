@@ -7,7 +7,7 @@ import type { ListDefinition } from '@/components/shared/list-view/list-types';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { formatCurrency } from '@/lib/utils';
 import type { TenantListView, TenantRow } from '@/types';
-import { longRentTenantPath } from './paths';
+import { longRentTenantPath, TENANT_DRAWER_KIND } from './paths';
 import { tenantCitizenshipText, tenantEndText, tenantLeaseLine, tenantName, tenantPunctualityText } from './tenant-format';
 
 const LEASE_CREATE_PATH = '/app/long-rent/leases/new';
@@ -27,7 +27,7 @@ function rentLine(tenant: TenantRow, t: TFunction): string | null {
   return first && first.monthlyRent > 0 ? t('leases.monthlyRentValue', { amount: formatCurrency(first.monthlyRent) }) : null;
 }
 
-export function buildTenantsList(t: TFunction, language: string, canCreateLease: boolean): ListDefinition<TenantRow> {
+export function buildTenantsList(t: TFunction, language: string, canCreateLease: boolean, panel = false): ListDefinition<TenantRow> {
   return defineList<TenantRow>({
     key: 'long-rent-tenants',
     title: t('longRentTenants.title'),
@@ -93,8 +93,12 @@ export function buildTenantsList(t: TFunction, language: string, canCreateLease:
       { id: 'all', label: t('longRentTenants.chips.all') },
     ],
     defaultChip: 'current',
-    primaryAction: (tenant) => ({ id: 'open', label: t('longRentTenants.open'), href: longRentTenantPath(tenant.id) }),
+    primaryAction: (tenant, openDetail) =>
+      panel && openDetail
+        ? { id: 'open', label: t('longRentTenants.open'), onSelect: openDetail }
+        : { id: 'open', label: t('longRentTenants.open'), href: longRentTenantPath(tenant.id) },
     rowHref: (tenant) => longRentTenantPath(tenant.id),
+    ...(panel ? { detail: { drawerKind: TENANT_DRAWER_KIND } } : {}),
     card: (tenant) => ({
       title: tenantName(tenant),
       sub: tenantLeaseLine(tenant, t),
@@ -117,7 +121,8 @@ export function buildTenantsList(t: TFunction, language: string, canCreateLease:
   });
 }
 
-export function useTenantsList(canCreateLease: boolean): ListDefinition<TenantRow> {
+/** With `panel` a row opens the person in the panel over the list (`?detail=tenant:<id>`); the sheet stays at its own address. */
+export function useTenantsList(canCreateLease: boolean, panel = false): ListDefinition<TenantRow> {
   const { t, i18n } = useTranslation();
-  return useMemo(() => buildTenantsList(t, i18n.language, canCreateLease), [t, i18n.language, canCreateLease]);
+  return useMemo(() => buildTenantsList(t, i18n.language, canCreateLease, panel), [t, i18n.language, canCreateLease, panel]);
 }

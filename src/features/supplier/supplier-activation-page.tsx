@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { SupplierPlans } from '@/site/components/supplier-plans';
+import { ChoiceCard } from '@/components/ui/choice-card';
 import { BadgeCheck, CheckCircle2, Circle, Loader2 } from 'lucide-react';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { FOCUS_COLUMN, PAGE_COLUMNS } from '@/components/layout/page-columns';
@@ -53,6 +55,7 @@ function isScreenDone(activation: ActivationStatus, screen: Screen): boolean {
 
 function TermsStep({ activation, onGoToStep }: { activation: ActivationStatus; onGoToStep: (step: number) => void }) {
   const { t } = useTranslation();
+  const [setupInvoices, setSetupInvoices] = useState(false);
   const navigate = useNavigate();
   const complete = useCompleteSupplierActivation();
   const [tosAccepted, setTosAccepted] = useState(false);
@@ -65,7 +68,7 @@ function TermsStep({ activation, onGoToStep }: { activation: ActivationStatus; o
     try {
       await complete.mutateAsync({ tosAccepted, tosVersion: activation.tos.currentVersion });
       toast.success(t('supplier.activation.activated'));
-      navigate('/app/supplier/dashboard', { replace: true });
+      navigate(setupInvoices ? '/app/supplier/settings?tab=fatturazione' : '/app/supplier/dashboard', { replace: true });
     } catch (error) {
       toast.error(getProblemMessage(error, t) ?? t('supplier.activation.activateError'));
     }
@@ -105,6 +108,16 @@ function TermsStep({ activation, onGoToStep }: { activation: ActivationStatus; o
             )}
           </CardContent>
         </Card>
+      </div>
+
+      <div className="space-y-3 rounded-xl border bg-card p-4 text-sm">
+        <h3 className="font-semibold">{t('site.suppliers.billing')}</h3>
+        <p>{t('site.suppliers.terms')}</p>
+        <SupplierPlans />
+        <p>{t('site.suppliers.offer')}</p>
+        <ChoiceCard type="checkbox" checked={setupInvoices} disabled={complete.isPending}
+          title={t('supplierInvoices.setup')} description={t('supplierInvoices.noCharge')}
+          onChange={event => setSetupInvoices(event.target.checked)} />
       </div>
 
       <Button

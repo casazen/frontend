@@ -37,7 +37,7 @@ export function QuietHoursSection({ quietHours }: QuietHoursSectionProps) {
 
   return (
     <PlainSection title={t('notificationPreferences.quietHours.title')} data-testid="quiet-hours">
-      <p className="flex items-start gap-3 rounded-xl bg-primary-soft p-4 text-sm text-primary-text"><Moon aria-hidden="true" className="size-5 shrink-0" />{t('notificationPreferences.quietHours.description')}</p>
+      <p className="flex items-start gap-3 text-sm text-muted-foreground"><Moon aria-hidden="true" className="size-5 shrink-0" />{t('notificationPreferences.quietHours.description')}</p>
 
       <form onSubmit={submit} noValidate className="space-y-4" data-testid="quiet-hours-form">
         <div className="grid grid-cols-2 gap-4">
@@ -59,6 +59,11 @@ export function QuietHoursSection({ quietHours }: QuietHoursSectionProps) {
           </Field>
         </div>
 
+        {request && !noQuietHours && (
+          <p role="status" className="border-l-2 border-foreground/40 pl-3 text-sm" data-testid="quiet-hours-preview">
+            {t(fields.start > fields.end ? 'teamView.overnight' : 'teamView.quiet', { start: fields.start, end: fields.end })}
+          </p>
+        )}
         {noQuietHours ? (
           <p role="status" className="text-sm text-foreground/70" data-testid="quiet-hours-none">
             {t('notificationPreferences.quietHours.none')}

@@ -39,8 +39,8 @@ function HostReviewCard({ review, propertyPhotos, canWrite, onReply, onReport }:
   const canReport = canWrite && !removed && !review.reportedAt;
 
   return (
-    <li className="flex h-full min-w-0 flex-col gap-4 rounded-xl border bg-card p-5" data-testid="host-review" data-status={review.status}>
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b pb-3">
+    <li className="flex h-full min-w-0 flex-col gap-2 border-b bg-card px-3 py-3 sm:px-5" data-testid="host-review" data-status={review.status}>
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 pb-1">
         <div className="flex min-w-0 items-start gap-3">
           <Monogram name={review.authorName} className="size-9 rounded-full text-xs" />
           <div className="min-w-0">
@@ -114,10 +114,23 @@ export function HostReviewsPage() {
   const [reporting, setReporting] = useState<HostReview | null>(null);
   const items = reviews.data?.pages.flatMap((page) => page.items) ?? [];
 
+  const groups = [
+    { label: 'stayUx.awaitingReply', rows: items.filter(item => item.status !== 'Removed' && !item.hostReply) },
+    { label: 'stayUx.answered', rows: items.filter(item => item.status !== 'Removed' && item.hostReply) },
+    { label: 'stayUx.removed', rows: items.filter(item => item.status === 'Removed') },
+  ];
+
   return (
     <AppShell>
-      <div className="space-y-6" data-testid="host-reviews-page">
-        <PageHeader title={t('hostReviews.title')} description={t('hostReviews.description')} />
+      <div className="space-y-3" data-testid="host-reviews-page">
+        <PageHeader title={t('hostReviews.title')} />
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <details className="min-w-0">
+            <summary className="cursor-pointer py-3">{t('stayUx.siteReviews')}</summary>
+            <p className="max-w-prose text-muted-foreground">{t('hostReviews.description')}</p>
+          </details>
+          <Link className="py-3 font-medium text-primary-text hover:underline" to="/app/short-rent/messages?view=reviews">{t('stayUx.allReviews')}</Link>
+        </div>
 
         {reviews.isLoading ? (
           <div role="status" aria-busy="true" className="space-y-3" data-testid="host-reviews-loading">
@@ -131,11 +144,16 @@ export function HostReviewsPage() {
           <EmptyState icon={Star} title={t('hostReviews.empty.title')} description={t('hostReviews.empty.description')} />
         ) : (
           <>
-            <ul className="grid gap-4 xl:grid-cols-2" aria-label={t('hostReviews.listLabel')}>
-              {items.map((review) => (
-                <HostReviewCard key={review.id} review={review} propertyPhotos={propertyPhotos} canWrite={canWrite} onReply={setReplying} onReport={setReporting} />
-              ))}
-            </ul>
+            {groups.map(({ label, rows }) => rows.length > 0 && (
+              <section key={label} aria-label={t(label)}>
+                <h2 className="pb-2 font-semibold">{t(label)} · {rows.length}</h2>
+                <ul className="divide-y" aria-label={t('hostReviews.listLabel')}>
+                  {rows.map(review => (
+                    <HostReviewCard key={review.id} review={review} propertyPhotos={propertyPhotos} canWrite={canWrite} onReply={setReplying} onReport={setReporting} />
+                  ))}
+                </ul>
+              </section>
+            ))}
             {reviews.isError ? (
               <p role="alert" className="text-sm text-destructive">
                 {t('hostReviews.loadError')}

@@ -85,12 +85,22 @@ describe('OrgBadge (#202 AC11)', () => {
 });
 
 describe('OrgBadge plan link per shell', () => {
+  it('keeps supplier billing separate from a rental workspace on the same account', () => {
+    mockOrg('Starter');
+    renderInShell('/app/supplier/invoices', ['short-rent', 'supplier']);
+    expect(screen.getByTestId('org-badge')).toHaveAttribute('href', '/app/supplier/settings?tab=fatturazione');
+    expect(screen.queryByTestId('plan-badge')).not.toBeInTheDocument();
+    expect(screen.queryByText('Acme Stays')).not.toBeInTheDocument();
+  });
+
   it('OrgBadge_InTheLongRentShell_LinksToTheLongRentPlanPage', () => {
     mockOrg();
 
     renderInShell('/app/long-rent/leases', ['long-rent']);
 
     expect(screen.getByTestId('org-badge')).toHaveAttribute('href', '/app/long-rent/settings/plan');
+    expect(screen.getByTestId('org-internal-use')).toHaveTextContent(i18n.t('areas.longRent.internalShort'));
+    expect(screen.queryByTestId('plan-badge')).not.toBeInTheDocument();
   });
 
   it('OrgBadge_InTheShortRentShell_LinksToTheShortRentPlanPage', () => {
@@ -137,7 +147,7 @@ describe('OrgBadge plan link per shell', () => {
     const original = i18n.t('plan.tier.Scale');
     i18n.addResource(i18n.language, 'translation', 'plan.tier.Scale', 'Scale (tradotto)');
     try {
-      renderInShell('/app/long-rent/leases', ['long-rent']);
+      renderInShell('/app/short-rent', ['short-rent']);
 
       expect(screen.getByTestId('plan-badge')).toHaveTextContent('Scale (tradotto)');
     } finally {

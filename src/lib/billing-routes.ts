@@ -18,6 +18,9 @@ export function isBillingContext(value: string | null | undefined): value is Bil
  * outcome (`?checkout=`), also for the people who work only in the account area.
  */
 export const ACCOUNT_BILLING_PATH = '/app/account/billing';
+// Tabs of «Abbonamento CasaZen» with the unified navigation: Stripe still returns to the pages above, which hand over to the tab of their page.
+export const ACCOUNT_BILLING_PLAN_PATH = '/app/account/billing/plan';
+export const ACCOUNT_BILLING_DETAILS_PATH = '/app/account/billing/details';
 
 export function planPagePath(context: BillingContextKey): string {
   return `/app/${context}/settings/plan`;

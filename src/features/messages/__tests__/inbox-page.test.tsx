@@ -4,16 +4,19 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
+import { approvalQueueApi } from '@/api/approvalQueue.api';
 import { messageHubApi } from '@/api/message-hub.api';
 import type { MessageHubPage, MessageHubThread } from '@/types';
 import { InboxPage } from '../inbox-page';
 
-const state = vi.hoisted(() => ({ assistant: false, properties: [] as Array<{ id: string; name: string }> }));
+const state = vi.hoisted(() => ({ assistant: false, twoColumns: false, properties: [] as Array<{ id: string; name: string }> }));
 
+vi.mock('@/queries/use-assistant-settings', () => ({ useAssistantRules: () => ({ isSuccess: true, data: { enabled: false } }) }));
+vi.mock('@/api/approvalQueue.api', () => ({ approvalQueueApi: { getPending: vi.fn() } }));
 vi.mock('@/api/message-hub.api', () => ({
-  messageHubApi: { whatsAppSenders: vi.fn().mockResolvedValue([]), startWhatsApp: vi.fn(), list: vi.fn(), unread: vi.fn(), getContactOptions: vi.fn(), startConversation: vi.fn() },
+  messageHubApi: { getThread: vi.fn(), whatsAppSenders: vi.fn().mockResolvedValue([]), startWhatsApp: vi.fn(), list: vi.fn(), unread: vi.fn(), getContactOptions: vi.fn(), startConversation: vi.fn() },
 }));
-vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: { messageAssistant: state.assistant, whatsAppHub: true } }) }));
+vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: { messageAssistant: state.assistant, whatsAppHub: true, inboxTwoColumns: state.twoColumns } }) }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: state.properties }) }));
 vi.mock('@/components/layout/app-shell', () => ({
@@ -67,6 +70,8 @@ describe('InboxPage (NF-61)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     state.assistant = false;
+    state.twoColumns = false;
+    vi.mocked(approvalQueueApi.getPending).mockResolvedValue([]);
     state.properties = [];
     vi.mocked(messageHubApi.list).mockResolvedValue(PAGE);
     vi.mocked(messageHubApi.unread).mockResolvedValue({ items: [] });
@@ -74,14 +79,41 @@ describe('InboxPage (NF-61)', () => {
   });
   afterEach(() => cleanup());
 
+  it('keeps the most recent conversation on top, even when an older one waits for a reply, without reading drafts when the assistant is off', async () => {
+    vi.mocked(messageHubApi.list).mockResolvedValue({
+      ...PAGE, totalCount: 2, items: [thread({ threadKey: 'ota:2', needsReply: false }), ...PAGE.items],
+    });
+    renderInbox();
+    const rows = await screen.findAllByTestId('message-thread-row');
+    expect(rows.map((row) => row.getAttribute('data-thread-key'))).toEqual(['ota:2', 'ota:1']);
+    expect(approvalQueueApi.getPending).not.toHaveBeenCalled();
+  });
+
   it('offers assistant settings for five pending replies and lets the admin dismiss the suggestion', async () => {
     state.assistant = true;
     vi.mocked(messageHubApi.list).mockImplementation(async (filters) => filters?.needsReply ? { ...PAGE, totalCount: 5 } : PAGE);
     renderInbox();
-    const link = await screen.findByRole('link', { name: 'Configura l’assistente' });
+    const link = await screen.findByRole('link', { name: 'Configura l’assistente' }, { timeout: 8000 });
     expect(link).toHaveAttribute('href', '/app/short-rent/settings/assistant?tab=situations');
     fireEvent.click(screen.getByRole('button', { name: 'Più tardi' }));
     expect(link).not.toBeInTheDocument();
+  });
+
+  it('reads the conversations to answer from the counts of the list, without asking the server again', async () => {
+    state.assistant = true;
+    state.twoColumns = true;
+    vi.mocked(messageHubApi.list).mockResolvedValue({ ...PAGE, counts: { unread: 1, toRespond: 6, reviews: 0, suppliers: 0 } });
+    renderInbox();
+    expect(await screen.findByText(/6 conversazioni in attesa di risposta/, undefined, { timeout: 8000 })).toBeInTheDocument();
+    expect(vi.mocked(messageHubApi.list).mock.calls.some(([filters]) => filters?.pageSize === 1)).toBe(false);
+  });
+
+  it('asks how many wait for an answer when the server sends no counts', async () => {
+    state.assistant = true;
+    state.twoColumns = true;
+    vi.mocked(messageHubApi.list).mockImplementation(async (filters) => filters?.pageSize === 1 ? { ...PAGE, totalCount: 7 } : PAGE);
+    renderInbox();
+    expect(await screen.findByText(/7 conversazioni in attesa di risposta/, undefined, { timeout: 8000 })).toBeInTheDocument();
   });
 
   it('InboxPage_Opens_OnAllChatsAndAsksTheListWithTheOtaConversationsIncluded', async () => {

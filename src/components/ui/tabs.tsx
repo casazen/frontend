@@ -17,6 +17,7 @@ export interface TabItem<T extends string = string> {
   countLabel?: string;
   /** How the number weighs: `warning` for what needs an answer, `danger` for what failed (UI-15). Without it, the accent of the app. */
   tone?: TabTone;
+  solid?: boolean;
   state?: TabStateMark;
   icon?: LucideIcon;
   testId?: string;
@@ -135,7 +136,7 @@ export function Tabs<T extends string>({
           </select>
         </div>
       ) : (
-        <div className={sidebar ? 'rounded-2xl border bg-card p-2' : 'mb-6 border-b'}>
+        <div className={sidebar ? 'rounded-lg border bg-card p-2' : 'mb-6 border-b'}>
           <div
             role="tablist"
             aria-label={label}
@@ -158,11 +159,11 @@ export function Tabs<T extends string>({
                   replace
                   preventScrollReset
                   data-testid={item.testId}
-                  className={sidebar ? cn('flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring', selected ? 'bg-primary-soft text-primary-text' : 'hover:bg-muted') : tabLinkClass(selected)}
+                  className={sidebar ? cn('flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring', selected ? 'bg-primary-soft text-primary-text' : 'hover:bg-muted') : tabLinkClass(selected)}
                 >
                   {Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
                   {item.label}
-                  <TabCount count={item.count} label={item.countLabel} tone={item.tone} />
+                  <TabCount count={item.count} label={item.countLabel} tone={item.tone} solid={item.solid} />
                   <TabState state={item.state} />
                 </Link>
               );

@@ -668,6 +668,12 @@ describe('CheckInWizardPage', () => {
     });
   });
 
+  it('returns old resume links to the completed booking without confirming or sending anything', async () => {
+    renderWizard('?return=documents&resume=1&step=send');
+    expect(await screen.findByTestId('booking-detail-stub')).toHaveAttribute('data-search', '?tab=guest');
+    expect(checkInWizardApi.confirm).not.toHaveBeenCalled();
+  });
+
   describe('send and what happens now', () => {
     it('sendStep_SummaryWithAnEditPerBlock_ThenConfirmShowsOneLinePerElement', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
       vi.mocked(checkInWizardApi.confirm).mockResolvedValue(
@@ -680,19 +686,20 @@ describe('CheckInWizardPage', () => {
 
       const send = await screen.findByTestId('checkin-wizard-send');
       expect(within(send).getAllByRole('link', { name: /^Modifica/ })).toHaveLength(5);
-      expect(within(send).getByTestId('checkin-wizard-send-route')).toHaveTextContent('Octorate');
-      expect(send).toHaveTextContent(/4,00.*da incassare/);
+      expect(within(send).getByTestId('checkin-wizard-send-route')).toHaveTextContent('Il tuo channel manager');
+      await waitFor(() => expect(send).toHaveTextContent(/Imposta calcolata.*4,00/));
+      expect(send).not.toHaveTextContent('da incassare');
       expect(checkInWizardApi.confirm).not.toHaveBeenCalled();
 
       fireEvent.click(screen.getByTestId('checkin-wizard-confirm'));
 
       const done = await screen.findByTestId('checkin-wizard-done');
       expect(checkInWizardApi.confirm).toHaveBeenCalledTimes(1);
-      expect(screen.getByText('Gli ospiti sono stati inviati a Octorate.')).toBeInTheDocument();
+      expect(screen.getByText('Gli ospiti sono stati inviati al tuo channel manager.')).toBeInTheDocument();
       expect(screen.getByText(/Imposta di soggiorno salvata: .*4,00/)).toBeInTheDocument();
-      expect(screen.getByText(/Octorate invia la comunicazione alla Questura quando registri l'arrivo/)).toBeInTheDocument();
+      expect(screen.getByText(/Il tuo channel manager invia la comunicazione alla Questura quando registri l'arrivo/)).toBeInTheDocument();
       expect(within(done).getByTestId('checkin-wizard-done-correction')).toHaveTextContent('potrebbero richiedere una correzione');
-      expect(within(done).getByTestId('checkin-wizard-register-arrival')).toBeInTheDocument();
+      expect(within(done).queryByTestId('checkin-wizard-register-arrival')).not.toBeInTheDocument();
     });
 
     it('sendStep_SenderIsNotTheChannelManager_SaysNothingGoesToOctorateAndThePoliceIsYours', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -711,7 +718,7 @@ describe('CheckInWizardPage', () => {
       fireEvent.click(screen.getByTestId('checkin-wizard-confirm'));
 
       await screen.findByTestId('checkin-wizard-done');
-      expect(screen.getByText(/non passa dal gestionale/)).toBeInTheDocument();
+      expect(screen.getByText(/non passa da lì/)).toBeInTheDocument();
       expect(screen.getByText(/La comunicazione alla Questura la fai tu sul portale Alloggiati Web/)).toBeInTheDocument();
       expect(screen.getByTestId('checkin-wizard-done-manual')).toBeInTheDocument();
       expect(screen.queryByTestId('checkin-wizard-register-arrival')).not.toBeInTheDocument();
@@ -782,7 +789,7 @@ describe('CheckInWizardPage', () => {
       renderWizard('?step=send');
 
       expect(await screen.findByTestId('checkin-wizard-send-route')).toHaveAttribute('data-route', 'notApplicable');
-      expect(screen.getByTestId('checkin-wizard-send')).not.toHaveTextContent(/Octorate invia i dati alla Questura/);
+      expect(screen.getByTestId('checkin-wizard-send')).not.toHaveTextContent(/Il tuo channel manager invia i dati alla Questura/);
     });
 
     it('guestsStep_SwissStay_HelpNamesTheCantonNotTheTulps', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -824,10 +831,10 @@ describe('CheckInWizardPage', () => {
       await screen.findByTestId('checkin-wizard-send');
       fireEvent.click(screen.getByTestId('checkin-wizard-confirm'));
 
-      expect(await screen.findByText(/Octorate è occupato, riprova tra qualche minuto/)).toBeInTheDocument();
+      expect(await screen.findByText(/il tuo channel manager è occupato, riprova tra qualche minuto/)).toBeInTheDocument();
       fireEvent.click(screen.getByTestId('checkin-wizard-retry'));
 
-      expect(await screen.findByText('Gli ospiti sono stati inviati a Octorate.')).toBeInTheDocument();
+      expect(await screen.findByText('Gli ospiti sono stati inviati al tuo channel manager.')).toBeInTheDocument();
       expect(checkInWizardApi.confirm).toHaveBeenCalledTimes(2);
       expect(screen.queryByTestId('checkin-wizard-done-retry')).not.toBeInTheDocument();
     });
@@ -865,6 +872,34 @@ describe('CheckInWizardPage', () => {
 
       expect(await screen.findByTestId('booking-detail-stub')).toBeInTheDocument();
       expect(checkInWizardApi.markNoShow).toHaveBeenCalledWith(BOOKING_ID);
+    });
+
+    it('corrects an automatic arrival only when allowed, without a second manual action', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+      vi.mocked(checkInWizardApi.getState).mockResolvedValue(wizardState({
+        attendance: 'Arrived', booking: { ...wizardState().booking, status: 'CheckedIn' },
+        capabilities: { ...wizardState().capabilities, canMarkNoShow: true },
+      }));
+      vi.mocked(checkInWizardApi.markNoShow).mockResolvedValue({ bookingId: BOOKING_ID, status: 'Confirmed', noShowAt: '2026-10-10T18:00:00Z' });
+      renderWizard('?return=documents');
+      fireEvent.click(await screen.findByTestId('checkin-wizard-no-show'));
+      expect(screen.getByTestId('checkin-wizard-no-show-dialog')).toHaveTextContent(i18n.t('checkin.wizard.noShow.correctArrival'));
+      fireEvent.click(screen.getByTestId('checkin-wizard-no-show-confirm'));
+      expect(await screen.findByTestId('booking-detail-stub')).toHaveAttribute('data-search', '?tab=guest');
+      expect(checkInWizardApi.markNoShow).toHaveBeenCalledTimes(1);
+    });
+
+    it('refreshes capabilities after a conflict instead of re-submitting a refused correction', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+      const arrived = wizardState({ attendance: 'Arrived', booking: { ...wizardState().booking, status: 'CheckedIn' } });
+      vi.mocked(checkInWizardApi.getState).mockResolvedValue({ ...arrived, capabilities: { ...arrived.capabilities, canMarkNoShow: true } });
+      vi.mocked(checkInWizardApi.markNoShow).mockRejectedValue(httpError(409, { code: 'booking_not_confirmed' }));
+      renderWizard();
+      fireEvent.click(await screen.findByTestId('checkin-wizard-no-show'));
+      fireEvent.click(screen.getByTestId('checkin-wizard-no-show-confirm'));
+      expect(await screen.findByTestId('checkin-wizard-no-show-problem')).toHaveTextContent(i18n.t('checkin.wizard.noShow.unavailable'));
+      vi.mocked(checkInWizardApi.getState).mockResolvedValue(arrived);
+      fireEvent.click(screen.getByRole('button', { name: i18n.t('checkin.wizard.noShow.refresh') }));
+      await waitFor(() => expect(screen.queryByTestId('checkin-wizard-no-show')).toBeNull());
+      expect(checkInWizardApi.markNoShow).toHaveBeenCalledTimes(1);
     });
 
     it('noShow_Refused_StaysInTheDialogWithThePlainReason', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {

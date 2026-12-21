@@ -30,7 +30,7 @@ export function TenantDocumentsPage() {
 
   return (
     <div data-testid="tenant-documents" className="space-y-5">
-      <PageHeader title={t('tenantArea.nav.documents')} />
+      <PageHeader title={t('tenantArea.nav.documents')} description={t('tenantArea.documents.subtitle', { address: area.property.address || area.property.name })} />
       {documents.length === 0 ? (
         <div data-testid="tenant-documents-empty">
           <EmptyState

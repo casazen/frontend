@@ -159,7 +159,8 @@ function ManualEventForm({ onUse, onCancel }: { onUse: (event: ManualEvent) => v
   );
 }
 
-type PlaceMode = 'home' | 'comune';
+const PLACE_MODES = ['home', 'comune'] as const;
+type PlaceMode = typeof PLACE_MODES[number];
 
 interface EventFinderProps {
   // A home's id, or the choice of all the homes or of no home, which searches by comune.
@@ -178,7 +179,7 @@ export function EventFinder({ propertyId, selected, manual, onSelect, onManual, 
   const [from, setFrom] = useState(() => todayInRome());
   const [to, setTo] = useState(() => addDays(todayInRome(), EVENT_SEARCH_DEFAULT_DAYS));
   const [manualOpen, setManualOpen] = useState(false);
-  const { flags } = useFeatureFlags();
+  const { flags, aiAccess } = useFeatureFlags();
   const home = isHome(propertyId);
   const byComuneAllowed = flags.marketingAllHomes;
   const [chosenMode, setMode] = useState<PlaceMode>('home');
@@ -207,6 +208,17 @@ export function EventFinder({ propertyId, selected, manual, onSelect, onManual, 
     onManual(event);
   };
 
+  if (aiAccess === false) {
+    return (
+      <fieldset disabled={disabled} className={className}>
+        {manual && <p role="status">{t('marketingStudio.eventFinder.manual.added', { name: manual.name, date: eventDateText(manual.date, i18n.language) })}</p>}
+        {manualOpen
+          ? <ManualEventForm onUse={applyManual} onCancel={() => setManualOpen(false)} />
+          : <Button type="button" onClick={() => setManualOpen(true)}>{t('marketingStudio.eventFinder.manual.open')}</Button>}
+      </fieldset>
+    );
+  }
+
   const manualOffer = manualOpen ? (
     <ManualEventForm onUse={applyManual} onCancel={() => setManualOpen(false)} />
   ) : (
@@ -233,7 +245,7 @@ export function EventFinder({ propertyId, selected, manual, onSelect, onManual, 
       <fieldset disabled={disabled} className="m-0 min-w-0 space-y-4 border-0 p-0">
         {byComuneAllowed && home ? (
           <div role="radiogroup" aria-label={t('marketingMedia.events.modeLabel')} className="inline-flex rounded-full bg-muted p-1" data-testid="event-mode">
-            {(['home', 'comune'] as const).map((item) => (
+            {PLACE_MODES.map((item) => (
               <button
                 key={item}
                 type="button"

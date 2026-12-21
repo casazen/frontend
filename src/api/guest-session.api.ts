@@ -1,5 +1,5 @@
 import { ApiClient } from './client';
-import type { GuestBookingDetails, GuestBookingLookupPayload, GuestSession } from '@/types';
+import type { GuestBookingDetails, GuestBookingEmailLookup, GuestBookingLookupPayload, GuestSession } from '@/types';
 
 export function guestSessionHeaders(accessToken: string): Record<string, string> {
   return { Authorization: `Bearer ${accessToken}` };
@@ -14,6 +14,9 @@ export const guestSessionApi = {
    */
   openSession: (payload: GuestBookingLookupPayload) =>
     ApiClient.post<GuestSession>('/public/guest/session', payload, { public: true }),
+
+  recoverPortal: (payload: GuestBookingEmailLookup) =>
+    ApiClient.post<{ url: string }>('/public/guest-portal/recover', payload, { public: true }),
 
   getBooking: (accessToken: string, bookingCode: string) =>
     ApiClient.get<GuestBookingDetails>(`/public/guest/bookings/${encodeURIComponent(bookingCode)}`, undefined, {

@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
-import { NavChildLinks } from '@/components/layout/nav-child-links';
+import { AgendaCalendarSync } from './components/agenda-calendar-sync';
 import { FocusBlock } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
@@ -24,11 +24,18 @@ import { conflictSeverities } from './lib/agenda-conflicts';
 import { agendaParams, agendaRange, eachDay, readAgendaView, type AgendaView } from './lib/agenda-range';
 import { pendingFreeEventDates } from './lib/free-events';
 import { buildWorkingDays } from './lib/supplier-agenda';
+import { useSupplierPortal } from './delegation/supplier-portal-context';
+import { AgendaHourGrid } from './components/agenda-hour-grid';
+import { PageHeader } from '@/components/layout/page-header';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 export function SupplierAvailabilityPage() {
   const { t } = useTranslation();
+  const { paths, delegation } = useSupplierPortal();
   const [params, setParams] = useSearchParams();
   const phone = useMediaQuery(PHONE_QUERY);
+  const { flags } = useFeatureFlags();
+  const layout = flags.supplierPortalLayout;
   const today = todayInRome();
 
   const view = readAgendaView(params.get('vista')) ?? (phone ? 'day' : 'week');
@@ -40,8 +47,9 @@ export function SupplierAvailabilityPage() {
   const agendaQuery = useSupplierAgendaCalendar(from, to);
   const conflictsQuery = useSupplierConflicts();
   const hoursQuery = useSupplierHours();
-  const freeEventsQuery = usePendingFreeEvents();
-  const syncQuery = useCalendarSyncStatus(true);
+  // The calendar feeds are the supplier's own accounts: the agency working on its behalf neither reads nor answers them.
+  const freeEventsQuery = usePendingFreeEvents(!delegation);
+  const syncQuery = useCalendarSyncStatus(true, !delegation);
   const updateAvailability = useUpdateSupplierAvailability();
 
   const agenda = agendaQuery.data;
@@ -107,6 +115,83 @@ export function SupplierAvailabilityPage() {
     <AgendaConflicts items={conflicts} truncated={conflictsData.truncated === true} limit={conflictsData.limit} />
   ) : null;
 
+  const agendaCard = (
+    <div className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-2 sm:p-5" data-testid="supplier-agenda">
+      <AgendaToolbar
+        view={view}
+        date={date}
+        today={today}
+        onViewChange={(next) => show({ view: next })}
+        onDateChange={(next) => show({ date: next })}
+      />
+
+      {agendaQuery.isError ? (
+        <ErrorState
+          testId="supplier-availability-error"
+          title={t('supplier.availabilityLoadError')}
+          error={agendaQuery.error}
+          onRetry={() => void agendaQuery.refetch()}
+        />
+      ) : !agenda ? (
+        <SkeletonList items={3} label={t('supplier.availabilityLoading')} />
+      ) : (
+        <>
+          {entries === 0 && view !== 'day' ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="agenda-empty">
+              <p className="min-w-0 break-words text-sm text-foreground/70">{t('supplier.agenda.emptyRange')}</p>
+              <Button asChild variant="outline" size="sm">
+                <Link to={paths.inbox}>{t('supplier.agenda.emptyRangeCta')}</Link>
+              </Button>
+            </div>
+          ) : null}
+          {view === 'day' ? (
+            days[0] ? (
+              <AgendaDayView
+                day={days[0]}
+                today={today}
+                pending={pendingDates.has(days[0].date)}
+                busy={updateAvailability.isPending}
+                onToggle={(open) => void setDayOpen(days[0].date, open)}
+              />
+            ) : null
+          ) : view === 'week' ? (
+            layout ? (
+              <AgendaHourGrid days={days} today={today} pendingDates={pendingDates} />
+            ) : (
+              <AgendaWeekView days={days} today={today} pendingDates={pendingDates} />
+            )
+          ) : (
+            <AgendaMonthView days={days} today={today} pendingDates={pendingDates} />
+          )}
+        </>
+      )}
+    </div>
+  );
+
+  if (layout) {
+    return (
+      <div className="min-w-0 space-y-6" data-testid="supplier-availability-page">
+        <PageHeader
+          title={t('nav.supplierAvailability')}
+          description={t('supplier.agenda.description')}
+          crumbs="auto"
+          primary={{ label: t('supplier.agenda.hours.edit'), onClick: () => setEditingHours(true), variant: 'outline', testId: 'supplier-availability-edit-hours' }}
+          mobilePrimary="none"
+        />
+
+        {notice}
+
+        <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+          {agendaCard}
+          <aside className="min-w-0 space-y-6" aria-label={t('supplier.agenda.sideLabel')} data-testid="supplier-availability-side">
+            <WeeklyHoursSection panel editing={editingHours} onEditingChange={setEditingHours} />
+            {delegation ? null : <AgendaCalendarSync query={syncQuery} />}
+          </aside>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-w-0 space-y-6" data-testid="supplier-availability-page">
       <ServicePageHeader
@@ -114,57 +199,13 @@ export function SupplierAvailabilityPage() {
         title={t('supplier.agenda.title')}
         description={t('supplier.agenda.description')}
         crumbs="auto"
-        action={<NavChildLinks parentPath="/app/supplier/availability" />}
       />
+
+      {delegation ? null : <AgendaCalendarSync query={syncQuery} />}
 
       {notice}
 
-      <div className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-2 sm:p-5" data-testid="supplier-agenda">
-        <AgendaToolbar
-          view={view}
-          date={date}
-          today={today}
-          onViewChange={(next) => show({ view: next })}
-          onDateChange={(next) => show({ date: next })}
-        />
-
-        {agendaQuery.isError ? (
-          <ErrorState
-            testId="supplier-availability-error"
-            title={t('supplier.availabilityLoadError')}
-            error={agendaQuery.error}
-            onRetry={() => void agendaQuery.refetch()}
-          />
-        ) : !agenda ? (
-          <SkeletonList items={3} label={t('supplier.availabilityLoading')} />
-        ) : (
-          <>
-            {entries === 0 && view !== 'day' ? (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="agenda-empty">
-                <p className="min-w-0 break-words text-sm text-foreground/70">{t('supplier.agenda.emptyRange')}</p>
-                <Button asChild variant="outline" size="sm">
-                  <Link to="/app/supplier/inbox">{t('supplier.agenda.emptyRangeCta')}</Link>
-                </Button>
-              </div>
-            ) : null}
-            {view === 'day' ? (
-              days[0] ? (
-                <AgendaDayView
-                  day={days[0]}
-                  today={today}
-                  pending={pendingDates.has(days[0].date)}
-                  busy={updateAvailability.isPending}
-                  onToggle={(open) => void setDayOpen(days[0].date, open)}
-                />
-              ) : null
-            ) : view === 'week' ? (
-              <AgendaWeekView days={days} today={today} pendingDates={pendingDates} />
-            ) : (
-              <AgendaMonthView days={days} today={today} pendingDates={pendingDates} />
-            )}
-          </>
-        )}
-      </div>
+      {agendaCard}
 
       <WeeklyHoursSection editing={editingHours} onEditingChange={setEditingHours} />
     </div>

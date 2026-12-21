@@ -35,3 +35,13 @@ export const propertyBookingsPath = (id: string) => `/app/${AREA}/bookings?prope
 export const propertyServiceRequestPath = (id: string) => `/app/${AREA}/marketplace?propertyId=${encodeURIComponent(id)}`;
 
 export const AUTOMATIONS_PATH = `/app/${AREA}/automations`;
+
+export const HOUSE_GUIDE_SETTINGS_PATH = `/app/${AREA}/settings/house-guide`;
+
+export const houseGuidePath = (propertyId?: string | null, field?: string) => {
+  const query = new URLSearchParams();
+  if (propertyId) query.set('propertyId', propertyId);
+  if (field) query.set('field', field);
+  const search = query.toString();
+  return search ? `${HOUSE_GUIDE_SETTINGS_PATH}?${search}` : HOUSE_GUIDE_SETTINGS_PATH;
+};

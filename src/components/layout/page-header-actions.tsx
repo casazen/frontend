@@ -1,5 +1,5 @@
 import { useEffect, type CSSProperties } from 'react';
-import { Ellipsis, type LucideIcon } from 'lucide-react';
+import { Ellipsis, Plus, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -29,7 +29,8 @@ export interface PageHeaderMenuAction extends PageHeaderAction {
 
 export type PageHeaderMenuItem = PageHeaderMenuAction | { separator: true };
 
-export type MobilePrimaryMode = 'bar' | 'fab' | 'none';
+/** `plus`: on a phone the primary and the other actions are all in one «+» menu at the top, as on a home with several ways to start. */
+export type MobilePrimaryMode = 'bar' | 'fab' | 'none' | 'plus';
 
 function ActionContent({ action }: { action: PageHeaderAction }) {
   const Icon = action.icon;
@@ -114,23 +115,26 @@ function keepFocusTheActionMoved(event: Event) {
 
 interface PageHeaderMenuProps {
   items: PageHeaderMenuItem[];
+  trigger?: 'more' | 'plus';
+  className?: string;
 }
 
-export function PageHeaderMenu({ items }: PageHeaderMenuProps) {
+export function PageHeaderMenu({ items, trigger = 'more', className }: PageHeaderMenuProps) {
   const { t } = useTranslation();
+  const plus = trigger === 'plus';
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
-          variant="outline"
           size="icon"
-          data-testid="page-header-more"
-          aria-label={t('pageHeader.moreActions')}
-          className="max-md:h-11 max-md:w-11"
+          variant={plus ? 'default' : 'outline'}
+          data-testid={plus ? 'page-header-plus' : 'page-header-more'}
+          aria-label={t(plus ? 'pageHeader.createActions' : 'pageHeader.moreActions')}
+          className={cn('max-md:h-11 max-md:w-11', className)}
         >
-          <Ellipsis className="h-5 w-5" aria-hidden="true" />
+          {plus ? <Plus className="h-5 w-5" aria-hidden="true" /> : <Ellipsis className="h-5 w-5" aria-hidden="true" />}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-52" onCloseAutoFocus={keepFocusTheActionMoved}>

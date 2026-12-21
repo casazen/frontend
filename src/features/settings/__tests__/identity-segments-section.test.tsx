@@ -119,7 +119,7 @@ function renderSection({ flags = {}, contexts = [contextOf('short-rent')], wrap 
   const view = render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
-        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, checkInIdentityVerification: true, checkInIdentitySelfHosted: true, ...flags }, isLoading: false }}>
+        <FeatureFlagsContext.Provider value={{ aiAccess: true, flags: { ...DEFAULT_FEATURE_FLAGS, checkInIdentityVerification: true, checkInIdentitySelfHosted: true, ...flags }, isLoading: false }}>
           <WorkspaceContext.Provider value={workspaceOf(contexts)}>{wrap(<IdentitySegmentsSection />)}</WorkspaceContext.Provider>
         </FeatureFlagsContext.Provider>
       </QueryClientProvider>

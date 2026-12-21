@@ -38,7 +38,7 @@ export function buildOrganizationJsonLd(origin: string | null, legal: SiteLegal)
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'CasaZen',
-    ...(origin ? { url: `${origin}/`, logo: `${origin}${LOGO_PATH}` } : {}),
+    ...(origin ? { '@id': `${origin}/#organization`, url: `${origin}/`, logo: `${origin}${LOGO_PATH}` } : {}),
     // A legal entity only: a holder without a partita IVA (a person) is shown in the page, not declared as an organization.
     ...(legal.name && legal.vatId ? { legalName: legal.name, vatID: legal.vatId } : {}),
     ...(legal.address ? { address: legal.address } : {}),
@@ -56,6 +56,8 @@ export function buildWebSiteJsonLd(origin: string): Record<string, unknown> {
     '@type': 'WebSite',
     name: 'CasaZen',
     url: `${origin}/`,
+    publisher: { '@id': `${origin}/#organization` },
+    about: { '@id': `${origin}/#software` },
     potentialAction: {
       '@type': 'SearchAction',
       target: { '@type': 'EntryPoint', urlTemplate: `${origin}${SEARCH_PATH}?where={search_term_string}` },
@@ -66,11 +68,11 @@ export function buildWebSiteJsonLd(origin: string): Record<string, unknown> {
 
 /**
  * CasaZen as a software product with its flat monthly plans (the per-home price of Agency is left out of the range). The prices exclude
- * VAT, so the offer says so: a search result must not read €29 as the amount an Italian consumer pays. No rating and no review: there are
+ * VAT, so the offer says so: a search result must not read €12 as the amount an Italian consumer pays. No rating and no review: there are
  * none to declare, and none is invented.
  */
 export function buildSoftwareApplicationJsonLd(origin: string | null, description: string): Record<string, unknown> {
-  const monthly = SITE_PLANS.filter((plan) => plan.id !== 'agency').map((plan) => plan.monthly);
+  const monthly = SITE_PLANS.map((plan) => plan.monthly);
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -79,7 +81,11 @@ export function buildSoftwareApplicationJsonLd(origin: string | null, descriptio
     applicationSubCategory: 'AI property management system (PMS)',
     operatingSystem: 'Web',
     description,
-    ...(origin ? { url: `${origin}/` } : {}),
+    ...(origin ? {
+      '@id': `${origin}/#software`,
+      url: `${origin}/`,
+      publisher: { '@id': `${origin}/#organization`, '@type': 'Organization', name: 'CasaZen' },
+    } : {}),
     offers: {
       '@type': 'AggregateOffer',
       priceCurrency: PRICE_CURRENCY,
@@ -135,6 +141,18 @@ export function buildSiteHead({ page, title, description, origin, legal, faq }: 
   }
   if (page.id === 'home' || page.id === 'aiPms') {
     tags.push(`<script type="application/ld+json">${jsonForScript(buildSoftwareApplicationJsonLd(origin, description))}</script>`);
+  }
+  if (origin && (page.id === 'shortRent' || page.id === 'channels')) {
+    const webPage = {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      url: sitePageUrl(origin, page),
+      name: title,
+      description,
+      inLanguage: 'it',
+      about: { '@id': `${origin}/#software`, '@type': 'SoftwareApplication', name: 'CasaZen', applicationCategory: 'BusinessApplication' },
+    };
+    tags.push(`<script type="application/ld+json">${jsonForScript(webPage)}</script>`);
   }
   if (faq?.length) tags.push(`<script type="application/ld+json">${jsonForScript(buildFaqJsonLd(faq))}</script>`);
 

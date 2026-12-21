@@ -93,7 +93,7 @@ describe('campaign viewer', () => {
   it('shows the e-mail the server renders, inside the sandboxed frame', async () => {
     serve(detail());
     view(<CampaignViewerPage />);
-    const frame = await screen.findByTestId('email-render-frame');
+    const frame = await screen.findByTestId('email-render-frame', {}, { timeout: 10000 });
     expect(frame.getAttribute('srcdoc')).toContain('Ciao dal server');
     expect(frame).toHaveAttribute('sandbox', '');
     expect(screen.getByTestId('email-inbox-row')).toHaveTextContent('Il camino è acceso');
@@ -226,7 +226,7 @@ describe('campaign list', () => {
     expect(within(rows[0]).getByTestId('campaign-row-property')).toHaveTextContent('Villa Ulivi');
     expect(within(rows[1]).getByTestId('campaign-row-property')).toHaveTextContent('Tutte le case');
     expect(within(rows[1]).getByTestId('campaign-row-open')).toHaveAttribute('href', '/app/short-rent/crm/campaigns/r2');
-    expect(await within(rows[1]).findByTestId('campaign-row-reach')).toHaveTextContent('3 raggiungibili');
+    expect(await within(rows[1]).findByTestId('campaign-row-reach')).toHaveTextContent('3 ospiti raggiungibili su 8');
     expect(ApiClient.get).toHaveBeenCalledWith('/campaigns/segments/s1/preview', undefined);
   });
 

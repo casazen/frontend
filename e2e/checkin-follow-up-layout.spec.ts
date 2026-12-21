@@ -27,7 +27,7 @@ test('opens the reminder and agency check-in actions after a failed email and ke
     guests: [], booking: { declaredGuests: 2 }, issues: [{ code: 'guest_field_required', field: 'guests', blocking: true }],
   } }));
   await page.goto(demoUrl('/app/short-rent', 'short-stay'));
-  await page.getByTestId('home-todo').locator('summary').filter({ hasText: 'Arrivi' }).click();
+  await expect(page.getByTestId('home-todo').locator('details').filter({ hasText: 'Arrivi' })).toHaveJSProperty('open', true);
   await expect(page.getByRole('heading', { name: 'Identità da verificare' })).toBeVisible();
   await expect(page.getByTestId('home-todo').getByText('L’ospite deve ancora verificare l’identità', { exact: true })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('dashboard.png') });
@@ -87,7 +87,7 @@ test('opens just the selected review from Arrivals and returns to the complete q
   ] }));
   await page.goto(demoUrl('/app/short-rent', 'short-stay'));
   const tasks = page.getByTestId('home-todo');
-  await tasks.locator('summary').filter({ hasText: 'Arrivi' }).click();
+  await expect(tasks.locator('details').filter({ hasText: 'Arrivi' })).toHaveJSProperty('open', true);
   await tasks.getByRole('listitem').filter({ hasText: guestName }).getByRole('link', { name: 'Apri la verifica' }).click();
   await expect(page).toHaveURL(new RegExp('/verifications[?]booking=' + bookingId));
   await expect(page.getByTestId('verification-item')).toHaveCount(1);

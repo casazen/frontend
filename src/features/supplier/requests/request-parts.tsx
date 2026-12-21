@@ -12,7 +12,9 @@ import { InterventionPhotos } from '@/features/service-requests/interventions/in
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { grossCents } from '@/lib/supplier-pricing';
-import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
+import { Link } from 'react-router-dom';
+import { agendaHref } from '../lib/agenda-range';
+import { formatRomeDateTime, formatStayDate, isStayDate, romeDateOf, todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { formatWorkDuration } from '@/lib/work-duration';
 import type {
@@ -28,6 +30,8 @@ import { formatMoney } from '../services/lib/service-money';
 import { QuoteSummary } from './quote-summary';
 import {
   actionsOf,
+  allowsManualPayment, awaitingAuthorization,
+  hasNoPrice,
   groupDueText,
   isBackup,
   phaseOf,
@@ -39,6 +43,7 @@ import {
 } from './request-model';
 import { PHASE_STATUS } from './request-state';
 import type { RequestActions } from './use-request-actions';
+import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
 const URGENCY_KEYS: Record<ServiceRequestUrgency, string> = {
   Normal: 'serviceRequest.urgencyNormal',
@@ -92,11 +97,12 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
   const { flags } = useFeatureFlags();
   const phase = phaseOf(request);
   const plan = actionsOf(request, { onlinePayments: isFeatureEnabled(flags, 'supplierOnlinePayments') });
-  const pending = request.paymentMode !== 'Manual' && (phase === 'scheduled' || phase === 'inProgress') && request.payment?.status !== 'Held';
+  const waitingAuthorization = awaitingAuthorization(request) && ((phase === 'toAnswer' && !hasNoPrice(request)) || phase === 'backupActive');
+  const pending = !allowsManualPayment(request) && (phase === 'scheduled' || phase === 'inProgress') && request.payment?.status !== 'Held';
   const retained = phase === 'completed' && request.payment?.status === 'Held';
   const state = pending ? 'prepayment' : retained ? 'retained' : phase === 'scheduled' && request.autoAccepted ? 'scheduledAuto' : phase;
   const base = `supplier.requests.now.${state}`;
-  const online = !retained && phase === 'completed' && request.paymentMode === 'Online';
+  const online = !retained && phase === 'completed' && (request.requiresPrepayment || request.paymentMode === 'Online');
   const quoteFirst = plan.primary === 'quote';
   const toConfirm = phase === 'completed' && Boolean(request.payment?.needsAmountConfirmation || request.price?.needsCustomerConfirmation);
   const reason = reasonText(phase === 'rejected' ? request.rejectionReason : request.cancellationReason, t);
@@ -171,7 +177,7 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
       ) : null}
       {reason ? <p className="mt-2 break-words text-foreground/80">{t('supplier.requests.now.reason', { reason })}</p> : null}
       {toConfirm ? <p className="mt-2 break-words font-medium">{t('supplier.requests.now.amountToConfirm')}</p> : null}
-      {(phase === 'scheduled' || phase === 'inProgress') && request.paymentMode === 'Online' && request.payment?.status === 'Held' ? (
+      {(phase === 'scheduled' || phase === 'inProgress') && (request.requiresPrepayment || request.paymentMode === 'Online') && request.payment?.status === 'Held' ? (
         <p className="mt-2 break-words text-foreground/80" data-testid="supplier-request-hold-note">
           {t('supplier.requests.now.holdWindow')}
         </p>
@@ -222,8 +228,8 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
   if (!plan.primary) {
     return (
       <PlainSection title={t('supplier.requests.now.quietTitle')} data-testid="supplier-request-now">
-        <p className="break-words font-medium">{t(`${base}.title`)}</p>
-        <div className="text-sm sm:text-base">{lines}</div>
+        <p className="break-words font-medium">{t(waitingAuthorization ? 'serviceAuthorization.waiting' : `${base}.title`)}</p>
+        <div className="text-sm sm:text-base">{waitingAuthorization ? t('serviceAuthorization.waitNote') : lines}</div>
         {waitingQuote}
         {more}
         {canRemind ? <p className="text-sm text-foreground/70">{t('supplier.requests.payment.remindHint')}</p> : null}
@@ -277,12 +283,13 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
   const { t, i18n } = useTranslation();
   const phase = phaseOf(request);
   const when = requestWhen(request, i18n.language, true);
+  const day = request.scheduledFor || romeDateOf(request.scheduledStart);
   const over = phase === 'rejected' || phase === 'cancelled';
   const quote = phase === 'quotePending' ? (request.quote ?? null) : null;
   const supplierPrice = quote ? quote.totalCents : (request.price?.amountCents ?? null);
   const net = request.payment?.netCents ?? supplierPrice;
-  const price = request.payment?.hostDocuments?.grossCents ?? request.payment?.amountCents ?? (net == null || request.paymentMode === 'Manual' ? net : grossCents(net));
-  const place = request.postalCode ? `${request.city} (${request.postalCode})` : request.city;
+  const price = request.payment?.hostDocuments?.grossCents ?? request.payment?.amountCents ?? (net == null || request.source === 'showcase' || allowsManualPayment(request) ? net : grossCents(net));
+  const place = supplierPlaceLabel(request, t);
   const showcase = request.source === 'showcase';
 
   return (
@@ -290,7 +297,11 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
       <Fact
         testId="supplier-request-when"
         label={t('supplier.requests.facts.when')}
-        value={when.day ?? t('supplier.requests.facts.whenTbd')}
+        value={day && isStayDate(day) && when.day && !over ? (
+          <Link className="inline-flex min-h-11 items-center gap-2 text-primary-text underline underline-offset-4" to={agendaHref('day', day, todayInRome())}>
+            {when.day} · {t('nav.supplierAvailability')}
+          </Link>
+        ) : (when.day ?? t('supplier.requests.facts.whenTbd'))}
         note={
           [
             when.time,
@@ -305,7 +316,7 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
         testId="supplier-request-where"
         label={t('supplier.requests.facts.where')}
         value={place}
-        note={withDetails ? undefined : (request.address ?? (request.contactDisclosed || over ? undefined : t('supplier.requests.facts.addressAfterTake')))}
+        note={withDetails || !request.city?.trim() ? undefined : (request.address ?? (request.contactDisclosed || over ? undefined : t('supplier.requests.facts.addressAfterTake')))}
       />
       <Fact
         testId="supplier-request-client"
@@ -464,7 +475,7 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
   const commission = plan && plan.commissionCents === 0 ? null : money(plan?.commissionCents ?? payment.commissionCents);
   const priceLines = request.price?.lines ?? [];
   const agreed = money(request.price?.quotedAmountCents);
-  const how = payment.paidVia === 'Offline' ? 'paidOutside' : request.paymentMode === 'Manual' ? 'outside' : request.paymentMode === 'Online' ? 'inside' : null;
+  const how = payment.paidVia === 'Offline' ? 'paidOutside' : allowsManualPayment(request) ? 'outside' : (request.requiresPrepayment || request.paymentMode === 'Online') ? 'inside' : null;
 
   return (
     <MoreGroup

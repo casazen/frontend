@@ -752,19 +752,28 @@ test.describe('the list of guests', () => {
     for (const name of names) expect(name).toContain('Verdi');
 
     await page.getByRole('main').getByRole('searchbox').fill('zzzzzz');
-    await expect(page.getByText('Nessun risultato', { exact: true })).toBeVisible();
+    await expect(page.getByText('Nessun ospite con questi filtri', { exact: true })).toBeVisible();
     await page.getByTestId('guest-list').getByRole('button', { name: 'Azzera i filtri' }).last().click();
     await expect(guestTable(page).locator('tbody tr')).toHaveCount(20);
     await expect(page).toHaveURL(/\/app\/short-rent\/guests(\?.*)?$/);
   });
 
-  test('a row is the link to the guest, from the name and from the action', async ({ page }) => {
+  test('each row opens its guest from the name, without a duplicate details action', async ({ page }) => {
     await mockGuests(page);
     await openGuests(page);
 
-    const first = guestTable(page).locator('tbody tr').first();
-    await expect(first.getByRole('link', { name: 'Dettagli' })).toHaveAttribute('href', '/app/short-rent/guests/g1');
-    await expect(first.locator('th[scope="row"] a')).toHaveAttribute('href', '/app/short-rent/guests/g1');
+    const rows = guestTable(page).locator('tbody tr');
+    await expect(rows).toHaveCount(20);
+    await expect(rows.getByRole('link', { name: 'Dettagli' })).toHaveCount(0);
+    for (const [index, guest] of GUESTS.slice(0, 20).entries()) {
+      const row = rows.nth(index);
+      await expect(row.getByRole('link')).toHaveCount(1);
+      const name = row.locator('th[scope="row"]').getByRole('link', { name: `${guest.firstName} ${guest.lastName}` });
+      await expect(name).toHaveAttribute('href', `/app/short-rent/guests/${guest.id}`);
+    }
+
+    await rows.first().getByRole('link').press('Enter');
+    await expect(page).toHaveURL(/\/app\/short-rent\/guests\/g1$/);
   });
 
   test('saves the guests that are selected, with the columns on the screen', async ({ page }) => {

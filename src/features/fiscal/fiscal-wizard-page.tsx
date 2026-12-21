@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, BadgeCheck } from 'lucide-react';
 import { toast } from 'sonner';
@@ -19,6 +19,16 @@ import { cn } from '@/lib/utils';
 import { useWizardOpenFlag } from '@/store/use-wizard-open-flag';
 import type { FiscalTaxProfile } from '@/api/fiscal.api';
 import { compactIdentifier, FISCAL_CODE, PARTITA_IVA, taxProfileChanges } from '@/features/fiscal/tax-profile-changes';
+import { SheetSaveBar } from '@/features/settings-center/property-sheet/sheet-save-bar';
+import { SETTINGS_ROOT } from '@/config/unified-navigation';
+
+const FISCAL_REGIME_PATH = '/app/short-rent/fiscal';
+
+const CHANGE_LABELS = {
+  hasPartitaIva: 'fiscal.wizard.hasPiva',
+  partitaIvaNumber: 'fiscal.wizard.piva',
+  fiscalCode: 'fiscal.wizard.cf',
+} as const;
 
 /**
  * The tax profile of the organization: whether it has a partita IVA and its number, and the codice fiscale. One short form,
@@ -65,6 +75,9 @@ function FieldProblem({ id, testId, children }: { id: string; testId: string; ch
 function TaxProfileForm({ saved }: { saved: FiscalTaxProfile }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // In Impostazioni the page saves with the bar at its foot and stays open, as every page of Impostazioni does.
+  const inSettings = pathname.startsWith(`${SETTINGS_ROOT}/`);
   const update = useUpdateFiscalTaxProfile();
   const [hasPartitaIva, setHasPartitaIva] = useState(saved.hasPartitaIva);
   const [partitaIvaNumber, setPartitaIvaNumber] = useState(saved.partitaIvaNumber ?? '');
@@ -78,17 +91,27 @@ function TaxProfileForm({ saved }: { saved: FiscalTaxProfile }) {
   const cf = compactIdentifier(fiscalCode).toUpperCase();
   const cfError = cf.length > 0 && !FISCAL_CODE.test(cf) ? t('fiscal.wizard.cfInvalid') : undefined;
 
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const save = () => {
     setSubmitted(true);
     if (pivaError || cfError || !hasChanges) return;
     update.mutate(changes, {
       onSuccess: () => {
         toast.success(t('fiscal.wizard.saved'));
-        navigate('/app/short-rent/fiscal');
+        if (inSettings) setSubmitted(false);
+        else navigate(FISCAL_REGIME_PATH);
       },
       onError: (err) => toast.error(getProblemMessage(err, t) ?? t('fiscal.wizard.saveFailed')),
     });
+  };
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    save();
+  };
+  const reset = () => {
+    setHasPartitaIva(saved.hasPartitaIva);
+    setPartitaIvaNumber(saved.partitaIvaNumber ?? '');
+    setFiscalCode(saved.fiscalCode ?? '');
+    setSubmitted(false);
   };
 
   return (
@@ -113,9 +136,12 @@ function TaxProfileForm({ saved }: { saved: FiscalTaxProfile }) {
                 maxLength={13}
                 value={partitaIvaNumber}
                 aria-invalid={submitted && !!pivaError}
-                aria-describedby={submitted && pivaError ? 'piva-error' : undefined}
+                aria-describedby={submitted && pivaError ? 'piva-hint piva-error' : 'piva-hint'}
                 onChange={(ev) => setPartitaIvaNumber(ev.target.value)}
               />
+              <p id="piva-hint" className="text-sm text-muted-foreground">
+                {t('fiscal.wizard.pivaHint')}
+              </p>
               {submitted && pivaError && (
                 <FieldProblem id="piva-error" testId="fiscal-piva-error">
                   {pivaError}
@@ -131,9 +157,12 @@ function TaxProfileForm({ saved }: { saved: FiscalTaxProfile }) {
               maxLength={20}
               value={fiscalCode}
               aria-invalid={submitted && !!cfError}
-              aria-describedby={submitted && cfError ? 'cf-error' : undefined}
+              aria-describedby={submitted && cfError ? 'cf-hint cf-error' : 'cf-hint'}
               onChange={(ev) => setFiscalCode(ev.target.value)}
             />
+            <p id="cf-hint" className="text-sm text-muted-foreground">
+              {t('fiscal.wizard.cfHint')}
+            </p>
             {submitted && cfError && (
               <FieldProblem id="cf-error" testId="fiscal-cf-error">
                 {cfError}
@@ -142,21 +171,36 @@ function TaxProfileForm({ saved }: { saved: FiscalTaxProfile }) {
           </div>
         </div>
       </div>
-      {!hasChanges && (
+      <p className="text-sm text-foreground/80" data-testid="fiscal-wizard-regime">
+        {t('fiscal.wizard.regimeHint')}{' '}
+        <Link to={FISCAL_REGIME_PATH} className="font-medium text-primary underline underline-offset-4">
+          {t('fiscal.wizard.toRegime')}
+        </Link>
+      </p>
+      {!hasChanges && !inSettings && (
         <p className="text-sm text-foreground/70" data-testid="fiscal-wizard-no-changes">
           {t('fiscal.wizard.noChanges')}
         </p>
       )}
-      <Button
-        type="submit"
-        data-testid="fiscal-wizard-save"
-        className="w-full sm:w-auto"
-        loading={update.isPending}
-        disabled={!hasChanges}
-      >
-        <BadgeCheck aria-hidden="true" className="size-4" />
-        {t('fiscal.wizard.save')}
-      </Button>
+      {inSettings ? (
+        <SheetSaveBar
+          changes={(Object.keys(changes) as (keyof typeof CHANGE_LABELS)[]).map((key) => t(CHANGE_LABELS[key]))}
+          saving={update.isPending}
+          onCancel={reset}
+          onSave={save}
+        />
+      ) : (
+        <Button
+          type="submit"
+          data-testid="fiscal-wizard-save"
+          className="w-full sm:w-auto"
+          loading={update.isPending}
+          disabled={!hasChanges}
+        >
+          <BadgeCheck aria-hidden="true" className="size-4" />
+          {t('fiscal.wizard.save')}
+        </Button>
+      )}
     </form>
   );
 }

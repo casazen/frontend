@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
 import { guideFields, type HouseGuide } from '@/features/guest-portal/house-guide-fields';
@@ -236,4 +236,23 @@ it('saves a pasted media link in a predefined field with the formatting of the s
   expect(saved.arrival).toBe('FirstThen');
   expect(saved.content?.layout?.arrival[0].runs).toEqual([{ size: 5, style: 1 }, { src: url, kind: 'image' }, { size: 4, style: 2 }]);
   expect([...body.keys()]).toEqual(['document']);
+});
+
+it('shows a saved video link as a player and inserts a video address from the link button as a video', async () => {
+  const youtube = 'https://youtu.be/abcdefghijk';
+  const share = 'https://contoso-my.sharepoint.com/:v:/r/personal/host_example_com/Documents/Tour.mp4?csf=1&web=1';
+  vi.mocked(ApiClient.get).mockResolvedValue({ editVersion: 'v1', arrival: `${youtube}\n${share}`, content: { sections: [], media: [], layout: {
+    arrival: [{ type: 'paragraph', runs: [{ size: youtube.length, href: youtube }] }, { type: 'paragraph', runs: [{ size: share.length, href: share }] }],
+  } } });
+  renderEditor();
+  const input = await screen.findByRole('textbox', { name: 'guestPortal.guide.arrival' });
+  expect(input.querySelector('iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/abcdefghijk');
+  expect(input.querySelector('a')).toHaveAttribute('href', share);
+  expect(screen.getByText('guestPortal.guide.shareLink')).toBeInTheDocument();
+
+  const toolbar = input.parentElement!.parentElement!;
+  fireEvent.click(within(toolbar).getByRole('button', { name: 'guestPortal.guide.format.link' }));
+  fireEvent.change(within(toolbar).getByRole('textbox', { name: 'guestPortal.guide.format.address' }), { target: { value: 'https://cdn.example.com/tour.mp4' } });
+  fireEvent.click(within(toolbar).getByRole('button', { name: 'guestPortal.guide.format.apply' }));
+  expect(input.querySelector('video')).toHaveAttribute('src', 'https://cdn.example.com/tour.mp4');
 });

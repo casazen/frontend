@@ -9,6 +9,8 @@ import { ApiClient } from '@/api/client';
 import { AdminWorkspacesPage } from '../admin-workspaces-page';
 import { AdminApi } from '@/api/admin.api';
 import type { AdminWorkspace } from '@/types/admin.types';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { ChangeOrgPlanDialog } from '../components/change-org-plan-dialog';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -50,7 +52,7 @@ describe('ChangeOrgPlanDialog', () => {
 
   it('distinguishes stored, paid and effective tiers and offers only changes allowed by the server', () => {
     renderDialog();
-    for (const tier of ['Pro', 'Starter', 'Scale']) {
+    for (const tier of ['Pro', 'Host Base', 'Scale']) {
       expect(screen.getByText(tier, { selector: 'dd' })).toBeVisible();
     }
     expect(screen.getByText(i18n.t('admin.workspaces.openAccess'))).toBeVisible();
@@ -100,6 +102,22 @@ describe('AdminWorkspacesPage', () => {
     await i18n.changeLanguage('it');
   });
 
+  it('flags an active agency without access separately from an unsubscribed supplier', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const get = vi.spyOn(ApiClient, 'get').mockResolvedValue({
+      items: [
+        { ...workspace, isAgency: true, activeMembers: 0, subscriptionStatus: 'Active' },
+        { ...workspace, id: 'org-2', orgType: 'Supplier', activeMembers: 0, subscriptionStatus: 'None' },
+      ], totalCount: 2, page: 1, pageSize: 20,
+    });
+    render(<QueryClientProvider client={client}><MemoryRouter><AdminWorkspacesPage /></MemoryRouter></QueryClientProvider>);
+    const table = within(await screen.findByRole('table'));
+    expect(table.getByText(/Agency ·/)).toBeVisible();
+    expect(table.getByText(/Fornitore ·/)).toBeVisible();
+    expect(table.getByText(i18n.t('admin.workspaces.noMembers'))).toBeVisible();
+    get.mockRestore();
+  });
+
   it('sends the directory filters to the server and links each row to that workspace’s invoices', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const get = vi.spyOn(ApiClient, 'get').mockResolvedValue({
@@ -130,5 +148,60 @@ describe('AdminWorkspacesPage', () => {
       search: 'Rossi', page: 1, subscriptionStatus: 'Canceled', planTier: 'Pro',
     }), expect.anything()));
     get.mockRestore();
+  });
+
+  it('asPanel_GroupsWorkspaceDataAndPlanInASidePanel', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <ChangeOrgPlanDialog workspace={workspace} onClose={vi.fn()} asPanel />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const panel = screen.getByTestId('admin-workspace-panel');
+    expect(within(panel).getByText(i18n.t('admin.workspaces.panel.data'))).toBeVisible();
+    expect(within(panel).getByText(i18n.t('admin.workspaces.panel.plan'))).toBeVisible();
+    expect(within(panel).getByText('Scale', { selector: 'dd' })).toBeVisible();
+    expect(within(panel).getByRole('button', { name: i18n.t('admin.workspaces.save') })).toBeDisabled();
+  });
+
+  describe('the plan name of price list 3.8 and the internal organization', () => {
+    function renderPanel(overrides: Partial<AdminWorkspace>, flags: Partial<typeof DEFAULT_FEATURE_FLAGS>) {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+      render(
+        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false }}>
+          <QueryClientProvider client={client}>
+            <MemoryRouter>
+              <ChangeOrgPlanDialog workspace={{ ...workspace, ...overrides }} onClose={vi.fn()} asPanel />
+            </MemoryRouter>
+          </QueryClientProvider>
+        </FeatureFlagsContext.Provider>,
+      );
+    }
+
+    it('shows the plan name the API gives with planCatalogV38', () => {
+      renderPanel({ planTier: 'Agency', planName: 'Agency Base API' }, { planCatalogV38: true });
+      expect(screen.getByText('Agency Base API', { selector: 'dd' })).toBeVisible();
+    });
+
+    it('makes an organization internal only after the confirmation', async () => {
+      const put = vi.spyOn(ApiClient, 'put').mockResolvedValue({ orgId: 'org-1', enabled: true });
+      renderPanel({ longRentInternal: false }, { longRentInternal: true });
+
+      fireEvent.click(screen.getByRole('switch', { name: i18n.t('admin.workspaces.longRent.label') }));
+      const confirm = await screen.findByTestId('admin-confirm-dialog');
+      expect(confirm).toHaveTextContent('Rendi interna Casa Test?');
+      expect(put).not.toHaveBeenCalled();
+      fireEvent.click(within(confirm).getByTestId('admin-confirm-submit'));
+
+      await waitFor(() => expect(put).toHaveBeenCalledWith('/admin/orgs/org-1/long-rent-internal', { enabled: true }));
+      put.mockRestore();
+    });
+
+    it('has no switch without the flag or the field', () => {
+      renderPanel({ longRentInternal: false }, {});
+      expect(screen.queryByTestId('admin-workspace-long-rent')).toBeNull();
+    });
   });
 });

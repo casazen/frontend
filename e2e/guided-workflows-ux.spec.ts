@@ -100,7 +100,8 @@ test('scheda prenotazione · correggere un documento e riprendere dal check-in',
   await page.goto(demoUrl(booking, 'short-stay'), { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { level: 1, name: guestName })).toBeVisible();
   await expect(page.getByTestId('booking-stay-reference')).toBeVisible();
-  await page.getByTestId('booking-review-checkin').click();
+  await page.getByTestId('booking-tabs-select').selectOption('guest');
+  await expect(page).toHaveURL(/tab=guest/);
   await page.getByTestId('booking-open-checkin-wizard').click();
   await expect(page.getByTestId('checkin-wizard-issues-blocking')).toBeVisible();
   await expect(page.getByTestId('checkin-wizard-issues-warning')).toBeVisible();

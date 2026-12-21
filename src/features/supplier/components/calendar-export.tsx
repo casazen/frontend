@@ -9,7 +9,25 @@ import { Input } from '@/components/ui/input';
 import { revokeSupplierCalendarExport, rotateSupplierCalendarExport } from '@/services/supplier-api';
 import type { CalendarSyncStatus } from '@/types/supplier';
 
-export function CalendarExport({ enabled }: { enabled: boolean }) {
+export function CalendarExportStatus({ status }: { status: CalendarSyncStatus }) {
+  const { t, i18n } = useTranslation();
+  const read = status.exportReadAt;
+  if (!status.exportEnabled) return <span>{t('supplier.exportOff')}</span>;
+  if (!read || !Number.isFinite(Date.parse(read))) return <span>{t('supplier.exportWaiting')}</span>;
+  return (
+    <span>
+      {t('supplier.exportRead')}{' '}
+      <time dateTime={read}>
+        {new Intl.DateTimeFormat(i18n.language, {
+          timeZone: 'Europe/Rome', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+        }).format(new Date(read))}
+      </time>
+    </span>
+  );
+}
+
+export function CalendarExport({ status, refresh }: { status: CalendarSyncStatus; refresh: () => void }) {
+  const enabled = !!status.exportEnabled;
   const { t } = useTranslation();
   const client = useQueryClient();
   const [url, setUrl] = useState('');
@@ -26,8 +44,9 @@ export function CalendarExport({ enabled }: { enabled: boolean }) {
       } else {
         setUrl(await rotateSupplierCalendarExport());
       }
+      await client.cancelQueries({ queryKey: ['supplier', 'calendar-sync'] });
       client.setQueryData<CalendarSyncStatus>(['supplier', 'calendar-sync'], (status) =>
-        status ? { ...status, exportEnabled: !revoke } : status,
+        status ? { ...status, exportEnabled: !revoke, exportReadAt: null } : status,
       );
     } catch {
       toast.error(t('supplier.exportError'));
@@ -48,6 +67,7 @@ export function CalendarExport({ enabled }: { enabled: boolean }) {
   const action = confirm === 'revoke' ? t('supplier.exportRevoke') : t('supplier.exportRotate');
   return (
     <PlainSection title={t('supplier.exportCalendar')}>
+      <p className="font-medium" role="status"><CalendarExportStatus status={status} /></p>
       <p className="text-foreground/70">{t('supplier.exportInstructions')}</p>
       {enabled && url && (
         <div className="mt-3 space-y-2">
@@ -61,6 +81,7 @@ export function CalendarExport({ enabled }: { enabled: boolean }) {
       <div className="mt-3 flex flex-wrap gap-2">
         {enabled ? (
           <>
+            <Button variant="outline" disabled={saving} onClick={refresh}>{t('supplier.exportCheck')}</Button>
             <Button variant="outline" disabled={saving} onClick={() => setConfirm('rotate')}>{t('supplier.exportRotate')}</Button>
             <Button variant="outline" disabled={saving} onClick={() => setConfirm('revoke')}>{t('supplier.exportRevoke')}</Button>
           </>

@@ -6,7 +6,8 @@ import { ServicePageHeader } from '@/features/supplier/components/service-page-h
 import { FocusBlock } from '@/components/shared/calm';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useSupplierActivation } from '@/queries/supplier/use-profile';
-import { useSupplierDashboard, useSupplierToday } from '@/queries/supplier/use-inbox';
+import { useSupplierDashboard, useSupplierInboxCounts, useSupplierToday } from '@/queries/supplier/use-inbox';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useCurrentUser } from '@/queries/use-users';
 import { HOME_DAYS, jobsToDoToday } from './home/home-model';
 import { NextStepSection } from './home/next-step-section';
@@ -63,6 +64,8 @@ export function SupplierDashboardPage() {
   const queryClient = useQueryClient();
   const { user } = useCurrentUser();
   const today = useSupplierToday(HOME_DAYS);
+  const layout = useFeatureFlags().flags.supplierPortalLayout;
+  const inbox = useSupplierInboxCounts({ enabled: layout });
   // When the server refuses an action because the request changed meanwhile (the customer cancelled), the page reads it again.
   const actions = useRequestActions(
     useCallback(() => {
@@ -77,6 +80,8 @@ export function SupplierDashboardPage() {
     const jobs = jobsToDoToday(today.data);
     if (jobs > 0) description = t('supplier.home.purpose.line', { day, what: t('supplier.home.purpose.jobsToday', { count: jobs }) });
   }
+  const toAnswer = inbox.data?.toAnswer ?? 0;
+  if (layout && toAnswer > 0) description = t('supplier.home.purpose.line', { day: description, what: t('supplier.home.purpose.toAnswer', { count: toAnswer }) });
 
   return (
     <div className="min-w-0 space-y-6 md:space-y-8" data-testid="supplier-home">
@@ -94,10 +99,18 @@ export function SupplierDashboardPage() {
         <TosReacceptanceNotice />
         <ActivationNotice />
       </div>
-      <div className={TWO_COLUMNS}>
-        <TodaySection actions={actions} />
-        <TodoSection />
-      </div>
+      {layout ? (
+        <div className="min-w-0 space-y-6 md:space-y-8">
+          <TodoSection />
+          <TodaySection actions={actions} layout />
+        </div>
+      ) : (
+        <div className={TWO_COLUMNS}>
+          <TodaySection actions={actions} />
+          <TodoSection />
+        </div>
+      )}
+      {actions.dialog}
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <NumbersSection />
         <NextStepSection />

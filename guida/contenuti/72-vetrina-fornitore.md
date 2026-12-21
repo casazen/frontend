@@ -7,13 +7,15 @@ ordine: 72
 riassunto: Come un fornitore crea, pubblica e condivide la sua pagina pubblica (stile, testi, foto, servizi), apre le prenotazioni online e risponde ai clienti; come la usa chi la visita.
 chi: [fornitore, gestore]
 dove: Area Fornitori › Vetrina; pagina pubblica del fornitore
-parole_chiave: [vetrina, sito del fornitore, pagina pubblica, pubblicare la vetrina, pubblica, bozza, anteprima, stile, foto dei lavori, prenotazione online, richiesta su misura, preventivo, link da condividere, pausa, AI, testi, verificato, cosa vede il cliente]
+parole_chiave: [vetrina, sito del fornitore, pagina pubblica, pubblicare la vetrina, pubblica, bozza, anteprima, stile, foto dei lavori, prenotazione online, richiesta su misura, preventivo, link da condividere, pausa, AI, testi, verificato, cosa vede il cliente, la mia richiesta, segnalare un problema, prova del lavoro, rimborso, torni pure]
 copre: [/app/supplier/showcase, /app/supplier/showcase/publish, /fornitori/:slug, /fornitori/:slug/servizi, /fornitori/:slug/servizi/:serviceSlug, /fornitori/:slug/chi-siamo, /fornitori/:slug/prenota, /fornitori/:slug/conferma, /fornitori/:slug/richiesta, /fornitori/:slug/preventivo]
 stato: disponibile
-fonte_codice: [frontend/src/features/supplier/showcase/showcase-hub-page.tsx, frontend/src/features/supplier/showcase/publish-wizard-page.tsx, frontend/src/features/supplier/showcase/showcase-work-page.tsx, frontend/src/features/supplier/showcase/panels/texts-panel.tsx, frontend/src/features/supplier/showcase/panels/ai-texts-block.tsx, frontend/src/features/supplier/showcase/panels/style-panel.tsx, frontend/src/features/supplier/showcase/panels/works-panel.tsx, frontend/src/features/supplier/showcase/panels/services-panel.tsx, frontend/src/features/supplier/showcase/panels/publish-panel.tsx, frontend/src/components/supplier-site/supplier-site-shell.tsx, frontend/src/components/supplier-site/booking/booking-wizard.tsx, frontend/src/components/supplier-site/booking/booking-confirmation.tsx, frontend/src/components/supplier-site/inquiry/inquiry-form.tsx, frontend/src/lib/supplier-site/booking-flow.ts, frontend/src/routes/index.tsx, backend/Casazen.Core/Options/ShowcaseBookingOptions.cs, backend/Casazen.Core/Options/SupplierPaymentsOptions.cs]
+fonte_codice: [frontend/src/features/supplier/showcase/showcase-hub-page.tsx, frontend/src/features/supplier/showcase/publish-wizard-page.tsx, frontend/src/features/supplier/showcase/showcase-work-page.tsx, frontend/src/features/supplier/showcase/panels/texts-panel.tsx, frontend/src/features/supplier/showcase/panels/ai-texts-block.tsx, frontend/src/features/supplier/showcase/panels/style-panel.tsx, frontend/src/features/supplier/showcase/panels/works-panel.tsx, frontend/src/features/supplier/showcase/panels/services-panel.tsx, frontend/src/features/supplier/showcase/panels/publish-panel.tsx, frontend/src/components/supplier-site/supplier-site-shell.tsx, frontend/src/components/supplier-site/booking/booking-wizard.tsx, frontend/src/components/supplier-site/booking/booking-confirmation.tsx, frontend/src/components/supplier-site/inquiry/inquiry-form.tsx, frontend/src/components/supplier-site/request/payment-block.tsx, frontend/src/components/supplier-site/request/public-dispute.tsx, frontend/src/lib/supplier-site/booking-flow.ts, frontend/src/routes/index.tsx, backend/Casazen.Core/Options/ShowcaseBookingOptions.cs, backend/Casazen.Core/Options/SupplierPaymentsOptions.cs]
 ---
 
 ## In breve
+
+Nell’elenco dei controlli di pubblicazione trovi prima le voci da completare. Nella pagina della richiesta su misura, se la conversazione è aperta, il cliente può usare il comando per scrivere al fornitore accanto alle azioni sul preventivo. Il comando porta al messaggio senza accettare o rifiutare l’offerta.
 La **vetrina** è la pagina pubblica del fornitore su CasaZen: servizi con prezzi, zone in cui lavora, foto dei lavori, domande frequenti e un indirizzo da condividere (`/fornitori/…`). La crei e la pubblichi da **Area Fornitori › Vetrina**; i clienti vedono solo ciò che pubblichi.
 
 Dove la prenotazione online è attiva, chi visita la vetrina può **prenotare un servizio** (scegliendo un orario libero) o mandare una **richiesta su misura**. Le risposte le gestisci dalle **Richieste** (vedi [[area-fornitore]]).
@@ -35,7 +37,8 @@ Dove la prenotazione online è attiva, chi visita la vetrina può **prenotare un
 | Condividi | Copia il link o prepara un messaggio WhatsApp o e-mail | Vetrina › «Condividi» | fornitore | Disponibile | Condividere il link della vetrina |
 | Pagina pubblica | Home, Servizi, scheda di un servizio, Chi siamo | Indirizzo pubblico del fornitore | clienti | Disponibile | Visitare la vetrina |
 | Prenota un servizio | Prenotazione online in cinque passi | Pagina pubblica › «Prenota ora» | clienti | Su attivazione | Prenotare un servizio dalla vetrina |
-| La mia richiesta | Il cliente ritrova, segue e chiude la sua richiesta | Link ricevuto per e-mail | clienti | Su attivazione | Ritrovare la propria richiesta |
+| La mia richiesta | Il cliente ritrova, segue e chiude la sua richiesta | Link ricevuto per e-mail; con la grafica CasaZen del sito anche «La mia richiesta» in alto nella vetrina | clienti | Su attivazione | Ritrovare la propria richiesta |
+| Prova del lavoro e segnalazione | Il cliente vede la lista con gli orari e le foto di prima e dopo, conferma «Tutto a posto» o segnala un problema, risponde al fornitore e chiede una revisione | «La mia richiesta» › riquadro del pagamento | clienti | Su attivazione | Segnalare un problema dalla propria richiesta |
 | Richiesta su misura | Il cliente scrive cosa gli serve e parla con il fornitore dentro CasaZen | Pagina pubblica › «Richiesta su misura» | clienti | Su attivazione | Mandare una richiesta su misura |
 | Rispondere a una richiesta su misura | Il fornitore scrive, manda un'offerta o dice che non può | Richieste › «Rispondi» | fornitore | Su attivazione | Rispondere a una richiesta su misura |
 
@@ -76,7 +79,7 @@ Alcune righe dei testi lasciate a metà (una domanda senza risposta, un lavoro s
 La vetrina ha un indirizzo suo (`/fornitori/…`), assegnato quando **attivi il profilo** (vedi [[area-fornitore]]): prima, l'anteprima non c'è. Il titolo della pagina è «[nome]: fornitore su CasaZen». Le pagine di prenotazione, conferma e richiesta **non sono indicizzate** dai motori di ricerca.
 
 ### Stile e marchio
-Scegli uno **stile** tra quelli proposti: «Pronto intervento» (blu deciso, per idraulici e caldaisti), «Casa pulita» (verde acqua, per pulizie e lavanderia), «Verde e giardino» (verde bosco, per giardinieri) e «Impianti» (grafite e giallo, per elettricisti e tecnici). CasaZen segnala quello «Consigliato per il tuo mestiere». Poi i **caratteri dei titoli** («Classico», «Editoriale», «Moderno») e il **marchio**: «Sigla e nome» (un quadrato con le iniziali) o «Solo il nome»; in alternativa **carichi il tuo logo** (PNG, JPG o WebP fino a 200 KB). Il **colore dei pulsanti** si può lasciare quello dello stile, oppure scrivere un colore esadecimale (come `#0B5FA5`): il testo bianco deve leggersi bene, con un contrasto di almeno 4,5.
+Scegli uno **stile** tra quelli proposti: «Pronto intervento» (blu deciso, per idraulici e caldaisti), «Casa pulita» (verde acqua, per pulizie e lavanderia), «Verde e giardino» (verde bosco, per giardinieri) e «Impianti» (grafite e giallo, per elettricisti e tecnici). CasaZen segnala quello «Consigliato per il tuo mestiere». Poi i **caratteri dei titoli** («Classico», «Editoriale», «Moderno») e il **marchio**: «Sigla e nome» (un quadrato con le iniziali) o «Solo il nome»; in alternativa **carichi il tuo logo** (PNG, JPG o WebP fino a 200 KB). Il **colore dei pulsanti** si può lasciare quello dello stile, oppure scrivere un colore esadecimale (come `#0B5FA5`): il testo bianco deve leggersi bene, con un contrasto di almeno 4,5. Su attivazione la vetrina prende la testata, le schede dei servizi e gli angoli dei siti di prenotazione di CasaZen, ma i **colori restano quelli dello stile** che hai scelto (fondo, testi, pulsanti, link e la pagina attiva nel menu), insieme al colore dei pulsanti che scegli, ai caratteri e al marchio.
 
 ### I testi
 Nel passo **«Testi»** scrivi: la frase in grande, l'introduzione, il «Chi siamo», fino a sei **punti di forza**, la **garanzia** (titolo e testo), le **certificazioni**, le **persone** del team (nome e ruolo), le **domande frequenti** e i consigli «Prima che arriviamo». **Scrivi solo ciò che è vero**: CasaZen non aggiunge né controlla certificazioni e garanzie. Se non sai cosa scrivere, «Usa il testo di partenza» riempie **solo i campi vuoti** con un testo adatto al tuo mestiere: lo cambi come vuoi e nessuno lo vede finché non pubblichi.
@@ -104,7 +107,7 @@ Perché i clienti possano prenotare servono **tutte** queste cose: la vetrina è
 2. CasaZen gli manda un **link per confermare l'e-mail**: finché non lo apre, tu non ricevi nulla e l'orario resta riservato per **30 minuti** (poi torna libero).
 3. L'importo viene solo **bloccato sulla carta**: lo addebitiamo **soltanto se accetti**. Se rifiuti, non rispondi in tempo o il cliente annulla prima, il blocco viene rilasciato e il cliente non paga nulla.
 4. La prenotazione arriva nelle tue **Richieste** con provenienza «Dal tuo sito». Hai un tempo per rispondere (lo vedi nella richiesta): se non rispondi la richiesta si annulla da sola e il cliente è avvisato.
-5. Se accetti, vedi indirizzo e contatti del cliente. Dopo il lavoro, CasaZen trattiene il pagamento fino a quando il cliente conferma che va tutto bene o finisce il tempo per segnalare un problema (vedi [[area-fornitore]]).
+5. Se accetti, vedi indirizzo e contatti del cliente. Dopo il lavoro, CasaZen trattiene il pagamento fino a quando il cliente conferma che va tutto bene o finisce il tempo per segnalare un problema (vedi [[area-fornitore]]). Il cliente segue la segnalazione dalla sua pagina «La mia richiesta», con gli stessi termini e lo stesso limite di rimborso di un gestore.
 
 **Annullare non costa nulla** al cliente: può farlo dalla sua pagina «La mia richiesta» fino all'orario del lavoro.
 
@@ -203,9 +206,18 @@ Indirizzo e telefono arrivano al professionista **solo dopo che accetta**.
 4. Apri il link che ti arriva per e-mail. Poi parli con il professionista nella pagina «La mia richiesta».
 
 ### Ritrovare la propria richiesta
-1. Apri il link dell'e-mail o la pagina «La mia richiesta» e usa l'e-mail e il codice.
+1. Apri il link dell'e-mail o la pagina «La mia richiesta» e usa l'e-mail e il codice. Con la grafica CasaZen del sito il collegamento «La mia richiesta» è anche in alto nella vetrina (sul telefono nel menu).
 2. Leggi lo stato e, per una richiesta su misura, la conversazione.
 3. Per chiudere premi «Chiudi la richiesta» e conferma «Sì, chiudi la richiesta»: non costa nulla e il professionista è avvisato. Una prenotazione si annulla senza costi fino all'orario del lavoro.
+
+### Segnalare un problema dalla propria richiesta
+**Ti serve:** un lavoro pagato online e finito da meno del tempo indicato nella pagina (di norma 24 ore), l'e-mail e il codice della prenotazione.
+1. Apri «La mia richiesta»: nel riquadro del pagamento trovi la **prova del lavoro** (la lista con l'ora di ogni voce e le foto di prima e dopo, che si aprono più grandi; il resoconto del professionista resta riservato a lui e a CasaZen).
+2. Se va tutto bene premi «Tutto a posto» e conferma. Altrimenti premi «Segnala un problema», scegli il motivo e descrivi cosa non va.
+3. **Su attivazione** scegli anche cosa chiedi («Che torni a sistemare», «Un rimborso parziale» o «Un rimborso totale») e aggiungi fino a 3 foto. Premi «Invia la segnalazione»: il pagamento al professionista si ferma. Se una foto non si carica, la pagina dice quale e puoi aggiungerla dopo.
+4. Segui la segnalazione nella stessa pagina, che si aggiorna da sola ogni minuto: leggi la risposta del professionista e le sue foto. Se propone di tornare a sistemare, scegli «Va bene, torni pure» (concordate l'orario nei messaggi) o «No, preferisco il rimborso» (decide CasaZen).
+5. **Su attivazione** compare la valutazione dell'AI con i motivi: se non sei d'accordo, premi «Chiedi che la riveda una persona» prima della data indicata. La pagina dice entro quando decide una persona.
+6. Se il professionista torna e poi è tutto a posto, premi «Ritira la segnalazione». Il rimborso arriva al massimo a quanto hai pagato. Chi prenota dalla vetrina non paga commissioni né garanzia a CasaZen.
 
 ## Flussi completi
 
@@ -233,6 +245,7 @@ Indirizzo e telefono arrivano al professionista **solo dopo che accetta**.
 - Almeno **un servizio** in vetrina; solo servizi **attivi**.
 - Link di conferma e-mail: **30 minuti** (poi l'orario torna libero). Risposta del cliente a un orario proposto: **24 ore**. Risposta del fornitore a una richiesta su misura: **un'ora** (impostazione predefinita). Valori di configurazione dell'ambiente.
 - Il blocco sulla carta dura al massimo **48 ore** (impostazione predefinita): oltre, il blocco si libera e la richiesta si chiude.
+- Segnalazione di un problema: di norma entro **24 ore** dalla fine del lavoro; il professionista ha di norma **6 ore** per rispondere e la pagina indica i termini in vigore. Rimborso al massimo pari al prezzo del professionista.
 - **Annullamento gratuito** per il cliente fino all'orario del lavoro.
 - Indirizzo e telefono del cliente si vedono solo **dopo** l'accettazione.
 - Le prenotazioni dipendono dall'attivazione della prenotazione online, dai pagamenti online e dal conto Stripe pronto.

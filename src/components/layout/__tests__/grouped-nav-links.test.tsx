@@ -102,14 +102,15 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
         'Cruscotto',
         'Utenti',
         'Workspace',
-        'Fatturazione e SdI',
+        'Fatturazione e SDI',
       ]);
       expect(within(screen.getByRole('group', { name: 'Supporto' })).getAllByRole('link').map((item) => item.textContent)).toEqual([
         'Fornitori',
+        'CRM commerciale',
         'Inviti',
         'Richieste di aiuto',
       ]);
-      expect(within(screen.getByRole('group', { name: 'Contenuti' })).getAllByRole('link').map((item) => item.textContent)).toEqual(['SEO & Contenuti']);
+      expect(within(screen.getByRole('group', { name: 'Contenuti' })).getAllByRole('link').map((item) => item.textContent)).toEqual(['SEO e contenuti']);
       expect(within(screen.getByRole('group', { name: 'Sistema' })).getAllByRole('link').map((item) => item.textContent)).toEqual([
         'Conformità',
         'Processi',
@@ -291,7 +292,7 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
     it.each([
       ['/app/short-rent/activities', 'Cruscotto'],
       ['/app/short-rent/approval-queue', 'Cruscotto'],
-      ['/app/short-rent/verifications', 'Cruscotto'],
+      ['/app/short-rent/verifications', 'Adempimenti'],
       ['/app/short-rent/guests', 'Prenotazioni'],
       ['/app/short-rent/reviews', 'Prenotazioni'],
       ['/app/short-rent/payments/revenue', 'Incassi'],
@@ -362,8 +363,8 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Altro' }));
 
       expect(within(screen.getByTestId('nav-more')).getAllByRole('link').map((item) => item.textContent)).toEqual([
-        'Documenti',
         'Regime fiscale',
+        'Documenti',
       ]);
     });
   });

@@ -1,27 +1,35 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CheckCircle2, Hourglass, Scale, Undo2, type LucideIcon } from 'lucide-react';
-import type { AdminServiceDispute, AdminServiceDisputeDetail, AdminServiceDisputeOutcome, AdminServiceDisputeStatus } from '@/api/admin-service-disputes.api';
+import type { TFunction } from 'i18next';
+import { AlertTriangle, CheckCircle2, Hourglass, Scale, Sparkles, Undo2, type LucideIcon } from 'lucide-react';
+import { ADMIN_SERVICE_DISPUTE_VIEWS, type AdminServiceDispute, type AdminServiceDisputeStatus, type AdminServiceDisputeView } from '@/api/admin-service-disputes.api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
-import { Fact, Facts } from '@/features/bookings/components/booking-facts';
-import { centsToInput, formatMoney, parseEuros } from '@/features/supplier/services/lib/service-money';
+import { Tabs } from '@/components/ui/tabs';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { formatRomeDateTime } from '@/lib/stay-dates';
-import { useAdminServiceDispute, useAdminServiceDisputes, useResolveAdminServiceDispute } from '@/queries/use-admin-service-disputes';
+import {
+  useAdminServiceDispute,
+  useAdminServiceDisputeCounts,
+  useAdminServiceDisputes,
+  useResolveAdminServiceDispute,
+  useServiceDisputeAiSettings,
+} from '@/queries/use-admin-service-disputes';
+import { ServiceDisputeAiSettingsPanel } from './components/service-dispute-ai-settings';
+import { ConfidenceMeter, ServiceDisputeDetail } from './components/service-dispute-detail';
+import { aiProposalText, disputeReasonText, payerText } from './lib/service-dispute-text';
+import { isOpenServiceDispute } from '@/types/service-dispute';
+import { noPropertyLabel } from '@/features/service-requests/lib/place';
 
 const PAGE_SIZE = 20;
-const NOTE_MAX = 1000;
-const OUTCOMES: readonly AdminServiceDisputeOutcome[] = ['for_customer', 'for_supplier'];
-
-type Filter = 'open' | 'all';
 
 const STATUS_ICON: Record<AdminServiceDisputeStatus, LucideIcon> = {
   AwaitingSupplier: Hourglass,
@@ -31,139 +39,211 @@ const STATUS_ICON: Record<AdminServiceDisputeStatus, LucideIcon> = {
   Withdrawn: Undo2,
 };
 
-/**
- * «Contestazioni» of the staff console (decision of the product owner of 2026-12-04): the disputes the customers of the marketplace suppliers opened within a day of the
- * service, and the decision of CasaZen once the supplier has replied or its time ran out. Deciding for the customer gives back at most the supplier's price: CasaZen
- * keeps its guarantee. Deciding for the supplier releases the money at the next run of the funds job.
- */
+const EMPTY_KEY: Record<AdminServiceDisputeView, string> = {
+  to_decide: 'admin.serviceDisputes.emptyOpen',
+  awaiting_supplier: 'admin.serviceDisputes.emptyAwaitingSupplier',
+  ai: 'admin.serviceDisputes.emptyAi',
+  all: 'admin.serviceDisputes.empty',
+};
+
+const asView = (value: string | null): AdminServiceDisputeView =>
+  ADMIN_SERVICE_DISPUTE_VIEWS.includes(value as AdminServiceDisputeView) ? (value as AdminServiceDisputeView) : 'to_decide';
+
+// Deciding for the customer gives back at most the supplier's price: CasaZen keeps its guarantee. Deciding for the supplier releases the
+// money at the next run of the funds job.
 export function AdminServiceDisputesPage() {
   const { t, i18n } = useTranslation();
-  const [filter, setFilter] = useState<Filter>('open');
-  const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<string | null>(null);
-  const list = useAdminServiceDisputes({ openOnly: filter === 'open', page, pageSize: PAGE_SIZE });
-  const pages = list.data ? Math.max(1, Math.ceil(list.data.totalCount / PAGE_SIZE)) : 1;
-  const money = (cents: number) => formatMoney(cents, i18n.language);
+  const { flags } = useFeatureFlags();
+  const withAi = isFeatureEnabled(flags, 'serviceDisputeAiTriage');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = asView(searchParams.get('view'));
+  const [pages, setPages] = useState<Record<AdminServiceDisputeView, number>>({ to_decide: 1, awaiting_supplier: 1, ai: 1, all: 1 });
+  const page = pages[view];
+  // The open dispute is in the address, so that a link to it can be shared with the rest of the staff.
+  const selected = searchParams.get('dispute');
+  const setSelected = (id: string | null) =>
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (id) next.set('dispute', id);
+        else next.delete('dispute');
+        return next;
+      },
+      { replace: id === null },
+    );
+  const list = useAdminServiceDisputes({ view, page, pageSize: PAGE_SIZE });
+  const counts = useAdminServiceDisputeCounts();
+  const settings = useServiceDisputeAiSettings(withAi);
+  const threshold = withAi ? (settings.data?.confidenceThresholdPercent ?? null) : null;
+  const items = list.data?.items ?? [];
+  const pageCount = list.data ? Math.max(1, Math.ceil(list.data.totalCount / PAGE_SIZE)) : 1;
+  const setPage = (next: number) => setPages((current) => ({ ...current, [view]: next }));
+  const columns = withAi ? 9 : 7;
+
+  const awaitingTab = {
+    value: 'awaiting_supplier' as const,
+    label: t('admin.serviceDisputes.tabs.awaiting_supplier'),
+    count: counts.data?.awaitingSupplier,
+    testId: 'service-disputes-tab-awaiting_supplier',
+  };
+  const aiTabs = withAi ? [{ value: 'ai' as const, label: t('admin.serviceDisputes.tabs.ai'), count: counts.data?.ai, testId: 'service-disputes-tab-ai' }] : [];
+  const tabs = [
+    { value: 'to_decide' as const, label: t('admin.serviceDisputes.tabs.to_decide'), count: counts.data?.toDecide, tone: 'warning' as const, testId: 'service-disputes-tab-to_decide' },
+    ...(flags.staffConsole ? [...aiTabs, awaitingTab] : [awaitingTab, ...aiTabs]),
+    { value: 'all' as const, label: t('admin.serviceDisputes.tabs.all'), testId: 'service-disputes-tab-all' },
+  ];
+  // In the console of the mockup the disputes are a tab of «Fornitori»: the page keeps the head of the section and the AI settings follow the list.
+  const sectionHead = flags.staffConsole;
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('admin.serviceDisputes.title')} description={t('admin.serviceDisputes.description')} />
+      {sectionHead
+        ? <PageHeader title={t('admin.suppliers.title')} description={t('admin.suppliers.description')} />
+        : <PageHeader title={t('admin.serviceDisputes.title')} description={t('admin.serviceDisputes.description')} />}
 
-      <Segmented<Filter>
-        label={t('admin.serviceDisputes.filter.label')}
-        value={filter}
-        onValueChange={(value) => {
-          setFilter(value);
-          setPage(1);
-        }}
-        options={[
-          { value: 'open', label: t('admin.serviceDisputes.filter.open'), testId: 'service-disputes-filter-open' },
-          { value: 'all', label: t('admin.serviceDisputes.filter.all'), testId: 'service-disputes-filter-all' },
-        ]}
-      />
+      {withAi && !sectionHead ? <ServiceDisputeAiSettingsPanel /> : null}
 
-      <Card>
-        <CardContent className="pt-6">
-          {list.isPending ? (
-            <div className="space-y-2">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-10 w-full" />
-              ))}
-            </div>
-          ) : list.isError || !list.data ? (
-            <div className="space-y-3 py-8 text-center">
-              <p role="alert" className="text-destructive">
-                {t('admin.serviceDisputes.loadError')}
-              </p>
-              <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
-                {t('admin.serviceDisputes.retry')}
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm" data-testid="service-disputes-table">
-                  <thead>
-                    <tr className="border-b text-left text-muted-foreground">
-                      <th className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.openedAt')}</th>
-                      <th className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.supplier')}</th>
-                      <th className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.reason')}</th>
-                      <th className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.status')}</th>
-                      <th className="pb-2 pr-4 text-right font-medium">{t('admin.serviceDisputes.table.refundable')}</th>
-                      <th className="pb-2 font-medium">
-                        <span className="sr-only">{t('admin.serviceDisputes.table.actions')}</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {list.data.items.map((dispute) => (
-                      <tr key={dispute.id} className="border-b last:border-0" data-testid="service-disputes-row" data-status={dispute.status}>
-                        <td className="py-3 pr-4 tabular-nums">{formatRomeDateTime(dispute.openedAt, i18n.language)}</td>
-                        <td className="py-3 pr-4 font-medium">
-                          <span className="flex items-center gap-2">
-                            <Monogram name={dispute.supplierName} className="size-8 rounded-lg text-xs" />
-                            <span className="min-w-0 break-words">{dispute.supplierName}</span>
-                          </span>
-                        </td>
-                        <td className="py-3 pr-4">
-                          <DisputeReason dispute={dispute} />
-                        </td>
-                        <td className="py-3 pr-4">
-                          <DisputeStatus dispute={dispute} />
-                        </td>
-                        <td className="py-3 pr-4 text-right tabular-nums">{money(dispute.refundableCents)}</td>
-                        <td className="py-3 text-right">
-                          <Button variant="outline" size="sm" onClick={() => setSelected(dispute.id)} data-testid="service-disputes-open">
-                            {t('admin.serviceDisputes.open')}
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                    {list.data.items.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="py-8 text-center text-muted-foreground">
-                          {t(filter === 'open' ? 'admin.serviceDisputes.emptyOpen' : 'admin.serviceDisputes.empty')}
-                        </td>
-                      </tr>
-                    ) : null}
-                  </tbody>
-                </table>
+      <Tabs<AdminServiceDisputeView> label={t('admin.serviceDisputes.filter.label')} items={tabs} param="view" defaultValue="to_decide" value={view} panelTestId="service-disputes-panel">
+        <Card>
+          <CardContent className="pt-6">
+            {list.isPending ? (
+              <div className="space-y-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-10 w-full" />
+                ))}
               </div>
-              {pages > 1 ? (
-                <div className="flex items-center justify-end gap-2">
-                  <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                    {t('admin.serviceDisputes.previous')}
-                  </Button>
-                  <span className="text-sm text-muted-foreground" aria-live="polite">
-                    {t('admin.serviceDisputes.page', { page, pages })}
-                  </span>
-                  <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-                    {t('admin.serviceDisputes.next')}
-                  </Button>
+            ) : list.isError || !list.data ? (
+              <div className="space-y-3 py-8 text-center">
+                <p role="alert" className="text-destructive">
+                  {t('admin.serviceDisputes.loadError')}
+                </p>
+                <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
+                  {t('admin.serviceDisputes.retry')}
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm max-lg:block" data-testid="service-disputes-table">
+                    <thead className="max-lg:sr-only">
+                      <tr className="border-b text-left text-muted-foreground">
+                        <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.openedAt')}</th>
+                        <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.supplier')}</th>
+                        <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.request')}</th>
+                        <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.reason')}</th>
+                        <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.status')}</th>
+                        {withAi ? <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.aiProposal')}</th> : null}
+                        {withAi ? <th scope="col" className="pb-2 pr-4 font-medium">{t('admin.serviceDisputes.table.confidence')}</th> : null}
+                        <th scope="col" className="pb-2 pr-4 text-right font-medium">{t('admin.serviceDisputes.table.refundable')}</th>
+                        <th scope="col" className="pb-2 font-medium">
+                          <span className="sr-only">{t('admin.serviceDisputes.table.actions')}</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="max-lg:block">
+                      {items.map((dispute) => {
+                        const money = (cents: number) => formatMoney(cents, i18n.language, dispute.currency);
+                        return (
+                        <tr key={dispute.id} className="border-b last:border-0 max-lg:grid max-lg:grid-cols-2 max-lg:items-center max-lg:gap-x-3 max-lg:py-3" data-testid="service-disputes-row" data-status={dispute.status}>
+                          <td className="py-3 pr-4 tabular-nums max-lg:col-span-2 max-lg:py-1 max-lg:text-xs">{formatRomeDateTime(dispute.openedAt, i18n.language)}</td>
+                          <td className="py-3 pr-4 font-medium max-lg:col-span-2 max-lg:row-start-1 max-lg:py-1">
+                            <span className="flex items-center gap-2">
+                              <Monogram name={dispute.supplierName} className="size-8 rounded-lg text-xs" />
+                              <span className="min-w-0 break-words">
+                                {dispute.supplierName}
+                                {dispute.openedBy === 'system' ? <span className="block text-xs font-normal text-muted-foreground">{t('admin.serviceDisputes.openedByCasaZen')}</span> : null}
+                              </span>
+                            </span>
+                          </td>
+                          <td className="py-3 pr-4 max-lg:col-span-2 max-lg:py-1" data-testid="service-disputes-request">
+                            <span className="block break-words">{disputePlace(dispute, t) || '—'}</span>
+                            <span className="block text-xs text-muted-foreground">{payerText(dispute, t)}</span>
+                          </td>
+                          <td className="py-3 pr-4 max-lg:col-span-2 max-lg:py-1">{disputeReasonText(dispute, t)}</td>
+                          <td className="py-3 pr-4 max-lg:col-span-2 max-lg:py-1">
+                            <DisputeStatus dispute={dispute} withAi={withAi} />
+                            {dispute.status === 'AwaitingDecision' && dispute.decisionDueAt && (
+                              <span className="block text-xs text-muted-foreground">
+                                {t('admin.staff.deadline')} · {formatRomeDateTime(dispute.decisionDueAt, i18n.language)}
+                              </span>
+                            )}
+                          </td>
+                          {withAi ? (
+                            <td className="py-3 pr-4 max-lg:py-1" data-testid="service-disputes-ai-proposal">
+                              <span className="block text-xs text-muted-foreground lg:hidden">{t('admin.serviceDisputes.table.aiProposal')}</span>
+                              <AiProposalCell dispute={dispute} money={money} />
+                            </td>
+                          ) : null}
+                          {withAi ? (
+                            <td className="py-3 pr-4 max-lg:py-1">
+                              <span className="block text-xs text-muted-foreground lg:hidden">{t('admin.serviceDisputes.table.confidence')}</span>
+                              {dispute.ai?.confidence !== null && dispute.ai?.confidence !== undefined ? <ConfidenceMeter confidence={dispute.ai.confidence} threshold={threshold} /> : <span className="text-muted-foreground">—</span>}
+                            </td>
+                          ) : null}
+                          <td className="py-3 pr-4 text-right tabular-nums max-lg:text-left">
+                            <span className="block text-xs text-muted-foreground lg:hidden">{t('admin.serviceDisputes.table.refundable')}</span>
+                            {money(dispute.refundableCents)}
+                          </td>
+                          <td className="py-3 text-right">
+                            <Button variant="outline" size="sm" className="min-h-11 lg:min-h-9" onClick={() => setSelected(dispute.id)} data-testid="service-disputes-open">
+                              {t(isOpenServiceDispute(dispute.status) ? 'admin.serviceDisputes.open' : 'admin.serviceDisputes.view')}
+                            </Button>
+                          </td>
+                        </tr>
+                        );
+                      })}
+                      {items.length === 0 ? (
+                        <tr>
+                          <td colSpan={columns} className="py-8 text-center text-muted-foreground">
+                            {t(EMPTY_KEY[view])}
+                          </td>
+                        </tr>
+                      ) : null}
+                    </tbody>
+                  </table>
                 </div>
-              ) : null}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                {pageCount > 1 ? (
+                  <div className="flex items-center justify-end gap-2">
+                    <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                      {t('admin.serviceDisputes.previous')}
+                    </Button>
+                    <span className="text-sm text-muted-foreground" aria-live="polite">
+                      {t('admin.serviceDisputes.page', { page, pages: pageCount })}
+                    </span>
+                    <Button variant="outline" size="sm" disabled={page >= pageCount} onClick={() => setPage(page + 1)}>
+                      {t('admin.serviceDisputes.next')}
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </Tabs>
 
-      {selected ? <DisputeDialog id={selected} onClose={() => setSelected(null)} /> : null}
+      {withAi && sectionHead ? <ServiceDisputeAiSettingsPanel /> : null}
+
+      {selected ? <DisputeDialog id={selected} withAi={withAi} threshold={threshold} onClose={() => setSelected(null)} /> : null}
     </div>
   );
 }
 
-function DisputeReason({ dispute }: { dispute: AdminServiceDispute }) {
-  const { t } = useTranslation();
-  if (dispute.openedBy === 'system') return <>{t(dispute.noShow ? 'admin.serviceDisputes.noShow' : 'admin.serviceDisputes.openedByCasaZen')}</>;
-  return <>{t(`supplierSite.request.dispute.reasons.${dispute.reason}`)}</>;
+function AiProposalCell({ dispute, money }: { dispute: AdminServiceDispute; money: (cents: number) => string }) {
+  const { t, i18n } = useTranslation();
+  if (dispute.ai) return <>{aiProposalText(dispute.ai, dispute, t, money)}</>;
+  if (dispute.status === 'AwaitingSupplier') {
+    return <span className="text-muted-foreground">{t('admin.serviceDisputes.ai.afterReply', { time: formatRomeDateTime(dispute.supplierReplyDueAt, i18n.language, { hour: '2-digit', minute: '2-digit' }) })}</span>;
+  }
+  return <span className="text-muted-foreground">—</span>;
 }
 
-function DisputeStatus({ dispute }: { dispute: AdminServiceDispute }) {
+function DisputeStatus({ dispute, withAi }: { dispute: AdminServiceDispute; withAi: boolean }) {
   const { t } = useTranslation();
+  const byAi = withAi && dispute.ai?.decidedByAi === true && (dispute.status === 'ResolvedForCustomer' || dispute.status === 'ResolvedForSupplier');
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
-      <StatusPill tone={dispute.status === 'AwaitingDecision' ? 'warning' : 'neutral'} icon={STATUS_ICON[dispute.status] ?? Hourglass}>
-        {t(`admin.serviceDisputes.status.${dispute.status}`)}
+      <StatusPill tone={dispute.status === 'AwaitingDecision' ? 'warning' : 'neutral'} icon={byAi ? Sparkles : (STATUS_ICON[dispute.status] ?? Hourglass)}>
+        {t(byAi ? `admin.serviceDisputes.statusAi.${dispute.status}` : `admin.serviceDisputes.status.${dispute.status}`)}
       </StatusPill>
       {dispute.overdue ? (
         <StatusPill tone="danger" icon={AlertTriangle}>
@@ -174,17 +254,25 @@ function DisputeStatus({ dispute }: { dispute: AdminServiceDispute }) {
   );
 }
 
-function DisputeDialog({ id, onClose }: { id: string; onClose: () => void }) {
+function DisputeDialog({ id, withAi, threshold, onClose }: { id: string; withAi: boolean; threshold: number | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const detail = useAdminServiceDispute(id);
   const resolve = useResolveAdminServiceDispute(id);
 
   return (
     <Dialog open onOpenChange={(open) => !open && !resolve.isPending && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl" data-testid="service-dispute-dialog">
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-5xl" data-testid="service-dispute-dialog">
         <DialogHeader>
-          <DialogTitle>{detail.data?.serviceName || t('admin.serviceDisputes.detail.title')}</DialogTitle>
-          <DialogDescription>{detail.data?.supplierName ?? ''}</DialogDescription>
+          <DialogTitle className="flex flex-wrap items-center gap-2">
+            {detail.data?.serviceName ? t('admin.serviceDisputes.detail.titleWith', { service: detail.data.serviceName }) : t('admin.serviceDisputes.detail.title')}
+            {detail.data ? <DisputeStatus dispute={detail.data} withAi={withAi} /> : null}
+          </DialogTitle>
+          <DialogDescription>
+            {detail.data
+              ? [t('admin.serviceDisputes.detail.supplierLine', { supplier: detail.data.supplierName }), disputePlace(detail.data, t), payerText(detail.data, t)].filter(Boolean).join(' · ')
+              : ''}
+          </DialogDescription>
         </DialogHeader>
         {detail.isPending ? (
           <Skeleton className="h-40 w-full" />
@@ -193,162 +281,23 @@ function DisputeDialog({ id, onClose }: { id: string; onClose: () => void }) {
             {t('admin.serviceDisputes.loadError')}
           </p>
         ) : (
-          <DisputeDetail dispute={detail.data} busy={resolve.isPending} onResolve={(body) => resolve.mutate(body)} />
+          <ServiceDisputeDetail
+            dispute={detail.data}
+            busy={resolve.isPending}
+            withEvidence={isFeatureEnabled(flags, 'serviceDisputeEvidence')}
+            withAi={withAi}
+            threshold={threshold}
+            onResolve={(body) => resolve.mutate(body)}
+          />
         )}
       </DialogContent>
     </Dialog>
   );
 }
 
-interface DisputeDetailProps {
-  dispute: AdminServiceDisputeDetail;
-  busy: boolean;
-  onResolve: (body: { outcome: AdminServiceDisputeOutcome; refundCents: number | null; note: string | null }) => void;
-}
-
-function DisputeDetail({ dispute, busy, onResolve }: DisputeDetailProps) {
-  const { t, i18n } = useTranslation();
-  const money = (cents: number) => formatMoney(cents, i18n.language);
-  const when = (instant: string) => formatRomeDateTime(instant, i18n.language);
-
-  return (
-    <div className="space-y-4 text-sm" data-testid="service-dispute-detail" data-status={dispute.status}>
-      <div className="flex flex-wrap items-center gap-2">
-        <DisputeStatus dispute={dispute} />
-        <span className="text-muted-foreground">
-          <DisputeReason dispute={dispute} />
-        </span>
-      </div>
-      <Facts>
-        <Fact label={t('admin.serviceDisputes.detail.paid')}>{money(dispute.amountCents)}</Fact>
-        <Fact label={t('admin.serviceDisputes.detail.supplierPrice')}>{money(dispute.netCents)}</Fact>
-        {dispute.guaranteed ? <Fact label={t('admin.serviceDisputes.detail.guarantee')}>{money(dispute.commissionCents)}</Fact> : null}
-        {dispute.refundedCents > 0 ? <Fact label={t('admin.serviceDisputes.detail.refunded')}>{money(dispute.refundedCents)}</Fact> : null}
-        <Fact label={t('admin.serviceDisputes.detail.refundable')}>{money(dispute.refundableCents)}</Fact>
-        <Fact label={t('admin.serviceDisputes.detail.openedAt')}>{when(dispute.openedAt)}</Fact>
-        {dispute.scheduledEndUtc ? <Fact label={t('admin.serviceDisputes.detail.serviceEnd')}>{when(dispute.scheduledEndUtc)}</Fact> : null}
-        {dispute.decisionDueAt ? <Fact label={t('admin.serviceDisputes.detail.decisionDue')}>{when(dispute.decisionDueAt)}</Fact> : null}
-      </Facts>
-
-      <Words title={t('admin.serviceDisputes.detail.customerText')} text={dispute.customerText} testId="service-dispute-customer-text" />
-      <Words
-        title={t('admin.serviceDisputes.detail.supplierReply')}
-        text={dispute.supplierReply}
-        empty={dispute.status === 'AwaitingSupplier' ? t('admin.serviceDisputes.detail.supplierHasTime', { when: when(dispute.supplierReplyDueAt) }) : t('admin.serviceDisputes.detail.noReply')}
-        testId="service-dispute-supplier-reply"
-      />
-      {dispute.adminNote ? <Words title={t('admin.serviceDisputes.detail.adminNote')} text={dispute.adminNote} testId="service-dispute-admin-note" /> : null}
-
-      {dispute.status === 'AwaitingDecision' ? (
-        <ResolveForm key={dispute.id} dispute={dispute} busy={busy} onResolve={onResolve} />
-      ) : dispute.status === 'ResolvedForCustomer' && dispute.decidedRefundCents ? (
-        <p data-testid="service-dispute-outcome">
-          {t(dispute.settled ? 'admin.serviceDisputes.detail.refundDone' : 'admin.serviceDisputes.detail.refundPending', { amount: money(dispute.decidedRefundCents) })}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-function Words({ title, text, empty, testId }: { title: string; text: string | null; empty?: string; testId: string }) {
-  return (
-    <div className="space-y-1" data-testid={testId}>
-      <p className="font-medium">{title}</p>
-      <p className="whitespace-pre-wrap break-words text-muted-foreground">{text?.trim() ? text : (empty ?? '—')}</p>
-    </div>
-  );
-}
-
-function ResolveForm({ dispute, busy, onResolve }: DisputeDetailProps) {
-  const { t, i18n } = useTranslation();
-  const amountId = useId();
-  const noteId = useId();
-  const separator = i18n.language.startsWith('en') ? '.' : ',';
-  const [outcome, setOutcome] = useState<AdminServiceDisputeOutcome | null>(null);
-  const [amount, setAmount] = useState(centsToInput(dispute.refundableCents, separator));
-  const [note, setNote] = useState('');
-  const [tried, setTried] = useState(false);
-  const parsed = parseEuros(amount);
-  const amountProblem =
-    outcome !== 'for_customer'
-      ? null
-      : parsed.cents === null || parsed.cents < 1
-        ? 'invalid'
-        : parsed.cents > dispute.refundableCents
-          ? 'tooMuch'
-          : null;
-  const trimmedNote = note.trim();
-  const noteTooLong = trimmedNote.length > NOTE_MAX;
-
-  const submit = () => {
-    setTried(true);
-    if (outcome === null || amountProblem || noteTooLong) return;
-    onResolve({ outcome, refundCents: outcome === 'for_customer' ? parsed.cents : null, note: trimmedNote || null });
-  };
-
-  return (
-    <div className="space-y-3 rounded-xl border border-border p-3" data-testid="service-dispute-resolve">
-      <fieldset className="space-y-2">
-        <legend className="mb-1 font-medium">{t('admin.serviceDisputes.resolve.legend')}</legend>
-        {OUTCOMES.map((value) => (
-          <label key={value} className="flex items-start gap-2">
-            <input
-              type="radio"
-              name={`dispute-outcome-${dispute.id}`}
-              value={value}
-              checked={outcome === value}
-              onChange={() => setOutcome(value)}
-              className="mt-1"
-              data-testid={`service-dispute-outcome-${value}`}
-            />
-            <span>
-              <span className="font-medium">{t(`admin.serviceDisputes.resolve.${value}.label`)}</span>
-              <span className="block text-muted-foreground">{t(`admin.serviceDisputes.resolve.${value}.hint`)}</span>
-            </span>
-          </label>
-        ))}
-        {tried && outcome === null ? (
-          <p role="alert" className="text-destructive">
-            {t('admin.serviceDisputes.resolve.outcomeRequired')}
-          </p>
-        ) : null}
-      </fieldset>
-
-      {outcome === 'for_customer' ? (
-        <div className="space-y-1">
-          <label htmlFor={amountId} className="font-medium">
-            {t('admin.serviceDisputes.resolve.amount')}
-          </label>
-          <Input id={amountId} inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} className="max-w-40" data-testid="service-dispute-amount" />
-          <p className="text-xs text-muted-foreground">
-            {t(dispute.guaranteed && dispute.refundableCents + dispute.refundedCents <= dispute.netCents ? 'admin.serviceDisputes.resolve.amountHintGuarantee' : 'admin.serviceDisputes.resolve.amountHint', {
-              max: formatMoney(dispute.refundableCents, i18n.language),
-            })}
-          </p>
-          {tried && amountProblem ? (
-            <p role="alert" className="text-destructive">
-              {t(`admin.serviceDisputes.resolve.amountProblem.${amountProblem}`, { max: formatMoney(dispute.refundableCents, i18n.language) })}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
-      <div className="space-y-1">
-        <label htmlFor={noteId} className="font-medium">
-          {t('admin.serviceDisputes.resolve.note')}
-        </label>
-        <Textarea id={noteId} rows={3} maxLength={NOTE_MAX + 200} value={note} onChange={(event) => setNote(event.target.value)} data-testid="service-dispute-note" />
-        <p className="text-xs text-muted-foreground">{t('admin.serviceDisputes.resolve.noteHint')}</p>
-        {tried && noteTooLong ? (
-          <p role="alert" className="text-destructive">
-            {t('admin.serviceDisputes.resolve.noteTooLong')}
-          </p>
-        ) : null}
-      </div>
-
-      <Button onClick={submit} disabled={busy} data-testid="service-dispute-send">
-        {t('admin.serviceDisputes.resolve.send')}
-      </Button>
-    </div>
-  );
+// A host's request without a property has no name to show: «Senza immobile» and the place the host wrote say where the job was.
+function disputePlace(dispute: Pick<AdminServiceDispute, 'propertyName' | 'location' | 'payerKind'>, t: TFunction): string | null {
+  const name = dispute.propertyName?.trim();
+  if (name) return name;
+  return dispute.payerKind === 'host' ? noPropertyLabel(dispute, t) : dispute.location?.trim() || null;
 }

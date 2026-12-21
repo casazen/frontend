@@ -11,6 +11,8 @@ import { onboardingAssistApi } from '@/api/onboarding-assist.api';
 import { problemError } from '@/features/onboarding/__tests__/onboarding-fixtures';
 import { expectNoAxeViolations } from '@/test/axe';
 import type { AdminAssistRequest, AssistQueueQuery, AssistRequestStatus, PagedAssistRequests } from '@/types/onboarding.types';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { AdminAssistQueuePage } from '../admin-assist-queue-page';
 
 vi.mock('@/api/onboarding.api', () => ({ onboardingApi: { listAssistQueue: vi.fn(), updateAssistRequest: vi.fn() } }));
@@ -284,6 +286,25 @@ describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests
           steps: [{ kind: 'policeConnection' as const, channelCode: null, instructionsKey: 'panelPolice' as const, state: 'notStarted' as const, lastVerificationOutcome: null, completedAt: null }],
         },
       ],
+    });
+
+    it('AssistRequestRow_StaffConsole_OpensTheRequestInASidePanel', async () => {
+      vi.mocked(onboardingAssistApi.getRequestDetail).mockResolvedValue(detailOf());
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+      render(
+        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, staffConsole: true }, isLoading: false }}>
+          <QueryClientProvider client={client}>
+            <MemoryRouter initialEntries={['/app/admin/onboarding-assist']}>
+              <AdminAssistQueuePage />
+            </MemoryRouter>
+          </QueryClientProvider>
+        </FeatureFlagsContext.Provider>,
+      );
+
+      fireEvent.click(within(await screen.findByTestId(`assist-row-${R1}`)).getByTestId('assist-row-open'));
+
+      const panel = await screen.findByTestId('assist-detail-dialog');
+      expect(await within(panel).findByTestId('assist-checklist')).toBeInTheDocument();
     });
 
     it('AssistRequestRow_OpenTheRequest_ReadsItsChecklistFromTheServerAndOpensNoCredentialBeforeAReason', async () => {
