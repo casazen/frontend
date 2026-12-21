@@ -106,6 +106,7 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
       ]);
       expect(within(screen.getByRole('group', { name: 'Supporto' })).getAllByRole('link').map((item) => item.textContent)).toEqual([
         'Fornitori',
+        'CRM commerciale',
         'Inviti',
         'Richieste di aiuto',
       ]);
