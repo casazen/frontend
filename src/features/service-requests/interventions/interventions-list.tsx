@@ -4,7 +4,7 @@ import { needsAuthorization } from '../prepayment';
 import { useMemo, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, BellRing, CalendarCheck, CalendarDays, CreditCard, Euro, ExternalLink, FileText, MessageCircle, Phone, RotateCcw, UserRound, Wrench, X, XCircle } from 'lucide-react';
+import { BadgeCheck, BedDouble, BellRing, CalendarCheck, CalendarDays, CreditCard, Euro, ExternalLink, FileText, MessageCircle, Phone, RotateCcw, UserRound, Wrench, X, XCircle } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
 import { Monogram } from '@/components/shared/monogram';
@@ -28,6 +28,7 @@ import {
   mayDo,
   phoneHref,
   remindWaitText,
+  stayLabel,
   supplierWhatsAppHref,
   waitsForHost,
   type HostPermissions,
@@ -83,8 +84,7 @@ function stateNote(request: ServiceRequest, t: TFunction, language: string): str
  * The list of the interventions of the host (SR-08) on the unified list (UI-14), in `server` mode: the server filters it, counts the
  * chips, orders it and pages it (`GET /api/service-requests`, SR-08a), and the list shows the rows as they come.
  *
- * Five columns: what and where, when, the supplier, the state and the price. The stay, and the day the request was made, are for who asks
- * for them. **The one action of a row is the one the server names** (`hostAction`): the list reads it and has no state logic of its own;
+ * Five columns: what and where, when, the supplier, the state and the price. Linked stays appear below the property. **The one action of a row is the one the server names** (`hostAction`): the list reads it and has no state logic of its own;
  * the rest is in the menu «⋯». A person who may not write sees no button (decision SR-D30). The name of a row opens its drawer (UI-15, the
  * same one the calendar opens); «Apri la scheda» leads to the page.
  *
@@ -174,6 +174,11 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
                     <StatusPill tone="info" icon={FileText} className="ms-2 align-middle" data-testid="intervention-kind-quote">{t('interventions.kind.Quote')}</StatusPill>
                   ) : null}
                   {sub ? <span className="mt-0.5 block break-words text-sm font-normal text-foreground/70">{sub}</span> : null}
+                  {request.stay ? (
+                    <span className="mt-0.5 block break-words text-sm font-normal">
+                      {t('interventions.detail.stay')} · {stayLabel(request.stay, language, t)}
+                    </span>
+                  ) : null}
                 </span>
               </span>
             );
@@ -294,6 +299,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
             </span>
           ),
           meta: [
+            ...(request.stay ? [{ icon: BedDouble, label: t('interventions.detail.stay'), text: stayLabel(request.stay, language, t) }] : []),
             { icon: CalendarDays, label: t('interventions.list.columns.when'), text: whenLine(request, t, language) },
             { icon: UserRound, label: t('interventions.list.columns.supplier'), text: request.supplierName || '—' },
             { icon: Euro, label: t('interventions.list.columns.price'), text: priceText(request, language) ?? t('interventions.list.priceTbd') },
