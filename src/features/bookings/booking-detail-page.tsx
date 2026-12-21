@@ -23,6 +23,7 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { OTA_STAY_SOURCES } from '@/types/booking.types';
+import { BookingTaxDetails } from './components/booking-tax-details';
 import { BookingTaxReminder } from './components/booking-tax-reminder';
 import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useBookingCheckInSession } from '@/queries/use-checkin';
@@ -385,7 +386,7 @@ export function BookingDetailPage() {
 
         {!workspace && activeTab !== 'details' && !showMessages && activeTab !== 'guest' ? <BookingHero booking={booking} /> : null}
 
-        {!noShow && (booking.status === 'Confirmed' || booking.status === 'CheckedIn') && (showDetails || activeTab === 'guest') && (
+        {compliance && !noShow && (booking.status === 'Confirmed' || booking.status === 'CheckedIn') && (showDetails || activeTab === 'guest') && (
           <BookingTaxReminder key={booking.id} bookingId={booking.id} canWrite={canWrite}
             portal={booking.origin === 'Portal' || booking.source === 'OtherChannel' || OTA_STAY_SOURCES.some((source) => source === booking.source)} />
         )}
@@ -501,6 +502,7 @@ export function BookingDetailPage() {
               onStayChanged={() => { void refetch(); }} />
           )}
 
+          {activeTab === 'payment' && canReadPayments && compliance && <BookingTaxDetails booking={booking} />}
           {activeTab === 'payment' && (workspace && money.data
             ? <BookingPaymentsWorkspace booking={booking} money={money.data} onRecordPayment={canRecord ? () => setRecordOpen(true) : undefined} />
             : <BookingPaymentTab booking={booking} />)}
