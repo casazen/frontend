@@ -1,5 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { paymentReceivablesApi } from '@/api/payment-receivables.api';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { paymentReceivablesApi, taxReceivablesApi } from '@/api/payment-receivables.api';
 import type { PaymentReceivableQuery } from '@/types/payment-receivables.types';
 import { PAYMENTS_KEY } from './use-payments';
 
@@ -12,5 +12,15 @@ export function usePaymentReceivables(query: PaymentReceivableQuery, enabled: bo
     queryFn: () => paymentReceivablesApi.list(query),
     enabled,
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useTaxReceivables() {
+  return useInfiniteQuery({
+    queryKey: [PAYMENTS_KEY, 'tax-receivables'],
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) => taxReceivablesApi.list(pageParam, signal),
+    getNextPageParam: (page) => page.nextOffset ?? undefined,
+    staleTime: 0,
   });
 }

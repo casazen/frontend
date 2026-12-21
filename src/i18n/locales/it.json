@@ -6895,6 +6895,29 @@
     }
   },
   "booking": {
+    "taxLedger": {
+      "saved": "Imposta registrata come pagata in struttura per {{code}}.",
+      "refresh": "Aggiorna elenco",
+      "partial": "Nessun saldo nelle prenotazioni già verificate. Altre prenotazioni da controllare.",
+      "assessment": "Imposta calcolata {{amount}}",
+      "channel": "Riscossione tramite {{channel}}",
+      "unverified": "Incasso da verificare",
+      "included": "Inclusa nella prenotazione {{amount}}",
+      "online": "Pagata online {{amount}}",
+      "refund": "Da rimborsare {{amount}}",
+      "balance": "Residuo {{amount}}",
+      "entry": "Imposta di soggiorno · {{status}}",
+      "date": "Incasso registrato il {{date}}",
+      "undated": "Data di incasso non disponibile",
+      "confirm": "Confermi di aver ricevuto {{amount}} in struttura?",
+      "changed": "Il saldo è cambiato. Aggiorna la lista prima di registrare il pagamento.",
+      "cancel": "Annulla",
+      "outstanding": "Imposta di soggiorno da incassare",
+      "empty": "Nessuna imposta di soggiorno da incassare.",
+      "record": "Registra incasso",
+      "checking": "Verifica delle prenotazioni in corso…",
+      "more": "Controlla altre prenotazioni"
+    },
     "taxReminder": {
       "verify": "Verifica chi incassa l’imposta prima di chiedere il pagamento all’ospite.",
       "calculated": "Imposta calcolata {{amount}}. Incasso da verificare."
@@ -27190,7 +27213,7 @@
         "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet svizzera cantone messaggi ospite consensi nuovo ospite esporta csv crm",
         "steps": [
           "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi. Con la nuova navigazione la scheda si apre in un pannello sopra l’elenco: in alto vedi la posizione nell’elenco con le frecce per l’ospite precedente e successivo, poi contatti, soggiorni con il codice della prenotazione, documenti e privacy. «Apri la prenotazione in corso» compare mentre l’ospite è in casa. «Apri la scheda completa», in fondo al pannello, apre la pagina dell’ospite. Anche i contatti di CRM e marketing si aprono in un pannello, con l’indice delle sezioni e le frecce.",
-          "Quando l’ospite invia tutti i dati richiesti, il check-in online è concluso. Non devi confermarlo di nuovo. La prenotazione mostra un promemoria separato se resta imposta da incassare o se devi verificare chi la riscuote. La notifica degli ospiti resta separata.",
+          "Quando l’ospite invia tutti i dati richiesti, il check-in online è concluso. Non devi confermarlo di nuovo. La prenotazione mostra un promemoria separato se resta imposta da incassare o se devi verificare chi la riscuote. La notifica degli ospiti resta separata. In Incassi apri Imposta di soggiorno per trovare i residui. Se il portale ha già riscosso la tassa, non richiederla. Apri Addebiti e pagamenti nella prenotazione per controllare lo stato e Storico per gli incassi registrati.",
           "Durante la lettura attendi il messaggio sullo schermo. Se la connessione si interrompe, usa «Invia di nuovo» per riprovare con la stessa foto. Senza il modulo AI, CasaZen legge il documento con OCR e un operatore verifica l’identità. Se il modulo AI e il confronto del volto sono attivi, dopo il consenso l’ospite guarda la fotocamera anteriore e segue una freccia alla volta. Se il viso esce dall’inquadratura, la guida aiuta a riposizionarlo. Nel modulo puoi raggiungere il primo campo da correggere e confermare i dati nello stesso passaggio. Per la patente fotografa fronte e retro. Per il passaporto basta la pagina con la foto. Durante il selfie un’illustrazione accompagna la freccia. CasaZen riusa la foto acquisita per il confronto con il selfie; se non basta, l’ospite la rifà nello stesso passo di verifica, senza tornare indietro. La ripresa del viso parte da sola appena la fotocamera è pronta. Le indicazioni compaiono sotto il video sul telefono e accanto al video quando c’è spazio. Nel check-in guidato, dopo i consensi e il confronto riuscito, il portale invia il check-in e mostra la conferma.",
           "Se l’ospite apre il check-in da un computer o da un tablet, il passo Documento mostra un codice QR: inquadrandolo con la fotocamera del telefono, il check-in si apre sul telefono dal primo passo, per fotografare il documento e, quando richiesto, scattare il selfie. I dati già scritti sull’altro dispositivo non passano sul telefono. Il codice apre il check-in come il link: l’ospite non deve condividerlo.",
           "In Impostazioni › Ospiti e soggiorno apri Guida della casa e scegli l’immobile, oppure apri la scheda dell’immobile e scegli Guida della casa dopo Accesso e istruzioni. Senza la nuova navigazione la voce è in Impostazioni › Immobili e unità. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Un link YouTube, Vimeo o a un file video su una riga a sé diventa un video. Premi Salva guida. Il Portale ospiti rimanda alla guida dell’alloggio finché non è completa.",

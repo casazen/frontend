@@ -124,6 +124,7 @@ function useApplyTax(bookingId: string) {
   const queryClient = useQueryClient();
   return (tax: StayTouristTax) => {
     const key = [TOURIST_TAX_KEY, bookingId];
+    void queryClient.invalidateQueries({ queryKey: ['payments', 'tax-receivables'] });
     const collection = tax.collection ?? queryClient.getQueryData<StayTouristTax>(key)?.collection;
     queryClient.setQueryData<StayTouristTax>(key, collection ? { ...tax, collection } : tax);
     queryClient.setQueryData<CheckInWizardState | undefined>([WIZARD_KEY, bookingId], (state) => (state ? { ...state, tax } : state));
@@ -155,6 +156,7 @@ export function useRecordTouristTaxPaidAtProperty(bookingId: string) {
   return useMutation({
     mutationFn: () => checkInWizardApi.recordTouristTaxPaidAtProperty(bookingId),
     onSuccess: (collection) => {
+      void queryClient.invalidateQueries({ queryKey: ['payments', 'tax-receivables'] });
       queryClient.setQueryData<StayTouristTax>([TOURIST_TAX_KEY, bookingId], (tax) => (tax ? { ...tax, collection } : tax));
       void queryClient.invalidateQueries({ queryKey: [TOURIST_TAX_KEY, bookingId] });
     },
