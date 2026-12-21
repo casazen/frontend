@@ -40,6 +40,8 @@ export interface PaymentReceivablePage {
   page: number;
   pageSize: number;
   totals: PaymentReceivableTotal[];
+  /** Rows per filter, whatever the filter of the page; servers before it leave it out. */
+  counts?: Partial<Record<ReceivableFilter, number>>;
 }
 
 export interface PaymentReceivableQuery {

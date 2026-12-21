@@ -31,6 +31,7 @@ interface HomeWorkProps {
   /** The stay tasks of the agency, with their panel, as the «Da fare oggi» card of the stay journey had them. */
   stayJourney: boolean;
   canRecordPayment: boolean;
+  assignCleaning: boolean;
   /** «Trova i check-in incompleti» of «Oggi» narrows the work to the check-ins until its chip is removed. */
   onlyCheckIn: boolean;
   onClearCheckIn: () => void;
@@ -40,7 +41,7 @@ interface HomeWorkProps {
  * «Su cosa lavorare», «Di cosa si tratta» and the week of the Planner share one choice: what is picked in one is lit in the others, and
  * a bar of the week narrows the work to its booking.
  */
-export function HomeWork({ today, rows, propertyId, phone, allHref, canReadProperties, stayJourney, canRecordPayment, onlyCheckIn, onClearCheckIn }: HomeWorkProps) {
+export function HomeWork({ today, rows, propertyId, phone, allHref, canReadProperties, stayJourney, canRecordPayment, assignCleaning, onlyCheckIn, onClearCheckIn }: HomeWorkProps) {
   const { t, i18n } = useTranslation();
   const [pick, setPick] = useState<WorkPick | null>(null);
   const query = useMemo(() => timelineQuery(today.today, WEEK_DAYS, propertyId), [today.today, propertyId]);
@@ -49,9 +50,9 @@ export function HomeWork({ today, rows, propertyId, phone, allHref, canReadPrope
   const stayTasks = useMemo(() => (stayJourney ? flattenTasks(stayList.data) : []), [stayJourney, stayList.data]);
   const allRows = useMemo(() => workRows(
     rows,
-    stayTaskRows(stayTasks, propertyId, t),
+    stayTaskRows(stayTasks, propertyId, t, assignCleaning),
     balanceRows(today, { propertyId, canRecord: canRecordPayment }, t, i18n.language),
-  ), [rows, stayTasks, propertyId, today, canRecordPayment, t, i18n.language]);
+  ), [rows, stayTasks, propertyId, today, canRecordPayment, assignCleaning, t, i18n.language]);
   const items = useMemo(() => buildWorkItems(allRows, today, calendar.data), [allRows, today, calendar.data]);
 
   const picked = pick?.kind === 'item' ? items.find((item) => item.row.id === pick.id) : undefined;
