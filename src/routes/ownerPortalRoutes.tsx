@@ -3,6 +3,7 @@ import { LoginPage } from '@/pages/login-page';
 import { ProtectedRoute } from '@/components/auth/protected-route';
 import { OwnerContactPage } from '@/features/owner-portal/owner-contact-page';
 import { OwnerInvitationPage } from '@/features/owner-portal/owner-invitation-page';
+import { OwnerMonthlyStatementPage } from '@/features/owner-portal/owner-monthly-statement-page';
 import { OwnerPortalShell } from '@/features/owner-portal/owner-portal-shell';
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { OWNER_CONTACT_INVITATION_PATH } from '@/lib/owner-contact-invitation';
@@ -51,6 +52,7 @@ export const ownerPortalRoutes: RouteObject[] = [
       { path: 'calendario/:propertyId?', element: <OwnerCalendar /> },
       { path: 'prenotazioni', element: <OwnerBookings /> },
       { path: 'contabilita', element: <OwnerStatements /> },
+      { path: 'contabilita/estratto', element: <OwnerMonthlyStatementPage /> },
       { path: 'contabilita/:statementId', element: <OwnerStatementDetail /> },
       { path: 'rendiconti', element: <Navigate to={ownerPortalPaths.accounting} replace /> },
       { path: 'documenti', element: <OwnerDocuments /> },

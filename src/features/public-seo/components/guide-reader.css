@@ -1,0 +1,24 @@
+.cz-guide-body {
+  font-size: 1.075rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.cz-guide-body :is(h2,h3) {
+  color: inherit;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.24;
+  margin: 1.65em 0 .65em;
+  text-wrap: balance;
+}
+.cz-guide-body h2 { font-size: clamp(1.45rem, 3vw, 1.95rem); }
+.cz-guide-body h3 { font-size: 1.23rem; }
+.cz-guide-body :is(p,ul,ol,blockquote) { margin-block: 1em; }
+.cz-guide-body :is(ul,ol) { padding-inline-start: 1.4em; }
+.cz-guide-body ul { list-style: disc; }
+.cz-guide-body ol { list-style: decimal; }
+.cz-guide-body li + li { margin-top: .5em; }
+.cz-guide-body a { text-decoration: underline; text-underline-offset: .2em; }
+.cz-guide-body blockquote { border-inline-start: 3px solid var(--cz-public-primary-text); padding-inline: 1rem; }
+.cz-guide-body table { display: block; overflow-x: auto; }
+.cz-guide-body :is(td,th) { text-align: start; padding: .6rem; border-bottom: 1px solid var(--cz-public-line-strong); }

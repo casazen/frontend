@@ -21,6 +21,7 @@ export const ownerPortalPaths = {
   calendar: (propertyId?: string) => `${OWNER_PORTAL_ROOT}/calendario${propertyId ? `/${encodeURIComponent(propertyId)}` : ''}`,
   bookings: `${OWNER_PORTAL_ROOT}/prenotazioni`,
   accounting: `${OWNER_PORTAL_ROOT}/contabilita`,
+  monthlyStatement: (period?: string) => `${OWNER_PORTAL_ROOT}/contabilita/estratto${period ? `?mese=${encodeURIComponent(period)}` : ''}`,
   statement: (statementId: string) => `${OWNER_PORTAL_ROOT}/contabilita/${encodeURIComponent(statementId)}`,
   documents: `${OWNER_PORTAL_ROOT}/documenti`,
   issuedDocuments: `${OWNER_PORTAL_ROOT}/documenti-emessi`,

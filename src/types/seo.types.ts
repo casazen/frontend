@@ -50,6 +50,7 @@ export interface SeoPublishedPages {
 
 export interface PublicTouristTaxCalculateRequest {
   comuneSlug: string;
+  confirmedExemptions?: number[];
   numberOfAdults: number;
   numberOfChildren: number;
   checkInDate: string;
@@ -60,6 +61,13 @@ export interface PublicTouristTaxCalculateRequest {
 }
 
 export interface PublicTouristTaxCalculateResponse {
+  guests?: Array<{
+    position: number;
+    amount: number;
+    taxableNights: number;
+    ageExempt: boolean;
+    confirmedExempt: boolean;
+  }>;
   comuneSlug: string;
   city: string;
   status: TouristTaxQuoteStatus;

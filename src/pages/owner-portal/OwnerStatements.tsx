@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Banknote, ExternalLink, Files, FileText, Landmark, MessageSquare, ReceiptText } from 'lucide-react';
+import { ArrowRight, Banknote, ExternalLink, Files, FileSpreadsheet, FileText, Landmark, MessageSquare, ReceiptText } from 'lucide-react';
 import { ownerPortalApi } from '@/api/ownerPortal.api';
 import { EmptyState } from '@/components/shared/empty-state';
 import { OwnerPdfPreview } from '@/features/owner-documents/pdf-preview';
@@ -15,7 +15,7 @@ import { MoneyNote, PdfButton, StatementNet, StatementTotalsList } from '@/featu
 import { useOwnerDownload } from '@/features/owner-portal/use-owner-download';
 import { StatementFilter, StatementPanel, StatementTotals } from '@/features/owner-portal/statements-layout';
 import { statementsInRange, statementRangeOf } from '@/features/owner-portal/statements-layout-model';
-import { useOwnerBookingsOpen, useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
+import { useOwnerBookingsOpen, useOwnerMonthlyStatementOpen, useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 import { OwnerWithholdingSection } from '@/features/owner-portal/withholding-section';
 import { formatStayDate, romeDateOf } from '@/lib/stay-dates';
 import { useOwnerExternalDocuments, useOwnerInvoices, useOwnerStatements } from '@/queries/ownerPortal';
@@ -288,6 +288,7 @@ export function OwnerStatements() {
   const { t } = useTranslation();
   const layout = useOwnerPortalLayout();
   const bookingsOpen = useOwnerBookingsOpen();
+  const monthlyOpen = useOwnerMonthlyStatementOpen();
   const statementsName = layout && bookingsOpen;
   const [view, setView] = useState<'all' | 'statements' | 'invoices'>('all');
   const statements = useOwnerStatements();
@@ -331,6 +332,15 @@ export function OwnerStatements() {
         title={statementsName ? t('ownerPortal.shell.nav.statements') : t('ownerPortal.accounting.title')}
         description={layout ? t('ownerPortal.layout.texts.accountingDescription') : t('ownerPortal.accounting.description')}
       />
+
+      {monthlyOpen ? (
+        <Button asChild variant="outline" className={`${TOUCH} w-fit`}>
+          <Link to={ownerPortalPaths.monthlyStatement()} data-testid="owner-monthly-statement-link">
+            <FileSpreadsheet aria-hidden="true" className="h-4 w-4" />
+            {t('ownerMonthly.portal.open')}
+          </Link>
+        </Button>
+      ) : null}
 
       <Segmented label={t('ownerDocumentDesk.type')} value={view} onValueChange={setView} className="flex-wrap [&>button]:min-h-11" options={[
         { value: 'all', label: t('ownerDocumentDesk.all'), icon: Files },

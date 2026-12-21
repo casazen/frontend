@@ -204,7 +204,7 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
           {canRead && (
             <section ref={historyRef} aria-labelledby="stay-history" className="scroll-mt-6 space-y-3 px-1 py-2 [&_li:not(:last-child)]:pb-3">
               <h2 id="stay-history" className="font-semibold">{t('booking.stayHistory')}</h2>
-              <BookingTimelineSection timeline={timeline} currency={booking.currency} canOpenInterventions={canOpenInterventions} />
+              <BookingTimelineSection booking={booking} timeline={timeline} currency={booking.currency} canOpenInterventions={canOpenInterventions} />
             </section>
           )}
         </div>

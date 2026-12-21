@@ -1600,6 +1600,18 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     legacyPaths: ['/app/admin/statements'],
   },
   {
+    path: '/app/account/owner-close/statement',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: { all: ['agencyTier', 'ownerMonthlyStatement'] },
+    navKey: 'nav.ownerStatement',
+    navParent: '/app/account/owner-close',
+    navOrder: 1.2,
+    icon: 'FileSpreadsheet',
+    component: async () => ({ default: (await import('@/features/owner-accounting/monthly-statement/owner-statement-page')).OwnerStatementPage }),
+  },
+  {
     // «Fatture ai proprietari» (E13/F02/US01/T03, NF-114): the invoices of the agency to its owners, made from their statements, with the filters of the month and of the owner and the PDF of
     // each. A tab of «Chiusura mensile», right after the statements they are made from (the order asks for 1.5: the withholding and the transfers keep theirs). Behind the flag
     // `ownerInvoicing` (the backend answers 404 while it is off, and the page is not in the menu); the page checks the role and the agency plan of the organization before it reads anything.
@@ -1655,6 +1667,30 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     navOrder: 3,
     icon: 'Send',
     component: async () => ({ default: (await import('@/pages/WireTransferPage')).WireTransferPage }),
+  },
+  {
+    path: '/app/account/owner-close/payouts',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: { all: ['agencyTier', 'ownerMonthlyStatement'] },
+    navKey: 'nav.payoutSchedule',
+    navParent: '/app/account/owner-close',
+    navOrder: 3.5,
+    icon: 'CalendarClock',
+    component: async () => ({ default: (await import('@/features/owner-accounting/monthly-statement/payout-schedule-page')).PayoutSchedulePage }),
+  },
+  {
+    path: '/app/account/owner-close/balances',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: { all: ['agencyTier', 'ownerMonthlyStatement'] },
+    navKey: 'nav.propertyBalances',
+    navParent: '/app/account/owner-close',
+    navOrder: 3.7,
+    icon: 'Scale',
+    component: async () => ({ default: (await import('@/features/owner-accounting/monthly-statement/property-balances-page')).PropertyBalancesPage }),
   },
   {
     // «Commissioni dei canali» (E13/F02/US03/T01, NF-115, ⚖ R2): what each portal keeps when its reservation carries no commission, the same editor as the step of the wizard «Fatturazione» for the

@@ -13,7 +13,7 @@ export function BookingHistoryTab({ booking }: { booking: Booking }) {
   return (
     <section className="space-y-3" data-testid="booking-history-tab">
       <h2 className="text-base font-semibold">{t('bookingWorkspace.tabs.history')}</h2>
-      <BookingTimelineSection timeline={timeline} currency={booking.currency} canOpenInterventions={operations && hasPermission('short-rent', 'property.read')} />
+      <BookingTimelineSection booking={booking} timeline={timeline} currency={booking.currency} canOpenInterventions={operations && hasPermission('short-rent', 'property.read')} />
     </section>
   );
 }
