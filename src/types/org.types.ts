@@ -132,6 +132,12 @@ export interface OrgSettings {
   defaultLanguage?: OrgLanguage;
   updatedAt?: string | null;
   updatedBy?: UserReference | null;
+  /** Absent while `PropertyGeneralDetails` is off. */
+  propertyDefaults?: OrgPropertyDefaults | null;
+}
+
+export interface OrgPropertyDefaults {
+  lateArrivalUntil: string | null;
 }
 
 export type OrgLanguage = 'it' | 'en';
@@ -145,6 +151,8 @@ export interface UpdateOrgSettingsRequest {
   registeredOffice?: string;
   contactPhone?: string;
   defaultLanguage?: OrgLanguage;
+  /** `HH:mm`; absent leaves it unchanged, `null` removes it. */
+  defaultLateArrivalUntil?: string | null;
 }
 
 export interface OrgSlugAvailability {

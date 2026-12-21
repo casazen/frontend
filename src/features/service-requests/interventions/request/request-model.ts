@@ -422,7 +422,6 @@ export type RequestProblemKind =
   | 'checklistExtras'
   | 'locationRequired'
   | 'bookingRequiresProperty'
-  | 'payerGuestNeedsBooking'
   | 'payerOwnerMissing';
 
 export interface RequestProblem {
@@ -446,7 +445,6 @@ const PROBLEMS: Readonly<Record<string, RequestProblem>> = {
   service_request_checklist_extras_invalid: { kind: 'checklistExtras', step: 'details' },
   service_request_location_required: { kind: 'locationRequired', step: 'details' },
   service_request_booking_requires_property: { kind: 'bookingRequiresProperty', step: 'property' },
-  service_request_payer_guest_needs_booking: { kind: 'payerGuestNeedsBooking', step: 'review' },
   service_request_payer_owner_missing: { kind: 'payerOwnerMissing', step: 'review' },
 };
 

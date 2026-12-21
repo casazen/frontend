@@ -155,6 +155,23 @@ describe('Cruscotto with dashboardQueues', () => {
     expect(screen.getByTestId('home-kpi-revenue-CHF')).toHaveTextContent('Chalet Arolla, Loft Funivia');
   });
 
+  it('says «di cui scaduto» in the currency of each card, never summing currencies', async () => {
+    vi.mocked(dashboardApi.getOverview).mockResolvedValue(overview({
+      toCollect: { amount: 1935, currency: 'EUR', bookingCount: 5, overdueCount: 2, overdueAmount: 730 },
+      revenueByCurrency: [
+        { currency: 'EUR', amount: 18420, toCollect: 1935, toCollectBookingCount: 5, toCollectOverdue: 730, toCollectOverdueCount: 2, stayCount: 9 },
+        { currency: 'CHF', amount: 5180, toCollect: 640, toCollectBookingCount: 1, toCollectOverdue: 640, toCollectOverdueCount: 1, stayCount: 2 },
+        { currency: 'GBP', amount: 900, toCollect: 300, toCollectBookingCount: 1, toCollectOverdue: 0, toCollectOverdueCount: 0, stayCount: 1 },
+      ],
+    }));
+    renderHome({ dashboardQueues: true, stayJourney: true });
+    expect(await screen.findByTestId('home-kpi-to-collect-overdue')).toHaveTextContent(/^di cui scaduto 730,00\s€$/);
+    expect(screen.getByTestId('home-kpi-revenue-EUR-overdue')).toHaveTextContent(/di cui scaduto 730,00\s€/);
+    expect(screen.getByTestId('home-kpi-revenue-CHF-overdue')).toHaveTextContent(/di cui scaduto 640,00\sCHF/);
+    expect(screen.queryByTestId('home-kpi-revenue-GBP-overdue')).not.toBeInTheDocument();
+    expect(screen.getByTestId('home-kpis')).not.toHaveTextContent(/1\.?370,00/);
+  });
+
   it('turns a departure with a balance into «Saldo da incassare» with «Registra incasso»', async () => {
     renderHome({ dashboardQueues: true, stayJourney: true });
     const link = await screen.findByRole('link', { name: /Registra incasso/ });

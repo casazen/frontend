@@ -117,7 +117,8 @@ export type FeatureFlagKey =
   | 'publicSiteTokens'
   | 'propertyGeneralDetails'
   | 'marketplaceQuoteRequest'
-  | 'interventionPayer';
+  | 'interventionPayer'
+  | 'paymentReceivables';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -560,6 +561,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   marketplaceQuoteRequest: false,
   // «Chi paga» and «Cambia» on the panel of an intervention, and the payer chosen with a new request (backend `InterventionPayer`).
   interventionPayer: false,
+  // The list «Da incassare» of Incassi: one table per currency with its total, who pays, due date and state (backend `PaymentReceivables`).
+  paymentReceivables: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

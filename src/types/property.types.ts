@@ -122,6 +122,8 @@ export interface Property {
   standardOccupancy?: number | null;
   minimumOccupancy?: number | null;
   lateArrivalUntil?: string | null;
+  /** The late arrival that applies: the property's own, otherwise the agency's when it is after `checkInTo` (`PropertyGeneralDetails`). */
+  lateArrivalEffective?: { value: string; source: 'Property' | 'Agency' } | null;
   lateArrivalSupplement?: PropertyLateArrivalSupplement | null;
   archivedAt?: string | null;
   createdAt: string;

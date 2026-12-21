@@ -132,6 +132,11 @@ describe('SheetGeneralSection with propertyGeneralDetails', () => {
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ id: 'p1', data: { lateArrivalUntil: '22:30' } }));
   });
 
+  it('shows the late arrival of the agency when the property has none of its own', () => {
+    renderSection(true, { ...property, lateArrivalEffective: { value: '22:00:00', source: 'Agency' } } as Property);
+    expect(within(screen.getByTestId('sheet-late-arrival')).getByTestId('inherited-time-value')).toHaveTextContent("22:00 (predefinito dell'agenzia)");
+  });
+
   it('refuses a minimum above the standard occupancy without calling the API', async () => {
     renderSection(true);
     fireEvent.change(screen.getByLabelText('Minima'), { target: { value: '5' } });

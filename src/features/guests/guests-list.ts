@@ -7,11 +7,13 @@ import { WorkspaceContext } from '@/contexts/workspace-context';
 import { GUEST_LOCALES } from '@/features/checkin/lib/guest-locale';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getCountryOptions } from '@/lib/countries';
+import { useSegments } from '@/queries/campaigns';
 import { useProperties } from '@/queries/use-properties';
 import { GuestName } from './components/guest-name';
 import { GuestConsentPill, GuestCountryLanguage, GuestNameWithEmail, GuestStayCell } from './components/guest-list-cells';
 import { GUEST_DRAWER_KIND, guestPagePath } from './lib/guest-panel';
 import {
+  GUEST_GROUP_FILTER,
   GUEST_LIST_CHIPS,
   GUEST_LIST_DEFAULT_SORT,
   GUEST_LIST_OTHER_SORTS,
@@ -27,6 +29,15 @@ import type { GuestSummary } from '@/types';
 const guestPath = (guest: GuestSummary) => guestPagePath(guest.id);
 const fullName = (guest: GuestSummary) => `${guest.firstName} ${guest.lastName}`.trim();
 const NO_PROPERTIES: readonly { id: string; name: string; shortCode?: string | null }[] = [];
+const NO_GROUPS: readonly { id: string; name: string }[] = [];
+
+/** The filter «Gruppo» reads marketing audiences (consent and spend): the server asks `guest.read` and the marketing permission. */
+export function useCanFilterGuestGroups(): boolean {
+  const insights = useFeatureFlags().flags.guestListInsights === true;
+  const workspace = useContext(WorkspaceContext);
+  const can = (permission: string) => workspace?.hasPermission('short-rent', permission) === true;
+  return insights && can('guest.read') && can('marketing.manage');
+}
 
 /**
  * The list of guests in the words of the person. A server pages it and searches it (`POST /api/guests/search`, with the search, page
@@ -47,6 +58,9 @@ export function useGuestsList({ panel = false, personalDataHidden = false }: { p
   const canReadProperties = workspace?.hasPermission('short-rent', 'property.read') === true;
   const properties = useProperties({ mode: 'short' }, { enabled: insights && canReadProperties });
   const propertyRows = insights && canReadProperties && Array.isArray(properties.data) ? properties.data : NO_PROPERTIES;
+  const canFilterGroups = useCanFilterGuestGroups();
+  const segments = useSegments(canFilterGroups);
+  const groupRows = canFilterGroups && Array.isArray(segments.data) ? segments.data : NO_GROUPS;
   const language = i18n.language;
 
   return useMemo(() => {
@@ -99,6 +113,10 @@ export function useGuestsList({ panel = false, personalDataHidden = false }: { p
         // A function, so that an address that names a property keeps it while the properties are still loading.
         options: () => propertyRows.map((property) => ({ value: property.id, label: property.shortCode ? `${property.shortCode} ${property.name}` : property.name })),
       }] : []),
+      ...(canFilterGroups ? [{
+        id: GUEST_GROUP_FILTER, type: 'select' as const, label: t('guests.insights.filters.group'), allLabel: t('guests.insights.filters.noGroup'),
+        options: () => groupRows.map((group) => ({ value: group.id, label: group.name })),
+      }] : []),
       {
         id: 'order', type: 'select', label: t('guests.insights.filters.order'), allLabel: sortLabel(GUEST_LIST_DEFAULT_SORT),
         options: GUEST_LIST_OTHER_SORTS.map((value) => ({ value, label: sortLabel(value) })),
@@ -137,5 +155,5 @@ export function useGuestsList({ panel = false, personalDataHidden = false }: { p
       empty: { icon: Users, title: t('guests.emptyTitle'), description: t('guests.empty') },
       noResults: { title: t('guests.noResults') },
     });
-  }, [t, panel, insights, personalDataHidden, canReadProperties, propertyRows, language]);
+  }, [t, panel, insights, personalDataHidden, canReadProperties, propertyRows, canFilterGroups, groupRows, language]);
 }

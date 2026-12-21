@@ -3653,7 +3653,8 @@
           "publicSiteTokens": "Booking site, «Find a home», widget and supplier showcase in the CasaZen style: Pietra background, terracotta primary, the radii of the app, selected filters in ink and the checkout in four steps (Stay, Guests, Payment, Confirmation). The widget takes only the button color from the host. The supplier showcase takes the header and cards of the booking site but keeps the colors of the style the supplier chose. Off: today's themes.",
           "propertyGeneralDetails": "Property sheet: optional regional code (never used for the CIN), standard and minimum occupancy, «Late arrival until» with the linked agency supplement; Duplicate, Archive and Restore in the «…» menu; «Archived» filter in the property list. Off: today's sheet and list.",
           "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service.",
-          "interventionPayer": "Jobs: «Who pays» (owner, agency, guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. The choice is recorded on the job: it does not yet create lines on the owner statement or charges on the booking. Off: everything as before."
+          "interventionPayer": "Jobs: «Who pays» (owner or agency, as set out in the mandate; never the guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. A job charged to the owner, completed and with the supplier's amount, goes on the month's statement as an «Intervention» line. Off: everything as before.",
+          "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before."
         }
       },
       "operations": {
@@ -12379,7 +12380,8 @@
       "overdue_other": "{{count}} overdue",
       "ofWhichToCollect": "of which {{amount}} to collect",
       "perCurrency": "One card per currency: totals never mix euros and francs.",
-      "openReport": "Open Reports"
+      "openReport": "Open Reports",
+      "ofWhichOverdue": "of which overdue {{amount}}"
     }
   },
   "dataView": {
@@ -14052,7 +14054,9 @@
         "property": "Property",
         "allProperties_one": "All properties ({{count}})",
         "allProperties_other": "All properties ({{count}})",
-        "order": "Sort by"
+        "order": "Sort by",
+        "group": "Group",
+        "noGroup": "None"
       },
       "sort": {
         "NextArrival": "Next arrival",
@@ -14086,7 +14090,8 @@
       "personalDataHidden": {
         "title": "No permission on personal data.",
         "description": "You see names and stays, without email and consents."
-      }
+      },
+      "groupNotFound": "The chosen group no longer exists or is not one you may use: the list shows every guest again."
     }
   },
   "guidedContract": {
@@ -14670,14 +14675,11 @@
       "title": "Who pays",
       "options": {
         "Owner": "Owner · goes on the {{month}} statement",
-        "Agency": "Agency",
-        "Guest": "Guest · charged to the booking"
+        "Agency": "Agency"
       },
-      "guestNeedsBooking": "The job needs a linked booking.",
       "locked": "It can no longer change: the job is completed, declined or cancelled.",
       "errors": {
         "locked": "Who pays can no longer change: the job is already completed, declined or cancelled.",
-        "guestNeedsBooking": "To have the guest pay, the job needs a linked booking.",
         "ownerMissing": "The property has no active owner today: link it to an owner in Owners or choose another payer."
       }
     },
@@ -26500,6 +26502,60 @@
       "position": "{{list}} · {{index}} of {{count}}",
       "previous": "Previous payment",
       "next": "Next payment"
+    },
+    "receivables": {
+      "title": "Collection list",
+      "filtersLabel": "With «To collect»",
+      "filters": {
+        "link_sent": "Payment link",
+        "overdue": "Overdue",
+        "due_soon": "Within 7 days",
+        "from_guest": "From the guest",
+        "from_channel": "From the channel"
+      },
+      "state": {
+        "overdue": "Overdue",
+        "linkSent": "Link sent",
+        "dueSoon": "Due soon",
+        "upcoming": "To collect",
+        "fromChannel": "From the channel"
+      },
+      "tableTitle": "To collect · {{currency}}",
+      "columns": {
+        "booking": "Booking",
+        "property": "Property",
+        "payer": "Who pays",
+        "due": "Due",
+        "amount": "To collect",
+        "state": "Status",
+        "actions": "Actions"
+      },
+      "payer": {
+        "guest": "Guest",
+        "channel": "Channel"
+      },
+      "today": "today",
+      "totalLabel_one": "Total in {{currency}} · {{count}} row",
+      "totalLabel_other": "Total in {{currency}} · {{count}} rows",
+      "total_one": "Total {{amount}} · {{count}} row",
+      "total_other": "Total {{amount}} · {{count}} rows",
+      "actions": {
+        "sendLink": "Send link",
+        "record": "Record",
+        "remind": "Remind",
+        "sendLinkFor": "Send link to {{name}}",
+        "recordFor": "Record the payment of {{name}}",
+        "remindFor": "Remind {{name}}"
+      },
+      "loadError": "Couldn't load the collection list.",
+      "retry": "Try again",
+      "empty": "Nothing to collect.",
+      "emptyFiltered": "No rows with this filter.",
+      "clearFilter": "Clear filters",
+      "pagination": "Pages of the collection list",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{pages}}"
     }
   },
   "paymentLedger": {
@@ -26774,7 +26830,7 @@
       },
       "properties": {
         "title": "Properties and publishing",
-        "keywords": "listings cin documents activation photos map area position streets 3d openstreetmap children pets fees",
+        "keywords": "listings cin documents activation photos map area position streets 3d openstreetmap children pets fees export csv",
         "steps": [
           "In Short-term rentals, open Properties and create or select a property. Complete its address, capacity, amenities, photos and required details. Choose the appropriate rental mode.",
           "Follow activation steps and check the CIN, documents, safety requirements and tax details requested on screen. Missing information may prevent publishing.",
@@ -26788,7 +26844,8 @@
           "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
           "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state is shown read-only, and «Check-in until» is customised like «Arrival from» and must be later than it. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes.",
-          "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until», and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are under Properties › «Archived», where «Restore» brings them back."
+          "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until» (when the property has none of its own the agency's applies, marked «(agency default)» and set in Settings › Properties and listings › Default values), and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are under Properties › «Archived», where «Restore» brings them back.",
+          "When the feature is on for your organisation, in Properties «⋯» at the top (on a phone «+») › «Export» downloads the file immobili-YYYY-MM-DD.csv with the properties you can see, archived ones included: name, short code, group, status, address, CIN and its status, capacities, times, late arrival with where it comes from (property or agency), currency and time zone."
         ]
       },
       "bookings": {
@@ -26810,7 +26867,7 @@
           "With the booking workspace on, the Bookings list shows the short code of the property and the booking code under the guest, nights and guests under the dates, Payment has its own column before the Total, and from the column choice you can add Check-in, Check-out and Guests.",
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next 7 days (Next days when you come from the Planner with a period). A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
           "In the panel of an online check-in you can remind the guest, copy a new link with «Copy link» or complete it by hand; on a phone the last action is in the «…» menu. With the Check-in and identity queue on, the card of an identity to verify offers «Ask for a new photo» and the one waiting for a new photo offers «Send the link again». The «Identity to verify» notification opens the booking on the Identity step, and the bottom of the notifications has «See check-ins and identity».",
-          "With the queue dashboard on, the Dashboard sums up the day under its title and offers «Open the planner» and «New booking». A blocked arrival of today appears in a single alert at the top, with the action that opens the task panel. The queue tiles open the queue already filtered and «See everything in To do» opens the full list. The month's figures stay visible as cards, one per currency, with the weekly revenue chart and the link to Reports; «To collect» appears when the server sends its amounts, with how many bookings are waiting for the balance and how many are overdue; each revenue card says how much of it is still to collect. In Today a departure with an open balance shows «Balance to collect» and, if you may record payments, «Record payment». Only people who may read payments see the amounts. A stay is a single row in «Today»: the cleaning of the stay shows its time, supplier and status under the departure. «To do today» lists only what needs you: no cleanings created by a routine or already with the supplier, check-in links sent automatically, automatic access codes or messages the assistant already answered.",
+          "With the queue dashboard on, the Dashboard sums up the day under its title and offers «Open the planner» and «New booking». A blocked arrival of today appears in a single alert at the top, with the action that opens the task panel. The queue tiles open the queue already filtered and «See everything in To do» opens the full list. The month's figures stay visible as cards, one per currency, with the weekly revenue chart and the link to Reports; «To collect» appears when the server sends its amounts, with how many bookings are waiting for the balance and how many are overdue; each revenue card says how much of it is still to collect and «of which overdue», in its own currency: currencies are never summed. In Today a departure with an open balance shows «Balance to collect» and, if you may record payments, «Record payment». Only people who may read payments see the amounts. A stay is a single row in «Today»: the cleaning of the stay shows its time, supplier and status under the departure. «To do today» lists only what needs you: no cleanings created by a routine or already with the supplier, check-in links sent automatically, automatic access codes or messages the assistant already answered.",
           "With the Planner on, the By unit view draws bars from the middle of the arrival day to the middle of the departure day, collapsible groups of units, the short code of each unit and the house on the owner's stays; beside the By unit, Month, Week and Day views, «List View» opens Bookings. Search by name or code, use Arrivals today and Departures today and Full screen (F key). «Alerts» opens the list of what is pending in the visible period: each item opens its task in To do, and «Open To do and alerts for the visible period» opens the whole list. «Change many days» opens in a wide panel above the Planner, with the same four steps: closing it takes you back to the same spot. To move a booking open it and choose «Move»: set the new dates (the departure follows the arrival with the same nights) and «Continue» opens the edit with those dates, where you see what changes in the price before saving. The booking panel shows the balance (Total due, Collected, To collect from the guest and from the channel, with the expected payout), the stay (arrival with the check-in time and the expected time, departure with the check-out time and, with the stay path on, online check-in with «Send reminder», Alloggiati and cleaning), the guest's contacts and country and, for a request to approve, «Answer the request»; «Message» shows the unread messages. The legend also explains the payments (Paid, Partly collected, To collect), cleaning and the «Continues outside the window» arrow. On a phone the Planner opens on the units: the view is picked from a list, «Block dates» stays in sight, search and filters are in «Search and filters», the Legend and «List View» are in the ⋯ menu, and in a booking panel the Previous and Next arrows go to the nearby bookings without closing it.",
           "If guest places are on, the Guests tab of the booking shows one row per expected guest, even without details, with type, birth, citizenship, masked document and status (Complete, To complete, Document to verify). «Complete» and «Add guest» open the guest details without leaving the page.",
           "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
@@ -26860,7 +26917,7 @@
           "With the Check-in and identity queue on, you find it under Stays: filter by To verify, Waiting for the guest, Ready or Closed, by property and by arrival days. «Arrival blocked» shows when, at the chosen threshold (24, 48 or 72 hours), check-in or identity are not complete; the access code is sent only after the identity is approved. Steps, threshold and reminders are chosen in Settings › Guests and stay › Stay path. The page lists the steps in a table with when, who acts and the module they depend on; the recommended threshold is 48 hours before arrival.",
           "With the new guest portal design, the House guide shows Entry code (Show the code and Copy), Wi-Fi with Copy, the address with Open in Maps and the hours at the top; below, In this guide lists the sections you wrote and the House rules. In Messages the guest sees the conversation grouped by day, writes at the bottom and, with I want to talk to the host, sends the message to you even when automatic replies are on. Your booking gathers the dates, arrival time, Payments, Documents and receipts, Privacy and My stays.",
           "With the new menu the guests are the first tab of CRM & marketing, with the tabs List, Duplicate cards and Consents. «New guest» adds the name and contacts of a guest (the data for the police come from the check-in of the booking). In the «…» menu «Export» downloads as CSV every guest of the search, not only the page; «Import guests» opens the import from a file. In Consents you see for every guest whether you may write about news and offers and on which basis; you can ask them to confirm the address. Only the guest gives the consent: you withdraw it at their request from the record › Privacy.",
-          "If the guest columns are on, the Guests list has pills with the number of guests (All, In house, Arriving in the next 7 days, Returning, Marketing consent), filters by country, language and property, «Sort by» (starting from «Next arrival») and the columns Country and language, Stays, Next or last stay, Total spent and Marketing consent. The previous columns stay in «Choose the columns…». Without the permission on personal data you see names and stays, without email and consents."
+          "If the guest columns are on, the Guests list has pills with the number of guests (All, In house, Arriving in the next 7 days, Returning, Marketing consent), filters by country, language and property (and «Group», for whoever works on marketing: only the guests of a CRM and marketing group), «Sort by» (starting from «Next arrival») and the columns Country and language, Stays, Next or last stay, Total spent and Marketing consent. The previous columns stay in «Choose the columns…». Without the permission on personal data you see names and stays, without email and consents."
         ]
       },
       "compliance": {
@@ -26882,7 +26939,7 @@
       },
       "payments": {
         "title": "Payments and guest messages",
-        "keywords": "stripe refunds revenue conversation whatsapp assistant automatic sending threshold conflicting sources extras cart",
+        "keywords": "stripe refunds revenue conversation whatsapp assistant automatic sending threshold conflicting sources extras cart collection list overdue within 7 days from the channel remind",
         "steps": [
           "In Account, open CasaZen subscription to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SDI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
           "With the new navigation, CasaZen subscription has the tabs Summary, Plan and modules, Billing details and Recommend CasaZen.",
@@ -26915,7 +26972,8 @@
           "In the guest portal, when extras paid after approval are enabled, the guest requests an extra that needs approval without paying or holding a card, both in the portal and while booking directly. Requests chosen while booking directly reach Guest requests once the booking is confirmed. Approve or decline the order from the booking: once approved, the guest receives an email and pays by the deadline shown next to the order. The service is confirmed only once paid; without payment by the deadline the order is cancelled at no cost. When the feature is off, the guest adds a card: the amount is held and charged when you approve, with nothing else to pay. Paid extras appear straight away on the Stay page of the portal, under “Your services”.",
           "In the guest portal, when the extras cart is enabled, the guest adds the house extras with instant confirmation without paying for them, and also finds in the cart the ones you approved, with their deadline. They pay for all of them together in one payment from “View and pay” on a phone, from the right-hand column on a computer or from “Pay for all” on the stay page. They can change the quantity of instant extras and remove an extra before paying. Suppliers’ services are booked and paid separately.",
           "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages.",
-          "In the «By booking and period» ledger, where CasaZen computes the totals, payments are split by currency with the totals of the whole period. In Reports › Channel costs you can choose «All currencies» to get one table per currency, never summed across currencies."
+          "In the «By booking and period» ledger, where CasaZen computes the totals, payments are split by currency with the totals of the whole period. In Reports › Channel costs you can choose «All currencies» to get one table per currency, never summed across currencies.",
+          "If the collection list is on, in Payments the «To collect» filter shows the «Collection list» under the list: one table per currency with its total and «of which overdue», with booking, property, who pays (Guest or Channel), due date (the arrival day), amount, status («Due soon», «Overdue», «Link sent», «From the channel») and one action: «Send link», «Remind» or «Record». The filters «Payment link», «Overdue», «Within 7 days», «From the guest» and «From the channel» narrow the list; currencies are never summed. «Waiting to be collected» also says «of which overdue»."
         ]
       },
       "owner-settlement": {
@@ -27004,7 +27062,7 @@
           "Whoever books from a supplier’s showcase site, without an account, follows everything on the “My request” page with the booking code and e-mail: they see the proof of work (list with its times, before and after photos), report a problem and, when the feature is on, say what they ask for and add up to 3 photos; then they read the supplier’s reply, accept or decline the offer to come back, see the AI assessment with its reasons and can ask for a person to review it. The same terms and the same refund limit apply. With the CasaZen look of the site the “My request” link is also at the top of the showcase (on a phone, in the menu).",
           "If the new version of the supplier portal is on, the menu shows Today, Availability, Showcase, Earnings and invoices and Settings. In Settings pick the section from the grouped menu or search for it; the iCal guide is in Settings › Calendars. In Availability the week is an hour grid: «Edit your hours» opens a panel with «Cancel» and «Save hours», and a job opens in the request panel. In Earnings and invoices an earnings row opens the request and «New invoice» is filled in a side panel. Invoicing is in your profile menu.",
           "When the feature is on for your organisation, a supplier card in the Marketplace has «See the profile» and «Request a quote». «Request a quote» (also in the supplier panel) opens the «Request a job» panel with the supplier already chosen and no service: pick the property and the type of job, describe what is needed and send. The request goes only to that supplier, who answers with a quote; in Jobs you recognise it by the «Quote» label and, in the detail, by «Type of request: Quote request».",
-          "If the feature is on, the job panel shows «Who pays»: Owner, Agency or Guest. You can change it until the job is completed; Guest can be chosen only when the job is linked to a booking, Owner only when the property has an active owner today. The same choice appears in the summary of «Request a job» and in «Request the service». CasaZen records who pays on the job: you prepare the line on the owner statement or the charge on the booking yourself. While nobody has taken the request and it has not gone to backup suppliers, «Change» next to the supplier opens the list of available suppliers: pick the new one and confirm with «Send to…». The previous supplier no longer sees the request, the new one answers with its own price and the response time starts again."
+          "If the feature is on, the job panel shows «Who pays»: Owner or Agency, as set out in the mandate; costs are not charged to the guest. If the guest breaks something, you settle it with them at the end of the stay. You can change it until the job is completed; Owner can be chosen only when the property has an active owner today. The same choice appears in the summary of «Request a job» and in «Request the service». A job charged to the owner, completed and with the supplier's amount, goes on the statement of the month of the work as an «Intervention» line. While nobody has taken the request and it has not gone to backup suppliers, «Change» next to the supplier opens the list of available suppliers: pick the new one and confirm with «Send to…». The previous supplier no longer sees the request, the new one answers with its own price and the response time starts again."
         ]
       },
       "troubleshooting": {
@@ -27112,6 +27170,10 @@
         "restore": "Restore",
         "sheet": "Open the sheet",
         "emptyHint": "The properties you archive from their sheet show here and are restored with «Restore»."
+      },
+      "export": {
+        "action": "Export",
+        "failed": "The properties could not be exported. Try again."
       }
     },
     "drawer": {
@@ -30733,7 +30795,6 @@
       "locationRequired": "Say where: an address or a meeting point.",
       "locationTooLong": "At most 200 characters.",
       "bookingRequiresProperty": "A stay can only be linked to a request for a property.",
-      "payerGuestNeedsBooking": "To have the guest pay, link a booking in the details, or choose another payer.",
       "payerOwnerMissing": "The property has no active owner today: link it to an owner in Owners or choose another payer."
     },
     "finish": "Send the request",
@@ -42310,6 +42371,11 @@
         "title": "Groups and codes",
         "description": "Property groups and short codes",
         "synonyms": "groups, zones, clusters, short code, property code, abbreviation, compact planner, property categories"
+      },
+      "properties_defaults": {
+        "title": "Default values",
+        "description": "Times a property uses when it has none of its own",
+        "synonyms": "default values, defaults, late arrival, late check-in, arrival time, agency times"
       }
     },
     "eInvoicing": {
@@ -42352,6 +42418,13 @@
         "forbidden": "Only someone who manages all of the agency's properties can change groups.",
         "save": "We couldn't save. Try again."
       }
+    },
+    "propertyDefaults": {
+      "description": "The agency's values for the properties: a property uses them until you set its own in its sheet.",
+      "timesTitle": "Times",
+      "lateArrival": "Late arrival until",
+      "lateArrivalHint": "It applies to properties without their own time, only when it is after their «Check-in until». Leave it empty for none.",
+      "loadError": "Couldn't load the default values."
     }
   },
   "propertySheet": {
@@ -42503,7 +42576,8 @@
       "noSupplement": "No supplement",
       "noSupplements": "No agency supplement is active for this property.",
       "supplementOption": "{{name}} · {{price}}",
-      "configureSupplements": "Configure in Settings"
+      "configureSupplements": "Configure in Settings",
+      "agencyDefault": "(agency default)"
     },
     "address": {
       "title": "Edit address",

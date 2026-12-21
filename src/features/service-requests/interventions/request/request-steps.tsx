@@ -548,12 +548,7 @@ export function PayerChoice() {
   const { i18n } = useTranslation();
   const { flags } = useFeatureFlags();
   const { control, setValue } = useFormContext<RequestValues>();
-  const [payer, bookingId, day] = useWatch({ control, name: ['payer', 'bookingId', 'day'] });
-  const noBooking = !bookingId;
-
-  useEffect(() => {
-    if (payer === 'Guest' && noBooking) setValue('payer', undefined, { shouldDirty: true });
-  }, [payer, noBooking, setValue]);
+  const [payer, day] = useWatch({ control, name: ['payer', 'day'] });
 
   if (!isFeatureEnabled(flags, 'interventionPayer')) return null;
   const startsOn = startInstant(day, '12:00');
@@ -563,7 +558,6 @@ export function PayerChoice() {
       value={payer ?? 'Agency'}
       onChange={(next) => setValue('payer', next, { shouldDirty: true })}
       month={statementMonth({ scheduledStart: startsOn, createdAt: new Date().toISOString() }, i18n.language)}
-      guestDisabled={noBooking}
       testId="request-payer"
     />
   );
