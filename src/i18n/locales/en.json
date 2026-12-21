@@ -12150,7 +12150,7 @@
       "count_one": "{{count}} guest",
       "count_other": "{{count}} guests",
       "description": "Everyone who has stayed with you. From here you choose who to write to.",
-      "marketingTitle": "CRM & marketing",
+      "marketingTitle": "CRM",
       "marketingDescription": "The same guests as in «Guests», seen for marketing: consents, groups and who you can write to.",
       "openGuests": "Open in Guests",
       "empty": {
@@ -14225,7 +14225,7 @@
   },
   "guests": {
     "title": "Guests",
-    "crmLink": "Groups and campaigns in CRM & marketing",
+    "crmLink": "Groups in CRM",
     "tabs": {
       "label": "Guest sections",
       "list": "List"
@@ -20766,7 +20766,7 @@
     "compliance": "Compliance",
     "complianceAudit": "Compliance audit",
     "crm": "Guests & marketing",
-    "crmMarketing": "CRM & marketing",
+    "crmEntry": "CRM",
     "crmAutomations": "Automations",
     "crmCampaigns": "Campaigns",
     "crmContactsTab": "Contacts",
@@ -27031,6 +27031,26 @@
     "upToProperties_other": "Up to {{count}} properties"
   },
   "platformSearch": {
+    "examples": {
+      "title": "Sample homes",
+      "intro": "No homes are open for booking yet. Here are three examples with illustrative photos.",
+      "badge": "Demo · Not bookable",
+      "lake": {
+        "name": "Villa Lago",
+        "facts": "6 guests · 3 bedrooms",
+        "detail": "Lakefront terrace and private garden"
+      },
+      "brera": {
+        "name": "Appartamento Brera",
+        "facts": "4 guests · 2 bedrooms",
+        "detail": "Equipped kitchen and work area"
+      },
+      "balcony": {
+        "name": "Bilocale Bellavista",
+        "facts": "2 guests · 1 bedroom",
+        "detail": "Balcony and breakfast nook"
+      }
+    },
     "portal": {
       "title": "Where would you like to stay?",
       "direct": "Choose a holiday home and book directly with the host.",
@@ -27202,8 +27222,8 @@
           "In the dashboard, select Open check-in on an arrival to complete the guest details. When arrivals are hidden, the task appears under priorities.",
           "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks.",
           "In the mobile app preview, tap the current area at the top to switch between your available roles. Hosts can use Today in the calendar to see stays and blocks for the day. Suppliers see work in progress first, and tenants see their next due payment. Guests can search for homes without signing in.",
-          "With the new navigation on, Settings is reserved to the agency owner and administrators: it sits at the foot of the Administration menu and always opens there, even when you come from Short rentals through Profile › Organization. Sections are grouped by modules and permissions, Settings holds configuration only: pages with lists and documents (People, Roles, Properties, Activities, CasaZen subscription) stay in Administration; Owners, Month-end close and Issued invoices are in Short-term rentals. In Administration › Properties, «Configure» in the row menu opens the property sheet. The old settings addresses lead to the right page. In Services › CRM & marketing the Guests tab holds the guest list, records, data and duplicate cards (tabs List and Duplicate cards), next to Contacts, Groups, Campaigns and Social. A collaborator keeps finding their profile, notifications and work pages at their own addresses.",
-          "With the new navigation the Short-term rentals menu has five groups: Every day (Dashboard, Planner, Bookings), Stays (Messages, Check-in and identity, Compliance, Guest requests), Properties (Properties, Owners), Services (CRM & marketing, Booking engine, Marketplace) and Accounting (Payments, Reports, Issued invoices, Month-end close). The Dashboard stays for the work of the day; the numbers of the month are in Reports › The month. On a phone the same entries are in More, in the same order. The old Administration addresses of Owners, Month-end close and Issued invoices lead to the new pages. You only see the entries your role, plan and modules let you open."
+          "With the new navigation on, Settings is reserved to the agency owner and administrators: it sits at the foot of the Administration menu and always opens there, even when you come from Short rentals through Profile › Organization. Sections are grouped by modules and permissions, Settings holds configuration only: pages with lists and documents (People, Roles, Properties, Activities, CasaZen subscription) stay in Administration; Owners, Month-end close and Issued invoices are in Short-term rentals. In Administration › Properties, «Configure» in the row menu opens the property sheet. The old settings addresses lead to the right page. In Services › CRM the Guests tab holds the guest list, records, data and duplicate cards (tabs List and Duplicate cards), next to Contacts and Groups; Campaigns and Social are in Services › Marketing. A collaborator keeps finding their profile, notifications and work pages at their own addresses.",
+          "With the new navigation the Short-term rentals menu has five groups: Every day (Dashboard, Planner, Bookings), Stays (Messages, Check-in and identity, Compliance, Guest requests), Properties (Properties, Owners), Services (CRM, Marketing, Booking engine, Marketplace) and Accounting (Payments, Reports, Issued invoices, Month-end close). The Dashboard stays for the work of the day; the numbers of the month are in Reports › The month. On a phone the same entries are in More, in the same order. The old Administration addresses of Owners, Month-end close and Issued invoices lead to the new pages. You only see the entries your role, plan and modules let you open."
         ]
       },
       "properties": {
@@ -27273,7 +27293,7 @@
         "title": "Guests, check-in and privacy",
         "keywords": "documents gdpr export anonymise phone qr computer tablet switzerland canton guest messages consents new guest export csv crm",
         "steps": [
-          "In Guests, search by name, email or phone and open the guest from the row. Online check-in shows the link status and automatic arrival when configured. In the guest portal open Payments to check the balance and download issued documents. With the new navigation the record opens in a panel over the list: at the top you see its place in the list with the arrows for the previous and next guest, then contacts, stays with the booking code, documents and privacy. «Open the current booking» appears while the guest is staying. «Open full page», at the bottom of the panel, opens the guest page. CRM and marketing contacts also open in a panel, with the section index and the arrows.",
+          "In Guests, search by name, email or phone and open the guest from the row. Online check-in shows the link status and automatic arrival when configured. In the guest portal open Payments to check the balance and download issued documents. With the new navigation the record opens in a panel over the list: at the top you see its place in the list with the arrows for the previous and next guest, then contacts, stays with the booking code, documents and privacy. «Open the current booking» appears while the guest is staying. «Open full page», at the bottom of the panel, opens the guest page. CRM contacts also open in a panel, with the section index and the arrows.",
           "Online check-in is complete once the guest submits all required details. No further confirmation is needed. The booking shows a separate reminder for outstanding tourist tax or an unknown collector. Guest reporting remains separate. Open Tourist tax under Payments to find outstanding balances. If the channel already collected the tax, do not charge it again. Open Charges and payments on the booking to check the status and History for recorded collections.",
           "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. Without the AI module, CasaZen reads the document using OCR and a person verifies the guest’s identity. When AI and face matching are enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison; if it is not good enough, the guest retakes it within the verification step without going back. The face recording starts by itself as soon as the camera is ready. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
           "If the guest opens the check-in on a computer or a tablet, the Document step shows a QR code: scanning it with the phone camera opens the check-in on the phone from the first step, to photograph the document and, when asked, take the selfie. Details already typed on the other device do not move to the phone. The code opens the check-in just like the link, so the guest should not share it.",
@@ -27296,8 +27316,8 @@
           "Where enabled, open group details to check who receives emails or campaign details to see the preview and status. In Social, choose List or Calendar. When you return from Facebook, confirm the property’s Page if prompted and check the outcome before retrying.",
           "With the Check-in and identity queue on, you find it under Stays: filter by To verify, Waiting for the guest, Ready or Closed, by property and by arrival days. «Arrival blocked» shows when, at the chosen threshold (24, 48 or 72 hours), check-in or identity are not complete; the access code is sent only after the identity is approved. Steps, threshold and reminders are chosen in Settings › Guests and stay › Stay path. The page lists the steps in a table with when, who acts and the module they depend on; the recommended threshold is 48 hours before arrival.",
           "With the new guest portal design, the House guide shows Entry code (Show the code and Copy), Wi-Fi with Copy, the address with Open in Maps and the hours at the top; below, In this guide lists the sections you wrote and the House rules. In Messages the guest sees the conversation grouped by day, writes at the bottom and, with I want to talk to the host, sends the message to you even when automatic replies are on. Your booking gathers the dates, arrival time, Payments, Documents and receipts, Privacy and My stays.",
-          "With the new menu the guests are the first tab of CRM & marketing, with the tabs List, Duplicate cards and Consents. «New guest» adds the name and contacts of a guest (the data for the police come from the check-in of the booking). In the «…» menu «Export» downloads as CSV every guest of the search, not only the page; «Import guests» opens the import from a file. In Consents you see for every guest whether you may write about news and offers and on which basis; you can ask them to confirm the address. Only the guest gives the consent: you withdraw it at their request from the record › Privacy.",
-          "If the guest columns are on, the Guests list has pills with the number of guests (All, In house, Arriving in the next 7 days, Returning, Marketing consent), filters by country, language and property (and «Group», for whoever works on marketing: only the guests of a CRM and marketing group), «Sort by» (starting from «Next arrival») and the columns Country and language, Stays, Next or last stay, Total spent and Marketing consent. The previous columns stay in «Choose the columns…». Without the permission on personal data you see names and stays, without email and consents."
+          "With the new menu the guests are the first tab of CRM, next to Contacts and Groups, with the tabs List, Duplicate cards and Consents. E-mail and WhatsApp campaigns and social posts are in Marketing; the WhatsApp configuration stays in Settings. CRM and Marketing show when you can open at least one of their tabs and open the first one. «New guest» adds the name and contacts of a guest (the data for the police come from the check-in of the booking). In the «…» menu «Export» downloads as CSV every guest of the search, not only the page; «Import guests» opens the import from a file. In Consents you see for every guest whether you may write about news and offers and on which basis; you can ask them to confirm the address. Only the guest gives the consent: you withdraw it at their request from the record › Privacy.",
+          "If the guest columns are on, the Guests list has pills with the number of guests (All, In house, Arriving in the next 7 days, Returning, Marketing consent), filters by country, language and property (and «Group», for whoever works on marketing: only the guests of a CRM group), «Sort by» (starting from «Next arrival») and the columns Country and language, Stays, Next or last stay, Total spent and Marketing consent. The previous columns stay in «Choose the columns…». Without the permission on personal data you see names and stays, without email and consents."
         ]
       },
       "compliance": {
@@ -41833,7 +41853,7 @@
   "settingsHub": {
     "marketing": {
       "description": "Sender, consents and style of the campaigns to guests.",
-      "text": "Set once how CasaZen writes to guests: tone, included properties, sending rules and newsletter. The campaigns stay in Guests and marketing."
+      "text": "Set once how CasaZen writes to guests: tone, included properties, sending rules and newsletter. The campaigns stay in Marketing."
     }
   },
   "whatsAppLink": {
