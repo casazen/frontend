@@ -1921,6 +1921,17 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/admin/admin-service-disputes-page')).AdminServiceDisputesPage }),
   },
   {
+    path: '/app/admin/crm',
+    context: 'admin',
+    requiredPermissions: ['admin.users.manage'],
+    navKey: 'nav.staffCrm',
+    navGroup: 'platform',
+    navPlacement: 'primary',
+    navOrder: 3.5,
+    icon: 'Users',
+    component: async () => ({ default: (await import('@/features/admin/staff-crm/page')).StaffCrmPage }),
+  },
+  {
     path: '/app/admin/invite-qr',
     context: 'admin',
     requiredPermissions: ['admin.users.manage'],
