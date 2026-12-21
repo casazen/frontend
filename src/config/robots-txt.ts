@@ -55,6 +55,8 @@ export interface RobotsTxtInput {
   vercelEnv: string | undefined;
   publicSiteUrl: string | undefined;
   publicSiteEnabled: boolean;
+  booking?: boolean;
+  supplier?: boolean;
 }
 
 export function parsePublicSiteUrl(value: string | undefined): { origin: string } | { error: string } {
@@ -82,7 +84,7 @@ export function parsePublicSiteUrl(value: string | undefined): { origin: string 
   return { origin: url.origin };
 }
 
-export function buildRobotsTxt({ vercelEnv, publicSiteUrl, publicSiteEnabled }: RobotsTxtInput): string {
+export function buildRobotsTxt({ vercelEnv, publicSiteUrl, publicSiteEnabled, booking, supplier }: RobotsTxtInput): string {
   if (vercelEnv !== 'production') {
     return ['# Not a production deployment: nothing here may be indexed.', 'User-agent: *', 'Disallow: /', ''].join(
       '\n',
@@ -102,8 +104,8 @@ export function buildRobotsTxt({ vercelEnv, publicSiteUrl, publicSiteEnabled }: 
     ...DISALLOWED_PATHS.map((path) => `Disallow: ${path}`),
     '',
     `Sitemap: ${parsed.origin}${SITEMAP_PATH}`,
-    `Sitemap: ${parsed.origin}${BOOKING_SITEMAP_PATH}`,
-    `Sitemap: ${parsed.origin}${SUPPLIER_SITEMAP_PATH}`,
+    ...(booking ? [`Sitemap: ${parsed.origin}${BOOKING_SITEMAP_PATH}`] : []),
+    ...(supplier ? [`Sitemap: ${parsed.origin}${SUPPLIER_SITEMAP_PATH}`] : []),
     ...(publicSiteEnabled ? [`Sitemap: ${parsed.origin}${SITE_SITEMAP_PATH}`] : []),
     '',
   ].join('\n');

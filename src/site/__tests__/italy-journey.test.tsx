@@ -34,7 +34,7 @@ const TEXTS = {
     src: '/site/ai/autopilot.webp',
     alt: 'Finestra «Gestisci con AI» con il piano: cosa fa CasaZen, cosa aspetta e cosa resta a te',
     caption: "Schermata registrata dall'app con dati di esempio.",
-    shortRent: 'Affitti brevi in regola',
+    shortRent: 'PMS per case vacanze',
     tax: 'Tassa di soggiorno a Como',
   },
   en: {
@@ -46,7 +46,7 @@ const TEXTS = {
     src: '/site/ai/autopilot-en.webp',
     alt: 'The “Handle with AI” window with the plan: what CasaZen does, what it waits for and what is left to you',
     caption: 'Screen recorded from the app with sample data.',
-    shortRent: 'Compliant short-term rentals',
+    shortRent: 'Vacation rental PMS',
     tax: 'Tourist tax in Como',
   },
 } as const;
