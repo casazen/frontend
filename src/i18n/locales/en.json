@@ -37450,6 +37450,8 @@
         "emptyTitle": "No open requests",
         "emptyDescription": "When your agency sends a request to this supplier, you will find it here.",
         "accept": "Accept",
+        "start": "Start work",
+        "startError": "Could not start work",
         "acceptAria": "Accept on the supplier’s behalf: {{title}}",
         "accepted": "Request accepted on the supplier’s behalf",
         "acceptError": "Could not accept the request",

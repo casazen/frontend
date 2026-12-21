@@ -37450,6 +37450,8 @@
         "emptyTitle": "Nessuna richiesta aperta",
         "emptyDescription": "Quando la tua agenzia invia una richiesta a questo fornitore, la trovi qui.",
         "accept": "Accetta",
+        "start": "Avvia lavoro",
+        "startError": "Impossibile avviare il lavoro",
         "acceptAria": "Accetta per conto del fornitore: {{title}}",
         "accepted": "Richiesta accettata per conto del fornitore",
         "acceptError": "Impossibile accettare la richiesta",

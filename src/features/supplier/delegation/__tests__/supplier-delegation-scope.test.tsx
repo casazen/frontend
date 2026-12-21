@@ -10,6 +10,13 @@ import type { SupplierServiceRequest } from '@/types/service-request';
 import { DelegatedInboxPage, DelegatedServicesPage } from '../delegated-portal-pages';
 
 const api = vi.hoisted(() => ({ fetchSupplierInbox: vi.fn(), acceptSupplierRequests: vi.fn() }));
+const work = vi.hoisted(() => ({
+  startServiceRequest: vi.fn(), uploadServiceRequestPhoto: vi.fn(),
+  markServiceRequestChecklistItem: vi.fn(), completeServiceRequest: vi.fn(),
+}));
+vi.mock('@/api/service-requests.api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/service-requests.api')>()), ...work,
+}));
 const servicesApi = vi.hoisted(() => ({ fetchSupplierServices: vi.fn() }));
 
 vi.mock('@/api/trusted-suppliers.api', () => ({ trustedSuppliersApi: { getAll: vi.fn() } }));
@@ -144,5 +151,37 @@ describe('the supplier portal opened by the agency', () => {
     fireEvent.click(await screen.findByTestId('delegated-request-accept-r-agency'));
 
     await waitFor(() => expect(api.acceptSupplierRequests).toHaveBeenCalledWith(['r-agency']));
+  });
+
+  it('starts a job and requires the checklist and both photo phases before delegated completion', async () => {
+    api.fetchSupplierInbox.mockResolvedValue({ items: [{
+      ...AGENCY_REQUEST, status: 'PresoInCarico', phase: 'scheduled', paymentMode: 'Manual',
+      scheduledStart: null, scheduledEnd: null, requiredBeforePhotos: 1, requiredAfterPhotos: 2,
+      checklist: [{ id: 'cleaning.rooms', done: false }], proofKind: 'OnSite',
+    }] });
+    renderAt('/app/short-rent/trusted-suppliers/ts-1/portal/requests', <DelegatedInboxPage />);
+    fireEvent.click(await screen.findByText(i18n.t('supplier.delegation.requests.start')));
+    await waitFor(() => expect(work.startServiceRequest).toHaveBeenCalled());
+    const open = screen.getByTestId('delegated-complete-r-agency');
+    await waitFor(() => expect(open).toBeEnabled());
+    fireEvent.click(open);
+    const confirm = await screen.findByTestId('completion-confirm');
+    expect(confirm).toBeDisabled();
+    const before = screen.getByLabelText(i18n.t('workProof.supplier.addBefore'));
+    const after = screen.getByLabelText(i18n.t('workProof.supplier.addAfter'));
+    const photo = (n: number) => new File(['image'], `test-${n}.jpg`, { type: 'image/jpeg' });
+    fireEvent.change(before, { target: { files: [photo(1)] } });
+    await waitFor(() => expect(work.uploadServiceRequestPhoto).toHaveBeenCalledWith('r-agency', expect.any(Array), 'Before'));
+    const item = screen.getByRole('checkbox');
+    await waitFor(() => expect(item).toBeEnabled());
+    fireEvent.click(item);
+    await waitFor(() => expect(work.markServiceRequestChecklistItem).toHaveBeenCalledWith('r-agency', 'cleaning.rooms', true));
+    await waitFor(() => expect(after).toBeEnabled());
+    expect(confirm).toBeDisabled();
+    fireEvent.change(after, { target: { files: [photo(2), photo(3)] } });
+    await waitFor(() => expect(confirm).toBeEnabled());
+    expect(work.uploadServiceRequestPhoto).toHaveBeenCalledWith('r-agency', expect.any(Array), 'After');
+    fireEvent.click(confirm);
+    await waitFor(() => expect(work.completeServiceRequest).toHaveBeenCalledWith('r-agency', undefined));
   });
 });
