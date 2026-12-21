@@ -37,3 +37,22 @@ it('selects across pages, clears selections on filtering and opens the correct p
   expect(screen.getByDisplayValue('PM 28')).toBeInTheDocument();
   expect(post).not.toHaveBeenCalled();
 });
+
+it('keeps agencies and suppliers in separate selections', async () => {
+  const prospects = [
+    { ...initial, id: 'a', name: 'Agency' },
+    { ...initial, id: 'b', supplier: true, name: 'Supplier Test' },
+  ];
+  vi.spyOn(ApiClient, 'get').mockResolvedValue({ prospects, history: [], email: false, whatsapp: false });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <StaffCrmPage />
+    </QueryClientProvider>,
+  );
+  await screen.findByText('Agency');
+  fireEvent.click(screen.getByLabelText('Seleziona tutti i risultati filtrati'));
+  fireEvent.click(screen.getByRole('button', { name: /Fornitori|Suppliers/ }));
+  await screen.findByText('Supplier Test');
+  expect(screen.queryByText('Agency')).toBeNull();
+  expect(screen.getByRole('button', { name: /Invita o scrivi · 0|Invite or write · 0/ })).toBeDisabled();
+});

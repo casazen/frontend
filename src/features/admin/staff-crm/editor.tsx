@@ -1,3 +1,6 @@
+import { supplierStages } from './model';
+import { useTranslation } from 'react-i18next';
+import { ComunePicker } from '@/components/shared/comune-picker';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +10,8 @@ import { type Prospect, type Activity, stages, selectClass, states, exclusion } 
 
 export function Editor({
   record,
+  categories,
+  invitation,
   close,
   save,
   busy,
@@ -14,12 +19,15 @@ export function Editor({
   history,
 }: {
   record: Prospect;
+  categories: string[];
+  invitation?: { status: string; expires: string };
   close: () => void;
   save: (p: Prospect) => void;
   busy: boolean;
   compose: () => void;
   history: Activity[];
 }) {
+  const { t } = useTranslation();
   const [p, set] = useState(record);
   const dirty = record !== p;
   const field = (k: keyof Prospect, label: string, type = 'text') => {
@@ -59,10 +67,17 @@ export function Editor({
             save(p);
           }}
         >
+          {invitation && (
+            <p className="rounded-lg bg-muted p-3">
+              {t('supplierCrm.' + invitation.status)}{' '}
+              {invitation.status === 'pending' &&
+                t('supplierCrm.until', { date: new Date(invitation.expires).toLocaleDateString() })}
+            </p>
+          )}
           {record.revision > 0 && (
             <div className="flex flex-wrap gap-2">
               <Button type="button" disabled={dirty || p.blocked} onClick={compose}>
-                Scrivi messaggio
+                {p.supplier ? t('supplierCrm.write') : 'Scrivi messaggio'}
               </Button>
               {!dirty && !exclusion(record, 'call') && (
                 <Button type="button" asChild variant="outline">
@@ -79,20 +94,53 @@ export function Editor({
             </div>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
-            {field('name', 'Agenzia')}
+            {field('name', p.supplier ? t('supplierCrm.company') : 'Agenzia')}
             <label>
               Paese
               <select
                 className={selectClass + ' block w-full'}
                 value={p.country}
-                onChange={(e) => set({ ...p, country: e.target.value })}
+                onChange={(e) =>
+                  set({ ...p, country: e.target.value, comuneCode: '', area: p.supplier ? '' : p.area })
+                }
               >
                 <option>IT</option>
                 <option>CH</option>
               </select>
             </label>
-            {field('area', 'Zona')}
-            {field('segment', 'Segmento')}
+            {p.supplier && p.country === 'IT' ? (
+              <div>
+                <label htmlFor="supplier-comune">{t('supplierCrm.city')}</label>
+                <ComunePicker
+                  id="supplier-comune"
+                  istatCode={p.comuneCode || null}
+                  fallbackName={p.area}
+                  onChange={(c) => set({ ...p, comuneCode: c?.istatCode ?? '', area: c?.name ?? '' })}
+                  unavailableFallback={field('comuneCode', t('supplierCrm.istat'))}
+                />
+              </div>
+            ) : (
+              field('area', 'Zona')
+            )}
+            {p.supplier ? (
+              <label>
+                {t('supplierCrm.category')}
+                <select
+                  className={selectClass + ' block w-full'}
+                  value={p.segment}
+                  onChange={(e) => set({ ...p, segment: e.target.value })}
+                >
+                  <option value="">—</option>
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {t('serviceRequest.categories.' + c, { defaultValue: c })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              field('segment', 'Segmento')
+            )}
             {field('language', 'Lingua')}
             {field('priority', 'Priorità')}
             {field('contact', 'Nome referente')}
@@ -108,7 +156,7 @@ export function Editor({
                 value={p.stage}
                 onChange={(e) => set({ ...p, stage: e.target.value })}
               >
-                {stages.map((s) => (
+                {(p.supplier ? supplierStages : stages).map((s) => (
                   <option key={s}>{s}</option>
                 ))}
               </select>
@@ -135,8 +183,8 @@ export function Editor({
             <fieldset className="space-y-2 rounded-xl border p-4">
               <legend className="px-1 font-semibold">Autorizzazioni per canale</legend>
               <p className="text-muted-foreground">
-                Solo dopo verifica documentata. Indica data, fonte, scopo e prova. Un recapito pubblico non basta.
-                Salva prima i nuovi numeri o indirizzi.
+                Solo dopo verifica documentata. Indica data, fonte, scopo e prova. Un recapito pubblico non
+                basta. Salva prima i nuovi numeri o indirizzi.
               </p>
               {p.email && p.email === record.email && field('emailProof', 'Consenso email')}
               {p.whatsapp && p.whatsapp === record.whatsapp && field('whatsappProof', 'Consenso WhatsApp')}
