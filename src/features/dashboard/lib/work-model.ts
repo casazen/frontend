@@ -5,7 +5,7 @@ import { addDays, formatStayDate, romeDateOf } from '@/lib/stay-dates';
 import type { DashboardToday, DashboardTodayService, DashboardTodayStay } from '@/types/dashboard.types';
 import type { HostCalendarItem, HostCalendarProperty, HostCalendarResponse } from '@/types/host-calendar.types';
 import type { StayTask, StayTaskType } from '@/types/stay-journey.types';
-import type { HomeRow } from './home-model';
+import type { HomeRow, RowAction } from './home-model';
 
 export type WorkGroup = 'now' | 'today' | 'later';
 export const WORK_GROUPS: readonly WorkGroup[] = ['now', 'today', 'later'];
@@ -170,8 +170,11 @@ export function plannerHrefOf(day: string, bookingId?: string | null, propertyId
 const bookingPath = (bookingId: string) => `/app/short-rent/bookings/${bookingId}`;
 const inScope = (propertyId: string) => (item: { propertyId: string | null }) => !propertyId || item.propertyId === propertyId;
 
-/** The tasks of the stays, with the action the old «Da fare oggi» card gave them: the task panel, or the assignment of the cleaning. */
-export function stayTaskRows(tasks: readonly StayTask[], propertyId: string, t: TFunction): HomeRow[] {
+/**
+ * The tasks of the stays, with the action the old «Da fare oggi» card gave them: the task panel, or the assignment of the cleaning, on the
+ * spot when `assignCleaning` is on and else on the interventions page.
+ */
+export function stayTaskRows(tasks: readonly StayTask[], propertyId: string, t: TFunction, assignCleaning = false): HomeRow[] {
   return tasks.filter(inScope(propertyId)).map((task): HomeRow => ({
     id: `stay-${task.id}`,
     title: t(`stayJourney.taskType.${task.type}`),
@@ -185,13 +188,19 @@ export function stayTaskRows(tasks: readonly StayTask[], propertyId: string, t: 
     ...(task.arrivalBlocked ? { arrivalBlocked: true } : {}),
     ...(task.text ? { note: { text: task.text, tone: task.arrivalBlocked ? 'danger' as const : 'warning' as const } } : {}),
     action: task.type === 'cleaning'
-      ? { kind: 'link', label: t('stayJourney.taskAction.cleaning'), to: cleaningAssignPath(task.bookingId) }
+      ? cleaningAction(task.bookingId, assignCleaning, t)
       : { kind: 'task', label: t(`stayJourney.taskAction.${task.type}`), type: task.type, bookingId: task.bookingId },
   }));
 }
 
 export function cleaningAssignPath(bookingId: string): string {
   return `/app/short-rent/interventions?bookingId=${encodeURIComponent(bookingId)}`;
+}
+
+function cleaningAction(bookingId: string, onTheSpot: boolean, t: TFunction): RowAction {
+  const label = t('stayJourney.taskAction.cleaning');
+  const to = cleaningAssignPath(bookingId);
+  return onTheSpot ? { kind: 'cleaning', label, to, bookingId } : { kind: 'link', label, to };
 }
 
 /** The balance still to collect on a stay that arrives or leaves today. */

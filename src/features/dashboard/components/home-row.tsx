@@ -13,6 +13,7 @@ import { ChannelBadge } from '@/features/messages/components/channel-badge';
 import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { useTaskPanelParams } from '@/features/stay-journey/task-panel-params';
 import type { HomeRow, RowAction } from '../lib/home-model';
+import { CleaningAssignButton } from './cleaning-assign';
 import { ReminderStatus } from './reminder-status';
 import { NoteLine } from './note-line';
 
@@ -88,6 +89,8 @@ export function RowActionControl({ action, name }: { action: RowAction; name: st
       return <RespondButtons action={action} name={name} />;
     case 'task':
       return <TaskButton action={action} ariaLabel={ariaLabel} />;
+    case 'cleaning':
+      return <CleaningAssignButton action={action} name={name} className={TOUCH} />;
   }
 }
 

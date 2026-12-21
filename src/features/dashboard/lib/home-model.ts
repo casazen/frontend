@@ -34,7 +34,8 @@ export interface RowNote {
 export type RowAction =
   | { kind: 'link'; label: string; to: string }
   | { kind: 'respond'; label: string; bookingId: string }
-  | { kind: 'task'; label: string; type: StayTaskType; bookingId: string };
+  | { kind: 'task'; label: string; type: StayTaskType; bookingId: string }
+  | { kind: 'cleaning'; label: string; bookingId: string; to: string };
 
 export type TodayKind = 'arrivals' | 'departures' | 'cleaning' | 'jobs';
 

@@ -120,6 +120,7 @@ export type FeatureFlagKey =
   | 'interventionPayer'
   | 'paymentReceivables'
   | 'dashboardPlanner'
+  | 'dashboardCleaningAssign'
   | 'ownerMonthlyStatement';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
@@ -569,6 +570,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // «Su cosa lavorare» with «Di cosa si tratta» and the week of the Planner on the Cruscotto, and the icons of the work on the Planner's bars
   // (backend `DashboardPlanner`). Off, the Cruscotto and the Planner are the ones of before.
   dashboardPlanner: false,
+  // «Assegna» on a cleaning to assign in «Su cosa lavorare» opens the choice of the cleaner on the spot (backend `DashboardCleaningAssign`).
+  // Off, it opens the Interventions page as before.
+  dashboardCleaningAssign: false,
   // One statement per owner and month across its properties, the calendar of the transfers and the balance per property (backend `OwnerMonthlyStatement`).
   ownerMonthlyStatement: false,
 };

@@ -221,6 +221,7 @@ export function DashboardPage() {
             allHref={flags.stayJourney ? '/app/short-rent/activities' : undefined}
             stayJourney={flags.stayJourney}
             canRecordPayment={hasPermission('short-rent', 'payment.write')}
+            assignCleaning={flags.dashboardCleaningAssign}
             onlyCheckIn={onlyCheckIn}
             onClearCheckIn={() => setQuery({ todo: null })}
             canReadProperties={canReadProperties}
