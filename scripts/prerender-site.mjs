@@ -26,7 +26,7 @@ for (const marker of [HEAD_MARKER, ROOT_MARKER]) {
   if (!template.includes(marker)) throw new Error(`prerender-site: ${marker} is missing from dist/site.html`);
 }
 
-const { prepareGuide, siteGuides, isSiteServed, renderSitePages, renderSiteSitemap, SITE_ASSET_DIR } = await import(
+const { renderSearchEntry, prepareGuide, siteGuides, isSiteServed, renderSitePages, renderSiteSitemap, SITE_ASSET_DIR } = await import(
   pathToFileURL(resolve(ssrDir, 'entry-server.js')).href
 );
 
@@ -48,6 +48,12 @@ for (const { page, head, root: pageRoot } of renderSitePages(year)) {
   await writeFile(resolve(outDir, page.file), html, 'utf8');
   console.log(`prerender-site: ${page.path} -> dist/${SITE_ASSET_DIR}/${page.file}`);
 }
+
+const portal = renderSearchEntry(
+  await readFile(resolve(dist, 'index.html'), 'utf8'),
+  JSON.parse(await readFile(resolve(root, 'src/i18n/locales/it.json'), 'utf8')),
+);
+await writeFile(resolve(outDir, 'search.html'), portal, 'utf8');
 
 const guides = siteGuides(process.env.VERCEL_ENV);
 const tracking = (await readdir(resolve(dist, 'assets'))).find(file => /^guideTracking-[\w-]+\.js$/.test(file));

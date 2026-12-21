@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,9 @@ function DestinationLinks() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const { data } = usePlatformDestinations();
-  const places = data?.filter((place) => place.count > 0).slice(0, 4);
+  const [expanded, setExpanded] = useState(false);
+  const available = data?.filter(place => place.count > 0) ?? [];
+  const places = expanded ? available : available.slice(0, 4);
   if (!places?.length) return null;
 
   return (
@@ -32,6 +34,9 @@ function DestinationLinks() {
           </Link>
         );
       })}
+      {available.length > 4 && <button type="button" aria-expanded={expanded} className="underline underline-offset-4" onClick={() => setExpanded(!expanded)}>
+        {t(expanded ? 'publicSeo.reader.less' : 'publicSeo.reader.more')}
+      </button>}
     </nav>
   );
 }
@@ -65,6 +70,7 @@ export function SearchPage() {
   useSeoMeta({
     title: t('platformSearch.seo.title'),
     description: t('platformSearch.seo.description'),
+    canonicalUrl: searched ? null : new URL('/search', window.location.origin).href,
     noindex: searched,
     follow: true,
   });
@@ -78,6 +84,13 @@ export function SearchPage() {
       </header>}
       <SearchResultsPage scope={PLATFORM_SCOPE} compact={hasCriteria} />
       {hasCriteria && <DestinationLinks />}
+      {!searched && <aside className="public-site-card mx-auto my-10 max-w-3xl space-y-3 p-6">
+        <h2 className="public-display text-2xl">{t('publicSeo.reader.compare')}</h2>
+        <p>{t('publicSeo.reader.destinations')}</p>
+        <h2 className="public-display text-2xl">{t('publicSeo.reader.plan')}</h2>
+        <p>{t('publicSeo.reader.planText')}</p>
+
+      </aside>}
     </div>
   );
 }

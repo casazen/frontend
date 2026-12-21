@@ -155,3 +155,15 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
     }
   });
 });
+
+it('links the company profile to the existing software and website without claiming external profiles', () => {
+  const origin = 'https://www.example.test';
+  const page = sitePageById('about');
+  const head = buildSiteHead({ page, title: 'CasaZen', description: 'PMS', origin, legal: NO_LEGAL });
+  expect(head).toContain('"@type":"AboutPage"');
+  expect(head).toContain('"@id":"https://www.example.test/#organization"');
+  expect(head).toContain('"@id":"https://www.example.test/#software"');
+  expect(head).toContain('"@id":"https://www.example.test/#website"');
+  expect(head).not.toContain('sameAs');
+  expect(buildWebSiteJsonLd(origin).alternateName).toBe('example.test');
+});
