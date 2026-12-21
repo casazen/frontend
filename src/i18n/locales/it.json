@@ -27004,6 +27004,26 @@
     "upToProperties_other": "Fino a {{count}} proprietà"
   },
   "platformSearch": {
+    "examples": {
+      "title": "Case di esempio",
+      "intro": "Al momento non ci sono case prenotabili. Ecco tre esempi con immagini illustrative.",
+      "badge": "Demo · Non prenotabile",
+      "lake": {
+        "name": "Villa Lago",
+        "facts": "6 ospiti · 3 camere",
+        "detail": "Terrazza sul lago e giardino privato"
+      },
+      "brera": {
+        "name": "Appartamento Brera",
+        "facts": "4 ospiti · 2 camere",
+        "detail": "Cucina attrezzata e spazio per lavorare"
+      },
+      "balcony": {
+        "name": "Bilocale Bellavista",
+        "facts": "2 ospiti · 1 camera",
+        "detail": "Balcone e angolo colazione"
+      }
+    },
     "portal": {
       "title": "Dove vuoi soggiornare?",
       "direct": "Scegli la tua casa vacanze e prenota direttamente con l’host.",
