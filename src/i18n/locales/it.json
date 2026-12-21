@@ -43667,6 +43667,11 @@
     }
   },
   "subscriptionPayment": {
+    "history": {
+      "title": "Pagamenti recenti su Stripe",
+      "note": "I PDF Stripe documentano i pagamenti. Le fatture fiscali CasaZen compaiono separatamente dopo la consegna o l’emissione manuale.",
+      "download": "Apri il PDF Stripe {{number}}"
+    },
     "loading": "Caricamento dei pagamenti dell'abbonamento…",
     "loadError": "Impossibile leggere i pagamenti dell'abbonamento.",
     "portal": "Disdetta e cambio piano su Stripe",
@@ -43700,6 +43705,7 @@
       "failed": "Il pagamento non è riuscito. Riprova."
     },
     "method": {
+      "renewals": "Salvando la carta autorizzi l’addebito automatico dei prossimi rinnovi.",
       "title": "Metodo di pagamento",
       "label": "{{brand}} •••• {{last4}}",
       "card": "Carta",

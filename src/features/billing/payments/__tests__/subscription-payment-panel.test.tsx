@@ -12,8 +12,8 @@ import { cardLabel, payableTotal } from '../subscription-payment-model';
 vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
 vi.mock('@stripe/stripe-js', () => ({ loadStripe: vi.fn() }));
 vi.mock('@/features/public-booking/components/stripe-intent-payment', () => ({
-  StripeIntentPayment: ({ onSubmitted, submitLabel }: { onSubmitted: (status: string) => void; submitLabel: string }) => (
-    <button type="button" onClick={() => onSubmitted('succeeded')}>{submitLabel}</button>
+  StripeIntentPayment: ({ onSubmitted, submitLabel }: { onSubmitted: (status: string, id: string) => void; submitLabel: string }) => (
+    <button type="button" onClick={() => onSubmitted('succeeded', 'seti_confirmed')}>{submitLabel}</button>
   ),
 }));
 
@@ -68,9 +68,12 @@ describe('SubscriptionPaymentPanel', () => {
     show('supplier');
 
     fireEvent.click(await screen.findByRole('button', { name: /Paga la fattura CZTEST-0013/ }));
-    fireEvent.click(await screen.findByRole('button', { name: i18n.t('subscriptionPayment.method.save') }));
+    const save = await screen.findByRole('button', { name: i18n.t('subscriptionPayment.method.save') });
+    expect(screen.getByRole('button', { name: /Paga la fattura CZTEST-0013/ })).toBeDisabled();
+    expect(ApiClient.post).toHaveBeenCalledTimes(1);
+    fireEvent.click(save);
 
-    await waitFor(() => expect(ApiClient.put).toHaveBeenCalledWith('/supplier/billing/payment/card', { setupIntentId: 'seti_1' }));
+    await waitFor(() => expect(ApiClient.put).toHaveBeenCalledWith('/supplier/billing/payment/card', { setupIntentId: 'seti_confirmed' }));
     const dialog = within(await screen.findByRole('dialog'));
     fireEvent.click(dialog.getByRole('button', { name: euro('Paga 43,92 €') }));
     await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith('/supplier/billing/payment/invoices/in_13/pay'));
@@ -103,6 +106,31 @@ describe('SubscriptionPaymentPanel', () => {
     const outcome = await screen.findByRole('alert');
     expect(outcome).toHaveTextContent(i18n.t('subscriptionPayment.outcome.declined'));
     expect(within(outcome).getByRole('button', { name: i18n.t('subscriptionPayment.method.change') })).toBeVisible();
+  });
+
+  it('retries only the API save after Stripe has already confirmed the card', async () => {
+    vi.mocked(ApiClient.get).mockResolvedValue(state({ card: null, automaticCharge: false }));
+    vi.mocked(ApiClient.post).mockResolvedValue({ setupIntentId: 'seti_1', clientSecret: 'test', publishableKey: 'pk_test_x' });
+    vi.mocked(ApiClient.put).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(state());
+    show();
+    fireEvent.click(await screen.findByTestId('subscription-card-change'));
+    const save = { name: i18n.t('subscriptionPayment.method.save') };
+    fireEvent.click(await screen.findByRole('button', save));
+    expect(await screen.findByRole('alert')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', save));
+    expect(await screen.findByText(i18n.t('subscriptionPayment.method.automatic'))).toBeVisible();
+    expect(ApiClient.post).toHaveBeenCalledTimes(1);
+    expect(ApiClient.put).toHaveBeenCalledTimes(2);
+    expect(ApiClient.put).toHaveBeenLastCalledWith('/billing/payment/card', { setupIntentId: 'seti_confirmed' });
+  });
+
+  it('keeps paid Stripe PDFs visible when there are no open invoices', async () => {
+    vi.mocked(ApiClient.get).mockResolvedValue(state({ openInvoices: [], paidInvoices: [
+      { number: 'CZ-42', amountPaid: 1200, currency: 'eur', paidAt: '2026-12-01T10:00:00Z', pdfUrl: 'https://pay.stripe.com/test/pdf' },
+    ] }));
+    show();
+    expect(await screen.findByRole('link', { name: /PDF Stripe CZ-42/ })).toHaveAttribute('href', 'https://pay.stripe.com/test/pdf');
+    expect(screen.queryByTestId('subscription-open-invoices')).toBeNull();
   });
 
   it('shows only the card when nothing is open', async () => {
