@@ -15,6 +15,7 @@ import { SeoDashboardPage } from '../seo-dashboard-page';
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/api/admin-seo.api', () => ({
   AdminSeoApi: {
+    getSearchConsole: vi.fn(),
     listPages: vi.fn(),
     getPage: vi.fn(),
     generatePages: vi.fn(),
@@ -141,6 +142,7 @@ describe('SeoDashboardPage', () => {
     vi.clearAllMocks();
     await i18n.changeLanguage('it');
     vi.mocked(AdminSeoApi.listPages).mockResolvedValue(pagesResult([como, roma]));
+    vi.mocked(AdminSeoApi.getSearchConsole).mockResolvedValue({ state: "disconnected", pages: [], windows: [], updatedAt: null, attemptedAt: null, origin: null });
     vi.mocked(AdminSeoApi.getAiSettings).mockResolvedValue({
       provider: 'Stub',
       externalActive: false,

@@ -11,6 +11,7 @@ import type {
   SeoPageAdminDetail,
   SeoPagesPagedResult,
   SeoPagesQuery,
+  SearchReport,
   SeoTopComuniResponse,
   UpdateAiSettingsRequest,
   WithdrawSeoPageRequest,
@@ -24,6 +25,8 @@ interface BackendPagedResult<T> {
 }
 
 export const AdminSeoApi = {
+  getSearchConsole: () => ApiClient.get<SearchReport>('/admin/seo/search-console'),
+
   listPages: (params?: SeoPagesQuery): Promise<SeoPagesPagedResult> =>
     ApiClient.get<BackendPagedResult<SeoPageAdmin>>('/admin/seo/pages', params).then((res) => ({
       items: res.items ?? [],

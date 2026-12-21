@@ -1,3 +1,4 @@
+import { SearchVisibility } from './components/search-visibility';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -80,7 +81,9 @@ export function SeoDashboardPage() {
         }
       />
 
-      <Card>
+      <SearchVisibility />
+
+      <Card id="seo-editor" tabIndex={-1}>
         <CardContent className="space-y-4 pt-6">
           <label className="flex flex-wrap items-center gap-3 rounded-lg bg-surface-2 p-3 text-sm">
             <span>{t('admin.seo.filter.label')}</span>
