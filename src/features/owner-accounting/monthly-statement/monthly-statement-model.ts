@@ -13,9 +13,6 @@ import type {
 import { OWNER_MONTHLY_LINE_KINDS, OWNER_TRANSFER_STATES } from '@/types/owner-monthly-statement.types';
 import { OWNER_CLOSE_PATH, periodParam, toCents, type Period } from '../owner-accounting-model';
 
-export const OWNER_STATEMENT_PATH = `${OWNER_CLOSE_PATH}/statement`;
-export const PAYOUT_SCHEDULE_PATH = `${OWNER_CLOSE_PATH}/payouts`;
-export const PROPERTY_BALANCES_PATH = `${OWNER_CLOSE_PATH}/balances`;
 export const WIRE_TRANSFERS_PATH = '/app/account/wire-transfers';
 
 export const PERIOD_INVALID = 'owner_period_invalid';
