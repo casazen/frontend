@@ -27,6 +27,14 @@ export const propertiesApi = {
 
   getPlanUsage: () => ApiClient.get<PlanUsage>('/properties/plan-usage'),
 
+  exportCsv: async (): Promise<Blob> => {
+    try {
+      return await ApiClient.getBlob('/properties/export');
+    } catch (error) {
+      throw await withJsonErrorBody(error);
+    }
+  },
+
   getCancellationPolicies: () =>
     ApiClient.get<CancellationPolicyOption[]>('/properties/cancellation-policies'),
 

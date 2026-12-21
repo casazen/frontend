@@ -26830,7 +26830,7 @@
       },
       "properties": {
         "title": "Properties and publishing",
-        "keywords": "listings cin documents activation photos map area position streets 3d openstreetmap children pets fees",
+        "keywords": "listings cin documents activation photos map area position streets 3d openstreetmap children pets fees export csv",
         "steps": [
           "In Short-term rentals, open Properties and create or select a property. Complete its address, capacity, amenities, photos and required details. Choose the appropriate rental mode.",
           "Follow activation steps and check the CIN, documents, safety requirements and tax details requested on screen. Missing information may prevent publishing.",
@@ -26844,7 +26844,8 @@
           "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
           "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state is shown read-only, and «Check-in until» is customised like «Arrival from» and must be later than it. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes.",
-          "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until» (when the property has none of its own the agency's applies, marked «(agency default)» and set in Settings › Properties and listings › Default values), and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are under Properties › «Archived», where «Restore» brings them back."
+          "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until» (when the property has none of its own the agency's applies, marked «(agency default)» and set in Settings › Properties and listings › Default values), and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are under Properties › «Archived», where «Restore» brings them back.",
+          "When the feature is on for your organisation, in Properties «⋯» at the top (on a phone «+») › «Export» downloads the file immobili-YYYY-MM-DD.csv with the properties you can see, archived ones included: name, short code, group, status, address, CIN and its status, capacities, times, late arrival with where it comes from (property or agency), currency and time zone."
         ]
       },
       "bookings": {
@@ -27169,6 +27170,10 @@
         "restore": "Restore",
         "sheet": "Open the sheet",
         "emptyHint": "The properties you archive from their sheet show here and are restored with «Restore»."
+      },
+      "export": {
+        "action": "Export",
+        "failed": "The properties could not be exported. Try again."
       }
     },
     "drawer": {

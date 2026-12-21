@@ -1053,6 +1053,7 @@ Funzionalità: Elimina immobile; Cosa fa: Nasconde la casa dall'elenco; Dove si 
 Funzionalità: Cambia modalità; Cosa fa: Programma il passaggio da affitto breve a lungo (e viceversa); Dove si trova: Scheda › «⋯» › «Cambia modalità»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Disponibile; Come si usa: Passare un immobile all'affitto lungo (o breve)
 Funzionalità: Duplica immobile; Cosa fa: Crea un nuovo immobile con i dati di uno esistente, da completare; Dove si trova: Impostazioni › Immobili e annunci › immobile › «…» › «Duplica»; Chi può usarla: amministratore (permesso di modifica); Disponibilità: Su attivazione; Come si usa: Duplicare un immobile
 Funzionalità: Archivia e ripristina; Cosa fa: Toglie la casa dagli elenchi e dal sito tenendo lo storico; la riporta con «Ripristina»; Dove si trova: Scheda in Impostazioni › «…» › «Archivia»; Immobili › «Archiviati»; Chi può usarla: amministratore (permesso di modifica); Disponibilità: Su attivazione; Come si usa: Archiviare e ripristinare un immobile
+Funzionalità: Esporta gli immobili; Cosa fa: Scarica in un file CSV i dati di tutti gli immobili che puoi vedere, archiviati compresi; Dove si trova: Immobili › «⋯» in alto › «Esporta»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Esportare gli immobili
 Funzionalità: Codice QR; Cosa fa: Foglio stampabile con il codice QR per gli ospiti; Dove si trova: Pagina del codice QR dell'immobile; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Stampare il codice QR
 Funzionalità: QR di benvenuto; Cosa fa: Cartello da mettere in casa: chi lo inquadra lascia un contatto e sceglie se ricevere le tue offerte; Dove si trova: Scheda › Panoramica › «QR di benvenuto»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Su attivazione; Come si usa: Stampare il QR di benvenuto
 Funzionalità: Chi invia Polizia e ISTAT, fatturazione; Cosa fa: Due passi della procedura, presenti solo dove le funzioni sono attive; Dove si trova: Procedura «Aggiungi immobile»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Vedi Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili e Regime fiscale e documenti fiscali
@@ -1171,6 +1172,13 @@ Gestire le foto dalla scheda
 2. Premi «Carica foto» (o «Carica la prima foto»). Valgono gli stessi limiti della procedura: 20 foto, JPEG, PNG o WebP, 10 MB.
 3. «Imposta come copertina» sceglie la foto che gli ospiti vedono per prima nel sito di prenotazione e nei risultati di ricerca. Usa «Sposta la foto … prima / dopo» per cambiare l'ordine.
 4. «Elimina la foto» chiede conferma: la foto sparisce dalla galleria e dal sito e non si può annullare.
+
+#### Esportare gli immobili
+
+Ti serve: la funzione attiva per la tua organizzazione.
+1. Apri Immobili e premi «⋯» in alto (sul telefono «+»), poi «Esporta».
+2. Si scarica il file immobili-AAAA-MM-GG.csv (separatore punto e virgola), da aprire con un foglio di calcolo. Contiene gli immobili che puoi vedere, archiviati compresi: nome, codice breve, gruppo, tipologia, stato, indirizzo, CIN e il suo stato, codice regionale, capienze, camere, orari, arrivo tardi (con l'indicazione se è dell'immobile o dell'agenzia), valuta e fuso orario.
+3. Se lo scaricamento non riesce compare un avviso: riprova.
 
 #### Modificare i dati di un immobile in affitto breve
 

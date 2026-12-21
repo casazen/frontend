@@ -6,7 +6,7 @@ ordine: 10
 riassunto: Come aggiungere e gestire le case che affitti a notte. L'elenco, la procedura guidata «Aggiungi immobile», la scheda, l'attivazione (con il CIN), la pausa, l'eliminazione, il passaggio tra affitto breve e lungo e il codice QR.
 chi: [gestore, amministratore]
 dove: Affitti brevi › Immobili
-parole_chiave: [immobile, duplica, duplicare un immobile, archivia, archiviati, ripristina, codice regionale, occupazione standard, occupazione minima, arrivo tardi, valori predefiniti, predefinito dell'agenzia, supplemento per arrivo tardi, appartamento, aggiungere appartamento, inserire casa, aggiungere immobile, procedura guidata, attivazione, non riesco ad attivare, Da completare, mostra sul sito, pausa, eliminare immobile, foto, dotazioni, regole della casa, capienza, CIN, chi invia, cambio modalità, affitto lungo, QR]
+parole_chiave: [immobile, duplica, duplicare un immobile, archivia, archiviati, ripristina, codice regionale, occupazione standard, occupazione minima, arrivo tardi, valori predefiniti, predefinito dell'agenzia, esporta, esportare immobili, csv, supplemento per arrivo tardi, appartamento, aggiungere appartamento, inserire casa, aggiungere immobile, procedura guidata, attivazione, non riesco ad attivare, Da completare, mostra sul sito, pausa, eliminare immobile, foto, dotazioni, regole della casa, capienza, CIN, chi invia, cambio modalità, affitto lungo, QR]
 copre: [/app/short-rent/properties, /app/short-rent/properties/create, /app/short-rent/properties/:id, /app/short-rent/properties/:id/edit, /app/short-rent/properties/:id/mode, /app/short-rent/properties/:propertyId/qr, /app/short-rent/activation, /app/long-rent/properties/:id/mode]
 stato: disponibile
 fonte_codice: [frontend/src/features/properties/properties-page.tsx, frontend/src/features/settings-center/property-sheet/sheet-general-section.tsx, frontend/src/features/settings-center/property-sheet/property-sheet-actions.tsx, frontend/src/features/properties/properties-list.tsx, frontend/src/features/properties/property-create-page.tsx, frontend/src/features/properties/components/quick-property-form.tsx, frontend/src/features/properties/wizard/property-wizard.tsx, frontend/src/features/properties/wizard/property-wizard-model.ts, frontend/src/features/properties/property-detail-page.tsx, frontend/src/features/properties/property-edit-page.tsx, frontend/src/features/properties/property-activation-page.tsx, frontend/src/features/properties/mode/property-mode-wizard-page.tsx, frontend/src/pages/PropertyQrCode.tsx, frontend/src/i18n/locales/it.json, frontend/src/i18n/locales/property-setup.it.json, backend/Casazen.Web/Controllers/PropertiesController.cs, backend/Casazen.Core/Entities/Property.cs, backend/docs/runbooks/property-rental-mode.md]
@@ -33,6 +33,7 @@ Una casa nuova nasce «Da completare» e non riceve prenotazioni finché non la 
 | Cambia modalità | Programma il passaggio da affitto breve a lungo (e viceversa) | Scheda › «⋯» › «Cambia modalità» | gestore, amministratore (permesso di modifica) | Disponibile | Passare un immobile all'affitto lungo (o breve) |
 | Duplica immobile | Crea un nuovo immobile con i dati di uno esistente, da completare | Impostazioni › Immobili e annunci › immobile › «…» › «Duplica» | amministratore (permesso di modifica) | Su attivazione | Duplicare un immobile |
 | Archivia e ripristina | Toglie la casa dagli elenchi e dal sito tenendo lo storico; la riporta con «Ripristina» | Scheda in Impostazioni › «…» › «Archivia»; Immobili › «Archiviati» | amministratore (permesso di modifica) | Su attivazione | Archiviare e ripristinare un immobile |
+| Esporta gli immobili | Scarica in un file CSV i dati di tutti gli immobili che puoi vedere, archiviati compresi | Immobili › «⋯» in alto › «Esporta» | gestore, amministratore | Su attivazione | Esportare gli immobili |
 | Codice QR | Foglio stampabile con il codice QR per gli ospiti | Pagina del codice QR dell'immobile | gestore, amministratore | Disponibile | Stampare il codice QR |
 | QR di benvenuto | Cartello da mettere in casa: chi lo inquadra lascia un contatto e sceglie se ricevere le tue offerte | Scheda › Panoramica › «QR di benvenuto» | gestore, amministratore (permesso di modifica) | Su attivazione | Stampare il QR di benvenuto |
 | Chi invia Polizia e ISTAT, fatturazione | Due passi della procedura, presenti solo dove le funzioni sono attive | Procedura «Aggiungi immobile» | gestore, amministratore | Su attivazione | Vedi [[alloggiati-istat]] e [[fisco-documenti]] |
@@ -159,6 +160,12 @@ Errori comuni:
 2. Premi «Carica foto» (o «Carica la prima foto»). Valgono gli stessi limiti della procedura: 20 foto, JPEG, PNG o WebP, 10 MB.
 3. «Imposta come copertina» sceglie la foto che gli ospiti vedono per prima nel sito di prenotazione e nei risultati di ricerca. Usa «Sposta la foto … prima / dopo» per cambiare l'ordine.
 4. «Elimina la foto» chiede conferma: la foto sparisce dalla galleria e dal sito e **non si può annullare**.
+
+### Esportare gli immobili
+**Ti serve:** la funzione attiva per la tua organizzazione.
+1. Apri **Immobili** e premi «⋯» in alto (sul telefono «+»), poi **«Esporta»**.
+2. Si scarica il file `immobili-AAAA-MM-GG.csv` (separatore punto e virgola), da aprire con un foglio di calcolo. Contiene gli immobili che puoi vedere, archiviati compresi: nome, codice breve, gruppo, tipologia, stato, indirizzo, CIN e il suo stato, codice regionale, capienze, camere, orari, arrivo tardi (con l'indicazione se è dell'immobile o dell'agenzia), valuta e fuso orario.
+3. Se lo scaricamento non riesce compare un avviso: riprova.
 
 ### Modificare i dati di un immobile in affitto breve
 Serve il permesso di modifica degli immobili.
