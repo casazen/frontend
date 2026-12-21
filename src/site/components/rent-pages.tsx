@@ -70,6 +70,15 @@ export function ShortRentPage({ legal }: { legal: SiteLegal }) {
         </CardGrid>
       </Section>
       <ItalyJourney />
+      <Section title={t('site.shortRent.guides')}>
+        <div className="flex flex-wrap gap-3">
+          <SecondaryLink href={sitePageById('channels').path}>{t('site.channels.title')}</SecondaryLink>
+          <SecondaryLink href="/guida/ospiti-checkin.html">{t('site.shortRent.checkin')}</SecondaryLink>
+          <SecondaryLink href="/guida/alloggiati-istat.html">{t('site.shortRent.reporting')}</SecondaryLink>
+          <SecondaryLink href="/guida/imposta-soggiorno-documenti.html">{t('site.shortRent.tax')}</SecondaryLink>
+          <SecondaryLink href="/guida/sito-prenotazione.html">{t('site.shortRent.website')}</SecondaryLink>
+        </div>
+      </Section>
       <ChannelsCatalogue />
       <Section title={t('site.shortRent.siteTitle')} intro={t('site.shortRent.siteIntro')} tone="cream">
         <div className="max-w-4xl">

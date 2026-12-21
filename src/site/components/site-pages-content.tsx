@@ -146,6 +146,9 @@ export function FeaturesPage({ legal }: { legal: SiteLegal }) {
               >
                 <ModuleText id={id} />
                 <div>
+                  {id === 'channels' && (
+                    <a className="font-semibold text-ink-700 underline" href={sitePageById('channels').path}>{t('site.channels.compare')}</a>
+                  )}
                   {items && (
                     <details className="cz-resources">
                       <summary>{t('site.overview.details')}<ChevronDown aria-hidden="true" /></summary>

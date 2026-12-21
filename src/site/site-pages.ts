@@ -8,7 +8,7 @@
  * the paths; `src/test/site-middleware.test.ts` checks that both lists are the same.
  */
 
-export type SitePageId = 'home' | 'aiPms' | 'shortRent' | 'longRent' | 'features' | 'suppliers' | 'about';
+export type SitePageId = 'home' | 'aiPms' | 'channels' | 'shortRent' | 'longRent' | 'features' | 'suppliers' | 'about';
 
 export interface SitePage {
   id: SitePageId;
@@ -23,6 +23,7 @@ export const SITE_SITEMAP_PATH = '/sitemap-site.xml';
 export const SITE_PAGES: readonly SitePage[] = [
   { id: 'home', path: '/', file: 'index.html' },
   { id: 'aiPms', path: '/pms-ai', file: 'pms-ai.html' },
+  { id: 'channels', path: '/channel-manager-case-vacanze', file: 'channel-manager-case-vacanze.html' },
   { id: 'shortRent', path: '/affitti-brevi', file: 'affitti-brevi.html' },
   { id: 'longRent', path: '/affitti-lunghi', file: 'affitti-lunghi.html' },
   { id: 'features', path: '/funzionalita', file: 'funzionalita.html' },
@@ -47,9 +48,10 @@ export function sitePageUrl(origin: string, page: SitePage): string {
 
 export const SEARCH_PATH = '/search';
 
-export function buildSiteSitemap(origin: string): string {
+export function buildSiteSitemap(origin: string, guides: readonly { canonical: string }[] = []): string {
   const urls = [
     ...SITE_PAGES.map((page) => `  <url><loc>${sitePageUrl(origin, page)}</loc></url>`),
+    ...guides.map(guide => `  <url><loc>${guide.canonical}</loc></url>`),
     `  <url><loc>${origin}${SEARCH_PATH}</loc></url>`,
   ];
   return [
