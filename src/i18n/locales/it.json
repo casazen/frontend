@@ -3809,7 +3809,7 @@
           "marketingAudienceInsights": "Mostra i membri di ogni gruppo e spiega perché ciascun ospite può ricevere le campagne o ne resta escluso.",
           "marketingAllHomes": "Permette a chi ha accesso a tutte le strutture di creare email, newsletter e post per l’intero portafoglio e cercare eventi per comune.",
           "marketingMediaLibrary": "Aggiunge all’editor una raccolta di immagini per caricare foto, creare grafiche promozionali e usare foto del territorio con i relativi crediti.",
-          "marketingEmailTemplates": "Permette di partire da modelli di email suddivisi per tema e di creare modelli personalizzati a mano o con l’IA.",
+          "marketingEmailTemplates": "Permette di partire da modelli di email suddivisi per tema e di creare modelli personalizzati a mano o con l’IA. Mostra la scheda «Modelli» di Marketing.",
           "marketingSocialHub": "Riunisce gli account collegati, i post e il calendario in un’unica pagina e guida la creazione di post e inserzioni.",
           "guestPortal": "Apre agli ospiti un’area personale con i dettagli del soggiorno, la guida della casa e la chat con l’host.",
           "guestPortalAutoReplies": "Usa la guida della casa per rispondere alle domande in chat o preparare bozze da rivedere, secondo le preferenze dell’host.",
@@ -20742,6 +20742,7 @@
     "crmEntry": "CRM",
     "crmAutomations": "Automazioni",
     "crmCampaigns": "Campagne",
+    "crmTemplates": "Modelli",
     "crmContactsTab": "Contatti",
     "crmGuestsTab": "Ospiti",
     "crmMerge": "Schede doppie",
@@ -27264,7 +27265,7 @@
       },
       "guests": {
         "title": "Ospiti, check-in e privacy",
-        "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet svizzera cantone messaggi ospite consensi nuovo ospite esporta csv crm",
+        "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet svizzera cantone messaggi ospite consensi nuovo ospite esporta csv crm modelli di e-mail modelli marketing",
         "steps": [
           "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi. Con la nuova navigazione la scheda si apre in un pannello sopra l’elenco: in alto vedi la posizione nell’elenco con le frecce per l’ospite precedente e successivo, poi contatti, soggiorni con il codice della prenotazione, documenti e privacy. «Apri la prenotazione in corso» compare mentre l’ospite è in casa. «Apri la scheda completa», in fondo al pannello, apre la pagina dell’ospite. Anche i contatti di CRM si aprono in un pannello, con l’indice delle sezioni e le frecce.",
           "Quando l’ospite invia tutti i dati richiesti, il check-in online è concluso. Non devi confermarlo di nuovo. La prenotazione mostra un promemoria separato se resta imposta da incassare o se devi verificare chi la riscuote. La notifica degli ospiti resta separata. In Incassi apri Imposta di soggiorno per trovare i residui. Se il portale ha già riscosso la tassa, non richiederla. Apri Addebiti e pagamenti nella prenotazione per controllare lo stato e Storico per gli incassi registrati.",
@@ -27290,6 +27291,7 @@
           "Se la coda Check-in e identità è attiva, la trovi in Soggiorni: filtra per Da verificare, Aspettano l'ospite, Pronti o Chiusi, per immobile e per giorni d'arrivo. «Arrivo bloccato» compare quando, alla soglia scelta (24, 48 o 72 ore), check-in o identità non sono completi; il codice d'accesso parte solo dopo l'identità approvata. Tappe, soglia e solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. La pagina elenca le tappe in una tabella con quando, chi agisce e il modulo da cui dipendono; la soglia consigliata è 48 ore dall'arrivo.",
           "Con la nuova grafica del portale ospite, la Guida della casa mostra in alto Codice di ingresso (Mostra il codice e Copia), Wi-Fi con Copia, indirizzo con Apri in Mappe e orari; sotto, In questa guida elenca le sezioni che hai scritto e le Regole della casa. In Messaggi l’ospite vede la conversazione divisa per giorno, scrive in basso e con Voglio parlare con l’host fa arrivare a te il messaggio anche se le risposte automatiche sono attive. La tua prenotazione raccoglie date, orario di arrivo, Pagamenti, Documenti e ricevute, Privacy e I miei soggiorni.",
           "Con il nuovo menu gli ospiti sono il primo tab di CRM, accanto a Contatti e Gruppi, con i tab Elenco, Schede doppie e Consensi. Le campagne e-mail e WhatsApp e i post social sono in Marketing; la configurazione di WhatsApp resta in Impostazioni. CRM e Marketing compaiono se puoi aprire almeno uno dei loro tab e aprono il primo. «Nuovo ospite» aggiunge nome e contatti di un ospite (i dati per la Polizia arrivano dal check-in della prenotazione). Nel menu «…» «Esporta» scarica in CSV tutti gli ospiti della ricerca, non solo la pagina; «Importa ospiti» apre l'importazione da file. In Consensi vedi per ogni ospite se puoi scrivergli per novità e offerte e su quale base; puoi chiedergli di confermare l'indirizzo. Solo l'ospite dà il consenso: lo revochi su sua richiesta dalla scheda › Privacy.",
+          "Con il nuovo menu, se i modelli di e-mail sono attivi, Marketing ha anche il tab Modelli tra Campagne e Social. In «Pronti» trovi le e-mail già scritte, in «I miei modelli» quelle della tua organizzazione; scegli lingua e tema. «Usa» apre la procedura della nuova campagna con il testo del modello. «Crea con l'AI» o «Crea a mano» aggiunge un modello per tutta l'organizzazione; sui tuoi modelli trovi «Modifica», «Duplica» ed «Elimina», mentre un modello pronto si può duplicare. Gli stessi modelli si aprono da Campagne con «Scegli un modello». Per ora i modelli sono solo per le e-mail.",
           "Se le colonne degli ospiti sono attive, l'elenco Ospiti ha le pillole con il numero di ospiti (Tutti, In casa, Arrivi nei prossimi 7 giorni, Ritornati, Consenso al marketing), i filtri per paese, lingua e immobile (e «Gruppo», per chi lavora sul marketing: solo gli ospiti di un gruppo di CRM), «Ordina per» (di partenza «Prossimo arrivo») e le colonne Paese e lingua, Soggiorni, Prossimo o ultimo soggiorno, Speso in totale e Consenso marketing. Le colonne di prima restano in «Scegli le colonne…». Senza il permesso sui dati personali vedi nome e soggiorni, senza email e consensi."
         ]
       },

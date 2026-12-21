@@ -28,6 +28,7 @@ const CONSENTS = '/app/short-rent/crm/consents';
 const SEGMENTS = '/app/short-rent/crm/segments';
 const CAMPAIGNS = '/app/short-rent/crm/campaigns';
 const SOCIAL = '/app/short-rent/crm/social';
+const TEMPLATES = '/app/short-rent/crm/templates';
 const REVENUE = '/app/short-rent/payments/revenue';
 const REPORTS = '/app/short-rent/reports';
 const REFERRALS = '/app/account/billing/referrals';
@@ -102,6 +103,7 @@ function expectedWithUnified(context: AppContextKey, hasPermission: PermissionPr
     if (crmStandIn) expected[crmStandIn] = 'primary';
     if (crmStandIn === GUESTS && before.includes(SEGMENTS)) delete expected[SEGMENTS];
     if (before.includes(CAMPAIGNS)) expected[CAMPAIGNS] = 'primary';
+    if (before.includes(TEMPLATES) && before.includes(CAMPAIGNS)) delete expected[TEMPLATES];
     if (before.includes(SOCIAL)) {
       if (before.includes(CAMPAIGNS)) delete expected[SOCIAL];
       else expected[SOCIAL] = 'primary';
@@ -289,8 +291,9 @@ describe('unified navigation keeps who sees what', () => {
     expect(section(SEGMENTS)).toEqual(crmTabs);
     expect(section(MERGE)).toEqual(crmTabs);
     expect(section(CONSENTS)).toEqual(crmTabs);
-    expect(section(SOCIAL)).toEqual([CAMPAIGNS, SOCIAL]);
-    expect(getNavSection(CAMPAIGNS, () => true, unified).map((entry) => entry.navTabKey ?? entry.navKey)).toEqual(['nav.crmCampaigns', 'nav.crmSocial']);
+    expect(section(SOCIAL)).toEqual([CAMPAIGNS, TEMPLATES, SOCIAL]);
+    expect(section(TEMPLATES)).toEqual([CAMPAIGNS, TEMPLATES, SOCIAL]);
+    expect(getNavSection(CAMPAIGNS, () => true, unified).map((entry) => entry.navTabKey ?? entry.navKey)).toEqual(['nav.crmCampaigns', 'nav.crmTemplates', 'nav.crmSocial']);
     expect(section('/app/short-rent/reviews')).toEqual(['/app/short-rent/bookings', '/app/short-rent/reviews']);
   });
 
@@ -301,7 +304,7 @@ describe('unified navigation keeps who sees what', () => {
     for (const path of [GUESTS, '/app/short-rent/guests/g1', MERGE, CONSENTS, CRM, '/app/short-rent/crm/guests/g1', SEGMENTS]) {
       expect(active(path), path).toBe(CRM);
     }
-    for (const path of [CAMPAIGNS, '/app/short-rent/crm/campaigns/c1', SOCIAL]) expect(active(path), path).toBe(CAMPAIGNS);
+    for (const path of [CAMPAIGNS, '/app/short-rent/crm/campaigns/c1', TEMPLATES, SOCIAL]) expect(active(path), path).toBe(CAMPAIGNS);
     expect(active('/app/short-rent/reports/revenue')).toBe(REPORTS);
     expect(active('/app/short-rent/owners/o1/financial')).toBe('/app/short-rent/owners');
   });
@@ -321,7 +324,7 @@ describe('unified navigation keeps who sees what', () => {
 
   it('keeps «Marketing» on Social when the module `crm` is in the plan but the page of the campaigns is closed to the user', () => {
     const unified = { ...allOn, unifiedNavigation: true };
-    const canOpenPath = (path: string) => !path.startsWith(CAMPAIGNS);
+    const canOpenPath = (path: string) => !path.startsWith(CAMPAIGNS) && !path.startsWith(TEMPLATES);
     const nav = getContextNav('short-rent', () => true, unified, { canOpenPath });
     const services = nav.sections.find((section) => section.group === 'services')?.entries ?? [];
     expect(services.map((entry) => [entry.path, entry.navKey])).toEqual([

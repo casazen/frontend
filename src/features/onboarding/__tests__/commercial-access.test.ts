@@ -25,7 +25,7 @@ describe('workspace subscription access', () => {
       expect(commercialRouteAllowed(base, path)).toBe(false);
       expect(commercialRouteAllowed({ ...profile, workspaceSubscriptionActive: false }, path)).toBe(false);
     }
-    for (const path of ['/app/short-rent/crm/guests', '/app/short-rent/crm/campaigns', '/app/short-rent/settings/marketing']) {
+    for (const path of ['/app/short-rent/crm/guests', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/templates', '/app/short-rent/settings/marketing']) {
       expect(commercialRouteAllowed(profile, path)).toBe(false);
     }
   });

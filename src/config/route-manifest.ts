@@ -2147,6 +2147,18 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     featureFlag: 'marketingCampaignViewer',
     component: async () => ({ default: (await import('@/features/marketing/viewer/campaign-viewer-page')).CampaignViewerPage }),
   },
+  // «Modelli» of Marketing (board 56b): the e-mail templates the window of the campaigns opens, on a page of their own.
+  {
+    path: '/app/short-rent/crm/templates',
+    context: 'short-rent',
+    requiredPermissions: ['marketing.manage'],
+    featureFlag: { all: ['crmMarketing', 'marketingEmailTemplates', 'marketingContentStudio'] },
+    navKey: 'nav.crmTemplates',
+    navParent: '/app/short-rent/crm/guests',
+    navOrder: 2.5,
+    icon: 'Users',
+    component: async () => ({ default: (await import('@/features/marketing/templates/templates-page')).TemplatesPage }),
+  },
   {
     path: '/app/short-rent/crm/social',
     context: 'short-rent',

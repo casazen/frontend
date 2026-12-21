@@ -82,7 +82,7 @@ export function movedToShortRent(entry: RouteManifestEntry): RouteManifestEntry 
  * «Soggiorni» (Messaggi, Check-in e identità, Adempimenti, Richieste ospiti, which stays a tab of the Cruscotto too), «Immobili»
  * (Immobili, Proprietari), «Servizi» (CRM, Marketing, Booking engine, Marketplace) and «Contabilità» (Incassi, Report, Fatture emesse,
  * Chiusura mensile). «CRM e marketing» became two entries on 2026-12-21: «CRM» is the targeting (the guests, the contacts, the groups),
- * «Marketing» the outreach (the e-mail and WhatsApp campaigns, the social posts); the WhatsApp configuration stays in Impostazioni. Each
+ * «Marketing» the outreach (the e-mail and WhatsApp campaigns, the e-mail templates, the social posts); the WhatsApp configuration stays in Impostazioni. Each
  * of the two shows while one of its tabs is open to the user and leads to the first of them (`navStandIn`), so that the Social of a plan
  * without the module `crm` keeps the entry «Marketing». Impostazioni (`/app/settings`) takes the place of the agency settings at the
  * foot of the administration, the only sidebar that shows it.
@@ -104,6 +104,7 @@ const PATCHES: Record<string, NavPatch> = {
   '/app/short-rent/crm/campaigns': primary('services', 12, {
     navKey: 'nav.marketing', navTabKey: 'nav.crmCampaigns', navParent: undefined, icon: 'Megaphone', navStandIn: true,
   }),
+  '/app/short-rent/crm/templates': { navParent: '/app/short-rent/crm/campaigns' },
   '/app/short-rent/crm/social': { navParent: '/app/short-rent/crm/campaigns' },
   '/app/short-rent/vetrina': primary('services', 13, { navKey: 'nav.bookingEngine' }),
   '/app/short-rent/marketplace': primary('services', 14),

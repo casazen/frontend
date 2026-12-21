@@ -1,13 +1,8 @@
-import { useState } from 'react';
-import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
-import type { MarketingTemplate, TemplateLanguage } from '@/api/marketing-templates.api';
-import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
+import type { MarketingTemplate } from '@/api/marketing-templates.api';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useDeleteTemplate } from '@/queries/marketing-templates';
-import { marketingErrorText } from '../marketing-error';
-import { TemplateEditorDialog, type TemplateEditorMode } from './template-editor-dialog';
 import { TemplateGallery } from './template-gallery';
+import { useTemplateManagement } from './use-template-management';
 
 interface TemplatesDialogProps {
   open: boolean;
@@ -17,10 +12,7 @@ interface TemplatesDialogProps {
 
 export function TemplatesDialog({ open, onOpenChange, onUse }: TemplatesDialogProps) {
   const { t } = useTranslation();
-  const [language, setLanguage] = useState<TemplateLanguage | undefined>(undefined);
-  const [editor, setEditor] = useState<TemplateEditorMode | null>(null);
-  const [deleting, setDeleting] = useState<MarketingTemplate | null>(null);
-  const remove = useDeleteTemplate();
+  const { language, setLanguage, manage, dialogs } = useTemplateManagement();
 
   return (
     <>
@@ -37,43 +29,11 @@ export function TemplatesDialog({ open, onOpenChange, onUse }: TemplatesDialogPr
               onOpenChange(false);
               onUse(template);
             }}
-            manage={{
-              onCreate: (lang, via) => setEditor({ kind: 'create', language: lang, via }),
-              onEdit: (template) => setEditor({ kind: 'edit', template }),
-              onDuplicate: (template) => setEditor({ kind: 'duplicate', template }),
-              onDelete: setDeleting,
-            }}
+            manage={manage}
           />
         </DialogContent>
       </Dialog>
-      <TemplateEditorDialog
-        mode={editor}
-        onClose={() => setEditor(null)}
-        onSaved={(saved) => {
-          setLanguage(saved.language);
-          toast.success(t('marketingTemplates.editor.saved'));
-        }}
-      />
-      <ConfirmationDialog
-        open={deleting !== null}
-        onOpenChange={(next) => {
-          if (!next) setDeleting(null);
-        }}
-        title={t('marketingTemplates.delete.title')}
-        description={t('marketingTemplates.delete.description', { name: deleting?.name ?? '' })}
-        confirmLabel={t('marketingTemplates.delete.confirm')}
-        variant="destructive"
-        isLoading={remove.isPending}
-        onConfirm={async () => {
-          if (!deleting?.id) return;
-          try {
-            await remove.mutateAsync(deleting.id);
-          } catch (error) {
-            toast.error(marketingErrorText(error, t));
-            throw error;
-          }
-        }}
-      />
+      {dialogs}
     </>
   );
 }
