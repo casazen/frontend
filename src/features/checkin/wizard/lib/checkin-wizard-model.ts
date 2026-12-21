@@ -99,8 +99,34 @@ export function swissRulesOfState(state: CheckInWizardState): SwissStayRules {
   return swissRulesOf(state.requiredGuestFields, state.booking.checkIn);
 }
 
-export function initialStepOf(state: CheckInWizardState): CheckInWizardStepId {
+/** Only skip collection on positive evidence. An OTA booking alone says nothing about the tax. */
+export function settledTaxLabel(tax: StayTouristTax | null | undefined) {
+  if (!tax || tax.stale || tax.missingRate || tax.status !== 'Calculated' || tax.total == null || tax.collectorNeeded) return null;
+  const payment = tax.collection;
+  if (!payment) return tax.collector === 'Channel' ? 'collectedByChannel' : null;
+  if (payment.toCollect !== 0 || payment.refundDue !== 0) return null;
+  switch (payment.status) {
+    case 'PaidAtProperty': return 'paidAtProperty';
+    case 'PaidOnline': return 'paidOnlineNoDate';
+    case 'IncludedInBookingPayment': return 'includedInBooking';
+    case 'CollectedByChannel': return 'collectedByChannel';
+    case 'NotDue': return payment.reason === 'NothingDue' ? 'notDue' : null;
+    default: return null;
+  }
+}
+
+export function initialStepOf(state: CheckInWizardState, resumeSubmitted = false): CheckInWizardStepId {
   const suggested = state.suggestedStep;
+  if (resumeSubmitted && suggested === 'tax' && settledTaxLabel(state.tax) && !state.issues.some((issue) => issue.blocking)) return 'send';
+  if (resumeSubmitted && (suggested === 'documents' || suggested === 'guests') && state.alloggiati?.dataComplete
+    && !state.issues.some((issue) => issue.blocking) && state.guests.length > 0
+    && state.guests.length >= state.booking.declaredGuests && state.guests.every((guest) => guest.saved)) {
+    const values = wizardValuesFromState(state);
+    const swiss = swissRulesOfState(state);
+    if (guestsStepSchema(statisticalFieldsOf(state), swiss).safeParse(values).success && documentsReadyToSave(values, swiss)) {
+      return state.tax && !settledTaxLabel(state.tax) ? 'tax' : 'send';
+    }
+  }
   if (suggested === 'result') return 'send';
   return (CHECKIN_WIZARD_STEPS as readonly string[]).includes(suggested) ? (suggested as CheckInWizardStepId) : 'guests';
 }
