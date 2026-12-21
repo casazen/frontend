@@ -37410,7 +37410,7 @@
       "marketLoadError": "Impossibile caricare il marketplace.",
       "marketEmpty": "Nessun fornitore disponibile al momento.",
       "delegatedAccess": "Gestione del portale per conto del fornitore",
-      "delegatedAccessHint": "Gli amministratori dell’agenzia possono aprire il portale di questo fornitore per creare i servizi e gestire l’agenda. Non vedono i nomi degli altri clienti né la fatturazione, e accettano solo le richieste della tua agenzia.",
+      "delegatedAccessHint": "Gli amministratori dell’agenzia possono aprire il portale di questo fornitore per creare i servizi e gestire l’agenda. Non vedono i nomi degli altri clienti né la fatturazione, e possono accettare, avviare e completare solo gli interventi della tua agenzia.",
       "delegatedAccessOn": "Portale gestibile dall’agenzia per conto del fornitore",
       "delegatedAccessOff": "Portale gestito solo dal fornitore",
       "openPortal": "Apri portale fornitore"
@@ -37434,7 +37434,7 @@
       "unavailableDescription": "Questo fornitore non è tra i tuoi fornitori di fiducia oppure la gestione per suo conto non è attiva. Puoi attivarla da Fornitori di fiducia, con Modifica.",
       "back": "Torna ai fornitori di fiducia",
       "banner": "Stai operando per conto di {{name}}",
-      "bannerHint": "Puoi creare i servizi, gestire l’agenda e accettare le richieste della tua agenzia. I nomi degli altri clienti, i dati personali del fornitore e la fatturazione restano nascosti.",
+      "bannerHint": "Puoi creare i servizi, gestire l’agenda e seguire gli interventi della tua agenzia dalla presa in carico alla chiusura, con foto e checklist. I nomi degli altri clienti, i dati personali del fornitore e la fatturazione restano nascosti.",
       "exit": "Esci dal portale",
       "navLabel": "Portale di {{name}}",
       "tabs": {
@@ -37450,6 +37450,8 @@
         "emptyTitle": "Nessuna richiesta aperta",
         "emptyDescription": "Quando la tua agenzia invia una richiesta a questo fornitore, la trovi qui.",
         "accept": "Accetta",
+        "start": "Avvia lavoro",
+        "startError": "Impossibile avviare il lavoro",
         "acceptAria": "Accetta per conto del fornitore: {{title}}",
         "accepted": "Richiesta accettata per conto del fornitore",
         "acceptError": "Impossibile accettare la richiesta",

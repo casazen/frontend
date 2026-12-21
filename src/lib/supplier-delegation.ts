@@ -27,7 +27,7 @@ export function subscribeSupplierDelegation(listener: () => void): () => void {
 
 // Only the supplier routes the backend lets an agency open on a supplier's behalf carry the header: the rest of the app keeps
 // answering as the agency while the delegated portal is open.
-const DELEGABLE_URL = /^\/?(?:api\/)?(?:supplier\/|service-requests\/[^/?#]+\/take(?:[?#]|$))/;
+const DELEGABLE_URL = /^\/?(?:api\/)?(?:supplier\/|service-requests\/[^/?#]+\/(?:take|start|checklist|photos|complete)(?:[?#]|$))/;
 
 export function isDelegableUrl(url: string | undefined): boolean {
   return url !== undefined && DELEGABLE_URL.test(url);
