@@ -8,6 +8,7 @@ import type {
   OwnerAccountingPolicyCommand,
   OwnerAddressCommand,
   OwnerBulkCommand,
+  OwnerChargeCommand,
   OwnerFiscalProfileCommand,
   OwnerMandateCommand,
   OwnerPayoutCommand,
@@ -37,6 +38,7 @@ export const ownerAccountingKeys = {
   fxRates: [OWNER_ACCOUNTING_KEY, 'fx-rates'] as const,
   profiles: (ownerId: string) => [OWNER_ACCOUNTING_KEY, 'profiles', ownerId] as const,
   policies: [OWNER_ACCOUNTING_KEY, 'policies'] as const,
+  charges: (propertyId: string) => [OWNER_ACCOUNTING_KEY, 'charges', propertyId] as const,
   taxReconciliation: (year: number) => [WITHHOLDING_KEY, 'reconciliation', year] as const,
   f24: (month: number, year: number) => [WITHHOLDING_KEY, 'f24-record', month, year] as const,
   annual: (year: number) => [WITHHOLDING_KEY, 'annual', year] as const,
@@ -51,6 +53,15 @@ function invalidateAll(queryClient: QueryClient) {
 
 export function useOwnerNames(enabled = true) {
   return useQuery({ queryKey: ownerAccountingKeys.owners, queryFn: () => ownerAccountingApi.listOwners(), enabled, refetchOnMount: 'always' as const, staleTime: 30_000 });
+}
+
+export function useMandateOwnerships(ownerId: string | undefined) {
+  return useQuery({
+    queryKey: [OWNER_ACCOUNTING_KEY, 'mandate-ownerships', ownerId],
+    queryFn: () => ownerAccountingApi.listMandateOwnerships(ownerId ?? ''),
+    enabled: Boolean(ownerId),
+    refetchOnMount: 'always',
+  });
 }
 
 export function useOwnerMandates(ownerId: string | undefined, enabled = true) {
@@ -104,11 +115,12 @@ export function useVersionDetail(versionId: string | undefined) {
   });
 }
 
-export function useOwnerPayouts(ownerId: string | undefined, enabled = true) {
+// The agency register passes null for all owners. An unresolved owner on a statement must never request that list.
+export function useOwnerPayouts(ownerId: string | null | undefined, enabled = true) {
   return useQuery({
-    queryKey: ownerAccountingKeys.payouts(ownerId),
-    queryFn: () => ownerAccountingApi.listPayouts(ownerId),
-    enabled: enabled && Boolean(ownerId),
+    queryKey: ownerAccountingKeys.payouts(ownerId ?? undefined),
+    queryFn: () => ownerAccountingApi.listPayouts(ownerId ?? undefined),
+    enabled: enabled && (ownerId === null || Boolean(ownerId)),
     refetchOnMount: 'always' as const,
   });
 }
@@ -429,4 +441,37 @@ export function useDownloadF24Pdf() {
       saveBlobAs(await ownerAccountingApi.downloadF24Pdf(month, year), fileName);
     },
   });
+}
+
+export function usePropertyCharges(propertyId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ownerAccountingKeys.charges(propertyId ?? ''),
+    queryFn: () => ownerAccountingApi.listCharges(propertyId ?? ''),
+    enabled: enabled && Boolean(propertyId),
+    refetchOnMount: 'always' as const,
+  });
+}
+
+export function useCreateCharge() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (command: OwnerChargeCommand) => {
+      try {
+        return await ownerAccountingApi.createCharge(command);
+      } catch (error) {
+        throw withoutRequest(error);
+      }
+    },
+    onSuccess: () => invalidateAll(queryClient),
+  });
+}
+
+export function useApproveCharge() {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn: (chargeId: string) => ownerAccountingApi.approveCharge(chargeId), onSuccess: () => invalidateAll(queryClient) });
+}
+
+export function useCancelCharge() {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn: (chargeId: string) => ownerAccountingApi.cancelCharge(chargeId), onSuccess: () => invalidateAll(queryClient) });
 }

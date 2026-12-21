@@ -6,6 +6,7 @@ import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import type { LucideIcon } from 'lucide-react';
+import { fiscalDelegationApi } from '@/api/fiscal-delegation.api';
 import i18n from '@/i18n/config';
 import { withBrowserTimeZone } from '@/test/clock';
 import type { SupplierServiceRequestDetail } from '@/types/service-request';
@@ -16,6 +17,7 @@ const supplierApi = vi.hoisted(() => ({ fetchSupplierInboxItem: vi.fn(), fetchSu
 const requestsApi = vi.hoisted(() => ({
   takeServiceRequest: vi.fn(),
   completeServiceRequest: vi.fn(),
+  uploadServiceRequestPhoto: vi.fn(),
   rejectServiceRequest: vi.fn(),
 }));
 
@@ -44,6 +46,7 @@ const NEW_REQUEST: SupplierServiceRequestDetail = {
   id: ID,
   rentalContext: 'ShortRent',
   status: 'Richiesto',
+  price: { amountCents: 20_000, basis: 'estimated' },
   category: 'cleaning',
   urgency: 'High',
   notes: 'Cambio biancheria per 4 persone',
@@ -68,6 +71,8 @@ const NEW_REQUEST: SupplierServiceRequestDetail = {
 const TAKEN_REQUEST: SupplierServiceRequestDetail = {
   ...NEW_REQUEST,
   status: 'PresoInCarico',
+  paymentMode: 'Online',
+  payment: { status: 'Held', amountCents: 22_000, commissionCents: 2_000, netCents: 20_000 },
   takenAt: '2026-09-24T23:30:00Z',
   address: 'Via dei Fori Imperiali 12',
   contactDisclosed: true,
@@ -124,6 +129,28 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     await i18n.changeLanguage('it');
   });
 
+  it('only offers the linked XML for a paid request without delegated submission', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, status: 'Pagato' });
+    vi.spyOn(fiscalDelegationApi, 'read').mockResolvedValue({ addonActive: false, delegated: false, canSubmit: false });
+    const doc = { id: 'one', requestId: ID, number: 'TEST-01', kind: 'invoice', status: 'manual', amountCents: 22000,
+      issuedAt: '2026-12-01T10:00:00Z', canCorrectCustomer: false } as const;
+    const documents = vi.spyOn(fiscalDelegationApi, 'documents').mockResolvedValue({
+      items: [doc, { ...doc, id: 'two', requestId: 'other', number: 'TEST-02' }], hasNext: false,
+    });
+    const download = vi.spyOn(fiscalDelegationApi, 'downloadXml').mockResolvedValue(undefined);
+    renderPage();
+    const xml = await screen.findByRole('button', { name: 'Scarica XML' });
+    expect(documents).toHaveBeenCalledWith(1, ID);
+    expect(screen.queryByText(/TEST-02/)).toBeNull();
+    expect(screen.getByText(/TEST-01/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Impostazioni fatturazione' })).toHaveAttribute('href', '/app/supplier/settings?tab=fatturazione');
+    expect(screen.queryByText('Non devi fare altro.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Nuova fattura' })).toBeNull();
+    fireEvent.click(xml);
+    await waitFor(() => expect(download).toHaveBeenCalledWith('one'));
+    vi.restoreAllMocks();
+  });
+
   it('SupplierRequestDetailPage_BeforeTake_ShowsComuneZoneAndDayButNotAddressNorHostContact', async () => {
     renderPage();
 
@@ -146,6 +173,41 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     expect(screen.getByTestId('supplier-request-take')).toBeEnabled();
     expect(screen.getByTestId('supplier-request-reject')).toBeEnabled();
     expect(screen.queryByTestId('supplier-request-complete')).not.toBeInTheDocument();
+  });
+
+  it('SupplierRequestDetailPage_BeforeTake_ShowsTheListToDoWithTheClientsPointsAndThePhotosToSend', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({
+      ...NEW_REQUEST,
+      proofKind: 'OnSite',
+      requiredBeforePhotos: 1,
+      requiredAfterPhotos: 2,
+      checklist: [
+        { id: 'cleaning.rooms', done: false },
+        { id: 'cleaning.bathrooms', done: false },
+        { id: 'extra-1', label: 'Bagna le piante del terrazzo', done: false },
+      ],
+    });
+    renderPage();
+
+    const preview = await screen.findByTestId('supplier-request-checklist-preview');
+    expect(within(preview).getByTestId('supplier-request-checklist-preview-close')).toHaveTextContent(
+      'Per chiudere il lavoro spunterai questa lista e manderai 1 foto all’arrivo e 2 foto del lavoro finito.',
+    );
+    const items = within(preview).getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+    expect(items[0]).toHaveTextContent(i18n.t('workProof.items.cleaning.rooms'));
+    expect(items[0]).toHaveAttribute('data-from-client', 'false');
+    expect(items[2]).toHaveTextContent('Bagna le piante del terrazzo');
+    expect(items[2]).toHaveTextContent(i18n.t('supplier.requests.preview.fromClient'));
+    expect(screen.getByTestId('supplier-request-contact-hidden')).toBeInTheDocument();
+  });
+
+  it('SupplierRequestDetailPage_AfterTake_ShowsNoPreviewOfTheList', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, checklist: [{ id: 'cleaning.rooms', done: false }] });
+    renderPage();
+
+    await screen.findByTestId('supplier-request-detail');
+    expect(screen.queryByTestId('supplier-request-checklist-preview')).not.toBeInTheDocument();
   });
 
   it('SupplierRequestDetailPage_AfterTake_ShowsAddressAndHostContactWithCompleteAction', async () => {
@@ -179,6 +241,49 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     await screen.findByTestId('supplier-request-detail');
     expect(screen.getByTestId('supplier-request-client')).toHaveTextContent('Non indicato');
     expect(screen.getByTestId('supplier-request-client').querySelector('[data-monogram]')).toBeNull();
+  });
+
+  it('does not submit a future excursion, even from the quick completion action', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, category: 'excursions', scheduledEnd: '2099-12-15T12:00:00Z' });
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId('supplier-request-complete'));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('2099');
+    expect(screen.queryByTestId('completion-confirm')).not.toBeInTheDocument();
+    expect(requestsApi.completeServiceRequest).not.toHaveBeenCalled();
+  });
+
+  it('requires an excursion report and sends the trimmed text', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, category: 'excursions', scheduledEnd: '2021-12-15T12:00:00Z' });
+    requestsApi.completeServiceRequest.mockResolvedValue({});
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId('supplier-request-complete'));
+    const confirm = await screen.findByTestId('completion-confirm');
+    const notes = within(screen.getByRole('dialog')).getByRole('textbox');
+    fireEvent.change(notes, { target: { value: '..........' } });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(notes, { target: { value: '  Escursione conclusa  ' } });
+    fireEvent.click(confirm);
+    await waitFor(() => expect(requestsApi.completeServiceRequest).toHaveBeenCalledWith(ID, 'Escursione conclusa'));
+  });
+
+  it('waits for the private work photo before completing a cleaning job', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, allowsPhotoInsteadOfReport: true });
+    requestsApi.uploadServiceRequestPhoto.mockRejectedValueOnce(new Error('upload failed')).mockResolvedValueOnce(undefined);
+    requestsApi.completeServiceRequest.mockResolvedValue({});
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId('supplier-request-complete'));
+    const dialog = await screen.findByRole('dialog');
+    const photo = new File(['photo'], 'work.jpg', { type: 'image/jpeg' });
+    fireEvent.change(dialog.querySelector('input[type="file"]')!, { target: { files: [photo] } });
+    fireEvent.click(screen.getByTestId('completion-confirm'));
+    await within(dialog).findByRole('alert');
+    expect(requestsApi.completeServiceRequest).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('completion-confirm'));
+    await waitFor(() => expect(requestsApi.completeServiceRequest).toHaveBeenCalledWith(ID, undefined));
+    expect(requestsApi.uploadServiceRequestPhoto).toHaveBeenCalledWith(ID, photo);
   });
 
   describe('in a browser outside Italy', () => {
@@ -219,7 +324,10 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
       .mockResolvedValue({ ...TAKEN_REQUEST, status: 'Completato' });
     renderPage();
     fireEvent.click(await screen.findByTestId('supplier-request-complete'));
-    await waitFor(() => expect(requestsApi.completeServiceRequest).toHaveBeenCalledWith(ID, undefined));
+    const report = within(await screen.findByRole('dialog')).getByRole('textbox');
+    fireEvent.change(report, { target: { value: 'Pulizia e cambio biancheria' } });
+    fireEvent.click(screen.getByTestId('completion-confirm'));
+    await waitFor(() => expect(requestsApi.completeServiceRequest).toHaveBeenCalledWith(ID, 'Pulizia e cambio biancheria'));
     await waitFor(() => expect(screen.queryByTestId('supplier-request-complete')).not.toBeInTheDocument());
   });
 

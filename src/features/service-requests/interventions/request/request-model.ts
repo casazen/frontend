@@ -6,8 +6,9 @@ import { getProblemCode } from '@/lib/api-errors';
 import { isStayDate, romeWallClock, romeWallTimeToUtc, todayInRome } from '@/lib/stay-dates';
 import type { Booking } from '@/types';
 import type { HostSupplierSlot } from '@/types/host-supplier-catalog';
-import type { CreateServiceRequestDto, ServiceRequestUrgency } from '@/types/service-request';
+import type { CreateServiceRequestDto, ServiceRequestPayer, ServiceRequestUrgency, WorkProofKind } from '@/types/service-request';
 import type { ServiceRequestAssist } from '@/types/service-request-assist';
+import { NO_PROPERTY } from '../paths';
 
 export const REQUEST_WIZARD_ID = 'intervention-request';
 
@@ -22,6 +23,24 @@ export function channelOf(search: URLSearchParams): RequestChannel {
 }
 
 export const REQUEST_NOTES_MAX = 1000;
+
+export const LOCATION_MAX = 200;
+
+export const withoutProperty = (propertyId: string): boolean => propertyId === NO_PROPERTY;
+
+/** The property the API calls are about: `null` for a request without one (the server answers for the organization), `''` while none is chosen. */
+export const propertyScopeOf = (propertyId: string): string | null => (withoutProperty(propertyId) ? null : propertyId);
+
+export const realPropertyId = (propertyId: string): string | undefined => (propertyId === '' || withoutProperty(propertyId) ? undefined : propertyId);
+
+/**
+ * Without a property the supplier needs to know where to go: the address or meeting point is required for the work done on a place
+ * (`OnSite`), a delivery and a handover, and optional for a service to the guests and an event (the same rule as the server). A kind not
+ * known yet asks for it: the server would refuse the request without it.
+ */
+export function locationRequired(proofKind: WorkProofKind | null | undefined): boolean {
+  return proofKind !== 'GuestService' && proofKind !== 'Event';
+}
 
 export const DURATIONS = [30, 60, 90, 120, 180, 240, 360] as const;
 export const DURATION_OTHER = 'other';
@@ -66,11 +85,15 @@ export interface RequestValues {
   urgency: ServiceRequestUrgency;
   notes: string;
   bookingId: string;
+  /** The address or meeting point of a request without a property; not sent with a property. */
+  location?: string;
   /**
    * SP-BKP: also send the request to up to three backup suppliers, declared as such (the choice of the last step, offered while the server
    * has the rule on). On unless it says `false`; only a «no» is sent, so a request made without the choice follows the org's.
    */
   useBackups?: boolean;
+  checklistExtras?: string[];
+  payer?: ServiceRequestPayer;
 }
 
 export const REQUEST_DRAFT_EXCLUDE: readonly string[] = [
@@ -126,7 +149,11 @@ export function startsInThePast(day: string, time: string, now: Date = new Date(
  * is checked, not when the rules are made: a person who leaves the page open is judged by the time it is when they press «Continua».
  * The channel and the partners have none: the channel is always one of two, and a partner is only a link.
  */
-export function requestStepSchemas(clock: () => Date = () => new Date()): {
+export function requestStepSchemas(
+  clock: () => Date = () => new Date(),
+  lookupStay?: (propertyId: string, bookingId: string) => Pick<Booking, 'checkInDate' | 'checkOutDate' | 'status'> | undefined,
+  lookupProofKind?: (category: string) => WorkProofKind | null | undefined,
+): {
   property: StepSchema;
   service: StepSchema;
   proposals: StepSchema;
@@ -140,6 +167,9 @@ export function requestStepSchemas(clock: () => Date = () => new Date()): {
       .object({
         serviceId: z.string().min(1, 'requestWizard.errors.serviceRequired'),
         serviceMinutes: z.number().nullable(),
+        propertyId: z.string(),
+        category: z.string().optional(),
+        location: z.string().max(LOCATION_MAX, 'requestWizard.errors.locationTooLong').optional(),
         bookingId: z.string().optional(),
         day: z
           .string()
@@ -152,6 +182,22 @@ export function requestStepSchemas(clock: () => Date = () => new Date()): {
         notes: z.string().max(REQUEST_NOTES_MAX, 'requestWizard.errors.notesTooLong'),
       })
       .superRefine((values, context) => {
+        if (withoutProperty(values.propertyId) && (values.location ?? '').trim() === '' && locationRequired(lookupProofKind?.(values.category ?? ''))) {
+          context.addIssue({ code: 'custom', path: ['location'], message: 'requestWizard.errors.locationRequired' });
+        }
+        if (values.bookingId && lookupStay) {
+          const stay = lookupStay(values.propertyId, values.bookingId);
+          if (!stay || stay.status === 'Cancelled') {
+            context.addIssue({ code: 'custom', path: ['bookingId'], message: 'requestWizard.errors.stayMismatch' });
+          } else {
+            const start = startInstant(values.day, values.startTime);
+            const minutes = timedByHost(values) ? typedDuration(values) : values.serviceMinutes;
+            const lastDay = start && minutes ? romeWallClock(new Date(Date.parse(start) + minutes * 60_000 - 1))?.date : values.day;
+            if (values.day < stayDateOf(stay.checkInDate) || (lastDay && lastDay > stayDateOf(stay.checkOutDate))) {
+              context.addIssue({ code: 'custom', path: ['day'], message: 'requestWizard.errors.outsideStay' });
+            }
+          }
+        }
         if (values.serviceId === '') return;
         if (!CLOCK.test(values.startTime)) {
           context.addIssue({ code: 'custom', path: ['startTime'], message: isCatalogService(values.serviceId) && values.serviceMinutes !== null ? 'requestWizard.errors.slotRequired' : 'requestWizard.errors.timeRequired' });
@@ -179,7 +225,7 @@ export function requestDefaults(search: URLSearchParams, categories: readonly st
   const date = search.get('date')?.trim() ?? '';
 
   const values: RequestValues = {
-    propertyId: id('propertyId'),
+    propertyId: search.get('propertyId') === NO_PROPERTY ? NO_PROPERTY : id('propertyId'),
     assistText: '',
     aiCategory: '',
     aiExplanation: '',
@@ -201,10 +247,16 @@ export function requestDefaults(search: URLSearchParams, categories: readonly st
     urgency: 'Normal',
     notes: '',
     bookingId: id('bookingId'),
+    location: '',
     useBackups: true,
+    checklistExtras: [],
   };
   const prefilled = ['propertyId', 'bookingId', 'type', 'date', 'supplierOrgId', 'serviceId'].some((name) => search.has(name));
   return { values, prefilled };
+}
+
+export function isDirectRequest(search: URLSearchParams): boolean {
+  return channelOf(search) === 'casazen' && UUID.test(search.get('supplierOrgId')?.trim() ?? '') && UUID.test(search.get('serviceId')?.trim() ?? '');
 }
 
 export function openingStepFor(values: Pick<RequestValues, 'propertyId' | 'category' | 'supplierOrgId'>, channel: RequestChannel): RequestStepId {
@@ -290,6 +342,7 @@ export function proposedSchedule(window: TurnoverWindow | null): { startTime: st
 }
 
 export interface SlotChoice {
+  remainingCapacity?: number;
   time: string;
   endTime: string;
   startUtc: string;
@@ -301,8 +354,8 @@ export function slotsOfDay(slots: readonly HostSupplierSlot[], day: string): Slo
   for (const slot of slots) {
     const start = wallTimeOf(slot.startUtc);
     const end = wallTimeOf(slot.endUtc);
-    if (!start || !end || start.day !== day) continue;
-    choices.push({ time: start.time, endTime: end.day === start.day ? end.time : '24:00', startUtc: slot.startUtc, endUtc: slot.endUtc });
+    if (slot.remainingCapacity === 0 || !start || !end || start.day !== day) continue;
+    choices.push({ remainingCapacity: slot.remainingCapacity, time: start.time, endTime: end.day === start.day ? end.time : '24:00', startUtc: slot.startUtc, endUtc: slot.endUtc });
   }
   return choices.sort((a, b) => a.time.localeCompare(b.time));
 }
@@ -311,7 +364,7 @@ export function daysWithSlots(slots: readonly HostSupplierSlot[]): string[] {
   const days = new Set<string>();
   for (const slot of slots) {
     const start = wallTimeOf(slot.startUtc);
-    if (start) days.add(start.day);
+    if (start && slot.remainingCapacity !== 0) days.add(start.day);
   }
   return [...days].sort();
 }
@@ -321,20 +374,39 @@ export function slotsInWindow(choices: readonly SlotChoice[], window: TurnoverWi
   return choices.filter((choice) => choice.time >= window.from && (window.to === null || choice.endTime <= window.to));
 }
 
+// Same rule as the server: spaces collapsed, empty and repeated points dropped (case aside).
+export function normalizeChecklistExtras(extras: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const points: string[] = [];
+  for (const extra of extras) {
+    const point = extra.replace(/\s+/g, ' ').trim();
+    if (point === '' || seen.has(point.toLocaleLowerCase())) continue;
+    seen.add(point.toLocaleLowerCase());
+    points.push(point);
+  }
+  return points;
+}
+
 export function toCreateRequest(values: RequestValues): CreateServiceRequestDto {
   const scheduledStartUtc = startInstant(values.day, values.startTime) ?? undefined;
+  const none = withoutProperty(values.propertyId);
   const request: CreateServiceRequestDto = {
-    propertyId: values.propertyId,
+    ...(none ? {} : { propertyId: values.propertyId }),
     supplierOrgId: values.supplierOrgId,
     category: values.category,
     urgency: values.urgency,
     notes: values.notes.trim() || undefined,
-    bookingId: values.bookingId || undefined,
+    bookingId: none ? undefined : values.bookingId || undefined,
     scheduledStartUtc,
   };
+  const location = (values.location ?? '').trim();
+  if (none && location) request.location = location;
   if (isCatalogService(values.serviceId)) request.serviceListingId = values.serviceId;
   if (timedByHost(values)) request.durationMinutes = typedDuration(values) ?? undefined;
   if (values.useBackups === false) request.useBackupSuppliers = false;
+  const extras = normalizeChecklistExtras(values.checklistExtras ?? []);
+  if (extras.length > 0) request.checklistExtras = extras;
+  if (values.payer) request.payer = values.payer;
   return request;
 }
 
@@ -345,11 +417,17 @@ export type RequestProblemKind =
   | 'supplierOutsideComune'
   | 'serviceUnavailable'
   | 'timeInvalid'
-  | 'stayMismatch';
+  | 'outsideStay'
+  | 'stayMismatch'
+  | 'checklistExtras'
+  | 'locationRequired'
+  | 'bookingRequiresProperty'
+  | 'payerGuestNeedsBooking'
+  | 'payerOwnerMissing';
 
 export interface RequestProblem {
   kind: RequestProblemKind;
-  step: 'proposals' | 'details';
+  step: 'property' | 'proposals' | 'details' | 'review';
 }
 
 const PROBLEMS: Readonly<Record<string, RequestProblem>> = {
@@ -362,8 +440,14 @@ const PROBLEMS: Readonly<Record<string, RequestProblem>> = {
   supplier_service_not_found: { kind: 'serviceUnavailable', step: 'details' },
   service_request_service_category_mismatch: { kind: 'serviceUnavailable', step: 'details' },
   service_request_time_invalid: { kind: 'timeInvalid', step: 'details' },
+  service_request_outside_stay: { kind: 'outsideStay', step: 'details' },
   service_request_booking_mismatch: { kind: 'stayMismatch', step: 'details' },
   service_request_booking_not_allowed: { kind: 'stayMismatch', step: 'details' },
+  service_request_checklist_extras_invalid: { kind: 'checklistExtras', step: 'details' },
+  service_request_location_required: { kind: 'locationRequired', step: 'details' },
+  service_request_booking_requires_property: { kind: 'bookingRequiresProperty', step: 'property' },
+  service_request_payer_guest_needs_booking: { kind: 'payerGuestNeedsBooking', step: 'review' },
+  service_request_payer_owner_missing: { kind: 'payerOwnerMissing', step: 'review' },
 };
 
 export function requestProblemOf(error: unknown): RequestProblem | null {

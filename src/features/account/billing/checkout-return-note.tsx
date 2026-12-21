@@ -3,7 +3,7 @@ import { CheckCircle2, Info, Loader2, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { isPaidStatus, type CheckoutReturn } from '@/features/billing/billing-utils';
-import { getPlanTierLabel } from '@/lib/i18n-labels';
+import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import { cn } from '@/lib/utils';
 import type { BillingSubscription } from '@/types';
 import { isCheckoutSettled } from './use-account-subscription';
@@ -43,6 +43,7 @@ interface CheckoutReturnNoteProps {
  */
 export function CheckoutReturnNote({ checkoutReturn, subscription, timedOut, onRefresh }: CheckoutReturnNoteProps) {
   const { t } = useTranslation();
+  const planLabel = usePlanTierLabel();
 
   if (checkoutReturn === 'cancel') {
     return (
@@ -56,7 +57,7 @@ export function CheckoutReturnNote({ checkoutReturn, subscription, timedOut, onR
   if (isPaidStatus(subscription.status)) {
     return (
       <Note icon={CheckCircle2} testId="checkout-return-confirmed">
-        {t('billing.checkout.return.confirmed', { plan: getPlanTierLabel(subscription.planTier, t) })}
+        {t('billing.checkout.return.confirmed', { plan: planLabel(subscription.planTier) })}
       </Note>
     );
   }

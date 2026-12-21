@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
-import { fetchCalendarSyncStatus, setIcalFeed, syncSupplierCalendarNow } from '@/services/supplier-api';
+import { fetchCalendarSyncStatus, revokeSupplierCalendarExport, rotateSupplierCalendarExport, setIcalFeed, syncSupplierCalendarNow } from '@/services/supplier-api';
 import type { CalendarSyncStatus } from '@/types/supplier';
 import { supplierSyncRefetchInterval } from '@/queries/supplier/use-calendar';
 import { SupplierCalendarSyncPage } from '../supplier-calendar-sync-page';
@@ -69,6 +69,16 @@ describe('SupplierCalendarSyncPage (SU-15)', () => {
     queryClient?.clear();
   });
 
+  it('distinguishes an active subscription from its first read', async () => {
+    vi.mocked(fetchCalendarSyncStatus)
+      .mockResolvedValueOnce({ ...synced, exportEnabled: true })
+      .mockResolvedValue({ ...synced, exportEnabled: true, exportReadAt: '2026-09-25T10:00:00Z' });
+    renderPage();
+    expect(await screen.findByText('Esportazione in attesa della prima lettura del link')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Verifica ultima lettura' }));
+    expect(await screen.findByText(/Ultima lettura del link/)).toHaveTextContent('12:00');
+  });
+
   it('render_SyncQueued_ShowsInProgressNeverSyncedAndPollsUntilTheJobHasRun', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.mocked(fetchCalendarSyncStatus).mockResolvedValueOnce(syncing).mockResolvedValue(synced);
@@ -98,6 +108,24 @@ describe('SupplierCalendarSyncPage (SU-15)', () => {
     expect(apps.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
     expect(apps.querySelector('[data-brand-logo="Apple Calendar"] img')).toHaveAttribute('src', '/integrations/software/icloud.webp');
     expect(apps.querySelector('[data-brand-logo="Google Calendar"]')).toBeNull();
+  });
+
+  it('creates a private subscription independently from import and asks before revoking', async () => {
+    vi.mocked(fetchCalendarSyncStatus).mockResolvedValue(notLinked);
+    const link = 'https://api.example.test/api/public/ical/supplier.ics?token=private';
+    vi.mocked(rotateSupplierCalendarExport).mockResolvedValue(link);
+    vi.mocked(revokeSupplierCalendarExport).mockResolvedValue(undefined);
+
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Crea link privato' }));
+    expect(await screen.findByDisplayValue(link)).toHaveAttribute('readonly');
+    expect(screen.getByRole('button', { name: i18n.t('supplier.pasteIcalUrl') })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Revoca link privato' }));
+    expect(revokeSupplierCalendarExport).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('button', { name: 'Revoca link privato' }));
+    await waitFor(() => expect(revokeSupplierCalendarExport).toHaveBeenCalledTimes(1));
+    expect(await screen.findByRole('button', { name: 'Crea link privato' })).toBeVisible();
+    expect(screen.queryByDisplayValue(link)).toBeNull();
   });
 
   it('saveUrl_Accepted_SaysTheSyncStartedAndShowsItInProgress', async () => {

@@ -6,6 +6,7 @@ import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
+import { buildDemoProfile } from '@/lib/demo-profile';
 import * as api from '@/api/billing-setup.api';
 import { accountantPackageApi } from '@/api/accountant-package.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
@@ -101,6 +102,7 @@ const routerAddress = () => decodeURIComponent(screen.getByTestId('router-locati
 
 function renderWizard(step = 'accountant') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  client.setQueryData(['me'], { ...buildDemoProfile('short-stay'), commercialEnabledAddons: ['fiscal'] });
   render(
     createElement(
       QueryClientProvider,

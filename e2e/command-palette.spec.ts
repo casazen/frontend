@@ -298,6 +298,7 @@ test.describe('Command palette (UI-06)', () => {
       await page.keyboard.press('Enter');
       await expect(page.getByRole('heading', { level: 1, name: 'Prenotazioni' })).toBeFocused();
       await expect(page.getByText('Mario Rossi').first()).toBeVisible();
+      await expect(page.getByTestId('command-palette')).toHaveCount(0);
       await page.keyboard.press('Control+K');
       await expect(palette(page)).toBeVisible();
       await search(page, 'ospiti');
@@ -305,6 +306,7 @@ test.describe('Command palette (UI-06)', () => {
       await expect(page.getByRole('heading', { level: 1, name: 'Ospiti' })).toBeFocused();
       await expect(page.getByTestId('guest-list').getByText('Mario Rossi').first()).toBeVisible();
 
+      await expect(page.getByTestId('command-palette')).toHaveCount(0);
       await page.keyboard.press('Control+K');
       await expect(palette(page)).toBeVisible();
       await search(page, 'rossi');

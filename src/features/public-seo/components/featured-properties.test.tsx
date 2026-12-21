@@ -72,6 +72,7 @@ describe('FeaturedProperties (SE-04, #300 AC2, A8-10)', () => {
 
     renderSection();
 
+    fireEvent.click(screen.getByTestId('featured-properties').querySelector('summary')!);
     const alert = screen.getByTestId('featured-properties-error');
     expect(alert).toHaveAttribute('role', 'alert');
     expect(screen.queryByTestId('featured-properties-empty')).not.toBeInTheDocument();
@@ -100,6 +101,10 @@ describe('FeaturedProperties (SE-04, #300 AC2, A8-10)', () => {
 
     renderSection();
 
+    const section = screen.getByTestId('featured-properties');
+    expect(section).not.toHaveAttribute('open');
+    fireEvent.click(section.querySelector('summary')!);
+    expect(section).toHaveAttribute('open');
     const cards = screen.getAllByTestId('featured-property');
     expect(cards).toHaveLength(2);
     expect(within(cards[0]).getByTestId('featured-property-link')).toHaveAttribute('href', '/book/casa-rossi/property/villa-lago');

@@ -7,6 +7,7 @@ import { OwnerPortalShell } from '@/features/owner-portal/owner-portal-shell';
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { OWNER_CONTACT_INVITATION_PATH } from '@/lib/owner-contact-invitation';
 import { OWNER_INVITATION_PATH } from '@/lib/owner-invitation';
+import { OwnerBookings } from '@/pages/owner-portal/OwnerBookings';
 import { OwnerCalendar } from '@/pages/owner-portal/OwnerCalendar';
 import { OwnerContacts } from '@/pages/owner-portal/OwnerContacts';
 import { OwnerConversation } from '@/pages/owner-portal/OwnerConversation';
@@ -14,6 +15,7 @@ import { OwnerDashboard } from '@/pages/owner-portal/OwnerDashboard';
 import { OwnerDocuments } from '@/pages/owner-portal/OwnerDocuments';
 import { OwnerInbox } from '@/pages/owner-portal/OwnerInbox';
 import { OwnerIssuedDocuments } from '@/pages/owner-portal/OwnerIssuedDocuments';
+import { OwnerProfile } from '@/pages/owner-portal/OwnerProfile';
 import { OwnerProperties } from '@/pages/owner-portal/OwnerProperties';
 import { OwnerStatementDetail } from '@/pages/owner-portal/OwnerStatementDetail';
 import { OwnerStatements } from '@/pages/owner-portal/OwnerStatements';
@@ -47,6 +49,7 @@ export const ownerPortalRoutes: RouteObject[] = [
       { index: true, element: <OwnerDashboard /> },
       { path: 'immobili/:propertyId', element: <OwnerProperties /> },
       { path: 'calendario/:propertyId?', element: <OwnerCalendar /> },
+      { path: 'prenotazioni', element: <OwnerBookings /> },
       { path: 'contabilita', element: <OwnerStatements /> },
       { path: 'contabilita/:statementId', element: <OwnerStatementDetail /> },
       { path: 'rendiconti', element: <Navigate to={ownerPortalPaths.accounting} replace /> },
@@ -55,6 +58,7 @@ export const ownerPortalRoutes: RouteObject[] = [
       { path: 'messaggi', element: <OwnerInbox /> },
       { path: 'messaggi/:conversationId', element: <OwnerConversation /> },
       { path: 'contatti', element: <OwnerContacts /> },
+      { path: 'profilo', element: <OwnerProfile /> },
     ],
   },
 ];

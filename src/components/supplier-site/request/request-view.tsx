@@ -3,11 +3,14 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Ban, CalendarClock, CalendarPlus, Check, CircleAlert, CircleCheck, CircleX, Clock, CreditCard, FileText, Hourglass, MessagesSquare, PartyPopper, RotateCcw, Wrench } from 'lucide-react';
 import { payableOf, publicBookingApi, type PublicBookingAccess, type PublicBookingView } from '@/api/public-supplier-booking.api';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { buildBookingPath, buildInquiryPath } from '@/lib/supplier-site/booking-params';
 import { buildIcs } from '@/lib/supplier-site/calendar-ics';
 import { formatDeadline, formatSlotLabel, formatSlotRange } from '@/lib/supplier-site/format';
 import type { RequestFailure } from '@/lib/supplier-site/request-errors';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { uploadFailureText, type PhotoFailure } from '@/features/service-requests/guarantee/dispute-photo-upload';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { icsEventOf, negotiationOf, phaseOf, REQUEST_STAGES, stageIndexOf, toneOf, type RequestPhase } from '@/lib/supplier-site/request-view';
 import { CodeLine } from '../booking/code-line';
 import { Alternatives } from '../inquiry/alternatives';
@@ -15,7 +18,8 @@ import { CONVERSATION_ID, InquiryConversation } from '../inquiry/inquiry-convers
 import { InquiryOffer } from '../inquiry/inquiry-offer';
 import { OfferPayment } from '../inquiry/offer-payment';
 import type { InquirySiteInfo, QuietCall } from '../inquiry/types';
-import { ConfirmOkPanel, PaymentBlock, ReportProblemPanel } from './payment-block';
+import { ConfirmOkPanel, PaymentBlock, ReportProblemPanel, type PublicProblemReport } from './payment-block';
+import { BookingReadProvider, type BookingRead } from './public-dispute';
 import { CancelPanel, ReschedulePanel } from './request-panels';
 import { useMinuteClock } from './use-minute-clock';
 
@@ -25,6 +29,8 @@ interface RequestViewProps {
   pending: boolean;
   act: (call: (access: PublicBookingAccess) => Promise<PublicBookingView>) => Promise<boolean>;
   quiet: QuietCall;
+  send?: (call: (access: PublicBookingAccess) => Promise<PublicBookingView>) => Promise<void>;
+  read?: BookingRead;
   site?: InquirySiteInfo;
 }
 
@@ -46,9 +52,10 @@ const PHASE_ICON: Record<RequestPhase, ReactNode> = {
 
 function useHeroText(view: PublicBookingView, phase: RequestPhase) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const name = view.supplier.name;
   const when = (instant: string | null | undefined) => (instant ? formatSlotLabel(instant, t, i18n.language) : '');
-  const money = (cents: number) => formatMoney(cents, i18n.language);
+  const money = (cents: number) => siteMoney(cents);
 
   switch (phase) {
     case 'waiting': {
@@ -179,14 +186,15 @@ function Countdown({ until, who, supplierName }: { until: string | null | undefi
 
 function Ticket({ view }: { view: PublicBookingView }) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const { price, place } = view;
   const noTime = view.kind === 'Custom' && view.status === 'Richiesto';
   const offer = noTime ? (view.offer ?? null) : null;
   const where = [place.address, place.floor, place.city].filter(Boolean).join(', ');
   let priceText: string;
-  if (offer) priceText = `${t('supplierSite.inquiry.offer.label')} ${formatMoney(offer.totalCents, i18n.language)}`;
+  if (offer) priceText = `${t('supplierSite.inquiry.offer.label')} ${siteMoney(offer.totalCents)}`;
   else if (price.amountCents === null || price.amountCents === undefined || noTime) priceText = t('supplierSite.request.ticket.priceNone');
-  else priceText = `${t(`supplierSite.request.ticket.price.${price.basis ?? 'estimate'}`)} ${formatMoney(price.amountCents, i18n.language)}`;
+  else priceText = `${t(`supplierSite.request.ticket.price.${price.basis ?? 'estimate'}`)} ${siteMoney(price.amountCents)}`;
   return (
     <aside className="vf-ticket" aria-label={t('supplierSite.booking.confirm.ticket')}>
       <CodeLine code={view.publicCode} />
@@ -250,6 +258,7 @@ function Pipeline({ view, onRefresh, pending }: { view: PublicBookingView; onRef
 
 function Offer({ view, phase }: { view: PublicBookingView; phase: RequestPhase }) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   if (phase === 'proposal' && view.proposal?.message) {
     return (
       <blockquote className="vf-offer">
@@ -265,13 +274,13 @@ function Offer({ view, phase }: { view: PublicBookingView; phase: RequestPhase }
           {quote.lines.map((line, index) => (
             <li key={`${index}-${line.label}`}>
               <span>{line.label}</span>
-              <span>{formatMoney(line.amountCents, i18n.language)}</span>
+              <span>{siteMoney(line.amountCents)}</span>
             </li>
           ))}
         </ul>
         <p className="vf-offer__total">
           <span>{t('supplierSite.request.quote.total')}</span>
-          <strong>{formatMoney(quote.totalCents, i18n.language)}</strong>
+          <strong>{siteMoney(quote.totalCents)}</strong>
         </p>
         {quote.startUtc ? <p className="vf-offer__note">{t('supplierSite.request.quote.otherTime', { when: formatSlotLabel(quote.startUtc, t, i18n.language) })}</p> : null}
         {quote.note ? <p className="vf-offer__note">{quote.note}</p> : null}
@@ -281,8 +290,14 @@ function Offer({ view, phase }: { view: PublicBookingView; phase: RequestPhase }
   return null;
 }
 
-export function RequestView({ view, failure, pending, act, quiet, site }: RequestViewProps) {
+export function RequestView({ view, failure, pending, act, quiet, send, read, site }: RequestViewProps) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
+  const { flags } = useFeatureFlags();
+  const withEvidence = isFeatureEnabled(flags, 'serviceDisputeEvidence') && send !== undefined;
+  const withAi = isFeatureEnabled(flags, 'serviceDisputeAiTriage');
+  const [reporting, setReporting] = useState(false);
+  const [reportFailures, setReportFailures] = useState<PhotoFailure[] | null>(null);
   const [panel, setPanel] = useState<'cancel' | 'reschedule' | 'confirmOk' | 'report' | null>(null);
   const [answering, setAnswering] = useState(false);
   const [tried, setTried] = useState<{ offerSentAt: string; failure: RequestFailure } | null>(null);
@@ -300,7 +315,7 @@ export function RequestView({ view, failure, pending, act, quiet, site }: Reques
       : buildBookingPath(supplierSlug);
   const offer = view.offer ?? null;
   const slotGone = tried?.failure.kind === 'slotTaken' && offer !== null && tried.offerSentAt === offer.sentAt;
-  const busy = pending || answering;
+  const busy = pending || answering || reporting;
 
   const doAct = async (call: (access: PublicBookingAccess) => Promise<PublicBookingView>) => {
     setTried(null);
@@ -319,6 +334,42 @@ export function RequestView({ view, failure, pending, act, quiet, site }: Reques
     setAnswering(false);
     if (outcome.ok) document.getElementById('vf-title')?.focus();
     else setTried({ offerSentAt: offer.sentAt, failure: outcome.failure });
+  };
+
+  // The photos can only follow the report: they belong to the dispute it opens. Each goes on its own, so one that fails does not stop the others.
+  const sendReport = async ({ photos, reason, text, ask }: PublicProblemReport) => {
+    setTried(null);
+    setReporting(true);
+    const done = await act((access) => publicBookingApi.reportProblem(access, reason, text, ask));
+    if (!done) {
+      setReporting(false);
+      return;
+    }
+    const failed: PhotoFailure[] = [];
+    for (const [index, file] of photos.entries()) {
+      try {
+        await send?.((access) => publicBookingApi.addProblemPhoto(access, file));
+      } catch (error) {
+        failed.push({ key: `report-photo-${index}`, message: uploadFailureText(file, error, t) });
+      }
+    }
+    setReporting(false);
+    if (failed.length > 0) {
+      setReportFailures(failed);
+      return;
+    }
+    setPanel(null);
+    document.getElementById('vf-title')?.focus();
+  };
+
+  const closePanel = () => {
+    setReportFailures(null);
+    setPanel(null);
+  };
+
+  const addDisputePhoto = async (file: File) => {
+    if (!send) throw new Error('No booking is open.');
+    await send((access) => publicBookingApi.addProblemPhoto(access, file));
   };
 
   const writeToSupplier = () => {
@@ -380,7 +431,7 @@ export function RequestView({ view, failure, pending, act, quiet, site }: Reques
             {busy
               ? t('supplierSite.request.working')
               : offer.paymentRequired
-                ? t('supplierSite.inquiry.offer.acceptPay', { total: formatMoney(payableOf(offer), i18n.language) })
+                ? t('supplierSite.inquiry.offer.acceptPay', { total: siteMoney(payableOf(offer)) })
                 : t('supplierSite.inquiry.offer.accept')}
           </button>
         )}
@@ -447,6 +498,7 @@ export function RequestView({ view, failure, pending, act, quiet, site }: Reques
   ) : null;
 
   return (
+    <BookingReadProvider value={read ?? null}>
     <div data-testid="supplier-request-view" data-phase={phase}>
       <section className={`vf-hero vf-hero--${tone}`} aria-labelledby="vf-title">
         <div className="vz-container vf-hero__in">
@@ -471,10 +523,15 @@ export function RequestView({ view, failure, pending, act, quiet, site }: Reques
             <Offer view={view} phase={phase} />
             {offer && (phase === 'offer' || phase === 'cardPending' || phase === 'offerLapsed') ? <InquiryOffer offer={offer} stale={phase === 'offerLapsed'} /> : null}
             {panel === null ? failureNote : null}
-            {primary || payButtons ? (
+            {primary || payButtons || view.thread?.canWrite ? (
               <div className="vf-hero__a">
                 {primary}
                 {payButtons}
+                {view.thread?.canWrite && !(phase === 'offer' && slotGone && actions.canRespondToOffer) && (
+                  <button type="button" className="vz-linkbtn" onClick={writeToSupplier}>
+                    {t('supplierSite.inquiry.offer.write', { name: view.supplier.name })}
+                  </button>
+                )}
               </div>
             ) : null}
           </div>
@@ -496,7 +553,15 @@ export function RequestView({ view, failure, pending, act, quiet, site }: Reques
       {phase === 'cancelled' && view.alternatives !== undefined ? <Alternatives alternatives={view.alternatives} /> : null}
       {view.thread ? <InquiryConversation view={view} quiet={quiet} typicalResponseMinutes={site?.typicalResponseMinutes ?? null} /> : null}
 
-      <PaymentBlock view={view} pending={pending} onWithdraw={() => void doAct((access) => publicBookingApi.withdrawProblem(access))} />
+      <PaymentBlock
+        view={view}
+        pending={busy}
+        withAi={withAi}
+        onWithdraw={() => void doAct((access) => publicBookingApi.withdrawProblem(access))}
+        onAddPhoto={addDisputePhoto}
+        onRequestReview={() => void act((access) => publicBookingApi.requestHumanReview(access))}
+        onAnswerRedo={(accept) => void act((access) => publicBookingApi.answerRedo(access, accept))}
+      />
       {panel === 'confirmOk' || panel === 'report' ? (
         <section className="vz-section vz-section--tight vf-pay-panel">
           <div className="vz-container">
@@ -507,9 +572,11 @@ export function RequestView({ view, failure, pending, act, quiet, site }: Reques
               <ReportProblemPanel
                 supplierName={view.supplier.name}
                 deadline={view.payment?.releaseAtUtc ? formatSlotLabel(view.payment.releaseAtUtc, t, i18n.language) : ''}
-                pending={pending}
-                onBack={() => setPanel(null)}
-                onConfirm={(reason, text) => void doAct((access) => publicBookingApi.reportProblem(access, reason, text))}
+                pending={busy}
+                withEvidence={withEvidence}
+                sentWithFailures={reportFailures}
+                onBack={closePanel}
+                onConfirm={(report) => void sendReport(report)}
               />
             )}
           </div>
@@ -563,5 +630,6 @@ export function RequestView({ view, failure, pending, act, quiet, site }: Reques
         </section>
       ) : null}
     </div>
+    </BookingReadProvider>
   );
 }

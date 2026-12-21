@@ -1,6 +1,6 @@
 import { MarketingSetupEntry } from '@/features/marketing/setup-entry';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
-import { commercialPartAllowed, commercialRouteAllowed } from './commercial-access';
+import { commercialPartAllowed, commercialRouteAllowed, hasCommercialModule } from './commercial-access';
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -65,15 +65,16 @@ export function OnboardingPlanPage() {
   // otherwise nothing of it is drawn or read.
   const showOwnerStep = flags.agencyTier && isAdmin;
   const plan = useOnboardingPlan();
-  const sender = useOrgComplianceSender(isAdmin);
-  const senderMissing = isAdmin && sender.data?.sender === null && !sender.isError;
-  const senderPrimary = isAdmin && (sender.isPending || senderMissing);
+  const commercial = useCommercialProfile();
+  const showSender = isAdmin && hasCommercialModule(commercial, 'compliance');
+  const sender = useOrgComplianceSender(showSender);
+  const senderMissing = showSender && sender.data?.sender === null && !sender.isError;
+  const senderPrimary = showSender && (sender.isPending || senderMissing);
   const flowSummaries = useFlowSummaries({ enabled: isAdmin });
   const exit = useExitPart();
   const adminNoteId = useId();
   const [deferring, setDeferring] = useState<Deferring | null>(null);
 
-  const commercial = useCommercialProfile();
   const userId = commercial?.id;
   const orgId = commercial?.org?.id ?? commercial?.orgId;
   const parts = useMemo(() => knownParts(plan.data).filter(part => partAppliesToOrg(part) && commercialPartAllowed(commercial, part.code)), [plan.data, commercial]);
@@ -96,7 +97,7 @@ export function OnboardingPlanPage() {
   const home = getDefaultRoute('short-rent');
 
   useEffect(() => {
-    if (!hash || plan.isPending || plan.isError || (isAdmin && sender.isPending)) return;
+    if (!hash || plan.isPending || plan.isError || (showSender && sender.isPending)) return;
     const scope = JSON.stringify([userId, orgId, hash]);
     if (handledAnchor.current === scope) return;
     const requestedId = hash === '#mittente' && senderMissing ? 'mittente' : requestedAvailable ? `passo-${requestedAvailable.code}` : null;
@@ -109,7 +110,7 @@ export function OnboardingPlanPage() {
       target.focus();
       target.scrollIntoView?.({ block: 'nearest' });
     }
-  }, [hash, plan.isPending, plan.isError, isAdmin, sender.isPending, senderMissing, requestedAvailable, featured, userId, orgId]);
+  }, [hash, plan.isPending, plan.isError, showSender, sender.isPending, senderMissing, requestedAvailable, featured, userId, orgId]);
 
   useEffect(() => {
     if (!focusAfterSenderSave.current || senderPrimary || plan.isPending) return;
@@ -123,7 +124,7 @@ export function OnboardingPlanPage() {
   function goHome() {
     const resume = requestedAvailable?.code ?? (senderMissing ? 'mittente' : focus?.code);
     if (isAdmin && resume) savePlanResume(userId, orgId, resume);
-    else if (isAdmin && plan.isSuccess && sender.isSuccess) clearPlanResume(userId, orgId);
+    else if (isAdmin && plan.isSuccess && (!showSender || sender.isSuccess)) clearPlanResume(userId, orgId);
     navigate(home);
   }
 
@@ -152,6 +153,9 @@ export function OnboardingPlanPage() {
   const panel = 'min-w-0 rounded-xl border bg-card';
   const mainTask = 'order-1 lg:col-start-1 lg:row-start-1 lg:row-span-3';
   const planReady = plan.isSuccess && parts.length > 0;
+  const showMarketingSetup = flags.crmMarketing && hasPermission('short-rent', 'marketing.manage') &&
+    commercialRouteAllowed(commercial, '/app/short-rent/crm/campaigns');
+  const showGuestPortalSetup = flags.guestPortal && hasPermission('short-rent', 'guestportal.manage');
 
   let content: ReactNode;
   if (plan.isLoading) {
@@ -210,15 +214,15 @@ export function OnboardingPlanPage() {
     );
   }
 
-  const senderPanel = isAdmin && (
+  const senderPanel = showSender && (
     <div key="sender" id="mittente" tabIndex={-1} className={cn(panel, 'scroll-mt-5 outline-none focus-visible:ring-2 focus-visible:ring-ring',
       senderPrimary ? `${mainTask} p-4 shadow-sm sm:p-6` : 'order-4 p-4 lg:col-start-2 lg:row-start-3')} data-testid="onboarding-plan-sender">
       <OrgSenderPreference onFirstSaved={() => { focusAfterSenderSave.current = true; }} />
     </div>
   );
   const currentPanel = planReady && (
-    <section key="next" ref={nextPanel} className={cn(panel, mainTask, 'space-y-4 p-4 shadow-sm sm:p-6')} data-testid="onboarding-plan-current">
-      <h2 tabIndex={-1} className="text-sm font-semibold text-primary-text">{t('onboardingPlan.workspace.upNext')}</h2>
+    <section key="next" ref={nextPanel} className={cn(panel, mainTask, 'space-y-4 border-l-4 border-l-(--ink-700) p-4 sm:p-5')} data-testid="onboarding-plan-current">
+      <h2 tabIndex={-1} className="text-sm font-semibold text-muted-foreground">{t('onboardingPlan.workspace.upNext')}</h2>
       {featured ? <ol role="list">{partRow(featured, true)}</ol> :
         <p className="text-lg font-semibold">{t(available.length > 0 && complete === available.length ? 'onboardingPlan.workspace.finished' : 'onboardingPlan.workspace.waiting')}</p>}
     </section>
@@ -249,20 +253,20 @@ export function OnboardingPlanPage() {
         <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(16rem,1fr)] lg:gap-x-6">
           {senderPrimary ? senderPanel : currentPanel}
 
-          {planReady && available.length > 0 && <div className={cn(panel, 'order-2 space-y-2 p-3 sm:p-4 lg:col-start-2 lg:row-start-1')}>
+          {planReady && available.length > 0 && <div className="order-2 space-y-3 border-y py-4 lg:col-start-2 lg:row-start-1">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-sm font-semibold">{t('onboardingPlan.workspace.progress')}</h2>
               <span className="text-sm tabular-nums text-foreground/70">{t('onboardingPlan.workspace.progressCount', { done: complete, total: available.length })}</span>
             </div>
             <progress value={complete} max={available.length} aria-label={t('onboardingPlan.availableProgress', { done: complete, total: available.length })}
-              className="block h-2 w-full overflow-hidden rounded-full bg-muted accent-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary" data-testid="onboarding-plan-progress" />
+              className="block h-1.5 w-full overflow-hidden bg-muted accent-(--ink-700) [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-(--ink-700)" data-testid="onboarding-plan-progress" />
           </div>}
 
           {planReady && needs.length > 0 && <div className="order-3 lg:col-start-2 lg:row-start-2"><OnboardingNeedsPanel needs={needs} /></div>}
           {!senderPrimary && senderPanel}
           {planReady ? showOutline && content : <div className="order-5 lg:col-span-2">{content}</div>}
-          {flags.crmMarketing && hasPermission('short-rent', 'marketing.manage') && commercialRouteAllowed(commercial,'/app/short-rent/crm/campaigns') && <MarketingSetupEntry/>}
-          {flags.guestPortal && hasPermission('short-rent', 'guestportal.manage') && <GuestPortalSetupEntry />}
+          {showMarketingSetup && <MarketingSetupEntry />}
+          {showGuestPortalSetup && <GuestPortalSetupEntry />}
         </div>
       </div>
 

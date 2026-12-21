@@ -43,6 +43,8 @@ export function asBookingPage(data: PagedResult<Booking> | Booking[] | undefined
 }
 
 export const bookingsApi = {
+  confirmManualCheckIn: (id: string) =>
+    ApiClient.post<void>(`/bookings/${encodeURIComponent(id)}/checkin/manual-release`, { identityChecked: true }),
   getAll: (params?: Record<string, unknown>) =>
     ApiClient.get<PagedResult<Booking> | Booking[]>('/bookings', params),
 

@@ -1,8 +1,9 @@
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { getArea } from '@/config/areas';
-import { getContextNav, getNavMatchEntries, getVisibleNavEntries, type AppContextKey } from '@/config/route-manifest';
+import { getContextNav, getNavMatchEntries, type AppContextKey } from '@/config/route-manifest';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -57,6 +58,9 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
+  const { pathname, search } = useLocation();
+  const checkInLayout = flags.checkInFollowUp && (pathname === '/app/short-rent' ||
+    (pathname.startsWith('/app/short-rent/bookings/') && new URLSearchParams(search).get('tab') === 'guest'));
   const isTablet = useMediaQuery(TABLET_QUERY);
   const reducedByUser = useUiStore((state) => state.sidebarCollapsed);
   const toggleCollapsed = useUiStore((state) => state.toggleSidebarCollapsed);
@@ -67,17 +71,18 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
   const canOpenPath = useCommercialRouteAccess();
   const nav = getContextNav(contextKey, permissionCheck, flags, { canOpenPath });
   const matchEntries = getNavMatchEntries(contextKey, permissionCheck, flags, canOpenPath);
-  const counts = useNavCounts(getVisibleNavEntries(contextKey, permissionCheck, flags, canOpenPath));
-
+  const counts = useNavCounts(matchEntries);
 
   return (
     <aside
       role="complementary"
       aria-label={t('shell.mainNavigation')}
       data-collapsed={collapsed}
+      data-nav={flags.unifiedNavigation ? 'unified' : undefined}
       className={cn(
-        'workspace-rail sticky top-0 hidden h-dvh shrink-0 flex-col self-start border-r bg-card transition-[width] duration-200 motion-reduce:transition-none md:flex',
-        collapsed ? 'w-[4.5rem]' : 'w-64',
+        'workspace-rail',
+        'sticky top-0 hidden h-dvh shrink-0 flex-col self-start border-r bg-card transition-[width] duration-200 motion-reduce:transition-none md:flex',
+        collapsed ? 'w-[4.5rem]' : checkInLayout ? 'w-[17.5rem]' : 'w-64',
       )}
     >
       {/* The brand, as tall as the header of the shell so that the two lines meet; the mark alone when reduced. */}
@@ -94,7 +99,7 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
         {collapsed ? (
           <GroupedNavLinks nav={nav} matchEntries={matchEntries} collapsed counts={counts} />
         ) : (
-          <MenuSearch key={contextKey} entries={matchEntries}>
+          <MenuSearch key={contextKey} entries={matchEntries} counts={counts}>
             <GroupedNavLinks nav={nav} matchEntries={matchEntries} counts={counts} />
           </MenuSearch>
         )}
@@ -111,7 +116,9 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
             label={collapsed ? t('nav.expand') : t('nav.collapse')}
             onToggle={toggleCollapsed}
           />
-
+          {!collapsed && area.footerKey && (
+            <p className="text-center text-xs tracking-wide text-muted-foreground">{t(area.footerKey)}</p>
+          )}
         </div>
       )}
     </aside>

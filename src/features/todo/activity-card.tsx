@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components -- ACTION_ROUTE_MAP (ADR-026-R6) is declared in this file and the task that raises a "To do" of a new action appends its entry here: fast refresh falls back to a full reload of this file, nothing else. */
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Link, generatePath } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -32,6 +33,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { TodoActivity } from '@/api/internal-activities.api';
+import { VERIFICATIONS_PATH } from '@/lib/arrival-routes';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getManifestEntry, hasEntryPermission, type PermissionPredicate } from '@/config/route-manifest';
@@ -41,7 +43,8 @@ import { CLEANING_VAT_PARAM, CLEANING_VAT_PERMISSION } from '@/features/owner-ac
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { messageThreadPath } from '@/lib/message-hub-routes';
 import { cn } from '@/lib/utils';
-import { describeTodo } from './lib/todo-model';
+import { describeTodo, identityAwaitsGuest } from './lib/todo-model';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 export type TodoRouteTarget = 'entity' | 'property' | 'thread';
 
@@ -131,7 +134,7 @@ export const ACTION_ROUTE_MAP = {
     fallback: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING },
   },
   VerifyIdentity: {
-    route: { path: '/app/short-rent/verifications' },
+    route: { path: VERIFICATIONS_PATH, onlyFor: [BOOKING], entityParam: 'booking' },
     fallback: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'guest' },
   },
   UploadAlloggiatiProof: {
@@ -248,6 +251,9 @@ export const ACTION_ROUTE_MAP = {
  *   rule are told and the regime is recorded (the page of the booking decides nothing); for an item that names no booking, the page of the booking is the fallback of its action.
  */
 const ROUTE_MAP_BY_TYPE = {
+  CheckInArrivalFollowUp: {
+    route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'guest', search: { focus: 'arrival' } },
+  },
   GuestInvoiceCorrectionRequested: {
     route: { path: '/app/short-rent/fiscal/documents', onlyFor: [FISCAL_DOCUMENT], entityParam: 'document' },
     fallback: { path: '/app/short-rent/fiscal' },
@@ -291,7 +297,7 @@ const ACTION_ICONS: Record<TodoAction, LucideIcon> = {
 
 const NO_ID = '00000000-0000-0000-0000-000000000000';
 
-type TodoRouteSubject = Pick<TodoActivity, 'action' | 'entityType' | 'entityId' | 'propertyId'> & Partial<Pick<TodoActivity, 'activityType'>>;
+type TodoRouteSubject = Pick<TodoActivity, 'action' | 'entityType' | 'entityId' | 'propertyId'> & Partial<Pick<TodoActivity, 'activityType' | 'reason'>>;
 
 function usable(id: string | null | undefined): id is string {
   return Boolean(id) && id !== NO_ID;
@@ -347,6 +353,9 @@ function buildRoute(route: TodoRoute, activity: TodoRouteSubject, hasPermission?
  * its read-only fallback. The button is then left out, and never sends the person to a page that answers "no access".
  */
 export function todoActionRoute(activity: TodoRouteSubject, hasPermission?: PermissionPredicate): string | null {
+  if (needsArrivalActions(activity)) {
+    return buildRoute(ROUTE_MAP_BY_TYPE.CheckInArrivalFollowUp.route, activity, hasPermission);
+  }
   const ofItsType: TodoActionTarget | undefined =
     activity.activityType !== undefined && Object.hasOwn(ROUTE_MAP_BY_TYPE, activity.activityType)
       ? ROUTE_MAP_BY_TYPE[activity.activityType as keyof typeof ROUTE_MAP_BY_TYPE]
@@ -361,6 +370,11 @@ export function todoActionRoute(activity: TodoRouteSubject, hasPermission?: Perm
     }
   }
   return null;
+}
+
+function needsArrivalActions(activity: TodoRouteSubject) {
+  return identityAwaitsGuest(activity)
+    || (activity.activityType === 'CheckInPending' && activity.action === 'StartCheckIn');
 }
 
 interface TodoActivityCardProps {
@@ -379,8 +393,16 @@ interface TodoActivityCardProps {
 
 export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasPermission, primary = false }: TodoActivityCardProps) {
   const { t, i18n } = useTranslation();
+  const { aiAccess, sdiAccess } = useFeatureFlags();
+  const { pathOf } = useMovedPagePath();
+  if (aiAccess === false && activity.action === 'ApproveAiDraft') return null;
+  if (sdiAccess === false && activity.action === 'CorrectInvoice') return null;
   const text = describeTodo(activity, { t, exists: (key) => i18n.exists(key), locale: i18n.language, propertyNames });
-  const route = todoActionRoute(activity, hasPermission);
+  const found = todoActionRoute(activity, hasPermission);
+  const route = found && pathOf(found);
+  const arrivalFollowUp = activity.activityType === 'CheckInArrivalFollowUp' || needsArrivalActions(activity);
+  const actionLabel = arrivalFollowUp ? t('checkInFollowUp.manageAccess')
+    : route?.startsWith(VERIFICATIONS_PATH) ? t('checkInFollowUp.openReview') : null;
   const Icon = Object.hasOwn(ACTION_ICONS, activity.action) ? ACTION_ICONS[activity.action as TodoAction] : ClipboardList;
   const cover = activity.propertyId && propertyPhotos ? (propertyPhotos.get(activity.propertyId) ?? []) : null;
 
@@ -389,9 +411,9 @@ export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasP
       data-testid="todo-activity"
       data-urgency={text.urgency}
       data-action={activity.action}
-      className="space-y-3 rounded-lg bg-card p-4 ring-1 ring-inset ring-border"
+      className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[minmax(0,1fr)_auto]"
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+      <div className="col-start-1 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 items-start gap-3">
           <span aria-hidden="true" className="cz-icon-tile bg-primary-soft text-primary-text [--cz-icon-size:1.125rem] [--cz-icon-tile-size:2.25rem]" data-testid="todo-icon">
             <Icon strokeWidth={1.75} />
@@ -400,10 +422,10 @@ export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasP
             <h2 className="break-words text-base font-semibold" data-testid="todo-title">
               {text.title}
             </h2>
-            <p className={cn('break-words text-sm text-foreground/70', cover && 'flex items-center gap-1.5')} data-testid="todo-object">
+            <div className={cn('break-words text-sm text-foreground/70', cover && 'flex items-center gap-1.5')} data-testid="todo-object">
               {cover ? <PropertyThumb photoUrls={cover} className="h-5 w-7 rounded [&_svg]:size-3" /> : null}
               <span className="min-w-0">{text.object}</span>
-            </p>
+            </div>
           </div>
         </div>
         {text.urgency === 'High' ? (
@@ -416,7 +438,7 @@ export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasP
 
       {text.deadline ? (
         <p
-          className={cn('flex items-center gap-1.5 text-sm', text.deadline.overdue ? 'font-medium text-danger-foreground' : 'text-foreground/70')}
+          className={cn('col-start-1 flex items-center gap-1.5 text-sm', text.deadline.overdue ? 'font-medium text-danger-foreground' : 'text-foreground/70')}
           data-testid="todo-deadline"
           data-overdue={text.deadline.overdue || undefined}
         >
@@ -426,16 +448,16 @@ export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasP
       ) : null}
 
       {text.why ? (
-        <p className="break-words text-sm" data-testid="todo-why">
+        <p className="col-start-1 break-words text-sm" data-testid="todo-why">
           {text.why}
         </p>
       ) : null}
 
       {route ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="sm:col-start-2 sm:row-start-1 sm:row-span-3 sm:self-center">
           <Button asChild size="sm" variant={primary ? 'default' : 'outline'} className="min-h-11 md:min-h-0">
-            <Link to={route} aria-label={t('activity.todo.actions.doNowFor', { title: text.title })} data-testid="todo-do-now">
-              {t('activity.todo.actions.doNow')}
+            <Link to={route} aria-label={actionLabel ? undefined : t('activity.todo.actions.doNowFor', { title: text.title })} data-testid="todo-do-now">
+              {actionLabel ?? t('activity.todo.actions.doNow')}
             </Link>
           </Button>
         </div>

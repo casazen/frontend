@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, BedDouble, CalendarRange, ChevronDown, Download, FileSignature, Lock, Percent, Plus, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dropzone } from '@/components/ui/dropzone';
@@ -15,6 +17,7 @@ import { parseEuroAmount } from '@/lib/euro-amount';
 import { addDays, todayInRome } from '@/lib/stay-dates';
 import { useCreateOwnerMandate, useOwnerMandates } from '@/queries/use-owner-accounting';
 import type { CommissionBase, OwnerMandate, OwnerMandateCommand } from '@/types';
+import type { MandateClauseReview, MandateOwnership } from '@/types/owner-accounting.types';
 import { FormDialog } from '@/features/owner-accounting/components/form-dialog';
 import { OwnerAccountingError } from '@/features/owner-accounting/components/owner-accounting-error';
 import { MAX_FLAT_FEE, failureText, latestMandateStart, mandateCovers } from '@/features/owner-accounting/owner-accounting-model';
@@ -22,6 +25,7 @@ import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
 import { Fact, FactGrid, Metric, MetricRow, OwnerCard, QuietNote, StateChip } from './owner-ui';
 
 interface OwnerMandateSectionProps {
+  ownership?: MandateOwnership;
   ownerId: string;
   currency: string | null;
   canManage: boolean;
@@ -29,12 +33,14 @@ interface OwnerMandateSectionProps {
 
 const BASES: readonly CommissionBase[] = ['GrossExclTouristTax', 'GrossExclTouristTaxAndCleaning'];
 
-export function OwnerMandateSection({ ownerId, currency, canManage }: OwnerMandateSectionProps) {
+export function OwnerMandateSection({ ownerId, currency, canManage, ownership }: OwnerMandateSectionProps) {
   const { t } = useTranslation();
   const mandates = useOwnerMandates(ownerId);
   const [adding, setAdding] = useState(false);
   const today = todayInRome();
-  const versions = mandates.data;
+  const versions = mandates.data?.filter((version) => version.ownershipId === (ownership?.id ?? null));
+  const hasOverrides = !ownership && mandates.data?.some((version) => version.ownershipId);
+  const ended = !!ownership?.endExclusive && ownership.endExclusive <= today;
   const hasFees = (versions ?? []).some((mandate) => mandate.cleaningFlatRate !== null || mandate.linenFlatRate !== null);
   const inForce = (versions ?? []).some((mandate) => mandateCovers(mandate, today));
 
@@ -52,7 +58,7 @@ export function OwnerMandateSection({ ownerId, currency, canManage }: OwnerManda
   } else if (versions.length === 0) {
     content = (
       <QuietNote icon={AlertTriangle} data-testid="owner-mandate-missing">
-        {t('ownerMandate.missing')}
+        {t(ownership ? 'ownerMandate.scope.empty' : 'ownerMandate.missing')}
       </QuietNote>
     );
   } else {
@@ -80,9 +86,9 @@ export function OwnerMandateSection({ ownerId, currency, canManage }: OwnerManda
     );
   }
 
-  const chip = inForce ? <StateChip tone="success">{t('ownerMandate.version.inForce')}</StateChip> : versions && versions.length === 0 ? <StateChip tone="warning">{t('owners.row.mandateMissing')}</StateChip> : null;
+  const chip = inForce ? <StateChip tone="success">{t('ownerMandate.version.inForce')}</StateChip> : !ownership && versions && versions.length === 0 ? <StateChip tone="warning">{t('owners.row.mandateMissing')}</StateChip> : null;
   const action =
-    canManage && mandates.isSuccess ? (
+    canManage && !ended && mandates.isSuccess ? (
       <Button type="button" variant="outline" size="sm" onClick={() => setAdding(true)} data-testid="mandate-new-version">
         <Plus aria-hidden="true" className="size-4" />
         {t('ownerMandate.newVersion')}
@@ -91,6 +97,8 @@ export function OwnerMandateSection({ ownerId, currency, canManage }: OwnerManda
 
   return (
     <OwnerCard icon={FileSignature} title={t('ownerMandate.title')} chip={chip} action={action} data-testid="owner-mandate-section">
+      {hasOverrides && <p className="text-sm text-muted-foreground">{t('ownerMandate.scope.other')}</p>}
+      {ended && <p className="text-sm text-muted-foreground">{t('ownerMandate.scope.ended')}</p>}
       {content}
       {currency === null && hasFees ? (
         <QuietNote icon={AlertTriangle} data-testid="owner-mandate-currency-missing">
@@ -102,9 +110,13 @@ export function OwnerMandateSection({ ownerId, currency, canManage }: OwnerManda
           {t('ownerMandate.readOnly')}
         </QuietNote>
       ) : null}
-      {adding && versions ? <MandateDialog open onOpenChange={(open) => !open && setAdding(false)} ownerId={ownerId} currency={currency} versions={versions} /> : null}
+      {adding && mandates.data ? <MandateDialog ownership={ownership} open onOpenChange={(open) => !open && setAdding(false)} ownerId={ownerId} currency={currency} versions={mandates.data} /> : null}
     </OwnerCard>
   );
+}
+
+function useRepresentationEnabled() {
+  return isFeatureEnabled(useFeatureFlags().flags, 'ownerMandateRepresentation');
 }
 
 interface MandateRowProps {
@@ -124,6 +136,7 @@ function useMandateTerms(mandate: OwnerMandate, currency: string | null) {
 }
 
 function CurrentMandate({ mandate, currency, today, canManage }: MandateRowProps & { canManage: boolean }) {
+  const showRepresentation = useRepresentationEnabled();
   const { t } = useTranslation();
   const { range, commission, fee } = useMandateTerms(mandate, currency);
   const [downloading, setDownloading] = useState(false);
@@ -155,6 +168,7 @@ function CurrentMandate({ mandate, currency, today, canManage }: MandateRowProps
         ))}
       </MetricRow>
       <FactGrid>
+        {showRepresentation && <Fact label={t('ownerMandate.representation.label')} value={t(`ownerMandate.representation.${mandate.representation ?? 'unknown'}`)} wide />}
         <Fact label={t('ownerMandate.fields.commissionBase')} value={t(`ownerMandate.base.${mandate.commissionBase}`)} wide />
         <Fact label={t('ownerMandate.fields.passthroughPaymentFees')} value={mandate.passthroughPaymentFees ? t('ownerMandate.version.feesOwnerShort') : t('ownerMandate.version.feesAgencyShort')} />
         <Fact label={t('ownerMandate.fields.documentReference')} value={mandate.hasDocument ? <StateChip tone="success">{t('ownerMandate.version.documentPresent')}</StateChip> : t('ownerMandate.version.documentMissing')} />
@@ -170,6 +184,7 @@ function CurrentMandate({ mandate, currency, today, canManage }: MandateRowProps
 }
 
 function OtherMandate({ mandate, currency, today }: MandateRowProps) {
+  const showRepresentation = useRepresentationEnabled();
   const { t } = useTranslation();
   const { range, commission } = useMandateTerms(mandate, currency);
   const inForce = mandateCovers(mandate, today);
@@ -179,6 +194,7 @@ function OtherMandate({ mandate, currency, today }: MandateRowProps) {
       <CalendarRange aria-hidden="true" className="size-4 shrink-0 text-foreground/70" />
       <span className="min-w-0 break-words font-medium">{range}</span>
       <span className="min-w-0 break-words text-foreground/70">{commission}</span>
+      {showRepresentation && <span>{t(`ownerMandate.representation.${mandate.representation ?? 'unknown'}`)}</span>}
       <StateChip tone={upcoming ? 'info' : 'neutral'} className="ms-auto">
         {upcoming ? t('ownerMandate.version.upcoming') : t('ownerMandate.version.ended')}
       </StateChip>
@@ -187,7 +203,9 @@ function OtherMandate({ mandate, currency, today }: MandateRowProps) {
 }
 
 interface FormState {
+  representation: NonNullable<OwnerMandate['representation']> | '';
   validFrom: string;
+  validTo: string;
   commissionPercent: string;
   commissionBase: CommissionBase;
   commissionIncludesVat: boolean;
@@ -207,6 +225,8 @@ function initial(from: OwnerMandate | null, latestStart: string | null): FormSta
   const today = todayInRome();
   const earliest = latestStart === null ? today : addDays(latestStart, 1);
   return {
+    representation: '',
+    validTo: '',
     validFrom: today >= earliest ? today : earliest,
     commissionPercent: from ? asField(from.commissionPercent) : '',
     commissionBase: from?.commissionBase ?? 'GrossExclTouristTax',
@@ -226,6 +246,7 @@ function flatFeeOf(raw: string): { ok: boolean; value: number | null } {
 }
 
 interface MandateDialogProps {
+  ownership?: MandateOwnership;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   ownerId: string;
@@ -234,19 +255,27 @@ interface MandateDialogProps {
 }
 
 /** A new version of the mandate: the commission and its base, whether it holds the VAT, the flat fees of a stay, who bears the card fees, and where the signed mandate is. */
-function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: MandateDialogProps) {
+function MandateDialog({ open, onOpenChange, ownerId, currency, versions, ownership }: MandateDialogProps) {
+  const showRepresentation = useRepresentationEnabled();
   const { t, i18n } = useTranslation();
   const { date } = useOwnerFormat();
   const save = useCreateOwnerMandate(ownerId);
-  const ofTheOwner = versions.filter((mandate) => mandate.ownershipId === null);
+  const ofTheOwner = versions.filter((mandate) => mandate.ownershipId === (ownership?.id ?? null));
   const latestStart = latestMandateStart(ofTheOwner);
   const from = ofTheOwner.find((mandate) => mandate.validFrom === latestStart) ?? null;
-  const [form, setForm] = useState<FormState>(() => initial(from, latestStart));
+  const baselineForm = () => {
+    const base = initial(from, latestStart);
+    if (ownership && base.validFrom < ownership.start) base.validFrom = ownership.start;
+    return base;
+  };
+  const [form, setForm] = useState<FormState>(baselineForm);
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const [reading, setReading] = useState(false);
   const [readNote, setReadNote] = useState<string | null>(null);
+  const [clause, setClause] = useState<MandateClauseReview | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const readController = useRef<AbortController | null>(null);
   useEffect(() => () => readController.current?.abort(), []);
@@ -258,18 +287,28 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
     for (const key of Object.keys(patch) as (keyof FormState)[]) dirty.current.add(key);
     setForm((current) => ({ ...current, ...patch }));
   };
-  const choose = (files: File[]) => {
-    const chosen = files[0];
-    if (!chosen) return;
+  const changeFile = (chosen: File | null) => {
+    readController.current?.abort();
+    readController.current = null;
+    setReading(false);
+    setClause(null);
+    setConfirmed(false);
+    dirty.current.delete('representation');
     setReadNote(null);
     setError(null);
-    const baseline = initial(from, latestStart);
+    const baseline = baselineForm();
+    const reset = [...suggested.current].filter((key) => !dirty.current.has(key));
     setForm((current) => {
-      const next = { ...current };
-      for (const key of suggested.current) if (!dirty.current.has(key)) Object.assign(next, { [key]: baseline[key] });
+      const next: FormState = { ...current, representation: '' };
+      for (const key of reset) Object.assign(next, { [key]: baseline[key] });
       return next;
     });
     suggested.current.clear();
+    if (!chosen) {
+      setFile(null);
+      setFileError(null);
+      return;
+    }
     if (!/\.pdf$/i.test(chosen.name) || chosen.size < 5 || chosen.size > 20 * 1024 * 1024) {
       setFile(null);
       setFileError(t('ownerMandate.wizard.fileError'));
@@ -280,13 +319,19 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
   };
   const readDocument = async () => {
     if (!file) { setStep(1); return; }
+    if (clause && clause.status !== 'unavailable' && showRepresentation) { setStep(1); return; }
     setReading(true);
     setReadNote(null);
     const controller = new AbortController();
     readController.current = controller;
     try {
       const values = await ownerAccountingApi.readMandateDocument(ownerId, file, controller.signal);
+      if (controller.signal.aborted) return;
       const patch: Partial<FormState> = {};
+      if (showRepresentation && values.clause) {
+        setClause(values.clause);
+        if (values.clause.status === 'suggested') patch.representation = values.clause.suggestion;
+      }
       if (values.validFrom && DAY.test(values.validFrom) && (latestStart === null || values.validFrom > latestStart)) patch.validFrom = values.validFrom;
       if (values.commissionPercent !== null) patch.commissionPercent = asField(values.commissionPercent);
       if (values.commissionBase !== null) patch.commissionBase = values.commissionBase;
@@ -301,9 +346,17 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
         else suggested.current.add(key);
       }
       setForm((current) => ({ ...current, ...patch }));
-      setReadNote(t(Object.keys(patch).length ? 'ownerMandate.wizard.readDone' : 'ownerMandate.wizard.readUnavailable'));
-    } catch { setReadNote(t('ownerMandate.wizard.readUnavailable')); }
-    finally { setReading(false); setStep(1); }
+      if (Object.keys(patch).length) setReadNote(t('ownerMandate.wizard.readDone'));
+      else if (!showRepresentation || !values.clause) setReadNote(t('ownerMandate.wizard.readUnavailable'));
+    } catch {
+      if (!controller.signal.aborted) setReadNote(t('ownerMandate.wizard.readUnavailable'));
+    } finally {
+      if (readController.current === controller) {
+        readController.current = null;
+        setReading(false);
+        setStep(1);
+      }
+    }
   };
 
   const percent = parseEuroAmount(form.commissionPercent);
@@ -311,16 +364,24 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
   const cleaning = flatFeeOf(form.cleaningFlatRate);
   const linen = flatFeeOf(form.linenFlatRate);
   const document = form.documentReference.trim();
-  const documentOk = document === '' || (HTTPS.test(document) && document.length <= DOCUMENT_MAX);
+  const documentOk = file !== null || (document === '' ? !ownership : HTTPS.test(document) && document.length <= DOCUMENT_MAX);
+  const withinOwnership = !ownership || (form.validFrom >= ownership.start && (!ownership.endExclusive || form.validFrom < ownership.endExclusive));
+  const effectiveEnd = form.validTo || (ownership?.endExclusive ? addDays(ownership.endExclusive, -1) : '');
+  const endValid = !form.validTo || (DAY.test(form.validTo) && form.validTo >= form.validFrom && (!ownership?.endExclusive || form.validTo < ownership.endExclusive));
   const startsAfterTheLast = latestStart === null || !DAY.test(form.validFrom) || form.validFrom > latestStart;
-  const valid = DAY.test(form.validFrom) && startsAfterTheLast && percentOk && cleaning.ok && linen.ok && documentOk;
+  // Keep the terms that this dialog does not edit. Never copy a different property's terms.
+  const inherited = from ?? (ownership ? versions.find((version) => !version.ownershipId && mandateCovers(version, form.validFrom)) : undefined);
+  const suggestedClause = showRepresentation && clause?.status === 'suggested' ? clause : null;
+  const needsConfirmation = suggestedClause !== null && form.representation === suggestedClause.suggestion;
+  const representationOk = !needsConfirmation || confirmed;
+  const valid = representationOk && withinOwnership && endValid && DAY.test(form.validFrom) && startsAfterTheLast && percentOk && cleaning.ok && linen.ok && documentOk;
 
   const feeLabel = (kind: 'cleaningFlatRate' | 'linenFlatRate') => (currency ? t('ownerMandate.dialog.feeWithCurrency', { fee: t(`ownerMandate.fields.${kind}`), currency }) : t(`ownerMandate.fields.${kind}`));
   const cleaningLabel = feeLabel('cleaningFlatRate');
   const linenLabel = feeLabel('linenFlatRate');
   const feeHint = currency ? t('ownerMandate.dialog.feeHint') : t('ownerMandate.dialog.feeHintNoCurrency');
 
-  const stepValid = step === 0 ? !fileError && (file !== null || documentOk) : step === 1 ? DAY.test(form.validFrom) && startsAfterTheLast && percentOk : step === 2 ? cleaning.ok && linen.ok : valid;
+  const stepValid = step === 0 ? !fileError && (file !== null || documentOk) : step === 1 ? representationOk && withinOwnership && endValid && DAY.test(form.validFrom) && startsAfterTheLast && percentOk : step === 2 ? cleaning.ok && linen.ok : valid;
   const onSubmit = async () => {
     if (!stepValid) return;
     if (step === 0) { await readDocument(); return; }
@@ -328,14 +389,19 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
     if (!valid || percent === null) return;
     setError(null);
     const command: OwnerMandateCommand = {
+      ...(ownership ? { ownershipId: ownership.id } : {}),
+      ...(showRepresentation && form.representation ? { representation: form.representation } : {}),
       validFrom: form.validFrom,
+      ...(ownership && form.validTo ? { validTo: form.validTo } : {}),
       commissionPercent: percent,
       commissionBase: form.commissionBase,
       commissionIncludesVat: form.commissionIncludesVat,
       cleaningFlatRate: cleaning.value,
       linenFlatRate: linen.value,
       passthroughPaymentFees: form.passthroughPaymentFees,
-      withholdingTreatment: from?.withholdingTreatment ?? 'Deductible',
+      withholdingTreatment: inherited?.withholdingTreatment ?? 'Deductible',
+      ...(inherited?.coOwnerTaxReporting ? { coOwnerTaxReporting: inherited.coOwnerTaxReporting } : {}),
+      ...(inherited?.cleaningRechargeMode ? { cleaningRechargeMode: inherited.cleaningRechargeMode } : {}),
       ...(document === '' ? {} : { documentReference: document }),
     };
     try {
@@ -352,7 +418,7 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
       open={open}
       onOpenChange={(next) => { if (!reading && !save.isPending) onOpenChange(next); }}
       title={t('ownerMandate.dialog.title')}
-      description={t('ownerMandate.wizard.description')}
+      description={t(ownership ? 'ownerMandate.scope.priority' : 'ownerMandate.wizard.description')}
       submitLabel={t(step === 3 ? 'ownerMandate.dialog.submit' : step === 0 && file ? 'ownerMandate.wizard.readNext' : 'ownerMandate.wizard.next')}
       pending={save.isPending || reading}
       submitDisabled={!stepValid}
@@ -360,16 +426,17 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
       onSubmit={onSubmit}
       testId="mandate-dialog"
     >
+      {ownership && <Alert variant="info">{t('ownerMandate.scope.review', { property: ownership.propertyName, share: ownership.sharePercent })}</Alert>}
       <p className="text-sm text-muted-foreground" role="status">{t('ownerMandate.wizard.progress', { current: step + 1, total: 4 })}</p>
       <h3 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{t(`ownerMandate.wizard.steps.${step}`)}</h3>
       {step === 0 ? <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">{t('ownerMandate.wizard.optional')}</p>
-        <Dropzone accept={['application/pdf', '.pdf']} multiple={false} onFiles={choose} disabled={reading}
+        <p className="text-sm text-muted-foreground">{t(ownership ? 'ownerMandate.scope.document' : 'ownerMandate.wizard.optional')}</p>
+        <Dropzone accept={['application/pdf', '.pdf']} multiple={false} onFiles={(files) => { if (files[0]) changeFile(files[0]); }} disabled={reading}
           title={file ? file.name : t('ownerMandate.wizard.drop')} buttonLabel={t('ownerMandate.wizard.choose')}
           hint={t('ownerMandate.wizard.fileHint')} data-testid="mandate-upload" />
         {fileError ? <Alert variant="danger">{fileError}</Alert> : null}
-        {file ? <Button type="button" variant="ghost" disabled={reading} onClick={() => { setFile(null); setFileError(null); }}>{t('ownerMandate.wizard.remove')}</Button> : null}
-        <Button type="button" variant="ghost" disabled={reading} onClick={() => { setFileError(null); if (!file) set({ documentReference: '' }); setStep(1); }}>{t(file ? 'ownerMandate.wizard.manualWithFile' : 'ownerMandate.wizard.manual')}</Button>
+        {file ? <Button type="button" variant="ghost" disabled={reading} onClick={() => changeFile(null)}>{t('ownerMandate.wizard.remove')}</Button> : null}
+        {(!ownership || file) && <Button type="button" variant="ghost" disabled={reading} onClick={() => { setFileError(null); if (!file) set({ documentReference: '' }); setStep(1); }}>{t(file ? 'ownerMandate.wizard.manualWithFile' : 'ownerMandate.wizard.manual')}</Button>}
         {reading ? <div className="space-y-2"><p role="status" className="text-sm text-muted-foreground">{t('ownerMandate.wizard.reading')}</p><Button type="button" variant="outline" onClick={() => readController.current?.abort()}>{t('ownerMandate.wizard.stopReading')}</Button></div> : null}
       </div> : null}
       {readNote && step > 0 ? <Alert variant="info">{readNote}</Alert> : null}
@@ -377,11 +444,44 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
       <Field
         label={t('ownerMandate.fields.validFrom')}
         hint={t('ownerMandate.dialog.validFromHint')}
-        error={startsAfterTheLast || latestStart === null ? undefined : t('ownerMandate.dialog.validFromTooEarly', { date: date(latestStart) })}
+        error={!withinOwnership ? t('ownerMandate.scope.outside') : startsAfterTheLast || latestStart === null ? undefined : t('ownerMandate.dialog.validFromTooEarly', { date: date(latestStart) })}
       >
-        <Input type="date" value={form.validFrom} onChange={(event) => set({ validFrom: event.target.value })} data-testid="mandate-valid-from" />
+        <Input type="date" min={ownership?.start} max={ownership?.endExclusive ? addDays(ownership.endExclusive, -1) : undefined} value={form.validFrom} onChange={(event) => set({ validFrom: event.target.value })} data-testid="mandate-valid-from" />
       </Field>
 
+      {ownership && (
+        <Field label={t('ownerMandate.scope.until')} optional hint={t('ownerMandate.scope.untilHint')} error={endValid ? undefined : t('ownerMandate.scope.untilError')}>
+          <Input type="date" min={form.validFrom} max={ownership.endExclusive ? addDays(ownership.endExclusive, -1) : undefined}
+            value={form.validTo} onChange={(event) => set({ validTo: event.target.value })} data-testid="mandate-valid-to" />
+        </Field>
+      )}
+      {showRepresentation && clause && (
+        <Alert variant="info" data-testid="mandate-clause">
+          {suggestedClause
+            ? t('ownerMandate.clause.suggested', { page: suggestedClause.page, excerpt: suggestedClause.excerpt })
+            : t(`ownerMandate.clause.${clause.status}`)}
+        </Alert>
+      )}
+      {showRepresentation && (
+        <Field label={t('ownerMandate.representation.label')} hint={t('ownerMandate.representation.hint')}>
+          <Select
+            data-testid="mandate-representation"
+            value={form.representation}
+            onChange={(event) => { setConfirmed(false); set({ representation: event.target.value as FormState['representation'] }); }}
+          >
+            <option value="">{t('ownerMandate.representation.unknown')}</option>
+            <option value="WithRepresentation">{t('ownerMandate.representation.WithRepresentation')}</option>
+            <option value="WithoutRepresentation">{t('ownerMandate.representation.WithoutRepresentation')}</option>
+          </Select>
+        </Field>
+      )}
+
+      {needsConfirmation && (
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} data-testid="mandate-confirm-clause" />
+          {t('ownerMandate.clause.confirm')}
+        </label>
+      )}
       <fieldset className="grid gap-4 rounded-md border border-border p-3">
         <legend className="px-1 text-sm font-medium">{t('ownerMandate.dialog.commission')}</legend>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -414,7 +514,7 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
       {step === 2 ? <fieldset className="grid gap-4">
         <legend className="px-1 text-sm font-medium">{t('ownerMandate.dialog.fees')}</legend>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={cleaningLabel} optional hint={feeHint} error={cleaning.ok ? undefined : t('ownerMandate.dialog.feeInvalid')}>
+          <Field label={cleaningLabel} optional hint={inherited?.cleaningRechargeMode === 'ActualCost' ? t('ownerMandate.scope.actualCost') : feeHint} error={cleaning.ok ? undefined : t('ownerMandate.dialog.feeInvalid')}>
             <Input value={form.cleaningFlatRate} inputMode="decimal" maxLength={14} autoComplete="off" onChange={(event) => set({ cleaningFlatRate: event.target.value })} data-testid="mandate-cleaning" />
           </Field>
           <Field label={linenLabel} optional hint={feeHint} error={linen.ok ? undefined : t('ownerMandate.dialog.feeInvalid')}>
@@ -436,9 +536,12 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
         <dl className="grid gap-4 sm:grid-cols-2">
           {[
             [t('ownerMandate.fields.validFrom'), date(form.validFrom)],
+            ...(ownership && effectiveEnd ? [[t('ownerMandate.scope.until'), date(effectiveEnd)]] : []),
+            ...(showRepresentation ? [[t('ownerMandate.representation.label'), t(`ownerMandate.representation.${form.representation || 'unknown'}`)]] : []),
             [t('ownerMandate.fields.commissionPercent'), form.commissionPercent + '%'],
             [t('ownerMandate.fields.commissionBase'), t(`ownerMandate.base.${form.commissionBase}`)],
             [t('ownerMandate.fields.commissionIncludesVat'), t(form.commissionIncludesVat ? 'ownerMandate.vat.included' : 'ownerMandate.vat.excluded')],
+            ...(inherited?.cleaningRechargeMode === 'ActualCost' ? [[t('ownerMandate.scope.cleaning'), t('ownerMandate.scope.actualCost')]] : []),
             [cleaningLabel, form.cleaningFlatRate || '—'],
             [linenLabel, form.linenFlatRate || '—'],
             [t('ownerMandate.fields.passthroughPaymentFees'), t(form.passthroughPaymentFees ? 'ownerMandate.version.feesOwner' : 'ownerMandate.version.feesAgency')],
@@ -448,7 +551,7 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
         <p className="text-sm text-muted-foreground">{t('ownerMandate.wizard.reviewHint')}</p>
       </div> : null}
       {step === 0 && !file ? <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">{t('ownerMandate.wizard.linkInstead')}</summary>
-      <Field label={t('ownerMandate.fields.documentReference')} optional hint={t('ownerMandate.dialog.documentHint')} error={documentOk ? undefined : t('ownerMandate.dialog.documentInvalid')}>
+      <Field label={t('ownerMandate.fields.documentReference')} optional={!ownership} hint={t(ownership ? 'ownerMandate.scope.document' : 'ownerMandate.dialog.documentHint')} error={!document || documentOk ? undefined : t('ownerMandate.dialog.documentInvalid')}>
         <Input value={form.documentReference} maxLength={DOCUMENT_MAX} autoComplete="off" inputMode="url" onChange={(event) => set({ documentReference: event.target.value })} data-testid="mandate-document" />
       </Field>
       </details> : null}

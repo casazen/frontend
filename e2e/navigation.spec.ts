@@ -93,7 +93,9 @@ test.describe('Navigation (#252 / #259)', () => {
       await expect(sheet.getByRole('link', { name: /Incassi|Payments/i })).toBeVisible();
       await expect(sheet.getByRole('link', { name: /Stripe Connect/i })).toHaveCount(0);
 
-      await sheet.getByRole('link', { name: /^(Impostazioni|Settings)$/ }).click();
+      await expect(sheet.getByRole('link', { name: /^(Impostazioni|Settings)$/ })).toHaveCount(0);
+      await page.goto(demoUrl('/app/short-rent/profile', 'short-stay'));
+      await page.getByTestId('nav-section-select').selectOption('/app/short-rent/settings');
       await page.getByRole('main').getByRole('link', { name: 'Stripe Connect' }).click();
       await expect(page).toHaveURL(/\/app\/short-rent\/settings\/payments/);
     });

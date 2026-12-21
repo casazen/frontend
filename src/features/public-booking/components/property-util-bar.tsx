@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Check, Share2 } from 'lucide-react';
 import { useBooking } from '@/features/public-booking/booking/booking-context';
@@ -63,14 +63,16 @@ interface PropertyUtilBarProps {
 export function PropertyUtilBar({ basePath, hasOtherHomes, shareTitle, shareUrl }: PropertyUtilBarProps) {
   const { t } = useTranslation();
   const { linkTo } = useBooking();
-  const backTo = hasOtherHomes ? linkTo(basePath) : null;
+  const { state } = useLocation();
+  const fromSearch = typeof state?.platformQuery === 'string';
+  const backTo = fromSearch ? { pathname: '/search', search: state.platformQuery } : hasOtherHomes ? linkTo(basePath) : null;
 
   return (
     <div className="flex min-h-11 items-center justify-between gap-3" data-testid="property-util-bar">
       {backTo ? (
         <Link to={backTo} className={`${BAR_ACTION_CLASS} -ml-2.5`} data-testid="property-back">
           <ArrowLeft className="h-5 w-5 shrink-0" aria-hidden />
-          <span>{t('publicProperty.back')}</span>
+          <span>{t(fromSearch ? 'platformSearch.back' : 'publicProperty.back')}</span>
         </Link>
       ) : (
         <span />

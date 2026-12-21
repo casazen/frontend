@@ -1,3 +1,4 @@
+import { mockAdminOverview } from './helpers/admin-overview';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './test';
 import { demoUrl } from './helpers/demo-profile';
@@ -38,13 +39,9 @@ async function settled(locator: Locator) {
 }
 
 async function waitingRequests(page: Page, count: number) {
-  await page.route('**/api/bookings/approval-requests**', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(Array.from({ length: count }, (_unused, index) => ({ id: `request-${index + 1}` }))),
-    }),
-  );
+  await page.route('**/api/bookings/counts**', route => route.fulfill({
+    json: { all: count, toConfirm: count, upcoming: 0, inProgress: 0, completed: 0, cancelled: 0 },
+  }));
 }
 
 async function dragDown(page: Page, grip: Locator, distance: number, { release = true } = {}) {
@@ -83,7 +80,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
 
       await expect(sheet(page).getByRole('group', { name: 'La tua offerta' })).toBeVisible();
       await expect(sheet(page).getByRole('group', { name: 'Gestione' })).toBeVisible();
-      await expect(sheet(page).getByRole('group', { name: 'Impostazioni e inviti' })).toBeVisible();
+      await expect(sheet(page).getByRole('group', { name: 'Impostazioni e inviti' })).toHaveCount(0);
       await expect(sheet(page).getByTestId('area-header')).toContainText('Affitti brevi');
       await expect(sheet(page).getByRole('link', { name: 'Cruscotto' })).toHaveCount(0);
 
@@ -107,7 +104,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
       await sheet(page).getByRole('link', { name: 'Incassi' }).click();
 
       await expect(page).toHaveURL(/\/app\/short-rent\/payments$/);
-      await expect(page.getByRole('heading', { level: 1, name: 'Pagamenti' })).toBeFocused();
+      await expect(page.getByRole('heading', { level: 1, name: 'Incassi' })).toBeFocused();
       await more(page).click();
       await expect(sheet(page).getByRole('link', { name: 'Incassi' })).toHaveAttribute('aria-current', 'page');
     });
@@ -191,7 +188,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
       expect(box.height).toBeLessThanOrEqual(480 * 0.85 + 1);
       expect(Math.round(box.y + box.height)).toBe(480);
 
-      const last = sheet(page).getByRole('link', { name: 'Impostazioni' });
+      const last = sheet(page).getByRole('link').last();
       await last.scrollIntoViewIfNeeded();
       await expect(last).toBeInViewport();
       expect(await sticksOut(sheet(page).locator('div.overflow-y-auto'))).toBe(false);
@@ -264,7 +261,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
 
     test('a toast shows above the bar, centered, and the bar is not covered by it', async ({ page }) => {
       await page.goto(demoUrl('/app/admin/profile', 'admin'), { waitUntil: 'domcontentloaded' });
-      await page.getByRole('button', { name: 'Copia token' }).click();
+      await page.getByRole('button', { name: 'Copia il token' }).click();
 
       const toast = page.locator('[data-sonner-toast]').first();
       await expect(toast).toBeVisible();
@@ -282,27 +279,12 @@ test.describe('Mobile navigation (UI-04b)', () => {
     });
 
     test('the staff console has its four destinations in the bar and the rest in the sheet', async ({ page }) => {
-      await page.route('**/api/admin/stats', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            totalProperties: 0,
-            activeProperties: 0,
-            totalBookings: 0,
-            bookingsThisMonth: 0,
-            upcomingCheckIns: 0,
-            totalRevenue: 0,
-            cinCompliance: { total: 0, valid: 0, missing: 0, invalid: 0 },
-            otaSyncHealth: { synced: 0, failed: 0, neverSynced: 0 },
-          }),
-        }),
-      );
+      await mockAdminOverview(page);
       await page.goto(demoUrl('/app/admin', 'admin'), { waitUntil: 'domcontentloaded' });
 
-      await expect(bar(page).getByRole('link')).toHaveText(['Cruscotto', 'Utenti', 'Fornitori', 'Processi']);
+      await expect(bar(page).getByRole('link')).toHaveText(['Cruscotto', 'Utenti', 'Workspace', 'Fatture']);
       await more(page).click();
-      await expect(sheet(page).getByRole('link', { name: 'SEO & Contenuti' })).toBeVisible();
+      await expect(sheet(page).getByRole('link', { name: 'SEO e contenuti' })).toBeVisible();
       await expect(sheet(page).getByRole('link', { name: 'Conformità' })).toBeVisible();
       await expect(sheet(page).getByRole('link', { name: 'Profilo', exact: true })).toHaveCount(0);
     });
@@ -398,15 +380,15 @@ test.describe('Mobile navigation (UI-04b)', () => {
     });
 
     test('the settings pinned at the foot are on the rail too, with their names and their pages', async ({ page }) => {
-      await page.goto(demoUrl('/app/short-rent', 'short-stay'), { waitUntil: 'domcontentloaded' });
+      await page.goto(demoUrl('/app/admin/settings', 'admin'), { waitUntil: 'domcontentloaded' });
       const foot = page.getByRole('navigation', { name: 'Impostazioni e inviti' });
 
       const settings = foot.getByRole('link', { name: 'Impostazioni', exact: true });
       await settings.focus();
       await expect(tooltip(page)).toHaveText('Impostazioni');
-      await expect(settings).toHaveAttribute('href', '/app/short-rent/settings');
+      await expect(settings).toHaveAttribute('href', '/app/admin/settings');
       await settings.click();
-      await expect(page.getByRole('main').getByRole('link', { name: 'Consiglia CasaZen' })).toHaveAttribute('href', '/app/short-rent/settings/invitations');
+      await expect(page.getByRole('main').getByRole('link', { name: 'Configurazione AI' })).toHaveAttribute('href', '/app/admin/ai');
     });
 
     test('with several areas the switcher is the icon of the area, with its name, and it works', async ({ page }) => {
@@ -469,13 +451,8 @@ test.describe('Mobile navigation (UI-04b)', () => {
       await expect(sidebar(page)).toHaveAttribute('data-collapsed', 'true');
 
       await page.keyboard.press('Shift+Tab');
-      await expect(sidebar(page).getByRole('link', { name: 'Impostazioni' })).toBeFocused();
-      await expect(tooltip(page)).toHaveText('Impostazioni');
-      await page.keyboard.press('Shift+Tab');
       await expect(sidebar(page).getByRole('link', { name: 'Incassi' })).toBeFocused();
       await expect(tooltip(page)).toHaveText('Incassi');
-      await page.keyboard.press('Tab');
-      await expect(sidebar(page).getByRole('link', { name: 'Impostazioni' })).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(sidebar(page).getByTestId('sidebar-collapse-toggle')).toBeFocused();
       await expect(tooltip(page)).toHaveText('Espandi menu');

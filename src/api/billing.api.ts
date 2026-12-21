@@ -1,4 +1,5 @@
 import { ApiClient } from '@/api/client';
+import { UnexpectedApiResponseError } from '@/lib/api-errors';
 import type {
   AddonUsage,
   BillingPlan,
@@ -7,6 +8,9 @@ import type {
   BillingSubscription,
   CheckoutSessionRequest,
   CheckoutSessionResponse,
+  OrgAddon,
+  OrgAddonPurchase,
+  OrgAddonQuote,
   PortalSessionResponse,
 } from '@/types';
 
@@ -24,8 +28,24 @@ export const BillingApi = {
   updateProfile: (request: BillingProfileRequest): Promise<BillingProfile> =>
     ApiClient.put<BillingProfile>('/billing/profile', request),
 
+  getOrgAddons: async (): Promise<OrgAddon[]> => {
+    const data = await ApiClient.get<unknown>('/billing/addons');
+    if (!Array.isArray(data)) throw new UnexpectedApiResponseError('/billing/addons');
+    return data as OrgAddon[];
+  },
+
+  changeBaseProperties: (quote: {
+    quantity: number; previousQuantity: number; planTier: BillingSubscription['planTier']; unitPriceMonthly: number;
+  }): Promise<OrgAddonPurchase> => ApiClient.post<OrgAddonPurchase>('/billing/base31/properties', quote),
+
+  buyOrgAddon: (code: string, quote: OrgAddonQuote): Promise<OrgAddonPurchase> =>
+    ApiClient.post<OrgAddonPurchase>(`/billing/addons/${encodeURIComponent(code)}`, quote),
+
   getAddonUsage: (): Promise<AddonUsage> => ApiClient.get<AddonUsage>('/billing/addon-usage'),
 
   buyAiCreditTopUp: (returnPath?: string): Promise<CheckoutSessionResponse> =>
     ApiClient.post<CheckoutSessionResponse>('/billing/ai-credit/top-up', returnPath ? { returnPath } : undefined),
+
+  buySdiCreditTopUp: (vatNumber: string, returnPath?: string): Promise<CheckoutSessionResponse> =>
+    ApiClient.post<CheckoutSessionResponse>('/billing/sdi-credit/top-up', { vatNumber, returnPath }),
 };

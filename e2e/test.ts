@@ -168,7 +168,7 @@ export async function installDefaultDemoApiMocks(page: import('@playwright/test'
     });
   });
 
-  // The history of a booking (SR-05c) is asked by the drawer and by the tab Cronologia of the booking page: none, unless a spec answers otherwise.
+  // The history of a booking (SR-05c) is asked by the drawer and by the Soggiorno tab of the booking page: none, unless a spec answers otherwise.
   await page.route('**/api/bookings/*/timeline', async (route) => {
     if (route.request().method() !== 'GET') {
       await route.fallback();
@@ -199,6 +199,8 @@ export async function installDefaultDemoApiMocks(page: import('@playwright/test'
       body: JSON.stringify({ bookingId: '', channel: 'Direct', channelCapabilities: { canRead: true, canReply: true, canHostReview: false }, items: [] }),
     });
   });
+
+  await page.route('**/api/payments/to-collect-count', route => route.fulfill({ json: 0 }));
 
   await page.route('**/api/payments**', async (route) => {
     if (route.request().method() !== 'GET') {

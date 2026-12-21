@@ -35,7 +35,7 @@ function PaymentContent({ payment, token, clientStatus, onSubmitted }: PaymentCo
   const { t, i18n } = useTranslation();
   const session = useCreateServicePaymentSession(payment.id, token);
   const [paymentError, setPaymentError] = useState<string | null>(null);
-  const amount = formatMoney(payment.amountCents, i18n.language);
+  const amount = formatMoney(payment.amountCents, i18n.language, payment.currency);
 
   const summary = (
     <div className="space-y-3" data-testid="service-payment-summary">
@@ -62,7 +62,7 @@ function PaymentContent({ payment, token, clientStatus, onSubmitted }: PaymentCo
           {payment.lines.map((line, index) => (
             <li key={`${index}-${line.label}`} className="flex justify-between gap-4">
               <span>{line.label}</span>
-              <span className="tabular-nums">{formatMoney(line.amountCents, i18n.language)}</span>
+              <span className="tabular-nums">{formatMoney(line.amountCents, i18n.language, payment.currency)}</span>
             </li>
           ))}
         </ul>

@@ -54,6 +54,8 @@ export interface CreateDirectBookingPayload {
   consent: DirectBookingConsentPayload;
   specialRequests?: string;
   paymentOption?: PaymentOption;
+  onSiteGuaranteeAmount?: number;
+  onSiteGuaranteeCurrency?: string;
   childrenAges?: number[];
   pets?: boolean;
   expectedArrivalTime?: string;
@@ -84,6 +86,7 @@ interface TouristTaxQuote {
 }
 
 interface DirectBookingPaymentOptions {
+  onSiteCardRequired?: boolean;
   deferredPaymentAvailable: boolean;
   deferredChargeDate: string | null;
   freeCancellationUntil: string | null;
@@ -167,6 +170,7 @@ export interface OnSiteRequestConfirmation {
   bookingId: string;
   status: string;
   state: 'AwaitingGuestEmail' | 'AwaitingHostApproval' | null;
+  outcome?: CheckoutOutcomeState | null;
   requestExpiresAt: string | null;
   bookingCode?: string | null;
 }

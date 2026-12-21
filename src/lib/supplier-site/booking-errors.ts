@@ -14,7 +14,7 @@ export type BookingFailure =
   | { kind: 'payment' }
   | { kind: 'other' };
 
-const DETAILS_FIELD_NAMES: readonly string[] = ['address', 'postalCode', 'floor', 'accessNotes', 'fullName', 'email', 'phone'];
+const DETAILS_FIELD_NAMES: readonly string[] = ['address', 'postalCode', 'floor', 'accessNotes', 'fullName', 'email', 'phone', 'billing'];
 
 function fieldsOf(data: unknown): string[] {
   if (typeof data !== 'object' || data === null) return [];
@@ -51,7 +51,7 @@ export function readBookingFailure(error: unknown): BookingFailure {
         return { kind: 'offline' };
       case 'supplier_booking_invalid':
       case 'supplier_quote_invalid': {
-        const named = fieldsOf(error.response.data);
+        const named = fieldsOf(error.response.data).map((field) => field.startsWith('billing.') ? 'billing' : field);
         const steps = named.map(stepOfField).filter((step): step is BookingStep => step !== null);
         const order: BookingStep[] = ['service', 'where', 'when', 'details'];
         const step = order.find((candidate) => steps.includes(candidate)) ?? 'details';

@@ -11,8 +11,10 @@ import { formatRomeDateTime, romeDateOf, todayInRome } from '@/lib/stay-dates';
 import { useMarkLongRentServiceRequestPaid, useMarkServiceRequestPaid } from '@/queries/use-service-requests';
 import type { ServiceRequest, ServiceRequestContextKey } from '@/types/service-request';
 import { interventionPath } from '../interventions/paths';
+import { needsAuthorization } from '../prepayment';
 import { hasReplacement, suppliersThatRejected, WAITING_HINT_KEYS } from '../lib/request-history';
 import { lastStep } from '../lib/request-list';
+import { isWithoutProperty, noPropertyLabel } from '../lib/place';
 import { cancellationReasonText, isClosedRequest, whenText } from '../long-rent/long-rent-request-model';
 import { longRentRequestPath } from '../long-rent/paths';
 import { MarkPaidDialog } from './mark-paid-dialog';
@@ -65,17 +67,23 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
   const [confirmingPaid, setConfirmingPaid] = useState(false);
   const [reRequesting, setReRequesting] = useState(false);
 
+  const automated = context === 'short-rent' && request.createdByCleaningRoutine === true;
   const closed = isClosedRequest(request.status);
   const category = getServiceCategoryLabel(request.category, t);
   const replaced = request.status === 'Rifiutato' && hasReplacement(request, requests);
   const supplier = request.supplierName?.trim();
-  const waitingKey = WAITING_HINT_KEYS[request.status];
+  const waitingKey = request.status === 'Completato' && (request.requiresPrepayment || request.paymentMode === 'Online')
+    ? 'serviceAuthorization.completed'
+    : needsAuthorization(request) && (request.quote || request.price?.amountCents)
+      ? 'serviceAuthorization.title'
+      : WAITING_HINT_KEYS[request.status];
 
   const when = whenText(request, i18n.language, t);
   const whenLine = [when.day, when.time].filter(Boolean).join(' · ');
   const step = lastStep(request);
   const closing = [byText(step.actor, t), stepMoment(step.at, i18n.language)].filter(Boolean).join(' · ');
-  const propertyName = !closed && showProperty ? request.propertyName?.trim() : null;
+  const placeless = !closed && showProperty && isWithoutProperty(request) ? noPropertyLabel(request, t) : null;
+  const propertyName = !closed && showProperty && !placeless ? request.propertyName?.trim() : null;
   const propertyPhotos = usePropertyPhotoMap(!!propertyName);
   const detail = closed ? closing : whenLine || t('serviceRequest.list.noTime');
 
@@ -94,6 +102,9 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
               className={OPEN}
               data-testid={`service-request-open-${request.id}`}
             >
+              {automated && <span className="mb-1 text-xs font-medium text-muted-foreground" data-testid="automatic-cleaning">
+                {t('booking.automaticCleaning')}
+              </span>}
               <span className="block break-words">
                 <span className="font-semibold group-hover/open:underline">{requestTitle(request, t)}</span>
                 {supplier ? (
@@ -103,12 +114,16 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
                   </span>
                 ) : null}
               </span>
-              {propertyName || detail ? (
+              {propertyName || placeless || detail ? (
                 <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
-                  {propertyName ? <PropertyNameWithThumb name={propertyName} photoUrls={propertyPhotos.get(request.propertyId)} className="max-w-full" /> : null}
-                  {detail ? <span className="min-w-0 break-words">{propertyName ? '· ' : ''}{detail}</span> : null}
+                  {propertyName && request.propertyId ? <PropertyNameWithThumb name={propertyName} photoUrls={propertyPhotos.get(request.propertyId)} className="max-w-full" /> : null}
+                  {placeless ? <span className="min-w-0 break-words" data-testid={`service-request-no-property-${request.id}`}>{placeless}</span> : null}
+                  {detail ? <span className="min-w-0 break-words">{propertyName || placeless ? '· ' : ''}{detail}</span> : null}
                 </span>
               ) : null}
+              {automated && <span className="mt-1 text-sm font-medium text-primary-text group-hover/open:underline">
+                {t('booking.openCleaning')} <span aria-hidden="true">→</span>
+              </span>}
             </Link>
 
             {waitingKey && !compact ? (
@@ -150,7 +165,7 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
               )
             ) : null}
 
-            {canManage && request.status === 'Completato' ? (
+            {canManage && request.status === 'Completato' && !request.requiresPrepayment && request.paymentMode === 'Manual' ? (
               <div className="pt-1">
                 <Button
                   size="sm"
@@ -169,7 +184,7 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
                 <p className="text-xs text-foreground/70" data-testid={`service-request-replaced-${request.id}`}>
                   {t('serviceRequest.timeline.alreadyReRequested')}
                 </p>
-              ) : canManage ? (
+              ) : canManage && request.propertyId ? (
                 <div className="pt-1">
                   <Button size="sm" variant="outline" onClick={() => setReRequesting(true)} data-testid={`request-other-supplier-${request.id}`}>
                     {t('serviceRequest.requestOtherSupplier')}
@@ -183,7 +198,7 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
         <StatusBadge kind="request" status={request.status} className="shrink-0" />
       </div>
 
-      {confirmingPaid && request.status === 'Completato' ? (
+      {confirmingPaid && request.status === 'Completato' && !request.requiresPrepayment && request.paymentMode === 'Manual' ? (
         <MarkPaidDialog
           supplierName={request.supplierName}
           category={category}
@@ -192,7 +207,7 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
           onConfirm={() => markPaid.mutate(request.id, { onSuccess: () => setConfirmingPaid(false) })}
         />
       ) : null}
-      {reRequesting && request.status === 'Rifiutato' ? (
+      {reRequesting && request.status === 'Rifiutato' && request.propertyId ? (
         <ServiceRequestForm
           propertyId={request.propertyId}
           context={context}

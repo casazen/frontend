@@ -14,6 +14,8 @@ import { getNavLabel } from '@/lib/nav-labels';
 import { cn } from '@/lib/utils';
 import { usePlatformHealth } from '@/queries/use-platform-health';
 import type { PlatformHealthCheck, PlatformHealthStatus } from '@/api/platform-health.api';
+import { FlagsCard } from './components/platform-flags-card';
+import { HealthGuidanceDialog } from './components/health-guidance-dialog';
 
 const STATUS_VIEW: Record<PlatformHealthStatus, { icon: LucideIcon; className: string; labelKey: string }> = {
   healthy: { icon: CheckCircle2, className: 'bg-success-soft text-success-foreground ring-success-border', labelKey: 'admin.integrations.status.healthy' },
@@ -35,6 +37,7 @@ const CHECK_LABEL_KEYS: Record<string, string> = {
   vercel: 'admin.integrations.checks.vercel',
   'api-url': 'admin.integrations.checks.apiUrl',
   legal: 'admin.integrations.checks.legal',
+  social: 'admin.integrations.checks.social',
   comuni: 'admin.integrations.checks.comuni',
 };
 
@@ -55,7 +58,7 @@ function HealthBadge({ status }: { status: PlatformHealthStatus }) {
   const view = STATUS_VIEW[status] ?? STATUS_VIEW.unhealthy;
   const Icon = view.icon;
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset', view.className)}>
+    <span className={cn('inline-flex w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset', view.className)}>
       <Icon aria-hidden="true" className="size-3.5" />
       {t(view.labelKey)}
     </span>
@@ -65,6 +68,7 @@ function HealthBadge({ status }: { status: PlatformHealthStatus }) {
 function HealthCard() {
   const { t } = useTranslation();
   const health = usePlatformHealth();
+  const { flags } = useFeatureFlags();
 
   if (health.isError && !health.data) {
     return <ErrorState title={t('admin.integrations.health.loadError')} error={health.error} onRetry={() => void health.refetch()} testId="admin-integrations-health-error" />;
@@ -75,7 +79,7 @@ function HealthCard() {
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <CardTitle>{t('admin.integrations.health.title')}</CardTitle>
-          <p className="text-sm text-muted-foreground">{t('admin.integrations.health.description')}</p>
+          <p className="text-sm text-muted-foreground">{t(flags.staffConsole ? 'admin.integrations.health.description' : 'admin.integrations.health.interval')}</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => void health.refetch()} disabled={health.isFetching}>
           <RefreshCw aria-hidden="true" className={cn('size-4', health.isFetching && 'animate-spin')} />
@@ -96,49 +100,31 @@ function HealthCard() {
             </div>
             <ul className="divide-y rounded-xl border">
               {health.data.checks.map((check) => (
-                <li key={check.name} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <li key={check.name} className="flex flex-col gap-2 px-4 py-3 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
                   <div className="min-w-0 space-y-0.5">
                     <p className="font-medium">{checkLabel(check, t)}</p>
                     {check.description && check.status !== 'healthy' ? (
-                      <p className="break-words text-sm text-muted-foreground">{check.description}</p>
+                      <details className="text-sm text-muted-foreground">
+                        <summary className="w-fit cursor-pointer rounded py-1 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                          {t('admin.integrations.health.details')}
+                        </summary>
+                        <p className="pb-1 leading-relaxed [overflow-wrap:anywhere]">{check.description}</p>
+                      </details>
                     ) : null}
                   </div>
-                  <HealthBadge status={check.status} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function FlagsCard() {
-  const { t } = useTranslation();
-  const { flags, isLoading } = useFeatureFlags();
-  const entries = Object.entries(flags ?? {}).sort(([a], [b]) => a.localeCompare(b));
-  const enabled = entries.filter(([, on]) => on).length;
-
-  return (
-    <Card data-testid="admin-integrations-flags">
-      <CardHeader className="space-y-1">
-        <CardTitle>{t('admin.integrations.flags.title')}</CardTitle>
-        <p className="text-sm text-muted-foreground">{t('admin.integrations.flags.description')}</p>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {isLoading ? (
-          <SkeletonLine lines={4} label={t('admin.integrations.flags.loading')} />
-        ) : (
-          <>
-            <p className="text-sm">{t('admin.integrations.flags.summary', { enabled, total: entries.length })}</p>
-            <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {entries.map(([name, on]) => (
-                <li key={name} className="flex min-h-11 items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm">
-                  <code className="min-w-0 break-all">{name}</code>
-                  <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', on ? 'bg-success-soft text-success-foreground' : 'bg-muted text-muted-foreground')}>
-                    {on ? t('admin.integrations.flags.on') : t('admin.integrations.flags.off')}
-                  </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 lg:shrink-0 lg:justify-end">
+                    <HealthBadge status={check.status} />
+                    {flags.staffConsole && (
+                      <HealthGuidanceDialog
+                        check={check}
+                        label={checkLabel(check, t)}
+                        onCheck={async () => {
+                          const updated = await health.refetch();
+                          return updated.isError ? undefined : updated.data?.checks.find((item) => item.name === check.name);
+                        }}
+                      />
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -166,6 +152,9 @@ function OperationsCard() {
         <p className="text-sm text-muted-foreground">{t('admin.integrations.operations.description')}</p>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2">
+        <Button asChild variant="outline" size="sm">
+          <Link to="/app/admin?otaStatus=failed">{t('admin.dashboard.ota.title')}</Link>
+        </Button>
         {links.map((entry) => (
           <Button key={entry.path} asChild variant="outline" size="sm">
             <Link to={entry.path}>{getNavLabel(entry, t)}</Link>

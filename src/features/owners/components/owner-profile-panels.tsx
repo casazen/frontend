@@ -1,6 +1,8 @@
 import { Calculator, CalendarRange, Clock, ExternalLink, Eye, EyeOff, Hash, History as HistoryIcon, IdCard, Info, Landmark, Lock, Pencil, Percent, Plus, Receipt, Scale, ShieldCheck, UserRound, Building2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import type { OwnerAccountingPolicy, OwnerFiscalProfile } from '@/types';
 import { PROFILE_OPTIONS } from '@/features/owner-accounting/owner-accounting-model';
 import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
@@ -9,6 +11,7 @@ import { OwnerIssuedDocumentsSection } from './issued-documents-export';
 import { OwnerAddressSection } from './owner-address-form';
 import { OwnerIssuerProfileSection } from './owner-issuer-profile-form';
 import { OwnerMandateSection } from './owner-mandate-form';
+import { OwnerSettlementCompaniesSection } from './owner-settlement-companies-section';
 import { OwnerTaxChecksSection } from './owner-tax-checks-section';
 import { Fact, FactGrid, Metric, MetricRow, OwnerCard, PanelGrid, QuietNote, StateChip } from './owner-ui';
 
@@ -159,6 +162,7 @@ export function MandatePanel({ ownerId, profile, canEdit, onEdit }: ProfilePanel
   return (
     <div className="space-y-4" data-testid="profile-mandate">
       <OwnerMandateSection ownerId={ownerId} currency={profile?.settlementCurrency ?? null} canManage={canEdit} />
+      <OwnerSettlementCompaniesSection ownerId={ownerId} canManage={canEdit} />
       {profile ? (
         <OwnerCard icon={ShieldCheck} title={title} action={canEdit ? <EditButton label={title} step={3} onEdit={onEdit} /> : undefined} data-testid="profile-role">
           <FactGrid columns={3}>
@@ -190,6 +194,8 @@ interface PolicyCardProps {
 function PolicyCard({ policy, canManage, onApprove, onNew }: PolicyCardProps) {
   const { t } = useTranslation();
   const { date, dateTime, percent } = useOwnerFormat();
+  const { flags } = useFeatureFlags();
+  const settlementRules = isFeatureEnabled(flags, 'ownerSettlementRules');
   const parameters = policy?.parameters ?? null;
   const metrics = parameters
     ? [
@@ -238,6 +244,9 @@ function PolicyCard({ policy, canManage, onApprove, onNew }: PolicyCardProps) {
           <FactGrid>
             <Fact label={t('ownerProfile.policy.validity')} value={policy.validTo ? t('ownerProfile.facts.validBetween', { from: date(policy.validFrom), to: date(policy.validTo) }) : t('ownerProfile.facts.validFrom', { from: date(policy.validFrom) })} />
             {parameters ? <Fact label={t('ownerProfile.policy.rounding')} value={parameters.rounding ? t(`ownerProfile.policy.roundingValue.${parameters.rounding}`) : null} /> : null}
+            {parameters && settlementRules ? (
+              <Fact label={t('ownerProfile.policy.roundPerStay')} value={parameters.roundPerStay ? t('ownerProfile.policy.roundPerStayYes') : t('ownerProfile.policy.roundPerStayNo')} />
+            ) : null}
             {parameters?.withholdingApplies ? <Fact label={t('ownerProfile.policy.components')} value={parameters.grossBaseComponents.join(', ') || null} /> : null}
             <Fact
               label={t('ownerProfile.policy.source')}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BrandLogo } from '@/components/shared/brand-logo';
+import { CalendarExport } from './components/calendar-export';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -16,6 +17,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useCalendarSyncStatus, useDisconnectIcalFeed, useSetIcalFeed, useSyncSupplierCalendarNow } from '@/queries/supplier/use-calendar';
 import { getProblemMessage } from '@/lib/api-errors';
 import { CalendarDays, CalendarSync, Loader2, RefreshCw } from 'lucide-react';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { IcalGuideInline } from './ical-help-page';
 
 /** The calendars a supplier most often reads its iCal link from: their logos say «yours works too» faster than a list of names. */
 const ICAL_APPS = ['Apple Calendar', 'Outlook', 'Google Calendar', 'Airbnb', 'Booking.com'] as const;
@@ -32,8 +35,10 @@ export function SupplierCalendarSyncPage() {
   const [icalUrl, setIcalUrl] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const { flags } = useFeatureFlags();
+  const inSettings = flags.supplierPortalLayout;
   const header = (
-    <ServicePageHeader icon={CalendarSync} title={t('supplier.calendarSyncTitle')} description={t('supplier.calendarSyncDescription')} crumbs="auto" />
+    <ServicePageHeader icon={CalendarSync} title={inSettings ? t('supplier.settingsFrame.sections.calendari.title') : t('supplier.calendarSyncTitle')} description={t('supplier.calendarSyncDescription')} crumbs="auto" />
   );
 
   if (isLoading) {
@@ -66,7 +71,7 @@ export function SupplierCalendarSyncPage() {
   const hasIcal = syncStatus?.calendarSyncType === 'ICalFeed' && syncStatus?.icalFeedUrl;
   const syncing = syncStatus?.lastSyncStatus === 'Syncing';
   const synced = syncStatus?.lastSyncStatus === 'Success';
-  const hasError = !syncing && !!syncStatus?.calendarSyncError;
+  const hasError = !syncing && (syncStatus?.lastSyncStatus === 'Failure' || !!syncStatus?.calendarSyncError);
 
   const openIcalDialog = () => {
     setIcalUrl(syncStatus?.icalFeedUrl ?? '');
@@ -112,7 +117,7 @@ export function SupplierCalendarSyncPage() {
 
       {hasIcal ? (
         <Alert
-          variant="success"
+          variant={hasError ? 'warning' : synced ? 'success' : 'info'}
           action={
             <>
               <Button size="sm" variant="outline" disabled={syncing || syncNowMutation.isPending} onClick={() => void handleSyncNow()}>
@@ -190,6 +195,8 @@ export function SupplierCalendarSyncPage() {
         </Alert>
       )}
 
+      {syncStatus && <CalendarExport status={syncStatus} refresh={() => void refetch()} />}
+      {inSettings ? <IcalGuideInline /> : null}
       <Dialog open={showIcalDialog} onOpenChange={setShowIcalDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import * as api from '@/api/fiscal-documents.api';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
 import i18n from '@/i18n/config';
+import { buildDemoProfile } from '@/lib/demo-profile';
 import type { FiscalDocumentSdiState, SdiSubmitResult } from '@/types';
 import { DocumentSdiPanel } from '../document-sdi-panel';
 import { submitVerdictOf } from '../document-model';
@@ -46,7 +47,15 @@ function failure(status: number | undefined, body?: unknown): AxiosError {
 
 function renderPanel() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  client.setQueryData(['me'], buildDemoProfile('short-stay'));
   return render(createElement(QueryClientProvider, { client }, createElement(DocumentSdiPanel, { document: DOCUMENT, flags, canWrite: true, onCorrect: vi.fn() })));
+}
+
+async function confirmSend() {
+  fireEvent.click(await screen.findByTestId('fiscal-document-sdi-submit'));
+  const dialog = within(await screen.findByRole('dialog'));
+  expect(submit).not.toHaveBeenCalled();
+  fireEvent.click(dialog.getByRole('button', { name: i18n.t('workspaceSdi.send') }));
 }
 
 const read = vi.mocked(api.getDocumentSdi);
@@ -65,6 +74,31 @@ beforeEach(async () => {
 afterEach(() => cleanup());
 
 describe('the states towards the SDI are the server\'s: «inviata» only after the server says so (E17/F03/US01/T02, NF-116)', () => {
+  it('labels simulated submission before the operator confirms it', async () => {
+    read.mockResolvedValue(state({ sandbox: true }));
+    renderPanel();
+    fireEvent.click(await screen.findByTestId('fiscal-document-sdi-submit'));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByText(i18n.t('workspaceSdi.confirmTest'))).toBeVisible();
+    expect(submit).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole('button', { name: i18n.t('shared.cancel') }));
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('shows preservation only when the server confirms the receipt and verification date', async () => {
+    read.mockResolvedValue(state({ status: 'delivered', canSubmit: false, canDeclare: false }));
+    const first = renderPanel();
+    expect(await pill()).toHaveAttribute('data-state', 'delivered');
+    expect(screen.queryByTestId('fiscal-document-preservation')).toBeNull();
+    first.unmount();
+
+    read.mockResolvedValue(state({
+      status: 'delivered', canSubmit: false, canDeclare: false, preservationReceipt: 'receipt-01', preservedAt: '2026-12-13T10:00:00Z',
+    }));
+    renderPanel();
+    expect(await screen.findByTestId('fiscal-document-preservation')).toHaveTextContent('receipt-01');
+  });
+
   it('submitVerdictOf_OnlyASubmissionThatTheServerConfirmsIsASuccess', () => {
     expect(submitVerdictOf(answer('Submitted', { status: 'submitted' }))).toBe('submitted');
     expect(submitVerdictOf(answer('Submitted', { status: 'to_send' }))).toBe('unconfirmed');
@@ -87,7 +121,7 @@ describe('the states towards the SDI are the server\'s: «inviata» only after t
     read.mockResolvedValueOnce(state()).mockResolvedValue(state(submitted));
     renderPanel();
 
-    fireEvent.click(await screen.findByTestId('fiscal-document-sdi-submit'));
+    await confirmSend();
 
     expect(await screen.findByTestId('fiscal-document-sdi-verdict')).toHaveAttribute('data-verdict', 'submitted');
     await waitFor(async () => expect(await pill()).toHaveAttribute('data-state', 'submitted'));
@@ -97,7 +131,7 @@ describe('the states towards the SDI are the server\'s: «inviata» only after t
     submit.mockResolvedValue(answer('Submitted', { status: 'to_send' }));
     renderPanel();
 
-    fireEvent.click(await screen.findByTestId('fiscal-document-sdi-submit'));
+    await confirmSend();
 
     expect(await screen.findByTestId('fiscal-document-sdi-verdict')).toHaveAttribute('data-verdict', 'unconfirmed');
     expect(await pill()).toHaveAttribute('data-state', 'toSend');
@@ -109,7 +143,7 @@ describe('the states towards the SDI are the server\'s: «inviata» only after t
     read.mockResolvedValueOnce(state()).mockResolvedValue(state({ errorCode: 'sdi_provider_refused', reason: 'Il canale non ha accettato il file: controlla i dati.' }));
     renderPanel();
 
-    fireEvent.click(await screen.findByTestId('fiscal-document-sdi-submit'));
+    await confirmSend();
 
     const verdict = await screen.findByTestId('fiscal-document-sdi-verdict');
     expect(verdict).toHaveAttribute('data-verdict', 'refused');
@@ -122,7 +156,7 @@ describe('the states towards the SDI are the server\'s: «inviata» only after t
     submit.mockResolvedValue(answer('NotConfigured', { status: 'to_send', providerConfigured: false }));
     renderPanel();
 
-    fireEvent.click(await screen.findByTestId('fiscal-document-sdi-submit'));
+    await confirmSend();
 
     expect(await screen.findByTestId('fiscal-document-sdi-verdict')).toHaveAttribute('data-verdict', 'notConfigured');
     expect(await pill()).toHaveAttribute('data-state', 'toSend');
@@ -134,7 +168,7 @@ describe('the states towards the SDI are the server\'s: «inviata» only after t
     await screen.findByTestId('fiscal-document-sdi-submit');
     const readsBefore = read.mock.calls.length;
 
-    fireEvent.click(screen.getByTestId('fiscal-document-sdi-submit'));
+    await confirmSend();
 
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(screen.queryByTestId('fiscal-document-sdi-verdict')).toBeNull();
@@ -169,7 +203,7 @@ describe('the states towards the SDI are the server\'s: «inviata» only after t
       .mockResolvedValue(state({ status: 'rejected', errorCode: '00404', reason: 'Il codice fiscale del destinatario non è valido.', canSubmit: false, canDeclare: false, canCorrect: true }));
     renderPanel();
 
-    fireEvent.click(await screen.findByTestId('fiscal-document-sdi-submit'));
+    await confirmSend();
 
     await waitFor(async () => expect(await pill()).toHaveAttribute('data-state', 'rejected'));
     expect(screen.queryByTestId('fiscal-document-sdi-verdict')).toBeNull();
@@ -184,7 +218,7 @@ describe('the states towards the SDI are the server\'s: «inviata» only after t
     declare.mockResolvedValue(declared);
     renderPanel();
 
-    fireEvent.click(await screen.findByTestId('fiscal-document-sdi-submit'));
+    await confirmSend();
     expect(await screen.findByTestId('fiscal-document-sdi-verdict')).toHaveAttribute('data-verdict', 'notConfigured');
     await waitFor(() => expect(screen.getByTestId('fiscal-document-sdi-declare')).toBeEnabled());
     fireEvent.click(screen.getByTestId('fiscal-document-sdi-declare'));
@@ -201,7 +235,7 @@ describe('the states towards the SDI are the server\'s: «inviata» only after t
     read.mockResolvedValueOnce(state()).mockRejectedValue(failure(404));
     renderPanel();
 
-    fireEvent.click(await screen.findByTestId('fiscal-document-sdi-submit'));
+    await confirmSend();
 
     expect(await screen.findByTestId('fiscal-document-sdi-gone')).toBeInTheDocument();
     expect(screen.queryByTestId('fiscal-document-sdi-state')).toBeNull();

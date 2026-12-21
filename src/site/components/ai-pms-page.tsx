@@ -1,13 +1,16 @@
+import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SEO_HUB_PATH } from '@/features/public-seo/seo-paths';
 import { LEGAL_SUBPROCESSORS_PATH } from '@/features/legal/legal-paths';
 import { aiPmsFaq } from '../site-faq';
 import { sitePageById, type SitePageId } from '../site-pages';
 import type { SiteLegal } from '../site-config';
+import { DayDeck } from './day-deck';
+import { AiDeskScene, HeroProofRow } from './ai-desk-scene';
 import { PricingSection } from './ai-sections';
 import { AssistantSandbox } from './assistant-sandbox';
 import { AutonomyCatalogue } from './autonomy-catalogue';
-import { AiLimits, PillarHeroVisual, PillarSummary, PillarToc } from './pms-ai-pillar';
+import { AiGyro, AiLimits, PillarHeroVisual, PillarSummary } from './pms-ai-pillar';
 import { InviteCta } from './site-pages-content';
 import { Compare, Eyebrow, Faq, PrimaryLink, SecondaryLink, Section } from './site-blocks';
 
@@ -42,7 +45,6 @@ export function AiPmsPage({ legal }: { legal: SiteLegal }) {
       </section>
 
       <PillarSummary />
-      <PillarToc />
 
       <Section id="cosa-e" title={t('site.aiPms.whatTitle')}>
         <div className="max-w-[var(--cz-reading-width)] space-y-4 text-base leading-relaxed text-ink-600 sm:text-lg">
@@ -52,6 +54,19 @@ export function AiPmsPage({ legal }: { legal: SiteLegal }) {
         </div>
       </Section>
 
+      <div className="mx-auto max-w-screen-xl px-5 pb-10">
+        <details className="cz-resources">
+          <summary>{t('site.overview.day')}<ChevronDown aria-hidden="true" /></summary>
+          <DayDeck />
+        </details>
+        <details className="cz-resources">
+          <summary>{t('site.overview.translation')}<ChevronDown aria-hidden="true" /></summary>
+          <div className="mx-auto max-w-2xl pb-8">
+            <AiDeskScene core={<AiGyro size={112} />} />
+            <HeroProofRow />
+          </div>
+        </details>
+      </div>
       <AssistantSandbox />
 
       <AutonomyCatalogue variant="expanded" />

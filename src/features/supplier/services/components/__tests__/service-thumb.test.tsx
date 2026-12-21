@@ -10,25 +10,23 @@ describe('ServiceThumb', () => {
     expect(container.querySelector('svg')).toBeNull();
   });
 
-  it('ServiceThumb_WithoutAPhoto_ShowsTheIconOfTheCategory', () => {
+  it('ServiceThumb_WithoutAPhoto_ShowsDefaultCover', () => {
     const { container } = render(<ServiceThumb service={{ category: 'gardening', photoUrls: [] }} />);
 
-    expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('svg.lucide-leaf')).not.toBeNull();
+    expect(container.querySelector('img')).toHaveAttribute('src', '/service-covers/bedroom.jpg');
     expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('ServiceThumb_PhotoThatDoesNotLoad_FallsBackToTheIconOfTheCategory', () => {
+  it('ServiceThumb_PhotoThatDoesNotLoad_FallsBackToDefaultCover', () => {
     const { container } = render(<ServiceThumb service={{ category: 'cleaning', photoUrls: ['https://cdn.example/broken.jpg'] }} />);
 
     fireEvent.error(container.querySelector('img')!);
-    expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('svg.lucide-sparkles')).not.toBeNull();
+    expect(container.querySelector('img')).toHaveAttribute('src', '/service-covers/bedroom.jpg');
   });
 
-  it('ServiceThumb_UnknownCategory_ShowsTheGenericTag', () => {
+  it('ServiceThumb_UnknownCategory_ShowsDefaultCover', () => {
     const { container } = render(<ServiceThumb service={{ category: 'something-new', photoUrls: [] }} />);
 
-    expect(container.querySelector('svg.lucide-tag')).not.toBeNull();
+    expect(container.querySelector('img')).toHaveAttribute('src', '/service-covers/bedroom.jpg');
   });
 });

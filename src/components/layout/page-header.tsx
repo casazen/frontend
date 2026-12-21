@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { BackLink } from '@/components/shared/back-link';
 import { getArea } from '@/config/areas';
 import { getDefaultRoute, getManifestEntry } from '@/config/route-manifest';
+import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-context';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { usePageTitle } from '@/hooks/use-page-title';
@@ -104,6 +105,7 @@ function PageHeaderWithTrail({ title, description, icon: Icon, media, status, ac
   const workspace = useContext(WorkspaceContext);
   const { flags } = useFeatureFlags();
 
+  const agencyLayout = useContext(AgencySettingsLayoutContext);
   let trail: PageCrumb[] = [];
   if (crumbs === 'auto') {
     if (shell) {
@@ -123,7 +125,7 @@ function PageHeaderWithTrail({ title, description, icon: Icon, media, status, ac
   const area: PageCrumb | null = shell
     ? { label: t(getArea(shell.contextKey).nameKey), to: getDefaultRoute(shell.contextKey) }
     : null;
-  const items = trail.length === 0 ? [] : area ? [area, ...trail] : trail;
+  const items = agencyLayout || trail.length === 0 ? [] : area ? [area, ...trail] : trail;
   const back = items
     .slice(0, -1)
     .reverse()
@@ -170,8 +172,18 @@ function PageHeaderWithTrail({ title, description, icon: Icon, media, status, ac
         {hasActions ? (
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
             {action}
-            {secondary?.length ? <PageHeaderMenu items={secondary} /> : null}
-            {primary ? <PageHeaderPrimary action={primary} mode={mobilePrimary} /> : null}
+            {mobilePrimary === 'plus' ? (
+              <>
+                {secondary?.length ? <PageHeaderMenu items={secondary} className="max-md:hidden" /> : null}
+                {primary ? <div className="max-md:hidden"><PageHeaderPrimary action={primary} mode="none" /></div> : null}
+                {primary || secondary?.length ? <PageHeaderMenu items={[...(primary ? [primary] : []), ...(secondary ?? [])]} trigger="plus" className="md:hidden" /> : null}
+              </>
+            ) : (
+              <>
+                {secondary?.length ? <PageHeaderMenu items={secondary} /> : null}
+                {primary ? <PageHeaderPrimary action={primary} mode={mobilePrimary} /> : null}
+              </>
+            )}
           </div>
         ) : null}
       </div>

@@ -13,13 +13,15 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
+import { normalizePortalState, ownerPortalStateKey } from '@/lib/owner-onboarding';
 import { todayInRome } from '@/lib/stay-dates';
-import { useAccountingPolicies, useFiscalProfiles, useOwnerMandates, useOwnerNames, useOwnerOnboardingReadiness } from '@/queries/use-owner-accounting';
+import { useAccountingPolicies, useMandateOwnerships, useFiscalProfiles, useOwnerMandates, useOwnerNames, useOwnerOnboardingReadiness } from '@/queries/use-owner-accounting';
 import { useOwnerIssuerProfile } from '@/queries/use-owner-issuer-profile';
 import type { OwnerAccountingPolicy } from '@/types';
 import { FinanceAdminRequired, OwnerAccountingError } from '@/features/owner-accounting/components/owner-accounting-error';
 import {
   OWNER_CLOSE_PATH,
+  OWNER_ONBOARDING_PATH,
   closePath,
   defaultPeriod,
   latestProfileStart,
@@ -48,6 +50,7 @@ import {
   type PathTab,
   type StepState,
 } from './owner-profile-model';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const TAB_ICON: Record<OwnerTab, LucideIcon> = {
   overview: ClipboardCheck,
@@ -79,7 +82,9 @@ export function OwnerFinancialProfilePage() {
 
 function ProfileBody({ ownerId }: { ownerId: string }) {
   const { t } = useTranslation();
-  const { date } = useOwnerFormat();
+  const { pathOf } = useMovedPagePath();
+  const { date, percent } = useOwnerFormat();
+  const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const documentsEnabled = isFeatureEnabled(flags, 'fiscalDocumentIssuance');
   const owners = useOwnerNames();
@@ -95,12 +100,15 @@ function ProfileBody({ ownerId }: { ownerId: string }) {
 
   const [params] = useSearchParams();
   const owner = owners.data?.find((candidate) => candidate.id === ownerId);
+  const shares = useMandateOwnerships(owner && !owners.isError ? ownerId : undefined);
+  const canOnboard = flags.octorateOnboarding && flags.agencyTier && hasPermission?.('short-rent', 'property.read');
   const ownerName = owner ? `${owner.firstName} ${owner.lastName}`.trim() : t('ownerAccounting.owner.unnamed', { id: shortId(ownerId) });
   const title = t('ownerProfile.title', { owner: ownerName });
   const today = todayInRome();
   const fromMonth = params.has('period');
   const period = parsePeriod(params.get('period'), defaultPeriod(todayInRome()));
-  const backTo = fromMonth ? closePath(period.year, period.month) : OWNER_CLOSE_PATH;
+  const backTo = pathOf(fromMonth ? closePath(period.year, period.month) : '/app/account/owners');
+  const backLabel = fromMonth ? t('ownerAccounting.statement.backToClose') : t('owners.title');
 
   const profileList = useMemo(() => profiles.data ?? [], [profiles.data]);
   const policyList = useMemo(() => policies.data ?? [], [policies.data]);
@@ -139,7 +147,7 @@ function ProfileBody({ ownerId }: { ownerId: string }) {
         title={t('ownerProfile.notFound')}
         action={
           <Button asChild size="sm" variant="outline">
-            <Link to={backTo}>{t('ownerAccounting.statement.backToClose')}</Link>
+            <Link to={backTo}>{backLabel}</Link>
           </Button>
         }
         data-testid="profile-not-found"
@@ -159,7 +167,8 @@ function ProfileBody({ ownerId }: { ownerId: string }) {
       />
     );
   } else {
-    const ownerEntry = onboarding.data?.owners.find((candidate) => candidate.ownerId === ownerId);
+    const ownerEntry = onboarding.isError ? undefined : onboarding.data?.owners.find((candidate) => candidate.ownerId === ownerId);
+    const currentShares = shares.isError ? undefined : shares.data?.filter(share => share.start <= today && (!share.endExclusive || share.endExclusive > today));
     const states: Record<PathTab, StepState> = {
       identity: identityState(readiness),
       payments: paymentsState(readiness),
@@ -220,7 +229,7 @@ function ProfileBody({ ownerId }: { ownerId: string }) {
               readiness={readiness}
               uncovered={startsAfterTheMonth ? period : null}
               canEdit={canEdit}
-              backTo={backTo}
+              backTo={fromMonth ? backTo : pathOf(OWNER_CLOSE_PATH)}
               onEdit={() => openProfile(0)}
               onApprove={setApproving}
               onNewPolicy={() => setDialog({ kind: 'policy' })}
@@ -233,9 +242,29 @@ function ProfileBody({ ownerId }: { ownerId: string }) {
     }
 
     content = (
-      <Tabs layout="sidebar" label={t('ownerProfile.tabs.label')} items={tabs} defaultValue="overview" value={tab} selectTestId="owner-tabs-select" panelTestId="owner-tab-panel">
-        {panel}
-      </Tabs>
+      <>
+        {owner && (currentShares || shares.isError || ownerEntry?.portalState) ? (
+          <section aria-label={t('financeFlow.shares')} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-y py-3 text-sm" data-testid="owner-scope">
+            <div className="min-w-0 space-y-1">
+              <h2 className="font-semibold">{t('financeFlow.sharesOn', { date: date(today) })}</h2>
+              {shares.isError ? (
+                <button type="button" className="underline" onClick={() => void shares.refetch()}>{t('financeFlow.retryShares')}</button>
+              ) : currentShares?.length ? (
+                <ul className="flex flex-wrap gap-x-5 gap-y-1">
+                  {currentShares.map(share => <li className="break-words" key={share.id}>{share.propertyName} <strong className="tabular-nums">{percent(share.sharePercent)}</strong></li>)}
+                </ul>
+              ) : currentShares ? <p>{t('financeFlow.noShares')}</p> : null}
+            </div>
+            <div>
+              {ownerEntry?.portalState ? <p>{t('financeFlow.portalState', { state: t(ownerPortalStateKey(normalizePortalState(ownerEntry.portalState))) })}</p> : null}
+              {canOnboard ? <Link to={OWNER_ONBOARDING_PATH + '#phase-portal'} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t('financeFlow.invites')}</Link> : null}
+            </div>
+          </section>
+        ) : null}
+        <Tabs layout="sidebar" label={t('ownerProfile.tabs.label')} items={tabs} defaultValue="overview" value={tab} selectTestId="owner-tabs-select" panelTestId="owner-tab-panel">
+          {panel}
+        </Tabs>
+      </>
     );
   }
 
@@ -246,7 +275,7 @@ function ProfileBody({ ownerId }: { ownerId: string }) {
         media={<Monogram name={ownerName} className="size-10 rounded-xl" />}
         description={description}
         status={status}
-        crumbs={[{ label: t('ownerAccounting.title'), to: backTo }, { label: title }]}
+        crumbs={[{ label: backLabel, to: backTo }, { label: title }]}
         primary={newVersion}
       />
       {content}

@@ -516,9 +516,9 @@ function ConnectOrPanelReturn() {
 }
 
 /**
- * `/app/short-rent/integrations/octorate`: «Collega i tuoi canali». In no menu: the onboarding, the list of the properties and the
- * settings of the integrations lead here. It is also the page the channel manager sends the host back to after the consent (the
- * callback address registered with it), so a visit may open with a `code` and a `state` in the address; a guided step of the panel that sends
+ * `/app/short-rent/integrations/channel-manager`: «Collega i tuoi canali». In no menu: the onboarding, the list of the properties and the
+ * settings of the integrations lead here. The channel manager sends the host back to the callback address registered with it
+ * (`OCTORATE_CALLBACK_PATH`), which redirects here with its query, so a visit may open with a `code` and a `state` in the address; a guided step of the panel that sends
  * the person back comes with `step` and `state`, and goes on to its own page. `?scenario=onOctorate|onOtas|newInventory|mixed` is the answer
  * to the first question, from the plan of the activation.
  */

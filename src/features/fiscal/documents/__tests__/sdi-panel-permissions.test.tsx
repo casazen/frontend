@@ -5,6 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as api from '@/api/fiscal-documents.api';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
 import i18n from '@/i18n/config';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { WorkspaceFeatureFlags } from '@/contexts/workspace-feature-flags';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { buildDemoProfile } from '@/lib/demo-profile';
 import type { FiscalDocumentSdiState } from '@/types';
 import { DocumentSdiPanel, type SdiPanelDocument } from '../document-sdi-panel';
 import { document, importedDocument } from './document-fixtures';
@@ -35,13 +39,24 @@ const state = (overrides: Partial<FiscalDocumentSdiState> = {}): FiscalDocumentS
   ...overrides,
 });
 
-function renderPanel(subject: SdiPanelDocument, options: { flags?: Partial<FeatureFlags>; canWrite?: boolean } = {}) {
+function WorkspacePanel({ subject, canWrite }: { subject: SdiPanelDocument; canWrite: boolean }) {
+  const { flags } = useFeatureFlags();
+  return <DocumentSdiPanel document={subject} flags={flags} canWrite={canWrite} onCorrect={vi.fn()} />;
+}
+
+function renderPanel(subject: SdiPanelDocument, options: { flags?: Partial<FeatureFlags>; canWrite?: boolean; addons?: string[] } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const profile = buildDemoProfile('short-stay');
+  client.setQueryData(['me'], { ...profile, commercialEnabledAddons: options.addons ?? profile.commercialEnabledAddons });
   return render(
     createElement(
       QueryClientProvider,
       { client },
-      createElement(DocumentSdiPanel, { document: subject, flags: options.flags ?? sdiOn, canWrite: options.canWrite ?? true, onCorrect: vi.fn() }),
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...(options.flags ?? sdiOn) }, isLoading: false }}>
+        <WorkspaceFeatureFlags area="short-rent">
+          <WorkspacePanel subject={subject} canWrite={options.canWrite ?? true} />
+        </WorkspaceFeatureFlags>
+      </FeatureFlagsContext.Provider>,
     ),
   );
 }
@@ -92,6 +107,12 @@ describe('the SDI panel of a document follows the flag and the permissions (E17/
     expect(await within(panel).findByTestId('fiscal-document-sdi-submit')).toBeEnabled();
     expect(within(panel).getByTestId('fiscal-document-sdi-declare')).toBeEnabled();
     expect(within(panel).queryByTestId('fiscal-document-sdi-correct')).toBeNull();
+  });
+
+  it('hides the entire panel and skips the SDI query without the add-on', () => {
+    const { container } = renderPanel(document(), { addons: ['fiscal'] });
+    expect(container).toBeEmptyDOMElement();
+    expect(read).not.toHaveBeenCalled();
   });
 
   it('SdiPanel_ADeliveredInvoice_OffersNoActionAndSaysItIsCorrectedWithACreditNote', async () => {

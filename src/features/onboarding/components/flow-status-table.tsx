@@ -1,3 +1,5 @@
+import { availableWorkspaceFlows } from '../commercial-access';
+import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +15,6 @@ import { launchTargetForAction, resolveLaunchTarget } from '@/lib/onboarding-par
 import { cn } from '@/lib/utils';
 import { useFlowMatrix, useFlowProperties, useFlowSummaries } from '@/queries/use-onboarding-flows';
 import {
-  ONBOARDING_FLOW_KEYS,
   ONBOARDING_FLOW_STATES,
   type FlowPropertyStatus,
   type OnboardingFlowKey,
@@ -97,25 +98,27 @@ interface FlowStatusTableProps {
  */
 export function FlowStatusTable({ initialFlow = null, onActivate }: FlowStatusTableProps) {
   const { t } = useTranslation();
-  const [flow, setFlow] = useState<OnboardingFlowKey | 'all'>(initialFlow ?? 'all');
+  const available = availableWorkspaceFlows(useCommercialProfile());
+  const [selectedFlow, setFlow] = useState<OnboardingFlowKey | 'all'>(initialFlow ?? 'all');
   const [state, setState] = useState<OnboardingFlowState | 'all'>(initialFlow ? 'toComplete' : 'all');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const term = useDebouncedValue(search.trim(), 300);
   const summaries = useFlowSummaries();
 
+  const flow = selectedFlow !== 'all' && available.includes(selectedFlow) ? selectedFlow : 'all';
   const single = flow !== 'all';
   const params = { page, pageSize: PAGE_SIZE, search: term || undefined };
-  const matrix = useFlowMatrix(params, { enabled: !single });
+  const matrix = useFlowMatrix(params, { enabled: !single, flows: available });
   const one = useFlowProperties(single ? flow : undefined, { ...params, state: state === 'all' ? undefined : state });
 
   const base = single ? one : matrix[0];
   const total = base?.data?.totalCount ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const shown: readonly OnboardingFlowKey[] = single ? [flow] : ONBOARDING_FLOW_KEYS;
+  const shown: readonly OnboardingFlowKey[] = single ? [flow] : available;
   const lists: Partial<Record<OnboardingFlowKey, FlowPropertyStatus[]>> = {};
   if (single) lists[flow] = one.data?.items;
-  else ONBOARDING_FLOW_KEYS.forEach((key, index) => (lists[key] = matrix[index]?.data?.items));
+  else available.forEach((key, index) => (lists[key] = matrix[index]?.data?.items));
   const rows = base?.data?.items ?? [];
   const statusOf = (key: OnboardingFlowKey, propertyId: string) => lists[key]?.find((candidate) => candidate.propertyId === propertyId);
 
@@ -124,6 +127,8 @@ export function FlowStatusTable({ initialFlow = null, onActivate }: FlowStatusTa
     setState('all');
     setPage(1);
   };
+
+  if (available.length === 0) return null;
 
   let body;
   if (!base || base.isPending) {
@@ -184,7 +189,7 @@ export function FlowStatusTable({ initialFlow = null, onActivate }: FlowStatusTa
       <h2 className="text-lg font-semibold">{t('onboardingPlan.summary.table.title')}</h2>
 
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="list" aria-label={t('onboardingPlan.summary.strip.label')} data-testid="flow-strip">
-        {ONBOARDING_FLOW_KEYS.map((key) => {
+        {available.map((key) => {
           const counts = summaries.data?.find((candidate) => candidate.flow === key);
           return (
             <li key={key}>
@@ -232,7 +237,7 @@ export function FlowStatusTable({ initialFlow = null, onActivate }: FlowStatusTa
             data-testid="flow-filter-flow"
           >
             <option value="all">{t('onboardingPlan.summary.filters.allFlows')}</option>
-            {ONBOARDING_FLOW_KEYS.map((key) => (
+            {available.map((key) => (
               <option key={key} value={key}>
                 {t(flowNameKey(key))}
               </option>

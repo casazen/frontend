@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemMessage } from '@/lib/api-errors';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
@@ -85,6 +86,7 @@ export function BookingFlowPage() {
 
 function BookingFlowForm({ settings, canEdit }: { settings: BookingFlowSettings; canEdit: boolean }) {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const update = useUpdateBookingFlowSettings();
   const [form, setForm] = useState<Form>(() => formOf(settings));
   const edit = (patch: Partial<Form>) => setForm((current) => ({ ...current, ...patch }));
@@ -99,6 +101,13 @@ function BookingFlowForm({ settings, canEdit }: { settings: BookingFlowSettings;
   };
 
   const automatic = (step: SwitchableStep) => form[MODE_OF[step]] === 'Automatic';
+  const explanation = (step: SwitchableStep) => {
+    if (!automatic(step)) return t(`bookingFlow.steps.${step}.manual`);
+    if (flags.bookingFlowAgreedTimes && (step === 'arrival' || step === 'departure')) {
+      return t(`bookingFlow.steps.${step}.agreed`);
+    }
+    return t(`bookingFlow.steps.${step}.automatic`);
+  };
   const setMode = (step: SwitchableStep, on: boolean) => edit({ [MODE_OF[step]]: (on ? 'Automatic' : 'Manual') satisfies BookingFlowMode });
 
   const parameterOf = (step: SwitchableStep) => {
@@ -168,9 +177,15 @@ function BookingFlowForm({ settings, canEdit }: { settings: BookingFlowSettings;
                   </h2>
                   <p id={`booking-flow-${key}-help`} className="break-words text-sm text-foreground/70">
                     {switchable
-                      ? t(`bookingFlow.steps.${key}.${automatic(switchable) ? 'automatic' : 'manual'}`)
+                      ? explanation(switchable)
                       : t(`bookingFlow.steps.${key}.fixed`)}
                   </p>
+                  {switchable === 'arrival' && automatic(switchable) && (
+                    <p className="text-sm text-foreground/70">{t('bookingFlow.noShowHelp')}</p>
+                  )}
+                  {key === 'arrival' && flags.scheduledArrivalAccess && (
+                    <p className="text-sm text-foreground/70">{t('bookingFlow.scheduledCode')}</p>
+                  )}
                 </div>
                 {switchable ? (
                   <div className="flex shrink-0 items-center gap-2">

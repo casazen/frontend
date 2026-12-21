@@ -12,13 +12,13 @@ export function RentNumbers({ rents, rentMonth, currentMonth }: { rents: RentReg
   const euros = (amount: number) => formatCurrency(amount);
 
   return (
-    <PlainSection className="min-w-0 rounded-xl border bg-card p-4 sm:p-5"
+    <PlainSection className="min-w-0"
       title={t('longRentOverview.rents.title', { month: name })}
       actionLabel={t('longRentOverview.rents.all')}
       href={rentRegisterPath(month, currentMonth)}
       data-testid="long-rent-rents"
     >
-      <StatStrip label={t('longRentOverview.rents.label')}>
+      <StatStrip pairsOnPhone label={t('longRentOverview.rents.label')}>
         <StatTile
           label={t('longRentOverview.rents.collected', { month: name })}
           value={euros(rents.collected.amount)}

@@ -1,20 +1,18 @@
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { getProblemMessage } from '@/lib/api-errors';
 import {
-  isPathIncomplete,
   knownParts,
-  knownPathSteps,
   nextStepWhyKey,
   partPath,
   pathStepTitleKey,
   stepAfterPart,
   stepTargetPart,
 } from '@/lib/onboarding-parts';
-import { useDeferNextStep, useOnboardingPath, useOnboardingPathEnabled } from '@/queries/use-onboarding-path';
+import { useDeferNextStep, useVisibleOnboardingPath } from '@/queries/use-onboarding-path';
 import { useOnboardingPlan } from '@/queries/use-onboarding-plan';
 import type { OnboardingPartKey } from '@/types/onboarding.types';
 
@@ -38,10 +36,8 @@ interface WizardNextStepProps {
 export function WizardNextStep({ currentPart }: WizardNextStepProps) {
   const { t } = useTranslation();
   const titleId = useId();
-  const enabled = useOnboardingPathEnabled();
-  const pathQuery = useOnboardingPath({ enabled });
-  const steps = useMemo(() => knownPathSteps(pathQuery.data), [pathQuery.data]);
-  const suggested = enabled && isPathIncomplete(steps) ? stepAfterPart(steps, currentPart) : null;
+  const { path } = useVisibleOnboardingPath();
+  const suggested = path ? stepAfterPart(path.steps, currentPart) : null;
   const plan = useOnboardingPlan({ enabled: suggested !== null });
   const defer = useDeferNextStep();
   const doneRef = useRef<HTMLParagraphElement>(null);

@@ -134,7 +134,7 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
 
     const cost = within(await screen.findByRole('dialog')).getByTestId('marketplace-detail-cost');
     expect(cost).toHaveTextContent('10 EUR al mese');
-    expect(cost).toHaveTextContent('Fatturato dal partner');
+    expect(cost).toHaveTextContent('Fatturato dal servizio esterno');
   });
 
   it('MarketplaceEntryDrawer_LastStepOnThePanel_SaysSoWithoutAnyBrandName', async () => {
@@ -197,8 +197,8 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
   it.each([
     ['api', 'Channel', 'PORTAL1', 'NotActive', 'Attiva', '/app/short-rent/marketplace/activate/channel/PORTAL1'],
     ['api', 'Tool', 'TOOL1', 'ToFix', 'Correggi', '/app/short-rent/marketplace/activate/tool/TOOL1'],
-    ['licenseRequest', 'LicensedFunction', 'rms', 'NotActive', 'Attiva', '/app/short-rent/marketplace/request/rms'],
-    ['partnerSite', 'Partner', 'test-cleaners', 'NotActive', 'Attiva', '/app/short-rent/marketplace/partners/test-cleaners/activate'],
+    ['licenseRequest', 'LicensedFunction', 'rms', 'NotActive', 'Prepara richiesta', '/app/short-rent/marketplace/request/rms'],
+    ['partnerSite', 'Partner', 'test-cleaners', 'NotActive', 'Apri sito', '/app/short-rent/marketplace/partners/test-cleaners/activate'],
     ['api', 'Channel', 'PORTAL1', 'Active', 'Gestisci', '/app/short-rent/marketplace/mine'],
     ['partnerSite', 'Partner', 'test-cleaners', 'Pending', 'Gestisci', '/app/short-rent/marketplace/mine'],
   ] as const)('MarketplaceEntryDrawer_Footer_%s_%s_%s_%s_Says_%s', async (type, kind, code, status, label, path) => {
@@ -206,6 +206,10 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
     renderDrawer(`/app/short-rent/marketplace?propertyId=prop-1&entry=${kind}:${code}`);
 
     const action = within(await screen.findByRole('dialog')).getByTestId('marketplace-entry-action');
+    if (kind === 'Tool') {
+      expect(screen.getByTestId('marketplace-detail-what')).toHaveTextContent('tramite il tuo channel manager');
+      expect(screen.getByTestId('marketplace-detail-what')).toHaveTextContent('scollegare il servizio');
+    }
     expect(action).toHaveTextContent(label);
     const url = new URL(action.getAttribute('href') ?? '', 'http://localhost');
     expect(url.pathname).toBe(path);

@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { HelpTip } from '@/components/ui/help-tip';
 import { Button } from '@/components/ui/button';
 import { JOURNEY_STEPS, type JourneyStepId } from '../../close-journey-model';
-import { StepArt } from './step-art';
 
 interface StepPanelProps {
   step: JourneyStepId;
@@ -37,11 +36,10 @@ export function StepPanel({ step, onSelect, focusOnChange, children }: StepPanel
   }, [step, focusOnChange]);
 
   return (
-    <section key={step} aria-labelledby={`journey-panel-${step}-title`} className="cz-step-in min-w-0 space-y-6 rounded-2xl border bg-card p-4 sm:p-6" data-testid={`journey-panel-${step}`}>
+    <section key={step} aria-labelledby={`journey-panel-${step}-title`} className="min-w-0 space-y-4 pt-2" data-testid={`journey-panel-${step}`}>
       <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
-        <StepArt step={step} />
         <div className="min-w-0 flex-1 space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary-text">{t('ownerAccounting.journey.position', { index: index + 1, total: JOURNEY_STEPS.length })}</p>
+          <p className="sr-only">{t('ownerAccounting.journey.position', { index: index + 1, total: JOURNEY_STEPS.length })}</p>
           <div className="flex items-start gap-2">
             <h2 ref={heading} tabIndex={-1} id={`journey-panel-${step}-title`} className="min-w-0 break-words text-xl font-semibold leading-snug outline-none">
               {t(`ownerAccounting.journey.steps.${step}.title`)}

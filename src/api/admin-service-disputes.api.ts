@@ -1,8 +1,14 @@
 import { ApiClient } from '@/api/client';
+import type { ServiceDisputeAi, ServiceDisputeAsk, ServiceDisputeOffer, ServiceDisputeOutcome, ServiceDisputePhoto, ServiceDisputeRedoAnswer, ServiceDisputeStatus } from '@/types/service-dispute';
+import type { ServiceRequestChecklistItem, ServiceRequestWorkPhoto, WorkProofKind } from '@/types/service-request';
 
-export type AdminServiceDisputeStatus = 'AwaitingSupplier' | 'AwaitingDecision' | 'ResolvedForCustomer' | 'ResolvedForSupplier' | 'Withdrawn';
+export type AdminServiceDisputeStatus = ServiceDisputeStatus;
 
-export type AdminServiceDisputeOutcome = 'for_customer' | 'for_supplier';
+export type AdminServiceDisputeOutcome = ServiceDisputeOutcome;
+
+export type AdminServiceDisputeView = 'to_decide' | 'awaiting_supplier' | 'ai' | 'all';
+
+export const ADMIN_SERVICE_DISPUTE_VIEWS: readonly AdminServiceDisputeView[] = ['to_decide', 'awaiting_supplier', 'ai', 'all'];
 
 export interface AdminServiceDispute {
   id: string;
@@ -27,6 +33,23 @@ export interface AdminServiceDispute {
   decidedRefundCents: number | null;
   settled: boolean;
   guaranteed: boolean;
+  ask?: ServiceDisputeAsk | null;
+  ai?: ServiceDisputeAi | null;
+  propertyName?: string | null;
+  /** The address or meeting point of a host's request without a property. */
+  location?: string | null;
+  payerKind?: 'host' | 'private' | (string & {});
+  payerName?: string | null;
+  currency?: string;
+}
+
+export interface AdminServiceDisputeWorkProof {
+  proofKind: WorkProofKind | null;
+  checklist: ServiceRequestChecklistItem[];
+  photos: ServiceRequestWorkPhoto[];
+  completionNotes: string | null;
+  startedAt: string | null;
+  completedAt: string | null;
 }
 
 export interface AdminServiceDisputeDetail extends AdminServiceDispute {
@@ -39,6 +62,12 @@ export interface AdminServiceDisputeDetail extends AdminServiceDispute {
   supplierReply: string | null;
   adminNote: string | null;
   resolvedByUserId: string | null;
+  category?: string | null;
+  supplierOffer?: ServiceDisputeOffer | null;
+  redoAnswer?: ServiceDisputeRedoAnswer | null;
+  redoAnsweredAt?: string | null;
+  photos?: ServiceDisputePhoto[];
+  workProof?: AdminServiceDisputeWorkProof | null;
 }
 
 export interface AdminServiceDisputeList {
@@ -49,9 +78,16 @@ export interface AdminServiceDisputeList {
 }
 
 export interface AdminServiceDisputeQuery {
-  openOnly: boolean;
+  view: AdminServiceDisputeView;
   page: number;
   pageSize: number;
+}
+
+export interface AdminServiceDisputeCounts {
+  toDecide: number;
+  awaitingSupplier?: number;
+  ai: number;
+  all: number;
 }
 
 export interface ResolveAdminServiceDispute {
@@ -60,13 +96,37 @@ export interface ResolveAdminServiceDispute {
   note: string | null;
 }
 
+export interface ServiceDisputeAiSettings {
+  autoDecide: boolean;
+  confidenceThresholdPercent: number;
+  maxAutoRefundCents: number | null;
+  providerConfigured: boolean;
+  minThresholdPercent: number;
+  maxThresholdPercent: number;
+  reviewHours: number;
+  updatedAt: string | null;
+}
+
+export interface UpdateServiceDisputeAiSettings {
+  autoDecide: boolean;
+  confidenceThresholdPercent: number;
+  maxAutoRefundCents: number | null;
+}
+
 const BASE = '/admin/service-payment-disputes';
 
 export const AdminServiceDisputesApi = {
-  list: (query: AdminServiceDisputeQuery): Promise<AdminServiceDisputeList> => ApiClient.get<AdminServiceDisputeList>(BASE, query),
+  list: (query: AdminServiceDisputeQuery): Promise<AdminServiceDisputeList> => ApiClient.get<AdminServiceDisputeList>(BASE, { ...query }),
+
+  counts: (): Promise<AdminServiceDisputeCounts> => ApiClient.get<AdminServiceDisputeCounts>(`${BASE}/counts`),
 
   get: (id: string): Promise<AdminServiceDisputeDetail> => ApiClient.get<AdminServiceDisputeDetail>(`${BASE}/${encodeURIComponent(id)}`),
 
   resolve: (id: string, body: ResolveAdminServiceDispute): Promise<AdminServiceDisputeDetail> =>
     ApiClient.post<AdminServiceDisputeDetail>(`${BASE}/${encodeURIComponent(id)}/resolve`, body),
+
+  aiSettings: (): Promise<ServiceDisputeAiSettings> => ApiClient.get<ServiceDisputeAiSettings>(`${BASE}/ai-settings`),
+
+  saveAiSettings: (body: UpdateServiceDisputeAiSettings): Promise<ServiceDisputeAiSettings> =>
+    ApiClient.put<ServiceDisputeAiSettings>(`${BASE}/ai-settings`, body),
 };

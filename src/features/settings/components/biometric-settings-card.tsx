@@ -238,9 +238,9 @@ function BiometricSettingsForm({ settings }: { settings: BiometricSettings }) {
  */
 export function BiometricSettingsCard({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
-  const { flags } = useFeatureFlags();
+  const { flags, aiAccess } = useFeatureFlags();
   const { contexts } = useWorkspace();
-  const available = isFeatureEnabled(flags, 'checkInIdentityVerification') && isOrgBillingAdmin(contexts);
+  const available = aiAccess === true && isFeatureEnabled(flags, 'checkInIdentityVerification') && isOrgBillingAdmin(contexts);
   const settings = useBiometricSettings(available);
 
   if (!available) return null;

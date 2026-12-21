@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
@@ -74,14 +74,12 @@ describe('LongRentServiceRequests (SU-07, D2)', () => {
     expect(screen.queryByTestId('service-request-stay-sr-lease')).not.toBeInTheDocument();
   });
 
-  it('LongRentServiceRequests_CompletedRequest_IsMarkedPaidThroughTheLongRentApi', async () => {
+  it('LongRentServiceRequests_CompletedRequest_CannotBeMarkedPaidManually', async () => {
     renderSection();
 
-    fireEvent.click(await screen.findByTestId('mark-paid-sr-lease'));
+    await screen.findByTestId('service-request-sr-lease');
+    expect(screen.queryByTestId('mark-paid-sr-lease')).not.toBeInTheDocument();
     expect(api.markLongRentServiceRequestPaid).not.toHaveBeenCalled();
-    fireEvent.click(await screen.findByTestId('mark-paid-confirm'));
-
-    await waitFor(() => expect(api.markLongRentServiceRequestPaid).toHaveBeenCalledWith('sr-lease'));
     expect(api.markServiceRequestPaid).not.toHaveBeenCalled();
   });
 

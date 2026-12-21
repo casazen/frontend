@@ -13,7 +13,7 @@ import { PracticeLine } from './practice-status';
 /**
  * The contract ConcordatoFacile delivered, uploaded to its draft (CF-IMPORT): the state of the practice (CF-DONE: the sheet of a lease of
  * the service always shows it), where the reading of the file stands (the same words as the wizard of a contract the owner uploads,
- * NL-DOCS: being read, read, or not readable and why) and the one button that goes on, «Completa e importa il contratto». It opens the
+ * NL-DOCS: being read, read, or not readable and why) and the one button that goes on, «Importa i dati nel contratto». It opens the
  * wizard of the draft on the first step with something missing, where the final import uses the PDF already uploaded; when the reading
  * failed or found nothing, from the parties, by hand. The draft is the one the caller showed (`useCfDeliveredContract`): the contract is
  * already in it.

@@ -1,7 +1,7 @@
 import { CheckInWaitOverlay } from '../checkin/components/checkin-wait-overlay';
-import { ArrowLeft, BookOpen, CalendarDays, ChevronRight, Ellipsis, Globe2, House, MapPin, UsersRound, ClipboardCheck, CreditCard, FileText, Leaf, MessageCircle, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, BookOpen, CalendarDays, CalendarX2, ShieldCheck, UserRound, ChevronRight, Ellipsis, Globe2, House, MapPin, UsersRound, ClipboardCheck, CreditCard, FileText, Leaf, MessageCircle, ShoppingBag } from 'lucide-react';
 import { GuestSupplierOrders } from './guest-supplier-orders';
-import { useState, type CSSProperties, type FormEvent } from 'react';
+import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ApiClient } from '@/api/client';
@@ -10,12 +10,14 @@ import { useGuestTouristTax } from '@/queries/use-checkin';
 import { GuestCheckInFlow } from '@/features/checkin/checkin-page';
 import { guestTaxAvailability, guestTaxOutlook } from '@/features/checkin/lib/tourist-tax-model';
 import { getHttpStatus } from '@/lib/api-errors';
+import { todayInRome, romeDateOf } from '@/lib/stay-dates';
 import { useSeoMeta } from '@/lib/seo-meta';
 import { HostSiteNotFoundPage } from '@/features/public-site/host/host-site-pages';
 import { readableTextOn } from '@/lib/public-site-colors';
 import { normalizeHexColor } from '@/lib/public-site-themes';
 import { LegacySupplierShowcaseRedirect } from '@/pages/supplier-showcase';
 import { GuestHostExtras } from './guest-host-extras';
+import { StayExtras } from './stay-extras';
 import { extraLabels } from './guest-host-extra-model';
 import { GuestPortalChat } from './guest-portal-chat';
 import { GuestPortalDocuments } from './guest-portal-documents';
@@ -29,6 +31,13 @@ import { useStayManifest } from './use-stay-manifest';
 import { rememberStayForAccount } from './guest-account-attachment';
 import { guestAccountStaysPath } from './guest-account-stays-page';
 import { GuestPortalPrivacy } from './guest-portal-privacy';
+import { StayHome, StayPhotos, StayShell, type StayTab } from './stay-redesign';
+import { redesignText } from './stay-redesign-copy';
+import { StayBooking } from './stay-booking';
+import { StayChat } from './stay-chat';
+import { StayGuide } from './stay-guide';
+import { StayPageHead } from './stay-page-head';
+import type { PublicColorScheme } from '@/types';
 import './guest-portal.css';
 
 const poweredBy = 'Powered by CasaZen';
@@ -36,6 +45,8 @@ const languages = ['it', 'en', 'de', 'fr', 'es'] as const;
 type Language = typeof languages[number];
 
 const copy = {
+  earlyTime: ['Check-in anticipato', 'Early check-in', 'Früher Check-in', 'Arrivée anticipée', 'Entrada anticipada'],
+  lateTime: ['Check-out posticipato', 'Late check-out', 'Später Check-out', 'Départ tardif', 'Salida tardía'],
   portal: ['Portale ospiti', 'Guest portal', 'Gästeportal', 'Portail voyageurs', 'Portal de huéspedes'],
   services: ['Servizi', 'Services', 'Services', 'Services', 'Servicios'],
   servicesAndExtras: ['Servizi e extra', 'Services and extras', 'Dienste und Extras', 'Services et extras', 'Servicios y extras'],
@@ -52,6 +63,8 @@ const copy = {
   during: ['Durante il soggiorno', 'During your stay', 'Während des Aufenthalts', 'Pendant le séjour', 'Durante la estancia'],
   after: ['Dopo la partenza', 'After departure', 'Nach der Abreise', 'Après le départ', 'Después de la salida'],
   next: ['Prossimo passo', 'Next step', 'Nächster Schritt', 'Prochaine étape', 'Siguiente paso'],
+  identity: ['Conferma la tua identità', 'Confirm your identity', 'Bestätige deine Identität', 'Confirmez votre identité', 'Confirma tu identidad'],
+  identityHelp: ['La struttura ti chiede un nuovo controllo: foto del documento e selfie.', 'The property asks for a new check: a photo of your ID and a selfie.', 'Die Unterkunft bittet um eine neue Prüfung: Foto des Ausweises und ein Selfie.', 'Le logement demande une nouvelle vérification : photo de la pièce d’identité et selfie.', 'El alojamiento pide una nueva verificación: foto del documento y un selfie.'],
   complete: ['Completa il check-in', 'Complete check-in', 'Check-in abschließen', 'Terminez le check-in', 'Completa el registro'],
   open: ['Fai il check-in', 'Start check-in', 'Check-in starten', 'Faire le check-in', 'Iniciar el registro'],
   checkInSection: ['Check-in online', 'Online check-in', 'Online-Check-in', 'Enregistrement en ligne', 'Registro en línea'],
@@ -144,12 +157,14 @@ const copy = {
 } satisfies Record<string, readonly [string, string, string, string, string]>;
 
 interface StayOverview {
-  branding: { name: string; logoUrl: string | null; primaryColor: string | null };
+  branding: { name: string; logoUrl: string | null; primaryColor: string | null; phone?: string | null; colorScheme?: PublicColorScheme | null };
   stay: {
     propertyName: string;
     city: string;
     checkIn: string;
     checkOut: string;
+    agreedCheckInTime?: string | null;
+    agreedCheckOutTime?: string | null;
     bookingCode: string;
     guests: number;
     status: string;
@@ -158,7 +173,12 @@ interface StayOverview {
   };
   language: string;
   checkInCompleted: boolean;
+  identityRequested?: boolean;
   features?: { supplierServices?: boolean; hasSyncedChannelConversation?: boolean };
+  photos?: string[];
+  sections?: { key: string; state: string; badge?: number | null }[];
+  nextStep?: { key: string; section: string; panel?: string | null; params?: Record<string, string> } | null;
+  welcome?: { guestFirstName?: string | null; checkInFrom?: string | null; checkOutBy?: string | null } | null;
 }
 
 interface StayDetails {
@@ -197,9 +217,12 @@ function GuestPortalPage({ token }: { token: string }) {
   const [completedHere, setCompletedHere] = useState(false);
   const path = `/public/guest-portal/${token}`;
   const queryClient = useQueryClient();
+  const { flags } = useFeatureFlags();
   const query = useQuery({
     queryKey: ['guest-portal', token],
     queryFn: ({ signal }) => ApiClient.get<StayOverview>(path, undefined, { public: true, signal }),
+    // Host approvals and Stripe payments change the overview from elsewhere: a return to the tab reads it again.
+    staleTime: 0,
     gcTime: 0,
     retry: false,
   });
@@ -214,10 +237,14 @@ function GuestPortalPage({ token }: { token: string }) {
     enabled: query.isSuccess,
     gcTime: 0,
     retry: false,
+    refetchInterval: (stayRequest) => {
+      if (!flags.scheduledArrivalAccess || stayRequest.state.data?.accessCodeAvailable !== false || !overview?.stay) return false;
+      const today = todayInRome();
+      return romeDateOf(overview.stay.checkIn) <= today && today < romeDateOf(overview.stay.checkOut) ? 60_000 : false;
+    },
   });
   const stay = overview && stayQuery.data ? { ...overview.stay, ...stayQuery.data } : null;
   const failed = query.isError ? query.error : stayQuery.error;
-  const { flags } = useFeatureFlags();
   const accessCode = useMutation({
     mutationFn: () => ApiClient.post<{ code: string }>(`${path}/access-code`, undefined, { public: true }),
     gcTime: 0,
@@ -226,8 +253,10 @@ function GuestPortalPage({ token }: { token: string }) {
   const tax = useGuestTouristTax(`stay_${token}`, taxEnabled);
   const taxAvailable = guestTaxAvailability({ ...tax, enabled: taxEnabled, hasData: tax.data !== undefined }) === 'ready';
   const shouldPayTax = taxAvailable && tax.data && guestTaxOutlook(tax.data) === 'payable';
-  const nextStep = shouldPayTax ? 'payTax' : overview?.checkInCompleted ? 'guide' : 'complete';
+  const identityRequested = overview?.identityRequested === true;
+  const nextStep = identityRequested ? 'identity' : shouldPayTax ? 'payTax' : overview?.checkInCompleted ? 'guide' : 'complete';
   const text = (key: keyof typeof copy) => copy[key][languages.indexOf(language)];
+  const homeLinks = { guide: text('guide'), locked: text('addressLocked'), payments: text('payments') };
   const guideLabels = {
     arrival: text('guideArrival'),
     access: text('guideAccess'),
@@ -256,7 +285,13 @@ function GuestPortalPage({ token }: { token: string }) {
   const cancellation = section === 'cancellation' && stay?.isDirect;
   const accent = normalizeHexColor(overview?.branding.primaryColor) ?? '#1F3A3D';
   useStayManifest(token, failed ? undefined : overview?.branding.name, accent);
-  const href = (page?: string) => `?${new URLSearchParams(page ? { lang: language, page } : { lang: language })}`;
+  const href = (page?: string, extra: Record<string, string> = {}) => `?${new URLSearchParams(page ? { lang: language, page, ...extra } : { lang: language })}`;
+  const redesign = Boolean(flags.guestPortalRedesign);
+  const photos = redesign ? overview?.photos ?? [] : [];
+  const gallery = useRef<HTMLDialogElement>(null);
+  const openGallery = () => gallery.current?.showModal?.();
+  const brand = { name: overview?.branding.name || text('title'), logoUrl: overview?.branding.logoUrl ?? null, phone: overview?.branding.phone };
+  const sectionBadge = (key: string) => redesign ? overview?.sections?.find((section) => section.key === key)?.badge ?? 0 : 0;
   const checkIn = href('checkin');
   const date = (value: string) => new Date(`${value.slice(0, 10)}T12:00:00Z`);
   const range = stay && new Intl.DateTimeFormat(language, {
@@ -285,8 +320,258 @@ function GuestPortalPage({ token }: { token: string }) {
     { key: 'more', page: 'details', icon: Ellipsis, current: !home && !checkingIn && !guide && !services && !extras && !supplierOrders && !chat },
   ] as const;
   const hasLayout = Boolean(stay && !failed);
+  const extraToPay = redesign && overview?.nextStep?.key === 'services.payExtra' ? overview.nextStep.params?.orderId : undefined;
 
   useSeoMeta({ title: text('title'), noindex: true, referrer: 'no-referrer' });
+
+  const pageTitle = text(checkingIn ? 'checkInSection' : services ? 'servicesAndExtras' : supplierOrders ? 'supplierOrders' : guide ? 'guide' : details ? 'booking' : chat ? 'chat' : documents ? 'documents' : payments ? 'payments' : review ? 'review' : cancellation ? 'cancellation' : privacy ? 'privacy' : 'title');
+  const intro = stay && !failed ? (
+            <div className={home ? 'stay-intro' : checkingIn ? 'stay-checkin-intro' : undefined}>
+              {home ? <span className="stay-phase" data-testid="guest-stay-phase">{phaseLabel}</span> : (
+                <Link to={href()} className="stay-back"><ArrowLeft aria-hidden="true" />{text('back')}</Link>
+              )}
+              {(!checkingIn || !(stay.checkInAvailable || completedHere)) && <h1>{home ? stay.propertyName : checkingIn ? text('checkInSection') : extras ? extraLabels[language][0] : pageTitle}</h1>}
+              {home || details ? (
+                <dl className="stay-itinerary">
+                  {([['arrivalDate', stay.checkIn, stay.agreedCheckInTime, 'earlyTime'],
+                    ['departureDate', stay.checkOut, stay.agreedCheckOutTime, 'lateTime']] as const).map(([label, value, time, timeLabel]) => (
+                    <div key={label}>
+                      <dt>{text(time && stay.status !== 'cancelled' ? timeLabel : label)}</dt>
+                      <dd><time dateTime={value.slice(0, 10)}>{date(value).toLocaleDateString(language, { dateStyle: 'medium', timeZone: 'UTC' })}</time>
+                        {time && stay.status !== 'cancelled' && <> · <time dateTime={time}>{time}</time></>}
+                      </dd>
+                    </div>
+                  ))}
+                  <div><dt><UsersRound aria-hidden="true" />{guestLabel(language, stay.guests)}</dt><dd>{stay.guests}</dd></div>
+                </dl>
+              ) : !checkingIn && <p className="stay-meta">{stay.propertyName}</p>}
+              {(home || details) && (
+                <p className="stay-property"><MapPin aria-hidden="true" />{home ? stay.city : stay.propertyName}
+                  <small className="stay-mobile-code">· {stay.bookingCode}</small>
+                </p>
+              )}
+            </div>
+  ) : null;
+
+  const accessCodeReveal = (
+    <>
+      <button type="button" className="stay-action-primary" disabled={accessCode.isPending}
+        aria-busy={accessCode.isPending} aria-expanded={Boolean(accessCode.data?.code)} aria-controls="stay-access-value"
+        onClick={() => accessCode.data?.code ? accessCode.reset() : accessCode.mutate()}>
+        {text(accessCode.data?.code ? 'hideAccessCode' : 'accessCode')}
+      </button>
+      <div id="stay-access-value" role="status">
+        {accessCode.data?.code && <p className="stay-access-code">{accessCode.data.code}</p>}
+      </div>
+      {accessCode.isError && <p role="alert">{text('error')}</p>}
+    </>
+  );
+
+  const checkInOpen = Boolean(stay && (stay.checkInAvailable || completedHere));
+  const checkInFrame = redesign && stay ? { hostName: overview?.branding.name || stay.propertyName, photo: photos[0], backHref: href(), wifi: stay.guide?.wifi } : undefined;
+  const subpage = !stay || failed ? null : checkingIn ? (
+              checkInOpen ? <GuestCheckInFlow token={`stay_${token}`} embedded frame={checkInFrame} next={{ href: href('guide'), label: text('openGuide') }} onCompleted={() => {
+                setCompletedHere(true);
+                void queryClient.invalidateQueries({ queryKey: ['guest-portal', token] });
+                void queryClient.invalidateQueries({ queryKey });
+              }} /> : <p className="stay-card">{text(overview?.checkInCompleted ? 'done' : 'checkInWait')}</p>
+            ) : services ? (
+              <GuestHostExtras path={path} language={language} focusOffer={params.get('offer') ?? undefined}>
+                {overview?.features?.supplierServices ? (extras, extraAction) => <GuestSupplierOrders path={path} language={language} checkIn={stay.checkIn} checkOut={stay.checkOut} extras={extras} extraAction={extraAction} /> : undefined}
+              </GuestHostExtras>
+            ) : extras ? (
+              <GuestHostExtras path={path} language={language} highlight={params.get('order') ?? undefined} />
+            ) : guide ? (
+              <div className="stay-card stay-content">
+                {stay.accessCodeAvailable && (
+                  <section className="stay-access" aria-labelledby="stay-access-title">
+                    <h2 id="stay-access-title">{text('accessCodeTitle')}</h2>
+                    {accessCodeReveal}
+                  </section>
+                )}
+                <h2>{text('address')}</h2>
+                <p>{[stay.address, stay.city].filter(Boolean).join(', ')}</p>
+                {stay.address ? (
+                  <p>
+                    <a
+                      className="stay-maps-link"
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([stay.address, stay.city].filter(Boolean).join(', '))}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-testid="guest-guide-maps"
+                    >
+                      {text('openMaps')}
+                    </a>
+                  </p>
+                ) : null}
+                {!stay.address && phase !== 'after' && <p>{text('addressLocked')}</p>}
+                <HouseGuideSections guide={stay.guide} mediaPath={`${path}/guide/media`} labels={guideLabels} stepLabel={guideStepLabel} />
+                {stay.houseRules && <><h2>{text('rules')}</h2><p className="stay-rules">{stay.houseRules}</p></>}
+              </div>
+            ) : chat ? (
+              <GuestPortalChat path={path} language={language} isOta={stay.isOta}
+                channel={overview?.features?.hasSyncedChannelConversation ? channel : undefined} labels={{
+                message: text('message'), send: text('send'), loading: text('load'), failed: text('error'),
+                empty: text('emptyChat'), closed: text('closedChat'),
+              }} />
+            ) : documents ? (
+              <GuestPortalDocuments path={path} language={language} labels={{
+                loading: text('load'), failed: text('error'), empty: text('emptyDocuments'), download: text('download'),
+                correction: text('correction'), requested: text('requestReceived'),
+              }} />
+            ) : privacy ? (
+              <GuestPortalPrivacy path={path} language={language} labels={{
+                copy: text('dataCopy'), erasure: text('dataErasure'), confirm: text('requestConfirm'), back: text('back'),
+                requested: text('requestReceived'), closed: text('requestClosed'), failed: text('error'), loading: text('load'),
+              }} />
+            ) : payments ? (
+              <GuestPortalPayments path={path} language={language} direct={stay.isDirect && stay.status !== 'cancelled'}
+                tax={taxAvailable ? tax.data : undefined} checkIn={checkIn}
+                downloadLabel={text('download')} documents={href('documents')} services={overview?.features?.supplierServices ? href('supplier-orders') : undefined} labels={{
+                  balance: text('balance'), total: text('paymentTotal'), paid: text('paymentPaid'), tax: text('touristTax'),
+                  payNow: text('payNow'), loading: text('load'), failed: text('error'), settled: text('paymentSettled'),
+                  deferred: text('paymentDeferred'), processing: text('paymentProcessing'), unavailable: text('paymentUnavailable'),
+                  documents: text('documents'), payTax: text('payTax'), services: text('servicePayments'), refresh: text('refreshPayment'),
+                }} />
+            ) : review ? (
+              <GuestPortalReview path={path} onSubmitted={() => { void stayQuery.refetch(); }} labels={{
+                rating: text('rating'), ratingValue: text('ratingValue'), comment: text('comment'), showName: text('showName'), send: text('send'),
+                loading: text('load'), failed: text('error'), submitted: text('reviewSubmitted'), unavailable: text('reviewUnavailable'),
+              }} />
+            ) : cancellation ? (
+              <GuestPortalCancellation path={path} language={language} onCancelled={() => { void query.refetch(); }} labels={{
+                loading: text('load'), failed: text('error'), unavailable: text('cannotCancel'), cancelled: text('cancelled'),
+                refund: text('refund'), changed: text('refundChanged'), confirm: text('confirmCancellation'),
+              }} />
+            ) : supplierOrders ? (
+              <GuestSupplierOrders path={path} language={language} checkIn={stay.checkIn} checkOut={stay.checkOut} />
+            ) : details ? (
+              <>
+              {stay.canEditArrival ? <ArrivalForm stay={stay} path={path} text={text} onSaved={(arrivalTime) => {
+                queryClient.setQueryData<StayDetails>(queryKey, (current) => current && { ...current, arrivalTime });
+              }} />
+                : <div className="stay-card stay-content"><h2>{text('arrival')}</h2><p>{stay.arrivalTime === 'late' ? text('late') : stay.arrivalTime ?? '—'}</p></div>}
+                {stay.isDirect && overview?.stay && <GuestPortalStayChange path={path} language={language}
+                  arrival={overview.stay.checkIn} departure={overview.stay.checkOut}
+                  paymentsHref={href('payments')} />}
+                {stay.isDirect && phase === 'before' && <Link className="stay-card" to={href('cancellation')}>{text('cancellation')}</Link>}
+                <Link className="stay-card" to={href('payments')}><CreditCard aria-hidden="true" />{text('payments')}<ChevronRight aria-hidden="true" /></Link>
+                <Link className="stay-card" to={href('documents')}><FileText aria-hidden="true" />{text('documents')}<ChevronRight aria-hidden="true" /></Link>
+                <Link className="stay-card" to={href('privacy')}>{text('privacy')}<ChevronRight aria-hidden="true" /></Link>
+                <Link className="stay-card" to={guestAccountStaysPath} onClick={() => { if (stay.isOta) rememberStayForAccount(token); }}>{text(stay.isOta ? 'attachAccount' : 'account')}<ChevronRight aria-hidden="true" /></Link>
+                {stay.isOta && <p className="stay-card">{text('otaChanges')} {channel && <a href={channel.url} rel="noreferrer">{channel.name}</a>}</p>}
+              </>
+            ) : null;
+
+  const legacyHome = stay && !failed ? (
+              <>
+                {phase !== 'after' && (
+                  <section className="stay-next">
+                    <p className="sr-only">{text('next')}</p>
+                    <h2>{text(nextStep)}</h2>
+                    {identityRequested && <><p>{text('identityHelp')}</p><Link to={checkIn}>{text('identity')}</Link></>}
+                    {!overview?.checkInCompleted && <p>{text(stay.checkInAvailable ? 'checkInHelp' : 'checkInWait')}</p>}
+                    {nextStep === 'guide' && <><p>{text('guideNote')}</p><Link to={href('guide')}>{text('openGuide')}</Link></>}
+                    {stay.accessCodeAvailable && <div className="stay-access">{accessCodeReveal}</div>}
+                    {nextStep === 'payTax' && <Link to={checkIn}>{text('payNow')}</Link>}
+                    {!overview?.checkInCompleted && stay.checkInAvailable && nextStep !== 'payTax' && <Link to={checkIn}>{text('open')}</Link>}
+                  </section>
+                )}
+                {phase === 'after' && stay.status !== 'cancelled' && stay.reviewAvailable && (
+                  <section className="stay-next">
+                    <div className="cz-icon-tile stay-next-symbol"><ClipboardCheck aria-hidden="true" /></div>
+                    <p>{text('next')}</p>
+                    <h2>{text('reviewHeading')}</h2>
+                    <p>{text('reviewUnavailable')}</p>
+                    <Link to={href('review')}>{text('reviewAction')}</Link>
+                  </section>
+                )}
+                {phase !== 'after' && <h2 className="stay-sections-title">{text('everything')}</h2>}
+                <div className="stay-links">
+                  {phase !== 'after' && nextStep !== 'guide' && !stay.accessCodeAvailable && (
+                    <div>
+                      <StaySectionLink to={href('guide')} icon={BookOpen} label={homeLinks.guide} />
+                      {!stay.address && <p className="stay-lock-note">{homeLinks.locked}</p>}
+                    </div>
+                  )}
+                  {stay.status !== 'cancelled' && <StaySectionLink to={href('payments')} icon={CreditCard} label={homeLinks.payments} />}
+                  {phase !== 'after' && <StaySectionLink to={href('details')} icon={CalendarDays} label={text('details')} />}
+                  <StaySectionLink to={href('documents')} icon={FileText} label={text('documents')} />
+                  {phase === 'after' && <StaySectionLink to={href('privacy')} icon={ClipboardCheck} label={text('privacy')} />}
+                  {showCheckInRow && <StaySectionLink to={checkIn} icon={ClipboardCheck} label={text(overview?.checkInCompleted ? 'done' : 'checkInSection')} />}
+                </div>
+              </>
+  ) : null;
+
+  if (redesign && hasLayout && stay && overview) {
+    const say = redesignText(language);
+    const tabs: StayTab[] = [
+      { key: 'stay', href: href(), label: say('tabStay'), shortLabel: say('tabStay'), current: home },
+      { key: 'checkin', href: checkIn, label: say('tabCheckIn'), shortLabel: say('tabCheckIn'), current: checkingIn,
+        dot: stay.checkInAvailable && (!overview.checkInCompleted || identityRequested) && phase !== 'after' },
+      { key: 'extras', href: href('services'), label: say('tabExtras'), shortLabel: say('tabExtras'), current: services || extras || Boolean(supplierOrders),
+        badge: sectionBadge('services') || undefined },
+      { key: 'guide', href: href('guide'), label: say('tabGuide'), shortLabel: say('tabGuideShort'), current: guide },
+      ...(stay.status === 'cancelled' ? [] : [{ key: 'chat' as const, href: href('chat'), label: say('tabMessages'), shortLabel: say('tabMessages'), current: chat }]),
+    ];
+    return (
+      <div className="guest-portal sz-portal" data-stay-layout="redesign" data-home={home || undefined} lang={language} style={{
+        '--stay-accent': accent,
+        '--stay-on-accent': readableTextOn(accent).color,
+      } as CSSProperties}>
+        <StayShell say={say} language={language} brand={brand} tabs={tabs} overHero={home} photos={photos.length} onPhotos={openGallery}
+          onLanguage={(code) => {
+            const next = new URLSearchParams(params);
+            next.set('lang', code);
+            setParams(next, { replace: true });
+          }}>
+          {home ? (
+            <StayHome say={say} language={language} path={path} stay={stay} brand={brand} welcome={overview.welcome} photos={photos}
+              phase={phase} daysToArrival={daysToArrival} checkInCompleted={overview.checkInCompleted} identityRequested={identityRequested} payTax={Boolean(shouldPayTax)}
+              extraToPay={extraToPay} supplierServices={Boolean(overview.features?.supplierServices)} href={href} onPhotos={openGallery}
+              photosDialog={<StayPhotos dialogRef={gallery} photos={photos} say={say} />} />
+          ) : services || extras || supplierOrders ? (
+            <StayExtras path={path} language={language} stay={stay} photo={photos[0]} hostName={brand.name}
+              backHref={href()} chatHref={href('chat')} supplierServices={Boolean(overview.features?.supplierServices)} />
+          ) : checkingIn && checkInOpen ? (
+            <main className="sz-checkin">{subpage}</main>
+          ) : guide ? (
+            <StayGuide say={say} language={language} stay={stay} hostName={brand.name} photo={photos[0]} checkedIn={overview.checkInCompleted}
+              checkInFrom={stay.agreedCheckInTime ?? overview.welcome?.checkInFrom} checkOutBy={stay.agreedCheckOutTime ?? overview.welcome?.checkOutBy}
+              mediaPath={`${path}/guide/media`} labels={guideLabels} stepOf={guideStepLabel} backHref={href()} chatHref={href('chat')} accessCode={accessCode} />
+          ) : chat ? (
+            <StayChat say={say} language={language} path={path} brand={brand} photo={photos[0]} propertyName={stay.propertyName}
+              backHref={href()} guideHref={href('guide')} guide={stay.guide} guideLabels={guideLabels}
+              channel={stay.isOta && overview.features?.hasSyncedChannelConversation ? channel : undefined} />
+          ) : details ? (
+            <StayBooking say={say} language={language} stay={stay} photo={photos[0]} backHref={href()}
+              note={stay.isOta ? <>{text('otaChanges')} {channel && <a href={channel.url} rel="noreferrer">{channel.name}</a>}</> : undefined}
+              links={[
+                ...(stay.status !== 'cancelled' ? [{ key: 'payments', href: href('payments'), label: text('payments'), hint: say('paymentsHint'), icon: CreditCard, tone: 'blue' as const }] : []),
+                { key: 'documents', href: href('documents'), label: text('documents'), hint: say('documentsHint'), icon: FileText, tone: 'amber' as const },
+                { key: 'privacy', href: href('privacy'), label: text('privacy'), hint: say('privacyHint'), icon: ShieldCheck, tone: 'green' as const },
+                { key: 'account', href: guestAccountStaysPath, label: text(stay.isOta ? 'attachAccount' : 'account'), hint: say('accountHint'), icon: UserRound, tone: 'blue' as const,
+                  onClick: () => { if (stay.isOta) rememberStayForAccount(token); } },
+                ...(stay.isDirect && phase === 'before' ? [{ key: 'cancellation', href: href('cancellation'), label: text('cancellation'), hint: say('cancelHint'), icon: CalendarX2, tone: 'orange' as const }] : []),
+              ]}>
+              {stay.canEditArrival ? <ArrivalForm stay={stay} path={path} text={text} onSaved={(arrivalTime) => {
+                queryClient.setQueryData<StayDetails>(queryKey, (current) => current && { ...current, arrivalTime });
+              }} /> : stay.arrivalTime && <div className="stay-card stay-content"><h2>{text('arrival')}</h2><p>{stay.arrivalTime === 'late' ? text('late') : stay.arrivalTime}</p></div>}
+              {stay.isDirect && overview.stay && <GuestPortalStayChange path={path} language={language}
+                arrival={overview.stay.checkIn} departure={overview.stay.checkOut} paymentsHref={href('payments')} />}
+            </StayBooking>
+          ) : (
+            <main className="sz-sub" data-testid="guest-stay-subpage">
+              <StayPageHead photo={photos[0]} title={pageTitle} subtitle={stay.propertyName} backHref={documents || payments || privacy || cancellation ? href('details') : href()} backLabel={say('back')} />
+              <div className="sz-sub-body">{subpage}</div>
+            </main>
+          )}
+          <footer className="sz-footer">{poweredBy}</footer>
+        </StayShell>
+      </div>
+    );
+  }
+
 
   return (
     <div className="guest-portal" data-stay-layout={hasLayout ? 'booking' : undefined} lang={language} style={{
@@ -326,160 +611,8 @@ function GuestPortalPage({ token }: { token: string }) {
         )}
         {stay && !failed && (
           <>
-            <div className={home ? 'stay-intro' : checkingIn ? 'stay-checkin-intro' : undefined}>
-              {home ? <span className="stay-phase" data-testid="guest-stay-phase">{phaseLabel}</span> : (
-                <Link to={href()} className="stay-back"><ArrowLeft aria-hidden="true" />{text('back')}</Link>
-              )}
-              {(!checkingIn || !(stay.checkInAvailable || completedHere)) && <h1>{checkingIn ? text('checkInSection') : extras ? extraLabels[language][0] : text(services ? 'servicesAndExtras' : supplierOrders ? 'supplierOrders' : guide ? 'guide' : details ? 'booking' : chat ? 'chat' : documents ? 'documents' : payments ? 'payments' : review ? 'review' : cancellation ? 'cancellation' : privacy ? 'privacy' : 'title')}</h1>}
-              {home ? (
-                <dl className="stay-itinerary">
-                  {([['arrivalDate', stay.checkIn], ['departureDate', stay.checkOut]] as const).map(([label, value]) => (
-                    <div key={label}>
-                      <dt>{text(label)}</dt>
-                      <dd><time dateTime={value.slice(0, 10)}>{date(value).toLocaleDateString(language, { dateStyle: 'medium', timeZone: 'UTC' })}</time></dd>
-                    </div>
-                  ))}
-                  <div><dt><UsersRound aria-hidden="true" />{guestLabel(language, stay.guests)}</dt><dd>{stay.guests}</dd></div>
-                </dl>
-              ) : !checkingIn && <p className="stay-meta">{stay.propertyName}</p>}
-              {home && (
-                <p className="stay-property"><MapPin aria-hidden="true" />{stay.propertyName}
-                  <small className="stay-mobile-code">· {stay.bookingCode}</small>
-                </p>
-              )}
-            </div>
-            {checkingIn ? (
-              (stay.checkInAvailable || completedHere) ? <GuestCheckInFlow token={`stay_${token}`} embedded next={{ href: href('guide'), label: text('openGuide') }} onCompleted={() => {
-                setCompletedHere(true);
-                void queryClient.invalidateQueries({ queryKey: ['guest-portal', token] });
-                void queryClient.invalidateQueries({ queryKey });
-              }} /> : <p className="stay-card">{text(overview?.checkInCompleted ? 'done' : 'checkInWait')}</p>
-            ) : services ? (
-              <>
-                <GuestHostExtras path={path} language={language} />
-                {overview?.features?.supplierServices && <GuestSupplierOrders path={path} language={language} checkIn={stay.checkIn} checkOut={stay.checkOut} />}
-              </>
-            ) : extras ? (
-              <GuestHostExtras path={path} language={language} />
-            ) : guide ? (
-              <div className="stay-card stay-content">
-                {stay.accessCodeAvailable && (
-                  <section className="stay-access" aria-labelledby="stay-access-title">
-                    <h2 id="stay-access-title">{text('accessCodeTitle')}</h2>
-                    <button type="button" className="stay-action-primary" disabled={accessCode.isPending}
-                      aria-busy={accessCode.isPending} aria-expanded={Boolean(accessCode.data?.code)} aria-controls="stay-access-value"
-                      onClick={() => accessCode.data?.code ? accessCode.reset() : accessCode.mutate()}>
-                      {text(accessCode.data?.code ? 'hideAccessCode' : 'accessCode')}
-                    </button>
-                    <div id="stay-access-value" role="status">
-                      {accessCode.data?.code && <p className="stay-access-code">{accessCode.data.code}</p>}
-                    </div>
-                    {accessCode.isError && <p role="alert">{text('error')}</p>}
-                  </section>
-                )}
-                <h2>{text('address')}</h2>
-                <p>{[stay.address, stay.city].filter(Boolean).join(', ')}</p>
-                {stay.address ? (
-                  <p>
-                    <a
-                      className="stay-maps-link"
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([stay.address, stay.city].filter(Boolean).join(', '))}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      data-testid="guest-guide-maps"
-                    >
-                      {text('openMaps')}
-                    </a>
-                  </p>
-                ) : null}
-                {!stay.address && phase !== 'after' && <p>{text('addressLocked')}</p>}
-                <HouseGuideSections guide={stay.guide} labels={guideLabels} stepLabel={guideStepLabel} />
-                {stay.houseRules && <><h2>{text('rules')}</h2><p className="stay-rules">{stay.houseRules}</p></>}
-              </div>
-            ) : chat ? (
-              <GuestPortalChat path={path} language={language} isOta={stay.isOta}
-                channel={overview?.features?.hasSyncedChannelConversation ? channel : undefined} labels={{
-                message: text('message'), send: text('send'), loading: text('load'), failed: text('error'),
-                empty: text('emptyChat'), closed: text('closedChat'),
-              }} />
-            ) : documents ? (
-              <GuestPortalDocuments path={path} language={language} labels={{
-                loading: text('load'), failed: text('error'), empty: text('emptyDocuments'), download: text('download'),
-                correction: text('correction'), requested: text('requestReceived'),
-              }} />
-            ) : privacy ? (
-              <GuestPortalPrivacy path={path} language={language} labels={{
-                copy: text('dataCopy'), erasure: text('dataErasure'), confirm: text('requestConfirm'), back: text('back'),
-                requested: text('requestReceived'), closed: text('requestClosed'), failed: text('error'), loading: text('load'),
-              }} />
-            ) : payments ? (
-              <GuestPortalPayments path={path} language={language} direct={stay.isDirect && stay.status !== 'cancelled'}
-                tax={taxAvailable ? tax.data : undefined} checkIn={checkIn}
-                documents={href('documents')} services={overview?.features?.supplierServices ? href('supplier-orders') : undefined} labels={{
-                  balance: text('balance'), total: text('paymentTotal'), paid: text('paymentPaid'), tax: text('touristTax'),
-                  payNow: text('payNow'), loading: text('load'), failed: text('error'), settled: text('paymentSettled'),
-                  deferred: text('paymentDeferred'), processing: text('paymentProcessing'), unavailable: text('paymentUnavailable'),
-                  documents: text('documents'), payTax: text('payTax'), services: text('servicePayments'), refresh: text('refreshPayment'),
-                }} />
-            ) : review ? (
-              <GuestPortalReview path={path} onSubmitted={() => { void stayQuery.refetch(); }} labels={{
-                rating: text('rating'), ratingValue: text('ratingValue'), comment: text('comment'), showName: text('showName'), send: text('send'),
-                loading: text('load'), failed: text('error'), submitted: text('reviewSubmitted'), unavailable: text('reviewUnavailable'),
-              }} />
-            ) : cancellation ? (
-              <GuestPortalCancellation path={path} language={language} onCancelled={() => { void query.refetch(); }} labels={{
-                loading: text('load'), failed: text('error'), unavailable: text('cannotCancel'), cancelled: text('cancelled'),
-                refund: text('refund'), changed: text('refundChanged'), confirm: text('confirmCancellation'),
-              }} />
-            ) : supplierOrders ? (
-              <GuestSupplierOrders path={path} language={language} checkIn={stay.checkIn} checkOut={stay.checkOut} />
-            ) : details ? (
-              <>
-              {stay.canEditArrival ? <ArrivalForm stay={stay} path={path} text={text} onSaved={(arrivalTime) => {
-                queryClient.setQueryData<StayDetails>(queryKey, (current) => current && { ...current, arrivalTime });
-              }} />
-                : <div className="stay-card stay-content"><h2>{text('arrival')}</h2><p>{stay.arrivalTime === 'late' ? text('late') : stay.arrivalTime ?? '—'}</p></div>}
-                {stay.isDirect && overview?.stay && <GuestPortalStayChange path={path} language={language}
-                  arrival={overview.stay.checkIn} departure={overview.stay.checkOut}
-                  paymentsHref={href('payments')} />}
-                {stay.isDirect && phase === 'before' && <Link className="stay-card" to={href('cancellation')}>{text('cancellation')}</Link>}
-                <Link className="stay-card" to={href('payments')}><CreditCard aria-hidden="true" />{text('payments')}<ChevronRight aria-hidden="true" /></Link>
-                <Link className="stay-card" to={href('documents')}><FileText aria-hidden="true" />{text('documents')}<ChevronRight aria-hidden="true" /></Link>
-                <Link className="stay-card" to={href('privacy')}>{text('privacy')}<ChevronRight aria-hidden="true" /></Link>
-                <Link className="stay-card" to={guestAccountStaysPath} onClick={() => { if (stay.isOta) rememberStayForAccount(token); }}>{text(stay.isOta ? 'attachAccount' : 'account')}<ChevronRight aria-hidden="true" /></Link>
-                {stay.isOta && <p className="stay-card">{text('otaChanges')} {channel && <a href={channel.url} rel="noreferrer">{channel.name}</a>}</p>}
-              </>
-            ) : (
-              <>
-                {phase !== 'after' && (
-                  <section className="stay-next">
-                    <div className="cz-icon-tile stay-next-symbol"><ClipboardCheck aria-hidden="true" /></div>
-                    <p>{text('next')}</p>
-                    <h2>{text(nextStep)}</h2>
-                    {!overview?.checkInCompleted && <p>{text(stay.checkInAvailable ? 'checkInHelp' : 'checkInWait')}</p>}
-                    {nextStep === 'guide' && <><p>{text('guideNote')}</p><Link to={href('guide')}>{text('openGuide')}</Link></>}
-                    {nextStep === 'payTax' && <Link to={checkIn}>{text('payNow')}</Link>}
-                    {!overview?.checkInCompleted && stay.checkInAvailable && <Link to={checkIn}>{text('open')}</Link>}
-                  </section>
-                )}
-                {phase === 'after' && stay.status !== 'cancelled' && stay.reviewAvailable && (
-                  <section className="stay-next">
-                    <div className="cz-icon-tile stay-next-symbol"><ClipboardCheck aria-hidden="true" /></div>
-                    <p>{text('next')}</p>
-                    <h2>{text('reviewHeading')}</h2>
-                    <p>{text('reviewUnavailable')}</p>
-                    <Link to={href('review')}>{text('reviewAction')}</Link>
-                  </section>
-                )}
-                {phase !== 'after' && <h2 className="stay-sections-title">{text('everything')}</h2>}
-                <div className="stay-links">
-                  {phase !== 'after' && <StaySectionLink to={href('details')} icon={CalendarDays} label={text('details')} />}
-                  <StaySectionLink to={href('documents')} icon={FileText} label={text('documents')} />
-                  {phase === 'after' && <StaySectionLink to={href('privacy')} icon={ClipboardCheck} label={text('privacy')} />}
-                  {showCheckInRow && <StaySectionLink to={checkIn} icon={ClipboardCheck} label={text(overview?.checkInCompleted ? 'done' : 'checkInSection')} />}
-                </div>
-              </>
-            )}
+            {intro}
+            {subpage ?? legacyHome}
           </>
         )}
       </main>
@@ -498,7 +631,8 @@ function GuestPortalPage({ token }: { token: string }) {
           <nav className="stay-nav" aria-label={text('stay')}>
             <p>{text('stay')}</p>
             {nav.map(({ key, page, icon: Icon, current }) => key !== 'chat' || stay.status !== 'cancelled' ? (
-              <Link key={key} to={href(page)} aria-label={text(key)} aria-current={current ? 'page' : undefined}>
+              <Link key={key} to={href(page)} aria-current={current ? 'page' : undefined}
+                aria-label={text(key)}>
                 <Icon aria-hidden="true" />
                 {key === 'guide' || key === 'chat' ? <>
                   <span className="stay-nav-short">{text(key === 'guide' ? 'navGuide' : 'navChat')}</span>

@@ -5,7 +5,7 @@ sezione: Sito e portali
 ordine: 80
 riassunto: Il sito pubblico dove i tuoi ospiti vedono le case, scelgono le date, pagano con la carta e prenotano senza commissioni. Cosa serve prima di condividerlo (Stripe, documenti privacy e termini), come lo controlli e lo personalizzi, e cosa vede e riceve l'ospite.
 chi: [gestore, amministratore, ospite]
-dove: Affitti brevi › Sito di prenotazione · Impostazioni › Aspetto sito · Impostazioni › Documenti sito
+dove: Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto sito · Impostazioni › Documenti sito
 parole_chiave: [sito di prenotazione, prenotazione diretta, link del mio sito, condividere il link, non vedo la casa sul sito, pagamenti con carta, Stripe, QR, aspetto sito, tema, caratteri, colore, logo, copertina, informativa privacy, termini di prenotazione, checkout, paga ora, paga alla scadenza, paga in struttura, Le mie prenotazioni, codice prenotazione, cancellazione, prenotare come ospite]
 copre: [/app/short-rent/vetrina, /app/short-rent/settings/site-appearance, /app/short-rent/settings/site-documents, /book/:orgSlug, /book/:orgSlug/search, /book/:orgSlug/property/:propertySlugOrId, /book/:orgSlug/property/:propertySlugOrId/checkout, /book/:orgSlug/booking/:bookingId, /book/:orgSlug/requests/:bookingId/confirm, /book/:orgSlug/my-bookings, /book/:orgSlug/bookings/:bookingId/cancel, /book/:orgSlug/privacy, /book/:orgSlug/termini, /book/:orgSlug/terms, /book/:orgSlug/:propertySlugOrId (non-utente)]
 stato: disponibile
@@ -13,6 +13,8 @@ fonte_codice: [frontend/src/features/settings/vetrina-page.tsx, frontend/src/fea
 ---
 
 ## In breve
+> **Con la nuova navigazione** la voce e il titolo della pagina si chiamano **Booking engine**, nel gruppo «Servizi»: è la stessa pagina.
+
 Il **sito di prenotazione** è la pagina pubblica dove i tuoi ospiti vedono le tue case, scelgono le date, pagano con la carta e prenotano direttamente da te, senza passare da un portale. Lo apri da **Affitti brevi › Sito di prenotazione** (il titolo in cima alla pagina è lo stesso): vedi l'anteprima, l'elenco delle case pubblicate e i link da copiare e condividere.
 
 Tu scegli come appare (logo, copertina, tema, caratteri, colore), quali documenti legali pubblicare e dove mettere il link. L'ospite non crea nessun account: bastano nome, e-mail e un pagamento sicuro con Stripe.
@@ -32,7 +34,7 @@ Tu scegli come appare (logo, copertina, tema, caratteri, colore), quali document
 | Aspetto sito | Logo, immagine di copertina, tema, caratteri, colore principale e slogan | Impostazioni › Aspetto sito | amministratore | Disponibile | Personalizzare l'aspetto del sito |
 | Documenti del sito | Informativa privacy e termini di prenotazione che l'ospite legge e accetta prima di prenotare | Impostazioni › Documenti sito | amministratore | Disponibile | Pubblicare l'informativa privacy e i termini del sito |
 | Prenotazione dal sito | L'ospite cerca, sceglie le date, paga o invia una richiesta | Sito pubblico | ospite | Disponibile | Come prenota un ospite dal tuo sito |
-| Richiesta «Paga in struttura» | L'ospite chiede di prenotare e di pagare all'arrivo; tu accetti o rifiuti | Sito pubblico › passo «Pagamento»; tu: Prenotazioni | ospite, gestore | Disponibile | Rispondere a una richiesta: [[prenotazioni#rispondere-a-una-richiesta-di-prenotazione]] |
+| Richiesta «Paga in struttura» | L'ospite chiede di prenotare e di pagare all'arrivo; tu accetti o rifiuti | Sito pubblico › Il soggiorno, poi Prenotazioni per il gestore | ospite, gestore | Disponibile | Rispondere a una richiesta: [[prenotazioni#rispondere-a-una-richiesta-di-prenotazione]] |
 | Le mie prenotazioni | L'ospite ritrova la prenotazione con il codice e gestisce il soggiorno | Sito pubblico › «Le mie prenotazioni» | ospite | Disponibile | Come l'ospite ritrova la sua prenotazione |
 | Cancellazione dal sito | L'ospite annulla da solo e vede subito quanto gli viene rimborsato | Link dell'e-mail o «Le mie prenotazioni» | ospite | Disponibile | Come funziona la cancellazione dal sito |
 
@@ -73,12 +75,14 @@ In alto, nella pagina «Sito di prenotazione», può comparire l'avviso **«Gli 
 ### Cosa vede l'ospite, pagina per pagina
 1. **Pagina iniziale del sito.** Copertina, nome, slogan e una barra di ricerca con **Dove**, **Arrivo**, **Partenza** e **Ospiti**. Sotto: le categorie («Mare», «Centro storico», «Con piscina»…), **«Le nostre case»**, «Perché prenotare direttamente» con un esempio di conto, le recensioni verificate, la mappa delle zone e le domande frequenti. Nel piè di pagina compaiono i contatti, i dati dell'operatore, i documenti del sito e «Powered by CasaZen».
 2. **Ricerca.** Con le date scelte ogni scheda mostra il **totale del soggiorno** (notti, pulizia e, dove il Comune la prevede, imposta di soggiorno); senza date mostra il prezzo della notte più bassa dei prossimi 30 giorni. L'ospite ordina («Consigliate», «Prezzo più basso»…), filtra (prezzo, camere, bagni, superficie, servizi, regole della casa), apre la mappa e salva i preferiti sul proprio telefono. Se non c'è nulla di libero propone date vicine.
-3. **Pagina della casa.** Foto, panoramica, descrizione, servizi, planimetria, zona sulla mappa, calendario con i prezzi per notte, regole, politica di cancellazione con le date esatte, recensioni, chi ospita (con «Scrivi a…» e «Chiama»). La scheda «Prenota questa casa» mostra le notti, gli eventuali supplementi per bambini e animali (su attivazione, vedi [[prezzi-tariffe#far-pagare-bambini-e-animali]]), la pulizia, l'imposta di soggiorno e il totale: **nessun costo nascosto**. Se le date non vanno bene dice perché (notti minime o massime, arrivi chiusi, troppi ospiti, animali non ammessi) e propone una correzione.
+3. **Pagina della casa.** In alto trovi capienza, foto e date. **Modifica** permette di cambiare date e ospiti insieme. Quando le date sono disponibili, **Il tuo soggiorno** mostra le notti, gli eventuali supplementi per bambini e animali (vedi [[prezzi-tariffe#far-pagare-bambini-e-animali]]), la pulizia e il totale. Controlla se l'imposta di soggiorno è inclusa, stimata o esclusa e verifica le condizioni di cancellazione. Se il soggiorno non è disponibile, la pagina segnala il motivo e propone una correzione. Sotto la galleria trovi descrizione, servizi, calendario, zona, regole e contatti dell'host. **Vai alla prenotazione** apre il primo passo senza inviare richieste o pagamenti.
 4. **Prenotazione in tre passi:**
-   - **Il soggiorno**: date, ospiti (con l'età dei bambini quando serve per il prezzo o per l'imposta di soggiorno) e il modo di prenotare: **«Prenotazione immediata»** (si paga online) oppure **«Su richiesta»** (paga in struttura, se l'host accetta). Può aggiungere le richieste speciali.
+   - **Il soggiorno**. Con «Modifica» l’ospite cambia le date. Subito sotto può variare il numero di adulti e bambini e indicare se porta animali. Inserisce l’età dei bambini quando serve. «Il tuo preventivo» elenca le voci del prezzo anche sul telefono e indica quando l’imposta di soggiorno è esclusa. L’ospite sceglie «Prenotazione immediata» oppure «Paga in struttura» e può scriverti un messaggio.
    - **I tuoi dati**: nome, cognome, e-mail, telefono (facoltativo, ma serve per le offerte su WhatsApp), paese di residenza, orario di arrivo previsto e gli eventuali extra. I documenti dei viaggiatori non si chiedono qui: arrivano dopo, con il check-in online.
-   - **Pagamento**: sceglie **«Paga ora»**, **«Paga alla scadenza»** o la richiesta **«Paga in struttura»**, spunta il consenso a termini e privacy e conferma.
-5. **Conferma.** Appare «Prenotazione confermata!» con un biglietto: codice prenotazione, arrivo, partenza e totale. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file `.ics`), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
+   - **Pagamento o invio della richiesta**. L’ospite verifica le condizioni, accetta termini e privacy e procede con il pagamento online, la verifica della carta o l’invio della richiesta, secondo l’opzione scelta.
+
+   Su attivazione la barra in alto mostra quattro passi con nome, «Soggiorno», «Ospiti», «Pagamento» e «Conferma»: i passi fatti sono in verde inchiostro, quello attuale in terracotta. «Conferma» resta da fare finché non si apre la pagina della conferma.
+5. **Conferma.** Solo dopo la conferma della prenotazione appare «Prenotazione confermata!» con un biglietto: codice prenotazione, arrivo, partenza e totale. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file `.ics`), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
 6. **Le mie prenotazioni.** Vedi più sotto.
 
 ### Le tre opzioni di pagamento
@@ -86,14 +90,14 @@ In alto, nella pagina «Sito di prenotazione», può comparire l'avviso **«Gli 
 |---|---|---|
 | **Paga ora** | Addebito subito dell'intero importo con la carta. La prenotazione è confermata appena il pagamento va a buon fine | Niente: la prenotazione compare già confermata |
 | **Paga alla scadenza** | Oggi non si addebita nulla: CasaZen salva la carta e addebita nel giorno in cui scade la cancellazione gratuita | Niente. Disponibile solo se quel giorno è ancora nel futuro: vedi [[incassi#come-pagano-gli-ospiti]] |
-| **Paga in struttura** | È una **richiesta**: l'ospite conferma il suo indirizzo e-mail, poi tu accetti o rifiuti. Se accetti, paga all'arrivo | Rispondi entro il termine (per impostazione predefinita 24 ore): [[prenotazioni#rispondere-a-una-richiesta-di-prenotazione]]. Se non rispondi la richiesta scade e le date tornano libere |
+| **Paga in struttura** | È una **richiesta**: con il recupero crediti attivo l’ospite lascia una carta a garanzia. Conferma la sua e-mail, poi tu accetti o rifiuti. Se accetti, paga all'arrivo | Rispondi entro il termine (per impostazione predefinita 24 ore): [[prenotazioni#rispondere-a-una-richiesta-di-prenotazione]]. Se non rispondi la richiesta scade e le date tornano libere |
 
 Dopo aver confermato i dati, le **date restano riservate all'ospite per 30 minuti**: se non completa il pagamento, tornano libere. Se l'ospite apre di nuovo la stessa prenotazione, il sito gli propone di riprenderla invece di crearne un'altra.
 
 Importi, commissioni di Stripe, rimborsi e stati dei pagamenti sono spiegati in [[incassi]]: CasaZen non trattiene i tuoi incassi.
 
 ### Cosa succede dopo una prenotazione dal sito
-- La prenotazione compare in **Prenotazioni** con origine **«Sito diretto»** (se l'ospite è arrivato da un link creato per il sito della tua agenzia, **«Sito dell'agenzia»**). Le date risultano subito occupate sul sito e nel calendario che esporti ai canali ([[canali-octorate]]).
+- La prenotazione compare in **Prenotazioni** con origine **«Sito diretto»** (se l'ospite è arrivato da un link creato per il sito della tua agenzia, **«Sito dell'agenzia»**). Le date risultano subito occupate sul sito e nel calendario che esporti ai canali ([[canali-channel-manager]]).
 - L'ospite riceve l'e-mail di conferma con il codice. Se vuoi, puoi poi mandargli il portale con il suo soggiorno: [[portale-ospite]].
 - A fine soggiorno l'ospite può scrivere una **recensione verificata**, pubblicata subito sul sito: puoi rispondere ma non toglierla. Vedi [[messaggi-recensioni#le-recensioni]].
 
@@ -105,7 +109,7 @@ Importi, commissioni di Stripe, rimborsi e stati dei pagamenti sono spiegati in 
 - Chi ha prenotato da un portale (Airbnb, Booking.com…) annulla sul portale, non qui.
 
 ### Le mie prenotazioni (l'area dell'ospite sul sito)
-L'ospite apre **«Le mie prenotazioni»** dal menu del sito, scrive il **codice prenotazione** (10 caratteri, per esempio ABCDE-12345, lo trova nell'e-mail) e sceglie come verificarsi: con **l'e-mail** usata per prenotare oppure con le **ultime 4 cifre del telefono**. Vede stato, importi (soggiorno, pulizie, imposta, pagato, rimborsato), come si paga, i tuoi contatti, e può:
+L'ospite apre **«Le mie prenotazioni»** dal menu del sito, scrive il **codice prenotazione** (10 caratteri, per esempio ABCDE-12345, lo trova nell'e-mail) e sceglie come verificarsi: con **l'e-mail** usata per prenotare oppure, se disponibile, con le **ultime 4 cifre del telefono**. Vede stato, importi (soggiorno, pulizie, imposta, pagato, rimborsato), come si paga, i tuoi contatti, e può:
 - chiedere che gli rimandi il **link per il check-in online** (il link nuovo sostituisce i precedenti);
 - **annullare** la prenotazione, se la politica lo permette;
 - **scriverti** un messaggio (tu rispondi da **Messaggi**: [[messaggi-recensioni]]) e scegliere se ricevere offerte.
@@ -129,9 +133,9 @@ La posizione viene da **Latitudine** e **Longitudine** della scheda dell'immobil
 ### Controllare il tuo sito e copiare il link
 **Ti serve:** almeno una casa «Pubblicata» e, per prendere prenotazioni, Stripe «Attivo».
 1. Apri **Affitti brevi › Sito di prenotazione**.
-2. A sinistra, sotto **«Proprietà»**, vedi le tue case. Premi il nome di una casa per vederne l'anteprima a destra; ripremilo per tornare al sito intero. Con i pulsanti «Anteprima desktop» e «Anteprima mobile» scegli come vederla, con «Apri a schermo intero» la apri a pagina intera.
-3. Per copiare il link di **una casa** premi l'icona «Copia URL struttura» sulla riga. Per aprire la sua pagina pubblica premi «Apri pagina struttura».
-4. Per il link dell'**intero sito** apri la voce **«URL organizzazione»** in basso a sinistra e premi «Copia URL».
+2. In **Vetrina** leggi quante case sono pubblicate. Premi il nome di una casa pubblicata per vederla nella **Vista ospite**. Ripremilo per tornare al sito intero. In **Vista ospite** scegli **Anteprima mobile** per vedere la pagina nella cornice di un telefono. Con **Anteprima desktop** torni alla vista a tutta larghezza. Se la casa è in pausa o non è pubblicata, usa **Apri immobile** per verificarne lo stato, se hai il permesso.
+3. Per copiare il link di **una casa** premi «Copia link» sulla riga. Per aprire la pagina pubblica premi «Apri pagina struttura».
+4. Per il link dell'**intero sito** premi «Copia link» accanto all’indirizzo in alto.
 5. Incolla il link nei tuoi messaggi, sui social o sul tuo sito.
 
 > **Nota:** se sei amministratore il link copiato usa il tuo indirizzo vero (per esempio il tuo dominio). Se non lo sei, la pagina avvisa «Questo è l'indirizzo di CasaZen: quello del tuo sito lo vede solo chi amministra l'account»: il link funziona, ma è quello di CasaZen. Se vedi «Completa la configurazione dell'organizzazione per attivare il sito pubblico», prima completa i dati in **Impostazioni › Organizzazione**.
@@ -152,7 +156,7 @@ Per Stripe: [[incassi#finire-la-verifica-di-stripe]].
 ### Creare un link con date e QR per il sito della tua agenzia
 Serve se hai già un sito tuo e vuoi che il pulsante «Prenota» di una casa porti l'ospite alla prenotazione, con le date già scelte.
 1. Apri **Affitti brevi › Sito di prenotazione**.
-2. Sulla riga della casa premi l'icona del link («Link per il sito dell'agenzia: nome della casa»). Si apre una finestra.
+2. Sulla riga della casa pubblicata premi **Link e QR**. Se la casa è in pausa o non è pubblicata e hai accesso alla scheda dell’immobile, apri **Altre azioni › Link e QR**. Puoi preparare il link e stampare il QR senza pubblicare la casa. Il link funzionerà quando sarà pubblicata.
 3. Se vuoi, scegli **Arrivo** e **Partenza**: vanno nel link solo insieme, l'arrivo non può essere nel passato e la partenza deve essere dopo l'arrivo.
 4. Scegli gli **Ospiti** (fino alla capienza della casa) e la **Lingua della pagina**.
 5. Se vuoi sapere da dove arrivano le prenotazioni, scrivi un **Nome della campagna** (per esempio «estate-2026»). Non scrivere nomi di persone, e-mail o numeri di telefono: il sito rifiuta il nome.
@@ -163,27 +167,29 @@ Cosa succede dopo: chi prenota da quel link ha come origine **«Sito dell'agenzi
 
 ### Personalizzare l'aspetto del sito
 Serve essere **amministratore**.
-1. Apri **Impostazioni › Aspetto sito**. A destra vedi l'anteprima dell'inizio del sito, che si aggiorna mentre scegli.
-2. In **«Immagini»** premi «Carica» per il **Logo** e per l'**Immagine di copertina**. Formati PNG, JPEG o WebP. Il logo: massimo 2 MB, da 64×32 a 4000×4000 pixel (meglio PNG con sfondo trasparente). La copertina: massimo 10 MB, almeno 1200×400 pixel. Le immagini vengono **pubblicate subito**, senza premere «Salva». Con «Sostituisci» o «Rimuovi» le cambi. Senza logo il sito mostra il nome; senza copertina usa la prima foto di una casa.
-3. In **«Stile»** scegli il **Tema**: «Terra» (calda, terracotta su crema), «Mare» (fresca, blu petrolio su bianco) o «Città» (essenziale, inchiostro su pietra).
+1. Apri **Impostazioni › Aspetto sito** oppure **Sito di prenotazione › Aspetto**. L’anteprima si aggiorna mentre scegli. Sul telefono la vedi prima dei controlli.
+2. In **«Immagini»** premi «Carica» per il **Logo** e per l'**Immagine di copertina**. Formati PNG, JPEG o WebP. Il logo: massimo 2 MB, da 64×32 a 4000×4000 pixel (meglio PNG con sfondo trasparente). La copertina: massimo 10 MB, almeno 1200×400 pixel. Le immagini restano in anteprima fino a «Salva». Per tornare all’immagine pubblicata premi «Annulla modifica». Con «Sostituisci» o «Rimuovi» le cambi. Senza logo il sito mostra il nome; senza copertina usa la prima foto di una casa.
+3. In **«Stile»** apri **«Tema e caratteri»** e scegli il **Tema**: «Terra» (calda, terracotta su crema), «Mare» (fresca, blu petrolio su bianco) o «Città» (essenziale, inchiostro su pietra).
 4. Scegli i **Caratteri**: «Editoriale» (titoli con le grazie), «Moderno» (senza grazie) o «Classico» (eleganza da rivista). Con «Usa i caratteri del tema» torni a quelli del tema.
-5. Se vuoi un **Colore principale** diverso da quello del tema, scegli un colore o scrivi il codice (per esempio `#1a6b8f`). Sotto, il riquadro «Leggibilità» ti dice se il testo dei pulsanti sarà bianco o scuro e, se il colore è troppo chiaro, che link e contorni useranno una variante più scura. «Usa il colore del tema» cancella la scelta.
+5. Se vuoi un **Colore principale** diverso da quello del tema, scegli un colore o scrivi il codice (per esempio `#1a6b8f`). Sotto, «Contrasto del colore» ti dice se il testo dei pulsanti sarà bianco o scuro e, se il colore è troppo chiaro, che link e contorni useranno una variante più scura. «Usa il colore del tema» cancella la scelta.
 6. Scrivi uno **Slogan** (massimo 160 caratteri), per esempio «Case vacanza a due passi dal mare».
-7. Premi **«Salva stile»**. Compare «Aspetto del sito salvato».
+7. Premi **«Salva»**. CasaZen applica le modifiche in ordine, prima il logo, poi la copertina, infine lo stile. In caso di salvataggio parziale le modifiche già confermate restano pubblicate. Premi nuovamente «Salva» per riprovare le altre.
 8. Per vedere il risultato vero premi «Apri il sito» sopra l'anteprima.
+
+> **Su attivazione** il sito, la ricerca e il widget usano lo stile di CasaZen: fondo chiaro, primario terracotta e gli stessi angoli e pulsanti dell'app. In quel caso il tema non cambia più colori e angoli; restano il colore principale (se lo scegli), i caratteri, il logo, la copertina e lo slogan. In «Stile» compare anche **Tema** con «Chiaro» o «Scuro»: con «Scuro» il sito delle tue case usa fondi scuri e testi chiari, l'anteprima lo mostra subito e del tuo colore principale resta il colore dei pulsanti. Il widget incorporato nel tuo sito resta chiaro.
 
 > **Nota:** nome e indirizzo del sito non si cambiano qui: il link «Vai a Organizzazione» sotto l'anteprima ti porta nel posto giusto.
 
 ### Pubblicare l'informativa privacy e i termini del sito
 **Ti serve:** essere **amministratore** e avere i due testi pronti. Falli **prima di condividere il link del sito**. Sono i **tuoi** documenti, non quelli di CasaZen: il titolare del trattamento dei dati degli ospiti sei tu. CasaZen non li scrive e non ne controlla il contenuto, quindi falli scrivere da te o dal tuo consulente.
 1. Apri **Impostazioni › Documenti sito**. Vedi due documenti: **«Informativa privacy»** e **«Termini di prenotazione»**, ognuno con il suo stato («Non ancora pubblicato», «Pubblicato: versione 2 dal…», «Ritirato il…»).
-2. Sotto **«Come vuoi fornirlo»** scegli **«Scrivo il testo qui»** oppure **«Ho già un documento online»**.
+2. Premi **Modifica** sul documento. Si apre un solo modulo alla volta. Le bozze restano in memoria finché sei nella pagina. Sotto **«Come vuoi fornirlo»** scegli **«Scrivo il testo qui»** oppure **«Ho già un documento online»**.
 3. Se scrivi il testo, usa il campo **Testo** (massimo 50.000 caratteri). Separa i paragrafi con una riga vuota; usa `#` per un titolo, `##` per un sottotitolo, `-` per un elenco, `**grassetto**`, `*corsivo*` e `[testo](https://indirizzo)` per un link. Il codice HTML non è ammesso.
 4. Se hai già il documento online, scrivi l'**Indirizzo del documento**: deve iniziare con `https://`. L'ospite vedrà un pulsante che lo apre in una nuova scheda.
 5. Premi **«Pubblica»** (la prima volta) o **«Pubblica nuova versione»**. Compare «Documento pubblicato (versione N)».
-6. Controlla il risultato con **«Apri la pagina pubblica»**.
+6. Controlla il risultato con **«Apri documento»**.
 
-Cosa succede dopo: ogni pubblicazione crea una **nuova versione**; le vecchie restano nello **storico** («Versioni»), e con **«Usa come base»** ne riparti. Per togliere il documento premi **«Ritira il documento»** e conferma con «Sì, ritira»: l'ospite vedrà un avviso che dice che il documento non è stato ancora pubblicato; le versioni restano nello storico.
+Cosa succede dopo: ogni pubblicazione crea una **nuova versione**; le vecchie restano in **«Mostra storico delle versioni»**, e con **«Usa come base»** ne riparti. Per togliere il documento premi **«Ritira il documento»** e conferma con «Sì, ritira»: l'ospite vedrà un avviso che dice che il documento non è stato ancora pubblicato; le versioni restano nello storico.
 
 > **Attenzione:** finché un documento non è pubblicato, l'ospite lo trova segnato come non ancora pubblicato. L'ospite deve comunque spuntare il consenso a termini e privacy per prenotare: il sito non si blocca, ma prenota senza aver letto i tuoi documenti.
 
@@ -191,17 +197,17 @@ Cosa succede dopo: ogni pubblicazione crea una **nuova versione**; le vecchie re
 Per spiegarlo a un ospite o provarlo tu stesso (la versione scritta per l'ospite è [[sito-prenotazione#prenotare-una-casa-dal-sito-dell-host-guida-per-l-ospite]]):
 1. L'ospite apre il link del sito o di una casa e sceglie **Arrivo**, **Partenza** e **Ospiti**.
 2. Apre la casa e controlla il totale nella scheda «Prenota questa casa». Se le date non vanno, il sito dice perché e propone alternative.
-3. Preme **«Prenota»**. Si apre il primo passo: conferma date e ospiti e sceglie **«Prenotazione immediata»** oppure **«Su richiesta»**. Preme «Continua: i tuoi dati».
-4. Scrive nome, cognome, e-mail e telefono, e se vuole l'orario di arrivo. Preme «Continua: pagamento».
+3. Passa alla prenotazione, controlla il preventivo e sceglie «Prenotazione immediata» oppure «Paga in struttura». Preme «Continua con i tuoi dati».
+4. Scrive nome, cognome, e-mail e telefono, e se vuole l'orario di arrivo. Preme «Continua: pagamento» oppure «Controlla la richiesta».
 5. Sceglie come pagare, spunta il consenso a **termini e privacy** e preme **«Prenota e paga …»** (oppure «Prenota: addebito il …», oppure «Invia la richiesta a …»).
-6. Con «Paga ora» inserisce i dati della carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né da te.
+6. Se scegli «Paga in struttura» e vedi «Carta a garanzia», devi autorizzare il saldo indicato e inserire la carta su Stripe. Oggi non paghi nulla. Se la prenotazione viene confermata e non paghi alla scadenza, la struttura potrà addebitare il saldo insoluto entro il limite autorizzato. Con «Paga ora» inserisce i dati della carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né da te.
 7. Alla fine vede «Prenotazione confermata!» e riceve l'e-mail.
 
-Per una richiesta «Paga in struttura» l'ospite deve prima **aprire l'e-mail** che riceve e premere **«Conferma e invia la richiesta»**: solo allora la richiesta arriva a te. Se non lo fa nel tempo concesso, la richiesta si annulla da sola.
+Per una richiesta «Paga in struttura» con il recupero crediti attivo, Stripe deve verificare la carta prima dell’invio dell’e-mail. L’ospite deve **aprire l'e-mail** che riceve e premere **«Conferma e invia la richiesta»**: solo allora la richiesta arriva a te. Se non lo fa nel tempo concesso, la richiesta si annulla da sola.
 
 ### Come l'ospite ritrova la sua prenotazione
 1. Apre il tuo sito e sceglie **«Le mie prenotazioni»**.
-2. Scrive il **codice prenotazione** e l'e-mail usata per prenotare (oppure le ultime 4 cifre del telefono).
+2. Scrive il **codice prenotazione** e l'e-mail usata per prenotare (oppure, se previsto, le ultime 4 cifre del telefono).
 3. Preme **«Trova la prenotazione»**.
 4. Se non la trova: controlla il codice nell'e-mail di conferma e l'indirizzo usato. Dopo troppi tentativi deve aspettare qualche minuto.
 
@@ -209,11 +215,11 @@ Per una richiesta «Paga in struttura» l'ospite deve prima **aprire l'e-mail** 
 Questa guida è scritta per te se sei un ospite: non serve nessun account. **Ti serve:** nome, cognome, un indirizzo e-mail vero (ci arriva il codice della prenotazione), un telefono (facoltativo) e una carta di pagamento; se scegli «Paga in struttura» ti serve anche aprire l'e-mail che ricevi.
 1. Apri il link del sito che ti ha dato l'host e scegli **Arrivo**, **Partenza** e **Ospiti**.
 2. Apri la casa che ti piace e controlla il totale nella scheda «Prenota questa casa»: comprende notti, pulizia e, dove c'è, imposta di soggiorno. Se le date non vanno, il sito ti dice perché e propone alternative.
-3. Premi «Prenota» e conferma date e ospiti. Scegli **«Prenotazione immediata»** (paghi online) oppure **«Su richiesta»** (chiedi di pagare in struttura, se l'host accetta). Premi «Continua: i tuoi dati».
-4. Scrivi nome, cognome, e-mail e, se vuoi, telefono e orario di arrivo. Premi «Continua: pagamento».
+3. Passa alla prenotazione e controlla «Il tuo preventivo». Per cambiare le date usa «Modifica». Regola il numero di ospiti con i pulsanti accanto ad adulti e bambini. Scegli «Prenotazione immediata» per pagare online oppure «Paga in struttura» per inviare una richiesta all’host. Premi «Continua con i tuoi dati».
+4. Scrivi nome, cognome, e-mail e, se vuoi, telefono e orario di arrivo. Premi «Continua: pagamento» oppure «Controlla la richiesta».
 5. Scegli come pagare: **«Paga ora»**, **«Paga alla scadenza»** (non paghi oggi: la carta viene addebitata il giorno in cui finisce la cancellazione gratuita) oppure la richiesta **«Paga in struttura»**. Spunta il consenso a termini e privacy e conferma.
-6. Con «Paga ora» inserisci la carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né dall'host. **Hai 30 minuti** dopo aver confermato i dati: poi le date tornano libere.
-7. Alla fine vedi «Prenotazione confermata!» e ricevi un'e-mail con il **codice prenotazione** e il link per il check-in online. Con «Paga in struttura» apri prima l'e-mail e premi «Conferma e invia la richiesta»: solo allora la richiesta arriva all'host, che deve accettarla.
+6. Se scegli «Paga in struttura» e vedi «Carta a garanzia», devi autorizzare il saldo indicato e inserire la carta su Stripe. Oggi non paghi nulla. Se la prenotazione viene confermata e non paghi alla scadenza, la struttura potrà addebitare il saldo insoluto entro il limite autorizzato. Con «Paga ora» inserisci la carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né dall'host. **Hai 30 minuti** dopo aver confermato i dati: poi le date tornano libere.
+7. Con «Paga in struttura» apri l’e-mail e premi «Conferma e invia la richiesta». Ora la richiesta arriva all’host. «In attesa dell’host» indica che il soggiorno deve ancora essere accettato. Se disponibile, vedi anche la scadenza della risposta. Inserisci l’e-mail accanto al codice e premi «Apri la tua richiesta». Se il codice manca, inserisci anche quello ricevuto via e-mail.
 
 ### Ritrovare la tua prenotazione dal sito dell'host (guida per l'ospite)
 **Ti serve:** il codice prenotazione (dieci caratteri, per esempio ABCDE-12345) e l'e-mail usata per prenotare, oppure le ultime 4 cifre del tuo telefono.
@@ -237,8 +243,8 @@ Questa guida è scritta per te se sei un ospite: non serve nessun account. **Ti 
 Il flusso visto dal lato di prenotazioni e incassi è anche in [[prenotazioni#flusso-prenotazione-dal-tuo-sito-dalla-richiesta-alla-recensione]] e [[incassi#flusso-prenotazione-dal-sito-pagamento-online-accredito]].
 
 ### Flusso: richiesta «Paga in struttura»
-1. L'ospite invia la richiesta e riceve un'e-mail con il link di conferma.
-2. L'ospite apre il link e preme «Conferma e invia la richiesta»: ora la richiesta arriva a te.
+1. Con il recupero crediti attivo l'ospite autorizza la carta a garanzia. Solo dopo la verifica di Stripe riceve l'e-mail con il link di conferma.
+2. L’ospite apre il link e preme «Conferma e invia la richiesta». Ora la richiesta arriva a te. Nella stessa pagina può ritrovarla con codice ed e-mail. Quando il codice è già presente basta inserire l’e-mail. Se manca, può inserirlo a mano oppure scegliere «Torna alle strutture».
 3. Tu accetti o rifiuti da **Prenotazioni**: [[prenotazioni#rispondere-a-una-richiesta-di-prenotazione]].
 4. Se accetti, l'ospite riceve la conferma e paga all'arrivo; l'incasso lo registri tu: [[incassi#flusso-ospite-che-chiede-di-pagare-in-struttura]]. Se rifiuti o non rispondi, le date tornano libere e l'ospite riceve un'e-mail.
 
@@ -256,7 +262,7 @@ Il flusso visto dal lato di prenotazioni e incassi è anche in [[prenotazioni#fl
 ## Domande frequenti
 
 ### Dove trovo il link del mio sito di prenotazione?
-Apri **Affitti brevi › Sito di prenotazione**: in basso a sinistra apri «URL organizzazione» e premi «Copia URL». Per una casa sola usa «Copia URL struttura» sulla sua riga. Vedi [[sito-prenotazione#controllare-il-tuo-sito-e-copiare-il-link]].
+In **Affitti brevi › Sito di prenotazione** premi «Copia link» accanto all’indirizzo in alto. Per una sola casa premi «Copia link» nella sua riga.
 
 ### Come ricevo i pagamenti con la carta degli ospiti?
 Collega Stripe da **Impostazioni › Stripe Connect** (la pagina si chiama «Incassi online»). Quando lo stato è «Attivo» il sito prende pagamenti e i soldi vanno sul tuo conto Stripe. Vedi [[incassi#collegare-stripe-per-ricevere-i-pagamenti-online]].
@@ -283,7 +289,7 @@ Controlla l'indirizzo nella scheda della prenotazione e chiedi all'ospite di gua
 Cerca nella posta, anche tra la posta indesiderata, l'e-mail di conferma: il codice (dieci caratteri, per esempio ABCDE-12345) è scritto lì. Se non la trovi, scrivi all'host: il suo contatto è nel sito dove hai prenotato.
 
 ### Posso cambiare il tema dopo aver pubblicato il sito?
-Sì, in qualsiasi momento: la modifica compare sul sito appena premi «Salva stile». Le immagini invece si pubblicano subito, senza salvare.
+Sì. Colori, caratteri, slogan e immagini cambiano per gli ospiti dopo «Salva».
 
 ### CasaZen scrive l'informativa privacy del mio sito?
 No. L'informativa e i termini del sito sono tuoi e li pubblichi tu in **Documenti sito**. Quelli di CasaZen sono documenti separati: [[pagine-pubbliche#i-documenti-legali-di-casazen]].

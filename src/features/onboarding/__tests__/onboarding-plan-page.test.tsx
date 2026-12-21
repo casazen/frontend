@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
@@ -52,10 +53,11 @@ function Arrived() {
   return <p data-testid="arrived">{useLocation().pathname}</p>;
 }
 
-function renderPage(hash = '', { octorateConnector = true } = {}) {
+function renderPage(hash = '', { octorateConnector = true, addons }: { octorateConnector?: boolean; addons?: string[] } = {}) {
   const flags = { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding: true, octorateConnector };
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  client.setQueryData(['me'], { id: 'person', orgId: 'org', org: { id: 'org' } });
+  const profile = buildDemoProfile('short-stay');
+  client.setQueryData(['me'], { ...profile, commercialEnabledAddons: addons ?? profile.commercialEnabledAddons, id: 'person', orgId: 'org', org: { id: 'org' } });
   const result = render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
@@ -112,6 +114,13 @@ describe('OnboardingPlanPage, the plan «Inizia con CasaZen» (NF-104)', () => {
   });
 
   describe('what it shows', () => {
+    it('never loads the compliance sender without the module, even with a saved sender link', async () => {
+      renderPage('#mittente', { addons: ['channels'] });
+      expect(await screen.findByTestId('onboarding-plan-current')).toBeInTheDocument();
+      expect(screen.queryByTestId('onboarding-plan-sender')).not.toBeInTheDocument();
+      expect(orgComplianceSenderApi.get).not.toHaveBeenCalled();
+    });
+
     it('gives the missing sender priority, keeps the manual plan reachable and promotes the next task after saving', async () => {
       let persisted: OrgComplianceSender = { ...manualSender, sender: null };
       vi.mocked(orgComplianceSenderApi.get).mockImplementation(async () => persisted);

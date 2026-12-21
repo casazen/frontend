@@ -9,7 +9,10 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { getAccessibleAreas, getArea } from '@/config/areas';
+import { Badge } from '@/components/ui/badge';
+import { accountRoleLabel } from '@/features/account/account-roles';
+import { areaDescriptionKey, getAccessibleAreas, getArea } from '@/config/areas';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import type { AppContextKey } from '@/config/route-manifest';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { cn } from '@/lib/utils';
@@ -35,6 +38,7 @@ interface AreaSwitcherProps {
  */
 export function AreaSwitcher({ contextKey, organizationName = null, collapsed = false, className }: AreaSwitcherProps) {
   const { t } = useTranslation();
+  const unifiedNavigation = useFeatureFlags().flags.unifiedNavigation;
   const { contexts, setActiveContext } = useWorkspace();
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -48,9 +52,19 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
     return () => cancelAnimationFrame(frame);
   }, [open]);
 
+  const roleFor = (key: AppContextKey) => {
+    const role = contexts.find(context => context.contextKey === key)?.roleKey;
+    if (role === 'property_owner') return t('roles.PropertyOwner');
+    if (role === 'long_term_landlord') return t('roles.LongTermLandlord');
+    if (role === 'property_manager') return t('roles.PropertyManager');
+    if (role === 'platform_admin') return t('roles.Admin');
+    if (role === 'supplier') return t('roles.Supplier');
+    return accountRoleLabel(role, t);
+  };
   const areas = getAccessibleAreas(contexts);
   const current = getArea(contextKey);
   const currentName = t(current.nameKey);
+  const role = roleFor(contextKey);
   const hasChoice = areas.length > 1;
   const { triggerProps, tooltip } = useRailTooltip(currentName, collapsed);
 
@@ -58,15 +72,20 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
     <>
       <span
         data-area={current.accent}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm"
+        className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"
       >
         <NavIcon name={current.icon} className="h-5 w-5" />
       </span>
       {collapsed ? null : (
         <span className="min-w-0 flex-1 text-left">
-          <span className="block truncate text-base font-bold leading-tight">{currentName}</span>
+          <span className="block truncate text-[.9375rem] font-semibold leading-tight">{currentName}</span>
           {organizationName ? (
-            <span className="mt-0.5 block truncate text-xs text-muted-foreground">{organizationName}</span>
+            <span className="mt-0.5 block truncate text-xs text-muted-foreground">{organizationName}{role && role !== currentName && <span> · {role}</span>}</span>
+          ) : contextKey === 'admin' ? (
+            <span className="mt-0.5 block truncate text-xs text-muted-foreground">{t('areas.admin.owner')}</span>
+          ) : null}
+          {contextKey === 'long-rent' ? (
+            <Badge variant="outline" data-testid="area-internal-use" className="mt-1 font-normal">{t('areas.longRent.internal')}</Badge>
           ) : null}
         </span>
       )}
@@ -121,9 +140,9 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
         data-testid="area-switcher-menu"
         className="w-[min(22rem,calc(100vw-1.5rem))] p-2"
       >
-        {organizationName ? (
-          <DropdownMenuLabel className="truncate px-3 pb-1 pt-2 uppercase tracking-wide">{organizationName}</DropdownMenuLabel>
-        ) : null}
+        <DropdownMenuLabel className="truncate px-3 pb-1 pt-2">
+          {organizationName ? t('areas.switcher.heading', { organization: organizationName }) : t('areas.switcher.headingAlone')}
+        </DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={contextKey}
           onValueChange={(value) => {
@@ -132,6 +151,7 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
         >
           {areas.map((area) => {
             const selected = area.key === contextKey;
+            const areaRole = roleFor(area.key);
             return (
               <DropdownMenuRadioItem
                 key={area.key}
@@ -149,13 +169,20 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
                   <NavIcon name={area.icon} className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{t(area.nameKey)}</span>
-                  <span className="block text-sm leading-snug text-muted-foreground">{t(area.descriptionKey)}</span>
+                  <span className="block font-semibold">{t(area.nameKey)}{areaRole && areaRole !== t(area.nameKey) && <span className="font-normal text-muted-foreground"> · {areaRole}</span>}</span>
+                  {contextKey !== 'admin' && (
+                    <span className="block text-sm leading-snug text-muted-foreground">{t(areaDescriptionKey(area, unifiedNavigation))}</span>
+                  )}
                 </span>
               </DropdownMenuRadioItem>
             );
           })}
         </DropdownMenuRadioGroup>
+        {role ? (
+          <p data-testid="area-switcher-role" className="px-3 pb-1 pt-2 text-xs text-muted-foreground">
+            {t('areas.switcher.roleNote', { role })}
+          </p>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

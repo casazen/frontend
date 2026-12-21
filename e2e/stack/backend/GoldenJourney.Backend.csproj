@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <E2EBackendDir Condition="'$(E2EBackendDir)' == ''">$(MSBuildThisFileDirectory)../../../../backend</E2EBackendDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(E2EBackendDir)/Casazen.Web/Casazen.Web.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.12" />
+  </ItemGroup>
+</Project>

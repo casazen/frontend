@@ -24,8 +24,8 @@ const MAILTO = {
 const IN_NAV = { hidden: true } as const;
 
 const TEXTS = {
-  it: { ai: 'PMS AI', invite: 'Richiedi un invito', demo: 'Prova la demo', menu: 'Menu', close: 'Chiudi il menu', nav: 'Menu principale', bar: 'Azioni rapide', barText: 'Su invito · 0% di commissioni CasaZen', inviteOnly: 'Accesso su invito', language: 'English' },
-  en: { ai: 'AI PMS', invite: 'Request an invite', demo: 'Try the demo', menu: 'Menu', close: 'Close menu', nav: 'Main menu', bar: 'Quick actions', barText: 'Invite only · 0% CasaZen commission', inviteOnly: 'Invite-only access', language: 'Italiano' },
+  it: { ai: 'AI e automazioni', invite: 'Richiedi un invito', demo: 'Prova la demo', menu: 'Menu', close: 'Chiudi il menu', nav: 'Menu principale', bar: 'Azioni rapide', barText: 'Su invito · 0% di commissioni CasaZen', inviteOnly: 'Accesso su invito', language: 'English' },
+  en: { ai: 'AI and automation', invite: 'Request an invite', demo: 'Try the demo', menu: 'Menu', close: 'Close menu', nav: 'Main menu', bar: 'Quick actions', barText: 'Invite only · 0% CasaZen commission', inviteOnly: 'Invite-only access', language: 'Italiano' },
 } as const;
 
 interface PageProps {
@@ -92,7 +92,7 @@ function intersect(target: Element | null, isIntersecting: boolean) {
 }
 
 const bar = () => document.querySelector('aside') as HTMLElement;
-const nav = () => document.querySelector('header nav') as HTMLElement;
+const nav = () => document.querySelector('header nav#cz-reach-menu') as HTMLElement;
 
 const sharedObserver = globalThis.IntersectionObserver;
 
@@ -116,17 +116,28 @@ describe('SiteHeader and InviteBar (site-header-invite)', () => {
     const header = root.querySelector('header')!;
     const html = root.innerHTML;
 
-    expect(header.querySelectorAll('nav')).toHaveLength(1);
-    expect(header.querySelector('nav')?.getAttribute('aria-label')).toBe(texts.nav);
+    expect(header.querySelectorAll('nav')).toHaveLength(2);
+    expect(header.querySelector('nav.cz-reach-nav')?.getAttribute('aria-label')).toBe(texts.nav);
     expect(header.querySelector('a[href="/pms-ai"]')?.textContent).toBe(texts.ai);
     expect(header.querySelectorAll('a[href="/pms-ai"]')).toHaveLength(1);
     expect(header.querySelectorAll('a[href="/#prezzi"]')).toHaveLength(1);
-    expect(html.match(/href="\/search"/g)).toHaveLength(1);
+    expect(header.querySelectorAll('a[href="/search"]')).toHaveLength(1);
+    const search = header.querySelector('.cz-switcher a[href="/search"]');
+    expect(search?.textContent).toBe(lng === 'it' ? 'Cerca casa' : 'Find a home');
+    expect(search?.closest('[popover], details')).toBeNull();
+    expect(header.querySelectorAll('details')).toHaveLength(1);
+    expect(header.querySelector('.cz-switcher a[aria-current="location"][href="/"]')?.textContent).toBe(lng === 'it' ? 'Gestionale' : 'For hosts');
+    expect(header.querySelector('summary')?.textContent).toBe(lng === 'it' ? 'Prodotto' : 'Product');
+    expect(header.querySelector('details a[href="/#gestionale"]')).toBeNull();
+    expect(header.querySelector('details a[href="/pms-ai"]')).not.toBeNull();
+    expect(header.querySelector('details a[href="/funzionalita"]')).not.toBeNull();
+    expect(header.querySelectorAll('.cz-reach-links > li')).toHaveLength(3);
+    expect(header.querySelector('.cz-reach-links > li > a[href="/p/affitti-brevi"]')).not.toBeNull();
     for (const path of ['/affitti-brevi', '/affitti-lunghi', '/per-i-fornitori', '/funzionalita', '/p/affitti-brevi']) {
       expect(header.querySelectorAll(`nav a[href="${path}"]`), path).toHaveLength(1);
     }
-    expect(within(header).getAllByRole('link', { name: texts.invite, ...IN_NAV }).map((link) => link.getAttribute('href'))).toEqual([MAILTO[lng], MAILTO[lng]]);
-    expect(within(header).getAllByRole('link', { name: texts.demo, ...IN_NAV }).map((link) => link.getAttribute('href'))).toEqual(['/affitti-brevi#demo', '/affitti-brevi#demo']);
+    expect(within(header).getAllByRole('link', { name: texts.invite, ...IN_NAV }).map((link) => link.getAttribute('href'))).toEqual([MAILTO[lng]]);
+    expect(within(header).getAllByRole('link', { name: texts.demo, ...IN_NAV }).map((link) => link.getAttribute('href'))).toEqual(['/affitti-brevi#demo']);
     expect(header.querySelector('.cz-reach-lang')?.textContent).toContain(texts.language);
     expect(header.querySelector('.cz-reach-menu-btn')?.textContent).toBe(texts.menu);
     expect(header.querySelector('.cz-reach-close')?.textContent).toBe(texts.close);
@@ -153,17 +164,17 @@ describe('SiteHeader and InviteBar (site-header-invite)', () => {
     const texts = TEXTS[lng];
 
     expect(root.innerHTML).not.toContain('mailto:');
-    expect(root.querySelector('header nav')?.textContent).toContain(texts.inviteOnly);
+    expect(root.querySelector('header nav#cz-reach-menu')?.textContent).toContain(texts.inviteOnly);
     expect(root.querySelector('aside p')?.textContent).toBe(texts.inviteOnly);
     expect(within(root.querySelector('aside')!).getAllByRole('link').map((link) => link.textContent)).toEqual([texts.demo]);
-    expect(within(root.querySelector('.cz-reach-quick')!).getAllByRole('link').map((link) => link.textContent)).toEqual([texts.demo]);
+    expect(within(root.querySelector('header')!).getAllByRole('link', { name: texts.demo, ...IN_NAV })).toHaveLength(1);
     expect(root.querySelector('header')?.textContent).not.toContain(texts.invite);
     expect(root.querySelector('header')?.textContent).not.toContain(texts.barText);
   });
 
   it('render_onTheLongRentPage_offersTheLongRentDemoAndMarksSolutions', () => {
     const header = serverDom({ current: 'longRent' }).querySelector('header')!;
-    expect(header.querySelector('.cz-reach-actions a.cz-reach-pill--ghost')?.getAttribute('href')).toBe('/affitti-lunghi#demo');
+    expect(header.querySelector('.cz-reach-drop a[href$="#demo"]')?.getAttribute('href')).toBe('/affitti-lunghi#demo');
     expect(header.querySelector('summary')?.hasAttribute('data-current')).toBe(true);
     expect(header.querySelector('a[href="/affitti-lunghi"]')?.getAttribute('aria-current')).toBe('page');
   });
@@ -182,11 +193,11 @@ describe('SiteHeader and InviteBar (site-header-invite)', () => {
     expect(html).not.toContain('data-scrolled');
   });
 
-  it('domOrder_putsTheCallToActionBeforeTheMenuButtonAndTheBarBeforeTheFooter', () => {
+  it('domOrder_keepsSearchBeforeTheMenuAndTheBarBeforeTheFooter', () => {
     const root = serverDom();
-    const quickInvite = root.querySelector('.cz-reach-quick a[href^="mailto:"]')!;
+    const searchLink = root.querySelector('header a[href="/search"]')!;
     const menuButton = root.querySelector('.cz-reach-menu-btn')!;
-    expect(quickInvite.compareDocumentPosition(menuButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(searchLink.compareDocumentPosition(menuButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(root.querySelector('main')!.compareDocumentPosition(root.querySelector('aside')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -245,7 +256,12 @@ describe('SiteHeader and InviteBar (site-header-invite)', () => {
     const link = within(menu).getByRole('link', { name: 'Prezzi', ...IN_NAV });
     link.addEventListener('click', (event) => event.preventDefault());
 
+    const product = menu.querySelector('details')!;
+    product.open = true;
+    fireEvent.pointerDown(menu.querySelector('.cz-reach-lang')!);
+    expect(product.open).toBe(true);
     fireEvent.click(link);
+    expect(product.open).toBe(false);
     expect(hide).toHaveBeenCalledTimes(1);
   });
 
@@ -338,10 +354,10 @@ describe('SiteHeader and InviteBar (site-header-invite)', () => {
 
   it('styles_keepTheHeaderHeightTokensAndAnimateOnlyWithoutAReducedMotionPreference', () => {
     const css = readFileSync(join(process.cwd(), 'src/site/styles/cz-reach.css'), 'utf8');
-    expect(css).toMatch(/--cz-header-h:\s*3\.5rem/);
-    expect(css).toMatch(/--cz-header-h:\s*4\.25rem/);
+    expect(css).toMatch(/--cz-header-h:\s*4rem/);
+    expect(css).toMatch(/--cz-header-h:\s*4\.5rem/);
     expect(css).toMatch(/\.cz-reach-nav\[popover\][^{]*\{[^}]*position:\s*static/);
-    expect(css).toMatch(/min-width:\s*75rem/);
+    expect(css).toMatch(/min-width:\s*64rem/);
     expect(css).not.toMatch(/\binfinite\b/);
   });
 });

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { toCents, type ReconciliationPreview } from '../owner-accounting-model';
 import { useOwnerFormat } from '../use-owner-format';
+import { PayoutSlip } from './payout-slip';
 import type { OwnerPayout } from '@/types';
 
 interface PayoutReconciliationPanelProps {
@@ -76,6 +77,7 @@ export function PayoutReconciliationPanel({ currency, preview, payouts, serverFi
                     <span>{t('ownerAccounting.reconciliation.gross', { amount: money(payout.grossAmount, payout.currency) })}</span>
                     {payout.withholdingAmount > 0 ? <span>{t('ownerAccounting.reconciliation.withheld', { amount: money(payout.withholdingAmount, payout.currency) })}</span> : null}
                     <span>{t('ownerAccounting.reconciliation.net', { amount: money(payout.netAmount, payout.currency) })}</span>
+                    <PayoutSlip payout={payout} />
                   </span>
                 </li>
               ))}

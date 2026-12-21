@@ -24,6 +24,8 @@ export type DayListItem = DayListItemOpen & {
   meta?: string;
   tone?: CalmTone;
   action?: CalmAction;
+  /** A second, quieter action drawn before `action` (Rispondi before Accetta). */
+  secondaryAction?: CalmAction;
 };
 
 export interface DayListProps extends Omit<React.HTMLAttributes<HTMLUListElement>, 'children'> {
@@ -84,7 +86,7 @@ function DayRow({ item }: { item: DayListItem }) {
         <div className="min-w-0">{text}</div>
       )}
 
-      {item.meta || item.action ? (
+      {item.meta || item.action || item.secondaryAction ? (
         <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-2 sm:col-start-3 sm:justify-end">
           {item.meta ? (
             <span className={cn('inline-flex items-center gap-1.5 text-sm', ToneIcon ? cn('font-medium', style.accent) : 'text-foreground/70')}>
@@ -92,6 +94,7 @@ function DayRow({ item }: { item: DayListItem }) {
               {item.meta}
             </span>
           ) : null}
+          {item.secondaryAction ? <CalmActionButton action={item.secondaryAction} variant="ghost" size="sm" /> : null}
           {item.action ? <CalmActionButton action={item.action} variant="outline" size="sm" /> : null}
         </div>
       ) : null}

@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useId, useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -107,7 +108,8 @@ export function DescriptionsStep({ form, propertyId, required = true }: Descript
   const baseId = useId();
   const gallery = usePropertyPhotos(propertyId);
   const photos = gallery.data && Array.isArray(gallery.data.photoUrls) ? gallery.data.photoUrls : [];
-  const profile = useSiteProfile(propertyId);
+  const translatedListing = useCommercialModule('channels', 'direct-booking');
+  const profile = useSiteProfile(translatedListing ? propertyId : undefined);
   const { errors } = form.formState;
   const typedTexts = form.watch('texts');
   const typedItalian = form.watch('listingTitle').trim() !== '' && form.watch('description').trim() !== '';
@@ -122,6 +124,10 @@ export function DescriptionsStep({ form, propertyId, required = true }: Descript
   if (firstProblem !== seenProblem) {
     setSeenProblem(firstProblem);
     if (firstProblem) setSelected(firstProblem);
+  }
+
+  if (!translatedListing) {
+    return <ListingTextCard form={form} propertyId={propertyId} photos={photos} optional />;
   }
 
   const moveSelection = (key: string) => {

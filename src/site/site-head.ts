@@ -66,11 +66,11 @@ export function buildWebSiteJsonLd(origin: string): Record<string, unknown> {
 
 /**
  * CasaZen as a software product with its flat monthly plans (the per-home price of Agency is left out of the range). The prices exclude
- * VAT, so the offer says so: a search result must not read €29 as the amount an Italian consumer pays. No rating and no review: there are
+ * VAT, so the offer says so: a search result must not read €12 as the amount an Italian consumer pays. No rating and no review: there are
  * none to declare, and none is invented.
  */
 export function buildSoftwareApplicationJsonLd(origin: string | null, description: string): Record<string, unknown> {
-  const monthly = SITE_PLANS.filter((plan) => plan.id !== 'agency').map((plan) => plan.monthly);
+  const monthly = SITE_PLANS.map((plan) => plan.monthly);
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',

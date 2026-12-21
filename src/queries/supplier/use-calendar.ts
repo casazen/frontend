@@ -59,7 +59,7 @@ export function useSupplierHours() {
 export function useSaveSupplierHours() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (days: SupplierAgendaHoursDay[]) => saveSupplierHours(days),
+    mutationFn: ({ days, maxJobsPerDay }: { days: SupplierAgendaHoursDay[]; maxJobsPerDay: number }) => saveSupplierHours(days, maxJobsPerDay),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['supplier', 'hours'] });
       void queryClient.invalidateQueries({ queryKey: ['supplier', 'agenda'] });
@@ -81,21 +81,28 @@ export function useUpdateSupplierAvailability() {
 }
 
 
-export function useCalendarSyncStatus() {
+export function useCalendarSyncStatus(watchBackgroundSync = false, enabled = true) {
   const queryClient = useQueryClient();
   return useQuery({
     queryKey: CALENDAR_SYNC_KEY,
+    enabled,
+    refetchOnMount: 'always',
     queryFn: async () => {
       const previous = queryClient.getQueryData<CalendarSyncStatus>(CALENDAR_SYNC_KEY);
       const next = await fetchCalendarSyncStatus();
-      if (previous?.lastSyncStatus === 'Syncing' && next.lastSyncStatus !== 'Syncing') {
+      const finished = previous?.lastSyncStatus === 'Syncing' && next.lastSyncStatus !== 'Syncing';
+      const backgroundUpdate = previous && next.lastSyncStatus === 'Success' && previous.calendarLastSyncAt !== next.calendarLastSyncAt;
+      if (finished || backgroundUpdate) {
+        void queryClient.invalidateQueries({ queryKey: ['supplier', 'free-events'] });
         void queryClient.invalidateQueries({ queryKey: ['supplier', 'availability'] });
         void queryClient.invalidateQueries({ queryKey: ['supplier', 'agenda'] });
         void queryClient.invalidateQueries({ queryKey: ['supplier', 'dashboard'] });
       }
       return next;
     },
-    refetchInterval: supplierSyncRefetchInterval,
+    // While the agenda is visible, detect scheduled imports even when nobody clicked “Sync now”.
+    refetchInterval: (query) => supplierSyncRefetchInterval(query)
+      || ((query.state.data?.exportEnabled || (watchBackgroundSync && query.state.data?.calendarSyncType === 'ICalFeed')) ? 60_000 : false),
   });
 }
 
@@ -143,17 +150,19 @@ export function useSyncSupplierCalendarNow() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: syncSupplierCalendarNow,
-    onSuccess: (status) => {
+    onSuccess: async (status) => {
+      await queryClient.cancelQueries({ queryKey: CALENDAR_SYNC_KEY });
       queryClient.setQueryData(CALENDAR_SYNC_KEY, status);
     },
   });
 }
 
 
-export function usePendingFreeEvents() {
+export function usePendingFreeEvents(enabled = true) {
   return useQuery({
     queryKey: ['supplier', 'free-events'],
     queryFn: fetchPendingFreeEvents,
+    enabled,
   });
 }
 

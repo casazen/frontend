@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { FIELD_COLUMNS } from '@/components/layout/page-columns';
@@ -48,7 +48,7 @@ export function RecordPaymentForm({ options, fixedBookingId, initialBookingId, o
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     getValues,
     setValue,
     formState: { errors },
@@ -57,7 +57,8 @@ export function RecordPaymentForm({ options, fixedBookingId, initialBookingId, o
     defaultValues: { bookingId: startBookingId, receivedOn: today, amount: startBalance !== null && startBalance > 0 ? startBalance : undefined },
   });
 
-  const selected = options.find((option) => option.id === watch('bookingId'));
+  const selectedId = useWatch({ control, name: 'bookingId' });
+  const selected = options.find((option) => option.id === selectedId);
   const balance = selected?.balance ?? null;
   const currency = selected?.currency;
 
@@ -85,7 +86,7 @@ export function RecordPaymentForm({ options, fixedBookingId, initialBookingId, o
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="@container space-y-4">
+    <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} noValidate className="@container space-y-4">
       <div className={cn(FIELD_COLUMNS, 'gap-y-4')}>
         <div className="min-w-0 space-y-4">
           {fixedBookingId ? (
@@ -104,7 +105,7 @@ export function RecordPaymentForm({ options, fixedBookingId, initialBookingId, o
           )}
 
           {balance !== null ? (
-            <p className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm font-semibold tabular-nums" role="status" data-testid="record-payment-balance">
+            <p className="border-y py-3 text-base font-semibold tabular-nums" role="status" data-testid="record-payment-balance">
               {t('payment.create.balance', { amount: formatCurrency(balance, currency) })}
             </p>
           ) : null}

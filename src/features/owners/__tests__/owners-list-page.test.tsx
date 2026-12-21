@@ -72,9 +72,11 @@ function mandate(overrides: Partial<OwnerMandate> = {}): OwnerMandate {
   };
 }
 
-function renderPage({ onboarding = false }: { onboarding?: boolean } = {}) {
+function renderPage({ onboarding = false, fiscal = true, agencyTier = false }: { onboarding?: boolean; fiscal?: boolean; agencyTier?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
-  const flags = { flags: { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding: onboarding }, isLoading: false };
+  client.setQueryDefaults(['me'], { gcTime: Infinity });
+  client.setQueryData(['me'], { workspaceSubscriptionActive: true, commercialEnabledAddons: fiscal ? ['fiscal'] : [] });
+  const flags = { flags: { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding: onboarding, agencyTier }, isLoading: false };
   return render(
     createElement(
       FeatureFlagsContext.Provider,
@@ -174,6 +176,24 @@ describe('the list of the owners draws each row from the list itself (E13/F02/US
 });
 
 describe('adding and finding owners', () => {
+  it('keeps the name visible without links to unavailable financial settings', async () => {
+    api.listOwners.mockResolvedValue([owner()]);
+    renderPage({ fiscal: false });
+    const row = await rowOf(SETTLED_ID);
+    expect(row).toHaveTextContent('Marta');
+    expect(within(row).queryByRole('link')).toBeNull();
+  });
+
+  it('filters unassigned owners and links directly to the agreement and invitation steps', async () => {
+    api.listOwners.mockResolvedValue([owner({ propertyCount: 1 }), owner({ id: UNSETTLED_ID, propertyCount: 0 })]);
+    renderPage({ onboarding: true });
+    fireEvent.click(await screen.findByRole('button', { name: text('financeFlow.unassigned', { count: 1 }) }));
+    const row = screen.getByTestId('owner-row');
+    expect(row).toHaveAttribute('data-owner', UNSETTLED_ID);
+    expect(row.querySelector('a[href$="?tab=mandate"]')).not.toBeNull();
+    expect(screen.getByText(text('financeFlow.invites'))).toHaveAttribute('href', OWNER_ONBOARDING_PATH + '#phase-portal');
+  });
+
   it('OwnersList_WithTheOwnerStepOfTheOnboarding_OffersToAddOwnersThere', async () => {
     api.listOwners.mockResolvedValue([owner()]);
     renderPage({ onboarding: true });
@@ -204,5 +224,32 @@ describe('adding and finding owners', () => {
     fireEvent.change(search, { target: { value: 'bianchi' } });
     await waitFor(() => expect(screen.getAllByTestId('owner-row')).toHaveLength(1));
     expect(screen.getByTestId('owner-row')).toHaveAttribute('data-owner', UNSETTLED_ID);
+  });
+});
+
+describe('the properties and shares of each owner', () => {
+  const shares = [
+    { propertyId: 'pp000000-0000-4000-8000-000000000001', shortCode: 'VUL', propertyName: 'Villa Ulivo', sharePercent: 100 },
+    { propertyId: 'pp000000-0000-4000-8000-000000000002', shortCode: 'CAR', propertyName: 'Casa Rosa', sharePercent: 50 },
+  ];
+
+  it('OwnersList_WithAgencyTierAndTheShares_ShowsCodesAndSharesInTheirColumn', async () => {
+    api.listOwners.mockResolvedValue([owner({ properties: shares }), owner({ id: UNSETTLED_ID, propertyCount: 0, properties: [] })]);
+    renderPage({ agencyTier: true });
+
+    const row = await rowOf(SETTLED_ID);
+    expect(plain(within(row).getByTestId('owner-shares').textContent ?? '')).toContain('VUL 100% · CAR 50%');
+    expect(within(row).getByTestId('owner-profile-line').textContent).not.toContain(text('owners.row.properties', { count: 2 }));
+    expect(within(await rowOf(UNSETTLED_ID)).getByTestId('owner-shares')).toHaveTextContent(text('owners.row.noProperties'));
+    expect(screen.getByTestId('owners-columns')).toHaveTextContent(text('owners.columns.shares'));
+  });
+
+  it('OwnersList_WithoutTheFlagOrTheField_KeepsTheCount', async () => {
+    api.listOwners.mockResolvedValue([owner({ properties: shares })]);
+    renderPage();
+
+    const row = await rowOf(SETTLED_ID);
+    expect(within(row).queryByTestId('owner-shares')).toBeNull();
+    expect(within(row).getByTestId('owner-profile-line')).toHaveTextContent(text('owners.row.properties', { count: 2 }));
   });
 });

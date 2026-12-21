@@ -25,9 +25,9 @@ const ACTION_ICONS: Record<AdminSupplierAuditEntry['action'], LucideIcon> = {
   InviteRevoked: XCircle,
 };
 
-export function SupplierAuditDialog({ supplier, onClose }: { supplier: AdminSupplier; onClose: () => void }) {
+export function SupplierAuditHistory({ orgId }: { orgId: string }) {
   const { t, i18n } = useTranslation();
-  const { data, isLoading, isError, error, refetch } = useSupplierAudit(supplier.orgId);
+  const { data, isLoading, isError, error, refetch } = useSupplierAudit(orgId);
 
   let body;
   if (isLoading) {
@@ -82,6 +82,11 @@ export function SupplierAuditDialog({ supplier, onClose }: { supplier: AdminSupp
     );
   }
 
+  return body;
+}
+
+export function SupplierAuditDialog({ supplier, onClose }: { supplier: AdminSupplier; onClose: () => void }) {
+  const { t } = useTranslation();
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent data-testid="supplier-audit-dialog">
@@ -89,7 +94,7 @@ export function SupplierAuditDialog({ supplier, onClose }: { supplier: AdminSupp
           <DialogTitle>{t('admin.suppliers.audit.title', { name: supplier.legalName })}</DialogTitle>
           <DialogDescription>{t('admin.suppliers.audit.description')}</DialogDescription>
         </DialogHeader>
-        <div className="max-h-[60vh] overflow-y-auto">{body}</div>
+        <div className="max-h-[60vh] overflow-y-auto"><SupplierAuditHistory orgId={supplier.orgId} /></div>
       </DialogContent>
     </Dialog>
   );

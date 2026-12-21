@@ -7,7 +7,7 @@ export interface BookingFlowSettings {
   checkInLinkDaysBefore: number;
   /** The most days allowed: the life of a link, so that it is still open on the arrival day. */
   maxCheckInLinkDaysBefore: number;
-  /** The arrival: registered once the arrival day is over, unless the host marked a no-show. */
+  /** The arrival: registered automatically at the effective time or manually, depending on the workspace. */
   arrivalMode: BookingFlowMode;
   departureMode: BookingFlowMode;
   propertyReadyMode: BookingFlowMode;

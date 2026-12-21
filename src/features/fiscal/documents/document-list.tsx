@@ -122,6 +122,7 @@ function DocumentCell({ document, language, onOpen }: { document: FiscalDocument
         </span>
       )}
       <span className="mt-0.5 block text-sm font-normal text-foreground/70" data-testid="fiscal-document-date">
+        {document.status === 'Issued' && document.source === 'CasaZen' && document.sdiStatus !== 'not_applicable' ? t('fiscalDocuments.list.state.issued') + ' · ' : null}
         {document.issueDate ? formatDocumentDay(document.issueDate, language) : t('fiscalDocuments.list.noDate')}
       </span>
       <span className="mt-0.5 block text-xs font-normal text-foreground/70" data-testid="fiscal-document-source">

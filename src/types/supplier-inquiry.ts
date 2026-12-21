@@ -1,3 +1,5 @@
+import type { ServiceDisputeAi, ServiceDisputeAsk, ServiceDisputeOffer, ServiceDisputePhoto, ServiceDisputeRedoAnswer } from './service-dispute';
+
 type SupplierMessageAuthor = 'Customer' | 'Supplier' | 'System' | (string & {});
 
 export interface SupplierRequestMessage {
@@ -94,6 +96,21 @@ export interface SupplierServiceDispute {
   canReply: boolean;
   resolvedAt?: string | null;
   refundCents?: number | null;
+  // Absent from older backends, and empty or null while the evidence and AI triage flags are off.
+  ask?: ServiceDisputeAsk | null;
+  supplierOffer?: ServiceDisputeOffer | null;
+  photos?: ServiceDisputePhoto[];
+  canAddPhotos?: boolean;
+  ai?: ServiceDisputeAi | null;
+  canRequestHumanReview?: boolean;
+  redoAnswer?: ServiceDisputeRedoAnswer | null;
+  redoAnsweredAt?: string | null;
+  currency?: string;
+}
+
+export interface ReplySupplierDisputeBody {
+  text?: string;
+  offer?: ServiceDisputeOffer;
 }
 
 export const DISPUTE_REPLY_MAX_LENGTH = 1000;

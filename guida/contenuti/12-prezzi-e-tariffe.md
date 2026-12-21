@@ -18,7 +18,7 @@ Il prezzo base e le regole fisse si impostano nella procedura della casa. Per le
 
 **Dove sono i prezzi?** Nel menu non c'è una voce «Prezzi»: il prezzo base sta nei dati della casa (**Affitti brevi › Immobili**, passo «Prezzi»), i prezzi di singole date o periodi stanno nel **Calendario** e in «Cambia più giorni».
 
-**E sui portali?** Con i soli calendari iCal ai portali passano solo le date occupate: i prezzi li imposti ancora sui portali. I prezzi e le restrizioni dei giorni che cambi dal Calendario o da «Cambia più giorni» partono verso Octorate, se l'hai collegato (su attivazione, vedi [[per-iniziare#cosa-significa-su-attivazione]] e [[canali-octorate]]). La politica di cancellazione di CasaZen vale per le prenotazioni fatte dal tuo sito; una prenotazione arrivata da un portale si annulla sul portale, con le sue regole.
+**E sui portali?** Con i soli calendari iCal ai portali passano solo le date occupate: i prezzi li imposti ancora sui portali. I prezzi e le restrizioni dei giorni che cambi dal Calendario o da «Cambia più giorni» partono verso il tuo channel manager, se l'hai collegato (su attivazione, vedi [[per-iniziare#cosa-significa-su-attivazione]] e [[canali-channel-manager]]). La politica di cancellazione di CasaZen vale per le prenotazioni fatte dal tuo sito; una prenotazione arrivata da un portale si annulla sul portale, con le sue regole.
 
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
@@ -53,7 +53,7 @@ Il prezzo base e le regole fisse si impostano nella procedura della casa. Per le
 | Stagioni e festività | «Suggerimenti stagionali» |
 | Cosa rimborsi | Passo «Regole», «Se l'ospite cancella» |
 
-**Cosa arriva ai portali.** Con i calendari iCal passano ai portali solo le date occupate ([[canali-octorate]]): prezzi, sconti e regole non partono. Con Octorate (su attivazione) i prezzi e le restrizioni dei giorni che cambi in CasaZen partono anche verso Octorate, e lo stato di ogni invio è visibile sopra il calendario («Ultime modifiche»).
+**Cosa arriva ai portali.** Con i calendari iCal passano ai portali solo le date occupate ([[canali-channel-manager]]): prezzi, sconti e regole non partono. Con il tuo channel manager (su attivazione) i prezzi e le restrizioni dei giorni che cambi in CasaZen partono anche verso il tuo channel manager, e lo stato di ogni invio è visibile sopra il calendario («Ultime modifiche»).
 
 **Sconti.** Gli unici sconti che CasaZen applica da solo sono quelli per soggiorni lunghi. Non ci sono sconti last minute né codici promozionali: se vuoi un prezzo più basso per certe date, scrivilo tu per quelle date nel Calendario o con «Cambia più giorni».
 
@@ -89,6 +89,18 @@ Il prezzo base e le regole fisse si impostano nella procedura della casa. Per le
 Per cambiare solo il prezzo per notte o la pulizia di una casa già attiva puoi anche aprire la scheda, il menu «⋯» e «Modifica», poi «Aggiorna immobile».
 
 > **Nota:** nel passo «Prezzi» leggi «Il prezzo base vale per ogni notte; nel Calendario vedi i prezzi che si applicano».
+
+### Controllare il prezzo di una notte
+1. Apri il **Calendario** e seleziona una notte.
+2. Controlla il prezzo effettivo, da dove viene, il soggiorno minimo e le restrizioni. Il prezzo impostato sul calendario ha la precedenza sulla tariffa stagionale confermata. Se mancano entrambi, vale il prezzo base con l’eventuale maggiorazione di venerdì e sabato.
+3. Con il permesso di modifica puoi verificare in anteprima quanto costerebbe la notte senza il prezzo manuale. Il ripristino può far tornare in vigore una tariffa stagionale.
+4. Per confermare scegli «Prezzo», poi «Torna al prezzo abituale» e «Salva il prezzo». Puoi anche chiudere il pannello senza salvare. Le prenotazioni esistenti restano invariate.
+
+### Simulare un soggiorno
+1. Nel passo **Prezzi**, scegli l’arrivo e il numero di notti in «Simula un soggiorno».
+2. Se hai attivato i supplementi, puoi provare l’età di un bambino e aggiungere un animale quando la casa lo consente.
+3. Il totale si aggiorna mentre cambi le regole. Include la pulizia e gli eventuali supplementi, con lo sconto applicato solo al pernottamento. La simulazione usa la tariffa base e il weekend, esclude i prezzi specifici delle singole date e si ferma prima dell’imposta di soggiorno.
+4. Premi la voce dello sconto o dei supplementi per rivedere le fasce. Sotto il totale trovi le condizioni di cancellazione per le prenotazioni dal sito. L’eventuale deposito e il prezzo dell’ospite in più restano a parte.
 
 ### Impostare gli sconti per soggiorni lunghi
 **Ti serve:** il permesso di modifica degli immobili. Per esempio, per uno sconto a chi resta una settimana o un mese.
@@ -130,23 +142,24 @@ Su attivazione (vedi [[per-iniziare#cosa-significa-su-attivazione]]): dipende da
 4. Scegli «Aggiornamento dei suggerimenti»: «Ogni giorno» o «Ogni settimana».
 5. In «Regole» imposta **Stagioni (mesi)**: scegli i mesi di «Alta stagione» e di «Bassa stagione» e, per ciascuna, il «Moltiplicatore» (tra 0,1 e 5; per esempio 1,3 per +30%). Accendi «Festività nazionali italiane» se vuoi il moltiplicatore sulle feste (Capodanno, Epifania, Pasqua, Pasquetta, 25 aprile, 1° maggio, 2 giugno, Ferragosto, 4 ottobre dal 2026, Ognissanti, Immacolata, Natale, Santo Stefano; nessun evento locale). Un giorno festivo prevale sulla stagione.
 6. Premi «Salva regole», poi «Ricalcola ora» se non vuoi aspettare il prossimo aggiornamento («Alla prossima esecuzione notturna»).
-7. Nell'elenco «Dettaglio per data» vedi per ogni notte «Suggerito», la «Regola applicata» e, se c'è, il prezzo «Applicato». Per confermare una notte premi «Applica»; se vuoi un altro prezzo, scrivilo nel campo prima di premere. Per confermarle tutte premi «Applica tutti i suggerimenti».
+7. In «Dettaglio per data» confronta il prezzo attuale con quello suggerito e la variazione. Se hai già applicato un suggerimento e la tariffa è cambiata, «Applicato» indica il prezzo di allora. «Da allora» misura la variazione fino al prezzo attuale. Se è cambiato il prezzo base, premi «Ricalcola ora». Finché il calcolo non è aggiornato, non puoi confermare.
+8. Seleziona le notti che vuoi cambiare oppure premi «Seleziona tutte». Puoi modificare la proposta scrivendo l’importo nella riga. Premi «Rivedi» e verifica le date e i prezzi. Con «Indietro» torni alla selezione. Premi «Conferma» per salvare le sole tariffe stagionali selezionate.
 
-La regola iniziale è un esempio (estate +30%, inverno −20%, festività nazionali +50%): modificala in base alla tua casa. Per disattivare i suggerimenti spegni l'interruttore: senza suggerimenti il prezzo resta il prezzo base in ogni data.
+Il prezzo manuale di una data continua a prevalere anche se confermi una nuova tariffa stagionale. Apri «Prezzo manuale» per rivederlo nel calendario. Per modificare il prezzo base usa «Rivedi stima» e salvalo a parte nella procedura dell’immobile.
 
 ### Cambiare prezzo e regole di più giorni e immobili
-Serve il permesso di modifica degli immobili. Si apre dal **Calendario** con «Cambia più giorni» (sul telefono è nel menu «⋯» in alto).
-1. **Immobili.** Scegli le case da toccare (al massimo 50 alla volta; «Scegli tutti» e «Togli la scelta» aiutano). Per ognuna leggi se è collegata al channel manager («la modifica viene inviata anche lì») o no («la modifica resta in CasaZen»).
+Serve il permesso di modifica degli immobili. Si apre dal **Calendario** con «Cambia più giorni» (sul telefono è nel menu «⋯» in alto). Se il Planner è attivo si apre in un pannello largo sopra il Planner, che resta dietro e mostra le modifiche applicate; «Salva ed esci» o la chiusura del pannello riportano allo stesso punto.
+1. **Immobili.** Scegli le case da toccare (al massimo 50 alla volta; «Scegli tutti» e «Togli la scelta» aiutano). Per ognuna leggi se è collegata al tuo channel manager («la modifica viene inviata anche lì») o no («la modifica resta in CasaZen»).
 2. **Periodo.** Scegli «Dal giorno» e «Al giorno» (al massimo 366 giorni; non solo giorni già passati) e i «Giorni della settimana» da toccare. Di solito sono tutti.
 3. **Cosa cambia.** Per ciascuno di questi sette valori scegli «Lascia com'è», «Imposta» o «Togli la regola»; devi cambiarne almeno uno:
    - **Prezzo** a notte (da € 0,01 a € 100.000, al massimo due decimali);
    - **Soggiorno minimo** e **Soggiorno massimo** (da 1 a 365 notti; il massimo non può essere sotto il minimo);
    - **Arrivi** e **Partenze** (si chiudono con «Chiudi» e si riaprono con «Riapri»);
    - **Anticipo minimo** e **Anticipo massimo** (giorni di preavviso, da 0 a 730).
-4. **Riepilogo.** Leggi «Controlla prima di applicare»: quanti giorni cambiano per casa, le prime modifiche «prima e dopo», le notti già occupate («la regola non cambia le prenotazioni») e i giorni già passati (non si toccano). «Non viene inviato nulla finché non premi «Applica le modifiche»».
-5. Premi «Applica le modifiche». La modifica è tutta o niente: se qualcosa va storto leggi «Nulla è stato salvato: riprova.».
+4. **Riepilogo.** Controlla il periodo e i giorni della settimana. Ogni riga riporta la casa e i soli valori da cambiare. Con «Indietro» puoi correggere le regole conservando la selezione. L’anteprima indica quanti giorni cambiano per casa, le prime modifiche «prima e dopo», le notti già occupate («la regola non cambia le prenotazioni») e i giorni già passati (non si toccano).
+5. Verifica il numero di notti e premi «Conferma». Se l’anteprima è incompleta o nessuna notte cambierebbe, il comando resta disattivato. Il salvataggio è unico per tutte le case e se qualcosa va storto leggi «Nulla è stato salvato: riprova.».
 6. Vedi «Modifica salvata in CasaZen». Nel calendario i nuovi prezzi e le nuove restrizioni sono sui giorni.
-7. Se la casa è collegata al channel manager, l'invio continua da solo: sopra il calendario vedi le «Ultime modifiche» con lo stato («In attesa di invio», «In invio», «Accettata dal tuo channel manager», «Confermata», «Non inviata»). Se una riga è «Non inviata» premi «Riprova ora».
+7. Se la casa è collegata al tuo channel manager, l'invio continua da solo: sopra il calendario vedi le «Ultime modifiche» con lo stato («In attesa di invio», «In invio», «Accettata dal tuo channel manager», «Confermata», «Non inviata»). Se una riga è «Non inviata» premi «Riprova ora». Il nuovo invio riguarda solo le case che hanno avuto un problema.
 
 Puoi uscire in ogni momento con «Salva ed esci»: la scelta resta salvata come bozza.
 
@@ -175,7 +188,7 @@ Se non scegli nessuna politica, un ospite che annulla da solo dal tuo sito ricev
 1. Attivi i suggerimenti stagionali per ogni casa e controlli le notti proposte.
 2. Per le date che ti convincono premi «Applica»; per le altre scrivi un altro prezzo.
 3. Per un periodo uguale su più case (per esempio Ferragosto) usi «Cambia più giorni».
-4. Se le case sono collegate al channel manager, controlli le «Ultime modifiche» finché non sono «Accettate» ([[canali-octorate]]).
+4. Se le case sono collegate al tuo channel manager, controlli le «Ultime modifiche» finché non sono «Accettate» ([[canali-channel-manager]]).
 
 ## Regole e limiti
 - Prezzo base: da € 1,00 a € 100.000,00 per notte. Supplemento weekend: da 0 a 100%. Pulizia: da € 0,00 a € 10.000,00. Soggiorno minimo nella procedura: da 1 a 30 notti.
@@ -188,7 +201,7 @@ Se non scegli nessuna politica, un ospite che annulla da solo dal tuo sito ricev
 - Moltiplicatore dei suggerimenti stagionali: da 0,1 a 5. I suggerimenti coprono i prossimi 90 giorni e si aggiornano ogni giorno o ogni settimana.
 - Il calcolo con l'AI usa i prezzi delle case simili solo se ne esistono almeno 3 nello stesso comune. Non usa mai l'indirizzo né i dati di altri gestori.
 - Il supplemento per ospite in più e il deposito cauzionale sono dati della casa: CasaZen non li somma da solo al prezzo del soggiorno.
-- Con i soli calendari iCal i prezzi non arrivano ai portali; con Octorate partono i prezzi e le restrizioni dei giorni cambiati in CasaZen.
+- Con i soli calendari iCal i prezzi non arrivano ai portali; con il tuo channel manager partono i prezzi e le restrizioni dei giorni cambiati in CasaZen.
 - Senza politica di cancellazione, chi annulla da solo dal sito riceve indietro solo l'imposta di soggiorno.
 
 ## Domande frequenti
@@ -197,7 +210,7 @@ Se non scegli nessuna politica, un ospite che annulla da solo dal tuo sito ricev
 Nel menu non c'è una voce «Prezzi». Il prezzo base lo scrivi al passo «Prezzi» della casa (**Affitti brevi › Immobili › Completa**). Per una data o un periodo usa il **Calendario** o «Cambia più giorni». Vedi [[prezzi-tariffe#impostare-i-prezzi-prezzo-base-weekend-e-pulizia]].
 
 ### I prezzi che imposto in CasaZen arrivano su Airbnb e Booking.com?
-Con i soli calendari iCal no: ai portali passano solo le date occupate. Con Octorate (su attivazione) arrivano i prezzi e le restrizioni dei giorni che cambi dal Calendario o da «Cambia più giorni».
+Con i soli calendari iCal no: ai portali passano solo le date occupate. Con il tuo channel manager (su attivazione) arrivano i prezzi e le restrizioni dei giorni che cambi dal Calendario o da «Cambia più giorni».
 
 ### Come imposto la cancellazione gratuita?
 Al passo «Regole», in «Se l'ospite cancella», scegli una politica: sotto ognuna leggi fino a quando rimborsi tutto. Il sito scrive «Cancellazione gratuita fino al…» solo se la politica prevede davvero un rimborso totale fino a quel giorno. Vale per le prenotazioni dal tuo sito. Vedi [[incassi#politiche-di-cancellazione-e-importi]].
@@ -251,7 +264,7 @@ Può non essere attivo per la tua organizzazione, essere sospeso per il mese, o 
 
 ## Vedi anche
 - [[immobili]]: procedura «Aggiungi immobile», scheda e attivazione.
-- [[canali-octorate]]: come prezzi e restrizioni arrivano al channel manager.
+- [[canali-channel-manager]]: come prezzi e restrizioni arrivano al tuo channel manager.
 - [[prenotazioni]]: calendario e prezzo di un singolo giorno.
 - [[imposta-soggiorno-documenti]]: imposta di soggiorno.
 - [[incassi#politiche-di-cancellazione-e-importi]]: elenco delle politiche e importi di rimborso.

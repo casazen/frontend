@@ -11,7 +11,8 @@ export type ServiceRequestAssistReason =
 type ServiceRequestAssistChannel = 'casazen' | 'external';
 
 export interface ServiceRequestAssistInput {
-  propertyId: string;
+  /** Absent for a request without a property: the server then looks at the organization. */
+  propertyId?: string;
   text: string;
 }
 

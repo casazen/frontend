@@ -1,5 +1,10 @@
+import type { Routine } from '@/types/routine.types';
+import { activeStayRoutines } from '@/features/bookings/lib/booking-routines';
+import { parseActions } from '@/lib/routine-model';
 import type { TFunction } from 'i18next';
 import type { PermissionPredicate } from '@/config/route-manifest';
+import { arrivalActionsPath, verificationPath } from '@/lib/arrival-routes';
+import type { PendingVerification } from '@/types/verification.types';
 import { translateErrorCode } from '@/lib/api-errors';
 import { complianceActionRoute } from '@/lib/compliance-routes';
 import { getServiceCategoryLabel, getServiceRequestStatusLabel } from '@/lib/i18n-labels';
@@ -8,6 +13,7 @@ import { addDays, formatRomeDateTime, formatStayDate, romeDateOf, romeWallClock,
 import { COMPLIANCE_COCKPIT_ACTIONS, type ComplianceCockpitAction } from '@/types/compliance.types';
 import type { HostThreadSummary } from '@/types/guest-message.types';
 import type { MessageHubChannel, MessageHubThread } from '@/types/message-hub.types';
+import { noPropertyLabel } from '@/features/service-requests/lib/place';
 import type {
   DashboardIcalFeed,
   DashboardToday,
@@ -21,6 +27,7 @@ export type NoteTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 export interface RowNote {
   text: string;
   tone: NoteTone;
+  overdue?: boolean;
 }
 
 export type RowAction =
@@ -30,8 +37,14 @@ export type RowAction =
 export type TodayKind = 'arrivals' | 'departures' | 'cleaning' | 'jobs';
 
 export interface HomeRow {
+  startTime?: string;
+  identityPending?: boolean;
+  taskType?: string;
   id: string;
   kind?: TodayKind;
+  arrivalTask?: Pick<HomeRow, 'identityPending' | 'note' | 'sub' | 'to' | 'checkInArrival'> & { showReminder: boolean };
+  arrivalDates?: string;
+  guestCount?: string;
   done?: boolean;
   title: string;
   subject?: string;
@@ -39,8 +52,10 @@ export interface HomeRow {
   property?: { id: string | null; name: string };
   sub?: string;
   note?: RowNote;
+  stayCleaning?: RowNote;
   to: string;
   bookingId?: string;
+  checkInArrival?: string;
   unread?: number;
   channel?: MessageHubChannel;
   action?: RowAction;
@@ -79,10 +94,14 @@ function arrivalNote(stay: DashboardTodayStay, t: TFunction): RowNote {
   }
 }
 
-function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context): HomeRow {
+function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context, cleaning?: DashboardTodayService): HomeRow {
   return {
+    ...(cleaning ? { stayCleaning: stayCleaningNote(cleaning, t) } : {}),
     id: `arrival-${stay.bookingId}`,
     kind: 'arrivals',
+    bookingId: stay.bookingId,
+    arrivalDates: stayRange(stay.checkInDate, stay.checkOutDate, locale),
+    guestCount: t('dashboard.today.guests', { count: stay.numberOfGuests }),
     done: stay.status === 'CheckedIn' || stay.status === 'CheckedOut',
     title: stay.guestName || t('compliance.checkout.guestFallback'),
     property: { id: stay.propertyId, name: stay.propertyName },
@@ -92,14 +111,43 @@ function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context): HomeRow {
   };
 }
 
-function departureRow(stay: DashboardTodayStay, canWrite: boolean, { t }: Context): HomeRow {
+export interface PaymentAccess {
+  /** The Cruscotto shows the balance only in its new look; `payment` itself comes only to a caller who may read payments. */
+  show: boolean;
+  record: boolean;
+}
+
+function serviceTime(service: DashboardTodayService): string {
+  return service.scheduledStart ? `${clock(service.scheduledStart)}${service.scheduledEnd ? `–${clock(service.scheduledEnd)}` : ''}` : '';
+}
+
+function stayCleaningNote(service: DashboardTodayService, t: TFunction): RowNote {
+  return {
+    text: [t('dashboard.today.note.cleaning', { status: getServiceRequestStatusLabel(service.status, t) }), service.supplierName, serviceTime(service)]
+      .filter(Boolean).join(' · '),
+    tone: SERVICE_TONES[service.status] ?? 'neutral',
+  };
+}
+
+function departureRow(
+  stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = [], payment: PaymentAccess = { show: false, record: false },
+  stayCleaning?: DashboardTodayService,
+): HomeRow {
   const departed = stay.status === 'CheckedOut';
   const cleaning = stay.cleaning;
-  const note: RowNote = departed
+  const balanceDue = payment.show && !departed && (stay.payment?.toCollect ?? 0) > 0;
+  const note: RowNote | undefined = balanceDue
+    ? { text: t('dashboard.today.note.balanceDue'), tone: stay.payment?.overdue ? 'danger' : 'warning' }
+    : departed
     ? { text: t('dashboard.today.note.departed'), tone: 'success' }
+    : stayCleaning
+      ? undefined
     : cleaning
       ? { text: t('dashboard.today.note.cleaning', { status: getServiceRequestStatusLabel(cleaning.status, t) }), tone: SERVICE_TONES[cleaning.status] ?? 'neutral' }
-      : { text: t('dashboard.today.note.noCleaning'), tone: 'warning' };
+      : activeStayRoutines(routines, stay).some(routine => routine.eventType !== 'BookingCanceled' &&
+        parseActions(routine.actionsJson).some(action => action?.type === 'CreateCleaningRequest'))
+        ? { text: t('dashboard.today.note.cleaningRoutine'), tone: 'info' }
+        : undefined;
   return {
     id: `departure-${stay.bookingId}`,
     kind: 'departures',
@@ -108,36 +156,64 @@ function departureRow(stay: DashboardTodayStay, canWrite: boolean, { t }: Contex
     property: { id: stay.propertyId, name: stay.propertyName },
     sub: t('dashboard.today.guests', { count: stay.numberOfGuests }),
     note,
+    ...(stayCleaning ? { stayCleaning: stayCleaningNote(stayCleaning, t) } : {}),
     to: bookingPath(stay.bookingId),
     bookingId: stay.bookingId,
-    action:
-      canWrite && !departed
-        ? { kind: 'link', label: t('dashboard.today.action.registerDeparture'), to: `${bookingPath(stay.bookingId)}/checkout` }
-        : undefined,
+    ...(balanceDue && payment.record ? { action: { kind: 'link' as const, label: t('dashboard.today.action.recordPayment'), to: `${bookingPath(stay.bookingId)}?tab=payment` } } : {}),
   };
 }
 
 function serviceRow(service: DashboardTodayService, { t }: Context): HomeRow {
-  const time = service.scheduledStart ? `${clock(service.scheduledStart)}${service.scheduledEnd ? `–${clock(service.scheduledEnd)}` : ''}` : '';
+  const time = serviceTime(service);
   return {
     id: `service-${service.id}`,
+    startTime: service.scheduledStart || undefined,
     kind: service.category === 'cleaning' ? 'cleaning' : 'jobs',
     done: service.status === 'Completato' || service.status === 'Pagato',
     title: service.serviceName?.trim() || getServiceCategoryLabel(service.category, t),
-    property: service.propertyName ? { id: service.propertyId, name: service.propertyName } : undefined,
-    sub: [service.supplierName, time].filter(Boolean).join(' · ') || undefined,
+    property: service.propertyId && service.propertyName ? { id: service.propertyId, name: service.propertyName } : undefined,
+    sub: [service.propertyId ? null : noPropertyLabel(service, t), service.supplierName, time].filter(Boolean).join(' · ') || undefined,
     note: { text: getServiceRequestStatusLabel(service.status, t), tone: SERVICE_TONES[service.status] ?? 'neutral' },
     to: service.bookingId ? bookingPath(service.bookingId) : SERVICES_PATH,
   };
 }
 
-export function buildTodayRows(today: DashboardToday, options: { propertyId: string; canWrite: boolean }, context: Context): HomeRow[] {
-  const inScope = (item: { propertyId: string }) => !options.propertyId || item.propertyId === options.propertyId;
+export function buildTodayRows(
+  today: DashboardToday,
+  options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[]; payment?: PaymentAccess; mergeStayCleaning?: boolean },
+  context: Context,
+): HomeRow[] {
+  const inScope = (item: { propertyId: string | null }) => !options.propertyId || item.propertyId === options.propertyId;
+  const arrivals = today.arrivals.items.filter(inScope);
+  const departures = today.departures.items.filter(inScope);
+  const services = today.services.items.filter(inScope);
+  const stayIds = new Set([...arrivals, ...departures].map(stay => stay.bookingId));
+  const ofStay = (service: DashboardTodayService) =>
+    options.mergeStayCleaning === true && service.category === 'cleaning' && service.bookingId !== null && stayIds.has(service.bookingId);
+  const cleanings = new Map<string, DashboardTodayService>();
+  for (const service of services) if (ofStay(service) && !cleanings.has(service.bookingId!)) cleanings.set(service.bookingId!, service);
+  // A stay is one row: its cleaning goes on the departure (else the arrival); a cleaning whose stay is not listed keeps its own row.
+  const departing = new Set(departures.map(stay => stay.bookingId));
   return [
-    ...today.arrivals.items.filter(inScope).map((stay) => arrivalRow(stay, context)),
-    ...today.departures.items.filter(inScope).map((stay) => departureRow(stay, options.canWrite, context)),
-    ...today.services.items.filter(inScope).map((service) => serviceRow(service, context)),
+    ...arrivals.map((stay) => arrivalRow(stay, context, departing.has(stay.bookingId) ? undefined : cleanings.get(stay.bookingId))),
+    ...departures.map((stay) => departureRow(stay, context, options.routines, options.payment, cleanings.get(stay.bookingId))),
+    ...services.filter(service => !ofStay(service)).map((service) => serviceRow(service, context)),
   ];
+}
+
+export function matchesTodayKind(row: HomeRow, kind: TodayKind | 'all'): boolean {
+  return kind === 'all' || row.kind === kind || (kind === 'cleaning' && row.stayCleaning !== undefined);
+}
+
+/** «3 arrivi, 2 partenze e 1 pulizia»: the counts of the whole day, whatever the filter of the list. */
+export function daySummary(today: DashboardToday, { t, locale }: Context): string {
+  const cleanings = today.services.items.filter((service) => service.category === 'cleaning').length;
+  const parts = [
+    today.arrivals.count > 0 ? t('dashboard.queues.summary.arrivals', { count: today.arrivals.count }) : null,
+    today.departures.count > 0 ? t('dashboard.queues.summary.departures', { count: today.departures.count }) : null,
+    cleanings > 0 ? t('dashboard.queues.summary.cleanings', { count: cleanings }) : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length ? new Intl.ListFormat(locale, { type: 'conjunction' }).format(parts) : t('dashboard.queues.summary.none');
 }
 
 /** How pressing a deadline is, in words: red within a day, amber within three, otherwise a plain date. */
@@ -156,7 +232,7 @@ export function urgencyOf(dueAt: string | null, { t, locale }: Context, now: Dat
         : day === addDays(today, 1)
           ? t('dashboard.todo.urgency.tomorrowAt', { time })
           : t('dashboard.todo.urgency.dateAt', { date: formatStayDate(day, locale, { day: 'numeric', month: 'long' }), time });
-  return { text, tone: hoursLeft <= 24 ? 'danger' : hoursLeft <= 72 ? 'warning' : 'neutral' };
+  return { text, ...(hoursLeft < 0 ? { overdue: true } : {}), tone: hoursLeft <= 24 ? 'danger' : hoursLeft <= 72 ? 'warning' : 'neutral' };
 }
 
 const TODO_ACTIONS = [
@@ -189,6 +265,9 @@ function calendarConflictPath(item: DashboardTodoItem): string {
 }
 
 function todoPath(item: DashboardTodoItem, hasPermission: PermissionPredicate): string {
+  if (item.action === 'CompleteGuestCheckIn' && item.bookingId && hasPermission('short-rent', 'booking.read')) {
+    return arrivalActionsPath(item.bookingId);
+  }
   if (item.action === 'ResolveCalendarConflict') return calendarConflictPath(item);
   if (isCockpitAction(item.action)) {
     const route = complianceActionRoute({ action: item.action, propertyId: item.propertyId, bookingId: item.bookingId }, hasPermission);
@@ -199,9 +278,12 @@ function todoPath(item: DashboardTodoItem, hasPermission: PermissionPredicate): 
 }
 
 function missingText(item: DashboardTodoItem, t: TFunction): string | undefined {
-  const missing = (item.missing ?? []).find((m) => m.code === 'guest_field_missing' || m.code === 'guest_data_incomplete' || m.code === 'calendar_conflict');
+  const missing = (item.missing ?? []).find((m) => m.code === 'guest_field_missing' || m.code === 'guest_data_incomplete'
+    || m.code === 'guest_identity_pending_at_arrival' || m.code === 'guest_check_in_pending_at_arrival' || m.code === 'calendar_conflict');
   if (!missing) return undefined;
   if (missing.code === 'calendar_conflict') return t('dashboard.todo.missing.calendarConflict');
+  if (missing.code === 'guest_identity_pending_at_arrival') return t('dashboard.todo.missing.guestIdentity');
+  if (missing.code === 'guest_check_in_pending_at_arrival') return t('dashboard.todo.missing.checkInUnsubmitted');
   return missing.code === 'guest_field_missing' ? t('dashboard.todo.missing.guestFields', { count: missing.count ?? 1 }) : t('dashboard.todo.missing.guestData');
 }
 
@@ -230,6 +312,7 @@ export interface TodoOptions {
   canWrite: boolean;
   hasPermission: PermissionPredicate;
   threads?: readonly HomeThread[];
+  reviews?: readonly PendingVerification[];
 }
 
 function messageRow(thread: HomeThread, { t, locale }: Context): HomeRow {
@@ -268,8 +351,26 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
   const approvals = new Map(today.approvals.items.map((approval) => [approval.bookingId, approval]));
   const inScope = (propertyId: string | null) => !options.propertyId || propertyId === null || propertyId === options.propertyId;
 
+  const pending = (options.reviews ?? []).filter(review => inScope(review.propertyId));
+  const reviewIds = new Set(pending.map(review => review.bookingId));
+  const reviews = pending.map((review): HomeRow => {
+    const to = verificationPath(review.bookingId);
+    return {
+      id: `review-${review.bookingId}`,
+      taskType: 'IdentityVerification',
+      title: t('checkInFollowUp.identityPending'),
+      identityPending: true,
+      subject: review.guestName,
+      sub: review.propertyName,
+      checkInArrival: review.checkInDate.slice(0, 10),
+      to,
+      action: { kind: 'link', label: t('checkInFollowUp.openReview'), to },
+    };
+  });
+
   const items = today.todo.items
     .filter((item) => isTodoAction(item.action) && inScope(item.propertyId))
+    .filter(item => item.action !== 'CompleteGuestCheckIn' || !item.bookingId || !reviewIds.has(item.bookingId))
     .map((item, position): HomeRow => {
       const action = item.action as TodoAction;
       const to = todoPath(item, options.hasPermission);
@@ -284,8 +385,11 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
       const respond = action === 'RespondToRequest' && options.canWrite && item.bookingId;
       const linkLabel = action === 'RespondToRequest' ? t('dashboard.todo.open') : cta;
       return {
+        taskType: action,
         id: `${action}-${conflict ? `${position}-` : ''}${item.bookingId ?? item.serviceRequestId ?? item.propertyId ?? item.label}`,
         title: t(`dashboard.todo.${action}.title`, { label: item.label }),
+        identityPending: item.missing?.some(m => m.code === 'guest_identity_pending_at_arrival'),
+        checkInArrival: action === 'CompleteGuestCheckIn' && item.dueAt ? romeDateOf(item.dueAt) : undefined,
         subject: item.label,
         property: propertyName ? { id: approval?.propertyId ?? item.propertyId, name: propertyName } : undefined,
         sub: sub || undefined,
@@ -313,5 +417,32 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
       }),
     );
 
-  return [...items, ...messages, ...failing];
+  return [...reviews, ...items, ...messages, ...failing];
+}
+
+
+export function urgencyRank(row: Pick<HomeRow, 'identityPending' | 'note'>) {
+  return row.identityPending || row.note?.tone === 'danger' ? 0 : row.note?.tone === 'warning' ? 1 : 2;
+}
+
+export function organizeDay(rows: HomeRow[], tasks: HomeRow[], filter: string | null, followUp = false) {
+  const showArrivals = !filter || filter === 'arrivals' || filter === 'all';
+  const pending = new Map(tasks.flatMap(task =>
+    task.taskType === 'CompleteGuestCheckIn' && task.bookingId ? [[task.bookingId, task] as const] : [],
+  ));
+  const merged = new Set<HomeRow>();
+  const agenda = rows.map(row => {
+    const task = showArrivals && row.kind === 'arrivals' && row.bookingId && !row.done ? pending.get(row.bookingId) : undefined;
+    if (!task || merged.has(task)) return row;
+    merged.add(task);
+    return { ...row, arrivalTask: { ...task, showReminder: followUp && !!task.checkInArrival } };
+  });
+  const rank = (row: HomeRow) => {
+    if (row.arrivalTask?.note?.overdue) return -1;
+    if (row.arrivalTask) return urgencyRank(row.arrivalTask);
+    if (row.startTime) return 3;
+    return row.kind === 'departures' ? 4 : row.kind === 'arrivals' ? 5 : 6;
+  };
+  const time = (row: HomeRow) => row.startTime ? Date.parse(row.startTime) : 0;
+  return { rows: agenda.sort((a, b) => rank(a) - rank(b) || time(a) - time(b)), tasks: tasks.filter(task => !merged.has(task)) };
 }

@@ -28,6 +28,7 @@ import { GUEST_REGISTER_KEY } from '@/queries/guestRegister';
 import { SWISS_NOTIFICATION_KEY, TICINO_POLICE_KEY } from '@/queries/swissCompliance';
 import { TOURIST_TAX_SUMMARY_KEY } from '@/queries/use-tourist-tax-summary';
 import { VERIFICATION_KEY } from '@/queries/verification';
+import { BOOKING_EXTRAS_KEY, GUEST_EXTRA_REQUESTS_KEY } from '@/queries/use-guest-extra-requests';
 import type { PendingAlert } from '@/types/alert';
 import type { NotificationsChange, RealtimeClient, RealtimeState } from '../realtime-client';
 import { applyNotificationsChange, useNotificationsRealtime } from '../use-notifications-realtime';
@@ -116,6 +117,40 @@ describe('useNotificationsRealtime', () => {
     expect(client.connect).toHaveBeenCalledTimes(2);
   });
 
+  it('refreshes two independent sessions and recovers the missed work after reconnect, without dismissing it on read', () => {
+    const keys = [[INTERNAL_ACTIVITIES_KEY, 'count'], [INTERNAL_ACTIVITIES_KEY, 'list', 'open'], [DASHBOARD_KEY, 'today'], ['alerts', 'pending']];
+    const start = () => {
+      const { queryClient, wrapper } = setup();
+      const client = fakeClient();
+      for (const key of keys) queryClient.setQueryData(key, 1);
+      queryClient.setQueryData(UNREAD_COUNT_KEY, 2);
+      renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'u1', getAccessToken, client }), { wrapper });
+      act(() => client.setState('connected'));
+      return { queryClient, client };
+    };
+    const first = start();
+    const second = start();
+    act(() => {
+      for (const { client } of [first, second]) client.emit({ unreadCount: 0, type: null, entityId: null });
+    });
+    for (const { queryClient } of [first, second]) {
+      expect(queryClient.getQueryData(UNREAD_COUNT_KEY)).toBe(0);
+      for (const key of keys) expect(queryClient.getQueryState(key)?.isInvalidated).toBe(false);
+    }
+    act(() => {
+      second.client.setState('connecting');
+      first.client.emit({ unreadCount: 1, type: 'guest-checkin-completed', entityId: 'booking-1' });
+    });
+    expect(first.queryClient.getQueryData(UNREAD_COUNT_KEY)).toBe(1);
+    expect(second.queryClient.getQueryData(UNREAD_COUNT_KEY)).toBe(0);
+    for (const key of keys) {
+      expect(first.queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+      expect(second.queryClient.getQueryState(key)?.isInvalidated).toBe(false);
+    }
+    act(() => second.client.setState('connected'));
+    for (const key of [...keys, UNREAD_COUNT_KEY]) expect(second.queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+  });
+
   it('useNotificationsRealtime_ChangeArrives_SetsTheCountAndInvalidatesWhatItFeeds', () => {
     const { queryClient, wrapper } = setup();
     queryClient.setQueryData(UNREAD_COUNT_KEY, 1);
@@ -131,6 +166,21 @@ describe('useNotificationsRealtime', () => {
     expect(keys).toContainEqual([HOST_THREADS_QUERY]);
     expect(keys).toContainEqual([UNREAD_MESSAGES_QUERY]);
     expect(keys).toContainEqual([BOOKING_THREAD_QUERY, 'booking-1']);
+  });
+
+  it('useNotificationsRealtime_GuestExtraRequestArrives_ReadsTheRequestsAgainAndNotABookingWithTheRequestId', () => {
+    const { queryClient, wrapper } = setup();
+    queryClient.setQueryData(UNREAD_COUNT_KEY, 0);
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const client = fakeClient();
+    renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'host-1', getAccessToken, client }), { wrapper });
+
+    act(() => client.emit({ unreadCount: 1, type: 'guest-extra-requested', entityId: 'req-1' }));
+
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([GUEST_EXTRA_REQUESTS_KEY]);
+    expect(keys).toContainEqual([BOOKING_EXTRAS_KEY]);
+    expect(keys).not.toContainEqual([BOOKINGS_KEY, 'req-1']);
   });
 
   it('useNotificationsRealtime_ReconnectAfterAGap_ReadsEverythingAgain', () => {

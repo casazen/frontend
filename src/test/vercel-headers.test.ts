@@ -182,9 +182,10 @@ describe('vercel.json security headers', () => {
     expect(csp.get('default-src')).toEqual(["'self'"]);
     expect(csp.get('script-src')).toEqual(["'self'", 'https://js.stripe.com', 'https://*.js.stripe.com']);
     expect(csp.get('frame-src')).toEqual(
-      expect.arrayContaining(["'self'", 'https://js.stripe.com', 'https://*.js.stripe.com', 'https://hooks.stripe.com']),
+      expect.arrayContaining(["'self'", 'https://js.stripe.com', 'https://*.js.stripe.com', 'https://hooks.stripe.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com']),
     );
     expect(csp.get('connect-src')).toEqual(["'self'", 'https:']);
+    expect(csp.get('media-src')).toEqual(["'self'", 'blob:', 'https:']);
     expect(csp.get('img-src')).toEqual(expect.arrayContaining(["'self'", 'data:', 'blob:', 'https:']));
     expect(csp.get('font-src')).toEqual(expect.arrayContaining(["'self'", 'https://*.supabase.co']));
     expect(csp.get('object-src')).toEqual(["'none'"]);

@@ -49,6 +49,7 @@ export interface WizardStep<TValues extends FieldValues> {
   label: string;
   title: string;
   purpose?: string;
+  headingAction?: React.ReactNode;
   optional?: boolean;
   schema?: ZodType<unknown, FieldValues>;
   nextLabel?: string;
@@ -125,6 +126,11 @@ export interface WizardShellProps<TValues extends FieldValues, TResult = void> {
    * "Skip" and the steps of the list take no press. The main button has `nextDisabled` for the same. Default: open.
    */
   navigationDisabled?: boolean;
+  /**
+   * What stays on the right of a wide screen under the steps, in the form's reach: the answers given so far. Not drawn on a phone or a narrow
+   * screen, where the last step has the summary.
+   */
+  aside?: (stepId: string) => React.ReactNode;
   testIds?: Partial<WizardTestIds>;
   className?: string;
 }
@@ -170,7 +176,7 @@ const TIME_ONLY: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digi
 const FOOTER =
   "sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom,0px))] z-10 border-t bg-card px-3 py-3 md:static md:z-auto sm:px-6";
 // A name that does not fit goes to a second line instead of out of the screen (wide fonts, 360 px).
-const BUTTON = "rounded-full h-auto min-h-11 min-w-0 whitespace-normal py-2 text-center leading-tight";
+const BUTTON = "rounded-md h-auto min-h-11 min-w-0 whitespace-normal py-2 text-center leading-tight";
 const WIDE_COLUMNS = "grid grid-cols-[minmax(0,1fr)_20rem] items-start gap-5";
 const STEPS_COLUMN =
   "sticky top-[calc(var(--header-height)+1.5rem)] max-h-[calc(100dvh-var(--header-height)-3rem)] min-w-0 overflow-y-auto rounded-2xl border bg-card p-5 shadow-sm";
@@ -231,6 +237,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   aboveFooter,
   belowFooter,
   navigationDisabled,
+  aside,
   testIds,
   className,
   draftState: draft,
@@ -468,7 +475,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
 
   return (
     <div data-testid={ids.root} data-step={step.id} className={cn("min-w-0", wide && WIDE_COLUMNS, className)}>
-      <div className="min-w-0 rounded-2xl border bg-card text-card-foreground shadow-sm">
+      <div className="min-w-0 rounded-lg border bg-card text-card-foreground">
         {showResume && draft.restored && (
           <Alert
             variant="info"
@@ -512,9 +519,12 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
         ) : wide ? null : <Stepper className="rounded-t-2xl border-b bg-muted/45 px-3 py-3 sm:px-6 sm:py-4" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />}
 
         <div className="min-w-0 space-y-2 px-3 pb-5 pt-6 sm:px-6 sm:pt-8">
-          <h2 id={titleId} ref={titleRef} tabIndex={-1} className="break-words text-2xl font-semibold leading-tight tracking-tight outline-none sm:text-3xl">
-            {step.title}
-          </h2>
+          <div className="flex items-start justify-between gap-3">
+            <h2 id={titleId} ref={titleRef} tabIndex={-1} className="break-words text-2xl font-semibold leading-tight tracking-tight outline-none sm:text-3xl">
+              {step.title}
+            </h2>
+            {step.headingAction}
+          </div>
           {step.purpose && <p className="max-w-prose break-words text-base leading-relaxed text-muted-foreground">{step.purpose}</p>}
         </div>
 
@@ -640,6 +650,11 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
       {wide ? (
         <div className={STEPS_COLUMN}>
           <Stepper orientation="vertical" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />
+          {aside ? (
+            <FormProvider {...form}>
+              <WizardContext.Provider value={context}>{aside(step.id)}</WizardContext.Provider>
+            </FormProvider>
+          ) : null}
         </div>
       ) : null}
 

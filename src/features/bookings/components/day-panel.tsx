@@ -12,15 +12,22 @@ import { useApplyCalendarChange } from '@/queries/use-calendar-changes';
 import type { DayLayerProperty } from '../lib/day-layer';
 import { selectedDays, selectionDatesText, type DaySelection } from '../lib/day-selection';
 import { CalendarChangeLines } from './calendar-change-lines';
+import type { Property } from '@/types/property.types';
+import { NightReview } from './night-review';
 import { DayRulesForm } from './day-rules-form';
+import { NightAvailability } from './night-availability';
 import { ManualBlockForm } from './manual-block-form';
 
 type PanelAction = 'block' | 'price' | 'restrictions';
 
 interface DayPanelProps {
   selection: DaySelection;
+  showAvailability?: boolean;
   propertyName: string;
   layer?: DayLayerProperty;
+  rates?: Pick<Property, 'nightlyRate' | 'weekendSurchargePercent'>;
+  readOnly?: boolean;
+  initialPrice?: boolean;
   today: string;
   onClose: () => void;
   /** The focus goes into the panel when it opens. Not when the days are selected from the keyboard on the calendar: the focus stays on the day, so that Shift plus arrow goes on extending the selection. */
@@ -36,10 +43,10 @@ interface DayPanelProps {
  * It sits beside the calendar and does not cover it, so the selection can still be extended with the next click, Shift plus click or Shift plus arrow; the buttons stay off while
  * a request of the panel is on its way.
  */
-export function DayPanel({ selection, propertyName, layer, today, onClose, moveFocus = true }: DayPanelProps) {
+export function DayPanel({ showAvailability = false, selection, propertyName, layer, rates, readOnly = false, initialPrice = false, today, onClose, moveFocus = true }: DayPanelProps) {
   const { t, i18n } = useTranslation();
   const phone = useMediaQuery(PHONE_QUERY);
-  const [action, setAction] = useState<PanelAction>('block');
+  const [action, setAction] = useState<PanelAction>(initialPrice ? 'price' : 'block');
   const apply = useApplyCalendarChange();
   const [blocking, setBlocking] = useState(false);
   const busy = apply.isPending || blocking;
@@ -53,6 +60,7 @@ export function DayPanel({ selection, propertyName, layer, today, onClose, moveF
   const layerDays = useMemo(() => (layer ? futureDays.map((day) => layer.days.get(day)).filter((day): day is CalendarDayInfo => day !== undefined) : undefined), [layer, futureDays]);
   const takenCount = layerDays?.filter((day) => day.taken).length ?? 0;
 
+  const night = days.length === 1 ? layer?.days.get(selection.from) : undefined;
   const result = applied?.key === key ? applied.change : null;
   const activeAction: PanelAction = allPast ? 'block' : action;
 
@@ -77,12 +85,22 @@ export function DayPanel({ selection, propertyName, layer, today, onClose, moveF
         onOpenAutoFocus={(event) => {
           if (!moveFocus) event.preventDefault();
         }}
-        className="w-full overflow-y-auto sm:max-w-md"
+        onCloseAutoFocus={(event) => {
+          if (moveFocus) return;
+          const cell = Array.from(document.querySelectorAll<HTMLElement>('[data-cell], [data-day-cell]')).find(
+            (el) => el.dataset.cell === `${selection.propertyId}|${selection.anchor}` || el.dataset.dayCell === selection.anchor,
+          );
+          if (cell) {
+            event.preventDefault();
+            cell.focus();
+          }
+        }}
+        className="w-full overflow-y-auto max-sm:h-dvh max-sm:max-h-dvh max-sm:rounded-none sm:max-w-md"
         data-testid="day-panel"
       >
         <SheetHeader>
           <SheetTitle data-testid="day-panel-title">{title}</SheetTitle>
-          <SheetDescription>{t('booking.calendar.panel.description')}</SheetDescription>
+          <SheetDescription>{t(readOnly ? 'priceReview.readOnly' : 'booking.calendar.panel.description')}</SheetDescription>
         </SheetHeader>
 
         <div className="space-y-4 px-6 pb-6">
@@ -95,7 +113,10 @@ export function DayPanel({ selection, propertyName, layer, today, onClose, moveF
             </div>
           ) : (
             <>
-              <Segmented<PanelAction>
+              {night && layer ? (
+                <NightReview key={key} day={night} selection={selection} currency={layer.currency} rates={rates} canEdit={!readOnly && !allPast} />
+              ) : readOnly ? <p role="status">{t('priceReview.missing')}</p> : null}
+              {!readOnly && <Segmented<PanelAction>
                 label={t('booking.calendar.panel.actions')}
                 value={activeAction}
                 onValueChange={setAction}
@@ -104,9 +125,12 @@ export function DayPanel({ selection, propertyName, layer, today, onClose, moveF
                   { value: 'price', label: t('booking.calendar.panel.price'), icon: CircleDollarSign, disabled: allPast || busy, testId: 'day-panel-price' },
                   { value: 'restrictions', label: t('booking.calendar.panel.restrictions'), icon: SlidersHorizontal, disabled: allPast || busy, testId: 'day-panel-restrictions' },
                 ]}
-              />
+              />}
 
-              {allPast ? (
+              {showAvailability && !allPast && days.length === 1 && (
+                <NightAvailability propertyId={selection.propertyId} date={selection.from} info={layerDays?.[0]} mirrored={layer?.mirrored} />
+              )}
+              {!readOnly && (allPast ? (
                 <p role="status" className="rounded-md border bg-muted px-3 py-2 text-sm" data-testid="day-panel-past">
                   {t('booking.calendar.panel.allPast')}
                 </p>
@@ -114,9 +138,9 @@ export function DayPanel({ selection, propertyName, layer, today, onClose, moveF
                 <p role="status" className="text-sm text-muted-foreground" data-testid="day-panel-some-past">
                   {t('booking.calendar.panel.somePast', { count: pastCount })}
                 </p>
-              ) : null}
+              ) : null)}
 
-              {activeAction === 'block' ? (
+              {readOnly ? null : activeAction === 'block' ? (
                 <div className="space-y-3">
                   {takenCount > 0 ? (
                     <p role="status" className="rounded-md border border-[color:var(--color-warning)] bg-[color:var(--color-warning-soft)] px-3 py-2 text-sm text-[color:var(--color-warning-foreground)]" data-testid="day-panel-taken">
@@ -139,6 +163,7 @@ export function DayPanel({ selection, propertyName, layer, today, onClose, moveF
                 <DayRulesForm
                   key={`${key}|${activeAction}`}
                   mode={activeAction}
+                  showCurrentPrice={!night}
                   selection={selection}
                   days={layerDays}
                   currency={layer?.currency ?? 'EUR'}

@@ -1,3 +1,5 @@
+import { availableWorkspaceFlows } from '../commercial-access';
+import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +12,7 @@ import { flowNameKey, prerequisiteKey } from '@/lib/onboarding-flows';
 import { ONBOARDING_PLAN_PATH } from '@/lib/onboarding-parts';
 import { TODO_LIST_PATH } from '@/features/todo/lib/todo-model';
 import { useActivateReady, useActivationReadiness, type FlowActivationSummary } from '@/queries/use-flow-activation';
-import { ONBOARDING_FLOW_KEYS, type BulkFlowProgress, type OnboardingFlowKey } from '@/types/onboarding.types';
+import type { BulkFlowProgress, OnboardingFlowKey } from '@/types/onboarding.types';
 
 /** At least 44 px high on every device, and a long label wraps instead of pushing the page sideways. */
 const TOUCH_TARGET = 'h-auto min-h-11 whitespace-normal py-2 text-center leading-tight';
@@ -31,7 +33,8 @@ export function ActivationDialog({ open, onOpenChange }: ActivationDialogProps) 
   const [ticked, setTicked] = useState<OnboardingFlowKey[] | null>(null);
 
   const progress = readiness.data;
-  const chosen = ticked ?? defaultFlows(progress);
+  const available = availableWorkspaceFlows(useCommercialProfile());
+  const chosen = (ticked ?? defaultFlows(progress)).filter(flow => available.includes(flow));
   const countsOf = (flow: OnboardingFlowKey) => progress?.find((candidate) => candidate.flow === flow);
   const result = activate.data;
 
@@ -70,7 +73,7 @@ export function ActivationDialog({ open, onOpenChange }: ActivationDialogProps) 
           <div className="space-y-4">
             <fieldset className="min-w-0 space-y-2" data-testid="activation-flows">
               <legend className="text-sm font-semibold">{t('onboardingPlan.summary.activation.flows')}</legend>
-              {ONBOARDING_FLOW_KEYS.map((flow) => {
+              {available.map((flow) => {
                 const counts = countsOf(flow);
                 return (
                   <label key={flow} className="flex min-h-11 cursor-pointer items-start gap-2 text-sm">

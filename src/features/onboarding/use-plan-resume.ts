@@ -8,7 +8,7 @@ import { knownParts, partsWaitedFor } from '@/lib/onboarding-parts';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { useOnboardingPlan } from '@/queries/use-onboarding-plan';
 import { useOrgComplianceSender } from '@/queries/use-org-compliance-sender';
-import { commercialPartAllowed, commercialRouteAllowed } from './commercial-access';
+import { commercialPartAllowed, commercialRouteAllowed, hasCommercialModule } from './commercial-access';
 import { clearPlanResume, getPlanResumeRecord } from './plan-resume';
 
 export function usePlanResume(userId: string | null | undefined, orgId: string | null | undefined, enabled = true) {
@@ -20,7 +20,9 @@ export function usePlanResume(userId: string | null | undefined, orgId: string |
   const step = saved?.step ?? null;
   const expiresAt = saved?.expiresAt;
   const allowed = !!step && flags.octorateOnboarding && hasPermission('short-rent', 'property.read')
-    && (step === 'mittente' ? isOrgBillingAdmin(contexts) : commercialPartAllowed(commercial, step));
+    && (step === 'mittente'
+      ? isOrgBillingAdmin(contexts) && hasCommercialModule(commercial, 'compliance')
+      : commercialPartAllowed(commercial, step));
   const plan = useOnboardingPlan({ enabled: allowed && step !== 'mittente' });
   const sender = useOrgComplianceSender(allowed && step === 'mittente');
   const query = step === 'mittente' ? sender : plan;

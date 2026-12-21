@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Circle, ListChecks } from 'lucide-react';
+import { CheckCircle2, Circle, FileUp, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -9,11 +9,14 @@ import { useProperties } from '@/queries/use-properties';
 
 const PROPERTY_PATH = '/app/long-rent/properties/new?first=1';
 const LEASE_PATH = '/app/long-rent/leases/new';
+const UPLOAD_PATH = '/app/long-rent/documents/upload';
+
+type StepKey = 'property' | 'lease' | 'register';
 
 /**
- * Guide of a new long-term landlord (the short-rent area has the server checklist of its dashboard): the first property,
- * then the first lease. Derived from what is stored, never from a click, and gone once both exist. While the data loads or
- * fails it shows nothing: a guide that says "todo" for a state it does not know is worse than no guide.
+ * Guide of a new long-term landlord (the short-rent area has the server checklist of its dashboard): the first property, the first
+ * lease, then its registration. Derived from what is stored, never from a click, and gone once a lease is registered. While the data
+ * loads or fails it shows nothing: a guide that says "todo" for a state it does not know is worse than no guide.
  */
 export function LongRentGuide() {
   const { t } = useTranslation();
@@ -24,10 +27,18 @@ export function LongRentGuide() {
 
   if (!canRead || !properties.data || !leases.data) return null;
 
-  const steps = [
-    { key: 'property', done: properties.data.length > 0, to: hasPermission('long-rent', 'property.write') ? PROPERTY_PATH : null },
-    { key: 'lease', done: leases.data.length > 0, to: properties.data.length > 0 && hasPermission('long-rent', 'lease.create') ? LEASE_PATH : null },
-  ] as const;
+  const canCreateLease = hasPermission('long-rent', 'lease.create');
+  const hasProperty = properties.data.length > 0;
+  const firstLease = leases.data[0];
+  const steps: ReadonlyArray<{ key: StepKey; done: boolean; to: string | null }> = [
+    { key: 'property', done: hasProperty, to: hasPermission('long-rent', 'property.write') ? PROPERTY_PATH : null },
+    { key: 'lease', done: !!firstLease, to: hasProperty && canCreateLease ? LEASE_PATH : null },
+    {
+      key: 'register',
+      done: leases.data.some((lease) => lease.status === 'Registered'),
+      to: firstLease ? `/app/long-rent/leases/${firstLease.id}` : null,
+    },
+  ];
   if (steps.every((step) => step.done)) return null;
 
   const done = steps.filter((step) => step.done).length;
@@ -38,9 +49,11 @@ export function LongRentGuide() {
           <ListChecks className="h-5 w-5" aria-hidden />
           {t('longRentGuide.title')}
         </CardTitle>
-        <CardDescription>{t('longRentGuide.progress', { count: done, total: steps.length })}</CardDescription>
+        <CardDescription>
+          {t('longRentGuide.description')} {t('longRentGuide.progress', { count: done, total: steps.length })}
+        </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
         <ol className="space-y-2">
           {steps.map((step) => (
             <li
@@ -68,6 +81,14 @@ export function LongRentGuide() {
             </li>
           ))}
         </ol>
+        {!firstLease && canCreateLease && (
+          <Button asChild variant="ghost" size="sm" data-testid="long-rent-guide-upload">
+            <Link to={UPLOAD_PATH}>
+              <FileUp aria-hidden />
+              {t('longRentGuide.upload')}
+            </Link>
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

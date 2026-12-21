@@ -8,10 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/empty-state';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { ACCOUNT_BILLING_PATH, toBillingReturnPath } from '@/lib/billing-routes';
-import { getPlanTierLabel } from '@/lib/i18n-labels';
+import { ACCOUNT_BILLING_PATH, ACCOUNT_BILLING_PLAN_PATH, toBillingReturnPath } from '@/lib/billing-routes';
+import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import { needsOrgSetup } from '@/lib/onboarding';
+import { AccountBillingPage } from '@/features/account/billing/account-billing-page';
+import { propertyAllowance } from '@/features/account/billing/account-billing-model';
+import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { hasAccountBillingPage, isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { cn } from '@/lib/utils';
 import {
@@ -34,6 +38,8 @@ import {
 import { BillingAdminRequired } from './components/billing-admin-required';
 import { CheckoutDialog } from './components/checkout-dialog';
 import { SubscriptionPaymentNotice } from './components/subscription-status-notice';
+import { SubscriptionPaymentPanel } from './payments/subscription-payment-panel';
+import { revealSubscriptionPayment } from './payments/subscription-payment-model';
 
 type PlanAction = 'current' | 'portal' | 'unavailable' | 'checkout';
 
@@ -62,13 +68,19 @@ export function PlansPage() {
 export function PlansPageContent() {
   const { contexts } = useWorkspace();
   const { search } = useLocation();
+  const profile = useCommercialProfile();
+  const { flags } = useFeatureFlags();
 
-  if (hasAccountBillingPage(contexts)) return <Navigate to={{ pathname: ACCOUNT_BILLING_PATH, search }} replace />;
+  if (hasAccountBillingPage(contexts)) {
+    return <Navigate to={{ pathname: flags.unifiedNavigation ? ACCOUNT_BILLING_PLAN_PATH : ACCOUNT_BILLING_PATH, search }} replace />;
+  }
+  if (isOrgBillingAdmin(contexts) && profile?.workspaceSubscriptionActive !== undefined) return <AccountBillingPage />;
   return <ClassicPlansPageContent />;
 }
 
 function ClassicPlansPageContent() {
   const { t, i18n } = useTranslation();
+  const planLabel = usePlanTierLabel();
   const { contexts } = useWorkspace();
   const isAdmin = isOrgBillingAdmin(contexts);
   const { org, planTier, user } = useCurrentUser();
@@ -88,6 +100,7 @@ function ClassicPlansPageContent() {
   const { pathname } = useLocation();
   const portal = useOpenBillingPortal(toBillingReturnPath(pathname));
   const refreshPlan = useRefreshPlanAfterPayment();
+  const { flags } = useFeatureFlags();
 
   const subscription = subscriptionQuery.data;
   const status = subscription?.status ?? 'none';
@@ -152,7 +165,7 @@ function ClassicPlansPageContent() {
     if (isPaidStatus(current.status)) {
       return (
         <Banner tone="success" testId="checkout-return-confirmed">
-          {t('billing.checkout.return.confirmed', { plan: getPlanTierLabel(current.planTier, t) })}
+          {t('billing.checkout.return.confirmed', { plan: planLabel(current.planTier) })}
         </Banner>
       );
     }
@@ -246,7 +259,11 @@ function ClassicPlansPageContent() {
           )}
 
           {subscriptionQuery.isSuccess && (
-            <SubscriptionPaymentNotice status={status} onOpenPortal={openPortal} portalPending={portal.isPending} />
+            <>
+              <SubscriptionPaymentNotice status={status} onOpenPortal={flags.subscriptionInAppPayments ? () => void revealSubscriptionPayment() : openPortal}
+                portalPending={!flags.subscriptionInAppPayments && portal.isPending} />
+              {flags.subscriptionInAppPayments && needsPaymentAction(status) && <SubscriptionPaymentPanel scope="workspace" />}
+            </>
           )}
 
           {subscriptionQuery.isSuccess && live && !needsPaymentAction(status) && !alreadySubscribed && (
@@ -303,6 +320,7 @@ interface BillingPlanCardProps {
 
 function BillingPlanCard({ plan, action, portalPending, onCheckout, onPortal }: BillingPlanCardProps) {
   const { t } = useTranslation();
+  const allowance = propertyAllowance(plan);
 
   return (
     <Card
@@ -316,11 +334,13 @@ function BillingPlanCard({ plan, action, portalPending, onCheckout, onPortal }: 
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
-        <p className="text-sm text-muted-foreground">
-          {plan.unitAllowance < 0
-            ? t('plan.unlimitedProperties')
-            : t('plan.upToProperties', { count: plan.unitAllowance })}
-        </p>
+        {allowance ? (
+          <p className="text-sm text-muted-foreground">
+            {allowance.kind === 'unlimited'
+              ? t('plan.unlimitedProperties')
+              : t('plan.upToProperties', { count: allowance.count })}
+          </p>
+        ) : null}
         {plan.features.length > 0 && (
           <ul className="space-y-2 border-t pt-4 text-sm">
             {plan.features.map((feature) => (

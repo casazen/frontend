@@ -5,6 +5,7 @@ import { Monogram } from '@/components/shared/monogram';
 import type { SupplierServiceRequest } from '@/types/service-request';
 import { formatMoney } from '../services/lib/service-money';
 import { phaseOf, requestWhen, respondByText } from './request-model';
+import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
 export function RequestWho({ request }: { request: SupplierServiceRequest }) {
   const client = request.clientName?.trim();
@@ -40,7 +41,7 @@ export function WhereCell({ request }: { request: SupplierServiceRequest }) {
   const { t } = useTranslation();
   return (
     <>
-      <span className="block break-words">{request.postalCode ? `${request.city} (${request.postalCode})` : request.city}</span>
+      <span className="block break-words">{supplierPlaceLabel(request, t)}</span>
       {request.source === 'showcase' ? (
         <span className="flex items-center gap-1.5 text-sm text-foreground/70">
           <Store aria-hidden="true" className="size-3.5 shrink-0" />
@@ -68,6 +69,6 @@ export function PriceCell({ request }: { request: SupplierServiceRequest }) {
   return price === null || price === undefined ? (
     <span className="text-foreground/70">{t('supplier.requests.facts.priceTbd')}</span>
   ) : (
-    <span className="whitespace-nowrap font-medium">{formatMoney(price, i18n.language)}</span>
+    <span className="whitespace-nowrap font-medium">{formatMoney(price, i18n.language, request.price?.currency)}</span>
   );
 }

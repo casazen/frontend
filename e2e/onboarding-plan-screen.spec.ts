@@ -56,7 +56,7 @@ test('scelta manuale · confermare, uscire, riprendere dalla Home e aprire il co
   const manual = preference.getByRole('radio', { name: 'Invio manuale', exact: true });
   const review = preference.getByRole('button', { name: 'Rivedi la scelta' });
   await expect(review).toBeDisabled();
-  await preference.getByRole('radio', { name: 'Octorate', exact: true }).focus();
+  await preference.getByRole('radio', { name: 'Il tuo channel manager', exact: true }).focus();
   await page.keyboard.press('ArrowDown');
   await expect(manual).toBeFocused();
   await expect(manual).toBeChecked();
@@ -97,7 +97,7 @@ test('scelta manuale · confermare, uscire, riprendere dalla Home e aprire il co
   await expect(fresh).toHaveURL(new RegExp(connectionTaskPath + '$'));
   await fresh.locator('label').filter({ has: fresh.getByTestId('part-entry-newInventory') }).click();
   await fresh.getByTestId('part-entry-continue').press('Enter');
-  await expect(fresh).toHaveURL(url => url.pathname.endsWith('/integrations/octorate') && url.searchParams.get('scenario') === 'newInventory');
+  await expect(fresh).toHaveURL(url => url.pathname.endsWith('/integrations/channel-manager') && url.searchParams.get('scenario') === 'newInventory');
   await expect(fresh.getByTestId('octorate-connect-page')).toBeVisible();
   await fresh.getByTestId('octorate-connect-save-exit').press('Enter');
   await expect(fresh).toHaveURL(new RegExp('#passo-octorateConnection$'));

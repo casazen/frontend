@@ -23,8 +23,8 @@ export function CinComplianceTable({ items, isLoading }: CinComplianceTableProps
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
+      <table className="w-full text-sm max-md:block">
+        <thead className="max-md:sr-only">
           <tr className="border-b text-left text-muted-foreground">
             <th className="pb-2 pr-4 font-medium">{t('admin.cin.table.property')}</th>
             <th className="pb-2 pr-4 font-medium">{t('admin.cin.table.city')}</th>
@@ -33,16 +33,16 @@ export function CinComplianceTable({ items, isLoading }: CinComplianceTableProps
             <th className="pb-2 font-medium">{t('admin.cin.table.status')}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-md:block">
           {(items ?? []).map((item) => (
-            <tr key={item.propertyId} className="border-b last:border-0">
-              <td className="py-3 pr-4 font-medium">{item.propertyName}</td>
+            <tr key={item.propertyId} className="border-b last:border-0 max-md:grid max-md:grid-cols-2 max-md:items-center max-md:gap-x-2 max-md:p-3 max-md:[&>td]:p-1 max-md:[overflow-wrap:anywhere]">
+              <td className="py-3 pr-4 font-medium max-md:col-span-2">{item.propertyName}</td>
               <td className="py-3 pr-4 text-muted-foreground">{item.city}</td>
-              <td className="py-3 pr-4 text-muted-foreground">{item.ownerEmail}</td>
-              <td className="py-3 pr-4 font-mono text-xs">
-                {item.cinCode ?? <span className="text-muted-foreground">—</span>}
+              <td className="py-3 pr-4 text-muted-foreground max-md:col-span-2">{item.ownerEmail}</td>
+              <td className="py-3 pr-4 font-mono text-xs max-md:col-span-2">
+                {item.cinCode ?? <span className="text-muted-foreground max-md:hidden">—</span>}
               </td>
-              <td className="py-3">
+              <td className="py-3 max-md:col-start-2 max-md:row-start-2 max-md:text-right">
                 <StatusBadge kind="cin" status={item.cinStatus} />
               </td>
             </tr>

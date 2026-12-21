@@ -84,6 +84,8 @@ export interface PublicSupplierService {
 export interface SupplierShowcaseDto {
   slug: string | null;
   legalName: string;
+  /** EUR or CHF: the currency of every price of the page. */
+  currency?: string;
   categories: string[];
   comuni: string[];
   bio?: string | null;
@@ -94,6 +96,8 @@ export interface SupplierShowcaseDto {
   content?: PublicShowcaseContent;
   paused?: boolean;
   bookingsOpen?: boolean;
+  bookingEnabled?: boolean;
+  siteEnabled?: boolean;
   trust?: PublicSupplierTrust;
   respondWithinMinutes?: number | null;
   acceptsOnlinePayments?: boolean;
@@ -154,6 +158,7 @@ export interface PublicSupplierServiceDetail extends PublicSupplierService {
 }
 
 export interface PublicSlot {
+  remainingCapacity?: number;
   startUtc: string;
   endUtc: string;
   startLocal: string;
@@ -175,6 +180,12 @@ export interface PublicSlotsResponse {
 }
 
 export const publicSupplierApi = {
+  getSite: (slug: string) =>
+    ApiClient.get<SupplierShowcaseDto>(`/public/suppliers/${encodeURIComponent(slug)}/site`, undefined, { public: true }),
+
+  authorizeWidget: (slug: string, origin: string, signal?: AbortSignal) =>
+    ApiClient.get<{ allowed: boolean }>(`/public/suppliers/${encodeURIComponent(slug)}/widget`, { origin }, { public: true, signal }),
+
   getShowcase: (slug: string) =>
     ApiClient.get<SupplierShowcaseDto>(`/public/suppliers/${encodeURIComponent(slug)}`, undefined, {
       public: true,

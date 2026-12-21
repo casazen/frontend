@@ -1,3 +1,4 @@
+import type { PrivateBilling } from '@/lib/supplier-site/private-billing';
 import { ApiClient } from './client';
 
 export interface PublicInquiryBody {
@@ -8,6 +9,7 @@ export interface PublicInquiryBody {
   city: string;
   message: string;
   fullName: string;
+  billing: PrivateBilling;
   email: string;
   phone: string;
   locale: 'it' | 'en';

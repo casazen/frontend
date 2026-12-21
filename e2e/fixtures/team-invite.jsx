@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '../../src/i18n/config';
 import '../../src/styles/globals.css';
+import { buildDemoProfile } from '../../src/lib/demo-profile';
 import { AuthAppProviders } from '../../src/contexts/auth-bridge';
 import { WorkspaceContext } from '../../src/contexts/workspace-context';
 import { ContextSidebar } from '../../src/components/layout/context-sidebar';
@@ -19,9 +20,12 @@ const workspace = {
 const query = new URLSearchParams(location.search);
 const start = query.has('invite') ? '/app/account/people/invite' : '/app/account';
 const step = query.has('done') ? '?step=fatto' : '';
+const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+client.setQueryData(['me'], buildDemoProfile('short-stay'));
+
 createRoot(document.getElementById('root')).render(
   <AuthAppProviders>
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider client={client}>
       <WorkspaceContext.Provider value={workspace}>
         <MemoryRouter initialEntries={[start + step]}>
           <div className="flex">

@@ -45,6 +45,35 @@ describe('CommandPalette (UI-06)', () => {
     vi.restoreAllMocks();
   });
 
+  it('opens agency settings by field name from another accessible area', async () => {
+    const shell = renderShell({ areas: ['short-rent', 'account'], hasPermission: () => true });
+    ctrlK();
+    type('posti letto');
+    fireEvent.click(within(screen.getByRole('group', { name: i18n.t('accountSettings.title') })).getByRole('option', { name: /ISTAT/i }));
+    expect(shell.location()).toBe('/app/account/settings?portal=istat');
+  });
+
+  it('keeps tenant search and settings out of the staff console for a user with several roles', async () => {
+    const search = vi.fn<RemoteCommandSource['search']>(async () => []);
+    await open(() => renderShell({
+      areas: ['admin', 'short-rent', 'account'],
+      hasPermission: () => true,
+      remoteSource: { debounceMs: 0, search },
+    }));
+    expect(box()).toHaveAttribute('placeholder', i18n.t('admin.dashboard.search'));
+    type('posti letto');
+    expect(screen.queryByRole('group', { name: i18n.t('accountSettings.title') })).not.toBeInTheDocument();
+    expect(await screen.findByTestId('command-palette-empty')).toHaveTextContent(i18n.t('admin.dashboard.searchHint'));
+    expect(search).not.toHaveBeenCalled();
+  });
+
+  it('omits the agency settings index without agency settings permission', () => {
+    renderShell({ areas: ['short-rent', 'account'], hasPermission: (_area, permission) => permission !== 'org.settings.manage' });
+    ctrlK();
+    type('posti letto');
+    expect(screen.queryByRole('group', { name: i18n.t('accountSettings.title') })).not.toBeInTheDocument();
+  });
+
   describe('opening and closing', () => {
     it('Palette_CtrlK_OpensWithTheFocusInTheBox', async () => {
       renderShell();
@@ -646,7 +675,7 @@ describe('CommandPalette (UI-06)', () => {
 
       type('2026/12');
 
-      await waitFor(() => expect(within(group('Documenti fiscali')).getAllByRole('option')[0]).toHaveTextContent('2026/12'));
+      await waitFor(() => expect(within(group('Fatture')).getAllByRole('option')[0]).toHaveTextContent('2026/12'));
       press('Enter');
       expect(shell.location()).toBe('/app/short-rent/fiscal/documents?document=d-1');
     });

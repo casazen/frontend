@@ -290,7 +290,8 @@ describe('SiteDocumentsPage (BK-14, A3-21)', () => {
     );
     renderPage();
 
-    fireEvent.click(await screen.findByTestId('site-document-terms-withdraw'));
+    fireEvent.click(await screen.findByTestId('site-document-terms-edit'));
+    fireEvent.click(screen.getByTestId('site-document-terms-withdraw'));
     expect(OrgsApi.withdrawSiteDocument).not.toHaveBeenCalled();
     expect(screen.getByTestId('site-document-terms-withdraw-confirm')).toHaveTextContent(i18n.t('siteDocuments.actions.withdrawConfirm'));
 
@@ -310,11 +311,29 @@ describe('SiteDocumentsPage (BK-14, A3-21)', () => {
     ]);
     renderPage();
 
-    fireEvent.click(await screen.findByTestId('site-document-terms-withdraw'));
+    fireEvent.click(await screen.findByTestId('site-document-terms-edit'));
+    fireEvent.click(screen.getByTestId('site-document-terms-withdraw'));
     fireEvent.click(screen.getByRole('button', { name: i18n.t('siteDocuments.actions.withdrawCancel') }));
 
     expect(screen.queryByTestId('site-document-terms-withdraw-confirm')).not.toBeInTheDocument();
     expect(OrgsApi.withdrawSiteDocument).not.toHaveBeenCalled();
+  });
+
+  it('shows statuses first, expands only one form and keeps the other draft', async () => {
+    vi.mocked(OrgsApi.getSiteDocuments).mockResolvedValue([state('privacy'), state('terms')]);
+    renderPage();
+    const privacy = await screen.findByTestId('site-document-privacy-edit');
+    const content = screen.getByTestId('site-document-privacy-content');
+    expect(content).not.toBeVisible();
+    expect(screen.getByTestId('site-document-terms-status')).toBeVisible();
+    fireEvent.click(privacy);
+    expect(content).toBeVisible();
+    fireEvent.change(content, { target: { value: 'Bozza' } });
+    fireEvent.click(screen.getByTestId('site-document-terms-edit'));
+    expect(content).not.toBeVisible();
+    expect(screen.getByTestId('site-document-terms-content')).toBeVisible();
+    fireEvent.click(privacy);
+    expect(content).toHaveValue('Bozza');
   });
 
   it('SiteDocumentsPage_History_ListsVersionsAndLoadsAnOlderOneIntoTheEditor', async () => {
@@ -326,6 +345,8 @@ describe('SiteDocumentsPage (BK-14, A3-21)', () => {
     renderPage();
 
     const history = await screen.findByTestId('site-document-privacy-history');
+    expect(history).not.toBeVisible();
+    fireEvent.click(screen.getByTestId('site-documents-history-toggle'));
     expect(within(history).getAllByRole('listitem')).toHaveLength(2);
     expect(within(history).queryByTestId('site-document-privacy-use-version-2')).not.toBeInTheDocument();
 

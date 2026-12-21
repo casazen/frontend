@@ -1,3 +1,4 @@
+import { SupplierPriceBreakdown } from '../components/supplier-price-breakdown';
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -5,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { formatMoney } from '../services/lib/service-money';
+import { useSupplierCurrency } from '@/queries/supplier/use-profile';
+import { currencySymbol, formatMoney } from '../services/lib/service-money';
 import { newRowKey, QUOTE_LIMITS, totalCentsOf, type QuoteForm, type QuoteProblems, type QuoteRow } from './quote-form';
 
 const T = 'supplier.requests.quote';
@@ -15,7 +17,11 @@ export function QuoteLinesFields({
   setForm,
   problems,
   tried,
+  direct,
+  requestCurrency,
 }: {
+  direct?: boolean;
+  requestCurrency?: string;
   form: QuoteForm;
   setForm: Dispatch<SetStateAction<QuoteForm>>;
   problems: QuoteProblems;
@@ -24,6 +30,8 @@ export function QuoteLinesFields({
   const { t, i18n } = useTranslation();
   const [focusKey, setFocusKey] = useState<string | null>(null);
   const total = totalCentsOf(form.rows);
+  const primary = useSupplierCurrency();
+  const currency = requestCurrency ?? primary;
 
   useEffect(() => {
     if (focusKey) document.getElementById(`${focusKey}-label`)?.focus();
@@ -74,7 +82,7 @@ export function QuoteLinesFields({
                   {(field) => (
                     <div className="relative">
                       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-foreground/70">
-                        €
+                        {currencySymbol(currency, i18n.language)}
                       </span>
                       <Input
                         {...field}
@@ -122,9 +130,10 @@ export function QuoteLinesFields({
         <p className="flex items-baseline justify-between gap-3">
           <span className="text-sm font-semibold">{t(`${T}.total`)}</span>
           <strong className="text-xl tabular-nums" data-testid="quote-total">
-            {formatMoney(total, i18n.language)}
+            {formatMoney(total, i18n.language, currency)}
           </strong>
         </p>
+        <SupplierPriceBreakdown direct={direct} currency={currency} net={total} />
         {tried && problems.total ? (
           <p role="alert" className="text-sm font-medium text-danger-foreground">
             {t(`${T}.errors.${problems.total}`)}

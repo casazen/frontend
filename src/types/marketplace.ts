@@ -4,7 +4,7 @@
  * the camelCase words the page builds its texts from (`marketplace.groups.<id>.title`).
  */
 
-export type MarketplaceGroupId = 'salesChannels' | 'connectedTools' | 'channelManagerFunctions' | 'homeServices' | 'partners';
+export type MarketplaceGroupId = 'subscriptionAddons' | 'salesChannels' | 'connectedTools' | 'channelManagerFunctions' | 'homeServices' | 'partners';
 
 export type MarketplaceCardStatus = 'Active' | 'NotActive' | 'Pending' | 'ToFix';
 
@@ -210,29 +210,18 @@ export interface MarketplaceRoomChoice {
   productId: string;
 }
 
-export type MarketplaceFunctionStatus = 'NotActive' | 'Requested' | 'Active' | 'ToFix';
-
-export interface MarketplaceFunction {
-  code: string;
+export interface MarketplacePropertyRef {
+  id: string;
   name: string;
-  status: MarketplaceFunctionStatus;
-  activationId: string | null;
-  isDeclared: boolean;
-  requestedAt: string | null;
-  verifiedAt: string | null;
-  lastSyncedAt: string | null;
-  lastErrorCode: string | null;
-  changeRequestedAt: string | null;
-  requestGuidance: string | null;
 }
 
-export interface MarketplaceFunctionList {
-  propertyId: string;
-  tier: string | null;
-  roomsLimit: number | null;
-  noRoomLicense: boolean;
-  licenseReadAt: string | null;
-  functions: MarketplaceFunction[];
+export interface MarketplaceFunctionBulkRequest {
+  code: string;
+  name: string;
+  requested: MarketplacePropertyRef[];
+  alreadyActive: MarketplacePropertyRef[];
+  notLinked: MarketplacePropertyRef[];
+  notDone: MarketplacePropertyRef[];
 }
 
 /** The fields of the property that the brief of a partner carries, and no others: `cinCode` only when the CIN is valid. */

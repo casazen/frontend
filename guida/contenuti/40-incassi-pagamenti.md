@@ -15,9 +15,19 @@ fonte_codice: [frontend/src/features/payments/payments-page.tsx, frontend/src/fe
 ## In breve
 In **Affitti brevi › Incassi** trovi tutti i pagamenti delle tue prenotazioni: quelli arrivati, quelli ancora da incassare e i rimborsi. Gli ospiti del tuo sito pagano con carta tramite **Stripe**, e i soldi vanno direttamente sul tuo conto Stripe: CasaZen non li trattiene. I pagamenti ricevuti fuori da CasaZen (contanti, bonifico) li registri tu con «Registra incasso».
 
+Le schede in alto sono, nell'ordine: «Pagamenti» (l'elenco), «Report», «Documenti fiscali», «Regime fiscale», «Commercialista» e «Archivio documenti»; ognuna compare solo se è attiva e puoi aprirla. Con il permesso di registrare i pagamenti, in alto a destra trovi anche «Registra incasso».
+
 Per far pagare online gli ospiti serve collegare **Stripe** in **Impostazioni › Stripe Connect** (la pagina si chiama «Incassi online»). **Finché lo stato non è «Attivo», il tuo sito non prende prenotazioni, nemmeno con «Paga in struttura»**: l'ospite legge «Le prenotazioni online sono in pausa» e può solo scriverti. Cosa serve e come si fa: [[incassi#collegare-stripe-per-ricevere-i-pagamenti-online]].
 
 > **Attenzione:** se annulli tu una prenotazione pagata con carta, CasaZen rimborsa sempre **tutto** ciò che l'ospite ha pagato con carta, e l'annullamento e il rimborso non si possono annullare né ritirare. Quando annulli tu non esiste un rimborso parziale: vedi [[incassi#annullare-una-prenotazione-e-rimborsare-chi-ha-pagato]].
+
+## Recuperare un pagamento aperto
+
+Apri il pagamento in **Affitti brevi › Incassi**. Con **Invia sollecito** controlla l’importo e l’indirizzo dell’ospite, poi conferma. Per i pagamenti online compatibili l’email contiene il link al saldo. La cronologia indica quando il sollecito viene messo in coda.
+
+Con il recupero crediti attivo, chi sceglie **Paga in struttura** sul tuo sito deve autorizzare e verificare una carta con Stripe. Alla prenotazione non viene addebitato il soggiorno. Dopo la conferma, registra gli importi ricevuti in struttura prima di riscuotere un eventuale saldo scaduto. Per esempio, su 202 € autorizzati e 50 € già incassati puoi richiedere al massimo 152 €. L’autorizzazione non garantisce che la banca accetterà il pagamento.
+
+Se la prenotazione ha una carta in garanzia utilizzabile, scegli **Incassa da carta**. Controlla l’importo e le ultime quattro cifre, poi conferma l’addebito. Se il pagamento è in elaborazione, attendi l’esito. Se la banca richiede l’autenticazione, invita l’ospite a completare il pagamento tramite il link disponibile.
 
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
@@ -25,13 +35,14 @@ Per far pagare online gli ospiti serve collegare **Stripe** in **Impostazioni �
 | Elenco dei pagamenti | Mostra incassi, pagamenti da incassare e rimborsi, con i numeri del mese | Incassi | gestore, amministratore | Disponibile | Controllare cosa hai incassato e cosa aspetti |
 | Registro per prenotazione e periodo | Una riga per ogni incasso, con commissione, netto, giorno di accredito e documento fiscale | Incassi › «Per prenotazione e periodo» | gestore, amministratore | Disponibile | Vedere gli incassi di un periodo con commissioni e accrediti |
 | Dettaglio di un pagamento | Importo, metodo, stato, rimborsi e cronologia | Incassi › apri un pagamento | gestore, amministratore | Disponibile | Trovare un pagamento |
-| Registra incasso | Segna un pagamento ricevuto fuori da CasaZen (contanti o bonifico) | Incassi › menu della riga › «Registra incasso», oppure dalla prenotazione | gestore, amministratore | Disponibile | Registrare un incasso ricevuto fuori da CasaZen |
+| Recupero crediti | Invia un sollecito o incassa da una carta in garanzia utilizzabile | Incassi › apri un pagamento da incassare | gestore con permesso di incasso | Se attivato | Recuperare un pagamento aperto |
+| Registra incasso | Segna un pagamento ricevuto fuori da CasaZen (contanti o bonifico) | Incassi › «Registra incasso» in alto, menu della riga › «Registra incasso», oppure dalla prenotazione | gestore, amministratore | Disponibile | Registrare un incasso ricevuto fuori da CasaZen |
 | Link di pagamento | Manda all'ospite un link per pagare il saldo con la carta | Scheda della prenotazione › «Link di pagamento» | gestore, amministratore | Disponibile | Inviare il link di pagamento a un ospite |
 | Collegamento a Stripe | Collega il conto che riceve i pagamenti online degli ospiti | Impostazioni › Stripe Connect («Incassi online») | amministratore | Disponibile | Collegare Stripe per ricevere i pagamenti online |
 | Rimborso di un pagamento con carta | Restituisce all'ospite tutto o parte di un pagamento fatto con carta, senza annullare la prenotazione | Incassi › apri il pagamento › «Rimborsa» | gestore, amministratore | Disponibile | Rimborsare un pagamento fatto con carta |
 | Annullamento con rimborso | Annulla la prenotazione e rimborsa all'ospite tutto ciò che ha pagato con carta | Scheda della prenotazione › «Annulla prenotazione» | gestore, amministratore | Disponibile | Annullare una prenotazione e rimborsare chi ha pagato |
 | Politica di cancellazione | Dice quanto rimborsi se l'ospite annulla da solo e fino a quando | Immobili › modifica › regole della casa | gestore, amministratore | Disponibile | Scegliere la politica di cancellazione di un immobile |
-| Ricavi | Somma i pagamenti completati per periodo | Incassi › Ricavi | gestore, amministratore | Disponibile | Vedere i ricavi |
+| Ricavi | Somma i pagamenti completati per periodo | Incassi › Ricavi (con la nuova navigazione Incassi › Report › Ricavi) | gestore, amministratore | Disponibile | Vedere i ricavi |
 
 ## Come funziona
 
@@ -41,7 +52,7 @@ Ci sono quattro modi, a seconda di come arriva la prenotazione.
 - **Dal tuo sito di prenotazione.** L'ospite paga online con la carta, con il pagamento sicuro di Stripe. Tutte e tre le opzioni richiedono Stripe «Attivo». L'ospite può scegliere tra:
   - **Paga ora**: paga subito tutto l'importo.
   - **Paga alla scadenza**: oggi non paga nulla. CasaZen salva la carta e addebita l'importo nel giorno in cui scade la cancellazione gratuita. Si può scegliere solo se quel giorno è ancora nel futuro; senza una politica di cancellazione quel giorno è 7 giorni prima dell'arrivo, quindi l'opzione c'è solo per arrivi a più di 7 giorni di distanza. Se l'addebito non riesce (per esempio la carta è scaduta o rifiutata), l'ospite riceve una e-mail con il link per pagare e tu un avviso; CasaZen riprova un numero limitato di volte e, se il pagamento non arriva in tempo, annulla da sola la prenotazione e libera le date (all'ospite non viene addebitato nulla).
-  - **Paga in struttura**: l'ospite non paga online. È una **richiesta**: l'ospite conferma il suo indirizzo e-mail, poi tu la accetti o la rifiuti. Se non rispondi, la richiesta scade (per impostazione predefinita dopo 24 ore) e non vale per soggiorni molto lunghi (per impostazione predefinita, oltre 30 notti). Quando l'ospite arriva e paga, l'incasso lo registri tu.
+  - **Paga in struttura**: l'ospite non paga alla prenotazione. Con il recupero crediti attivo deve prima verificare una carta a garanzia. È una **richiesta**: l'ospite conferma il suo indirizzo e-mail, poi tu la accetti o la rifiuti. Se non rispondi, la richiesta scade (per impostazione predefinita dopo 24 ore) e non vale per soggiorni molto lunghi (per impostazione predefinita, oltre 30 notti). Quando l'ospite arriva e paga, l'incasso lo registri tu.
 - **Prenotazione inserita da te.** Nel passo «Pagamento» della nuova prenotazione scegli tra «Link di pagamento» (l'ospite riceve una e-mail e paga il saldo con la carta; l'incasso si registra da solo), «Bonifico» (l'ospite ti paga con un bonifico e quando arriva registri tu l'incasso) e «Paga in struttura» (registri tu l'incasso quando l'ospite paga).
 - **Da un portale (Airbnb, Booking.com e simili).** Il portale incassa per te. **Non registrare l'incasso anche in CasaZen**: lo conteresti due volte nei tuoi ricavi. CasaZen non te lo permette neppure: «Registra incasso» non accetta prenotazioni arrivate da un portale. Nel registro per periodo queste righe compaiono come «Dal canale» o «Incassato dal canale».
 - **Bonifico dell'ospite.** Per gli affitti brevi il bonifico lo registri a mano. Il collegamento automatico al conto bancario riguarda invece gli affitti lunghi: vedi [[canoni-scadenze]].
@@ -146,28 +157,30 @@ Se non c'è ancora nessun pagamento vedi «Qui vedrai i soldi che entrano». Se 
 ### Trovare un pagamento
 1. Apri **Incassi** e scrivi nella ricerca il nome dell'ospite, l'immobile o il codice della prenotazione.
 2. Premi la riga, oppure il menu della riga e «Apri i dettagli».
-3. Nella pagina del pagamento (titolo «Pagamento #» con le prime lettere del codice) trovi l'importo, il metodo, la data, l'eventuale nota, l'importo rimborsato e il netto, e la «Cronologia». Per i pagamenti con carta c'è anche «Informazioni Stripe».
-4. Per aprire la prenotazione premi «Vedi la prenotazione».
+3. Nella pagina del pagamento (titolo «Pagamento #» con le prime lettere del codice) trovi l'importo, il metodo, la data, l'eventuale nota, l'importo rimborsato e il netto, e la «Cronologia». Per i pagamenti con carta c'è anche «Dettagli tecnici Stripe».
+4. «Vedi prenotazione» apre il soggiorno. Se la tua organizzazione ha attivato i documenti e hai i permessi, «Documenti fiscali» mostra quelli della sola prenotazione. «Tutti i documenti fiscali» toglie questo filtro.
 
 ### Vedere gli incassi di un periodo con commissioni e accrediti
 1. Apri **Incassi** e, sopra l'elenco, scegli «Per prenotazione e periodo».
-2. Imposta «Dal» e «Al». All'apertura c'è il mese in corso. Servono entrambi i giorni, con il primo non dopo l'ultimo.
+2. Imposta «Dal» e «Al». Se arrivi da Chiusura mensile, Ritenute o Commercialista trovi il mese scelto. Altrimenti trovi il mese in corso. Servono entrambi i giorni, con il primo non dopo l'ultimo.
 3. Leggi la tabella: «Incasso» (da dove vengono i soldi e il giorno), «Prenotazione», «Lordo», «Commissione», «Netto», «Accredito», «Stato» e «Documento».
 4. Per aprire la prenotazione premi il suo codice. Se il documento fiscale è disponibile e hai il permesso, il suo nome apre la pagina di quel documento ([[fisco-documenti#aprire-un-documento-dalla-prenotazione]]).
 
 Nella scheda «Pagamento» di una prenotazione l'elenco degli incassi non ripete la colonna «Documento» quando sopra ci sono già i «Documenti fiscali» della prenotazione.
 
-La tabella non fa totali, perché gli importi di un periodo possono essere in valute diverse. Sotto la tabella vedi quante righe ci sono nel periodo e le pagine.
+Euro e franchi non si sommano mai. Dove CasaZen calcola i totali, la tabella è divisa per valuta: per ognuna leggi «In tutto il periodo» con le righe, l'incassato, il da incassare e, se ci sono, i rimborsi di tutto il periodo, non solo della pagina. Una valuta senza righe nella pagina che stai guardando lo dice e rimanda alle altre pagine. Altrimenti la tabella non fa totali. Sotto la tabella vedi quante righe ci sono nel periodo e le pagine.
 
 ### Registrare un incasso ricevuto fuori da CasaZen
 **Ti serve:** il permesso di modificare i pagamenti; una prenotazione non annullata e non arrivata da un portale; l'importo e il giorno in cui hai ricevuto i soldi.
-1. Parti da una di queste due strade: in **Incassi**, per una riga «Da incassare» che aspetta te, apri il menu della riga e scegli «Registra incasso»; oppure apri la prenotazione e premi «Registra incasso». Si apre la pagina **Registra un incasso** (nella prenotazione, un riquadro con gli stessi campi).
+1. Parti da una di queste strade: in **Incassi** premi «Registra incasso» in alto; oppure, per una riga «Da incassare» che aspetta te, apri il menu della riga e scegli «Registra incasso»; oppure apri la prenotazione e premi «Registra incasso». Si apre la pagina **Registra un incasso** (nella prenotazione, un riquadro con gli stessi campi).
 2. Se la prenotazione non è già scelta, in «Prenotazione» scegli quella giusta. Vedi «Resta da incassare: € …». Se l'importo è vuoto, CasaZen propone proprio il saldo.
 3. Controlla o scrivi l'«Importo» (per esempio 100,00).
 4. Scegli la «Data dell'incasso». Non può essere nel futuro.
 5. Scegli il «Metodo di pagamento»: «Bonifico bancario» o «Contanti».
 6. Se vuoi, scrivi una «Nota» (per esempio «saldo in contanti all'arrivo»).
 7. Premi «Registra incasso».
+
+Con i **pannelli di Incassi** (su attivazione) il modulo non è più una pagina a parte: «Registra incasso» lo apre in un pannello sopra l'elenco, che resta dietro con i suoi filtri; sul telefono il pannello occupa tutto lo schermo. I vecchi link a «Registra un incasso» aprono lo stesso pannello, con la prenotazione già scelta. Allo stesso modo, un clic su un pagamento dell'elenco o «Apri i dettagli» apre il **dettaglio in un pannello**: in alto vedi quale pagamento stai guardando nell'elenco filtrato (per esempio «Incassati · 1 di 71») e le frecce per il precedente e il successivo; in fondo restano «Rimborsa», «Documenti fiscali» e «Vedi la prenotazione», e «Apri la scheda completa» porta alla pagina intera.
 
 Cosa succede dopo: il pagamento risulta «Incassato» nel giorno che hai scelto e il saldo della prenotazione si aggiorna. **Non parte nessun messaggio** all'ospite e nessuna richiesta di pagamento. Se la prenotazione aveva una riga «Da incassare» in attesa di te (per esempio «paga in struttura»), l'incasso la chiude invece di crearne una seconda. «Registra incasso» **annota** un pagamento che hai già ricevuto: non muove nessun denaro.
 
@@ -268,7 +281,7 @@ I soggiorni di 28 notti o più restano sulla politica di CasaZen, senza queste m
 
 ### Vedere i ricavi
 **Ti serve:** il permesso di vedere i pagamenti.
-1. Apri **Incassi › Ricavi** (pagina «Analisi ricavi»).
+1. Apri **Incassi › Ricavi** (pagina «Analisi ricavi»). Con la nuova navigazione apri **Incassi › Report**: l'analisi è nella pillola «Ricavi».
 2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), la «Data inizio» e la «Data fine». Il periodo parte dal primo del mese e arriva a oggi.
 3. Leggi i numeri in alto («Ricavi totali», «Prenotazioni totali», «Valore medio prenotazione», «Periodi»), i due grafici e la tabella «Dettaglio analitico».
 4. Per ricominciare premi «Reimposta filtri».
@@ -296,7 +309,7 @@ Questa pagina somma i **pagamenti «Completato»** del periodo, con l'importo pi
 4. Se il saldo arriva in contanti all'arrivo, lo registri con «Registra incasso». Quando il totale è arrivato, la prenotazione non ha più nulla da incassare.
 
 ### Flusso: ospite che chiede di pagare in struttura
-1. L'ospite sceglie «Paga in struttura» sul tuo sito (possibile solo con Stripe «Attivo») e conferma il suo indirizzo e-mail.
+1. L'ospite sceglie «Paga in struttura» sul tuo sito (possibile solo con Stripe «Attivo») e, con il recupero crediti attivo, autorizza la carta per il saldo indicato. Dopo la verifica di Stripe conferma il suo indirizzo e-mail.
 2. Tu ricevi la richiesta e la accetti o la rifiuti entro il termine (per impostazione predefinita 24 ore). Se non rispondi, scade. Per accettare la richiesta deve essere ancora in attesa e l'ospite deve aver confermato l'e-mail; se nel frattempo le date si sono occupate (per esempio dal calendario di un portale) puoi solo rifiutare ([[prenotazioni]]).
 3. Se accetti, la prenotazione è confermata e l'ospite riceve la conferma con «paga in struttura». Se rifiuti, la prenotazione è annullata, le date tornano libere, l'ospite riceve una e-mail (con l'eventuale messaggio che gli scrivi) e non si muove nessun denaro, perché non era stato pagato nulla.
 4. Quando l'ospite paga all'arrivo, apri **Incassi**, trova la riga «Da incassare» e dal menu scegli «Registra incasso».
@@ -317,7 +330,7 @@ Questa pagina somma i **pagamenti «Completato»** del periodo, con l'importo pi
 - «Paga alla scadenza» richiede che il giorno dell'addebito sia dopo oggi.
 - I soggiorni di 28 notti o più non accettano le modifiche alla politica.
 - La cauzione non è gestita da CasaZen.
-- Le prenotazioni dei portali non si incassano da CasaZen; la loro cancellazione passa dal channel manager e non muove soldi.
+- Le prenotazioni dei portali non si incassano da CasaZen; la loro cancellazione passa dal tuo channel manager e non muove soldi.
 - Per l'imposta di soggiorno e i suoi pagamenti vedi [[imposta-soggiorno-documenti]].
 
 ## Domande frequenti

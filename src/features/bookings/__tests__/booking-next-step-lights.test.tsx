@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
@@ -72,13 +73,15 @@ const item = (action: ComplianceCockpitAction, light: ComplianceSummaryItem['lig
 });
 const section = (...items: ComplianceSummaryItem[]) => ({ count: items.length, items });
 
-function renderStep(booking = stay('CheckedOut'), canWrite = true) {
+function renderStep(booking = stay('CheckedOut'), canWrite = true, addons?: string[]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const profile = buildDemoProfile('short-stay');
+  client.setQueryData(['me'], { ...profile, commercialEnabledAddons: addons ?? profile.commercialEnabledAddons });
   return render(
     createElement(
       QueryClientProvider,
       { client },
-      createElement(MemoryRouter, null, createElement(BookingNextStep, { booking, canWrite, onConfirm: vi.fn(), onDecline: vi.fn(), onArrival: vi.fn() })),
+      createElement(MemoryRouter, null, createElement(BookingNextStep, { booking, canWrite, onConfirm: vi.fn(), onDecline: vi.fn() })),
     ),
   );
 }
@@ -101,6 +104,15 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.useRealTimers();
   cleanup();
+});
+
+it('keeps the booking available without reading optional check-in or compliance data', () => {
+  renderStep({ ...stay('Confirmed'), checkInDate: '2027-01-02T00:00:00Z', checkOutDate: '2027-01-04T00:00:00Z' }, true, []);
+  expect(screen.getByTestId('booking-guidance-trigger')).toBeVisible();
+  expect(fetchComplianceSummary).not.toHaveBeenCalled();
+  expect(useBookingCheckInSession).toHaveBeenCalledWith('');
+  expect(useAlloggiatiStatus).toHaveBeenCalledWith(BOOKING_ID, false);
+  expect(useAlloggiatiStatus).not.toHaveBeenCalledWith(BOOKING_ID, true);
 });
 
 describe('BookingNextStep of a stay in Switzerland', () => {
@@ -150,25 +162,11 @@ describe('BookingNextStep of a stay in Switzerland', () => {
   const noStatusRead = () =>
     vi.mocked(useAlloggiatiStatus).mockReturnValue({ data: undefined, isLoading: false } as unknown as ReturnType<typeof useAlloggiatiStatus>);
 
-  it('BookingNextStep_SwissStayOnItsDepartureDay_DescribesTheCheckOutWithoutAlloggiati', async () => {
+  it.each(['CH', 'IT'])('does not prompt manual departure in %s', (country) => {
     noStatusRead();
-    vi.mocked(useProperty).mockReturnValue({ data: { id: SWISS_PROPERTY, country: 'CH' } } as unknown as ReturnType<typeof useProperty>);
+    vi.mocked(useProperty).mockReturnValue({ data: { id: SWISS_PROPERTY, country } } as unknown as ReturnType<typeof useProperty>);
     renderStep(swissStay('CheckedIn', '2026-09-24T00:00:00Z'));
-
-    fireEvent.click(await screen.findByTestId('booking-guidance-trigger'));
-    const block = await screen.findByTestId('booking-next-step');
-    expect(block).toHaveAttribute('data-next-step', 'registerDeparture');
-    expect(block).toHaveTextContent(i18n.t('booking.next.registerDeparture.bodySwiss'));
-    expect(block).not.toHaveTextContent(/alloggiati|questura/i);
-  });
-
-  it('BookingNextStep_ItalianStayOnItsDepartureDay_KeepsAlloggiatiInTheCheckOut', async () => {
-    noStatusRead();
-    vi.mocked(useProperty).mockReturnValue({ data: { id: SWISS_PROPERTY, country: 'IT' } } as unknown as ReturnType<typeof useProperty>);
-    renderStep(swissStay('CheckedIn', '2026-09-24T00:00:00Z'));
-
-    fireEvent.click(await screen.findByTestId('booking-guidance-trigger'));
-    expect(await screen.findByTestId('booking-next-step')).toHaveTextContent(i18n.t('booking.next.registerDeparture.body'));
+    expect(screen.queryByTestId('booking-guidance-trigger')).not.toBeInTheDocument();
   });
 });
 
@@ -230,7 +228,7 @@ describe('BookingNextStep and the compliance lights of the stay', () => {
     expect(line).toHaveAttribute('data-action', 'VerifyIdentity');
     expect(within(line).getByRole('img', { name: "In corso: Aspettiamo il selfie dell'ospite prima dell'arrivo." })).toHaveTextContent('In corso');
     expect(line).toHaveTextContent("Identità dell'ospite");
-    expect(within(line).getByTestId('compliance-line-action')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
+    expect(within(line).getByTestId('compliance-line-action')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=guest&focus=arrival`);
     expect(within(line).getByTestId('compliance-line-action')).toHaveTextContent("Controlla l'identità");
   });
 

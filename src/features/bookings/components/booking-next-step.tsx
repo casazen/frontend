@@ -10,6 +10,7 @@ import { deadlineNote } from '@/features/compliance/lib/cockpit-model';
 import { hasLinesToShow, stayLinesOf, viewOfLines } from '@/features/compliance/lib/compliance-lines';
 import { ComplianceUnavailable } from '@/features/compliance/components/compliance-unavailable';
 import { lightsCouldNotBeRead, lightsOf, useComplianceLights } from '@/features/compliance/use-compliance';
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { COMPLIANCE_ACTION_TARGETS, complianceActionRoute } from '@/lib/compliance-routes';
 import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
@@ -20,7 +21,7 @@ import type { Booking } from '@/types';
 import { BOOKINGS_PATH } from '../lib/booking-list-query';
 import { claimsAllInOrder, documentsNeeded, nextStepOf } from '../lib/booking-next-step';
 import { stayDateOf } from '../lib/booking-price';
-import { canOpenCheckOut, checkInWizardPath } from '../lib/stay-actions';
+import { checkInWizardPath } from '../lib/stay-actions';
 import { isSwissNotification, isSwissProperty } from '../lib/swiss-stay-notice';
 import { useBookingFlowSettings } from '../use-booking-flow-settings';
 
@@ -31,7 +32,6 @@ interface BookingNextStepProps {
   useGuestPortal?: boolean;
   onConfirm: () => void;
   onDecline: () => void;
-  onArrival: () => void;
 }
 
 interface StepView {
@@ -49,21 +49,27 @@ interface StepView {
  * not started, Alloggiati Web for one in progress or over. It says what is going on, whose turn it is, and gives the one
  * button that does it, with the actions and the permissions the page always had.
  */
-export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPortal = false, onConfirm, onDecline, onArrival }: BookingNextStepProps) {
+export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPortal = false, onConfirm, onDecline }: BookingNextStepProps) {
   const { t, i18n } = useTranslation();
   const today = todayInRome();
   const needs = documentsNeeded(booking, today);
-  const session = useBookingCheckInSession(needs === 'checkIn' ? booking.id : '');
-  const alloggiati = useAlloggiatiStatus(booking.id, needs === 'alloggiati');
+  const identification = useCommercialModule('identification');
+  const compliance = useCommercialModule('compliance');
+  const readCheckIn = identification && needs === 'checkIn';
+  const readAlloggiati = compliance && needs === 'alloggiati';
+  const readGuestData = identification && compliance && needs !== 'alloggiati' && booking.status === 'Confirmed' && canWrite;
+  const session = useBookingCheckInSession(readCheckIn ? booking.id : '');
+  const alloggiati = useAlloggiatiStatus(booking.id, readAlloggiati);
   const sendLink = useSendCheckInLink();
-  const guestData = useAlloggiatiStatus(booking.id, needs !== 'alloggiati' && booking.status === 'Confirmed' && canWrite);
+  const guestData = useAlloggiatiStatus(booking.id, readGuestData);
   // The compliance lights of the stay (identity, Alloggiati Web, the receipt: NF-52, AC-NF52-9) come from the summary of the adempimenti. Only
   // whoever may read the bookings asks for it (the API asks that, and a bare 403 on a GET takes the user to «nessun accesso»), and only for a stay
   // that can owe something. A stay the summary does not list has no lines: nothing is told, and nothing is told as green.
   const { hasPermission } = useWorkspace();
-  const wantsLights = hasPermission('short-rent', 'booking.read') && (booking.status === 'Confirmed' || booking.status === 'CheckedIn' || booking.status === 'CheckedOut');
+  const canReadBooking = hasPermission('short-rent', 'booking.read');
+  const wantsLights = compliance && canReadBooking && (booking.status === 'Confirmed' || booking.status === 'CheckedIn' || booking.status === 'CheckedOut');
   const lights = useComplianceLights(wantsLights);
-  const summary = lightsOf(lights);
+  const summary = wantsLights ? lightsOf(lights) : undefined;
   const lightsFailed = wantsLights && lightsCouldNotBeRead(lights);
   const arrivalDay = stayDateOf(booking.checkInDate);
   const lines = useMemo(
@@ -71,25 +77,26 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
     [summary, booking.id, booking.propertyId, arrivalDay],
   );
   const property = useProperty(hasPermission('short-rent', 'property.read') ? booking.propertyId : '');
-  const wantsFlow = wantsLights && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
+  const wantsFlow = canReadBooking && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
   const flowSettings = useBookingFlowSettings(wantsFlow);
 
   // The documents change the step: wait for them rather than show a block that changes a moment later.
   if (
-    (needs === 'checkIn' && session.isLoading) ||
-    (needs === 'alloggiati' && alloggiati.isLoading) ||
-    (booking.status === 'Confirmed' && canWrite && guestData.isLoading)
+    (readCheckIn && session.isLoading) ||
+    (readAlloggiati && alloggiati.isLoading) ||
+    (readGuestData && guestData.isLoading)
   ) {
     return <NextStepLoading />;
   }
 
-  const link = needs === 'checkIn' ? session.data : undefined;
-  const communication = needs === 'alloggiati' ? alloggiati.data : undefined;
-  const flow = flowSettings.data;
+  const link = readCheckIn ? session.data : undefined;
+  const communication = readAlloggiati ? alloggiati.data : undefined;
+  const guestInfo = readGuestData ? guestData.data : undefined;
+  const flow = wantsFlow ? flowSettings.data : undefined;
   const facts = {
     checkIn: link ? { status: link.status ?? null, canIssueLink: link.canIssueLink } : undefined,
     alloggiati: communication ? { status: communication.status, isOverdue: communication.isOverdue } : undefined,
-    guestData: guestData.data ? { complete: guestData.data.dataComplete } : undefined,
+    guestData: guestInfo ? { complete: guestInfo.dataComplete } : undefined,
     flow: flow
       ? {
           sendsLink: flow.checkInLinkMode === 'Automatic',
@@ -108,7 +115,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
 
   // A Swiss stay owes the notification of its guests to the canton, never Alloggiati Web: the words of its steps say so.
   const swiss =
-    isSwissNotification(communication?.guestNotification ?? guestData.data?.guestNotification) || (property.data !== undefined && isSwissProperty(property.data));
+    isSwissNotification(communication?.guestNotification ?? guestInfo?.guestNotification) || (property.data !== undefined && isSwissProperty(property.data));
   const language = i18n.language;
   const guest = `${booking.guest?.firstName ?? ''} ${booking.guest?.lastName ?? ''}`.trim() || t('compliance.checkout.guestFallback');
   const arrival = formatStayDate(stayDateOf(booking.checkInDate), language);
@@ -118,12 +125,8 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
 
   const toBookings: CalmAction = { label: t('booking.next.toBookings'), href: BOOKINGS_PATH };
   const confirm: CalmAction = { label: t('booking.confirm.action'), onClick: onConfirm, testId: 'open-confirm-booking' };
-  const checkOut: CalmAction | null =
-    canWrite && canOpenCheckOut(booking, today)
-      ? { label: t('booking.list.actions.departure'), href: `${BOOKINGS_PATH}/${booking.id}/checkout`, testId: 'open-checkout-wizard' }
-      : null;
   const completeInWizard: CalmAction | null =
-    canWrite && hasPermission('short-rent', 'alloggiati.submit') && booking.status === 'Confirmed' && guestData.data?.dataComplete === false
+    hasPermission('short-rent', 'alloggiati.submit') && booking.status === 'Confirmed' && guestInfo?.dataComplete === false
       ? { label: t('booking.next.completeGuestData.action'), href: checkInWizardPath(booking.id, viewingCheckIn), testId: 'booking-next-check-in-wizard' }
       : null;
   const sendCheckInLink: CalmAction | null =
@@ -135,7 +138,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
         : { label: t('booking.list.actions.sendLink'), onClick: () => sendLink.mutate(booking.id), loading: sendLink.isPending, testId: 'booking-next-send-link' }
       : null;
 
-  const viewOfStep = (): StepView => {
+  const viewOfStep = (): StepView | null => {
     switch (step.kind) {
       case 'answerRequest':
         return {
@@ -158,27 +161,10 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
       case 'waitingPayment':
         return { title: t('booking.next.waitingPayment.title'), body: t('booking.next.waitingPayment.body'), who: guestTurn, primary: toBookings };
       case 'registerArrival':
-        return {
-          title: t('booking.next.registerArrival.title', { guest }),
-          body: t('booking.next.registerArrival.body', { date: arrival }),
-          who: myTurn,
-          primary: canWrite ? { label: t('booking.arrival.action'), onClick: onArrival, testId: 'open-register-arrival' } : toBookings,
-          secondary: checkOut ?? (viewingCheckIn ? undefined : completeInWizard ?? undefined),
-        };
       case 'arrivalAutomatic':
-        return {
-          title: t('booking.next.arrivalAutomatic.title', { guest }),
-          body: t('booking.next.arrivalAutomatic.body', { date: arrival }),
-          primary: toBookings,
-          secondary: canWrite ? { label: t('booking.arrival.action'), onClick: onArrival, testId: 'open-register-arrival' } : undefined,
-        };
+      case 'registerDeparture':
       case 'departureAutomatic':
-        return {
-          title: t('booking.next.departureAutomatic.title', { guest }),
-          body: t('booking.next.departureAutomatic.body'),
-          primary: toBookings,
-          secondary: checkOut ?? undefined,
-        };
+        return null;
       case 'linkScheduled':
         return {
           title: t('booking.next.linkScheduled.title'),
@@ -223,14 +209,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
         return {
           title: t('booking.next.stayInProgress.title', { guest }),
           body: t('booking.next.stayInProgress.body', { date: departure }),
-          primary: checkOut ?? toBookings,
-        };
-      case 'registerDeparture':
-        return {
-          title: t('booking.next.registerDeparture.title', { guest }),
-          body: t(swiss ? 'booking.next.registerDeparture.bodySwiss' : 'booking.next.registerDeparture.body'),
-          who: myTurn,
-          primary: checkOut ?? toBookings,
+          primary: toBookings,
         };
       case 'sendAlloggiati':
         return {
@@ -274,6 +253,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
   };
 
   const view = viewOfStep();
+  if (!view || viewingCheckIn) return null;
   const lineView = viewOfLines(lines, { skip: step.line?.id });
   const body = hasLinesToShow(lineView) ? (
     <>
@@ -284,30 +264,24 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
     view.body
   );
 
-  if (viewingCheckIn && !canWrite && step.kind === 'registerArrival') {
-    return (
-      <section className="space-y-1 text-sm" data-testid="booking-next-step" data-next-step={step.kind}>
-        <h2 className="font-semibold">{t('booking.next.heading')}</h2>
-        <p className="text-sm">{t('dashboard.today.readOnlyArrival')}</p>
-        {hasLinesToShow(lineView) && <ComplianceLines lines={lines} label={t('compliance.lines.ofStay')} hasPermission={hasPermission} greens="each" />}
-      </section>
-    );
-  }
 
   const requiresComplianceAction = step.kind === 'sendAlloggiati' || (step.kind === 'compliance' && step.line?.state === 'red');
   const directAction = view.primary === toBookings ? null : view.primary;
   return (
-    <>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <div className="min-w-0">
+        {(view.who || view.when) && <p className="pt-1 text-xs font-medium text-muted-foreground">{[view.who, view.when].filter(Boolean).join(' · ')}</p>}
+        <ContextualHint testId="booking-guidance-trigger" label={view.title} tone={step.tone}>
+          <FocusBlock data-testid="booking-next-step" data-next-step={step.kind} tone={step.tone} {...view} body={body} />
+        </ContextualHint>
+      </div>
       {directAction && (
         <CalmActionButton
           action={{ ...directAction, testId: requiresComplianceAction ? 'booking-compliance-action' : 'booking-next-action' }}
           size="sm"
         />
       )}
-      <ContextualHint testId="booking-guidance-trigger" label={view.title} tone={step.tone} iconOnly={directAction !== null}>
-        <FocusBlock data-testid="booking-next-step" data-next-step={step.kind} tone={step.tone} {...view} body={body} />
-      </ContextualHint>
-    </>
+    </div>
   );
 }
 

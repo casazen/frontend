@@ -88,14 +88,15 @@ export const ONBOARDING_ROUTES: RouteManifestEntry[] = [
   },
   {
     path: '/app/admin/onboarding-assist',
+    navCount: 'staffAssist',
     context: 'admin',
     requiredPermissions: ['admin.users.read'],
     featureFlag: 'octorateOnboarding',
     navKey: 'nav.onboardingAssist',
     navGroup: 'support',
     navPlacement: 'primary',
-    navOrder: 4,
-    icon: 'Wrench',
+    navOrder: 7,
+    icon: 'HelpCircle',
     component: async () => ({ default: (await import('@/features/admin/admin-assist-queue-page')).AdminAssistQueuePage }),
   },
 ];

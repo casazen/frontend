@@ -118,6 +118,7 @@ function ChangeRoleForm({ row, initialRole, onClose }: { row: PersonRow; initial
 
       {changes ? (
         <div className="grid gap-4 sm:grid-cols-2" data-testid="role-changes" aria-live="polite">
+          <p className="border-t pt-3 text-sm sm:col-span-2">{orgRoleLabel(row.role, t)} → <strong>{orgRoleLabel(selected, t)}</strong></p>
           <ChangeList icon={Check} title={t('team.actions.role.more')} empty={t('team.actions.role.noMore')} items={changes.more} />
           <ChangeList icon={Minus} title={t('team.actions.role.less')} empty={t('team.actions.role.noLess')} items={changes.less} />
         </div>
@@ -129,7 +130,7 @@ function ChangeRoleForm({ row, initialRole, onClose }: { row: PersonRow; initial
         <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
           {t('shared.cancel')}
         </Button>
-        <Button type="button" onClick={() => void save()} loading={busy} disabled={selected === row.role} data-testid="member-role-save">
+        <Button type="button" onClick={() => void save()} loading={busy} disabled={!to || selected === row.role} data-testid="member-role-save">
           {t('team.actions.role.save')}
         </Button>
       </DialogFooter>

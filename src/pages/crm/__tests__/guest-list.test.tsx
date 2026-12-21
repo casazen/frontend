@@ -9,6 +9,7 @@ import { campaignsApi } from '@/api/campaigns.api';
 import { CrmApi } from '@/api/crm.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 import type { CrmProfileList, CrmProfileListItem } from '@/types/crm.types';
 import GuestList from '../GuestList';
 
@@ -35,12 +36,13 @@ interface HeaderAction {
   onClick?: () => void;
 }
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title, description, primary, secondary }: { title: string; description?: string; primary?: HeaderAction; secondary?: Array<HeaderAction | { separator: true }> }) =>
+  PageHeader: ({ title, description, action, primary, secondary }: { title: string; description?: string; action?: React.ReactNode; primary?: HeaderAction; secondary?: Array<HeaderAction | { separator: true }> }) =>
     createElement(
       'div',
       null,
       createElement('h1', null, title),
       description ? createElement('p', null, description) : null,
+      action ?? null,
       primary ? createElement('a', { href: primary.to, 'data-testid': primary.testId }, primary.label) : null,
       ...(secondary ?? []).map((item) => ('label' in item ? createElement('a', { key: item.label, href: item.to, 'data-testid': item.testId, onClick: item.onClick }, item.label) : null)),
     ),
@@ -80,16 +82,30 @@ function Where() {
   return createElement('output', { 'data-testid': 'where' }, `${location.pathname}${location.search}`);
 }
 
-function renderList(address = '/app/short-rent/crm/guests', { importConfirmation = false } = {}) {
+const workspace: WorkspaceContextValue = {
+  contexts: [{ contextKey: 'short-rent', roleKey: 'property_owner', displayName: 'short-rent', permissions: [], defaultRoute: '/app/short-rent' }],
+  activeContext: 'short-rent',
+  isReady: true,
+  setActiveContext: () => undefined,
+  hasPermission: () => true,
+  getDefaultRoute: (key) => `/app/${key}`,
+};
+
+function renderList(address = '/app/short-rent/crm/guests', { importConfirmation = false, unifiedNavigation = false } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  client.setQueryData(['me'], { workspaceSubscriptionActive: true, commercialEnabledAddons: ['crm'] });
   return render(
     createElement(
       I18nextProvider,
       { i18n },
       createElement(
-        FeatureFlagsContext.Provider,
-        { value: { flags: { ...DEFAULT_FEATURE_FLAGS, marketingImportConfirmation: importConfirmation }, isLoading: false } },
-        createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [address] }, createElement(GuestList), createElement(Where))),
+        WorkspaceContext.Provider,
+        { value: workspace },
+        createElement(
+          FeatureFlagsContext.Provider,
+          { value: { flags: { ...DEFAULT_FEATURE_FLAGS, marketingImportConfirmation: importConfirmation, unifiedNavigation, crmMarketing: true }, isLoading: false } },
+          createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [address] }, createElement(GuestList), createElement(Where))),
+        ),
       ),
     ),
   );
@@ -125,6 +141,20 @@ describe('GuestList: the CRM profiles of the host', () => {
     expect(table.getByTestId('contact-state-badge')).toHaveAttribute('data-state', 'consent');
     expect(table.getByText('m***@example.it')).toBeInTheDocument();
     expect(CrmApi.getGuests).toHaveBeenCalledWith(expect.objectContaining({ page: 1, pageSize: 20, sort: 'lastStay' }));
+  });
+
+  it('GuestList_WithTheUnifiedMenu_IsCrmAndMarketingAndOpensTheSameGuestsInOspiti', async () => {
+    renderList('/app/short-rent/crm/guests', { unifiedNavigation: true });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'CRM e marketing' })).toBeInTheDocument();
+    expect(screen.getByTestId('crm-open-guests')).toHaveAttribute('href', '/app/short-rent/guests');
+  });
+
+  it('GuestList_WithoutTheUnifiedMenu_KeepsItsTitleAndNoLinkToOspiti', async () => {
+    renderList();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ospiti' })).toBeInTheDocument();
+    expect(screen.queryByTestId('crm-open-guests')).not.toBeInTheDocument();
   });
 
   it('GuestList_TheChannels_AreThePortalLogoAndTheIconAndNameOfTheSite', async () => {
@@ -517,6 +547,19 @@ describe('GuestList: the CRM profiles of the host', () => {
         { minStays: 3, page: 1, pageSize: 1 },
       ]),
     );
+  });
+
+  it('GuestList_SelectingOverviewCounts_ReplacesThePreviousFiltersAndReturnsToPageOne', async () => {
+    vi.mocked(CrmApi.getGuests).mockResolvedValue(page([profile()], 3));
+    renderList('/app/short-rent/crm/guests?country=IT&channel=Airbnb&sort=name');
+    fireEvent.click(await screen.findByTestId('crm-filter-reachable'));
+    await waitFor(() => expect(lastAsked()).toMatchObject({ reachableByEmail: true, page: 1, sort: 'name' }));
+    expect(lastAsked()?.country).toBeUndefined();
+    expect(lastAsked()?.channel).toBeUndefined();
+    fireEvent.click(screen.getByTestId('crm-filter-loyal'));
+    await waitFor(() => expect(lastAsked()?.minStays).toBe(3));
+    expect(lastAsked()?.reachableByEmail).toBeUndefined();
+    expect(screen.getByTestId('crm-filter-loyal')).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('GuestList_OneOfTheFourNumbersFails_LeavesTheStripOutAndKeepsTheList', async () => {

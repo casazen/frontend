@@ -298,10 +298,10 @@ describe('the first step of the wizard "Collega i tuoi canali"', () => {
 
     choose('onOtas');
     expect(screen.getByTestId('octorate-scenario-confirm')).toHaveTextContent(i18n.t('octorate.connect.scenario.confirm.onOtas'));
-    expect(screen.getByTestId('octorate-scenario-confirm').textContent).toMatch(/prima.*Octorate.*poi.*portali/i);
+    expect(screen.getByTestId('octorate-scenario-confirm').textContent).toMatch(/prima.*tuo channel manager.*poi.*portali/i);
     choose('newInventory');
     expect(screen.getByTestId('octorate-scenario-confirm')).toHaveTextContent(i18n.t('octorate.connect.scenario.confirm.newInventory'));
-    expect(screen.getByTestId('octorate-scenario-confirm').textContent).toMatch(/prima.*CasaZen.*Octorate.*poi/i);
+    expect(screen.getByTestId('octorate-scenario-confirm').textContent).toMatch(/prima.*CasaZen.*tuo channel manager.*poi/i);
     fireEvent.click(screen.getByTestId('octorate-scenario-mixed'));
     expect(screen.getByTestId('octorate-scenario-confirm')).toHaveAttribute('data-scenario', 'mixed');
     expect(screen.queryAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked)).toHaveLength(0);

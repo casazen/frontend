@@ -1,5 +1,6 @@
 import { ApiClient } from '@/api/client';
 import type {
+  ReplySupplierDisputeBody,
   SendSupplierOfferBody,
   SupplierOfferResponse,
   SupplierRequestMessage,
@@ -29,6 +30,16 @@ export async function fetchSupplierDispute(id: string): Promise<SupplierServiceD
   return ApiClient.get<SupplierServiceDispute>(`${requestUrl(id)}/dispute`);
 }
 
-export async function replySupplierDispute(id: string, text: string): Promise<SupplierServiceDispute> {
-  return ApiClient.post<SupplierServiceDispute>(`${requestUrl(id)}/dispute/reply`, { text });
+export async function replySupplierDispute(id: string, body: ReplySupplierDisputeBody): Promise<SupplierServiceDispute> {
+  return ApiClient.post<SupplierServiceDispute>(`${requestUrl(id)}/dispute/reply`, body);
+}
+
+export async function addSupplierDisputePhoto(id: string, file: File): Promise<SupplierServiceDispute> {
+  const form = new FormData();
+  form.append('file', file);
+  return ApiClient.post<SupplierServiceDispute>(`${requestUrl(id)}/dispute/photos`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+}
+
+export async function requestSupplierDisputeReview(id: string): Promise<SupplierServiceDispute> {
+  return ApiClient.post<SupplierServiceDispute>(`${requestUrl(id)}/dispute/human-review`);
 }

@@ -8,9 +8,11 @@ import { useAppShell } from '@/components/layout/app-shell-context';
 import { formatAbsolute, formatRelative } from '@/components/shared/timeline/timeline-time';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { isDemoMode } from '@/config/demo.config';
+import { isGuidedDemo } from '@/lib/guided-demo/session';
+import { getDemoProfileKey, isDemoMode } from '@/config/demo.config';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useAuth } from '@/hooks/use-auth';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { cn } from '@/lib/utils';
 import {
   useMarkAllNotificationsRead,
@@ -18,11 +20,22 @@ import {
   useNotificationList,
   useUnreadNotificationCount,
 } from '@/queries/use-notifications';
-import { badgeText, notificationKind, notificationRoute } from './notification-model';
+import { useGuestRequestNotificationDetail } from '@/features/guest-requests/components/guest-request-notification-detail';
+import { GUEST_REQUESTS_PATH } from '@/features/guest-requests/guest-request-model';
+import { badgeText, guestExtraTone, isCheckinQueueType, isGuestExtraType, notificationKind, notificationRoute, type GuestExtraTone } from './notification-model';
 import type { NotificationsChange } from './realtime-client';
+
+const CHECK_INS_PATH = '/app/short-rent/check-ins';
 import { useNotificationsRealtime } from './use-notifications-realtime';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const NEW_NOTIFICATION_TOAST_MS = 8_000;
+
+const GUEST_EXTRA_TILE: Record<GuestExtraTone, string> = {
+  pending: 'bg-primary-soft text-primary-text',
+  paid: 'bg-success-soft text-success-foreground',
+  closed: 'bg-muted text-muted-foreground',
+};
 
 function relativeTime(createdAt: string, locale: string): string {
   const at = new Date(createdAt);
@@ -41,6 +54,9 @@ function NotificationRow({ notification, onOpen }: RowProps) {
   const { icon: Icon, textKey } = notificationKind(notification.type);
   const unread = notification.readAt === null;
   const when = relativeTime(notification.createdAt, i18n.language);
+  const tone = guestExtraTone(notification.type);
+  const detail = useGuestRequestNotificationDetail(notification.type, tone ? notification.entityId : null);
+  const tile = tone ? GUEST_EXTRA_TILE[tone] : unread ? 'bg-primary-soft text-primary-text' : 'bg-muted text-muted-foreground';
 
   return (
     <li>
@@ -54,12 +70,18 @@ function NotificationRow({ notification, onOpen }: RowProps) {
           unread && 'bg-primary-soft/40',
         )}
       >
-        <span className={cn("mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl", unread ? "bg-primary-soft text-primary-text" : "bg-muted text-muted-foreground")}>
+        <span className={cn("mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl", tile)}>
           <Icon aria-hidden="true" className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
           <span className={cn('block break-words', unread && 'font-semibold')}>{t(textKey)}</span>
-          {when ? <time dateTime={notification.createdAt} className="block text-xs text-foreground/70">{when}</time> : null}
+          {detail || when ? (
+            <span className="block text-xs text-foreground/70">
+              {detail}
+              {detail && when ? ' · ' : null}
+              {when ? <time dateTime={notification.createdAt}>{when}</time> : null}
+            </span>
+          ) : null}
         </span>
         {unread ? (
           <span className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-xs font-medium text-primary-text">
@@ -75,20 +97,25 @@ function NotificationRow({ notification, onOpen }: RowProps) {
 export function NotificationBell() {
   const { isAuthenticated, kind, user, getAccessToken } = useAuth();
   const userId = user && 'sub' in user && typeof user.sub === 'string' ? user.sub : null;
+  if (isAuthenticated && kind === 'demo' && isGuidedDemo() && ['short-stay', 'dual'].includes(getDemoProfileKey())) {
+    return <LiveNotificationBell userId="guided-demo" getAccessToken={getAccessToken} readOnly />;
+  }
   if (!isAuthenticated || kind !== 'auth0' || isDemoMode || userId === null) return null;
   return <LiveNotificationBell userId={userId} getAccessToken={getAccessToken} />;
 }
 
-function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getAccessToken: () => Promise<string | undefined> }) {
+function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { readOnly?: boolean; userId: string; getAccessToken: () => Promise<string | undefined> }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const shell = useAppShell();
   const hasPermission = useContext(WorkspaceContext)?.hasPermission;
+  const { pathOf } = useMovedPagePath();
   const [open, setOpen] = useState(false);
 
   const announceNew = (change: NotificationsChange) => {
     if (change.type === null || open) return;
-    const route = notificationRoute({ type: change.type, entityId: change.entityId }, shell?.contextKey ?? null, hasPermission);
+    const found = notificationRoute({ type: change.type, entityId: change.entityId }, shell?.contextKey ?? null, hasPermission);
+    const route = found && pathOf(found);
     toast(t(notificationKind(change.type).textKey), {
       id: `notification:${change.type}:${change.entityId ?? ''}`,
       duration: NEW_NOTIFICATION_TOAST_MS,
@@ -96,8 +123,8 @@ function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getA
     });
   };
 
-  const channel = useNotificationsRealtime({ enabled: true, userId, getAccessToken, onNewNotification: announceNew });
-  const count = useUnreadNotificationCount({ pollWhileDisconnected: channel !== 'connected' });
+  const channel = useNotificationsRealtime({ enabled: !readOnly, userId, getAccessToken, onNewNotification: announceNew });
+  const count = useUnreadNotificationCount({ pollWhileDisconnected: !readOnly && channel !== 'connected' });
   const unread = count.data ?? 0;
   const list = useNotificationList(open);
   const markRead = useMarkNotificationRead();
@@ -111,6 +138,7 @@ function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getA
     else if (unread === 0) setAnnouncement('');
   }
 
+  const checkinQueue = useFeatureFlags().flags.checkinQueue;
   const items = useMemo(() => list.data?.pages.flatMap((page) => (Array.isArray(page?.items) ? page.items : [])) ?? [], [list.data]);
 
   const days = useMemo(() => {
@@ -127,10 +155,10 @@ function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getA
   }, [items, i18n.language]);
 
   const openNotification = (notification: InAppNotification) => {
-    if (notification.readAt === null) markRead.mutate(notification.id);
+    if (!readOnly && notification.readAt === null) markRead.mutate(notification.id);
     setOpen(false);
     const route = notificationRoute(notification, shell?.contextKey ?? null, hasPermission);
-    if (route) void navigate(route);
+    if (route) void navigate(pathOf(route));
   };
 
   const label = unread > 0 ? t('notifications.bellWithCount', { count: unread }) : t('notifications.bell');
@@ -150,15 +178,17 @@ function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getA
               <span
                 data-testid="notification-badge"
                 aria-hidden="true"
-                className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary ring-2 ring-background"
-              ><span className="sr-only">{badgeText(unread)}</span></span>
+                className="pointer-events-none absolute -top-0.5 right-0 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground tabular-nums ring-2 ring-background"
+              >
+                {badgeText(unread)}
+              </span>
             ) : null}
           </button>
         </PopoverTrigger>
         <PopoverContent align="end" aria-label={t('notifications.title')} className="flex max-h-[min(36rem,calc(100dvh-6rem))] w-[28rem] flex-col overflow-hidden rounded-2xl p-0" data-testid="notification-panel">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
             <h2 className="text-xl font-semibold tracking-tight">{t('notifications.title')}</h2>
-            <Button
+            {!readOnly && <Button
               type="button"
               variant="ghost"
               size="sm"
@@ -168,7 +198,7 @@ function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getA
             >
               <CheckCheck aria-hidden="true" className="mr-1.5 size-4" />
               {t('notifications.markAllRead')}
-            </Button>
+            </Button>}
           </div>
           {markAll.isError ? (
             <p role="alert" className="border-b px-4 py-2 text-sm text-destructive">
@@ -220,6 +250,40 @@ function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getA
               </div>
             ) : null}
           </div>
+          {items.some((item) => isGuestExtraType(item.type)) || (checkinQueue && items.some((item) => isCheckinQueueType(item.type))) ? (
+            <div className="space-y-1 border-t p-2">
+              {items.some((item) => isGuestExtraType(item.type)) ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="w-full font-semibold text-primary-text"
+                data-testid="notifications-guest-requests"
+                onClick={() => {
+                  setOpen(false);
+                  void navigate(GUEST_REQUESTS_PATH);
+                }}
+              >
+                {t('notifications.allGuestRequests')}
+              </Button>
+              ) : null}
+              {checkinQueue && items.some((item) => isCheckinQueueType(item.type)) ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="w-full font-semibold text-primary-text"
+                  data-testid="notifications-check-ins"
+                  onClick={() => {
+                    setOpen(false);
+                    void navigate(CHECK_INS_PATH);
+                  }}
+                >
+                  {t('notifications.allCheckIns')}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
         </PopoverContent>
       </Popover>
       <span role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="notifications-live">

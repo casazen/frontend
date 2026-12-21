@@ -409,6 +409,13 @@
   box-shadow: var(--cz-public-shadow-widget);
 }
 
+.public-site-root.stay-pop[data-section='both'] {
+  max-height: min(85dvh, var(--radix-popover-content-available-height, 85dvh));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.public-site-root.stay-pop[data-section='both'],
 .public-site-root.stay-pop[data-section='dates'] {
   --stay-pop-width: 860px;
   padding-top: 14px;
@@ -808,4 +815,13 @@
   font-size: 0.85rem;
   color: var(--cz-public-muted);
   overflow-wrap: anywhere;
+}
+
+/* Board 39, note 2 (`publicSiteTokens`): the bar keeps the radius of 12, its fields and «Cerca» take the 6 of the buttons. */
+html[data-public-tokens='casazen'] :is(.stay-search__field, .stay-search__go, .stay-search-m__go) {
+  border-radius: var(--cz-public-btn-radius);
+}
+
+html[data-public-tokens='casazen'] .stay-search-m {
+  border-radius: var(--cz-public-radius-xl);
 }

@@ -131,7 +131,10 @@ describe('AppShellLayout (UI-03)', () => {
     const box = within(palette).getByRole('combobox');
     await waitFor(() => expect(box).toHaveFocus());
     fireEvent.change(box, { target: { value: 'prenotazioni' } });
-    expect(within(palette).getAllByRole('option')[0]).toHaveTextContent('Prenotazioni');
+    expect(within(palette).queryByRole('option', { name: /Prenotazioni/i })).not.toBeInTheDocument();
+    const signOut = i18n.t('shared.userMenu.logout');
+    fireEvent.change(box, { target: { value: signOut } });
+    expect(within(palette).getAllByRole('option')[0]).toHaveTextContent(signOut);
   });
 
   it('AppShellLayout_CtrlK_OpensThePaletteFromAnywhereInTheShell', async () => {
@@ -195,19 +198,26 @@ describe('AppShellLayout (UI-03)', () => {
     expect(screen.getByTestId('app-shell')).toHaveAttribute('data-context', contextKey);
     const heading = within(screen.getByRole('complementary')).getByTestId('area-header');
     expect(heading).toHaveTextContent(i18n.t(nameKey));
-    expect(heading).toHaveTextContent('Acme Stays');
+    if (contextKey === 'admin') {
+      expect(heading).not.toHaveTextContent('Acme Stays');
+      expect(screen.queryByTestId('org-badge')).not.toBeInTheDocument();
+      expect(screen.getByTestId('command-palette-trigger')).toHaveTextContent('Cerca nella console');
+    } else {
+      expect(heading).toHaveTextContent('Acme Stays');
+    }
   });
 
-  it('AppShellLayout_AdminArea_KeepsItsOwnFooterLabel', () => {
+  it('keeps staff navigation and help even when coming from agency settings', () => {
     renderInRouter(
-      <AppShellLayout contextKey="admin">
+      <AppShellLayout contextKey="admin" navigationContext="account">
         <p>pagina</p>
       </AppShellLayout>,
-      '/app/admin',
-      ['admin'],
+      '/app/admin?from=agency-settings',
+      ['admin', 'account'],
     );
 
-    expect(within(screen.getByRole('complementary')).queryByText(i18n.t('shell.adminFooter'))).not.toBeInTheDocument();
+    expect(within(screen.getByRole('complementary')).getByText(i18n.t('shell.adminFooter'))).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: i18n.t('admin.guide.title') })).toHaveAttribute('href', '/app/admin/help');
   });
 
   it('AppShellLayout_SupplierSuspended_ShowsTheSuspensionBannerInsideTheContent', () => {

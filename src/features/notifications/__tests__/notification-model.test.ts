@@ -34,6 +34,7 @@ describe('notification model', () => {
       'service-request-quote-sent', 'service-request-quote-accepted', 'service-request-quote-rejected', 'service-request-quote-expired',
       'service-request-day-before', 'service-payment-received',
       'service-request-backup-invited', 'service-request-backup-active', 'service-request-backup-won', 'service-request-backup-closed',
+      'service-request-reassigned-away',
       'verification-required',
       'assist-requested',
       'checkin-link-failed',
@@ -44,8 +45,21 @@ describe('notification model', () => {
       'swiss-notification-due', 'swiss-notification-overdue', 'swiss-notification-declared',
       'domain-verified', 'owner-login-ready', 'owner-login-failed',
       'owner-f24-deadline', 'owner-f24-overdue', 'owner-cu-deadline', 'owner-cu-overdue', 'owner-close-reminder',
+      'guest-extra-requested', 'guest-extra-reminder', 'guest-extra-paid', 'guest-extra-lapsed', 'guest-extra-expired',
     ];
     for (const type of backend) expect(notificationKind(type).textKey, type).not.toBe('notifications.types.generic');
+  });
+
+  it.each([
+    ['guest-extra-requested', 'Richiesta extra da approvare'],
+    ['guest-extra-reminder', 'Richiesta extra ancora da decidere'],
+    ['guest-extra-paid', 'Extra pagato: confermato'],
+    ['guest-extra-lapsed', 'Extra non pagato: annullato'],
+    ['guest-extra-expired', 'Richiesta extra chiusa senza decisione'],
+  ] as const)('notificationRoute_%s_OpensTheRequestOnThePageOfTheGuestRequests', (type, sentence) => {
+    expect(lookup(it_, notificationKind(type).textKey)).toBe(sentence);
+    expect(notificationRoute({ type, entityId: 'req 1' }, 'short-rent')).toBe('/app/short-rent/guest-requests?request=req+1');
+    expect(notificationRoute({ type, entityId: 'req-1' }, null)).toBe('/app/short-rent/guest-requests?request=req-1');
   });
 
   it.each([
@@ -93,7 +107,7 @@ describe('notification model', () => {
   it.each([
     ['new-booking', '/app/short-rent/bookings/b-1'],
     ['checkout-reminder', '/app/short-rent/bookings/b-1'],
-    ['guest-data-missing', '/app/short-rent/bookings/b-1?tab=guest'],
+    ['guest-data-missing', '/app/short-rent/bookings/b-1?tab=guest&focus=arrival'],
     ['guest-checkin-completed', '/app/short-rent/bookings/b-1?tab=guest'],
     ['checkin-link-failed', '/app/short-rent/bookings/b-1?tab=guest'],
     ['alloggiati-failed', '/app/short-rent/bookings/b-1?tab=alloggiati'],
@@ -217,7 +231,7 @@ describe('notification model', () => {
   });
 
   it('notificationRoute_VerificationRequired_OpensTheConsoleOfTheVerifications', () => {
-    expect(notificationRoute({ type: 'verification-required', entityId: 'b-1' }, 'short-rent')).toBe('/app/short-rent/verifications');
+    expect(notificationRoute({ type: 'verification-required', entityId: 'b-1' }, 'short-rent')).toBe('/app/short-rent/verifications?booking=b-1');
     expect(notificationKind('verification-required').textKey).toBe('notifications.types.verificationRequired');
   });
 
@@ -268,6 +282,12 @@ describe('notification model', () => {
     expect(notificationRoute({ type: 'service-request-taken', entityId: 'sr-1' }, 'long-rent')).toBe('/app/short-rent/marketplace/mine');
   });
 
+  it('notificationRoute_ServiceRequestReassignedAway_OpensTheInboxOfTheSupplier_NeverTheDetailItCanNoLongerRead', () => {
+    expect(lookup(it_, notificationKind('service-request-reassigned-away').textKey)).toBe('Una richiesta è stata assegnata a un altro fornitore.');
+    expect(notificationRoute({ type: 'service-request-reassigned-away', entityId: 'sr-1' }, 'supplier')).toBe('/app/supplier/inbox');
+    expect(notificationRoute({ type: 'service-request-reassigned-away', entityId: 'sr-1' }, null)).toBe('/app/supplier/inbox');
+  });
+
   it('notificationRoute_UnknownTypeOrNoEntity_GoesNowhere', () => {
     expect(notificationRoute({ type: 'from-the-future', entityId: 'x' }, 'short-rent')).toBeNull();
     expect(notificationRoute({ type: 'guest-message', entityId: null }, 'short-rent')).toBeNull();
@@ -275,5 +295,10 @@ describe('notification model', () => {
 
   it('badgeText_Above99_Is99Plus', () => {
     expect([1, 99, 100, 250].map(badgeText)).toEqual(['1', '99', '99+', '99+']);
+  });
+
+  it('opens the identity to verify on the step Identità of the booking and the late check-in on its card in the queue', () => {
+    expect(notificationRoute({ type: 'checkin.identity_to_verify', entityId: 'b 1' }, 'short-rent')).toBe('/app/short-rent/bookings/b%201?step=identity');
+    expect(notificationRoute({ type: 'checkin.incomplete_48h', entityId: 'b1' }, 'short-rent')).toBe('/app/short-rent/check-ins?filter=awaitingGuest&task=checkin&booking=b1');
   });
 });

@@ -1,3 +1,4 @@
+import { installmentAnchor } from './rent-breakdown';
 import type { TFunction } from 'i18next';
 import { formatStayDate, nightsBetween, parseStayDate, romeDateOf } from '@/lib/stay-dates';
 import type { RentInstallmentStatus, RentRegisterRow, RentRegisterStatus } from '@/types';
@@ -57,6 +58,10 @@ export function isOpenInstallment(status: RentInstallmentStatus): boolean {
 
 export function rentLeasePath(leaseId: string): string {
   return `/app/long-rent/leases/${encodeURIComponent(leaseId)}?tab=pagamenti`;
+}
+
+export function rentInstallmentPath(leaseId: string, installmentId: string): string {
+  return `${rentLeasePath(leaseId)}#${encodeURIComponent(installmentAnchor(installmentId))}`;
 }
 
 const RENT_REGISTER_PATH = '/app/long-rent/rents';

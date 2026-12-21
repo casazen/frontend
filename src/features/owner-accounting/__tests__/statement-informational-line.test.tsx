@@ -131,6 +131,12 @@ describe('an informational line is in its group and in no total of the statement
     expect(rows).toHaveLength(5);
     const amountOf = (type: string) => plain(within(rows.find((row) => row.getAttribute('data-type') === type) as HTMLElement).getByTestId('statement-line-amount').textContent);
 
+    const revenue = rows.find((row) => row.getAttribute('data-type') === 'BookingRevenue')!;
+    const share = within(revenue).getByTestId('statement-line-share');
+    expect(share).not.toHaveClass('sr-only');
+    expect(share).toHaveTextContent('50%');
+    expect(revenue.textContent?.match(/50%/g)).toHaveLength(1);
+    expect(plain(revenue.textContent)).toContain(franc(900));
     expect(amountOf('BookingRevenue')).toBe(franc(450));
     expect(amountOf('AgencyCommission')).toBe(franc(-90));
     expect(amountOf('AgencyVat')).toBe(franc(-13.77));

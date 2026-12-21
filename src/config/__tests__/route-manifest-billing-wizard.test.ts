@@ -55,7 +55,7 @@ describe('route manifest: the wizard «Fatturazione» (E11/F02/US01/T01)', () =>
       current: 'Fatturazione',
       t: ((key: string) => key) as never,
     });
-    expect(trail.map((step) => step.to)).toEqual(['/app/short-rent/settings', undefined]);
+    expect(trail.map((step) => step.to)).toEqual(['/app/short-rent/profile', '/app/short-rent/settings', undefined]);
   });
 
   it('RouteManifest_BillingWizard_LoadsAPageThatIsAComponent', { timeout: 30_000 }, async () => {

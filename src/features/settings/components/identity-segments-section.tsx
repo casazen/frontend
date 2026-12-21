@@ -369,9 +369,9 @@ function AddSegment({ overview, busy }: AddSegmentProps) {
  */
 export function IdentitySegmentsSection() {
   const { t } = useTranslation();
-  const { flags } = useFeatureFlags();
+  const { flags, aiAccess } = useFeatureFlags();
   const { contexts } = useWorkspace();
-  const available = isFeatureEnabled(flags, 'checkInIdentityVerification') && isFeatureEnabled(flags, 'checkInIdentitySelfHosted') && isOrgBillingAdmin(contexts);
+  const available = aiAccess === true && isFeatureEnabled(flags, 'checkInIdentityVerification') && isFeatureEnabled(flags, 'checkInIdentitySelfHosted') && isOrgBillingAdmin(contexts);
   const segments = useIdentitySegments(available);
   const setMode = useSetIdentitySegmentMode();
   const busy = useBiometricCardBusy();

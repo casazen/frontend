@@ -13,6 +13,7 @@ const PROFILE = {
   origins: { 'en.title': 'AutoTranslated', 'en.description': 'UserWritten', 'fr.title': 'AutoTranslated' },
 } as unknown as SiteProfile;
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/queries/use-property-photos', () => ({ usePropertyPhotos: () => ({ data: { photoUrls: [] } }) }));
 vi.mock('@/queries/use-site-profile', () => ({ useSiteProfile: () => ({ data: PROFILE }) }));
 vi.mock('@/queries/use-amenity-catalog', () => ({ useAmenityLabels: () => (name: string) => name }));

@@ -59,7 +59,7 @@ const EXPECTED: Record<R6Action, string> = {
   ReviewBooking: `/app/short-rent/bookings/${BOOKING_ID}`,
   StartCheckIn: `/app/short-rent/bookings/${BOOKING_ID}/check-in`,
   CompleteCheckOut: `/app/short-rent/bookings/${BOOKING_ID}/checkout`,
-  VerifyIdentity: '/app/short-rent/verifications',
+  VerifyIdentity: `/app/short-rent/verifications?booking=${BOOKING_ID}`,
   UploadAlloggiatiProof: '/app/short-rent/alloggiati',
   UploadIstatProof: '/app/short-rent/compliance',
   FixListingError: `/app/short-rent/properties/create?propertyId=${PROPERTY_ID}&step=channels`,
@@ -128,6 +128,14 @@ describe('ACTION_ROUTE_MAP (ADR-026-R6)', () => {
       `/app/short-rent/bookings/${BOOKING_ID}?tab=messages`,
     );
     expect(todoActionRoute(itemFor('ApproveAiDraft'), readOnly)).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=messages`);
+  });
+
+  it.each(['selfie_awaited', 'identity_missing'])('opens the guest tab while the verification is waiting on the guest (%s)', (reason) => {
+    const operator = permissions(['property.read', 'booking.read', 'verification.decision']);
+    const item = { ...itemFor('VerifyIdentity'), reason };
+
+    expect(todoActionRoute(item, operator)).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest&focus=arrival`);
+    expect(todoActionRoute({ ...item, reason: 'operator_decision_required' }, operator)).toBe(`/app/short-rent/verifications?booking=${BOOKING_ID}`);
   });
 
   it('todoActionRoute_NoPageThePersonCanOpen_ReturnsNull', () => {
@@ -309,6 +317,12 @@ describe('ACTION_ROUTE_MAP: the check-in link of a portal booking', () => {
   it('todoActionRoute_CopyCheckInLink_OpensTheGuestTabOfTheBooking', () => {
     expect(todoActionRoute(item)).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
     expect(todoActionRoute(item, permissions(['booking.read']))).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
+  });
+
+  it('opens the identity and access actions for an arrival follow-up', () => {
+    const followUp = { ...item, activityType: 'CheckInArrivalFollowUp' };
+    expect(todoActionRoute(followUp, permissions(['booking.read']))).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest&focus=arrival`);
+    expect(todoActionRoute(followUp, permissions(['property.read']))).toBeNull();
   });
 
   it('todoActionRoute_CopyCheckInLink_NeverOffersAPageThePersonCannotOpenOrTheIdOfSomethingThatIsNotABooking', () => {

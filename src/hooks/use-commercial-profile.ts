@@ -1,6 +1,7 @@
 import { useCallback, useContext, useSyncExternalStore } from 'react';
 import { QueryClientContext } from '@tanstack/react-query';
-import { commercialRouteAllowed } from '@/features/onboarding/commercial-access';
+import { commercialRouteAllowed, hasCommercialModule } from '@/features/onboarding/commercial-access';
+import { useFeatureFlags } from './use-feature-flags';
 import type { UserDetail } from '@/types';
 
 export function useCommercialProfile() {
@@ -12,5 +13,13 @@ export function useCommercialProfile() {
 
 export function useCommercialRouteAccess() {
   const profile = useCommercialProfile();
-  return useCallback((path: string) => commercialRouteAllowed(profile, path), [profile]);
+  const { supplierAi } = useFeatureFlags();
+  return useCallback((path: string) => /^\/app\/supplier\/ai(?:[/?#]|$)/i.test(path)
+    ? supplierAi === true : commercialRouteAllowed(profile, path), [profile, supplierAi]);
+}
+
+/** Some tools, such as listing translations, serve more than one module. */
+export function useCommercialModule(...modules: string[]): boolean {
+  const profile = useCommercialProfile();
+  return modules.some(module => hasCommercialModule(profile, module));
 }

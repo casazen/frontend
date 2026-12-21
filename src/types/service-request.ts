@@ -1,3 +1,4 @@
+import type { ServiceDisputeSummary } from './service-dispute';
 import type { SupplierCoverage } from './supplier';
 import type { SupplierServicePriceUnit } from './supplier-services';
 
@@ -12,17 +13,26 @@ export type ServiceRequestStatus =
 
 export type ServiceRequestUrgency = 'Normal' | 'High' | 'Emergency';
 
+export type ServiceRequestPayer = 'Agency' | 'Owner' | 'Guest';
+
 type ServiceRequestRentalContext = 'ShortRent' | 'LongRent';
 
 export type ServiceRequestContextKey = 'short-rent' | 'long-rent';
 
 export interface ServiceRequest {
+  dispute?: ServiceDisputeSummary | null;
+  createdByCleaningRoutine?: boolean | null;
+  requiresPrepayment?: boolean;
   id: string;
   orgId: string;
   bookingId?: string | null;
   rentalContext?: ServiceRequestRentalContext;
-  propertyId: string;
+  /** `Quote`: a price asked of the supplier without a chosen service (`marketplaceQuoteRequest`). */
+  kind?: ServiceRequestKind;
+  /** `null` for a request without a property: the host asked it for the organization, and `location` says where the supplier goes. */
+  propertyId: string | null;
   propertyName?: string | null;
+  location?: string | null;
   leaseId?: string | null;
   supplierOrgId: string;
   supplierName?: string | null;
@@ -45,6 +55,8 @@ export interface ServiceRequest {
   respondBy?: string | null;
   startedAt?: string | null;
   price?: ServiceRequestPrice;
+  quote?: ServiceRequestQuote | null;
+  paymentAmountCents?: number | null;
   cancelledAt?: string | null;
   cancelledBy?: string | null;
   cancellationReason?: string | null;
@@ -53,7 +65,12 @@ export interface ServiceRequest {
   proposal?: ServiceRequestProposal | null;
   lastRemindedAt?: string | null;
   paymentMode?: string;
+  paymentStatus?: string | null;
+  releaseAtUtc?: string | null;
+  serviceInvoiceNumber?: string | null;
   workPhotos?: ServiceRequestWorkPhoto[];
+  checklist?: ServiceRequestChecklistItem[];
+  requiredAfterPhotos?: number;
 
   propertyCity?: string | null;
   stay?: ServiceRequestStay | null;
@@ -67,6 +84,9 @@ export interface ServiceRequest {
    * its own: the group is inside the request it made, or inside the backup that took the job.
    */
   group?: ServiceRequestGroup | null;
+  /** Who pays the work (backend `InterventionPayer`): `null`/absent while the flag is off, and always for a supplier. */
+  payer?: ServiceRequestPayer | null;
+  reassignedAt?: string | null;
 }
 
 type ServiceRequestGroupPhase = 'PrimaryWindow' | 'BackupWindow' | 'Closed';
@@ -122,6 +142,43 @@ export interface ServiceRequestWorkPhoto {
   id: string;
   url: string;
   uploadedAt: string;
+  /** `Before` (how the supplier found the place) or `After` (the finished work); older photos have none and are of the finished work. */
+  phase?: WorkPhotoPhase;
+}
+
+export type WorkPhotoPhase = 'Before' | 'After';
+
+// The label is `workProof.items.<id>`, unless the host wrote the point: then it comes as `label`.
+export interface ServiceRequestChecklistItem {
+  id: string;
+  label?: string | null;
+  done: boolean;
+  doneAt?: string | null;
+}
+
+export type WorkProofKind = 'OnSite' | 'Delivery' | 'Handover' | 'GuestService' | 'Event';
+
+export interface WorkProofTemplate {
+  proofKind: WorkProofKind;
+  items: string[];
+  requiredBeforePhotos: number;
+  requiredAfterPhotos: number;
+  maxExtras: number;
+  maxExtraLength: number;
+}
+
+export interface WorkProofFields {
+  workPhotos?: ServiceRequestWorkPhoto[];
+  /** Empty when the job has no list (it is fixed when the supplier takes or starts it with the proof of work on). */
+  checklist?: ServiceRequestChecklistItem[];
+  /** Photos of the finished work needed to complete the job: 0 when none is required. */
+  requiredAfterPhotos?: number;
+  /** Photos of the place on arrival needed to complete the job: 0 when none is required. */
+  requiredBeforePhotos?: number;
+  /** How the kind of service proves it was delivered: it names the steps. Null without a list. */
+  proofKind?: WorkProofKind | null;
+  startedAt?: string | null;
+  scheduledStart?: string | null;
 }
 
 interface ServiceRequestStay {
@@ -134,6 +191,7 @@ interface ServiceRequestStay {
 interface ServiceRequestSupplierContact {
   phone?: string | null;
   email?: string | null;
+  hostOrigin?: boolean | null;
 }
 
 export type HostActionKind = 'none' | 'remind' | 'acceptProposal' | 'confirmFinalAmount' | 'pay' | 'markPaid' | 'requestAgain';
@@ -144,6 +202,8 @@ interface ServiceRequestHostAction {
 }
 
 interface ServiceRequestPrice {
+  /** The currency of the property: every amount of the request is in it, and nothing is converted. */
+  currency?: string;
   estimatedAmountCents?: number | null;
   quotedAmountCents?: number | null;
   finalAmountCents?: number | null;
@@ -193,6 +253,7 @@ interface ServiceRequestPriceLine {
 }
 
 interface SupplierRequestPrice {
+  currency?: string;
   amountCents?: number | null;
   quotedAmountCents?: number | null;
   finalAmountCents?: number | null;
@@ -244,9 +305,22 @@ interface SupplierRequestPayment {
   needsAmountConfirmation?: boolean;
   canRequest?: boolean;
   canRecordOffline?: boolean;
+  serviceInvoiceNumber?: string | null;
+  commissionInvoiceNumber?: string | null;
+  billingRequiresAttention?: boolean | null;
+  creditNoteCount?: number | null;
 }
 
 export interface SupplierServiceRequest {
+  dispute?: ServiceDisputeSummary | null;
+  requiresPrepayment?: boolean;
+  allowsPhotoInsteadOfReport?: boolean;
+  workPhotos?: ServiceRequestWorkPhoto[];
+  checklist?: ServiceRequestChecklistItem[];
+  requiredAfterPhotos?: number;
+  requiredBeforePhotos?: number;
+  proofKind?: WorkProofKind | null;
+  completionNotes?: string | null;
   id: string;
   rentalContext: ServiceRequestRentalContext | 'Showcase';
   status: ServiceRequestStatus;
@@ -261,6 +335,8 @@ export interface SupplierServiceRequest {
   paidAt?: string | null;
   propertyId?: string | null;
   propertyName?: string | null;
+  /** The address or meeting point of a request without a property (its `city` and `postalCode` are empty then). */
+  location?: string | null;
   city: string;
   postalCode?: string | null;
   address?: string | null;
@@ -343,7 +419,9 @@ export interface InterventionCounts {
  * (`bookingId` is optional since SR-08a: a request for the house alone is allowed, and without a time it gets the default one).
  */
 export interface CreateServiceRequestDto {
-  propertyId: string;
+  /** Absent for a request without a property: then `location` says where, and no stay can be linked. */
+  propertyId?: string;
+  location?: string;
   bookingId?: string;
   supplierOrgId: string;
   category: string;
@@ -357,7 +435,13 @@ export interface CreateServiceRequestDto {
   scheduledStartUtc?: string;
   durationMinutes?: number;
   useBackupSuppliers?: boolean;
+  checklistExtras?: string[];
+  /** `Quote` asks the supplier for a price, with no `serviceListingId`; only with `marketplaceQuoteRequest` on. */
+  kind?: 'Standard' | 'Quote';
+  payer?: ServiceRequestPayer;
 }
+
+export type ServiceRequestKind = 'Standard' | 'Custom' | 'Quote';
 
 export interface CreateLongRentServiceRequestDto {
   propertyId: string;
@@ -368,9 +452,13 @@ export interface CreateLongRentServiceRequestDto {
   notes?: string;
   scheduledStartUtc?: string;
   durationMinutes?: number;
+  checklistExtras?: string[];
+  payer?: ServiceRequestPayer;
 }
 
 export interface SupplierPickerService {
+  photoUrl?: string | null;
+  summary?: string | null;
   id: string;
   name: string;
   category: string;
@@ -402,6 +490,7 @@ export interface SupplierPicker {
   verified?: boolean;
   showcaseSlug?: string | null;
   recommended?: boolean;
+  currency?: string;
 }
 
 export interface SupplierListResponse {

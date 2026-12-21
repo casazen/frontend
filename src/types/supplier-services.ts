@@ -36,6 +36,8 @@ export interface SupplierService {
   priceFromCents: number | null;
   priceUnit: SupplierServicePriceUnit;
   pricesIncludeVat: boolean;
+  publiclyListed?: boolean | null;
+  guestPortalApproved?: boolean | null;
   requiresQuote: boolean;
   durationMinutes: number | null;
   minNoticeHours: number | null;
@@ -67,6 +69,8 @@ export interface SaveSupplierServiceBody {
   priceFromCents: number | null;
   priceUnit: SupplierServicePriceUnit;
   pricesIncludeVat: boolean;
+  publiclyListed?: boolean | null;
+  guestPortalApproved?: boolean | null;
   requiresQuote: boolean;
   durationMinutes: number | null;
   minNoticeHours: number | null;

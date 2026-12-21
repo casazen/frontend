@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CALENDAR_DAYS_KEY } from './use-calendar-days';
 import { pricingAdapterApi } from '@/api/pricing-adapter.api';
 import type { SavePricingAdapterConfigRequest, PricingAdapterConfig } from '@/types';
 import { toast } from 'sonner';
@@ -104,6 +105,7 @@ export function useApplySeasonalSuggestions(propertyId: string) {
       pricingAdapterApi.apply(propertyId, items),
     onSuccess: () => {
       invalidatePricing(queryClient, propertyId);
+      void queryClient.invalidateQueries({ queryKey: CALENDAR_DAYS_KEY });
       toast.success(i18n.t('toast.pricingApplied'));
     },
     onError: (error) => {

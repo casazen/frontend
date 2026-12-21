@@ -10,6 +10,8 @@ import { splitKeywords } from './availability';
  * is found by its name. The keys are written out so that the i18n test finds a missing translation.
  */
 const PAGE_KEYWORDS: ReadonlyArray<{ navKey: string; keywordsKey: string }> = [
+  { navKey: 'nav.adminBilling', keywordsKey: 'commandPalette.keywords.adminBilling' },
+  { navKey: 'nav.adminWorkspaces', keywordsKey: 'commandPalette.keywords.adminWorkspaces' },
   { navKey: 'nav.alloggiati', keywordsKey: 'commandPalette.keywords.alloggiati' },
   { navKey: 'nav.bookings', keywordsKey: 'commandPalette.keywords.bookings' },
   { navKey: 'nav.calendar', keywordsKey: 'commandPalette.keywords.calendar' },
@@ -48,8 +50,10 @@ const PAGE_KEYWORDS: ReadonlyArray<{ navKey: string; keywordsKey: string }> = [
   { navKey: 'nav.supplierDashboard', keywordsKey: 'commandPalette.keywords.supplierDashboard' },
   { navKey: 'nav.supplierHelpIcal', keywordsKey: 'commandPalette.keywords.supplierHelpIcal' },
   { navKey: 'nav.supplierInbox', keywordsKey: 'commandPalette.keywords.supplierInbox' },
+  { navKey: 'nav.supplierMoney', keywordsKey: 'commandPalette.keywords.supplierMoney' },
   { navKey: 'nav.supplierServices', keywordsKey: 'commandPalette.keywords.supplierServices' },
   { navKey: 'nav.supplierShowcase', keywordsKey: 'commandPalette.keywords.supplierShowcase' },
+  { navKey: 'nav.supplierToday', keywordsKey: 'commandPalette.keywords.supplierToday' },
   { navKey: 'nav.suppliers', keywordsKey: 'commandPalette.keywords.suppliers' },
   { navKey: 'nav.taxRates', keywordsKey: 'commandPalette.keywords.taxRates' },
   { navKey: 'nav.users', keywordsKey: 'commandPalette.keywords.users' },

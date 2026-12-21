@@ -13,7 +13,8 @@ import type {
 } from '@/types/service-request';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { PRICE_BASIS_KEYS, whenText } from '../long-rent/long-rent-request-model';
-import { requestInterventionPath } from './paths';
+import { NO_PROPERTY, requestInterventionPath } from './paths';
+import { isWithoutProperty, noPropertyLabel } from '../lib/place';
 
 export const INTERVENTIONS_PAGE_SIZE = 20;
 
@@ -79,8 +80,9 @@ export function currentInterventionsSearch(address: URLSearchParams): URLSearchP
   return next;
 }
 
-export function hostActionKind(request: Pick<ServiceRequest, 'hostAction'>): HostActionKind {
+export function hostActionKind(request: Pick<ServiceRequest, 'hostAction' | 'paymentMode' | 'requiresPrepayment'>): HostActionKind {
   const kind = request.hostAction?.kind;
+  if (kind === 'markPaid' && (request.requiresPrepayment || request.paymentMode !== 'Manual')) return 'none';
   switch (kind) {
     case 'remind':
     case 'acceptProposal':
@@ -98,7 +100,7 @@ export function canDo(request: Pick<ServiceRequest, 'availableActions'>, action:
   return request.availableActions?.includes(action) ?? false;
 }
 
-export function waitsForHost(request: Pick<ServiceRequest, 'hostAction'>): boolean {
+export function waitsForHost(request: Pick<ServiceRequest, 'hostAction' | 'paymentMode' | 'requiresPrepayment'>): boolean {
   const kind = hostActionKind(request);
   return kind === 'acceptProposal' || kind === 'confirmFinalAmount' || kind === 'pay' || kind === 'markPaid';
 }
@@ -143,7 +145,7 @@ export function supplierOptions(requests: readonly Pick<ServiceRequest, 'supplie
  * supplier (it said no), otherwise for it.
  */
 export function againPathOf(request: Pick<ServiceRequest, 'propertyId' | 'category' | 'status' | 'supplierOrgId'>): string {
-  return requestInterventionPath(request.propertyId, {
+  return requestInterventionPath(request.propertyId ?? NO_PROPERTY, {
     type: request.category,
     supplierOrgId: request.status === 'Rifiutato' ? undefined : request.supplierOrgId,
   });
@@ -153,7 +155,8 @@ export function phoneHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, '')}`;
 }
 
-export function placeLabel(request: Pick<ServiceRequest, 'propertyName' | 'propertyCity'>, t: TFunction): string {
+export function placeLabel(request: Pick<ServiceRequest, 'propertyId' | 'propertyName' | 'propertyCity' | 'location'>, t: TFunction): string {
+  if (isWithoutProperty(request)) return noPropertyLabel(request, t);
   return [request.propertyName?.trim() || t('longRentRequests.detail.propertyFallback'), request.propertyCity?.trim()].filter(Boolean).join(' · ');
 }
 
@@ -218,7 +221,7 @@ export function noteBlocks(notes: string | null | undefined): NoteBlock[] {
   return blocks;
 }
 
-export function remindWaitText(request: Pick<ServiceRequest, 'hostAction'>, t: TFunction, now: number = Date.now()): string | null {
+export function remindWaitText(request: Pick<ServiceRequest, 'hostAction' | 'paymentMode' | 'requiresPrepayment'>, t: TFunction, now: number = Date.now()): string | null {
   const at = request.hostAction?.remindAvailableAt;
   if (!at) return null;
   const ms = Date.parse(at) - now;
@@ -236,7 +239,13 @@ export function whatsAppMessage(request: ServiceRequest, language: string, t: TF
   return day ? t('interventions.whatsApp.messageWithDay', { title, place, day }) : t('interventions.whatsApp.message', { title, place });
 }
 
+// A marketplace supplier is reached only inside CasaZen; WhatsApp is for the suppliers the host brought itself, and only when the API says so.
+export function whatsAppPhoneOf(request: Pick<ServiceRequest, 'supplierContact'>): string | null {
+  const contact = request.supplierContact;
+  return contact?.hostOrigin === true ? contact.phone?.trim() || null : null;
+}
+
 export function supplierWhatsAppHref(request: ServiceRequest, language: string, t: TFunction): string | null {
-  const phone = request.supplierContact?.phone?.trim();
+  const phone = whatsAppPhoneOf(request);
   return phone ? whatsAppHref(phone, whatsAppMessage(request, language, t)) : null;
 }

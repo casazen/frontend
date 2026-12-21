@@ -6,10 +6,11 @@ import { getProblemMessage } from '@/lib/api-errors';
 
 const TRUSTED_SUPPLIERS_KEY = 'trusted-suppliers';
 
-export function useTrustedSuppliers() {
+export function useTrustedSuppliers(enabled = true) {
   return useQuery({
     queryKey: [TRUSTED_SUPPLIERS_KEY],
     queryFn: () => trustedSuppliersApi.getAll(),
+    enabled,
   });
 }
 
@@ -24,6 +25,38 @@ export function useInviteSupplier() {
     },
     onError: (error) => {
       toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('supplier.trusted.inviteError'));
+    },
+  });
+}
+
+export function useUpdateSupplierAutoAccept() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
+      trustedSuppliersApi.updateAutoAccept(id, enabled),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: [TRUSTED_SUPPLIERS_KEY] });
+      toast.success(i18n.t('supplier.trusted.settingsSaved'));
+    },
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('supplier.trusted.settingsError'));
+    },
+  });
+}
+
+export function useUpdateSupplierDelegatedAccess() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
+      trustedSuppliersApi.updateDelegatedAccess(id, enabled),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: [TRUSTED_SUPPLIERS_KEY] });
+      toast.success(i18n.t('supplier.trusted.settingsSaved'));
+    },
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('supplier.trusted.settingsError'));
     },
   });
 }

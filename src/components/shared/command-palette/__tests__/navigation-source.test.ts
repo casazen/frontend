@@ -3,6 +3,7 @@ import {
   ROUTE_MANIFEST,
   getContextNav,
   getNavChildren,
+  isSettingsHubPath,
   type AppContextKey,
   type PermissionPredicate,
 } from '@/config/route-manifest';
@@ -38,8 +39,10 @@ function scenariosFor(area: AppContextKey): Scenario[] {
 function reachableFromTheMenu(area: AppContextKey, scenario: Scenario): Set<string> {
   const nav = getContextNav(area, scenario.hasPermission, scenario.flags);
   const inTheMenus = [...nav.sections.flatMap((section) => section.entries), ...nav.more, ...nav.footer];
-  const children = inTheMenus.flatMap((entry) => getNavChildren(entry.path, scenario.hasPermission, scenario.flags));
-  return new Set([...inTheMenus, ...children].map((entry) => entry.path));
+  const profileSettings = getNavChildren(`/app/${area}/profile`, scenario.hasPermission, scenario.flags)
+    .filter((entry) => entry.path === `/app/${area}/settings` && (!isSettingsHubPath(entry.path) || getNavChildren(entry.path, scenario.hasPermission, scenario.flags).length > 0));
+  const children = [...inTheMenus, ...profileSettings].flatMap((entry) => getNavChildren(entry.path, scenario.hasPermission, scenario.flags));
+  return new Set([...inTheMenus, ...profileSettings, ...children].map((entry) => entry.path));
 }
 
 const pagesOf = (context: ReturnType<typeof makeContext>) => navigationSource.getItems(context);

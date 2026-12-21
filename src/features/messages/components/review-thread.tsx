@@ -113,7 +113,7 @@ export function ReviewThread({ review, propertyPhotos, title, canWrite, listPath
           {bookingDetails}
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <ChannelBadge channel={review.channel} />
+          <ChannelBadge channel={review.channel} origin={review.booking?.origin} />
           {notAnswered ? (
             <Badge variant="warning" data-testid="review-not-answered">
               {t('reviews.row.notAnswered')}

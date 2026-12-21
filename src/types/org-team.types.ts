@@ -16,6 +16,8 @@ export interface OrgMember {
   areas: string[];
   createdAt: string;
   deactivatedAt: string | null;
+  /** Backend `MemberLastAccess`: missing while the flag is off, null when no access was recorded since. */
+  lastAccessAt?: string | null;
 }
 
 export type OrgInvitationStatus = 'Pending' | 'Accepted' | 'Revoked' | 'Expired';
@@ -177,5 +179,21 @@ export interface OrgOverview {
   accessRequests?: { pending: number };
   suppliers?: { trusted: number };
   alloggiati?: { propertiesWithoutCredentials: number };
+  recentActivity?: OrgActivityEntry[];
+  /** What is behind the counts (backend `OrgOverviewDetails`); each part follows the permission of its section and is left out otherwise. */
+  details?: OrgOverviewDetails;
+}
+
+export interface OrgOverviewPropertyRef {
+  propertyId: string;
+  shortCode?: string | null;
+  name: string;
+}
+
+export interface OrgOverviewDetails {
+  renewal?: { currentPeriodEnd?: string | null; paymentFailedAt?: string | null; payBy?: string | null };
+  /** At most 5, with the activation blocker codes still open (`activation_cin_missing`...). */
+  propertiesToComplete?: (OrgOverviewPropertyRef & { missing: string[] })[];
+  propertiesWithoutAlloggiati?: OrgOverviewPropertyRef[];
   recentActivity?: OrgActivityEntry[];
 }

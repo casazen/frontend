@@ -6,6 +6,12 @@ export const INTERVENTION_DRAWER_KIND = 'intervention';
 
 export const REQUEST_INTERVENTION_PATH = `${INTERVENTIONS_PATH}/request`;
 
+/** `?propertyId=none`: a request without a property (behind `serviceRequestWithoutProperty`). */
+export const NO_PROPERTY = 'none';
+
+/** `?booked=<id>`: the prepaid service just created, whose payment the page opens (and where Stripe brings the host back after 3-D Secure). */
+export const BOOKED_PARAM = 'booked';
+
 export interface RequestStart {
   bookingId?: string;
   type?: string;

@@ -1,6 +1,7 @@
 import type { SupplierServicePriceUnit } from './supplier-services';
 
 export interface HostSupplierService {
+  photoUrl?: string | null;
   id: string;
   name: string;
   category: string;
@@ -17,6 +18,7 @@ export interface HostSupplierServicesResponse {
 }
 
 export interface HostSupplierSlot {
+  remainingCapacity?: number;
   startUtc: string;
   endUtc: string;
 }

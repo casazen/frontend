@@ -52,6 +52,7 @@ export interface FiscalDocumentPage {
 }
 
 export interface FiscalDocumentCriteria {
+  bookingId?: string;
   from?: string;
   to?: string;
   kind?: string;
@@ -182,6 +183,9 @@ export type SdiScope = 'guest' | 'owner';
  * only with the declaration of a person: the client never works a state out of what it sent.
  */
 export interface FiscalDocumentSdiState {
+  sandbox?: boolean;
+  preservationReceipt?: string | null;
+  preservedAt?: string | null;
   documentId: string;
   status: string;
   errorCode: string | null;

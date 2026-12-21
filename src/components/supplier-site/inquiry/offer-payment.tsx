@@ -4,7 +4,7 @@ import { CircleAlert, Lock, ShieldCheck, Undo2 } from 'lucide-react';
 import { payableOf, publicBookingApi, type PublicBookingOffer, type PublicBookingPaymentSession, type PublicBookingView } from '@/api/public-supplier-booking.api';
 import { StripeIntentPayment } from '@/features/public-booking/components/stripe-intent-payment';
 import type { ClientPaymentStatus } from '@/features/public-booking/checkout-outcome';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { stripeLocale } from '@/lib/stripe-appearance';
 import { stripeAppearanceFor } from '@/lib/supplier-site/payment-appearance';
 import type { RequestFailure } from '@/lib/supplier-site/request-errors';
@@ -33,11 +33,12 @@ interface OfferPaymentProps {
  */
 export function OfferPayment({ view, offer, buttonColor, quiet, onFailure, onContinue, busy }: OfferPaymentProps) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const titleId = useId();
   const session: PublicBookingPaymentSession | null = view.paymentSession ?? null;
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const amount = formatMoney(session?.amountCents ?? payableOf(offer), i18n.language);
+  const amount = siteMoney(session?.amountCents ?? payableOf(offer));
   const name = view.supplier.name;
 
   useViewPolling({

@@ -15,6 +15,7 @@ import type { CheckoutWizardCompleteResult, CheckoutWizardState } from '@/types/
 import { channelManagerLinked } from '../../lib/checkout-result';
 import { CheckoutDone } from '../checkout-wizard-done';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/api/bookings.api', () => ({
   asBookingPage: vi.fn(),
   bookingsApi: { getById: vi.fn(), retryOctorateSync: vi.fn() },
@@ -85,7 +86,7 @@ const region = () => screen.getByRole('region', { name: 'Cosa succede ora' });
 const points = () => within(region()).getAllByRole('listitem').map((item) => item.textContent);
 const tones = () => within(region()).getAllByRole('listitem').map((item) => item.getAttribute('data-tone'));
 
-const NEUTRAL_LINE = 'Il check-out viene passato in automatico al channel manager. Qui CasaZen non mostra se è arrivato.';
+const NEUTRAL_LINE = 'Il check-out viene passato in automatico al tuo channel manager. Qui CasaZen non mostra se è arrivato.';
 
 beforeEach(async () => {
   vi.clearAllMocks();

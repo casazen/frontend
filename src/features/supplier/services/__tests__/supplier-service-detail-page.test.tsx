@@ -132,7 +132,7 @@ describe('SupplierServiceDetailPage (SP-06)', () => {
       expect(screen.getByDisplayValue('15,50')).toBeInTheDocument();
     });
 
-    it('shows the cover of the service in the head, and the icon of its category when it has no photo', async () => {
+    it('shows the cover of the service in the head, and a default cover when it has no photo', async () => {
       const { unmount } = renderPage();
       await page();
       expect(screen.getByTestId('page-header-media').querySelector('img')).toHaveAttribute('src', 'https://cdn.example/a.jpg');
@@ -140,8 +140,7 @@ describe('SupplierServiceDetailPage (SP-06)', () => {
 
       renderPage(createFakeCatalog([makeService({ id: 'g', category: 'gardening', photoUrls: [] })]), 'g');
       await page();
-      expect(screen.getByTestId('page-header-media').querySelector('img')).toBeNull();
-      expect(screen.getByTestId('page-header-media').querySelector('svg.lucide-leaf')).not.toBeNull();
+      expect(screen.getByTestId('page-header-media').querySelector('img')?.getAttribute('src')).toMatch(/^\/service-covers\//);
     });
 
     it('shows a service on quote with no amount, and an hourly one with its rate', async () => {
@@ -196,14 +195,19 @@ describe('SupplierServiceDetailPage (SP-06)', () => {
 
       type('service-name', 'Pulizia a fondo');
       type('service-summary', 'Come dopo una ristrutturazione.');
-      type('service-amount', '60');
+      type('service-amount', '200');
       fireEvent.change(screen.getByTestId('service-unit'), { target: { value: 'PerSquareMeter' } });
       fireEvent.change(screen.getByTestId('service-duration'), { target: { value: '180' } });
       fireEvent.click(within(screen.getByTestId('service-vat')).getByRole('switch'));
 
       await waitFor(() => expect(within(preview).getByTestId('service-preview-name')).toHaveTextContent('Pulizia a fondo'));
       expect(within(preview).getByTestId('service-preview-summary')).toHaveTextContent('Come dopo una ristrutturazione.');
-      expect(within(preview).getByTestId('service-preview-price').textContent?.replace(/\s/g, ' ')).toContain('da 60 € al m² · 3 h');
+      expect(within(preview).getByTestId('service-preview-price').textContent?.replace(/\s/g, ' ')).toContain('da 200 € al m² · 3 h');
+      expect(screen.getByText(/Prezzo diretto con commissione CasaZen 0%/)).toBeVisible();
+      const amounts = screen.getByTestId('supplier-price-breakdown');
+      expect(amounts).toHaveTextContent('200 €');
+      expect(amounts).toHaveTextContent('20 €');
+      expect(amounts).toHaveTextContent('220 €');
       expect(within(preview).getByTestId('service-preview-notes')).toHaveTextContent('2 supplementi');
       expect(within(preview).getByTestId('service-preview-notes')).not.toHaveTextContent('IVA');
       expect(preview.querySelector('img')).toHaveAttribute('src', 'https://cdn.example/a.jpg');

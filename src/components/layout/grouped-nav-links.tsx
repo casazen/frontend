@@ -62,7 +62,7 @@ function NavLinkItem({ entry, active, collapsed, count, onNavigate }: NavLinkIte
         className={cn(styles.row, active ? styles.active : styles.inactive, collapsed && 'justify-center px-0')}
         {...triggerProps}
       >
-        {active ? <span aria-hidden="true" className="absolute -left-2 bottom-2 top-2 w-[3px] rounded-full bg-primary" /> : null}
+        {active ? <span aria-hidden="true" className="absolute left-0 bottom-2 top-2 w-[3px] rounded-full bg-primary" /> : null}
         <NavIcon name={entry.icon} className="h-5 w-5 shrink-0" />
         <span className={cn('min-w-0 break-words py-1 leading-snug', collapsed && 'sr-only')}>{label}</span>
         <NavCountPill
@@ -185,8 +185,14 @@ interface FooterNavLinksProps {
   onNavigate?: () => void;
 }
 
+function useMenuLocation(entries: RouteManifestEntry[]) {
+  const { pathname, search } = useLocation();
+  const settings = '/app/account/settings';
+  return new URLSearchParams(search).get('from') === 'agency-settings' && entries.some(entry => entry.path === settings) ? settings : pathname;
+}
+
 export function FooterNavLinks({ entries, matchEntries, collapsed = false, counts = {}, onNavigate }: FooterNavLinksProps) {
-  const { pathname } = useLocation();
+  const pathname = useMenuLocation(matchEntries);
   if (entries.length === 0) return null;
   const activePath = resolveActiveNavEntry(pathname, matchEntries)?.path;
 
@@ -216,7 +222,7 @@ export function GroupedNavLinks({
   onNavigate,
 }: GroupedNavLinksProps) {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const pathname = useMenuLocation(matchEntries);
   const baseId = useId();
   const key = useAppShell()?.viewKey;
   const view = useUiStore(state => (key && state.workspaceViews[key]) || DEFAULT_WORKSPACE_VIEW);

@@ -28,6 +28,7 @@ import { decisionReasonWords, payoutBlockOf, type PayoutBlock } from '../payout-
 import { useOwnerFormat } from '../use-owner-format';
 import { PayoutFactsView } from './payout-facts-view';
 import { TaxEvidenceView } from './tax-evidence';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 interface PayoutDialogProps {
   open: boolean;
@@ -37,6 +38,7 @@ interface PayoutDialogProps {
 
 function BlockNotice({ block, ctx }: { block: PayoutBlock; ctx: ActionContext }) {
   const { t, i18n } = useTranslation();
+  const { pathOf } = useMovedPagePath();
 
   if (block.kind === 'rule') {
     return (
@@ -45,7 +47,7 @@ function BlockNotice({ block, ctx }: { block: PayoutBlock; ctx: ActionContext })
         title={t('ownerAccounting.payout.ruleBlocked')}
         action={
           <Button asChild size="sm" variant="outline">
-            <Link to={ownerFinancialPath(ctx.ownerId, ctx.period)}>{t('ownerAccounting.payout.openProfile')}</Link>
+            <Link to={pathOf(ownerFinancialPath(ctx.ownerId, ctx.period))}>{t('ownerAccounting.payout.openProfile')}</Link>
           </Button>
         }
         data-testid="payout-rule-blocked"

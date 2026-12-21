@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
@@ -120,8 +121,10 @@ function axiosError(status: number, data: unknown): AxiosError {
   });
 }
 
-function renderPage(search = '') {
+function renderPage(search = '', addons?: string[]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const profile = buildDemoProfile('short-stay');
+  client.setQueryData(['me'], { ...profile, commercialEnabledAddons: addons ?? profile.commercialEnabledAddons });
   return render(
     createElement(I18nextProvider, { i18n },
       createElement(QueryClientProvider, { client },
@@ -194,6 +197,19 @@ afterEach(() => {
 });
 
 describe('CheckoutWizardPage (CO-17, A5-24)', { timeout: 30000 }, () => {
+  it('skips the regulatory and cleaning steps when their add-ons are inactive', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    renderPage('', []);
+
+    await onStep('stay-summary');
+    fireEvent.click(screen.getByTestId('checkout-confirm-departure'));
+    next();
+    await onStep('tourist-tax');
+    expect(alloggiatiApi.getStatus).not.toHaveBeenCalled();
+    expect(fetchServiceRequests).not.toHaveBeenCalled();
+    expect(saveCheckoutProgress).toHaveBeenCalledWith(BOOKING_ID, expect.objectContaining({ cleaningChoice: 'Skip', supplierOrgId: null }));
+  });
+
   it('CheckoutWizardPage_CheckedInStay_WalksTheFiveStepsAndCompletesWithTheAnswers', async () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
 

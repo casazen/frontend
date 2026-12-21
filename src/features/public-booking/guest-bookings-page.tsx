@@ -1,7 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import { isAxiosError } from 'axios';
-import { useMutation } from '@tanstack/react-query';
-import { ApiClient } from '@/api/client';
 import { useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, CalendarCheck, Clock, Loader2, Mail, RefreshCw, SearchX } from 'lucide-react';
@@ -10,70 +7,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useSendGuestCheckInLink } from '@/queries/use-public-booking';
-import { isGuestSessionRefused, useGuestBooking, useGuestSession } from '@/queries/use-guest-session';
-import { getProblemCode, getProblemMessage, getRetryAfterSeconds, isTransientRequestError } from '@/lib/api-errors';
+import { isGuestSessionRefused, useGuestBooking } from '@/queries/use-guest-session';
+import { getProblemMessage, isTransientRequestError } from '@/lib/api-errors';
 import { formatBookingCode } from '@/lib/booking-code';
 import { formatRomeDateTime, formatStayDate, nightsBetween } from '@/lib/stay-dates';
 import { useSiteMoney } from '@/features/public-site/hooks/use-site-money';
 import type { GuestBookingDetails, GuestBookingLookupPayload, GuestBookingStatus, PublicOrgDto } from '@/types';
+import { isGuestBookingNotFound, useGuestAccess } from './use-guest-access';
+import { describeGuestBookingStatus } from './guest-booking-status';
 import { GuestAccessForm } from './guest-access-form';
 import { GuestAreaSlot } from './guest-area-slot';
 
 interface PublicBookingContext {
   org: PublicOrgDto;
 }
-
-const NOT_FOUND_CODE = 'guest_booking_not_found';
-
-function isNotFound(error: unknown): boolean {
-  return (
-    isAxiosError(error) &&
-    error.response?.status === 404 &&
-    getProblemCode(error.response.data) === NOT_FOUND_CODE
-  );
-}
-
-const STATUS_LABEL_KEYS: Record<GuestBookingStatus, string> = {
-  Confirmed: 'publicBooking.guestBookings.status.Confirmed',
-  AwaitingPayment: 'publicBooking.guestBookings.status.AwaitingPayment',
-  PaymentProcessing: 'publicBooking.guestBookings.status.PaymentProcessing',
-  PaymentFailed: 'publicBooking.guestBookings.status.PaymentFailed',
-  AwaitingGuestEmail: 'publicBooking.guestBookings.status.AwaitingGuestEmail',
-  AwaitingHostApproval: 'publicBooking.guestBookings.status.AwaitingHostApproval',
-  Expired: 'publicBooking.guestBookings.status.Expired',
-  Declined: 'publicBooking.guestBookings.status.Declined',
-  DatesUnavailable: 'publicBooking.guestBookings.status.DatesUnavailable',
-  Cancelled: 'publicBooking.guestBookings.status.Cancelled',
-  StayInProgress: 'publicBooking.guestBookings.status.StayInProgress',
-  StayCompleted: 'publicBooking.guestBookings.status.StayCompleted',
-};
-
-const STATUS_DESCRIPTION_KEYS: Record<GuestBookingStatus, string | [string, string]> = {
-  Confirmed: 'publicBooking.guestBookings.statusDescription.Confirmed',
-  AwaitingPayment: [
-    'publicBooking.guestBookings.statusDescription.AwaitingPayment',
-    'publicBooking.guestBookings.statusDescription.AwaitingPaymentNoTime',
-  ],
-  PaymentProcessing: 'publicBooking.guestBookings.statusDescription.PaymentProcessing',
-  PaymentFailed: [
-    'publicBooking.guestBookings.statusDescription.PaymentFailed',
-    'publicBooking.guestBookings.statusDescription.PaymentFailedNoTime',
-  ],
-  AwaitingGuestEmail: [
-    'publicBooking.guestBookings.statusDescription.AwaitingGuestEmail',
-    'publicBooking.guestBookings.statusDescription.AwaitingGuestEmailNoTime',
-  ],
-  AwaitingHostApproval: [
-    'publicBooking.guestBookings.statusDescription.AwaitingHostApproval',
-    'publicBooking.guestBookings.statusDescription.AwaitingHostApprovalNoTime',
-  ],
-  Expired: 'publicBooking.guestBookings.statusDescription.Expired',
-  Declined: 'publicBooking.guestBookings.statusDescription.Declined',
-  DatesUnavailable: 'publicBooking.guestBookings.statusDescription.DatesUnavailable',
-  Cancelled: 'publicBooking.guestBookings.statusDescription.Cancelled',
-  StayInProgress: 'publicBooking.guestBookings.statusDescription.StayInProgress',
-  StayCompleted: 'publicBooking.guestBookings.statusDescription.StayCompleted',
-};
 
 const POSITIVE_STATUSES: GuestBookingStatus[] = ['Confirmed', 'StayInProgress', 'StayCompleted'];
 const WAITING_STATUSES: GuestBookingStatus[] = [
@@ -83,17 +30,6 @@ const WAITING_STATUSES: GuestBookingStatus[] = [
   'AwaitingGuestEmail',
   'AwaitingHostApproval',
 ];
-
-function useFailureMessage() {
-  const { t } = useTranslation();
-  return (error: unknown): string => {
-    const seconds = getRetryAfterSeconds(error);
-    if (seconds !== undefined) {
-      return t('publicBooking.guestBookings.rateLimited', { count: Math.max(1, Math.ceil(seconds / 60)) });
-    }
-    return getProblemMessage(error, t) ?? t('publicBooking.guestBookings.loadError');
-  };
-}
 
 /**
  * "Le mie prenotazioni" of a booking site, `/book/:orgSlug/my-bookings?code=…` (BK-11, A3-10, DB-06c): the guest types the
@@ -109,22 +45,13 @@ function useFailureMessage() {
  */
 export function GuestBookingsPage() {
   const { t } = useTranslation();
-  const failureMessage = useFailureMessage();
   const { orgSlug = '' } = useParams<{ orgSlug: string }>();
   const { org } = useOutletContext<PublicBookingContext>();
   const [searchParams] = useSearchParams();
   const { flags } = useFeatureFlags();
   const proofChoice = flags.whiteLabelHost;
   const siteSlug = org?.slug || orgSlug;
-  const { session, openSession, closeSession } = useGuestSession(siteSlug);
-  const recoverPortal = useMutation({
-    mutationFn: (payload: GuestBookingLookupPayload) =>
-      ApiClient.post<{ url: string }>('/public/guest-portal/recover', payload, { public: true }),
-    onSuccess: ({ url }) => window.location.assign(url),
-    onError: (error, payload) => {
-      if (isNotFound(error)) openSession.mutate(payload);
-    },
-  });
+  const { session, closeSession, submit: access, pending, notFound: openNotFound, sessionError, failureMessage } = useGuestAccess(siteSlug);
   const [credentials, setCredentials] = useState<GuestBookingLookupPayload | null>(null);
 
   const linkedCode = formatBookingCode(searchParams.get('code'));
@@ -132,25 +59,16 @@ export function GuestBookingsPage() {
   const booking = useGuestBooking(siteSlug, activeSession);
 
   const sessionEnded = isGuestSessionRefused(booking.error);
-  const bookingNotFound = isNotFound(booking.error);
+  const bookingNotFound = isGuestBookingNotFound(booking.error);
   const showBooking = activeSession !== null && booking.data !== undefined && !sessionEnded && !bookingNotFound;
   const showLoading = activeSession !== null && !showBooking && booking.isPending;
   const showBookingError = activeSession !== null && !showBooking && booking.isError && !sessionEnded && !bookingNotFound;
   const showForm = !showBooking && !showLoading && !showBookingError;
 
-  const openNotFound = isNotFound(openSession.error);
-  const notFound = !recoverPortal.isPending && (openNotFound || (showForm && bookingNotFound));
-  const sessionError = recoverPortal.isError && !isNotFound(recoverPortal.error) ? recoverPortal.error
-    : openSession.isError && !openNotFound ? openSession.error : null;
-
+  const notFound = !pending && (openNotFound || (showForm && bookingNotFound));
   const submit = (payload: GuestBookingLookupPayload) => {
     setCredentials(payload);
-    if (flags.guestPortal && 'email' in payload) {
-      openSession.reset();
-      recoverPortal.mutate(payload);
-    } else {
-      openSession.mutate(payload);
-    }
+    access(payload);
   };
 
   const signOut = () => {
@@ -230,11 +148,11 @@ export function GuestBookingsPage() {
         <div className="max-w-md space-y-4">
           <GuestAccessForm
             initialCode={linkedCode ?? session?.bookingCode ?? ''}
-            pending={openSession.isPending || recoverPortal.isPending || recoverPortal.isSuccess}
+            pending={pending}
             onSubmit={(proof) => submit({ orgSlug: siteSlug, ...proof })}
           />
 
-          {sessionEnded && !openSession.isError && (
+          {sessionEnded && !openNotFound && !sessionError && (
             <div
               className="flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4"
               role="status"
@@ -307,13 +225,8 @@ function GuestBookingCard({
     : WAITING_STATUSES.includes(booking.status)
       ? 'bg-amber-100 text-amber-800'
       : 'bg-muted text-muted-foreground';
-  const descriptionKeys = STATUS_DESCRIPTION_KEYS[booking.status];
   const deadline = booking.expiresAt ? formatRomeDateTime(booking.expiresAt, i18n.language) : '';
-  const description = Array.isArray(descriptionKeys)
-    ? deadline
-      ? t(descriptionKeys[0], { time: deadline })
-      : t(descriptionKeys[1])
-    : t(descriptionKeys);
+  const { label, description } = describeGuestBookingStatus(booking.status, deadline, t);
 
   return (
     <article className="space-y-6 rounded-lg border p-6" data-testid="guest-booking-result">
@@ -326,7 +239,7 @@ function GuestBookingCard({
           className={`inline-flex items-center self-start rounded-full px-3 py-1 text-sm font-medium ${statusTone}`}
           data-testid="guest-booking-status"
         >
-          {t(STATUS_LABEL_KEYS[booking.status])}
+          {label}
         </span>
       </header>
 

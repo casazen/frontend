@@ -77,11 +77,17 @@
     "label": "Place to search",
     "placeholder": "E.g. Lucca walls, Lake Garda",
     "search": "Search",
-    "licenceNotice": "We show only Wikimedia Commons photos whose licence allows reuse with a credit to the author. The author and the licence are added automatically wherever you use the photo.",
+    "licenceNotice": "We show only Wikimedia Commons photographs in Full HD or 4K whose licence allows reuse with a credit to the author. The author and the licence are added automatically wherever you use the photo.",
     "empty": "No reusable photos for this search.",
     "source": "Source",
     "use": "Use this photo",
     "useNamed": "Use the photo {{name}}",
-    "imported": "Photo added to your images with author and licence."
+    "imported": "Photo added to your images with author and licence.",
+    "resolution4k": "4K",
+    "resolutionFullHd": "Full HD",
+    "resolutionSize": "{{width}} × {{height}} pixels",
+    "qualityFeatured": "Featured picture",
+    "qualityQuality": "Quality image",
+    "qualityValued": "Valued image"
   }
 }

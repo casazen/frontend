@@ -416,7 +416,7 @@ test.describe('Italian Compliance Golden Path', () => {
 
       let authHeader: string | undefined;
       page.on('request', (request) => {
-        if (request.method() === 'POST' && request.url().includes(`/api/public/checkin/${DEMO_CHECKIN_TOKEN}`)) {
+        if (request.method() === 'POST' && request.url().includes(`/api/public/checkin/${DEMO_CHECKIN_TOKEN}`) && !request.url().endsWith('/access-code')) {
           authHeader = request.headers()['authorization'];
         }
       });
@@ -447,7 +447,7 @@ test.describe('Italian Compliance Golden Path', () => {
 
       const sent: { body?: { vehiclePlate?: string; guests?: Array<Record<string, unknown>> } } = {};
       page.on('request', (request) => {
-        if (request.method() === 'POST' && request.url().includes(`/api/public/checkin/${DEMO_CHECKIN_TOKEN}`)) {
+        if (request.method() === 'POST' && request.url().includes(`/api/public/checkin/${DEMO_CHECKIN_TOKEN}`) && !request.url().endsWith('/access-code')) {
           sent.body = request.postDataJSON() as typeof sent.body;
         }
       });

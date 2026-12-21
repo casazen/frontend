@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { WifiOff } from 'lucide-react';
@@ -23,7 +23,7 @@ import '@/features/public-booking/booking/booking.css';
  * It is never drawn inside the frame of an embeddable widget (NF-144): a bar fixed to the window of a frame as tall as its content would sit at the bottom of
  * that content, far from the guest, and its sheet likewise. The card is in the flow of the page there, at every width.
  */
-export function BookingBar() {
+export function BookingBar({ afterWidget = false }: { afterWidget?: boolean } = {}) {
   const { t, i18n } = useTranslation();
   const isDesktop = useMediaQuery(FROM_DESKTOP_QUERY);
   const embed = useEmbed();
@@ -34,7 +34,19 @@ export function BookingBar() {
   const { quote, fromPriceCents, currency, stay, online, acceptsBookings, checkoutHref, property } = model;
   const locale = siteLocale(i18n.language);
 
-  if (isDesktop || embed) return null;
+  const [belowWidget, setBelowWidget] = useState(false);
+  useEffect(() => {
+    if (!afterWidget) return;
+    const widget = document.getElementById('booking-widget');
+    if (!widget || !window.IntersectionObserver || isDesktop || embed) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setBelowWidget(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(widget);
+    return () => observer.disconnect();
+  }, [isDesktop, embed, afterWidget]);
+
+  if (isDesktop || embed || (afterWidget && !open && !belowWidget)) return null;
 
   const money = (cents: number) => formatPrice(cents, currency, locale, t);
   const ready = quote.status === 'ready' ? quote.quote : null;

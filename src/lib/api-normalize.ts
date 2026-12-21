@@ -1,7 +1,10 @@
+import { DIRECTORY_ROLES } from '@/types/users.types';
 import type { UserSummary } from '@/types';
 
 export function normalizeUserSummary(raw: Record<string, unknown>): UserSummary {
+  const roles = raw.directoryRoles ?? raw.DirectoryRoles;
   return {
+    directoryRoles: Array.isArray(roles) ? DIRECTORY_ROLES.filter((role) => roles.includes(role)) : undefined,
     id: String(raw.id ?? raw.Id ?? ''),
     email: String(raw.email ?? raw.Email ?? ''),
     firstName: String(raw.firstName ?? raw.FirstName ?? ''),

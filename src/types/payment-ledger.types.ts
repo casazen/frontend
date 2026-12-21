@@ -51,11 +51,22 @@ export interface PaymentLedgerBooking {
   degraded: boolean;
 }
 
+export interface PaymentLedgerCurrencyTotal {
+  currency: string;
+  lines: number;
+  paid: number;
+  toCollect: number;
+  refunded: number;
+  partiallyRefunded: number;
+}
+
 export interface PaymentLedgerPage {
   items: PaymentLedgerLine[];
   totalCount: number;
   page: number;
   pageSize: number;
+  /** One per currency, of every line of the period whatever the page (backend `PaymentLedgerTotals`); missing while that flag is off. */
+  totals?: PaymentLedgerCurrencyTotal[];
 }
 
 export interface PaymentLedgerCriteria {

@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2 } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
@@ -14,6 +15,9 @@ import { useProperties } from '@/queries/use-properties';
 import { TodoActivityCard, todoActionRoute } from './activity-card';
 import { TODO_LIST_LIMIT, countUrgent, isTruncatedList, typeTitle, urgentCountOf } from './lib/todo-model';
 
+import { TaskGroups } from './task-groups';
+import { taskGroupIndex } from './lib/task-categories';
+
 const ALL = 'all';
 const ACCOUNT = 'account';
 
@@ -24,7 +28,7 @@ const ACCOUNT = 'account';
  * object, by when and why, and "Fallo ora" opens the page where it is done; the list is read again after any write of the app, on the
  * window focus and every minute, so what the system closes by itself leaves it (ADR-026-R7). The server cuts the list at 50 items: from
  * there the page says "the first 50" and tells no total, and how many are urgent is the number of the menu (`/count` counts them all).
- * The staff page is `/app/admin/activities`.
+ * The staff page is `/app/account/people/activities`.
  */
 export function TodoListPage() {
   const { t, i18n } = useTranslation();
@@ -32,8 +36,17 @@ export function TodoListPage() {
   const activities = useActivities();
   const urgentActivities = useActivityCount();
   const properties = useProperties({ mode: 'short' });
-  const [type, setType] = useState(ALL);
-  const [property, setProperty] = useState(ALL);
+  const [params, setParams] = useSearchParams();
+  const type = params.get('activityType') || ALL;
+  const property = params.get('propertyId') || ALL;
+  function updateFilters(nextType: string, nextProperty: string) {
+    const next = new URLSearchParams(params);
+    if (nextType === ALL) next.delete('activityType');
+    else next.set('activityType', nextType);
+    if (nextProperty === ALL) next.delete('propertyId');
+    else next.set('propertyId', nextProperty);
+    setParams(next, { replace: true });
+  }
 
   const items = useMemo(() => (Array.isArray(activities.data) ? activities.data : []), [activities.data]);
   const notAList = activities.data !== undefined && !Array.isArray(activities.data);
@@ -55,7 +68,7 @@ export function TodoListPage() {
       (property === ALL || (property === ACCOUNT ? !item.propertyId : item.propertyId === property)),
   );
   const filtered = type !== ALL || property !== ALL;
-  const firstWithAction = visible.find((item) => todoActionRoute(item, hasPermission) !== null)?.id;
+  const firstWithAction = [...visible].sort((a, b) => taskGroupIndex(a.activityType) - taskGroupIndex(b.activityType)).find((item) => todoActionRoute(item, hasPermission) !== null)?.id;
   const urgent = filtered ? countUrgent(visible) : urgentCountOf(items, urgentActivities.data?.count);
   const truncated = isTruncatedList(items.length);
   let summary: string;
@@ -85,7 +98,7 @@ export function TodoListPage() {
   } else {
     content = (
       <>
-        <p className="sr-only" aria-live="polite" data-testid="todo-summary">
+        <p className="text-sm font-medium text-muted-foreground" aria-live="polite" data-testid="todo-summary">
           {summary}
           {urgent !== null && urgent > 0 ? (
             <>
@@ -95,14 +108,14 @@ export function TodoListPage() {
           ) : null}
         </p>
         <div className="flex flex-wrap items-center gap-2 empty:hidden" role="group" aria-label={t('activity.todo.filter.label')} data-testid="todo-filters">
-          {types.length > 1 ? (
+          {types.length > 1 || type !== ALL ? (
             <Select
               size="sm"
               aria-label={t('activity.todo.filter.type')}
               data-testid="todo-filter-type"
               wrapperClassName="w-full sm:w-64"
               value={type}
-              onChange={(event) => setType(event.target.value)}
+              onChange={(event) => updateFilters(event.target.value, property)}
             >
               <option value={ALL}>{t('activity.todo.filter.allTypes')}</option>
               {types.map((candidate) => (
@@ -112,14 +125,14 @@ export function TodoListPage() {
               ))}
             </Select>
           ) : null}
-          {propertyIds.length + (hasAccountItems ? 1 : 0) > 1 ? (
+          {propertyIds.length + (hasAccountItems ? 1 : 0) > 1 || property !== ALL ? (
             <Select
               size="sm"
               aria-label={t('activity.todo.filter.property')}
               data-testid="todo-filter-property"
               wrapperClassName="w-full sm:w-64"
               value={property}
-              onChange={(event) => setProperty(event.target.value)}
+              onChange={(event) => updateFilters(type, event.target.value)}
             >
               <option value={ALL}>{t('activity.todo.filter.allProperties')}</option>
               {propertyIds.map((candidate) => (
@@ -135,8 +148,8 @@ export function TodoListPage() {
 
 
         {visible.length > 0 ? (
-          <ul className="space-y-3" aria-label={t('activity.todo.listLabel')} data-testid="todo-list">
-            {visible.map((activity) => (
+          <div className="space-y-3" aria-label={t('activity.todo.listLabel')} data-testid="todo-list">
+            <TaskGroups items={visible} typeOf={activity => activity.activityType} expanded={filtered || undefined} urgent={activity => activity.urgency === 'High'} summary={activity => typeTitle(activity.activityType, { t, exists: key => i18n.exists(key) })} renderItem={activity => (
               <TodoActivityCard
                 key={activity.id}
                 activity={activity}
@@ -145,8 +158,8 @@ export function TodoListPage() {
                 hasPermission={hasPermission}
                 primary={activity.id === firstWithAction}
               />
-            ))}
-          </ul>
+            )} />
+          </div>
         ) : (
           <div className="flex flex-wrap items-center gap-3 py-2" data-testid="todo-no-match">
             <p className="text-sm text-foreground/70">{t('activity.todo.filter.noMatch')}</p>
@@ -156,10 +169,7 @@ export function TodoListPage() {
                 variant="outline"
                 size="sm"
                 className="min-h-11 md:min-h-0"
-                onClick={() => {
-                  setType(ALL);
-                  setProperty(ALL);
-                }}
+                onClick={() => updateFilters(ALL, ALL)}
               >
                 {t('activity.todo.filter.reset')}
               </Button>

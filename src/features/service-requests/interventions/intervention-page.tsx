@@ -1,3 +1,4 @@
+import { awaitingStripe as pendingPayment } from '../prepayment';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +21,7 @@ import { useIntervention } from '@/queries/use-service-requests';
 import type { ServiceRequest } from '@/types/service-request';
 import { HostGuaranteePanel } from '../guarantee/host-guarantee-panel';
 import { whenText } from '../long-rent/long-rent-request-model';
+import { requestPlaceName } from '../lib/place';
 import { InterventionCards } from './intervention-cards';
 import { canDo, phoneHref, stepCaptions } from './intervention-model';
 import { InterventionNow } from './intervention-now';
@@ -50,15 +52,15 @@ function DetailSkeleton({ label }: { label: string }) {
 
 interface InterventionDetailProps {
   request: ServiceRequest;
+  actions: ReturnType<typeof useInterventionActions>;
   returned: 'sent' | 'failed' | null;
 }
 
-function InterventionDetail({ request, returned }: InterventionDetailProps) {
+function InterventionDetail({ request, returned, actions }: InterventionDetailProps) {
   const { t, i18n } = useTranslation();
   const permissions = useHostPermissions();
-  const actions = useInterventionActions();
   const paymentSent = actions.paymentSent || returned === 'sent';
-  const awaitingStripe = paymentSent && request.status === 'Completato';
+  const awaitingStripe = paymentSent && pendingPayment(request);
 
   const title = requestTitle(request, t);
   const when = whenText(request, i18n.language, t, true);
@@ -66,7 +68,7 @@ function InterventionDetail({ request, returned }: InterventionDetailProps) {
   const mayCancel = permissions.canManage && canDo(request, 'cancel');
 
   const menu: PageHeaderMenuItem[] = [
-    { label: t('longRentRequests.detail.openProperty'), icon: Building2, to: propertyPath(request.propertyId), testId: 'intervention-open-property' },
+    ...(request.propertyId ? [{ label: t('longRentRequests.detail.openProperty'), icon: Building2, to: propertyPath(request.propertyId), testId: 'intervention-open-property' }] : []),
     ...(request.stay ? [{ label: t('interventions.action.openStay'), icon: CalendarDays, to: `/app/short-rent/bookings/${request.stay.bookingId}`, testId: 'intervention-open-stay' }] : []),
     ...(phone ? [{ label: t('interventions.action.call'), icon: Phone, to: phoneHref(phone), testId: 'intervention-call' }] : []),
     ...(mayCancel
@@ -83,7 +85,7 @@ function InterventionDetail({ request, returned }: InterventionDetailProps) {
         icon={categoryIcon(request.category)}
         crumbs="auto"
         title={title}
-        description={[request.propertyName, request.propertyCity, when.day].filter(Boolean).join(' · ') || undefined}
+        description={[requestPlaceName(request, t), request.propertyCity, when.day].filter(Boolean).join(' · ') || undefined}
         status={<StatusBadge kind="request" status={request.status} data-testid="intervention-status" />}
         secondary={menu}
       />
@@ -101,11 +103,12 @@ function InterventionDetail({ request, returned }: InterventionDetailProps) {
         </Alert>
       ) : null}
 
-      <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={paymentSent} />
+      {request.serviceInvoiceNumber ? <p>{t('supplier.requests.payment.saleInvoice')} · {request.serviceInvoiceNumber}</p> : null}
+      <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={awaitingStripe} />
 
       <HostGuaranteePanel context="short-rent" request={request} canAct={permissions.canRequest} />
 
-      <InterventionCards request={request} />
+      <InterventionCards request={request} canEdit={permissions.canRequest} />
 
       {actions.dialogs}
     </div>
@@ -136,7 +139,8 @@ function InterventionPage({ id }: { id: string }) {
   const [searchParams] = useSearchParams();
   const [outcome] = useState(() => clientStatusFromRedirect(searchParams.get('redirect_status')));
   const returned = outcome === 'succeeded' || outcome === 'processing' ? 'sent' : outcome === 'failed' ? 'failed' : null;
-  const { data: request, isLoading, isError, error, refetch } = useIntervention(id, { poll: returned === 'sent' });
+  const actions = useInterventionActions();
+  const { data: request, isLoading, isError, error, refetch } = useIntervention(id, { poll: actions.paymentSent || returned === 'sent' });
 
   if (isLoading) return <DetailSkeleton label={t('interventions.detail.loading')} />;
 
@@ -163,5 +167,5 @@ function InterventionPage({ id }: { id: string }) {
     );
   }
 
-  return <InterventionDetail request={request} returned={returned} />;
+  return <InterventionDetail request={request} returned={returned} actions={actions} />;
 }

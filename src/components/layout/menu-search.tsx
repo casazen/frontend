@@ -1,25 +1,31 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useContext, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, Search, X } from 'lucide-react';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
+import { CommandPaletteContext } from '@/components/shared/command-palette/command-palette-context';
 import { Input } from '@/components/ui/input';
 import type { RouteManifestEntry } from '@/config/route-manifest';
+import type { NavCounts } from '@/hooks/use-nav-counts';
 import { getNavLabel, getNavTabLabel } from '@/lib/nav-labels';
 import { NavIcon } from './nav-icon';
+import { NavCountPill } from './nav-count-pill';
 
 interface MenuSearchProps {
   entries: RouteManifestEntry[];
+  counts: NavCounts;
   onNavigate?: () => void;
   children: ReactNode;
 }
 
-export function MenuSearch({ entries, children, onNavigate }: MenuSearchProps) {
+export function MenuSearch({ entries, counts, children, onNavigate }: MenuSearchProps) {
   const { t } = useTranslation();
+  const palette = useContext(CommandPaletteContext);
   const { pathname } = useLocation();
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
+  const settingsEntry = searching && entries.find(entry => entry.path === '/app/account/settings');
   const clear = () => {
     setQuery('');
     input.current?.focus();
@@ -55,6 +61,10 @@ export function MenuSearch({ entries, children, onNavigate }: MenuSearchProps) {
       </div>
       {searching ? (
         <>
+          {palette && <button type="button" className="flex min-h-11 w-full items-center justify-between gap-2 border-b px-2 text-left text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={event => palette.open(event.currentTarget, query.trim())}>
+            {t('startFlow.broaden')}<ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+          </button>}
           <p role="status" className={results.length ? 'sr-only' : 'px-2 py-3 text-sm text-muted-foreground'}>
             {results.length ? t('nav.menuResults', { count: results.length }) : t('nav.noMenuResults')}
           </p>
@@ -69,11 +79,18 @@ export function MenuSearch({ entries, children, onNavigate }: MenuSearchProps) {
                     <span className="block font-medium">{label}</span>
                     {section && <span className="block text-xs text-muted-foreground">{section}</span>}
                   </span>
+                  {entry.navCount && <NavCountPill entry={entry} count={counts[entry.navCount] ?? 0} />}
                   <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                 </Link>
               </li>
             ))}
           </ul>
+          {settingsEntry && <Link to={{ pathname: settingsEntry.path, search: new URLSearchParams({ q: query.trim() }).toString() }}
+            className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium hover:bg-muted"
+            onClick={() => { setQuery(''); onNavigate?.(); }}>
+            <Search aria-hidden="true" className="size-4 shrink-0" />
+            {t('accountSettings.searchFromMenu', { query: query.trim() })}
+          </Link>}
         </>
       ) : children}
     </>

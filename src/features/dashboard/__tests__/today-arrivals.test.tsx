@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import i18n from '@/i18n/config';
 import type { DashboardToday, DashboardTodayStay } from '@/types/dashboard.types';
 import { TodayCard } from '../components/today-card';
-import { buildTodayRows } from '../lib/home-model';
+import { buildTodayRows, organizeDay } from '../lib/home-model';
 
 const stay: DashboardTodayStay = {
   bookingId: 'b1', guestName: 'Sofia Mare', propertyId: 'p1', propertyName: 'Casa Blu',
@@ -66,4 +66,70 @@ describe('today’s arrivals', () => {
     expect(screen.getByRole('status')).toHaveTextContent('La Home mostra solo una parte');
     expect(screen.getByRole('link', { name: 'Vedi le prenotazioni' })).toHaveAttribute('href', '/app/short-rent/bookings?chip=all&f_arrival=2026-11-18..2026-11-18&f_property=p2');
   });
+});
+
+describe('arrival priorities', () => {
+  const task = { id: 't1', bookingId: 'b1', taskType: 'CompleteGuestCheckIn', title: 'Check-in', to: '/app/short-rent/bookings/b1?tab=guest&focus=arrival' };
+  const rows = buildTodayRows(dayWith([stay]), { propertyId: '', canWrite: false }, { t: i18n.getFixedT('it'), locale: 'it' });
+  afterEach(cleanup);
+
+  it('merges the matching task and links directly to the guest actions', async () => {
+    await i18n.changeLanguage('it');
+    const day = organizeDay(rows, [task], 'arrivals');
+    expect(day.tasks).toEqual([]);
+    render(<MemoryRouter><TodayCard rows={day.rows} today={dayWith([stay])} propertyId="" /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: /Apri check-in.*Sofia Mare/ })).toHaveAttribute('href', task.to);
+    expect(screen.getByText('Check-in da completare')).toBeVisible();
+  });
+
+  it('keeps other tasks and restores the pending check-in when arrivals are hidden', () => {
+    const others = [{ ...task, id: 't2', bookingId: 'b2' }, { ...task, id: 't3', taskType: 'IdentityVerification' }];
+    expect(organizeDay(rows, [task, ...others], null).tasks).toEqual(others);
+    expect(organizeDay(rows, [task], 'departures').tasks).toEqual([task]);
+    expect(organizeDay([], [task], null).tasks).toEqual([task]);
+    expect(organizeDay([{ ...rows[0], done: true }], [task], null).tasks).toEqual([task]);
+  });
+
+  it('sorts known times before untimed departures and arrivals, also in filtered views', () => {
+    const timed = ['12', '09'].map(hour => ({ ...rows[0], kind: 'cleaning' as const, id: hour, startTime: `2026-11-18T${hour}:00:00Z` }));
+    const source = [...rows, { ...rows[0], kind: 'departures' as const, id: 'out' }, ...timed];
+    expect(organizeDay(source, [], null).rows.map(row => row.id)).toEqual(['09', '12', 'out', rows[0].id]);
+    expect(organizeDay(source, [task], 'cleaning').rows[0].id).toBe('09');
+    expect(organizeDay(source, [task], null).rows[0].id).toBe(rows[0].id);
+  });
+
+  it('puts urgent arrivals first without changing the source list', () => {
+    const urgent = { ...task, id: 't2', bookingId: 'b2', note: { tone: 'danger' as const, text: 'Urgent' } };
+    const source = [...rows, { ...rows[0], id: 'a2', bookingId: 'b2' }];
+    expect(organizeDay(source, [task, urgent], null).rows[0].bookingId).toBe('b2');
+    expect(source[0].bookingId).toBe('b1');
+  });
+});
+
+it('only reports a live applicable cleaning routine and prefers the actual order', () => {
+  const routine = {
+    id: 'r', name: 'Cleaning', orgId: 'o', eventType: 'CheckoutOccurred' as const, eventConfig: '{}',
+    conditionJson: JSON.stringify({ groups: [{ operator: 'AND', rules: [{ fieldId: 'propertyId', operator: 'in', value: ['p1'] }] }] }),
+    actionsJson: '[{"type":"CreateCleaningRequest"}]', active: true, testMode: false,
+  };
+  const departure = (routines: typeof routine[], item = stay) => buildTodayRows(
+    { ...dayWith([]), departures: { count: 1, items: [item] } },
+    { propertyId: '', canWrite: true, routines }, { t: i18n.getFixedT('it'), locale: 'it' },
+  )[0];
+  expect(departure([routine]).note?.text).toBe('Routine pulizie attiva');
+  expect(departure([routine], { ...stay, propertyId: 'p2' }).note).toBeUndefined();
+  expect(departure([]).note).toBeUndefined();
+  expect(departure([{ ...routine, active: false }]).note).toBeUndefined();
+  expect(departure([{ ...routine, testMode: true }]).note).toBeUndefined();
+  const conditional = { ...routine, conditionJson: JSON.stringify({ groups: [{ operator: 'AND', rules: [
+    { fieldId: 'guestCount', operator: 'equals', value: 2 },
+    { fieldId: 'stayDuration', operator: 'greaterThan', value: 2 },
+  ] }] }) };
+  expect(departure([conditional]).note?.text).toBe('Routine pulizie attiva');
+  expect(departure([conditional], { ...stay, numberOfGuests: 1 }).note).toBeUndefined();
+  expect(departure([conditional], { ...stay, checkOutDate: '2026-11-19' }).note).toBeUndefined();
+  expect(departure([{ ...routine, conditionJson: JSON.stringify({ groups: [{ operator: 'AND', rules: [
+    { fieldId: 'channel', operator: 'notIn', value: ['Manual'] },
+  ] }] }) }]).note).toBeUndefined();
+  expect(departure([routine], { ...stay, cleaning: { serviceRequestId: 'c', status: 'PresoInCarico' } }).note?.text).toContain('Preso in carico');
 });

@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Clock } from 'lucide-react';
 import type { PublicAlternative } from '@/api/public-supplier-booking.api';
 import { priceUnitLabel } from '@/features/supplier/services/lib/service-labels';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { isDisplayableMediaUrl } from '@/lib/media-url';
 import { formatTypicalResponse } from '@/lib/supplier-site/format';
 import { supplierSitePaths } from '@/lib/supplier-site/site-paths';
 import { SiteMedia } from '../site-media';
 
 function AlternativeCard({ alternative }: { alternative: PublicAlternative }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const siteMoney = useSiteMoney();
   const cover = isDisplayableMediaUrl(alternative.coverUrl) ? alternative.coverUrl : null;
   const service = alternative.service ?? null;
   const from = service && !service.requiresQuote && typeof service.fromPriceCents === 'number' ? service.fromPriceCents : null;
@@ -42,7 +43,7 @@ function AlternativeCard({ alternative }: { alternative: PublicAlternative }) {
             <span>{service.name}</span>
             {from !== null ? (
               <span className="vi-alt__price">
-                {t('supplierSite.services.from')} <strong>{formatMoney(from, i18n.language)}</strong> <small>{priceUnitLabel(service.priceUnit, t)}</small>
+                {t('supplierSite.services.from')} <strong>{siteMoney(from)}</strong> <small>{priceUnitLabel(service.priceUnit, t)}</small>
               </span>
             ) : (
               <span className="vi-alt__price">{t('supplier.services.price.onQuote')}</span>

@@ -26,7 +26,7 @@ export function sampleBooking(day: string): Booking {
   return {
     id: SAMPLE_BOOKING_ID, bookingCode: 'DEMOT-00001', userId: 'demo', status: 'Confirmed', source: 'Manual',
     propertyId: sampleVilla.id, propertyName: sampleVilla.name, numberOfGuests: 2, checkInDate: day,
-    checkOutDate: addDays(day, 2), currency: 'EUR', totalPrice: 400, createdAt: STAMP, updatedAt: STAMP,
+    checkOutDate: addDays(day, 2), agreedCheckInTime: '13:30', currency: 'EUR', totalPrice: 400, createdAt: STAMP, updatedAt: STAMP,
     guest: { firstName: 'Piet', lastName: 'Jansen', email: 'piet@example.test', country: 'NL', phone: '' },
   };
 }

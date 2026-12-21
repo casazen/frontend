@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { BadgeCheck, Loader2, Pencil, RefreshCw } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -69,7 +70,7 @@ export function AdminLtrReferenceDataPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('ltrReferenceData.title')} description={t('ltrReferenceData.description')} />
+      <PageHeader title={t('ltrReferenceData.title')} description={t('ltrReferenceData.description')} status={<Badge variant="outline">{t('ltrReferenceData.internalOnly')}</Badge>} />
 
       <nav aria-label={t('ltrReferenceData.title')} className="flex flex-wrap gap-2">
         <a href="#ltr-agreements-register" className="inline-flex min-h-11 items-center rounded-lg border bg-card px-4 text-sm font-medium hover:bg-muted">{t('ltrReferenceData.agreementsTitle')}</a>

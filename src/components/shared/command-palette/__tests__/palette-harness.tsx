@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
@@ -28,6 +29,7 @@ export function renderShell(options: ShellOptions = {}) {
   const activeArea = options.activeArea ?? areas[0];
   const context = makeContext({ areas, activeArea, hasPermission: options.hasPermission, flags: options.flags });
   const client = options.queryClient ?? new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  if (!client.getQueryData(['me'])) client.setQueryData(['me'], buildDemoProfile('short-stay'));
   const contexts = areas.map((contextKey) => ({
     contextKey,
     displayName: contextKey,

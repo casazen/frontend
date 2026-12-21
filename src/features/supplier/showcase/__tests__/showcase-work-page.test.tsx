@@ -215,7 +215,7 @@ describe('The work view of the editor: "Il mio sito vetrina" (SP-13d)', () => {
     expect(screen.getByTestId('supplier-showcase-service-ripasso')).toHaveTextContent('Bozza');
   });
 
-  it('shows each service with its cover, or the icon of its category when it has no photo', async () => {
+  it('shows each service with its cover, or its default image when it has no photo', async () => {
     servicesApi.fetchServices.mockResolvedValue(
       listOf([
         makeService({ id: 'svc-1', slug: 'cambio-ospiti', name: 'Cambio ospiti' }),
@@ -227,8 +227,8 @@ describe('The work view of the editor: "Il mio sito vetrina" (SP-13d)', () => {
 
     await screen.findByRole('switch', { name: /Cambio ospiti/ });
     expect(screen.getByTestId('supplier-showcase-service-cambio-ospiti').querySelector('img')).toHaveAttribute('src', 'https://cdn.example/a.jpg');
-    expect(screen.getByTestId('supplier-showcase-service-biancheria').querySelector('svg.lucide-shirt')).not.toBeNull();
-    expect(screen.getByTestId('supplier-showcase-service-ripasso').querySelector('svg.lucide-sparkles')).not.toBeNull();
+    expect(screen.getByTestId('supplier-showcase-service-biancheria').querySelector('img')).toHaveAttribute('src', '/service-covers/bedroom.jpg');
+    expect(screen.getByTestId('supplier-showcase-service-ripasso').querySelector('img')).toHaveAttribute('src', '/service-covers/bedroom.jpg');
   });
 
   it('keeps all the sections of the home on unless one is switched off, and sends all of them', async () => {

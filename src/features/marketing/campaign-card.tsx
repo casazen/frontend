@@ -282,14 +282,13 @@ function NoneSentNotice({ campaign }: { campaign: Campaign }) {
 }
 
 // A draft saved for a group that reaches nobody, or while e-mails are paused, would leave as a sent campaign with no e-mail: it is
-// stopped here as in the wizard. The count is of the whole organization (the card does not know the home), so it is zero only when the
-// home's is too.
-function useReach(campaign: Campaign): { unreachable: boolean; paused: boolean; capped: boolean } {
+// stopped here as in the wizard. The preview must use the same property scope as the campaign.
+function useReach(campaign: Campaign) {
   const actionable = campaign.status === 'Draft' || campaign.status === 'Approved';
-  const reach = usePreviewCount(actionable ? campaign.segmentId : '');
+  const reach = usePreviewCount(actionable ? campaign.segmentId : '', campaign.propertyId ?? undefined);
   const emailsPaused = useEmailsPaused();
   const paused = actionable && emailsPaused;
-  return { ...reachOf(actionable ? reach.data : undefined, paused), paused };
+  return { ...reachOf(actionable ? reach.data : undefined, paused), paused, audience: actionable ? reach.data : undefined };
 }
 
 function UnreachableNotice() {
@@ -350,12 +349,12 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const submit = useSubmitForApproval();
-  const { unreachable, paused, capped } = useReach(campaign);
+  const { unreachable, paused, capped, audience } = useReach(campaign);
   const blocked = unreachable || paused;
   const dateText = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso));
 
   return (
-    <article className="min-w-0 space-y-4 rounded-2xl border bg-card p-4 sm:p-5" data-testid="campaign-card" data-status={campaign.status}>
+    <article className="min-w-0 space-y-3 border-b py-4" data-testid="campaign-card" data-status={campaign.status}>
       <div className="flex flex-col gap-4 sm:flex-row">
         <MessageThumbnail campaign={campaign} />
         <div className="min-w-0 flex-1 space-y-3">
@@ -369,6 +368,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
             </div>
             <StatusBadge status={campaign.status} />
           </header>
+          {audience && <p className="text-sm font-medium">{t('marketingHub.count.reachableOf', { count: audience.count, total: Math.max(audience.count, audience.matching ?? audience.count) })}</p>}
           <SentFigures campaign={campaign} />
           <Pipeline status={campaign.status} />
         </div>
@@ -376,7 +376,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
 
       <NoneSentNotice campaign={campaign} />
 
-      <div className="space-y-3 rounded-xl bg-primary-soft/50 p-4" data-testid="campaign-next-step">
+      <div className="space-y-3 border-s-2 border-primary/40 ps-3" data-testid="campaign-next-step">
         <p className="font-medium">{t(`marketingHub.campaigns.next.${campaign.status}`, { date: campaign.scheduledAt ? dateText(campaign.scheduledAt) : '', sent: campaign.sentAt ? dateText(campaign.sentAt) : '' })}</p>
         {unreachable ? <UnreachableNotice /> : paused ? <PausedNotice testId="campaign-card-paused" /> : capped ? <MonthlyCapNotice testId="campaign-card-capped" /> : null}
         {campaign.status === 'Draft' ? (

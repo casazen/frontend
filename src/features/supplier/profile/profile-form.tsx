@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ServiceCategoryPicker } from '@/features/service-requests/components/service-category-picker';
 import { isFeatureEnabled } from '@/config/feature-flags';
@@ -34,6 +35,8 @@ interface FormValues {
   comuni: SupplierComuniValue;
   coverage: SupplierCoverageValue;
   bio: string;
+  currency: string;
+  acceptsEurAndChfCleaning: boolean;
 }
 
 /** The comuni of a profile as the form edits them: the ISTAT ones chosen from the list, and the text not covered by them. */
@@ -51,6 +54,8 @@ function valuesOf(profile: SupplierProfile): FormValues {
     comuni: comuniValueOf(profile),
     coverage: coverageValueOf(profile.coverage),
     bio: profile.bio ?? '',
+    currency: profile.currency ?? 'EUR',
+    acceptsEurAndChfCleaning: profile.acceptsEurAndChfCleaning ?? false,
   };
 }
 
@@ -103,6 +108,9 @@ export function ProfileForm({ profile }: { profile: SupplierProfile }) {
         // The API refuses regions and radii while its flag is off; without them it keeps what is stored.
         ...(coverageOn ? { coverageRegions: values.coverage.regions, coverageRadiusAreas: values.coverage.radiusAreas } : {}),
         bio: values.bio.trim(),
+        ...(values.acceptsEurAndChfCleaning !== baseline.acceptsEurAndChfCleaning
+          ? { acceptsEurAndChfCleaning: values.acceptsEurAndChfCleaning } : {}),
+        ...(values.currency !== baseline.currency ? { currency: values.currency } : {}),
       });
       const next = valuesOf(saved);
       setValues(next);
@@ -148,7 +156,18 @@ export function ProfileForm({ profile }: { profile: SupplierProfile }) {
               data-testid="supplier-profile-phone"
             />
           </Field>
+          <Field label={t('supplier.profile.currency.label')} hint={t('supplier.profile.currency.hint')}>
+            <Select value={values.currency} disabled={saving} onChange={(event) => set('currency', event.target.value)} data-testid="supplier-profile-currency">
+              <option value="EUR">{t('supplier.profile.currency.EUR')}</option>
+              <option value="CHF">{t('supplier.profile.currency.CHF')}</option>
+            </Select>
+          </Field>
         </div>
+        <label className="flex min-h-11 items-center gap-3 text-sm">
+          <input type="checkbox" disabled={saving} checked={values.acceptsEurAndChfCleaning}
+            onChange={(event) => set('acceptsEurAndChfCleaning', event.target.checked)} />
+          {t('supplier.profile.currency.cleaningBoth')}
+        </label>
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div className="min-w-0">
             <dt className="font-medium text-foreground/70">{t('supplier.profile.accountEmail')}</dt>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, renderHook } from '@testing-library/react';
+import { render, renderHook, within } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/config';
 import { LIST_MAX_DEFAULT_COLUMNS, type ListMenuEntry } from '@/components/shared/list-view/list-types';
@@ -71,7 +71,6 @@ describe('useInterventionsList (SR-08)', () => {
     ['acceptProposal', "Accetta l'orario", 'acceptProposal'],
     ['confirmFinalAmount', "Conferma l'importo", 'confirmAmount'],
     ['pay', 'Paga', 'pay'],
-    ['markPaid', 'Segna pagato', 'markPaid'],
   ] as const)('useInterventionsList_%sFromTheServer_IsTheOneActionOfTheRow', (kind, label, step) => {
     const row = request({ hostAction: { kind } });
 
@@ -96,13 +95,13 @@ describe('useInterventionsList (SR-08)', () => {
     expect(listFor(MANAGER).primaryAction?.(request({ hostAction: { kind: 'respondToQuote' } }))).toBeNull();
   });
 
-  it('useInterventionsList_CollaboratorWithoutPropertyWrite_HasNoPayRemindOrAnswerButtonButMayMarkPaid', () => {
+  it('useInterventionsList_CollaboratorWithoutPropertyWrite_HasNoPayRemindOrAnswerButtonAndNoManualPayment', () => {
     const list = listFor(COLLABORATOR);
 
     for (const kind of ['remind', 'acceptProposal', 'confirmFinalAmount', 'pay'] as const) {
       expect(list.primaryAction?.(request({ hostAction: { kind } })), kind).toBeNull();
     }
-    expect(list.primaryAction?.(request({ hostAction: { kind: 'markPaid' } }))?.label).toBe('Segna pagato');
+    expect(list.primaryAction?.(request({ hostAction: { kind: 'markPaid' } }))).toBeNull();
   });
 
   it('useInterventionsList_PersonWhoOnlyReads_HasNoButtonAtAll', () => {
@@ -115,10 +114,12 @@ describe('useInterventionsList (SR-08)', () => {
   });
 
   it('useInterventionsList_Menu_CancelsOnlyWhatTheServerSaysCanBeCancelledAndOnlyForWhoMayManage', () => {
-    const cancellable = request({ availableActions: ['remind', 'cancel'], supplierContact: { phone: '+39 02 1234567' } });
+    const cancellable = request({ availableActions: ['remind', 'cancel'], supplierContact: { phone: '+39 02 1234567', hostOrigin: true } });
+    const marketplace = request({ availableActions: ['remind', 'cancel'], supplierContact: { phone: '+39 02 1234567', hostOrigin: false } });
     const over = request({ status: 'Pagato', availableActions: ['requestAgain'] });
 
     expect(idsOf(listFor(MANAGER).menu?.(cancellable) ?? [])).toEqual(['page', 'call', 'whatsapp', 'cancel']);
+    expect(idsOf(listFor(MANAGER).menu?.(marketplace) ?? [])).toEqual(['page', 'call', 'cancel']);
     expect(idsOf(listFor(MANAGER).menu?.(over) ?? [])).toEqual(['page']);
     expect(idsOf(listFor(COLLABORATOR).menu?.(cancellable) ?? [])).toEqual(['page', 'call', 'whatsapp']);
   });
@@ -148,5 +149,25 @@ describe('useInterventionsList (SR-08)', () => {
     const withoutCover = render(<>{list.card?.(request({ propertyId: 'prop-2', category: 'cleaning' })).lead}</>);
     expect(withoutCover.container.querySelector('img')).toBeNull();
     expect(withoutCover.container.querySelector('[data-category-mark="cleaning"] svg')).toHaveClass('lucide-sparkles');
+  });
+
+  it('useInterventionsList_State_ShowsAReportedProblemNextToTheStatusOfTheRequest', () => {
+    const list = listFor(MANAGER);
+    const cell = { open: (children: ReactNode) => children };
+    const state = list.columns.find((candidate) => candidate.id === 'state');
+
+    const disputed = render(<>{state?.render(request({ status: 'Completato', dispute: { status: 'AwaitingSupplier', replyDueAt: '2026-10-22T12:00:00Z', redoAnswer: 'none', aiAppliesAt: null } }), cell)}</>);
+    expect(within(disputed.container).getByTestId('dispute-list-badge')).toHaveTextContent(i18n.t('serviceDispute.badge.payerOpen'));
+    const plain = render(<>{state?.render(request({ status: 'Completato', dispute: null }), cell)}</>);
+    expect(within(plain.container).queryByTestId('dispute-list-badge')).toBeNull();
+  });
+  it('useInterventionsList_QuoteRequest_SaysItIsAQuoteNextToTheTitle', () => {
+    const list = listFor(MANAGER);
+    const cell = { open: (children: ReactNode) => children };
+    const column = list.columns.find((candidate) => candidate.id === 'request');
+    const quote = render(<>{column?.render(request({ kind: 'Quote' }), cell)}</>);
+    expect(within(quote.container).getByTestId('intervention-kind-quote')).toHaveTextContent(i18n.t('interventions.kind.Quote'));
+    const standard = render(<>{column?.render(request({ kind: 'Standard' }), cell)}</>);
+    expect(within(standard.container).queryByTestId('intervention-kind-quote')).toBeNull();
   });
 });

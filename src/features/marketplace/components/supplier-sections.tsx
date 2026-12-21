@@ -1,5 +1,11 @@
+import { useContext } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ServiceCatalog } from '@/components/shared/service-catalog/service-catalog';
 import { Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { WorkspaceContext } from '@/contexts/workspace-context';
+import { requestInterventionPath } from '@/features/service-requests/interventions/paths';
+import { Button } from '@/components/ui/button';
 import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { PlainSection } from '@/components/shared/calm';
 import { Badge } from '@/components/ui/badge';
@@ -71,25 +77,31 @@ export function SupplierAbout({ supplier }: { supplier: SupplierPicker }) {
 
 export function SupplierServices({ supplier }: { supplier: SupplierPicker }) {
   const { t, i18n } = useTranslation();
+  const [search] = useSearchParams();
+  const canRequest = useContext(WorkspaceContext)?.hasPermission?.('short-rent', 'servicerequest.write') ?? false;
   const services = supplier.services ?? [];
   if (services.length === 0) return null;
+  const propertyId = search.get('propertyId') ?? undefined;
 
   return (
     <PlainSection title={t('marketplace.drawer.services')}>
-      <ul className="divide-y" data-testid="marketplace-supplier-services">
-        {services.map((service) => (
-          <li key={service.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2" data-testid={`marketplace-service-${service.id}`}>
-            <div className="min-w-0 space-y-0.5">
-              <p className="break-words font-medium">{service.name}</p>
-              <p className="break-words text-sm text-foreground/70">
-                {[servicePriceLabel(service, t, i18n.language), service.durationMinutes ? formatWorkDuration(service.durationMinutes, t) : null]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <ServiceCatalog testId="marketplace-supplier-services" items={services.map(service => ({
+        id: service.id, testId: `marketplace-service-${service.id}`, name: service.name, category: getServiceCategoryLabel(service.category, t),
+        seller: supplier.legalName, photo: service.photoUrl, summary: service.summary,
+        price: service.priceFromCents == null ? null : service.priceFromCents / 100,
+        priceLabel: [servicePriceLabel(service, t, i18n.language, supplier.hostOrigin), service.durationMinutes ? formatWorkDuration(service.durationMinutes, t) : null].filter(Boolean).join(' · '),
+      }))} renderAction={canRequest ? id => {
+        const service = services.find(item => item.id === id);
+        if (!service) return null;
+        return (
+          <Button asChild size="sm" className="min-h-11 w-full">
+            <Link to={requestInterventionPath(propertyId, { supplierOrgId: supplier.orgId, serviceId: service.id, type: service.category })}
+              aria-label={t('marketplace.supplier.requestService', { service: service.name })} data-testid={`marketplace-request-${service.id}`}>
+              {t('marketplace.supplier.request')}
+            </Link>
+          </Button>
+        );
+      } : undefined} />
     </PlainSection>
   );
 }
@@ -132,7 +144,7 @@ export function SupplierContacts({ supplier }: { supplier: SupplierPicker }) {
             {supplier.phone}
           </a>
         </div>
-        <WhatsAppButton phone={supplier.phone} message={t('whatsAppLink.marketplace')} size="sm" testId="marketplace-supplier-whatsapp" />
+        {supplier.hostOrigin === true ? <WhatsAppButton phone={supplier.phone} size="sm" testId="marketplace-supplier-whatsapp" /> : null}
         <div className="flex items-center gap-2">
           <Mail aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           <a href={`mailto:${supplier.email}`} className="min-w-0 break-all hover:underline">

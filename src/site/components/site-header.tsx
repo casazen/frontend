@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Globe, House, LogIn, Menu, Sun, Wrench, X, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Globe, House, LayoutGrid, Menu, Sparkles, Sun, Wrench, X, type LucideIcon } from 'lucide-react';
+import { SiteSwitcher } from '@/components/site-switcher';
 import { CasaZenLogo } from '@/components/brand/casazen-mark';
 import { SEO_HUB_PATH } from '@/features/public-seo/seo-paths';
 import { LOCALE_STORAGE_KEY } from '@/i18n/locale-storage';
@@ -9,7 +10,7 @@ import type { TourArea } from '@/lib/guided-demo/scenario';
 import { tourEntry } from '@/lib/guided-demo/session';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
-import { SEARCH_PATH, sitePageById, type SitePageId } from '../site-pages';
+import { sitePageById, type SitePageId } from '../site-pages';
 
 const MENU_ID = 'cz-reach-menu';
 const DEMO_TIP_ID = 'cz-reach-tip-demo';
@@ -17,17 +18,14 @@ const INVITE_TIP_ID = 'cz-reach-tip-invite';
 const LANGUAGE_HINT_ID = 'cz-reach-lang-hint';
 
 // Same width as the inline nav of cz-reach.css: below it the nav is the Menu sheet.
-const INLINE_NAV_QUERY = '(min-width: 75rem)';
+const INLINE_NAV_QUERY = '(min-width: 64rem)';
 
 const SOLUTIONS: readonly { id: SitePageId; key: string; icon: LucideIcon }[] = [
+  { id: 'features', key: 'features', icon: LayoutGrid },
+  { id: 'aiPms', key: 'ai', icon: Sparkles },
   { id: 'shortRent', key: 'shortRent', icon: Sun },
   { id: 'longRent', key: 'longRent', icon: House },
   { id: 'suppliers', key: 'suppliers', icon: Wrench },
-];
-
-const PAGES: readonly { id: SitePageId; key: string }[] = [
-  { id: 'aiPms', key: 'ai' },
-  { id: 'features', key: 'features' },
 ];
 
 const PRICING_HREF = '/#prezzi';
@@ -46,7 +44,9 @@ function popoverOpen(element: HTMLElement): boolean {
   }
 }
 
-function demoArea(current: SitePageId): TourArea {
+type HeaderPage = SitePageId | 'guides' | 'other';
+
+function demoArea(current: HeaderPage): TourArea {
   return current === 'longRent' ? 'long' : 'short';
 }
 
@@ -59,7 +59,7 @@ function DemoLink({ area, className, describedBy }: { area: TourArea; className:
   );
 }
 
-export function SiteHeader({ current, legal, showLogin }: { current: SitePageId; legal: SiteLegal; showLogin: boolean }) {
+export function SiteHeader({ current, legal, showLogin }: { current: HeaderPage; legal: SiteLegal; showLogin: boolean }) {
   const { t, i18n } = useTranslation();
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -91,9 +91,14 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
     };
     // An in-page link (Prezzi on the home page) would otherwise leave the sheet open over the section it leads to.
     const onNavClick = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest('a')) closeMenu();
+      if (event.target instanceof Element && event.target.closest('a')) {
+        closeSolutions();
+        closeMenu();
+      }
     };
     const onPointerDown = (event: PointerEvent) => {
+      // Closing an inline disclosure before pointerup would shift the mobile menu away from the tap.
+      if (popoverOpen(nav) && event.target instanceof Node && nav.contains(event.target)) return;
       closeSolutions(event.target instanceof Element ? event.target : null);
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -135,19 +140,15 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
     void i18n.changeLanguage(otherLanguage);
   };
 
-  const pageLink = (id: SitePageId, key: string) => (
-    <a href={sitePageById(id).path} aria-current={current === id ? 'page' : undefined} className="cz-reach-link">
-      {t(`site.reach.nav.${key}`)}
-    </a>
-  );
-
   return (
     <header ref={headerRef} className="cz-reach-header">
       <div className="cz-reach-row">
         <a href="/" aria-label={t('site.reach.nav.home')} className="cz-reach-logo">
-          <CasaZenLogo size={32} className="cz-reach-logo__full" />
+          <CasaZenLogo size={35} className="cz-reach-logo__full" />
           <CasaZenLogo size={32} collapsed className="cz-reach-logo__mark" />
         </a>
+
+        <SiteSwitcher active="management" />
 
         <nav ref={navRef} id={MENU_ID} popover="auto" aria-label={t('site.reach.nav.label')} className="cz-reach-nav">
           <ul className="cz-reach-links">
@@ -168,25 +169,18 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
                       </a>
                     </li>
                   ))}
+                  {invite && <li><DemoLink area={area} className="cz-reach-drop__link cz-reach-drop__demo" /></li>}
                 </ul>
               </details>
             </li>
-            {PAGES.map(({ id, key }) => (
-              <li key={id}>{pageLink(id, key)}</li>
-            ))}
             <li>
               <a href={PRICING_HREF} className="cz-reach-link">
                 {t('site.reach.nav.pricing')}
               </a>
             </li>
             <li>
-              <a href={SEO_HUB_PATH} className="cz-reach-link">
+              <a href={SEO_HUB_PATH} aria-current={current === 'guides' ? 'page' : undefined} className="cz-reach-link">
                 {t('site.reach.nav.guides')}
-              </a>
-            </li>
-            <li>
-              <a href={SEARCH_PATH} className="cz-reach-link">
-                {t('site.reach.nav.search')}
               </a>
             </li>
           </ul>
@@ -194,17 +188,13 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
           <div className="cz-reach-actions">
             <button type="button" onClick={switchLanguage} aria-describedby={LANGUAGE_HINT_ID} className="cz-reach-lang">
               <Globe aria-hidden="true" className="cz-reach-lang__icon" />
-              <span lang={otherLanguage}>{t('site.reach.nav.switchLanguage')}</span>
+              <span lang={otherLanguage} className="sr-only">{t('site.reach.nav.switchLanguage')}</span>
+              <span aria-hidden="true">{otherLanguage.toUpperCase()}</span>
               <span id={LANGUAGE_HINT_ID} hidden>
                 {t('site.reach.nav.switchLanguageLabel')}
               </span>
             </button>
-            <span className="cz-reach-cta">
-              <DemoLink area={area} className="cz-reach-pill cz-reach-pill--ghost" describedBy={DEMO_TIP_ID} />
-              <span id={DEMO_TIP_ID} role="tooltip" className="cz-reach-tip">
-                {t('site.reach.cta.demoHint')}
-              </span>
-            </span>
+            {showLogin ? <a href="/login" className="cz-reach-login">{t('site.reach.nav.login')}</a> : null}
             {invite ? (
               <span className="cz-reach-cta">
                 <a href={invite} className="cz-reach-pill cz-reach-pill--primary" aria-describedby={INVITE_TIP_ID}>
@@ -215,14 +205,13 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
                 </span>
               </span>
             ) : (
-              <span className="cz-reach-note">{t('site.reach.cta.inviteOnly')}</span>
+              <span className="cz-reach-cta">
+                <DemoLink area={area} className="cz-reach-pill cz-reach-pill--primary" describedBy={DEMO_TIP_ID} />
+                <span id={DEMO_TIP_ID} role="tooltip" className="cz-reach-tip">
+                  {t('site.reach.cta.demoHint')} {t('site.reach.cta.inviteOnly')}
+                </span>
+              </span>
             )}
-            {showLogin ? (
-              <a href="/login" className="cz-reach-login">
-                <LogIn aria-hidden="true" className="cz-reach-login__icon" />
-                {t('site.reach.nav.login')}
-              </a>
-            ) : null}
             <button type="button" popoverTarget={MENU_ID} popoverTargetAction="hide" className="cz-reach-close">
               <X aria-hidden="true" className="cz-reach-close__icon" />
               {t('site.reach.nav.closeMenu')}
@@ -230,23 +219,11 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
           </div>
         </nav>
 
-        <div className="cz-reach-quick">
-          {invite ? (
-            <>
-              <DemoLink area={area} className="cz-reach-pill cz-reach-pill--ghost cz-reach-quick__demo" describedBy={DEMO_TIP_ID} />
-              <a href={invite} className="cz-reach-pill cz-reach-pill--primary" aria-describedby={INVITE_TIP_ID}>
-                {t('site.reach.cta.invite')}
-              </a>
-            </>
-          ) : (
-            <DemoLink area={area} className="cz-reach-pill cz-reach-pill--primary" describedBy={DEMO_TIP_ID} />
-          )}
-          <button type="button" popoverTarget={MENU_ID} className="cz-reach-menu-btn">
-            <Menu aria-hidden="true" className="cz-reach-menu-btn__open" />
-            <X aria-hidden="true" className="cz-reach-menu-btn__close" />
-            {t('site.reach.nav.menu')}
-          </button>
-        </div>
+        <button type="button" popoverTarget={MENU_ID} className="cz-reach-menu-btn">
+          <Menu aria-hidden="true" className="cz-reach-menu-btn__open" />
+          <X aria-hidden="true" className="cz-reach-menu-btn__close" />
+          <span className="sr-only">{t('site.reach.nav.menu')}</span>
+        </button>
       </div>
     </header>
   );
@@ -255,8 +232,7 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
 // More than the space main keeps free for the bar (cz-reach.css): a band that hides the bar counts as reached this early, so the
 // bar and that space go away before the band scrolls into view and nothing on screen jumps.
 const STOP_MARGIN = '0px 0px 160px 0px';
-// The hero is gone once it has scrolled entirely under the 56 px sticky header.
-const HERO_MARGIN = '-56px 0px 0px 0px';
+const HERO_MARGIN = '-64px 0px 0px 0px';
 
 function useInviteBarVisibility(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {

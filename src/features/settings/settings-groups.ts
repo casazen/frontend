@@ -29,12 +29,12 @@ export interface SettingsLinkGroup {
   links: RouteManifestEntry[];
 }
 
-export function groupSettingsEntries(entries: readonly RouteManifestEntry[], query: string, t: TFunction): SettingsLinkGroup[] {
+export function groupSettingsEntries(entries: readonly RouteManifestEntry[], query: string, t: TFunction, labels?: Partial<Record<SettingsGroup, string>>, descriptions?: ReadonlyMap<string, string>): SettingsLinkGroup[] {
   const wanted = query.trim();
   return SETTINGS_GROUPS.map((group) => ({
     group,
     links: entries
       .filter((entry) => (entry.settingsGroup ?? 'workspace') === group)
-      .filter((entry) => matchesSearch(`${getNavLabel(entry, t)} ${settingsGroupLabel(group, t)}`, wanted)),
+      .filter((entry) => matchesSearch(`${getNavLabel(entry, t)} ${labels?.[group] ?? settingsGroupLabel(group, t)} ${descriptions?.get(entry.path) ?? ''}`, wanted)),
   })).filter(({ links }) => links.length > 0);
 }

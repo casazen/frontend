@@ -6,6 +6,7 @@ import { ROUTE_MANIFEST } from '@/config/route-manifest';
 import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 import { NavChildLinks } from '../nav-child-links';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 function renderLinks(parentPath: string, hasPermission: WorkspaceContextValue['hasPermission'] = () => true) {
   const workspace: WorkspaceContextValue = {
     contexts: [],
@@ -42,6 +43,7 @@ describe('NavChildLinks (UI-04a)', () => {
       ['Alloggiati', '/app/short-rent/alloggiati'],
       ['Report Alloggiati', '/app/short-rent/alloggiati/reports'],
       ['CIN', '/app/short-rent/compliance/cin'],
+      ['Verifiche', '/app/short-rent/verifications'],
     ]);
   });
 
@@ -54,8 +56,8 @@ describe('NavChildLinks (UI-04a)', () => {
       'Integrations',
       'Demo environment',
       'AI configuration',
-      'Tourist Tax',
-      'LTR reference data',
+      'Tourist tax',
+      'Long-term rental reference data',
       'ISTAT regions',
     ]);
   });
@@ -63,7 +65,7 @@ describe('NavChildLinks (UI-04a)', () => {
   it('NavChildLinks_UserWhoMayOpenOnlySomeChildren_ListsOnlyThose', () => {
     renderLinks('/app/short-rent/compliance', (_ctx, permission) => permission !== 'booking.read');
 
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['CIN']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['CIN', 'Verifiche']);
   });
 
   it('NavChildLinks_UserWhoMayOpenNone_ShowsNothing', () => {
@@ -89,6 +91,7 @@ describe('NavChildLinks (UI-04a)', () => {
       'Alloggiati',
       'Report Alloggiati',
       'CIN',
+      'Verifiche',
     ]);
   });
 

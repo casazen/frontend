@@ -50,10 +50,21 @@ export function centsToInput(cents: number | null | undefined, decimalSeparator:
   return rest === 0 ? String(whole) : `${whole}${decimalSeparator}${String(rest).padStart(2, '0')}`;
 }
 
-export function formatMoney(cents: number, locale: string): string {
+export const DEFAULT_CURRENCY = 'EUR';
+
+export function currencyOr(currency: string | null | undefined): string {
+  return currency && /^[A-Za-z]{3}$/.test(currency) ? currency.toUpperCase() : DEFAULT_CURRENCY;
+}
+
+export function currencySymbol(currency: string | null | undefined, locale: string): string {
+  const part = new Intl.NumberFormat(locale, { style: 'currency', currency: currencyOr(currency) }).formatToParts(0).find((entry) => entry.type === 'currency');
+  return part?.value ?? currencyOr(currency);
+}
+
+export function formatMoney(cents: number, locale: string, currency?: string | null): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'EUR',
+    currency: currencyOr(currency),
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(cents / 100);

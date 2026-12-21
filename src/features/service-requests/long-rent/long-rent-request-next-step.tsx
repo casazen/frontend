@@ -1,3 +1,7 @@
+import { needsAuthorization } from '../prepayment';
+import { HostAuthorization } from '../host-authorization';
+import { HostQuote } from '../host-quote';
+import { grossCents } from '@/lib/supplier-pricing';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FocusBlock, type CalmAction, type CalmTone } from '@/components/shared/calm';
@@ -10,7 +14,7 @@ import {
   useRemindLongRentServiceRequest,
 } from '@/queries/use-service-requests';
 import type { ServiceRequest } from '@/types/service-request';
-import { cancellationReasonText, hostPhaseOf, instantToCome, supplierRef, whenText, type HostPhase } from './long-rent-request-model';
+import { cancellationReasonText, hostAmountCents, hostPhaseOf, instantToCome, supplierRef, whenText, type HostPhase } from './long-rent-request-model';
 import { longRentPropertyPath } from '@/features/properties/long-rent/paths';
 
 const DATE_TIME: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' };
@@ -30,6 +34,7 @@ const PHASE_TURN: Record<HostPhase, 'you' | 'supplier' | null> = {
   scheduled: 'supplier',
   inProgress: 'supplier',
   confirmAmount: 'you',
+  retained: null,
   payOnline: 'you',
   payManual: 'you',
   paid: null,
@@ -64,14 +69,20 @@ export function RequestNextStep({ request, canManage, onPay, paying, onMarkPaid,
   const confirm = useConfirmLongRentFinalAmount();
 
   const phase = hostPhaseOf(request);
+  if (request.status === 'Richiesto' && request.quote) {
+    return <HostQuote onPay={onPay} paying={paying} key={request.quote.sentAt} request={request} quote={request.quote} canManage={canManage} longRent />;
+  }
+  if (needsAuthorization(request) && (request.proposal || hostAmountCents(request))) {
+    return <HostAuthorization request={request} canManage={canManage} onPay={onPay} busy={paying} onReject={() => reject.mutate(request.id)} />;
+  }
   const names = supplierRef(request, t);
   const when = whenText(request, language, t, true);
   const line = (w: { day: string | null; time: string | null }) => [w.day, w.time].filter(Boolean).join(', ');
   const turn = PHASE_TURN[phase];
-  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, language));
-  const amount = money(request.price?.amountCents);
+  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, language, request.price?.currency));
+  const amount = money(hostAmountCents(request));
 
-  const allRequests: CalmAction = { label: t('longRentRequests.next.allRequests'), href: `${longRentPropertyPath(request.propertyId)}?tab=requests` };
+  const allRequests: CalmAction = { label: t('longRentRequests.next.allRequests'), href: `${longRentPropertyPath(request.propertyId ?? '')}?tab=requests` };
   const ifAllowed = (action: CalmAction): CalmAction => (canManage ? action : allRequests);
 
   const block = ({ tone, title, body, primary, secondary, then }: BlockProps) => (
@@ -98,7 +109,7 @@ export function RequestNextStep({ request, canManage, onPay, paying, onMarkPaid,
       title: t('longRentRequests.next.waiting.title', names),
       body: (
         <>
-          <span className="block">{t('longRentRequests.next.waiting.body')}</span>
+          <span className="block">{t(request.requiresPrepayment && request.paymentStatus === 'Authorized' ? 'serviceAuthorization.authorized' : 'longRentRequests.next.waiting.body')}</span>
           {by ? <span className="mt-1 block">{t('longRentRequests.next.waiting.respondBy', { when: by })}</span> : null}
           {reminded ? <span className="mt-1 block text-foreground/70">{t('longRentRequests.next.waiting.reminded', { when: reminded })}</span> : null}
         </>
@@ -165,8 +176,8 @@ export function RequestNextStep({ request, canManage, onPay, paying, onMarkPaid,
     }
 
     case 'confirmAmount': {
-      const quoted = money(request.price?.quotedAmountCents);
-      const final = money(request.price?.finalAmountCents) ?? amount;
+      const quoted = request.price?.quotedAmountCents == null ? null : money(grossCents(request.price.quotedAmountCents));
+      const final = amount;
       return block({
         tone: 'warning',
         title: t('longRentRequests.next.confirmAmount.title'),
@@ -181,6 +192,14 @@ export function RequestNextStep({ request, canManage, onPay, paying, onMarkPaid,
         then: t('longRentRequests.next.confirmAmount.then'),
       });
     }
+
+    case 'retained':
+      return block({
+        tone: 'info',
+        title: t('longRentRequests.next.pay.received'),
+        body: t('longRentRequests.next.pay.follow'),
+        primary: allRequests,
+      });
 
     case 'payOnline':
       return block({

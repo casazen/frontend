@@ -1,7 +1,7 @@
-import type { HTMLAttributes, MouseEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useId, useState, type HTMLAttributes, type MouseEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Award, Check, MapPin, Star } from 'lucide-react';
+import { ArrowRight, Award, Check, ChevronDown, MapPin, Star } from 'lucide-react';
 import { HelpTip } from '@/components/ui/help-tip';
 import { useEmbed } from '@/features/embed/embed-context';
 import { FavoriteButton } from '@/features/public-site/favorites/favorite-button';
@@ -36,6 +36,8 @@ export interface HouseCardProps {
   stay?: StayState | null;
   mapLink?: HTMLAttributes<HTMLElement>;
   eager?: boolean;
+  compact?: boolean;
+  sharedTax?: boolean;
 }
 
 /**
@@ -45,9 +47,11 @@ export interface HouseCardProps {
  * tax is an estimate until the ages of the children are, and it is said). A label such as «Preferita dagli ospiti» is worked out
  * from the marks and never written by hand; the free cancellation is shown only with its date and only when the guest can use it.
  */
-export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay = null, mapLink, eager = false }: HouseCardProps) {
+export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay = null, mapLink, eager = false, compact = false, sharedTax = false }: HouseCardProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const searchState = pathname === '/search' ? { platformQuery: search } : undefined;
   const linkOf = useCardLink();
   const embed = useEmbed();
   const locale = siteLocale(i18n.language);
@@ -63,6 +67,11 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
   const freeUntil = variant === 'row' ? freeCancellationUntil(card) : null;
   const amenities = variant === 'row' ? listAmenities(card.amenities).slice(0, ROW_AMENITIES) : [];
   const tags = variant === 'row' ? card.tags.filter(isSiteTag).slice(0, ROW_TAGS) : [];
+  const detailsId = useId();
+  const [expanded, setExpanded] = useState(false);
+  const detailsLabel = compact && (amenities.length > 0 || tags.length > 0)
+    ? t(amenities.length > 0 ? 'platformSearch.card.amenities' : 'platformSearch.card.details')
+    : null;
   const average = card.rating ? formatAverage(card.rating.average, i18n.language) : '';
   const unavailable = availabilityNote(card, t, locale);
 
@@ -75,11 +84,11 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
 
   const openFromPhoto = (event: MouseEvent<HTMLDivElement>) => {
     if ((event.target as Element).closest('button, a')) return;
-    navigate(to);
+    navigate(to, { state: searchState });
   };
 
   return (
-    <article className={cn('hcard', `hcard--${variant}`, unavailable && 'hcard--off')} data-testid="house-card" data-prop={card.id} {...mapLink}>
+    <article className={cn('hcard', `hcard--${variant}`, unavailable && 'hcard--off', detailsLabel && 'hcard--details')} data-testid="house-card" data-prop={card.id} {...mapLink}>
       <div className="hcard__media" onClick={openFromPhoto}>
         <PhotoCarousel photos={card.photos} label={t('siteHome.card.photosOf', { name: card.name })} eager={eager} />
         {favourite ? (
@@ -99,7 +108,7 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
       <div className="hcard__body">
         <div className="hcard__top">
           <h3 className="hcard__title">
-            <Link to={to} className="hcard__stretch" data-testid="house-card-link">
+            <Link to={to} state={searchState} className="hcard__stretch" data-testid="house-card-link">
               {card.name}
             </Link>
           </h3>
@@ -123,7 +132,7 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
           <p className="hcard__zone" aria-hidden="true" />
         ) : null}
         {factLine.length > 0 ? (
-          <p className="hcard__facts">{factLine.join(' · ')}</p>
+          <p className="hcard__facts">{factLine.join(compact ? '\u00a0· ' : ' · ')}</p>
         ) : variant === 'grid' ? (
           <p className="hcard__facts" aria-hidden="true" />
         ) : null}
@@ -133,7 +142,7 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
           </p>
         ) : null}
 
-        {variant === 'row' ? (
+        {variant === 'row' && !compact ? (
           <>
             {amenities.length > 0 ? (
               <ul className="hcard__amen" aria-label={t('siteHome.card.mainAmenities')}>
@@ -174,12 +183,11 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
             <>
               <p className="hcard__price" data-testid="house-card-price" data-kind="total">
                 <strong>{formatPrice(price.totalCents, currency, locale, t)}</strong>
-                <span>{t('siteHome.card.totalFor', { count: price.nights })}</span>
+                {!sharedTax && <span>{t('siteHome.card.totalFor', { count: price.nights })}</span>}
               </p>
               <p className="hcard__sub">
                 {t('siteHome.card.perNightAverage', { price: formatPrice(price.perNightCents, currency, locale, t) })}
-                {' · '}
-                {t(`siteHome.card.tax.${price.tax}`)}
+                {!sharedTax && <> · {t(`siteHome.card.tax.${price.tax}`)}</>}
                 {price.tax === 'estimated' ? (
                   <HelpTip title={t('siteHome.card.taxHelpTitle')} label={t('siteHome.card.taxHelpLabel')} sheetOnPhone={!embed} className="hcard__help">
                     {t('siteHome.card.taxHelp')}
@@ -194,6 +202,7 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
               <span>/ {t('siteHome.card.night')}</span>
             </p>
           )}
+          {compact && <span className="hcard__open" aria-hidden="true">{t('platformSearch.card.view')} <ArrowRight size={16} /></span>}
           {freeUntil && !unavailable ? (
             <p className="hcard__ok">
               <Check aria-hidden="true" />
@@ -202,6 +211,27 @@ export function HouseCard({ card, orgSlug, variant = 'grid', nights = null, stay
           ) : null}
         </div>
       </div>
+      {detailsLabel && (
+        <>
+          <button
+            type="button"
+            className="hcard__toggle"
+            aria-label={`${detailsLabel} ${card.name}`}
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {detailsLabel}
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+          <p id={detailsId} className="hcard__details" hidden={!expanded}>
+            {[...new Set([
+              ...amenities.map((amenity) => amenity.labelKey ? t(amenity.labelKey) : amenity.fallbackLabel),
+              ...tags.map((tag) => t(`siteHome.tags.${tag}`)),
+            ])].join(' · ')}
+          </p>
+        </>
+      )}
     </article>
   );
 }

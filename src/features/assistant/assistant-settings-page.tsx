@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { cn } from '@/lib/utils';
@@ -168,6 +169,7 @@ function SituationsOfScope({ propertyId, canReadRules, canReadProperty, canWrite
 export function AssistantSettingsPage() {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
   const [params] = useSearchParams();
   const tab = tabOf(params.get('tab'));
   const propertyId = params.get('propertyId');
@@ -191,7 +193,7 @@ export function AssistantSettingsPage() {
         <PageHeader title={t('assistant.settings.title')} description={t('assistant.settings.description')} crumbs="auto" />
         <p className="flex items-start gap-3 rounded-xl border bg-muted/40 p-4 text-sm text-foreground/80" data-testid="assistant-settings-drafts-only">
           <MessageSquareText aria-hidden className="size-5 shrink-0 text-primary-text" />
-          {t('assistant.settings.draftsOnly')}
+          {t(flags.assistantAutoSend ? 'assistant.settings.autoSendOffered' : 'assistant.settings.draftsOnly')}
         </p>
         <Tabs label={t('assistant.settings.tabsLabel')} items={tabs} defaultValue="rules" value={tab} selectTestId="assistant-tabs-select">
           {tab === 'rules' ? <RulesTab canReadRules={permissions.canReadRules} isAdmin={permissions.isAdmin} /> : null}

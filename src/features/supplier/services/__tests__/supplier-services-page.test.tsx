@@ -82,7 +82,7 @@ describe('SupplierServicesPage (SP-06, SP-SERV)', () => {
     expect(NO_BREAK(paused.textContent)).toContain('1 h 30 min');
     expect(paused).toHaveTextContent('Lavanderia');
     expect(paused.querySelector('[data-status="Paused"]')).toHaveTextContent('In pausa');
-    expect(paused.querySelector('img')).toBeNull();
+    expect(paused.querySelector('img')?.getAttribute('src')).toMatch(/^\/service-covers\//);
 
     const draft = rowOf(table, 'd');
     expect(draft.querySelector('[data-status="Draft"]')).toHaveTextContent('Bozza');
@@ -96,7 +96,7 @@ describe('SupplierServicesPage (SP-06, SP-SERV)', () => {
     renderPage();
 
     const table = within(await findTable());
-    expect(table.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Servizio', 'Prezzo', 'Durata', 'Stato', 'Azioni']);
+    expect(table.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Servizio', 'Compenso netto', 'Durata', 'Stato', 'Azioni']);
     expect(table.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual([
       'Pulizia cambio ospitiPulizie',
       'LavanderiaLavanderia',

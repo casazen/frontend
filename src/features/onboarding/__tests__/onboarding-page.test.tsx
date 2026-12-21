@@ -17,7 +17,7 @@ vi.mock('react-router-dom', async () => {
 const { continuation } = vi.hoisted(() => ({ continuation: vi.fn() }));
 vi.mock('@/hooks/use-auth', () => ({ useAuth: vi.fn() }));
 vi.mock('@/api/users.api', () => ({
-  UsersApi: { getMe: vi.fn(), postOnboarding: vi.fn(), putOnboarding: vi.fn(), recordSignupAttribution: vi.fn() },
+  UsersApi: { getMe: vi.fn(), postOnboarding: vi.fn(), renewConsents: vi.fn(), putOnboarding: vi.fn(), recordSignupAttribution: vi.fn() },
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -358,7 +358,7 @@ describe('OnboardingPage (PL-01)', () => {
     expect(await screen.findByTestId('admin-area')).toBeInTheDocument();
   });
 
-  it('OnboardingPage_ConsentsOfAnOldVersion_ShowsOnlyTheConsentsAndPostsTheSameRentalType', async () => {
+  it('renews only the owner’s consents before returning to the requested area', async () => {
     // PL-02: onboarding completed, a legal document changed since (backend consentsAccepted=false).
     mockAuth(['PropertyOwner']);
     vi.mocked(UsersApi.getMe).mockResolvedValue({
@@ -366,8 +366,7 @@ describe('OnboardingPage (PL-01)', () => {
       onboardingRequired: true,
       consentsAccepted: false,
     });
-    vi.mocked(UsersApi.postOnboarding).mockResolvedValue(response());
-
+    vi.mocked(UsersApi.renewConsents).mockResolvedValue(undefined);
     renderPage({ pathname: '/onboarding', state: { from: '/app/short-rent/guests' } });
 
     expect(await screen.findByText(i18n.t('onboarding.consentsRenewalTitle'))).toBeInTheDocument();
@@ -375,15 +374,13 @@ describe('OnboardingPage (PL-01)', () => {
     fireEvent.click(screen.getByTestId('accept-consents'));
 
     await waitFor(() => expect(continuation).toHaveBeenCalledWith('/app/short-rent/guests'));
-    expect(UsersApi.postOnboarding).toHaveBeenCalledWith({
-      rentalType: 'ShortTerm',
-      consents: CONSENTS,
-    });
+    expect(UsersApi.renewConsents).toHaveBeenCalledWith(CONSENTS);
+    expect(UsersApi.postOnboarding).not.toHaveBeenCalled();
     expect(UsersApi.putOnboarding).not.toHaveBeenCalled();
   });
 
-  it('OnboardingPage_OnboardedWithOrgButNoRentalTypeAndOldConsents_CollectsTheConsentsInsteadOfAPlainUpdate', async () => {
-    mockAuth(['PropertyOwner']);
+  it('renews team member consents without a personal rental area or owner onboarding', async () => {
+    mockAuth([]);
     vi.mocked(UsersApi.getMe).mockResolvedValue(
       profile({
         orgId: 'org-1',
@@ -393,16 +390,12 @@ describe('OnboardingPage (PL-01)', () => {
         consentsAccepted: false,
       }),
     );
-    vi.mocked(UsersApi.postOnboarding).mockResolvedValue(response({ orgId: 'org-1' }));
-
+    vi.mocked(UsersApi.renewConsents).mockResolvedValue(undefined);
     renderPage({ pathname: '/onboarding', state: { completeStep: true } });
-    await chooseShortTermWithConsents();
-
-    await waitFor(() => expect(continuation).toHaveBeenCalledWith('/app/short-rent'));
-    expect(UsersApi.postOnboarding).toHaveBeenCalledWith({
-      rentalType: 'ShortTerm',
-      consents: CONSENTS,
-    });
+    fireEvent.click(await screen.findByTestId('accept-consents'));
+    expect(await screen.findByTestId('root')).toBeInTheDocument();
+    expect(UsersApi.renewConsents).toHaveBeenCalledWith(CONSENTS);
+    expect(UsersApi.postOnboarding).not.toHaveBeenCalled();
     expect(UsersApi.putOnboarding).not.toHaveBeenCalled();
   });
 

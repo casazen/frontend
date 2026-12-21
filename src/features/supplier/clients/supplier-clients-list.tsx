@@ -3,6 +3,7 @@ import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { SupplierClient } from '@/types/supplier-clients';
+import { useSupplierCurrency } from '@/queries/supplier/use-profile';
 import { formatMoney } from '../services/lib/service-money';
 import { ClientDetail } from './client-detail';
 import { ClientFace, ClientTags } from './client-cells';
@@ -16,6 +17,7 @@ import { clientDay, clientName, clientRequestsPath } from './clients-model';
  */
 export function useSupplierClientsList() {
   const { t, i18n } = useTranslation();
+  const currency = useSupplierCurrency();
 
   return useMemo(
     () =>
@@ -72,7 +74,7 @@ export function useSupplierClientsList() {
             align: 'end',
             priority: 4,
             sort: (client) => client.grossPaidCents,
-            render: (client) => formatMoney(client.grossPaidCents, i18n.language),
+            render: (client) => formatMoney(client.grossPaidCents, i18n.language, currency),
           },
         ],
         search: {
@@ -102,6 +104,6 @@ export function useSupplierClientsList() {
         noResults: { title: t('supplier.clients.noResults.title'), description: t('supplier.clients.noResults.description') },
         countLabel: (count) => t('supplier.clients.count', { count }),
       }),
-    [t, i18n.language],
+    [t, i18n.language, currency],
   );
 }

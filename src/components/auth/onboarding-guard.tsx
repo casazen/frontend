@@ -2,12 +2,14 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
 import { useUserRoleState } from '@/hooks/use-user-roles';
+import { ROLE_ADMIN } from '@/lib/auth-roles';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { ProfileLoadError } from '@/components/auth/profile-load-error';
 import {
   getFirstPropertyRoute,
   isLinkedSupplier,
   isProfileLoadFailure,
+  lacksCurrentConsents,
   needsFirstProperty,
   needsOnboarding,
 } from '@/lib/onboarding';
@@ -56,11 +58,23 @@ export function OnboardingGuard() {
     return <ProfileLoadError error={profileError} onRetry={() => void refetch()} isRetrying={isFetching} />;
   }
 
-  if (isAuthenticated && !isLinkedSupplier(profile) && readPendingSupplierClaim()) {
+  // A staff account may also have an unfinished customer signup. Keep access to the
+  // console and the area picker independent of that subscription. ContextRouteGuard
+  // still requires the server's platform_admin context and the page's permissions.
+  const isPlatformAdmin = roles.includes(ROLE_ADMIN);
+  const inStaffConsole = isPlatformAdmin && /^\/(?:app\/)?admin(?:\/|$)/.test(location.pathname);
+  const linkedSupplier = isLinkedSupplier(profile);
+  const inSupplierArea = linkedSupplier && /^\/(?:app\/)?supplier(?:\/|$)/.test(location.pathname);
+  const choosingArea = (isPlatformAdmin || linkedSupplier) && (location.pathname === '/app/choose-context' || location.pathname === '/');
+  const hostArea = /^\/app\/(?:short-rent|long-rent|account)(?:\/|$)/.test(location.pathname);
+
+  if (isAuthenticated && !inStaffConsole && !isLinkedSupplier(profile) && readPendingSupplierClaim()) {
     return <Navigate to={SUPPLIER_CLAIM_PATH} replace />;
   }
 
-  if (isAuthenticated && (profile?.commercialSetupRequired === true || needsOnboarding(user, profile, roles))) {
+  if (isAuthenticated && !inStaffConsole && !inSupplierArea && !choosingArea &&
+    (profile?.commercialSetupRequired === true || (linkedSupplier && hostArea && lacksCurrentConsents(profile)) ||
+      needsOnboarding(user, profile, roles))) {
     const from = `${location.pathname}${searchWithoutOAuthCallback(location.pathname, location.search)}`;
     return <Navigate to="/onboarding" replace state={{ from }} />;
   }
@@ -68,7 +82,8 @@ export function OnboardingGuard() {
   // An onboarded host without properties starts with guided setup when available, or first-property creation otherwise.
   if (
     isAuthenticated &&
-    profile?.rentalType &&
+    profile?.workspaceSubscriptionActive === true &&
+    profile.rentalType &&
     needsFirstProperty(user, profile, roles, location.pathname)
   ) {
     if (flagsLoading) return <LoadingScreen message={t('shared.loading.defaultMessage')} />;

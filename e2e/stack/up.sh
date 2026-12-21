@@ -77,10 +77,24 @@ CF_ARGS=(
   "ConcordatoFacile__LinkSecret=${E2E_CF_LINK_SECRET:-e2e-guided-contract-link-secret-0123456789}"
   "ConcordatoFacile__Simulator__StatusTtlSeconds=1"
 )
-# CI builds the backend first (E2E_BACKEND_NO_BUILD=1); locally `dotnet run` builds when needed.
-NO_BUILD=""; [ "${E2E_BACKEND_NO_BUILD:-0}" = "1" ] && NO_BUILD="--no-build"
-BACKEND_CMD="${E2E_BACKEND_CMD:-dotnet run --project $BACKEND_DIR/Casazen.Web -c Release --no-launch-profile $NO_BUILD}"
+# Run the production app in Kestrel with a test reader for the synthetic Stripe subscriptions.
+mkdir -p "$STACK_DIR/subscriptions"
+if [ -n "${E2E_BACKEND_CMD:-}" ]; then
+  read -ra BACKEND_CMD <<< "$E2E_BACKEND_CMD"
+else
+  BACKEND_DIR="$(cd "$BACKEND_DIR" && pwd)"
+  RUNNER="$FE_DIR/e2e/stack/backend"
+  BUILD_ARGS=()
+  if [ "${E2E_BACKEND_NO_BUILD:-0}" = "1" ]; then BUILD_ARGS+=(--no-dependencies); fi
+  dotnet build "$RUNNER/GoldenJourney.Backend.csproj" -c Release "-p:E2EBackendDir=$BACKEND_DIR" "${BUILD_ARGS[@]}"
+  BACKEND_CMD=(dotnet "$RUNNER/bin/Release/net10.0/GoldenJourney.Backend.dll" "$API_PORT" "$STACK_DIR/subscriptions")
+fi
+# The official-source allowlist rejects local URLs before any HTTP request. This exercises the missing-index fallback
+# without keeping the test email and webhook workers waiting for live MEF downloads.
 env ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS="http://localhost:$API_PORT" \
+  "ASPNETCORE_TEST_CONTENTROOT_CASAZEN_WEB=$BACKEND_DIR/Casazen.Web" \
+  "OfficialReferenceData__MefNuovaAtCatalogUrl=http://localhost:$MAIL_PORT/__mef/catalog" \
+  "OfficialReferenceData__MefNuovaAtCsvUrl=http://localhost:$MAIL_PORT/__mef/index.csv" \
   "ConnectionStrings__DefaultConnection=$CONN" \
   "Stripe__WebhookSecret=${STRIPE_TEST_WEBHOOK_SECRET:-whsec_e2e_commercial_signup_secret}" \
   "Billing__Prices__Starter=price_e2e_starter" "Billing__Display__Starter__PriceMonthly=10" \
@@ -88,6 +102,8 @@ env ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS="http://localhost:$API_PO
   "Billing__Addons__direct-booking__PriceId=price_e2e_direct" "Billing__Addons__direct-booking__PriceMonthly=2" \
   "Billing__Addons__compliance__PriceId=price_e2e_compliance" "Billing__Addons__compliance__PriceMonthly=2" \
   "Billing__Addons__operations__PriceId=price_e2e_operations" "Billing__Addons__operations__PriceMonthly=2" \
+  "Features__CheckInIdentityVerification=true" \
+  "Billing__Addons__identification__PriceId=price_e2e_identification" "Billing__Addons__identification__PriceMonthly=2" \
   "Auth0__Domain=localhost:$IDP_PORT" "Auth0__Audience=https://casazen-api" \
   "Auth0__ManagementClientId=e2e-m2m" "Auth0__ManagementClientSecret=e2e-m2m-secret" \
   "App__PublicSiteBaseUrl=http://localhost:$FE_PORT" "App__ApiBaseUrl=http://localhost:$API_PORT" "Cors__AllowedOrigins=http://localhost:$FE_PORT" \
@@ -98,7 +114,7 @@ env ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS="http://localhost:$API_PO
   "RateLimiting__PublicRegistration__PermitLimit=1000" \
   ${CF_ARGS[@]+"${CF_ARGS[@]}"} \
   ${STRIPE_ARGS[@]+"${STRIPE_ARGS[@]}"} \
-  nohup $BACKEND_CMD > "$STACK_DIR/backend.log" 2>&1 &
+  nohup "${BACKEND_CMD[@]}" > "$STACK_DIR/backend.log" 2>&1 &
 echo $! > "$STACK_DIR/backend.pid"
 wait_for "http://localhost:$API_PORT/api/health/live" "backend" 240
 

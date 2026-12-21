@@ -26,7 +26,7 @@ import {
   type LongRentPropertyWizardResult,
   type LongRentPropertyWizardValues,
 } from './long-rent-property-wizard-model';
-import { AddressStep, ApeStep, CadastralStep, ReviewStep } from './long-rent-property-wizard-steps';
+import { AddressStep, ApeStep, CadastralStep, ReviewStep, SummaryAside } from './long-rent-property-wizard-steps';
 
 interface LongRentPropertyWizardProps {
   onPlanLimit: () => void;
@@ -147,6 +147,7 @@ export function LongRentPropertyWizard({ onPlanLimit, onExit }: LongRentProperty
       id={LONG_RENT_PROPERTY_WIZARD_ID}
       steps={steps}
       defaultValues={LONG_RENT_PROPERTY_WIZARD_DEFAULTS}
+      aside={(stepId) => <SummaryAside stepId={stepId} />}
       finishLabel={t('longRentProperties.wizard.finish')}
       finishFailedMessage={failureMessage ?? t('longRentProperties.wizard.finishFailed')}
       onFinish={finish}

@@ -9,7 +9,6 @@ import type {
   OrgSiteDocumentState,
   OrgSiteDocumentVersion,
   OrgSlugAvailability,
-  PlanCatalogEntry,
   PublishOrgSiteDocumentRequest,
   UpdateOrgBrandingRequest,
   UpdateOrgSettingsRequest,
@@ -17,9 +16,6 @@ import type {
 import type { OrgServiceRequestSettings } from '@/types/service-request';
 
 export const OrgsApi = {
-  getPlans: (): Promise<PlanCatalogEntry[]> =>
-    ApiClient.get<PlanCatalogEntry[]>('/orgs/plans'),
-
   getMyEntitlement: (): Promise<Entitlement> =>
     ApiClient.get<Entitlement>('/orgs/me/entitlement'),
 

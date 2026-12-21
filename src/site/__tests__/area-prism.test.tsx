@@ -30,14 +30,14 @@ const TEXTS = {
     areas: ['Affitti brevi', 'Affitti lunghi', 'Agenzia o property manager', 'Fornitore'],
     live: 'Stai guardando: ',
     facts: ['4 agenti AI pronti da attivare', 'scadenze di 6 e 24 ore', 'Canoni pagati online con Stripe', 'precompila commissioni', 'seguite fino alla fine'],
-    caption: "Schermate registrate dall'app con dati di esempio.",
+    caption: "Anteprime illustrative con dati di esempio.",
   },
   en: {
     title: 'What do you manage?',
     areas: ['Short-term rentals', 'Long-term rentals', 'Agency or property manager', 'Supplier'],
     live: 'Now showing: ',
     facts: ['4 AI agents ready to switch on', '6- and 24-hour deadlines', 'Rent paid online with Stripe', 'prefills commission', 'followed to the end'],
-    caption: 'Screens recorded from the app with sample data. The app is shown in Italian.',
+    caption: 'Illustrative previews with sample data.',
   },
 } as const;
 
@@ -81,23 +81,12 @@ describe('AreaPrism (home «Cosa gestisci?»)', () => {
     expect(html).not.toMatch(/site\.[a-zA-Z]+\.[a-zA-Z]/);
   });
 
-  it.each(['it', 'en'] as const)('render_%s_usesTheFourRealScreensAndDescribesOnlyTheFaceShown', (lng) => {
+  it.each(['it', 'en'] as const)('render_%s_usesFourDistinctPreviewsAndDescribesOnlyTheFaceShown', (lng) => {
     const root = serverDom(lng);
-    const images = [...root.querySelectorAll('img')];
-
-    expect(images.map((image) => image.getAttribute('src'))).toEqual([
-      '/site/ai/cockpit.webp',
-      '/site/ai/long-lease.webp',
-      '/site/ai/mandate.webp',
-      '/site/ai/supplier-requests.webp',
-    ]);
-    for (const image of images) {
-      expect(image.getAttribute('width')).toBe('1600');
-      expect(image.getAttribute('height')).toBe('1000');
-      expect(image.getAttribute('loading')).toBe('lazy');
-    }
-    expect(images[0].getAttribute('alt')).toMatch(lng === 'it' ? /^Il Cruscotto degli affitti brevi/ : /^The short-term rentals dashboard/);
-    expect(images.slice(1).map((image) => image.getAttribute('alt'))).toEqual(['', '', '']);
+    const previews = [...root.querySelectorAll('[role="img"]')];
+    expect(previews).toHaveLength(4);
+    expect(new Set(previews.map(item => item.getAttribute('aria-label'))).size).toBe(4);
+    expect(previews[0].getAttribute('aria-label')).toMatch(lng === 'it' ? /^Calendario/ : /^June calendar/);
     const faces = [...root.querySelectorAll('.cz-prism__face')];
     expect(faces.map((face) => face.getAttribute('aria-hidden'))).toEqual([null, 'true', 'true', 'true']);
   });
@@ -130,7 +119,7 @@ describe('AreaPrism (home «Cosa gestisci?»)', () => {
     expect(turn()).toBe('1');
     expect(shownPanel()).toEqual(['long']);
     expect(document.querySelector('.cz-prism-live')).toHaveTextContent('Stai guardando: Affitti lunghi');
-    expect(screen.getByRole('img')).toHaveAttribute('src', '/site/ai/long-lease.webp');
+    expect(screen.getByRole('img')).toHaveAccessibleName(/Casa Aurora/);
     expect(document.querySelector('.cz-prism-band')).toHaveAttribute('data-turned');
   });
 

@@ -8,6 +8,7 @@ import { FocusBlock, PlainSection, StatStrip, StatTile } from '@/components/shar
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { Monogram } from '@/components/shared/monogram';
 import { isFeatureEnabled } from '@/config/feature-flags';
@@ -67,6 +68,7 @@ import {
 } from './owner-accounting-model';
 import { useOwnerActions } from './use-owner-actions';
 import { useOwnerFormat } from './use-owner-format';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 /**
  * The statement of an owner for a month, one version of it (E06/F05/US02/T04, NF-110): where the version stands and the next step, the figures and the
@@ -92,6 +94,7 @@ export function StatementDetailPage() {
 
 function StatementLoader({ versionId }: { versionId: string }) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const detail = useVersionDetail(versionId);
 
   if (detail.isPending) {
@@ -117,7 +120,7 @@ function StatementLoader({ versionId }: { versionId: string }) {
             title={t('ownerAccounting.statement.immutableTitle')}
             action={
               <Button asChild size="sm" variant="outline">
-                <Link to={OWNER_CLOSE_PATH}>{t('ownerAccounting.statement.backToClose')}</Link>
+                <Link to={pathOf(OWNER_CLOSE_PATH)}>{t('ownerAccounting.statement.backToClose')}</Link>
               </Button>
             }
             data-testid="statement-immutable"
@@ -130,7 +133,7 @@ function StatementLoader({ versionId }: { versionId: string }) {
             title={t('ownerAccounting.statement.notFound')}
             action={
               <Button asChild size="sm" variant="outline">
-                <Link to={OWNER_CLOSE_PATH}>{t('ownerAccounting.statement.backToClose')}</Link>
+                <Link to={pathOf(OWNER_CLOSE_PATH)}>{t('ownerAccounting.statement.backToClose')}</Link>
               </Button>
             }
             data-testid="statement-not-found"
@@ -151,6 +154,7 @@ const VISIBLE_LINES = 25;
 
 function StatementContent({ version, entries, touristTax }: { version: OwnerStatementVersion; entries: OwnerLedgerEntry[]; touristTax?: OwnerPortalTouristTax[] }) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { money, dateTime, month } = useOwnerFormat();
   const { flags } = useFeatureFlags();
   // With the invoice of the property manager on, CasaZen issues it (panel «Fattura del PM»): nobody issues outside it, so the links to invoices issued elsewhere are not offered.
@@ -164,6 +168,7 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
   const download = useDownloadPublishedFile();
   const [explained, setExplained] = useState<OwnerLedgerEntry | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [source, setSource] = useState('');
   const [correcting, setCorrecting] = useState(false);
 
   const owner = owners.data?.find((candidate) => candidate.id === version.ownerId);
@@ -191,7 +196,9 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
   const previous = version.supersedesVersionId ? allVersions.find((candidate) => candidate.id === version.supersedesVersionId) : undefined;
   const changes = previous ? changesSince(version, previous, entries) : null;
   const sorted = useMemo(() => sortedEntries(entries), [entries]);
-  const shown = showAll ? sorted : sorted.slice(0, VISIBLE_LINES);
+  const sources = [...new Set(entries.map(entry => entry.source))];
+  const matching = source ? sorted.filter(entry => entry.source === source) : sorted;
+  const shown = showAll ? matching : matching.slice(0, VISIBLE_LINES);
   const flagged = issuesOfVersion(version);
   const published = version.status === 'Published' || (version.status === 'Superseded' && version.publishedAt !== null);
 
@@ -208,7 +215,7 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
     ...otherActionsOf(actions).map((action: ActionKey) => ({ label: t(`ownerAccounting.actions.${action}.label`), onClick: () => controller.ask(action), testId: `statement-menu-${action}` })),
     ...(published ? [{ label: t('ownerAccounting.statement.downloadPublished'), onClick: saveFile, testId: 'statement-menu-download' }] : []),
     ...(closed ? [] : [{ label: t('ownerAccounting.correction.open'), onClick: () => setCorrecting(true), testId: 'statement-menu-correction' }]),
-    { label: t('ownerAccounting.statement.ownerProfile'), to: ownerFinancialPath(version.ownerId, period), testId: 'statement-menu-profile' },
+    { label: t('ownerAccounting.statement.ownerProfile'), to: pathOf(ownerFinancialPath(version.ownerId, period)), testId: 'statement-menu-profile' },
   ];
 
   // A version a newer one replaced: the block says so (warning) and leads to the newer one; with no newer one named it leads back to the close like any other.
@@ -217,34 +224,32 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
   const focusPrimary = primary
     ? { label: t(`ownerAccounting.actions.${primary}.label`), onClick: () => controller.ask(primary), loading: controller.generating, testId: 'statement-primary' }
     : superseded && version.supersededByVersionId
-      ? { label: t('ownerAccounting.statement.openLatest'), href: statementPath(version.supersededByVersionId), testId: 'statement-open-latest' }
+      ? { label: t('ownerAccounting.statement.openLatest'), href: pathOf(statementPath(version.supersededByVersionId)), testId: 'statement-open-latest' }
       : published && version.status === 'Published'
         ? { label: t('ownerAccounting.statement.downloadPublished'), onClick: saveFile, loading: download.isPending, testId: 'statement-download' }
-        : { label: t('ownerAccounting.statement.backToClose'), href: closePath(period.year, period.month), testId: 'statement-back' };
+        : { label: t('ownerAccounting.statement.backToClose'), href: pathOf(closePath(period.year, period.month)), testId: 'statement-back' };
 
   const charges = version.charges;
   const withheld = entries.filter((entry) => entry.type === 'Withholding').reduce((sum, entry) => sum + entry.amount, 0);
 
   return (
-    <div className="space-y-8" data-testid="statement-detail-page" data-status={version.status}>
+    <div className="space-y-4" data-testid="statement-detail-page" data-status={version.status}>
       <PageHeader
         title={title}
         media={<Monogram name={ownerName} className="size-10 rounded-xl" />}
-        description={t('ownerAccounting.statement.description', { version: version.version, status: t(`ownerAccounting.version.status.${version.status}`) })}
-        crumbs={[{ label: t('ownerAccounting.title'), to: closePath(period.year, period.month) }, { label: title }]}
+        crumbs={[{ label: t('ownerAccounting.title'), to: pathOf(closePath(period.year, period.month)) }, { label: title }]}
         secondary={menu}
       />
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <FocusBlock
           tone={tone}
-          kicker={t('ownerAccounting.statement.kicker', { period: periodName })}
           title={t('ownerAccounting.statement.focusTitle', { version: version.version, status: t(`ownerAccounting.version.status.${version.status}`) })}
           body={superseded ? t('ownerAccounting.statement.superseded') : t('ownerAccounting.statement.focusBody', { balance: money(version.closingBalance, version.currency), cutoff: dateTime(version.cutoffAt) })}
           who={closed ? t('ownerAccounting.statement.closed') : undefined}
           then={actions.stale ? t('ownerAccounting.actions.stale') : undefined}
           primary={focusPrimary}
-          className="xl:col-start-1 xl:row-start-1"
+          className="rounded-none border-x-0 bg-transparent px-0 py-3 xl:col-start-1 xl:row-start-1"
           data-testid="statement-focus"
         />
 
@@ -263,61 +268,81 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
         </Alert>
       ) : null}
 
-      <StatStrip label={t('ownerAccounting.statement.figures')} data-testid="statement-figures">
+      <StatStrip className="rounded-none border-x-0 bg-transparent px-0" pairsOnPhone label={t('ownerAccounting.statement.figures')} data-testid="statement-figures">
         <StatTile label={t('ownerAccounting.statement.revenue')} value={money(version.revenue, version.currency)} />
         <StatTile label={t('ownerAccounting.statement.costs')} value={money(version.channelFees + version.commission + charges, version.currency)} />
         <StatTile label={t('ownerAccounting.statement.paidAndWithheld')} value={money(version.payments + withheld, version.currency)} />
         <StatTile label={t('ownerAccounting.statement.closing')} value={money(version.closingBalance, version.currency)} delta={t('ownerAccounting.statement.opening', { amount: money(version.openingBalance, version.currency) })} />
       </StatStrip>
 
+      {entries.length > 0 ? (
+        <a href="#statement-movements" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">{t('financeFlow.inspectLines', { count: entries.length })}</a>
+      ) : null}
       <StatementGroups version={version} entries={entries} touristTax={touristTax} />
 
-      <PlainSection title={t('ownerAccounting.lines.title')} count={entries.length} data-testid="statement-lines">
-        {entries.length === 0 ? (
-          <p className="break-words text-sm text-foreground/70">{t('ownerAccounting.lines.empty')}</p>
-        ) : (
-          <div className="overflow-x-auto rounded-xl border bg-card p-2 focus-visible:outline-primary" tabIndex={0} role="region" aria-label={t('ownerAccounting.lines.caption')}>
-            <table className="w-full min-w-[32rem] text-sm">
-              <caption className="sr-only">{t('ownerAccounting.lines.caption')}</caption>
-              <thead>
-                <tr className="border-b border-border bg-muted/50 text-left text-muted-foreground">
-                  <th scope="col" className="py-2 pr-3 font-medium">{t('ownerAccounting.lines.date')}</th>
-                  <th scope="col" className="py-2 pr-3 font-medium">{t('ownerAccounting.lines.item')}</th>
-                  <th scope="col" className="py-2 pr-3 text-right font-medium">{t('ownerAccounting.lines.share')}</th>
-                  <th scope="col" className="py-2 text-right font-medium">{t('ownerAccounting.lines.amount')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((entry) => {
-                  const informational = isInformational(entry);
-                  return (
-                    <tr key={entry.id} className="border-b border-border even:bg-muted/30 focus-within:bg-primary/5 last:border-0" data-testid="statement-line" data-type={entry.type} data-informational={informational ? 'true' : undefined}>
-                      <td className="whitespace-nowrap py-2 pr-3 align-top">{shortDate(entry.recognitionDate)}</td>
-                      <td className="py-2 pr-3 align-top">
-                        <Button type="button" variant="link" className="h-auto min-h-11 whitespace-normal p-0 text-left" onClick={() => setExplained(entry)} data-testid="statement-line-explain">
-                          {t(`ownerAccounting.line.type.${entry.type}`)}
-                        </Button>
-                        {entry.reversesEntryId ? <Badge variant="outline" className="ml-2">{t('ownerAccounting.line.reversal')}</Badge> : null}
-                        {informational ? <Badge variant="outline" className="ml-2">{t('ownerAccounting.line.informational')}</Badge> : null}
-                        <p className="break-words text-foreground/70">{lineSummary(entry, t, money)}</p>
-                      </td>
-                      <td className="whitespace-nowrap py-2 pr-3 text-right align-top tabular-nums">{entry.sharePercent}%</td>
-                      <td className={cn('whitespace-nowrap py-2 text-right align-top tabular-nums', informational && 'text-foreground/70')} data-testid="statement-line-amount">
-                        {money(shownAmount(entry, entry.amount), entry.statementCurrency)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {sorted.length > VISIBLE_LINES ? (
-          <Button type="button" variant="ghost" size="sm" onClick={() => setShowAll((current) => !current)}>
-            {showAll ? t('ownerAccounting.lines.showLess') : t('ownerAccounting.lines.showAll', { count: sorted.length })}
-          </Button>
-        ) : null}
-      </PlainSection>
+      <div id="statement-movements" tabIndex={-1} className="scroll-mt-24">
+        <PlainSection title={t('ownerAccounting.lines.title')} count={matching.length} data-testid="statement-lines">
+          {sources.length > 1 ? (
+            <label className="flex flex-wrap items-center gap-2 text-sm">
+              {t('ownerAccounting.line.facts.source')}
+              <Select className="w-full sm:w-auto" value={source} data-testid="statement-source-filter" onChange={event => { setSource(event.target.value); setShowAll(false); }}>
+                <option value="">{t('financeFlow.allSources')}</option>
+                {sources.map(value => <option key={value} value={value}>{t(`ownerAccounting.line.source.${value}`)}</option>)}
+              </Select>
+            </label>
+          ) : null}
+          {entries.length === 0 ? (
+            <p className="break-words text-sm text-foreground/70">{t('ownerAccounting.lines.empty')}</p>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border bg-card p-2 focus-visible:outline-primary" tabIndex={0} role="region" aria-label={t('ownerAccounting.lines.caption')}>
+              <table className="w-full text-sm">
+                <caption className="sr-only">{t('ownerAccounting.lines.caption')}</caption>
+                <thead className="max-sm:sr-only">
+                  <tr className="border-b border-border bg-muted/50 text-left text-muted-foreground">
+                    <th scope="col" className="py-2 pr-3 font-medium">{t('ownerAccounting.lines.date')}</th>
+                    <th scope="col" className="py-2 pr-3 font-medium">{t('ownerAccounting.lines.item')}</th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">{t('ownerAccounting.lines.share')}</th>
+                    <th scope="col" className="py-2 text-right font-medium">{t('ownerAccounting.lines.amount')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.map((entry) => {
+                    const informational = isInformational(entry);
+                    return (
+                      <tr key={entry.id} className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-baseline border-b border-border even:bg-muted/30 sm:table-row focus-within:bg-primary/5 last:border-0" data-testid="statement-line" data-type={entry.type} data-informational={informational ? 'true' : undefined}>
+                        <td className="whitespace-nowrap py-2 pr-3 align-top">{shortDate(entry.recognitionDate)}</td>
+                        <td className="col-span-full row-start-2 pb-2 pr-3 align-top sm:py-2">
+                          <Button type="button" variant="link" className="h-auto min-h-11 whitespace-normal p-0 text-left" onClick={() => setExplained(entry)} data-testid="statement-line-explain">
+                            {t(`ownerAccounting.line.type.${entry.type}`)}
+                          </Button>
+                          {entry.reversesEntryId ? <Badge variant="outline" className="ml-2">{t('ownerAccounting.line.reversal')}</Badge> : null}
+                          {informational ? <Badge variant="outline" className="ml-2">{t('ownerAccounting.line.informational')}</Badge> : null}
+                          <p className="break-words font-medium">
+                            {[t(`ownerAccounting.line.source.${entry.source}`), entry.propertyId && propertyNames.get(entry.propertyId)].filter(Boolean).join(' · ')}
+                          </p>
+                          <p className="break-words text-foreground/70">{lineSummary(entry, t, money)}</p>
+                        </td>
+                        <td className="py-2 pr-3 text-right align-top tabular-nums" data-testid="statement-line-share">
+                          <span className="mr-1 text-xs text-muted-foreground sm:hidden" aria-hidden="true">{t('ownerAccounting.lines.share')}</span>
+                          {entry.sharePercent}%
+                        </td>
+                        <td className={cn('py-2 text-right align-top tabular-nums [overflow-wrap:anywhere] sm:whitespace-nowrap', informational && 'text-foreground/70')} data-testid="statement-line-amount">
+                          {money(shownAmount(entry, entry.amount), entry.statementCurrency)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {matching.length > VISIBLE_LINES ? (
+            <Button type="button" variant="ghost" size="sm" onClick={() => setShowAll((current) => !current)}>
+              {showAll ? t('ownerAccounting.lines.showLess') : t('ownerAccounting.lines.showAll', { count: matching.length })}
+            </Button>
+          ) : null}
+        </PlainSection>
+      </div>
 
       <Disclosure title={t('ownerAccounting.changes.title')} data-testid="statement-changes">
         {changes ? (
@@ -362,7 +387,7 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
                   {candidate.id === version.id ? (
                     <span className="font-medium">{t('ownerAccounting.changes.versionLine', { version: candidate.version, status: t(`ownerAccounting.version.status.${candidate.status}`), cutoff: dateTime(candidate.cutoffAt) })}</span>
                   ) : (
-                    <Link to={statementPath(candidate.id)} className="underline underline-offset-4">
+                    <Link to={pathOf(statementPath(candidate.id))} className="underline underline-offset-4">
                       {t('ownerAccounting.changes.versionLine', { version: candidate.version, status: t(`ownerAccounting.version.status.${candidate.status}`), cutoff: dateTime(candidate.cutoffAt) })}
                     </Link>
                   )}
@@ -440,7 +465,7 @@ function lineSummary(entry: OwnerLedgerEntry, t: ReturnType<typeof useTranslatio
   if (entry.type === 'OwnerPayment' || entry.type === 'AgencyPayment' || entry.type === 'Correction' || entry.type === 'Withholding') {
     return entry.description ?? t(`ownerAccounting.line.source.${entry.source}`);
   }
-  return t('ownerAccounting.lines.summary', { share: entry.sharePercent, source: money(shownAmount(entry, entry.sourceAmount), entry.originalCurrency) });
+  return [t('ownerAccounting.line.steps.source'), money(shownAmount(entry, entry.sourceAmount), entry.originalCurrency)].join(' · ');
 }
 
 function PayoutEvidence({ payout, propertyNames }: { payout: OwnerPayout; propertyNames: ReadonlyMap<string, string> }) {

@@ -9,14 +9,16 @@ import { formatRomeDateTime } from '@/lib/stay-dates';
 import { getStatusDefinition, type StatusOf } from '@/lib/status-dictionary';
 import type { SupplierEarning } from '@/types/supplier-earnings';
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
-import { requestPath } from '../requests/request-model';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { REQUEST_DRAWER_KIND, requestPath } from '../requests/request-model';
+import '../requests/supplier-request-drawer';
 import { formatMoney } from '../services/lib/service-money';
 import { daysLate, EARNINGS_PERIODS } from './earnings-model';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 const NO_VALUE = '—';
-const money = (cents: number | null | undefined, locale: string) => (cents === null || cents === undefined ? NO_VALUE : formatMoney(cents, locale));
+const money = (cents: number | null | undefined, locale: string, currency?: string) => (cents === null || cents === undefined ? NO_VALUE : formatMoney(cents, locale, currency));
 
 const jobTitle = (earning: SupplierEarning, t: Translate) => earning.serviceName?.trim() || getServiceCategoryLabel(earning.category, t);
 
@@ -34,7 +36,7 @@ function commissionCell(earning: SupplierEarning, locale: string, t: Translate) 
   const percent = earning.commissionPercent;
   return (
     <>
-      <span>{`−${formatMoney(cents, locale)}`}</span>
+      <span>{`−${formatMoney(cents, locale, earning.currency)}`}</span>
       {percent !== null && percent !== undefined ? (
         <span className="block text-sm text-foreground/70">{new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(percent)} %</span>
       ) : null}
@@ -57,6 +59,7 @@ function stateBadge(earning: SupplierEarning, t: Translate) {
 export function useSupplierEarningsList() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
+  const drawer = useFeatureFlags().flags.supplierPortalLayout;
 
   return useMemo(
     () =>
@@ -94,7 +97,7 @@ export function useSupplierEarningsList() {
             default: true,
             align: 'end',
             priority: 2,
-            render: (earning) => money(earning.grossCents, locale),
+            render: (earning) => money(earning.grossCents, locale, earning.currency),
           },
           {
             id: 'commission',
@@ -110,7 +113,7 @@ export function useSupplierEarningsList() {
             default: true,
             align: 'end',
             priority: 4,
-            render: (earning) => <strong className="font-semibold">{money(earning.netCents, locale)}</strong>,
+            render: (earning) => <strong className="font-semibold">{money(earning.netCents, locale, earning.currency)}</strong>,
           },
           {
             id: 'state',
@@ -136,6 +139,8 @@ export function useSupplierEarningsList() {
           },
         ],
         rowHref: (earning) => requestPath(earning.requestId),
+        // Board 66: the job behind a payment opens beside the list; the page stays the fallback and the target of the address.
+        ...(drawer ? { detail: { drawerKind: REQUEST_DRAWER_KIND } } : {}),
         rowTone: (earning) => (earning.state === 'late' ? 'urgent' : undefined),
         csv: false,
         cardsUntil: 'xl',
@@ -147,6 +152,6 @@ export function useSupplierEarningsList() {
         noResults: { title: t('supplier.earnings.noResults.title'), description: t('supplier.earnings.noResults.description') },
         countLabel: (count) => t('supplier.earnings.count', { count }),
       }),
-    [t, locale],
+    [t, locale, drawer],
   );
 }

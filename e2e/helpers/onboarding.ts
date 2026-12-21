@@ -9,9 +9,10 @@ export async function completeOnboardingFromRentalChoice(page: Page, rentalButto
   await page.route('**/api/billing/plans', route => route.fulfill({ json: [{ tier: 'Starter', displayName: 'Starter', priceMonthly: 20, currency: 'EUR', unitAllowance: 3, features: [], purchasable: true }] }));
   await page.route('**/api/billing/commercial-catalog', route => route.fulfill({ json: [] }));
   await page.route('**/api/users/me', route => route.fulfill({ json: {
-    id: 'demo|onboarding', email: 'host@example.test', firstName: 'Demo', lastName: 'Host', role: 'PropertyOwner',
+    id: 'demo|onboarding', previousOfferEligible: true, email: 'host@example.test', firstName: 'Demo', lastName: 'Host', role: 'PropertyOwner',
     isActive: true, orgId: created ? 'org-test' : null, org: created ? { id: 'org-test', name: 'Demo', slug: 'demo', planTier: 'Starter' } : null,
     rentalType: created ? rentalType : null, onboardingCompletedAt: created ? '2026-11-01T00:00:00Z' : null,
+    workspaceSubscriptionActive: created && confirmed,
     consentsAccepted: created, hasProperties: false, commercialSetupRequired: created && !confirmed, commercialSignup: selection,
   } }));
   await page.route('**/api/users/onboarding', route => {
@@ -35,10 +36,11 @@ export async function completeOnboardingFromRentalChoice(page: Page, rentalButto
     return route.fulfill({ json: { checkoutUrl: 'https://checkout.stripe.com/c/test-commercial' } });
   });
   await page.route('https://checkout.stripe.com/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Stripe test checkout</p>' }));
+  await page.getByTestId('previous-offer').click();
   await page.getByTestId('signup-profile-owner').click();
   await page.locator(`input[name="rental-area"][value="${rentalType}"]`).check();
   await page.getByRole('button', { name: 'Vai al riepilogo' }).click();
-  await page.getByRole('button', { name: 'Continua al pagamento' }).click();
+  await page.getByRole('button', { name: 'Rivedi i documenti', exact: true }).click();
   await completeOnboardingConsents(page);
   await page.locator('#signup-billing-country').selectOption('IT');
   await page.getByRole('button', { name: 'Vai al pagamento sicuro' }).click();

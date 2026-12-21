@@ -4,6 +4,7 @@ import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { contextsApi, type ContextBootstrapDto } from '@/api/contexts';
 import { useAuth } from '@/hooks/use-auth';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { contextOf as context } from '@/test/org-contexts';
 import { ACTIVE_CONTEXT_STORAGE_KEY } from '../workspace-context';
 import { WorkspaceProvider } from '../workspace-provider';
 
@@ -12,9 +13,7 @@ vi.mock('@/api/contexts', () => ({ contextsApi: { getContexts: vi.fn() } }));
 
 type AuthResult = ReturnType<typeof useAuth>;
 
-function context(contextKey: ContextBootstrapDto['contextKey']): ContextBootstrapDto {
-  return { contextKey, displayName: contextKey, roleKey: contextKey, permissions: [], defaultRoute: `/app/${contextKey}` };
-}
+const getAccessToken = vi.fn();
 
 const ALL_AREAS = [context('short-rent'), context('long-rent'), context('admin'), context('supplier')];
 
@@ -35,16 +34,16 @@ function Probe() {
   );
 }
 
-function renderAt(entry: string, contexts: ContextBootstrapDto[], stored: string) {
+function renderAt(entry: string, contexts: ContextBootstrapDto[], stored: string, roles: string[] = []) {
   window.localStorage.setItem(ACTIVE_CONTEXT_STORAGE_KEY, stored);
   vi.mocked(useAuth).mockReturnValue({
-    user: { roles: [] },
+    user: { sub: 'u1', roles },
     isAuthenticated: true,
     isLoading: false,
-    getAccessToken: vi.fn(),
+    getAccessToken,
   } as unknown as AuthResult);
   vi.mocked(contextsApi.getContexts).mockResolvedValue({ userId: 'u1', contexts });
-  render(
+  return render(
     <MemoryRouter initialEntries={[entry]}>
       <WorkspaceProvider>
         <Probe />
@@ -99,6 +98,46 @@ describe('WorkspaceProvider follows the area of the address (UI-00)', () => {
     await settle();
     expect(screen.getByTestId('active')).toHaveTextContent('short-rent');
     expect(window.localStorage.getItem(ACTIVE_CONTEXT_STORAGE_KEY)).toBe('short-rent');
+  });
+
+  it('does not restore staff from the URL, stored area or profile when the API no longer grants it', async () => {
+    renderAt('/app/admin/billing', [], 'admin', ['Admin', 'PropertyOwner']);
+    expect(await screen.findByTestId('active')).toHaveTextContent('short-rent');
+  });
+
+  it('does not restore staff from a stale token on a failed bootstrap', async () => {
+    vi.mocked(contextsApi.getContexts).mockRejectedValueOnce(new Error('bootstrap unavailable'));
+    renderAt('/app/admin', [], 'admin', ['Admin']);
+    expect(await screen.findByTestId('active')).toHaveTextContent('none');
+  });
+
+  it('requires the platform role even if an org administrator is returned in a staff context', async () => {
+    renderAt('/app/admin/workspaces', [
+      context('admin', 'org_admin', ['admin.users.manage']),
+      context('short-rent'),
+    ], 'admin');
+    expect(await screen.findByTestId('active')).toHaveTextContent('short-rent');
+  });
+
+  it('hides staff while reloading contexts for another account with the same profile roles', async () => {
+    const { rerender } = renderAt('/app/admin', [context('admin')], 'admin');
+    expect(await screen.findByTestId('active')).toHaveTextContent('admin');
+    vi.mocked(useAuth).mockReturnValue({
+      user: { sub: 'u2', roles: [] },
+      isAuthenticated: true,
+      isLoading: false,
+      getAccessToken,
+    } as unknown as AuthResult);
+    vi.mocked(contextsApi.getContexts).mockResolvedValue({ userId: 'u2', contexts: [context('short-rent')] });
+    rerender(
+      <MemoryRouter initialEntries={['/app/admin']}>
+        <WorkspaceProvider>
+          <Probe />
+        </WorkspaceProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('loading')).toBeInTheDocument();
+    expect(await screen.findByTestId('active')).toHaveTextContent('short-rent');
   });
 
   it('WorkspaceProvider_AddressOutsideTheAreas_KeepsTheActiveArea', async () => {

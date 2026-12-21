@@ -36,7 +36,8 @@ describe('getManifestCrumbs (UI-05)', () => {
 
   it('getManifestCrumbs_PageThatHangsFromAnEntry_LeadsBackToThatEntry', () => {
     expect(crumbs('short-rent', '/app/short-rent/settings/site-appearance')).toEqual([
-      { label: 'Impostazioni', to: '/app/short-rent/settings' },
+      { label: 'Profilo', to: '/app/short-rent/profile' },
+      { label: 'Organizzazione', to: '/app/short-rent/settings' },
       { label: 'Questa pagina' },
     ]);
     expect(crumbs('short-rent', '/app/short-rent/alloggiati')).toEqual([
@@ -87,11 +88,16 @@ describe('getManifestCrumbs (UI-05)', () => {
   });
 
   it('getManifestCrumbs_PageAboveIsBehindAFlag_NeedsTheFlagOn', () => {
-    const withoutOta = [{ label: 'Impostazioni', to: '/app/short-rent/settings' }, { label: 'Questa pagina' }];
+    const withoutOta = [
+      { label: 'Profilo', to: '/app/short-rent/profile' },
+      { label: 'Organizzazione', to: '/app/short-rent/settings' },
+      { label: 'Questa pagina' },
+    ];
     expect(crumbs('short-rent', '/app/short-rent/ota/create')).toEqual(withoutOta);
     expect(crumbs('short-rent', '/app/short-rent/ota/create', { features: { otaPartnerApi: false } })).toEqual(withoutOta);
     expect(crumbs('short-rent', '/app/short-rent/ota/create', { features: { otaPartnerApi: true } })).toEqual([
-      { label: 'Impostazioni', to: '/app/short-rent/settings' },
+      { label: 'Profilo', to: '/app/short-rent/profile' },
+      { label: 'Organizzazione', to: '/app/short-rent/settings' },
       { label: 'OTA', to: '/app/short-rent/ota' },
       { label: 'Questa pagina' },
     ]);

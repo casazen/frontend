@@ -7,6 +7,7 @@ import { Select } from '@/components/ui/select';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { formatWorkDuration } from '@/lib/work-duration';
 import { useSupplierOverview } from '@/queries/supplier/use-inbox';
+import { useSupplierCurrency } from '@/queries/supplier/use-profile';
 import { formatMoney } from '../services/lib/service-money';
 import { numbersOf, PERIOD_PARAM, PERIODS, periodOf } from './home-model';
 
@@ -24,6 +25,7 @@ const CAROUSEL =
 export function NumbersSection() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
+  const currency = useSupplierCurrency();
   const titleId = useId();
   const [params, setParams] = useSearchParams();
   const period = periodOf(params.get(PERIOD_PARAM));
@@ -85,8 +87,8 @@ export function NumbersSection() {
           <StatTile
             data-testid="supplier-kpi-third"
             label={numbers.money ? t('supplier.home.numbers.earnings') : t('supplier.home.numbers.jobs')}
-            value={numbers.money ? formatMoney(numbers.third, locale) : numbers.third}
-            delta={third === 0 ? same : delta(`${sign(third)}${numbers.money ? formatMoney(Math.abs(third), locale) : Math.abs(third)}`)}
+            value={numbers.money ? formatMoney(numbers.third, locale, currency) : numbers.third}
+            delta={third === 0 ? same : delta(`${sign(third)}${numbers.money ? formatMoney(Math.abs(third), locale, currency) : Math.abs(third)}`)}
           />
         </StatStrip>
       );

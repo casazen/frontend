@@ -59,7 +59,7 @@ export function ReviewRow({ thread, selected, search, now, compact, propertyPhot
           </time>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-foreground/70">
-          <ChannelBadge channel={thread.channel} />
+          <ChannelBadge channel={thread.channel} origin={thread.bookingOrigin} />
           {thread.bookingCode ? <span>{thread.bookingCode}</span> : null}
           {thread.propertyName ? (
             <PropertyNameWithThumb name={thread.propertyName} photoUrls={thread.propertyId ? propertyPhotos?.get(thread.propertyId) : undefined} />

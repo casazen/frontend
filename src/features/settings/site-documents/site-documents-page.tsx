@@ -4,9 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircle2, ExternalLink, Info, Loader2, ShieldAlert, TriangleAlert } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
-import { PAGE_COLUMNS } from '@/components/layout/page-columns';
+import { BookingSiteNav } from '../components/booking-site-nav';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -47,6 +46,9 @@ export function SiteDocumentsContent() {
   const isAdmin = isOrgBillingAdmin(contexts);
   const { user, org } = useCurrentUser();
   const documentsQuery = useSiteDocuments(isAdmin);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const documents = isAdmin ? documentsQuery.data : undefined;
 
   if (user && needsOrgSetup(user)) {
     return <Navigate to="/onboarding" replace />;
@@ -94,7 +96,32 @@ export function SiteDocumentsContent() {
     }
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
+        <h2 className="font-semibold">{t('siteDocuments.guestTerms')}</h2>
+        <div className="divide-y rounded-md border bg-card">
+          {documentsQuery.data.map((state) => (
+            <SiteDocumentCard
+              key={state.kind}
+              state={state}
+              orgSlug={org?.slug ?? null}
+              open={editing === state.kind}
+              onToggle={() => setEditing(editing === state.kind ? null : state.kind)}
+              historyOpen={historyOpen}
+            />
+          ))}
+        </div>
+        {documentsQuery.data.some((state) => state.history.length > 0) && (
+          <Button
+            type="button"
+            variant="link"
+            aria-expanded={historyOpen}
+            onClick={() => setHistoryOpen(!historyOpen)}
+            className="min-h-11 px-0"
+            data-testid="site-documents-history-toggle"
+          >
+            {t(historyOpen ? 'siteDocuments.hideHistory' : 'siteDocuments.showHistory')}
+          </Button>
+        )}
         <div
           className="flex items-start gap-3 rounded-lg border bg-muted/40 p-4 text-sm"
           data-testid="site-documents-responsibility"
@@ -105,18 +132,31 @@ export function SiteDocumentsContent() {
             <p className="text-muted-foreground">{t('siteDocuments.responsibility.body')}</p>
           </div>
         </div>
-        <div className={PAGE_COLUMNS}>
-          {documentsQuery.data.map((state) => (
-            <SiteDocumentCard key={state.kind} state={state} orgSlug={org?.slug ?? null} />
-          ))}
-        </div>
       </div>
     );
   };
 
   return (
     <div className="space-y-6" data-testid="site-documents-page">
-      <PageHeader title={t('siteDocuments.title')} description={t('siteDocuments.description')} />
+      <div>
+        <PageHeader
+          title={t('siteDocuments.title')}
+          description={
+            documents
+              ? [
+                  org?.name,
+                  t('siteDocuments.publishedCount', {
+                    published: documents.filter((doc) => doc.published).length,
+                    total: documents.length,
+                  }),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              : t('siteDocuments.description')
+          }
+        />
+        <BookingSiteNav />
+      </div>
       {renderContent()}
     </div>
   );
@@ -148,7 +188,19 @@ function isUnchanged(state: OrgSiteDocumentState, form: DocumentForm): boolean {
     : form.externalUrl.trim() === (current.externalUrl ?? '');
 }
 
-function SiteDocumentCard({ state, orgSlug }: { state: OrgSiteDocumentState; orgSlug: string | null }) {
+function SiteDocumentCard({
+  state,
+  orgSlug,
+  open,
+  onToggle,
+  historyOpen,
+}: {
+  state: OrgSiteDocumentState;
+  orgSlug: string | null;
+  open: boolean;
+  onToggle: () => void;
+  historyOpen: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const { kind } = state;
   const publish = usePublishSiteDocument(kind);
@@ -158,6 +210,11 @@ function SiteDocumentCard({ state, orgSlug }: { state: OrgSiteDocumentState; org
   const [form, setForm] = useState<DocumentForm>(() => toForm(state));
   const [submitted, setSubmitted] = useState(false);
   const [confirmingWithdraw, setConfirmingWithdraw] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setConfirmingWithdraw(false);
+  }
   const [synced, setSynced] = useState(state);
   if (state !== synced) {
     setSynced(state);
@@ -169,7 +226,7 @@ function SiteDocumentCard({ state, orgSlug }: { state: OrgSiteDocumentState; org
   const errorKey = submitted ? checkSiteDocumentForm(form.source, form.content, form.externalUrl) : null;
   const unchanged = isUnchanged(state, form);
   const contentLength = normalizeDocumentText(form.content).length;
-  const busy = publish.isPending || withdraw.isPending;
+  const busy = publish.isPending || withdraw.isPending || loadVersion.isPending;
   const idPrefix = `site-document-${kind}`;
 
   const handlePublish = () => {
@@ -185,6 +242,7 @@ function SiteDocumentCard({ state, orgSlug }: { state: OrgSiteDocumentState; org
   const handleUseAsBase = (version: OrgSiteDocumentVersion) => {
     loadVersion.mutate(version.version, {
       onSuccess: (loaded) => {
+        if (!open) onToggle();
         setForm({ source: loaded.source, content: loaded.content ?? '', externalUrl: loaded.externalUrl ?? '' });
         setSubmitted(false);
       },
@@ -200,25 +258,57 @@ function SiteDocumentCard({ state, orgSlug }: { state: OrgSiteDocumentState; org
       ? t('siteDocuments.status.withdrawn', { date: formatLegalDate(state.current.withdrawnAt, i18n.language) })
       : t('siteDocuments.status.never');
 
+  const title = t(`siteDocuments.kinds.${kind}.title`);
+  const changed =
+    form.source !== toForm(state).source ||
+    form.content !== toForm(state).content ||
+    form.externalUrl !== toForm(state).externalUrl;
   return (
-    <Card data-testid={`site-document-${kind}`}>
-      <CardHeader className="space-y-2 border-b bg-muted/40">
-        <CardTitle>{t(`siteDocuments.kinds.${kind}.title`)}</CardTitle>
-        <CardDescription>{t(`siteDocuments.kinds.${kind}.description`)}</CardDescription>
-        <p
-          className={cn('inline-flex w-fit items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm', state.published ? 'text-foreground' : 'text-muted-foreground')}
-          data-testid={`${idPrefix}-status`}
-        >
-          {state.published ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden />
-          ) : (
-            <TriangleAlert className="h-4 w-4 shrink-0 text-amber-700" aria-hidden />
-          )}
-          {statusText}
-        </p>
-      </CardHeader>
-
-      <CardContent className="space-y-5 pt-5">
+    <section className="min-w-0 px-3 sm:px-5" data-testid={idPrefix}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 py-3">
+        <div>
+          <h3 className="font-semibold">{title}</h3>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid={`${idPrefix}-status`}>
+            {state.published ? (
+              <CheckCircle2 className="size-4 shrink-0 text-success-foreground" aria-hidden />
+            ) : (
+              <TriangleAlert className="size-4 shrink-0 text-warning-foreground" aria-hidden />
+            )}
+            {statusText}
+          </p>
+          {changed && <p className="text-xs text-warning-foreground">{t('siteDocuments.draft')}</p>}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-5">
+          {orgSlug && state.published ? (
+            <a
+              href={orgDocumentPath(orgSlug, kind)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 min-h-11 text-sm font-medium text-primary-text hover:underline"
+              data-testid={`${idPrefix}-open-public`}
+            >
+              {t('siteDocuments.openLink')}
+              <span className="sr-only"> {title}</span>
+              <ExternalLink className="h-4 w-4" aria-hidden />
+            </a>
+          ) : null}
+          <Button
+            variant="link"
+            className="min-h-11 px-0"
+            type="button"
+            aria-expanded={open}
+            aria-controls={`${idPrefix}-form`}
+            data-testid={`${idPrefix}-edit`}
+            onClick={onToggle}
+          >
+            {t(open ? 'siteDocuments.closeEditor' : 'siteDocuments.editor')}
+            <span className="sr-only"> {title}</span>
+          </Button>
+        </div>
+      </div>
+      <fieldset disabled={busy} id={`${idPrefix}-form`} hidden={!open} className="min-w-0 space-y-4 border-t py-4">
+        <legend className="sr-only">{title}</legend>
+        <p className="text-sm text-muted-foreground">{t(`siteDocuments.kinds.${kind}.description`)}</p>
         <ChoiceGroup legend={t('siteDocuments.source.label')} legendVisible minCardWidth={14}>
           {SOURCES.map((source) => (
             <ChoiceCard
@@ -287,12 +377,7 @@ function SiteDocumentCard({ state, orgSlug }: { state: OrgSiteDocumentState; org
         ) : null}
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            onClick={handlePublish}
-            disabled={busy || unchanged}
-            data-testid={`${idPrefix}-publish`}
-          >
+          <Button type="button" onClick={handlePublish} disabled={busy || unchanged} data-testid={`${idPrefix}-publish`}>
             {publish.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : null}
             {state.current ? t('siteDocuments.actions.publishNew') : t('siteDocuments.actions.publishFirst')}
           </Button>
@@ -307,19 +392,6 @@ function SiteDocumentCard({ state, orgSlug }: { state: OrgSiteDocumentState; org
             >
               {t('siteDocuments.actions.withdraw')}
             </Button>
-          ) : null}
-
-          {orgSlug ? (
-            <a
-              href={orgDocumentPath(orgSlug, kind)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium hover:bg-muted"
-              data-testid={`${idPrefix}-open-public`}
-            >
-              {t('siteDocuments.actions.openPublic')}
-              <ExternalLink className="h-4 w-4" aria-hidden />
-            </a>
           ) : null}
         </div>
 
@@ -348,52 +420,51 @@ function SiteDocumentCard({ state, orgSlug }: { state: OrgSiteDocumentState; org
             </div>
           </div>
         ) : null}
-
-        {state.history.length > 0 ? (
-          <div className="space-y-2" data-testid={`${idPrefix}-history`}>
-            <h3 className="text-sm font-medium">{t('siteDocuments.history.title')}</h3>
-            <ul className="divide-y rounded-md border text-sm">
-              {state.history.map((version, index) => {
-                const isCurrent = index === 0;
-                return (
-                  <li key={version.version} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                    <span>
-                      {t('siteDocuments.history.item', {
-                        version: version.version,
-                        date: formatLegalDate(version.publishedAt, i18n.language),
-                      })}
-                      {' · '}
-                      {t(`siteDocuments.history.source.${version.source}`)}
-                      {' · '}
-                      <span className="text-muted-foreground">
-                        {t(
-                          isCurrent
-                            ? version.withdrawnAt
-                              ? 'siteDocuments.history.withdrawn'
-                              : 'siteDocuments.history.inUse'
-                            : 'siteDocuments.history.replaced',
-                        )}
-                      </span>
+      </fieldset>
+      {state.history.length > 0 ? (
+        <div hidden={!historyOpen} className="space-y-2 border-t py-3" data-testid={`${idPrefix}-history`}>
+          <h3 className="text-sm font-medium">{t('siteDocuments.history.title')}</h3>
+          <ul className="divide-y rounded-md border text-sm">
+            {state.history.map((version) => {
+              const isCurrent = version.version === state.current?.version;
+              return (
+                <li key={version.version} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                  <span>
+                    {t('siteDocuments.history.item', {
+                      version: version.version,
+                      date: formatLegalDate(version.publishedAt, i18n.language),
+                    })}
+                    {' · '}
+                    {t(`siteDocuments.history.source.${version.source}`)}
+                    {' · '}
+                    <span className="text-muted-foreground">
+                      {t(
+                        isCurrent
+                          ? version.withdrawnAt
+                            ? 'siteDocuments.history.withdrawn'
+                            : 'siteDocuments.history.inUse'
+                          : 'siteDocuments.history.replaced',
+                      )}
                     </span>
-                    {isCurrent ? null : (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        disabled={loadVersion.isPending}
-                        onClick={() => handleUseAsBase(version)}
-                        data-testid={`${idPrefix}-use-version-${version.version}`}
-                      >
-                        {t('siteDocuments.history.useAsBase')}
-                      </Button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ) : null}
-      </CardContent>
-    </Card>
+                  </span>
+                  {isCurrent ? null : (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={loadVersion.isPending}
+                      onClick={() => handleUseAsBase(version)}
+                      data-testid={`${idPrefix}-use-version-${version.version}`}
+                    >
+                      {t('siteDocuments.history.useAsBase')}
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+    </section>
   );
 }

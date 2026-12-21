@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { currencyOr } from '@/features/supplier/services/lib/service-money';
 import { acceptSupplierTos, completeSupplierActivation, saveSupplierActivationStep, fetchSupplierActivation, fetchSupplierProfile, updateSupplierProfile, uploadSupplierPhotos } from '@/services/supplier-api';
 
 export function useSupplierActivation() {
@@ -71,4 +72,9 @@ export function useUploadSupplierPhotos() {
       queryClient.invalidateQueries({ queryKey: ['supplier', 'profile'] });
     },
   });
+}
+
+export function useSupplierCurrency(): string {
+  const { data } = useSupplierProfile();
+  return currencyOr(data?.currency);
 }

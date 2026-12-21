@@ -1,10 +1,40 @@
 import { useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SearchResultsPage } from '@/features/public-site/search/site-search-page';
 import { PLATFORM_SCOPE } from '@/features/public-site/search/search-scope';
 import { WHERE_PARAM } from '@/features/public-site/stay/use-stay-state';
 import { useSeoMeta } from '@/lib/seo-meta';
+import { usePlatformDestinations } from '@/queries/use-public-stays';
+import './rental-portal.css';
+
+const LEGACY_CITY_PARAM = 'city';
+
+function DestinationLinks() {
+  const { t } = useTranslation();
+  const [params] = useSearchParams();
+  const { data } = usePlatformDestinations();
+  const places = data?.filter((place) => place.count > 0).slice(0, 4);
+  if (!places?.length) return null;
+
+  return (
+    <nav aria-label={t('platformSearch.portal.places')} className="rental-places">
+      <MapPin aria-hidden="true" size={17} />
+      {places.map(({ id, label }) => {
+        const next = new URLSearchParams(params);
+        next.delete(LEGACY_CITY_PARAM);
+        next.set(WHERE_PARAM, id);
+        const current = params.get(WHERE_PARAM)?.toLowerCase() === id.toLowerCase();
+        return (
+          <Link key={id} to={{ search: next.toString() }} aria-current={current ? 'page' : undefined}>
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 /**
  * The public search of CasaZen across all the booking sites (BK-20, A8-13, redone as the results of a site: SEARCH-GLOBAL): «Dove ·
@@ -20,13 +50,14 @@ import { useSeoMeta } from '@/lib/seo-meta';
 export function SearchPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
+  const hasCriteria = Boolean(params.get(WHERE_PARAM)?.trim() || params.get('checkin') || params.get('checkout'));
   const searched = [...params.keys()].length > 0;
 
   useEffect(() => {
-    const city = params.get('city')?.trim();
+    const city = params.get(LEGACY_CITY_PARAM)?.trim();
     if (city === undefined) return;
     const next = new URLSearchParams(params);
-    next.delete('city');
+    next.delete(LEGACY_CITY_PARAM);
     if (city && !next.get(WHERE_PARAM)) next.set(WHERE_PARAM, city);
     setParams(next, { replace: true });
   }, [params, setParams]);
@@ -38,5 +69,15 @@ export function SearchPage() {
     follow: true,
   });
 
-  return <SearchResultsPage scope={PLATFORM_SCOPE} />;
+  return (
+    <div className="rental-portal">
+      {!hasCriteria && <header className="rental-hero">
+        <h1>{t('platformSearch.portal.title')}</h1>
+        <p>{t('platformSearch.portal.direct')}</p>
+        <DestinationLinks />
+      </header>}
+      <SearchResultsPage scope={PLATFORM_SCOPE} compact={hasCriteria} />
+      {hasCriteria && <DestinationLinks />}
+    </div>
+  );
 }

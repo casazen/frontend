@@ -7,6 +7,7 @@ import type {
   AlloggiatiCodeList,
   BiometricConsentRequest,
   BiometricConsentResponse,
+  CheckInAccessCode,
   CheckInDocumentReadResult,
   CheckInLegalTextsResponse,
   DocumentSide,
@@ -56,6 +57,9 @@ export const publicCheckinApi = {
    */
   submit: (token: string, data: PublicCheckInSubmitRequest) =>
     ApiClient.post<{ sessionId: string; message: string; accessCode?: string | null }>(`/public/checkin/${token}`, data, { public: true }),
+
+  revealAccessCode: (token: string) =>
+    ApiClient.post<CheckInAccessCode>(`/public/checkin/${token}/access-code`, undefined, { public: true }),
 
   searchCodes: (token: string, list: AlloggiatiCodeList, q: string) =>
     ApiClient.get<AlloggiatiCodeEntryDto[]>(`/public/checkin/${token}/codes`, { list, q }, { public: true }),

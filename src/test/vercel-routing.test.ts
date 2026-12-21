@@ -73,6 +73,10 @@ describe('vercel.json routing', () => {
     expect(rewriteFor('/guida')).toBe('/guida/index.html');
   });
 
+  it('rewrites_guidaOldChannelsPage_servesThePageUnderItsNewAddress', () => {
+    expect(rewriteFor('/guida/canali-octorate.html')).toBe('/guida/canali-channel-manager.html');
+  });
+
   const CRAWLERS = [
     'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
     'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
@@ -107,6 +111,7 @@ describe('vercel.json routing', () => {
       ['/book/villa-rossi', '/api/seo?kind=org&orgSlug=villa-rossi'],
       ['/book/villa-rossi/property/casa-mare', '/api/seo?kind=property&orgSlug=villa-rossi&propertySlugOrId=casa-mare'],
       ['/fornitori/pulizie-roma', '/api/seo?kind=supplier&slug=pulizie-roma'],
+      ['/fornitori/pulizie-roma/sito', '/api/seo?kind=supplier&slug=pulizie-roma'],
       ['/p/affitti-brevi', '/api/seo?kind=hub'],
       ['/p/affitti-brevi/lombardia/como', '/api/seo?kind=guide&region=lombardia&comune=como'],
       ['/p/tassa-soggiorno/como', '/api/seo?kind=tourist-tax&comune=como'],
@@ -170,8 +175,9 @@ describe('vercel.json routing', () => {
     delete config.redirects;
     const withoutRedirects = JSON.stringify(config);
     const hosts = [...withoutRedirects.matchAll(/https?:\/\/([^\s'";/]+)/g)].map((match) => match[1]);
+    const guidePlayers = ['www.youtube-nocookie.com', 'player.vimeo.com'];
     for (const host of hosts) {
-      expect(host).toMatch(/(^|\.)(stripe\.com|auth0\.com|supabase\.co)$/);
+      expect(guidePlayers.includes(host) || /(^|\.)(stripe\.com|auth0\.com|supabase\.co)$/.test(host), host).toBe(true);
     }
     expect(withoutRedirects).not.toMatch(/casazen|vercel\.app|railway\.app/i);
   });

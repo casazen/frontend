@@ -1,4 +1,8 @@
+import type { UserReference } from './settings-audit.types';
+
 export type PlanTier = 'Starter' | 'Pro' | 'Scale' | 'Agency';
+
+export type PublicColorScheme = 'light' | 'dark';
 
 /** Public projection of the caller's organization (AC9/AC11). Never carries Stripe/billing ids. */
 export interface Org {
@@ -37,13 +41,6 @@ export interface Entitlement {
   isAgency?: boolean;
 }
 
-export interface PlanCatalogEntry {
-  tier: PlanTier;
-  displayName: string;
-  maxProperties: number;
-  description: string;
-}
-
 /**
  * Who runs a booking site, as its footer shows it (DB-03b-a): only what the host entered, a member is null when empty, never an
  * empty string. The VAT number is the one of the fiscal profile, present only while the host declares it has one.
@@ -68,6 +65,7 @@ export interface PublicOrgDto {
   tagline?: string | null;
   publicThemeId?: string | null;
   publicFontId?: string | null;
+  publicColorScheme?: PublicColorScheme | null;
   showPoweredBy?: boolean;
   /**
    * Version of the text of the optional «send me offers» consent (DB-03, `Gdpr:MarketingConsentVersion`), or null while the text has no
@@ -107,6 +105,7 @@ export interface OrgBranding {
   primaryColor: string | null;
   publicThemeId: string;
   publicFontId?: string | null;
+  publicColorScheme?: PublicColorScheme | null;
   tagline: string | null;
   slug: string;
   displayName: string;
@@ -117,6 +116,7 @@ export interface UpdateOrgBrandingRequest {
   primaryColor: string | null;
   publicThemeId: string;
   publicFontId?: string | null;
+  publicColorScheme?: PublicColorScheme | null;
   tagline: string | null;
 }
 
@@ -130,6 +130,8 @@ export interface OrgSettings {
   registeredOffice?: string | null;
   contactPhone?: string | null;
   defaultLanguage?: OrgLanguage;
+  updatedAt?: string | null;
+  updatedBy?: UserReference | null;
 }
 
 export type OrgLanguage = 'it' | 'en';

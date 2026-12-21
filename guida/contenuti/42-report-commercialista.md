@@ -6,15 +6,17 @@ sezione: Incassi e fisco
 ordine: 42
 riassunto: Come leggi e scarichi i report su ricavi, incassi e costi dei canali, cosa fare a fine mese e come dai al commercialista il pacchetto di dati del mese o dell'anno, a mano o con l'invio automatico.
 chi: [gestore, amministratore, commercialista]
-dove: Affitti brevi › Incassi › Report e Commercialista
+dove: Affitti brevi › Incassi › Report e Commercialista (con la nuova navigazione: Affitti brevi › Contabilità › Report)
 parole_chiave: [report, ricavi, occupazione, ADR, RevPAR, incassato, da incassare, accrediti, costi dei canali, commissioni dei portali, commercialista, contabile, pacchetto, ZIP, fine mese, esportazione, CSV, Excel, chiusura, n.d.]
-copre: [/app/short-rent/reports, /app/short-rent/reports/collections, /app/short-rent/reports/channel-costs, /app/short-rent/accountant]
+copre: [/app/short-rent/reports, /app/short-rent/reports/revenue, /app/short-rent/reports/downloads, /app/short-rent/reports/collections, /app/short-rent/reports/channel-costs, /app/short-rent/accountant]
 stato: disponibile
 fonte_codice: [frontend/src/features/reports/reports-page.tsx, frontend/src/features/reports/report-catalog.ts, frontend/src/features/reports/report-download-dialog.tsx, frontend/src/features/reports/overview/reports-overview.tsx, frontend/src/features/reports/collections/collections-report-page.tsx, frontend/src/features/reports/channel-costs/channel-costs-page.tsx, frontend/src/features/reports/money-reports/money-report-filters.tsx, frontend/src/features/accountant/accountant-package-page.tsx, frontend/src/features/accountant/summary-sections.tsx, frontend/src/features/fiscal/billing-wizard/steps/accountant-step.tsx, backend/Casazen.Web/Controllers/AccountantPackageController.cs, backend/Casazen.Web/Controllers/PublicAccountantPackageController.cs, backend/Casazen.Web/Controllers/ReportsController.cs, backend/Casazen.Infrastructure/Services/AccountantPackageDelivery.cs, backend/Casazen.Core/Services/AccountantPackage.cs, backend/Casazen.Core/Authorization/OrgRoleCatalog.cs, backend/Casazen.Web/appsettings.json]
 ---
 
 ## In breve
-In **Affitti brevi › Incassi › Report** leggi come va la tua attività (ricavi, occupazione, **ADR**, cioè il prezzo medio per notte venduta, e **RevPAR**, cioè il ricavo per ogni notte disponibile) e scarichi i report in CSV o Excel. In **Incassi › Commercialista** scarichi in un solo file ZIP il **pacchetto** per il commercialista: documenti agli ospiti, IVA, incassi, imposta di soggiorno e un indice di tutti i file. Puoi anche far partire il pacchetto da solo ogni mese, per e-mail.
+> **Con la nuova navigazione** «Report» è una voce del gruppo «Contabilità» (Incassi ha «Apri Report»). La prima pillola è **«Il mese»**: le card del mese (occupazione, da incassare, ricavi per valuta), la nota per valuta, «Ricavi per settimana» e «I numeri essenziali» con periodo e valuta, che non sono più nel Cruscotto. Poi «Ricavi» e gli altri report.
+
+In **Affitti brevi › Incassi › Report** leggi come va la tua attività (ricavi, occupazione, **ADR**, cioè il prezzo medio per notte venduta, e **RevPAR**, cioè il ricavo per ogni notte disponibile) e scarichi i report in CSV o Excel. Con la nuova navigazione Report ha in alto i report come pillole: «Ricavi» (l'analisi dei ricavi per periodo e, sotto, l'andamento dell'attività), «Incassato e da incassare», «Costi dei canali», «Report fiscali» e «Scarica report» (l'elenco dei report da scaricare); il vecchio indirizzo di «Analisi ricavi» apre «Ricavi». In **Incassi › Commercialista** scarichi in un solo file ZIP il **pacchetto** per il commercialista: documenti agli ospiti, IVA, incassi, imposta di soggiorno e un indice di tutti i file. Puoi anche far partire il pacchetto da solo ogni mese, per e-mail.
 
 Il commercialista **non emette niente**: riceve soltanto questi dati. I documenti li emette CasaZen ([[fisco-documenti]]). A fine mese trovi l'elenco di cosa controllare in [[report-commercialista#flusso-cosa-fare-a-fine-mese-fino-al-commercialista]].
 
@@ -51,7 +53,7 @@ I numeri della pagina **Report** e dell'area Incassi non hanno tutti la stessa b
   - «Cedolare secca e regime fiscale» e «Ritenute dei portali» (CSV o PDF);
   - «Alloggiati Web» (apre la pagina Alloggiati) e «Estratto pagamenti» (apre i pagamenti del mese scorso);
   - le righe sull'imposta di soggiorno, che trovi spiegate in [[imposta-soggiorno-documenti]].
-- **Incassato e da incassare**: quanto è entrato nel periodo (per data, per canale o per metodo), i **saldi ancora da incassare** (con «Scaduto» sui soggiorni finiti con qualcosa da incassare) e gli **accrediti**: per i pagamenti con carta, giorno per giorno e al netto delle commissioni di incasso (non è un bonifico sul tuo conto); per i canali, gli importi netti indicati dal channel manager, «Atteso» o «Accreditato».
+- **Incassato e da incassare**: quanto è entrato nel periodo (per data, per canale o per metodo), i **saldi ancora da incassare** (con «Scaduto» sui soggiorni finiti con qualcosa da incassare) e gli **accrediti**: per i pagamenti con carta, giorno per giorno e al netto delle commissioni di incasso (non è un bonifico sul tuo conto); per i canali, gli importi netti indicati dal tuo channel manager, «Atteso» o «Accreditato».
 - **Costi dei canali**: per ogni canale il «Lordo», la «Commissione», il «Netto», il «Costo sul lordo» e «Come viene pagata» (trattenuta dal pagamento o fatturata a parte). Se un portale non ha comunicato la sua commissione la vedi come «n.d.»: **CasaZen non la conosce e non la inventa**, la prendi dagli estratti e dalle fatture del portale.
 
 ### Il pacchetto per il commercialista
@@ -82,7 +84,7 @@ Se non ci sono soggiorni confermati vedi «Nessun soggiorno confermato in questo
 
 ### Scaricare un report
 **Ti serve:** il permesso di vedere i pagamenti. Per i report fiscali, anche poter vedere gli immobili.
-1. In **Report**, scorri l'elenco. Per cercare scrivi in «Cerca un report»; per filtrare usa «Finanziari», «Fiscali» o «Operativi».
+1. In **Report**, premi «Scarica report» per raggiungere l’elenco. Per cercare scrivi in «Cerca un report»; per filtrare usa «Finanziari», «Fiscali» o «Operativi».
 2. Sulla riga del report premi «Scarica» (o «Apri» se ha una sua pagina).
 3. Nella finestra «Scarica: [nome]» scegli il «Periodo» (se scegli «Date a scelta», scrivi «Dal giorno» e «Al giorno») e il «Formato del file» (CSV o PDF, quando ci sono entrambi).
 4. Premi «Scarica». Compare «Report scaricato».
@@ -109,13 +111,15 @@ Nei saldi non ci sono i nomi degli ospiti. Due valute non si sommano mai tra lor
 4. Per le prenotazioni dirette vedi «commissioni di incasso con carta»: se non sono ancora registrate leggi «Non ancora registrate per questi pagamenti».
 5. Per salvare premi «Scarica CSV» o «Scarica Excel».
 
+Con immobili in valute diverse puoi scegliere «Tutte le valute» in «Valuta» (con la nuova navigazione): vedi una tabella per ogni valuta, una sotto l'altra, senza somme tra valute.
+
 I soggiorni per cui il canale non ha indicato la commissione sono contati a parte: **non sono considerati gratuiti**. I canali senza costi sono sotto «Senza costi per te». Gli importi sono nella valuta di ogni immobile, sommati senza conversione.
 
 ### Scaricare il pacchetto per il commercialista
 **Ti serve:** la funzione attiva e il permesso di vedere i pagamenti; un posto dove salvare il file ZIP e un modo per girarlo al commercialista (per esempio la tua e-mail).
 1. Apri **Affitti brevi › Incassi › Commercialista**.
 2. In «Periodo» scegli un mese (nell'elenco «Mesi») o un anno (nell'elenco «Anni»). Di partenza c'è il mese appena finito.
-3. Premi «Scarica il pacchetto».
+3. Se hai scelto un mese, puoi aprire i movimenti e gli altri registri disponibili per quel mese. Verifica le date di competenza di ogni registro. Premi «Scarica il pacchetto».
 4. Aspetta: leggi «Sto preparando il pacchetto: può volerci un po'» e poi quanti dati sono arrivati. **Non lasciare la pagina.** Per fermarti premi «Annulla».
 5. Alla fine vedi «Il pacchetto è stato scaricato» e hai il file ZIP. Mandalo tu al commercialista.
 
@@ -212,7 +216,7 @@ Perché nessuno ha comunicato quel dato (per esempio la commissione di un portal
 L'invio automatico accetta un solo indirizzo. Se servono più persone, chi riceve lo gira.
 
 ### Il pacchetto include le prenotazioni dei portali?
-Sì: i documenti e gli incassi di ogni prenotazione, qualunque sia il canale. Per i pagamenti incassati dal portale gli accrediti e le commissioni dipendono dai dati comunicati dal channel manager.
+Sì: i documenti e gli incassi di ogni prenotazione, qualunque sia il canale. Per i pagamenti incassati dal portale gli accrediti e le commissioni dipendono dai dati comunicati dal tuo channel manager.
 
 ## Glossario
 - **ADR**: il ricavo medio per notte venduta (in app «Prezzo medio per notte»).

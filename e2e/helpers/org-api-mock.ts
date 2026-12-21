@@ -1,6 +1,11 @@
 import type { Page } from '@playwright/test';
 import type { PlanTier, RentalType, UserRole } from '../../src/types';
 
+const hostSubscription = {
+  workspaceSubscriptionActive: true,
+  commercialEnabledAddons: ['channels', 'direct-booking', 'compliance', 'identification', 'ai', 'operations', 'fiscal', 'sdi', 'revenue', 'crm'],
+};
+
 export const DEMO_ORG = {
   id: 'org-e2e-0001',
   name: 'Acme Stays',
@@ -34,6 +39,7 @@ function buildDemoMeBody(profile: string) {
   if (profile === 'onboarding') {
     return {
       id: 'auth0|demo-onboarding',
+      previousOfferEligible: true,
       email: 'demo@casazen.com',
       firstName: 'Demo',
       lastName: 'User',
@@ -68,6 +74,7 @@ function buildDemoMeBody(profile: string) {
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
     onboardingCompletedAt: '2026-01-01T00:00:00Z',
+    ...hostSubscription,
     orgId: DEMO_ORG.id,
     org: DEMO_ORG,
   };
@@ -113,6 +120,7 @@ export async function installDemoUserMeMock(page: Page): Promise<void> {
 }
 
 interface MockOrgOptions {
+  previousOfferEligible?: boolean;
   name?: string;
   slug?: string;
   planTier?: PlanTier;
@@ -148,6 +156,8 @@ export async function mockCurrentUserWithOrg(page: Page, options: MockOrgOptions
         phoneNumber: null,
         updatedAt: '2026-01-01T00:00:00Z',
         onboardingCompletedAt: '2026-01-01T00:00:00Z',
+        ...hostSubscription,
+        previousOfferEligible: options.previousOfferEligible ?? false,
         orgId: org.id,
         org,
       }),
@@ -262,28 +272,6 @@ export async function mockBillingSubscription(
         seats: 1,
         billingCountry: null,
         vatId: null,
-      }),
-    });
-  });
-}
-
-export async function mockAdminUpdateOrgPlan(page: Page): Promise<void> {
-  await page.route('**/api/admin/orgs/*/plan', async (route) => {
-    if (route.request().method() !== 'PATCH') {
-      await route.fallback();
-      return;
-    }
-
-    const payload = route.request().postDataJSON() as { planTier?: PlanTier };
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        orgId: 'org-target',
-        planTier: payload.planTier ?? 'Pro',
-        limits: { maxProperties: 50 },
-        usage: { properties: 0 },
-        canAddProperty: true,
       }),
     });
   });

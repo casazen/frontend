@@ -20,9 +20,9 @@ const SOFT_HOVER_BG = "hover:bg-[color:color-mix(in_oklab,var(--color-primary)_1
 const DANGER_TEXT = "text-[color:var(--color-danger-foreground,#b4232a)]";
 
 const variantStyles = {
-  default: "shadow-sm bg-primary text-primary-foreground hover:bg-primary/90",
+  default: "cz-primary-action bg-primary text-primary-foreground hover:bg-primary/90",
   destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-  outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+  outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground v2:border-[color:var(--stone-400)]",
   secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
   ghost: "hover:bg-accent hover:text-accent-foreground",
   link: "text-primary underline-offset-4 hover:underline",
@@ -31,10 +31,10 @@ const variantStyles = {
 };
 
 const sizeStyles = {
-  default: "h-10 px-4 py-2 pointer-coarse:min-h-11",
+  default: "h-10 px-4 py-2 pointer-coarse:min-h-11 v2:h-11",
   sm: "h-9 rounded-md px-3 pointer-coarse:min-h-11",
   lg: "h-11 rounded-md px-8",
-  icon: "h-10 w-10 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
+  icon: "h-10 w-10 pointer-coarse:min-h-11 pointer-coarse:min-w-11 v2:h-11 v2:w-11",
 };
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -54,7 +54,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const classes = cn(
-      "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold ring-offset-background transition-[color,background-color,border-color,text-decoration-color,fill,stroke,scale] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+      "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold ring-offset-background transition-[color,background-color,border-color,text-decoration-color,fill,stroke,scale,translate] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
       variant !== "link" && PRESS_FEEDBACK,
       variantStyles[variant],
       sizeStyles[size],

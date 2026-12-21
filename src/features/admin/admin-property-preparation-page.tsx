@@ -7,6 +7,7 @@ import {
 } from '@/api/property-activation.api';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { ErrorState } from '@/components/shared/error-state';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusPill } from '@/components/shared/status/status-pill';
@@ -112,6 +113,7 @@ function rowStatus(row: PreparationRow) {
   if (row.status === 'NeedsReview' && row.errorCode === 'octorate_preparation_product_required') return 'ProductNeedsReview';
   if (row.status !== 'WaitingForLicense') return row.status;
   switch (row.errorCode) {
+    case 'cm_auth_failed':
     case 'octorate_auth_failed':
       return 'AccessRefused';
     case 'octorate_preparation_network_access_disabled':
@@ -280,6 +282,7 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
 
 export function AdminPropertyPreparationPage() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const cache = useQueryClient();
   const readOnly = isGuidedDemo();
   const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('propertyId') ?? '');
@@ -307,7 +310,9 @@ export function AdminPropertyPreparationPage() {
   return (
     <AppShell>
       <div className="space-y-5">
-        <PageHeader title={t('activationStaff.title')} />
+        {flags.staffConsole
+          ? <PageHeader title={t('admin.jobs.title')} description={t('admin.jobs.description')} />
+          : <PageHeader title={t('activationStaff.title')} />}
         {!readOnly && <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4 sm:p-6">
           <h2 className="text-lg font-semibold">{t('activationStaff.candidatesTitle')}</h2>

@@ -1,6 +1,6 @@
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FileText, ListFilter, RotateCcw } from 'lucide-react';
+import { FileText, ListFilter, RotateCcw, Search } from 'lucide-react';
 import { Reveal } from '@/components/supplier-site/reveal';
 import { ServiceCard } from '@/components/supplier-site/service-card';
 import { useSupplierSite } from '@/components/supplier-site/site-context';
@@ -17,7 +17,7 @@ export function SupplierServicesPage() {
 
   if (model.services === null) return <Navigate to={supplierSitePaths.home(model.slug)} replace />;
 
-  const view = viewOfServices(model.services, { cat: params.get('cat'), price: params.get('price'), sort: params.get('sort') });
+  const view = viewOfServices(model.services, { cat: params.get('cat'), price: params.get('price'), sort: params.get('sort'), term: params.get('q') });
   const filtered = view.list.length !== model.services.length;
   const base = supplierSitePaths.services(model.slug);
 
@@ -59,6 +59,12 @@ export function SupplierServicesPage() {
             </div>
           ) : (
             <>
+              <label className="mb-3 flex min-h-11 items-center gap-2 rounded-xl border px-3">
+                <Search aria-hidden="true" className="size-4 shrink-0" />
+                <input type="search" aria-label={t('serviceCatalog.search')} placeholder={t('serviceCatalog.search')}
+                  value={params.get('q') ?? ''} onChange={event => setParams(withChoice({ q: event.target.value }), { replace: true })}
+                  className="min-w-0 flex-1 bg-transparent py-2" />
+              </label>
               <div className="vl-bar">
                 {view.categories.length > 1 ? (
                   <div className="vl-chips" role="group" aria-label={t('supplierSite.list.categories')}>

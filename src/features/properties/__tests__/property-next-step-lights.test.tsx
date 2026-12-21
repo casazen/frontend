@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
@@ -65,6 +66,7 @@ const section = (...items: ComplianceSummaryItem[]) => ({ count: items.length, i
 
 function renderStep(options: { status?: PropertyStatus; photos?: string[]; canWrite?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(['me'], buildDemoProfile('short-stay'));
   return render(
     createElement(
       QueryClientProvider,

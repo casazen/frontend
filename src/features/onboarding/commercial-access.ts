@@ -1,27 +1,67 @@
+import { ONBOARDING_FLOW_KEYS, type OnboardingFlowKey } from '@/types/onboarding.types';
 import type { UserDetail } from '@/types';
 
-export function commercialModuleForPath(path: string): string | null {
-  if (/\/(?:integrations\/octorate|channels|ota)(?:\/|$)/.test(path)) return 'channels';
-  if (/\/(?:settings\/(?:domain|embed|site-appearance|site-documents|payments)|vetrina)(?:\/|$)/.test(path)) return 'direct-booking';
-  if (/\/compliance\/identification(?:\/|$)|\/verifications(?:\/|$)/.test(path)) return 'identification';
-  if (/\/(?:compliance|alloggiati)(?:\/|$)/.test(path)) return 'compliance';
-  if (/\/automations(?:\/|$)/.test(path)) return 'ai';
-  if (/\/settings\/assistant(?:\/|$)/.test(path)) return 'ai';
-  if (/\/(?:interventions|service-requests)(?:\/|$)/.test(path)) return 'operations';
-  if (/\/(?:fiscal|accountant)(?:\/|$)/.test(path)) return 'fiscal';
-  if (/\/properties\/:id\/pricing(?:\/|$)/.test(path)) return 'revenue';
-  if (/\/crm(?:\/|$)/.test(path)) return 'crm';
-  return null;
-}
-export function commercialRouteAllowed(profile: UserDetail | null | undefined, path: string) {
-  if (!profile?.commercialSignup) return true;
-  const module = commercialModuleForPath(path);
-  return !module || profile.commercialEnabledAddons?.includes(module) === true;
+type CommercialProfile = Pick<UserDetail, 'workspaceSubscriptionActive' | 'commercialEnabledAddons'>;
+type Profile = CommercialProfile | null | undefined;
+
+const HOST_PATH = /^\/app\/(short-rent|long-rent|account)(?:\/|$)/;
+const ACCOUNT_ACCESS = /^\/app\/(?:account\/(?:billing|profile)|(?:short|long)-rent\/(?:settings\/(?:plan|billing)|profile))(?:\/|$)/;
+
+const PART_MODULES: Readonly<Record<string, string>> = {
+  octorateconnection: 'channels', channels: 'channels', listings: 'channels',
+  prices: 'revenue', pricesrules: 'revenue', compliance: 'compliance', guestregistration: 'compliance',
+  identification: 'identification', messagesai: 'ai', partners: 'operations',
+};
+
+export function hasCommercialModule(profile: Profile, module: string): boolean {
+  return profile?.workspaceSubscriptionActive === true && profile.commercialEnabledAddons?.includes(module) === true;
 }
 
-export function commercialPartAllowed(profile: UserDetail | null | undefined, part: string): boolean {
-  if (!profile?.commercialSignup) return true;
-  const modules: Record<string, string> = { octorateConnection: 'channels', channels: 'channels', listings: 'channels', prices: 'revenue', pricesRules: 'revenue', compliance: 'compliance', guestRegistration: 'compliance', identification: 'identification', messagesAi: 'ai', fiscalDocuments: 'fiscal', partners: 'operations' };
-  const module = modules[part];
-  return !module || profile.commercialEnabledAddons?.includes(module) === true;
+/** Paths of mixed workspaces (marketplace, inbox, property sheet) stay open. Their individual operations check their module. */
+export function commercialModuleForPath(path: string): string | null {
+  if (!HOST_PATH.test(path)) return null;
+  const part = path.match(/\/onboarding\/parts\/([^/]+)/)?.[1];
+  if (part) return PART_MODULES[part] ?? null;
+
+  if (/\/(?:integrations\/(?:channel-manager|octorate)|settings\/integration|channels|ota|marketplace\/(?:activate|request)|onboarding\/panel\/channel-access)(?:\/|$)/.test(path)) return 'channels';
+  if (/\/(?:settings\/(?:domain|embed|site-appearance|site-documents|payments)|vetrina|reviews)(?:\/|$)/.test(path)) return 'direct-booking';
+  if (/\/(?:compliance\/identification|verifications|properties\/[^/]+\/qr|bookings\/[^/]+\/check-in)(?:\/|$)/.test(path)) return 'identification';
+  if (/\/(?:compliance|alloggiati|reports\/tourist-tax|onboarding\/(?:bulk|panel\/(?:police|istat)))(?:\/|$)/.test(path)) return 'compliance';
+  if (/\/automations(?:\/|$)/.test(path)) return 'ai';
+  if (/\/settings\/(?:assistant|ai)(?:\/|$)/.test(path)) return 'ai';
+  if (/\/(?:interventions|service-requests|trusted-suppliers|marketplace\/(?:suppliers|partners)|leases\/[^/]+\/manutenzione)(?:\/|$)/.test(path)) return 'operations';
+  if (/^\/app\/short-rent\/fiscal\/(?:setup|issuer|documents)(?:\/|$|[?#])/.test(path)) return null;
+  if (/\/(?:fiscal|accountant|owner-invoices|owners\/[^/]+\/financial|self-billing|withholding)(?:\/|$)/.test(path)) return 'fiscal';
+  if (/\/(?:properties\/[^/]+\/pricing|payments\/revenue|reports)(?:\/|$)/.test(path)) return 'revenue';
+  if (/^\/app\/short-rent\/crm\/social(?:\/meta-callback)?\/?$/.test(path)) return 'social';
+  if (/\/(?:crm|settings\/marketing)(?:\/|$)/.test(path)) return 'crm';
+  return null;
+}
+
+export function commercialRouteAllowed(profile: Profile, destination: string): boolean {
+  let path: string;
+  try {
+    path = decodeURI(destination.split(/[?#]/, 1)[0]).toLowerCase();
+  } catch {
+    return false;
+  }
+  if (!HOST_PATH.test(path) || ACCOUNT_ACCESS.test(path)) return true;
+  if (/\/approval-queue(?:\/|$)/.test(path)) return hasCommercialModule(profile, 'ai') || hasCommercialModule(profile, 'crm');
+  const module = commercialModuleForPath(path);
+  if (module === 'social') return hasCommercialModule(profile, 'social') || hasCommercialModule(profile, 'crm');
+  return module ? hasCommercialModule(profile, module) : profile?.workspaceSubscriptionActive === true;
+}
+
+export function commercialPartAllowed(profile: Profile, part: string): boolean {
+  const module = PART_MODULES[part.toLowerCase()];
+  return module ? hasCommercialModule(profile, module) : profile?.workspaceSubscriptionActive === true;
+}
+
+const FLOW_MODULES: Record<OnboardingFlowKey, string> = {
+  Listings: 'channels', Bookings: 'channels', Messages: 'channels',
+  CheckInCompliance: 'compliance', Documents: 'fiscal', Reports: 'revenue',
+};
+
+export function availableWorkspaceFlows(profile: Profile): OnboardingFlowKey[] {
+  return ONBOARDING_FLOW_KEYS.filter(flow => hasCommercialModule(profile, FLOW_MODULES[flow]));
 }

@@ -1,3 +1,4 @@
+import { refreshLongRentAgenda } from './use-long-rent-agenda';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { publicRentApi, rentApi } from '@/api/rent.api';
@@ -31,6 +32,7 @@ function useRentMutation<TVariables, TResult>(
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
+    onSettled: () => refreshLongRentAgenda(queryClient),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [RENT_KEY, leaseId] });
       void queryClient.invalidateQueries({ queryKey: [RENT_REGISTER_KEY] });

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Images } from 'lucide-react';
 import { PhotoViewer } from '@/features/public-site/components/PhotoViewer';
-import { SiteMedia } from './site-media';
+import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 
 const MAX_PHOTOS = 6;
 const MOSAIC_PHOTOS = 3;
@@ -22,7 +22,7 @@ export function ServiceGallery({ photos, name, category }: ServiceGalleryProps) 
   const [opener, setOpener] = useState<HTMLElement | null>(null);
   const shown = photos.slice(0, MAX_PHOTOS);
 
-  if (shown.length === 0) return <SiteMedia url={null} alt="" category={category} className="vd-nophoto" />;
+  if (shown.length === 0) return <div className="vd-nophoto vz-media"><ServiceCover name={name} category={category} /></div>;
 
   const open = (index: number, element: HTMLElement) => {
     setOpener(element);

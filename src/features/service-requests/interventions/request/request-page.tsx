@@ -1,51 +1,29 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { isAxiosError } from 'axios';
-import { useQueryClient } from '@tanstack/react-query';
-import { ClipboardPenLine, Building2 } from 'lucide-react';
+import { ClipboardPenLine } from 'lucide-react';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
-import { EmptyState } from '@/components/shared/empty-state';
-import { ErrorState } from '@/components/shared/error-state';
-import { LoadingScreen } from '@/components/shared/loading-screen';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
-import { PROPERTY_CREATE_PATH } from '@/features/properties/properties-paths';
 import { cn } from '@/lib/utils';
-import { useBooking } from '@/queries/use-bookings';
-import { HOST_SUPPLIER_SLOTS_KEY } from '@/queries/use-host-supplier-catalog';
-import { useProperties } from '@/queries/use-properties';
-import { useServiceCategories } from '@/queries/use-service-categories';
-import { useCreateIntervention } from '@/queries/use-service-requests';
-import { INTERVENTIONS_PATH } from '../paths';
+import { BOOKED_PARAM, INTERVENTIONS_PATH, NO_PROPERTY } from '../paths';
+import { DirectServiceRequestPage } from './request-direct';
+import { ServiceBookingPage } from './request-booking';
 import { RequestDone, type RequestSent } from './request-done';
+import { useSendRequest } from './request-send';
+import { entryKey, useRequestSchemas, useRequestStart } from './request-start';
 import {
   CHANNEL_PARAM,
   channelOf,
-  dayForStay,
+  isDirectRequest,
   openingStepFor,
   REQUEST_DRAFT_EXCLUDE,
-  REQUEST_WIZARD_ID,
-  requestDefaults,
-  requestProblemOf,
-  requestStepSchemas,
-  toCreateRequest,
   type RequestStepId,
   type RequestValues,
 } from './request-model';
 import { ChannelStep, CleaningBrief, PartnersStep, PropertyStep, ProposalsStep, ServiceStep, type ChangeChannel } from './request-pick-steps';
 import { DetailsStep, ReviewStep } from './request-steps';
-
-function entryKey(search: URLSearchParams) {
-  const entry = new URLSearchParams();
-  for (const field of ['propertyId', 'bookingId', 'type', 'date', 'supplierOrgId', 'serviceId', 'n']) {
-    const value = search.get(field);
-    if (value) entry.set(field, value);
-  }
-  const context = entry.toString();
-  return context ? `${REQUEST_WIZARD_ID}?${context}` : REQUEST_WIZARD_ID;
-}
 
 function ResumeRequest({ review, children }: { review?: boolean; children: ReactNode }) {
   const [, setSearch] = useSearchParams();
@@ -66,14 +44,16 @@ function ResumeRequest({ review, children }: { review?: boolean; children: React
 function RequestWizard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [search, setSearch] = useSearchParams();
-  const categories = useServiceCategories();
-  const properties = useProperties({ mode: 'short' }, { fresh: true });
-  const create = useCreateIntervention();
-  const [refusal, setRefusal] = useState<string | null>(null);
-  const [checkAfterFailure, setCheckAfterFailure] = useState<string | null>(null);
-  const schemas = useMemo(() => requestStepSchemas(), []);
+  const { gate, start } = useRequestStart(search);
+  const goToStep = (stepId: string) =>
+    setSearch((previous) => {
+      const next = new URLSearchParams(previous);
+      next.set('step', stepId);
+      return next;
+    });
+  const { send, refusal, checkAfterFailure } = useSendRequest({ onProblem: (problem) => goToStep(problem.step) });
+  const schemas = useRequestSchemas();
   const channel = channelOf(search);
 
   const changeChannel = useCallback<ChangeChannel>(
@@ -90,65 +70,8 @@ function RequestWizard() {
     [setSearch],
   );
 
-  const base = useMemo(() => requestDefaults(search, categories.data), [search, categories.data]);
-  const propertyList = Array.isArray(properties.data) ? properties.data : null;
-  const addressed = propertyList?.some((property) => property.id === base.values.propertyId);
-  const linkedStay = useBooking(base.values.bookingId, { enabled: !!addressed });
-  const propertyId = addressed ? base.values.propertyId : propertyList?.length === 1 ? propertyList[0].id : '';
-  const stay = addressed && linkedStay.data?.propertyId === propertyId && linkedStay.data.status !== 'Cancelled' ? linkedStay.data : undefined;
-  const values = {
-    ...base.values,
-    propertyId,
-    bookingId: stay?.id ?? '',
-    day: stay && !search.has('date') ? dayForStay(stay.checkOutDate) : base.values.day,
-  };
-  const needsStay = !!base.values.bookingId && !!addressed;
-  if (categories.isPending || properties.isPending || (needsStay && linkedStay.isPending)) {
-    return <LoadingScreen message={t('requestWizard.loading')} className="h-auto flex-1" />;
-  }
-
-  if (categories.isError || properties.isError || (needsStay && linkedStay.isError)) {
-    return (
-      <ErrorState
-        title={t('requestWizard.loadError')}
-        error={categories.error ?? properties.error ?? linkedStay.error}
-        onRetry={() => {
-          if (categories.isError) void categories.refetch();
-          if (properties.isError) void properties.refetch();
-          if (needsStay && linkedStay.isError) void linkedStay.refetch();
-        }}
-      />
-    );
-  }
-
-  if (propertyList !== null && propertyList.length === 0) {
-    return (
-      <EmptyState
-        icon={Building2}
-        title={t('requestWizard.noProperty.title')}
-        description={t('requestWizard.noProperty.text')}
-        action={{ label: t('requestWizard.noProperty.action'), href: PROPERTY_CREATE_PATH }}
-      />
-    );
-  }
-
-  if (base.values.bookingId && !stay) {
-    return (
-      <EmptyState
-        icon={Building2}
-        title={t('requestWizard.housekeeping.stayUnavailable')}
-        description={t('requestWizard.housekeeping.stayRecovery')}
-        action={{ label: t('interventions.title'), href: INTERVENTIONS_PATH }}
-      />
-    );
-  }
-
-  const goToStep = (stepId: string) =>
-    setSearch((previous) => {
-      const next = new URLSearchParams(previous);
-      next.set('step', stepId);
-      return next;
-    });
+  if (!start) return gate;
+  const { values, stay, propertyList, allowWithoutProperty } = start;
 
   const describe = (id: RequestStepId) => ({
     id,
@@ -191,35 +114,16 @@ function RequestWizard() {
       )}
       onFinish={async (values) => {
         if (channel === 'external') return { kind: 'external' as const };
-        setRefusal(null);
-        setCheckAfterFailure(null);
-        try {
-          const request = await create.mutateAsync(toCreateRequest(values));
-          return { kind: 'request' as const, request, supplierName: values.supplierName };
-        } catch (error) {
-          const problem = requestProblemOf(error);
-          if (!problem) {
-            if (isAxiosError(error) && (!error.response || error.response.status >= 500)) {
-              const message = t('requestWizard.housekeeping.unknown');
-              setRefusal(message);
-              setCheckAfterFailure(values.bookingId ? `${INTERVENTIONS_PATH}?bookingId=${encodeURIComponent(values.bookingId)}` : INTERVENTIONS_PATH);
-              throw new Error(message, { cause: error });
-            }
-            throw error;
-          }
-          if (problem.kind === 'slotTaken' || problem.kind === 'commitmentConflict') {
-            void queryClient.invalidateQueries({ queryKey: HOST_SUPPLIER_SLOTS_KEY });
-          }
-          const message = t(`requestWizard.errors.${problem.kind}`);
-          setRefusal(message);
-          goToStep(problem.step);
-          throw new Error(message, { cause: error });
-        }
+        const request = await send(values);
+        return { kind: 'request' as const, request, supplierName: values.supplierName };
       }}
       draft={{
         exclude: REQUEST_DRAFT_EXCLUDE,
-        version: 2,
-        accept: (draft) => !draft.values.propertyId || !!propertyList?.some(({ id }) => id === draft.values.propertyId),
+        version: 3,
+        accept: (draft) =>
+          !draft.values.propertyId ||
+          (allowWithoutProperty && draft.values.propertyId === NO_PROPERTY) ||
+          !!propertyList?.some(({ id }) => id === draft.values.propertyId),
       }}
       onExit={() => navigate(stay ? `/app/short-rent/bookings/${stay.id}` : INTERVENTIONS_PATH)}
       renderDone={({ result, values }) => <RequestDone sent={result} values={values} stayId={stay?.id} />}
@@ -242,13 +146,18 @@ function RequestWizard() {
  * request leaves when the last button is pressed, never before; slot taken, a supplier that is no longer available and the like bring
  * the host back to the step they are on, with the answers kept.
  *
- * `?propertyId=&bookingId=&type=&date=&supplierOrgId=&serviceId=` start it filled in (the entry points of the app use them) and open it on
- * the first step that is not answered; `?channel=external` asks for the partners; `?n=` starts a new one («Fai un'altra richiesta»): the
- * wizard stays done once it is, so the same address would show its confirmation again.
+ * `?propertyId=&bookingId=&type=&date=&supplierOrgId=` start it filled in (the entry points of the app use them) and open it on the first
+ * step that is not answered; `?propertyId=none` is a request without a property; `?channel=external` asks for the partners; `?n=` starts a
+ * new one («Fai un'altra richiesta»): the wizard stays done once it is, so the same address would show its confirmation again. With a
+ * supplier and one of its services (`&supplierOrgId=&serviceId=`, the «Richiedi» of a service in the Marketplace) there is nothing to
+ * choose: the page is the direct request of that service, and `?booked=` the payment of a prepaid service just booked.
  */
 export function RequestInterventionPage() {
   const { t } = useTranslation();
   const [search] = useSearchParams();
+  const booked = search.get(BOOKED_PARAM);
+  if (booked) return <ServiceBookingPage requestId={booked} />;
+  if (isDirectRequest(search)) return <DirectServiceRequestPage key={entryKey(search)} />;
 
   return (
     <div className={cn(FOCUS_COLUMN, 'space-y-6')} data-testid="request-page">

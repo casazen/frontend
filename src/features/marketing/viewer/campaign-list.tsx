@@ -57,9 +57,22 @@ function ReachChip({ campaign }: { campaign: Campaign }) {
   const zero = reach.data.count === 0;
   return (
     <span className={cn('text-xs font-medium', zero ? 'text-warning-foreground' : 'text-foreground/70')} data-testid="campaign-row-reach">
-      {t('marketingViewer.row.reachable', { count: reach.data.count })}
+      {reach.data.matching != null && reach.data.matching > reach.data.count
+        ? t('marketingHub.count.reachableOf', { count: reach.data.count, total: reach.data.matching })
+        : t('marketingViewer.row.reachable', { count: reach.data.count })}
     </span>
   );
+}
+
+function campaignPriority(campaign: Campaign) {
+  switch (outcomeOf(campaign)) {
+    case 'sentNone':
+    case 'failed': return 0;
+    case 'pending': return 1;
+    case 'approved': return 2;
+    case 'draft': return 3;
+    default: return 4;
+  }
 }
 
 function RowMenu({ campaign }: { campaign: Campaign }) {
@@ -130,7 +143,7 @@ export function CampaignRow({ campaign }: { campaign: Campaign }) {
   const path = campaignPath(campaign.id);
   return (
     <article
-      className="grid min-w-0 grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-3 rounded-2xl border bg-card p-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-center sm:p-4"
+      className="grid min-w-0 grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-3 border-b py-3 sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:items-center"
       data-testid="campaign-row"
       data-status={campaign.status}
     >
@@ -201,7 +214,7 @@ export function CampaignList({ campaigns }: { campaigns: readonly Campaign[] }) 
               {monthLabel(month.key)}
             </h3>
             <div className="space-y-2">
-              {month.items.map((campaign) => (
+              {[...month.items].sort((a, b) => campaignPriority(a) - campaignPriority(b)).map((campaign) => (
                 <CampaignRow key={campaign.id} campaign={campaign} />
               ))}
             </div>

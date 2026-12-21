@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from './test';
 import { demoUrl, setDemoProfile } from './helpers/demo-profile';
-import { mockEmptyAdminStats } from './helpers/admin-stats';
+import { mockAdminOverview } from './helpers/admin-overview';
 import { mockSupplierConsoleApi } from './helpers/supplier-console-mock';
 import { pinE2eLocale } from './helpers/locale';
 
@@ -37,7 +37,7 @@ for (const width of [390, 1920]) {
     const header = page.getByTestId('page-header');
     await expectShellEdges(header);
     const initialY = (await header.boundingBox())!.y;
-    for (const segment of ['approval-queue', 'verifications']) {
+    for (const segment of ['approval-queue']) {
       const path = '/app/short-rent/' + segment;
       if (width < 768) await page.getByTestId('nav-section-select').selectOption(path);
       else await page.getByTestId('nav-section-tab-' + segment).click();
@@ -45,9 +45,12 @@ for (const width of [390, 1920]) {
       await expectShellEdges(header);
       const tabBar = page.locator('main nav').filter({ has: width < 768 ? page.getByTestId('nav-section-select') : page.getByTestId('nav-section-tab-' + segment) });
       await expectShellEdges(tabBar);
-      await expectShellEdges(page.locator(segment === 'approval-queue' ? '#type-filter' : '#reason-filter'), false);
+      await expectShellEdges(page.locator('#type-filter'), false);
       expect(Math.abs((await header.boundingBox())!.y - initialY)).toBeLessThan(2);
     }
+    await page.goto(demoUrl('/app/short-rent/verifications', 'short-stay'), { waitUntil: 'domcontentloaded' });
+    await expectShellEdges(header);
+    await expectShellEdges(page.locator('#reason-filter'), false);
     await page.route('**/api/approval-queue', route => route.fulfill({ json: [] }));
     await page.goto(demoUrl('/app/short-rent/approval-queue', 'short-stay'), { waitUntil: 'domcontentloaded' });
     await expect(page.getByText('Nessun elemento', { exact: true })).toBeVisible();
@@ -70,7 +73,7 @@ for (const width of [390, 1920]) {
   test(`workspace content uses the same gutters in each operating area at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await mockSupplierConsoleApi(page, { active: true });
-    await mockEmptyAdminStats(page);
+    await mockAdminOverview(page);
     for (const [path, profile] of [
       ['/app/long-rent/settings', 'long-term'],
       ['/app/admin', 'admin'],

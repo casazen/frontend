@@ -8,6 +8,16 @@ describe('buildCommandItems (UI-06)', () => {
     vi.restoreAllMocks();
   });
 
+  it('limits staff search to platform sections even for a multi-role account', () => {
+    const source = { id: 'tenant', getItems: vi.fn(() => [item('tenant', 'Prenotazione')]) };
+    const items = buildCommandItems(makeContext({
+      activeArea: 'admin', areas: ['admin', 'short-rent', 'supplier', 'account'], flags: { agencyTier: true },
+    }), [source]);
+    expect(items.map((entry) => entry.to)).toEqual(expect.arrayContaining(['/app/admin/billing', '/app/admin/workspaces']));
+    expect(items.every((entry) => entry.area === 'admin' && entry.kind === 'page')).toBe(true);
+    expect(source.getItems).not.toHaveBeenCalled();
+  });
+
   it('BuildCommandItems_BuiltInSources_GivePagesThenActions', () => {
     const kinds = buildCommandItems(makeContext()).map((entry) => entry.kind);
 

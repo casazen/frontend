@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Banknote, Files, ReceiptText } from 'lucide-react';
+import { AgencyPayoutRegister } from '@/features/owner-documents/agency-payout-register';
+import { OwnerPdfPreview } from '@/features/owner-documents/pdf-preview';
+import { ownerInvoicesApi } from '@/api/owner-invoices.api';
+import { Segmented } from '@/components/ui/segmented';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { toast } from 'sonner';
 import { AgencyAccessRefused, AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { PageHeader } from '@/components/layout/page-header';
@@ -23,6 +29,7 @@ import { InvoiceSettlement } from './invoice-settlement';
 import { OwnerInvoiceDrawer } from './owner-invoice-drawer';
 import { isDraft, isIssued } from './owner-invoice-model';
 import { hasNoCurrency, useInvoiceMoney } from './use-invoice-money';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const MONTHS_OFFERED = 24;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -43,6 +50,7 @@ export function OwnerInvoicesPage() {
 
 function OwnerInvoicesBody() {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const [params, setParams] = useSearchParams();
   const today = todayInRome();
   const thisMonth = useMemo(() => ({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) }), [today]);
@@ -51,13 +59,17 @@ function OwnerInvoicesBody() {
   const ownerParam = params.get('owner') ?? '';
   const ownerId = ID.test(ownerParam) ? ownerParam : undefined;
 
+  const { flags } = useFeatureFlags();
+  const slipsEnabled = flags.ownerSettlementRules === true;
+  const view = slipsEnabled && params.get('view') === 'slips' ? 'slips' : 'invoices';
   const owners = useOwnerNames();
-  const invoices = useOwnerInvoices({ period, ownerId });
+  const invoices = useOwnerInvoices({ period, ownerId }, view === 'invoices');
   const pdf = useDownloadOwnerInvoicePdf();
   const [opened, setOpened] = useState<string | null>(null);
-  const header = <PageHeader title={t('ownerInvoice.page.title')} description={t('ownerInvoice.page.description')} crumbs="auto" />;
+  const header = <PageHeader icon={Files} title={t(slipsEnabled ? 'ownerDocumentDesk.agencyTitle' : 'ownerInvoice.page.title')}
+    description={t(slipsEnabled ? 'ownerDocumentDesk.agencyDescription' : 'ownerInvoice.page.description')} crumbs="auto" />;
 
-  const setFilter = (key: 'period' | 'owner', value: string) => {
+  const setFilter = (key: 'period' | 'owner' | 'view', value: string) => {
     const next = new URLSearchParams(params);
     if (value === '') next.delete(key);
     else next.set(key, value);
@@ -65,7 +77,9 @@ function OwnerInvoicesBody() {
   };
 
   let content;
-  if (getHttpStatus(invoices.error) === 404) {
+  if (view === 'slips') {
+    content = <AgencyPayoutRegister period={period} ownerId={ownerId} owners={owners.data ?? []} />;
+  } else if (getHttpStatus(invoices.error) === 404) {
     content = (
       <p className="break-words text-sm text-foreground/70" data-testid="owner-invoices-unavailable">
         {t('ownerInvoice.page.unavailable')}
@@ -84,7 +98,7 @@ function OwnerInvoicesBody() {
         <div className="space-y-3" data-testid="owner-invoices-empty">
           <p className="break-words text-sm text-foreground/70">{period || ownerId ? t('ownerInvoice.page.emptyFiltered') : t('ownerInvoice.page.empty')}</p>
           <Button asChild size="sm" variant="outline">
-            <Link to={OWNER_CLOSE_PATH}>{t('ownerInvoice.page.emptyAction')}</Link>
+            <Link to={pathOf(OWNER_CLOSE_PATH)}>{t('ownerInvoice.page.emptyAction')}</Link>
           </Button>
         </div>
       ) : (
@@ -94,7 +108,7 @@ function OwnerInvoicesBody() {
               {t('ownerInvoice.currencyMissing')}
             </p>
           ) : null}
-          <ul role="list" className="divide-y divide-border">
+          <ul role="list" className="divide-y divide-border rounded-2xl border bg-card px-4 sm:px-5">
             {list.map((invoice) => (
               <InvoiceRow
                 key={invoice.id}
@@ -118,7 +132,14 @@ function OwnerInvoicesBody() {
   return (
     <div className="space-y-6" data-testid="owner-invoices-page">
       {header}
+      {slipsEnabled && <Segmented label={t('ownerDocumentDesk.type')} value={view}
+        onValueChange={value => setFilter('view', value === 'slips' ? 'slips' : '')}
+        className="flex-wrap" options={[
+          { value: 'invoices', label: t('ownerDocumentDesk.invoices'), icon: ReceiptText },
+          { value: 'slips', label: t('ownerDocumentDesk.slips'), icon: Banknote },
+        ]} />}
       <FilterBar
+        paymentMonth={view === 'slips'}
         period={period ?? ''}
         ownerId={ownerId ?? ''}
         thisMonth={thisMonth}
@@ -133,6 +154,7 @@ function OwnerInvoicesBody() {
 }
 
 interface FilterBarProps {
+  paymentMonth: boolean;
   period: string;
   ownerId: string;
   thisMonth: { year: number; month: number };
@@ -141,7 +163,7 @@ interface FilterBarProps {
   onOwner: (value: string) => void;
 }
 
-function FilterBar({ period, ownerId, thisMonth, owners, onPeriod, onOwner }: FilterBarProps) {
+function FilterBar({ period, paymentMonth, ownerId, thisMonth, owners, onPeriod, onOwner }: FilterBarProps) {
   const { t } = useTranslation();
   const { month } = useOwnerFormat();
   const months = useMemo(() => Array.from({ length: MONTHS_OFFERED }, (_, index) => periodParam(shiftPeriod(thisMonth, -index))), [thisMonth]);
@@ -151,7 +173,7 @@ function FilterBar({ period, ownerId, thisMonth, owners, onPeriod, onOwner }: Fi
 
   return (
     <div className="grid gap-4 rounded-2xl border bg-card p-4 sm:grid-cols-2" data-testid="owner-invoices-filters">
-      <Field label={t('ownerInvoice.page.filterPeriod')}>
+      <Field label={t(paymentMonth ? 'ownerDocumentDesk.paymentMonth' : 'ownerInvoice.page.filterPeriod')}>
         <Select value={period} onChange={(event) => onPeriod(event.target.value)} data-testid="owner-invoices-filter-period">
           <option value="">{t('ownerInvoice.page.allMonths')}</option>
           {monthOptions.map((value) => {
@@ -188,12 +210,13 @@ interface InvoiceRowProps {
 
 function InvoiceRow({ invoice, downloading, locked, onOpen, onPdf }: InvoiceRowProps) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { month } = useOwnerFormat();
   const money = useInvoiceMoney();
   const owner = invoice.ownerName?.trim() || t('ownerAccounting.owner.unnamed', { id: shortId(invoice.ownerId) });
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl p-4 even:bg-muted/40 sm:flex-row sm:items-start sm:justify-between" data-testid="owner-invoice-row" data-status={invoice.status} data-invoice={invoice.id}>
+    <li className="flex flex-col gap-3 py-4 lg:flex-row lg:items-center lg:justify-between" data-testid="owner-invoice-row" data-status={invoice.status} data-invoice={invoice.id}>
       <div className="min-w-0 space-y-1">
         <h3 className="break-words text-base font-semibold" data-testid="owner-invoice-row-number">
           {invoice.number ? t('ownerInvoice.page.row.number', { number: invoice.number }) : t('ownerInvoice.page.row.draft')}
@@ -230,6 +253,9 @@ function InvoiceRow({ invoice, downloading, locked, onOpen, onPdf }: InvoiceRowP
         >
           {t('ownerInvoice.detail.open')}
         </Button>
+        {isIssued(invoice) && <OwnerPdfPreview title={t('ownerInvoice.page.row.number', { number: invoice.number })}
+          fileName={`fattura-${(invoice.number ?? invoice.id).replace(/[\\/]/g, '-')}.pdf`}
+          read={async () => (await ownerInvoicesApi.downloadPdf(invoice.id)).blob} />}
         {isIssued(invoice) ? (
           <Button type="button" size="sm" variant="outline" loading={downloading} disabled={locked && !downloading} onClick={onPdf} data-testid="owner-invoice-row-pdf" aria-label={t('ownerInvoice.page.row.pdfLabel', { number: invoice.number ?? '' })}>
             {t('ownerInvoice.panel.pdf')}
@@ -237,7 +263,7 @@ function InvoiceRow({ invoice, downloading, locked, onOpen, onPdf }: InvoiceRowP
         ) : null}
         {invoice.statementVersionId ? (
           <Button asChild size="sm" variant="ghost">
-            <Link to={statementPath(invoice.statementVersionId)} data-testid="owner-invoice-row-statement">
+            <Link to={pathOf(statementPath(invoice.statementVersionId))} data-testid="owner-invoice-row-statement">
               {t('ownerInvoice.page.row.statement')}
             </Link>
           </Button>

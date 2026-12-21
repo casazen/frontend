@@ -8,6 +8,7 @@ import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useUiStore } from '@/store/ui-store';
 import { BottomNav } from '../bottom-nav';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: vi.fn() }));
 vi.mock('@/hooks/use-nav-counts', () => ({ useNavCounts: vi.fn() }));
 
@@ -82,7 +83,8 @@ describe('BottomNav (UI-04b)', () => {
     it('BottomNav_EveryArea_KeepsToFourDestinationsAtMost', () => {
       arrange(['admin']);
       renderBar('admin');
-      expect(labels()).toEqual(['Cruscotto', 'Utenti', 'Fornitori', 'Processi']);
+      expect(labels()).toEqual(['Cruscotto', 'Utenti', 'Workspace', 'Fatture']);
+      expect(within(bar()).getByRole('link', { name: 'Fatturazione e SDI' })).toHaveAttribute('href', '/app/admin/billing');
       cleanup();
 
       arrange(['supplier']);
@@ -129,16 +131,10 @@ describe('BottomNav (UI-04b)', () => {
       expect(container).toBeEmptyDOMElement();
     });
 
-    it('BottomNav_NoDestinationButPagesBehindAltro_ShowsTheBarWithAltroAlone', () => {
-      // A role with few permissions has none of the four destinations but still has pages (the organization of the owner who
-      // holds no lease or property permission): the header has no menu button since UI-05, so the bar is the way to them.
+    it('BottomNav_OnlyProfileSettingsAvailable_ShowsNoBar', () => {
       arrange(['long-rent'], (_ctx, permission) => permission === ORG_BILLING_ADMIN_PERMISSION);
-      renderBar('long-rent', '/app/long-rent/settings/organization');
-
-      expect(within(bar()).queryAllByRole('link')).toHaveLength(0);
-      expect(more()).toBeInTheDocument();
-      expect(more()).toHaveAttribute('aria-current', 'page');
-      expect(useUiStore.getState().bottomBarVisible).toBe(true);
+      const { container } = renderBar('long-rent', '/app/long-rent/settings/organization');
+      expect(container).toBeEmptyDOMElement();
     });
 
     it('BottomNav_NoDestinationButSeveralAreas_ShowsTheBarWithAltroForTheAreaSwitcher', () => {
@@ -310,7 +306,7 @@ describe('BottomNav (UI-04b)', () => {
       renderBar('short-rent');
 
       const tab = within(bar()).getByRole('button', { name: /^Altro/ });
-      expect(within(tab).getByTestId('more-compliance-mark')).toBeInTheDocument();
+      expect(within(tab).getByTestId('nav-count')).toHaveTextContent('3');
       expect(tab).toHaveAccessibleName('Altro, 3 adempimenti con rischio di sanzione');
     });
 
@@ -318,7 +314,7 @@ describe('BottomNav (UI-04b)', () => {
       vi.mocked(useNavCounts).mockReturnValue({ compliance: 0 });
       renderBar('short-rent');
 
-      expect(screen.queryByTestId('more-compliance-mark')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('nav-count')).not.toBeInTheDocument();
       expect(more()).toBeInTheDocument();
     });
 
@@ -327,7 +323,7 @@ describe('BottomNav (UI-04b)', () => {
       renderBar('short-rent');
 
       const tab = within(bar()).getByRole('button', { name: /^Altro/ });
-      expect(within(tab).queryByTestId('more-compliance-mark')).not.toBeInTheDocument();
+      expect(within(tab).queryByTestId('nav-count')).not.toBeInTheDocument();
       expect(tab).toHaveAccessibleName('Altro');
     });
   });
@@ -362,12 +358,12 @@ describe('BottomNav (UI-04b)', () => {
       expect(within(tab).getByText('Prenotazioni')).toHaveClass('truncate');
     });
 
-    it('BottomNav_CurrentTab_HasTheAccentLineAndThePill', () => {
+    it('BottomNav_CurrentTab_HasTheAccentLineAndCurrentPage', () => {
       renderBar('short-rent', '/app/short-rent/properties');
 
       const current = within(bar()).getByRole('link', { name: 'Immobili' });
       expect(current.querySelector('span[aria-hidden="true"].bg-primary')).not.toBeNull();
-      expect(current.querySelector('span.bg-primary\\/10')).not.toBeNull();
+      expect(current).toHaveAttribute('aria-current', 'page');
       const other = within(bar()).getByRole('link', { name: 'Calendario' });
       expect(other.querySelector('span.bg-primary')).toBeNull();
     });

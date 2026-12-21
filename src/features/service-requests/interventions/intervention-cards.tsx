@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Banknote, BedDouble, Building2, CalendarClock, ClipboardList, Clock, CreditCard, HandCoins, Handshake, History, Hourglass, Images, Mail, Phone, TriangleAlert, Users } from 'lucide-react';
+import { Banknote, BedDouble, Building2, CalendarClock, ClipboardList, Clock, CreditCard, HandCoins, Handshake, History, Hourglass, Images, Mail, MapPin, Phone, TriangleAlert, Users, Wallet } from 'lucide-react';
 import { IconFact, IconFacts, InfoCard } from '@/components/shared/calm';
 import { Monogram } from '@/components/shared/monogram';
 import { WhatsAppButton } from '@/components/shared/whatsapp-button';
@@ -13,8 +13,15 @@ import { cn } from '@/lib/utils';
 import type { ServiceRequest, ServiceRequestGroup } from '@/types/service-request';
 import { priceText, whenText } from '../long-rent/long-rent-request-model';
 import { InterventionGroup } from './intervention-group';
-import { noteBlocks, paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel, whatsAppMessage } from './intervention-model';
+import { noteBlocks, paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel, whatsAppMessage, whatsAppPhoneOf } from './intervention-model';
+import { workProofStatus } from '../lib/work-proof';
+import { noPropertyLabel } from '../lib/place';
 import { InterventionHistory, InterventionPhotos } from './intervention-parts';
+import { WorkProofCard } from './work-proof-card';
+import { InterventionPayerSection } from './intervention-payer';
+import { ChangeSupplierButton } from './reassign-supplier';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 const SECTION = 'border-t border-border pt-3';
 
@@ -50,11 +57,17 @@ function WhenWhereCard({ request }: { request: ServiceRequest }) {
         ) : null}
       </div>
       <IconFacts className={SECTION}>
-        <IconFact icon={Building2} label={t('longRentRequests.detail.property')} className="items-center">
-          <Link to={propertyPath(request.propertyId)} className={FACT_LINK} data-testid="intervention-property-link">
-            {placeLabel(request, t)}
-          </Link>
-        </IconFact>
+        {request.propertyId ? (
+          <IconFact icon={Building2} label={t('longRentRequests.detail.property')} className="items-center">
+            <Link to={propertyPath(request.propertyId)} className={FACT_LINK} data-testid="intervention-property-link">
+              {placeLabel(request, t)}
+            </Link>
+          </IconFact>
+        ) : (
+          <IconFact icon={MapPin} label={t('serviceRequest.place.where')} className="items-center">
+            <span data-testid="intervention-no-property">{noPropertyLabel(request, t)}</span>
+          </IconFact>
+        )}
         {request.stay ? (
           <IconFact icon={BedDouble} label={t('interventions.detail.stay')} className="items-center">
             <Link to={`/app/short-rent/bookings/${request.stay.bookingId}`} className={FACT_LINK} data-testid="intervention-stay-link">
@@ -67,14 +80,14 @@ function WhenWhereCard({ request }: { request: ServiceRequest }) {
   );
 }
 
-function SupplierCard({ request }: { request: ServiceRequest }) {
+function SupplierCard({ request, canEdit }: { request: ServiceRequest; canEdit: boolean }) {
   const { t, i18n } = useTranslation();
   const name = request.supplierName?.trim();
   const phone = request.supplierContact?.phone?.trim();
   const email = request.supplierContact?.email?.trim();
 
   return (
-    <InfoCard icon={Handshake} title={t('interventions.detail.supplierTitle')} data-testid="intervention-supplier">
+    <InfoCard icon={Handshake} title={t('interventions.detail.supplierTitle')} status={<ChangeSupplierButton request={request} canEdit={canEdit} />} data-testid="intervention-supplier">
       <div className="flex min-w-0 items-center gap-3">
         {name ? <Monogram name={name} className="size-10 rounded-xl" /> : null}
         <p className={cn('min-w-0 break-words text-base font-semibold', !name && 'font-normal text-foreground/70')} data-testid="intervention-supplier-name">
@@ -99,7 +112,7 @@ function SupplierCard({ request }: { request: ServiceRequest }) {
           ) : null}
         </IconFacts>
       ) : null}
-      <WhatsAppButton phone={phone} message={whatsAppMessage(request, i18n.language, t)} className="w-full sm:w-auto" testId="intervention-supplier-whatsapp" />
+      <WhatsAppButton phone={whatsAppPhoneOf(request)} message={whatsAppMessage(request, i18n.language, t)} className="w-full sm:w-auto" testId="intervention-supplier-whatsapp" />
     </InfoCard>
   );
 }
@@ -180,6 +193,17 @@ function WorkCard({ request }: { request: ServiceRequest }) {
   );
 }
 
+function PayerCard({ request, canEdit }: { request: ServiceRequest; canEdit: boolean }) {
+  const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  if (!isFeatureEnabled(flags, 'interventionPayer')) return null;
+  return (
+    <InfoCard icon={Wallet} title={t('interventions.payer.title')} data-testid="intervention-payer-card">
+      <InterventionPayerSection request={request} canEdit={canEdit} legendHidden />
+    </InfoCard>
+  );
+}
+
 function GroupCard({ group }: { group: ServiceRequestGroup }) {
   const { t } = useTranslation();
   return (
@@ -207,18 +231,20 @@ function HistoryCard({ request }: { request: ServiceRequest }) {
   );
 }
 
-export function InterventionCards({ request }: { request: ServiceRequest }) {
+export function InterventionCards({ request, canEdit = false }: { request: ServiceRequest; canEdit?: boolean }) {
   const hasPhotos = (request.workPhotos ?? []).length > 0;
+  const proof = workProofStatus(request);
 
   return (
     <div className="@container min-w-0">
       <div className="grid min-w-0 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3" data-testid="intervention-cards">
         <WhenWhereCard request={request} />
-        <SupplierCard request={request} />
+        <SupplierCard request={request} canEdit={canEdit} />
         {request.group ? <GroupCard group={request.group} /> : null}
         <PriceCard request={request} />
+        <PayerCard request={request} canEdit={canEdit} />
         <WorkCard request={request} />
-        {hasPhotos ? <PhotosCard request={request} /> : null}
+        {proof ? <WorkProofCard request={request} status={proof} /> : hasPhotos ? <PhotosCard request={request} /> : null}
         <HistoryCard request={request} />
       </div>
     </div>

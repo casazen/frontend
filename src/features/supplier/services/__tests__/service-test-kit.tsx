@@ -189,6 +189,7 @@ export function createFakeCatalog(initial: SupplierService[] = [], limit = 30) {
     priceFromCents: body.priceFromCents,
     priceUnit: body.priceUnit,
     pricesIncludeVat: body.pricesIncludeVat,
+    publiclyListed: body.publiclyListed ?? previous?.publiclyListed ?? null,
     requiresQuote: body.requiresQuote,
     durationMinutes: body.durationMinutes,
     minNoticeHours: body.minNoticeHours,

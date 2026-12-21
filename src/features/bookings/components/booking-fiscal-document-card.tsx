@@ -92,7 +92,7 @@ export function BookingFiscalDocumentCard({ bookingId, bookingLabel, onEditRecip
   const read = documentsReadOf({ enabled: canRead, isError: documents.isError, status: getHttpStatus(documents.error), hasData: documents.data !== undefined });
   const rows = read === 'ok' ? (documents.data ?? NO_DOCUMENTS) : NO_DOCUMENTS;
   const language = i18n.language;
-  const pageLink = canOpenPage && rows.length > 0 ? { label: t('fiscalDocuments.bookingCard.open'), href: FISCAL_DOCUMENTS_PATH } : undefined;
+  const pageLink = canOpenPage && rows.length > 0 ? { label: t('fiscalDocuments.bookingCard.open'), href: `${FISCAL_DOCUMENTS_PATH}?bookingId=${encodeURIComponent(bookingId)}` } : undefined;
   const linkState = bookingLabel ? fromBookingState({ id: bookingId, name: bookingLabel }) : undefined;
 
   const failure = create.isError && create.variables?.bookingId === bookingId ? create.error : null;

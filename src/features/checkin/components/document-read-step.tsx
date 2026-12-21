@@ -83,13 +83,12 @@ export function DocumentReadStep({
     <div className="space-y-4" data-testid="checkin-document-step">
       {choosingDocument && <p className="text-sm text-muted-foreground">{t('checkin.scanIntro')}</p>}
       {choosingDocument && keepsPhotoForIdentity && <p className="text-sm text-muted-foreground">{t('checkin.scanTemporaryIdentityPhoto')}</p>}
-      {choosingDocument && <ContinueOnPhone />}
       {choosingDocument ? (
         <fieldset className="space-y-2">
           <legend className="mb-2 text-sm font-semibold">{t('checkin.scanChooseDocument')}</legend>
-          <div className="grid gap-2 @2xl:grid-cols-3">
+          <div className="grid divide-y border-y @2xl:grid-cols-3 @2xl:divide-x @2xl:divide-y-0">
             {PREFILL_DOCUMENT_KINDS.map(kind => (
-              <Button key={kind} type="button" variant="outline" className="h-auto min-h-12 w-full justify-between gap-3 whitespace-normal rounded-xl px-4 py-3 text-start"
+              <Button key={kind} type="button" variant="ghost" className="h-auto min-h-12 w-full justify-between gap-3 whitespace-normal rounded-none px-3 py-3 text-start"
                 data-testid={`checkin-scan-type-${kind}`} onClick={() => setDocumentKind(kind)}>
                 {getDocumentTypeLabel(kind, t)}<ChevronRight aria-hidden="true" className="size-4 shrink-0" />
               </Button>
@@ -156,7 +155,7 @@ export function DocumentReadStep({
         </p>
       )}
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
-        <Button type="button" variant="ghost" disabled={reading} onClick={onManual} data-testid="checkin-enter-manually">
+        <Button type="button" variant="ghost" className="min-h-11 justify-start text-primary-text" disabled={reading} onClick={onManual} data-testid="checkin-enter-manually">
           {t('checkin.scanManual')}
         </Button>
         {readCount > 0 && (
@@ -165,6 +164,7 @@ export function DocumentReadStep({
           </Button>
         )}
       </div>
+      {choosingDocument && <ContinueOnPhone />}
     </div>
   );
 }

@@ -93,15 +93,6 @@ export function useBookingTimeline(id: string) {
   });
 }
 
-export function useBookingApprovalRequests(options?: { enabled?: boolean }) {
-  return useQuery({
-    queryKey: [BOOKINGS_KEY, 'approval-requests'],
-    queryFn: () => bookingsApi.getApprovalRequests(),
-    retry: retryTransientErrors(1),
-    enabled: options?.enabled ?? true,
-  });
-}
-
 export function useApproveBookingRequest() {
   const queryClient = useQueryClient();
 

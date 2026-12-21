@@ -3,6 +3,14 @@
 > Verificato il 2026-11-27 su `develop@498fb224`. Letto da tutti gli agenti (Claude Code tramite `CLAUDE.md`, Cursor, Codex).
 > **Questo repository è PUBBLICO** (`casazen/frontend`): niente segreti, niente documenti riservati (business plan, listino, pareri legali o fiscali, dati personali o di clienti). Le variabili `VITE_*` finiscono nel bundle del browser: mai segreti.
 
+## Console staff e fatturazione CasaZen
+
+- La console staff è riservata al super admin della piattaforma. Separa i documenti emessi da CasaZen dalle attività e dalle fatture dei workspace cliente.
+- Per le fatture elettroniche di CasaZen usa **Openapi Invoice Italia**. Verifica il contratto su [Openapi](https://console.openapi.com/oas/it/invoice.openapi.json). In dev usa esclusivamente la sandbox. Tieni dati di prova e destinatari fiscali reali separati.
+- Per Host, PM e fornitori usa il canale separato **Openapi Invoice Italia** in **Impostazioni staff → Servizio fatturazione elettronica**. Mantieni credenziali cifrate e separate da quelle per le fatture di CasaZen. Verifica modulo pagato, delega e attivazione per ciascuna partita IVA. L’onboarding fornitore consente di proseguire senza acquistare. Free e Smart includono l’export XML. Business e Pro includono il pannello nel canone, senza addebitare in aggiunta il modulo di Host e PM. Senza modulo attivo lascia l’esportazione degli XML disponibili e proteggi le azioni a pagamento anche nelle API. Verifica il listino aggiornato e distingui il deposito a norma dall’archivio dei file.
+- Le configurazioni seguono la sezione «Impostazioni: un unico centro di configurazione». Per la piattaforma usa **Impostazioni → Fatturazione CasaZen** per emittente, serie, IVA, credenziali, verifiche del canale, interruttore degli invii e conservazione. Mantieni credenziali cifrate sul server, senza mai restituire il valore salvato.
+- Quando intervieni su pannelli e moduli, usa UI UX Pro Max in continuità con i componenti CasaZen. Verifica tastiera, schermi stretti, errori inline e conferma delle operazioni fiscali. Aggiorna guida, documentazione tecnica e test insieme al codice.
+
 ## Il progetto in breve
 
 Webapp React per immobili, prenotazioni, ospiti, adempimenti, affitti lunghi e richieste ai fornitori; contiene anche il sito pubblico/vetrina (prerender), le pagine di prenotazione diretta, il portale ospite e il plugin WordPress (`integrations/wordpress/casazen/`). Backend: `casazen/backend` (API .NET, pubblico); app mobile: `casazen/mobile` (privato). Stack: React 19, TypeScript 5.9, Vite 8, React Router 7, TanStack Query 5, Zustand 5, Tailwind 4, Radix UI, Auth0, i18next, Vitest, Playwright (versioni esatte in `package.json`).
@@ -21,9 +29,19 @@ Webapp React per immobili, prenotazioni, ospiti, adempimenti, affitti lunghi e r
 | `src/site/`, `src/embed/` | pagine pubbliche e sito degli host; widget incorporabile |
 | `e2e/`, `src/**/__tests__` | Playwright e Vitest |
 
-Le aree sono `short-rent`, `long-rent`, `account` (amministrazione dell'organizzazione cliente), `supplier` e `admin` (console staff). `ProtectedRoute`, `OnboardingGuard` e `ContextRouteGuard` orientano l'interfaccia, ma **l'autorizzazione sui dati resta dell'API**: non aggirare i controlli nel client. La guida è una route `help` in ogni area.
+Le aree sono `short-rent`, `long-rent` (per ora solo uso interno, vedi «Impostazioni: un unico centro di configurazione»), `account` (amministrazione dell'organizzazione cliente), `supplier` e `admin` (console staff). `ProtectedRoute`, `OnboardingGuard` e `ContextRouteGuard` orientano l'interfaccia, ma **l'autorizzazione sui dati resta dell'API**: non aggirare i controlli nel client. La guida è una route `help` in ogni area.
 
 Convenzioni: richieste solo tramite i moduli API (niente `fetch('/api/...')` nelle feature); dati server in TanStack Query e, dopo una mutazione, invalidare tutte le query interessate (anche le varianti filtrate); **ogni testo UI passa da i18next con chiavi identiche in italiano e inglese** (`src/i18n/locales/{it,en}.json`); date di soggiorno con `src/lib/stay-dates.ts`; HTML esterno solo con la sanitizzazione condivisa; controlli accessibili (focus visibile, etichette per le icone, layout mobile); nessun token o dato personale in console. Notifiche in tempo reale (SignalR `/hubs/notifications`) e avvisi popup: dettagli in `docs/03-documenti-ai/runbook/frontend/architecture.md`. Un flusso a passi nella shell usa `WizardShell` (o `useWizardOpenFlag`) perché gli avvisi aspettino.
+
+## Impostazioni: un unico centro di configurazione
+
+- **Impostazioni è l'unico punto da cui l'organizzazione configura tutto**: agenzia e team, immobili e annunci, canali, prezzi, ospiti e check-in, adempimenti, pagamenti, proprietari e rendicontazione, operatività, comunicazione e AI, sito, integrazioni. È una voce fissa della navigazione principale, raggiungibile da ogni area, non solo dal menu dell'avatar.
+- Ogni impostazione ha **un solo indirizzo canonico** dentro Impostazioni. Le pagine operative (planner, prenotazioni, code, adempimenti, immobili) mostrano lo stato e un collegamento «Configura» a quell'indirizzo, senza una seconda copia del modulo. Le route storiche reindirizzano all'indirizzo canonico, così i link in email e notifiche continuano a funzionare.
+- **Si configura solo ciò che è attivo** per l'organizzazione: piano e moduli commerciali (`useCommercialModule`), feature flag, contesti e permessi dell'utente. Una sezione non attiva non compare, oppure compare come non inclusa nel piano con il collegamento al piano, senza moduli modificabili. Le API applicano gli stessi controlli: il client orienta, non protegge.
+- Le pagine che mostrano o gestiscono record (Persone, Ruoli, Accesso agli immobili, Immobili, Registro attività, Abbonamento CasaZen) stanno in **Amministrazione** (`/app/account`), non in Impostazioni. Proprietari, Fatture emesse e Chiusura mensile stanno negli affitti brevi (sezioni Immobili e Contabilità, `/app/short-rent/...`) con gli stessi permessi; i vecchi indirizzi `/app/account/...` reindirizzano lì. Impostazioni contiene solo configurazioni e rimanda a quelle pagine con un collegamento, senza duplicarle; i vecchi indirizzi `/app/settings/...` di queste pagine reindirizzano ad Amministrazione.
+- Gli **affitti lunghi** (`long-rent`) sono per ora solo per uso interno: le loro impostazioni non compaiono alle organizzazioni clienti.
+- Separa le **preferenze personali** (profilo, lingua, notifiche personali) dalle impostazioni dell'organizzazione, e l'**abbonamento CasaZen** dalla fatturazione verso i clienti dell'organizzazione.
+- La ricerca nelle impostazioni trova anche i sinonimi usati dai gestionali di provenienza (per esempio «Campi aggiuntivi», «Invio schedine», «Distinte»).
 
 ## Avvio e controlli
 
@@ -63,9 +81,26 @@ Ci sono due guide e **la stessa PR che cambia un flusso aggiorna entrambe**:
 
 Regole editoriali: (1) descrivi azioni e risultati disponibili nell'app, con i nomi delle schermate; (2) aggiorna entrambe le lingue mantenendo gli stessi id; (3) verifica i limiti contro codice e runbook (es.: iCal non è un channel manager completo; scaricare un contratto non è firmarlo o registrarlo; una prenotazione non è un pagamento riuscito; controlla lo stato attuale di Alloggiati e dei flag prima di scrivere «automatico»); (4) non presentare obiettivi del pilota o decisioni commerciali come funzioni consegnate e non pubblicare dati commerciali, volumi, credenziali o appunti di intervista; (5) non duplicare normative e istruzioni di infrastruttura: i dettagli operativi restano nei runbook; (6) non nominare mai il fornitore ConcordatoFacile né «partner» nei testi per gli utenti. La guida è contenuto statico del bundle: il login non la rende riservata, quindi **nessuna informazione confidenziale**.
 
+## Design: il mockup è la fonte di verità
+
+Il mockup CasaZen è la **Bibbia del design**, obbligatoria per tutti gli agenti. Copre stile, navigazione e menu, pagine, testi, stati ed errori di ogni area, su desktop (1440 px) e telefono (390 px). È diviso in due canvas Claude privati, che si leggono dall'account del titolare con gli strumenti degli artefatti:
+
+| Canvas | Aree | Indirizzo |
+|---|---|---|
+| Mockup principale | affitti brevi, Amministrazione, affitti lunghi, portale fornitori, portale proprietari, portale ospiti, componenti | <https://claude.ai/artifact/EYahAEEgz7hC3pobX9h4vr> (slug `6daf9f85-52f4-4954-8d87-a280cdb5c19f`) |
+| Pannello staff | console della piattaforma | <https://claude.ai/artifact/Py4nZTWEX8NtnyQBx1N49K> (slug `b9fd08d7-d675-44f4-b8c5-8314545a91f6`) |
+
+1. **Prima il mockup, poi il codice.** Ogni domanda o modifica di design, UX o UI parte dal mockup, per esempio una pagina, un menu, un testo, un colore o uno stato. Leggi la tavola, aggiornala o aggiungine una (desktop e 390 px), e solo dopo cambia il codice.
+2. **Il codice si allinea al mockup, mai il contrario.** Una differenza tra app e mockup è un difetto dell'app. Fanno eccezione gli elementi segnati «Proposta» o «Serve backend», che sono approvati ma ancora da sviluppare.
+3. **Nessuna funzione persa.** Un cambiamento al mockup non nasconde né toglie funzioni che l'app ha oggi. Se l'app mostra qualcosa che il mockup non ha, prima aggiungilo al mockup.
+4. **Senza accesso al mockup non inventare il design.** Dichiaralo nella PR e chiedi all'utente.
+5. **Solo dati di prova nel mockup**: nomi `@example.com`, CIN con `TEST`, «DOCUMENTO DI TEST». Niente dati reali, credenziali o schermate di altri prodotti.
+
 ## Flusso di consegna
 
 Branch `feature/<nome>`, `fix/<nome>` o simili **da `develop`**; commit in Conventional Commits **senza** riga `Co-Authored-By`; **mai push o merge diretto su `develop` o `main`**; PR verso `develop` con Riepilogo, come verificare e `Closes #N`; non si fa force-push su rami condivisi. Ogni funzione visibile a host, ospite, fornitore o staff aggiorna anche la demo del backend (`DemoShowcaseCatalog`, regola in `backend/.claude/rules/demo-seed.md`).
+
+**Flag in test.** Ogni rilascio sull'ambiente di test (merge in `develop`) accende sul backend di test, su Railway, i flag `Features__<Nome>` delle funzioni rilasciate, perché vanno provate. Restano spenti solo i flag dichiarati senza un flusso completo. In produzione i flag restano spenti finché l'utente non ne approva l'attivazione. La regola completa è nell'`AGENTS.md` del backend.
 
 ## Documentazione: tienila pulita e aggiornata
 
@@ -81,3 +116,11 @@ La documentazione di progetto sta nella cartella **`docs/` del workspace CasaZen
 8. Se una regola di questa sezione confligge con quanto trovi nel repository, **segnalalo** (nella PR o nel report) invece di scegliere in silenzio.
 
 Senza accesso al workspace (per esempio in una sandbox cloud) non inventare né ricreare documenti qui: scrivi nella PR cosa andrebbe aggiornato in `docs/`.
+
+## CasaZen — Listino ufficiale
+
+Prima di rispondere o intervenire su prezzi, piani, moduli inclusi, extra, checkout o fatturazione, verifica su GitHub il [listino ufficiale di CasaZen](https://github.com/casazen/backend/blob/develop/docs/listino-prezzi.md) nella versione corrente di `casazen/backend` su `develop`. Cita versione e sezione pertinente. Se il checkout locale è precedente, segnala la divergenza e usa il documento aggiornato. Il vecchio `docs/business-plan/LISTINO.md` è storico.
+
+- Distingui Host, Agency e fornitori secondo le sezioni del listino vigente. Verifica piano, unità di addebito, periodicità e IVA. Distingui l’inclusione nel piano dall’attivazione tecnica.
+- Confronta schermate, codice, configurazioni e Stripe con il listino. Segnala le discrepanze senza dedurre da queste fonti nuovi prezzi o condizioni.
+- Se il documento manca nel checkout, cercalo nel repository backend. Se resta inaccessibile o una voce è assente o ambigua, dichiaralo e lascia la tariffa da confermare.

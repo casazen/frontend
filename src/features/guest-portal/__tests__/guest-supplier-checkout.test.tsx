@@ -38,6 +38,16 @@ describe('guest supplier sandbox checkout', () => {
     vi.mocked(ApiClient.get).mockResolvedValue(response);
   });
 
+  it('shows a published service when orders are unavailable', async () => {
+    vi.mocked(ApiClient.get).mockResolvedValue({ environment: 'catalog', offers: [], orders: [],
+      publishedServices: [{ id: 'linen', serviceName: 'Fresh linen', supplierName: 'Laundry', summary: 'Linen and towels' }] });
+    show();
+    expect(await screen.findByRole('heading', { name: 'Fresh linen' }, { timeout: 10000 })).toBeVisible();
+    expect(screen.getByText(/Laundry/)).toBeVisible();
+    expect(screen.getByText('Linen and towels')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /order|pay|request a quote/i })).not.toBeInTheDocument();
+  });
+
   it('confirms the displayed amount, retries a declined card and trusts server reconciliation', async () => {
     vi.mocked(ApiClient.post).mockResolvedValueOnce(checkout).mockResolvedValueOnce({ ...order, state: 'Authorized' });
     show();
@@ -127,5 +137,61 @@ describe('guest supplier sandbox checkout', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Authorize simulated payment' }));
     await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith(base + '/o1/authorize', { totalCents: 1100 }, { public: true }));
     expect(screen.queryByTestId('payment')).not.toBeInTheDocument();
+  });
+});
+
+describe('live guest supplier orders', () => {
+  const live = { ...order, stripeSandbox: false, stripeLive: true };
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.mocked(ApiClient.get).mockResolvedValue({ environment: 'stripe-live', orders: [live], offers: [] });
+  });
+
+  it('only opens a live checkout with a matching key', async () => {
+    vi.mocked(ApiClient.post).mockResolvedValueOnce(checkout)
+      .mockResolvedValueOnce({ ...checkout, publishableKey: 'pk_live_fixture' });
+    show();
+    const button = await screen.findByRole('button', { name: 'Authorize with card' });
+    expect(screen.queryByText(/simulated payment/i)).toBeNull();
+    fireEvent.click(button);
+    await screen.findByRole('alert');
+    expect(screen.queryByTestId('payment')).toBeNull();
+    fireEvent.click(button);
+    expect(await screen.findByTestId('payment')).toHaveAttribute('data-key', 'pk_live_fixture');
+  });
+
+  it('only accepts available slots and requires billing before sending the service request', async () => {
+    const offer = { id: 'boat', serviceName: 'Boat trip', supplierName: 'Acme', priceCents: 20000, category: 'Boat', commissionBasisPoints: 1000 };
+    const catalog = { environment: 'stripe-live', orders: [], offers: [offer] };
+    const startUtc = '2099-07-01T10:00:00Z';
+    vi.mocked(ApiClient.get).mockImplementation(async path => path === base ? catalog : {
+      durationMinutes: 60, slots: [
+        { startUtc, endUtc: '2099-07-01T11:00:00Z', remainingCapacity: 2 },
+        { startUtc: '2099-07-01T12:00:00Z', endUtc: '2099-07-01T13:00:00Z', remainingCapacity: 0 },
+      ],
+    });
+    vi.mocked(ApiClient.post).mockResolvedValue(live);
+    show();
+    const article = await screen.findByRole('article', { name: 'Boat trip' });
+    fireEvent.click(article.querySelector('summary')!);
+    const form = article.querySelector('form')!;
+    const set = (name: string, value: string) => fireEvent.change(form.elements.namedItem(name) as HTMLInputElement, { target: { value } });
+    expect(form.querySelector('button')).toBeDisabled();
+    set('date', '2099-07-01');
+    const option = await screen.findByText(/Places left 2/);
+    expect(option.parentElement!.children).toHaveLength(2);
+    expect(ApiClient.get).toHaveBeenCalledWith(base + '/boat/slots', { day: '2099-07-01' }, expect.objectContaining({ public: true }));
+    fireEvent.change(option.parentElement!, { target: { value: startUtc } });
+    set('fullName', 'Mario Rossi');
+    set('email', 'mario@example.org');
+    fireEvent.submit(form);
+    expect(ApiClient.post).not.toHaveBeenCalled();
+    const billing = { fiscalCode: 'RSSMRA80A01H501U', city: 'Roma', province: 'RM', postalCode: '00184', address: 'Via Lago 1' };
+    for (const [field, value] of Object.entries(billing)) set('billing.' + field, value);
+    fireEvent.click(form.querySelector('button')!);
+    await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith(base, expect.objectContaining({
+      offerId: 'boat', requestedFor: startUtc, fullName: 'Mario Rossi', email: 'mario@example.org',
+      billing: { ...billing, countryCode: 'IT' },
+    }), { public: true }));
   });
 });

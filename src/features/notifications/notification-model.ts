@@ -1,10 +1,12 @@
-import { AlarmClock, AlertTriangle, BedDouble, Bell, CalendarCheck2, CalendarClock, ClipboardCheck, Coins, FileBadge, FileCheck, FileWarning, Globe, Landmark, LifeBuoy, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Star, UserCheck, Wrench, type LucideIcon } from 'lucide-react';
+import { AlarmClock, AlertTriangle, BedDouble, Bell, CalendarCheck2, CalendarClock, CircleCheck, CircleX, ClipboardCheck, Coins, FileBadge, FileCheck, FileWarning, Gift, Globe, Landmark, LifeBuoy, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Star, UserCheck, Wrench, type LucideIcon } from 'lucide-react';
 import type { InAppNotification } from '@/api/notifications.api';
 import type { AppContextKey, PermissionPredicate } from '@/config/route-manifest';
 import { swissLayerPath } from '@/features/compliance/swiss/swiss-layer-address';
 import { ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
 import { closePath, defaultPeriod } from '@/features/owner-accounting/owner-accounting-model';
 import { ONBOARDING_PLAN_PATH } from '@/lib/onboarding-parts';
+import { arrivalActionsPath, verificationPath } from '@/lib/arrival-routes';
+import { guestRequestPath } from '@/features/guest-requests/guest-request-model';
 import { romeDateOf, todayInRome } from '@/lib/stay-dates';
 
 interface NotificationKind {
@@ -25,6 +27,9 @@ const serviceRequestRoute = (id: string, context: AppContextKey | null) =>
 
 const serviceRequest = (textKey: string): NotificationKind => ({ icon: Wrench, textKey, route: serviceRequestRoute });
 
+// The request now belongs to another supplier, so its detail answers 404 to the one who lost it: the inbox is the only page left to open.
+const SUPPLIER_INBOX_ROUTE = '/app/supplier/inbox';
+
 /**
  * The notification of the guests of an arrival day to the cantonal authority (Ticino: E30/F02/US03/T01, NF-127; the other cantons: E31/F02/US02/T02, NF-131): the entity of the bell entry
  * is the PROPERTY (`QueuedInAppNotification.From`), never the day, so the click opens the layer of that property over the cockpit, which opens on its first day still to notify
@@ -40,8 +45,6 @@ const propertyLayerRoute =
 
 const ticinoRoute = propertyLayerRoute(ticinoLayerPath);
 const swissRoute = propertyLayerRoute(swissLayerPath);
-
-const VERIFICATIONS_ROUTE = '/app/short-rent/verifications';
 
 const ASSIST_QUEUE_ROUTE = '/app/admin/onboarding-assist';
 
@@ -60,17 +63,58 @@ const ownerCloseRoute =
     return `${closePath(year, month)}${step ? `&step=${step}` : ''}`;
   };
 
+// Their entity is the request, never the booking.
+const guestExtraRoute = (id: string) => guestRequestPath(id);
+
+export const GUEST_EXTRA_NOTIFICATION_TYPES: readonly string[] = [
+  'guest-extra-requested',
+  'guest-extra-reminder',
+  'guest-extra-paid',
+  'guest-extra-lapsed',
+  'guest-extra-expired',
+];
+
+export function isCheckinQueueType(type: string | null): boolean {
+  return type === 'checkin.identity_to_verify' || type === 'checkin.incomplete_48h';
+}
+
+export function isGuestExtraType(type: string | null): boolean {
+  return type !== null && GUEST_EXTRA_NOTIFICATION_TYPES.includes(type);
+}
+
+export type GuestExtraTone = 'pending' | 'paid' | 'closed';
+
+const GUEST_EXTRA_TONES: Record<string, GuestExtraTone> = {
+  'guest-extra-requested': 'pending',
+  'guest-extra-reminder': 'pending',
+  'guest-extra-paid': 'paid',
+  'guest-extra-lapsed': 'closed',
+  'guest-extra-expired': 'closed',
+};
+
+export function guestExtraTone(type: string): GuestExtraTone | null {
+  return GUEST_EXTRA_TONES[type] ?? null;
+}
+
 const KINDS: Record<string, NotificationKind> = {
   'new-booking': { icon: BedDouble, textKey: 'notifications.types.newBooking', route: bookingRoute },
   'guest-stay-change-requested': { icon: CalendarClock, textKey: 'notifications.types.guestStayChange', route: bookingTab('portal') },
+  'guest-extra-requested': { icon: Gift, textKey: 'notifications.types.guestExtraRequested', route: guestExtraRoute },
+  'guest-extra-reminder': { icon: AlarmClock, textKey: 'notifications.types.guestExtraReminder', route: guestExtraRoute },
+  'guest-extra-paid': { icon: CircleCheck, textKey: 'notifications.types.guestExtraPaid', route: guestExtraRoute },
+  'guest-extra-lapsed': { icon: CircleX, textKey: 'notifications.types.guestExtraLapsed', route: guestExtraRoute },
+  'guest-extra-expired': { icon: CircleX, textKey: 'notifications.types.guestExtraExpired', route: guestExtraRoute },
   'guest-portal-request': { icon: ClipboardCheck, textKey: 'notifications.types.guestPortalRequest', route: () => '/app/short-rent/activities' },
   'guest-message': { icon: MessageSquare, textKey: 'notifications.types.guestMessage', route: bookingTab('messages') },
   'guest-checkin-completed': { icon: UserCheck, textKey: 'notifications.types.guestCheckinCompleted', route: bookingTab('guest') },
   'booking-flow-step': { icon: CalendarClock, textKey: 'notifications.types.bookingFlowStep', route: bookingRoute },
-  'guest-data-missing': { icon: ClipboardCheck, textKey: 'notifications.types.guestDataMissing', route: bookingTab('guest') },
+  'guest-data-missing': { icon: ClipboardCheck, textKey: 'notifications.types.guestDataMissing', route: arrivalActionsPath },
   'checkin-link-failed': { icon: AlertTriangle, textKey: 'notifications.types.checkinLinkFailed', route: bookingTab('guest') },
   'scheduled-message-issue': { icon: AlertTriangle, textKey: 'notifications.types.scheduledMessageIssue', route: bookingRoute },
-  'verification-required': { icon: ShieldCheck, textKey: 'notifications.types.verificationRequired', route: () => VERIFICATIONS_ROUTE },
+  // The check-in queue alerts (flag CheckinQueue): the identity opens the booking on its step Identità, the check-in the card in the queue.
+  'checkin.identity_to_verify': { icon: ShieldCheck, textKey: 'notifications.types.checkinIdentityToVerify', route: (id) => `/app/short-rent/bookings/${encodeURIComponent(id)}?step=identity` },
+  'checkin.incomplete_48h': { icon: ClipboardCheck, textKey: 'notifications.types.checkinIncomplete48h', route: (id) => `/app/short-rent/check-ins?filter=awaitingGuest&task=checkin&booking=${encodeURIComponent(id)}` },
+  'verification-required': { icon: ShieldCheck, textKey: 'notifications.types.verificationRequired', route: (id, _, can) => can && !can('short-rent', 'verification.decision') ? arrivalActionsPath(id) : verificationPath(id) },
   'assist-requested': { icon: LifeBuoy, textKey: 'notifications.types.assistRequested', route: () => ASSIST_QUEUE_ROUTE },
   'assist-reopened': { icon: LifeBuoy, textKey: 'notifications.types.assistReopened', route: () => ASSIST_QUEUE_ROUTE },
   'assist-verified': { icon: ShieldCheck, textKey: 'notifications.types.assistVerified', route: () => ONBOARDING_PLAN_PATH },
@@ -113,6 +157,7 @@ const KINDS: Record<string, NotificationKind> = {
   'service-request-backup-active': serviceRequest('notifications.types.serviceRequestBackupActive'),
   'service-request-backup-won': serviceRequest('notifications.types.serviceRequestBackupWon'),
   'service-request-backup-closed': serviceRequest('notifications.types.serviceRequestBackupClosed'),
+  'service-request-reassigned-away': { icon: Wrench, textKey: 'notifications.types.serviceRequestReassignedAway', route: () => SUPPLIER_INBOX_ROUTE },
   'service-payment-received': serviceRequest('notifications.types.servicePaymentReceived'),
   'ticino-notification-due': { icon: CalendarClock, textKey: 'notifications.types.ticinoNotificationDue', route: ticinoRoute },
   'ticino-notification-overdue': { icon: ShieldAlert, textKey: 'notifications.types.ticinoNotificationOverdue', route: ticinoRoute },

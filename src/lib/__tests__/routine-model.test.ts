@@ -358,9 +358,9 @@ describe('the log of an execution', () => {
       'routine_review_needs_booking',
       'routine_cleaning_needs_booking',
       'routine_cleaning_not_configured',
-      'cleaning_staff_unavailable',
+      'cleaning_staff_not_supported',
       'cleaning_setup_invalid',
-      'cleaning_supplier_currency_unsupported',
+      'cleaning_supplier_currency_mismatch',
       'routine_cleaning_already_planned',
       'service_request_supplier_inactive',
       'service_request_supplier_outside_comune',
@@ -393,7 +393,7 @@ describe('the log of an execution', () => {
 
     it('simulationCodeKey_TheCleaningCodes_SayWhatWouldHappen_AndNoCodeSaysNothing', () => {
       expect(simulationCodeKey('routine_cleaning_not_configured')).toBe('routines.flow.why.cleaningNotConfigured');
-      expect(simulationCodeKey('cleaning_supplier_currency_unsupported')).toBe('routines.flow.why.cleaningSupplierCurrency');
+      expect(simulationCodeKey('cleaning_supplier_currency_mismatch')).toBe('routines.flow.why.cleaningSupplierCurrencyMismatch');
       expect(simulationCodeKey('routine_action_not_available')).toBe(executionCodeKey('routine_action_not_available'));
       expect(simulationCodeKey(null)).toBeUndefined();
       expect(simulationCodeKey('something_new')).toBeUndefined();
@@ -402,7 +402,7 @@ describe('the log of an execution', () => {
     it('actionReasonKey_ACleaningThatFailedForARuleOfTheRequestToASupplier_SaysWhatHappensThen', () => {
       expect(actionReasonKey({ type: 'CreateCleaningRequest', outcome: 'failed', code: 'supplier_commitment_conflict' })).toBe('routines.log.code.cleaningFailed');
       expect(actionReasonKey({ type: 'CreateCleaningRequest', outcome: 'failed', code: 'service_request_supplier_inactive' })).toBe('routines.log.code.cleaningSupplierInactive');
-      expect(actionReasonKey({ type: 'CreateCleaningRequest', outcome: 'failed', code: 'cleaning_staff_unavailable' })).toBe('routines.log.code.cleaningStaffUnavailable');
+      expect(actionReasonKey({ type: 'CreateCleaningRequest', outcome: 'failed', code: 'cleaning_staff_not_supported' })).toBe('routines.log.code.cleaningStaffNotSupported');
       expect(actionReasonKey({ type: 'RequestReview', outcome: 'failed', code: 'something_new' })).toBeUndefined();
       expect(actionReasonKey({ type: 'CreateCleaningRequest', outcome: 'done' })).toBeUndefined();
     });

@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -107,6 +108,7 @@ function deferred<T>() {
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  client.setQueryData(['me'], buildDemoProfile('short-stay'));
   const view = render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[ROUTINES_PATH]}>
@@ -683,7 +685,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
 
   describe('the library', () => {
     it.each([
-      [0, 'Pulizia al check-out', 'AfterCheckout', 0, 'CreateCleaningRequest'],
+      [0, 'Pulizia al check-out', 'CheckinOccurred', 0, 'CreateCleaningRequest'],
       [1, "Istruzioni prima dell'arrivo", 'BeforeCheckin', 2, 'MessageToGuest'],
       [2, 'Richiesta di recensione', 'AfterCheckout', 1, 'RequestReview'],
       [3, "Promemoria documenti prima dell'arrivo", 'BeforeCheckin', 3, 'MessageToGuest'],
@@ -700,7 +702,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       fireEvent.click(screen.getByTestId('save-routine-button'));
       await waitFor(() => expect(routinesApi.create).toHaveBeenCalledTimes(1));
       expect(routinesApi.create).toHaveBeenCalledWith(expect.objectContaining({
-        name, eventType, eventConfig: { days, hours: 0 }, actions: [expect.objectContaining({ type })],
+        name, eventType, eventConfig: eventType === 'CheckinOccurred' ? {} : { days, hours: 0 }, actions: [expect.objectContaining({ type })],
         agentObjective: expect.any(String), active: false, testMode: true, condition: {},
       }));
       await waitFor(() => expect(screen.getByTestId('inactive-tab')).toHaveAttribute('aria-pressed', 'true'));
@@ -760,7 +762,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       const search = vi.spyOn(bookingsApi, 'search');
       try {
         renderPage();
-        fireEvent.click(await routineMenuItem('r1', 'simulate'));
+        fireEvent.click(await screen.findByTestId('simulate-r1'));
         expect(screen.getByRole('dialog')).toHaveTextContent(i18n.t('routines.flow.noBookingAccess'));
         expect(search).not.toHaveBeenCalled();
         expect(routinesApi.simulate).not.toHaveBeenCalled();
@@ -779,7 +781,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
           actions: [{ index: 0, type: 'CreateActivity', wouldBlock: true, code: 'routine_action_not_available' }] });
       try {
         renderPage();
-        fireEvent.click(await routineMenuItem('r1', 'simulate'));
+        fireEvent.click(await screen.findByTestId('simulate-r1'));
         fireEvent.change(await screen.findByLabelText(i18n.t('routines.flow.chooseBooking')), { target: { value: 'stay' } });
         const simulate = screen.getByRole('button', { name: i18n.t('routines.flow.try') });
         fireEvent.click(simulate);
@@ -800,7 +802,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       });
       vi.mocked(routinesApi.simulate).mockResolvedValue(result);
       renderPage();
-      fireEvent.click(await routineMenuItem('r1', 'simulate'));
+      fireEvent.click(await screen.findByTestId('simulate-r1'));
       fireEvent.change(await screen.findByLabelText(i18n.t('routines.flow.chooseBooking')), { target: { value: 'stay' } });
       fireEvent.click(screen.getByRole('button', { name: i18n.t('routines.flow.try') }));
       await screen.findByText(i18n.t('routines.flow.result'));
@@ -856,12 +858,12 @@ describe('the routines page (E01/F04/US02/T01)', () => {
 
     it('says why the cleaning would not start, instead of promising it', async () => {
       const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: true,
-        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: true, code: 'cleaning_supplier_currency_unsupported', cleaning: null }] });
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: true, code: 'cleaning_supplier_currency_mismatch', cleaning: null }] });
       try {
         expect(screen.getByText(i18n.t('routines.flow.matchedWithIssues'))).toBeVisible();
         const action = screen.getByTestId('simulation-action-0');
         expect(action).toHaveTextContent(i18n.t('routines.flow.blocked'));
-        expect(action).toHaveTextContent(i18n.t('routines.flow.why.cleaningSupplierCurrency'));
+        expect(action).toHaveTextContent(i18n.t('routines.flow.why.cleaningSupplierCurrencyMismatch'));
         expect(action).not.toHaveTextContent(i18n.t('routines.flow.possible'));
         expect(screen.queryByTestId('simulation-cleaning')).not.toBeInTheDocument();
       } finally { search.mockRestore(); }
@@ -869,15 +871,15 @@ describe('the routines page (E01/F04/US02/T01)', () => {
 
     it('tells that a routine in test mode or switched off would do nothing for real', async () => {
       const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: true,
-        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: false, code: null, cleaning: { ...supplierCleaning, kind: 'Staff', name: 'Anna', trustedSupplier: false, supplierMustAccept: false, backupSuppliers: false } }],
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: false, code: null, cleaning: { ...supplierCleaning, name: 'Anna', trustedSupplier: false, supplierMustAccept: false, backupSuppliers: false } }],
         testMode: true, active: false });
       try {
         expect(screen.getByTestId('simulation-test-mode')).toHaveTextContent(i18n.t('routines.flow.testModeNotice'));
         expect(screen.getByTestId('simulation-inactive')).toHaveTextContent(i18n.t('routines.flow.inactiveNotice'));
         expect(screen.getByTestId('simulation-action-0')).toHaveTextContent(i18n.t('routines.flow.simulatedOnly'));
         const cleaning = screen.getByTestId('simulation-cleaning');
-        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.staff', { name: 'Anna' }));
-        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.staffDirect'));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.supplier', { name: 'Anna' }));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.autoAccept'));
         expect(cleaning).not.toHaveTextContent(i18n.t('routines.flow.cleaning.mustAccept'));
       } finally { search.mockRestore(); }
     });
@@ -926,7 +928,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       vi.mocked(routinesApi.getExecutions).mockResolvedValue([waiting, simulated, blocked]);
       renderPage();
 
-      fireEvent.click(await routineMenuItem('r1', 'show-log'));
+      fireEvent.click(await screen.findByTestId('show-log-r1'));
 
       const waitingRow = await screen.findByTestId('execution-e1');
       expect(waitingRow).toHaveTextContent('In attesa');
@@ -962,7 +964,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       ]);
       renderPage();
 
-      fireEvent.click(await routineMenuItem('r1', 'show-log'));
+      fireEvent.click(await screen.findByTestId('show-log-r1'));
 
       const skipped = await screen.findByTestId('execution-outcome-k1');
       expect(skipped).toHaveTextContent('Nulla da fare');
@@ -1007,7 +1009,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       ]);
       renderPage();
 
-      fireEvent.click(await routineMenuItem('r1', 'show-log'));
+      fireEvent.click(await screen.findByTestId('show-log-r1'));
 
       const done = await screen.findByTestId('execution-outcome-d1');
       expect(done).toHaveTextContent('Completata');

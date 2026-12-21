@@ -35,7 +35,9 @@ import { OnboardingPage } from '@/features/onboarding/onboarding-page';
 import { ConnectWordPressPage } from '@/features/connect/connect-wordpress-page';
 import { getOrgBillingPageAlternates, ROUTE_MANIFEST, type AppContextKey } from '@/config/route-manifest';
 import { LegacyRedirect } from './legacy-redirect';
+import { MovedPagesRedirect } from './moved-pages-redirect';
 import { ManifestRoute } from './manifest-route';
+import { settingsRoutes } from './settings-routes';
 import { ContextIndexRoute } from './context-index-route';
 import { CatchAllRedirect } from './catch-all-redirect';
 import { LegacyPropertyBookingRedirect } from './legacy-property-booking-redirect';
@@ -84,13 +86,14 @@ import { MetaDataDeletionPage } from '@/features/legal/meta-data-deletion-page';
 import { LEGAL_DOCUMENT_PATHS, LEGAL_INDEX_PATH, LEGAL_META_DATA_DELETION_PATH, LEGAL_SUBPROCESSORS_PATH } from '@/features/legal/legal-paths';
 import { IcalHelpPage } from '@/features/supplier/ical-help-page';
 import { ProductGuidePage } from '@/features/help/product-guide-page';
+import { AdminGuidePage } from '@/features/admin/admin-guide-page';
 import { devRoutes } from './dev-routes';
 import { ownerPortalRoutes } from './ownerPortalRoutes';
 import { tenantAreaRoutes } from './tenantAreaRoutes';
 
 function buildContextChildren(contextKey: AppContextKey): RouteObject[] {
   const prefix = `/app/${contextKey}`;
-  const entries = ROUTE_MANIFEST.filter((entry) => entry.context === contextKey);
+  const entries = ROUTE_MANIFEST.filter((entry) => entry.context === contextKey && !entry.navOnly);
 
   const children: RouteObject[] = entries.map((entry) => {
     const relativePath = entry.path === prefix ? '' : entry.path.slice(`${prefix}/`.length);
@@ -100,6 +103,7 @@ function buildContextChildren(contextKey: AppContextKey): RouteObject[] {
         <ContextRouteGuard
           contextKey={contextKey}
           requiredPermissions={entry.requiredPermissions}
+          permissionContext={entry.permissionContext}
           permissionMode={entry.permissionMode}
           featureFlag={entry.featureFlag}
           alternatePaths={getOrgBillingPageAlternates(entry)}
@@ -119,7 +123,7 @@ function buildContextChildren(contextKey: AppContextKey): RouteObject[] {
     path: 'help',
     element: (
       <ContextRouteGuard contextKey={contextKey}>
-        <ProductGuidePage />
+        {contextKey === 'admin' ? <AdminGuidePage /> : <ProductGuidePage />}
       </ContextRouteGuard>
     ),
   });
@@ -159,6 +163,7 @@ const workspaceRoutes: RouteObject[] = [
         path: 'connect/wordpress',
         element: <ConnectWordPressPage />,
       },
+      settingsRoutes,
       {
         path: 'short-rent',
         element: <ContextLayout />,
@@ -171,7 +176,7 @@ const workspaceRoutes: RouteObject[] = [
       },
       {
         path: 'account',
-        element: <ContextLayout />,
+        element: <MovedPagesRedirect><ContextLayout /></MovedPagesRedirect>,
         children: [...buildContextChildren('account')],
       },
       {
@@ -289,6 +294,11 @@ export const appRoutes: RouteObject[] = [
       { path: ':propertySlugOrId', element: <LegacyPropertyBookingRedirect /> },
     ],
   },
+  {
+    path: '/embed/fornitori/:slug/prenota',
+    handle: NOT_REDESIGNED_ROUTE_HANDLE,
+    lazy: async () => ({ Component: (await import('@/features/embed/supplier-widget')).SupplierWidget }),
+  },
   ...buildEmbedRoutes('platform'),
   {
     element: <PublicSiteShell mode="default" />,
@@ -312,6 +322,7 @@ export const appRoutes: RouteObject[] = [
     handle: NOT_REDESIGNED_ROUTE_HANDLE,
     children: [
       { index: true, element: <SupplierShowcasePage /> },
+      { path: 'sito', element: <SupplierShowcasePage /> },
       { path: 'servizi', element: <SupplierServicesPage /> },
       { path: 'servizi/:serviceSlug', element: <SupplierServicePage /> },
       { path: 'chi-siamo', element: <SupplierAboutPage /> },
@@ -351,10 +362,8 @@ export const appRoutes: RouteObject[] = [
   },
   {
     // Link of the rent payment request email (LT-06): the tenant pays an installment on the landlord's Stripe account.
-    // A tenant's page, not the landlord's console: it keeps its look until it is redesigned.
     path: '/rent/pay/:installmentId',
     element: <RentPaymentPage />,
-    handle: NOT_REDESIGNED_ROUTE_HANDLE,
   },
   {
     path: '/service/pay/:paymentId',

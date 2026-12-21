@@ -1,3 +1,4 @@
+import { getProblemMessage } from '@/lib/api-errors';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +33,7 @@ import {
   useUpdateOrgSettings,
 } from './use-org-settings';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { SheetSaveBar } from '@/features/settings-center/property-sheet/sheet-save-bar';
 
 type OrgSettingsForm = Pick<OrgSettings, 'name' | 'slug' | 'contactEmail' | 'contactEmailPublic'> & {
   legalName: string;
@@ -51,6 +53,31 @@ const REGISTERED_OFFICE_MAX_LENGTH = 300;
 const CONTACT_PHONE_MAX_LENGTH = 40;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
+
+const FIELD_LABELS: Record<keyof OrgSettingsForm, string> = {
+  name: 'orgSettings.nameLabel',
+  slug: 'orgSettings.slugLabel',
+  contactEmail: 'orgSettings.contactEmailLabel',
+  contactEmailPublic: 'orgSettings.contactEmailPublicLabel',
+  contactPhone: 'orgSettings.contactPhoneLabel',
+  legalName: 'orgSettings.legalNameLabel',
+  registeredOffice: 'orgSettings.registeredOfficeLabel',
+  defaultLanguage: 'orgSettings.languageLabel',
+};
+
+function formOf(settings: OrgSettings): OrgSettingsForm {
+  const { name, slug, contactEmail, contactEmailPublic, legalName, registeredOffice, contactPhone, defaultLanguage } = settings;
+  return {
+    name,
+    slug,
+    contactEmail,
+    contactEmailPublic,
+    legalName: legalName ?? '',
+    registeredOffice: registeredOffice ?? '',
+    contactPhone: contactPhone ?? '',
+    defaultLanguage: defaultLanguage ?? 'it',
+  };
+}
 
 function validate(form: OrgSettingsForm): FieldErrors {
   const errors: FieldErrors = {};
@@ -128,7 +155,7 @@ export function OrganizationSettingsContent({
   );
 }
 
-export function OrganizationSettings({ showSiteAppearanceLink = false }: { showSiteAppearanceLink?: boolean }) {
+export function OrganizationSettings({ showSiteAppearanceLink = false, saveBar = false }: { showSiteAppearanceLink?: boolean; saveBar?: boolean }) {
   const { t } = useTranslation();
   const { contexts, activeContext, hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -152,17 +179,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
   if (settingsQuery.data !== synced) {
     setSynced(settingsQuery.data);
     if (settingsQuery.data) {
-      const { name, slug, contactEmail, contactEmailPublic, legalName, registeredOffice, contactPhone, defaultLanguage } = settingsQuery.data;
-      setForm({
-        name,
-        slug,
-        contactEmail,
-        contactEmailPublic,
-        legalName: legalName ?? '',
-        registeredOffice: registeredOffice ?? '',
-        contactPhone: contactPhone ?? '',
-        defaultLanguage: defaultLanguage ?? 'it',
-      });
+      setForm(formOf(settingsQuery.data));
       setSubmitted(false);
     }
   }
@@ -174,7 +191,9 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
   const availabilityQuery = useOrgSlugAvailability(debouncedSlug, isAdmin && slugChanged && debouncedSlug === typedSlug);
   const slugUnavailable = slugChanged && availabilityQuery.data?.available === false;
 
-  const showSenderSettings = flags.institutionalSenderSettings && hasPermission('short-rent', 'property.read');
+  // In Impostazioni the sender and the backups have pages of their own: the data of the agency stays the data of the agency.
+  const ownPages = flags.unifiedNavigation;
+  const showSenderSettings = !ownPages && flags.institutionalSenderSettings && hasPermission('short-rent', 'property.read');
   const fieldErrors = submitted ? validate(form) : {};
 
   if (user && needsOrgSetup(user)) {
@@ -219,8 +238,23 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
     );
   }
 
-  const handleSave = (event: FormEvent) => {
-    event.preventDefault();
+  const editForm = (change: (previous: OrgSettingsForm) => OrgSettingsForm) => {
+    if (updateSettings.isSuccess || updateSettings.isError) updateSettings.reset();
+    setForm(change);
+  };
+
+  const saved = formOf(settingsQuery.data);
+  const changes = (Object.keys(FIELD_LABELS) as (keyof OrgSettingsForm)[])
+    .filter((key) => form[key] !== saved[key])
+    .map((key) => t(FIELD_LABELS[key]));
+
+  const resetForm = () => {
+    updateSettings.reset();
+    setForm(saved);
+    setSubmitted(false);
+  };
+
+  const submit = () => {
     setSubmitted(true);
     if (Object.keys(validate(form)).length > 0) return;
     updateSettings.mutate({
@@ -235,6 +269,11 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
     });
   };
 
+  const handleSave = (event: FormEvent) => {
+    event.preventDefault();
+    submit();
+  };
+
   return (
     <div className="@container min-w-0">
       <form onSubmit={handleSave} noValidate className="min-w-0 space-y-5" data-testid="org-settings-form">
@@ -244,8 +283,8 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
             <Badge variant="secondary">{org.planTier}</Badge>
           </div>
         ) : null}
-        <div className={FIELD_COLUMNS}>
-          <div className="min-w-0 space-y-5 rounded-xl border bg-card p-4 sm:p-6">
+        <fieldset disabled={updateSettings.isPending} className={FIELD_COLUMNS}>
+          <div className="min-w-0 space-y-5">
             <Field label={t('orgSettings.nameLabel')} error={fieldErrors.name}>
               <Input
                 id={ORG_NAME_FIELD_ID}
@@ -253,7 +292,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                 value={form.name}
                 maxLength={200}
                 autoComplete="organization"
-                onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+                onChange={(event) => editForm((current) => ({ ...current, name: event.target.value }))}
               />
             </Field>
 
@@ -274,7 +313,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                       spellCheck={false}
                       aria-invalid={control['aria-invalid'] ?? (slugUnavailable ? true : undefined)}
                       className="min-w-0 flex-1"
-                      onChange={(event) => setForm((current) => ({ ...current, slug: event.target.value }))}
+                      onChange={(event) => editForm((current) => ({ ...current, slug: event.target.value }))}
                     />
                   </div>
                 )}
@@ -298,7 +337,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                 autoComplete="email"
                 value={form.contactEmail}
                 maxLength={255}
-                onChange={(event) => setForm((current) => ({ ...current, contactEmail: event.target.value }))}
+                onChange={(event) => editForm((current) => ({ ...current, contactEmail: event.target.value }))}
               />
             </Field>
 
@@ -314,7 +353,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                 aria-describedby="org-contact-email-public-help"
                 data-testid="org-contact-email-public-switch"
                 checked={form.contactEmailPublic}
-                onCheckedChange={(checked) => setForm((current) => ({ ...current, contactEmailPublic: checked }))}
+                onCheckedChange={(checked) => editForm((current) => ({ ...current, contactEmailPublic: checked }))}
               />
             </div>
 
@@ -328,12 +367,12 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                 autoComplete="tel"
                 value={form.contactPhone}
                 maxLength={CONTACT_PHONE_MAX_LENGTH}
-                onChange={(event) => setForm((current) => ({ ...current, contactPhone: event.target.value }))}
+                onChange={(event) => editForm((current) => ({ ...current, contactPhone: event.target.value }))}
               />
             </Field>
           </div>
 
-          <div className="min-w-0 space-y-5 rounded-xl border bg-card p-4 sm:p-6">
+          <div className="min-w-0 space-y-5">
             {/* Who runs the site (DB-03b-a): shown in the footer of the booking site with the VAT number of the fiscal profile. */}
             <div className="space-y-4" data-testid="org-operator-section">
               <p id="org-operator-help" className="break-words text-sm text-foreground/70" data-testid="org-operator-help">
@@ -347,7 +386,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                   value={form.legalName}
                   maxLength={LEGAL_NAME_MAX_LENGTH}
                   autoComplete="organization"
-                  onChange={(event) => setForm((current) => ({ ...current, legalName: event.target.value }))}
+                  onChange={(event) => editForm((current) => ({ ...current, legalName: event.target.value }))}
                 />
               </Field>
               <Field label={t('orgSettings.registeredOfficeLabel')} example={t('orgSettings.registeredOfficeExample')}>
@@ -358,7 +397,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                   value={form.registeredOffice}
                   maxLength={REGISTERED_OFFICE_MAX_LENGTH}
                   autoComplete="street-address"
-                  onChange={(event) => setForm((current) => ({ ...current, registeredOffice: event.target.value }))}
+                  onChange={(event) => editForm((current) => ({ ...current, registeredOffice: event.target.value }))}
                 />
               </Field>
             </div>
@@ -369,7 +408,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
                 <Segmented<OrgLanguage>
                   label={t('orgSettings.languageLabel')}
                   value={form.defaultLanguage}
-                  onValueChange={(language) => setForm((current) => ({ ...current, defaultLanguage: language }))}
+                  onValueChange={(language) => editForm((current) => ({ ...current, defaultLanguage: language }))}
                   options={[
                     { value: 'it', label: t('orgSettings.languageIt'), testId: 'org-language-it' },
                     { value: 'en', label: t('orgSettings.languageEn'), testId: 'org-language-en' },
@@ -385,13 +424,31 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
               </dl>
             </div>
           </div>
-        </div>
+        </fieldset>
 
-        <div>
-          <Button type="submit" loading={updateSettings.isPending} disabled={slugUnavailable} className="w-full sm:w-auto" data-testid="save-org-settings">
-            {t('orgSettings.save')}
-          </Button>
-        </div>
+        {saveBar ? (
+          <SheetSaveBar
+            changes={changes}
+            saving={updateSettings.isPending}
+            onCancel={resetForm}
+            onSave={submit}
+            error={updateSettings.isError ? getProblemMessage(updateSettings.error, t) ?? t('orgSettings.saveFailed') : null}
+            lastChange={settingsQuery.data}
+            saveBlocked={slugUnavailable}
+          />
+        ) : (
+          <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+            {updateSettings.isError && (
+              <p role="alert" className="w-full text-sm text-destructive" data-testid="org-save-error">
+                {getProblemMessage(updateSettings.error, t) ?? t('orgSettings.saveFailed')}
+              </p>
+            )}
+            <Button type="submit" loading={updateSettings.isPending} disabled={slugUnavailable} className="w-full sm:w-auto" data-testid="save-org-settings">
+              {t('orgSettings.save')}
+            </Button>
+            {updateSettings.isSuccess && <p role="status" className="text-sm" data-testid="org-save-success">{t('orgSettings.saved')}</p>}
+          </div>
+        )}
 
         {showSiteAppearanceLink ? (
           <p className="text-sm text-foreground/70" data-testid="org-settings-site-appearance-hint">
@@ -405,9 +462,9 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
       {showSenderSettings && (
         <InstitutionalSenderSettings canWrite={hasPermission('short-rent', 'property.write')} />
       )}
-      <div className={FIELD_COLUMNS}>
+      {!ownPages && <div className={FIELD_COLUMNS}>
         <ServiceRequestBackupsSetting />
-      </div>
+      </div>}
       <div className={FIELD_COLUMNS}>
         {activeContext === 'long-rent' && <BiometricSettingsCard />}
       </div>

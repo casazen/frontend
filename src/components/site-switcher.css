@@ -1,0 +1,66 @@
+.cz-switcher {
+  display: inline-flex;
+  align-items: stretch;
+  isolation: isolate;
+  padding: 3px;
+  border-radius: 999px;
+  background: #eaf0ed;
+  color: #234749;
+  border: 1px solid #183f4014;
+  gap: 2px;
+  flex: none;
+}
+
+.cz-switcher a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  padding: 0 .94rem;
+  text-decoration: none;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+  white-space: nowrap;
+  border-radius: inherit;
+  font-size: .9rem;
+  font-weight: 520;
+  color: inherit;
+  transition: background-color 150ms ease;
+}
+
+.cz-switcher a:hover {
+  background-color: #d9e6e1;
+}
+
+.cz-switcher a[aria-current] {
+  background: #153638;
+  font-weight: 660;
+  color: #fff;
+}
+
+.cz-switcher a:focus-visible {
+  outline: 2px solid #a63a10;
+  outline-offset: 2px;
+}
+
+.cz-switcher a:active {
+  opacity: .85;
+}
+
+@media (max-width: 75rem) {
+  .cz-switcher a { padding-inline: .72rem; font-size: .85rem; gap: .35rem; }
+}
+
+@media (max-width: 34rem) {
+  .cz-switcher a { padding-inline: .62rem; font-size: .82rem; }
+  .cz-switcher svg { width: .9rem; height: .9rem; }
+}
+
+@media (max-width: 22.5rem) {
+  .cz-switcher svg { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cz-switcher a { transition: none; }
+}

@@ -1,5 +1,6 @@
 import { ApiClient } from '@/api/client';
 import axios from '@/lib/axios';
+import { getHttpStatus } from '@/lib/api-errors';
 import type {
   CreateLongRentServiceRequestDto,
   CreateServiceRequestDto,
@@ -8,12 +9,16 @@ import type {
   InterventionListParams,
   ServicePaymentSession,
   ServiceRequest,
+  ServiceRequestContextKey,
   ServiceRequestHostView,
   SendServiceRequestQuoteDto,
   ServiceRequestListResponse,
+  ServiceRequestPayer,
   SupplierListResponse,
   SupplierPicker,
   SupplierPickerSort,
+  WorkPhotoPhase,
+  WorkProofTemplate,
 } from '@/types/service-request';
 
 export async function fetchServiceRequests(params?: {
@@ -77,6 +82,18 @@ export async function fetchServiceRequestPhoto(url: string): Promise<string> {
   return blobToDataUrl(data);
 }
 
+// 404 while the proof of work is off or the category has no list: the wizard then asks for no list.
+export async function fetchWorkProofTemplate(category: string, context: ServiceRequestContextKey = 'short-rent'): Promise<WorkProofTemplate | null> {
+  try {
+    const url = context === 'long-rent' ? '/long-rent/service-requests/work-proof' : '/service-requests/work-proof';
+    const { data } = await axios.get<WorkProofTemplate>(url, { params: { category } });
+    return data;
+  } catch (error) {
+    if (getHttpStatus(error) === 404) return null;
+    throw error;
+  }
+}
+
 /** Short-rent request for the house, with a stay when the host names one (`bookingId` is optional since SR-08a). */
 export async function createServiceRequest(payload: CreateServiceRequestDto): Promise<ServiceRequest> {
   const { data } = await axios.post<ServiceRequest>('/service-requests', payload);
@@ -90,6 +107,20 @@ export async function takeServiceRequest(id: string): Promise<ServiceRequest> {
 
 export async function acceptServiceRequestAsBackup(id: string): Promise<ServiceRequest> {
   const { data } = await axios.post<ServiceRequest>(`/service-requests/${id}/accept-as-backup`);
+  return data;
+}
+
+export async function uploadServiceRequestPhoto(id: string, photo: File | File[], phase?: WorkPhotoPhase): Promise<void> {
+  const form = new FormData();
+  for (const file of Array.isArray(photo) ? photo : [photo]) form.append('photos', file);
+  await axios.post(`/service-requests/${id}/photos`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    params: phase ? { phase } : undefined,
+  });
+}
+
+export async function markServiceRequestChecklistItem(id: string, itemId: string, done: boolean): Promise<ServiceRequest> {
+  const { data } = await axios.post<ServiceRequest>(`/service-requests/${id}/checklist`, { itemId, done });
   return data;
 }
 
@@ -133,6 +164,11 @@ export async function recordOfflineServiceRequestPayment(id: string, reason?: st
 
 export async function fetchSuppliersByProperty(propertyId: string, category?: string): Promise<SupplierListResponse> {
   return ApiClient.get<SupplierListResponse>('/suppliers', { propertyId, category, includeTrusted: true });
+}
+
+/** The suppliers a request without a property can go to: the host's own and the marketplace's, for the whole organization. */
+export async function fetchSuppliersForOrganization(category?: string): Promise<SupplierListResponse> {
+  return ApiClient.get<SupplierListResponse>('/suppliers', { accountScope: true, category, includeTrusted: true });
 }
 
 export async function fetchMarketplaceSuppliers(params: {
@@ -220,5 +256,25 @@ export async function createLongRentServiceRequest(payload: CreateLongRentServic
 
 export async function markLongRentServiceRequestPaid(id: string): Promise<ServiceRequest> {
   const { data } = await axios.post<ServiceRequest>(`/long-rent/service-requests/${id}/mark-paid`);
+  return data;
+}
+
+export async function answerServiceRequestQuote(id: string, quoteSentAt: string, choice: 'accept' | 'reject', longRent: boolean): Promise<ServiceRequest> {
+  const path = (longRent ? '/long-rent' : '') + '/service-requests/' + encodeURIComponent(id);
+  const response = await axios.post<ServiceRequest>(path + '/quote/' + choice, { quoteSentAt });
+  return response.data;
+}
+
+function hostRequestPath(id: string, longRent: boolean): string {
+  return `${longRent ? '/long-rent' : ''}/service-requests/${encodeURIComponent(id)}`;
+}
+
+export async function setServiceRequestPayer(id: string, payer: ServiceRequestPayer, longRent = false): Promise<ServiceRequest> {
+  const { data } = await axios.patch<ServiceRequest>(`${hostRequestPath(id, longRent)}/payer`, { payer });
+  return data;
+}
+
+export async function reassignServiceRequest(id: string, supplierOrgId: string, longRent = false): Promise<ServiceRequest> {
+  const { data } = await axios.post<ServiceRequest>(`${hostRequestPath(id, longRent)}/reassign`, { supplierOrgId });
   return data;
 }

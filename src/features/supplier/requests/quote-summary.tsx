@@ -1,3 +1,4 @@
+import { SupplierPriceBreakdown } from '../components/supplier-price-breakdown';
 import { useTranslation } from 'react-i18next';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { ServiceRequestQuote } from '@/types/service-request';
@@ -6,9 +7,9 @@ import { requestWhen } from './request-model';
 
 const T = 'supplier.requests.quote.summary';
 
-export function QuoteSummary({ quote, showcase }: { quote: ServiceRequestQuote; showcase: boolean }) {
+export function QuoteSummary({ quote, showcase, currency }: { quote: ServiceRequestQuote; showcase: boolean; currency?: string }) {
   const { t, i18n } = useTranslation();
-  const money = (cents: number) => formatMoney(cents, i18n.language);
+  const money = (cents: number) => formatMoney(cents, i18n.language, currency);
   const other = quote.scheduledStart && quote.scheduledEnd ? requestWhen({ scheduledStart: quote.scheduledStart, scheduledEnd: quote.scheduledEnd }, i18n.language) : null;
   const otherText = other ? [other.day, other.time].filter(Boolean).join(', ') : null;
 
@@ -29,6 +30,7 @@ export function QuoteSummary({ quote, showcase }: { quote: ServiceRequestQuote; 
         </li>
       </ul>
 
+      <SupplierPriceBreakdown direct={showcase} currency={currency} net={quote.totalCents} />
       <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[8rem_1fr]">
         <dt className="text-foreground/70">{t(`${T}.when`)}</dt>
         <dd className="min-w-0 break-words font-medium" data-testid="supplier-request-quote-when">

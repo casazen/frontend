@@ -1,3 +1,4 @@
+import './tax-ledger.css';
 import { useTranslation } from 'react-i18next';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -55,6 +56,7 @@ export function ComuneSummaryTable({ summary, canWrite, downloadingId, onRecord,
   const { total } = summary;
 
   return (
+    <div className="tax-ledger">
     <ReportTableFrame
       caption={t('reports.touristTax.caption', {
         from: formatStayDate(summary.period.from, locale, SHORT_DATE),
@@ -94,21 +96,21 @@ export function ComuneSummaryTable({ summary, canWrite, downloadingId, onRecord,
         </tr>
       </thead>
 
-      {summary.comuni.map((row) => (
+      {[...summary.comuni].sort((a, b) => Number(b.status === 'ToPay') - Number(a.status === 'ToPay')).map((row) => (
         <tbody key={row.comune} className="border-b border-border" data-testid="tourist-tax-comune">
           <tr data-testid="tourist-tax-row">
             <th scope="row" className={`${STICKY} px-3 py-2 text-left align-top font-medium`}>
               <span className="break-words">{row.comune}</span>
             </th>
-            <td className={FIGURE}>{row.stays}</td>
-            <td className={FIGURE}>
+            <td data-figure={t('reports.touristTax.columns.stays')} className={FIGURE}>{row.stays}</td>
+            <td data-figure={t('reports.touristTax.columns.owed')} className={FIGURE}>
               <div className="font-medium">{money(row.owedCents)}</div>
               {row.staysWithoutAmount > 0 ? <IncompleteNote /> : null}
             </td>
             {showPayments ? (
               <>
-                <td className={FIGURE}>{money(row.paidCents)}</td>
-                <td className={FIGURE}>{money(row.balanceCents)}</td>
+                <td data-figure={t('reports.touristTax.columns.paid')} className={FIGURE}>{money(row.paidCents)}</td>
+                <td data-figure={t('reports.touristTax.columns.balance')} className={FIGURE}>{money(row.balanceCents)}</td>
                 <td className="px-3 py-2 align-top">
                   {row.status ? (
                     <Badge variant={STATUS_VARIANTS[row.status]} data-testid="tourist-tax-status">
@@ -127,6 +129,7 @@ export function ComuneSummaryTable({ summary, canWrite, downloadingId, onRecord,
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="min-h-11 max-md:w-full"
                   aria-label={t('reports.touristTax.record.buttonFor', { comune: row.comune })}
                   onClick={() => onRecord(row)}
                   data-testid="tourist-tax-record"
@@ -140,7 +143,7 @@ export function ComuneSummaryTable({ summary, canWrite, downloadingId, onRecord,
           {showPayments && row.remittances && row.remittances.length > 0 ? (
             <tr data-testid="tourist-tax-remittances-row">
               <td colSpan={columns} className="px-3 pb-3 pt-0">
-                <div className="sticky left-0 w-[min(100%,calc(100vw-3rem))]">
+                <div className="min-w-0">
                   <RemittanceList
                     comune={row.comune}
                     remittances={row.remittances}
@@ -161,15 +164,15 @@ export function ComuneSummaryTable({ summary, canWrite, downloadingId, onRecord,
           <th scope="row" className={`${STICKY} px-3 py-2 text-left align-top font-semibold`}>
             {t('reports.touristTax.total')}
           </th>
-          <td className={`${FIGURE} font-semibold`}>{total.stays}</td>
-          <td className={`${FIGURE} font-semibold`}>
+          <td data-figure={t('reports.touristTax.columns.stays')} className={`${FIGURE} font-semibold`}>{total.stays}</td>
+          <td data-figure={t('reports.touristTax.columns.owed')} className={`${FIGURE} font-semibold`}>
             <div>{money(total.owedCents)}</div>
             {total.staysWithoutAmount > 0 ? <IncompleteNote className="mt-0.5 block text-xs font-normal text-foreground/70" /> : null}
           </td>
           {showPayments ? (
             <>
-              <td className={`${FIGURE} font-semibold`}>{money(total.paidCents)}</td>
-              <td className={`${FIGURE} font-semibold`}>{money(total.balanceCents)}</td>
+              <td data-figure={t('reports.touristTax.columns.paid')} className={`${FIGURE} font-semibold`}>{money(total.paidCents)}</td>
+              <td data-figure={t('reports.touristTax.columns.balance')} className={`${FIGURE} font-semibold`}>{money(total.balanceCents)}</td>
               <td />
             </>
           ) : null}
@@ -177,5 +180,6 @@ export function ComuneSummaryTable({ summary, canWrite, downloadingId, onRecord,
         </tr>
       </tfoot>
     </ReportTableFrame>
+    </div>
   );
 }

@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { AdminSeoApi } from '@/api/admin-seo.api';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { AdminAiPage } from '../admin-ai-page';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -18,10 +20,12 @@ vi.mock('@/components/layout/page-header', () => ({
   PageHeader: ({ title }: { title: string; action?: ReactNode }) => createElement('h1', null, title),
 }));
 
-function renderPage() {
+function renderPage(staffConsole = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const flags = { flags: { ...DEFAULT_FEATURE_FLAGS, staffConsole }, isLoading: false };
   return render(
-    createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(AdminAiPage))),
+    createElement(FeatureFlagsContext.Provider, { value: flags },
+      createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(AdminAiPage)))),
   );
 }
 
@@ -72,6 +76,20 @@ describe('AdminAiPage', () => {
         apiKey: 'sk-openai-secret',
       }),
     );
+    expect(screen.getByTestId('admin-ai-key')).toHaveValue('');
+  });
+
+  it('shows the day the stored key was set instead of its suffix, and «Sostituisci» opens the field', async () => {
+    vi.mocked(AdminSeoApi.getAiSettings).mockResolvedValue({
+      provider: 'OpenAI', externalActive: true, apiKeyConfigured: true, apiKeyHint: '••••cret', model: 'gpt-4o-mini',
+      baseUrl: 'https://api.openai.com/v1', source: 'admin', hasStoredKey: true, apiKeySetAt: '2026-12-01T10:00:00Z',
+    });
+    renderPage(true);
+
+    expect(await screen.findByTestId('admin-ai-key-set')).toHaveTextContent('Impostata il 01/12/2026');
+    expect(screen.getByTestId('admin-ai-status')).not.toHaveTextContent('cret');
+    expect(screen.queryByTestId('admin-ai-key')).toBeNull();
+    fireEvent.click(screen.getByTestId('admin-ai-key-set-replace'));
     expect(screen.getByTestId('admin-ai-key')).toHaveValue('');
   });
 });

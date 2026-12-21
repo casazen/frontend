@@ -12,7 +12,7 @@ interface PortalLink {
 
 export function GuestPortalLinkPanel({ bookingId, checkIn }: {
   bookingId: string;
-  checkIn?: { ready: boolean; prepare?: () => Promise<unknown> };
+  checkIn?: { ready: boolean; reminder?: boolean; prepare?: () => Promise<unknown> };
 }) {
   const { t } = useTranslation();
   const Heading = checkIn ? 'h3' : 'h2';
@@ -89,7 +89,10 @@ export function GuestPortalLinkPanel({ bookingId, checkIn }: {
                   </div>
                 </details>
               )}
-              <Button variant="outline" disabled={change.isPending} onClick={() => change.mutate('resend')}><Mail className="size-4" aria-hidden="true" />{t('guestPortal.host.resend')}</Button>
+              <Button variant="outline" disabled={change.isPending} onClick={() => change.mutate('resend')}>
+                <Mail className="size-4" aria-hidden="true" />
+                {t(checkIn?.reminder ? 'checkInFollowUp.sendReminder' : 'guestPortal.host.resend')}
+              </Button>
             </>
           )}
           {confirmation && (
@@ -106,7 +109,9 @@ export function GuestPortalLinkPanel({ bookingId, checkIn }: {
       )}
       {copyStatus === 'copied' && <p role="status">{t('guestPortal.host.copied')}</p>}
       {copyStatus === 'failed' && <p role="alert">{t('guestPortal.host.copyError')}</p>}
-      {change.isSuccess && change.variables === 'resend' && <p role="status">{t('guestPortal.host.resent')}</p>}
+      {change.isSuccess && change.variables === 'resend' && (
+        <p role="status">{t(checkIn?.reminder ? 'checkInFollowUp.reminderQueued' : 'guestPortal.host.resent')}</p>
+      )}
       {change.isError && <p role="alert">{t('guestPortal.host.changeError')}</p>}
     </section>
   );

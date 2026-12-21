@@ -14,7 +14,11 @@ export type UserRole =
 
 export type RentalType = 'ShortTerm' | 'LongTerm' | 'Both';
 
+export const DIRECTORY_ROLES = ['Supplier', 'Agency', 'Host', 'WorkspaceAdmin', 'SuperAdmin', 'WorkspaceOwner'] as const;
+export type DirectoryRole = typeof DIRECTORY_ROLES[number];
+
 export interface UserSummary {
+  directoryRoles?: DirectoryRole[];
   id: string;
   email: string;
   firstName: string;
@@ -29,8 +33,14 @@ export interface UserSummary {
 }
 
 export interface UserDetail extends UserSummary {
+  /** Effective access to the host workspace, shared by all members and resolved by the billing service. */
+  workspaceSubscriptionActive?: boolean;
   commercialSetupRequired?: boolean;
+  commercialCatalog?: number;
   commercialEnabledAddons?: string[];
+  previousOfferEligible?: boolean;
+  base31Purchasable?: string[];
+  separateSdi?: boolean;
   commercialSignup?: import('@/features/onboarding/commercial-model').CommercialSelection | null;
   phoneNumber?: string;
   updatedAt: string;

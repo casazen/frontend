@@ -1,5 +1,7 @@
 import type { AlloggiatiWebStatus } from './alloggiati.types';
 import type { PaymentMethod, PaymentRefund, PaymentRefundStatus } from './payment.types';
+import type { HostExtraOrder } from '@/features/guest-portal/guest-host-extra-model';
+import type { RoutineActionOutcome } from './routine.types';
 import type { OtaReviewReason } from './calendar.types';
 
 export type BookingStatus = 'Pending' | 'Confirmed' | 'CheckedIn' | 'CheckedOut' | 'Cancelled';
@@ -20,6 +22,11 @@ export interface Booking {
   userId: string;
   checkInDate: string;
   checkOutDate: string;
+  /** Set when an expected stay is marked as a no-show. Cleared on a late arrival. */
+  noShowAt?: string | null;
+  agreedCheckInTime?: string | null;
+  agreedCheckOutTime?: string | null;
+  expectedArrivalTime?: string | null;
   numberOfGuests: number;
   numberOfAdults?: number;
   numberOfChildren?: number;
@@ -60,6 +67,28 @@ export interface Booking {
   collection?: BookingCollection | null;
   amountSources?: BookingAmountSources | null;
   octorateSync?: BookingOctorateSync | null;
+  externalCode?: string | null;
+  propertyShortCode?: string | null;
+  propertyPlannerName?: string | null;
+  propertyGroup?: { id: string; name: string; color: string } | null;
+  channelNotes?: string | null;
+  /** Absent on an older backend, null when the stay has no terms to show. */
+  cancellationPolicy?: BookingCancellationTerms | null;
+  guestLanguage?: { language: string; source: 'CheckIn' | 'Country' } | null;
+}
+
+/** The cancellation terms of the stay as of today: what a cancellation would give back now, and until when. Days are Europe/Rome dates. */
+export interface BookingCancellationTerms {
+  slug: string;
+  name: string;
+  customized: boolean;
+  status: 'FullRefund' | 'PartialRefund' | 'NoRefund';
+  fullRefundUntil: string | null;
+  partialRefundPercent: number | null;
+  partialRefundUntil: string | null;
+  noRefundFrom: string | null;
+  /** The channel's own terms govern the refund: the policy of CasaZen is only shown. */
+  channelTermsApply: boolean;
 }
 
 type OctorateSyncState = 'Pending' | 'Synced' | 'Failed' | 'Conflict' | 'NotAllowedByChannel';
@@ -426,10 +455,31 @@ export type BookingTimelineKind =
   | 'CheckInLinkSent'
   | 'GuestDocumentsReceived'
   | 'Arrived'
+  | 'NoShowMarked'
   | 'Alloggiati'
+  | 'CheckoutWizardStarted'
   | 'CheckedOut'
   | 'Cancelled'
-  | 'Refund';
+  | 'Refund'
+  | 'ServiceRequested'
+  | 'ServiceAccepted'
+  | 'ServiceDeclined'
+  | 'ServiceProposed'
+  | 'ServiceQuoted'
+  | 'ServiceQuoteRejected'
+  | 'ServiceQuoteWithdrawn'
+  | 'ServiceStarted'
+  | 'ServiceCompleted'
+  | 'ServiceCancelled'
+  | 'ServicePaid'
+  | 'CleaningScheduled'
+  | 'RoutineExecution'
+  | 'PropertyReady'
+  | 'GuestExtraRequested'
+  | 'BookingModified'
+  | 'GuestChangeRequested'
+  | 'GuestChangeAccepted'
+  | 'GuestChangeDeclined';
 
 type BookingTimelineState = 'Done' | 'Current';
 
@@ -445,6 +495,20 @@ type BookingCancellationReason =
 type BookingCheckInLinkState = 'Sent' | 'InProgress' | 'Expired' | 'Completed';
 
 interface BookingTimelineData {
+  actor?: 'Host' | 'Guest' | 'Supplier' | 'Routine' | 'System' | 'Octorate' | 'Customer' | null;
+  serviceRequestId?: string | null;
+  serviceName?: string | null;
+  serviceCategory?: string | null;
+  supplierName?: string | null;
+  scheduledStartUtc?: string | null;
+  scheduledEndUtc?: string | null;
+  agreedTime?: string | null;
+  agreedCalendar?: HostExtraOrder['agreedCalendar'];
+  extraStatus?: HostExtraOrder['status'] | null;
+  routineId?: string | null;
+  routineName?: string | null;
+  routineOutcome?: 'Pending' | 'Running' | 'Waiting' | 'Success' | 'Failed' | null;
+  routineActions?: { type: string; outcome: RoutineActionOutcome }[] | null;
   source: string | null;
   amount: number | null;
   method: PaymentMethod | null;

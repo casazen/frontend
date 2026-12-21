@@ -47,6 +47,7 @@ interface IstatCredentialsCardProps {
   propertyId: string;
   canEdit: boolean;
   embedded?: boolean;
+  rows?: boolean;
 }
 
 /**
@@ -55,7 +56,7 @@ interface IstatCredentialsCardProps {
  * «Do it for me» request of the host, with a reason, and each opening is in the activity log. Behind the flag `octorateOnboarding` (the caller draws it only while it is on: the endpoint
  * answers 404 while it is off). Under the credentials, the host can ask support to link the ISTAT for it and follows the request.
  */
-export function IstatCredentialsCard({ propertyId, canEdit, embedded = false }: IstatCredentialsCardProps) {
+export function IstatCredentialsCard({ propertyId, canEdit, embedded = false, rows = false }: IstatCredentialsCardProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const status = useIstatCredentialsStatus(propertyId);
@@ -127,6 +128,7 @@ export function IstatCredentialsCard({ propertyId, canEdit, embedded = false }: 
         {canEdit && read && (
           <form className="@container min-w-0 space-y-3" onSubmit={handleSubmit} noValidate data-testid="istat-credentials-form">
             <IstatCredentialsFields
+              rows={rows}
               values={values}
               errors={errors}
               disabled={busy}
@@ -136,7 +138,8 @@ export function IstatCredentialsCard({ propertyId, canEdit, embedded = false }: 
                 setErrors((current) => ({ ...current, [field]: undefined }));
               }}
             />
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className={rows ? 'flex flex-wrap justify-end gap-2 border-t pt-3' : 'flex flex-wrap items-center gap-2 pt-1'}>
+              {rows && <Button type="button" variant="outline" disabled={busy} onClick={() => { setValues(EMPTY_ISTAT_CREDENTIALS); setErrors({}); }}>{t('common.cancel')}</Button>}
               <Button type="submit" disabled={busy} data-testid="istat-credentials-save">
                 {save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {configured ? t('istatCredentials.replace') : t('istatCredentials.save')}

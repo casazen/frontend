@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, Copy, Link2, Loader2, Mail, RotateCw, Send, Wallet, type LucideIcon } from 'lucide-react';
@@ -128,6 +129,7 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
   const { t, i18n } = useTranslation();
   const { booking, channelManager } = result;
   const { hasPermission } = useWorkspace();
+  const channels = useCommercialModule('channels');
   const connectorOn = useFeatureFlags().flags.octorateConnector;
   const properties = useProperties({ mode: 'short' });
   const propertyName =
@@ -147,7 +149,7 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
   const [watch, setWatch] = useState(() => ({ since: Date.now(), retried: false }));
   const watchOver = now - watch.since >= MIRROR_WATCH_MS;
   const retrying = watch.retried && now - watch.since < RETRY_GRACE_MS;
-  const mirrorOn = connectorOn && channelManager !== false && hasPermission('short-rent', 'booking.read');
+  const mirrorOn = channels && connectorOn && channelManager !== false && hasPermission('short-rent', 'booking.read');
   const detail = useBookingMirror(booking.id, {
     enabled: mirrorOn,
     keepWatching: (latest) => shouldWatchMirror({ sync: latest?.octorateSync ?? booking.octorateSync, expected: channelManager, watchOver, retrying }),
@@ -167,6 +169,7 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
   const [link, setLink] = useState<IssuedLink | null>(() => (booking.paymentLinkUrl ? { url: booking.paymentLinkUrl, emailSent: null } : null));
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const paymentLink = useCreatePaymentLink();
+  const directBooking = useCommercialModule('direct-booking');
   const canWritePayments = hasPermission('short-rent', 'payment.write');
   const payment = paymentLineOf({ arrangement: values.paymentArrangement, portal: portal !== null, hasLink: link !== null });
   const makeLink = () =>
@@ -242,7 +245,7 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
           busy={busy}
           working={paymentLink.isPending}
           failure={paymentLink.isError ? (getProblemMessage(paymentLink.error, t) ?? t('booking.create.done.paymentLink.sendFailed')) : null}
-          canSend={canWritePayments}
+          canSend={directBooking && canWritePayments}
           onCopy={() => void copyLink()}
           onSend={makeLink}
         />

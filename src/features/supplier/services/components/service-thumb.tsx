@@ -1,13 +1,11 @@
-import { createElement, useState } from 'react';
-import { categoryIcon } from '@/features/marketplace/lib/category-icons';
+import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
+import { useState } from 'react';
 import { displayableMediaUrls } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import type { SupplierService } from '@/types/supplier-services';
 
-const ICON_CLASS = 'size-1/2';
-
 interface ServiceThumbProps {
-  service: Pick<SupplierService, 'photoUrls' | 'category'>;
+  service: Pick<SupplierService, 'photoUrls' | 'category'> & { name?: string };
   className?: string;
 }
 
@@ -24,7 +22,7 @@ export function ServiceThumb({ service, className }: ServiceThumbProps) {
       {shown ? (
         <img src={shown} alt="" loading="lazy" className="size-full object-cover" onError={() => setFailed(shown)} />
       ) : (
-        <div className="grid size-full place-items-center">{createElement(categoryIcon(service.category), { className: ICON_CLASS, strokeWidth: 1.75 })}</div>
+        <ServiceCover name={service.name ?? ''} category={service.category} className="size-full" />
       )}
     </div>
   );

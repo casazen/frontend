@@ -60,10 +60,11 @@ export function SiteSearchPage() {
  * window (the filters are a panel, the stay is a popover, the card of a pin is under the map), the list shows 24 homes and adds 24 at a time (the map and the
  * count are those of the whole answer), and the search and the list are told to the page that frames it.
  */
-export function SearchResultsPage({ scope = PLATFORM_SCOPE }: { scope?: SearchScope }) {
+export function SearchResultsPage({ scope = PLATFORM_SCOPE, compact = false }: { compact?: boolean; scope?: SearchScope }) {
   const { t, i18n } = useTranslation();
   const embed = useEmbed();
   const platform = scope.kind === 'platform';
+  const ResultsHeading = platform && !embed && !compact ? 'h2' : 'h1';
   const slug = scope.kind === 'org' ? scope.slug : '';
   const locale = siteLocale(i18n.language);
   const [address] = useSearchParams();
@@ -90,7 +91,7 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE }: { scope?: SearchSc
   const notFree = items.filter((card) => !card.availability.available);
   useTrackViewItemList(!platform && result && !stays.isPlaceholderData ? free : null);
   const hasFilters = activeFilterCount(search.filters) > 0 || search.filters.tags.length > 0;
-  const showMap = items.length > 0 && (desktop || search.view === 'map');
+  const showMap = items.length > 0 && ((desktop && !platform) || search.view === 'map');
   const showList = desktop || search.view !== 'map' || items.length === 0;
 
   const freeCount = platform ? (result?.availableCount ?? 0) : free.length;
@@ -134,12 +135,17 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE }: { scope?: SearchSc
     reportSearch({ stay, where: state.where });
   };
 
+  const taxStates = new Set(free.map((card) => card.price.includesTouristTax ?? 'notIncluded'));
+  const sharedTax = compact && hasDates && (result?.nights ?? 0) > 0 && taxStates.size === 1 && !taxStates.has('estimated') &&
+    free.every((card) => (card.price.totalCents ?? 0) > 0);
   const renderCard = (card: PublicStayCard, index: number) => (
     <HouseCard
       key={card.id}
       card={card}
       orgSlug={platform ? undefined : slug}
       variant="row"
+      compact={compact}
+      sharedTax={sharedTax}
       nights={result?.nights ?? null}
       stay={hasDates ? stay : null}
       mapLink={showMap ? link.bind(card.id) : undefined}
@@ -147,7 +153,6 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE }: { scope?: SearchSc
     />
   );
 
-  const taxStates = new Set(free.map((card) => card.price.includesTouristTax).filter(Boolean));
   const notes: string[] = [];
   if (hasDates && free.length > 0) {
     if (taxStates.has('notIncluded')) notes.push('notIncluded');
@@ -156,7 +161,7 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE }: { scope?: SearchSc
   }
 
   return (
-    <div className={cn('sr', embed && 'sr--embed')} data-testid={platform ? 'platform-search' : 'site-search'}>
+    <div className={cn('sr', compact && 'sr--compact', embed && 'sr--embed')} data-testid={platform ? 'platform-search' : 'site-search'}>
       <SearchToolbar
         scope={scope}
         state={state}
@@ -164,16 +169,22 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE }: { scope?: SearchSc
         destinations={destinations}
         favoritesCount={favorites.ids.length}
         onSearch={onSearch}
+        showMapToggle={platform && !embed && items.length > 0}
       />
 
       <div className={showMap ? 'sr-body sr-body--map' : 'sr-body'}>
+        {!showList && compact && <h1 id="page-title" tabIndex={-1} className="sr-only">{title}</h1>}
         {showList ? (
           <div className="sr-main" aria-busy={stays.isPlaceholderData || undefined} data-stale={stays.isPlaceholderData || undefined}>
             <header className="sr-head" aria-live="polite">
-              <h1 id="page-title" tabIndex={-1}>
+              <ResultsHeading id="page-title" tabIndex={-1}>
                 {title}
-              </h1>
-              <p className="sr-head__sub">{sub}</p>
+              </ResultsHeading>
+              <p className="sr-head__sub">
+                {sharedTax
+                  ? t(taxStates.has('notIncluded') ? 'platformSearch.taxExcluded' : 'platformSearch.taxIncluded', { count: result?.nights })
+                  : sub}
+              </p>
             </header>
             <ActiveFilterChips filters={search.filters} facets={facets} onChange={(filters) => setSearch({ filters })} />
 
@@ -235,7 +246,7 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE }: { scope?: SearchSc
                   </div>
                 ) : null}
                 {platform ? null : <UnavailableList cards={notFree} orgSlug={slug} stay={stay} />}
-                {notes.length > 0 ? (
+                {!sharedTax && notes.length > 0 ? (
                   <p className="sr-note" data-testid="search-note">
                     <Receipt aria-hidden="true" />
                     <span>{notes.map((key) => t(`siteSearch.note.${key}`)).join(' ')}</span>
@@ -258,7 +269,7 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE }: { scope?: SearchSc
         ) : null}
       </div>
 
-      {!desktop && items.length > 0 ? (
+      {!desktop && (!platform || embed) && items.length > 0 ? (
         <button
           type="button"
           className="sr-toggle"

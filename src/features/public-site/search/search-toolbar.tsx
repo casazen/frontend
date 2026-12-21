@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Heart } from 'lucide-react';
+import { Heart, List, Map as MapIcon } from 'lucide-react';
 import { useEmbed } from '@/features/embed/embed-context';
 import { SITE_TAG_ICONS, type SiteTag } from '@/features/public-site/cards/site-tags';
 import { destinationOptions } from '@/features/public-site/home/home-model';
@@ -21,6 +21,7 @@ interface SearchToolbarProps {
   destinations: readonly PublicDestination[] | undefined;
   favoritesCount: number;
   onSearch: () => void;
+  showMapToggle?: boolean;
 }
 
 function typedPlaceLabel(text: string): string {
@@ -28,7 +29,7 @@ function typedPlaceLabel(text: string): string {
   return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : text;
 }
 
-export function SearchToolbar({ scope, state, facets, destinations, favoritesCount, onSearch }: SearchToolbarProps) {
+export function SearchToolbar({ scope, state, facets, destinations, favoritesCount, onSearch, showMapToggle }: SearchToolbarProps) {
   const { t } = useTranslation();
   const embed = useEmbed();
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -68,6 +69,7 @@ export function SearchToolbar({ scope, state, facets, destinations, favoritesCou
           calendar={calendar}
           maxGuests={maxGuests}
           showDestination={platform || options.length > 1}
+          destinationFirst={platform && !embed}
           onSearch={onSearch}
         />
       </div>
@@ -93,6 +95,17 @@ export function SearchToolbar({ scope, state, facets, destinations, favoritesCou
             </option>
           ))}
         </select>
+        {showMapToggle ? (
+          <button
+            type="button"
+            className="sr-filter"
+            onClick={() => setSearch({ view: search.view === 'map' ? 'list' : 'map' })}
+            data-testid="search-view-toggle"
+          >
+            {search.view === 'map' ? <List aria-hidden /> : <MapIcon aria-hidden />}
+            {t(search.view === 'map' ? 'siteSearch.map.showList' : 'siteSearch.map.showMap')}
+          </button>
+        ) : null}
         <ul className="sr-cats" aria-label={t('siteSearch.categories')}>
           {!platform && !embed && (favoritesCount > 0 || search.onlyFavorites) ? (
             <li>

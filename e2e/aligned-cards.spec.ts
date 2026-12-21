@@ -1,5 +1,7 @@
+import { mockAdminOverview } from './helpers/admin-overview';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './test';
+import { mockAdminWorkspaces, workspace } from './helpers/admin-workspace-mock';
 import { demoUrl } from './helpers/demo-profile';
 import { pinE2eLocale } from './helpers/locale';
 import { mockBillingSubscription, mockCurrentUserWithOrg, mockEntitlement } from './helpers/org-api-mock';
@@ -9,11 +11,15 @@ import { buildCreatedProperty } from './fixtures/properties.fixtures';
 import type { PublicPropertyDto } from '../src/types';
 import type { PublicStayCard, PublicStaysResult } from '../src/types/public-stays.types';
 
-async function edges(elements: Locator[], edge: 'top' | 'bottom'): Promise<number[]> {
+type Edge = 'top' | 'bottom' | 'left' | 'right';
+
+async function edges(elements: Locator[], edge: Edge): Promise<number[]> {
   return Promise.all(
     elements.map(async (element) => {
       const box = await element.boundingBox();
       if (!box) throw new Error(`no box for ${String(element)}`);
+      if (edge === 'left') return box.x;
+      if (edge === 'right') return box.x + box.width;
       return edge === 'top' ? box.y : box.y + box.height;
     }),
   );
@@ -33,7 +39,7 @@ async function setText(element: Locator, text: string): Promise<void> {
   }, text);
 }
 
-async function expectAligned(elements: Locator[], what: string, edge: 'top' | 'bottom' = 'top'): Promise<void> {
+async function expectAligned(elements: Locator[], what: string, edge: Edge = 'top'): Promise<void> {
   expect(elements.length, `${what}: at least two cards to compare`).toBeGreaterThan(1);
   const values = await edges(elements, edge);
   expect(Math.max(...values) - Math.min(...values), `${what} (${edge}) at ${values.map((v) => v.toFixed(1)).join(', ')}`).toBeLessThanOrEqual(1);
@@ -47,12 +53,22 @@ test.describe('Aligned cards', () => {
 
   test.describe('Onboarding: profile choices', () => {
     for (const width of [1060, 1900]) {
-      test(`profile cards are aligned and accessible at ${width} px`, async ({ page }) => {
+      test(`profile rows are aligned and accessible at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(demoUrl('/onboarding', 'onboarding'));
         const cards = page.getByTestId(/^signup-profile-/);
         await expect(cards).toHaveCount(3);
-        await expectAligned(await cards.all(), 'profile choices');
+        const rows = await cards.all();
+        await expectAligned(rows, 'profile choices', 'left');
+        await expectAligned(rows, 'profile choices', 'right');
+        const tops = await edges(rows, 'top');
+        const bottoms = await edges(rows, 'bottom');
+        for (const [i, row] of rows.entries()) {
+          await expect(row).toHaveRole('button');
+          await expect(row).toHaveAccessibleName(/\S/);
+          expect(bottoms[i] - tops[i]).toBeGreaterThanOrEqual(44);
+          if (i > 0) expect(tops[i]).toBeGreaterThanOrEqual(bottoms[i - 1]);
+        }
       });
     }
   });
@@ -146,6 +162,51 @@ test.describe('Aligned cards', () => {
       };
     }
 
+    test('three stay totals fit a narrow search with photos, amenities and prices', async ({ page }) => {
+      const result = staysResult();
+      result.items = result.items.map((item, index) => ({
+        ...item,
+        name: ['Casa Aurora', 'Loft Portici', 'Casa Luna'][index],
+        comune: 'Bologna',
+        zone: ['Centro storico', 'Santo Stefano', 'Saragozza'][index],
+        areaSqm: [78, 48, 82][index],
+        photos: ['https://photos.example.test/bedroom.jpg'],
+        amenities: ['WiFi', 'AirConditioning', 'Kitchen'],
+        tags: ['pet', 'centro'],
+        hostName: 'CasaZen Demo',
+        orgSlug: 'demo',
+        price: { ...item.price, totalCents: [40000, 34000, 44000][index], includesTouristTax: 'notIncluded' },
+      }));
+      await page.route('**/api/public/stays/destinations**', route => route.fulfill({ json: [] }));
+      await page.route('**/api/public/stays/calendar**', route => route.fulfill({ json: { from: '2030-04-01', to: '2030-05-01', today: '2030-04-01', days: [] } }));
+      await page.route('https://photos.example.test/**', route => route.fulfill({ path: 'public/service-covers/bedroom.jpg' }));
+      await page.route('**/api/public/stays?**', route => route.fulfill({
+        json: { ...result, checkIn: '2030-04-16', checkOut: '2030-04-18', nights: 2 },
+      }));
+      await page.setViewportSize({ width: 320, height: 790 });
+      await page.goto('/search?where=bologna&checkin=2030-04-16&checkout=2030-04-18&guests=2');
+      const prices = page.getByTestId('house-card-price');
+      await expect(prices).toHaveCount(3);
+      await page.evaluate(() => document.fonts.ready);
+      for (const [width, height] of [[320, 790], [390, 900], [1440, 990]]) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await expect(prices.last()).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('.hcard__host')).toHaveCount(3);
+        for (const selector of ['.hcard__toggle', '.hcard__open']) {
+          const controls = page.locator(selector);
+          await expect(controls).toHaveCount(3);
+          expect(await controls.evaluateAll(items => items.every(item => item.getBoundingClientRect().height >= 44))).toBe(true);
+        }
+        const services = page.locator('.hcard__toggle').first();
+        await services.press('Enter');
+        await expect(page.locator('.hcard__details:visible')).toContainText('Wi-Fi');
+        await expect(page.locator('.hcard__details:visible')).toContainText('Pet friendly');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await services.press('Enter');
+      }
+    });
+
     async function mockOrgSite(page: Page): Promise<void> {
       await page.route('**/api/public/orgs/**', async (route) => {
         const url = route.request().url();
@@ -193,8 +254,8 @@ test.describe('Aligned cards', () => {
   });
 
   test.describe('Plans page (billing)', () => {
-    test('the buttons of the plans end at the bottom of their cards, also the one that cannot be pressed and has a hint', async ({ page }) => {
-      await mockCurrentUserWithOrg(page, { name: 'Acme Stays', planTier: 'Starter' });
+    test('plan actions align on the right, including the disabled action with a hint', async ({ page }) => {
+      await mockCurrentUserWithOrg(page, { name: 'Acme Stays', planTier: 'Starter', previousOfferEligible: true });
       await mockEntitlement(page, { planTier: 'Starter', maxProperties: 3, properties: 1 });
       await mockBillingSubscription(page, { status: 'none' });
       await page.route('**/api/billing/plans', async (route) => {
@@ -217,18 +278,23 @@ test.describe('Aligned cards', () => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(demoUrl('/app/short-rent/settings/plan', 'short-stay'));
 
+      await page.getByTestId('account-billing-compare').locator(':scope > summary').click();
       const cards = ['Starter', 'Pro', 'Scale'].map((tier) => page.getByTestId(`plan-card-${tier}`));
       await expect(cards[1].getByText('Questo piano non è acquistabile al momento.')).toBeVisible();
 
-      await expectAligned(
-        cards.map((card) => card.getByRole('button')),
-        'button',
-        'bottom',
-      );
-      await expectAligned(
-        cards.map((card) => card.getByRole('button')),
-        'button',
-      );
+      const buttons = cards.map((card) => card.getByRole('button'));
+      await expectAligned(cards, 'plan rows', 'left');
+      await expectAligned([...cards, ...buttons], 'plan actions', 'right');
+      await expect(buttons[1]).toBeDisabled();
+      const rowTops = await edges(cards, 'top');
+      const rowBottoms = await edges(cards, 'bottom');
+      const buttonTops = await edges(buttons, 'top');
+      const buttonBottoms = await edges(buttons, 'bottom');
+      for (const i of cards.keys()) {
+        expect(buttonTops[i]).toBeGreaterThanOrEqual(rowTops[i]);
+        expect(buttonBottoms[i]).toBeLessThanOrEqual(rowBottoms[i]);
+        expect(buttonBottoms[i] - buttonTops[i]).toBeGreaterThanOrEqual(44);
+      }
       const [hint, button] = await Promise.all([
         cards[1].getByText('Questo piano non è acquistabile al momento.').boundingBox(),
         cards[1].getByRole('button').boundingBox(),
@@ -283,6 +349,9 @@ test.describe('Aligned cards', () => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto('/p/affitti-brevi/lombardia/como');
 
+      const stays = page.getByTestId('featured-properties');
+      await expect(stays).toHaveJSProperty('open', false);
+      await stays.locator('summary').click();
       const cards = page.getByTestId('featured-property');
       await expect(cards).toHaveCount(3);
       const each = (selector: string) => [0, 1, 2].map((index) => cards.nth(index).locator(selector).first());
@@ -298,83 +367,46 @@ test.describe('Aligned cards', () => {
   });
 
   test.describe('Admin dashboard', () => {
-    test('the six numbers are two rows of three, and the numbers of a row start at the same height', async ({ page }) => {
-      await page.route('**/api/admin/stats', async (route) => {
-        const stats = {
-          totalProperties: 128,
-          activeProperties: 97,
-          totalBookings: 4210,
-          bookingsThisMonth: 311,
-          upcomingCheckIns: 42,
-          totalRevenue: 1284500.5,
-          cinCompliance: { valid: 80, missing: 30, invalid: 18, total: 128 },
-          otaSyncHealth: { synced: 60, failed: 4, neverSynced: 12 },
-        };
-        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(stats) });
-      });
+    test('platform KPIs align in a row and link to administration pages', async ({ page }) => {
+      await mockAdminOverview(page);
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(demoUrl('/app/admin', 'admin'));
-
-      // The six numbers are the cards with a big number; the CIN and OTA cards under them are another grid.
-      const cards = page.locator('div.grid > [data-ui-card]').filter({ has: page.locator('.text-2xl') });
-      await expect(cards).toHaveCount(6);
-      const row = (first: number) => [first, first + 1, first + 2].map((index) => cards.nth(index));
-
-      await expectAligned(row(0), 'first row', 'top');
-      await expectAligned(row(3), 'second row', 'top');
-      const [firstRow, secondRow] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(3).boundingBox()]);
-      expect(secondRow!.y).toBeGreaterThan(firstRow!.y + firstRow!.height - 1);
-      await expectAligned(row(0).map((card) => card.locator('.text-2xl')), 'numbers of the first row');
-      await expectAligned(row(3).map((card) => card.locator('.text-2xl')), 'numbers of the second row');
+      const cards = page.getByTestId('admin-kpi');
+      await expect(cards).toHaveCount(4);
+      const row = [0, 1, 2, 3].map((index) => cards.nth(index));
+      await expectAligned(row, 'KPI row', 'top');
+      await expectAligned(row.map((card) => card.locator('strong')), 'KPI values');
+      await expect(row[1]).toHaveAttribute('href', '/app/admin/workspaces');
+      await expect(row[3]).toHaveAttribute('href', '/app/admin/billing');
+      await expect(page.getByRole('link', { name: /Invio non riuscito/ })).toHaveAttribute('href', '/app/admin/billing?chip=failed');
+      await expect(page.getByTestId('app-shell')).not.toContainText(/prenotazioni|interventi|check-in/i);
     });
 
   });
 
-  test.describe('Plan cards of the admin dialog (change the plan of an org)', () => {
-    test('the limit and the button of the three cards line up whatever the length of the descriptions', async ({ page }) => {
-      await page.route('**/api/orgs/plans', async (route) => {
-        const plan = (tier: string, maxProperties: number, description: string) => ({ tier, displayName: tier, maxProperties, description });
-        const plans = [
-          plan('Starter', 3, 'Per iniziare.'),
-          plan('Pro', 50, 'Fino a 50 proprietà per operatori in crescita che hanno bisogno di più spazio per le loro strutture e di più utenti.'),
-          plan('Scale', -1, 'Proprietà illimitate, per agenzie e property manager.'),
-        ];
-        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(plans) });
-      });
-      await page.route(/\/api\/users(\?.*)?$/, async (route) => {
-        if (route.request().method() !== 'GET') {
-          await route.continue();
-          return;
-        }
-        const user = {
-          id: 'auth0|target-user',
-          email: 'owner@example.com',
-          firstName: 'Mario',
-          lastName: 'Rossi',
-          role: 'PropertyOwner',
-          rentalType: 'ShortTerm',
-          isActive: true,
-          createdAt: '2026-01-01T00:00:00Z',
-          orgId: 'org-target',
-          orgName: 'Target Org',
-          planTier: 'Starter',
-        };
-        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [user], totalCount: 1, page: 1, pageSize: 20 }) });
-      });
+  test.describe('Staff workspace directory', () => {
+    test('wraps long names in the mobile cards and keeps the desktop actions aligned', async ({ page }) => {
+      const longName = 'UnNomeMoltoLungo'.repeat(7);
+      await mockAdminWorkspaces(page, [workspace, { ...workspace, name: longName, id: 'workspace-2' }]);
       await page.setViewportSize({ width: 1280, height: 900 });
-      await page.goto(demoUrl('/app/admin/users', 'admin'));
-      await page.getByRole('button', { name: 'Piano' }).click();
+      await page.goto(demoUrl('/app/admin/workspaces', 'admin'));
+      const directory = page.getByTestId('admin-workspaces');
+      const actions = directory.getByRole('button', { name: 'Gestisci', exact: true });
+      await expect(actions).toHaveCount(2);
+      await expect(directory.getByRole('table')).toBeVisible();
+      const [first, second] = await Promise.all([actions.first().boundingBox(), actions.last().boundingBox()]);
+      expect(first!.x).toBeCloseTo(second!.x, 0);
 
+      await page.setViewportSize({ width: 360, height: 780 });
+      await expect(directory.getByRole('table')).toHaveCount(0);
+      await expect(directory.getByText(longName).and(directory.locator('span:not(.sr-only)')).filter({ visible: true })).toBeVisible();
+      await actions.last().click();
       const dialog = page.getByRole('dialog');
-      const cards = ['Starter', 'Pro', 'Scale'].map((tier) => dialog.getByTestId(`plan-card-${tier}`));
-      await expect(cards[2]).toBeVisible();
-      expect(await linesOf(cards[1].locator('p').first())).toBeGreaterThanOrEqual(3);
-      expect(await linesOf(cards[0].locator('p').first())).toBe(1);
-
-      await expectAligned(cards.map((card) => card.locator('h3')), 'name');
-      await expectAligned(cards.map((card) => card.locator('p').nth(1)), 'limit');
-      await expectAligned(cards.map((card) => card.getByRole('button')), 'button');
-      await expectAligned(cards, 'card', 'bottom');
+      await expect(dialog.getByRole('heading', { name: longName })).toBeVisible();
+      expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+      await dialog.getByRole('button', { name: 'Chiudi', exact: true }).last().click();
+      await expect(dialog).toBeHidden();
+      expect(await directory.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     });
   });
 
@@ -634,7 +666,7 @@ test.describe('Aligned cards', () => {
   });
 
   test.describe('Public site (src/site)', () => {
-    async function openSitePage(page: Page, id: 'home' | 'features' | 'suppliers'): Promise<void> {
+    async function openSitePage(page: Page, id: 'home' | 'shortRent' | 'features' | 'suppliers'): Promise<void> {
       await page.route('**/__site/*', async (route) => {
         const url = new URL(route.request().url());
         const response = await route.fetch({ url: new URL('/site.html', url).toString() });
@@ -668,28 +700,26 @@ test.describe('Aligned cards', () => {
       await expectAligned(firstRow, 'card', 'bottom');
     });
 
-    test('the cards of the features page start their lists at the same height', async ({ page }) => {
+    test('all modules show plan terms and align their prices and expandable lists by row', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await openSitePage(page, 'features');
 
       const cards = page.locator('div.grid > div:has(> h2)');
-      await expect(cards).toHaveCount(7);
-      // The first row: the text of the first card is made long and the one of the third short (on how many lines the copy wraps
-      // depends on the font), so that the lists below them can only line up if the cards are rows of the same grid.
-      const firstRow = [0, 1, 2].map((index) => cards.nth(index));
-      await setText(firstRow[0].locator('p').first(), 'Un testo lungo, scritto apposta per occupare più righe di quello della terza scheda e di quello della seconda.');
-      await setText(firstRow[2].locator('p').first(), 'Breve.');
-      expect(await linesOf(firstRow[0].locator('p').first())).toBeGreaterThan(await linesOf(firstRow[2].locator('p').first()));
+      await expect(cards).toHaveCount(16);
+      await expect(cards.locator('.cz-module-plan')).toHaveCount(16);
+      await expect(cards.locator('details.cz-resources')).toHaveCount(7);
+      const row = ['crm', 'operations', 'compliance'].map((id) => page.locator(`div.grid > #${id}`));
+      const description = row.map((card) => card.locator('p').first());
+      await setText(description[0], 'Un testo lungo, scritto apposta per occupare più righe di quello della terza scheda e di quello della seconda.');
+      await setText(description[2], 'Breve.');
+      expect(await linesOf(description[0])).toBeGreaterThan(await linesOf(description[2]));
 
-      await expectAligned(
-        firstRow.map((card) => card.locator('ul')),
-        'list',
-      );
-      await expectAligned(
-        firstRow.map((card) => card),
-        'card',
-        'bottom',
-      );
+      const expandable = row.slice(1);
+      for (const card of expandable) await card.locator('summary').click();
+      await expectAligned(row.map((card) => card.locator('.cz-module-plan')), 'plan terms');
+      await expectAligned(expandable.map((card) => card.locator('summary')), 'details');
+      await expectAligned(expandable.map((card) => card.locator('ul')), 'list');
+      await expectAligned(row, 'card', 'bottom');
     });
 
     test('three cards are three across from a tablet', async ({ page }) => {

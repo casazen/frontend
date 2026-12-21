@@ -226,7 +226,7 @@ describe('MarketplaceMinePage · Attivi', () => {
     expect(sync).not.toHaveTextContent('14:05');
     // The problem is in the words the server sent; the quota warning is one sentence.
     expect(within(portal).getByTestId('marketplace-active-Channel-PORTAL1-prop-1-error')).toHaveTextContent('Il collegamento è spento sul channel manager.');
-    expect(within(portal).getByTestId('marketplace-active-Channel-PORTAL1-prop-1-quota')).toHaveTextContent('La quota del channel manager è quasi esaurita.');
+    expect(within(portal).getByTestId('marketplace-active-Channel-PORTAL1-prop-1-quota')).toHaveTextContent('La quota del tuo channel manager è quasi esaurita.');
 
     const chat = screen.getByTestId('marketplace-active-LicensedFunction-chat-prop-1');
     expect(within(chat).getByTestId('marketplace-active-LicensedFunction-chat-prop-1-status')).toHaveTextContent('Richiesta');
@@ -349,7 +349,8 @@ describe('MarketplaceMinePage · Attivi', () => {
     expect(within(groups[0] as HTMLElement).getByTestId('marketplace-health-problem-Channel-PORTAL1-prop-1')).toHaveTextContent('Il canale non ha accettato la richiesta.');
     expect(groups[1]).toHaveAttribute('data-testid', 'marketplace-health-property-prop-2');
     expect(within(groups[1] as HTMLElement).queryAllByRole('listitem')).toHaveLength(0);
-    expect(screen.getByTestId('marketplace-health-property-prop-2-calm')).toHaveTextContent('2 integrazioni attive, nessun problema segnalato.');
+    expect(screen.queryByText('TEST Tool')).not.toBeInTheDocument();
+    expect(screen.getByTestId('marketplace-health-property-prop-2-calm')).toHaveTextContent('1 integrazione attiva, nessun problema segnalato.');
     expect(screen.getByTestId('marketplace-health-property-prop-2-checked')).toHaveTextContent('Ultimo controllo: 12 novembre 2026');
     expect(screen.getByTestId('marketplace-health-property-prop-2-checked')).toHaveTextContent('15:05');
     expect(screen.getByTestId('marketplace-health-problem-Channel-PORTAL1-prop-1-sync')).toHaveTextContent('15:05');
@@ -388,7 +389,7 @@ describe('MarketplaceMinePage · Attivi', () => {
     renderPage();
 
     const quota = await screen.findByTestId('marketplace-health-quota');
-    expect(quota).toHaveTextContent('Quota del channel manager usata: 82% (412 su 500 unità).');
+    expect(quota).toHaveTextContent('Quota del tuo channel manager usata: 82% (412 su 500 unità).');
     expect(quota).toHaveAttribute('data-warn', 'false');
     expect(screen.queryByTestId('marketplace-health-quota-warn')).not.toBeInTheDocument();
     expect(within(quota).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '82');

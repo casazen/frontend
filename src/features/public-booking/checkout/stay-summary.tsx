@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { CalendarCheck, ChevronUp, Info, Pencil } from 'lucide-react';
@@ -22,7 +22,8 @@ interface StaySummaryProps {
   extras?: CheckoutExtraSelection[];
   mode: CheckoutMode;
   onEdit?: () => void;
-  variant?: 'aside' | 'sheet';
+  variant?: 'aside' | 'sheet' | 'quote';
+  children?: ReactNode;
 }
 
 function cancellationLine(model: ReturnType<typeof useBooking>, language: string, t: TFunction): string | null {
@@ -39,62 +40,64 @@ function cancellationLine(model: ReturnType<typeof useBooking>, language: string
   return hadFull ? t('propertyBooking.trust.freeOver') : null;
 }
 
-/**
- * The summary of the booking, always in sight (DB-05): the house, the dates, the guests, how it is booked, the lines of the price as the
- * server sends them (never added up here), and what a cancellation gives back for these dates. A desktop has it as a receipt on the
- * right; a phone as a sheet behind the bar. The new total is announced when it changes.
- */
-export function StaySummary({ mode, extras, onEdit, variant = 'aside' }: StaySummaryProps) {
+export function StaySummary({ mode, extras, onEdit, variant = 'aside', children }: StaySummaryProps) {
   const { t, i18n } = useTranslation();
   const model = useBooking();
   const { property, stay, nights, quote, currency } = model;
   const locale = siteLocale(i18n.language);
+  const quoteOnly = variant === 'quote';
   const photo = displayableMediaUrls(property.photoUrls)[0];
   const place = property.city?.trim() ?? '';
   const shown = quote.status === 'ready' ? quote : quote.status === 'loading' && quote.stale ? { quote: quote.stale, estimatedTax: false, estimatedChildren: false } : null;
   const cancel = cancellationLine(model, i18n.language, t);
 
   return (
-    <section className={cn('co-sum', variant === 'sheet' && 'co-sum--sheet')} aria-labelledby={`co-sum-title-${variant}`} data-testid="checkout-summary">
+    <section className={cn('co-sum', variant === 'sheet' && 'co-sum--sheet', quoteOnly && 'co-sum--quote')} aria-labelledby={`co-sum-title-${variant}`} data-testid="checkout-summary">
       <p role="status" aria-live="polite" className="sr-only">
         {quote.status === 'ready'
           ? t('publicCheckout.summary.updated', { total: formatPrice(quoteTotalCents(quote.quote) + checkoutExtraLines(quote.quote.extraOffers, extras, mode).reduce((sum, line) => sum + line.cents, 0), currency, locale, t), count: quote.quote.nights || nights })
           : ''}
       </p>
 
-      <div className="co-sum__top">
-        {photo ? (
-          <span className="co-sum__pic" aria-hidden="true">
-            <img src={photo} alt="" loading="lazy" decoding="async" />
-          </span>
-        ) : null}
-        <div className="min-w-0">
-          <h2 id={`co-sum-title-${variant}`} className="co-sum__name public-display">
-            {property.name}
-          </h2>
-          {place ? <p className="co-sum__zone">{place}</p> : null}
-        </div>
-      </div>
+      {quoteOnly ? (
+        <h2 id="co-sum-title-quote" className="public-display">{t('publicCheckout.summary.quote')}</h2>
+      ) : (
+        <>
+          <div className="co-sum__top">
+            {photo ? (
+              <span className="co-sum__pic" aria-hidden="true">
+                <img src={photo} alt="" loading="lazy" decoding="async" />
+              </span>
+            ) : null}
+            <div className="min-w-0">
+              <h2 id={`co-sum-title-${variant}`} className="co-sum__name public-display">
+                {property.name}
+              </h2>
+              {place ? <p className="co-sum__zone">{place}</p> : null}
+            </div>
+          </div>
 
-      <dl className="co-sum__stay" data-testid="checkout-stay-summary">
-        <div>
-          <dt>{t('publicCheckout.summary.dates')}</dt>
-          <dd>
-            {stay.checkIn && stay.checkOut
-              ? `${formatDayMonth(stay.checkIn, locale)} – ${formatDayMonth(stay.checkOut, locale)}`
-              : t('publicCheckout.summary.noDates')}
-            {nights > 0 ? <small>{t('publicCheckout.summary.nights', { count: nights })}</small> : null}
-          </dd>
-        </div>
-        <div>
-          <dt>{t('publicCheckout.summary.guests')}</dt>
-          <dd>{guestsSummary(t, stay.adults, stay.children, stay.pets)}</dd>
-        </div>
-        <div>
-          <dt>{t('publicCheckout.summary.confirmation')}</dt>
-          <dd>{mode === 'request' ? t('publicCheckout.summary.onRequest') : t('publicCheckout.summary.instant')}</dd>
-        </div>
-      </dl>
+          <dl className="co-sum__stay" data-testid="checkout-stay-summary">
+            <div>
+              <dt>{t('publicCheckout.summary.dates')}</dt>
+              <dd>
+                {stay.checkIn && stay.checkOut
+                  ? `${formatDayMonth(stay.checkIn, locale)} – ${formatDayMonth(stay.checkOut, locale)}`
+                  : t('publicCheckout.summary.noDates')}
+                {nights > 0 ? <small>{t('publicCheckout.summary.nights', { count: nights })}</small> : null}
+              </dd>
+            </div>
+            <div>
+              <dt>{t('publicCheckout.summary.guests')}</dt>
+              <dd>{guestsSummary(t, stay.adults, stay.children, stay.pets)}</dd>
+            </div>
+            <div>
+              <dt>{t('publicCheckout.summary.confirmation')}</dt>
+              <dd>{mode === 'request' ? t('publicCheckout.summary.onRequest') : t('publicCheckout.summary.instant')}</dd>
+            </div>
+          </dl>
+        </>
+      )}
 
       {shown ? (
         <PriceLines extras={checkoutExtraLines(shown.quote.extraOffers, extras, mode)} quote={shown.quote} estimatedTax={shown.estimatedTax} estimatedChildren={shown.estimatedChildren} stale={quote.status === 'loading'} idPrefix={`co-sum-${variant}`} />
@@ -111,7 +114,7 @@ export function StaySummary({ mode, extras, onEdit, variant = 'aside' }: StaySum
         </p>
       ) : null}
 
-      {onEdit ? (
+      {quoteOnly ? children : onEdit ? (
         <button type="button" className="co-sum__edit" onClick={onEdit} data-testid="checkout-edit-stay">
           <Pencil aria-hidden />
           {t('publicCheckout.summary.edit')}

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, renderHook, screen } from '@testing-library/react';
+import { ChannelBadge } from '@/features/messages/components/channel-badge';
+import { CrmChannelChips } from '@/features/crm/lib/crm-channel';
 import i18n from '@/i18n/config';
 import type { BookingListItem, Org } from '@/types';
 import { useBookingsList } from '../bookings-list';
@@ -187,5 +189,19 @@ describe('toHostCalendarEvents', () => {
     ]);
 
     expect(event).toMatchObject({ kind: 'booking', source: 'Direct', origin: 'AgencySite' });
+  });
+});
+
+describe('direct booking logos in messages and CRM', () => {
+  it.each([['CasaZenSite', CASAZEN_LOGO], ['AgencySite', AGENCY_LOGO]])('shows the booking logo for a %s conversation', (origin, logo) => {
+    const { container } = render(<ChannelBadge channel="Direct" origin={origin} />, { wrapper: withAgencyLogo(AGENCY_LOGO) });
+    expect(pictures(container)).toEqual([logo]);
+  });
+
+  it('shows both direct origins for a guest who used both sites', () => {
+    const { container } = render(<CrmChannelChips channels={['Direct']} directOrigins={['AgencySite', 'CasaZenSite']} label="Canali" />, {
+      wrapper: withAgencyLogo(AGENCY_LOGO),
+    });
+    expect(pictures(container)).toEqual([AGENCY_LOGO, CASAZEN_LOGO]);
   });
 });

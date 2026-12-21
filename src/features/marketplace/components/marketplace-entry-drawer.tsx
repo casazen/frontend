@@ -12,7 +12,7 @@ import { SkeletonLine } from '@/components/ui/skeleton';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useMarketplaceEntry } from '@/queries/use-marketplace';
 import type { MarketplaceEntryDetail } from '@/types';
-import { marketplaceAction, marketplaceReturnTarget, parseMarketplaceEntry } from '../lib/marketplace-entry';
+import { marketplaceAction, marketplaceActionLabel, marketplaceReturnTarget, parseMarketplaceEntry } from '../lib/marketplace-entry';
 import { MARKETPLACE_ENTRY_PARAM, MARKETPLACE_MINE_PATH, MARKETPLACE_PROPERTY_PARAM } from '../lib/marketplace-paths';
 import { MarketplaceStatusBadge } from './marketplace-status-badge';
 
@@ -49,7 +49,14 @@ function EntryDetail({ detail }: { detail: MarketplaceEntryDetail }) {
       </div>
 
       <DetailSection id="what" title={t('marketplace.detail.whatItDoes')}>
-        <Prose>{detail.whatItDoes || notSpecified}</Prose>
+        {detail.kind === 'Tool' ? (
+          <Prose>
+            {t('marketplace.integrations.externalStatus', { name: detail.name })}{' '}
+            {t('marketplace.integrations.externalActions', { name: detail.name })}
+          </Prose>
+        ) : (
+          <Prose>{detail.whatItDoes || notSpecified}</Prose>
+        )}
       </DetailSection>
 
       <DetailSection id="audience" title={t('marketplace.detail.audience')}>
@@ -76,7 +83,7 @@ function EntryDetail({ detail }: { detail: MarketplaceEntryDetail }) {
       </DetailSection>
 
       <DetailSection id="cost" title={t('marketplace.detail.cost')}>
-        <Prose>{detail.cost.text || t('marketplace.detail.costUnknown')}</Prose>
+        <Prose>{detail.cost.text || t(detail.kind === 'LicensedFunction' ? 'marketplace.detail.costLicensed' : 'marketplace.detail.costUnknown')}</Prose>
         {detail.cost.invoicedBy !== 'Unknown' ? <Prose>{sentence(invoicer)}</Prose> : null}
       </DetailSection>
 
@@ -141,7 +148,7 @@ function EntryFooter({ detail, propertyId }: { detail: MarketplaceEntryDetail; p
       {action ? (
         <Button asChild variant={action.kind === 'manage' ? 'outline' : 'default'}>
           <Link to={action.to} data-testid="marketplace-entry-action">
-            {t(`marketplace.card.${action.kind}`)}
+            {t(`marketplace.card.${marketplaceActionLabel(action, detail.kind, detail.activation.type)}`)}
           </Link>
         </Button>
       ) : (

@@ -14,17 +14,42 @@ const PILL_COLOR: Record<NavCountKey, string> = {
   supplierRequests: 'bg-primary text-primary-foreground',
   compliance: 'bg-destructive text-destructive-foreground',
   activities: 'bg-destructive text-destructive-foreground',
+  approvals: 'bg-primary text-primary-foreground',
+  verifications: 'bg-primary text-primary-foreground',
   messages: 'bg-primary text-primary-foreground',
+  paymentsToCollect: 'bg-primary text-primary-foreground',
+  guestRequests: 'bg-destructive text-destructive-foreground',
+  supplierSetup: 'bg-warning',
+  settingsTodo: 'bg-warning',
+  staffInvoices: 'bg-primary text-primary-foreground',
+  staffDisputes: 'bg-primary text-primary-foreground',
+  staffAssist: 'bg-primary text-primary-foreground',
+  staffJobs: 'bg-destructive text-destructive-foreground',
+  staffWorkspaces: 'bg-destructive text-destructive-foreground',
+  longRentDeadlines: 'bg-destructive text-destructive-foreground',
+  longRentRents: 'bg-destructive text-destructive-foreground',
+  longRentLeases: 'bg-primary text-primary-foreground',
+  longRentRequests: 'bg-primary text-primary-foreground',
 };
+
+const DOT_COUNTS: ReadonlySet<NavCountKey> = new Set(['supplierSetup', 'settingsTodo']);
 
 export function NavCountPill({ entry, count, className }: NavCountPillProps) {
   const { t } = useTranslation();
   if (!entry.navCount || count <= 0) return null;
+  // What is still to complete is one thing to look at, not a number of things: the mockup draws a dot.
+  if (DOT_COUNTS.has(entry.navCount)) {
+    return (
+      <span data-testid="nav-count" data-count-kind={entry.navCount} className={cn('inline-flex size-2.5 shrink-0 rounded-full', PILL_COLOR[entry.navCount], className, 'h-2.5 min-w-0 px-0')}>
+        <span className="sr-only">{`, ${getNavCountLabel(entry.navCount, count, t)}`}</span>
+      </span>
+    );
+  }
   return (
     <span
       data-testid="nav-count"
       data-count-kind={entry.navCount}
-      className={cn('inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold leading-none', PILL_COLOR[entry.navCount], className)}
+      className={cn('inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold leading-none tabular-nums', PILL_COLOR[entry.navCount], className)}
     >
       <span aria-hidden="true">{count > 99 ? '99+' : count}</span>
       <span className="sr-only">{`, ${getNavCountLabel(entry.navCount, count, t)}`}</span>

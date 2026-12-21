@@ -1,22 +1,38 @@
-export const SERVICES_PATH = '/app/supplier/services';
-export const NEW_SERVICE_PATH = `${SERVICES_PATH}/new`;
+export const SUPPLIER_PORTAL_BASE = '/app/supplier';
 
-export function servicePath(id: string): string {
-  return `${SERVICES_PATH}/${encodeURIComponent(id)}`;
+export interface SupplierPortalPaths {
+  services: string;
+  newService: string;
+  service: (id: string) => string;
+  draft: (id: string) => string;
+  duplicate: (id: string) => string;
+  bookingPreview: (serviceId?: string) => string;
+  availability: string;
+  inbox: string;
+  request: (id: string) => string;
+  guestOrder: (id: string) => string;
 }
 
-export function draftPath(id: string): string {
-  return `${NEW_SERVICE_PATH}?bozza=${encodeURIComponent(id)}`;
+export function supplierPortalPaths(base: string, requestsPath = `${base}/inbox`, requestPathOf = (id: string) => `${requestsPath}/${id}`): SupplierPortalPaths {
+  const services = `${base}/services`;
+  const newService = `${services}/new`;
+  return {
+    services,
+    newService,
+    service: (id) => `${services}/${encodeURIComponent(id)}`,
+    draft: (id) => `${newService}?bozza=${encodeURIComponent(id)}`,
+    duplicate: (id) => `${newService}?duplica=${encodeURIComponent(id)}`,
+    bookingPreview: (serviceId) => `${base}/availability?sezione=anteprima${serviceId ? `&servizio=${encodeURIComponent(serviceId)}` : ''}`,
+    availability: `${base}/availability`,
+    inbox: requestsPath,
+    request: requestPathOf,
+    guestOrder: (id) => `${requestsPath}#guest-order-${id}`,
+  };
 }
 
-export function duplicatePath(id: string): string {
-  return `${NEW_SERVICE_PATH}?duplica=${encodeURIComponent(id)}`;
-}
+const OWN = supplierPortalPaths(SUPPLIER_PORTAL_BASE);
 
-export function bookingPreviewPath(serviceId?: string): string {
-  return `/app/supplier/availability?sezione=anteprima${serviceId ? `&servizio=${encodeURIComponent(serviceId)}` : ''}`;
-}
-
+export const NEW_SERVICE_PATH = OWN.newService;
 export const ZONE_PATH = '/app/supplier/availability?sezione=regole&zona=1';
-
 export const SHOWCASE_PATH = '/app/supplier/showcase';
+export const OWN_SUPPLIER_PORTAL_PATHS = OWN;

@@ -10,6 +10,7 @@ export interface BandDraft {
   key: number;
   start: string;
   end: string;
+  capacity?: number;
 }
 
 /** A day as it is edited: open (with its bands) or a rest day. The bands of a rest day are kept, so that opening it again gives them back. */
@@ -22,8 +23,8 @@ export type WeekDraft = Record<WeekdayName, DayDraft>;
 
 let nextKey = 1;
 
-function newBand(start: string, end: string): BandDraft {
-  return { key: nextKey++, start, end };
+function newBand(start: string, end: string, capacity?: number | null): BandDraft {
+  return { key: nextKey++, start, end, capacity: capacity ?? undefined };
 }
 
 export function toDraft(days: readonly SupplierAgendaHoursDay[] | undefined): WeekDraft {
@@ -36,7 +37,7 @@ export function toDraft(days: readonly SupplierAgendaHoursDay[] | undefined): We
             open: true,
             bands: [...bands]
               .sort((a, b) => a.startMinute - b.startMinute)
-              .map((band) => newBand(minutesToHm(band.startMinute), minutesToHm(band.endMinute))),
+              .map((band) => newBand(minutesToHm(band.startMinute), minutesToHm(band.endMinute), band.capacity)),
           }
         : { open: false, bands: [newBand(FIRST_START, FIRST_END)] };
   }
@@ -51,7 +52,7 @@ export function bandAfter(previous: BandDraft | undefined): BandDraft {
   return newBand(minutesToHm(start), minutesToHm(Math.min(start + 180, 24 * 60 - 1)));
 }
 
-export type DayProblem = 'order' | 'overlap';
+export type DayProblem = 'order' | 'overlap' | 'capacity';
 
 export function toPayload(draft: WeekDraft): { days: SupplierAgendaHoursDay[]; problems: Partial<Record<WeekdayName, DayProblem>> } {
   const days: SupplierAgendaHoursDay[] = [];
@@ -70,7 +71,11 @@ export function toPayload(draft: WeekDraft): { days: SupplierAgendaHoursDay[]; p
         problems[weekday] = 'order';
         break;
       }
-      bands.push({ startMinute, endMinute });
+      if (band.capacity != null && (!Number.isInteger(band.capacity) || band.capacity < 1 || band.capacity > 10)) {
+        problems[weekday] = 'capacity';
+        break;
+      }
+      bands.push({ startMinute, endMinute, ...(band.capacity == null ? {} : { capacity: band.capacity }) });
     }
     bands.sort((a, b) => a.startMinute - b.startMinute);
     if (!problems[weekday] && bands.some((band, index) => index > 0 && band.startMinute < bands[index - 1].endMinute)) {
@@ -79,4 +84,13 @@ export function toPayload(draft: WeekDraft): { days: SupplierAgendaHoursDay[]; p
     days.push({ weekday, bands });
   }
   return { days, problems };
+}
+
+function dayKey(day: DayDraft): string {
+  return day.open ? JSON.stringify(day.bands.map(({ start, end, capacity }) => [start, end, capacity ?? 1])) : 'rest';
+}
+
+/** How many days (and the daily maximum) differ from the saved hours: the count of the save bar of the hours panel. */
+export function countHoursChanges(saved: WeekDraft, draft: WeekDraft, savedDaily: number, daily: number): number {
+  return WEEKDAYS.filter((weekday) => dayKey(saved[weekday]) !== dayKey(draft[weekday])).length + (savedDaily === daily ? 0 : 1);
 }

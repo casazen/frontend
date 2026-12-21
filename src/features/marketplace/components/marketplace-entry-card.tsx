@@ -7,7 +7,7 @@ import { rememberOpener } from '@/components/shared/detail-drawer/detail-opener'
 import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
 import type { MarketplaceCatalogEntry } from '@/types';
-import { httpsUrlOrNull, marketplaceAction, marketplaceEntryValue, marketplaceReturnTarget, type MarketplaceCardAction } from '../lib/marketplace-entry';
+import { httpsUrlOrNull, marketplaceAction, marketplaceActionLabel, marketplaceEntryValue, marketplaceReturnTarget, type MarketplaceCardAction } from '../lib/marketplace-entry';
 import { MARKETPLACE_ENTRY_PARAM } from '../lib/marketplace-paths';
 import { MarketplaceStatusBadge } from './marketplace-status-badge';
 
@@ -51,13 +51,14 @@ export function MarketplaceEntryCard({ entry, builtIn, testId = `marketplace-ent
     ? { kind: entry.status === 'Active' ? 'manage' : 'activate', to: builtIn.href }
     : marketplaceAction(entry, undefined, marketplaceReturnTarget(location));
 
+  const label = action && marketplaceActionLabel(action, entry.kind);
   const reasonKey = `marketplace.detail.reason.${entry.reason}`;
   const reason = !action && !builtIn && entry.reason ? t(i18n.exists(reasonKey) ? reasonKey : 'marketplace.detail.reason.unknown') : null;
 
   const invoicerKey = `marketplace.card.invoicedBy.${entry.cost.invoicedBy}`;
   const cost = entry.cost.text
     ? t('marketplace.card.cost', { text: entry.cost.text, invoicedBy: t(i18n.exists(invoicerKey) ? invoicerKey : 'marketplace.card.invoicedBy.Unknown') })
-    : t('marketplace.card.costUnknown');
+    : null;
 
   const openDetails = (event: MouseEvent<HTMLButtonElement>) => {
     rememberOpener(event.currentTarget);
@@ -72,47 +73,46 @@ export function MarketplaceEntryCard({ entry, builtIn, testId = `marketplace-ent
   };
 
   return (
-    <li className="flex h-full min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm" data-testid={testId}>
-      <div className="flex min-w-0 items-start gap-3">
-        <EntryLogo key={entry.logoUrl ?? ''} name={entry.name} logoUrl={builtIn ? null : entry.logoUrl} icon={builtIn?.icon} />
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className="break-words font-medium">{entry.name}</h3>
-            {builtIn?.showStatus === false ? null : <MarketplaceStatusBadge status={entry.status} data-testid={`${testId}-status`} />}
-          </div>
-          {entry.benefit ? <p className="text-sm text-foreground/70">{entry.benefit}</p> : null}
-          {builtIn?.detail ? <p className="text-sm font-medium">{builtIn.detail}</p> : null}
-          <p className="text-sm text-foreground/70" data-testid={`${testId}-cost`}>
-            {cost}
-          </p>
-          {reason ? (
-            <p className="text-sm text-foreground/70" data-testid={`${testId}-reason`}>
-              {reason}
-            </p>
-          ) : null}
+    <li className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-1.5 sm:gap-x-4 sm:px-4 lg:grid-cols-[minmax(14rem,32%)_minmax(0,1fr)_auto]" data-testid={testId}>
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        {builtIn && entry.code === 'calendars' && /airbnb/i.test(entry.name) && /booking\.com/i.test(entry.name) ? (
+          <span aria-hidden="true" className="grid w-[4.5rem] shrink-0 gap-1">
+            {['Airbnb', 'Booking.com'].map((brand) => (
+              <BrandLogo key={brand} brand={brand} variant="chip" className="w-full py-0.5" />
+            ))}
+          </span>
+        ) : (
+          <EntryLogo key={entry.logoUrl ?? ''} name={entry.name} logoUrl={builtIn ? null : entry.logoUrl} icon={builtIn?.icon} />
+        )}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+          <h3 className="break-words text-sm font-semibold">
+            {builtIn ? entry.name : (
+              <button type="button" onClick={openDetails} aria-label={t('marketplace.card.detailsAria', { name: entry.name })}
+                className="inline-flex min-h-11 max-w-full items-center rounded-sm text-start underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring"
+                data-testid={`${testId}-details`}>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{entry.name}</span>
+              </button>
+            )}
+          </h3>
+          {builtIn?.showStatus === false ? null : (
+            <MarketplaceStatusBadge status={entry.status} data-testid={`${testId}-status`} />
+          )}
         </div>
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border pt-3">
-        {action ? (
-          <Button asChild variant={action.kind === 'manage' ? 'outline' : 'default'} size="sm">
-            <Link to={action.to} aria-label={t(`marketplace.card.${action.kind}Aria`, { name: entry.name })} data-testid={`${testId}-action`}>
-              {t(`marketplace.card.${action.kind}`)}
-            </Link>
-          </Button>
-        ) : null}
-        {builtIn ? null : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={openDetails}
-            aria-label={t('marketplace.card.detailsAria', { name: entry.name })}
-            data-testid={`${testId}-details`}
-          >
-            {t('marketplace.card.details')}
-          </Button>
-        )}
+      <div className="col-span-2 min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere] lg:col-span-1 lg:col-start-2 lg:row-start-1">
+        {builtIn?.detail ? <p className="font-medium">{builtIn.detail}</p> : null}
+        {entry.benefit && entry.benefit !== builtIn?.detail ? <p>{entry.benefit}</p> : null}
+        {cost && <p className="font-medium text-foreground" data-testid={`${testId}-cost`}>{cost}</p>}
+        {reason && <p data-testid={`${testId}-reason`}>{reason}</p>}
       </div>
+      {action && label ? (
+        <Button asChild variant={label === 'activate' && !builtIn ? 'default' : 'ghost'} size="sm"
+          className="col-start-2 row-start-1 h-auto min-h-11 max-w-28 justify-self-end whitespace-normal px-2 text-center sm:max-w-none sm:px-3 lg:col-start-3">
+          <Link to={action.to} aria-label={t(`marketplace.card.${label}Aria`, { name: entry.name })} data-testid={`${testId}-action`}>
+            {t(`marketplace.card.${label}`)}
+          </Link>
+        </Button>
+      ) : null}
     </li>
   );
 }

@@ -25,7 +25,21 @@ export type OwnerLedgerEntryType =
   | 'AgencyVat'
   | 'ChannelFeeBorneByAgency';
 
-type OwnerLedgerSourceType = 'Payment' | 'Booking' | 'OwnerCharge' | 'WireBatch' | 'Manual' | 'OwnerPayout' | 'MandateFlatFee' | 'OwnerInvoice';
+export const OWNER_LEDGER_SOURCE_TYPES = [
+  'Payment',
+  'Booking',
+  'OwnerCharge',
+  'WireBatch',
+  'Manual',
+  'OwnerPayout',
+  'MandateFlatFee',
+  'OwnerInvoice',
+  'CleaningRequest',
+  'PercentCharge',
+  'InterventionRequest',
+] as const;
+
+export type OwnerLedgerSourceType = (typeof OWNER_LEDGER_SOURCE_TYPES)[number];
 
 export type OwnerStatementVersionStatus = 'Draft' | 'Flagged' | 'Approved' | 'Published' | 'Superseded';
 
@@ -315,6 +329,7 @@ export interface OwnerPayout {
   reversedAt: string | null;
   reversalReason: string | null;
   evidence: TaxObligationEvidence[];
+  slipNumber?: number | null;
 }
 
 export interface OwnerPayoutCommand {
@@ -446,6 +461,7 @@ export interface OwnerAccountingRuleParameters {
   grossBaseComponents: string[];
   rounding?: string | null;
   retentionYears?: number | null;
+  roundPerStay?: boolean;
 }
 
 export interface OwnerAccountingPolicy {
@@ -492,6 +508,14 @@ export interface PropertyOwnerSummary {
   entityKind?: OwnerEntityKind | null;
   settlementCurrency?: string | null;
   mandateInForce?: OwnerMandateInForce | null;
+  properties?: OwnerPropertyShare[];
+}
+
+export interface OwnerPropertyShare {
+  propertyId: string;
+  shortCode?: string | null;
+  propertyName: string;
+  sharePercent: number;
 }
 
 export interface OwnerOnboardingReason {
@@ -515,6 +539,7 @@ export interface OwnerOnboardingWarning {
 
 /** An owner of `GET api/onboarding/owners/readiness`. `warnings` are empty unless the exports and checks of the Italian withholding are on (`taxReportingExports`). */
 interface OwnerOnboardingOwner {
+  portalState?: import('./owner-onboarding.types').OwnerPortalState;
   ownerId: string;
   displayName: string;
   accountingReady: boolean;
@@ -555,6 +580,7 @@ type CommissionTreatment = 'Deductible' | 'NotDeductible';
  * owner (`null`: none). `hasDocument` only says the signed mandate is on file: the reference itself is never returned.
  */
 export interface OwnerMandate {
+  representation?: 'WithRepresentation' | 'WithoutRepresentation' | null;
   id: string;
   ownerId: string;
   ownershipId: string | null;
@@ -567,6 +593,8 @@ export interface OwnerMandate {
   linenFlatRate: number | null;
   passthroughPaymentFees: boolean;
   withholdingTreatment: CommissionTreatment;
+  coOwnerTaxReporting?: 'Signatory' | 'PerShare';
+  cleaningRechargeMode?: 'FlatRate' | 'ActualCost';
   monthlyFrequency: number;
   hasDocument: boolean;
   documentUploaded?: boolean;
@@ -574,7 +602,18 @@ export interface OwnerMandate {
   createdByUserId: string | null;
 }
 
+export interface MandateOwnership {
+  id: string;
+  propertyName: string;
+  sharePercent: number;
+  start: string;
+  endExclusive: string | null;
+}
+
 export interface OwnerMandateCommand {
+  ownershipId?: string;
+  validTo?: string;
+  representation?: 'WithRepresentation' | 'WithoutRepresentation' | null;
   validFrom: string;
   commissionPercent: number;
   commissionBase: CommissionBase;
@@ -583,6 +622,8 @@ export interface OwnerMandateCommand {
   linenFlatRate: number | null;
   passthroughPaymentFees: boolean;
   withholdingTreatment: CommissionTreatment;
+  coOwnerTaxReporting?: 'Signatory' | 'PerShare';
+  cleaningRechargeMode?: 'FlatRate' | 'ActualCost';
   documentReference?: string;
 }
 
@@ -645,7 +686,12 @@ export interface OwnerBulkCommand {
   ownerIds?: string[];
 }
 
+export type MandateClauseReview =
+  | { status: 'suggested'; suggestion: NonNullable<OwnerMandate['representation']>; page: number; excerpt: string }
+  | { status: 'missing' | 'ambiguous' | 'conflict' | 'unavailable' };
+
 export interface OwnerMandateReading {
+  clause?: MandateClauseReview | null;
   validFrom: string | null;
   commissionPercent: number | null;
   commissionBase: CommissionBase | null;
@@ -654,4 +700,47 @@ export interface OwnerMandateReading {
   linenFlatRate: number | null;
   passthroughPaymentFees: boolean | null;
   currency: string | null;
+}
+
+export const OWNER_CHARGE_KINDS = ['Charge', 'Expense'] as const;
+export type OwnerChargeKind = (typeof OWNER_CHARGE_KINDS)[number];
+
+export const OWNER_CHARGE_RECURRENCES = ['OneTime', 'Monthly'] as const;
+export type OwnerChargeRecurrence = (typeof OWNER_CHARGE_RECURRENCES)[number];
+
+export type OwnerChargeStatus = 'Pending' | 'Approved' | 'Cancelled';
+
+export interface OwnerCharge {
+  id: string;
+  propertyId: string;
+  ownerId: string | null;
+  kind: OwnerChargeKind;
+  recurrence: OwnerChargeRecurrence;
+  description: string;
+  amount: number;
+  currency: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  attachmentReference: string | null;
+  status: OwnerChargeStatus;
+  approvedAt: string | null;
+  approvedByUserId: string | null;
+  cancelledAt: string | null;
+  createdAt: string;
+  vatPercent?: number | null;
+}
+
+export interface OwnerChargeCommand {
+  propertyId: string;
+  ownerId?: string | null;
+  kind: OwnerChargeKind;
+  recurrence: OwnerChargeRecurrence;
+  description: string;
+  amount: number;
+  currency: string;
+  effectiveFrom: string;
+  effectiveTo?: string | null;
+  attachmentReference?: string | null;
+  /** Only for kind `Charge`: the charge is a fixed revenue with VAT and is debited gross. */
+  vatPercent?: number | null;
 }

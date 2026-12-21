@@ -1,9 +1,10 @@
 import { useId } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useMatch } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Lock, Mail, Phone } from 'lucide-react';
 import { CasaZenLogo, CasaZenMark } from '@/components/brand/casazen-mark';
 import { ContactHostDialog } from '@/features/public-site/contact/contact-host-dialog';
+import { SEARCH_PATH } from '@/site/site-pages';
 import { SEO_HUB_PATH } from '@/features/public-seo/seo-paths';
 import { LEGAL_DOCUMENT_PATHS, LEGAL_INDEX_PATH, LEGAL_SUBPROCESSORS_PATH } from '@/features/legal/legal-paths';
 import { buildOrgBookingPath, buildPropertyBookingPath } from '@/lib/booking-url';
@@ -51,6 +52,7 @@ export function Footer({
   properties,
 }: FooterProps) {
   const { t } = useTranslation();
+  const isSearch = useMatch(SEARCH_PATH);
   const infoTitleId = useId();
   const housesTitleId = useId();
   const openCookiePreferences = useCookiePreferencesStore((state) => state.openPreferences);
@@ -65,20 +67,22 @@ export function Footer({
   const termsPath = operatorSite ? orgDocumentPath(operatorSite, 'terms') : LEGAL_DOCUMENT_PATHS.tos;
 
   if (showSeoHubLink) {
-    const linkClass = 'underline-offset-4 hover:text-white hover:underline';
+    const linkClass = 'inline-flex min-h-11 items-center underline-offset-4 hover:text-white hover:underline';
     return (
       <footer className="bg-[var(--cz-brand-ink-deep)] text-sm text-[#cde0df]">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 py-10 md:flex-row md:items-start md:justify-between">
           <div className="max-w-xs">
-            <a href="/" aria-label={t('site.nav.home')} className="inline-block rounded-lg">
+            <a href={isSearch ? SEARCH_PATH : '/'} aria-label={t('site.nav.home')} className="inline-block rounded-lg">
               <CasaZenLogo tone="dark" size={36} />
             </a>
-            <p className="mt-3 leading-relaxed">{t('site.footer.tagline')}</p>
+            {!isSearch && <p className="mt-3 leading-relaxed">{t('site.footer.tagline')}</p>}
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2 md:max-w-xl md:justify-end">
-            <Link to={SEO_HUB_PATH} className={linkClass} data-testid="footer-seo-hub">
-              {t('publicSite.seoHub')}
-            </Link>
+            {!isSearch && (
+              <Link to={SEO_HUB_PATH} className={linkClass} data-testid="footer-seo-hub">
+                {t('publicSite.seoHub')}
+              </Link>
+            )}
             <Link to={privacyPath} className={linkClass} data-testid="footer-privacy" {...newTab}>
               {t('publicSite.privacy')}
             </Link>
@@ -109,7 +113,7 @@ export function Footer({
         <div className="border-t border-white/10">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-1 px-4 py-5 text-xs sm:flex-row sm:gap-4">
             {displayName ? <p>© {year} {displayName}</p> : null}
-            {showPoweredBy ? <p>{t('publicSite.poweredBy')}</p> : null}
+            {!isSearch && showPoweredBy ? <p>{t('publicSite.poweredBy')}</p> : null}
           </div>
         </div>
       </footer>

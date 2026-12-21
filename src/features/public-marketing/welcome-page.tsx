@@ -325,7 +325,7 @@ export function WelcomePage() {
     <MarketingLinkCard state={state} testId="welcome-page" {...cards[state]}>
       {houseGuide.data && (
         <div className="space-y-4">
-          <HouseGuideSections guide={houseGuide.data.guide} />
+          <HouseGuideSections guide={houseGuide.data.guide} mediaPath={`/public/welcome/${encodeURIComponent(token)}/guide/media`} />
           {houseGuide.data.houseRules && <p className="whitespace-pre-wrap">{houseGuide.data.houseRules}</p>}
           <Link className="font-medium underline" to={`/book/${encodeURIComponent(houseGuide.data.orgSlug)}/my-bookings`}>
             {t('guestPortal.guide.openStay')}

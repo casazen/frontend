@@ -68,11 +68,14 @@ export interface PublicCheckInGuestPrefill {
 }
 
 export interface PublicCheckInContextDto {
+  aiDocumentReviewAvailable?: boolean;
   houseRules?: string | null;
   houseRulesVersion?: string | null;
   completed: boolean;
   status: GuestCheckInSessionStatus;
   sessionId?: string;
+  identityRequested?: boolean;
+  documentCorrectionNeeded?: boolean;
   propertyName?: string;
   checkInDate?: string;
   checkOutDate?: string;
@@ -265,6 +268,11 @@ export const CHECK_IN_LINK_EMAIL_ERRORS = [
 ] as const;
 
 export interface CheckInSessionStatusDto {
+  manualReleaseAt?: string | null;
+  showCheckInFollowUp?: boolean;
+  identityAction?: 'guest' | 'operator' | null;
+  arrivalCodeAvailable?: boolean;
+  reminderSentAt?: string | null;
   sessionId?: string | null;
   status?: GuestCheckInSessionStatus | null;
   issuedAt?: string | null;
@@ -448,6 +456,11 @@ export interface DoorCheckInRequest {
 
 export interface DoorCheckInResponse {
   token: string;
+}
+
+export interface CheckInAccessCode {
+  code: string | null;
+  held: string | null;
 }
 
 export interface DoorQr {

@@ -100,7 +100,7 @@ function InquiryNowOnPage({ request, actions }: { request: SupplierServiceReques
   const view = negotiationViewOf(data.negotiation);
   const blocked = actions.suspended;
   const offer = data.offer ?? null;
-  const money = (cents: number) => formatMoney(cents, i18n.language);
+  const money = (cents: number) => formatMoney(cents, i18n.language, request.price?.currency);
 
   let block: ReactNode;
   if (view === 'offerSent' && offer) {
@@ -109,7 +109,7 @@ function InquiryNowOnPage({ request, actions }: { request: SupplierServiceReques
         <div className="text-sm sm:text-base">
           <TurnLines view="offerSent" />
         </div>
-        <QuoteSummary quote={offerAsQuote(offer, money)} showcase />
+        <QuoteSummary quote={offerAsQuote(offer, money)} showcase currency={request.price?.currency} />
         <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap" data-testid="supplier-inquiry-offer-actions">
           <Button type="button" variant="outline" className={QUIET_BUTTON} disabled={blocked || !data.canSendOffer} onClick={() => setAsking('offer')} data-testid="supplier-inquiry-replace-offer">
             {t(`${T}.replace`)}

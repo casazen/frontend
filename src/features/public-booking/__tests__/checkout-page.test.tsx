@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import i18n from '@/i18n/config';
@@ -8,6 +8,8 @@ import { publicBookingApi } from '@/api/public-booking.api';
 import { freezeClock } from '@/test/clock';
 import { writeConsentChoice } from '@/lib/cookie-consent';
 import { addDays } from '@/lib/stay-dates';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { CheckoutPage } from '../checkout-page';
 import type { CreateDirectBookingPayload, DirectBookingQuote, DirectBookingResponse, PublicCalendarDto, PublicOrgDto, PublicPropertyDetailDto } from '@/types';
 
@@ -100,9 +102,10 @@ function LocationProbe() {
   return <output data-testid="location-search">{useLocation().search}</output>;
 }
 
-function renderCheckout(search = '?checkin=2026-10-16&checkout=2026-10-19&guests=2') {
+function renderCheckout(search = '?checkin=2026-10-16&checkout=2026-10-19&guests=2', guestExtrasPayAfterApproval = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const view = render(
+    <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, guestExtrasPayAfterApproval }, isLoading: false }}>
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[`/book/demo/property/villa-mare/checkout${search}`]}>
         <Routes>
@@ -119,7 +122,8 @@ function renderCheckout(search = '?checkin=2026-10-16&checkout=2026-10-19&guests
           </Route>
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>,
+    </QueryClientProvider>
+    </FeatureFlagsContext.Provider>,
   );
   return view;
 }
@@ -163,8 +167,51 @@ describe('CheckoutPage', () => {
 
     await screen.findByTestId('checkout-step-stay');
     await waitFor(() => expect(screen.getByTestId('price-breakdown-total')).toHaveTextContent('502,50'));
+    expect(screen.getByTestId('checkout-title')).toHaveTextContent('Villa Mare, Napoli');
     expect(screen.getByTestId('checkout-stay-summary')).toHaveTextContent('3 notti');
+    expect(screen.getByTestId('checkout-dates')).toHaveTextContent('2 ospiti');
+    expect(screen.getByTestId('checkout-summary')).not.toHaveTextContent('2 ospiti');
+    expect(screen.queryByTestId('checkout-summary-bar')).not.toBeInTheDocument();
     expect(screen.getByTestId('checkout-next')).not.toHaveAttribute('aria-disabled');
+  });
+
+  it.each([1, 2])('shows a minimum of %i nights beside the dates only for a multi-night requirement', async (minNights) => {
+    vi.mocked(publicOrgApi.getOrgProperty).mockResolvedValue({ ...property, minNights });
+    renderCheckout();
+
+    const stay = await screen.findByTestId('checkout-stay-summary');
+    expect(stay).toHaveTextContent('3 notti');
+    if (minNights > 1) expect(stay).toHaveTextContent('Soggiorno minimo di 2 notti.');
+    else expect(stay).not.toHaveTextContent('Soggiorno minimo');
+    await waitFor(() => expect(screen.getByTestId('checkout-next')).not.toHaveAttribute('aria-disabled'));
+  });
+
+  it('updates guests in one press and keeps the date dialog free of duplicate counters', async () => {
+    renderCheckout();
+    const adults = await screen.findByTestId('guests-adults');
+    fireEvent.click(within(adults).getAllByRole('button')[1]);
+    await waitFor(() => expect(screen.getByTestId('checkout-stay-summary')).toHaveTextContent('3 ospiti'));
+    expect(screen.getByTestId('checkout-stay-summary')).toHaveTextContent('3 notti');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('checkout-dates'));
+    expect(within(await screen.findByRole('dialog')).queryByTestId('guests-picker')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('guests-picker')).toHaveLength(1);
+  });
+
+  it('keeps an unavailable tax separate and updates the last step when the guest requests on-site payment', async () => {
+    vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({
+      ...quote, totalPrice: 490, lines: [], touristTax: { ...quote.touristTax, status: 'RateUnavailable', amount: null },
+    });
+    renderCheckout();
+    expect(await screen.findByTestId('tourist-tax-line')).toHaveTextContent('Esclusa dal totale');
+    expect(screen.getByTestId('price-breakdown-total')).toHaveTextContent('490');
+    fireEvent.click(screen.getByRole('radio', { name: /Paga in struttura/ }));
+    expect(screen.getByTestId('checkout-step-3')).toHaveTextContent('Invia la richiesta');
+    expect(screen.getByTestId('checkout-summary')).toHaveTextContent('Oggi non paghi nulla');
+    fireEvent.click(screen.getByTestId('checkout-dates'));
+    expect(await screen.findByTestId('guests-picker')).toBeVisible();
+    expect(screen.getByTestId('stay-sheet-done')).toBeVisible();
+    expect(publicBookingApi.createDirectBooking).not.toHaveBeenCalled();
   });
 
   it('adds selected units to the payment once and leaves approval-only extras out of the charge', async () => {
@@ -189,6 +236,20 @@ describe('CheckoutPage', () => {
       { id: 'kit', expectedUnitPrice: 15, quantity: 2 },
       { id: 'breakfast', expectedUnitPrice: 10, quantity: 1 },
     ]);
+  });
+
+  it('presents an extra that needs approval as a free request when the guest pays after the host approves', async () => {
+    vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({ ...quote, extraOffers: [
+      { id: 'breakfast', name: 'Colazione', description: '', byQuantity: false, unitPrice: 10, requiresApproval: true },
+    ] });
+    renderCheckout(undefined, true);
+    await goToDetails();
+    await fillDetailsAndGoToPayment();
+
+    expect(screen.getByText(i18n.t('publicCheckout.extras.approvalAfter'))).toBeVisible();
+    expect(screen.queryByText(i18n.t('publicCheckout.extras.approval'))).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Colazione/ }));
+    expect(screen.getByTestId('price-breakdown-total')).not.toHaveTextContent('10,00');
   });
 
   it('refreshes a rejected extra and asks the guest to confirm the new price', async () => {
@@ -303,6 +364,31 @@ describe('CheckoutPage', () => {
       delete (document as { referrer?: string }).referrer;
       window.localStorage.clear();
     }
+  });
+
+  it('requires explicit consent to the quoted on-site balance before collecting the guarantee card', async () => {
+    vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({
+      ...quote, paymentOptions: { ...quote.paymentOptions, onSiteCardRequired: true },
+    });
+    vi.mocked(publicBookingApi.createDirectBooking).mockResolvedValue({
+      ...created, paymentOption: 'OnSite', clientSecret: '', setupIntentClientSecret: 'seti_test_secret',
+    });
+    renderCheckout();
+    fireEvent.click(await screen.findByRole('radio', { name: /Paga in struttura/ }));
+    await goToDetails();
+    await fillDetailsAndGoToPayment();
+    fireEvent.click(field('data-consent'));
+    const submit = screen.getByTestId('checkout-submit');
+    expect(submit).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(submit);
+    expect(publicBookingApi.createDirectBooking).not.toHaveBeenCalled();
+    const cardConsent = screen.getByRole('checkbox', { name: /Autorizzo.*502,50/ });
+    fireEvent.click(cardConsent);
+    fireEvent.click(submit);
+    expect(await screen.findByTestId('checkout-payment')).toHaveTextContent(/Nessun addebito/);
+    expect(vi.mocked(publicBookingApi.createDirectBooking).mock.calls[0][0]).toMatchObject({
+      paymentOption: 'OnSite', onSiteGuaranteeAmount: 502.5, onSiteGuaranteeCurrency: 'EUR',
+    });
   });
 
   it('CheckoutPage_WithoutTheConsent_DoesNotMakeTheBooking', async () => {

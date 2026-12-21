@@ -15,6 +15,7 @@ import {
   setApiAccountInactiveHandler,
   setApiForbiddenHandler,
   setApiOnboardingRequiredHandler,
+  setApiSubscriptionAccessHandler,
 } from '@/lib/axios';
 import { openOnboardingAfterGate } from '@/lib/onboarding-gate';
 import { hostNeedsAuth, isPublicUnauthenticatedPath, isSecureAuth0Origin, isSignInErrorReturn } from '@/lib/secure-origin';
@@ -27,6 +28,7 @@ import { parsePendingSupplierClaim, savePendingSupplierClaim } from '@/lib/suppl
 import { InsecureOriginPage } from '@/pages/insecure-origin-page';
 import { getRouter } from '@/routes';
 import { UiVersionSync } from '@/routes/ui-version-sync';
+import { PublicSiteTokensSync } from '@/features/public-site/public-site-tokens-sync';
 import { I18nLocaleSync } from '@/i18n/i18n-locale-sync';
 import { getHostSite } from '@/lib/host-site';
 
@@ -52,7 +54,11 @@ function AppShell() {
         void router.navigate(ACCOUNT_INACTIVE_PATH, { replace: true });
       }
     });
+    setApiSubscriptionAccessHandler(() => {
+      void queryClient.invalidateQueries({ queryKey: ['me'] }, { cancelRefetch: false });
+    });
     return () => {
+      setApiSubscriptionAccessHandler(null);
       setApiForbiddenHandler(null);
       setApiOnboardingRequiredHandler(null);
       setApiAccountInactiveHandler(null);
@@ -64,6 +70,7 @@ function AppShell() {
       <I18nLocaleSync />
       <FeatureFlagsProvider>
         <UiVersionSync router={router} />
+        <PublicSiteTokensSync />
         <RouterProvider router={router} />
       </FeatureFlagsProvider>
       <AppToaster />

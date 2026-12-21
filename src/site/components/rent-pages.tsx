@@ -15,7 +15,7 @@ import type { SiteLegal } from '../site-config';
 import { sitePageById } from '../site-pages';
 import { BrowserFrame, ChannelsCatalogue, ChannelsStrip } from './home-showcase';
 import { ItalyJourney } from './italy-journey';
-import { BulletList, CardGrid, FeatureCard, PageHeader, Section, SecondaryLink, type Tint } from './site-blocks';
+import { CardGrid, FeatureCard, FeatureDetails, PageHeader, Section, SecondaryLink, type Tint } from './site-blocks';
 import { TourEntry, PublicTour } from './demo-tour';
 import { InviteCta } from './site-pages-content';
 
@@ -64,7 +64,7 @@ export function ShortRentPage({ legal }: { legal: SiteLegal }) {
               heading="h3"
               extra
             >
-              <BulletList items={group.items.map((item) => t(`site.features.${item}`))} />
+              <FeatureDetails label={t('site.overview.details')} items={group.items.map((item) => t(`site.features.${item}`))} />
             </FeatureCard>
           ))}
         </CardGrid>
@@ -106,7 +106,7 @@ export function LongRentPage({ legal }: { legal: SiteLegal }) {
               heading="h3"
               extra
             >
-              <BulletList items={group.items.map((item) => t(`site.features.${item}`))} />
+              <FeatureDetails label={t('site.overview.details')} items={group.items.map((item) => t(`site.features.${item}`))} />
             </FeatureCard>
           ))}
         </CardGrid>

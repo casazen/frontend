@@ -199,8 +199,11 @@
     "external": "The link leads to an external site: bookings made there do not show here."
   },
   "library": {
+    "edit": "Edit",
     "openCampaign": "Open the campaign",
-    "duplicate": "Duplicate into a new campaign"
+    "duplicate": "Duplicate into a new campaign",
+    "followsNotice": "The campaign is approved or scheduled: the changes you save go into the e-mail that will be sent.",
+    "sentNotice": "This campaign has already started or finished sending: the e-mails already delivered, the results and the history stay as they are. Your changes are saved to the content and apply to new sends, for example with «Duplicate into a new campaign»."
   },
   "approval": {
     "layoutHint": "This e-mail has the CasaZen design: its words are changed with “Edit in the studio” from the queue."

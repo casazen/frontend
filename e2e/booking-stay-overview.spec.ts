@@ -22,9 +22,16 @@ for (const width of [390, 1440]) {
     expect(bounds[0]).not.toBeNull();
     expect(bounds[1]).not.toBeNull();
     if (width === 390) expect(bounds[1]!.y).toBeGreaterThan(bounds[0]!.y);
-    else expect(bounds[1]!.y).toBe(bounds[0]!.y);
+    else {
+      const payment = await overview.getByTestId('booking-payment-glance').boundingBox();
+      expect(payment!.y).toBe(bounds[0]!.y);
+      expect(bounds[1]!.x).toBe(payment!.x);
+      expect(bounds[1]!.y).toBeGreaterThan(payment!.y + payment!.height);
+    }
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await stay.getByTestId('booking-review-checkin').click();
+    await expect(stay.getByTestId('booking-review-checkin')).toHaveCount(0);
+    if (width === 390) await page.getByTestId('booking-tabs-select').selectOption('guest');
+    else await page.getByTestId('booking-tab-guest').click();
     await expect(page).toHaveURL(/tab=guest/);
   });
 }

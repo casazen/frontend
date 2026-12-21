@@ -1,10 +1,14 @@
+import { needsAuthorization } from '../prepayment';
+import { HostAuthorization } from '../host-authorization';
+import { HostQuote } from '../host-quote';
+import { grossCents } from '@/lib/supplier-pricing';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FocusBlock, type CalmAction, type CalmTone } from '@/components/shared/calm';
 import { formatMoney } from '@/features/supplier/services/lib/service-money';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { ServiceRequest } from '@/types/service-request';
-import { cancellationReasonText, instantToCome, supplierRef, whenText } from '../long-rent/long-rent-request-model';
+import { cancellationReasonText, hostAmountCents, instantToCome, supplierRef, whenText } from '../long-rent/long-rent-request-model';
 import { againPathOf, hostActionKind, mayDo, phoneHref, remindWaitText, type HostPermissions } from './intervention-model';
 import { INTERVENTIONS_PATH } from './paths';
 import type { InterventionSteps } from './use-intervention-actions';
@@ -34,11 +38,17 @@ export function InterventionNow({ request, steps, busy, permissions, paymentSent
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const kind = hostActionKind(request);
+  if (request.status === 'Richiesto' && request.quote) {
+    return <HostQuote onPay={() => steps.pay(request)} paying={busy || paymentSent} key={request.quote.sentAt} request={request} quote={request.quote} canManage={permissions.canManage} />;
+  }
+  if (needsAuthorization(request) && (request.proposal || hostAmountCents(request))) {
+    return <HostAuthorization request={request} canManage={permissions.canManage} onPay={() => steps.pay(request)} busy={busy || paymentSent} onReject={() => steps.rejectProposal(request)} />;
+  }
   const names = supplierRef(request, t);
   const when = whenText(request, language, t, true);
   const line = (w: { day: string | null; time: string | null }) => [w.day, w.time].filter(Boolean).join(', ');
-  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, language));
-  const amount = money(request.price?.amountCents);
+  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, language, request.price?.currency));
+  const amount = money(hostAmountCents(request));
   const phone = request.supplierContact?.phone?.trim();
 
   const allRequests: CalmAction = { label: t('longRentRequests.next.allRequests'), href: INTERVENTIONS_PATH };
@@ -77,7 +87,7 @@ export function InterventionNow({ request, steps, busy, permissions, paymentSent
       title: t('longRentRequests.next.waiting.title', names),
       body: (
         <>
-          <span className="block">{t('longRentRequests.next.waiting.body')}</span>
+          <span className="block">{t(request.requiresPrepayment && request.paymentStatus === 'Authorized' ? 'serviceAuthorization.authorized' : 'longRentRequests.next.waiting.body')}</span>
           {request.group?.phase === 'PrimaryWindow' || request.group?.phase === 'BackupWindow' ? (
             <span className="mt-1 block text-foreground/70" data-testid="intervention-next-step-backups">
               {t(request.group.phase === 'PrimaryWindow' ? 'interventions.group.waitingNote' : 'interventions.group.waitingNoteOpen')}
@@ -125,8 +135,8 @@ export function InterventionNow({ request, steps, busy, permissions, paymentSent
     }
 
     case 'confirmFinalAmount': {
-      const quoted = money(request.price?.quotedAmountCents);
-      const final = money(request.price?.finalAmountCents) ?? amount;
+      const quoted = request.price?.quotedAmountCents == null ? null : money(grossCents(request.price.quotedAmountCents));
+      const final = amount;
       return block({
         tone: 'warning',
         title: t('longRentRequests.next.confirmAmount.title'),
@@ -233,6 +243,15 @@ export function InterventionNow({ request, steps, busy, permissions, paymentSent
         turn: 'supplier',
       });
     }
+
+    case 'Completato':
+      return block({
+        tone: 'info',
+        title: t('longRentRequests.next.pay.received'),
+        body: t('longRentRequests.next.pay.follow'),
+        primary: allRequests,
+        turn: null,
+      });
 
     case 'Pagato':
       return block({

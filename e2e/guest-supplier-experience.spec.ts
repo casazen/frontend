@@ -76,6 +76,7 @@ test('a guest and supplier agree a quote and complete an experience in separate 
           break;
         case 'complete':
           expect(orders[0].state).toBe('Accepted');
+          expect(body.text).toBe('Giro in barca completato');
           orders[0].state = 'Completed';
           break;
         default: throw new Error('Unexpected supplier action ' + body.action);
@@ -84,8 +85,13 @@ test('a guest and supplier agree a quote and complete an experience in separate 
       return route.fulfill({ json: orders[0] });
     });
 
+    const initialOrders = supplier.waitForResponse('**/api/supplier/guest-orders');
     await supplier.goto(demoUrl('/app/supplier/inbox', 'supplier'));
-    await expect(supplier.getByText('Nessun ordine.', { exact: true })).toBeVisible();
+    const initialResponse = await initialOrders;
+    expect(initialResponse.ok()).toBe(true);
+    expect(await initialResponse.json()).toEqual({ offers: [], orders: [] });
+    await expect(supplier.getByTestId('supplier-inbox-page')).toBeVisible();
+    await expect(supplier.getByRole('heading', { name: /Servizi e ordini ospiti/ })).toHaveCount(0);
     await guest.goto('/s/' + token + '?lang=en');
     await guest.getByRole('navigation', { name: 'Stay' }).getByRole('link', { name: 'Services' }).click();
     const details = guest.locator('details').filter({ hasText: offer.serviceName });
@@ -97,7 +103,7 @@ test('a guest and supplier agree a quote and complete an experience in separate 
     await details.getByLabel('Time in Italy').fill('12:00');
     await details.getByLabel('Notes for the supplier').fill('Two guests');
     await details.getByRole('button', { name: 'Request a quote' }).click();
-    await expect(guest.getByRole('status')).toContainText('Request sent');
+    await expect(guest.getByRole('status').filter({ hasText: 'Request sent' })).toBeVisible();
     await expect(guest.getByText(/Awaiting quote/)).toBeVisible();
 
     const supplierOrder = supplier.getByRole('article').filter({ hasText: offer.serviceName });
@@ -106,14 +112,21 @@ test('a guest and supplier agree a quote and complete an experience in separate 
     await supplierOrder.getByRole('button', { name: 'Invia preventivo' }).click();
     await expect(supplierOrder).toContainText('Da confermare');
 
-    const guestOrder = guest.getByRole('article').filter({ hasText: offer.serviceName });
+    const guestOrder = guest.getByRole('article', { name: new RegExp('^' + offer.serviceName + ' · ') });
     await expect(guestOrder).toContainText('55', refresh);
     await guestOrder.getByRole('button', { name: 'Authorize simulated payment' }).click();
     await expect(guestOrder).toContainText('Amount authorized');
 
     await expect(supplierOrder.getByRole('button', { name: 'Accetta ordine' })).toBeVisible(refresh);
+    await supplier.clock.setFixedTime(new Date('2027-07-02T11:30:00Z'));
     await supplierOrder.getByRole('button', { name: 'Accetta ordine' }).click();
+    await expect(supplierOrder.getByRole('button', { name: 'Completa servizio' })).toBeDisabled();
+    await supplierOrder.getByLabel('Resoconto del servizio').fill('Giro in barca completato');
     await supplierOrder.getByRole('button', { name: 'Completa servizio' }).click();
+    const archive = supplier.getByText('Altri ordini (1)', { exact: true });
+    await expect(archive).toBeVisible();
+    await expect(supplierOrder).toBeHidden();
+    await archive.click();
     await expect(supplierOrder).toContainText('Servizio completato');
     await expect(guestOrder).toContainText('Service completed', refresh);
     await guest.reload();

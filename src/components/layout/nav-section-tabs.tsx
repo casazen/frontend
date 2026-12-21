@@ -1,3 +1,4 @@
+import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-context';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useContext } from 'react';
 import { ArrowLeft } from 'lucide-react';
@@ -5,9 +6,13 @@ import { QueryClientContext } from '@tanstack/react-query';
 import { Link, useInRouterContext, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RouteTabs, type RouteTabItem } from '@/components/ui/route-tabs';
-import { getNavSection, isSettingsHubPath, type AppContextKey, type RouteManifestEntry } from '@/config/route-manifest';
+import { getNavChildren, getNavSection, isSettingsHubPath, type AppContextKey, type RouteManifestEntry } from '@/config/route-manifest';
+import { STAFF_PATHS, staffAccess, staffSteps, type StaffPath } from '@/config/staff-paths';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { usePendingApprovals } from '@/queries/approvalQueue';
+import { useActivities } from '@/queries/internalActivities';
+import { useGuestExtraRequestCount } from '@/queries/use-guest-extra-requests';
 import { useNavCounts, type NavCounts } from '@/hooks/use-nav-counts';
 import { getNavCountLabel, getNavLabel, getNavTabLabel } from '@/lib/nav-labels';
 
@@ -43,11 +48,35 @@ export function NavSectionTabs({ className }: NavSectionTabsProps) {
 
 function SectionTabs({ className }: NavSectionTabsProps) {
   const { pathname } = useLocation();
+  const agencyLayout = useContext(AgencySettingsLayoutContext);
   const { t } = useTranslation();
   const workspace = useContext(WorkspaceContext);
   const { flags } = useFeatureFlags();
   const canOpenPath = useCommercialRouteAccess();
   const hasQueryClient = useContext(QueryClientContext) !== undefined;
+
+  // With the staff console of the mockup a section is a menu entry and its tabs, as in the other areas, and the settings have their menu.
+  if (pathname.startsWith('/app/admin/') && !flags.staffConsole) {
+    const place = pathname.replace(/\/+$/, '');
+    const group = (Object.keys(STAFF_PATHS) as StaffPath[]).find(key =>
+      STAFF_PATHS[key].some(step => '/app/admin/' + step === place));
+    if (group) {
+      const allowed = staffAccess(workspace?.hasPermission, flags, canOpenPath);
+      const steps = staffSteps(group, allowed);
+      if (!steps.some(step => step.href === place)) return null;
+      // The settings hub is still reachable from the regulatory registers.
+      if (group === 'rules' && allowed('/app/admin/settings')) {
+        steps.push({ href: '/app/admin/settings', label: 'nav.settings' });
+      }
+      return steps.length < 2 ? null : (
+        <RouteTabs
+          label={t('nav.sectionLabel', { section: t(`admin.staff.groups.${group}`) })}
+          items={steps.map(step => ({ href: step.href, label: t(step.label) }))}
+          className={className}
+        />
+      );
+    }
+  }
 
   const section = getNavSection(
     pathname,
@@ -57,8 +86,11 @@ function SectionTabs({ className }: NavSectionTabsProps) {
   );
   const [head, ...pages] = section;
   if (!head || !TAB_AREAS.includes(head.context)) return null;
+  const place = pathname.replace(/\/+$/, '');
+  // A tab of a tab is not among the tabs: the tab it belongs to is the chosen one.
+  const standsFor = section.some((page) => page.path === place) ? undefined : section.find((page) => getNavChildren(page.path, undefined, flags).some((child) => child.path === place))?.path;
   if (isSettingsHubPath(head.path)) {
-    if (pathname.replace(/\/$/, '') === head.path) return null;
+    if (agencyLayout || pathname.replace(/\/$/, '') === head.path) return null;
     return (
       <Link to={head.path} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-text hover:underline">
         <ArrowLeft aria-hidden="true" className="size-4" />{t('nav.settings')}
@@ -66,29 +98,50 @@ function SectionTabs({ className }: NavSectionTabsProps) {
     );
   }
 
-  return hasQueryClient && pathname !== '/app/short-rent' && pages.some((page) => page.navCount) ? (
-    <CountedSectionTabs section={section} className={className} />
+  if (hasQueryClient && workspace && head.path === '/app/short-rent') {
+    return <DashboardSectionTabs section={section} className={className} />;
+  }
+  return hasQueryClient && head.path !== '/app/short-rent' && pages.some((page) => page.navCount) ? (
+    <CountedSectionTabs section={section} className={className} current={standsFor} />
   ) : (
-    <SectionTabStrip section={section} counts={{}} className={className} />
+    <SectionTabStrip section={section} counts={{}} className={className} current={standsFor} />
   );
 }
 
-function CountedSectionTabs({ section, className }: { section: RouteManifestEntry[]; className?: string }) {
+function CountedSectionTabs({ section, className, current }: { section: RouteManifestEntry[]; className?: string; current?: string }) {
   const counts = useNavCounts(section.slice(1));
+  return <SectionTabStrip section={section} counts={counts} className={className} current={current} />;
+}
+
+function DashboardSectionTabs({ section, className }: { section: RouteManifestEntry[]; className?: string }) {
+  const has = (key: keyof NavCounts) => section.some(page => page.navCount === key);
+  const activities = useActivities({ enabled: has('activities') });
+  const approvals = usePendingApprovals(has('approvals'), true);
+  const guestRequests = useGuestExtraRequestCount(has('guestRequests'));
+  const counts = {
+    activities: Array.isArray(activities.data) ? activities.data.length : undefined,
+    approvals: Array.isArray(approvals.data) ? approvals.data.length : undefined,
+    guestRequests: typeof guestRequests.data === 'number' ? guestRequests.data : undefined,
+  };
   return <SectionTabStrip section={section} counts={counts} className={className} />;
 }
 
-function SectionTabStrip({ section, counts, className }: { section: RouteManifestEntry[]; counts: NavCounts; className?: string }) {
+// A tab with a negative order comes before the tab of the entry itself (Ospiti, before Contatti in CRM e marketing).
+const tabRank = (page: RouteManifestEntry, head: RouteManifestEntry) => (page === head ? 0 : page.navOrder ?? 99);
+
+function SectionTabStrip({ section, counts, className, current }: { section: RouteManifestEntry[]; counts: NavCounts; className?: string; current?: string }) {
   const { t } = useTranslation();
   const [head] = section;
 
-  const items: RouteTabItem[] = section.map((page, index) => {
-    const count = index > 0 && page.navCount ? (counts[page.navCount] ?? 0) : 0;
+  const ordered = [...section].sort((a, b) => tabRank(a, head) - tabRank(b, head));
+  const items: RouteTabItem[] = ordered.map((page) => {
+    const count = page !== head && page.navCount ? (counts[page.navCount] ?? 0) : 0;
     return {
+      ...(current ? { current: page.path === current } : {}),
       label: getNavTabLabel(page, t),
       href: page.path,
       testId: `nav-section-tab-${page.path.slice(`/app/${page.context}/`.length).replace(/\//g, '-')}`,
-      ...(count > 0 && page.navCount ? { count, countLabel: getNavCountLabel(page.navCount, count, t) } : {}),
+      ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t), solid: page.navCount === 'guestRequests' } : {}),
     };
   });
 

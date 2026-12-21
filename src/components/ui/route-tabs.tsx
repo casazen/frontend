@@ -10,9 +10,11 @@ export interface RouteTabItem {
   label: string;
   href: string;
   count?: number;
+  showZero?: boolean;
   countLabel?: string;
   /** How the number weighs: `warning` for what needs an answer, `danger` for what failed. Without it, the accent of the app. */
   tone?: TabTone;
+  solid?: boolean;
   /**
    * Says which tab the page is, instead of the address. By default it is the tab whose path the address is on (or under:
    * `/bookings/7` is in `/bookings`) and whose query the address has; the most specific one wins. When any tab says it, only
@@ -77,7 +79,7 @@ export function RouteTabs({ label, items, className, selectTestId }: RouteTabsPr
 
   return (
     <nav aria-label={label} className={cn('min-w-0', className)}>
-      {isPhone || items.length > 5 ? (
+      {isPhone ? (
         <div className="mb-4 max-w-sm">
           <label htmlFor={`${baseId}-select`} className="sr-only">
             {label}
@@ -92,7 +94,7 @@ export function RouteTabs({ label, items, className, selectTestId }: RouteTabsPr
             {current < 0 ? <option value="" disabled /> : null}
             {items.map((item) => (
               <option key={item.href} value={item.href}>
-                {item.count && item.count > 0 ? `${item.label} (${item.count})` : item.label}
+                {item.count || (item.showZero && item.count === 0) ? `${item.label} (${item.count})` : item.label}
               </option>
             ))}
           </select>
@@ -107,7 +109,7 @@ export function RouteTabs({ label, items, className, selectTestId }: RouteTabsPr
                   <Link to={item.href} aria-current={index === current ? 'page' : undefined} data-testid={item.testId} className={tabLinkClass(index === current)}>
                     {Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
                     {item.label}
-                    <TabCount count={item.count} label={item.countLabel} tone={item.tone} />
+                    <TabCount showZero={item.showZero} count={item.count} label={item.countLabel} tone={item.tone} solid={item.solid} />
                   </Link>
                 </li>
               );

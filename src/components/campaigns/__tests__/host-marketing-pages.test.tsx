@@ -1,10 +1,12 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { CampaignsPage } from '@/pages/CampaignsPage';
 import { SegmentsPage } from '@/pages/SegmentsPage';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { ApiClient } from '@/api/client';
 import i18n from '@/i18n/config';
 
@@ -82,6 +84,7 @@ beforeEach(async () => {
     if (path === '/campaigns') return campaigns;
     if (path === '/campaigns/segments') return segments;
     if (path === '/campaigns/studio/assets') return assets;
+    if (path === '/campaigns/studio/templates') return { language: 'en', canEdit: false, templates: [] };
     if (path === '/properties') return [{ id: 'house', name: 'Villa Sofia', photoUrls: [] }];
     if (path.endsWith('/preview')) return { count: 1 };
     if (path.endsWith('/settings')) return preferences;
@@ -241,11 +244,39 @@ it('saves the edited style at the end of the guided settings', async () => {
 
 it('offers an e-mail and a social post side by side, and opens the form of the post from its card', async () => {
   view(<CampaignsPage />);
-  fireEvent.click(await screen.findByTestId('campaigns-create-social'));
+  await screen.findByTestId('campaigns-empty');
+  expect(screen.queryByTestId('campaign-quick-actions')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByTestId('campaigns-create-social'));
   expect(await screen.findByRole('dialog')).toHaveTextContent('Content for social and ads');
   fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
   fireEvent.click(screen.getByTestId('campaigns-create-email'));
   expect(await screen.findByText('What do you want to achieve?')).toBeVisible();
+});
+
+it('offers one compact action for each enabled format above the campaign list', async () => {
+  campaigns = [campaign('Draft')];
+  view(<CampaignsPage />);
+  const list = await screen.findByTestId('campaign-list');
+  const controls = screen.getByTestId('campaign-quick-actions');
+  expect(controls.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByTestId('campaigns-create')).not.toBeInTheDocument();
+  expect(screen.queryByTestId('campaigns-create-template')).not.toBeInTheDocument();
+  expect(screen.getAllByTestId('campaigns-create-social')).toHaveLength(1);
+  fireEvent.click(within(controls).getByTestId('campaigns-create-email'));
+  expect(await screen.findByText('What do you want to achieve?')).toBeVisible();
+  expect(ApiClient.post).not.toHaveBeenCalled();
+});
+
+it('opens templates from the same controls when the studio and templates are enabled', async () => {
+  campaigns = [campaign('Draft')];
+  const flags = { ...DEFAULT_FEATURE_FLAGS, marketingContentStudio: true, marketingEmailTemplates: true, crmMarketing: true };
+  view(<FeatureFlagsContext.Provider value={{ flags, isLoading: false }}><CampaignsPage /></FeatureFlagsContext.Provider>);
+  await screen.findByTestId('campaign-list');
+  const controls = screen.getByTestId('campaign-quick-actions');
+  expect(within(controls).getAllByRole('button')).toHaveLength(3);
+  fireEvent.click(within(controls).getByTestId('campaigns-create-template'));
+  expect(await screen.findByTestId('templates-dialog')).toBeVisible();
+  expect(ApiClient.post).not.toHaveBeenCalled();
 });
 
 it('shows a designed e-mail as a small picture of itself and a hand-written one as a small envelope', async () => {
@@ -268,6 +299,7 @@ it('lists the content as a gallery with the photo of the house and filters it by
     if (path === '/campaigns') return [];
     if (path === '/campaigns/segments') return [];
     if (path === '/campaigns/studio/assets') return assets;
+    if (path === '/campaigns/studio/templates') return { language: 'en', canEdit: false, templates: [] };
     if (path === '/properties') return [{ id: 'house', name: 'Villa Sofia', photoUrls: ['https://img.example/villa.jpg'] }];
     throw new Error(path);
   });

@@ -124,12 +124,7 @@ function DrawerBody({ documentId, flags, canWrite, canReadBookings, intent, onCl
               ) : null}
             </div>
 
-            <LinesBlock detail={detail} language={language} />
-            <VatBlock detail={detail} language={language} />
-            <TotalsBlock detail={detail} language={language} />
             <PaymentBlock detail={detail} language={language} />
-            <IssuerBlock detail={detail} />
-
             {/* The draft a correction made of an invoice the SDI rejected: it keeps the number of that invoice, so it is issued and never discarded, and the person finds the step again here. */}
             {detail.status === 'Draft' && detail.replacesDocumentId && canCorrect ? (
               <Block title={t('fiscalDocuments.correction.replacement.title')} testId="fiscal-document-replacement">
@@ -151,6 +146,11 @@ function DrawerBody({ documentId, flags, canWrite, canReadBookings, intent, onCl
                 if (change === 'discarded') onClose();
               }}
             />
+
+            <LinesBlock detail={detail} language={language} />
+            <VatBlock detail={detail} language={language} />
+            <TotalsBlock detail={detail} language={language} />
+            <IssuerBlock detail={detail} />
 
             <RelatedDocuments current={detail} enabled onOpen={onOpenDocument} />
           </>

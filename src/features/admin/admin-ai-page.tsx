@@ -1,4 +1,6 @@
-import { AgentPlaygroundLink } from './agent-playground';
+import { AgentPlaygroundCard, AgentPlaygroundLink } from './agent-playground';
+import { SecretSetAt } from './components/secret-set-at';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
@@ -26,6 +28,9 @@ function knownProvider(value: string): AiProviderName {
 
 function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const [replacing, setReplacing] = useState(false);
+  const keySetAt = flags.staffConsole && settings.hasStoredKey ? settings.apiKeySetAt ?? null : null;
   const update = useUpdateAiSettings();
   const [provider, setProvider] = useState<AiProviderName>(() => knownProvider(settings.provider));
   const [model, setModel] = useState(settings.model ?? '');
@@ -50,7 +55,7 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
         clearApiKey,
         ...(trimmedKey ? { apiKey: trimmedKey } : {}),
       },
-      { onSuccess: () => setApiKey('') },
+      { onSuccess: () => { setApiKey(''); setReplacing(false); } },
     );
   }
 
@@ -64,7 +69,7 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
           {settings.externalActive
             ? t('admin.ai.statusActive', { provider: settings.provider })
             : t('admin.ai.statusInactive')}
-          {settings.apiKeyHint ? ` · ${t('admin.ai.keyHint', { hint: settings.apiKeyHint })}` : ''}
+          {settings.apiKeyHint && !keySetAt ? ` · ${t('admin.ai.keyHint', { hint: settings.apiKeyHint })}` : ''}
           {` · ${t(settings.source === 'admin' ? 'admin.ai.sourceAdmin' : 'admin.ai.sourceEnvironment')}`}
         </span>
       </p>
@@ -118,6 +123,9 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
                 {external && (
                   <div className="space-y-1 md:col-span-2">
                     <Label htmlFor="admin-ai-key">{t('admin.ai.keyLabel')}</Label>
+                    {keySetAt && !replacing ? (
+                      <SecretSetAt label="key" setAt={keySetAt} onReplace={() => setReplacing(true)} testId="admin-ai-key-set" />
+                    ) : (
                     <Input
                       id="admin-ai-key"
                       type="password"
@@ -130,8 +138,10 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
                           : t('admin.ai.keyPlaceholder')
                       }
                       onChange={(event) => setApiKey(event.target.value)}
+                      autoFocus={replacing}
                       data-testid="admin-ai-key"
                     />
+                    )}
                     <p className="text-xs text-muted-foreground">{t('admin.ai.keyHelp')}</p>
                   </div>
                 )}
@@ -164,6 +174,7 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
 
 export function AdminAiPage() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const settings = useAiSettings();
   const data = settings.data;
   const formKey = data
@@ -172,7 +183,7 @@ export function AdminAiPage() {
 
   return (
     <div className="space-y-6" data-testid="admin-ai-page">
-      <PageHeader title={t('admin.ai.title')} description={t('admin.ai.description')} action={<AgentPlaygroundLink />} />
+      <PageHeader title={t('admin.ai.title')} description={t('admin.ai.description')} action={flags.staffConsole ? undefined : <AgentPlaygroundLink />} />
       <Card>
         <CardHeader>
           <CardTitle>{t('admin.ai.formTitle')}</CardTitle>
@@ -190,6 +201,7 @@ export function AdminAiPage() {
           )}
         </CardContent>
       </Card>
+      {flags.staffConsole && <AgentPlaygroundCard />}
     </div>
   );
 }

@@ -349,21 +349,21 @@ function addPersonalIssues(
   }
 }
 
-function addDocumentKindAndNumberIssues(guest: GuestValues, issue: (path: string, message: string) => void): void {
+function addDocumentKindAndNumberIssues(guest: GuestValues, issue: (path: string, message: string) => void, reuseDocument = false): void {
   if (!guest.documentType && !guest.documentTypeCode) issue('documentType', 'checkin.validation.documentType.required');
   const number = normalizeDocumentNumber(guest.documentNumber);
-  if (!number) {
+  if (!number && !(reuseDocument && guest.documentNumberOnFile)) {
     issue('documentNumber', 'checkin.validation.documentNumber.required');
-  } else if (number.length > MAX_DOCUMENT_NUMBER_LENGTH || !DOCUMENT_NUMBER_PATTERN.test(number)
-    || !isPlausibleDocumentNumber(number, guest.documentType, guest.citizenshipCode)) {
+  } else if (number && (number.length > MAX_DOCUMENT_NUMBER_LENGTH || !DOCUMENT_NUMBER_PATTERN.test(number)
+    || !isPlausibleDocumentNumber(number, guest.documentType, guest.citizenshipCode))) {
     issue('documentNumber', 'checkin.validation.documentNumber.invalid');
   }
 }
 
-function addDocumentIssues(guest: GuestValues, issue: (path: string, message: string) => void): void {
+function addDocumentIssues(guest: GuestValues, issue: (path: string, message: string) => void, reuseDocument: boolean): void {
   if (!requiresDocument(guest.type)) return;
 
-  addDocumentKindAndNumberIssues(guest, issue);
+  addDocumentKindAndNumberIssues(guest, issue, reuseDocument);
   if (!guest.documentIssuePlaceName.trim() && !guest.documentIssuePlaceCode) {
     issue('documentIssuePlaceName', 'checkin.validation.documentIssuePlace.required');
   }
@@ -388,12 +388,13 @@ export function createStayGuestFormSchema(
   required: readonly StatisticalGuestField[] = [],
   scope: GuestSchemaScope = 'all',
   swissStay = false,
+  reuseDocument = false,
 ) {
   return z.object(guestShape).superRefine((guest, ctx) => {
     const issue = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
     if (scope !== 'document') addPersonalIssues(guest, required, issue, swissStay);
     // In Switzerland the document of a single guest or a head is only its kind and number, checked with the other notified guests below.
-    if (scope !== 'personal' && !swissStay) addDocumentIssues(guest, issue);
+    if (scope !== 'personal' && !swissStay) addDocumentIssues(guest, issue, reuseDocument);
   });
 }
 
@@ -431,16 +432,17 @@ export function createStayGuestListSchema(
   required: readonly StatisticalGuestField[] = [],
   scope: GuestSchemaScope = 'all',
   swiss: SwissStayRules = NO_SWISS_RULES,
+  reuseDocument = false,
 ) {
   return z
-    .array(createStayGuestFormSchema(required, scope, isSwissStay(swiss)))
+    .array(createStayGuestFormSchema(required, scope, isSwissStay(swiss), reuseDocument))
     .min(1, 'checkin.validation.guests.count')
     .max(MAX_STAY_GUESTS, 'checkin.validation.guests.count')
     .superRefine((guests, ctx) => {
       if (scope !== 'personal') {
         documentLevelsOf(guests, swiss).forEach((level, index) => {
           if (level !== 'basic') return;
-          addDocumentKindAndNumberIssues(guests[index], (path, message) => ctx.addIssue({ code: 'custom', path: [index, path], message }));
+          addDocumentKindAndNumberIssues(guests[index], (path, message) => ctx.addIssue({ code: 'custom', path: [index, path], message }), reuseDocument);
         });
       }
       if (scope === 'document') return;

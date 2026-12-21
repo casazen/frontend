@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -8,19 +9,33 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/shared/error-state';
 import { ActivityCard } from '@/components/activities/ActivityCard';
 import { useMyActivities } from '@/queries/internalActivities';
+import { useProperties } from '@/queries/use-properties';
 
 export function StaffActivitiesPage() {
   const { t } = useTranslation();
+  return (
+    <AgencyFinanceGate testId="agency-activities" title={t('activity.staff.title')} description={t('activity.staff.description')} loadingLabel={t('activity.staff.loading')}>
+      <AgencyActivities />
+    </AgencyFinanceGate>
+  );
+}
+
+function AgencyActivities() {
+  const { t } = useTranslation();
   const { data: activities, isLoading, isError, error, refetch } = useMyActivities();
+  const properties = useProperties();
 
   const [propertyFilter, setPropertyFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
   const uniqueProperties = useMemo(() => {
     if (!activities) return [];
+    const names = new Map((properties.data ?? []).map((property) => [property.id, [property.shortCode, property.name].filter(Boolean).join(' ')]));
     const propertyIds = [...new Set(activities.map((a) => a.propertyId))];
-    return propertyIds.sort();
-  }, [activities]);
+    return propertyIds
+      .map((id) => ({ id, label: names.get(id) || id }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [activities, properties.data]);
 
   const filteredActivities = useMemo(() => {
     if (!activities) return [];
@@ -56,7 +71,7 @@ export function StaffActivitiesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('activity.staff.title')} description={t('activity.staff.description')} />
+      <PageHeader title={t('activity.staff.title')} description={t('activity.staff.description')} crumbs="auto" />
 
       <Card>
         <CardContent className="pt-6">
@@ -70,9 +85,9 @@ export function StaffActivitiesPage() {
                 data-testid="property-filter-select"
               >
                 <option value="all">{t('activity.filter.allProperties')}</option>
-                {uniqueProperties.map((propertyId) => (
-                  <option key={propertyId} value={propertyId}>
-                    {propertyId}
+                {uniqueProperties.map((property) => (
+                  <option key={property.id} value={property.id}>
+                    {property.label}
                   </option>
                 ))}
               </Select>

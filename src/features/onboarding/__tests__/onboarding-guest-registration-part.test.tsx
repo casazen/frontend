@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import i18n from '@/i18n/config';
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { onboardingApi } from '@/api/onboarding.api';
@@ -61,6 +62,7 @@ function swissPlan(missing: OnboardingPartMissing[] | undefined, extra: Record<s
 
 function renderPage(features: Partial<typeof DEFAULT_FEATURE_FLAGS> = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  client.setQueryData(['me'], { ...buildDemoProfile('short-stay'), commercialEnabledAddons: ['compliance'] });
   return render(
     <I18nextProvider i18n={i18n}>
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...features }, isLoading: false }}>

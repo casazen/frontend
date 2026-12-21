@@ -16,6 +16,7 @@ import {
   hasEntryPermission,
   isEntryFeatureEnabled,
   isSettingsHubPath,
+  navManifest,
   type AppContextKey,
   type PermissionPredicate,
   type RouteManifestEntry,
@@ -56,6 +57,7 @@ function userVariants(contextKey: AppContextKey) {
     ['otaPartnerApi on', { otaPartnerApi: true }],
     ['agencyTier on', { agencyTier: true }],
     ['crmMarketing on', { crmMarketing: true }],
+    ['unifiedNavigation on', { unifiedNavigation: true, agencyTier: true, crmMarketing: true, otaPartnerApi: true, guestExtraRequestInbox: true }],
   ];
   return predicates.flatMap(([userLabel, hasPermission]) =>
     flagSets.map(([flagLabel, features]) => ({ label: `${userLabel}, ${flagLabel}`, hasPermission, features })),
@@ -105,9 +107,8 @@ describe('route-manifest main menu (UI-04a)', () => {
     expect(paths(getSecondaryNavEntries('short-rent', allowAll))).toEqual([]);
     expect(paths(getSecondaryNavEntries('short-rent', allowAll, flags))).toEqual([]);
     expect(paths(getFooterNavEntries('short-rent', allowAll, flags))).toEqual([
-      '/app/short-rent/settings',
     ]);
-    expect(entryOf('/app/short-rent/settings').navKey).toBe('nav.settings');
+    expect(entryOf('/app/short-rent/settings').navParent).toBe('/app/short-rent/profile');
     expect(entryOf('/app/short-rent/settings/organization').navKey).toBe('nav.organization');
     expect(entryOf('/app/short-rent/onboarding').navPlacement).toBeUndefined();
   });
@@ -122,7 +123,6 @@ describe('route-manifest main menu (UI-04a)', () => {
       '/app/long-rent/payments',
     ]);
     expect(paths(getFooterNavEntries('long-rent', allowAll))).toEqual([
-      '/app/long-rent/settings',
     ]);
 
     expect(paths(getPrimaryNavEntries('supplier', allowAll))).toEqual([
@@ -132,8 +132,10 @@ describe('route-manifest main menu (UI-04a)', () => {
       '/app/supplier/services',
       '/app/supplier/showcase',
       '/app/supplier/clients',
-      '/app/supplier/settings',
+      '/app/supplier/invoices',
+      '/app/supplier/marketplace',
     ]);
+    expect(paths(getFooterNavEntries('supplier', allowAll))).toEqual(['/app/supplier/settings']);
     expect(paths(getSecondaryNavEntries('supplier', allowAll))).toEqual([
       '/app/supplier/help/ical',
     ]);
@@ -141,6 +143,8 @@ describe('route-manifest main menu (UI-04a)', () => {
     expect(paths(getPrimaryNavEntries('admin', allowAll))).toEqual([
       '/app/admin',
       '/app/admin/users',
+      '/app/admin/workspaces',
+      '/app/admin/billing',
       '/app/admin/suppliers',
       '/app/admin/suppliers/invite',
       '/app/admin/seo',
@@ -151,10 +155,11 @@ describe('route-manifest main menu (UI-04a)', () => {
     expect(paths(getPrimaryNavEntries('admin', allowAll, staffFlags))).toEqual([
       '/app/admin',
       '/app/admin/users',
+      '/app/admin/workspaces',
+      '/app/admin/billing',
       '/app/admin/suppliers',
       '/app/admin/suppliers/invite',
       '/app/admin/onboarding-assist',
-      '/app/admin/activities',
       '/app/admin/seo',
       '/app/admin/cin',
       '/app/admin/jobs',
@@ -180,6 +185,7 @@ describe('route-manifest main menu (UI-04a)', () => {
       ['owners', ['/app/account/owners', '/app/account/owner-close']],
     ]);
     expect(paths(getFooterNavEntries('account', allowAll))).toEqual(['/app/account/billing', '/app/account/settings']);
+    expect(paths(getFooterNavEntries('account', without('org.settings.manage')))).not.toContain('/app/account/settings');
     expect(paths(getSecondaryNavEntries('account', allowAll, { agencyTier: true }))).toEqual([]);
   });
 
@@ -190,7 +196,7 @@ describe('route-manifest main menu (UI-04a)', () => {
     ['account', '/app/account/channel-commissions'],
     ['account', '/app/account/owner-close'],
     ['account', '/app/account/owners'],
-    ['admin', '/app/admin/activities'],
+    ['account', '/app/account/people/activities'],
   ];
 
   const MONEY_PAGES = [
@@ -285,6 +291,23 @@ describe('route-manifest main menu (UI-04a)', () => {
     expect(paths(getNavMatchEntries('account', notBillingAdmin, both))).not.toContain('/app/account/owner-invoices');
   });
 
+  it('puts the settlement rules and the companies with their numbering among the tabs of the month-end close, behind their own flag', async () => {
+    for (const [path, componentName] of [
+      ['/app/account/owner-settlement', 'PropertySettlementPage'],
+      ['/app/account/settlement-companies', 'SettlementCompaniesPage'],
+    ] as const) {
+      const entry = entryOf(path);
+      expect(entry.featureFlag, path).toBe('ownerSettlementRules');
+      expect(entry.orgBillingAdmin, path).toBe(true);
+      expect(entry.navParent, path).toBe('/app/account/owner-close');
+      expect(isEntryFeatureEnabled(entry, { agencyTier: true }), path).toBe(false);
+      expect(paths(getNavMatchEntries('account', allowAll, { agencyTier: true })), path).not.toContain(path);
+      expect(paths(getNavSection('/app/account/statements', allowAll, { agencyTier: true, ownerSettlementRules: true })), path).toContain(path);
+      expect(paths(getNavMatchEntries('account', notBillingAdmin, { agencyTier: true, ownerSettlementRules: true })), path).not.toContain(path);
+      expect((await entry.component()).default.name, path).toBe(componentName);
+    }
+  }, 30_000);
+
   it.each(AGENCY_PAGES)('%s: keeps %s out of the menus while the agencyTier flag is off', (contextKey, path) => {
     expect(entryOf(path).featureFlag).toBe('agencyTier');
     expect(isEntryFeatureEnabled(entryOf(path), {})).toBe(false);
@@ -337,10 +360,23 @@ describe('route-manifest main menu (UI-04a)', () => {
     expect(counted).toEqual([
       // The risk of a sanction (the Alloggiati Web communications and the guest data they need), from the summary of the cockpit.
       ['/app/short-rent/compliance', 'compliance'],
+      ['/app/short-rent/verifications', 'verifications'],
+      ['/app/short-rent/approval-queue', 'approvals'],
+      ['/app/short-rent/check-ins', 'verifications'],
+      ['/app/short-rent/guest-requests', 'guestRequests'],
+      // What the settings hub still asks to complete: a dot on Impostazioni.
+      ['/app/settings', 'settingsTodo'],
       ['/app/short-rent/activities', 'activities'],
       ['/app/short-rent/bookings', 'bookingRequests'],
+      ['/app/short-rent/payments', 'paymentsToCollect'],
+      // The staff work queues, from the light counts of the console.
+      ['/app/admin/workspaces', 'staffWorkspaces'],
+      ['/app/admin/billing', 'staffInvoices'],
+      ['/app/admin/suppliers', 'staffDisputes'],
+      ['/app/admin/jobs', 'staffJobs'],
       ['/app/short-rent/messages', 'messages'],
       ['/app/supplier/inbox', 'supplierRequests'],
+      ['/app/admin/onboarding-assist', 'staffAssist'],
     ]);
   });
 });
@@ -367,6 +403,26 @@ describe('route-manifest bottom bar (UI-04a, drawn by UI-04b)', () => {
     expect(places.sort()).toEqual(places.map((_, index) => index + 1));
   });
 
+  it('puts the owners and the month-end close on the bar of the administration, the properties in «Altro»', () => {
+    const agency = { agencyTier: true };
+    expect(paths(getBottomNavEntries('account', allowAll, agency))).toEqual([
+      '/app/account',
+      '/app/account/people',
+      '/app/account/owners',
+      '/app/account/owner-close',
+    ]);
+    const phoneMenu = getContextNav('account', allowAll, agency, { withoutBottom: true });
+    expect(phoneMenu.sections.flatMap((section) => paths(section.entries))).toContain('/app/account/properties');
+  });
+
+  it('keeps the properties on the bar of the administration without the owners', () => {
+    const bar = ['/app/account', '/app/account/people', '/app/account/properties'];
+    expect(paths(getBottomNavEntries('account', allowAll, { agencyTier: false }))).toEqual(bar);
+    expect(paths(getBottomNavEntries('account', notBillingAdmin, { agencyTier: true }))).toEqual(bar);
+    const phoneMenu = getContextNav('account', allowAll, { agencyTier: false }, { withoutBottom: true });
+    expect(phoneMenu.sections.flatMap((section) => paths(section.entries))).not.toContain('/app/account/properties');
+  });
+
   it('leaves a destination out when the user cannot open it', () => {
     const bottom = getBottomNavEntries('short-rent', without('property.read'));
     expect(paths(bottom)).not.toContain('/app/short-rent/properties');
@@ -383,7 +439,7 @@ describe('route-manifest bottom bar (UI-04a, drawn by UI-04b)', () => {
       '/app/short-rent/payments',
     ]);
     expect(paths(nav.more)).toEqual([]);
-    expect(paths(nav.footer)).toEqual(['/app/short-rent/settings']);
+    expect(paths(nav.footer)).toEqual([]);
   });
 });
 
@@ -391,7 +447,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
   const hanging = ROUTE_MANIFEST.filter((entry) => entry.navParent);
 
   const SECTIONS: Record<string, string[]> = {
-    '/app/short-rent': ['/app/short-rent/activities', '/app/short-rent/approval-queue', '/app/short-rent/verifications'],
+    '/app/short-rent': ['/app/short-rent/activities', '/app/short-rent/approval-queue', '/app/short-rent/check-ins', '/app/short-rent/guest-requests'],
     '/app/short-rent/settings': [
       '/app/short-rent/settings/organization',
       '/app/short-rent/settings/invitations',
@@ -409,7 +465,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/compliance/identification',
       '/app/short-rent/channels',
       '/app/short-rent/ota',
-      '/app/short-rent/integrations/octorate',
+      '/app/short-rent/integrations/channel-manager',
       '/app/short-rent/settings/integration',
       '/app/short-rent/bookings/flow',
       '/app/short-rent/automations',
@@ -420,6 +476,8 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     ],
     '/app/admin/settings': [
       '/app/admin/integrations',
+      '/app/admin/settings/invoicing',
+      '/app/admin/settings/e-invoicing-service',
       '/app/admin/demo',
       '/app/admin/ai',
       '/app/admin/compliance/tax-rates',
@@ -437,34 +495,49 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/account/withholding',
       '/app/account/wire-transfers',
       '/app/account/channel-commissions',
+      '/app/account/owner-settlement',
+      '/app/account/settlement-companies',
     ],
+    '/app/short-rent/monthly-close': [
+      '/app/short-rent/statements',
+      '/app/short-rent/owner-invoices',
+      '/app/short-rent/self-billing',
+      '/app/short-rent/withholding',
+      '/app/short-rent/wire-transfers',
+    ],
+    '/app/account/people': ['/app/account/people/activities'],
+    '/app/account/billing': ['/app/account/billing/plan', '/app/account/billing/details', '/app/account/billing/referrals'],
     '/app/admin/seo': ['/app/admin/marketing'],
     '/app/admin/suppliers': ['/app/admin/service-disputes'],
-    '/app/admin/jobs': ['/app/admin/property-preparation', '/app/admin/sdi-usage'],
-    '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/social', '/app/short-rent/crm/merge'],
+    '/app/admin/jobs': ['/app/admin/property-preparation'],
+    '/app/admin/billing': ['/app/admin/sdi-usage', '/app/admin/platform-invoices'],
+    '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/social', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents'],
     '/app/short-rent/bookings': ['/app/short-rent/guests', '/app/short-rent/reviews'],
     '/app/short-rent/compliance': [
       '/app/short-rent/alloggiati',
       '/app/short-rent/alloggiati/reports',
       '/app/short-rent/compliance/cin',
+      '/app/short-rent/verifications',
     ],
     '/app/short-rent/properties': [
       '/app/short-rent/interventions',
       '/app/short-rent/activation',
     ],
     '/app/short-rent/payments': [
-      '/app/short-rent/payments/revenue',
       '/app/short-rent/reports',
+      '/app/short-rent/payments/revenue',
+      '/app/short-rent/fiscal/documents',
+      '/app/short-rent/fiscal',
       '/app/short-rent/accountant',
       '/app/short-rent/documents',
-      '/app/short-rent/fiscal',
-      '/app/short-rent/fiscal/documents',
     ],
-    '/app/short-rent/profile': ['/app/short-rent/profile/notifications'],
-    '/app/supplier/settings': ['/app/supplier/profile', '/app/supplier/calendar', '/app/supplier/earnings'],
+    '/app/short-rent/profile': ['/app/short-rent/profile/notifications', '/app/short-rent/settings'],
+    '/app/long-rent/profile': ['/app/long-rent/profile/notifications', '/app/long-rent/settings'],
+    '/app/supplier/settings': ['/app/supplier/calendar', '/app/supplier/earnings', '/app/supplier/ai'],
   };
   const EVERY_FLAG: Partial<FeatureFlags> = {
     otaPartnerApi: true,
+    checkinQueue: true,
     supplierOnlinePayments: true,
     agencyTier: true,
     crmMarketing: true,
@@ -478,34 +551,40 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     accountantPackage: true,
     routines: true,
     siteEmbed: true,
+    platformFiscalAutomation: true,
+    sdiSubmission: true,
     sdiChannelChoice: true,
     octorateConnector: true,
+    ownerSettlementRules: true,
+    guestExtraRequestInbox: true,
   };
 
   it('lists the pages of each section in tab order, and no other page hangs', () => {
+    // «Consiglia CasaZen» is a tab of the subscription only with the unified navigation (the product owner, 2026-12-18).
+    // The close moves to Affitti brevi only with the unified navigation (the product owner, 2026-12-19).
+    const flagsOf = (parent: string): Partial<FeatureFlags> =>
+      (['/app/account/billing', '/app/short-rent/monthly-close'].includes(parent) ? { ...EVERY_FLAG, unifiedNavigation: true } : EVERY_FLAG);
     for (const [parent, pages] of Object.entries(SECTIONS)) {
-      expect(paths(getNavChildren(parent, allowAll, EVERY_FLAG)), parent).toEqual(pages);
+      expect(paths(getNavChildren(parent, allowAll, flagsOf(parent))), parent).toEqual(pages);
     }
     expect(hanging.map((entry) => entry.path).sort()).toEqual(Object.values(SECTIONS).flat().sort());
   });
 
   it('reaches a menu or the profile within the same area, without a navigation cycle', () => {
     for (const entry of hanging) {
-      const parent = entryOf(entry.navParent!);
-      expect(parent.context, entry.path).toBe(entry.context);
-      if (parent.path === profilePathForContext(parent.context)) {
-        expect(parent.navPlacement, `${entry.path} hangs from ${parent.path}`).toBeUndefined();
-        expect(parent.requiredPermissions, `${entry.path} hangs from ${parent.path}`).toEqual([]);
-      } else if (parent.navParent) {
-        expect(entryOf(parent.navParent).navPlacement).toBeDefined();
-        expect(parent.navParent).not.toBe(entry.path);
-      } else {
-        expect(parent.navPlacement, `${entry.path} hangs from ${parent.path}`).toBeDefined();
+      const seen = new Set([entry.path]);
+      let ancestor = entry;
+      while (ancestor.navParent) {
+        ancestor = entryOf(ancestor.navParent);
+        expect(ancestor.context, entry.path).toBe(entry.context);
+        expect(seen.has(ancestor.path), entry.path).toBe(false);
+        seen.add(ancestor.path);
       }
+      expect(ancestor.navPlacement !== undefined || ancestor.path === profilePathForContext(entry.context)).toBe(true);
       expect(entry.navPlacement, entry.path).toBeUndefined();
       expect(entry.navGroup, entry.path).toBeUndefined();
       expect(entry.navBottom, entry.path).toBeUndefined();
-      if (entry.navCount) expect(entry.path).toBe('/app/short-rent/activities');
+      if (entry.navCount) expect(['/app/short-rent/activities', '/app/short-rent/verifications', '/app/short-rent/approval-queue', '/app/short-rent/check-ins', '/app/short-rent/guest-requests']).toContain(entry.path);
     }
   });
 
@@ -518,6 +597,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/alloggiati',
       '/app/short-rent/alloggiati/reports',
       '/app/short-rent/compliance/cin',
+      '/app/short-rent/verifications',
     ]);
     expect(paths(getNavMatchEntries('short-rent', allowAll))).toEqual(
       expect.arrayContaining(['/app/short-rent/alloggiati', '/app/short-rent/compliance']),
@@ -542,7 +622,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     expect(paths(getSecondaryNavEntries('short-rent', noPayments))).toContain('/app/short-rent/documents');
   });
 
-  it('has the documents page as the tab after Report, for who may read the properties', () => {
+  it('has the document archive as the last tab of Incassi, for who may read the properties', () => {
     const entry = entryOf('/app/short-rent/documents');
     expect(entry.context).toBe('short-rent');
     expect(entry.requiredPermissions).toEqual(['property.read']);
@@ -551,14 +631,19 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     expect(entry.featureFlag).toBeUndefined();
 
     const tabs = paths(getNavChildren('/app/short-rent/payments', allowAll));
-    expect(tabs.indexOf('/app/short-rent/documents')).toBe(tabs.indexOf('/app/short-rent/reports') + 1);
+    expect(tabs.at(-1)).toBe('/app/short-rent/documents');
+    expect(entry.navTabKey).toBe('nav.documentArchive');
     expect(paths(getNavChildren('/app/short-rent/payments', without('property.read')))).not.toContain('/app/short-rent/documents');
   });
 
   it('lists only the pages the user may open', () => {
     expect(paths(getNavChildren('/app/short-rent/compliance', without('booking.read')))).toEqual([
       '/app/short-rent/compliance/cin',
+      '/app/short-rent/verifications',
     ]);
+    expect(paths(getNavChildren('/app/short-rent/compliance', without('verification.decision')))).not.toContain(
+      '/app/short-rent/verifications',
+    );
     expect(paths(getNavChildren('/app/short-rent/settings', without('property.write')))).not.toContain(
       '/app/short-rent/compliance/identification',
     );
@@ -578,10 +663,10 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
 
     const payments = [
       '/app/short-rent/payments',
-      '/app/short-rent/payments/revenue',
       '/app/short-rent/reports',
-      '/app/short-rent/documents',
+      '/app/short-rent/payments/revenue',
       '/app/short-rent/fiscal',
+      '/app/short-rent/documents',
     ];
     for (const page of payments) expect(paths(getNavSection(page, allowAll)), page).toEqual(payments);
 
@@ -590,13 +675,16 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
   });
 
   it('gives the Cruscotto the tabs of what waits for the host, each for who may open it', () => {
-    const queue = ['/app/short-rent', '/app/short-rent/activities', '/app/short-rent/approval-queue', '/app/short-rent/verifications'];
+    const queue = ['/app/short-rent', '/app/short-rent/activities', '/app/short-rent/approval-queue'];
     for (const page of queue) expect(paths(getNavSection(page, allowAll)), page).toEqual(queue);
-    expect(paths(getNavSection('/app/short-rent', without('approval.decide', 'marketing.manage', 'verification.decision')))).toEqual([
+    expect(paths(getNavSection('/app/short-rent', without('approval.decide', 'marketing.manage')))).toEqual([
       '/app/short-rent',
       '/app/short-rent/activities',
     ]);
     expect(entryOf('/app/short-rent/approval-queue').navTabKey).toBe('nav.toApprove');
+    expect(paths(getNavSection('/app/short-rent', allowAll, { guestExtraRequestInbox: true }))).toEqual([...queue, '/app/short-rent/guest-requests']);
+    expect(paths(getNavSection('/app/short-rent', without('booking.write'), { guestExtraRequestInbox: true }))).not.toContain('/app/short-rent/guest-requests');
+    expect(entryOf('/app/short-rent/guest-requests').navTabKey).toBe('nav.guestRequestsTab');
     expect(entryOf('/app/short-rent/activities').navKey).toBe('nav.todo');
   });
 
@@ -657,11 +745,16 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       accountantPackage: true,
       routines: true,
       siteEmbed: true,
+      platformFiscalAutomation: true,
+      sdiSubmission: true,
       sdiChannelChoice: true,
       octorateConnector: true,
+      ownerSettlementRules: true,
+      guestExtraRequestInbox: true,
+      checkinQueue: true,
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
-      const tabs = paths(getNavSection(entry.path, allowAll, flags));
+      const tabs = paths(getNavSection(entry.path, allowAll, entry.featureFlag === 'unifiedNavigation' || entry.permissionContext ? { ...flags, unifiedNavigation: true } : flags));
       expect(tabs[0], entry.path).toBe(entry.navParent);
       expect(tabs, entry.path).toContain(entry.path);
     }
@@ -672,7 +765,7 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
   it.each(CONTEXTS)('%s: every page of the menus is in a menu or hangs from an entry in a menu', (contextKey) => {
     for (const { label, hasPermission, features } of userVariants(contextKey)) {
       const visible = paths(getVisibleNavEntries(contextKey, hasPermission, features));
-      const reachable = ROUTE_MANIFEST.filter(
+      const reachable = navManifest(features).filter(
         (entry) =>
           entry.context === contextKey &&
           (entry.navPlacement !== undefined || entry.navParent !== undefined) &&
@@ -685,8 +778,9 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
           continue;
         }
         const inMenu = visible.includes(entry.path);
-        const hangsFromVisible = entry.navParent !== undefined && visible.includes(entry.navParent);
-        const hangsFromProfile = entry.navParent !== undefined && entry.navParent === profilePathForContext(contextKey);
+        const parent = entry.navParent === undefined ? undefined : navManifest(features).find((candidate) => candidate.path === entry.navParent);
+        const hangsFromVisible = entry.navParent !== undefined && (visible.includes(entry.navParent) || (parent?.navParent !== undefined && visible.includes(parent.navParent)));
+        const hangsFromProfile = entry.navParent !== undefined && (entry.navParent === profilePathForContext(contextKey) || navManifest(features).find((candidate) => candidate.path === entry.navParent)?.navParent === profilePathForContext(contextKey));
         expect(inMenu || hangsFromVisible || hangsFromProfile, `${entry.path} for ${contextKey} user with ${label}`).toBe(true);
       }
     }
@@ -727,7 +821,8 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
       const inMenu = visible.includes(page);
       const hangsFromVisible = entry.navParent !== undefined && visible.includes(entry.navParent);
       const byOrgBadge = REACHED_BY_THE_ORG_BADGE.includes(page);
-      const byUserMenu = REACHED_BY_THE_USER_MENU.includes(page);
+      const profile = profilePathForContext(entry.context);
+      const byUserMenu = REACHED_BY_THE_USER_MENU.includes(page) || page === profile || entry.navParent === profile || (entry.navParent && entryOf(entry.navParent).navParent === profile);
       expect(inMenu || hangsFromVisible || byOrgBadge || byUserMenu, page).toBe(true);
     }
   });
@@ -742,8 +837,8 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
       expect(entry.navPlacement, page).toBeUndefined();
       expect(entry.navParent, page).toBe(`/app/${entry.context}/settings`);
     }
-    expect(paths(getFooterNavEntries('long-rent', allowAll))).toContain('/app/long-rent/settings');
-    expect(paths(getFooterNavEntries('short-rent', allowAll))).toContain('/app/short-rent/settings');
+    expect(paths(getNavChildren('/app/long-rent/profile', allowAll))).toContain('/app/long-rent/settings');
+    expect(paths(getNavChildren('/app/short-rent/profile', allowAll))).toContain('/app/short-rent/settings');
   });
 
   it('keeps Profilo one click from the menu of the user and in no menu of the rental areas', () => {
@@ -945,8 +1040,10 @@ describe('route-manifest nav helpers', () => {
     expect(paths(getNavChildren('/app/short-rent', without('property.read')))).not.toContain('/app/short-rent/activities');
     expect(paths(getNavChildren('/app/short-rent', allowAll))[0]).toBe('/app/short-rent/activities');
 
-    const staff = entryOf('/app/admin/activities');
-    expect(staff.context).toBe('admin');
+    expect(ROUTE_MANIFEST.some((entry) => entry.path === '/app/admin/activities')).toBe(false);
+    const staff = entryOf('/app/account/people/activities');
+    expect(staff.context).toBe('account');
+    expect(staff.orgBillingAdmin).toBe(true);
     expect(staff.navKey).toBe('nav.staffActivities');
     expect(staff.navCount).toBeUndefined();
   });
@@ -969,6 +1066,17 @@ describe('route-manifest nav helpers', () => {
     // The old /admin/cin URL is the admin audit: no other entry may claim it (the host CIN page used to).
     const claimants = ROUTE_MANIFEST.filter((e) => e.legacyPaths?.includes('/admin/cin')).map((e) => e.path);
     expect(claimants).toEqual(['/app/admin/cin']);
+  });
+
+  it.each([
+    ['/app/admin/settings/invoicing', { platformFiscalAutomation: true }],
+    ['/app/admin/settings/e-invoicing-service', { sdiSubmission: true }],
+  ] as const)('offers %s only in staff settings with its feature and permission', (path, flags) => {
+    expect(paths(getNavChildren('/app/admin/settings', allowAll, flags))).toContain(path);
+    expect(paths(getNavChildren('/app/admin/settings', without('admin.jobs.read'), flags))).not.toContain(path);
+    expect(paths(getNavChildren('/app/admin/settings', allowAll, {}))).not.toContain(path);
+    expect(paths(getNavChildren('/app/admin/billing', allowAll, flags))).not.toContain(path);
+    expect(paths(getVisibleNavEntries('admin', allowAll, flags))).not.toContain(path);
   });
 
   it('puts the regulatory tables of the staff console in its settings, with the integrations, the demo and the AI', () => {
@@ -1047,17 +1155,17 @@ describe('route-manifest nav helpers', () => {
     expect(paths(phoneMenu.sections.flatMap((section) => section.entries))).toEqual([
       '/app/supplier/showcase',
       '/app/supplier/clients',
-      '/app/supplier/settings',
+      '/app/supplier/invoices',
+      '/app/supplier/marketplace',
     ]);
   });
 
-  it('gives a short name for the bar only to entries that are on the bar and have no counter', () => {
+  it('gives a short name for the bar only to entries that are on the bar', () => {
     const withShortName = ROUTE_MANIFEST.filter((entry) => entry.navBarKey);
 
-    expect(withShortName.map((entry) => entry.path)).toEqual(['/app/supplier/services']);
+    expect(withShortName.map((entry) => entry.path)).toEqual(['/app/account/owner-close', '/app/admin/billing', '/app/supplier/services']);
     for (const entry of withShortName) {
       expect(entry.navBottom, entry.path).toBeDefined();
-      expect(entry.navCount, entry.path).toBeUndefined();
     }
   });
 
@@ -1077,7 +1185,7 @@ describe('route-manifest nav helpers', () => {
   });
 
   it('puts the profile and the iCal calendar of the supplier in its settings', () => {
-    expect(paths(getNavChildren('/app/supplier/settings', allowAll))).toEqual(['/app/supplier/profile', '/app/supplier/calendar']);
+    expect(paths(getNavChildren('/app/supplier/settings', allowAll))).toEqual(['/app/supplier/calendar', '/app/supplier/ai']);
     expect(paths(getNavChildren('/app/supplier/availability', allowAll))).toEqual([]);
     expect(paths(getVisibleNavEntries('supplier', allowAll))).not.toContain('/app/supplier/calendar');
   });
@@ -1087,7 +1195,6 @@ describe('route-manifest nav helpers', () => {
     expect(paths(visible)).toEqual([
       '/app/long-rent/properties',
       '/app/long-rent/payments',
-      '/app/long-rent/settings',
     ]);
     const nothing = getVisibleNavEntries('long-rent', (_ctx, permission) => !permission);
     expect(paths(nothing)).toEqual([]);
@@ -1111,7 +1218,7 @@ describe('route-manifest nav helpers', () => {
     for (const entry of settingsPages) {
       expect(entry.orgBillingAdmin, entry.path).toBe(true);
       expect(entry.adminOnly, entry.path).toBe(true);
-      if (entry.navParent) expect(entry.settingsGroup, entry.path).toBeDefined();
+      if (entry.navParent === '/app/short-rent/settings') expect(entry.settingsGroup, entry.path).toBeDefined();
     }
     expect(paths(getFooterNavEntries('short-rent', notBillingAdmin))).toEqual([]);
     for (const context of CONTEXTS) {
@@ -1197,14 +1304,14 @@ describe('route-manifest CRM entries behind the crmMarketing flag (E07/F06/US03/
     expect(merge.navBottom).toBeUndefined();
 
     const on: Partial<FeatureFlags> = { crmMarketing: true };
-    expect(paths(getNavSection('/app/short-rent/crm/guests', allowAll, on))).toEqual(['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge']);
-    expect(paths(getNavSection('/app/short-rent/crm/merge', allowAll, on))).toEqual(['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge']);
-    expect(paths(getNavChildren('/app/short-rent/crm/guests', allowAll, on))).toEqual(['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge']);
+    expect(paths(getNavSection('/app/short-rent/crm/guests', allowAll, on))).toEqual(['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents']);
+    expect(paths(getNavSection('/app/short-rent/crm/merge', allowAll, on))).toEqual(['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents']);
+    expect(paths(getNavChildren('/app/short-rent/crm/guests', allowAll, on))).toEqual(['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents']);
     expect(paths(getSecondaryNavEntries('short-rent', allowAll, on))).not.toContain('/app/short-rent/crm/merge');
 
     const reader = without('guest.write', 'marketing.manage');
-    expect(paths(getNavSection('/app/short-rent/crm/guests', reader, on))).toEqual([]);
-    expect(paths(getNavChildren('/app/short-rent/crm/guests', reader, on))).toEqual([]);
+    expect(paths(getNavSection('/app/short-rent/crm/guests', reader, on))).toEqual(['/app/short-rent/crm/guests', '/app/short-rent/crm/consents']);
+    expect(paths(getNavChildren('/app/short-rent/crm/guests', reader, on))).toEqual(['/app/short-rent/crm/consents']);
     expect(paths(getPrimaryNavEntries('short-rent', reader, on))).toContain('/app/short-rent/crm/guests');
     expect(paths(getVisibleNavEntries('short-rent', reader, on))).not.toContain('/app/short-rent/crm/merge');
     expect(isEntryFeatureEnabled(merge, { crmMarketing: false })).toBe(false);
@@ -1237,7 +1344,7 @@ describe('route-manifest CRM entries behind the crmMarketing flag (E07/F06/US03/
     expect(social.navKey).toBe('nav.crmSocial');
     expect(social.navParent).toBe('/app/short-rent/crm/guests');
     expect(social.icon).toBe(entryOf('/app/short-rent/crm/campaigns').icon);
-    const tabs = ['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge'];
+    const tabs = ['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents'];
     expect(paths(getNavSection('/app/short-rent/crm/guests', allowAll, { crmMarketing: true }))).toEqual(tabs);
     expect(paths(getNavSection('/app/short-rent/crm/guests', allowAll, { crmMarketing: true, marketingSocialHub: true }))).toEqual([
       '/app/short-rent/crm/guests',
@@ -1245,6 +1352,7 @@ describe('route-manifest CRM entries behind the crmMarketing flag (E07/F06/US03/
       '/app/short-rent/crm/campaigns',
       '/app/short-rent/crm/social',
       '/app/short-rent/crm/merge',
+      '/app/short-rent/crm/consents',
     ]);
     expect(paths(getNavChildren('/app/short-rent/crm/guests', without('marketing.manage'), { crmMarketing: true, marketingSocialHub: true }))).not.toContain(
       '/app/short-rent/crm/social',
@@ -1261,5 +1369,19 @@ describe('route-manifest CRM entries behind the crmMarketing flag (E07/F06/US03/
       ].map((path) => entryOf(path).component()),
     );
     expect(modules.map((module) => module.default.name)).toEqual(['CampaignViewerPage', 'GroupDetailPage', 'SocialPage', 'MetaCallbackPage']);
+  });
+});
+
+describe('Invoice management by issuer', () => {
+  const flags = { fiscalDocumentIssuance: true, platformFiscalAutomation: true };
+  const host: PermissionPredicate = (ctx, p) => ctx === 'account' && [ORG_BILLING_ADMIN_PERMISSION, 'org.billing.manage'].includes(p);
+  const staff: PermissionPredicate = (ctx, p) => ctx === 'admin' && p === 'admin.jobs.read';
+  it('keeps CasaZen invoices in the staff console', () => {
+    expect(paths(getNavMatchEntries('admin', staff, flags))).toContain('/app/admin/platform-invoices');
+    expect(paths(getNavMatchEntries('admin', host, flags))).not.toContain('/app/admin/platform-invoices');
+  });
+  it('keeps the organization invoices in account administration', () => {
+    expect(paths(getPrimaryNavEntries('account', host, flags))).toContain('/app/account/invoices');
+    expect(paths(getPrimaryNavEntries('account', staff, flags))).not.toContain('/app/account/invoices');
   });
 });

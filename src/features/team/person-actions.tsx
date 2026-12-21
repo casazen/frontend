@@ -22,7 +22,7 @@ import { useCopyInvitationLink } from './use-copy-invitation-link';
 
 const MANAGE_PEOPLE = 'org.members.manage';
 
-type OpenDialog = 'role' | 'access' | 'deactivate';
+type OpenDialog = 'role' | 'access' | 'deactivate' | 'reactivate' | 'revoke';
 
 /**
  * «Cosa puoi fare» in the drawer of a person (AM-04b-FU1): change the role, choose areas and properties, switch the access off and on,
@@ -41,7 +41,7 @@ export function PersonActions({ row, callerRole, close }: { row: PersonRow; call
   const { copyLink, copying } = useCopyInvitationLink();
   const members = useOrgMembers(true);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
-  const [busy, setBusy] = useState<'resend' | 'reactivate' | null>(null);
+  const [busy, setBusy] = useState<'resend' | 'reactivate' | 'deactivate' | null>(null);
 
   const may = personActions(row, callerRole);
   const allowed = workspace?.hasPermission('account', MANAGE_PEOPLE) ?? false;
@@ -83,12 +83,14 @@ export function PersonActions({ row, callerRole, close }: { row: PersonRow; call
       });
     } catch (error) {
       failed(error);
+      throw error;
     } finally {
       setBusy(null);
     }
   };
 
   const deactivate = async () => {
+    setBusy('deactivate');
     try {
       await actions.deactivate(row.id);
       toastUndo(t('team.actions.deactivate.done', { name: row.name }), {
@@ -99,6 +101,9 @@ export function PersonActions({ row, callerRole, close }: { row: PersonRow; call
       });
     } catch (error) {
       failed(error);
+      throw error;
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -149,7 +154,7 @@ export function PersonActions({ row, callerRole, close }: { row: PersonRow; call
           </Button>
         ) : null}
         {may.reactivate ? (
-          <Button type="button" className="min-h-11" loading={busy === 'reactivate'} onClick={() => void reactivate()} data-testid="person-reactivate">
+          <Button type="button" className="min-h-11" loading={busy === 'reactivate'} onClick={() => setDialog('reactivate')} data-testid="person-reactivate">
             <UserRoundCheck aria-hidden="true" className="size-4" />
             {t('team.actions.reactivate.label')}
           </Button>
@@ -179,7 +184,7 @@ export function PersonActions({ row, callerRole, close }: { row: PersonRow; call
           </Button>
         ) : null}
         {may.revoke ? (
-          <Button type="button" variant="danger-outline" className="min-h-11" onClick={revoke} data-testid="person-revoke">
+          <Button type="button" variant="danger-outline" className="min-h-11" onClick={() => setDialog('revoke')} data-testid="person-revoke">
             <RotateCcw aria-hidden="true" className="size-4" />
             {t('team.actions.revoke.label')}
           </Button>
@@ -189,7 +194,29 @@ export function PersonActions({ row, callerRole, close }: { row: PersonRow; call
       <ChangeRoleDialog row={row} open={dialog === 'role'} onOpenChange={(open) => setDialog(open ? 'role' : null)} />
       <MemberAccessDialog row={row} open={dialog === 'access'} onOpenChange={(open) => setDialog(open ? 'access' : null)} />
       <ConfirmationDialog
-        open={dialog === 'deactivate'}
+        open={dialog === 'revoke' && may.revoke}
+        onOpenChange={() => setDialog(null)}
+        title={t('team.actions.revoke.label')}
+        description={t(row.status === 'Expired' ? 'accessReview.expired' : 'accessReview.revoke', { name: row.name })}
+        confirmLabel={t('team.actions.revoke.label')}
+        variant="destructive"
+        onConfirm={revoke}
+      />
+      <ConfirmationDialog
+        open={dialog === 'reactivate' && may.reactivate}
+        onOpenChange={() => setDialog(null)}
+        title={t('team.actions.reactivate.label')}
+        description={t('accessReview.reactivate', { name: row.name })}
+        confirmLabel={t('team.actions.reactivate.label')}
+        confirmDisabled={seats?.canInvite === false}
+        isLoading={busy === 'reactivate'}
+        onConfirm={reactivate}
+      >
+        {seats?.canInvite === false && <p role="status">{t('accessReview.noSeat')}</p>}
+      </ConfirmationDialog>
+      <ConfirmationDialog
+        isLoading={busy === 'deactivate'}
+        open={dialog === 'deactivate' && may.deactivate}
         onOpenChange={(open) => setDialog(open ? 'deactivate' : null)}
         title={t('team.actions.deactivate.title', { name: row.name })}
         description={t('team.actions.deactivate.description', { name: row.name })}

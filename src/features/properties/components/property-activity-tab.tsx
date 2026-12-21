@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BedDouble, CalendarCheck, CalendarClock, CalendarDays, ClipboardList, LogIn, Plus, Wrench } from 'lucide-react';
@@ -24,7 +25,9 @@ interface PropertyActivityTabProps {
 
 export function PropertyActivityTab({ property, canReadBookings, canCreateBooking, canWrite }: PropertyActivityTabProps) {
   const { t, i18n } = useTranslation();
-  const serviceRequests = useServiceRequests({ propertyId: property.id, pageSize: 50 });
+  // The property's short-rent requests, each linked to its stay (D2): read only when this tab is open.
+  const operations = useCommercialModule('operations');
+  const serviceRequests = useServiceRequests(operations ? { propertyId: property.id, pageSize: 50 } : undefined);
   const summary = property.bookingsSummary;
   const cleaning = useFeatureFlags().flags.routines && canWrite;
 
@@ -63,10 +66,10 @@ export function PropertyActivityTab({ property, canReadBookings, canCreateBookin
         </ul>
       </InfoCard>
 
-      <div className={cn('grid min-w-0 gap-4', canReadBookings && '@4xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] @4xl:items-start')}>
+      <div className={cn('grid min-w-0 gap-4', canReadBookings && operations && '@4xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] @4xl:items-start')}>
         {canReadBookings ? <PropertyUpcomingStays propertyId={property.id} /> : null}
 
-        <div className={cn('grid min-w-0 gap-4', !canReadBookings && cleaning && '@4xl:grid-cols-2 @4xl:items-start')}>
+        {operations && <div className={cn('grid min-w-0 gap-4', !canReadBookings && cleaning && '@4xl:grid-cols-2 @4xl:items-start')}>
           <ServiceRequestsCard
             icon={ClipboardList}
             query={serviceRequests}
@@ -86,7 +89,7 @@ export function PropertyActivityTab({ property, canReadBookings, canCreateBookin
             }
           />
           {cleaning ? <PropertyCleaningCard propertyId={property.id} /> : null}
-        </div>
+        </div>}
       </div>
     </div>
   );

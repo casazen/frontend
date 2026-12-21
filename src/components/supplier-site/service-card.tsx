@@ -1,12 +1,14 @@
+import { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, CalendarCheck, Clock, MessageSquare } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Clock, MapPin, MessageSquare } from 'lucide-react';
 import type { PublicSupplierService } from '@/api/public-supplier.api';
 import { formatDuration, priceUnitLabel } from '@/features/supplier/services/lib/service-labels';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { SupplierSiteContext, useSiteMoney } from '@/components/supplier-site/site-context';
+import { usePublicSiteTokens } from '@/features/public-site/public-site-tokens';
 import { isDisplayableMediaUrl } from '@/lib/media-url';
 import { formatSlotLabel } from '@/lib/supplier-site/format';
-import { SiteMedia } from './site-media';
+import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 
 interface ServiceCardProps {
   service: PublicSupplierService;
@@ -22,20 +24,34 @@ interface ServiceCardProps {
  */
 export function ServiceCard({ service, showSlot, href, level = 3 }: ServiceCardProps) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const Heading = level === 2 ? 'h2' : 'h3';
   const photo = service.photoUrls.find(isDisplayableMediaUrl) ?? null;
   const onQuote = service.requiresQuote || service.priceFromCents === null;
   const slot = showSlot && service.nextSlotUtc ? formatSlotLabel(service.nextSlotUtc, t, i18n.language) : '';
+  const casazenTokens = usePublicSiteTokens();
+  const comuni = useContext(SupplierSiteContext)?.model.comuni ?? [];
+  const zone = casazenTokens && comuni[0]
+    ? comuni.length > 1
+      ? t('supplierSite.services.zoneMore', { place: comuni[0], count: comuni.length - 1 })
+      : comuni[0]
+    : '';
 
   return (
     <article className="vz-svc" data-testid={`supplier-site-service-${service.slug}`}>
-      <SiteMedia url={photo} alt="" category={service.category} className="vz-svc__media" />
+      <div className="vz-svc__media vz-media"><ServiceCover name={service.name} category={service.category} photo={photo} /></div>
       <div className="vz-svc__body">
         <Heading className="vz-svc__title">
           <Link className="vz-stretch" to={href}>
             {service.name}
           </Link>
         </Heading>
+        {zone ? (
+          <p className="vz-svc__zone" data-testid="supplier-site-service-zone">
+            <MapPin aria-hidden="true" />
+            {zone}
+          </p>
+        ) : null}
         {service.summary ? <p className="vz-svc__short">{service.summary}</p> : null}
         <ul className="vz-svc__meta">
           {service.durationMinutes ? (
@@ -64,7 +80,7 @@ export function ServiceCard({ service, showSlot, href, level = 3 }: ServiceCardP
           ) : (
             <p className="vz-price">
               <span className="vz-price__lead">{t('supplierSite.services.from')}</span>
-              <strong>{formatMoney(service.priceFromCents ?? 0, i18n.language)}</strong>
+              <strong>{siteMoney(service.priceFromCents ?? 0)}</strong>
               <small>{priceUnitLabel(service.priceUnit, t)}</small>
               {service.pricesIncludeVat ? <small className="vz-vat">{t('supplierSite.services.vatIncluded')}</small> : null}
             </p>

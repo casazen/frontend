@@ -2,7 +2,7 @@ import { isStayDate } from '@/lib/stay-dates';
 import { useMemo, useState } from 'react';
 import { FileSpreadsheet, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListPagination } from '@/components/shared/list-view/list-pagination';
@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { BILLING_SETUP_PATH } from '@/features/fiscal/billing-wizard/billing-wizard-ids';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { getNavChildren, getVisibleNavEntries } from '@/config/route-manifest';
+import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import {
@@ -25,6 +27,7 @@ import type { DocumentChange } from './document-actions';
 import { BatchConfirmDialog, BatchResultDialog, DocumentBatchControls, type SelectNote } from './document-batch';
 import { DocumentDetailDrawer } from './document-detail-drawer';
 import { DocumentFilterBar } from './document-filters';
+import { FISCAL_DOCUMENTS_PATH } from './document-paths';
 import { DocumentList } from './document-list';
 import {
   batchOutcomeOf,
@@ -43,6 +46,7 @@ import {
   type DocumentFilters,
   type DocumentIntent,
 } from './document-model';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const NO_DOCUMENTS: readonly FiscalDocumentEntry[] = [];
 const NO_SELECTION: ReadonlyMap<string, FiscalDocumentEntry> = new Map();
@@ -99,17 +103,44 @@ function ExportActions({ blocked, pending, format, onExport }: ExportActionsProp
  *
  * It is for who may read payments (`payment.read`, the permission of the API for the list and the files; the route asks `property.read` as well, which the setting that tells who
  * issues needs): without it nothing is asked, and a refusal of the server (403) is told in words in the page and does not send the person to the no-access page. A read that
- * failed is a failed read, with a retry, and is never an empty list; a 404 is «not found» whatever the query still holds. The filters and the page are in the screen and nowhere else:
- * not in the address, not in the browser's storage. The list is read again whenever it opens, and while a document waits for the answer of the SDI.
+ * failed is a failed read, with a retry, and is never an empty list; a 404 is «not found» whatever the query still holds. The address can scope the list to a booking.
+ * The list is read again whenever it opens, and while a document waits for the answer of the SDI.
  *
  * A click on a row opens the detail of the document (E12/F02/US01/T01). Who may write payments, with the issuance of CasaZen on (`payment.write` and the flag `fiscalDocumentIssuance`), also has the
  * actions of the state of each document, a box on every draft and the bulk issue: «Seleziona tutte le bozze del periodo» ticks the drafts of the filters, «Emetti selezionate» asks for a confirmation
  * and then says what came of every document, never that all went well when one did not. Without either of the two nothing that changes a document is drawn.
  */
-export function FiscalDocumentsPage() {
+export function FiscalDocumentsPage({ administration }: { administration?: React.ReactNode } = {}) {
+  const [params] = useSearchParams();
+  const bookingId = params.get('bookingId') || undefined;
+  // A different booking starts with its own page, open document and draft selection.
+  return <FiscalDocumentsList administration={administration} key={bookingId ?? ''} bookingId={bookingId} />;
+}
+
+function OtherRegisters() {
+  const { t } = useTranslation();
+  const { contexts, hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
+  const canOpen = useCommercialRouteAccess();
+  const { pathOf } = useMovedPagePath();
+  const account = contexts.some(c => c.contextKey === 'account') || contexts.some(c => c.contextKey === 'short-rent' || c.contextKey === 'long-rent');
+  const entries = [
+    ...(account ? getNavChildren(pathOf('/app/account/owner-close'), hasPermission, flags, canOpen)
+      .filter(e => e.path === pathOf('/app/account/owner-invoices') || e.path === pathOf('/app/account/self-billing')) : []),
+    ...(contexts.some(c => c.contextKey === 'supplier') ? getVisibleNavEntries('supplier', hasPermission, flags, canOpen).filter(e => e.path === '/app/supplier/inbox') : []),
+    ...(account ? getVisibleNavEntries('account', hasPermission, flags, canOpen).filter(e => e.path === '/app/account/billing') : []),
+  ];
+  if (!entries.length) return null;
+  return <nav aria-label={t('platformFiscal.otherRegisters')} className="flex flex-wrap items-center gap-2">
+    <span className="text-sm font-medium">{t('platformFiscal.otherRegisters')}</span>
+    {entries.map(e => <Button key={e.path} variant="outline" size="sm" asChild><Link to={e.path}>{t(e.navKey!)}</Link></Button>)}
+  </nav>;
+}
+
+function FiscalDocumentsList({ bookingId, administration }: { bookingId?: string; administration?: React.ReactNode }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
-  const { flags } = useFeatureFlags();
+  const { flags, sdiAccess } = useFeatureFlags();
   const canRead = hasPermission('short-rent', 'payment.read');
   const canSeeSetting = canRead && hasPermission('short-rent', 'property.read');
   const canChangeIssuer = hasPermission('short-rent', 'property.write');
@@ -148,7 +179,7 @@ export function FiscalDocumentsPage() {
   const [report, setReport] = useState<BatchReport | null>(null);
   const problem = periodProblemOf(filters);
   const enabled = canRead && problem === null;
-  const criteria = useMemo(() => criteriaOf(filters), [filters]);
+  const criteria = useMemo(() => ({ ...criteriaOf(filters), bookingId }), [filters, bookingId]);
   const documents = useFiscalDocuments(criteria, page, DOCUMENTS_PAGE_SIZE, { enabled });
   const context = useFiscalDocumentsContext(canSeeSetting);
   const exporter = useExportFiscalDocuments();
@@ -244,6 +275,7 @@ export function FiscalDocumentsPage() {
     }
   };
 
+  const rejected = rows.filter(row => row.source === 'CasaZen' && row.status === 'Issued' && row.sdiStatus === 'rejected');
   const filtered = hasActiveFilters(filters);
   const issuerMode = issuerModeOf(context.data);
   const empty = filtered
@@ -256,18 +288,18 @@ export function FiscalDocumentsPage() {
     : {
         icon: FileText,
         title: t('fiscalDocuments.list.empty.title'),
-        description: t(`fiscalDocuments.list.empty.mode.${issuerMode}`),
+        description: t(bookingId ? 'fiscalDocuments.bookingCard.empty' : `fiscalDocuments.list.empty.mode.${issuerMode}`),
         // Whoever may not change the invoicing setup has no button to it: the wizard «Fatturazione» is for who writes it, and the button never leads where the guard says no.
         // The page is open while either flag of the documents is on, the wizard only while the issuance is: with the issuance off its address leads to the home of the area, so no button.
-        action: canChangeIssuer && isFeatureEnabled(flags, 'fiscalDocumentIssuance') ? { label: t('fiscalDocuments.list.empty.action'), href: BILLING_SETUP_PATH } : undefined,
+        action: !bookingId && canChangeIssuer && isFeatureEnabled(flags, 'fiscalDocumentIssuance') ? { label: t('fiscalDocuments.list.empty.action'), href: BILLING_SETUP_PATH } : undefined,
       };
 
   return (
     <AppShell>
-      <div className="space-y-6" data-testid="fiscal-documents-page">
+      <div className="space-y-4" data-testid="fiscal-documents-page">
         <PageHeader
-          title={t('fiscalDocuments.list.title')}
-          description={t('fiscalDocuments.list.description')}
+          title={t(administration ? 'nav.organizationInvoices' : 'fiscalDocuments.list.title')}
+          description={administration ? t('eInvoice.organizationDescription') : bookingId ? t('fiscalDocuments.list.bookingDescription') : undefined}
           crumbs="auto"
           action={
             refused ? undefined : (
@@ -281,6 +313,7 @@ export function FiscalDocumentsPage() {
           }
         />
 
+        {administration}
         {refused ? (
           // The server refused (or the person may not read payments): told here, in words, with no retry and no list. The shared client does not move the person to the no-access page.
           <p className="rounded-xl border border-border bg-card px-6 py-8 text-center text-sm text-foreground/70" data-testid="fiscal-documents-forbidden">
@@ -288,6 +321,21 @@ export function FiscalDocumentsPage() {
           </p>
         ) : (
           <>
+            {!bookingId && flags.platformFiscalAutomation && <OtherRegisters />}
+            {bookingId ? (
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium underline underline-offset-4">
+                {canReadBookings ? <Link to={'/app/short-rent/bookings/' + encodeURIComponent(bookingId)}>{t('payment.recovery.viewBooking')}</Link> : null}
+                <Link to={FISCAL_DOCUMENTS_PATH}>{t('financeFlow.allDocuments')}</Link>
+              </div>
+            ) : null}
+            {read === 'ok' && rejected.length > 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-y border-danger/30 py-2 text-sm" data-testid="fiscal-rejected-on-page">
+                <strong className="text-danger">{t('financeFlow.rejectedHere', { count: rejected.length })}</strong>
+                <Button type="button" size="sm" variant="outline" onClick={() => openDocument(rejected[0].id)}>
+                  {t('financeFlow.reviewRejection', { name: rejected[0].number || t('fiscalDocuments.list.columns.document') })}
+                </Button>
+              </div>
+            ) : null}
             <DocumentFilterBar filters={filters} problem={problem} onChange={change} onReset={reset} />
 
             <p className="text-sm text-foreground/70" data-testid="fiscal-documents-export-hint">
@@ -295,7 +343,7 @@ export function FiscalDocumentsPage() {
             </p>
 
             {/* With the sending to the SDI on, the panel of each document says what to do with the file (with no channel connected: upload it by hand and declare it), so this older note is not drawn. */}
-            {read === 'ok' && !sdiSubmissionOn && sdiNoteVisibleFor(context.data, rows) ? (
+            {read === 'ok' && sdiAccess !== false && !sdiSubmissionOn && sdiNoteVisibleFor(context.data, rows) ? (
               <p className="text-sm text-foreground/70" data-testid="fiscal-documents-sdi-note">
                 {t('fiscalDocuments.list.note.sdiNotAvailable')}
               </p>

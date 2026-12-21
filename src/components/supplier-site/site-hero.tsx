@@ -35,6 +35,7 @@ function HeroAction({ model }: { model: SiteModel }) {
   }
   return (
     <div className="vh-hero__calm">
+      {model.inquiryOnly ? <InquiryLink model={model} /> : null}
       {model.bookingsClosed ? (
         <p className="vh-hero__note" data-testid="supplier-site-bookings-closed">
           <Info aria-hidden="true" />

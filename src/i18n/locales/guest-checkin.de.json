@@ -1,5 +1,15 @@
 {
   "checkin": {
+    "identityRequested": {
+      "title": "Bestätige deine Identität erneut",
+      "text": "Die Unterkunft bittet um eine neue Prüfung: Fotografiere deinen Ausweis und mach ein Selfie. Die Daten der Gäste sind bereits gespeichert."
+    },
+    "guestActions": {
+      "documentTitle": "Dokumentnummer korrigieren",
+      "documentText": "Geben Sie im Schritt Dokument die Nummer des Originaldokuments ein.",
+      "identityTitle": "Identitätsprüfung abschließen",
+      "identityText": "Folgen Sie im Schritt Identitätsprüfung den Anweisungen auf dem Bildschirm."
+    },
     "documentType": {
       "Passport": "Reisepass",
       "IdentityCard": "Personalausweis",
@@ -413,8 +423,7 @@
         "title": "Wie möchten Sie überprüft werden?"
       },
       "document": {
-        "unavailableForSelfie": "Das für den Abgleich erforderliche Ausweisfoto ist nicht verfügbar. Kehren Sie zum Schritt Dokument zurück.",
-        "backToDocument": "Zurück zum Dokument",
+        "unavailableForSelfie": "Für den Abgleich mit Ihrem Gesicht brauchen wir ein neues Foto des Ausweises. Nehmen Sie es hier unten auf: Ihre bereits eingegebenen Daten bleiben gespeichert.",
         "back": {
           "fileLabel": "Foto der Rückseite des Ausweisdokuments",
           "illustration": "Die Rückseite einer Ausweiskarte: Die Zeilen mit Buchstaben und Zahlen sind unten, im Rahmen.",
@@ -526,7 +535,7 @@
         "example": "Beispiel",
         "centreFace": "Halte dein Gesicht in die Mitte des Ovals",
         "guidedInstructions": "Folge einem Pfeil nach dem anderen. Halte die Position bis zum nächsten Hinweis.",
-        "instructions": "Stellen Sie sich an einen hellen Ort und halten Sie Ihr Gesicht im Oval. Drücken Sie „Start“ und folgen Sie den Anweisungen auf dem Bildschirm: Sie drehen den Kopf und schauen nach oben oder unten. Das dauert nur wenige Sekunden.",
+        "instructions": "Stellen Sie sich an einen hellen Ort und halten Sie Ihr Gesicht im Oval. Die Aufnahme startet von selbst: Folgen Sie den Anweisungen auf dem Bildschirm: Sie drehen den Kopf und schauen nach oben oder unten. Das dauert nur wenige Sekunden.",
         "kept": {
           "offline": "Keine Verbindung. Wir konnten Ihre Aufnahme nicht senden, sie ist aber noch da: Wenn die Verbindung wieder da ist, drücken Sie „Erneut senden“.",
           "sendAgain": "Erneut senden",
@@ -772,6 +781,30 @@
     "vehiclePlate": {
       "hint": "Ein Kennzeichen für den ganzen Aufenthalt, falls Sie mit dem Auto anreisen. Buchstaben, Ziffern und Bindestriche.",
       "label": "Kennzeichen Ihres Autos (freiwillig)"
+    },
+    "doorCode": {
+      "pending": "Der Türcode ist noch nicht verfügbar. Er erscheint hier, sobald dein Gastgeber ihn freigibt, zum Beispiel nach der Prüfung deiner Identität oder zur Ankunftszeit.",
+      "heldTouristTax": "Der Türcode erscheint hier, sobald die Kurtaxe bezahlt ist.",
+      "pendingLink": "Der Türcode ist noch nicht verfügbar. Er erscheint hier nach der Prüfung deiner Identität; schickt dein Gastgeber ihn am Anreisetag, bekommst du ihn per E-Mail oder im Chat.",
+      "error": "Der Türcode konnte nicht geladen werden.",
+      "retry": "Erneut versuchen"
+    },
+    "redesign": {
+      "eyebrow": "Check-in · {{property}}",
+      "back": "Zurück zum Aufenthalt",
+      "title_one": "Ein Schritt und die Unterkunft ist bereit",
+      "title_other": "{{count}} Schritte und die Unterkunft ist bereit",
+      "done": "Erledigt",
+      "current": "Jetzt",
+      "next": "Danach",
+      "privacy": "Ihre Daten gehen nur an {{host}} und werden von dort wie gesetzlich vorgeschrieben an die Behörden übermittelt.",
+      "count": "{{step}} von {{total}}",
+      "unlock": "Nach dem Check-in erscheinen hier der Türcode und das WLAN.",
+      "doneTitle": "Check-in abgeschlossen. Wir freuen uns auf Sie!",
+      "doneText": "Wir haben Ihre Daten an {{host}} gesendet.",
+      "wifi": "WLAN",
+      "copy": "Kopieren",
+      "copied": "Kopiert"
     }
   }
 }

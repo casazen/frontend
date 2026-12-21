@@ -20,10 +20,26 @@ export interface BillingPlan {
   unitAllowance: number;
   features: string[];
   purchasable: boolean;
+  /** Price list 3.8 offer (backend `PlanCatalogV38`): the prices are the server's, the client never writes one. */
+  baseOffer?: BasePlanOffer | null;
+}
+
+export interface BasePlanOffer {
+  audience: 'host' | 'agency';
+  legacy: boolean;
+  firstPropertyPriceMonthly?: number | null;
+  extraPropertyPriceMonthly?: number | null;
+  activeApartmentPriceMonthly?: number | null;
+  currency: string;
+  pricesIncludeVat: boolean;
 }
 
 export interface BillingSubscription {
   roomQuantity?: number;
+  vatCount?: number;
+  usesMeteredAgencyBilling?: boolean;
+  commercialCatalog?: number;
+  billablePropertyCount?: number;
   enabledAddons?: string[];
   planTier: PlanTier;
   status: BillingSubscriptionStatus;
@@ -71,6 +87,7 @@ export interface AiCreditUsage {
   remainingTokens: number;
   topUpSize: number;
   topUpAvailable: boolean;
+  topUpEurCents?: number | null;
 }
 
 export interface SdiSendsUsage {
@@ -80,7 +97,51 @@ export interface SdiSendsUsage {
   excess: number;
 }
 
+export interface SdiQuotaUsage {
+  vatNumber: string;
+  period: string;
+  sent: number;
+  received: number;
+  included: number;
+  topUpDocuments: number;
+  remaining: number;
+  topUpAvailable: boolean;
+  topUpSize: number;
+  topUpEurCents: number;
+}
+
 export interface AddonUsage {
   ai: AiCreditUsage | null;
   sdi: SdiSendsUsage | null;
+  sdiQuotas?: SdiQuotaUsage[] | null;
 }
+
+export type OrgAddonState = 'active' | 'available' | 'unavailable';
+
+export type OrgAddonReason = 'no_subscription' | 'plan_too_low' | 'not_self_service' | 'not_offered' | 'requires_other';
+
+export interface OrgAddon {
+  code: string;
+  context: 'short-rent' | 'long-rent' | 'all';
+  state: OrgAddonState;
+  reason: OrgAddonReason | null;
+  includedInPlan: boolean;
+  priceMonthly: number | null;
+  pricePerPropertyMonthly: number | null;
+  currency: string;
+  requires: string[];
+  includedMonthlySends: number | null;
+}
+
+export interface OrgAddonQuote {
+  planTier: PlanTier;
+  unitPriceMonthly: number;
+  quantity: number | null;
+  perUnitUsage: boolean;
+  propertyUnitPriceMonthly?: number;
+  propertyQuantity?: number;
+}
+
+export type OrgAddonPurchase =
+  | { status: 'processing' | 'already_active' }
+  | { status: 'payment_required'; paymentUrl: string };

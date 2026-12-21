@@ -112,7 +112,7 @@ export function StaySummaryStep({
  * gives back this same step), never on another page. The status is the one the server holds now: it is read again when the step opens and after the
  * guests were saved, over the one the wizard started with (a failed read leaves the wizard's own).
  */
-export function AlloggiatiStep({ state, onCompleteGuestData }: { state: CheckoutWizardState; onCompleteGuestData: () => void }) {
+export function AlloggiatiStep({ state, onCompleteGuestData }: { state: CheckoutWizardState; onCompleteGuestData?: () => void }) {
   const { t, i18n } = useTranslation();
   const live = useAlloggiatiStatus(state.bookingId, true, { refetchOnMount: 'always' });
   const alloggiati = alloggiatiNow(state.alloggiati, live.isError ? undefined : live.data);
@@ -151,10 +151,12 @@ export function AlloggiatiStep({ state, onCompleteGuestData }: { state: Checkout
           {!alloggiati.dataComplete && <p>{t('compliance.checkout.alloggiati.dataIncomplete')}</p>}
         </div>
       )}
-      <Button type="button" variant="outline" onClick={onCompleteGuestData} data-testid="checkout-alloggiati-complete">
-        <Users aria-hidden className="mr-2 h-4 w-4" />
-        {t('compliance.checkout.guestData.open')}
-      </Button>
+      {onCompleteGuestData && (
+        <Button type="button" variant="outline" onClick={onCompleteGuestData} data-testid="checkout-alloggiati-complete">
+          <Users aria-hidden className="mr-2 h-4 w-4" />
+          {t('compliance.checkout.guestData.open')}
+        </Button>
+      )}
     </div>
   );
 }
@@ -166,7 +168,7 @@ export function SwissNotificationStep({
 }: {
   state: CheckoutWizardState;
   kind: Exclude<GuestNotificationKind, 'Alloggiati'>;
-  onCompleteGuestData: () => void;
+  onCompleteGuestData?: () => void;
 }) {
   const { t } = useTranslation();
   const live = useAlloggiatiStatus(state.bookingId, true, { refetchOnMount: 'always' });
@@ -188,10 +190,12 @@ export function SwissNotificationStep({
           {t('compliance.checkout.guestNotification.dataIncomplete')}
         </p>
       )}
-      <Button type="button" variant="outline" onClick={onCompleteGuestData} data-testid="checkout-guest-notification-complete">
-        <Users aria-hidden className="mr-2 h-4 w-4" />
-        {t('compliance.checkout.guestData.open')}
-      </Button>
+      {onCompleteGuestData && (
+        <Button type="button" variant="outline" onClick={onCompleteGuestData} data-testid="checkout-guest-notification-complete">
+          <Users aria-hidden className="mr-2 h-4 w-4" />
+          {t('compliance.checkout.guestData.open')}
+        </Button>
+      )}
     </div>
   );
 }

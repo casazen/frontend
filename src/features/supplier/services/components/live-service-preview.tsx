@@ -9,17 +9,20 @@ export function LiveServicePreview({ photoUrl }: { photoUrl?: string | null }) {
   const { t, i18n } = useTranslation();
   const { control } = useFormContext<ServiceFormValues>();
   const values = useWatch({ control });
-
+  const price = priceInputOf({ priceMode: values.priceMode ?? 'fixed', fixedUnit: values.fixedUnit ?? 'PerJob', amount: values.amount ?? '' });
   return (
-    <ServicePreviewCard
-      name={values.name ?? ''}
-      summary={values.summary ?? ''}
-      categoryLabel={values.category ? getServiceCategoryLabel(values.category, t) : undefined}
-      priceLabel={formatPrice(priceInputOf({ priceMode: values.priceMode ?? 'fixed', fixedUnit: values.fixedUnit ?? 'PerJob', amount: values.amount ?? '' }), t, i18n.language)}
-      durationLabel={formatDuration(values.durationMinutes ?? null, t)}
-      includesVat={values.pricesIncludeVat ?? false}
-      supplementCount={(values.supplements ?? []).filter((supplement) => (supplement?.label ?? '').trim() !== '').length}
-      photoUrl={photoUrl}
-    />
+    <>
+      <ServicePreviewCard
+        name={values.name ?? ''}
+        summary={values.summary ?? ''}
+        categoryLabel={values.category ? getServiceCategoryLabel(values.category, t) : undefined}
+        priceLabel={formatPrice(price, t, i18n.language)}
+        durationLabel={formatDuration(values.durationMinutes ?? null, t)}
+        includesVat={values.pricesIncludeVat ?? false}
+        supplementCount={(values.supplements ?? []).filter((supplement) => (supplement?.label ?? '').trim() !== '').length}
+        photoUrl={photoUrl}
+      />
+      {price.priceFromCents != null && <p className="mt-2 text-sm text-muted-foreground">{t('supplierChannels.preview')}</p>}
+    </>
   );
 }

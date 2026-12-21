@@ -27,6 +27,7 @@ export interface SearchProps {
   maxGuests?: number;
   petsAllowed?: boolean;
   showDestination?: boolean;
+  destinationFirst?: boolean;
   onSearch: () => void;
 }
 
@@ -190,6 +191,7 @@ export function SearchTrigger({
   maxGuests,
   petsAllowed,
   showDestination = true,
+  destinationFirst = false,
   onSearch,
 }: SearchProps) {
   const { t } = useTranslation();
@@ -219,14 +221,17 @@ export function SearchTrigger({
   ];
 
   return (
-    <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+    <Sheet open={sheetOpen} onOpenChange={(open) => {
+      if (open && destinationFirst) setSection(destination ? 'when' : 'where');
+      setSheetOpen(open);
+    }}>
       <SheetTrigger asChild>
         <button type="button" className="stay-search-m" data-testid="search-trigger">
           <Search aria-hidden="true" />
           <span className="stay-search-m__text">
-            <strong>{when || t('stayPickers.search.whenPhone')}</strong>
+            <strong>{destinationFirst ? place : when || t('stayPickers.search.whenPhone')}</strong>
             <small>
-              {when ? '' : `${t('stayPickers.search.addDates')} · `}
+              {destinationFirst || !when ? `${when || t('stayPickers.search.addDates')} · ` : ''}
               {who}
             </small>
           </span>
@@ -239,7 +244,7 @@ export function SearchTrigger({
         className={cn(portal.className, 'stay-sheet stay-sheet--full')}
         data-testid="search-sheet"
       >
-        <SheetTitle className="stay-sheet__title">{t('stayPickers.search.whenPhone')}</SheetTitle>
+        <SheetTitle className="stay-sheet__title">{t(destinationFirst ? 'stayPickers.search.label' : 'stayPickers.search.whenPhone')}</SheetTitle>
         <SheetDescription className="stay-sheet__desc">{t('stayPickers.search.sheetDescription')}</SheetDescription>
         <form className="flex min-h-0 flex-1 flex-col" onSubmit={submit} noValidate>
           <div className="stay-sheet__body">

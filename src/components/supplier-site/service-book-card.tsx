@@ -5,7 +5,7 @@ import { ArrowRight, CalendarCheck, FileText, Info, Lock, Undo2 } from 'lucide-r
 import type { PublicQuoteRequestBody, PublicSupplierServiceDetail, PublicSupplierSupplement } from '@/api/public-supplier.api';
 import { Qty } from '@/components/ui/qty';
 import { priceUnitLabel, supplementUnitLabel } from '@/features/supplier/services/lib/service-labels';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { getProblemMessage } from '@/lib/api-errors';
 import { buildBookingPath, buildInquiryPath } from '@/lib/supplier-site/booking-params';
@@ -24,6 +24,7 @@ import {
 } from '@/lib/supplier-site/service-options';
 import type { SiteModel } from '@/lib/supplier-site/site-model';
 import { useSupplierEstimate, useSupplierSlots } from '@/queries/use-public-supplier';
+import { useServicePaymentTerms } from '@/queries/use-service-payment-terms';
 import type { Comune } from '@/types/comune.types';
 import { FinderComuneField } from './finder-comune-field';
 import { OptionField } from '@/components/supplier-site/option-field';
@@ -48,6 +49,8 @@ interface ServiceBookCardProps {
  */
 export function ServiceBookCard({ model, service }: ServiceBookCardProps) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
+  const terms = useServicePaymentTerms();
   const ids = useId();
   const [selection, setSelection] = useState<ServiceSelection>(() => defaultSelection(service));
   const [comune, setComune] = useState<Comune | null>(null);
@@ -58,7 +61,7 @@ export function ServiceBookCard({ model, service }: ServiceBookCardProps) {
   const body = useMemo<PublicQuoteRequestBody>(() => JSON.parse(waited) as PublicQuoteRequestBody, [waited]);
   const estimate = useSupplierEstimate(model.slug, body, !onQuote);
   const slots = useSupplierSlots(model.slug, service.slug, model.bookingsOpen && !onQuote);
-  const firstSlots = (slots.data?.days ?? []).flatMap((day) => day.slots).slice(0, FIRST_SLOTS);
+  const firstSlots = (slots.data?.days ?? []).flatMap((day) => day.available !== false ? day.slots.filter(slot => (slot.remainingCapacity ?? 1) > 0) : []).slice(0, FIRST_SLOTS);
 
   const result = estimate.data;
   const quoteOnly = onQuote || result?.outcome === 'OnQuote' || result?.outcome === 'OutsideArea';
@@ -69,7 +72,7 @@ export function ServiceBookCard({ model, service }: ServiceBookCardProps) {
   const supplements = service.supplements.filter(isPickedSupplement);
 
   const supplementControl = (supplement: PublicSupplierSupplement) => {
-    const price = formatMoney(supplement.amountCents, i18n.language);
+    const price = siteMoney(supplement.amountCents);
     if (supplement.per === 'flat') {
       return (
         <label key={supplement.code} className="vd-check">
@@ -107,11 +110,12 @@ export function ServiceBookCard({ model, service }: ServiceBookCardProps) {
         <>
           <p className="vd-est__total">
             <span>{t('supplierSite.service.total')}</span>
-            <strong data-testid="supplier-site-total">{formatMoney(result.totalCents + guarantee, i18n.language)}</strong>
+            <strong data-testid="supplier-site-total">{siteMoney(result.totalCents + guarantee)}</strong>
           </p>
+          {result.guaranteeCents === 0 && <p className="vd-est__note">{t('supplierChannels.noFee')}</p>}
           {guarantee > 0 ? (
             <p className="vd-est__note" data-testid="supplier-site-guarantee">
-              {t('serviceGuarantee.site.note', { amount: formatMoney(guarantee, i18n.language) })}
+              {t('serviceGuarantee.site.note', { amount: siteMoney(guarantee), window: terms.guarantee })}
             </p>
           ) : null}
         </>
@@ -134,7 +138,7 @@ export function ServiceBookCard({ model, service }: ServiceBookCardProps) {
         ) : (
           <p className="vz-price vz-price--big">
             <span className="vz-price__lead">{t('supplierSite.services.from')}</span>
-            <strong>{formatMoney(service.priceFromCents ?? 0, i18n.language)}</strong>
+            <strong>{siteMoney(service.priceFromCents ?? 0)}</strong>
             <small>{priceUnitLabel(service.priceUnit, t)}</small>
             {service.pricesIncludeVat ? <small className="vz-vat">{t('supplierSite.services.vatIncluded')}</small> : null}
           </p>
@@ -220,7 +224,7 @@ export function ServiceBookCard({ model, service }: ServiceBookCardProps) {
                       {line.label}
                       {line.quantity > 1 ? ` × ${line.quantity}` : ''}
                     </span>
-                    <span>{formatMoney(line.amountCents, i18n.language)}</span>
+                    <span>{siteMoney(line.amountCents)}</span>
                   </li>
                 ))}
               </ul>
@@ -249,8 +253,8 @@ export function ServiceBookCard({ model, service }: ServiceBookCardProps) {
         </div>
       ) : null}
 
-      {model.bookingsOpen ? (
-        quoteOnly ? (
+      {model.bookingsOpen || model.inquiryOnly ? (
+        quoteOnly || model.inquiryOnly ? (
           <Link className="vz-btn vz-btn--primary vz-btn--lg vd-card__cta" to={buildInquiryPath(model.slug, { service: service.slug, comune: selection.comune ?? undefined })}>
             <FileText aria-hidden="true" />
             <span>{t('supplierSite.cta.inquiry')}</span>

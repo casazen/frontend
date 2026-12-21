@@ -3,6 +3,7 @@ import type { AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'a
 import { isGuidedDemo } from '@/lib/guided-demo/session';
 import { apiConfig } from '@/config/api.config';
 import { ACCOUNT_INACTIVE_CODE, AuthTokenUnavailableError, getProblemCode } from '@/lib/api-errors';
+import { attachSupplierDelegation } from './supplier-delegation';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -48,6 +49,7 @@ const GENERIC_FORBIDDEN_CODES = new Set(['forbidden', 'access_denied']);
 export const ONBOARDING_REQUIRED_CODE = 'onboarding_required';
 
 let authHandlers: ApiAuthHandlers | null = null;
+let subscriptionAccessHandler: (() => void) | null = null;
 let forbiddenHandler: (() => void) | null = null;
 let accountInactiveHandler: (() => void) | null = null;
 let onboardingRequiredHandler: (() => void) | null = null;
@@ -55,6 +57,11 @@ let reloginRequested = false;
 
 export function setApiAuthHandlers(handlers: ApiAuthHandlers | null): void {
   authHandlers = handlers;
+}
+
+/** Refresh the workspace profile after a subscription or module has changed outside the current session. */
+export function setApiSubscriptionAccessHandler(handler: (() => void) | null): void {
+  subscriptionAccessHandler = handler;
 }
 
 export function setApiForbiddenHandler(handler: (() => void) | null): void {
@@ -155,6 +162,10 @@ export function handleAccountStateForbidden(data: unknown): boolean {
     onboardingRequiredHandler?.();
     return true;
   }
+  if (code === 'subscription_required' || code === 'commercial_module_required') {
+    subscriptionAccessHandler?.();
+    return true;
+  }
   return false;
 }
 
@@ -199,6 +210,7 @@ async function handleResponseError(error: unknown): Promise<AxiosResponse> {
 }
 
 axiosInstance.interceptors.request.use(attachAccessToken);
+axiosInstance.interceptors.request.use(attachSupplierDelegation);
 axiosInstance.interceptors.response.use((response) => response, handleResponseError);
 
 export default axiosInstance;

@@ -11,3 +11,7 @@ export const AppShellContext = createContext<AppShellContextValue | null>(null);
 export function useAppShell(): AppShellContextValue | null {
   return useContext(AppShellContext);
 }
+
+export function workspaceViewKey(userId: string, orgId: string | null, contextKey: AppContextKey): string {
+  return JSON.stringify([userId, orgId, contextKey]);
+}

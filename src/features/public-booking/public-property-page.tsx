@@ -17,6 +17,7 @@ import { useBooking } from '@/features/public-booking/booking/booking-context';
 import { BookingProvider } from '@/features/public-booking/booking/booking-provider';
 import { quoteTotalCents } from '@/features/public-booking/booking/quote-helpers';
 import { HOST_ACTION_CLASS, HostCard } from '@/features/public-booking/components/host-card';
+import { PropertyFacts } from '@/features/public-booking/components/property-facts';
 import { PropertyHeader } from '@/features/public-booking/components/property-header';
 import { PropertyOverview } from '@/features/public-booking/components/property-overview';
 import { PropertyRules } from '@/features/public-booking/components/property-rules';
@@ -143,19 +144,22 @@ function PropertyPageBody({ property, org, orgSlug, basePath, hostLabel }: Prope
   const shareUrl = property.canonicalUrl || `${window.location.origin}${window.location.pathname}`;
 
   return (
-    <div className="space-y-6 md:space-y-8 md:pb-16 lg:pb-0" data-testid="public-property-page">
+    <div className="pp-stay" data-testid="public-property-page">
       <PropertyStructuredData property={property} org={org} />
       <PropertyUtilBar basePath={basePath} hasOtherHomes={(homes.data?.length ?? 0) > 1} shareTitle={property.name} shareUrl={shareUrl} />
 
-      <PropertyGallery photoUrls={property.photoUrls} alt={property.name} />
-
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-12">
-        <div className="min-w-0 space-y-10">
-          <PropertyHeader property={property} />
+      <PropertyHeader property={property} />
+      <PropertyFacts property={property} />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-x-8">
+        <div className="min-w-0">
+          <PropertyGallery photoUrls={property.photoUrls} alt={property.name} />
+        </div>
+        <BookingAside />
+        <div className="min-w-0 space-y-6">
 
           {sections.length >= 3 ? <PropertySectionBar sections={sections} /> : null}
 
-          <PropertyOverview property={property} description={description} hostLabel={hostLabel} hasHostCard={hasHostCard} />
+          <PropertyOverview showFacts={false} property={property} description={description} hostLabel={hostLabel} hasHostCard={hasHostCard} />
 
           {hasHostCard && hostLabel ? (
             <HostCard name={hostLabel} phone={publicPhone} writeAction={writeAction} takesPayments={property.acceptsBookings === true} />
@@ -184,11 +188,9 @@ function PropertyPageBody({ property, org, orgSlug, basePath, hostLabel }: Prope
 
           {hasRules ? <PropertyRules property={property} /> : null}
         </div>
-
-        <BookingAside />
       </div>
 
-      <BookingBar />
+      <BookingBar afterWidget />
     </div>
   );
 }

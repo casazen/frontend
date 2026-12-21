@@ -30,13 +30,13 @@ export function InviteAcceptCard({ tone = 'invite', title, description, summary,
   const { icon: Icon, disc } = TONES[tone];
   return (
     <main className="grid min-h-svh place-items-center bg-muted/50 p-4 sm:p-8" data-testid="invite-accept-page" data-state={tone}>
-      <Card className={cn('w-full min-w-0 max-w-lg overflow-hidden rounded-3xl border-border bg-card shadow-lg', summary && 'max-w-2xl md:grid md:max-w-6xl md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]')}>
-        <CardHeader className={cn('min-w-0 gap-3 border-t-4 border-primary px-6 pt-6 text-left sm:px-8 sm:pt-8', summary && 'p-4 sm:p-6 md:items-start md:border-r md:p-8 md:text-left')}>
+      <Card className={cn('w-full min-w-0 max-w-lg overflow-hidden rounded-lg border-border bg-card', summary && 'max-w-2xl md:grid md:max-w-6xl md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]')}>
+        <CardHeader className={cn('min-w-0 gap-3 border-t-2 border-(--ink-700) px-6 pt-6 text-left sm:px-8 sm:pt-8', summary && 'p-4 sm:p-6 md:items-start md:border-r md:p-8 md:text-left')}>
           <CasaZenLogo size={28} />
-          <div className={cn('mb-1 mt-4 grid size-12 place-items-center rounded-2xl', disc)}>
+          <div className={cn('mb-1 mt-4 grid size-12 place-items-center rounded-md', disc)}>
             <Icon aria-hidden="true" className="size-6" />
           </div>
-          <h1 className="max-w-full break-words text-2xl font-semibold leading-tight tracking-tight">{title}</h1>
+          <h1 className="max-w-full break-words font-display text-2xl font-medium leading-tight tracking-tight">{title}</h1>
           {description ? <CardDescription className="max-w-full break-words">{description}</CardDescription> : null}
           {summary ? <div className="w-full pt-4 text-left">{summary}</div> : null}
         </CardHeader>

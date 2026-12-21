@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useTranslation } from 'react-i18next';
 import { Alert, type AlertVariant } from '@/components/ui/alert';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -19,7 +20,8 @@ const NOTICES: readonly ListingStatusNotice[] = [
 
 export function ChatAvailabilityBanner() {
   const { flags } = useFeatureFlags();
-  const status = useMessageChannelStatus(flags.octorateConnector);
+  const channels = useCommercialModule('channels');
+  const status = useMessageChannelStatus(flags.octorateConnector && channels);
   const items = status.data?.items;
   if (!flags.octorateConnector || status.isError || !Array.isArray(items)) return null;
 

@@ -1,4 +1,6 @@
-import { createElement, useId, useState } from 'react';
+import { ServiceCatalog } from '@/components/shared/service-catalog/service-catalog';
+import { getServiceCategoryLabel } from '@/lib/i18n-labels';
+import { useEffect, useId, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Check, Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -7,21 +9,20 @@ import { StatusPill } from '@/components/shared/status/status-pill';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { cn } from '@/lib/utils';
 import { formatWorkDuration } from '@/lib/work-duration';
 import { orderMoney } from './guest-supplier-order-model';
 
-interface MarketplaceSupplier {
+interface SupplierCardData {
   orgId: string;
   name: string;
   logoUrl: string | null;
   photoUrl: string | null;
   servicesCount: number;
-  rankingScore: number | null;
 }
 
 interface MarketplaceService {
+  currency?: string;
   id: string;
   name: string;
   category: string;
@@ -41,13 +42,13 @@ interface MarketplaceService {
 }
 
 interface MarketplaceView {
-  suppliers: MarketplaceSupplier[];
+  suppliers: SupplierCardData[];
   services: MarketplaceService[];
 }
 
 type SaveOffer = (id: string, commissionBasisPoints: number, enabled: boolean) => void;
 
-function marketplaceParams(supplier: MarketplaceSupplier | null, term: string): Record<string, string> {
+function marketplaceParams(supplier: SupplierCardData | null, term: string): Record<string, string> {
   const params: Record<string, string> = {};
   if (supplier) params.supplierOrgId = supplier.orgId;
   if (term) params.search = term;
@@ -55,35 +56,39 @@ function marketplaceParams(supplier: MarketplaceSupplier | null, term: string): 
 }
 
 export function MarketplaceBrowser({ endpoint, busy, save }: { endpoint: string; busy: boolean; save: SaveOffer }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const suppliersId = useId();
   const servicesId = useId();
-  const [supplier, setSupplier] = useState<MarketplaceSupplier | null>(null);
+  const [supplier, setSupplier] = useState<SupplierCardData | null>(null);
   const [term, setTerm] = useState('');
-  const [formKey, setFormKey] = useState(0);
+  const [input, setInput] = useState('');
+  useEffect(() => {
+    const timer = window.setTimeout(() => setTerm(input.trim().length >= 2 ? input.trim() : ''), 250);
+    return () => window.clearTimeout(timer);
+  }, [input]);
   const query = useQuery({
     queryKey: ['guest-supplier-marketplace-view', endpoint, supplier?.orgId ?? null, term],
     queryFn: ({ signal }) => ApiClient.get<MarketplaceView>(`${endpoint}/marketplace`, marketplaceParams(supplier, term), { signal }),
     retry: false,
   });
   const data = query.data;
+  const services = data?.services.filter(service => !service.priceOnQuote && (service.priceFromCents ?? 0) > 0) ?? [];
   const filtered = supplier !== null || term !== '';
 
-  function show(next: MarketplaceSupplier | null) {
+  function show(next: SupplierCardData | null) {
     setSupplier(next);
     setTerm('');
-    setFormKey((key) => key + 1);
+    setInput('');
   }
 
   return (
     <div className="grid gap-4">
-      <form key={formKey} className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
+      <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
         event.preventDefault();
-        setSupplier(null);
         setTerm(String(new FormData(event.currentTarget).get('search')).trim());
       }}>
         <label>{t('supplier.trusted.findServices')}
-          <Input name="search" required minLength={2} maxLength={100} className="min-h-11" />
+          <Input name="search" type="search" value={input} onChange={e => setInput(e.target.value)} minLength={2} maxLength={100} className="min-h-11" />
         </label>
         <Button className="min-h-11 self-end" variant="outline">{t('supplier.trusted.marketSearch')}</Button>
       </form>
@@ -111,19 +116,23 @@ export function MarketplaceBrowser({ endpoint, busy, save }: { endpoint: string;
           </ul>
         </section>
       )}
-      {data && data.services.length > 0 && (
+      {data && services.length > 0 && (
         <section aria-labelledby={servicesId} className="grid gap-3">
           {!supplier && (
             <h3 id={servicesId} className="font-semibold">
               {t(term ? 'supplier.trusted.marketServices' : 'supplier.trusted.marketRecommended')}
             </h3>
           )}
-          <ul role="list" className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
-            {data.services.map((service) => <ServiceCard key={service.id} service={service} busy={busy} save={save} />)}
-          </ul>
+          <ServiceCatalog key={supplier?.orgId ?? term} search={false} items={services.map(service => ({
+            id: service.id, name: service.name, category: getServiceCategoryLabel(service.category, t),
+            seller: service.supplierName, summary: service.description, photo: service.photoUrl, active: service.enabled,
+            status: t(service.enabled ? 'serviceCatalog.visible' : 'serviceCatalog.hidden'),
+            price: service.priceFromCents == null ? null : service.priceFromCents / 100,
+            priceLabel: service.priceFromCents == null ? undefined : orderMoney(service.priceFromCents, i18n.language, service.currency),
+          }))} renderAction={id => <ServiceActions service={services.find(item => item.id === id)!} busy={busy} save={save} />} />
         </section>
       )}
-      {data && data.services.length === 0 && (supplier || data.suppliers.length === 0) && (
+      {data && services.length === 0 && (supplier || data.suppliers.length === 0) && (
         <p role="status">{t(filtered ? 'supplier.trusted.noMatches' : 'supplier.trusted.marketEmpty')}</p>
       )}
     </div>
@@ -140,7 +149,7 @@ function LogoBadge({ url, className }: { url: string | null; className?: string 
   );
 }
 
-function SupplierCard({ supplier, onOpen }: { supplier: MarketplaceSupplier; onOpen: (supplier: MarketplaceSupplier) => void }) {
+function SupplierCard({ supplier, onOpen }: { supplier: SupplierCardData; onOpen: (supplier: SupplierCardData) => void }) {
   const { t } = useTranslation();
   const titleId = useId();
 
@@ -169,60 +178,34 @@ function SupplierCard({ supplier, onOpen }: { supplier: MarketplaceSupplier; onO
   );
 }
 
-function ServiceCard({ service, busy, save }: { service: MarketplaceService; busy: boolean; save: SaveOffer }) {
-  const { t, i18n } = useTranslation();
-  const titleId = useId();
+function ServiceActions({ service, busy, save }: { service: MarketplaceService; busy: boolean; save: SaveOffer }) {
+  const { t } = useTranslation();
   const rate = service.commissionBasisPoints;
-  const price = service.priceOnQuote
-    ? t('supplier.trusted.marketPriceOnQuote')
-    : service.priceFromCents == null
-      ? null
-      : t('supplier.trusted.marketPriceFrom', { price: orderMoney(service.priceFromCents, i18n.language) });
-  const facts = [price, service.durationMinutes ? formatWorkDuration(service.durationMinutes, t) : null].filter(Boolean).join(' · ');
-
-  return (
-    <li className="flex">
-      <article aria-labelledby={titleId} className="flex w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card">
-        {service.photoUrl ? (
-          <img src={service.photoUrl} alt={service.name} loading="lazy" className="aspect-video w-full bg-muted object-cover" />
-        ) : (
-          <div className="flex aspect-video items-center justify-center bg-muted text-muted-foreground">
-            {createElement(categoryIcon(service.category), { className: 'size-8', 'aria-hidden': true })}
-          </div>
-        )}
-        <div className="flex flex-1 flex-col gap-2 p-3">
-          <div className="min-w-0">
-            <h4 id={titleId} className="break-words font-semibold leading-snug">{service.name}</h4>
-            <p className="break-words text-xs text-muted-foreground">{service.supplierName}</p>
-          </div>
-          {facts && <p className="text-sm font-medium">{facts}</p>}
-          {service.description && <p className="line-clamp-2 break-words text-sm text-muted-foreground">{service.description}</p>}
+  return <div className="grid gap-2">
+          {service.durationMinutes ? <small>{formatWorkDuration(service.durationMinutes, t)}</small> : null}
           {service.purchaseCount > 0 && (
             <Badge variant="secondary" className="w-fit">{t('supplier.trusted.marketPurchased', { count: service.purchaseCount })}</Badge>
           )}
           <p className="text-xs text-muted-foreground">{t('supplier.trusted.platformRate', { rate: rate / 100 })}</p>
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
             {!service.configured && (
-              <Button type="button" className="min-h-11" disabled={busy} aria-describedby={titleId} onClick={() => save(service.id, rate, true)}>
+              <Button type="button" className="min-h-11" disabled={busy} onClick={() => save(service.id, rate, true)}>
                 {t('supplier.trusted.marketAdd')}
               </Button>
             )}
             {service.configured && !service.enabled && (
-              <Button type="button" variant="outline" className="min-h-11" disabled={busy} aria-describedby={titleId} onClick={() => save(service.id, rate, true)}>
+              <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => save(service.id, rate, true)}>
                 {t('supplier.trusted.marketEnable')}
               </Button>
             )}
             {service.configured && service.enabled && (
               <>
                 <StatusPill tone="success" icon={Check}>{t('supplier.trusted.marketActive')}</StatusPill>
-                <Button type="button" variant="outline" className="min-h-11" disabled={busy} aria-describedby={titleId} onClick={() => save(service.id, rate, false)}>
+                <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => save(service.id, rate, false)}>
                   {t('supplier.trusted.marketDisable')}
                 </Button>
               </>
             )}
           </div>
-        </div>
-      </article>
-    </li>
-  );
+    </div>;
 }

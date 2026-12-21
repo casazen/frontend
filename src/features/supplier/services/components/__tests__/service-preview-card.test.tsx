@@ -61,19 +61,18 @@ describe('ServicePreviewCard', () => {
     expect(screen.getByTestId('service-preview-notes')).not.toHaveTextContent('supplementi');
   });
 
-  it('ServicePreviewCard_NothingTypedYet_ShowsPlaceholdersAndNoPhoto', () => {
+  it('ServicePreviewCard_NothingTypedYet_ShowsPlaceholdersAndDefaultCover', () => {
     renderCard({ name: '  ', summary: '', categoryLabel: undefined, photoUrl: null, priceLabel: 'Prezzo da indicare', durationLabel: 'Durata da indicare' });
 
     expect(screen.getByTestId('service-preview-name')).toHaveTextContent('Il nome del servizio');
     expect(screen.getByTestId('service-preview-summary')).toHaveTextContent('Una riga che spiega il servizio');
-    expect(document.querySelector('img')).toBeNull();
-    expect(screen.getByText('Nessuna foto')).toBeInTheDocument();
+    expect(document.querySelector('img')).toHaveAttribute('src', '/service-covers/bedroom.jpg');
   });
 
-  it('ServicePreviewCard_PhotoThatCannotBeShown_IsNotAnImage', () => {
+  it('ServicePreviewCard_PhotoThatCannotBeShown_UsesDefaultCover', () => {
     renderCard({ photoUrl: '/uploads/old.jpg' });
 
-    expect(document.querySelector('img')).toBeNull();
+    expect(document.querySelector('img')).toHaveAttribute('src', '/service-covers/bedroom.jpg');
   });
 
   it('ServicePreviewCard_English_IsInEnglish', async () => {

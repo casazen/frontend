@@ -12,8 +12,7 @@ import type {
   MarketplaceConnectionKind,
   MarketplaceDeactivationPreview,
   MarketplaceEntryDetail,
-  MarketplaceFunction,
-  MarketplaceFunctionList,
+  MarketplaceFunctionBulkRequest,
   MarketplaceGroupId,
   MarketplaceHealthItem,
   MarketplaceHealthRead,
@@ -201,25 +200,12 @@ export async function activateActivation(id: string): Promise<MarketplaceActivat
   return activationStateOf(await ApiClient.post<unknown>(activationPath(id, '/activate')), `${ACTIVATIONS_PATH}/{id}/activate`);
 }
 
-function functionListOf(data: unknown, path: string): MarketplaceFunctionList {
-  if (!isRecord(data) || !Array.isArray(data.functions)) throw new UnexpectedApiResponseError(path);
-  return data as unknown as MarketplaceFunctionList;
-}
-
-export async function getLicensedFunctions(propertyId: string, language: MarketplaceLanguage): Promise<MarketplaceFunctionList> {
-  return functionListOf(await ApiClient.get<unknown>(FUNCTIONS_PATH, { propertyId, lang: language }), FUNCTIONS_PATH);
-}
-
-export async function refreshLicensedFunctions(propertyId: string, language: MarketplaceLanguage): Promise<MarketplaceFunctionList> {
-  const path = `${FUNCTIONS_PATH}/refresh`;
-  return functionListOf(await ApiClient.post<unknown>(`${path}?lang=${language}`, { propertyId }), path);
-}
-
-export async function requestLicensedFunction(moduleCode: string, propertyId: string, language: MarketplaceLanguage): Promise<MarketplaceFunction> {
-  const path = `${FUNCTIONS_PATH}/{moduleCode}/request`;
-  const data = await ApiClient.post<unknown>(`${FUNCTIONS_PATH}/${encodeURIComponent(moduleCode)}/request?lang=${language}`, { propertyId });
-  if (!isRecord(data) || typeof data.code !== 'string' || typeof data.status !== 'string') throw new UnexpectedApiResponseError(path);
-  return data as unknown as MarketplaceFunction;
+export async function requestLicensedFunctionForAll(moduleCode: string, language: MarketplaceLanguage): Promise<MarketplaceFunctionBulkRequest> {
+  const path = `${FUNCTIONS_PATH}/{moduleCode}/request-all`;
+  const data = await ApiClient.post<unknown>(`${FUNCTIONS_PATH}/${encodeURIComponent(moduleCode)}/request-all?lang=${language}`, {});
+  const lists = ['requested', 'alreadyActive', 'notLinked', 'notDone'] as const;
+  if (!isRecord(data) || typeof data.code !== 'string' || lists.some((key) => !Array.isArray(data[key]))) throw new UnexpectedApiResponseError(path);
+  return data as unknown as MarketplaceFunctionBulkRequest;
 }
 
 export async function getPartnerBrief(code: string, propertyId: string | undefined, language: MarketplaceLanguage): Promise<MarketplacePartnerBrief> {

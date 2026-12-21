@@ -5,6 +5,9 @@ export interface SupplierProfile {
   vatNumber?: string | null;
   phone: string;
   email: string;
+  /** EUR or CHF: the currency of the prices and payments of the supplier; it changes only while no job or order is open. */
+  currency?: string;
+  acceptsEurAndChfCleaning?: boolean;
   categories: string[];
   comuni: string[];
   comuneIstatCodes?: string[];
@@ -134,6 +137,7 @@ type SupplierWeekday =
   | 'Sunday';
 
 export interface SupplierHoursBand {
+  capacity?: number | null;
   startMinute: number;
   endMinute: number;
 }
@@ -144,6 +148,7 @@ export interface SupplierAgendaHoursDay {
 }
 
 export interface SupplierHoursResponse {
+  maxJobsPerDay?: number;
   days: SupplierAgendaHoursDay[];
   configuredAt?: string | null;
 }
@@ -245,6 +250,8 @@ export interface SupplierConflictsResponse {
 type SupplierCalendarSyncState = 'None' | 'Syncing' | 'Success' | 'Failure';
 
 export interface CalendarSyncStatus {
+  exportEnabled?: boolean;
+  exportReadAt?: string | null;
   calendarSyncType: string;
   icalFeedUrl?: string | null;
   calendarLastSyncAt?: string | null;
