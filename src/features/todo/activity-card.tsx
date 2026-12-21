@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components -- ACTION_ROUTE_MAP (ADR-026-R6) is declared in this file and the task that raises a "To do" of a new action appends its entry here: fast refresh falls back to a full reload of this file, nothing else. */
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Link, generatePath } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -43,6 +44,7 @@ import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { messageThreadPath } from '@/lib/message-hub-routes';
 import { cn } from '@/lib/utils';
 import { describeTodo, identityAwaitsGuest } from './lib/todo-model';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 export type TodoRouteTarget = 'entity' | 'property' | 'thread';
 
@@ -391,8 +393,13 @@ interface TodoActivityCardProps {
 
 export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasPermission, primary = false }: TodoActivityCardProps) {
   const { t, i18n } = useTranslation();
+  const { aiAccess, sdiAccess } = useFeatureFlags();
+  const { pathOf } = useMovedPagePath();
+  if (aiAccess === false && activity.action === 'ApproveAiDraft') return null;
+  if (sdiAccess === false && activity.action === 'CorrectInvoice') return null;
   const text = describeTodo(activity, { t, exists: (key) => i18n.exists(key), locale: i18n.language, propertyNames });
-  const route = todoActionRoute(activity, hasPermission);
+  const found = todoActionRoute(activity, hasPermission);
+  const route = found && pathOf(found);
   const arrivalFollowUp = activity.activityType === 'CheckInArrivalFollowUp' || needsArrivalActions(activity);
   const actionLabel = arrivalFollowUp ? t('checkInFollowUp.manageAccess')
     : route?.startsWith(VERIFICATIONS_PATH) ? t('checkInFollowUp.openReview') : null;

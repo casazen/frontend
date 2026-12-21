@@ -5,14 +5,14 @@ import type { NoteTone, RowNote } from '../lib/home-model';
 const NOTE_ICONS: Record<NoteTone, LucideIcon> = { neutral: Clock, info: Info, success: CheckCircle2, warning: AlertTriangle, danger: AlertCircle };
 const NOTE_TEXT: Record<NoteTone, string> = {
   neutral: 'text-foreground/70',
-  info: 'text-info-foreground',
+  info: 'text-muted-foreground',
   success: 'text-success-foreground',
   warning: 'text-warning-foreground',
   danger: 'text-danger-foreground',
 };
 
-export function NoteLine({ note }: { note: RowNote }) {
-  const Icon = NOTE_ICONS[note.tone];
+export function NoteLine({ note, icon }: { note: RowNote; icon?: LucideIcon }) {
+  const Icon = icon ?? NOTE_ICONS[note.tone];
   return (
     <span className={cn('inline-flex items-start gap-1.5 text-sm font-medium', NOTE_TEXT[note.tone])}>
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

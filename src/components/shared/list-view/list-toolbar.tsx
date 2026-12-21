@@ -88,7 +88,7 @@ function SearchBox({ label, placeholder, value, onCommit }: SearchBoxProps) {
         value={draft}
         placeholder={placeholder}
         autoComplete="off"
-        className="min-h-11 rounded-full bg-surface-2 pl-9"
+        className="min-h-11 rounded-md bg-card pl-9"
         onChange={(event) => setDraft(event.target.value)}
       />
     </form>
@@ -148,6 +148,27 @@ export function ListToolbar<Row>({
   const moreButton = useRef<HTMLButtonElement>(null);
 
   const chips = list.chips ?? [];
+  const bookings = list.key === 'bookings';
+  const invoiceStatus = list.key === 'platform-invoices';
+  const statusBar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = statusBar.current;
+    if (!bar) return;
+    const revealStatus = () => {
+      if (bar.scrollWidth <= bar.clientWidth) return;
+      const active = bar.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!active) return;
+      const { left, right } = active.getBoundingClientRect();
+      const bounds = bar.getBoundingClientRect();
+      if (left < bounds.left) bar.scrollLeft += left - bounds.left;
+      if (right > bounds.right) bar.scrollLeft += right - bounds.right;
+    };
+    revealStatus();
+    const observer = new ResizeObserver(revealStatus);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [state.chip, i18n.language]);
+  const compact = list.key === 'properties' || bookings;
   const nFilters = activeFilterCount(state);
   const presets = list.views ?? [];
   const sortable = list.columns.some((column) => column.sort);
@@ -174,13 +195,13 @@ export function ListToolbar<Row>({
   ];
 
   return (
-    <div className="flex flex-col gap-3 border-b bg-card px-3 py-4 sm:px-5" data-testid="list-toolbar">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className={cn('flex flex-col gap-3 border-b', compact ? 'pb-3 max-md:gap-2' : 'bg-card px-3 py-4 sm:px-5')} data-testid="list-toolbar">
+      <div className={cn("flex flex-wrap items-center gap-2", compact && "max-md:[&>form]:basis-28")}>
         {list.search ? (
           <SearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} />
         ) : null}
 
-        <div className="flex w-full items-center gap-2 md:ml-auto md:w-auto">
+        <div className={cn("flex w-full items-center gap-2 md:ml-auto md:w-auto", compact && "max-md:w-auto max-md:gap-2 max-md:[&>button]:px-2")}>
           {list.filters && list.filters.length > 0 ? (
             <Button
               ref={filtersButton}
@@ -192,7 +213,8 @@ export function ListToolbar<Row>({
               onClick={(event) => open('filters', event.currentTarget)}
             >
               <SlidersHorizontal className="size-4" aria-hidden="true" />
-              {nFilters > 0 ? t('listView.filters.buttonCount', { count: nFilters }) : t('listView.filters.button')}
+              <span className={compact ? 'max-md:sr-only' : undefined}>{nFilters > 0 ? t('listView.filters.buttonCount', { count: nFilters }) : t('listView.filters.button')}</span>
+              {compact && nFilters > 0 && <span aria-hidden="true" className="md:hidden">{nFilters}</span>}
             </Button>
           ) : null}
 
@@ -305,11 +327,12 @@ export function ListToolbar<Row>({
       </div>
 
       {chips.length > 0 ? (
-        <div role="group" aria-label={t('listView.chips.label')} className="relative -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]" data-testid="list-chips">
+        <div ref={invoiceStatus ? statusBar : undefined} role="group" aria-label={t(invoiceStatus ? 'admin.billing.sdiStatus' : 'listView.chips.label')} className={cn('flex flex-wrap gap-1.5 py-0.5', invoiceStatus && 'max-md:flex-nowrap max-md:overflow-x-auto max-md:p-1', bookings && 'gap-3 max-md:grid max-md:grid-cols-2 min-[390px]:max-md:grid-cols-[1fr_1.25fr_1fr]')} data-testid="list-chips">
           {chips.map((chip) => {
             const active = state.chip === chip.id;
             const alarm = chip.urgent === true;
-            const count = alarm || chip.counted ? (mode === 'server' ? (chipCounts?.[chip.id] ?? 0) : chipCount(chip, chipRows)) : 0;
+            const count = mode === 'server' ? chipCounts?.[chip.id] : chipCount(chip, chipRows);
+            const always = chip.counted === 'always';
             const Icon = chip.icon;
             return (
               <button
@@ -320,29 +343,34 @@ export function ListToolbar<Row>({
                 data-testid={`list-chip-${chip.id}`}
                 onClick={() => listState.setChip(chip.id)}
                 className={cn(
-                  'inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-sm font-medium transition-colors pointer-coarse:min-h-11',
+                  'inline-flex min-h-9 min-w-0 max-w-full items-center justify-center gap-1.5 rounded-full border px-2.5 text-sm font-medium transition-colors pointer-coarse:min-h-11',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                  active ? 'border-primary bg-primary text-primary-foreground' : 'bg-background text-foreground/80 hover:bg-muted hover:text-foreground',
+                  compact && 'max-md:min-h-11 max-md:gap-1 max-md:px-1.5 max-md:text-[13px]',
+                  bookings && 'max-md:px-1 md:px-3.5',
+                  invoiceStatus && 'max-md:min-h-11 max-md:shrink-0',
+                  active ? 'border-(--ink-700) bg-(--ink-700) text-white' : 'bg-background text-foreground/80 hover:bg-muted hover:text-foreground',
                 )}
               >
                 {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
-                {chip.label}
-                {count > 0 ? (
+                <span className={bookings ? 'break-normal' : 'wrap-anywhere'}>{chip.label}</span>
+                {count !== undefined && (always || count > 0) ? (
                   <>
                     <span
                       aria-hidden="true"
                       className={cn(
                         'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold leading-none ring-1 ring-inset',
-                        alarm
+                        always && (!alarm || count === 0)
+                          ? 'min-w-0 bg-transparent px-0 tabular-nums ring-0'
+                          : alarm
                           ? 'bg-danger-soft text-danger-foreground ring-danger-border'
                           : active
-                            ? 'bg-primary-foreground/20 text-primary-foreground ring-primary-foreground/30'
+                            ? 'bg-white/20 text-white ring-white/30'
                             : 'bg-muted text-foreground ring-border',
                       )}
                     >
-                      {count > 99 ? '99+' : count}
+                      {count > 99 && !always ? '99+' : count}
                     </span>
-                    <span className="sr-only">{t(alarm ? 'listView.chips.needAttention' : 'listView.chips.count', { count })}</span>
+                    <span className="sr-only">{t(alarm && count > 0 ? 'listView.chips.needAttention' : 'listView.chips.count', { count })}</span>
                   </>
                 ) : null}
               </button>
@@ -368,7 +396,7 @@ export function ListToolbar<Row>({
               type="button"
               aria-label={t('listView.tags.remove', { text: tag.text })}
               onClick={tag.remove}
-              className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full bg-muted py-1 pl-3 pr-2 text-sm font-medium hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+              className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-sm bg-muted py-1 pl-3 pr-2 text-sm font-medium hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
             >
               <span className="min-w-0 break-words text-left">{tag.text}</span>
               <X className="size-3.5 shrink-0 opacity-70" aria-hidden="true" />

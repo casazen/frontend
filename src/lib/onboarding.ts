@@ -120,7 +120,7 @@ const FIRST_PROPERTY_EXEMPT_PATTERNS = [
   /^\/app\/(?:short|long)-rent\/settings(?:\/|$)/,
   /^\/app\/account\/billing(?:\/|$)/,
   /^\/app\/connect(?:\/|$)/,
-  /^\/app\/short-rent\/integrations\/octorate(?:\/|$)/,
+  /^\/app\/short-rent\/integrations\/(?:channel-manager|octorate)(?:\/|$)/,
   /^\/app\/short-rent\/onboarding(?:\/|$)/,
   /^\/app\/(?:short|long)-rent\/profile(?:\/|$)/,
   /^\/profile(?:\/|$)/,
@@ -217,20 +217,7 @@ export function getStaleConsentDocuments(error: unknown): string[] | null {
   return documents.length > 0 ? documents : null;
 }
 
-/**
- * The onboarding was completed but a legal document changed since (backend `consentsAccepted: false`, PL-02): only
- * the consents step is needed, submitted with the rental type already chosen.
- */
-export function needsConsentRenewal(profile?: OnboardingProfile | null): boolean {
-  return lacksCurrentConsents(profile) && !!profile?.rentalType;
-}
-
-/**
- * The backend gate says the current legal documents are not accepted for the user's org, whatever the rental type. A plain
- * update (PUT, no consents) cannot fix it, so the wizard must collect the consents and POST: with no rental type yet it
- * asks the role first, then the documents. Treating it as an update there left the "Account e consensi" step open for
- * good (the update never records a consent).
- */
+// Invited members renew the same documents as the owner without a rental type of their own.
 export function lacksCurrentConsents(profile?: OnboardingProfile | null): boolean {
   return !!profile?.orgId && !!profile.onboardingCompletedAt && profile.consentsAccepted === false;
 }

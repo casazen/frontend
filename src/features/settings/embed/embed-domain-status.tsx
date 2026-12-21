@@ -51,7 +51,7 @@ export function EmbedDomainStatus({ site, config }: EmbedDomainStatusProps) {
   }
 
   return (
-    <section className="space-y-3" aria-labelledby={titleId} data-testid="embed-status" data-domain={site.ownHost ? 'own' : 'casazen'}>
+    <section className={customState === 'waitingDns' ? 'space-y-2 border-l-2 border-amber-600 bg-amber-50 p-3 dark:bg-amber-950/40' : 'space-y-3'} aria-labelledby={titleId} data-testid="embed-status" data-domain={site.ownHost ? 'own' : 'casazen'}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id={titleId} className="text-sm font-semibold">
           {t('embed.settings.status.title')}
@@ -61,7 +61,7 @@ export function EmbedDomainStatus({ site, config }: EmbedDomainStatusProps) {
         </Link>
       </div>
 
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-[max-content_minmax(0,1fr)]">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Row label={t('embed.settings.status.domain')} testId="embed-status-domain">
           {domainValue}
         </Row>

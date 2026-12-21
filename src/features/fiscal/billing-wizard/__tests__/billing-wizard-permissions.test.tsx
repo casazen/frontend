@@ -7,8 +7,9 @@ import i18n from '@/i18n/config';
 import { buildDemoProfile } from '@/lib/demo-profile';
 import * as api from '@/api/billing-setup.api';
 import { BILLING_SETUP_PATH } from '../billing-wizard-ids';
+import { BillingWizardDone } from '../billing-wizard-done';
 import { BillingWizardPage } from '../billing-wizard-page';
-import { previewOf, section, setupOf, swissSetup } from './billing-fixtures';
+import { item, previewOf, section, setupOf, swissSetup } from './billing-fixtures';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/api/billing-setup.api', () => ({
@@ -94,6 +95,24 @@ afterEach(() => {
 });
 
 describe('the wizard «Fatturazione» is read-only for who may not change the setup (E11/F02/US01/T01)', () => {
+  it('offers the right shortcut for a missing setting only if its step is editable', async () => {
+    vi.mocked(api.getBillingSetup).mockResolvedValue(setupOf([
+      section('issuer', {}, [item('country_missing', 'issuer'), item('vat_number_missing', 'issuer')]),
+    ]));
+    const client = new QueryClient();
+    render(
+      createElement(QueryClientProvider, { client }, createElement(
+        MemoryRouter, null, createElement(BillingWizardDone, { home: { to: '/', label: 'Home' }, editableSteps: ['vat'] }),
+      )),
+    );
+
+    const done = await screen.findByTestId('billing-done');
+    expect(done).toHaveAttribute('data-complete', 'false');
+    expect(done.querySelector('a[href$="?step=issuer"]')).toBeNull();
+    expect(done.querySelector('a[href$="?step=vat"]')).toHaveAttribute('href', BILLING_SETUP_PATH + '?step=vat');
+    expect(api.saveBillingSetupSection).not.toHaveBeenCalled();
+  });
+
   it('only lets a workspace with the fiscal add-on enable automatic issuance', async () => {
     const basic = renderWizard(`${BILLING_SETUP_PATH}?step=issuing`, []);
     await onStep('issuing');

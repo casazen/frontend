@@ -61,3 +61,14 @@ describe('invitation from the public example', () => {
     expect(invitationDestination(input, allowed)).toBeNull();
   });
 });
+
+it('links the open task, notification and history to the same arrival', () => {
+  const booking = sampleBooking(day);
+  const read = (path: string) => readGuidedFixture(path, 'short-stay', day);
+  expect(read('/me/activities')).toMatchObject([{ entityId: booking.id, activityType: 'CheckInPending' }]);
+  expect(read('/me/activities/count')).toEqual({ count: 1 });
+  expect(read('/me/notifications')).toMatchObject({ items: [{ entityId: booking.id, readAt: null }] });
+  expect(read('/me/notifications/unread-count')).toEqual({ count: 1 });
+  expect(read(`/bookings/${booking.id}/timeline`)).toMatchObject({ bookingId: booking.id,
+    events: expect.arrayContaining([expect.objectContaining({ kind: 'CheckInLinkSent', state: 'Current' })]) });
+});

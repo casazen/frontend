@@ -36,11 +36,11 @@ function Location() {
   return <output>{useLocation().search}</output>;
 }
 
-function renderPayments(search = '?page=payments') {
+function renderPayments(search = '?page=payments', downloadLabel?: string) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={[`/s/test${search}`]}>
-        <GuestPortalPayments path={path} language="en" direct checkIn="/checkin/stay_test" documents="?page=documents" labels={labels} />
+        <GuestPortalPayments path={path} language="en" direct downloadLabel={downloadLabel} checkIn="/checkin/stay_test" documents="?page=documents" labels={labels} />
         <Location />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -48,6 +48,16 @@ function renderPayments(search = '?page=payments') {
 }
 
 describe('guest portal balance', () => {
+  it('links the available receipt directly from the balance for this stay', async () => {
+    vi.mocked(ApiClient.get).mockImplementation(async url => url.endsWith('/payments') ? booking : [
+      { id: 'receipt-1', number: 'R-100', total: 100, currency: 'EUR', kind: 'Receipt' },
+    ]);
+    renderPayments('?page=payments', 'Download');
+    expect(await screen.findByRole('button', { name: 'Download R-100' })).toBeEnabled();
+    expect(ApiClient.get).toHaveBeenCalledWith(`${path}/documents`, undefined, expect.objectContaining({ public: true }));
+    expect(screen.getByRole('button', { name: 'Pay now' })).toBeEnabled();
+  });
+
   it('opens a payment for exactly the stay in the link and waits for the server to confirm', async () => {
     vi.mocked(ApiClient.get).mockResolvedValue(booking);
     vi.mocked(ApiClient.post).mockResolvedValue({ amount: 150, clientSecret: 'secret', stripeAccountId: 'acct_test', publishableKey: 'pk_test' });

@@ -5,6 +5,7 @@ import type { CreateDirectBookingPayload, DirectBookingQuotePayload, GuestBookin
 
 export function useConfirmOnSiteRequestEmail() {
   return useMutation({
+    gcTime: 0,
     mutationFn: ({ bookingId, token }: { bookingId: string; token: string }) =>
       publicBookingApi.confirmOnSiteRequestEmail(bookingId, token),
   });

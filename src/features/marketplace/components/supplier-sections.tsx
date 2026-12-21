@@ -1,6 +1,11 @@
+import { useContext } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ServiceCatalog } from '@/components/shared/service-catalog/service-catalog';
 import { Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { WorkspaceContext } from '@/contexts/workspace-context';
+import { requestInterventionPath } from '@/features/service-requests/interventions/paths';
+import { Button } from '@/components/ui/button';
 import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { PlainSection } from '@/components/shared/calm';
 import { Badge } from '@/components/ui/badge';
@@ -72,8 +77,11 @@ export function SupplierAbout({ supplier }: { supplier: SupplierPicker }) {
 
 export function SupplierServices({ supplier }: { supplier: SupplierPicker }) {
   const { t, i18n } = useTranslation();
+  const [search] = useSearchParams();
+  const canRequest = useContext(WorkspaceContext)?.hasPermission?.('short-rent', 'servicerequest.write') ?? false;
   const services = supplier.services ?? [];
   if (services.length === 0) return null;
+  const propertyId = search.get('propertyId') ?? undefined;
 
   return (
     <PlainSection title={t('marketplace.drawer.services')}>
@@ -82,7 +90,18 @@ export function SupplierServices({ supplier }: { supplier: SupplierPicker }) {
         seller: supplier.legalName, photo: service.photoUrl, summary: service.summary,
         price: service.priceFromCents == null ? null : service.priceFromCents / 100,
         priceLabel: [servicePriceLabel(service, t, i18n.language, supplier.hostOrigin), service.durationMinutes ? formatWorkDuration(service.durationMinutes, t) : null].filter(Boolean).join(' · '),
-      }))} />
+      }))} renderAction={canRequest ? id => {
+        const service = services.find(item => item.id === id);
+        if (!service) return null;
+        return (
+          <Button asChild size="sm" className="min-h-11 w-full">
+            <Link to={requestInterventionPath(propertyId, { supplierOrgId: supplier.orgId, serviceId: service.id, type: service.category })}
+              aria-label={t('marketplace.supplier.requestService', { service: service.name })} data-testid={`marketplace-request-${service.id}`}>
+              {t('marketplace.supplier.request')}
+            </Link>
+          </Button>
+        );
+      } : undefined} />
     </PlainSection>
   );
 }

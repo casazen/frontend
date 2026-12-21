@@ -4,22 +4,27 @@ import { withJsonErrorBody } from '@/lib/file-download';
 import type {
   Guest,
   GuestDocumentNumber,
-  GuestSummary,
+  GuestListPage,
   GuestListParams,
   CreateGuestDto,
   UpdateGuestDto,
-  PagedResult,
 } from '@/types';
 
 export const guestsApi = {
   // The search is matched against the e-mail and the phone too: it goes in the body, never in a URL that proxies and access logs keep.
   getAll: (params: GuestListParams = {}) =>
-    ApiClient.post<PagedResult<GuestSummary>>(
+    ApiClient.post<GuestListPage>(
       '/guests/search',
       {
         ...(params.search ? { search: params.search } : {}),
         ...(params.page ? { page: params.page } : {}),
         ...(params.pageSize ? { pageSize: params.pageSize } : {}),
+        ...(params.status && params.status !== 'All' ? { status: params.status } : {}),
+        ...(params.country ? { country: params.country } : {}),
+        ...(params.language ? { language: params.language } : {}),
+        ...(params.propertyId ? { propertyId: params.propertyId } : {}),
+        ...(params.sort ? { sort: params.sort } : {}),
+        ...(params.segmentId ? { segmentId: params.segmentId } : {}),
       },
       { read: true },
     ),

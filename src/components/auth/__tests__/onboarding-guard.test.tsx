@@ -115,6 +115,20 @@ function renderGuard(path = '/app/short-rent/properties', guidedSetup = false) {
 }
 
 describe('OnboardingGuard (PL-01)', () => {
+  it.each([
+    ['/app/supplier/inbox', 'workspace'],
+    ['/app/choose-context', 'workspace'],
+    ['/app/short-rent', 'onboarding-page'],
+    ['/app/long-rent', 'onboarding-page'],
+  ])('keeps linked supplier access independent of pending host payment at %s', async (path, expected) => {
+    mockAuth({ roles: ['PropertyOwner', 'Supplier'] });
+    vi.mocked(UsersApi.getMe).mockResolvedValue(profile({
+      orgId: 'host', supplierOrgId: 'supplier', commercialSetupRequired: true, workspaceSubscriptionActive: false,
+    }));
+    renderGuard(path);
+    expect(await screen.findByTestId(expected)).toBeInTheDocument();
+  });
+
   it('opens guided setup for a new short-term host and allows its pages to load', async () => {
     mockAuth({ roles: ['PropertyOwner'] });
     vi.mocked(UsersApi.getMe).mockResolvedValue(profile({

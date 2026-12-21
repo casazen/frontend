@@ -10,6 +10,7 @@ export function TaskGroups<T>({
   summary,
   compact,
   expanded,
+  urgent,
 }: {
   items: readonly T[];
   typeOf: (item: T) => string;
@@ -17,6 +18,7 @@ export function TaskGroups<T>({
   summary: (item: T) => string;
   compact?: boolean;
   expanded?: boolean;
+  urgent?: (item: T) => boolean;
 }) {
   const { t } = useTranslation();
   const buckets = new Map<string, T[]>();
@@ -26,6 +28,7 @@ export function TaskGroups<T>({
     if (bucket) bucket.push(item);
     else buckets.set(key, [item]);
   }
+  const orderedGroups = compact ? Array.from(buckets.values(), rows => groups[taskGroupIndex(typeOf(rows[0]))]) : groups;
   return (
     <div
       className={
@@ -34,7 +37,7 @@ export function TaskGroups<T>({
           : 'space-y-3'
       }
     >
-      {groups.map(({ key, icon: Icon }) => {
+      {orderedGroups.map(({ key, icon: Icon }) => {
         const rows = buckets.get(key);
         if (!rows?.length) return null;
         return (
@@ -42,12 +45,13 @@ export function TaskGroups<T>({
             key={key}
             open={
               expanded ||
+              (urgent && rows.some(urgent)) ||
               (!compact && (key === 'arrivals' || key === 'payments'))
             }
             className={
               compact
                 ? 'group'
-                : 'group overflow-hidden rounded-xl border border-border bg-card'
+                : 'group border-b border-border'
             }
           >
             <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
@@ -55,7 +59,7 @@ export function TaskGroups<T>({
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 font-semibold">
                   {t(`taskGroups.${key}`)}
-                  <span className="rounded-full bg-muted px-2 text-xs leading-5">
+                  <span className="text-sm font-medium tabular-nums text-muted-foreground">
                     {rows.length}
                   </span>
                 </span>

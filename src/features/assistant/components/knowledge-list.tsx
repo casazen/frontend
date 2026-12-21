@@ -23,6 +23,8 @@ import {
   type EntryScope,
 } from '@/queries/use-assistant-settings';
 import { KNOWLEDGE_TOPICS, type KnowledgeEntry, type KnowledgeTopic } from '@/types/assistant-settings.types';
+import { houseGuidePath } from '@/features/properties/properties-paths';
+import { KnowledgeConflicts } from './knowledge-conflicts';
 import { KnowledgeEntryDialog } from './knowledge-entry-dialog';
 import { SettingsError, SettingsLoading, SettingsNoAccess, SettingsNotFound } from './settings-states';
 
@@ -120,6 +122,8 @@ export function KnowledgeList({ scope, canRead, canEdit }: KnowledgeListProps) {
 
   const entries: KnowledgeEntry[] = scope.kind === 'property' ? (ofProperty.data?.entries ?? []) : (ofOrganization.data ?? []);
   const facts = scope.kind === 'property' ? (ofProperty.data?.facts ?? []) : [];
+  const guideFacts = scope.kind === 'property' ? ofProperty.data?.guideFacts : undefined;
+  const conflicts = scope.kind === 'property' ? (ofProperty.data?.conflicts ?? []) : [];
   const missing = scope.kind === 'property' ? (ofProperty.data?.topicsWithoutData ?? []) : [];
 
   const open = (next: { entry: KnowledgeEntry | null; topic?: KnowledgeTopic }) => {
@@ -144,6 +148,8 @@ export function KnowledgeList({ scope, canRead, canEdit }: KnowledgeListProps) {
     <div className="space-y-6" data-testid="assistant-knowledge">
       {scope.kind === 'property' ? (
         <>
+          <KnowledgeConflicts propertyId={scope.propertyId} conflicts={conflicts} canEdit={canEdit} headingLevel="h3" />
+
           <section className="space-y-2" aria-labelledby="assistant-facts-title" data-testid="assistant-facts">
             <SectionHeading id="assistant-facts-title" className="text-base font-semibold">
               {t('assistant.knowledge.listing.title')}
@@ -165,6 +171,29 @@ export function KnowledgeList({ scope, canRead, canEdit }: KnowledgeListProps) {
               {t('assistant.knowledge.listing.change')}
             </Link>
           </section>
+
+          {guideFacts !== undefined ? (
+            <section className="space-y-2" aria-labelledby="assistant-guide-facts-title" data-testid="assistant-guide-facts">
+              <SectionHeading id="assistant-guide-facts-title" className="text-base font-semibold">
+                {t('assistant.knowledge.guide.title')}
+              </SectionHeading>
+              <p className="break-words text-sm text-foreground/70">{t('assistant.knowledge.guide.help')}</p>
+              {guideFacts.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t('assistant.knowledge.guide.none')}</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {guideFacts.map((fact, index) => (
+                    <li key={`${fact.sourceField}:${index}`} className="rounded-lg bg-muted/50 p-3 text-sm" data-testid="assistant-guide-fact">
+                      <span className="whitespace-pre-wrap break-words">{fact.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link to={houseGuidePath(scope.propertyId)} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
+                {t('assistant.knowledge.guide.change')}
+              </Link>
+            </section>
+          ) : null}
 
           <section className="space-y-2" aria-labelledby="assistant-missing-title" data-testid="assistant-missing">
             <SectionHeading id="assistant-missing-title" className="text-base font-semibold">

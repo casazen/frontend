@@ -11,10 +11,14 @@ import type { MoneyReportFilters as Filters } from './use-money-report-filters';
 interface MoneyReportFiltersProps {
   filters: Filters;
   answer?: { currency?: string; currencies?: string[] } | null;
+  /** Offers «Tutte le valute» (`ALL_CURRENCIES`) besides each currency: the page then draws one table per currency. */
+  allCurrencies?: boolean;
   testId: string;
 }
 
-export function MoneyReportFilters({ filters, answer, testId }: MoneyReportFiltersProps) {
+export const ALL_CURRENCIES = 'all';
+
+export function MoneyReportFilters({ filters, answer, allCurrencies = false, testId }: MoneyReportFiltersProps) {
   const { t, i18n } = useTranslation();
   const { preset, custom, days, problem, propertyId, properties } = filters;
   // Until the report answers, the homes in reach say which currencies there are, so the choice does not vanish while a currency loads.
@@ -79,9 +83,26 @@ export function MoneyReportFilters({ filters, answer, testId }: MoneyReportFilte
         ) : null}
 
         {offersCurrencyChoice(currencies) ? (
-          <Field label={t('finance.currency.label')} className="w-full sm:w-32">
-            <CurrencySelect currencies={currencies} value={currency} onValueChange={filters.chooseCurrency} data-testid={`${testId}-currency`} />
-          </Field>
+          allCurrencies ? (
+            <Field label={t('finance.currency.label')} className="w-full sm:w-44">
+              <Select
+                value={filters.currency === ALL_CURRENCIES ? ALL_CURRENCIES : currency}
+                onChange={(event) => filters.chooseCurrency(event.target.value)}
+                data-testid={`${testId}-currency`}
+              >
+                <option value={ALL_CURRENCIES}>{t('finance.currency.all')}</option>
+                {currencies.map((code) => (
+                  <option key={code} value={code}>
+                    {code}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          ) : (
+            <Field label={t('finance.currency.label')} className="w-full sm:w-32">
+              <CurrencySelect currencies={currencies} value={currency} onValueChange={filters.chooseCurrency} data-testid={`${testId}-currency`} />
+            </Field>
+          )
         ) : null}
       </div>
 

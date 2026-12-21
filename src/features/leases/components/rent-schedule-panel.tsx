@@ -1,6 +1,6 @@
-import { installmentAnchor } from '../lib/rent-breakdown';
-import { useContext, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { installmentAnchor, rentBreakdown } from '../lib/rent-breakdown';
+import { useContext, useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { PlainSection } from '@/components/shared/calm';
@@ -64,6 +64,12 @@ interface LeaseTerm {
 export function RentSchedulePanel({ leaseId, leaseStatus, term, onConfigured }: RentSchedulePanelProps) {
   const { t } = useTranslation();
   const { data: ledger, isLoading, isError, error, refetch, isFetching } = useRentLedger(leaseId, leaseStatus);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash || !ledger) return;
+    const match = ledger.installments.find(item => hash === '#' + encodeURIComponent(installmentAnchor(item.id)));
+    if (match) document.getElementById(installmentAnchor(match.id))?.focus();
+  }, [hash, ledger]);
 
   return (
     <PlainSection title={t('rent.title')} data-testid="rent-schedule-panel" className="space-y-4">
@@ -389,7 +395,7 @@ function InstallmentActions({
   const sendRequest = useSendRentPaymentRequest(leaseId);
   const active = ledger.schedule?.isActive === true;
   const open = installment.status === 'Scheduled' || installment.status === 'Failed';
-  if (!open || !active) return null;
+  if (!open || !active || rentBreakdown(installment).residual <= 0) return null;
   return (
     <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
       {ledger.onlinePaymentsAvailable && ledger.hasTenantEmail && (

@@ -8,7 +8,7 @@ import i18n from '@/i18n/config';
 import { notificationPreferencesApi } from '@/api/notification-preferences.api';
 import { expectNoAxeViolations } from '@/test/axe';
 import { stubViewportWidth } from '@/test/viewport';
-import { NOTIFICATION_EVENT_TYPES, type NotificationPreferences, type SaveNotificationPreferencesRequest } from '@/types';
+import { type NotificationPreferences, type SaveNotificationPreferencesRequest } from '@/types';
 import { NOTIFICATION_PREFERENCES_PATH } from '../notification-preferences-model';
 import { NotificationPreferencesPage } from '../notification-preferences-page';
 import { defaultPreferences, withChosen } from './notification-preferences-fixtures';
@@ -85,7 +85,7 @@ describe('NotificationPreferencesPage (E05/F03/US02, NF-65)', () => {
       await screen.findByTestId('notification-table');
 
       const rows = screen.getAllByTestId(/^notification-row-/).map((row) => row.getAttribute('data-testid'));
-      expect(rows).toEqual(NOTIFICATION_EVENT_TYPES.map((type) => `notification-row-${type}`));
+      expect(rows).toEqual(defaultPreferences().events.map((event) => `notification-row-${event.eventType}`));
       expect(screen.getAllByText('Predefinito')).toHaveLength(8);
       expect(screen.getByText('Nuovo messaggio di un ospite')).toBeInTheDocument();
       expect(screen.getByText('Scadenza di legge')).toBeInTheDocument();
@@ -96,6 +96,26 @@ describe('NotificationPreferencesPage (E05/F03/US02, NF-65)', () => {
       expect(switchOf('LegalDeadline', 'Email')).toBeChecked();
       expect(switchOf('BookingCancelled', 'CounterOnly')).toBeChecked();
       expect(switchOf('BookingCancelled', 'MobilePush')).not.toBeChecked();
+    });
+
+    it('render_GuestExtraEventsFromTheServer_ShowTheirNameAndWhatTheyAreAbout', async () => {
+      server = {
+        ...server,
+        events: [
+          ...server.events,
+          { eventType: 'GuestExtraRequest', channels: ['MobilePush', 'Email', 'CounterOnly'], isDefault: true },
+          { eventType: 'GuestExtraOutcome', channels: ['CounterOnly'], isDefault: true },
+        ],
+      };
+      renderPage();
+      await screen.findByTestId('notification-table');
+
+      expect(screen.getByTestId('notification-row-GuestExtraRequest')).toHaveTextContent('Richieste extra degli ospiti');
+      expect(screen.getByTestId('notification-row-GuestExtraRequest')).toHaveTextContent('Nuova richiesta da approvare, promemoria dopo 12 ore.');
+      expect(screen.getByTestId('notification-row-GuestExtraOutcome')).toHaveTextContent('Extra pagati o annullati');
+      expect(switchOf('GuestExtraRequest', 'Email')).toBeChecked();
+      expect(switchOf('GuestExtraOutcome', 'Email')).not.toBeChecked();
+      expect(switchOf('GuestExtraOutcome', 'CounterOnly')).toBeChecked();
     });
 
     it('render_EveryChannelHasAColumnAndEveryEventARowHeaderAndEverySwitchTheNameOfBoth', async () => {
@@ -119,8 +139,8 @@ describe('NotificationPreferencesPage (E05/F03/US02, NF-65)', () => {
       renderPage();
       await screen.findByTestId('notification-table');
 
-      for (const type of NOTIFICATION_EVENT_TYPES) {
-        const toggle = switchOf(type, 'BrowserPush');
+      for (const { eventType } of defaultPreferences().events) {
+        const toggle = switchOf(eventType, 'BrowserPush');
         expect(toggle).toBeDisabled();
         expect(toggle).not.toBeChecked();
         expect(toggle).toHaveAccessibleDescription('Non ancora disponibile');
@@ -322,6 +342,7 @@ describe('NotificationPreferencesPage (E05/F03/US02, NF-65)', () => {
       await screen.findByTestId('quiet-hours');
       const start = screen.getByLabelText('Dalle');
       const end = screen.getByLabelText('Alle');
+      expect(screen.getByTestId('quiet-hours-preview')).toHaveTextContent('22:00 alle 08:00 del giorno successivo');
       const save = screen.getByTestId('quiet-hours-save');
 
       expect(start).toHaveValue('22:00');
@@ -360,6 +381,7 @@ describe('NotificationPreferencesPage (E05/F03/US02, NF-65)', () => {
 
       fireEvent.change(screen.getByLabelText('Alle'), { target: { value: '22:00' } });
 
+      expect(screen.queryByTestId('quiet-hours-preview')).not.toBeInTheDocument();
       expect(screen.getByTestId('quiet-hours-none')).toHaveTextContent("Con inizio e fine uguali non c'è nessun silenzio.");
       expect(screen.getByTestId('quiet-hours-save')).toBeEnabled();
     });

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, CheckCircle2, Clock, Info } from 'lucide-react';
+import { DnsInstructionsPanel } from './dns-instructions-panel';
 import { Button } from '@/components/ui/button';
 import type { OrgDomainConfig } from '@/types/domain.types';
 import { describeDomainIssue, getDomainState, type DomainState } from './domain-state';
@@ -19,7 +20,7 @@ const ICONS: Record<DomainState, typeof Clock> = {
 
 const TONES: Record<DomainState, string> = {
   verified: 'border-green-600/40 bg-green-50 text-green-900 dark:bg-green-950/30 dark:text-green-200',
-  waitingDns: 'border-border bg-muted/40',
+  waitingDns: 'border-amber-600 bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100',
   activating: 'border-border bg-muted/40',
   failed: 'border-destructive/50 bg-destructive/5 text-destructive',
 };
@@ -41,10 +42,10 @@ export function DomainStatusPanel({ config, verifying, onVerify }: DomainStatusP
 
   return (
     <div className="space-y-3" data-testid="domain-status-panel" data-state={state}>
-      <div className={`flex items-start gap-3 rounded-xl border-s-4 p-4 ${TONES[state]}`} role={state === 'failed' ? 'alert' : 'status'}>
+      <div className={`flex items-start gap-3 border-s-2 p-3 ${TONES[state]}`} role={state === 'failed' ? 'alert' : 'status'}>
         <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <div className="space-y-1">
-          <p className="font-medium" data-testid="domain-state-title">
+          <p className={state === 'waitingDns' && explanation ? 'sr-only' : 'font-medium'} data-testid="domain-state-title">
             {t(`domain.stateTitle.${state}`)}
           </p>
           <p className="text-sm" data-testid="domain-state-description">
@@ -67,34 +68,38 @@ export function DomainStatusPanel({ config, verifying, onVerify }: DomainStatusP
         </p>
       )}
 
-      <dl className="grid gap-2 rounded-lg border bg-card p-3 text-sm text-muted-foreground sm:grid-cols-2">
-        <div data-testid="domain-last-check">
-          <dt className="inline font-medium">{t('domain.lastCheck')}: </dt>
-          <dd className="inline">{checkedAt ?? t('domain.neverChecked')}</dd>
-        </div>
-        {state === 'verified' && verifiedAt && (
-          <div data-testid="domain-verified-at">
-            <dt className="inline font-medium">{t('domain.verifiedAt')}: </dt>
-            <dd className="inline">{verifiedAt}</dd>
-          </div>
+      <div className="flex flex-wrap items-center gap-3">
+        {state !== 'verified' && (
+          <Button
+            type="button"
+            className="min-h-11"
+            data-testid="verify-domain-button"
+            disabled={verifying}
+            onClick={onVerify}
+          >
+            {verifying ? t('domain.settings.verifying') : t('domain.settings.verify')}
+          </Button>
         )}
-        {status && (
-          <div className="sm:col-span-2" data-testid="domain-auto-check">
-            {status.autoCheckActive ? t('domain.autoCheck.active') : t('domain.autoCheck.stopped')}
+        <dl className="min-w-0 flex-1 basis-48 text-xs text-muted-foreground">
+          <div data-testid="domain-last-check">
+            <dt className="inline font-medium">{t('domain.lastCheck')}: </dt>
+            <dd className="inline">{checkedAt ?? t('domain.neverChecked')}</dd>
           </div>
-        )}
-      </dl>
-
-      {state !== 'verified' && (
-        <Button
-          type="button"
-          variant="secondary"
-          data-testid="verify-domain-button"
-          disabled={verifying}
-          onClick={onVerify}
-        >
-          {verifying ? t('domain.settings.verifying') : t('domain.settings.verify')}
-        </Button>
+          {state === 'verified' && verifiedAt && (
+            <div data-testid="domain-verified-at">
+              <dt className="inline font-medium">{t('domain.verifiedAt')}: </dt>
+              <dd className="inline">{verifiedAt}</dd>
+            </div>
+          )}
+          {status && (
+            <div className="sm:col-span-2" data-testid="domain-auto-check">
+              {status.autoCheckActive ? t('domain.autoCheck.active') : t('domain.autoCheck.stopped')}
+            </div>
+          )}
+        </dl>
+      </div>
+      {config.dnsInstructions && (
+        <DnsInstructionsPanel key={config.customDomain} instructions={config.dnsInstructions} detail={status?.detail} verified={state === 'verified'} />
       )}
     </div>
   );

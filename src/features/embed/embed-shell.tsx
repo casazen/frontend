@@ -7,9 +7,10 @@ import { FEATURE_FLAGS_QUERY_KEY } from '@/contexts/feature-flags-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { usePublicOrg } from '@/queries/use-public-org';
 import { SiteAppearanceProvider } from '@/features/public-site/site-appearance';
+import { usePublicSiteTokens } from '@/features/public-site/public-site-tokens';
 import type { SiteAppearance } from '@/features/public-site/site-appearance-context';
 import { getHostSite } from '@/lib/host-site';
-import { publicSiteColorVars } from '@/lib/public-site-colors';
+import { buttonColorVars, publicSiteColorVars } from '@/lib/public-site-colors';
 import { normalizeHexColor, resolvePublicSiteFont, resolvePublicSiteTheme } from '@/lib/public-site-themes';
 import { useSeoMeta } from '@/lib/seo-meta';
 import {
@@ -133,12 +134,15 @@ export function EmbedShell({ mode }: EmbedShellProps) {
   const { bridge, config } = useEmbedBridgeController({ parentOrigin, widget, embedBase, wrapperRef, ready: state === 'ready', errorCode });
   const lang = useEmbedLanguage(config.lang ?? null);
 
+  const casazenTokens = usePublicSiteTokens();
   const themeId = resolvePublicSiteTheme(org?.publicThemeId);
-  const fontId = config.font ?? resolvePublicSiteFont(org?.publicFontId);
+  // Board 40, note 5: on the tokens of CasaZen the widget takes from the host only the color of its button; radii, fonts and states stay CasaZen.
+  const fontId = casazenTokens ? null : (config.font ?? resolvePublicSiteFont(org?.publicFontId));
   // Only a valid hex color reaches CSS; the text color on it and the readable variant of it are derived so that any color meets AA. The one the
   // page asked for wins over the one of the host's site; so does the radius it asked for (cards and buttons).
-  const colorVars = publicSiteColorVars(config.primary ?? normalizeHexColor(org?.primaryColor ?? org?.themeColor), themeId);
-  const radiusVars = config.radius ? { '--cz-public-radius': config.radius, '--cz-public-btn-radius': config.radius } : null;
+  const hostColorVars = publicSiteColorVars(config.primary ?? normalizeHexColor(org?.primaryColor ?? org?.themeColor), themeId);
+  const colorVars = casazenTokens ? buttonColorVars(hostColorVars) : hostColorVars;
+  const radiusVars = config.radius && !casazenTokens ? { '--cz-public-radius': config.radius, '--cz-public-btn-radius': config.radius } : null;
   const themeStyle = colorVars || radiusVars ? ({ ...colorVars, ...radiusVars } as CSSProperties) : undefined;
 
   const themeVarsKey = themeStyle ? JSON.stringify(themeStyle) : '';

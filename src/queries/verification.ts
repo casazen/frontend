@@ -1,7 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { verificationApi } from '@/api/verification.api';
 import type {
+  IdentityEvidenceUploadKind,
+  IdentityRegisterFilter,
   VerificationDecisionRequest,
+  WorkbenchDecisionRequest,
   VerificationMetricsPeriod,
   VerificationRejectionRequest,
 } from '@/types/verification.types';
@@ -178,5 +181,170 @@ export function useRejectVerification() {
       toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('verification.action.rejectFailed'));
     },
     onSettled: refresh,
+  });
+}
+
+export function useVerificationCase(bookingId: string, enabled = true) {
+  return useQuery({
+    queryKey: [VERIFICATION_KEY, 'case', bookingId],
+    queryFn: () => verificationApi.getCase(bookingId),
+    enabled: enabled && !!bookingId,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  });
+}
+
+export function useWhatsAppEvidenceCandidates(bookingId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [VERIFICATION_KEY, 'whatsapp', bookingId],
+    queryFn: () => verificationApi.getWhatsAppCandidates(bookingId),
+    enabled: enabled && !!bookingId,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  });
+}
+
+export function useIdentityRegister(filter: IdentityRegisterFilter, enabled = true) {
+  return useQuery({
+    queryKey: [VERIFICATION_KEY, 'register', filter],
+    queryFn: () => verificationApi.getRegister(filter),
+    enabled,
+    staleTime: 0,
+    gcTime: 0,
+    placeholderData: keepPreviousData,
+    retry: retryTransientErrors(1),
+  });
+}
+
+function useRefreshCase() {
+  const queryClient = useQueryClient();
+  return (bookingId: string) => {
+    void queryClient.invalidateQueries({ queryKey: [VERIFICATION_KEY, 'case', bookingId] });
+    void queryClient.invalidateQueries({ queryKey: [VERIFICATION_KEY, 'register'] });
+  };
+}
+
+export function useWorkbenchDecision() {
+  const refresh = useRefreshAfterDecision();
+
+  return useMutation({
+    ...DECISION_MUTATION_OPTIONS,
+    mutationKey: [VERIFICATION_KEY, 'workbench-decision'],
+    mutationFn: async ({ bookingId, data }: { bookingId: string; data: WorkbenchDecisionRequest }) => {
+      try {
+        return await verificationApi.decide(bookingId, data);
+      } catch (error) {
+        throw withoutRequest(error);
+      }
+    },
+    onSuccess: (_result, variables) => {
+      toast.success(i18n.t(variables.data.approve ? 'verification.workbench.approvedToast' : 'verification.workbench.rejectedToast'));
+    },
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('verification.action.verifyFailed'));
+    },
+    onSettled: refresh,
+  });
+}
+
+export function useAddIdentityEvidence() {
+  const refresh = useRefreshCase();
+
+  return useMutation({
+    ...DECISION_MUTATION_OPTIONS,
+    mutationKey: [VERIFICATION_KEY, 'add-evidence'],
+    mutationFn: async (input: { bookingId: string; kind: IdentityEvidenceUploadKind } & ({ file: File } | { threadId: string; messageId: string })) => {
+      try {
+        return 'file' in input
+          ? await verificationApi.addEvidence(input.bookingId, input.file, input.kind)
+          : await verificationApi.addWhatsAppEvidence(input.bookingId, input.threadId, input.messageId, input.kind);
+      } catch (error) {
+        throw withoutRequest(error);
+      }
+    },
+    onSuccess: () => {
+      toast.success(i18n.t('verification.workbench.evidence.added'));
+    },
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('verification.workbench.evidence.addFailed'));
+    },
+    onSettled: (_result, _error, variables) => refresh(variables.bookingId),
+  });
+}
+
+export function useReopenVerification() {
+  const refresh = useRefreshAfterDecision();
+
+  return useMutation({
+    ...DECISION_MUTATION_OPTIONS,
+    mutationKey: [VERIFICATION_KEY, 'reopen'],
+    mutationFn: async ({ bookingId, note }: { bookingId: string; note: string }) => {
+      try {
+        return await verificationApi.reopen(bookingId, note);
+      } catch (error) {
+        throw withoutRequest(error);
+      }
+    },
+    onSettled: () => refresh(),
+  });
+}
+
+export function useMessageGuest() {
+  const refresh = useRefreshCase();
+
+  return useMutation({
+    ...DECISION_MUTATION_OPTIONS,
+    mutationKey: [VERIFICATION_KEY, 'message'],
+    mutationFn: async ({ bookingId, text }: { bookingId: string; text: string }) => {
+      try {
+        return await verificationApi.messageGuest(bookingId, text);
+      } catch (error) {
+        throw withoutRequest(error);
+      }
+    },
+    onSettled: (_result, _error, { bookingId }) => refresh(bookingId),
+  });
+}
+
+export function useSendAccessCode() {
+  const refresh = useRefreshCase();
+
+  return useMutation({
+    ...DECISION_MUTATION_OPTIONS,
+    mutationKey: [VERIFICATION_KEY, 'send-code'],
+    mutationFn: async (bookingId: string) => {
+      try {
+        return await verificationApi.sendAccessCode(bookingId);
+      } catch (error) {
+        throw withoutRequest(error);
+      }
+    },
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('verification.workbench.code.sendFailed'));
+    },
+    onSettled: (_result, _error, bookingId) => refresh(bookingId),
+  });
+}
+
+// The code opens the door: it is never cached, and each reveal is written to the register by the server.
+export function useRevealAccessCode() {
+  const refresh = useRefreshCase();
+
+  return useMutation({
+    ...DECISION_MUTATION_OPTIONS,
+    mutationKey: [VERIFICATION_KEY, 'reveal-code'],
+    mutationFn: async (bookingId: string) => {
+      try {
+        return await verificationApi.revealAccessCode(bookingId);
+      } catch (error) {
+        throw withoutRequest(error);
+      }
+    },
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('verification.workbench.code.revealFailed'));
+    },
+    onSettled: (_result, _error, bookingId) => refresh(bookingId),
   });
 }

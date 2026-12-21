@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { GuideRichContent } from '../guide-rich-content';
-import { sectionLayout, videoEmbed } from '../guide-layout';
+import { mediaKind, sectionLayout, videoEmbed } from '../guide-layout';
 import { HouseGuideSections } from '../house-guide';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -22,7 +22,28 @@ describe('inline house instructions', () => {
     const { container } = render(<HouseGuideSections mediaPath="/media" guide={{ content: { sections: [], media: [],
       layout: { arrival: [{ type: 'paragraph', runs: [{ src: 'https://youtu.be/abcdefghijk', kind: 'video' }] }] } } }} />);
     expect(container.querySelector('iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/abcdefghijk');
+    expect(container.querySelector('iframe')).toHaveAttribute('referrerpolicy', 'strict-origin');
     expect(videoEmbed('https://www.youtube.com.example.org/watch?v=abcdefghijk')).toBeUndefined();
+  });
+
+  it('plays a video whose address is linked on its own line and keeps other links as links', () => {
+    const youtube = 'https://www.youtube.com/watch?v=abcdefghijk';
+    const file = 'https://cdn.example.com/tour.mp4';
+    const share = 'https://contoso-my.sharepoint.com/:v:/r/personal/host_example_com/Documents/Tour.mp4?csf=1&web=1';
+    const text = ['Ecco il video', youtube, file, share, `Guarda ${file}`].join('\n');
+    const { container } = render(<GuideRichContent text={text} media={[]} fileUrl={id => id} label="Zona" blocks={[
+      { type: 'paragraph', runs: [{ size: 13 }] },
+      { type: 'paragraph', runs: [{ size: youtube.length, href: youtube }] },
+      { type: 'paragraph', runs: [{ size: file.length }] },
+      { type: 'paragraph', runs: [{ size: share.length, href: share }] },
+      { type: 'paragraph', runs: [{ size: 7 }, { size: file.length, href: file }] },
+    ]} />);
+    expect(container.querySelector('iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/abcdefghijk');
+    expect(container.querySelector('video')).toHaveAttribute('src', file);
+    expect(container.querySelectorAll('video')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: share })).toHaveAttribute('href', share);
+    expect(screen.getByRole('link', { name: file })).toHaveAttribute('href', file);
+    expect(mediaKind(share)).toBeUndefined();
   });
 
   it('preserves translated prose and keeps the existing media between its paragraphs', () => {

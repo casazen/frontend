@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SEO_FEATURED_GUIDES, SEO_FEATURED_TAX_PAGES, SEO_HUB_PATH } from '@/features/public-seo/seo-paths';
+import { SupplierPlans } from './supplier-plans';
 import { homeFaq } from '../site-faq';
 import { sitePageById } from '../site-pages';
 import type { SiteLegal } from '../site-config';
@@ -145,6 +146,9 @@ export function FeaturesPage({ legal }: { legal: SiteLegal }) {
               >
                 <ModuleText id={id} />
                 <div>
+                  {id === 'channels' && (
+                    <a className="font-semibold text-ink-700 underline" href={sitePageById('channels').path}>{t('site.channels.compare')}</a>
+                  )}
                   {items && (
                     <details className="cz-resources">
                       <summary>{t('site.overview.details')}<ChevronDown aria-hidden="true" /></summary>
@@ -184,6 +188,7 @@ const SUPPLIER_CATEGORY_KEYS = [
   'categoryEvents',
   'categoryRental',
   'categoryExcursions',
+  'categoryBreakfast',
 ] as const;
 
 const CATEGORY_CHIP = [
@@ -215,6 +220,10 @@ export function SuppliersPage({ legal }: { legal: SiteLegal }) {
           />
           <FeatureCard icon={Store} tint="savoia" title={t('site.suppliers.showcaseTitle')} text={t('site.suppliers.showcaseText')} />
         </CardGrid>
+      </Section>
+      <Section id="piani-fornitori" title={t('site.suppliers.billing')} intro={t('site.suppliers.terms')}>
+        <SupplierPlans publicSite />
+        <p className="mt-5 max-w-prose text-sm leading-relaxed text-ink-600">{t('site.suppliers.offer')}</p>
       </Section>
       <Section title={t('site.suppliers.faqTitle')} tone="cream">
         <Faq

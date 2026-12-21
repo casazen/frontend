@@ -5,7 +5,6 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { commercialRouteAllowed } from '@/features/onboarding/commercial-access';
 import { BiometricSettingsCard } from './components/biometric-settings-card';
@@ -18,8 +17,7 @@ export function AiSettingsPage() {
   const { flags } = useFeatureFlags();
   const { hasPermission } = useWorkspace();
   const canConfigure = hasPermission('short-rent', 'property.write');
-  const billingPath = hasPermission('account', ORG_BILLING_ADMIN_PERMISSION) ? '/app/account/billing' : null;
-  const routinesIncluded = commercialRouteAllowed(profile, ROUTINES_PATH);
+  if (!commercialRouteAllowed(profile, ROUTINES_PATH)) return null;
   const showIdentity = commercialRouteAllowed(profile, '/app/short-rent/compliance/identification');
   const otherSettings = [
     { path: '/app/short-rent/settings/assistant', icon: MessageSquareText, title: 'nav.assistant', description: 'aiSettings.assistantDescription', visible: flags.messageAssistant && canConfigure },
@@ -39,17 +37,10 @@ export function AiSettingsPage() {
               <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">{t('aiSettings.routineDescription')}</p>
             </div>
           </div>
-          {routinesIncluded ? (
-            <div className="flex flex-wrap gap-2 px-5 pb-5 pt-4 sm:col-start-1 sm:px-7 sm:pb-7">
-              <Button asChild className="min-h-11"><Link to={ROUTINES_PATH}>{t('aiSettings.openRoutines')}<ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
-              <Button asChild variant="outline" className="min-h-11"><Link to={ROUTINES_PATH + '?view=library'}><BookOpen aria-hidden="true" className="size-4" />{t('aiSettings.browseTemplates')}</Link></Button>
-            </div>
-          ) : (
-            <div className="space-y-2 px-5 pb-5 pt-4 text-sm sm:col-start-1 sm:px-7 sm:pb-7">
-              <p>{t('commercial.moduleRequiredText')}</p>
-              {billingPath && <Button asChild variant="outline"><Link to={billingPath}>{t('commercial.managePlan')}</Link></Button>}
-            </div>
-          )}
+          <div className="flex flex-wrap gap-2 px-5 pb-5 pt-4 sm:col-start-1 sm:px-7 sm:pb-7">
+            <Button asChild className="min-h-11"><Link to={ROUTINES_PATH}>{t('aiSettings.openRoutines')}<ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
+            <Button asChild variant="outline" className="min-h-11"><Link to={ROUTINES_PATH + '?view=library'}><BookOpen aria-hidden="true" className="size-4" />{t('aiSettings.browseTemplates')}</Link></Button>
+          </div>
           <div className="flex flex-col justify-center gap-4 border-t bg-muted/50 p-5 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:border-s sm:border-t-0 sm:p-7">
             <p className="order-last text-sm leading-relaxed text-muted-foreground">{t('aiSettings.example')}</p>
             <ol className="space-y-2 text-sm">
@@ -64,7 +55,7 @@ export function AiSettingsPage() {
       <div className="divide-y overflow-hidden rounded-2xl border bg-card empty:hidden">
         {otherSettings.filter(link => link.visible).map(({ path, title, description, icon: Icon }) => {
           const included = commercialRouteAllowed(profile, path);
-          const destination = included ? path : billingPath;
+          if (!included) return null;
           return (
             <section key={path} className="grid min-w-0 items-center gap-x-5 gap-y-1 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div className="flex items-center gap-2">
@@ -72,11 +63,10 @@ export function AiSettingsPage() {
                 <h2 className="font-semibold">{t(title)}</h2>
               </div>
               <p className="text-sm text-muted-foreground sm:col-start-1">{t(description)}</p>
-              {!included && <p className="mt-2 text-sm">{t('commercial.moduleRequiredText')}</p>}
-              {destination && <Link to={destination} className="mt-1 inline-flex min-h-11 justify-self-start sm:col-start-2 sm:row-span-2 sm:row-start-1 items-center gap-2 rounded-md text-sm font-semibold text-primary-text hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-                {t(included ? 'aiSettings.openSettings' : 'commercial.managePlan')}<span className="sr-only"> · {t(title)}</span>
+              <Link to={path} className="mt-1 inline-flex min-h-11 justify-self-start sm:col-start-2 sm:row-span-2 sm:row-start-1 items-center gap-2 rounded-md text-sm font-semibold text-primary-text hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+                {t('aiSettings.openSettings')}<span className="sr-only"> · {t(title)}</span>
                 <ArrowRight aria-hidden="true" className="size-4" />
-              </Link>}
+              </Link>
             </section>
           );
         })}

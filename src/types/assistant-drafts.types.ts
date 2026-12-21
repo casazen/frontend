@@ -16,4 +16,6 @@ export interface AssistantDraftOutcome {
   confidenceScore: number | null;
   approvalItemId: string | null;
   activityId: string | null;
+  /** The listing, the house guide or the notes disagree on what the guest asked: the draft does not choose, and the host says which value is right. */
+  sourcesConflict?: boolean;
 }

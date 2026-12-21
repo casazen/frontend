@@ -68,4 +68,14 @@ describe('request cells', () => {
     expect(container).toHaveTextContent('Dal tuo sito');
     expect(container.querySelector('svg.lucide-store')).not.toBeNull();
   });
+
+  it('WhereCell_RequestWithoutAProperty_ShowsWhereTheHostWrote_OrSaysThereIsNoProperty', () => {
+    const placeless = { ...REQUEST, propertyName: null, city: '', postalCode: null };
+    const { container, rerender } = renderCell(<WhereCell request={{ ...placeless, location: 'Darsena, pontile B' }} />);
+
+    expect(container).toHaveTextContent('Darsena, pontile B');
+
+    rerender(<I18nextProvider i18n={i18n}><WhereCell request={{ ...placeless, location: null }} /></I18nextProvider>);
+    expect(container).toHaveTextContent('Senza immobile');
+  });
 });

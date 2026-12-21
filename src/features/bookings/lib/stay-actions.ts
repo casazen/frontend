@@ -4,6 +4,10 @@ import { stayDateOf } from './booking-price';
 
 type StayDates = Pick<Booking, 'status' | 'checkInDate' | 'checkOutDate'>;
 
+export function isNoShow(booking: Pick<Booking, 'status' | 'noShowAt'>): boolean {
+  return booking.status === 'Confirmed' && !!booking.noShowAt;
+}
+
 export function canRegisterArrival(booking: StayDates, today: string = todayInRome()): boolean {
   return (
     booking.status === 'Confirmed' &&

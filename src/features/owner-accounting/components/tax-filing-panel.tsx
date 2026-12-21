@@ -24,6 +24,7 @@ import { checkTaxYear, closePath, failureText, messageOf, nextFilingStates, taxY
 import { useOwnerFormat } from '../use-owner-format';
 import { FilingStatus } from './filing-status';
 import { TaxExportsSection } from './tax-exports-section';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 /** The currency of the withholding: it is declared on an F24 in euro (the server refuses any other). */
 const TAX_CURRENCY = 'EUR';
@@ -46,6 +47,7 @@ interface TaxFilingPanelProps {
  */
 export function TaxFilingPanel({ period, nested = false }: TaxFilingPanelProps) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { money, month } = useOwnerFormat();
   const reconciliation = useTaxReconciliation(period.year);
   const row = reconciliation.data?.months.find((candidate) => candidate.month === period.month);
@@ -152,7 +154,7 @@ export function TaxFilingPanel({ period, nested = false }: TaxFilingPanelProps) 
           month={hasF24 || toCents(obligations) !== 0 ? period.month : null}
           dataset={annual.isPending || annual.isError ? undefined : (annualDataset ?? null)}
           busy={busy}
-          closeHref={closePath(period.year, period.month)}
+          closeHref={pathOf(closePath(period.year, period.month))}
         />
 
         <YearCheck data={data} />

@@ -114,23 +114,44 @@ interface NoShowActionProps {
   bookingId: string;
   returnPath: string;
   swiss: boolean;
+  correctsArrival: boolean;
+  refresh: () => Promise<boolean>;
 }
 
-function NoShowAction({ bookingId, returnPath, swiss }: NoShowActionProps) {
+function NoShowAction({ bookingId, returnPath, swiss, correctsArrival, refresh }: NoShowActionProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const noShow = useMarkNoShow(bookingId);
+  const [requiresRefresh, setRequiresRefresh] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   const confirm = async () => {
+    if (requiresRefresh) {
+      setRefreshing(true);
+      const refreshed = await refresh();
+      setRefreshing(false);
+      if (!refreshed) {
+        setProblem(t('checkin.wizard.noShow.refreshFailed'));
+        return;
+      }
+      setRequiresRefresh(false);
+      setProblem(null);
+      setOpen(false);
+      return;
+    }
     setProblem(null);
     try {
       await noShow.mutateAsync();
       setOpen(false);
       navigate(returnPath);
     } catch (error) {
-      setProblem(getProblemMessage(error, t) ?? t('checkin.wizard.noShow.failed'));
+      const code = isAxiosError(error) ? getProblemCode(error.response?.data) : undefined;
+      const status = getHttpStatus(error);
+      setRequiresRefresh(status === 409 || status === 422);
+      setProblem(code === 'booking_not_confirmed' ? t('checkin.wizard.noShow.unavailable')
+        : getProblemMessage(error, t) ?? t('checkin.wizard.noShow.failed'));
     }
   };
 
@@ -142,9 +163,9 @@ function NoShowAction({ bookingId, returnPath, swiss }: NoShowActionProps) {
       <Dialog
         open={open}
         onOpenChange={(next) => {
-          if (noShow.isPending) return;
+          if (noShow.isPending || refreshing) return;
           setOpen(next);
-          if (!next) setProblem(null);
+          if (!next && !requiresRefresh) setProblem(null);
         }}
       >
         <DialogContent data-testid="checkin-wizard-no-show-dialog">
@@ -153,7 +174,7 @@ function NoShowAction({ bookingId, returnPath, swiss }: NoShowActionProps) {
             <DialogDescription>{t('checkin.wizard.noShow.description')}</DialogDescription>
           </DialogHeader>
           <ul className="list-disc space-y-1 pl-5 text-sm" aria-label={t('checkin.wizard.noShow.consequences')}>
-            <li>{t('checkin.wizard.noShow.consequenceMark')}</li>
+            <li>{t(correctsArrival ? 'checkin.wizard.noShow.correctArrival' : 'checkin.wizard.noShow.consequenceMark')}</li>
             <li>{t(swiss ? 'checkin.wizard.noShow.consequencePoliceSwiss' : 'checkin.wizard.noShow.consequencePolice')}</li>
             <li>{t('checkin.wizard.noShow.consequenceLate')}</li>
           </ul>
@@ -163,11 +184,11 @@ function NoShowAction({ bookingId, returnPath, swiss }: NoShowActionProps) {
             </p>
           )}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={noShow.isPending}>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={noShow.isPending || refreshing}>
               {t('checkin.wizard.noShow.cancel')}
             </Button>
-            <Button type="button" onClick={() => void confirm()} loading={noShow.isPending} data-testid="checkin-wizard-no-show-confirm">
-              {t('checkin.wizard.noShow.confirm')}
+            <Button type="button" onClick={() => void confirm()} loading={noShow.isPending || refreshing} data-testid="checkin-wizard-no-show-confirm">
+              {t(requiresRefresh ? 'checkin.wizard.noShow.refresh' : 'checkin.wizard.noShow.confirm')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -317,7 +338,7 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
       id={`checkin-${bookingId}`}
       steps={steps}
       defaultValues={initialValues}
-      initialStepId={initialStepOf(state)}
+      initialStepId={initialStepOf(state, params.get('resume') === '1' && !params.has(FOCUS_PARAM))}
       finishLabel={t('checkin.wizard.confirmAndSend')}
       finishFailedMessage={t('checkin.wizard.confirmFailed')}
       onFinish={onFinish}
@@ -358,6 +379,10 @@ export function CheckInWizardPage() {
   const returnPath = `${BOOKINGS_PATH}/${bookingId}${params.get('return') === 'documents' ? '?tab=guest' : ''}`;
   const stateQuery = useCheckInWizardState(bookingId);
   const state = stateQuery.data;
+  // Old links from the submitted check-in card are not requests to edit or send.
+  if (params.get('resume') === '1' && !params.has(FOCUS_PARAM) && state?.alloggiati.dataComplete) {
+    return <Navigate to={returnPath} replace />;
+  }
 
   if (stateQuery.isLoading) return <LoadingScreen message={t('checkin.wizard.loading')} />;
 
@@ -418,7 +443,11 @@ export function CheckInWizardPage() {
         <PageHeader
           title={t('checkin.wizard.title')}
           description={t('checkin.wizard.description', { property: state.booking.propertyName, dates })}
-          action={state.capabilities.canMarkNoShow ? <NoShowAction bookingId={bookingId} returnPath={returnPath} swiss={isSwissNotification(state.guestNotification)} /> : undefined}
+          action={stateQuery.isSuccess && state.capabilities.canMarkNoShow ? (
+            <NoShowAction key={bookingId} bookingId={bookingId} returnPath={returnPath}
+              swiss={isSwissNotification(state.guestNotification)} correctsArrival={state.attendance === 'Arrived'}
+              refresh={async () => (await stateQuery.refetch()).isSuccess} />
+          ) : undefined}
         />
         <CheckInWizardForm key={bookingId} bookingId={bookingId} state={state} returnPath={returnPath} />
       </div>

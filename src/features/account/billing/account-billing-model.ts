@@ -65,12 +65,47 @@ export function planPrice(plan: BillingPlan): number | null {
   return plan.purchasable && plan.priceMonthly > 0 ? plan.priceMonthly : null;
 }
 
+/** Only compare published flat fees in the same currency and tax regime. */
+export function monthlyBaseDifference(current: BillingPlan | undefined, candidate: BillingPlan, properties: number | undefined) {
+  if (!current || properties === undefined || current.currency !== candidate.currency ||
+      current.pricesIncludeVat !== candidate.pricesIncludeVat ||
+      [current, candidate].some(plan => plan.billingUnit === 'room' || plan.agencyTariff ||
+        planPrice(plan) === null || propertiesOverAllowance(plan, properties) !== null)) return null;
+  return Math.round((candidate.priceMonthly - current.priceMonthly) * 100) / 100;
+}
+
 export function formatPlanPrice(price: number, currency: string, locale: string): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: currency || 'EUR',
     minimumFractionDigits: Number.isInteger(price) ? 0 : 2,
   }).format(price);
+}
+
+export type BaseOfferPrice = { kind: 'host'; first: string; extra: string } | { kind: 'agency'; perApartment: string };
+
+/** The price phrase of a price list 3.8 offer from the amounts the server gives; an earlier offer, or a missing amount, has none. */
+export function baseOfferPrice(plan: BillingPlan, locale: string): BaseOfferPrice | null {
+  const offer = plan.baseOffer;
+  if (!offer || offer.legacy) return null;
+  const money = (amount: number) => formatPlanPrice(amount, offer.currency, locale);
+  if (offer.audience === 'host' && offer.firstPropertyPriceMonthly != null && offer.extraPropertyPriceMonthly != null) {
+    return { kind: 'host', first: money(offer.firstPropertyPriceMonthly), extra: money(offer.extraPropertyPriceMonthly) };
+  }
+  if (offer.audience === 'agency' && offer.activeApartmentPriceMonthly != null) {
+    return { kind: 'agency', perApartment: money(offer.activeApartmentPriceMonthly) };
+  }
+  return null;
+}
+
+// Price list 3.8: Host Base and Agency Base are priced per property and have no maximum, so a cap is never presented as part of them.
+const UNCAPPED_TIERS: readonly PlanTier[] = ['Starter', 'Agency'];
+
+export type PropertyAllowance = { kind: 'unlimited' } | { kind: 'upTo'; count: number } | null;
+
+export function propertyAllowance(plan: BillingPlan): PropertyAllowance {
+  if (plan.unitAllowance < 0 || plan.unitAllowance >= UNLIMITED_FROM) return { kind: 'unlimited' };
+  return UNCAPPED_TIERS.includes(plan.tier) ? null : { kind: 'upTo', count: plan.unitAllowance };
 }
 
 export function propertiesOverAllowance(plan: BillingPlan, used: number | undefined): number | null {

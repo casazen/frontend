@@ -25,13 +25,14 @@ export function GuestSupplierCheckout({ endpoint, order, language, returned, upd
   const [authenticating, setAuthenticating] = useState(false);
   const setup = order.stripeDeferred && order.state === 'Quoted';
   const retryCharge = order.state === 'PaymentActionRequired' || order.state === 'PaymentFailed';
-  const button = text(setup ? 'saveCard' : retryCharge ? 'confirmCharge' : 'authorizeCard');
+  const live = order.stripeLive === true;
+  const button = text(setup ? (live ? 'liveSave' : 'saveCard') : retryCharge ? 'confirmCharge' : live ? 'liveCard' : 'authorizeCard');
   const base = `${endpoint}/${order.id}`;
   const checkout = useMutation({
     mutationFn: async () => {
       const checkout = await ApiClient.post<{ publishableKey: string; clientSecret: string; mode?: 'setup' | 'payment' | 'next-action' }>(
         base + '/checkout', { totalCents: order.totalCents, ...(setup && consent ? { consentVersion: 'guest-service-order-off-session-v1' } : {}) }, { public: true });
-      if (!checkout.publishableKey?.startsWith('pk_test_') || !checkout.clientSecret) throw new Error('Invalid sandbox session');
+      if (live === !!order.stripeSandbox || !checkout.publishableKey?.startsWith(live ? 'pk_live_' : 'pk_test_') || !checkout.clientSecret) throw new Error('Invalid Stripe session');
       if (setup && checkout.mode !== 'setup') throw new Error('Invalid setup session');
       return checkout;
     },
@@ -72,7 +73,7 @@ export function GuestSupplierCheckout({ endpoint, order, language, returned, upd
       <button type="button" onClick={() => verify()}>{text('verify')}</button>}
     {setup && !checkout.data && <label className="flex items-start gap-2">
       <input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} />
-      <span>{text('consent').replace('{amount}', orderMoney(order.totalCents, language, order.currency)).replace('{supplier}', order.supplierName)}</span>
+      <span>{text(live ? 'liveConsent' : 'consent').replace('{amount}', orderMoney(order.totalCents, language, order.currency)).replace('{supplier}', order.supplierName)}</span>
     </label>}
     {(order.state === 'Quoted' || retryCharge) && !checkFailed && (checkout.data?.mode === 'next-action'
       ? <button type="button" disabled={authenticating} onClick={async () => {

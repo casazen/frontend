@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, FilePenLine, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useStaffAccess } from '../use-staff-access';
 import { Link } from 'react-router-dom';
 import type { PlatformInvoice } from '@/api/admin-billing.api';
 import { Alert } from '@/components/ui/alert';
@@ -9,6 +10,7 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PlatformFiscalDetail } from '@/features/platform-fiscal/platform-fiscal-page';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
 import { awaitingTotals, invoiceMoney, invoiceNumber } from '../lib/platform-invoice';
+import { InvoiceTimeline, PlatformIssuanceActions } from './platform-issuance-actions';
 import { PlatformInvoiceStatus } from './platform-invoice-status';
 import { SdiReceipt } from './sdi-receipt';
 import { SdiActionDialog, type SdiAction } from './sdi-action-dialog';
@@ -21,10 +23,11 @@ export function PlatformInvoiceDetail({ invoice, configured }: { invoice: Platfo
     dateStyle: 'short', timeStyle: 'short',
   });
   // Never send a second XML while the invoicing job owns the invoice, even with its feature flag off.
-  const legacy = invoice.automationKind === null;
-  const canIssue = legacy && !invoice.sdiTransmissionId && ['manual_required', 'pending', 'failed'].includes(invoice.sdiStatus);
+  const issuing = flags.platformFiscalAutomation;
+  const legacy = invoice.automationKind === null && !invoice.hasDraft;
+  const canIssue = legacy && !invoice.dispatchState && !invoice.fiscalNumber && !invoice.sdiTransmissionId && ['manual_required', 'pending', 'failed'].includes(invoice.sdiStatus);
   const hasData = Boolean(invoice.stripeInvoiceNumber && invoice.currency && invoice.customerCountry && (invoice.vatId || invoice.fiscalCode));
-  const canUpload = canIssue && configured && hasData && !invoice.taxReviewReason && !invoice.ossApplied;
+  const canUpload = !issuing && canIssue && configured && hasData && !invoice.taxReviewReason && !invoice.ossApplied;
   const taxLabel = (reason: string) => t(`admin.billing.tax.${reason}`, { defaultValue: reason });
   const field = (label: string, value: string | null) => (
     <div>
@@ -33,7 +36,8 @@ export function PlatformInvoiceDetail({ invoice, configured }: { invoice: Platfo
     </div>
   );
 
-  const workspace = (
+  const canManage = useStaffAccess()('/app/admin/workspaces');
+  const workspace = !canManage ? <strong>{invoice.orgName || invoice.orgId}</strong> : (
     <Link
       className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline [overflow-wrap:anywhere]"
       to={`/app/admin/workspaces?q=${encodeURIComponent(invoice.orgId)}`}
@@ -53,8 +57,11 @@ export function PlatformInvoiceDetail({ invoice, configured }: { invoice: Platfo
         {awaitingTotals(invoice) && invoice.commissionAmount != null && (
           <dl>{field(t('admin.billing.commissionAmount'), invoiceMoney(invoice, i18n.language, invoice.commissionAmount))}</dl>
         )}
+        {invoice.stripeInvoiceNumber && (
+          <dl>{field(t('admin.billing.stripeRef'), invoice.stripeInvoiceNumber)}</dl>
+        )}
         {invoice.taxReviewReason && <Alert variant="warning" title={taxLabel(invoice.taxReviewReason)} />}
-        {flags.platformFiscalAutomation && invoice.automationKind ? (
+        {issuing && invoice.automationKind ? (
           <PlatformFiscalDetail id={invoice.id} />
         ) : (
           <>
@@ -62,6 +69,7 @@ export function PlatformInvoiceDetail({ invoice, configured }: { invoice: Platfo
             <Alert variant="warning">{t('admin.billing.automationOff')}</Alert>
           </>
         )}
+        {invoice.events && <InvoiceTimeline events={invoice.events} />}
       </div>
     );
   }
@@ -80,7 +88,8 @@ export function PlatformInvoiceDetail({ invoice, configured }: { invoice: Platfo
       <section className="space-y-3">
         <h3 className="text-base font-semibold">{t('admin.billing.sdiStatus')}</h3>
         <PlatformInvoiceStatus invoice={invoice} />
-        {invoice.sdiStatus === 'submitted' && (
+        {issuing && <PlatformIssuanceActions invoice={invoice} />}
+        {!issuing && invoice.sdiStatus === 'submitted' && (
           configured ? <SdiReceipt invoiceId={invoice.id} /> : <p>{t('admin.billing.submittedHint')}</p>
         )}
         <dl className="grid grid-cols-2 gap-3">
@@ -92,11 +101,11 @@ export function PlatformInvoiceDetail({ invoice, configured }: { invoice: Platfo
         )}
         {invoice.taxReviewReason && (
           <Alert variant="warning" title={taxLabel(invoice.taxReviewReason)}>
-            {canIssue && t('admin.billing.reviewHint')}
+            {canIssue && t(issuing ? 'admin.billing.checkTax' : 'admin.billing.reviewHint')}
           </Alert>
         )}
-        {canIssue && invoice.ossApplied && <Alert variant="warning">{t('admin.billing.ossHint')}</Alert>}
-        {canIssue && configured && !hasData && <Alert variant="warning">{t('admin.billing.incomplete')}</Alert>}
+        {canIssue && !issuing && invoice.ossApplied && <Alert variant="warning">{t('admin.billing.ossHint')}</Alert>}
+        {canIssue && !issuing && configured && !hasData && <Alert variant="warning">{t('admin.billing.incomplete')}</Alert>}
       </section>
       <section className="space-y-3 border-t pt-4">
         <h3 className="text-base font-semibold">{t('admin.billing.customer')}</h3>
@@ -120,6 +129,7 @@ export function PlatformInvoiceDetail({ invoice, configured }: { invoice: Platfo
           {invoice.taxabilityReasons && field(t('admin.billing.reasons'), invoice.taxabilityReasons)}
         </dl>
       </section>
+      {invoice.events && <InvoiceTimeline events={invoice.events} />}
       {canIssue && (
         <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:flex-wrap">
           {canUpload && (
@@ -130,7 +140,7 @@ export function PlatformInvoiceDetail({ invoice, configured }: { invoice: Platfo
           )}
           <Button variant="outline" onClick={() => setAction('manual')}>
             <FilePenLine aria-hidden="true" className="size-4" />
-            {t('admin.billing.manual')}
+            {t(issuing ? 'admin.billing.reconcile' : 'admin.billing.manual')}
           </Button>
         </div>
       )}

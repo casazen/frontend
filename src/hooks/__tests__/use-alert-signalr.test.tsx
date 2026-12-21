@@ -42,10 +42,12 @@ describe('useAlertSignalr: what an alert that arrives makes stale', () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: PENDING_ALERTS_KEY });
   });
 
-  it('useAlertSignalr_AnyOtherAlert_LeavesTheListOfWhatIsToDoAlone', () => {
+  it('refreshes the bell, agenda and tasks for a channel problem too', () => {
     arrives(alert('ChannelSyncError'));
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: PENDING_ALERTS_KEY });
-    expect(invalidate).not.toHaveBeenCalledWith({ queryKey: [INTERNAL_ACTIVITIES_KEY] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: [INTERNAL_ACTIVITIES_KEY] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['dashboard', 'today'] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['notifications'] });
   });
 });

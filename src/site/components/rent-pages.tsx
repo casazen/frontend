@@ -52,6 +52,19 @@ export function ShortRentPage({ legal }: { legal: SiteLegal }) {
         <p className="w-full text-ink-600">{t('site.tour.shortIntro')}</p>
       </PageHeader>
       <ChannelsStrip />
+      <Section title={t('site.shortRent.example.title')} intro={t('site.shortRent.example.intro')} tone="cream">
+        <ol className="grid gap-5 md:grid-cols-3">
+          <li><h3 className="font-semibold">{t('site.shortRent.example.booking')}</h3>
+            <p className="mt-2">{t('site.shortRent.example.request')}</p></li>
+          <li><h3 className="font-semibold">{t('site.shortRent.example.approve')}</h3>
+            <p className="mt-2">{t('site.shortRent.example.replyIt')}</p>
+            <p className="mt-2" lang="en">{t('site.shortRent.example.replyEn')}</p></li>
+          <li><h3 className="font-semibold">{t('site.shortRent.example.arrival')}</h3>
+            <p className="mt-2">{t('site.shortRent.example.verify')}</p></li>
+        </ol>
+        <p className="my-5 text-sm text-ink-600">{t('site.shortRent.example.limits')}</p>
+        <TourEntry area="short" />
+      </Section>
       <Section title={t('site.shortRent.featuresTitle')} intro={t('site.shortRent.featuresIntro')}>
         <CardGrid>
           {SHORT_GROUPS.map((group) => (
@@ -70,6 +83,15 @@ export function ShortRentPage({ legal }: { legal: SiteLegal }) {
         </CardGrid>
       </Section>
       <ItalyJourney />
+      <Section title={t('site.shortRent.guides')}>
+        <div className="flex flex-wrap gap-3">
+          <SecondaryLink href={sitePageById('channels').path}>{t('site.channels.title')}</SecondaryLink>
+          <SecondaryLink href="/guida/ospiti-checkin.html">{t('site.shortRent.checkin')}</SecondaryLink>
+          <SecondaryLink href="/guida/alloggiati-istat.html">{t('site.shortRent.reporting')}</SecondaryLink>
+          <SecondaryLink href="/guida/imposta-soggiorno-documenti.html">{t('site.shortRent.tax')}</SecondaryLink>
+          <SecondaryLink href="/guida/sito-prenotazione.html">{t('site.shortRent.website')}</SecondaryLink>
+        </div>
+      </Section>
       <ChannelsCatalogue />
       <Section title={t('site.shortRent.siteTitle')} intro={t('site.shortRent.siteIntro')} tone="cream">
         <div className="max-w-4xl">

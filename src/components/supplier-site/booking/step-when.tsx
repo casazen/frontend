@@ -139,6 +139,7 @@ export function StepWhen({ supplierSlug, serviceSlug, comuneIstat, slots, chosen
                         <input type="radio" name="slot" value={slot.startUtc} checked={chosen === slot.startUtc} onChange={() => onChoose(slot.startUtc)} />
                         <span>
                           <strong>{slotClock(slot)}</strong>
+                          {slot.remainingCapacity != null && <small>{t('supplierChannels.left', { n: slot.remainingCapacity })}</small>}
                           <small>{t('supplierSite.booking.when.until', { time: slot.endLocal.slice(11, 16) })}</small>
                         </span>
                       </label>

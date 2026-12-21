@@ -1,7 +1,7 @@
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BedDouble, Building2, CalendarDays, CircleCheck, Euro, Expand, Pause, Pencil, Power, Trash2, Wrench } from 'lucide-react';
+import { ArchiveRestore, BedDouble, Building2, CalendarDays, CircleCheck, Euro, Expand, Pause, Pencil, Power, Settings2, Trash2, Wrench } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListMenuEntry, ListRowAction, ListSwipeAction } from '@/components/shared/list-view/list-types';
 import { StatusBadge } from '@/components/shared/status/status-badge';
@@ -12,6 +12,7 @@ import type { ListingPropertySummary, Property } from '@/types';
 import { ChannelsCell } from './components/multi-channel-status';
 import { PropertyThumb } from './components/property-thumb';
 import './components/property-drawer';
+import { propertySheetPath } from '@/features/settings-center/property-sheet/property-sheet-model';
 import { formatPropertyLocation } from './property-location';
 import {
   PROPERTY_CREATE_PATH,
@@ -43,6 +44,8 @@ export interface PropertiesListOptions {
   onDelete: (property: Property) => void;
   channelSummaries?: ReadonlyMap<string, ListingPropertySummary> | null;
   channelsKnown?: boolean;
+  /** The archived properties (`?archived=true`): no drawer, since the list of the drawer leaves them out; each row opens its sheet and is restored. */
+  archived?: { onRestore: (property: Property) => void } | null;
 }
 
 /**
@@ -54,7 +57,7 @@ export interface PropertiesListOptions {
  * "on the site": they need what the property records do not carry (the list of what is missing for each property, the
  * bookings of the month, the host's own switch for the site), so they are not here and not made up.
  */
-export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, onActivate, onDelete, channelSummaries = null, channelsKnown = true }: PropertiesListOptions) {
+export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, onActivate, onDelete, channelSummaries = null, channelsKnown = true, archived = null }: PropertiesListOptions) {
   const operations = useCommercialModule('operations');
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -80,6 +83,11 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
     );
 
     const primaryAction = (property: Property): ListRowAction | null => {
+      if (archived) {
+        return canWrite
+          ? { id: 'restore', label: t('property.list.archived.restore'), icon: ArchiveRestore, onSelect: () => archived.onRestore(property), disabled: busy, testId: 'property-restore' }
+          : null;
+      }
       const status = propertyStatus(property);
       if (status === 'Pending' || status === 'Suspended') {
         return canWrite
@@ -145,7 +153,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
           sort: (property) => property.name,
           render: (property, cell) => (
             <div className="flex min-w-0 items-center gap-3">
-              <PropertyThumb photoUrls={property.photoUrls} />
+              <PropertyThumb hideFallback photoUrls={property.photoUrls} />
               <div className="min-w-0">
                 {cell.open(property.name)}
                 <span className="block break-words text-sm font-normal text-foreground/70">{formatPropertyLocation(property)}</span>
@@ -207,7 +215,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
         placeholder: t('property.list.searchPlaceholder'),
         text: (property) => [property.name, property.city, property.address, property.postalCode, property.unit].filter(Boolean).join(' '),
       },
-      chips: [
+      chips: archived ? undefined : [
         { id: 'all', label: t('property.list.chips.all'), test: () => true },
         { id: 'active', label: t('property.list.chips.active'), test: (property) => propertyStatus(property) === 'Active' },
         { id: 'todo', label: t('property.list.chips.todo'), hint: t('property.list.chips.todoHint'), urgent: true, test: needsAttention },
@@ -228,6 +236,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
       ],
       primaryAction,
       menu: (property): ListMenuEntry[] => {
+        if (archived) return [{ id: 'sheet', label: t('property.list.archived.sheet'), icon: Settings2, href: propertySheetPath(property.id), testId: 'property-sheet' }];
         const request = requestService(property);
         const status = propertyStatus(property);
         const entries: (ListMenuEntry | null)[] = [
@@ -244,12 +253,13 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
         ];
         return entries.filter((entry): entry is ListMenuEntry => entry !== null);
       },
-      swipe: (property) => ({ left: toSwipe(primaryAction(property), 'accent'), right: toSwipe(requestService(property), 'neutral') }),
+      swipe: (property) => archived ? { left: toSwipe(primaryAction(property), 'accent') } : ({ left: toSwipe(primaryAction(property), 'accent'), right: toSwipe(requestService(property), 'neutral') }),
       card: (property): ListCardContent => {
         const price = priceOf(property);
         const since = pausedSince(property);
         return {
-          lead: <PropertyThumb photoUrls={property.photoUrls} className="h-16 w-20" />,
+          hideLeadOnPhone: true,
+          lead: <PropertyThumb hideFallback photoUrls={property.photoUrls} className="h-16 w-20" />,
           title: property.name,
           sub: formatPropertyLocation(property),
           status: <StatusBadge kind="property" status={propertyStatus(property)} />,
@@ -266,18 +276,20 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
             ) : undefined,
         };
       },
-      detail: { drawerKind: PROPERTY_DRAWER_KIND },
-      rowHref: (property) => propertyPath(property.id),
+      detail: archived ? undefined : { drawerKind: PROPERTY_DRAWER_KIND },
+      rowHref: (property) => (archived ? propertySheetPath(property.id) : propertyPath(property.id)),
       cardsUntil: 'xl',
       csv: false,
-      empty: {
-        icon: Building2,
-        title: t('property.page.emptyTitle'),
-        description: t('property.page.emptyDescription'),
-        action: canWrite ? { label: t('property.page.emptyCta'), href: PROPERTY_CREATE_PATH } : undefined,
-      },
+      empty: archived
+        ? { icon: Building2, title: t('property.list.archived.empty'), description: t('property.list.archived.emptyHint') }
+        : {
+            icon: Building2,
+            title: t('property.page.emptyTitle'),
+            description: t('property.page.emptyDescription'),
+            action: canWrite ? { label: t('property.page.emptyCta'), href: PROPERTY_CREATE_PATH } : undefined,
+          },
       noResults: { title: t('property.list.noResults.title'), description: t('property.list.noResults.description') },
       countLabel: (count) => t('property.list.count', { count }),
     });
-  }, [t, language, operations, canWrite, canReadBookings, busy, onPause, onActivate, onDelete, channelSummaries, channelsKnown]);
+  }, [t, language, operations, canWrite, canReadBookings, busy, onPause, onActivate, onDelete, channelSummaries, channelsKnown, archived]);
 }

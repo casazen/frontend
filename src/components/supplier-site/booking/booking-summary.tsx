@@ -78,6 +78,7 @@ export function BookingSummary({ data }: { data: BookingSummaryData }) {
           {total !== null ? <strong>{siteMoney(total)}</strong> : estimate.isError ? <strong>—</strong> : <small>{t('supplierSite.service.estimating')}</small>}
         </div>
       ) : null}
+      {total !== null && result?.guaranteeCents === 0 && <p className="vb-sum__note">{t('supplierChannels.noFee')}</p>}
       {total !== null ? <p className="vb-sum__note">{t('supplierSite.service.estimateNote')}</p> : null}
       {estimate.isError ? <p className="vb-sum__note">{t('supplierSite.service.estimateError')}</p> : null}
       {data.acceptsOnlinePayments && total !== null ? (

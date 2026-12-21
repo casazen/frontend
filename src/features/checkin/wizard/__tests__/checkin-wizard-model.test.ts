@@ -539,6 +539,14 @@ describe('the result and the tax', () => {
     ...overrides,
   });
 
+  it.each(['guests', 'documents'] as const)('resumes a submitted check-in with valid %s only at the outstanding task', (suggestedStep) => {
+    const complete = state({ suggestedStep, tax: tax() });
+    expect(initialStepOf(complete)).toBe(suggestedStep);
+    expect(initialStepOf(complete, true)).toBe('tax');
+    expect(initialStepOf({ ...complete, tax: tax({ collector: 'Channel', amountDue: 0 }) }, true)).toBe('send');
+    expect(initialStepOf({ ...complete, alloggiati: { ...complete.alloggiati, dataComplete: false } }, true)).toBe(suggestedStep);
+  });
+
   it('taxOutlook_EveryCase_NeverShowsZeroWhenTheRateIsMissing', () => {
     expect(taxOutlook(null)).toBe('none');
     expect(taxOutlook(tax())).toBe('toCollect');

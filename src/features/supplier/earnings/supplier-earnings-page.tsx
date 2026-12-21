@@ -17,6 +17,7 @@ import type { SupplierEarningsParams, SupplierEarningsTab } from '@/types/suppli
 import { formatMoney } from '../services/lib/service-money';
 import { EARNINGS_TABS, freePeriodEnd, isEarningsPeriod, periodRange } from './earnings-model';
 import { useSupplierEarningsList } from './supplier-earnings-list';
+import { SupplierMoneyTabs } from '../components/supplier-money-tabs';
 
 const PAGE_SIZE = 20;
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,9 +51,9 @@ export function SupplierEarningsPage() {
     <div className="min-w-0 space-y-6" data-testid="supplier-earnings-page">
       <ServicePageHeader
         icon={Wallet}
-        title={t('supplier.earnings.title')}
-        description={t('supplier.earnings.description')}
-        crumbs="auto"
+        title={flags.supplierPortalLayout ? t('nav.supplierMoney') : t('supplier.earnings.title')}
+        description={flags.supplierPortalLayout ? t('supplier.money.earningsDescription') : t('supplier.earnings.description')}
+        crumbs={flags.supplierPortalLayout ? [{ label: t('nav.supplierMoney') }] : 'auto'}
         mobilePrimary="none"
         primary={{
           label: t('supplier.earnings.export'),
@@ -63,6 +64,7 @@ export function SupplierEarningsPage() {
           variant: 'outline',
         }}
       />
+      {flags.supplierPortalLayout ? <SupplierMoneyTabs /> : null}
 
       {summary ? (
         // The numbers sit on the page, as on every home (UX round 2026-11): no box around the strip, and the rate of the commission is the

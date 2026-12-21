@@ -34,7 +34,7 @@ const ContentStudioDialog = lazy(() => import('@/features/marketing/studio/conte
 export function ApprovalQueuePage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { flags } = useFeatureFlags();
+  const { flags, aiAccess } = useFeatureFlags();
   const { data: items, isLoading, error, isFetching, refetch } = usePendingApprovals();
   const approveItem = useApproveItem();
   const editItem = useEditItem();
@@ -49,7 +49,7 @@ export function ApprovalQueuePage() {
   const [decided, setDecided] = useState<ApprovalQueueItem[]>([]);
   const [failures, setFailures] = useState<Record<string, string>>({});
 
-  const filteredItems = useMemo(() => (items ?? []).filter((item) => matchesType(item, typeFilter)), [items, typeFilter]);
+  const filteredItems = useMemo(() => (items ?? []).filter((item) => (aiAccess !== false || isCampaign(item)) && matchesType(item, typeFilter)), [items, typeFilter, aiAccess]);
 
   const busy = approveItem.isPending || editItem.isPending || saveAndApproveItem.isPending || rejectItem.isPending;
   const approvingId = approveItem.isPending ? approveItem.variables : undefined;
@@ -136,7 +136,7 @@ export function ApprovalQueuePage() {
                 </label>
                 <Select id="type-filter" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}>
                   <option value="all">{t('approval.filter.allTypes')}</option>
-                  {FILTERABLE_TYPES.map((type) => (
+                  {FILTERABLE_TYPES.filter(type => aiAccess !== false || type === 'Campaign').map((type) => (
                     <option key={type} value={type}>
                       {approvalTypeLabel(type, t)}
                     </option>
@@ -171,7 +171,7 @@ export function ApprovalQueuePage() {
               </div>
             )}
 
-            <ApprovalDecidedList items={decided.filter((item) => matchesType(item, typeFilter))} />
+            <ApprovalDecidedList items={decided.filter((item) => (aiAccess !== false || isCampaign(item)) && matchesType(item, typeFilter))} />
           </>
         )}
       </div>

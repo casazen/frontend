@@ -1,5 +1,6 @@
 import axios from '@/lib/axios';
 import { getHttpStatus } from '@/lib/api-errors';
+import type { ServiceDisputeAi, ServiceDisputeAsk, ServiceDisputeOffer, ServiceDisputePhoto, ServiceDisputeRedoAnswer, ServiceDisputeStatus } from '@/types/service-dispute';
 import type { ServiceRequest } from '@/types/service-request';
 
 export type ServiceRentalContext = 'short-rent' | 'long-rent';
@@ -14,9 +15,10 @@ export interface HostServicePayment {
   releaseAt: string | null;
   canConfirmOk: boolean;
   canReportProblem: boolean;
+  currency?: string;
 }
 
-export type HostServiceProblemStatus = 'AwaitingSupplier' | 'AwaitingDecision' | 'ResolvedForCustomer' | 'ResolvedForSupplier' | 'Withdrawn';
+export type HostServiceProblemStatus = ServiceDisputeStatus;
 
 export interface HostServiceProblem {
   id: string;
@@ -31,6 +33,24 @@ export interface HostServiceProblem {
   resolvedAt: string | null;
   refundCents: number | null;
   settled: boolean;
+  // Absent from older backends, and empty or null while the evidence and AI triage flags are off.
+  ask?: ServiceDisputeAsk | null;
+  supplierOffer?: ServiceDisputeOffer | null;
+  supplierReply?: string | null;
+  photos?: ServiceDisputePhoto[];
+  canAddPhotos?: boolean;
+  ai?: ServiceDisputeAi | null;
+  canRequestHumanReview?: boolean;
+  redoAnswer?: ServiceDisputeRedoAnswer | null;
+  redoAnsweredAt?: string | null;
+  canAnswerRedo?: boolean;
+  currency?: string;
+}
+
+export interface ReportHostServiceProblem {
+  reason: string;
+  text: string;
+  ask: ServiceDisputeAsk | null;
 }
 
 const basePath = (context: ServiceRentalContext, id: string) =>
@@ -57,8 +77,28 @@ export async function confirmHostServiceOk(context: ServiceRentalContext, id: st
   return data;
 }
 
-export async function reportHostServiceProblem(context: ServiceRentalContext, id: string, reason: string, text: string): Promise<HostServiceProblem> {
-  const { data } = await axios.post<HostServiceProblem>(`${basePath(context, id)}/report-problem`, { reason, text: text || null });
+export async function reportHostServiceProblem(context: ServiceRentalContext, id: string, report: ReportHostServiceProblem): Promise<HostServiceProblem> {
+  const body = { reason: report.reason, text: report.text || null, ...(report.ask ? { ask: report.ask } : {}) };
+  const { data } = await axios.post<HostServiceProblem>(`${basePath(context, id)}/report-problem`, body);
+  return data;
+}
+
+export async function addHostServiceProblemPhoto(context: ServiceRentalContext, id: string, file: File): Promise<HostServiceProblem> {
+  const form = new FormData();
+  form.append('file', file);
+  const { data } = await axios.post<HostServiceProblem>(`${basePath(context, id)}/problem/photos`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data;
+}
+
+export async function requestHostServiceProblemReview(context: ServiceRentalContext, id: string): Promise<HostServiceProblem> {
+  const { data } = await axios.post<HostServiceProblem>(`${basePath(context, id)}/problem/human-review`);
+  return data;
+}
+
+export async function answerHostServiceRedo(context: ServiceRentalContext, id: string, accept: boolean): Promise<HostServiceProblem> {
+  const { data } = await axios.post<HostServiceProblem>(`${basePath(context, id)}/problem/redo-answer`, { accept });
   return data;
 }
 

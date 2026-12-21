@@ -21,7 +21,7 @@ function renderRow(row: CalendarRow, photoUrls?: readonly string[]) {
   return render(
     <MemoryRouter>
       <ul>
-        <CalendarRowItem row={row} photoUrls={photoUrls} staleAfterMinutes={180} now={NOW} canWrite requested={false} onSync={vi.fn()} onCopyLink={vi.fn()} />
+        <CalendarRowItem row={row} photoUrls={photoUrls} staleAfterMinutes={180} now={NOW} canWrite requested={false} onSync={vi.fn()} />
       </ul>
     </MemoryRouter>,
   );
@@ -59,6 +59,19 @@ describe('a row of the calendars page', () => {
     expect(channel.querySelector('[data-brand-logo]')).toBeNull();
     expect(channel.querySelector('svg')).not.toBeNull();
     expect(channel).toHaveTextContent('Altro');
+  });
+
+  it('keeps suspended feeds separate from stale or failing imports', () => {
+    renderRow(feedRow({ deprecated: true, lastImportStatus: 'Failure' }));
+    expect(screen.getByText(i18n.t('channels.paused'))).toBeInTheDocument();
+    expect(screen.queryByTestId('channels-check')).not.toBeInTheDocument();
+    expect(screen.getByTestId('channels-sync')).toBeEnabled();
+  });
+
+  it('links a failed feed to property settings without exposing a private URL', () => {
+    renderRow(feedRow({ lastImportStatus: 'Failure', lastError: 'https://private.test/token' }));
+    expect(screen.getByTestId('channels-repair')).toHaveAttribute('href', expect.stringContaining('p-1'));
+    expect(screen.getByTestId('channels-row')).not.toHaveTextContent('private.test');
   });
 
   it('CalendarRow_PropertyWithAPhoto_ShowsItsCover', () => {

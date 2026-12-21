@@ -1,4 +1,8 @@
+import type { UserReference } from './settings-audit.types';
+
 export type PlanTier = 'Starter' | 'Pro' | 'Scale' | 'Agency';
+
+export type PublicColorScheme = 'light' | 'dark';
 
 /** Public projection of the caller's organization (AC9/AC11). Never carries Stripe/billing ids. */
 export interface Org {
@@ -61,6 +65,7 @@ export interface PublicOrgDto {
   tagline?: string | null;
   publicThemeId?: string | null;
   publicFontId?: string | null;
+  publicColorScheme?: PublicColorScheme | null;
   showPoweredBy?: boolean;
   /**
    * Version of the text of the optional «send me offers» consent (DB-03, `Gdpr:MarketingConsentVersion`), or null while the text has no
@@ -100,6 +105,7 @@ export interface OrgBranding {
   primaryColor: string | null;
   publicThemeId: string;
   publicFontId?: string | null;
+  publicColorScheme?: PublicColorScheme | null;
   tagline: string | null;
   slug: string;
   displayName: string;
@@ -110,6 +116,7 @@ export interface UpdateOrgBrandingRequest {
   primaryColor: string | null;
   publicThemeId: string;
   publicFontId?: string | null;
+  publicColorScheme?: PublicColorScheme | null;
   tagline: string | null;
 }
 
@@ -123,6 +130,14 @@ export interface OrgSettings {
   registeredOffice?: string | null;
   contactPhone?: string | null;
   defaultLanguage?: OrgLanguage;
+  updatedAt?: string | null;
+  updatedBy?: UserReference | null;
+  /** Absent while `PropertyGeneralDetails` is off. */
+  propertyDefaults?: OrgPropertyDefaults | null;
+}
+
+export interface OrgPropertyDefaults {
+  lateArrivalUntil: string | null;
 }
 
 export type OrgLanguage = 'it' | 'en';
@@ -136,6 +151,8 @@ export interface UpdateOrgSettingsRequest {
   registeredOffice?: string;
   contactPhone?: string;
   defaultLanguage?: OrgLanguage;
+  /** `HH:mm`; absent leaves it unchanged, `null` removes it. */
+  defaultLateArrivalUntil?: string | null;
 }
 
 export interface OrgSlugAvailability {

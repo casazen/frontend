@@ -22,6 +22,7 @@ export type ListLayout = 'list' | 'board';
 export type ListMode = 'client' | 'server';
 
 export const LIST_MAX_DEFAULT_COLUMNS = 5;
+export const LIST_MAX_WIDE_DEFAULT_COLUMNS = 6;
 
 export interface ListCell {
   /**
@@ -91,7 +92,7 @@ export interface ListChip<Row> {
   hint?: string;
   test?: (row: Row) => boolean;
   urgent?: boolean;
-  counted?: boolean;
+  counted?: boolean | 'always';
   count?: (rows: readonly Row[]) => number;
 }
 
@@ -150,6 +151,7 @@ export interface ListSwipeAction {
 export interface ListCardContent {
   cover?: ReactNode;
   lead?: ReactNode;
+  hideLeadOnPhone?: boolean;
   title: ReactNode;
   sub?: ReactNode;
   status?: ReactNode;
@@ -221,6 +223,8 @@ export interface ListDefinition<Row> {
   rowKey: (row: Row) => string;
   rowLabel: (row: Row) => string;
   columns: readonly ListColumn<Row>[];
+  /** Only for a list whose mockup shows six columns at once (the bookings with their payment): every other list keeps five. */
+  wideDefaultColumns?: boolean;
 
   search?: {
     label: string;
@@ -234,11 +238,11 @@ export interface ListDefinition<Row> {
   defaultSort?: string;
   views?: readonly ListPresetView[];
 
-  primaryAction?: (row: Row) => ListRowAction | null | undefined;
+  primaryAction?: (row: Row, openDetail?: () => void) => ListRowAction | null | undefined;
   menu?: (row: Row) => readonly ListMenuEntry[];
   bulk?: readonly ListBulkEntry<Row>[];
 
-  card?: (row: Row) => ListCardContent;
+  card?: (row: Row, columns: readonly ListColumn<Row>[]) => ListCardContent;
   swipe?: (row: Row) => { right?: ListSwipeAction | null; left?: ListSwipeAction | null } | undefined;
 
   rowHref?: (row: Row) => string | undefined;

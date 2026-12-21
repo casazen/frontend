@@ -88,7 +88,7 @@ export function StaySheet({
           value={value}
           onChange={handleRange}
           data={calendar}
-          layout={fromTablet || embed ? 'paged' : 'scroll'}
+          layout={fromTablet || embed || section === 'both' ? 'paged' : 'scroll'}
           months={fromTablet ? 2 : 1}
         />
       ) : null}

@@ -168,6 +168,22 @@ export function useSubmitGuestCheckIn(token: string) {
   });
 }
 
+const ACCESS_CODE_POLL_MS = 60_000;
+
+// The release is written to the access log on every answer with a code, so the code is asked once it is known no more: the screen keeps what it got.
+export function useCheckInAccessCode(token: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [CHECKIN_KEY, token, 'access-code'],
+    queryFn: () => publicCheckinApi.revealAccessCode(token),
+    enabled: enabled && !!token,
+    gcTime: 0,
+    staleTime: Infinity,
+    refetchOnWindowFocus: (query) => !query.state.data?.code,
+    refetchInterval: (query) => (query.state.data?.code || query.state.status === 'error' ? false : ACCESS_CODE_POLL_MS),
+    retry: retryTransientErrors(1),
+  });
+}
+
 export function useSetCheckInLanguage(token: string) {
   return useMutation({
     mutationFn: (language: string) => publicCheckinApi.setLanguage(token, language),

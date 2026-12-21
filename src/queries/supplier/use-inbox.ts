@@ -1,3 +1,4 @@
+import { refreshSupplierRequests } from '../refresh-supplier-requests';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { acceptSupplierRequests, fetchSupplierChecklist, fetchSupplierDashboard, fetchSupplierInbox, fetchSupplierInboxCounts, fetchSupplierInboxItem, fetchSupplierOverview, fetchSupplierToday } from '@/services/supplier-api';
 import type { SupplierInboxParams, SupplierOverviewPeriod } from '@/types/supplier';
@@ -30,11 +31,7 @@ export function useAcceptSupplierRequests() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (ids: string[]) => acceptSupplierRequests(ids),
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: ['service-requests'] });
-      void queryClient.invalidateQueries({ queryKey: ['supplier', 'inbox'] });
-      void queryClient.invalidateQueries({ queryKey: ['supplier', 'dashboard'] });
-    },
+    onSettled: () => refreshSupplierRequests(queryClient),
   });
 }
 

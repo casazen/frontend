@@ -48,6 +48,9 @@ describe('«Consumi SDI» of the staff console (decision of 2026-12-04)', () => 
     expect(rows[0]).toHaveTextContent(i18n.t('admin.sdiUsage.channel.CasaZen'));
     expect(screen.getByTestId('sdi-usage-total')).toHaveTextContent(i18n.t('admin.sdiUsage.total', { attempts: 3, accepted: 2 }));
     expect(screen.getByTestId('sdi-usage-next')).toBeDisabled();
+    const total = screen.getByTestId('sdi-usage-total-row');
+    expect(within(total).getByRole('rowheader')).toHaveTextContent('Totale del mese');
+    expect(Array.from(total.querySelectorAll('td')).map(cell => cell.textContent)).toEqual(['3', '2', '1']);
   });
 
   it('AdminSdiUsage_Rows_ShowTheInitialsOfTheOrganizationAndAPictureNextToTheChannel', async () => {

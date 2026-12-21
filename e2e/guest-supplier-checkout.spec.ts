@@ -46,6 +46,12 @@ test('a distant service may request a quote and requires consent to the quoted c
   const offer = { id: 'boat', serviceName: 'Lake tour', supplierName: 'Boat trips', category: 'Tour', priceCents: null, commissionBasisPoints: 1000 };
   const order = { id: 'quote', state: 'Quoted', stripeSandbox: true, stripeDeferred: true, serviceName: 'Lake tour', supplierName: 'Boat trips',
     requestedFor: day(12) + 'T15:00:00Z', supplierPriceCents: 1000, commissionCents: 100, totalCents: 1100, refundCents: 0 };
+  await page.route(api + '/supplier-orders/boat/slots?*', route => {
+    expect(new URL(route.request().url()).searchParams.get('day')).toBe(day(12));
+    return route.fulfill({ json: { durationMinutes: 60, slots: [
+      { startUtc: order.requestedFor, endUtc: day(12) + 'T16:00:00Z', remainingCapacity: 2 },
+    ] } });
+  });
   let quoted = false;
   await page.route(api + '/supplier-orders', route => {
     if (route.request().method() === 'POST') {
@@ -59,7 +65,7 @@ test('a distant service may request a quote and requires consent to the quoted c
   await page.getByRole('article', { name: 'Lake tour', exact: true }).locator('summary').click();
   const form = page.locator('details[open] form');
   await form.locator('[name="date"]').fill(day(12));
-  await form.locator('[name="time"]').fill('16:00');
+  await form.getByRole('combobox').selectOption(order.requestedFor);
   await form.getByRole('button').click();
   const save = page.getByRole('button', { name: 'Save test card' });
   await expect(save).toBeDisabled();

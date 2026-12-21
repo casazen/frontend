@@ -6,11 +6,13 @@ import { cn } from '@/lib/utils';
 interface PropertyThumbProps {
   photoUrls: readonly string[] | undefined;
   className?: string;
+  hideFallback?: boolean;
 }
 
-export function PropertyThumb({ photoUrls, className }: PropertyThumbProps) {
+export function PropertyThumb({ photoUrls, className, hideFallback }: PropertyThumbProps) {
   const [failedCover, setFailedCover] = useState<string>();
   const cover = displayableMediaUrls(photoUrls)[0];
+  if (hideFallback && (!cover || failedCover === cover)) return null;
 
   return (
     <div aria-hidden="true" className={cn('cz-media-frame h-12 w-16 shrink-0 rounded-lg bg-primary-soft', className)}>

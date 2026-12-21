@@ -78,6 +78,15 @@ describe('the cards of an intervention (the page of the host)', () => {
     expect(within(card('Cronologia')).getByText('Richiesta inviata')).toBeInTheDocument();
   });
 
+  it('InterventionCards_WithoutAProperty_SaysWhereFromTheLocationWithNoPropertyLink', () => {
+    renderCards({ propertyId: null, propertyName: null, propertyCity: null, stay: null, bookingId: null, location: 'Darsena, pontile B' });
+
+    const when = card('Quando e dove');
+    expect(within(when).getByTestId('intervention-no-property')).toHaveTextContent('Senza immobile · Darsena, pontile B');
+    expect(within(when).queryByTestId('intervention-property-link')).not.toBeInTheDocument();
+    expect(within(when).queryByTestId('intervention-stay-link')).not.toBeInTheDocument();
+  });
+
   it('InterventionCards_NoPhotosNoGroupNoUrgency_HaveNoCardNorPillOfTheirOwn', () => {
     renderCards();
 
@@ -197,6 +206,58 @@ describe('the cards of an intervention (the page of the host)', () => {
     const group = card('Fornitori contattati');
     expect(within(group).getByTestId('intervention-group-members').className).not.toContain('ring-1');
     expect(within(group).getByText('Pulizie Rossi')).toBeInTheDocument();
+  });
+
+  it('InterventionCards_JobWithAList_ShowsTheProofInPlaceOfThePhotos', () => {
+    renderCards({
+      status: 'Completato',
+      paymentMode: 'Manual',
+      startedAt: '2026-12-01T09:30:00Z',
+      requiredAfterPhotos: 2,
+      requiredBeforePhotos: 1,
+      checklist: [
+        { id: 'cleaning.rooms', done: true, doneAt: '2026-12-01T10:00:00Z' },
+        { id: 'cleaning.amenities', done: false, doneAt: null },
+      ],
+      workPhotos: [
+        { id: 'p-1', url: '/photos/1', uploadedAt: '2026-12-01T09:31:00Z', phase: 'Before' },
+        { id: 'p-2', url: '/photos/2', uploadedAt: '2026-12-01T11:00:00Z', phase: 'After' },
+        { id: 'p-3', url: '/photos/3', uploadedAt: '2026-12-01T11:01:00Z', phase: 'After' },
+      ],
+    });
+
+    const proof = card('Prova del lavoro');
+    expect(hasCard('Foto del lavoro')).toBe(false);
+    expect(within(proof).getByTestId('intervention-proof-progress')).toHaveTextContent('Foto all’arrivo 1 di 1 · Lista 1 di 2 · Foto finali 2 di 2');
+    expect(within(proof).getByTestId('intervention-proof-summary')).toHaveTextContent('Asciugamani e kit di cortesia pronti');
+    expect(within(proof).getByText('Fatto alle 1 dic, 11:00')).toBeInTheDocument();
+    expect(within(proof).getAllByTestId('intervention-photo')).toHaveLength(3);
+    expect(within(proof).getByTestId('intervention-proof-own-supplier')).toBeInTheDocument();
+  });
+
+  it('InterventionCards_GuestService_ExplainsWhyThereAreNoPhotos', () => {
+    renderCards({
+      status: 'Completato',
+      proofKind: 'GuestService',
+      requiredAfterPhotos: 0,
+      checklist: [{ id: 'excursion.done', done: true, doneAt: '2026-12-01T10:00:00Z' }],
+    });
+
+    const proof = card('Prova del lavoro');
+    expect(within(proof).getByTestId('intervention-proof-progress')).toHaveTextContent('Lista 1 di 1');
+    expect(within(proof).getByTestId('intervention-proof-guest-note')).toHaveTextContent('niente foto delle persone');
+  });
+
+  it('InterventionCards_GuaranteedJob_DoesNotSendTheHostToTheSupplierForRefunds', () => {
+    renderCards({
+      status: 'Completato',
+      requiresPrepayment: true,
+      requiredAfterPhotos: 0,
+      checklist: [{ id: 'linen.delivered', done: true, doneAt: '2026-12-01T10:00:00Z' }],
+    });
+
+    expect(within(card('Prova del lavoro')).getByTestId('intervention-proof-summary')).toHaveTextContent('Il fornitore ha spuntato tutta la lista.');
+    expect(screen.queryByTestId('intervention-proof-own-supplier')).toBeNull();
   });
 
   it('InterventionCards_EverythingAtOnce_HasNoAccessibilityViolation', async () => {

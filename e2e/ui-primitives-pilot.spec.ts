@@ -59,7 +59,7 @@ test.describe('Pilot of the UI primitives: new payment (UI-02)', () => {
     await expect(page.getByLabel('Importo *')).toHaveAttribute('id', 'amount');
     await expect(page.getByLabel('Metodo di pagamento *')).toHaveAttribute('id', 'method');
     await expect(page.getByLabel("Data dell'incasso *")).toHaveAttribute('id', 'receivedOn');
-    await expect(booking.locator('option')).toHaveText(['Seleziona una prenotazione', 'Giulia Bianchi - b1000000']);
+    await expect(booking.locator('option')).toHaveText(['Seleziona una prenotazione', 'Giulia Bianchi - b1000000 · 1 ago 2026']);
   });
 
   test('AC-U2: an empty form says what is missing next to each field and puts the focus on the first one', async ({ page }) => {

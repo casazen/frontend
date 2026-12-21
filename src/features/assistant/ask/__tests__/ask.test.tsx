@@ -46,12 +46,12 @@ const HOST = ['booking.read', 'booking.write'];
 const DRAFTER = [...HOST, 'property.read', 'property.write', 'guestportal.manage', 'org.billing.admin'];
 const ASK_FLAGS: FeatureFlags = { ...DEFAULT_FEATURE_FLAGS, guestPortal: true, askActions: true };
 
-function view(path = '/app/short-rent', org = 'A', permissions = HOST, flags = DEFAULT_FEATURE_FLAGS) {
+function view(path = '/app/short-rent', org = 'A', permissions = HOST, flags = DEFAULT_FEATURE_FLAGS, aiAccess = true) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(['me'], buildDemoProfile('short-stay'));
   const tree = (orgId: string, allowed: string[]) => (
     <QueryClientProvider client={client}>
-      <FeatureFlagsContext.Provider value={{ flags, isLoading: false }}>
+      <FeatureFlagsContext.Provider value={{ flags, aiAccess, isLoading: false }}>
       <MemoryRouter initialEntries={[path]}>
         <WorkspaceContext.Provider
           value={{
@@ -95,6 +95,12 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('read arrivals in context', () => {
+  it('hides all entry points when AI is disabled even if draft actions are available', () => {
+    view('/app/short-rent', 'A', DRAFTER, ASK_FLAGS, false);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(dashboardApi.getToday).not.toHaveBeenCalled();
+  });
+
   it('recognizes the supported questions in both languages and requests clarification for other dates or properties', () => {
     expect(asksForIncompleteArrivals('Quali arrivi di oggi hanno il check-in incompleto?')).toBe(true);
     expect(asksForIncompleteArrivals('Which arrivals today have incomplete check-in?')).toBe(true);
@@ -205,7 +211,7 @@ const PROPERTIES = [
   { id: 'p1', name: 'Casa Rosa' },
   { id: 'p2', name: 'Casa Blu' },
 ];
-const PORTAL = '/app/short-rent/settings/guest-portal';
+const HOUSE_GUIDE = '/app/short-rent/settings/house-guide';
 
 function serve(drafts: string[]) {
   vi.mocked(ApiClient.get).mockImplementation(async (url: string) => {
@@ -236,7 +242,7 @@ describe('Ask answers a topic and offers to do it', () => {
     expect(panel.getByTestId('ask-topic-where').textContent).toContain('Guida della casa › Come arrivare');
     expect(panel.getByRole('link', { name: i18n.t('ask.topics.arrival.link') })).toHaveAttribute(
       'href',
-      PORTAL + '?step=guide&field=arrival',
+      HOUSE_GUIDE + '?field=arrival',
     );
     expect(panel.queryByTestId('ask-draft')).toBeNull();
     expect(ApiClient.post).not.toHaveBeenCalled();
@@ -255,7 +261,7 @@ describe('Ask answers a topic and offers to do it', () => {
     );
     expect(panel.getByRole('link', { name: i18n.t('ask.topics.arrival.link') })).toHaveAttribute(
       'href',
-      PORTAL + '?propertyId=p1&step=guide&field=arrival',
+      HOUSE_GUIDE + '?propertyId=p1&field=arrival',
     );
     expect(await panel.findByText('Vecchie istruzioni')).toBeInTheDocument();
 
@@ -275,7 +281,7 @@ describe('Ask answers a topic and offers to do it', () => {
     expect(panel.getByText(i18n.t('ask.draft.retryQuestion'))).toBeVisible();
     expect(panel.getByRole('link', { name: i18n.t('ask.draft.doItMyself') })).toHaveAttribute(
       'href',
-      PORTAL + '?propertyId=p1&step=guide&field=arrival',
+      HOUSE_GUIDE + '?propertyId=p1&field=arrival',
     );
     fireEvent.change(panel.getByLabelText(i18n.t('ask.draft.requestLabel')), { target: { value: 'Più breve' } });
     fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.retry') }));

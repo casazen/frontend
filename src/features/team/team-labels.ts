@@ -31,6 +31,7 @@ const CAPABILITY_LABELS: Record<string, { labelKey: string }> = {
   suppliers: { labelKey: 'team.capabilities.suppliers' },
   settings: { labelKey: 'team.capabilities.settings' },
   security: { labelKey: 'team.capabilities.security' },
+  marketing: { labelKey: 'team.capabilities.marketing' },
 };
 
 export function capabilityLabel(id: string, t: TFunction): string | undefined {

@@ -1,12 +1,12 @@
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import type { Booking } from '@/types';
-import { commissionCents, grossCents } from '@/lib/supplier-pricing';
+import { grossCents } from '@/lib/supplier-pricing';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { isAxiosError } from 'axios';
 import type { TFunction } from 'i18next';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, Info } from 'lucide-react';
+import { CalendarClock, Info, Lock } from 'lucide-react';
 import { PlainSection } from '@/components/shared/calm';
 import { FormFieldError } from '@/components/shared/form-field-error';
 import { WizardSummary, type WizardSummaryItem } from '@/components/shared/wizard/wizard-summary';
@@ -19,43 +19,53 @@ import { Select } from '@/components/ui/select';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { isFeatureEnabled } from '@/config/feature-flags';
+import { noPropertyLabel } from '@/features/service-requests/lib/place';
 import { stayDateOf } from '@/features/bookings/lib/booking-price';
 import { stayOptionLabel } from '@/features/service-requests/lib/stays';
 import { formatPrice } from '@/features/supplier/services/lib/service-labels';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getHttpStatus, getProblemCode } from '@/lib/api-errors';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { formatStayDate, romeWallClock, todayInRome } from '@/lib/stay-dates';
 import { formatWorkDuration } from '@/lib/work-duration';
 import { useHostSupplierServices, useHostSupplierSlots } from '@/queries/use-host-supplier-catalog';
+import { useRequestSuppliers, useWorkProofTemplate } from '@/queries/use-service-requests';
 import { useProperties } from '@/queries/use-properties';
-import { useSuppliersByProperty } from '@/queries/use-service-requests';
 import type { HostSupplierService } from '@/types/host-supplier-catalog';
-import { assign, NO_SERVICE, useUpcomingStays } from './request-form';
+import { useServicePaymentTerms } from '@/queries/use-service-payment-terms';
+import { PayerChoices } from '../intervention-payer';
+import { statementMonth } from '../intervention-payer-model';
+import { ChecklistSection } from './request-checklist';
+import { assign, NO_SERVICE, useTurnoverWindow, useUpcomingStays } from './request-form';
+import { paidInApp, priceLine } from './request-price';
 import {
   CUSTOM_SERVICE,
   dayForStay,
   DURATION_OTHER,
   DURATIONS,
   isCatalogService,
+  LOCATION_MAX,
+  locationRequired,
+  propertyScopeOf,
+  withoutProperty,
   MAX_DURATION,
   MIN_DURATION,
+  normalizeChecklistExtras,
   proposedSchedule,
   REQUEST_NOTES_MAX,
   slotsInWindow,
+  startInstant,
   slotsOfDay,
   daysWithSlots,
   SUPPLIER_SEES,
   timedByHost,
-  turnoverWindow,
   typedDuration,
   URGENCIES,
   type RequestValues,
   type TurnoverWindow,
 } from './request-model';
 
-function CatalogProblem({ error }: { error: unknown }) {
+export function CatalogProblem({ error }: { error: unknown }) {
   const { t } = useTranslation();
   const code = isAxiosError(error) ? getProblemCode(error.response?.data) : undefined;
   const text =
@@ -84,7 +94,7 @@ function ServiceChoices({ window, trusted }: { window: TurnoverWindow | null; tr
     control,
     name: ['supplierOrgId', 'propertyId', 'category', 'serviceId', 'serviceName'],
   });
-  const services = useHostSupplierServices(supplierOrgId, propertyId, category);
+  const services = useHostSupplierServices(supplierOrgId, propertyScopeOf(propertyId), category);
   const items = services.data?.items;
 
   const applyService = useCallback(
@@ -163,7 +173,7 @@ function SlotChoices({ window, stay }: { window: TurnoverWindow | null; stay?: B
     control,
     name: ['supplierOrgId', 'serviceId', 'propertyId', 'day', 'startTime'],
   });
-  const slots = useHostSupplierSlots(supplierOrgId, serviceId, propertyId, day, true);
+  const slots = useHostSupplierSlots(supplierOrgId, serviceId, propertyScopeOf(propertyId), day, true);
   const [showEvery, setShowEvery] = useState(false);
 
   const eligible = useMemo(() => (slots.data?.slots ?? []).filter(slot => {
@@ -316,34 +326,127 @@ function CustomTime() {
   );
 }
 
-function TimeChoices({ window, stay }: { window: TurnoverWindow | null; stay?: Booking }) {
+export function TimeChoices({ window, stay }: { window: TurnoverWindow | null; stay?: Booking }) {
   const { control } = useFormContext<RequestValues>();
   const [serviceId, serviceMinutes] = useWatch({ control, name: ['serviceId', 'serviceMinutes'] });
   return timedByHost({ serviceId, serviceMinutes }) ? <CustomTime /> : <SlotChoices window={window} stay={stay} />;
 }
 
-export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => void; linkedStay?: Booking }) {
+/** «Collega a un soggiorno»: only for a request with a property; a stay limits the days to its own. */
+export function StayField({ stays }: { stays: readonly Booking[] }) {
   const { t, i18n } = useTranslation();
   const { register, control, setValue, formState } = useFormContext<RequestValues>();
-  const [propertyId, category, supplierOrgId, supplierName, serviceId, day, notes, urgency] = useWatch({
-    control,
-    name: ['propertyId', 'category', 'supplierOrgId', 'supplierName', 'serviceId', 'day', 'notes', 'urgency'],
-  });
-  const suppliers = useSuppliersByProperty(propertyId, category);
-  const { stays } = useUpcomingStays(propertyId, linkedStay);
-  const properties = useProperties({ mode: 'short' });
-  const property = properties.data?.find(candidate => candidate.id === propertyId);
-  const checkInFrom = property?.checkInFrom?.slice(0, 5);
-  const checkOutBy = property?.checkOutBy?.slice(0, 5);
-  const window = useMemo(() => category === 'cleaning'
-    ? turnoverWindow(day, stays, { checkOutBy, checkInFrom })
-    : null, [category, day, stays, checkOutBy, checkInFrom]);
   const stayField = register('bookingId');
   const bookingId = useWatch({ control, name: 'bookingId' });
+  const linked = stays.find((candidate) => candidate.id === bookingId);
+
+  return (
+    <Field label={t('requestWizard.when.stay')} hint={t('requestWizard.when.stayHint')} optional error={formState.errors.bookingId}>
+      <Select
+        data-testid="request-stay"
+        {...stayField}
+        onChange={(event) => {
+          void stayField.onChange(event);
+          const stay = stays.find((candidate) => candidate.id === event.target.value);
+          // Default to the departure day for turnover work.
+          if (stay) setValue('day', dayForStay(stay.checkOutDate), { shouldDirty: true });
+        }}
+      >
+        <option value="">{t('requestWizard.when.stayNone')}</option>
+        {bookingId && !linked ? <option value={bookingId} disabled>{t('requestWizard.errors.stayMismatch')}</option> : null}
+        {stays.map((stay) => (
+          <option key={stay.id} value={stay.id}>
+            {stayOptionLabel(stay, t, i18n.language)}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  );
+}
+
+/**
+ * «Dove» of a request without a property: the address or meeting point the supplier reads. Required or optional by the kind of proof
+ * of the category (`locationRequired`), as the server checks it.
+ */
+export function LocationField() {
+  const { t } = useTranslation();
+  const { register, control, formState } = useFormContext<RequestValues>();
+  const [category, location] = useWatch({ control, name: ['category', 'location'] });
+  const template = useWorkProofTemplate(category);
+  const required = locationRequired(template.data?.proofKind);
+
+  return (
+    <Field
+      label={t('requestWizard.location.label')}
+      hint={t(required ? 'requestWizard.location.hintRequired' : 'requestWizard.location.hintOptional')}
+      optional={!required}
+      counter={`${(location ?? '').length}/${LOCATION_MAX}`}
+      error={formState.errors.location}
+    >
+      <Input maxLength={LOCATION_MAX} autoComplete="street-address" data-testid="request-location" {...register('location')} />
+    </Field>
+  );
+}
+
+export function WhenFields({ window, stays }: { window: TurnoverWindow | null; stays: readonly Booking[] }) {
+  const { t } = useTranslation();
+  const { register, control, formState } = useFormContext<RequestValues>();
+  const [day, bookingId] = useWatch({ control, name: ['day', 'bookingId'] });
   const linked = stays.find((candidate) => candidate.id === bookingId);
   const today = todayInRome();
   const minDay = linked && stayDateOf(linked.checkInDate) > today ? stayDateOf(linked.checkInDate) : today;
   const maxDay = linked ? stayDateOf(linked.checkOutDate) : undefined;
+
+  return (
+    <div className="space-y-4">
+      <Field label={t('requestWizard.when.day')} error={formState.errors.day}>
+        <Input type="date" min={minDay} max={maxDay} data-testid="request-day" {...register('day')} />
+      </Field>
+      {window ? (
+        <p className="flex items-start gap-2 rounded-md bg-muted p-3 text-sm" data-testid="request-window">
+          <CalendarClock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/70" />
+          <span className="min-w-0 break-words">
+            {window.to ? t('requestWizard.when.window.both', { from: window.from, to: window.to }) : t('requestWizard.when.window.open', { from: window.from })}{' '}
+          </span>
+        </p>
+      ) : null}
+      {bookingId && !linked ? (
+        <Alert variant="warning">{t('requestWizard.errors.stayMismatch')}</Alert>
+      ) : maxDay && (day < minDay || day > maxDay) ? (
+        <Alert variant="warning" data-testid="request-outside-stay">{t('requestWizard.errors.outsideStay')}</Alert>
+      ) : <TimeChoices window={window} stay={linked} />}
+    </div>
+  );
+}
+
+export function NotesField() {
+  const { t } = useTranslation();
+  const { register, control, formState } = useFormContext<RequestValues>();
+  const notes = useWatch({ control, name: 'notes' });
+  return (
+    <Field
+      label={t('requestWizard.what.notes')}
+      hint={t('requestWizard.what.notesHint')}
+      optional
+      counter={`${notes.length}/${REQUEST_NOTES_MAX}`}
+      error={formState.errors.notes}
+    >
+      <Textarea rows={4} maxLength={REQUEST_NOTES_MAX} data-testid="request-notes" {...register('notes')} />
+    </Field>
+  );
+}
+
+export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => void; linkedStay?: Booking }) {
+  const { t } = useTranslation();
+  const { register, control, setValue, formState } = useFormContext<RequestValues>();
+  const [propertyId, category, supplierOrgId, supplierName, serviceId, urgency] = useWatch({
+    control,
+    name: ['propertyId', 'category', 'supplierOrgId', 'supplierName', 'serviceId', 'urgency'],
+  });
+  const none = withoutProperty(propertyId);
+  const suppliers = useRequestSuppliers(propertyScopeOf(propertyId), category);
+  const { stays } = useUpcomingStays(none ? '' : propertyId, linkedStay);
+  const window = useTurnoverWindow(stays);
   const notAvailable = supplierOrgId !== '' && suppliers.isSuccess && !suppliers.data.items.some((supplier) => supplier.orgId === supplierOrgId);
 
   useEffect(() => {
@@ -372,47 +475,13 @@ export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => vo
         <ServiceChoices window={window} trusted={suppliers.data?.items.find(s => s.orgId === supplierOrgId)?.hostOrigin === true} />
       </PlainSection>
 
-      <Field label={t('requestWizard.when.stay')} hint={t('requestWizard.when.stayHint')} optional error={formState.errors.bookingId}>
-        <Select
-          data-testid="request-stay"
-          {...stayField}
-          onChange={(event) => {
-            void stayField.onChange(event);
-            const stay = stays.find((candidate) => candidate.id === event.target.value);
-            // Default to the departure day for turnover work.
-            if (stay) setValue('day', dayForStay(stay.checkOutDate), { shouldDirty: true });
-          }}
-        >
-          <option value="">{t('requestWizard.when.stayNone')}</option>
-          {bookingId && !linked ? <option value={bookingId} disabled>{t('requestWizard.errors.stayMismatch')}</option> : null}
-          {stays.map((stay) => (
-            <option key={stay.id} value={stay.id}>
-              {stayOptionLabel(stay, t, i18n.language)}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      <ChecklistSection />
+
+      {none ? <LocationField /> : <StayField stays={stays} />}
 
       {supplierOrgId !== '' && serviceId !== '' ? (
         <PlainSection title={t('requestWizard.details.when')}>
-          <div className="space-y-4">
-            <Field label={t('requestWizard.when.day')} error={formState.errors.day}>
-              <Input type="date" min={minDay} max={maxDay} data-testid="request-day" {...register('day')} />
-            </Field>
-            {window ? (
-              <p className="flex items-start gap-2 rounded-md bg-muted p-3 text-sm" data-testid="request-window">
-                <CalendarClock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/70" />
-                <span className="min-w-0 break-words">
-                  {window.to ? t('requestWizard.when.window.both', { from: window.from, to: window.to }) : t('requestWizard.when.window.open', { from: window.from })}{' '}
-                </span>
-              </p>
-            ) : null}
-            {bookingId && !linked ? (
-              <Alert variant="warning">{t('requestWizard.errors.stayMismatch')}</Alert>
-            ) : maxDay && (day < minDay || day > maxDay) ? (
-              <Alert variant="warning" data-testid="request-outside-stay">{t('requestWizard.errors.outsideStay')}</Alert>
-            ) : <TimeChoices window={window} stay={linked} />}
-          </div>
+          <WhenFields window={window} stays={stays} />
         </PlainSection>
       ) : null}
 
@@ -437,15 +506,7 @@ export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => vo
         ) : null}
       </PlainSection>
 
-      <Field
-        label={t('requestWizard.what.notes')}
-        hint={t('requestWizard.what.notesHint')}
-        optional
-        counter={`${notes.length}/${REQUEST_NOTES_MAX}`}
-        error={formState.errors.notes}
-      >
-        <Textarea rows={4} maxLength={REQUEST_NOTES_MAX} data-testid="request-notes" {...register('notes')} />
-      </Field>
+      <NotesField />
     </div>
   );
 }
@@ -455,23 +516,6 @@ function endTime(start: string, minutes: number): string {
   const total = hour * 60 + minute + minutes;
   if (total >= 24 * 60) return '24:00';
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-}
-
-function priceLine(values: RequestValues, t: TFunction, language: string, trusted: boolean): string {
-  if (!isCatalogService(values.serviceId)) return t('requestWizard.review.priceTbd');
-  if (trusted && values.serviceEstimateCents !== null) return formatMoney(values.serviceEstimateCents, language);
-  if (values.serviceEstimateCents !== null) return t('requestWizard.review.priceEstimate', {
-    price: formatMoney(grossCents(values.serviceEstimateCents), language),
-    net: formatMoney(values.serviceEstimateCents, language),
-    fee: formatMoney(commissionCents(values.serviceEstimateCents), language),
-  });
-  if (values.serviceRequiresQuote) return t('requestWizard.review.priceQuote');
-  if (values.servicePriceFromCents !== null) {
-    return t('requestWizard.review.priceFrom', {
-      price: formatPrice({ requiresQuote: false, priceFromCents: trusted ? values.servicePriceFromCents : grossCents(values.servicePriceFromCents), priceUnit: values.servicePriceUnit as HostSupplierService['priceUnit'] }, t, language),
-    });
-  }
-  return t('requestWizard.review.priceTbd');
 }
 
 /**
@@ -500,13 +544,56 @@ function BackupChoice() {
   );
 }
 
+export function PayerChoice() {
+  const { i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const { control, setValue } = useFormContext<RequestValues>();
+  const [payer, day] = useWatch({ control, name: ['payer', 'day'] });
+
+  if (!isFeatureEnabled(flags, 'interventionPayer')) return null;
+  const startsOn = startInstant(day, '12:00');
+
+  return (
+    <PayerChoices
+      value={payer ?? 'Agency'}
+      onChange={(next) => setValue('payer', next, { shouldDirty: true })}
+      month={statementMonth({ scheduledStart: startsOn, createdAt: new Date().toISOString() }, i18n.language)}
+      testId="request-payer"
+    />
+  );
+}
+
+const PAYMENT_STEPS = ['authorize', 'accept', 'guarantee', 'problem'] as const;
+
+export function PaymentNotice() {
+  const { t } = useTranslation();
+  const terms = useServicePaymentTerms();
+  return (
+    <Alert variant="warning" icon={Lock} title={t('requestWizard.review.payment.title')} data-testid="request-payment-notice">
+      <div className="space-y-2">
+        <p>{t('requestWizard.review.payment.lead')}</p>
+        <ol className="list-decimal space-y-1 pl-5">
+          {PAYMENT_STEPS.map((step) => (
+            <li key={step}>{t(`requestWizard.review.payment.steps.${step}`, { window: terms.guarantee, validity: terms.authorization })}</li>
+          ))}
+        </ol>
+      </div>
+    </Alert>
+  );
+}
+
 export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
   const { control } = useFormContext<RequestValues>();
   const values = useWatch({ control }) as RequestValues;
   const properties = useProperties({ mode: 'short' });
-  const { stays } = useUpcomingStays(values.propertyId, linkedStay);
-  const supplier = useSuppliersByProperty(values.propertyId, values.category).data?.items.find(s => s.orgId === values.supplierOrgId);
+  const none = withoutProperty(values.propertyId);
+  const { stays } = useUpcomingStays(none ? '' : values.propertyId, linkedStay);
+  const supplier = useRequestSuppliers(propertyScopeOf(values.propertyId), values.category).data?.items.find(s => s.orgId === values.supplierOrgId);
+  const template = useWorkProofTemplate(values.category).data;
+  const extras = normalizeChecklistExtras(values.checklistExtras ?? []);
+  const inApp = paidInApp(flags, supplier);
 
   const property = (Array.isArray(properties.data) ? properties.data : []).find((candidate) => candidate.id === values.propertyId);
   const stay = stays.find((candidate) => candidate.id === values.bookingId);
@@ -518,7 +605,7 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
     {
       id: 'where',
       label: t('requestWizard.review.where'),
-      value: [property?.name, property?.city].filter(Boolean).join(' · '),
+      value: none ? noPropertyLabel(values, t) : [property?.name, property?.city].filter(Boolean).join(' · '),
       stepId: 'property',
     },
     {
@@ -539,13 +626,23 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
       value: [dayText, hours, minutes ? formatWorkDuration(minutes, t) : ''].filter(Boolean).join(' · '),
       stepId: 'details',
     },
+    ...(template
+      ? [{
+          id: 'checklist',
+          label: t('requestWizard.review.checklist'),
+          value: extras.length > 0
+            ? t('requestWizard.review.checklistValue', { items: template.items.length, count: extras.length, points: extras.join(' · ') })
+            : t('requestWizard.review.checklistDefault', { items: template.items.length }),
+          stepId: 'details',
+        }]
+      : []),
     { id: 'notes', label: t('requestWizard.review.notes'), value: values.notes.trim() ? <span className="whitespace-pre-wrap">{values.notes.trim()}</span> : '', stepId: 'details' },
-    {
+    ...(none ? [] : [{
       id: 'stay',
       label: t('requestWizard.review.stay'),
       value: stay ? stayOptionLabel(stay, t, i18n.language) : t('requestWizard.review.houseOnly'),
       stepId: 'details',
-    },
+    }]),
     { id: 'price', label: t('requestWizard.review.price'), value: priceLine(values, t, i18n.language, supplier?.hostOrigin === true) },
   ];
 
@@ -553,7 +650,9 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
     <div className="space-y-6">
       <WizardSummary items={items} />
 
-      <BackupChoice />
+      {none ? null : <BackupChoice />}
+
+      <PayerChoice />
 
       <PlainSection title={t('requestWizard.review.sees.title')} data-testid="request-supplier-sees">
         <div className="space-y-4 text-sm">
@@ -561,14 +660,15 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
             <p className="font-medium">{t('requestWizard.review.sees.beforeTitle')}</p>
             <ul className="list-disc space-y-1 pl-5">
               {SUPPLIER_SEES.before.map((key) => (
-                <li key={key}>{t(key)}</li>
+                <li key={key}>{t(none && key === SUPPLIER_SEES.before[1] ? 'requestWizard.review.sees.before.whereLocation' : key)}</li>
               ))}
+              {template ? <li>{t('requestWizard.review.sees.before.checklist')}</li> : null}
             </ul>
           </div>
           <div className="space-y-1">
             <p className="font-medium">{t('requestWizard.review.sees.afterTitle')}</p>
             <ul className="list-disc space-y-1 pl-5">
-              {SUPPLIER_SEES.after.map((key) => (
+              {SUPPLIER_SEES.after.filter((key) => !none || key !== SUPPLIER_SEES.after[0]).map((key) => (
                 <li key={key}>{t(key)}</li>
               ))}
             </ul>
@@ -579,6 +679,8 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
           </p>
         </div>
       </PlainSection>
+
+      {inApp ? <PaymentNotice /> : null}
     </div>
   );
 }

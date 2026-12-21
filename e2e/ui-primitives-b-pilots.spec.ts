@@ -70,9 +70,11 @@ test.describe('DataView in the list of guests (pilot)', () => {
     const names = table.getByRole('rowheader');
     await expect(names).toHaveCount(GUESTS.length);
     for (const [index, guest] of GUESTS.entries()) {
-      await expect(names.nth(index)).toHaveAccessibleName(`${guest.firstName} ${guest.lastName}`);
+      const name = `${guest.firstName} ${guest.lastName}`;
+      await expect(names.nth(index)).toHaveAccessibleName(name);
+      await expect(names.nth(index).getByRole('link', { name, exact: true })).toHaveAttribute('href', `/app/short-rent/guests/${guest.id}`);
     }
-    await expect(table.getByRole('link', { name: 'Dettagli' }).first()).toHaveAttribute('href', '/app/short-rent/guests/g1');
+    await expect(table.getByRole('link', { name: 'Dettagli' })).toHaveCount(0);
     await expect(page.getByRole('list', { name: 'Ospiti' })).toBeHidden();
     await expectNothingSticksOut(page, '1280 px, guests', 'main');
   });
@@ -118,9 +120,9 @@ test.describe('DataView in the list of guests (pilot)', () => {
   });
 });
 
-async function openBooking(page: Page, width: number, search = '', source?: 'Direct') {
+async function openBooking(page: Page, width: number, search = '', source?: 'Direct', awaitingApproval = false) {
   await mockAlloggiatiApi(page);
-  await mockBookingDetailApi(page, source);
+  await mockBookingDetailApi(page, source, awaitingApproval);
   await page.setViewportSize({ width, height: 800 });
   await page.goto(demoUrl(`/app/short-rent/bookings/${DEMO_BOOKING_ID}${search}`, 'short-stay'), { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Mario Rossi', { timeout: 15_000 });
@@ -155,6 +157,12 @@ test.describe('Tabs in the booking detail (pilot)', () => {
     expect(link.y + link.height).toBeLessThanOrEqual(1100);
     await expect(page.getByTestId('booking-next-step')).toHaveCount(0);
     await page.getByTestId('booking-tab-details').click();
+    await expect(page.getByRole('heading', { name: 'Storico del soggiorno' })).toBeVisible();
+    await expect(page.getByTestId('booking-guidance-trigger')).toHaveCount(0);
+  });
+
+  test('a request awaiting host approval opens its guidance by keyboard and restores focus on Escape', async ({ page }) => {
+    await openBooking(page, 1280, '', 'Direct', true);
     const guidance = page.getByTestId('booking-guidance-trigger');
     await expect(guidance).toBeVisible();
     await expect(page.getByTestId('booking-next-step')).toBeHidden();
@@ -202,11 +210,12 @@ test.describe('Tabs in the booking detail (pilot)', () => {
     await openBooking(page, 1280);
     const tabs = page.getByRole('tablist', { name: 'Sezioni della prenotazione' });
 
-    await expect(tabs.getByRole('tab')).toHaveText(['Soggiorno', 'Check-in online', 'Pagamento', 'Cronologia']);
+    await expect(tabs.getByRole('tab')).toHaveText(['Soggiorno', 'Check-in online', 'Pagamento']);
     await expect(page.getByTestId('booking-tab-details')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('booking-tab-guest')).toHaveAttribute('href', `/app/short-rent/bookings/${DEMO_BOOKING_ID}?demoProfile=short-stay&tab=guest`);
     await expect(page.getByTestId('booking-tab-details')).toHaveAttribute('href', `/app/short-rent/bookings/${DEMO_BOOKING_ID}?demoProfile=short-stay`);
-    await expect(page.getByTestId('booking-tab-history')).toHaveAttribute('href', `/app/short-rent/bookings/${DEMO_BOOKING_ID}?demoProfile=short-stay&tab=history`);
+    await expect(page.getByTestId('booking-tab-history')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Storico del soggiorno' })).toBeVisible();
 
     await page.getByTestId('booking-tab-guest').click();
     await expect(page).toHaveURL(/tab=guest/);

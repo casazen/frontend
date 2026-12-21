@@ -1,70 +1,31 @@
-import { AGENCY_BANDS, AGENCY_MINIMUM_MONTHLY, AGENCY_QUOTE_FROM, SITE_ADDON_RATES, SITE_PLANS, type SitePlanId } from './site-pricing';
-
-export const ADDONS = ['identification', 'booking', 'channels', 'compliance', 'operations', 'ai', 'fiscal', 'sdi', 'revenue', 'crm'] as const;
-export type AddonId = typeof ADDONS[number];
-type Access = 'included' | 'extra' | 'unavailable';
+import { EXTRA_HOME, MODULES, SITE_PLANS, type SitePlanId } from './site-pricing';
 
 export const MAX_APARTMENTS = 100_000;
 export const EXAMPLE_ACTIVITY = { staysPerApartment: 6, minutesPerStay: 15, hourlyValue: 24 } as const;
-
 export function validUnits(units: number) {
   return Number.isInteger(units) && units >= 1 && units <= MAX_APARTMENTS;
 }
 
-const money = (x: number) => Math.round(x * 100) / 100;
-
-export function access(plan: SitePlanId, id: AddonId): Access {
-  if (id === 'identification') return 'included';
-  if (plan === 'starter') return id === 'fiscal' || id === 'sdi' ? 'extra' : 'unavailable';
-  if (id === 'booking' || id === 'operations' || id === 'compliance') return 'included';
-  if (plan === 'agency' && (id === 'channels' || id === 'fiscal')) return 'included';
-  if (plan === 'scale' && (id === 'ai' || id === 'channels')) return 'included';
-  return 'extra';
-}
-
-export function addonCost(plan: SitePlanId, properties: number, id: AddonId) {
-  const status = access(plan, id);
-  if (status === 'included') return 0;
-  if (status === 'unavailable' || !validUnits(properties) || !(id in SITE_ADDON_RATES)) return null;
-  const tariff = SITE_ADDON_RATES[id as keyof typeof SITE_ADDON_RATES];
-  if (plan === 'agency') {
-    return properties < AGENCY_QUOTE_FROM && 'agencyPerProperty' in tariff ? money(properties * tariff.agencyPerProperty) : null;
-  }
-  return money(tariff.monthly + ('perProperty' in tariff ? properties * tariff.perProperty : 0));
-}
-
-export function baseCost(id: SitePlanId, units: number) {
+export function baseCost(plan: SitePlanId, units: number) {
   if (!validUnits(units)) return null;
-  const plan = SITE_PLANS.find(item => item.id === id)!;
-  if (plan.properties !== null && units > plan.properties) return null;
-  if (id !== 'agency') return plan.monthly;
-  const band = AGENCY_BANDS.find(item => units <= item.to);
-  return band ? money(Math.max(AGENCY_MINIMUM_MONTHLY, band.monthly * units)) : null;
+  return plan === 'agency' ? SITE_PLANS[0].monthly * units : SITE_PLANS[1].monthly + EXTRA_HOME * (units - 1);
+}
+
+// AI refills are millions of tokens. SDI refills are blocks of 50 invoices.
+export function quote(plan: SitePlanId, units: number, ai = true, vatIds = 1, aiRefills = 0, sdiRefills = 0) {
+  const base = baseCost(plan, units);
+  if (base === null || ![vatIds, aiRefills, sdiRefills].every(n => Number.isSafeInteger(n) && n >= 0 && n <= MAX_APARTMENTS)) return null;
+  const cents = (n: number) => Math.round(n * 100);
+  const aiCost = ai ? MODULES.ai.monthly + aiRefills * MODULES.ai.refill : 0;
+  const sdi = vatIds ? cents(vatIds * MODULES.sdi.monthly + sdiRefills * MODULES.sdi.refill) : 0;
+  return { base, ai: aiCost, sdi: sdi / 100, total: (cents(base + aiCost) + sdi) / 100 };
 }
 
 export function estimate(units: number) {
-  if (!validUnits(units)) return null;
-  // Owner mandates cannot be inferred from portfolio size. Quote Agency separately.
-  const plan = SITE_PLANS.filter(p => p.id !== 'agency' && baseCost(p.id, units) !== null)
-    .sort((a, b) => a.monthly - b.monthly)[0];
+  const agency = baseCost('agency', units);
+  if (agency === null) return null;
   const { staysPerApartment, minutesPerStay, hourlyValue } = EXAMPLE_ACTIVITY;
   const stays = units * staysPerApartment;
   const hours = stays * minutesPerStay / 60;
-  const value = money(hours * hourlyValue);
-  return {
-    plan, stays, hours, value, savings: money(value - plan.monthly),
-    agency: baseCost('agency', units),
-  };
-}
-
-export function fullCost(plan: SitePlanId, units: number) {
-  let total = baseCost(plan, units);
-  if (total === null) return null;
-  for (const item of ADDONS) {
-    if (access(plan, item) !== 'extra') continue;
-    const cost = addonCost(plan, units, item);
-    if (cost === null) return null;
-    total += cost;
-  }
-  return money(total);
+  return { agency, stays, hours, value: hours * hourlyValue };
 }

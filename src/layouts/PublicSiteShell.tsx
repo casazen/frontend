@@ -14,8 +14,9 @@ import { BrandHeader } from '@/features/public-site/components/brand-header';
 import { OfflineBar } from '@/features/public-site/components/offline-bar';
 import { SiteHeader } from '@/features/public-site/components/site-header';
 import { SiteAppearanceProvider } from '@/features/public-site/site-appearance';
+import { resolvePublicColorScheme, usePublicSiteTokens, usePublishPublicColorScheme } from '@/features/public-site/public-site-tokens';
 import type { SiteAppearance } from '@/features/public-site/site-appearance-context';
-import { publicSiteColorVars } from '@/lib/public-site-colors';
+import { buttonColorVars, publicSiteColorVars } from '@/lib/public-site-colors';
 import { normalizeHexColor, resolvePublicSiteFont, resolvePublicSiteTheme } from '@/lib/public-site-themes';
 import '@/styles/public-tokens.css';
 import '@/styles/public-brand.css';
@@ -80,11 +81,15 @@ export function PublicSiteShell({ mode = 'org' }: PublicSiteShellProps) {
   const fontId = resolvePublicSiteFont(org?.publicFontId);
   // Only a valid hex color reaches CSS (BK-12); null keeps the theme's own color. The text color on it and the
   // readable variant of it are derived so that any host color meets AA (BK-13).
-  const colorVars = publicSiteColorVars(normalizeHexColor(org?.primaryColor ?? org?.themeColor), themeId);
+  const hostColorVars = publicSiteColorVars(normalizeHexColor(org?.primaryColor ?? org?.themeColor), themeId);
+  const casazenTokens = usePublicSiteTokens();
+  const scheme = isOrgMode ? resolvePublicColorScheme(org?.publicColorScheme) : 'light';
+  usePublishPublicColorScheme(scheme);
+  // The readable variants of the host's color are derived for a light page: on the dark scheme only its button fill is kept and the dark tokens give the rest.
+  const colorVars = casazenTokens && scheme === 'dark' ? buttonColorVars(hostColorVars) : hostColorVars;
   const colorStyle = colorVars as CSSProperties | null;
   const isLanding = location.pathname === `/book/${orgSlug}` || location.pathname === `/book/${orgSlug}/`;
-  const isPropertyPage = location.pathname.includes('/property/') && !/\/checkout\/?$/.test(location.pathname);
-  const showBookingCta = isOrgMode && (isLanding || isPropertyPage);
+  const showBookingCta = isOrgMode && isLanding;
 
   const colorVarsKey = colorVars ? JSON.stringify(colorVars) : '';
   const appearance = useMemo<SiteAppearance>(

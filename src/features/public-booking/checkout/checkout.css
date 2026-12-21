@@ -1,11 +1,4 @@
 /*
- * The checkout of the booking site in three steps (DB-05): the form on the left and the summary («ricevuta») fixed on the right from a
- * desktop up; on a phone and a tablet a bar «Totale · Dettagli» opens the same summary in a sheet. The look is the one of the redesign
- * prototype (`redesign/assets/site-checkout.css`, prefix `co-`); colors, radii, shadows and the display font come from the tokens of
- * the theme of the host (`--cz-public-*`). A line is a `border` in a class (a utility `border-*` cannot beat the rule `* { border-color }`).
- */
-
-/*
  * The checkout is a focused page: no footer of the site and no menu, only the way back and «Pagamento sicuro». The shell of the site draws
  * the header and the footer around every page, so the checkout, which carries `data-checkout`, asks them to step aside from here (and
  * draws its own slim footer). The legal links stay in the consent and in the slim footer.
@@ -342,100 +335,136 @@ a.co-steps__a:hover .co-steps__label {
 }
 
 /* ------------------------------------------------------------------- Dates */
+.co[data-step='1'] {
+  max-width: 1070px;
+  padding-top: 0;
+}
+
+.co-stay .co-head h1 {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.8rem, 4vw, 2.65rem);
+}
+
 .co-dates {
-  display: grid;
-  width: 100%;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 clamp(10px, 2vw, 22px);
-  padding: 14px 14px 14px 20px;
-  border: 1px solid var(--cz-public-line-strong);
-  border-radius: var(--cz-public-radius);
-  background: var(--cz-public-surface);
-  color: var(--cz-public-text);
-  text-align: left;
-}
-
-.co-dates:hover {
-  border-color: var(--cz-public-text);
-}
-
-.co-dates[aria-expanded='true'] {
-  border-color: var(--cz-public-text);
-  box-shadow: 0 0 0 1px var(--cz-public-text);
-}
-
-.co-dates__part {
   display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: clamp(14px, 2vw, 24px);
+  margin-bottom: clamp(16px, 2vw, 26px);
+  border-bottom: 1px solid var(--cz-public-border);
+  text-align: left;
+  cursor: pointer;
 }
 
-.co-dates__k {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.co-guests {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  column-gap: 1.5rem;
+  padding-top: 0.375rem;
+}
+
+.co-guests .stay-guests__row {
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  border-top: 0;
+}
+
+.co-guests .stay-guests__row:has([role='switch']),
+.co-guests .stay-guests__limit {
+  grid-column: 1 / -1;
+}
+
+.co-guests .stay-guests__limit:empty {
+  min-height: 0;
+  margin: 0;
+}
+
+.co-dates__stay {
+  display: grid;
+  gap: 4px;
+  line-height: 1.4;
+}
+
+.co-dates strong {
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+}
+
+.co-stay small {
+  display: block;
+  font-size: clamp(.875rem, 1.5vw, .94rem);
   color: var(--cz-public-muted);
 }
 
-.co-dates__v {
-  overflow: hidden;
-  font-family: var(--cz-public-font-display);
-  font-weight: var(--cz-public-display-weight);
-  font-size: clamp(1.1rem, 2.2vw, 1.35rem);
-  line-height: 1.2;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.co-dates__s {
-  font-size: 0.82rem;
-  color: var(--cz-public-muted);
-}
-
-.co-dates__arrow {
-  color: var(--cz-public-muted);
-}
-
-.co-dates__arrow svg {
-  width: 20px;
-  height: 20px;
-}
-
-.co-dates__edit {
+.co-dates__edit,
+.co-message {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 6px;
-  padding: 9px 14px;
-  border-radius: 999px;
-  background: var(--cz-public-soft);
-  color: var(--cz-public-ink);
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: .92rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--cz-public-primary-text);
+  list-style: none;
+  cursor: pointer;
 }
 
-.co-dates__edit svg {
-  width: 15px;
-  height: 15px;
+.co-message::-webkit-details-marker {
+  display: none;
 }
 
-@media (max-width: 559.98px) {
-  .co-dates {
-    gap: 0 10px;
-    padding: 12px 10px 12px 14px;
+.co-modes {
+  min-width: 0;
+}
+
+.co-modes legend,
+.co-sum--quote h2 {
+  font-size: clamp(1.25rem, 2.3vw, 1.55rem);
+  line-height: 1.2;
+}
+
+.co-modes label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: clamp(10px, 1.4vw, 16px);
+  border: 1px solid var(--cz-public-line-strong);
+  border-radius: min(12px, var(--cz-public-radius));
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.co-modes label:has(:checked) {
+  border-color: var(--cz-public-primary-text);
+  box-shadow: 0 0 0 1px var(--cz-public-primary-text);
+  background: var(--cz-public-surface);
+}
+
+.co-modes input {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  accent-color: var(--cz-public-primary-text);
+}
+
+.co-modes small {
+  margin-top: 3px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1023.98px) {
+  .co[data-step='1'] {
+    max-width: 620px;
   }
 
-  .co-dates__edit {
-    width: 40px;
-    height: 40px;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .co-dates__edit span {
-    display: none;
+  .co-stay {
+    gap: 6px;
+    font-size: .94rem;
   }
 }
 
@@ -680,6 +709,53 @@ a.co-steps__a:hover .co-steps__label {
   }
 }
 
+.co-sum--quote {
+  min-width: 0;
+  gap: clamp(10px, 1.5vw, 18px);
+  border-radius: min(16px, var(--cz-public-radius-lg));
+  padding: clamp(16px, 2.2vw, 30px);
+  box-shadow: none;
+}
+
+.co-sum--quote .pp-lines {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.co-sum--quote .pp-line dd {
+  text-align: right;
+  white-space: normal;
+}
+
+.co-sum--quote .pp-line--total dd {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+}
+
+.co-sum--quote .co-cta {
+  min-height: 48px;
+  min-width: auto;
+  padding-inline: 10px;
+  border-radius: min(12px, var(--cz-public-radius));
+}
+
+.co-sum--quote .co-submit__after {
+  justify-content: center;
+  text-align: center;
+  font-size: .875rem;
+}
+
+@media (min-width: 1024px) {
+  .co-stay {
+    grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
+  }
+
+  .co-sum--quote {
+    position: sticky;
+    top: calc(var(--header-height, 64px) + 16px);
+    margin-top: 72px;
+  }
+}
+
 .co-backlink {
   display: inline-flex;
   min-height: 44px;
@@ -915,4 +991,33 @@ a.co-steps__a:hover .co-steps__label {
   .co-flash {
     animation: pp-flash 1s ease-out;
   }
+}
+
+/* Board 40, note 1 (`publicSiteTokens`): four named steps, the ones done in ink, the current one in terracotta. */
+html[data-public-tokens='casazen'] .co-steps__item:not(:last-child)::after,
+html[data-public-tokens='casazen'] .co-steps__item.is-done::after {
+  height: 1px;
+  background: var(--cz-public-border);
+}
+
+html[data-public-tokens='casazen'] .co-steps__n {
+  width: 24px;
+  height: 24px;
+  border-width: 1px;
+  font-size: 0.75rem;
+}
+
+html[data-public-tokens='casazen'] .is-done .co-steps__n {
+  border-color: var(--cz-public-selected);
+  background: var(--cz-public-selected);
+  color: var(--cz-public-on-selected);
+}
+
+html[data-public-tokens='casazen'] .is-now .co-steps__n {
+  box-shadow: none;
+}
+
+html[data-public-tokens='casazen'] .is-now .co-steps__a {
+  color: var(--cz-public-primary-text);
+  font-weight: 600;
 }

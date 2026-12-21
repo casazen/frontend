@@ -508,4 +508,20 @@ describe('PageHeader secondary actions (UI-05)', () => {
 
     expect(screen.getByRole('button', { name: 'More actions' })).toBeInTheDocument();
   });
+
+  it('PageHeader_PlusMode_PutsThePrimaryAndTheOtherActionsInOnePlusMenuOnAPhone', async () => {
+    render(inShell('long-rent', <PageHeader title="Panoramica" primary={{ label: 'Crea contratto', onClick: vi.fn() }} secondary={[{ label: 'Aggiungi immobile', onClick: vi.fn() }]} mobilePrimary="plus" />, '/app/long-rent'));
+
+    expect(screen.getByTestId('page-header-primary').parentElement).toHaveClass('max-md:hidden');
+    expect(screen.getByTestId('page-header-more')).toHaveClass('max-md:hidden');
+    const plus = screen.getByTestId('page-header-plus');
+    expect(plus).toHaveClass('md:hidden');
+    expect(plus).toHaveAccessibleName('Crea o aggiungi');
+    expect(useUiStore.getState().mobilePrimaryVisible).toBe(false);
+    act(() => plus.focus());
+    fireEvent.keyDown(plus, { key: 'Enter' });
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: 'Crea contratto' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'Aggiungi immobile' })).toBeInTheDocument();
+  });
 });

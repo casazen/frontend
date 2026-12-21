@@ -1,6 +1,6 @@
 {
-  "aggiornato": "2026-12-09",
-  "versione": "1.4",
+  "aggiornato": "2026-12-21",
+  "versione": "1.6",
   "evidenza": [
     "inizia-qui#iniziare-come-gestore-di-affitti-brevi",
     "inizia-qui#iniziare-come-gestore-di-affitti-lunghi",
@@ -11,8 +11,8 @@
     "inizia-qui#iniziare-come-inquilino",
     "inizia-qui#iniziare-dal-telefono",
     "immobili#aggiungere-il-primo-immobile",
-    "canali-octorate#collegare-un-calendario-ical",
-    "canali-octorate#collegare-octorate-a-casazen",
+    "canali-channel-manager#collegare-un-calendario-ical",
+    "canali-channel-manager#collegare-il-tuo-channel-manager-a-casazen",
     "prezzi-tariffe#impostare-i-prezzi-prezzo-base-weekend-e-pulizia",
     "prenotazioni#creare-una-prenotazione-manuale",
     "prenotazioni#annullare-una-prenotazione",

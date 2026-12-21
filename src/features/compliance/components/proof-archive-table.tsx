@@ -30,16 +30,16 @@ export function ProofArchiveTable({ items, downloading, onDownload }: ProofArchi
   const language = i18n.language;
 
   return (
-    <ul className="divide-y divide-border rounded-xl border border-border" aria-label={t('complianceArchive.proofs.listLabel')} data-testid="proof-archive-table">
+    <ul className="divide-y divide-border border-y" aria-label={t('complianceArchive.proofs.listLabel')} data-testid="proof-archive-table">
       {items.map((entry) => {
         const when = entry.period ? formatPeriod(entry.period, language) : formatStayDate(entry.day, language);
         const kind = t(`complianceArchive.kind.${kindKey(entry.kind)}`);
 
         return (
-          <li key={entry.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4" data-testid={`proof-row-${entry.id}`}>
+          <li key={entry.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-2 py-2.5" data-testid={`proof-row-${entry.id}`}>
             <div className="flex min-w-0 grow basis-64 items-start gap-3">
               <FileText className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <div className="min-w-0 space-y-0.5">
+              <div className="grid min-w-0 gap-x-4 gap-y-0.5 lg:grid-cols-2">
                 <p className="break-words font-medium">{kind}</p>
                 <p className="break-words text-sm">
                   {entry.propertyName} · {when}
@@ -55,7 +55,7 @@ export function ProofArchiveTable({ items, downloading, onDownload }: ProofArchi
               type="button"
               variant="outline"
               size="sm"
-              className="min-h-11"
+              className="min-h-11 max-sm:w-full"
               disabled={downloading}
               onClick={() => onDownload(entry)}
               aria-label={t('complianceArchive.proofs.downloadLabel', { kind, when })}

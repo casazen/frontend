@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18n from '@/i18n/config';
 import { AdminApi } from '@/api/admin.api';
 import type { CinComplianceItem } from '@/types/admin.types';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { AdminCinPage } from '../admin-cin-page';
 
 vi.mock('@/api/admin.api', () => ({
@@ -99,6 +101,24 @@ describe('AdminCinPage', () => {
     );
     await waitFor(() => expect(screen.queryByText('Casa Verdi')).not.toBeInTheDocument());
     expect(screen.getByText('Casa Rossi')).toBeInTheDocument();
+  });
+
+  it('staffConsole_StatusPills_ShowTheCountOfEachStatus', async () => {
+    vi.mocked(AdminApi.getCinCompliance).mockImplementation(async (params) => ({
+      items: [validItem, missingItem],
+      totalCount: params?.pageSize === 1 ? ({ valid: 1180, missing: 48, invalid: 12 } as Record<string, number>)[params.cinStatus ?? ''] ?? 1240 : 2,
+      page: 1,
+      pageSize: params?.pageSize ?? 20,
+    }));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(createElement(FeatureFlagsContext.Provider, { value: { flags: { ...DEFAULT_FEATURE_FLAGS, staffConsole: true }, isLoading: false } },
+      createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/app/admin/cin'] }, createElement(AdminCinPage)))));
+
+    const pills = await screen.findByTestId('cin-status-pills');
+    await waitFor(() => expect(pills).toHaveTextContent('1240'));
+    expect(screen.getByRole('button', { name: /Mancante\s*48/ })).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(screen.getByRole('button', { name: /Mancante/ }));
+    await waitFor(() => expect(AdminApi.getCinCompliance).toHaveBeenLastCalledWith({ page: 1, pageSize: 20, cinStatus: 'missing' }));
   });
 
   it('render_LoadError_ShowsErrorWithRetryNotEmptyTable', async () => {

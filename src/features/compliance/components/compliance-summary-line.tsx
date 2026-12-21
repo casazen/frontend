@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { ArrowRight, CircleAlert, Clock3, CircleHelp } from 'lucide-react';
 import { NoteLine } from '@/features/dashboard/components/note-line';
 import type { NoteTone, RowNote } from '@/features/dashboard/lib/home-model';
-import type { LightSummary } from '../lib/compliance-light';
+import type { LightState, LightSummary } from '../lib/compliance-light';
 
 const COMPLIANCE_PATH = '/app/short-rent/compliance';
 
 interface ComplianceSummaryLineProps {
   lights: LightSummary;
+  filter?: LightState;
+  onFilter?: (state?: LightState) => void;
   variant?: 'page' | 'home';
 }
 
@@ -28,7 +30,7 @@ function toneOf(lights: LightSummary): NoteTone {
  * light off) an empty list says nothing about what nobody evaluated (ISTAT, the tourist tax, the receipts, the identity), so the line is
  * left out, as it was before the lights.
  */
-export function ComplianceSummaryLine({ lights, variant = 'page' }: ComplianceSummaryLineProps) {
+export function ComplianceSummaryLine({ lights, variant = 'page', filter, onFilter }: ComplianceSummaryLineProps) {
   const { t } = useTranslation();
   if (lights.needs === 0 && !lights.lightsOn) return null;
 
@@ -47,19 +49,27 @@ export function ComplianceSummaryLine({ lights, variant = 'page' }: ComplianceSu
   const note: RowNote = { text, tone: toneOf(lights) };
 
   if (variant === 'page') {
+    const counts = [
+      ['red', CircleAlert, lights.red, 'compliance.summary.line.red'],
+      ['yellow', Clock3, lights.yellow, 'compliance.summary.line.yellow'],
+      ['unknown', CircleHelp, lights.unknown + lights.unlisted, 'compliance.summary.line.unknown'],
+    ] as const;
+    const selectable = onFilter && counts.filter(([, , count]) => count > 0).length > 1;
     return (
-      <div data-testid="compliance-summary-line" data-tone={note.tone} className="space-y-3 rounded-xl border bg-card p-4 sm:p-5">
-        <h2 className="text-lg font-semibold">{lights.needs ? todo : text}</h2>
-        <ul className="flex flex-wrap gap-2 text-sm">
-          {([
-            [CircleAlert, lights.red, 'compliance.summary.line.red'],
-            [Clock3, lights.yellow, 'compliance.summary.line.yellow'],
-            [CircleHelp, lights.unknown + lights.unlisted, 'compliance.summary.line.unknown'],
-          ] as const).map(([Icon, count, key]) => count > 0 && (
-            <li key={key} className="inline-flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2">
-              <Icon aria-hidden="true" className="size-4" />{t(key, { count })}
-            </li>
-          ))}
+      <div data-testid="compliance-summary-line" data-tone={note.tone} className="flex flex-wrap items-center gap-x-5 gap-y-1 border-y py-2">
+        <h2 className="text-base font-semibold">{lights.needs ? todo : text}</h2>
+        <ul className="flex flex-wrap items-center gap-x-3 text-sm">
+          {counts.map(([state, Icon, count, key]) => {
+            if (!count) return null;
+            const label = <><Icon aria-hidden="true" className="size-4" />{t(key, { count })}</>;
+            return <li key={state}>{selectable ? (
+              <button type="button" aria-pressed={filter === state} onClick={() => onFilter(filter === state ? undefined : state)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground aria-pressed:text-background">
+                {label}
+              </button>
+            ) : <span className="inline-flex min-h-8 items-center gap-2">{label}</span>}</li>;
+          })}
+          {filter && <li><button type="button" onClick={() => onFilter?.()} className="min-h-11 font-medium text-primary-text underline">{t('listView.clear')}</button></li>}
         </ul>
       </div>
     );

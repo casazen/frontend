@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { PropertySettingsLinks } from './property-settings-links';
-import { propertySettingsOptions } from './property-settings-options';
+import { canOpenHouseGuide, propertySettingsOptions } from './property-settings-options';
 import { WorkspaceViewDialog } from '@/components/layout/workspace-view-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +15,7 @@ import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { PageHeader } from '@/components/layout/page-header';
 import { groupSettingsEntries } from './settings-groups';
 import { SettingsLinkGroups } from './settings-link-groups';
+import { StaffSettingsIndex } from '@/features/admin/staff-settings-index';
 
 export function SettingsIndex() {
   const { t } = useTranslation();
@@ -27,11 +28,25 @@ export function SettingsIndex() {
   const shell = useAppShell();
   const [personalizing, setPersonalizing] = useState(false);
   const propertySettings = shell?.contextKey === 'short-rent' && hasPermission('short-rent', 'property.read') && canOpen('/app/short-rent/properties');
-  const propertyOptions = propertySettings ? propertySettingsOptions(t, query, hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create')) : [];
-  const visible = groupSettingsEntries(entries, query, t);
+  const propertyOptions = propertySettings ? propertySettingsOptions(t, query, hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create'), canOpenHouseGuide(hasPermission, flags, canOpen)) : [];
+  const longRent = shell?.contextKey === 'long-rent';
+  const descriptions = new Map([
+    ['/app/admin/settings/e-invoicing-service', t('admin.sdiService.search')],
+    ['/app/admin/settings/invoicing', t('admin.fiscalSettings.search')],
+    ...(longRent
+      ? [
+          ['/app/long-rent/settings/organization', t('settingsIndex.longRent.organization')],
+          ['/app/long-rent/settings/invitations', t('settingsIndex.longRent.invitations')],
+          ['/app/long-rent/settings/plan', t('settingsIndex.longRent.plan')],
+          ['/app/long-rent/settings/billing', t('settingsIndex.longRent.billing')],
+        ] as const
+      : []),
+  ]);
+  const visible = groupSettingsEntries(entries, query, t, undefined, descriptions);
+  if (shell?.contextKey === 'admin' && flags.staffConsole) return <StaffSettingsIndex />;
   return (
     <div className="workspace-page space-y-8">
-      <PageHeader title={t('nav.settings')} action={shell?.viewKey && (
+      <PageHeader title={t('nav.settings')} description={longRent ? t('settingsIndex.longRentDescription') : undefined} action={shell?.viewKey && (
         <Button variant="outline" onClick={() => setPersonalizing(true)}>
           <SlidersHorizontal aria-hidden="true" className="size-4" />{t('workspaceView.title')}
         </Button>
@@ -44,7 +59,7 @@ export function SettingsIndex() {
       {propertyOptions.length > 0 && <PropertySettingsLinks options={propertyOptions} searching={Boolean(query.trim())} />}
       {query.trim() && !propertyOptions.length && !visible.length && <p role="status">{t('workspaceView.noMatches')}</p>}
       {!propertySettings && entries.length === 0 && <p>{t('nav.settingsGroups.empty')}</p>}
-      <SettingsLinkGroups groups={visible} />
+      <SettingsLinkGroups groups={visible} descriptions={descriptions} />
     </div>
   );
 }

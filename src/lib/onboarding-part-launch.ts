@@ -43,7 +43,7 @@ interface LaunchEntry {
   needsFeatureFlag?: boolean;
 }
 
-const CONNECT = '/app/short-rent/integrations/octorate';
+const CONNECT = '/app/short-rent/integrations/channel-manager';
 const ACTIVATION = '/app/short-rent/properties/:id/activation';
 
 const REGISTRY: Readonly<Record<OnboardingLaunchTarget, LaunchEntry>> = {

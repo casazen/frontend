@@ -1,3 +1,4 @@
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Lightbulb } from 'lucide-react';
@@ -18,6 +19,7 @@ interface ListingTextCardProps {
 }
 
 export function ListingTextCard({ form, propertyId, photos, optional = false }: ListingTextCardProps) {
+  const { aiAccess } = useFeatureFlags();
   const { t } = useTranslation();
   const { register, watch, formState } = form;
   const titleLength = watch('listingTitle').length;
@@ -58,9 +60,9 @@ export function ListingTextCard({ form, propertyId, photos, optional = false }: 
         <Textarea rows={8} {...register('description')} />
       </Field>
 
-      <ListingAiDialog form={form} propertyId={propertyId} photos={photos} />
+      {aiAccess !== false && <ListingAiDialog form={form} propertyId={propertyId} photos={photos} />}
 
-      {tip ? (
+      {aiAccess !== false && tip ? (
         <p className="flex items-start gap-2 text-sm text-foreground/70" data-testid="property-wizard-suggest-tip">
           <Lightbulb aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>{tip}</span>

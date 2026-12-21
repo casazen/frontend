@@ -17,7 +17,7 @@ import type { BillingWizardValues } from '../billing-wizard-schema';
 export function ItalyStep() {
   const { t } = useTranslation();
   // Whether CasaZen has a channel to the SDI in this environment: read as it is, `null` while it is not known (no claim is made then).
-  const { flags } = useFeatureFlags();
+  const { flags, sdiAccess } = useFeatureFlags();
   const context = useFiscalDocumentsContext();
   const sdiConfigured = context.data ? context.data.sdiProviderConfigured : null;
   const {
@@ -55,7 +55,7 @@ export function ItalyStep() {
       </Field>
       <p className="text-sm text-foreground/70">{t('billingWizard.italy.note')}</p>
 
-      {flags.sdiSubmission ? null : (
+      {sdiAccess === false || flags.sdiSubmission ? null : (
         <Alert variant="info" title={t('billingWizard.italy.sdi.title')} data-testid="billing-sdi-state">
           {sdiConfigured === null ? t('billingWizard.italy.sdi.unknown') : sdiConfigured ? t('billingWizard.italy.sdi.configured') : t('billingWizard.italy.sdi.notConfigured')}
         </Alert>

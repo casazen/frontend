@@ -1,6 +1,6 @@
 import { ArrowRight, Star, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import type { MapCardData } from './map-card-data';
 
@@ -9,6 +9,18 @@ interface MapCardProps {
   phone: boolean;
   layout?: 'over' | 'flow';
   onClose: () => void;
+}
+
+function MapHomeLink({ data, className, children }: { data: MapCardData; className: string; children: React.ReactNode }) {
+  const { t } = useTranslation();
+  const { pathname, search } = useLocation();
+  if (!data.href) return null;
+  const state = pathname === '/search' ? { platformQuery: search } : undefined;
+  return (
+    <Link to={data.href} state={state} className={className} aria-label={`${data.name}, ${data.priceLabel}. ${t('siteMap.cardOpen')}`} data-testid="map-card-link">
+      {children}
+    </Link>
+  );
 }
 
 function CardBody({ data }: { data: MapCardData }) {
@@ -42,9 +54,7 @@ function CardBody({ data }: { data: MapCardData }) {
   );
   const cls = 'flex items-center gap-3 rounded-2xl p-2 text-left text-[var(--cz-public-text,#111)] no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cz-public-primary-text,#1d4ed8)]';
   return data.href ? (
-    <Link to={data.href} className={cls} aria-label={`${data.name}, ${data.priceLabel}. ${t('siteMap.cardOpen')}`} data-testid="map-card-link">
-      {body}
-    </Link>
+    <MapHomeLink data={data} className={cls}>{body}</MapHomeLink>
   ) : (
     <div className={cls}>{body}</div>
   );

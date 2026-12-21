@@ -10,6 +10,8 @@ import { HostExtrasEditor } from '@/features/bookings/components/host-extras-edi
 import { GuestHouseGuideEditor } from '@/features/bookings/components/guest-house-guide-editor';
 import { GuestSupplierOperations } from '@/features/guest-portal/guest-supplier-operations';
 import type { HouseGuide } from '@/features/guest-portal/house-guide-fields';
+import { houseGuidePath } from '@/features/properties/properties-paths';
+import { GUEST_PORTAL_STEPS, type GuestPortalStep } from './guest-portal-steps';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -39,8 +41,8 @@ type SetupView = {
   complete: boolean;
 };
 
-const steps = ['brand', 'guide', 'extras', 'suppliers', 'chat', 'reviews', 'ota'] as const;
-type Step = (typeof steps)[number];
+const steps = GUEST_PORTAL_STEPS;
+type Step = GuestPortalStep;
 
 const LOCAL_SUGGESTION_TIMEOUT_MS = 60_000;
 
@@ -83,11 +85,12 @@ export function GuestPortalSetupEntry() {
   );
 }
 
-export function PropertySetupSelection({ initialPropertyId, initialStep, focusField }: {
+export function PropertySetupSelection({ initialPropertyId, initialStep, focusField, visibleSteps = steps }: {
   initialPropertyId?: string;
-  /** A link to one step (`?step=guide`, from Ask CasaZen) opens it instead of the first one to complete. */
+  /** A link to one step (`?step=extras`, from Ask CasaZen) opens it instead of the first one to complete. */
   initialStep?: string;
   focusField?: string;
+  visibleSteps?: readonly Step[];
 }) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState('');
@@ -107,7 +110,7 @@ export function PropertySetupSelection({ initialPropertyId, initialStep, focusFi
           {properties.data.map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}
         </select>
       </label>
-      <PropertySetup key={propertyId} propertyId={propertyId}
+      <PropertySetup key={propertyId} propertyId={propertyId} visibleSteps={visibleSteps}
         {...(propertyId === initialPropertyId || !initialPropertyId ? { initialStep, focusField } : {})} />
     </div>
   );
@@ -117,7 +120,7 @@ function isStep(value: string | undefined): value is Step {
   return steps.some((step) => step === value);
 }
 
-function PropertySetup({ propertyId, initialStep, focusField }: { propertyId: string; initialStep?: string; focusField?: string }) {
+function PropertySetup({ propertyId, initialStep, focusField, visibleSteps }: { propertyId: string; initialStep?: string; focusField?: string; visibleSteps: readonly Step[] }) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const { flags } = useFeatureFlags();
@@ -129,7 +132,7 @@ function PropertySetup({ propertyId, initialStep, focusField }: { propertyId: st
     queryFn: () => ApiClient.get<SetupView>(endpoint),
     refetchOnMount: 'always',
   });
-  const [selected, setSelected] = useState<Step | undefined>(isStep(initialStep) ? initialStep : undefined);
+  const [selected, setSelected] = useState<Step | undefined>(isStep(initialStep) && visibleSteps.includes(initialStep) ? initialStep : undefined);
   const [choice, setChoice] = useState<boolean>();
   const [guideDraft, setGuideDraft] = useState<HouseGuide>();
   const generate = useMutation({
@@ -145,7 +148,7 @@ function PropertySetup({ propertyId, initialStep, focusField }: { propertyId: st
     onSuccess: (view) => {
       client.setQueryData(queryKey, view);
       const done = completed(view);
-      setSelected(steps.find((step) => !done[step]));
+      setSelected(visibleSteps.find((step) => !done[step]));
       setChoice(undefined);
       setGuideDraft(undefined);
       generate.reset();
@@ -157,7 +160,9 @@ function PropertySetup({ propertyId, initialStep, focusField }: { propertyId: st
 
   const { setup, brand, complete } = query.data;
   const done = completed(query.data);
-  const step = selected ?? steps.find((item) => !done[item]);
+  const single = visibleSteps.length === 1;
+  const step = selected ?? visibleSteps.find((item) => !done[item]) ?? (single ? visibleSteps[0] : undefined);
+  const guideElsewhere = !visibleSteps.includes('guide');
   const value = choice ?? (step === 'suppliers' ? setup.regionalSuppliers : step === 'reviews' ? setup.reviewsEnabled : setup.hidePaidServicesOnAirbnb);
   const binaryChoice = step === 'suppliers' || step === 'reviews';
   const ota = step === 'ota';
@@ -173,8 +178,8 @@ function PropertySetup({ propertyId, initialStep, focusField }: { propertyId: st
 
   return (
     <div className="grid gap-4">
-      <ol className="flex flex-wrap gap-2" aria-label={t('guestPortal.setup.steps')}>
-        {steps.map((item, index) => (
+      {!single && <ol className="flex flex-wrap gap-2" aria-label={t('guestPortal.setup.steps')}>
+        {visibleSteps.map((item, index) => (
           <li key={item}>
             <Button type="button" variant={step === item ? 'default' : 'outline'} size="sm" className="min-h-11"
               aria-current={step === item ? 'step' : undefined} disabled={save.isPending} onClick={() => choose(item)}>
@@ -183,8 +188,15 @@ function PropertySetup({ propertyId, initialStep, focusField }: { propertyId: st
             </Button>
           </li>
         ))}
-      </ol>
-      {complete && <p role="status" className="rounded-md border bg-muted p-3 font-medium">{t('guestPortal.setup.complete')}</p>}
+      </ol>}
+      {guideElsewhere && (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border p-3 text-sm" data-testid="guest-portal-guide-moved">
+          {done.guide ? <Check aria-hidden="true" size={16} /> : null}
+          <span>{t(done.guide ? 'guestPortal.setup.guideMovedDone' : 'guestPortal.setup.guideMoved')}</span>
+          <Link className="font-medium underline underline-offset-4" to={houseGuidePath(propertyId)}>{t('houseGuideSettings.open')}</Link>
+        </p>
+      )}
+      {!single && complete && <p role="status" className="rounded-md border bg-muted p-3 font-medium">{t('guestPortal.setup.complete')}</p>}
       {step && (
         <section data-setup-step={step} className="grid min-w-0 gap-3" aria-labelledby="guest-portal-step">
           <h3 id="guest-portal-step" className="text-lg font-semibold">{t(`guestPortal.setup.${step}`)}</h3>

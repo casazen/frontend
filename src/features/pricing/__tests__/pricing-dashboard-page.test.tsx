@@ -5,11 +5,20 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/config';
+import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 import { PricingDashboardPage } from '../pricing-dashboard-page';
 import * as pricingQueries from '@/queries/use-pricing-adapter';
 import type { PricingAdapterConfig, SeasonalSuggestionsResponse } from '@/types';
 
 vi.mock('@/queries/use-pricing-adapter');
+vi.mock('@/queries/use-calendar-days', () => ({
+  useCalendarDays: () => ({
+    data: { today: '2026-07-01', properties: [{ propertyId: PROPERTY_ID, days: mockSuggestions.items.map((item, index) => ({
+      date: item.date, priceSource: index === 0 ? 'DayRule' : 'Base', priceCents: index === 0 ? 22000 : 18000,
+    })) }] },
+    isFetching: false, isError: false, refetch: vi.fn(),
+  }),
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', { 'data-testid': 'app-shell' }, children),
@@ -74,7 +83,7 @@ function noopMutation() {
   return { mutate: vi.fn(), isPending: false, isSuccess: false, isError: false };
 }
 
-function renderPage(propertyId = PROPERTY_ID) {
+function renderPage(propertyId = PROPERTY_ID, writable = true) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     createElement(I18nextProvider, { i18n },
@@ -85,7 +94,7 @@ function renderPage(propertyId = PROPERTY_ID) {
           MemoryRouter,
           { initialEntries: [`/properties/${propertyId}/pricing`] },
           createElement(Routes, null,
-            createElement(Route, { path: '/properties/:id/pricing', element: createElement(PricingDashboardPage) })
+            createElement(Route, { path: '/properties/:id/pricing', element: createElement(WorkspaceContext.Provider, { value: { hasPermission: () => writable } as unknown as WorkspaceContextValue }, createElement(PricingDashboardPage)) })
           )
         )
       )
@@ -158,6 +167,18 @@ describe('PricingDashboardPage', () => {
     expect(screen.getByTestId('line-chart')).toBeInTheDocument();
   });
 
+  it('distinguishes the previously applied price from the current and suggested prices', () => {
+    const items = mockSuggestions.items.map((row, i) => ({ ...row, appliedPrice: [200, 190, 180][i] }));
+    setupAllMocks({ suggestions: { data: { ...mockSuggestions, items } } });
+    renderPage();
+    const rows = within(screen.getByTestId('suggestions-table')).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Applicato 200,00');
+    expect(rows[1]).toHaveTextContent('Da allora +20,00');
+    expect(rows[2]).toHaveTextContent('Da allora -10,00');
+    expect(rows[3]).toHaveTextContent('Applicato');
+    expect(rows[3]).not.toHaveTextContent('Da allora');
+  });
+
   it('PricingDashboardPage_SwissProperty_ShowsEveryPriceInFrancs', () => {
     shownProperty.currency = 'CHF';
     setupAllMocks();
@@ -192,6 +213,49 @@ describe('PricingDashboardPage', () => {
     renderPage();
 
     expect(screen.getByTestId('base-changed-warning')).toHaveTextContent(/180,00.*200,00/);
+    expect(screen.queryByTestId('review-suggestions')).toBeNull();
+    expect(screen.queryByTestId('apply-all-suggestions')).toBeNull();
+  });
+
+  it('requires a separate confirmation and sends only the reviewed dates', () => {
+    setupAllMocks();
+    const mutate = vi.fn();
+    vi.mocked(pricingQueries.useApplySeasonalSuggestions).mockReturnValue({ ...noopMutation(), mutate } as never);
+    renderPage();
+    fireEvent.click(within(screen.getByTestId('suggestions-table')).getAllByRole('checkbox')[0]);
+    fireEvent.click(screen.getByTestId('review-suggestions'));
+    expect(screen.getByRole('dialog')).toHaveTextContent(/220,00.*234,00/);
+    expect(screen.getByRole('dialog')).toHaveTextContent(/prezzo manuale/);
+    expect(mutate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('confirm-suggestions'));
+    expect(mutate).toHaveBeenCalledWith([{ date: '2026-07-01', price: 234 }], expect.any(Object));
+  });
+
+  it('validates seasonal edits before reviewing and keeps them when going back', () => {
+    setupAllMocks();
+    const mutate = vi.fn();
+    vi.mocked(pricingQueries.useApplySeasonalSuggestions).mockReturnValue({ ...noopMutation(), mutate } as never);
+    renderPage();
+    fireEvent.click(within(screen.getByTestId('suggestions-table')).getAllByRole('checkbox')[1]);
+    const edit = screen.getByTestId('seasonal-edit-2026-08-15');
+    fireEvent.change(edit, { target: { value: '210,333' } });
+    expect(screen.getByTestId('review-suggestions')).toBeDisabled();
+    fireEvent.change(edit, { target: { value: '210,25' } });
+    fireEvent.click(screen.getByTestId('review-suggestions'));
+    expect(screen.getByRole('dialog')).toHaveTextContent('210,25');
+    fireEvent.click(within(screen.getByRole('dialog')).getByText('Indietro'));
+    expect(edit).toHaveValue('210,25');
+    expect(mutate).not.toHaveBeenCalled();
+  });
+
+  it('offers no mutations with read-only access', () => {
+    setupAllMocks();
+    renderPage(PROPERTY_ID, false);
+    expect(screen.getByTestId('suggestions-table')).toHaveTextContent('220,00');
+    expect(screen.queryByTestId('review-suggestions')).toBeNull();
+    expect(screen.queryByTestId('pricing-toggle')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Prezzo manuale' })).toBeNull();
+    expect(screen.queryByTestId('recalculate-btn')).toBeNull();
   });
 
   it('PricingDashboardPage_Disabled_ShowsDisabledStateWithoutSuggestions', () => {

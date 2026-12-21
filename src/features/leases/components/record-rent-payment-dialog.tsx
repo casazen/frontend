@@ -16,6 +16,7 @@ import { useRentLedger } from '@/queries/use-rent';
 import { useRentRegisterActions } from '@/queries/use-rent-register';
 import type { LeaseSummary, RentInstallment, RentRegisterRow } from '@/types';
 import { leasePropertyLine, leaseTenantName } from '../lib/lease-list-format';
+import { rentBreakdown } from '../lib/rent-breakdown';
 import { isOpenInstallment, paymentKey, shortDay } from '../lib/rent-register';
 
 const METHODS = ['bank', 'cheque', 'cash'] as const;
@@ -25,6 +26,7 @@ interface Target {
   leaseId: string;
   installmentId: string;
   amount: number;
+  received: number;
   currency: string;
   periodStart: string;
   periodEnd: string;
@@ -52,7 +54,8 @@ function targetOf(
     return {
       leaseId: row.leaseId,
       installmentId: row.id,
-      amount: row.amount,
+      amount: rentBreakdown(row).residual,
+      received: rentBreakdown(row).paid,
       currency: row.currency,
       periodStart: row.periodStart,
       periodEnd: row.periodEnd,
@@ -63,7 +66,8 @@ function targetOf(
   return {
     leaseId: lease.id,
     installmentId: installment.id,
-    amount: installment.amount,
+    amount: rentBreakdown(installment).residual,
+    received: rentBreakdown(installment).paid,
     currency: installment.currency,
     periodStart: installment.periodStart,
     periodEnd: installment.periodEnd,
@@ -89,14 +93,14 @@ export function RecordRentPaymentDialog({ row, onClose }: RecordRentPaymentDialo
   const ledger = ledgerQuery.data;
   const open: RentInstallment[] =
     ledger?.schedule?.isActive === true
-      ? ledger.installments.filter((installment) => isOpenInstallment(installment.status)).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+      ? ledger.installments.filter((installment) => isOpenInstallment(installment.status) && rentBreakdown(installment).residual > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
       : [];
   const installment = open.find((candidate) => candidate.id === chosenInstallmentId) ?? open[0];
 
   const target = targetOf(t, row, lease, installment);
 
   const dateValid = isStayDate(paidOn) && paidOn <= today;
-  const canSubmit = target !== null && dateValid;
+  const canSubmit = target !== null && target.amount > 0 && dateValid;
 
   function submit() {
     if (!target || !dateValid) return;
@@ -195,7 +199,7 @@ export function RecordRentPaymentDialog({ row, onClose }: RecordRentPaymentDialo
                       <option key={candidate.id} value={candidate.id}>
                         {t('longRentRents.pay.installmentOption', {
                           due: shortDay(candidate.dueDate, i18n.language),
-                          amount: formatCurrency(candidate.amount, candidate.currency),
+                          amount: formatCurrency(rentBreakdown(candidate).residual, candidate.currency),
                         })}
                         {candidate.isOverdue ? ` · ${t('longRentRents.pay.overdue')}` : ''}
                       </option>
@@ -209,7 +213,9 @@ export function RecordRentPaymentDialog({ row, onClose }: RecordRentPaymentDialo
           {target ? (
             <>
               <p className="text-sm" data-testid="record-rent-payment-amount">
-                {t('longRentRents.pay.wholeInstallment', { amount: formatCurrency(target.amount, target.currency) })}
+                {target.received > 0
+                  ? t('leaseDesk.balanceConfirmation', { amount: formatCurrency(target.amount, target.currency), paid: formatCurrency(target.received, target.currency) })
+                  : t('longRentRents.pay.wholeInstallment', { amount: formatCurrency(target.amount, target.currency) })}
               </p>
               <Field
                 label={t('longRentRents.pay.date')}

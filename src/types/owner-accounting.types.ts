@@ -25,7 +25,21 @@ export type OwnerLedgerEntryType =
   | 'AgencyVat'
   | 'ChannelFeeBorneByAgency';
 
-type OwnerLedgerSourceType = 'Payment' | 'Booking' | 'OwnerCharge' | 'WireBatch' | 'Manual' | 'OwnerPayout' | 'MandateFlatFee' | 'OwnerInvoice';
+export const OWNER_LEDGER_SOURCE_TYPES = [
+  'Payment',
+  'Booking',
+  'OwnerCharge',
+  'WireBatch',
+  'Manual',
+  'OwnerPayout',
+  'MandateFlatFee',
+  'OwnerInvoice',
+  'CleaningRequest',
+  'PercentCharge',
+  'InterventionRequest',
+] as const;
+
+export type OwnerLedgerSourceType = (typeof OWNER_LEDGER_SOURCE_TYPES)[number];
 
 export type OwnerStatementVersionStatus = 'Draft' | 'Flagged' | 'Approved' | 'Published' | 'Superseded';
 
@@ -494,6 +508,14 @@ export interface PropertyOwnerSummary {
   entityKind?: OwnerEntityKind | null;
   settlementCurrency?: string | null;
   mandateInForce?: OwnerMandateInForce | null;
+  properties?: OwnerPropertyShare[];
+}
+
+export interface OwnerPropertyShare {
+  propertyId: string;
+  shortCode?: string | null;
+  propertyName: string;
+  sharePercent: number;
 }
 
 export interface OwnerOnboardingReason {
@@ -517,6 +539,7 @@ export interface OwnerOnboardingWarning {
 
 /** An owner of `GET api/onboarding/owners/readiness`. `warnings` are empty unless the exports and checks of the Italian withholding are on (`taxReportingExports`). */
 interface OwnerOnboardingOwner {
+  portalState?: import('./owner-onboarding.types').OwnerPortalState;
   ownerId: string;
   displayName: string;
   accountingReady: boolean;
@@ -570,6 +593,8 @@ export interface OwnerMandate {
   linenFlatRate: number | null;
   passthroughPaymentFees: boolean;
   withholdingTreatment: CommissionTreatment;
+  coOwnerTaxReporting?: 'Signatory' | 'PerShare';
+  cleaningRechargeMode?: 'FlatRate' | 'ActualCost';
   monthlyFrequency: number;
   hasDocument: boolean;
   documentUploaded?: boolean;
@@ -577,7 +602,17 @@ export interface OwnerMandate {
   createdByUserId: string | null;
 }
 
+export interface MandateOwnership {
+  id: string;
+  propertyName: string;
+  sharePercent: number;
+  start: string;
+  endExclusive: string | null;
+}
+
 export interface OwnerMandateCommand {
+  ownershipId?: string;
+  validTo?: string;
   representation?: 'WithRepresentation' | 'WithoutRepresentation' | null;
   validFrom: string;
   commissionPercent: number;
@@ -587,6 +622,8 @@ export interface OwnerMandateCommand {
   linenFlatRate: number | null;
   passthroughPaymentFees: boolean;
   withholdingTreatment: CommissionTreatment;
+  coOwnerTaxReporting?: 'Signatory' | 'PerShare';
+  cleaningRechargeMode?: 'FlatRate' | 'ActualCost';
   documentReference?: string;
 }
 
@@ -649,7 +686,12 @@ export interface OwnerBulkCommand {
   ownerIds?: string[];
 }
 
+export type MandateClauseReview =
+  | { status: 'suggested'; suggestion: NonNullable<OwnerMandate['representation']>; page: number; excerpt: string }
+  | { status: 'missing' | 'ambiguous' | 'conflict' | 'unavailable' };
+
 export interface OwnerMandateReading {
+  clause?: MandateClauseReview | null;
   validFrom: string | null;
   commissionPercent: number | null;
   commissionBase: CommissionBase | null;

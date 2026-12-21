@@ -14,7 +14,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { AdminApi, type DemoEnvironmentStatus } from '@/api/admin.api';
+import { AdminApi, type DemoEnvironmentStatus, type DemoVerificationResult } from '@/api/admin.api';
+import { formatStayDate, parseStayDate } from '@/lib/stay-dates';
 
 const DEMO_KEY = ['admin', 'demo'] as const;
 
@@ -67,6 +68,23 @@ export function AdminDemoPage() {
     onError: (error) => setActionError(problemDetail(error) ?? t('admin.demo.actionError')),
   });
 
+  const verification = useMutation({
+    mutationFn: () => AdminApi.addDemoVerification(orgId),
+    onSuccess: (result) => {
+      setActionError(null);
+      if (result.status === 'created') setNotice(verificationNotice(result));
+      else setActionError(t(result.status === 'no_stay' ? 'admin.demo.verificationNoStay' : 'admin.demo.verificationPhotosOff'));
+    },
+    onError: (error) => setActionError(problemDetail(error) ?? t('admin.demo.actionError')),
+  });
+
+  function verificationNotice(result: DemoVerificationResult): string {
+    return t('admin.demo.verificationDone', {
+      property: result.propertyName ?? '',
+      date: formatStayDate(parseStayDate(result.checkInDate), i18n.language),
+    });
+  }
+
   const reset = useMutation({
     mutationFn: () => AdminApi.resetDemoShowcase(orgId, confirmation, removeUnpublished),
     onSuccess: async (result) => {
@@ -81,8 +99,15 @@ export function AdminDemoPage() {
   });
 
   const data = status.data;
-  const busy = enable.isPending || apply.isPending || reset.isPending;
-  const canAct = Boolean(data?.available && data.enabled && orgId) && !busy;
+  const busy = enable.isPending || apply.isPending || verification.isPending || reset.isPending;
+  const selectedOrg = orgs.data?.find(org => org.id === orgId);
+  const canAct = Boolean(data?.available && data.enabled && selectedOrg && !orgs.isError) && !busy;
+  function clearFeedback() {
+    setNotice(null);
+    setActionError(null);
+    setConfirmation('');
+    setRemoveUnpublished(false);
+  }
 
   return (
     <div className="space-y-6">
@@ -110,13 +135,14 @@ export function AdminDemoPage() {
 
       {data?.available ? (
         <Card>
-          <CardContent className="space-y-6 py-6">
-            <label className="flex min-h-12 items-center gap-3 rounded-xl border bg-surface-2 p-3 font-semibold">
+          <CardContent className="space-y-3 py-4">
+            <h2 className="text-sm font-semibold">{t('admin.staff.scope')}</h2>
+            <label className="flex min-h-11 items-center gap-3 font-medium">
               <input
                 type="checkbox"
                 checked={data.enabled}
-                disabled={enable.isPending}
-                onChange={(event) => enable.mutate(event.target.checked)}
+                disabled={busy}
+                onChange={(event) => { clearFeedback(); enable.mutate(event.target.checked); }}
               />
               <span>{data.enabled ? t('admin.demo.enabled') : t('admin.demo.disabled')}</span>
             </label>
@@ -133,7 +159,7 @@ export function AdminDemoPage() {
               {t('admin.demo.showcaseCount', { count: data.showcaseProperties })}
             </p>
 
-            <div className="space-y-2">
+            <div className="space-y-2 border-t pt-4">
               <label className="text-sm font-medium" htmlFor="demo-org">
                 {t('admin.demo.orgLabel')}
               </label>
@@ -141,7 +167,8 @@ export function AdminDemoPage() {
                 id="demo-org"
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                 value={orgId}
-                onChange={(event) => setOrgId(event.target.value)}
+                disabled={busy || orgs.isPending || orgs.isError}
+                onChange={(event) => { clearFeedback(); setOrgId(event.target.value); }}
               >
                 <option value="">{t('admin.demo.orgPlaceholder')}</option>
                 {(orgs.data ?? []).map((org) => (
@@ -152,28 +179,35 @@ export function AdminDemoPage() {
               </select>
             </div>
 
-            <div className="space-y-2">
-              <h2 className="text-sm font-medium">{t('admin.demo.scenariosTitle')}</h2>
-              <ul className="grid gap-2 text-sm sm:grid-cols-2">
+            {orgs.isError && <p role="alert">{t('admin.staff.orgError')} <Button variant="outline" onClick={() => void orgs.refetch()}>{t('admin.dashboard.refresh')}</Button></p>}
+            <details open>
+              <summary className="min-h-11 cursor-pointer text-sm font-medium">{t('admin.demo.scenariosTitle')} · {data.scenarios.length}</summary>
+              <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
                 {data.scenarios.map((scenario) => (
-                  <li key={scenario} className="rounded-md bg-surface-2 px-3 py-2">{scenario}</li>
+                  <li key={scenario} className="min-w-0 wrap-anywhere">{scenario}</li>
                 ))}
               </ul>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <Button disabled={!canAct} loading={apply.isPending} onClick={() => apply.mutate()}>
-                {apply.isPending ? t('admin.demo.applying') : t('admin.demo.apply')}
-              </Button>
-              <Button variant="outline" disabled={!canAct} onClick={() => setResetOpen(true)}>
-                {t('admin.demo.reset')}
-              </Button>
-            </div>
-            <p className="text-sm text-muted-foreground">{t('admin.demo.applyHelp')}</p>
-            <p className="text-sm text-muted-foreground">{t('admin.demo.resetHelp')}</p>
+            </details>
+            {!selectedOrg && !orgs.isError && <p className="text-sm text-muted-foreground">{t('admin.staff.onlyOrg')}</p>}
+            {selectedOrg && <>
+              <div className="flex flex-wrap gap-3">
+                <Button disabled={!canAct} loading={apply.isPending} onClick={() => { clearFeedback(); apply.mutate(); }}>
+                  {apply.isPending ? t('admin.demo.applying') : t('admin.demo.apply')}
+                </Button>
+                <Button variant="outline" disabled={!canAct} loading={verification.isPending} onClick={() => { clearFeedback(); verification.mutate(); }}>
+                  {verification.isPending ? t('admin.demo.verificationCreating') : t('admin.demo.verification')}
+                </Button>
+                <Button variant="outline" disabled={!canAct} onClick={() => { clearFeedback(); setResetOpen(true); }}>
+                  {t('admin.demo.reset')}
+                </Button>
+              </div>
+              <p className="text-sm text-muted-foreground">{t('admin.demo.applyHelp')}</p>
+              <p className="text-sm text-muted-foreground">{t('admin.demo.verificationHelp')}</p>
+              <p className="text-sm text-muted-foreground">{t('admin.demo.resetHelp')}</p>
+            </>}
 
             {notice ? <p role="status" className="rounded-lg bg-success-soft p-3 text-sm text-success-foreground">{notice}</p> : null}
-            {actionError ? <p role="alert" className="rounded-lg bg-danger-soft p-3 text-sm text-danger-foreground">{actionError}</p> : null}
+            {actionError && !resetOpen ? <p role="alert" className="rounded-lg bg-danger-soft p-3 text-sm text-danger-foreground">{actionError}</p> : null}
           </CardContent>
         </Card>
       ) : null}
@@ -185,6 +219,8 @@ export function AdminDemoPage() {
               <DialogTitle>{t('admin.demo.reset')}</DialogTitle>
               <DialogDescription>{t('admin.demo.resetHelp')}</DialogDescription>
             </DialogHeader>
+            <p className="text-sm font-medium">{t('admin.staff.target')} · {selectedOrg?.name} ({selectedOrg?.slug})</p>
+            {actionError && <p role="alert" className="text-sm text-danger-foreground">{actionError}</p>}
             <label className="flex items-center gap-3 text-sm">
               <input
                 type="checkbox"
@@ -209,7 +245,7 @@ export function AdminDemoPage() {
                 variant="destructive"
                 data-testid="demo-reset-confirm"
                 loading={reset.isPending}
-                disabled={confirmation !== 'RESET' || reset.isPending}
+                disabled={confirmation !== 'RESET' || !canAct}
                 onClick={() => reset.mutate()}
               >
                 {reset.isPending ? t('admin.demo.resetting') : t('admin.demo.reset')}

@@ -21,7 +21,7 @@ import type { Booking } from '@/types';
 import { BOOKINGS_PATH } from '../lib/booking-list-query';
 import { claimsAllInOrder, documentsNeeded, nextStepOf } from '../lib/booking-next-step';
 import { stayDateOf } from '../lib/booking-price';
-import { canOpenCheckOut, checkInWizardPath } from '../lib/stay-actions';
+import { checkInWizardPath } from '../lib/stay-actions';
 import { isSwissNotification, isSwissProperty } from '../lib/swiss-stay-notice';
 import { useBookingFlowSettings } from '../use-booking-flow-settings';
 
@@ -32,7 +32,6 @@ interface BookingNextStepProps {
   useGuestPortal?: boolean;
   onConfirm: () => void;
   onDecline: () => void;
-  onArrival: () => void;
 }
 
 interface StepView {
@@ -50,7 +49,7 @@ interface StepView {
  * not started, Alloggiati Web for one in progress or over. It says what is going on, whose turn it is, and gives the one
  * button that does it, with the actions and the permissions the page always had.
  */
-export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPortal = false, onConfirm, onDecline, onArrival }: BookingNextStepProps) {
+export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPortal = false, onConfirm, onDecline }: BookingNextStepProps) {
   const { t, i18n } = useTranslation();
   const today = todayInRome();
   const needs = documentsNeeded(booking, today);
@@ -126,10 +125,6 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
 
   const toBookings: CalmAction = { label: t('booking.next.toBookings'), href: BOOKINGS_PATH };
   const confirm: CalmAction = { label: t('booking.confirm.action'), onClick: onConfirm, testId: 'open-confirm-booking' };
-  const checkOut: CalmAction | null =
-    canWrite && canOpenCheckOut(booking, today)
-      ? { label: t('booking.list.actions.departure'), href: `${BOOKINGS_PATH}/${booking.id}/checkout`, testId: 'open-checkout-wizard' }
-      : null;
   const completeInWizard: CalmAction | null =
     hasPermission('short-rent', 'alloggiati.submit') && booking.status === 'Confirmed' && guestInfo?.dataComplete === false
       ? { label: t('booking.next.completeGuestData.action'), href: checkInWizardPath(booking.id, viewingCheckIn), testId: 'booking-next-check-in-wizard' }
@@ -143,7 +138,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
         : { label: t('booking.list.actions.sendLink'), onClick: () => sendLink.mutate(booking.id), loading: sendLink.isPending, testId: 'booking-next-send-link' }
       : null;
 
-  const viewOfStep = (): StepView => {
+  const viewOfStep = (): StepView | null => {
     switch (step.kind) {
       case 'answerRequest':
         return {
@@ -166,27 +161,10 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
       case 'waitingPayment':
         return { title: t('booking.next.waitingPayment.title'), body: t('booking.next.waitingPayment.body'), who: guestTurn, primary: toBookings };
       case 'registerArrival':
-        return {
-          title: t('booking.next.registerArrival.title', { guest }),
-          body: t('booking.next.registerArrival.body', { date: arrival }),
-          who: myTurn,
-          primary: canWrite ? { label: t('booking.arrival.action'), onClick: onArrival, testId: 'open-register-arrival' } : toBookings,
-          secondary: checkOut ?? (viewingCheckIn ? undefined : completeInWizard ?? undefined),
-        };
       case 'arrivalAutomatic':
-        return {
-          title: t('booking.next.arrivalAutomatic.title', { guest }),
-          body: t('booking.next.arrivalAutomatic.body', { date: arrival }),
-          primary: toBookings,
-          secondary: canWrite && !viewingCheckIn ? { label: t('booking.arrival.action'), onClick: onArrival, testId: 'open-register-arrival' } : undefined,
-        };
+      case 'registerDeparture':
       case 'departureAutomatic':
-        return {
-          title: t('booking.next.departureAutomatic.title', { guest }),
-          body: t('booking.next.departureAutomatic.body'),
-          primary: toBookings,
-          secondary: checkOut ?? undefined,
-        };
+        return null;
       case 'linkScheduled':
         return {
           title: t('booking.next.linkScheduled.title'),
@@ -231,14 +209,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
         return {
           title: t('booking.next.stayInProgress.title', { guest }),
           body: t('booking.next.stayInProgress.body', { date: departure }),
-          primary: checkOut ?? toBookings,
-        };
-      case 'registerDeparture':
-        return {
-          title: t('booking.next.registerDeparture.title', { guest }),
-          body: t(swiss ? 'booking.next.registerDeparture.bodySwiss' : 'booking.next.registerDeparture.body'),
-          who: myTurn,
-          primary: checkOut ?? toBookings,
+          primary: toBookings,
         };
       case 'sendAlloggiati':
         return {
@@ -282,6 +253,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
   };
 
   const view = viewOfStep();
+  if (!view || viewingCheckIn) return null;
   const lineView = viewOfLines(lines, { skip: step.line?.id });
   const body = hasLinesToShow(lineView) ? (
     <>
@@ -292,31 +264,24 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
     view.body
   );
 
-  if (viewingCheckIn && step.kind === 'arrivalAutomatic') {
-    return (
-      <section className="space-y-1 text-sm" data-testid="booking-next-step" data-next-step={step.kind}>
-        <h2 className="font-semibold">{view.title}</h2>
-        <div>{body}</div>
-      </section>
-    );
-  }
-
-  if (viewingCheckIn) return null;
 
   const requiresComplianceAction = step.kind === 'sendAlloggiati' || (step.kind === 'compliance' && step.line?.state === 'red');
   const directAction = view.primary === toBookings ? null : view.primary;
   return (
-    <>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <div className="min-w-0">
+        {(view.who || view.when) && <p className="pt-1 text-xs font-medium text-muted-foreground">{[view.who, view.when].filter(Boolean).join(' · ')}</p>}
+        <ContextualHint testId="booking-guidance-trigger" label={view.title} tone={step.tone}>
+          <FocusBlock data-testid="booking-next-step" data-next-step={step.kind} tone={step.tone} {...view} body={body} />
+        </ContextualHint>
+      </div>
       {directAction && (
         <CalmActionButton
           action={{ ...directAction, testId: requiresComplianceAction ? 'booking-compliance-action' : 'booking-next-action' }}
           size="sm"
         />
       )}
-      <ContextualHint testId="booking-guidance-trigger" label={view.title} tone={step.tone} iconOnly={directAction !== null}>
-        <FocusBlock data-testid="booking-next-step" data-next-step={step.kind} tone={step.tone} {...view} body={body} />
-      </ContextualHint>
-    </>
+    </div>
   );
 }
 

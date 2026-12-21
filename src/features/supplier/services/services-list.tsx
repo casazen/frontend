@@ -10,7 +10,7 @@ import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import type { SupplierService } from '@/types/supplier-services';
 import { ServiceThumb } from './components/service-thumb';
 import { formatDuration, formatPrice } from './lib/service-labels';
-import { NEW_SERVICE_PATH, bookingPreviewPath, draftPath, duplicatePath, servicePath } from './lib/service-paths';
+import { useSupplierPortal } from '../delegation/supplier-portal-context';
 
 const T = 'supplier.services';
 
@@ -30,6 +30,7 @@ function missingText(service: SupplierService, t: TFunction): string | null {
 
 export function useServicesList({ atLimit, busy, onPublish, onPause, onDelete }: ServicesListOptions) {
   const { t, i18n } = useTranslation();
+  const { paths } = useSupplierPortal();
   const language = i18n.language;
 
   return useMemo(() => {
@@ -37,7 +38,7 @@ export function useServicesList({ atLimit, busy, onPublish, onPause, onDelete }:
 
     const primaryAction = (service: SupplierService): ListRowAction | null => {
       if (service.status === 'Draft') {
-        return { id: 'continue', label: t(`${T}.actions.continue`), icon: Pencil, href: draftPath(service.id), variant: 'secondary', testId: 'service-continue' };
+        return { id: 'continue', label: t(`${T}.actions.continue`), icon: Pencil, href: paths.draft(service.id), variant: 'secondary', testId: 'service-continue' };
       }
       if (service.status === 'Paused') {
         return { id: 'reactivate', label: t(`${T}.actions.reactivate`), icon: Check, onSelect: () => void onPublish(service), disabled: busy, variant: 'secondary', testId: 'service-reactivate' };
@@ -113,9 +114,9 @@ export function useServicesList({ atLimit, busy, onPublish, onPause, onDelete }:
               ? { id: 'publish', label: t(`${T}.actions.publish`), icon: Check, onSelect: () => void onPublish(service), disabled: busy, testId: 'service-publish' }
               : null;
         return [
-          { id: 'edit', label: t(`${T}.actions.edit`), icon: Pencil, href: servicePath(service.id), testId: 'service-edit' },
-          { id: 'preview', label: t(`${T}.actions.preview`), icon: Eye, href: bookingPreviewPath(service.id), testId: 'service-preview' },
-          { id: 'duplicate', label: t(`${T}.actions.duplicate`), icon: Copy, href: atLimit ? undefined : duplicatePath(service.id), disabled: atLimit, testId: 'service-duplicate' },
+          { id: 'edit', label: t(`${T}.actions.edit`), icon: Pencil, href: paths.service(service.id), testId: 'service-edit' },
+          { id: 'preview', label: t(`${T}.actions.preview`), icon: Eye, href: paths.bookingPreview(service.id), testId: 'service-preview' },
+          { id: 'duplicate', label: t(`${T}.actions.duplicate`), icon: Copy, href: atLimit ? undefined : paths.duplicate(service.id), disabled: atLimit, testId: 'service-duplicate' },
           'separator',
           ...(toggle ? [toggle] : []),
           { id: 'delete', label: t(`${T}.actions.delete`), icon: Trash2, danger: true, onSelect: () => onDelete(service), disabled: busy, testId: 'service-delete' },
@@ -139,17 +140,17 @@ export function useServicesList({ atLimit, busy, onPublish, onPause, onDelete }:
           </div>,
         };
       },
-      rowHref: (service) => servicePath(service.id),
+      rowHref: (service) => paths.service(service.id),
       cardsUntil: 'always',
       csv: false,
       empty: {
         icon: Tag,
         title: t(`${T}.empty.title`),
         description: t(`${T}.empty.description`),
-        action: { label: t(`${T}.actions.add`), href: NEW_SERVICE_PATH },
+        action: { label: t(`${T}.actions.add`), href: paths.newService },
       },
       noResults: { title: t(`${T}.filters.emptyTitle`), description: t(`${T}.filters.emptyDescription`) },
       countLabel: (count) => t(`${T}.list.count`, { count }),
     });
-  }, [t, language, atLimit, busy, onPublish, onPause, onDelete]);
+  }, [t, language, paths, atLimit, busy, onPublish, onPause, onDelete]);
 }

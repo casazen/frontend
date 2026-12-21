@@ -46,6 +46,12 @@ async function expectReadyToRecord(page: Page): Promise<void> {
   await expect(presenceOf(page)).toHaveAttribute('data-phase', 'ready', FIRST);
 }
 
+// The first recording of the step starts by itself once the camera and the challenge are ready: there is no «Inizia» to press.
+async function expectRecordingByItself(page: Page): Promise<void> {
+  await expect(presenceOf(page)).toHaveAttribute('data-phase', 'recording', FIRST);
+  await expect(page.getByTestId('checkin-presence-start')).toHaveCount(0);
+}
+
 async function startRecording(page: Page): Promise<void> {
   await expectReadyToRecord(page);
   await page.getByTestId('checkin-presence-start').click();
@@ -127,9 +133,8 @@ async function connectionBreaksDuringTheUpload(page: Page): Promise<void> {
   await installFakeCamera(page);
   await page.goto(identity.entry);
 
-  await expectReadyToRecord(page);
+  await expectRecordingByItself(page);
   const challengesBefore = identity.challenges().length;
-  await startRecording(page);
   await expect(page.getByTestId('identity-result-ok')).toBeVisible(AFTER_RECORDING);
 
   const uploads = identity.calls('presence');
@@ -153,9 +158,8 @@ async function screenTurnsDuringTheRecording(page: Page): Promise<void> {
   await installFakeCamera(page);
   await page.goto(identity.entry);
 
-  await expectReadyToRecord(page);
+  await expectRecordingByItself(page);
   const challengesBefore = identity.challenges().length;
-  await startRecording(page);
 
   const size = page.viewportSize();
   if (!size) throw new Error('The page has no viewport to turn');
@@ -267,17 +271,13 @@ async function breakTheChallenges(page: Page): Promise<() => void> {
   };
 }
 
-async function doubleTapOnStart(page: Page, pointer: Pointer): Promise<void> {
+async function recordingStartsByItself(page: Page): Promise<void> {
   const said = listenToTheConsole(page);
   const identity = await mockIdentityApi(page, { startAt: 'presence' });
   await installFakeCamera(page);
   await page.goto(identity.entry);
 
-  await expectReadyToRecord(page);
-  const clicks = await watchTheClicks(page);
-  await tapTwice(page, page.getByTestId('checkin-presence-start'), pointer);
-  expectTheSecondTapMissedTheWayToAPerson(await clicks(), 'checkin-presence-start');
-
+  await expectRecordingByItself(page);
   await expectOneRecordingAndNoPerson(page, identity, said);
 }
 
@@ -295,9 +295,8 @@ async function doubleTapOnRetry(page: Page, pointer: Pointer): Promise<void> {
   await tapTwice(page, page.getByTestId('checkin-presence-retry'), pointer);
   expectTheSecondTapMissedTheWayToAPerson(await clicks(), 'checkin-presence-retry');
 
-  await expectReadyToRecord(page);
+  await expectRecordingByItself(page);
   expect(identity.challenges()).toHaveLength(1);
-  await startRecording(page);
   await expectOneRecordingAndNoPerson(page, identity, said);
 }
 
@@ -307,7 +306,7 @@ async function doubleTapOnStartWithANotice(page: Page): Promise<void> {
   await installFakeCamera(page);
   await page.goto(identity.entry);
 
-  await startRecording(page);
+  await expectRecordingByItself(page);
   const size = page.viewportSize();
   if (!size) throw new Error('The page has no viewport to turn');
   await page.setViewportSize({ width: size.height, height: size.width });
@@ -353,7 +352,7 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     await page.locator('#privacy-read').check();
     await page.getByTestId('checkin-next').click();
     expect(submissions).toBe(0);
-    await startRecording(page);
+    await expectRecordingByItself(page);
     await expect(page.getByTestId('checkin-success')).toBeVisible(AFTER_RECORDING);
     await expect(page.getByTestId('checkin-completed-access-code')).toHaveText('4821');
     expect(submissions).toBe(1);
@@ -367,7 +366,7 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     const identity = await mockIdentityApi(page, { startAt: 'presence', guidedPose: () => pose, plan: { leadInMs: 2100, targetFps: 3 } });
     await installFakeCamera(page);
     await page.goto(identity.entry);
-    await startRecording(page);
+    await expectRecordingByItself(page);
     const prompt = page.getByTestId('checkin-presence-prompt');
     await expect(prompt).toHaveText(words('checkin.identity.presence.move.turnToTheRight'));
     await expect(page.getByTestId('checkin-presence-countdown')).toHaveCount(0);
@@ -424,14 +423,14 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     // so the camera of the back is brought into view first.
     await page.getByTestId('checkin-identity-camera-view').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('checkin-identity-camera-capture')).toBeEnabled(FIRST);
+    // The recording starts by itself as soon as the back is accepted, so the prompts are watched from before.
+    const prompts = await watchPrompts(page);
     await page.getByTestId('checkin-identity-camera-capture').click();
 
     await expectStage(page, 'presence');
     expect(identity.calls('document')).toHaveLength(2);
     expect(identity.calls('document')[1].fields.side).toBe('back');
-    await expectReadyToRecord(page);
-    const prompts = await watchPrompts(page);
-    await startRecording(page);
+    await expectRecordingByItself(page);
 
     await expect(page.getByTestId('identity-result-ok')).toBeVisible(AFTER_RECORDING);
     await expect(page.getByTestId('checkin-completed-access-code')).toHaveCount(0);
@@ -460,7 +459,7 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     await installFakeCamera(page);
     await page.goto(identity.entry);
 
-    await startRecording(page);
+    await expectRecordingByItself(page);
     await expect(page.getByTestId('identity-result-retry')).toBeVisible(AFTER_RECORDING);
     await expect(page.getByTestId('identity-retry-reasons')).toContainText(words('checkin.identity.guidance.presence_challenge_not_followed'));
     await expect(page.getByTestId('identity-ask-operator')).toBeEnabled();
@@ -468,7 +467,7 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     await expectTheCameraReleased(page);
 
     await page.getByTestId('identity-retake').click();
-    await startRecording(page);
+    await expectRecordingByItself(page);
 
     await expect(page.getByTestId('identity-result-operator')).toBeVisible(AFTER_RECORDING);
     await expect(page.getByTestId('identity-operator-text')).toHaveText(words('checkin.identity.result.operator.text'));
@@ -542,7 +541,7 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     expect(identity.calls('document').map((call) => call.fields.side)).toEqual(['front', 'back']);
     await expect(page.getByTestId('checkin-identity-problem')).toHaveCount(0);
     // The test ends on the recording, which has opened its own camera: it is the only one live, the two of the document were let go.
-    await expectReadyToRecord(page);
+    await expectRecordingByItself(page);
     expect(await liveCameraTracks(page)).toBe(1);
   });
 
@@ -553,9 +552,8 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     await installFakeCamera(page);
     await page.goto(identity.entry);
 
-    await expectReadyToRecord(page);
+    await expectRecordingByItself(page);
     const challengesBefore = identity.challenges().length;
-    await startRecording(page);
 
     const kept = page.getByTestId('checkin-presence-kept');
     await expect(kept).toBeVisible(AFTER_RECORDING);
@@ -608,10 +606,7 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
 
     await chooseFile(page, 'back');
     await expectStage(page, 'presence');
-    await expectReadyToRecord(page);
-    await expect(assisted).toBeEnabled(FIRST);
-    await page.getByTestId('checkin-presence-start').click();
-    await expect(presenceOf(page)).toHaveAttribute('data-phase', 'recording', FIRST);
+    await expectRecordingByItself(page);
     await expect(assisted).toBeEnabled(FIRST);
 
     await assisted.click();
@@ -666,9 +661,9 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     expect(identity.calls('presence-challenge')).toHaveLength(0);
   });
 
-  test('(i) a double click on «Inizia» starts one recording and never asks for a person', async ({ page }) => {
+  test('(i) the recording starts by itself, once, and never asks for a person', async ({ page }) => {
     test.slow();
-    await doubleTapOnStart(page, 'mouse');
+    await recordingStartsByItself(page);
   });
 
   test('(j) a double click on «Riprova» after a failed attempt prepares one new recording and never asks for a person', async ({ page }) => {
@@ -697,9 +692,9 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
         await screenTurnsDuringTheRecording(page);
       });
 
-      test('a double tap on «Inizia» starts one recording and never asks for a person', async ({ page }) => {
+      test('the recording starts by itself, once, and never asks for a person', async ({ page }) => {
         test.slow();
-        await doubleTapOnStart(page, 'touch');
+        await recordingStartsByItself(page);
       });
 
       test('a double tap on «Riprova» after a failed attempt prepares one new recording and never asks for a person', async ({ page }) => {

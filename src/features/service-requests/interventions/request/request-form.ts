@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
-import type { UseFormSetValue } from 'react-hook-form';
+import { useFormContext, useWatch, type UseFormSetValue } from 'react-hook-form';
 import { stayDateOf } from '@/features/bookings/lib/booking-price';
 import { orderStaysForRequest } from '@/features/service-requests/lib/stays';
 import type { Booking } from '@/types';
 import { todayInRome } from '@/lib/stay-dates';
 import { usePropertyBookings } from '@/queries/use-bookings';
-import type { RequestValues } from './request-model';
+import { useProperties } from '@/queries/use-properties';
+import { turnoverWindow, type RequestValues, type TurnoverWindow } from './request-model';
 
 export type SetValue = UseFormSetValue<RequestValues>;
 
@@ -39,4 +40,17 @@ export function useUpcomingStays(propertyId: string, linkedStay?: Booking) {
     return upcoming;
   }, [bookings.data, today, linkedStay, propertyId]);
   return { stays, all: bookings.data };
+}
+
+/** The hours advised for a turnover on the chosen day, from the stays and the check-out and check-in hours of the property. */
+export function useTurnoverWindow(stays: readonly Booking[]): TurnoverWindow | null {
+  const { control } = useFormContext<RequestValues>();
+  const [propertyId, category, day] = useWatch({ control, name: ['propertyId', 'category', 'day'] });
+  const properties = useProperties({ mode: 'short' });
+  const property = properties.data?.find(candidate => candidate.id === propertyId);
+  const checkInFrom = property?.checkInFrom?.slice(0, 5);
+  const checkOutBy = property?.checkOutBy?.slice(0, 5);
+  return useMemo(() => category === 'cleaning'
+    ? turnoverWindow(day, stays, { checkOutBy, checkInFrom })
+    : null, [category, day, stays, checkOutBy, checkInFrom]);
 }

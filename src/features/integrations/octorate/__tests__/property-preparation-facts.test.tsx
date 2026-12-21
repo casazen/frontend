@@ -18,11 +18,11 @@ describe('Octorate property preparation evidence', () => {
     expect(value('Piano licenza')).toHaveTextContent('BASIC');
     expect(value('Scadenza licenza')).toHaveTextContent('25 marzo 2026');
     expect(value('Limite camere della licenza')).toHaveTextContent('0');
-    expect(value('Camere nell’inventario Octorate')).toHaveTextContent('Dato non disponibile');
+    expect(value('Camere nell’inventario del tuo channel manager')).toHaveTextContent('Dato non disponibile');
     expect(screen.getByText('La licenza è scaduta.')).toBeInTheDocument();
 
     rerender(<PropertyPreparationFacts evidence={{ inventoryRoomCount: 0 }} />);
-    expect(value('Camere nell’inventario Octorate')).toHaveTextContent('0');
+    expect(value('Camere nell’inventario del tuo channel manager')).toHaveTextContent('0');
     expect(value('Piano licenza')).toHaveTextContent('Dato non disponibile');
     expect(value('Limite camere della licenza')).toHaveTextContent('Dato non disponibile');
   });

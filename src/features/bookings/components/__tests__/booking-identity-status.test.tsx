@@ -220,6 +220,50 @@ describe('BookingIdentityStatus', () => {
     expect(verificationApi.getEvidence).not.toHaveBeenCalled();
   });
 
+  it('lets whoever decides verify by hand a guest who has not done the check-in yet', async () => {
+    workspace.granted = ['booking.read', 'verification.decision'];
+    featureFlags.flags = { identityOperatorWorkbench: true };
+    given(summaryWith(identity('Red', 'identity_missing')), 'InCompilazione');
+    renderStatus();
+
+    const link = await screen.findByRole('link', { name: 'Apri la verifica' });
+    expect(link).toHaveAttribute('href', `/app/short-rent/verifications?booking=${BOOKING_ID}`);
+    expect(screen.getByTestId('booking-identity-by-hand')).toHaveTextContent('verifica tu l\'identità');
+    await expectNoAxeViolations(await screen.findByTestId('booking-identity-status'));
+  });
+
+  it('offers the verification by hand also with no check-in at all', async () => {
+    workspace.granted = ['booking.read', 'verification.decision'];
+    featureFlags.flags = { identityOperatorWorkbench: true };
+    given(summaryWith(identity('Red', 'identity_missing')), null);
+    renderStatus();
+
+    expect(await screen.findByTestId('booking-identity-verify-by-hand')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['without the verification desk', ['booking.read', 'verification.decision'], {}],
+    ['to who may not decide', ['booking.read'], { identityOperatorWorkbench: true }],
+  ])('offers no verification by hand %s', async (_case, granted, flags) => {
+    workspace.granted = granted;
+    featureFlags.flags = flags;
+    given(summaryWith(identity('Red', 'identity_missing')), 'InCompilazione');
+    renderStatus();
+
+    await screen.findByTestId('booking-identity-status');
+    expect(screen.queryByTestId('booking-identity-verify-by-hand')).not.toBeInTheDocument();
+  });
+
+  it('does not offer it once the identity is verified', async () => {
+    workspace.granted = ['booking.read', 'verification.decision'];
+    featureFlags.flags = { identityOperatorWorkbench: true };
+    given(summaryWith(identity('Green', 'identity_verified')), 'Completo');
+    renderStatus();
+
+    await screen.findByTestId('booking-identity-status');
+    expect(screen.queryByTestId('booking-identity-verify-by-hand')).not.toBeInTheDocument();
+  });
+
   it('offers no way into the verifications to who may not decide on them', async () => {
     given(summaryWith(identity('Red', 'operator_decision_required')), 'Completo');
     renderStatus();

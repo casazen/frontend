@@ -53,6 +53,7 @@ export interface Property {
   listingTitle?: string | null;
   publishedOnSite?: boolean;
   checkInFrom?: string | null;
+  checkInTo?: string | null;
   checkOutBy?: string | null;
   smokingPolicy?: SmokingPolicy | null;
   petsPolicy?: PetsPolicy | null;
@@ -112,8 +113,31 @@ export interface Property {
   responsibleUserId?: string | null;
   orgId?: string;
   missing?: PropertyMissingItem[];
+  /** The planner identity: two to four capitals or digits, unique in the org; `null` until the agency sets one. */
+  shortCode?: string | null;
+  plannerName?: string | null;
+  groupId?: string | null;
+  /** Only with `propertyGeneralDetails` on, and absent when empty: shown next to the CIN, never used to derive or check it. */
+  regionalCode?: string | null;
+  standardOccupancy?: number | null;
+  minimumOccupancy?: number | null;
+  lateArrivalUntil?: string | null;
+  /** The late arrival that applies: the property's own, otherwise the agency's when it is after `checkInTo` (`PropertyGeneralDetails`). */
+  lateArrivalEffective?: { value: string; source: 'Property' | 'Agency' } | null;
+  lateArrivalSupplement?: PropertyLateArrivalSupplement | null;
+  archivedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** The agency supplement charged for a late arrival: configured in Settings, the property only points at it. */
+export interface PropertyLateArrivalSupplement {
+  id: string;
+  name: string;
+  price: number;
+  currency: string;
+  pricing: string;
+  appliesAfter?: string | null;
 }
 
 export interface PropertyMissingItem {
@@ -167,6 +191,7 @@ export interface CreatePropertyDto {
   listingTitle?: string | null;
   publishedOnSite?: boolean;
   checkInFrom?: string | null;
+  checkInTo?: string | null;
   checkOutBy?: string | null;
   smokingPolicy?: SmokingPolicy | null;
   petsPolicy?: PetsPolicy | null;
@@ -191,7 +216,26 @@ export interface CreatePropertyDto {
   currency?: 'EUR' | 'CHF';
 }
 
-export type UpdatePropertyDto = Partial<CreatePropertyDto>;
+/** Read by the API only with `propertyGeneralDetails` on; `null` clears a field. */
+export interface PropertyGeneralDetailsInput {
+  regionalCode?: string | null;
+  standardOccupancy?: number | null;
+  minimumOccupancy?: number | null;
+  lateArrivalUntil?: string | null;
+  lateArrivalSupplementId?: string | null;
+}
+
+export type UpdatePropertyDto = Partial<CreatePropertyDto> & PropertyGeneralDetailsInput;
+
+export interface DuplicatePropertyDto {
+  name?: string;
+  unit?: string | null;
+}
+
+export interface PropertyArchiveStatus {
+  isArchived: boolean;
+  archivedAt: string | null;
+}
 
 /**
  * Photo gallery of a property (`GET /properties/{id}/images`, PC-04) and the answer of every change to it: the photo

@@ -48,6 +48,8 @@ it('closes the selected completed month and shows the number of invoices created
   fireEvent.click(screen.getByText(i18n.t('platformFiscal.monthly')));
   fireEvent.change(screen.getByLabelText(i18n.t('platformFiscal.period')), { target: { value: '2025-11' } });
   fireEvent.click(screen.getByText(i18n.t('platformFiscal.runClose')));
+  expect(api.closeMonth).not.toHaveBeenCalled();
+  fireEvent.click(await screen.findByTestId('admin-confirm-submit'));
   expect(await screen.findByText(i18n.t('platformFiscal.created', { count: 2 }))).toBeInTheDocument();
   expect(api.closeMonth).toHaveBeenCalledWith('2025-11');
 });

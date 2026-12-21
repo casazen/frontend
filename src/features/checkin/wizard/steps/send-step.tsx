@@ -8,7 +8,7 @@ import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
 import { useStayTouristTax } from '@/queries/use-checkin-wizard';
 import type { CheckInWizardState } from '@/types/checkin-wizard.types';
 import { formatTaxMoney } from '../../lib/tourist-tax-model';
-import { swissRulesOfState, taxCurrencyOf, taxOutlook, type CheckInWizardValues } from '../lib/checkin-wizard-model';
+import { settledTaxLabel, swissRulesOfState, taxCurrencyOf, taxOutlook, type CheckInWizardValues } from '../lib/checkin-wizard-model';
 
 interface SendStepProps {
   bookingId: string;
@@ -39,7 +39,7 @@ export function SendStep({ bookingId, form, state }: SendStepProps) {
   const { t, i18n } = useTranslation();
   const guests = useWatch({ control: form.control, name: 'guests' });
   const taxQuery = useStayTouristTax(bookingId);
-  const tax = taxQuery.data ?? state.tax;
+  const tax = taxQuery.isSuccess ? taxQuery.data : undefined;
   const outlook = taxOutlook(tax);
   const money = (amount: number) => formatTaxMoney(amount, taxCurrencyOf(tax), i18n.language.startsWith('en') ? 'en-GB' : 'it-IT');
   const route = sendRouteOf(state);
@@ -54,10 +54,19 @@ export function SendStep({ bookingId, form, state }: SendStepProps) {
   const withDocument = leaders.filter((guest) => guest.documentNumber.trim() !== '' || guest.documentNumberOnFile).length;
 
   const taxValue = (() => {
+    if (taxQuery.isLoading) return t('checkin.wizard.loading');
     if (!tax) return t('checkin.wizard.send.tax.none');
+    const settled = settledTaxLabel(tax);
+    if (settled) return t(`checkin.wizard.tax.collection.state.${settled}`);
+    if (tax.collection && tax.collection.refundDue > 0) {
+      return t('checkin.wizard.tax.collection.refundDue', { amount: money(tax.collection.refundDue) });
+    }
+    if (tax.stale || (tax.collection && tax.collection.toCollect === 0 && outlook === 'toCollect')) return t('checkin.wizard.send.tax.notCalculable');
     switch (outlook) {
       case 'toCollect':
-        return t('checkin.wizard.send.tax.toCollect', { amount: money(tax.amountDue ?? tax.total ?? 0) });
+        return tax.collection && tax.collection.toCollect > 0
+          ? t('checkin.wizard.send.tax.toCollect', { amount: money(tax.collection.toCollect) })
+          : t('booking.taxReminder.calculated', { amount: money(tax.total ?? 0) });
       case 'collectedByChannel':
         return t('checkin.wizard.send.tax.channel', { amount: money(tax.total ?? 0) });
       case 'missingRate':

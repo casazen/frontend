@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -9,7 +10,6 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { isFeatureEnabled, type FeatureFlags } from '@/config/feature-flags';
-import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
@@ -75,11 +75,12 @@ interface SdiPanelBodyProps {
 function SdiPanelBody({ document, scope, canAct, channelChoice, onCorrect }: SdiPanelBodyProps) {
   const { t, i18n } = useTranslation();
   const query = useDocumentSdi(document.id, scope);
-  const delegatedSending = useCommercialModule('sdi');
-  const channel = useSdiChannel(channelChoice && delegatedSending);
+  const channel = useSdiChannel(channelChoice);
+  const managedChannel = !channelChoice || (!channel.isError && channel.data?.channel === 'CasaZen');
   const ownChannel = channelChoice && channel.data?.channel === 'Own';
   const submit = useSubmitDocumentSdi();
   const busy = useDocumentsBusy({ documentIds: [document.id] });
+  const [confirming, setConfirming] = useState<string>();
   const [declaring, setDeclaring] = useState(false);
   // What the last answer of «Invia» said, with the state the server said the document was in when it said it: the words of the answer are told only while the document is still in that state, so a banner never stays
   // under a state it no longer describes (the SDI answered while the panel was open, or the issuer declared the sending by hand).
@@ -88,8 +89,9 @@ function SdiPanelBody({ document, scope, canAct, channelChoice, onCorrect }: Sdi
   const state = read === 'ok' ? query.data : undefined;
   const name = documentNameOf(t, document);
 
+  const confirmationId = JSON.stringify([document.id, state?.sandbox, state?.status, state?.statusUpdatedAt]);
   const send = async () => {
-    if (!delegatedSending) return;
+    if (confirming !== confirmationId || !state?.canSubmit || !managedChannel || !canAct || busy) return;
     setAnswered(null);
     try {
       const result = await submit.mutateAsync({ documentId: document.id, scope });
@@ -132,22 +134,23 @@ function SdiPanelBody({ document, scope, canAct, channelChoice, onCorrect }: Sdi
   } else {
     content = (
       <>
+        {state.sandbox && <Alert variant="info">{t('workspaceSdi.test')}</Alert>}
         <StateBlock state={state} language={i18n.language} />
         {answered !== null && answered.status === state.status ? <VerdictNote verdict={answered.verdict} reason={state.reason} /> : null}
         {canAct ? (
           <div className="flex flex-wrap items-center gap-2" data-testid="fiscal-document-sdi-actions">
-            {state.canSubmit && delegatedSending && !ownChannel ? (
+            {state.canSubmit && managedChannel ? (
               <Button
                 type="button"
                 size="sm"
                 disabled={busy}
                 loading={submit.isPending}
-                onClick={() => void send()}
-                aria-label={t('fiscalDocuments.sdi.submit.label', { document: name })}
+                onClick={() => setConfirming(confirmationId)}
+                aria-label={t(state.sandbox ? 'workspaceSdi.simulateDocument' : 'fiscalDocuments.sdi.submit.label', { document: name })}
                 data-testid="fiscal-document-sdi-submit"
               >
                 <Send className="size-4" aria-hidden="true" />
-                {t('fiscalDocuments.sdi.submit.button')}
+                {t(state.sandbox ? 'workspaceSdi.simulate' : 'fiscalDocuments.sdi.submit.button')}
               </Button>
             ) : null}
             {state.canDeclare ? (
@@ -186,6 +189,13 @@ function SdiPanelBody({ document, scope, canAct, channelChoice, onCorrect }: Sdi
     <section className="space-y-3" data-testid="fiscal-document-sdi" data-scope={scope}>
       <h3 className="text-sm font-semibold">{t('fiscalDocuments.sdi.title')}</h3>
       {content}
+      {confirming === confirmationId && state?.canSubmit && canAct && managedChannel && (
+        <ConfirmationDialog open onOpenChange={open => { if (!open) setConfirming(undefined); }}
+          title={t(state.sandbox ? 'workspaceSdi.simulateDocument' : 'fiscalDocuments.sdi.submit.label', { document: name })}
+          description={t(state.sandbox ? 'workspaceSdi.confirmTest' : 'workspaceSdi.confirmLive')}
+          confirmLabel={t(state.sandbox ? 'workspaceSdi.simulate' : 'workspaceSdi.send')} onConfirm={send}
+          isLoading={submit.isPending} confirmDisabled={busy} />
+      )}
       {declaring ? <SdiDeclareDialog document={document} scope={scope} onClose={() => setDeclaring(false)} /> : null}
     </section>
   );
@@ -238,8 +248,9 @@ function VerdictNote({ verdict, reason }: { verdict: SubmitVerdict; reason: stri
 function Hints({ state, scope, canAct, ownChannel }: { state: FiscalDocumentSdiState; scope: SdiScope; canAct: boolean; ownChannel: boolean }) {
   const { t } = useTranslation();
   const hints: string[] = [];
-  if (state.canSubmit && ownChannel) hints.push('fiscalDocuments.sdi.hint.ownChannel');
+  if ((state.canSubmit || state.canDeclare) && ownChannel) hints.push('fiscalDocuments.sdi.hint.ownChannel');
   else if (state.canSubmit && !state.providerConfigured) hints.push('fiscalDocuments.sdi.hint.noChannel');
+  else if (!state.canSubmit && state.canDeclare) hints.push('workspaceSdi.manual');
   if (state.status === 'delivered') hints.push('fiscalDocuments.sdi.hint.delivered');
   if (state.status === 'rejected' && scope === 'owner') hints.push('fiscalDocuments.sdi.hint.ownerRejected');
   if (state.status === 'manual_declared') hints.push('fiscalDocuments.sdi.hint.declared');

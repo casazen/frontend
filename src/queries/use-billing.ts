@@ -102,6 +102,16 @@ export function useBuyAiCreditTopUp(returnPath?: string) {
   });
 }
 
+export function useBuySdiCreditTopUp(returnPath?: string) {
+  return useMutation({
+    mutationFn: (vatNumber: string) => BillingApi.buySdiCreditTopUp(vatNumber, returnPath),
+    onSuccess: ({ checkoutUrl }) => redirectToStripe(checkoutUrl),
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('addonUsage.sdiQuotas.unavailable'));
+    },
+  });
+}
+
 export const ORG_ADDONS_QUERY_KEY = ['billing', 'addons'] as const;
 
 export function useOrgAddons(enabled = true) {

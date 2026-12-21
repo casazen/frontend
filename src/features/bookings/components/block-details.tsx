@@ -1,3 +1,5 @@
+import { NightAvailability } from './night-availability';
+import { todayInRome } from '@/lib/stay-dates';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -121,6 +123,9 @@ export function BlockDetailsBody({ block, propertyId, canWrite, canWriteProperty
           count: block.nights,
         })}
       </p>
+      {canWrite && canWriteProperty && block.departure > todayInRome() && (
+        <NightAvailability propertyId={propertyId} date={block.arrival < todayInRome() ? todayInRome() : block.arrival} currentBlock={block.id} />
+      )}
       {block.manual ? (
         <ManualBlockActions block={block} propertyId={propertyId} canWriteProperty={canWriteProperty} onDeleted={onBlockDeleted} />
       ) : (

@@ -7,7 +7,8 @@ import { AppShell } from '@/components/layout/app-shell';
 import { FinanceSectionLinks } from '@/components/finance/finance-section-links';
 import { BedDouble, Files, Users } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
-import { FocusBlock } from '@/components/shared/calm';
+import { FinancePeriodLinks } from '@/components/finance/finance-period-links';
+import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/shared/error-state';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
@@ -47,8 +48,8 @@ export function AccountantPackagePage() {
 
   return (
     <AppShell>
-      <div className="space-y-6" data-testid="accountant-package-page">
-        <PageHeader title={t('accountantPackage.title')} description={t('accountantPackage.description')} crumbs="auto" />
+      <div className="space-y-4" data-testid="accountant-package-page">
+        <PageHeader title={t('accountantPackage.title')} crumbs="auto" />
         {!canRead ? (
           <p className={NOTE} data-testid="accountant-package-no-access">
             {t('accountantPackage.noAccess')}
@@ -98,6 +99,7 @@ function PackageBody() {
   return (
     <>
       <PackageBlock period={period} today={today} ownerAccounting={view.kind === 'ready' ? view.data.ownerAccountingIncluded : null} onPeriod={choose} />
+      {view.kind === 'ready' && period.kind === 'month' ? <FinancePeriodLinks from="accountant" period={period} includesOwners={view.data.ownerAccountingIncluded} /> : null}
       <SummaryArea view={view} onRetry={() => void summary.refetch()} />
     </>
   );
@@ -147,8 +149,8 @@ function PackageBlock({ period, today, ownerAccounting, onPeriod }: PackageBlock
   };
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(14rem,1fr)_2fr]" data-testid="accountant-package-block">
-      <div className="rounded-2xl border bg-card p-5">
+    <div className="space-y-3 border-y py-4" data-testid="accountant-package-block">
+      <div className="flex flex-wrap items-end gap-3">
         <Field label={t('accountantPackage.period.label')}>
           <Select value={key} onChange={(event) => onPeriod(event.target.value)} disabled={pending} data-testid="accountant-period">
             <optgroup label={t('accountantPackage.period.months')}>
@@ -170,27 +172,21 @@ function PackageBlock({ period, today, ownerAccounting, onPeriod }: PackageBlock
             </optgroup>
           </Select>
         </Field>
+        <Button type="button" loading={pending} onClick={start} data-testid="accountant-download">{t('accountantPackage.focus.download')}</Button>
+        {pending ? <Button type="button" variant="outline" onClick={() => request.current?.abort()} data-testid="accountant-download-cancel">{t('accountantPackage.focus.cancel')}</Button> : null}
       </div>
 
-      <FocusBlock
-        kicker={t('accountantPackage.focus.kicker', { period: label })}
-        title={t('accountantPackage.focus.title')}
-        body={
-          <div className="space-y-2">
-            <p data-testid="accountant-package-contents">{t('accountantPackage.focus.contents')}</p>
-            <p data-testid="accountant-package-issuer">{t('accountantPackage.focus.issuer')}</p>
-            {ownerAccounting === false ? <p data-testid="accountant-owner-omitted">{t('accountantPackage.focus.ownerOmitted')}</p> : null}
-            {pending ? (
-              <p role="status" className="text-foreground/70" data-testid="accountant-download-progress">
-                {received > 0 ? t('accountantPackage.download.received', { size: formatFileSize(received, i18n.language) }) : t('accountantPackage.download.preparing')}
-              </p>
-            ) : null}
-          </div>
-        }
-        primary={{ label: t('accountantPackage.focus.download'), onClick: start, loading: pending, testId: 'accountant-download' }}
-        secondary={pending ? { label: t('accountantPackage.focus.cancel'), onClick: () => request.current?.abort(), testId: 'accountant-download-cancel' } : undefined}
-        data-testid="accountant-package-focus"
-      />
+      <div className="space-y-1 text-sm" data-testid="accountant-package-focus">
+        <h2 className="font-semibold">{t('accountantPackage.focus.kicker', { period: label })}</h2>
+        <p data-testid="accountant-package-contents">{t('accountantPackage.focus.contents')}</p>
+        <p data-testid="accountant-package-issuer">{t('accountantPackage.focus.issuer')}</p>
+        {ownerAccounting === false ? <p data-testid="accountant-owner-omitted">{t('accountantPackage.focus.ownerOmitted')}</p> : null}
+        {pending ? (
+          <p role="status" className="text-foreground/70" data-testid="accountant-download-progress">
+            {received > 0 ? t('accountantPackage.download.received', { size: formatFileSize(received, i18n.language) }) : t('accountantPackage.download.preparing')}
+          </p>
+        ) : null}
+      </div>
 
       {problem?.period === key ? (
         <p role="alert" className="break-words text-sm text-destructive" data-testid="accountant-download-problem">

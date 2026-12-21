@@ -43,7 +43,7 @@ export function HostInviteForm({ scope, blocked = false }: { scope: HostInviteSc
           expiresAt: new Date(result.expiresAt).toLocaleDateString(i18n.language),
         }),
       );
-      if (scope === 'admin') setQrInvite(result);
+      setQrInvite(result);
       setEmail('');
       setMessage('');
       setLocale('');
@@ -59,6 +59,7 @@ export function HostInviteForm({ scope, blocked = false }: { scope: HostInviteSc
       <Card data-testid="host-invite-form-card">
         <CardHeader>
           <CardTitle>{t(scope === 'admin' ? 'admin.staffInvite.formTitle' : 'hostInvites.form.title')}</CardTitle>
+          {scope === 'host' && <p className="text-sm text-muted-foreground">{t('teamView.referral')}</p>}
         </CardHeader>
         <CardContent>
           <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
@@ -114,6 +115,7 @@ export function HostInviteForm({ scope, blocked = false }: { scope: HostInviteSc
           </form>
         </CardContent>
       </Card>
+      {scope === 'host' && qrInvite?.url && <output className="select-all break-all rounded border p-3 text-sm">{qrInvite.url}</output>}
       {scope === 'admin' && qrInvite?.url && <div className="grid gap-3">
         <p role="status" className="text-sm">{t('admin.staffInvite.expires', { date: new Date(qrInvite.expiresAt).toLocaleDateString(i18n.language) })}</p>
         <InviteQrCard testId="qr-agency" title={t('admin.staffInvite.qrTitle')} description={t('admin.staffInvite.personalQr')}

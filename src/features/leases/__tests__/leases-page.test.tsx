@@ -9,6 +9,7 @@ import { buildSummary, HTML_FALLBACK, httpError, renderAt } from './lease-test-u
 vi.mock('@/features/onboarding/components/long-rent-guide', () => ({ LongRentGuide: () => null }));
 vi.mock('@/hooks/use-list-views-scope', () => ({ useListViewsScope: () => ({ userId: 'auth0|tester', context: 'long-rent' }) }));
 vi.mock('@/lib/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
 
 const get = vi.mocked(axios.get);
 
@@ -72,9 +73,9 @@ describe('LeasesPage', () => {
 
     renderPage();
 
-    expect(await screen.findByText('Nessun contratto')).toBeInTheDocument();
+    expect(await screen.findByText('Qui trovi i tuoi contratti')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Nuovo contratto' })).toHaveAttribute('href', '/app/long-rent/leases/new');
+    expect(screen.getByRole('link', { name: 'Crea contratto' })).toHaveAttribute('href', '/app/long-rent/leases/new');
     const guide = screen.getByTestId('long-rent-start-guide');
     expect(within(guide).getByRole('link', { name: 'Aggiungi l\'immobile' })).toHaveAttribute(
       'href',
@@ -97,7 +98,7 @@ describe('LeasesPage', () => {
 
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText('Impossibile caricare i contratti. Riprova.')).toBeInTheDocument();
-    expect(screen.queryByText('Nessun contratto')).not.toBeInTheDocument();
+    expect(screen.queryByText('Qui trovi i tuoi contratti')).not.toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
@@ -110,7 +111,7 @@ describe('LeasesPage', () => {
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText('Impossibile caricare i contratti. Riprova.')).toBeInTheDocument();
     expect(screen.queryByText(/NullReferenceException/)).not.toBeInTheDocument();
-    expect(screen.queryByText('Nessun contratto')).not.toBeInTheDocument();
+    expect(screen.queryByText('Qui trovi i tuoi contratti')).not.toBeInTheDocument();
 
     fireEvent.click(within(alert).getByRole('button', { name: 'Riprova' }));
 
@@ -125,7 +126,7 @@ describe('LeasesPage', () => {
 
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText(i18n.t('apiErrors.network'))).toBeInTheDocument();
-    expect(screen.queryByText('Nessun contratto')).not.toBeInTheDocument();
+    expect(screen.queryByText('Qui trovi i tuoi contratti')).not.toBeInTheDocument();
   });
 
   it('render_Forbidden_ShowsThePermissionMessage', async () => {

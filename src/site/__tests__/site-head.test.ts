@@ -44,6 +44,19 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
     });
   });
 
+  it('links the vacation rental page to the same software and publisher as the home page', () => {
+    const origin = 'https://site.example.test';
+    const software = buildSoftwareApplicationJsonLd(origin, 'D');
+    expect(software['@id']).toBe(`${origin}/#software`);
+    expect(software.publisher).toMatchObject({ '@id': buildOrganizationJsonLd(origin, LEGAL)['@id'] });
+    expect(buildWebSiteJsonLd(origin).about).toEqual({ '@id': software['@id'] });
+    const input = { page: sitePageById('shortRent'), title: 'T', description: 'D', legal: LEGAL };
+    const head = buildSiteHead({ ...input, origin });
+    expect(head).toContain('"about":{"@id":"https://site.example.test/#software"');
+    expect(head).toContain('"url":"https://site.example.test/affitti-brevi"');
+    expect(buildSiteHead({ ...input, origin: null })).not.toContain('#software');
+  });
+
   it('buildSiteHead_withoutPublicOrigin_hasNoCanonical', () => {
     const head = buildSiteHead({ page: sitePageById('home'), title: 'T', description: 'D', origin: null, legal: NO_LEGAL });
     expect(head).not.toContain('rel="canonical"');
@@ -71,6 +84,7 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
       '@type': 'Organization',
       name: 'CasaZen',
       url: 'https://site.example.test/',
+      '@id': 'https://site.example.test/#organization',
       logo: 'https://site.example.test/icon-512.png',
       email: 'info@example.com',
     });
@@ -87,6 +101,7 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
       '@type': 'Organization',
       name: 'CasaZen',
       url: 'https://site.example.test/',
+      '@id': 'https://site.example.test/#organization',
       logo: 'https://site.example.test/icon-512.png',
       legalName: 'Esempio S.r.l.',
       vatID: 'IT01234567890',
@@ -115,9 +130,9 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
       offers: {
         '@type': 'AggregateOffer',
         priceCurrency: 'EUR',
-        lowPrice: 29,
-        highPrice: 199,
-        offerCount: 3,
+        lowPrice: 12,
+        highPrice: 14,
+        offerCount: 2,
         priceSpecification: { '@type': 'UnitPriceSpecification', valueAddedTaxIncluded: false, unitText: 'MONTH' },
       },
     });

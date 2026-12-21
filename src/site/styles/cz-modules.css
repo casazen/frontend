@@ -249,8 +249,29 @@ html:has(.cz-module-dialog[open]) { overflow: hidden; }
     transform: rotateX(var(--cz-tilt-x)) rotateY(var(--cz-tilt-y));
     transition: transform 320ms ease-out;
   }
-  .cz-module-node, .cz-module-core { transition: transform 220ms ease-out; }
-  .cz-module-node:hover, .cz-module-core:hover { transform: translateZ(26px) translateY(-4px); }
+  .cz-module-core {
+    animation: cz-core-drift 3.6s ease-in-out 2;
+    transition: scale 220ms ease-out;
+  }
+  .cz-module-core:is(:hover, :focus-visible) { scale: 1.045; animation-play-state: paused; }
+  @keyframes cz-core-drift {
+    0%, 100% { transform: rotateY(-9deg); }
+    50% { transform: translateZ(45px) translateY(-4%) rotateY(10deg); }
+  }
+  .cz-module-node {
+    transform-style: preserve-3d;
+    transition: transform 320ms ease-out, box-shadow 320ms ease-out;
+  }
+  .cz-module-node .cz-module-icon { transition: transform 360ms ease-out; }
+  @media (hover: hover) and (pointer: fine) {
+    .cz-module-node:is(:hover, :focus-visible) {
+      transform: translateZ(65px) rotateX(-10deg) rotateY(9deg) translateY(-5px);
+      box-shadow: 0 6px #f0d8c1, 0 24px 30px #74401c36;
+    }
+    .cz-module-node:is(:hover, :focus-visible) .cz-module-icon {
+      transform: translateZ(24px) rotateY(-25deg) scale(1.19);
+    }
+  }
   .cz-module-node { animation: cz-connect 850ms cubic-bezier(.16,.84,.24,1.08) backwards; }
   .cz-module-node:nth-of-type(even) { animation-delay: 150ms; }
   .cz-signal { animation: cz-transfer 2s .45s ease-in-out 2; }

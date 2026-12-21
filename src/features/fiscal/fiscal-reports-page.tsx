@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
+import { ReportsPills } from '@/features/reports/reports-pills';
 import { Select } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -86,6 +87,7 @@ export function FiscalReportsPage() {
     <AppShell>
       <div className="space-y-6" data-testid="fiscal-reports-page">
         <PageHeader title={t('fiscal.reports.title')} description={t('fiscal.reports.description')} />
+        <ReportsPills />
         <FiscalDisclaimer />
         <p data-testid="fiscal-pack-label" className="text-sm font-medium">
           {t('fiscal.reports.packLabel')}

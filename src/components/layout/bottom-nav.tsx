@@ -1,39 +1,45 @@
-import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { Ellipsis } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { getNavBarLabel, getNavLabel } from '@/lib/nav-labels';
-import { useMobileNav } from '@/hooks/use-mobile-nav';
-import { useNavCounts } from '@/hooks/use-nav-counts';
-import { useUiStore } from '@/store/ui-store';
-import type { AppContextKey } from '@/config/route-manifest';
-import { NavCountPill } from './nav-count-pill';
-import { NavIcon } from './nav-icon';
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Ellipsis } from "lucide-react";
+import { cn } from "@/lib/utils";
+import {
+  getNavBarLabel,
+  getNavCountLabel,
+  getNavLabel,
+} from "@/lib/nav-labels";
+import { useMobileNav } from "@/hooks/use-mobile-nav";
+import { useNavCounts } from "@/hooks/use-nav-counts";
+import { useUiStore } from "@/store/ui-store";
+import type { AppContextKey } from "@/config/route-manifest";
+import { NavCountPill } from "./nav-count-pill";
+import { NavIcon } from "./nav-icon";
 
 interface BottomNavProps {
   contextKey: AppContextKey;
 }
 
-const BAR_COUNT_CLASS = 'absolute -right-0.5 -top-1 h-[1.125rem] min-w-[1.125rem] px-1 text-[10px] ring-2 ring-background';
+const BAR_COUNT_CLASS =
+  "absolute -right-0.5 -top-1 h-[1.125rem] min-w-[1.125rem] px-1 text-[10px] ring-2 ring-background";
 
 const ITEM_CLASS =
-  'relative flex min-h-11 min-w-0 flex-1 flex-col-reverse items-center justify-center gap-0.5 px-0 text-[11px] font-semibold leading-none outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-[340px]:text-[10px]';
-const ITEM_ACTIVE = 'text-[color:var(--color-primary-text,var(--color-primary))]';
-const ITEM_INACTIVE = 'text-muted-foreground';
+  "relative flex min-h-11 min-w-0 flex-1 flex-col-reverse items-center justify-center gap-0.5 px-0 text-[11px] font-semibold leading-none outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-[340px]:text-[10px]";
+const ITEM_ACTIVE =
+  "text-[color:var(--color-primary-text,var(--color-primary))]";
+const ITEM_INACTIVE = "text-muted-foreground";
 
 function ActiveLine() {
-  return <span aria-hidden="true" className="absolute inset-x-1/4 top-0 h-[3px] rounded-b-full bg-primary" />;
-}
-
-function BarIcon({ active, children }: { active: boolean; children: React.ReactNode }) {
   return (
     <span
-      className={cn(
-        'relative flex h-[1.875rem] w-[3.25rem] items-center justify-center rounded-full transition-colors motion-reduce:transition-none',
-        active && 'bg-primary/10',
-      )}
-    >
+      aria-hidden="true"
+      className="absolute inset-x-1/4 top-0 h-[3px] rounded-b-full bg-primary"
+    />
+  );
+}
+
+function BarIcon({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="relative grid h-8 w-12 place-items-center">
       {children}
     </span>
   );
@@ -50,10 +56,20 @@ function BarIcon({ active, children }: { active: boolean; children: React.ReactN
  */
 export function BottomNav({ contextKey }: BottomNavProps) {
   const { t } = useTranslation();
-  const { bottomEntries, moreEntries, hasMore, hasBar, activeTab, sidebarOpen, setSidebarOpen } = useMobileNav(contextKey);
+  const {
+    bottomEntries,
+    moreEntries,
+    hasMore,
+    hasBar,
+    activeTab,
+    sidebarOpen,
+    setSidebarOpen,
+  } = useMobileNav(contextKey);
   const setBottomBarVisible = useUiStore((state) => state.setBottomBarVisible);
   const counts = useNavCounts([...bottomEntries, ...moreEntries]);
-  const compliance = moreEntries.find((entry) => entry.navCount === 'compliance');
+  const compliance = moreEntries.find(
+    (entry) => entry.navCount === "compliance",
+  );
 
   useEffect(() => {
     if (!hasBar) return undefined;
@@ -65,33 +81,50 @@ export function BottomNav({ contextKey }: BottomNavProps) {
     return null;
   }
 
-  const moreIsActive = activeTab === 'more';
+  const moreIsActive = activeTab === "more";
 
   return (
     <nav
-      aria-label={t('shell.mobileNavigation')}
+      aria-label={t("shell.mobileNavigation")}
       className="workspace-mobile-nav fixed bottom-0 inset-x-0 z-50 border-t bg-card md:hidden"
-      style={{ height: 'calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))' }}
+      style={{
+        height:
+          "calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))",
+      }}
     >
       <div className="flex h-full items-stretch pb-[env(safe-area-inset-bottom)]">
         {bottomEntries.map((entry) => {
           const isActive = activeTab === entry.path;
           const shortName = getNavBarLabel(entry, t);
+          const count = entry.navCount ? (counts[entry.navCount] ?? 0) : 0;
+          // The full name replaces the short one for a screen reader, so it also carries the counter the pill would have said.
+          const fullName = shortName
+            ? [
+                getNavLabel(entry, t),
+                entry.navCount && count > 0
+                  ? getNavCountLabel(entry.navCount, count, t)
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(", ")
+            : undefined;
           return (
             <Link
               key={entry.path}
               to={entry.path}
-              aria-label={shortName ? getNavLabel(entry, t) : undefined}
-              aria-current={isActive ? 'page' : undefined}
+              aria-label={fullName}
+              aria-current={isActive ? "page" : undefined}
               className={cn(ITEM_CLASS, isActive ? ITEM_ACTIVE : ITEM_INACTIVE)}
             >
               {isActive ? <ActiveLine /> : null}
-              <span className="max-w-full truncate">{shortName ?? getNavLabel(entry, t)}</span>
-              <BarIcon active={isActive}>
+              <span className="max-w-full truncate">
+                {shortName ?? getNavLabel(entry, t)}
+              </span>
+              <BarIcon>
                 <NavIcon name={entry.icon} className="h-6 w-6 shrink-0" />
                 <NavCountPill
                   entry={entry}
-                  count={entry.navCount ? (counts[entry.navCount] ?? 0) : 0}
+                  count={count}
                   className={BAR_COUNT_CLASS}
                 />
               </BarIcon>
@@ -104,16 +137,23 @@ export function BottomNav({ contextKey }: BottomNavProps) {
             data-more-trigger=""
             aria-haspopup="dialog"
             aria-expanded={sidebarOpen}
-            aria-current={moreIsActive ? 'page' : undefined}
+            aria-current={moreIsActive ? "page" : undefined}
             onClick={() => setSidebarOpen(true)}
-            className={cn(ITEM_CLASS, moreIsActive ? ITEM_ACTIVE : ITEM_INACTIVE)}
+            className={cn(
+              ITEM_CLASS,
+              moreIsActive ? ITEM_ACTIVE : ITEM_INACTIVE,
+            )}
           >
             {moreIsActive ? <ActiveLine /> : null}
-            <span>{t('nav.more')}</span>
-            <BarIcon active={moreIsActive}>
+            <span>{t("nav.more")}</span>
+            <BarIcon>
               <Ellipsis className="h-6 w-6 shrink-0" aria-hidden="true" />
               {compliance ? (
-                <NavCountPill entry={compliance} count={counts.compliance ?? 0} className={BAR_COUNT_CLASS} />
+                <NavCountPill
+                  entry={compliance}
+                  count={counts.compliance ?? 0}
+                  className={BAR_COUNT_CLASS}
+                />
               ) : null}
             </BarIcon>
           </button>

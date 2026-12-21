@@ -21,7 +21,14 @@ vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title }: { title: string }) => createElement('h1', null, title),
+  PageHeader: ({ title, description, primary }: { title: string; description?: string; primary?: { label: string; to?: string; testId?: string } }) =>
+    createElement(
+      'header',
+      null,
+      createElement('h1', null, title),
+      description ? createElement('p', null, description) : null,
+      primary ? createElement('a', { href: primary.to, 'data-testid': primary.testId }, primary.label) : null,
+    ),
 }));
 vi.mock('@/features/bookings/components/bookings-section-tabs', () => ({ BookingsSectionTabs: () => null }));
 
@@ -163,6 +170,14 @@ describe('PaymentsPage, the quick filters (SR-04c)', { timeout: 20000 }, () => {
     renderPage(ALL_ROWS, '/app/short-rent/payments?chip=collected');
 
     expect(await shownGuests()).toEqual(['Anna Futura', 'Dario Passato']);
+  });
+
+  it('PaymentsPage_Header_IsIncassiWithItsDescriptionAndRegistraIncasso', async () => {
+    renderPage([]);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Incassi' })).toBeInTheDocument();
+    expect(screen.getByText('Cosa hai incassato e cosa aspetti.')).toBeInTheDocument();
+    expect(screen.getByTestId('payments-record')).toHaveAttribute('href', '/app/short-rent/payments/create');
   });
 
   it('PaymentsPage_NothingComingIn_SaysSoAndTheButtonOpensTuttiPagamenti', async () => {

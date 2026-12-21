@@ -4,7 +4,9 @@ import type {
   AssistantKnowledgeView,
   AssistantRules,
   EffectiveSituation,
+  KnowledgeConflict,
   KnowledgeEntry,
+  KnowledgeSide,
   PropertyAssistantSettings,
   SaveAssistantRulesRequest,
   SaveAssistantSituationRequest,
@@ -49,6 +51,12 @@ export const assistantSettingsApi = {
     expectObject(
       await ApiClient.get<AssistantKnowledgeView>(`${propertyPath(propertyId)}/knowledge`, { language }),
       '/assistant/properties/knowledge',
+    ),
+
+  resolveConflict: async (propertyId: string, code: string, keep: KnowledgeSide) =>
+    expectList(
+      await ApiClient.post<KnowledgeConflict[]>(`${propertyPath(propertyId)}/knowledge/conflicts/${encodeURIComponent(code)}/resolve`, { keep }),
+      '/assistant/properties/knowledge/conflicts/resolve',
     ),
 
   createPropertyEntry: (propertyId: string, request: SaveKnowledgeEntryRequest) =>

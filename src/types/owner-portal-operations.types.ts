@@ -130,7 +130,10 @@ export interface OwnerDocument {
   expiresOn?: string | null;
   versions: OwnerDocumentVersion[];
   updatedAt: string;
+  readerState?: OwnerDocumentReaderState;
 }
+
+export type OwnerDocumentReaderState = 'new' | 'read' | 'downloaded';
 
 type OwnerStatementVersionState = 'Draft' | 'Flagged' | 'Approved' | 'Published' | 'Superseded';
 

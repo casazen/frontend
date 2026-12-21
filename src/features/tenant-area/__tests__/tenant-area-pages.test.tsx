@@ -426,6 +426,29 @@ describe('tenant area', () => {
     expect(screen.queryByText('IT60X0542811101000000123456')).not.toBeInTheDocument();
   });
 
+  it('says what the next amount is made of, offers to see or pay it and lists the sections of the lease (LR-23)', async () => {
+    get.mockImplementation((url: string) =>
+      Promise.resolve({ data: String(url).endsWith('/maintenance') ? { items: [{ id: 'm1', category: 'plumbing', urgency: 'Normal', description: 'Perdita', submittedAt: '2026-11-01T10:00:00Z', status: 'InReview', updates: [], attachments: [] }] } : area }),
+    );
+
+    renderAt('/portale-conduttore/contratti/lease-1', <TenantContractPage />);
+
+    const next = await screen.findByTestId('tenant-contract-next');
+    expect(next).toHaveTextContent('1050,00 € entro il 05/11/2026');
+    expect(next).toHaveTextContent('Canone di novembre 900,00 € + acconto condominiale 150,00 €');
+    expect(screen.getByRole('link', { name: 'Vedi la scadenza' })).toHaveAttribute('href', '/portale-conduttore/contratti/lease-1/scadenze/due-1');
+    expect(screen.getByTestId('tenant-contract-section-documents')).toHaveAttribute('href', '/portale-conduttore/contratti/lease-1/documenti');
+    expect(await screen.findByText('1 richiesta aperta')).toBeInTheDocument();
+  });
+
+  it('says «In pari» when nothing is left to pay', async () => {
+    get.mockResolvedValue({ data: { ...area, dues: [{ ...area.dues[0], status: 'Paid', amountPaid: 1050, residual: 0 }] } });
+
+    renderAt('/portale-conduttore/contratti/lease-1', <TenantContractPage />);
+
+    expect(await screen.findByTestId('tenant-contract-even')).toHaveTextContent('In pari');
+  });
+
   it('does not send the tenant to details that are not there: with no bank details the hint does not say «use these details»', async () => {
     get.mockResolvedValue({ data: { ...area, dues: [{ ...area.dues[0], bank: null }] } });
 
@@ -503,7 +526,7 @@ describe('tenant area', () => {
       'href',
       '/portale-conduttore/contratti/lease-1/scadenze/due-later',
     );
-    expect(screen.queryByRole('link', { name: 'Vedi la scadenza' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Vedi la scadenza' })).toHaveAttribute('href', '/portale-conduttore/contratti/lease-1/scadenze/due-later');
     // The next payment is the one block of the page, in the tone of a warning when it is late (UX round 2026-11).
     expect(screen.getByTestId('tenant-contract-next')).toHaveAttribute('data-tone', 'warning');
     expect(screen.getByTestId('tenant-contract-next')).toHaveTextContent('In ritardo');

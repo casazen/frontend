@@ -80,14 +80,14 @@ describe('AdminPropertyPreparationPage', () => {
     const { close } = renderPage();
 
     expect(await screen.findByText('Verifica programmata')).toBeInTheDocument();
-    expect(screen.getByText('ID Octorate 12345')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Verifica su Octorate' }));
+    expect(screen.getByText('ID nel channel manager 12345')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Verifica sul channel manager' }));
     expect(await screen.findByText(/Verifica richiesta/)).toBeInTheDocument();
     expect(propertyPreparationApi.resume).toHaveBeenCalledWith('batch');
     expect(screen.queryByText('Pronto per collegare i portali')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Riprendi e verifica' })).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByRole('textbox', { name: /Riferimento della richiesta a Octorate/ }), { target: { value: ' TICKET-123 ' } });
+    fireEvent.change(screen.getByRole('textbox', { name: /Riferimento della richiesta al channel manager/ }), { target: { value: ' TICKET-123 ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salva il riferimento' }));
     await waitFor(() => expect(propertyPreparationApi.supplierReference).toHaveBeenCalledWith('batch', 'TICKET-123'));
     expect(propertyPreparationApi.resume).toHaveBeenCalledTimes(1);
@@ -96,14 +96,14 @@ describe('AdminPropertyPreparationPage', () => {
     rows = rows.map((row) => ({ ...row, errorCode: 'octorate_preparation_license_pending' }));
     const pending = renderPage();
     expect(await screen.findByText('Abilitazione non confermata')).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: /Riferimento della richiesta a Octorate/ })).toHaveValue('TICKET-123');
+    expect(screen.getByRole('textbox', { name: /Riferimento della richiesta al channel manager/ })).toHaveValue('TICKET-123');
     pending.close();
 
     rows = rows.map((row) => ({ ...row, status: 'Ready', errorCode: null }));
     const ready = renderPage();
     expect(await screen.findByText('Pronto per collegare i portali')).toBeInTheDocument();
     expect(screen.getByText(/Controlla il collegamento e la sincronizzazione di ogni portale/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Verifica su Octorate' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Verifica sul channel manager' })).not.toBeInTheDocument();
     ready.close();
   });
 
@@ -115,7 +115,7 @@ describe('AdminPropertyPreparationPage', () => {
     vi.mocked(propertyPreparationApi.candidates).mockResolvedValue({ items: [], hasMore: false });
     vi.mocked(propertyPreparationApi.recent).mockResolvedValue([
       { ...common, id: 'historical', propertyId: 'property-1', propertyName: 'Historic apartment', accommodationId: '101' },
-      { ...common, id: 'current', propertyId: 'property-2', propertyName: 'Current apartment', accommodationId: '102',
+      { ...common, id: 'current', propertyId: 'property-2', propertyName: 'Current apartment', accommodationId: '102', errorCode: 'cm_auth_failed',
         lastCheckedAt: '2026-12-03T10:00:00Z', lastFailedOperation: 'ReadLicense', lastUpstreamStatusCode: 403 },
       { ...common, id: 'property-access', propertyId: 'property-4', propertyName: 'Apartment with API access refused',
         accommodationId: '104', lastFailedOperation: 'RefreshPropertyToken', lastUpstreamStatusCode: 401 },
@@ -125,14 +125,14 @@ describe('AdminPropertyPreparationPage', () => {
 
     const { close } = renderPage();
     const historic = within((await screen.findByText('Historic apartment')).closest('li')!);
-    expect(historic.getByText('Accesso Octorate rifiutato')).toBeInTheDocument();
-    const refused = historic.getByText('Accesso Octorate rifiutato').parentElement;
+    expect(historic.getByText('Accesso rifiutato dal channel manager')).toBeInTheDocument();
+    const refused = historic.getByText('Accesso rifiutato dal channel manager').parentElement;
     expect(refused).toHaveAttribute('data-preparation-status', 'AccessRefused');
     expect(refused?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(historic.queryByText('Stato HTTP Octorate')).not.toBeInTheDocument();
+    expect(historic.queryByText('Stato HTTP del channel manager')).not.toBeInTheDocument();
     expect(historic.queryByText('Ultimo controllo')).not.toBeInTheDocument();
     const current = within(screen.getByText('Current apartment').closest('li')!);
-    expect(current.getByText('Accesso Octorate rifiutato')).toBeInTheDocument();
+    expect(current.getByText('Accesso rifiutato dal channel manager').parentElement).toHaveAttribute('data-preparation-status', 'AccessRefused');
     fireEvent.click(current.getByText('Dettagli tecnici'));
     expect(current.getByText('Lettura licenza')).toBeInTheDocument();
     expect(current.getByText('403')).toBeInTheDocument();

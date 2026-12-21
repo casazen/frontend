@@ -5,6 +5,7 @@ import { Wrench } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useAllLongRentServiceRequests } from '@/queries/use-service-requests';
 import type { ServiceRequest } from '@/types/service-request';
@@ -24,7 +25,8 @@ export function LongRentRequestsPage() {
   const openRequest = useCallback(() => setRequesting(true), []);
   const closeRequest = useCallback(() => setRequesting(false), []);
 
-  const list = useLongRentRequestsList({ tab, canRequest, onRequest: openRequest });
+  const { flags } = useFeatureFlags();
+  const list = useLongRentRequestsList({ tab, canRequest, onRequest: openRequest, panel: flags.unifiedNavigation === true });
   const requests = useAllLongRentServiceRequests(viewOfTab(tab));
 
   const tabs: TabItem<RequestTab>[] = [

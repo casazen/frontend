@@ -138,3 +138,16 @@ export function useWithdrawSeoPage() {
     },
   });
 }
+
+export function useSearchConsole() {
+  return useQuery({
+    queryKey: [ADMIN_SEO_KEY, 'search-console'],
+    queryFn: AdminSeoApi.getSearchConsole,
+    retry: false,
+    gcTime: 0,
+    select: (report) => ({
+      ...report,
+      stale: !!report.updatedAt && Date.now() - Date.parse(report.updatedAt) > 36 * 3600000,
+    }),
+  });
+}

@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react';
+import { MessageCircleQuestion } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AskContext } from './ask-context';
 
@@ -11,14 +11,14 @@ export function AskCasaZenButton() {
   return (
     <Button
       type="button"
-      variant="soft"
+      variant="ghost"
       aria-haspopup="dialog"
       title={t('ask.title')}
       data-testid="ask-casazen"
       onClick={(event) => ask.open({ intent: 'search' }, event.currentTarget)}
-      className="shrink-0 rounded-full max-xl:size-11 max-xl:px-0"
+      className="shrink-0 px-2 text-[var(--ink-700)] max-xl:size-11 max-xl:px-0"
     >
-      <Sparkles className="size-[18px]" aria-hidden="true" />
+      <MessageCircleQuestion className="size-[18px]" aria-hidden="true" />
       <span className="max-xl:sr-only">{t('ask.title')}</span>
     </Button>
   );
@@ -37,7 +37,7 @@ export function AskArrivalsButton() {
       className="min-h-11 whitespace-normal text-left"
       onClick={(event) => ask.open({ intent: 'arrivals.incompleteToday' }, event.currentTarget)}
     >
-      <Sparkles className="size-4 shrink-0" aria-hidden="true" />
+      <MessageCircleQuestion className="size-4 shrink-0" aria-hidden="true" />
       {t('ask.arrivalsShortcut')}
     </Button>
   );
@@ -59,7 +59,7 @@ export function AskArrivalInstructionsButton({ propertyId }: { propertyId: strin
         ask.open({ intent: 'topic', topic: 'arrival-instructions', propertyId, draft: true }, event.currentTarget)
       }
     >
-      <Sparkles className="size-4 shrink-0" aria-hidden="true" />
+      <MessageCircleQuestion className="size-4 shrink-0" aria-hidden="true" />
       {t('ask.draftShortcut')}
     </Button>
   );

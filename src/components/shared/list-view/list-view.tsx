@@ -127,6 +127,7 @@ export function ListView<Row>({
   const drawerDetail = isDrawerDetail(list.detail) ? list.detail : undefined;
   const [detailKey, setDetailKey] = useState<string | null>(null);
   const detailRow = localDetail && detailKey !== null ? rows.find((row) => list.rowKey(row) === detailKey) : undefined;
+  const flat = list.key === 'bookings' || list.key === 'properties';
   const canOpen = Boolean(list.detail) || Boolean(list.rowHref);
 
   const openRow = (row: Row, from: HTMLElement | null) => {
@@ -153,14 +154,14 @@ export function ListView<Row>({
   const opener = (row: Row, children: ReactNode): ReactNode => {
     if (list.detail) {
       return (
-        <button type="button" data-list-opener="" className={OPENER} onClick={(event) => openRow(row, event.currentTarget)}>
+        <button type="button" data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2')} onClick={(event) => openRow(row, event.currentTarget)}>
           {children}
         </button>
       );
     }
     const href = list.rowHref?.(row);
     return href ? (
-      <Link to={href} data-list-opener="" className={OPENER}>
+      <Link to={href} data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2')}>
         {children}
       </Link>
     ) : (
@@ -181,7 +182,7 @@ export function ListView<Row>({
 
   const card = (row: Row): BuiltCard => {
     if (list.card) {
-      const content = list.card(row);
+      const content = list.card(row, columns);
       return { content, title: opener(row, content.title) };
     }
     let asked = false;
@@ -203,10 +204,15 @@ export function ListView<Row>({
     return card(row);
   };
 
+  const primaryOf = (row: Row) => list.primaryAction?.(row, canOpen ? () => {
+    const from = document.activeElement;
+    openRow(row, from instanceof HTMLElement ? from : null);
+  } : undefined);
+
   const menuOf = (row: Row): readonly ListMenuEntry[] => {
     const entries = [...(list.menu?.(row) ?? [])];
     const swipe = list.swipe?.(row);
-    const primary = list.primaryAction?.(row);
+    const primary = primaryOf(row);
     const extra = [swipe?.right, swipe?.left]
       .filter((action): action is ListSwipeAction => Boolean(action))
       .map(swipeToRowAction)
@@ -343,7 +349,7 @@ export function ListView<Row>({
       />
     );
   } else if (isBoard) {
-    content = <ListBoardView list={list} rows={shown} card={cardForBoard} menu={menuOf} onMove={(row, to) => void moveCard(row, to)} dragEnabled={!isPhone} />;
+    content = <ListBoardView list={list} rows={shown} card={cardForBoard} primaryOf={primaryOf} menu={menuOf} onMove={(row, to) => void moveCard(row, to)} dragEnabled={!isPhone} />;
   } else {
     content = (
       <DataView<Row>
@@ -368,7 +374,7 @@ export function ListView<Row>({
         cardSelectable={selectMode}
         rowActions={
           hasRowActions
-            ? (row) => <ListRowActions primary={list.primaryAction?.(row)} menu={menuOf(row)} name={list.rowLabel(row)} />
+            ? (row) => <ListRowActions primary={primaryOf(row)} menu={menuOf(row)} name={list.rowLabel(row)} />
             : undefined
         }
         rowClassName={(row) => {
@@ -381,7 +387,7 @@ export function ListView<Row>({
         renderCard={(row) => {
           const swipe = list.swipe?.(row);
           const built = card(row);
-          const primary = hasRowActions ? list.primaryAction?.(row) : null;
+          const primary = hasRowActions ? primaryOf(row) : null;
           const menu = hasRowActions ? menuOf(row) : [];
           const hasMenu = menu.some((entry) => entry !== 'separator');
           const actions = <ListRowActions primary={primary} menu={menu} name={list.rowLabel(row)} card />;
@@ -389,14 +395,14 @@ export function ListView<Row>({
             <SwipeSurface right={swipe?.right} left={swipe?.left} enabled={!selectMode}>
               {/* With "⋯" alone the card keeps it at the side of its last line instead of a row of its own. */}
               {!primary && hasMenu ? (
-                <div className="flex items-end gap-2 p-4" data-card-menu-only="">
+                <div className={cn('flex items-end gap-2 p-4', flat && 'py-3')} data-card-menu-only="">
                   <div className="min-w-0 flex-1">
                     <ListCardBody content={built.content} title={built.title} />
                   </div>
                   <div className="-mb-1.5 -me-2 shrink-0">{actions}</div>
                 </div>
               ) : (
-                <div className="p-4">
+                <div className={cn('p-4', flat && 'py-3')}>
                   <ListCardBody content={built.content} title={built.title} />
                   {primary || hasMenu ? <div className="mt-3">{actions}</div> : null}
                 </div>
@@ -415,7 +421,9 @@ export function ListView<Row>({
       aria-label={list.title}
       aria-busy={isRefreshing || isLoading || undefined}
       data-testid={testId}
-      className={cn('min-w-0 overflow-clip rounded-2xl border bg-card text-card-foreground shadow-sm', className)}
+      className={cn('min-w-0 text-card-foreground', flat
+        ? '[&_button]:min-h-11 [&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11'
+        : 'overflow-clip rounded-lg border bg-card', className)}
     >
       {nothingAtAll ? null : (
         <ListToolbar
@@ -443,7 +451,7 @@ export function ListView<Row>({
 
       {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
 
-      <div className={cn('min-w-0 transition-opacity', isRefreshing && 'opacity-60')}>{content}</div>
+      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', isRefreshing && 'opacity-60')}>{content}</div>
 
       {showCount && mode === 'server' && pageSize ? (
         <div className="flex justify-end border-t bg-surface-2 px-4 py-3">

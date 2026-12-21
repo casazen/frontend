@@ -8,6 +8,7 @@ import type {
   InviteOwnerContactBody,
   OwnerInboxPreferences,
   OwnerPortalPermission,
+  OwnerBookingQuery,
   OwnerPortalReportQuery,
   OwnerStayRequestBody,
   StartOwnerConversationBody,
@@ -84,6 +85,35 @@ export function useOwnerCalendar(propertyId: string | undefined, from: string, t
   });
 }
 
+export function useOwnerBookings(query: OwnerBookingQuery, enabled = true) {
+  return useQuery({
+    queryKey: [OWNER_PORTAL_KEY, 'bookings', query],
+    queryFn: () => ownerPortalApi.listBookings(query),
+    enabled,
+    placeholderData: keepPreviousData,
+    ...PERSONAL,
+  });
+}
+
+export function useOwnerSummary(year: number, month: number, enabled: boolean) {
+  return useQuery({
+    queryKey: [OWNER_PORTAL_KEY, 'summary', year, month],
+    queryFn: () => ownerPortalApi.getSummary(year, month),
+    enabled,
+    retry: false,
+    ...PERSONAL,
+  });
+}
+
+export function useOwnerBookingNet(bookingRef: string | null) {
+  return useQuery({
+    queryKey: [OWNER_PORTAL_KEY, 'booking-net', bookingRef],
+    queryFn: () => ownerPortalApi.getBookingNet(bookingRef ?? ''),
+    enabled: bookingRef !== null,
+    ...PERSONAL,
+  });
+}
+
 export function useOwnerStays() {
   return useQuery({
     queryKey: [OWNER_PORTAL_KEY, 'stays'],
@@ -133,6 +163,15 @@ export function useOwnerDocuments() {
   });
 }
 
+export function useMarkOwnerDocumentRead() {
+  const client = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: (documentId: string) => personal(() => ownerPortalApi.markDocumentRead(documentId)),
+    onSettled: () => void client.invalidateQueries({ queryKey: [OWNER_PORTAL_KEY, 'documents'] }),
+  });
+}
+
 export function useOwnerExternalDocuments() {
   return useQuery({
     queryKey: [OWNER_PORTAL_KEY, 'external-documents'],
@@ -141,10 +180,11 @@ export function useOwnerExternalDocuments() {
   });
 }
 
-export function useOwnerStatements() {
+export function useOwnerStatements(enabled = true) {
   return useQuery({
     queryKey: [OWNER_PORTAL_KEY, 'statements'],
     queryFn: () => ownerPortalApi.listStatements(),
+    enabled,
     ...PERSONAL,
   });
 }

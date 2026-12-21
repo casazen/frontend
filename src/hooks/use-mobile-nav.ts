@@ -40,7 +40,7 @@ export function useMobileNav(contextKey: AppContextKey) {
   const canOpenPath = useCommercialRouteAccess();
   const bottomEntries = getBottomNavEntries(contextKey, permissionCheck, flags, canOpenPath);
   const matchEntries = getNavMatchEntries(contextKey, permissionCheck, flags, canOpenPath);
-  const moreEntries = getVisibleNavEntries(contextKey, permissionCheck, flags, canOpenPath).filter((entry) => entry.navBottom === undefined);
+  const moreEntries = getVisibleNavEntries(contextKey, permissionCheck, flags, canOpenPath).filter((entry) => !bottomEntries.includes(entry));
   const hasMore = moreEntries.length > 0 || getAccessibleAreas(contexts).length > 1;
 
   const hasBar = bottomEntries.length > 0 || hasMore;

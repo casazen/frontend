@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { resolveBookingSite } from '@/lib/booking-link';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShieldAlert } from 'lucide-react';
@@ -16,18 +18,10 @@ import { EmbedPluginSteps } from './embed-plugin-steps';
 import { resolveEmbedBase } from './embed-snippet';
 import { EmbedWidgetBlock } from './embed-widget-block';
 
-/**
- * «Incorpora nel tuo sito» (E41/F03/US01, NF-147, NF-149): where the agency takes a CasaZen widget to its own website. It EXTENDS the domain settings, it never repeats them: the
- * domain, what runs on it and the tracking are read from the same settings as the tab of the domain (`useOrgBookingSite`), and changing the domain is a link to that tab. The page is
- * for the account administrator, who is the only one that may read those settings (a refused read would send the whole app to the page of no access): anyone else is told so and
- * no request goes out. The code to paste names the agency's own domain when it has one that is served, else the address of CasaZen with the slug of the org.
- *
- * One block stands out (the choice of the widget, its code and its preview, together); the domain, the plugin for WordPress (always with its download, PLG-FE-CONSOLE, NF-200), the sites
- * connected through it (NF-203) and the container of the tag manager are quiet rows.
- * While the settings are on their way, or could not be read, there is no code: it would name an address that is not confirmed.
- */
 export function EmbedSettingsPage() {
   const { t } = useTranslation();
+  const [html, setHtml] = useState(false);
+  const [widgetLoaded, setWidgetLoaded] = useState(false);
   const { org, user, isLoading: userLoading } = useCurrentUser();
   const bookingSite = useOrgBookingSite(org?.id, org?.slug ?? null);
 
@@ -71,22 +65,45 @@ export function EmbedSettingsPage() {
       </Alert>
     );
   } else {
-    const origin = resolveEmbedBase(bookingSite.site);
+    const { config } = bookingSite;
+    const pending = config.publicHostMode === 'CustomDomain' && config.domainVerificationStatus !== 'Verified';
+    const site = pending ? resolveBookingSite({
+      orgSlug: bookingSite.site.orgSlug,
+      publicUrls: { pathUrl: config.publicUrls.pathUrl },
+      appOrigin: window.location.origin,
+    }) : bookingSite.site;
+    const origin = resolveEmbedBase(site);
     body = (
-      <div className="space-y-8" data-testid="embed-content">
-        <EmbedDomainStatus site={bookingSite.site} config={bookingSite.config} />
-        <EmbedWidgetBlock origin={origin} orgSlug={bookingSite.site.orgSlug} />
-        <EmbedPluginSteps origin={origin} />
-        <EmbedConnectedSites orgId={org.id} />
-        <EmbedGtmField orgId={org.id} config={bookingSite.config} />
+      <div className="space-y-5" data-testid="embed-content">
+        <div role="group" aria-label={t('embed.settings.method')}
+          className="flex gap-6 border-b text-sm font-medium *:min-h-11 *:cursor-pointer *:border-b-2 *:border-transparent *:aria-pressed:border-primary *:aria-pressed:text-primary-text">
+          <button type="button" aria-pressed={!html} onClick={() => setHtml(false)}>{t('embed.settings.wordpress')}</button>
+          <button type="button" aria-pressed={html} onClick={() => { setWidgetLoaded(true); setHtml(true); }}>{t('embed.settings.html')}</button>
+        </div>
+        <div className={html ? 'space-y-6' : 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)]'}>
+          {widgetLoaded && (
+            <div hidden={!html}>
+              <EmbedWidgetBlock origin={origin} orgSlug={site.orgSlug} />
+            </div>
+          )}
+          {!html && <EmbedPluginSteps origin={origin} />}
+          <aside className="min-w-0 space-y-5">
+            {!html && <EmbedConnectedSites orgId={org.id} />}
+            <EmbedDomainStatus site={site} config={config} />
+            <details className="border-t text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-medium">{t('embed.settings.gtm.title')}</summary>
+              <EmbedGtmField orgId={org.id} config={config} />
+            </details>
+          </aside>
+        </div>
       </div>
     );
   }
 
   return (
     <AppShell>
-      <div className="space-y-6" data-testid="embed-settings-page">
-        <PageHeader title={t('embed.settings.title')} description={t('embed.settings.description')} />
+      <div className="space-y-2 sm:space-y-4" data-testid="embed-settings-page">
+        <PageHeader crumbs={[]} title={t('embed.settings.title')} />
         {body}
       </div>
     </AppShell>

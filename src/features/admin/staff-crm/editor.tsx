@@ -1,0 +1,165 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { type Prospect, type Activity, stages, selectClass, states, exclusion } from './model';
+
+export function Editor({
+  record,
+  close,
+  save,
+  busy,
+  compose,
+  history,
+}: {
+  record: Prospect;
+  close: () => void;
+  save: (p: Prospect) => void;
+  busy: boolean;
+  compose: () => void;
+  history: Activity[];
+}) {
+  const [p, set] = useState(record);
+  const dirty = record !== p;
+  const field = (k: keyof Prospect, label: string, type = 'text') => {
+    const props = {
+      value: String(p[k]),
+      onChange: (e: { target: { value: string } }) => set({ ...p, [k]: e.target.value }),
+    };
+    return (
+      <label className="block space-y-1">
+        <span>{label}</span>
+        {type === 'area' ? (
+          <Textarea {...props} rows={3} />
+        ) : (
+          <Input {...props} type={type} required={k === 'name'} />
+        )}
+      </label>
+    );
+  };
+  return (
+    <Sheet
+      open
+      onOpenChange={(v) => {
+        if (!v && !busy) close();
+      }}
+    >
+      <SheetContent className="w-full max-w-2xl overflow-y-auto p-5">
+        <SheetHeader>
+          <SheetTitle className="pr-6">{record.name || 'Nuovo prospect'}</SheetTitle>
+          <SheetDescription>
+            {record.id} · {p.priority || 'Nuova scheda'} · {p.language}
+          </SheetDescription>
+        </SheetHeader>
+        <form
+          className="space-y-4 text-sm"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save(p);
+          }}
+        >
+          {record.revision > 0 && (
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" disabled={dirty || p.blocked} onClick={compose}>
+                Scrivi messaggio
+              </Button>
+              {!dirty && !exclusion(record, 'call') && (
+                <Button type="button" asChild variant="outline">
+                  <a href={'tel:' + p.phone}>Chiama {p.phone}</a>
+                </Button>
+              )}
+              {/^https?:\/\//i.test(p.source) && (
+                <Button asChild variant="ghost">
+                  <a href={p.source} target="_blank" rel="noreferrer">
+                    Fonte ↗
+                  </a>
+                </Button>
+              )}
+            </div>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {field('name', 'Agenzia')}
+            <label>
+              Paese
+              <select
+                className={selectClass + ' block w-full'}
+                value={p.country}
+                onChange={(e) => set({ ...p, country: e.target.value })}
+              >
+                <option>IT</option>
+                <option>CH</option>
+              </select>
+            </label>
+            {field('area', 'Zona')}
+            {field('segment', 'Segmento')}
+            {field('language', 'Lingua')}
+            {field('priority', 'Priorità')}
+            {field('contact', 'Nome referente')}
+            {field('role', 'Ruolo')}
+            {field('email', 'Email', 'email')}
+            {field('phone', 'Telefono con prefisso')}
+            {field('whatsapp', 'WhatsApp con prefisso')}
+            {field('source', 'Fonte', 'url')}
+            <label>
+              Stato
+              <select
+                className={selectClass + ' block w-full'}
+                value={p.stage}
+                onChange={(e) => set({ ...p, stage: e.target.value })}
+              >
+                {stages.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+            {field('next', 'Prossima attività', 'date')}
+          </div>
+          {field('notes', 'Note e resoconto chiamate', 'area')}
+          {p.approach && <p className="rounded-lg bg-muted p-3">{p.approach}</p>}
+          {p.script && (
+            <details>
+              <summary className="cursor-pointer font-medium">Traccia per la chiamata</summary>
+              <p className="mt-2 whitespace-pre-wrap">{p.script}</p>
+            </details>
+          )}
+          <label className="flex gap-2 font-semibold text-destructive">
+            <input
+              type="checkbox"
+              checked={p.blocked}
+              onChange={(e) => set({ ...p, blocked: e.target.checked })}
+            />
+            Non contattare · revoca tutti i canali
+          </label>
+          {record.revision > 0 && !p.blocked && (
+            <fieldset className="space-y-2 rounded-xl border p-4">
+              <legend className="px-1 font-semibold">Autorizzazioni per canale</legend>
+              <p className="text-muted-foreground">
+                Solo dopo verifica documentata. Indica data, fonte, scopo e prova. Un recapito pubblico non basta.
+                Salva prima i nuovi numeri o indirizzi.
+              </p>
+              {p.email && p.email === record.email && field('emailProof', 'Consenso email')}
+              {p.whatsapp && p.whatsapp === record.whatsapp && field('whatsappProof', 'Consenso WhatsApp')}
+              {p.phone && p.phone === record.phone && field('callProof', 'Verifica chiamate e opposizioni')}
+            </fieldset>
+          )}
+          {history.length > 0 && (
+            <details>
+              <summary className="cursor-pointer font-medium">Storico recente ({history.length})</summary>
+              {history.map((x) => (
+                <p key={x.id} className="border-b py-2">
+                  {new Date(x.date).toLocaleString()} · {x.channel} · {states[x.state]} · {x.subject}
+                </p>
+              ))}
+            </details>
+          )}
+          <div className="sticky bottom-0 bg-background py-3">
+            <Button block loading={busy} disabled={busy || !dirty}>
+              Salva scheda
+            </Button>
+          </div>
+        </form>
+      </SheetContent>
+    </Sheet>
+  );
+}

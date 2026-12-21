@@ -57,17 +57,18 @@ interface RenderOptions {
   siteEmbed?: boolean;
   flagsLoading?: boolean;
   flagsFailed?: boolean;
+  publicSiteTokens?: boolean;
   client?: QueryClient;
   routes?: RouteObject[];
 }
 
 function renderEmbed(entry: string, options: RenderOptions = {}) {
-  const { mode = 'platform', siteEmbed = true, flagsLoading = false, flagsFailed = false } = options;
+  const { mode = 'platform', siteEmbed = true, flagsLoading = false, flagsFailed = false, publicSiteTokens = false } = options;
   const client = options.client ?? new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = createMemoryRouter(options.routes ?? buildEmbedRoutes(mode), { initialEntries: [entry] });
   render(
     <QueryClientProvider client={client}>
-      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, siteEmbed }, isLoading: flagsLoading, isError: flagsFailed }}>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, siteEmbed, publicSiteTokens }, isLoading: flagsLoading, isError: flagsFailed }}>
         <RouterProvider router={router} />
       </FeatureFlagsContext.Provider>
     </QueryClientProvider>,
@@ -130,6 +131,20 @@ describe('the shell of the widgets on the CasaZen domain (AC1, AC7)', () => {
     expect(document.querySelector('a[href="#main-content"]')).toBeNull();
     expect(getPublicOrg).toHaveBeenCalledTimes(1);
     expect(getPublicOrg).toHaveBeenCalledWith('villa-rossi');
+  });
+
+  it('embedShell_PublicSiteTokens_TakesFromTheHostOnlyTheColorOfTheButton', async () => {
+    renderEmbed(`/embed/villa-rossi/booking?${ADDRESS}`, { publicSiteTokens: true });
+
+    const shell = await screen.findByTestId('embed-shell');
+    await screen.findByTestId('embed-widget-booking');
+
+    expect(shell.style.getPropertyValue('--cz-public-primary')).toBe('#1a6b8f');
+    expect(shell.style.getPropertyValue('--cz-public-on-primary')).not.toBe('');
+    expect(shell.style.getPropertyValue('--cz-public-primary-text')).toBe('');
+    expect(shell.style.getPropertyValue('--cz-public-soft')).toBe('');
+    expect(shell.style.getPropertyValue('--cz-public-ink')).toBe('');
+    expect(shell).not.toHaveAttribute('data-font');
   });
 
   it('embedShell_PutsTheDocumentBackWhenItGoes', async () => {

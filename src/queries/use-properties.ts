@@ -8,6 +8,7 @@ import type {
   PropertyCadastralData,
   ApeIdentification,
   PropertyDocumentDto,
+  DuplicatePropertyDto,
 } from '@/types';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
@@ -160,6 +161,32 @@ export function useActivateProperty() {
     },
     onError: (error) => {
       toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('toast.propertyActivateFailed'));
+    },
+  });
+}
+
+// The dialogs show the refusals (plan limit, same address, stays to come) next to their fields: no toast of their own.
+export function useDuplicateProperty() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: DuplicatePropertyDto }) => propertiesApi.duplicate(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [PROPERTIES_KEY] });
+      queryClient.invalidateQueries({ queryKey: ENTITLEMENT_QUERY_KEY });
+      toast.success(i18n.t('propertySheet.duplicate.done'));
+    },
+  });
+}
+
+export function useArchiveProperty() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, archived }: { id: string; archived: boolean }) => (archived ? propertiesApi.archive(id) : propertiesApi.unarchive(id)),
+    onSuccess: (_, { id, archived }) => {
+      invalidatePropertyCaches(queryClient, id);
+      toast.success(i18n.t(archived ? 'propertySheet.archive.done' : 'propertySheet.unarchive.done'));
     },
   });
 }

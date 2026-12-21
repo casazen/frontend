@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 
 export interface CommandPaletteApi {
   isOpen: boolean;
-  open: (opener?: HTMLElement | null) => void;
+  open: (opener?: HTMLElement | null, query?: string) => void;
   close: (options?: { navigated?: boolean }) => void;
   toggle: () => void;
 }

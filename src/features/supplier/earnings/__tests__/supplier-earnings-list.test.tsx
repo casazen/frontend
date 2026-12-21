@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { render, renderHook } from '@testing-library/react';
 import i18n from '@/i18n/config';
 import type { SupplierEarning } from '@/types/supplier-earnings';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { useSupplierEarningsList } from '../supplier-earnings-list';
 
 const EARNING: SupplierEarning = {
@@ -41,5 +43,28 @@ describe('useSupplierEarningsList job column', () => {
 
     expect(container.querySelector('[data-category-mark="maintenance"]')).not.toBeNull();
     expect(container.querySelector('[data-monogram]')).toBeNull();
+  });
+});
+
+describe('useSupplierEarningsList row', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('it');
+  });
+
+  it('Row_PortalLayout_OpensTheRequestInTheDrawerAndKeepsThePageAsFallback', () => {
+    const { result } = renderHook(() => useSupplierEarningsList(), {
+      wrapper: ({ children }) => (
+        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, supplierPortalLayout: true }, isLoading: false }}>{children}</FeatureFlagsContext.Provider>
+      ),
+    });
+
+    expect(result.current.detail).toEqual({ drawerKind: 'supplier-request' });
+    expect(result.current.rowHref?.(EARNING)).toBe('/app/supplier/inbox/r-1');
+  });
+
+  it('Row_LayoutOff_OnlyLinksToThePage', () => {
+    const { result } = renderHook(() => useSupplierEarningsList());
+
+    expect(result.current.detail).toBeUndefined();
   });
 });

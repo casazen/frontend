@@ -1,5 +1,8 @@
+import { Link } from 'react-router-dom';
+import { personPreviewPath } from './team-paths';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { OrgSeats } from '@/types/org-team.types';
 import type { TFunction } from 'i18next';
 import { Building2, Mail, UserCheck, UserMinus, Users } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
@@ -25,7 +28,16 @@ function propertiesText(row: PersonRow, t: TFunction): string | null {
   return row.propertyScope === 'Selected' ? t('team.list.someProperties') : t('team.list.allProperties');
 }
 
-export function usePeopleList() {
+function roleLink(row: PersonRow, t: TFunction) {
+  return (
+    <Link to={personPreviewPath(row.key)} className="inline-flex min-h-11 items-center underline underline-offset-4" title={t('team.preview.detail')}>
+      <RoleName role={row.role} />
+      <span className="sr-only"> · {t('team.preview.detail')} · {row.name}</span>
+    </Link>
+  );
+}
+
+export function usePeopleList(seats?: OrgSeats) {
   const { t } = useTranslation();
 
   return useMemo(
@@ -61,7 +73,7 @@ export function usePeopleList() {
             label: t('team.list.columns.role'),
             default: true,
             sort: (row) => ORG_ROLES.indexOf(row.role),
-            render: (row) => <RoleName role={row.role} />,
+            render: (row) => roleLink(row, t),
           },
           {
             id: 'access',
@@ -89,8 +101,9 @@ export function usePeopleList() {
         },
         chips: [
           { id: 'all', label: t('team.list.chips.all'), test: () => true },
-          { id: 'active', icon: UserCheck, label: t('team.list.chips.active'), test: (row) => row.status === 'Active' },
-          { id: 'invited', icon: Mail, label: t('team.list.chips.invited'), hint: t('team.list.chips.invitedHint'), test: (row) => row.kind === 'invitation' },
+          { id: 'active', counted: 'always', count: rows => seats?.activeMembers ?? rows.filter(row => row.status === 'Active').length, icon: UserCheck, label: t('team.list.chips.active'), test: (row) => row.status === 'Active' },
+          { id: 'invited', counted: 'always', count: rows => seats?.pendingInvitations ?? rows.filter(row => row.status === 'Pending').length, icon: Mail, label: t('teamView.pending'), test: (row) => row.status === 'Pending' },
+          { id: 'expired', counted: true, label: t('teamView.expired'), test: (row) => row.status === 'Expired' },
           { id: 'deactivated', icon: UserMinus, label: t('team.list.chips.deactivated'), test: (row) => row.status === 'Deactivated' },
         ],
         filters: [
@@ -114,7 +127,7 @@ export function usePeopleList() {
         card: (row): ListCardContent => ({
           lead: <PersonAvatar name={row.name} />,
           title: row.name,
-          sub: orgRoleLabel(row.role, t),
+          sub: roleLink(row, t),
           status: <StatusBadge kind="member" status={row.status} />,
           meta: [
             { icon: Mail, text: row.isMe ? `${row.email} · ${t('team.list.you')}` : row.email, label: t('team.drawer.email') },
@@ -133,6 +146,6 @@ export function usePeopleList() {
         noResults: { title: t('team.list.noResults.title'), description: t('team.list.noResults.description') },
         countLabel: (count) => t('team.list.count', { count }),
       }),
-    [t],
+    [t, seats],
   );
 }

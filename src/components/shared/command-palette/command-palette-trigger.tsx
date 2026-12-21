@@ -2,9 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCommandPalette } from './command-palette-context';
+import { searchPlaceholderKey } from './search-placeholder';
 import { shortcutLabel } from './shortcut';
+import type { AppContextKey } from '@/config/route-manifest';
 
-export function CommandPaletteTrigger({ className, staff }: { className?: string; staff?: boolean }) {
+export function CommandPaletteTrigger({ className, contextKey }: { className?: string; contextKey?: AppContextKey }) {
   const { t } = useTranslation();
   const palette = useCommandPalette();
   const shortcut = shortcutLabel();
@@ -23,7 +25,7 @@ export function CommandPaletteTrigger({ className, staff }: { className?: string
       )}
     >
       <Search aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
-      <span className="min-w-0 flex-1 truncate max-md:sr-only">{staff ? t('admin.dashboard.search') : t('commandPalette.placeholder')}</span>
+      <span className="min-w-0 flex-1 truncate max-md:sr-only">{t(searchPlaceholderKey(contextKey))}</span>
       <kbd
         aria-hidden="true"
         className="rounded border bg-background px-1.5 py-0.5 font-sans text-[11px] font-medium text-foreground/70 max-md:hidden"
