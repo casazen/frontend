@@ -12124,7 +12124,7 @@
       "count_one": "{{count}} ospite",
       "count_other": "{{count}} ospiti",
       "description": "Tutte le persone che hanno soggiornato da te. Da qui scegli a chi scrivere.",
-      "marketingTitle": "CRM e marketing",
+      "marketingTitle": "CRM",
       "marketingDescription": "Gli stessi ospiti di «Ospiti», visti per il marketing: consensi, gruppi e a chi puoi scrivere.",
       "openGuests": "Apri in Ospiti",
       "empty": {
@@ -14173,7 +14173,7 @@
   },
   "guests": {
     "title": "Ospiti",
-    "crmLink": "Gruppi e campagne in CRM e marketing",
+    "crmLink": "Gruppi in CRM",
     "tabs": {
       "label": "Sezioni degli ospiti",
       "list": "Elenco"
@@ -20714,7 +20714,7 @@
     "compliance": "Adempimenti",
     "complianceAudit": "Conformità",
     "crm": "Ospiti e marketing",
-    "crmMarketing": "CRM e marketing",
+    "crmEntry": "CRM",
     "crmAutomations": "Automazioni",
     "crmCampaigns": "Campagne",
     "crmContactsTab": "Contatti",
@@ -27147,8 +27147,8 @@
           "Nel Cruscotto, premi «Apri check-in» sulla riga dell’arrivo per completare i dati. Se nascondi gli arrivi, ritrovi il compito tra le priorità.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza.",
           "Nell’app mobile in prova, tocca il nome dell’area in alto per passare tra i profili disponibili. Da gestore usa «Oggi» nel Calendario per vedere i soggiorni e i blocchi della giornata. Da fornitore trovi prima i lavori in corso, da inquilino la prossima scadenza. Da ospite puoi cercare una casa anche senza accedere.",
-          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, Impostazioni contiene solo le configurazioni: le pagine con elenchi e documenti (Persone, Ruoli, Immobili, Attività, Abbonamento CasaZen) restano in Amministrazione; Proprietari, Chiusura mensile e Fatture emesse sono in Affitti brevi. In Amministrazione › Immobili, «Configura» nel menu della riga apre la scheda dell'immobile. I vecchi indirizzi delle impostazioni portano alla pagina giusta. In Servizi › CRM e marketing il tab Ospiti raccoglie elenco, schede, dati degli ospiti e schede doppie (tab Elenco e Schede doppie), accanto a Contatti, Gruppi, Campagne e Social. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi.",
-          "Con la nuova navigazione il menu di Affitti brevi ha cinque gruppi: Ogni giorno (Cruscotto, Planner, Prenotazioni), Soggiorni (Messaggi, Check-in e identità, Adempimenti, Richieste ospiti), Immobili (Immobili, Proprietari), Servizi (CRM e marketing, Booking engine, Marketplace) e Contabilità (Incassi, Report, Fatture emesse, Chiusura mensile). Il Cruscotto resta per il lavoro del giorno; i numeri del mese sono in Report › Il mese. Su telefono le stesse voci sono in Altro, nello stesso ordine. I vecchi indirizzi di Proprietari, Chiusura mensile e Fatture emesse in Amministrazione portano alle nuove pagine. Vedi solo le voci che ruolo, piano e moduli ti permettono di aprire."
+          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, Impostazioni contiene solo le configurazioni: le pagine con elenchi e documenti (Persone, Ruoli, Immobili, Attività, Abbonamento CasaZen) restano in Amministrazione; Proprietari, Chiusura mensile e Fatture emesse sono in Affitti brevi. In Amministrazione › Immobili, «Configura» nel menu della riga apre la scheda dell'immobile. I vecchi indirizzi delle impostazioni portano alla pagina giusta. In Servizi › CRM il tab Ospiti raccoglie elenco, schede, dati degli ospiti e schede doppie (tab Elenco e Schede doppie), accanto a Contatti e Gruppi; Campagne e Social sono in Servizi › Marketing. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi.",
+          "Con la nuova navigazione il menu di Affitti brevi ha cinque gruppi: Ogni giorno (Cruscotto, Planner, Prenotazioni), Soggiorni (Messaggi, Check-in e identità, Adempimenti, Richieste ospiti), Immobili (Immobili, Proprietari), Servizi (CRM, Marketing, Booking engine, Marketplace) e Contabilità (Incassi, Report, Fatture emesse, Chiusura mensile). Il Cruscotto resta per il lavoro del giorno; i numeri del mese sono in Report › Il mese. Su telefono le stesse voci sono in Altro, nello stesso ordine. I vecchi indirizzi di Proprietari, Chiusura mensile e Fatture emesse in Amministrazione portano alle nuove pagine. Vedi solo le voci che ruolo, piano e moduli ti permettono di aprire."
         ]
       },
       "properties": {
@@ -27218,7 +27218,7 @@
         "title": "Ospiti, check-in e privacy",
         "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet svizzera cantone messaggi ospite consensi nuovo ospite esporta csv crm",
         "steps": [
-          "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi. Con la nuova navigazione la scheda si apre in un pannello sopra l’elenco: in alto vedi la posizione nell’elenco con le frecce per l’ospite precedente e successivo, poi contatti, soggiorni con il codice della prenotazione, documenti e privacy. «Apri la prenotazione in corso» compare mentre l’ospite è in casa. «Apri la scheda completa», in fondo al pannello, apre la pagina dell’ospite. Anche i contatti di CRM e marketing si aprono in un pannello, con l’indice delle sezioni e le frecce.",
+          "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi. Con la nuova navigazione la scheda si apre in un pannello sopra l’elenco: in alto vedi la posizione nell’elenco con le frecce per l’ospite precedente e successivo, poi contatti, soggiorni con il codice della prenotazione, documenti e privacy. «Apri la prenotazione in corso» compare mentre l’ospite è in casa. «Apri la scheda completa», in fondo al pannello, apre la pagina dell’ospite. Anche i contatti di CRM si aprono in un pannello, con l’indice delle sezioni e le frecce.",
           "Quando l’ospite invia tutti i dati richiesti, il check-in online è concluso. Non devi confermarlo di nuovo. La prenotazione mostra un promemoria separato se resta imposta da incassare o se devi verificare chi la riscuote. La notifica degli ospiti resta separata.",
           "Durante la lettura attendi il messaggio sullo schermo. Se la connessione si interrompe, usa «Invia di nuovo» per riprovare con la stessa foto. Senza il modulo AI, CasaZen legge il documento con OCR e un operatore verifica l’identità. Se il modulo AI e il confronto del volto sono attivi, dopo il consenso l’ospite guarda la fotocamera anteriore e segue una freccia alla volta. Se il viso esce dall’inquadratura, la guida aiuta a riposizionarlo. Nel modulo puoi raggiungere il primo campo da correggere e confermare i dati nello stesso passaggio. Per la patente fotografa fronte e retro. Per il passaporto basta la pagina con la foto. Durante il selfie un’illustrazione accompagna la freccia. CasaZen riusa la foto acquisita per il confronto con il selfie; se non basta, l’ospite la rifà nello stesso passo di verifica, senza tornare indietro. La ripresa del viso parte da sola appena la fotocamera è pronta. Le indicazioni compaiono sotto il video sul telefono e accanto al video quando c’è spazio. Nel check-in guidato, dopo i consensi e il confronto riuscito, il portale invia il check-in e mostra la conferma.",
           "Se l’ospite apre il check-in da un computer o da un tablet, il passo Documento mostra un codice QR: inquadrandolo con la fotocamera del telefono, il check-in si apre sul telefono dal primo passo, per fotografare il documento e, quando richiesto, scattare il selfie. I dati già scritti sull’altro dispositivo non passano sul telefono. Il codice apre il check-in come il link: l’ospite non deve condividerlo.",
@@ -27241,8 +27241,8 @@
           "Se abilitati, apri il dettaglio di un gruppo per verificare chi riceve le e-mail e quello di una campagna per controllare anteprima e stato. In Social puoi scegliere Elenco o Calendario. Al rientro da Facebook conferma la Pagina della struttura se richiesto e controlla l’esito prima di riprovare.",
           "Se la coda Check-in e identità è attiva, la trovi in Soggiorni: filtra per Da verificare, Aspettano l'ospite, Pronti o Chiusi, per immobile e per giorni d'arrivo. «Arrivo bloccato» compare quando, alla soglia scelta (24, 48 o 72 ore), check-in o identità non sono completi; il codice d'accesso parte solo dopo l'identità approvata. Tappe, soglia e solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. La pagina elenca le tappe in una tabella con quando, chi agisce e il modulo da cui dipendono; la soglia consigliata è 48 ore dall'arrivo.",
           "Con la nuova grafica del portale ospite, la Guida della casa mostra in alto Codice di ingresso (Mostra il codice e Copia), Wi-Fi con Copia, indirizzo con Apri in Mappe e orari; sotto, In questa guida elenca le sezioni che hai scritto e le Regole della casa. In Messaggi l’ospite vede la conversazione divisa per giorno, scrive in basso e con Voglio parlare con l’host fa arrivare a te il messaggio anche se le risposte automatiche sono attive. La tua prenotazione raccoglie date, orario di arrivo, Pagamenti, Documenti e ricevute, Privacy e I miei soggiorni.",
-          "Con il nuovo menu gli ospiti sono il primo tab di CRM e marketing, con i tab Elenco, Schede doppie e Consensi. «Nuovo ospite» aggiunge nome e contatti di un ospite (i dati per la Polizia arrivano dal check-in della prenotazione). Nel menu «…» «Esporta» scarica in CSV tutti gli ospiti della ricerca, non solo la pagina; «Importa ospiti» apre l'importazione da file. In Consensi vedi per ogni ospite se puoi scrivergli per novità e offerte e su quale base; puoi chiedergli di confermare l'indirizzo. Solo l'ospite dà il consenso: lo revochi su sua richiesta dalla scheda › Privacy.",
-          "Se le colonne degli ospiti sono attive, l'elenco Ospiti ha le pillole con il numero di ospiti (Tutti, In casa, Arrivi nei prossimi 7 giorni, Ritornati, Consenso al marketing), i filtri per paese, lingua e immobile (e «Gruppo», per chi lavora sul marketing: solo gli ospiti di un gruppo di CRM e marketing), «Ordina per» (di partenza «Prossimo arrivo») e le colonne Paese e lingua, Soggiorni, Prossimo o ultimo soggiorno, Speso in totale e Consenso marketing. Le colonne di prima restano in «Scegli le colonne…». Senza il permesso sui dati personali vedi nome e soggiorni, senza email e consensi."
+          "Con il nuovo menu gli ospiti sono il primo tab di CRM, accanto a Contatti e Gruppi, con i tab Elenco, Schede doppie e Consensi. Le campagne e-mail e WhatsApp e i post social sono in Marketing; la configurazione di WhatsApp resta in Impostazioni. CRM e Marketing compaiono se puoi aprire almeno uno dei loro tab e aprono il primo. «Nuovo ospite» aggiunge nome e contatti di un ospite (i dati per la Polizia arrivano dal check-in della prenotazione). Nel menu «…» «Esporta» scarica in CSV tutti gli ospiti della ricerca, non solo la pagina; «Importa ospiti» apre l'importazione da file. In Consensi vedi per ogni ospite se puoi scrivergli per novità e offerte e su quale base; puoi chiedergli di confermare l'indirizzo. Solo l'ospite dà il consenso: lo revochi su sua richiesta dalla scheda › Privacy.",
+          "Se le colonne degli ospiti sono attive, l'elenco Ospiti ha le pillole con il numero di ospiti (Tutti, In casa, Arrivi nei prossimi 7 giorni, Ritornati, Consenso al marketing), i filtri per paese, lingua e immobile (e «Gruppo», per chi lavora sul marketing: solo gli ospiti di un gruppo di CRM), «Ordina per» (di partenza «Prossimo arrivo») e le colonne Paese e lingua, Soggiorni, Prossimo o ultimo soggiorno, Speso in totale e Consenso marketing. Le colonne di prima restano in «Scegli le colonne…». Senza il permesso sui dati personali vedi nome e soggiorni, senza email e consensi."
         ]
       },
       "compliance": {
@@ -41718,7 +41718,7 @@
   "settingsHub": {
     "marketing": {
       "description": "Mittente, consensi e stile delle campagne agli ospiti.",
-      "text": "Imposta una volta come CasaZen scrive agli ospiti: tono, strutture incluse, regole di invio e newsletter. Le campagne restano in Ospiti e marketing."
+      "text": "Imposta una volta come CasaZen scrive agli ospiti: tono, strutture incluse, regole di invio e newsletter. Le campagne restano in Marketing."
     }
   },
   "whatsAppLink": {

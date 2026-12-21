@@ -126,7 +126,7 @@ function DashboardSectionTabs({ section, className }: { section: RouteManifestEn
   return <SectionTabStrip section={section} counts={counts} className={className} />;
 }
 
-// A tab with a negative order comes before the tab of the entry itself (Ospiti, before Contatti in CRM e marketing).
+// A tab with a negative order comes before the tab of the entry itself (Ospiti, before Contatti in CRM).
 const tabRank = (page: RouteManifestEntry, head: RouteManifestEntry) => (page === head ? 0 : page.navOrder ?? 99);
 
 function SectionTabStrip({ section, counts, className, current }: { section: RouteManifestEntry[]; counts: NavCounts; className?: string; current?: string }) {

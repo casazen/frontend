@@ -43,7 +43,7 @@ export function GuestsPage() {
   const canOpenGroups = useCanOpenEntry(CRM_GROUPS_PATH);
   const [creating, setCreating] = useState(false);
   const [exporting, setExporting] = useState(false);
-  // The head of the mockup (Nuovo ospite, Esporta, Importa ospiti) comes with the unified menu, where the guests are a tab of CRM e marketing.
+  // The head of the mockup (Nuovo ospite, Esporta, Importa ospiti) comes with the unified menu, where the guests are a tab of CRM.
   const unified = flags.unifiedNavigation === true;
   const inCrm = unified && flags.crmMarketing === true;
   const canCreate = unified && can('guest.write');
@@ -51,7 +51,7 @@ export function GuestsPage() {
   const canImport = inCrm && can('marketing.manage');
   const [params, setParams] = useSearchParams();
 
-  // «Nuovo ospite» of CRM e marketing › Contatti opens this list with `?new=1`.
+  // «Nuovo ospite» of CRM › Contatti opens this list with `?new=1`.
   const askedNew = canCreate && params.has('new');
   const changeCreating = (open: boolean) => {
     setCreating(open);
@@ -101,7 +101,7 @@ export function GuestsPage() {
     <AppShell>
       <div className="space-y-3">
         <PageHeader
-          title={t(inCrm ? 'nav.crmMarketing' : 'guests.title')}
+          title={t(inCrm ? 'nav.crmEntry' : 'guests.title')}
           description={inCrm ? t('guests.crmDescription') : undefined}
           primary={canCreate ? { label: t('guests.newGuest.action'), icon: UserPlus, onClick: () => setCreating(true), testId: 'guests-new' } : undefined}
           secondary={menu.length > 0 ? menu : undefined}

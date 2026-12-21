@@ -783,7 +783,9 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
         const parent = entry.navParent === undefined ? undefined : navManifest(features).find((candidate) => candidate.path === entry.navParent);
         const hangsFromVisible = entry.navParent !== undefined && (visible.includes(entry.navParent) || (parent?.navParent !== undefined && visible.includes(parent.navParent)));
         const hangsFromProfile = entry.navParent !== undefined && (entry.navParent === profilePathForContext(contextKey) || navManifest(features).find((candidate) => candidate.path === entry.navParent)?.navParent === profilePathForContext(contextKey));
-        expect(inMenu || hangsFromVisible || hangsFromProfile, `${entry.path} for ${contextKey} user with ${label}`).toBe(true);
+        // The first tab the user can open of an entry with `navStandIn` stands in the menu for it, and the other tabs hang from that one.
+        const hangsFromStandIn = parent?.navStandIn === true && getNavSection(entry.path, hasPermission, features).some((tab) => visible.includes(tab.path));
+        expect(inMenu || hangsFromVisible || hangsFromProfile || hangsFromStandIn, `${entry.path} for ${contextKey} user with ${label}`).toBe(true);
       }
     }
   });

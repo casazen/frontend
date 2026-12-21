@@ -65,7 +65,7 @@ function AskConfirmation({ profile }: { profile: CrmProfileListItem }) {
 }
 
 /**
- * «Consensi» of the tab «Ospiti» of CRM e marketing: for every guest, whether the e-mail may be used for news and offers and on which
+ * «Consensi» of the tab «Ospiti» of CRM: for every guest, whether the e-mail may be used for news and offers and on which
  * basis, read from the CRM profiles (`POST api/crm/guests/search`). Only the guest gives a consent: the host can only ask to confirm an
  * address, and withdraws a consent from the privacy of the guest record.
  */

@@ -93,10 +93,10 @@ beforeEach(async () => {
   vi.mocked(guestsApi.getAll).mockResolvedValue({ items: [guest('g1')], totalCount: 1, page: 1, pageSize: 20 });
 });
 
-describe('GuestsPage: the head of CRM e marketing › Ospiti', () => {
-  it('is titled CRM e marketing, with «New guest», «Export» and «Import guests»', async () => {
+describe('GuestsPage: the head of CRM › Ospiti', () => {
+  it('is titled CRM, with «New guest», «Export» and «Import guests»', async () => {
     renderPage();
-    expect(await screen.findByRole('heading', { level: 1, name: i18n.t('nav.crmMarketing') })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: i18n.t('nav.crmEntry') })).toBeInTheDocument();
     expect(screen.getByText(i18n.t('guests.crmDescription'))).toBeInTheDocument();
     expect(screen.getByTestId('guests-new')).toHaveTextContent(i18n.t('guests.newGuest.action'));
     expect(screen.getByTestId('guests-export')).toBeInTheDocument();
