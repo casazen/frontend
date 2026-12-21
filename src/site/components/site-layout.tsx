@@ -17,6 +17,7 @@ interface SiteLayoutProps {
 
 const NAV: { id: SitePageId; key: string }[] = [
   { id: 'aiPms', key: 'site.nav.ai' },
+  { id: 'channels', key: 'site.modules.channels.name' },
   { id: 'shortRent', key: 'site.nav.shortRent' },
   { id: 'longRent', key: 'site.nav.longRent' },
   { id: 'features', key: 'site.nav.features' },

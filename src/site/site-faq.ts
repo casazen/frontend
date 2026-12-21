@@ -26,3 +26,7 @@ export function aiPmsFaq(t: TFunction, language: string): SiteFaqItem[] {
 export function homeFaq(t: TFunction, language: string): SiteFaqItem[] {
   return faqItems(t, language, 'site.home.faq', HOME_FAQ_NUMBERS);
 }
+
+export function channelFaq(t: TFunction, language: string): SiteFaqItem[] {
+  return faqItems(t, language, 'site.channels', [1, 2, 3]);
+}
