@@ -8,7 +8,7 @@ function resume(status: string, balance = 0, refundDue = 0, overrides: Partial<S
     collection: { status, toCollect: balance, refundDue, reason: 'NothingDue' },
     ...overrides,
   } as unknown as StayTouristTax;
-  return initialStepOf({ suggestedStep: 'tax', issues: [], tax, booking: { source: 'Expedia' } } as unknown as CheckInWizardState);
+  return initialStepOf({ suggestedStep: 'tax', issues: [], tax, booking: { source: 'Expedia' } } as unknown as CheckInWizardState, true);
 }
 
 describe('resuming a stay', () => {
@@ -28,6 +28,6 @@ describe('resuming a stay', () => {
   it('keeps a document correction when an issue blocks submission', () => {
     expect(initialStepOf({
       suggestedStep: 'documents', alloggiati: { dataComplete: true }, issues: [{ blocking: true }],
-    } as CheckInWizardState)).toBe('documents');
+    } as CheckInWizardState, true)).toBe('documents');
   });
 });

@@ -115,10 +115,10 @@ export function settledTaxLabel(tax: StayTouristTax | null | undefined) {
   }
 }
 
-export function initialStepOf(state: CheckInWizardState): CheckInWizardStepId {
+export function initialStepOf(state: CheckInWizardState, resumeSubmitted = false): CheckInWizardStepId {
   const suggested = state.suggestedStep;
-  if (suggested === 'tax' && settledTaxLabel(state.tax) && !state.issues.some((issue) => issue.blocking)) return 'send';
-  if ((suggested === 'documents' || suggested === 'guests') && state.alloggiati?.dataComplete
+  if (resumeSubmitted && suggested === 'tax' && settledTaxLabel(state.tax) && !state.issues.some((issue) => issue.blocking)) return 'send';
+  if (resumeSubmitted && (suggested === 'documents' || suggested === 'guests') && state.alloggiati?.dataComplete
     && !state.issues.some((issue) => issue.blocking) && state.guests.length > 0
     && state.guests.length >= state.booking.declaredGuests && state.guests.every((guest) => guest.saved)) {
     const values = wizardValuesFromState(state);

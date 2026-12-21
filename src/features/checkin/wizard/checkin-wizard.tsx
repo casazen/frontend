@@ -338,7 +338,7 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
       id={`checkin-${bookingId}`}
       steps={steps}
       defaultValues={initialValues}
-      initialStepId={initialStepOf(state)}
+      initialStepId={initialStepOf(state, params.get('resume') === '1' && !params.has(FOCUS_PARAM))}
       finishLabel={t('checkin.wizard.confirmAndSend')}
       finishFailedMessage={t('checkin.wizard.confirmFailed')}
       onFinish={onFinish}

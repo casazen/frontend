@@ -148,7 +148,7 @@ export function BookingDetailPage() {
   const session = useBookingCheckInSession(!noShow && identification && (flags.checkInFollowUp || canOpenCheckInWizard) && activeTab === 'guest' ? id ?? '' : '');
   const submitted = session.data?.status === 'Completo' || session.data?.status === 'AlloggiatiInviato';
   const review = useCheckInWizardState(id ?? '', activeTab === 'guest' && canOpenCheckInWizard && submitted);
-  const checkInStep = submitted && review.isSuccess ? initialStepOf(review.data) : null;
+  const checkInStep = submitted && review.isSuccess ? initialStepOf(review.data, true) : null;
   const wizardLabel = checkInStep === 'tax' ? t('checkin.wizard.steps.tax.label')
     : checkInStep === 'send' ? t('checkin.wizard.steps.send.title')
     : t('booking.detailPage.openCheckInWizard');
@@ -426,7 +426,7 @@ export function BookingDetailPage() {
                     icon={Smartphone}
                     tone="info"
                     title={t(arrivalActionsReady ? 'checkInFollowUp.arrivalActions' : 'booking.detailPage.checkInOnline')}
-                    action={canOpenCheckInWizard && !arrivalActionsReady && !session.isLoading && !review.isLoading ? { label: wizardLabel, href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
+                    action={canOpenCheckInWizard && !arrivalActionsReady && !session.isLoading && !review.isLoading ? { label: wizardLabel, href: checkInWizardPath(booking.id, true) + (submitted ? '&resume=1' : ''), testId: 'booking-open-checkin-wizard' } : undefined}
                   >
                     <CheckInLinkPanel
                       key={booking.id}
