@@ -3878,7 +3878,8 @@
           "marketplaceQuoteRequest": "Marketplace: «Richiedi un preventivo» sulla card del fornitore apre «Richiedi un intervento» già compilato con quel fornitore, senza servizio scelto; la richiesta compare negli interventi come preventivo. Spento: solo «Richiedi» con un servizio.",
           "interventionPayer": "Interventi: «Chi paga» (proprietario o agenzia, come previsto dal mandato; mai l'ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese come riga «Intervento». Spento: tutto come prima.",
           "paymentReceivables": "Incassi: con il filtro «Da incassare» compare la lista da incassare, una tabella per valuta con il suo totale, chi paga, scadenza, stato (In scadenza, Scaduto, Link inviato, Dal canale) e le azioni Invia link, Registra e Sollecita; filtri Link di pagamento, Scaduti, Entro 7 giorni, Dall'ospite, Dal canale. «In attesa di incasso» dice anche quanto è scaduto. Spento: tutto come prima.",
-          "dashboardPlanner": "Cruscotto: «Su cosa lavorare» in cima, raggruppato in Adesso, Oggi e Prossimi giorni, con l'immobile, l'ospite, la prenotazione, il perché e la scadenza di ogni attività; scegliendone una si apre «Di cosa si tratta» con il soggiorno, cosa viene dopo e lo stato, e sotto «La settimana nel planner», in sola lettura, evidenzia la riga e la barra. Planner: le icone delle attività da fare (check-in e identità, incasso, Alloggiati, approvazione) sul giorno della prenotazione. Nell'elenco ci sono anche i saldi da incassare di chi arriva o parte oggi (con «Registra incasso») e, con il percorso del soggiorno, le sue attività: il pulsante apre il pannello dell'attività come prima, e «Assegna» porta l'intervento di pulizia nella pagina Interventi. Quando la prenotazione ha l'orario d'arrivo previsto, la voce lo dice («arriva oggi alle 15:30»). Spento: tutto come prima."
+          "dashboardPlanner": "Cruscotto: «Su cosa lavorare» in cima, raggruppato in Adesso, Oggi e Prossimi giorni, con l'immobile, l'ospite, la prenotazione, il perché e la scadenza di ogni attività; scegliendone una si apre «Di cosa si tratta» con il soggiorno, cosa viene dopo e lo stato, e sotto «La settimana nel planner», in sola lettura, evidenzia la riga e la barra. Planner: le icone delle attività da fare (check-in e identità, incasso, Alloggiati, approvazione) sul giorno della prenotazione. Nell'elenco ci sono anche i saldi da incassare di chi arriva o parte oggi (con «Registra incasso») e, con il percorso del soggiorno, le sue attività: il pulsante apre il pannello dell'attività come prima, e «Assegna» porta l'intervento di pulizia nella pagina Interventi. Quando la prenotazione ha l'orario d'arrivo previsto, la voce lo dice («arriva oggi alle 15:30»). Spento: tutto come prima.",
+          "ownerMonthlyStatement": "Chiusura mensile: «Estratto del proprietario» (un estratto per proprietario e mese con tutti i suoi immobili, soggiorni senza dati degli ospiti, spese ed extra, netto proprietario per immobile e un totale per valuta, poi ritenuta, bonifici e saldo), «Calendario dei bonifici» (una tabella per valuta con data prevista e stato) e «Saldo per immobile» (una tabella per valuta, «A debito» quando il proprietario deve all'agenzia). Nel portale proprietari, «Estratto del mese» in Distinte e rendiconti. Spento: tutto come prima."
         }
       },
       "operations": {
@@ -4508,6 +4509,7 @@
       "ownerInvoiceVersionSuperseded": "Questa versione del rendiconto è stata sostituita: la fattura si fa dall'ultima versione.",
       "ownerInvoiceNothingToInvoice": "In questo rendiconto non c'è nulla da fatturare: nessuna provvigione, riaddebito o spesa dell'agenzia.",
       "ownerPeriodInvalid": "Il mese non è valido.",
+      "ownerPayoutScheduleInvalid": "Il periodo dei bonifici non è valido: la fine deve venire dopo l'inizio e il periodo non può superare un anno.",
       "ownerAttachmentNotFound": "Questo allegato non è disponibile.",
       "ownerCalendarRangeInvalid": "Il periodo scelto non è valido.",
       "ownerContactAgencyRequired": "Il tuo profilo è collegato a più agenzie: per invitare un contatto scrivi all’agenzia interessata.",
@@ -20785,7 +20787,10 @@
     "supplierMarketplace": "Marketplace",
     "supplierToday": "Oggi",
     "supplierMoney": "Incassi e fatture",
-    "crmConsents": "Consensi"
+    "crmConsents": "Consensi",
+    "ownerStatement": "Estratto del proprietario",
+    "payoutSchedule": "Calendario dei bonifici",
+    "propertyBalances": "Saldo per immobile"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -27274,7 +27279,7 @@
       },
       "owner-settlement": {
         "title": "Rendicontazione proprietari: regole, società e numerazione",
-        "keywords": "rendicontazione proprietari percentuale property manager commissioni canale ricavi per prenotazione addebiti percentuale ricavi fissi società numerazione distinta di pagamento fattura ritenuta arrotondamento",
+        "keywords": "rendicontazione proprietari percentuale property manager commissioni canale ricavi per prenotazione addebiti percentuale ricavi fissi società numerazione distinta di pagamento fattura ritenuta arrotondamento estratto del proprietario calendario dei bonifici saldo per immobile netto proprietario",
         "steps": [
           "Apri la scheda «Simulatore», scegli un modello e modifica le regole e le prenotazioni di prova. In «Documenti» scarica il fascicolo PDF o le singole schede PDF e CSV. Puoi tornare a «Regole dell’immobile» e riprendere la simulazione finché la pagina rimane aperta.",
           "Questa parte è su attivazione ed è per il titolare e gli amministratori di un’organizzazione con piano Agency Base. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l’immobile. Con la nuova navigazione le regole sono solo in Impostazioni › Proprietari, e Chiusura mensile e Proprietari hanno «Configura» per l'amministratore.",
@@ -27293,7 +27298,8 @@
           "Se l'agenzia lo attiva, il proprietario trova nel portale la voce Prenotazioni: ogni soggiorno con il netto proprietario, «Stima» finché la distinta del mese non è emessa e poi «Definitivo», una tabella per valuta e nessun dato degli ospiti. «Dettaglio» mostra il calcolo in sola lettura; la ritenuta resta nella distinta.",
           "Con la nuova veste del portale (su attivazione) il proprietario trova in alto il menu con nome, lingua, «Profilo e contatti» ed «Esci» e, sul telefono, una barra in basso con Panoramica, Prenotazioni, Distinte e Messaggi (le altre voci sono in «Altro»). La Panoramica mostra l'ultimo rendiconto con i bonifici, le prossime 14 notti dell'immobile e i prossimi soggiorni. In Distinte e rendiconti (o Contabilità) filtra con «Dal» e «Al» e apre ogni distinta in un pannello laterale, con la precedente e la successiva. Nella pagina dell'immobile vede le notti occupate del mese, i suoi soggiorni e le prenotazioni recenti con solo date, canale e stato; nel calendario c'è anche la griglia del mese.",
           "Con la nuova veste attiva, la Panoramica mostra anche, per ogni valuta e senza mai sommarle, il netto proprietario dell'ultima distinta con a parte il saldo (pagato il giorno del bonifico o da pagare), il prossimo bonifico in stima, il netto dell'anno con la parte in stima, l'occupazione del mese (solo notti affittate) e le notti affittate dell'anno con i soggiorni del proprietario a parte; gli immobili hanno occupazione e netto del mese con «Stima» o «Definitivo». Il blocco Documenti dice cosa è «Da leggere», «Letto» o «Scaricato»: aprire o scaricare un documento lo segna come letto, ma non vuol dire firmarlo. In Prenotazioni i soggiorni del proprietario compaiono come righe «Tuo soggiorno» senza importi, e il dettaglio indica la ritenuta del suo regime. Su schermo largo i Messaggi mostrano l'elenco e la conversazione affiancati.",
-          "Nell’elenco dei Proprietari, dove CasaZen lo mostra, la colonna «Immobili e quote» elenca gli immobili di ogni proprietario con la sua quota, per esempio «VUL 100% · CAR 50%»."
+          "Nell’elenco dei Proprietari, dove CasaZen lo mostra, la colonna «Immobili e quote» elenca gli immobili di ogni proprietario con la sua quota, per esempio «VUL 100% · CAR 50%».",
+          "Con l'estratto mensile attivo, in Chiusura mensile trovi tre schede in più. «Estratto del proprietario»: scegli proprietario e mese e leggi un solo estratto con tutti i suoi immobili, soggiorni (senza dati degli ospiti), spese ed extra, il Netto proprietario per immobile e un totale per valuta; sotto, dopo il netto, ritenuta, bonifici e saldo. «Calendario dei bonifici»: i bonifici del mese con data prevista e stato, una tabella per valuta. «Saldo per immobile»: quanto spetta a ogni proprietario, immobile per immobile; la riga «Senza immobile» raccoglie bonifici e ritenuta del proprietario. Il proprietario legge lo stesso estratto nel portale, in Distinte e rendiconti › «Estratto del mese»."
         ]
       },
       "team": {
@@ -43831,6 +43837,169 @@
       "description": "{{supplier}} riceve la richiesta e risponde con il preventivo: lo trovi negli interventi.",
       "open": "Vedi l'intervento",
       "close": "Chiudi"
+    }
+  },
+  "ownerMonthly": {
+    "balances": {
+      "columns": {
+        "balance": "Saldo attuale",
+        "owner": "Proprietario",
+        "property": "Immobile"
+      },
+      "debit": "A debito",
+      "debitCard": "A debito · {{currency}}",
+      "description": "Quanto spetta a ogni proprietario, immobile per immobile.",
+      "due": "Da pagare ai proprietari · {{currency}}",
+      "empty": "Nessun saldo aperto",
+      "hint": "Un saldo positivo è quanto l'agenzia deve al proprietario; un saldo negativo («A debito») è quanto il proprietario deve all'agenzia. Le valute non si sommano mai.",
+      "loadError": "Non riusciamo a leggere i saldi",
+      "loading": "Carico i saldi…",
+      "noMatch": "Nessun saldo aperto per questo proprietario",
+      "ownerLevel": "Senza immobile · bonifici e ritenuta",
+      "ownerLevelHint": "Movimenti del proprietario non legati a un immobile",
+      "rows_one": "{{count}} riga",
+      "rows_other": "{{count}} righe",
+      "tableTitle": "{{name}} ({{currency}})",
+      "title": "Saldo per immobile",
+      "total": "Totale {{currency}}",
+      "totalLine": "Totale {{currency}}: {{amount}}",
+      "unnamedProperty": "Immobile senza nome"
+    },
+    "columns": {
+      "agencyCommission": "Commissione dell'agenzia",
+      "arrival": "Check-in",
+      "channel": "Canale",
+      "channelCommission": "Commissione del canale",
+      "code": "Codice",
+      "costs": "Pulizie e costi",
+      "departure": "Check-out",
+      "gross": "Lordo",
+      "net": "Netto",
+      "nights": "Notti"
+    },
+    "filters": {
+      "allOwners": "Tutti i proprietari",
+      "allStates": "Tutti",
+      "chooseOwner": "Scegli un proprietario",
+      "clear": "Azzera filtri",
+      "month": "Mese",
+      "owner": "Proprietario",
+      "state": "Stato"
+    },
+    "lineKind": {
+      "AgencyVat": "IVA dell'agenzia",
+      "Charge": "Riaddebito",
+      "Cleaning": "Pulizie",
+      "Correction": "Rettifica",
+      "Expense": "Spesa",
+      "FlatFee": "Canone fisso",
+      "Intervention": "Intervento",
+      "Other": "Altro movimento"
+    },
+    "payouts": {
+      "columns": {
+        "actions": "Azioni",
+        "amount": "Importo",
+        "date": "Data prevista",
+        "owner": "Proprietario",
+        "state": "Stato",
+        "statement": "Mese della distinta",
+        "withholding": "Ritenuta"
+      },
+      "count_one": "{{count}} bonifico",
+      "count_other": "{{count}} bonifici",
+      "description": "Quando parte ogni bonifico ai proprietari e di quanto.",
+      "empty": "Nessun bonifico in calendario a {{month}}",
+      "emptyHint": "I bonifici compaiono quando registri il pagamento ai proprietari nella chiusura mensile.",
+      "loadError": "Non riusciamo a leggere il calendario dei bonifici",
+      "loading": "Carico il calendario dei bonifici…",
+      "next": "Prossimo bonifico",
+      "noMatch": "Nessun bonifico con questi filtri",
+      "noMatchHint": "Cambia proprietario o stato, oppure azzera i filtri.",
+      "open": "Apri la chiusura",
+      "openFor": "Apri la chiusura del mese di {{name}}",
+      "pastAmount": "già pagati {{amount}}",
+      "pastCurrency": "Già passati · {{name}} ({{currency}})",
+      "pastTitle": "Già passati · {{month}}",
+      "phoneNote": "I file per la banca si creano dal computer, in Bonifici proprietari.",
+      "slip": "Distinta n. {{number}} · {{month}}",
+      "title": "Calendario dei bonifici",
+      "toPay": "Da pagare a {{month}} · {{currency}}",
+      "toWires": "Vai a Bonifici proprietari",
+      "total": "Totale {{currency}}",
+      "totalLine": "Totale {{currency}}: {{amount}}",
+      "upcomingCount_one": "{{count}} bonifico in arrivo",
+      "upcomingCount_other": "{{count}} bonifici in arrivo",
+      "upcomingTitle": "{{name}} ({{currency}})"
+    },
+    "portal": {
+      "agency": "Agenzia: {{name}}",
+      "description": "Un estratto al mese con tutti i tuoi immobili. La cifra che conta è il Netto proprietario; il Saldo è il bonifico che ricevi.",
+      "empty": "Nessun estratto per {{month}}",
+      "emptyHint": "L'estratto compare quando l'agenzia registra i movimenti del mese.",
+      "loadError": "Non riusciamo a leggere l'estratto",
+      "loading": "Carico l'estratto…",
+      "open": "Estratto del mese",
+      "privacy": "Per rispetto della privacy degli ospiti l'estratto non mostra nomi né contatti.",
+      "questions": "Per domande sull'estratto scrivi all'agenzia da Messaggi.",
+      "title": "Estratto di {{month}}"
+    },
+    "statement": {
+      "afterNet": "Dopo il netto",
+      "chooseHint": "L'estratto riunisce tutti gli immobili del proprietario nel mese scelto.",
+      "chooseTitle": "Scegli un proprietario",
+      "description": "Un estratto al mese con tutti gli immobili del proprietario.",
+      "expensesTitle": "Spese ed extra",
+      "interventionNote": "Spesa anticipata per conto del proprietario, fuori campo IVA (art. 15).",
+      "loadError": "Non riusciamo a leggere l'estratto",
+      "loading": "Carico l'estratto…",
+      "month": "Mese",
+      "netHint": "Il netto è dopo commissione del canale, pulizie, commissione dell'agenzia, spese ed extra, prima della ritenuta e dei bonifici.",
+      "netTotal": "Netto proprietario totale",
+      "neverSummed": "mai sommato all'altra valuta",
+      "nights": "Notti",
+      "nightsBooked_one": "{{count}} notte affittata su {{available}} · occupazione {{occupancy}}",
+      "nightsBooked_other": "{{count}} notti affittate su {{available}} · occupazione {{occupancy}}",
+      "nightsOwn_one": "più {{count}} notte di soggiorno del proprietario, non conteggiata",
+      "nightsOwn_other": "più {{count}} notti di soggiorno del proprietario, non conteggiate",
+      "noProperties": "Nessun immobile del proprietario in questo mese.",
+      "noStays": "Nessun soggiorno nel mese.",
+      "noTransfers": "Nessun bonifico registrato per questo mese.",
+      "openClose": "Apri nella chiusura mensile",
+      "ownStaysHint": "I soggiorni del proprietario non contano come notti affittate e non hanno importi.",
+      "ownStaysTitle": "Soggiorni del proprietario",
+      "owner": "Proprietario",
+      "ownerLinesHint": "Movimenti del mese non legati a un immobile.",
+      "ownerLinesTitle": "Movimenti del proprietario",
+      "ownerLinesTotal": "Movimenti senza immobile",
+      "properties": "Immobili",
+      "propertyNet": "Netto proprietario · {{code}}",
+      "propertyNetNamed": "Netto proprietario · {{code}} {{name}}",
+      "propertySummary": "Soggiorni: {{stays}} · notti affittate: {{count}}",
+      "saldo": "Saldo · bonifici al proprietario",
+      "status": "Stato",
+      "stayBreakdown": "Lordo {{gross}} · canale {{channel}} · pulizie e costi {{costs}} · agenzia {{agency}}",
+      "stayDates_one": "{{from}} → {{to}} · {{count}} notte",
+      "stayDates_other": "{{from}} → {{to}} · {{count}} notti",
+      "staysTitle": "Soggiorni del mese",
+      "staysTotal": "Totale soggiorni ({{currency}})",
+      "title": "Estratto del proprietario",
+      "totalIn": "Totale in {{name}} ({{currency}})",
+      "totalProperties_one": "{{count}} immobile",
+      "totalProperties_other": "{{count}} immobili",
+      "transfer": "Bonifico del {{date}}",
+      "withholding": "Ritenuta",
+      "withholdingNone": "nessuna"
+    },
+    "status": {
+      "Estimate": "Stima",
+      "Final": "Definitivo"
+    },
+    "transferState": {
+      "Paid": "Pagato",
+      "Recorded": "Registrato",
+      "Scheduled": "Nel file per la banca",
+      "Sent": "File scaricato"
     }
   }
 }
