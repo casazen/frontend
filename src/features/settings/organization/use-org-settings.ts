@@ -7,6 +7,7 @@ import i18n from '@/i18n/config';
 import { getProblemMessage } from '@/lib/api-errors';
 import { ME_QUERY_KEY } from '@/lib/onboarding-gate';
 import { MARKETING_SENDER_KEY } from '@/queries/marketing-sender';
+import { PROPERTIES_KEY } from '@/queries/use-properties';
 
 export const ORG_SETTINGS_QUERY_KEY = ['org-settings'] as const;
 
@@ -62,9 +63,11 @@ export function useUpdateOrgSettings() {
 
   return useMutation({
     mutationFn: (payload: UpdateOrgSettingsRequest) => OrgsApi.updateSettings(payload),
-    onSuccess: (settings) => {
+    onSuccess: (settings, payload) => {
       queryClient.setQueryData(ORG_SETTINGS_QUERY_KEY, settings);
       void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
+      // A property without its own late arrival shows the agency's.
+      if (payload.defaultLateArrivalUntil !== undefined) void queryClient.invalidateQueries({ queryKey: [PROPERTIES_KEY] });
       // The sender block of the promotional e-mails is drawn from these settings.
       void queryClient.invalidateQueries({ queryKey: MARKETING_SENDER_KEY });
       void queryClient.invalidateQueries({ queryKey: ['marketing-email-preview'] });

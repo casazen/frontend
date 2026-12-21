@@ -92,6 +92,14 @@ describe('settings center', () => {
     expect(searchSettings('codice breve', built, () => '').map((result) => result.path)).toContain('/app/settings/properties/groups');
   });
 
+  it('lists the agency defaults among the properties with the general details', () => {
+    const built = center(owner, allAddons, { unifiedNavigation: true, propertyGeneralDetails: true });
+    expect(allPaths(built)).toContain('/app/settings/properties/defaults');
+    expect(allPaths(center(owner, allAddons, { unifiedNavigation: true, propertyGeneralDetails: false }))).not.toContain('/app/settings/properties/defaults');
+    expect(allPaths(center(staff, allAddons, { unifiedNavigation: true, propertyGeneralDetails: true }))).not.toContain('/app/settings/properties/defaults');
+    expect(searchSettings('arrivo tardi', built, () => '').map((result) => result.path)).toContain('/app/settings/properties/defaults');
+  });
+
   it('never shows a long-rent page to a customer', () => {
     expect(allPaths(center(owner)).some((path) => path.includes('long-rent'))).toBe(false);
   });

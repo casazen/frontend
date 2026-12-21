@@ -26844,7 +26844,7 @@
           "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
           "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile.",
           "Chi amministra l'agenzia trova nella pagina dell'immobile «Configura l'immobile» e la card «Stato della scheda»: ogni sezione con il suo stato e «Configura», che apre la scheda in Impostazioni. In Generale della scheda scegli anche la tipologia; lo stato è mostrato in sola lettura, e «Check-in fino alle» si personalizza come «Arrivo dalle» e deve essere dopo di esso. In Impostazioni › Immobili e annunci › Gruppi e codici gestisci i gruppi di immobili e vedi i codici brevi.",
-          "Quando la funzione è attiva per la tua organizzazione, in Generale della scheda trovi anche il codice regionale (facoltativo: il CIN non si ricava mai da qui), l'occupazione standard (ospiti inclusi nel prezzo base), minima e massima, «Arrivo tardi fino alle», che deve essere dopo «Check-in fino alle», e il supplemento per arrivo tardi, scelto tra i supplementi dell'agenzia attivi sull'immobile («Configura in Impostazioni» apre Ospiti › Supplementi). Dal menu «…» in alto: «Duplica» crea un nuovo immobile con gli stessi dati (serve un interno diverso; CIN, codice regionale, foto, codici di accesso, canali, prenotazioni e proprietari non si copiano) e il nuovo immobile resta da completare; «Archivia» lo toglie dagli elenchi e dal sito, ma non se ha soggiorni in corso o futuri o contratti attivi. Gli immobili archiviati si vedono in Immobili › «Archiviati», dove si ripristinano con «Ripristina»."
+          "Quando la funzione è attiva per la tua organizzazione, in Generale della scheda trovi anche il codice regionale (facoltativo: il CIN non si ricava mai da qui), l'occupazione standard (ospiti inclusi nel prezzo base), minima e massima, «Arrivo tardi fino alle», che deve essere dopo «Check-in fino alle» (se l'immobile non ne ha uno suo vale quello dell'agenzia, indicato «(predefinito dell'agenzia)» e impostato in Impostazioni › Immobili e annunci › Valori predefiniti), e il supplemento per arrivo tardi, scelto tra i supplementi dell'agenzia attivi sull'immobile («Configura in Impostazioni» apre Ospiti › Supplementi). Dal menu «…» in alto: «Duplica» crea un nuovo immobile con gli stessi dati (serve un interno diverso; CIN, codice regionale, foto, codici di accesso, canali, prenotazioni e proprietari non si copiano) e il nuovo immobile resta da completare; «Archivia» lo toglie dagli elenchi e dal sito, ma non se ha soggiorni in corso o futuri o contratti attivi. Gli immobili archiviati si vedono in Immobili › «Archiviati», dove si ripristinano con «Ripristina»."
         ]
       },
       "bookings": {
@@ -42366,6 +42366,11 @@
         "title": "Gruppi e codici",
         "description": "Gruppi di immobili e codici brevi",
         "synonyms": "gruppi, zone, raggruppamenti, codice breve, sigla, codice immobile, planner compatto, categorie immobili"
+      },
+      "properties_defaults": {
+        "title": "Valori predefiniti",
+        "description": "Orari che un immobile usa se non ne ha di suoi",
+        "synonyms": "valori predefiniti, default, arrivo tardi, late arrival, check-in tardivo, orario di arrivo, orari dell'agenzia"
       }
     },
     "eInvoicing": {
@@ -42408,6 +42413,13 @@
         "forbidden": "Solo chi gestisce tutti gli immobili dell'agenzia può cambiare i gruppi.",
         "save": "Non siamo riusciti a salvare. Riprova."
       }
+    },
+    "propertyDefaults": {
+      "description": "I valori dell'agenzia per gli immobili: un immobile li usa finché nella sua scheda non ne imposti uno suo.",
+      "timesTitle": "Orari",
+      "lateArrival": "Arrivo tardi fino alle",
+      "lateArrivalHint": "Vale per gli immobili senza un orario proprio, solo se è dopo il loro «Check-in fino alle». Lascia vuoto per non averne.",
+      "loadError": "Impossibile caricare i valori predefiniti."
     }
   },
   "propertySheet": {
@@ -42559,7 +42571,8 @@
       "noSupplement": "Nessun supplemento",
       "noSupplements": "Nessun supplemento dell'agenzia è attivo per questo immobile.",
       "supplementOption": "{{name}} · {{price}}",
-      "configureSupplements": "Configura in Impostazioni"
+      "configureSupplements": "Configura in Impostazioni",
+      "agencyDefault": "(predefinito dell'agenzia)"
     },
     "address": {
       "title": "Modifica indirizzo",

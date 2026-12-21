@@ -84,6 +84,11 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
     permission: shortRent('property.read'),
     render: async () => ({ default: (await import('./pages/property-groups-page')).PropertyGroupsPage }),
   }),
+  page('properties', 'defaults', {
+    billingAdmin: true,
+    flag: 'propertyGeneralDetails',
+    render: async () => ({ default: (await import('./pages/property-defaults-page')).PropertyDefaultsPage }),
+  }),
 
   page('channels', '', { source: '/app/short-rent/channels' }),
   page('channels', 'channel-manager', { source: '/app/short-rent/integrations/channel-manager' }),

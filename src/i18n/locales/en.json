@@ -26844,7 +26844,7 @@
           "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
           "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state is shown read-only, and «Check-in until» is customised like «Arrival from» and must be later than it. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes.",
-          "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until», and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are under Properties › «Archived», where «Restore» brings them back."
+          "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until» (when the property has none of its own the agency's applies, marked «(agency default)» and set in Settings › Properties and listings › Default values), and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are under Properties › «Archived», where «Restore» brings them back."
         ]
       },
       "bookings": {
@@ -42366,6 +42366,11 @@
         "title": "Groups and codes",
         "description": "Property groups and short codes",
         "synonyms": "groups, zones, clusters, short code, property code, abbreviation, compact planner, property categories"
+      },
+      "properties_defaults": {
+        "title": "Default values",
+        "description": "Times a property uses when it has none of its own",
+        "synonyms": "default values, defaults, late arrival, late check-in, arrival time, agency times"
       }
     },
     "eInvoicing": {
@@ -42408,6 +42413,13 @@
         "forbidden": "Only someone who manages all of the agency's properties can change groups.",
         "save": "We couldn't save. Try again."
       }
+    },
+    "propertyDefaults": {
+      "description": "The agency's values for the properties: a property uses them until you set its own in its sheet.",
+      "timesTitle": "Times",
+      "lateArrival": "Late arrival until",
+      "lateArrivalHint": "It applies to properties without their own time, only when it is after their «Check-in until». Leave it empty for none.",
+      "loadError": "Couldn't load the default values."
     }
   },
   "propertySheet": {
@@ -42559,7 +42571,8 @@
       "noSupplement": "No supplement",
       "noSupplements": "No agency supplement is active for this property.",
       "supplementOption": "{{name}} · {{price}}",
-      "configureSupplements": "Configure in Settings"
+      "configureSupplements": "Configure in Settings",
+      "agencyDefault": "(agency default)"
     },
     "address": {
       "title": "Edit address",
