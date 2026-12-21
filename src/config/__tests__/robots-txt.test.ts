@@ -12,7 +12,7 @@ function directives(robots: string): string[] {
 
 describe('buildRobotsTxt (SE-02, A8-02)', () => {
   it('buildRobotsTxt_VercelProduction_AllowsIndexingAndDeclaresSitemapOnPublicDomain', () => {
-    const robots = buildRobotsTxt({ vercelEnv: 'production', publicSiteUrl: `${PUBLIC_SITE}/`, publicSiteEnabled: true });
+    const robots = buildRobotsTxt({ vercelEnv: 'production', publicSiteUrl: `${PUBLIC_SITE}/`, publicSiteEnabled: true, booking: true, supplier: true });
 
     expect(directives(robots)).toEqual([
       'User-agent: *',
@@ -48,7 +48,7 @@ describe('buildRobotsTxt (SE-02, A8-02)', () => {
   });
 
   it('buildRobotsTxt_VercelProductionWithoutThePublicSite_DoesNotDeclareItsSitemap', () => {
-    const robots = buildRobotsTxt({ vercelEnv: 'production', publicSiteUrl: PUBLIC_SITE, publicSiteEnabled: false });
+    const robots = buildRobotsTxt({ vercelEnv: 'production', publicSiteUrl: PUBLIC_SITE, publicSiteEnabled: false, booking: true });
     expect(robots).not.toContain('sitemap-site.xml');
     expect(robots).toContain(`Sitemap: ${PUBLIC_SITE}/sitemap.xml`);
     expect(robots).toContain(`Sitemap: ${PUBLIC_SITE}/sitemap-book.xml`);

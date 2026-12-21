@@ -97,6 +97,7 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
               // Key `index`: the app's entry chunk keeps its name (`/assets/index-*.js`, read by the deploy smoke tests).
               index: path.resolve(__dirname, 'index.html'),
               site: path.resolve(__dirname, 'site.html'),
+              guideTracking: path.resolve(__dirname, 'src/site/guide-tracking.ts'),
             },
           },
         },

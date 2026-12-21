@@ -33,6 +33,7 @@ export function readConsentChoice(): ConsentChoice | null {
 export function writeConsentChoice(choice: ConsentChoice): void {
   try {
     window.localStorage.setItem(CONSENT_STORAGE_KEY, choice);
+    if (choice === 'rejected') window.sessionStorage.removeItem('casazen:seo-entry');
   } catch {
     // Not kept: the banner comes back, the optional categories stay off.
   }
