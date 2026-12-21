@@ -29900,6 +29900,44 @@
     }
   },
   "publicSeo": {
+    "reader": {
+      "seeAlso": "More from this region",
+      "compareRates": "In Como the property category matters",
+      "decision": "The municipal schedule effective from 1 January 2024 distinguishes property types. It lists {{rate}} per person per night for holiday homes and short lets, for up to four consecutive nights per guest.",
+      "comparison": "For two full-rate guests staying six nights in a holiday home, four nights are taxable. The total is {{amount}}. Hotels and campsites may have different rates.",
+      "official": "Municipality of Como · Council resolution 387 of 10 November 2023, rate schedule (PDF)",
+      "checkPeriod": "Check for municipal changes covering your dates. Bellagio, Cernobbio and other towns on the lake have their own rules.",
+      "ends": "Through {{date}}",
+      "nav": "In this guide",
+      "library": "All guides",
+      "estimate": "Go to calculator",
+      "stay": "Find homes in {{city}}",
+      "summary": "Tourist tax in {{city}} at a glance",
+      "from": "Rate effective from {{date}}",
+      "example": "Example for two full-rate guests staying three nights",
+      "check": "Before paying, check the property category, dates and any exemptions in the municipal regulations.",
+      "source": "Check the rates on {{host}}",
+      "questions": "Before you book",
+      "placeQ": "Which municipality should I check?",
+      "placeA": "Use the municipality of the property address. Even two towns on the same lake can have different rates and caps on taxable nights.",
+      "exemptQ": "How can I check if a guest is exempt?",
+      "exemptA": "Check the local age threshold for your stay dates and other exemptions on the municipal website. Ask your host what documents to bring.",
+      "receiptQ": "How can I tell if I already paid the tax?",
+      "receiptA": "Look for tourist tax in your booking breakdown and receipt. If you see only an estimate, confirm the amount collected and the outstanding balance with your host before paying.",
+      "find": "Find a town or topic",
+      "none": "No guides found. Try the town name.",
+      "all": "All articles",
+      "rent": "Short stays",
+      "tax": "Tourist tax",
+      "intro": "Choose a place to explore local requirements, estimate tourist tax and find a home for your dates.",
+      "homes": "Find holiday homes",
+      "plan": "Plan your stay",
+      "planText": "Compare the total for the same dates and number of guests. Check the amenities, extra charges and cancellation terms before booking with the host.",
+      "destinations": "Choose a destination, dates and guests. Compare homes on the map and check the stay price before booking directly with the host.",
+      "compare": "Compare available homes",
+      "more": "Show all destinations",
+      "less": "Show fewer destinations"
+    },
     "hub": {
       "title": "Short-term rental guides",
       "metaTitle": "Short-term rental guides by municipality | CasaZen",
@@ -32330,7 +32368,7 @@
         "description": "Cleaning, maintenance, laundry and service businesses for short-term rentals: choose your categories and comuni, receive hosts' requests and manage them from a single page."
       },
       "about": {
-        "title": "About us and contacts | CasaZen",
+        "title": "CasaZen | About our rental PMS and contact details",
         "description": "CasaZen is the management app for hosts and property managers of short- and long-term rentals in Italy, built on Italian rules. How we work, company details and contacts."
       },
       "shortRent": {
@@ -33118,7 +33156,7 @@
     },
     "about": {
       "title": "About us",
-      "intro": "CasaZen is the software for short- and long-term rental hosts and property managers in Italy. We built it around Italian rules: CIN, guest reporting, tourist tax and regional rules, starting with Lombardy.",
+      "intro": "CasaZen is a property management system (PMS) for holiday homes, short stays and long-term rentals in Italy. Hosts and property managers use it to organise bookings, messages and cleaning and to manage obligations such as CIN and tourist tax. Travellers can search for homes and book directly with the host.",
       "approach": "Every piece of regulatory information we publish cites the official sources and is reviewed by a person before it goes live.",
       "contactsTitle": "Contacts",
       "emailLabel": "Email",

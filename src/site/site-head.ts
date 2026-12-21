@@ -1,4 +1,4 @@
-import { SEARCH_PATH, sitePageUrl, type SitePage } from './site-pages';
+import { SEARCH_PATH, sitePageById, sitePageUrl, type SitePage } from './site-pages';
 import type { SiteLegal } from './site-config';
 import type { SiteFaqItem } from './site-faq';
 import { PRICE_CURRENCY, SITE_PLANS } from './site-pricing';
@@ -54,6 +54,8 @@ export function buildWebSiteJsonLd(origin: string): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${origin}/#website`,
+    alternateName: new URL(origin).hostname.replace(/^www\./, ''),
     name: 'CasaZen',
     url: `${origin}/`,
     publisher: { '@id': `${origin}/#organization` },
@@ -135,8 +137,26 @@ export function buildSiteHead({ page, title, description, origin, legal, faq }: 
     );
   }
 
+  if (origin && page.id === 'about') {
+    const about = {
+      '@context': 'https://schema.org',
+      '@type': 'AboutPage',
+      '@id': sitePageUrl(origin, page) + '#page',
+      url: sitePageUrl(origin, page),
+      name: title,
+      description,
+      isPartOf: { '@id': origin + '/#website' },
+      mainEntity: { ...buildOrganizationJsonLd(origin, legal), description },
+      about: { '@id': origin + '/#software', '@type': 'SoftwareApplication', name: 'CasaZen', applicationCategory: 'BusinessApplication' },
+    };
+    tags.push(`<script type="application/ld+json">${jsonForScript(about)}</script>`);
+  }
   if (page.id === 'home') {
-    tags.push(`<script type="application/ld+json">${jsonForScript(buildOrganizationJsonLd(origin, legal))}</script>`);
+    tags.push(`<script type="application/ld+json">${jsonForScript({
+      ...buildOrganizationJsonLd(origin, legal),
+      description,
+      ...(origin ? { mainEntityOfPage: { '@id': sitePageUrl(origin, sitePageById('about')) + '#page' } } : {}),
+    })}</script>`);
     if (origin) tags.push(`<script type="application/ld+json">${jsonForScript(buildWebSiteJsonLd(origin))}</script>`);
   }
   if (page.id === 'home' || page.id === 'aiPms') {

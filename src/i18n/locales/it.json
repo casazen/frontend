@@ -29900,6 +29900,44 @@
     }
   },
   "publicSeo": {
+    "reader": {
+      "seeAlso": "Altre letture in zona",
+      "compareRates": "A Como conta il tipo di struttura",
+      "decision": "Il prospetto comunale in vigore dal 1° gennaio 2024 distingue le strutture. Per le case vacanze e le locazioni brevi indica {{rate}} a persona per notte, fino a quattro pernottamenti consecutivi. Il limite si applica al soggiorno di ciascun ospite.",
+      "comparison": "Per due ospiti a tariffa piena, sei notti in una casa vacanze comportano quattro notti imponibili. Il totale è {{amount}}. Non applicare questo esempio a un hotel o a un campeggio.",
+      "official": "Comune di Como · Delibera di Giunta n. 387 del 10 novembre 2023, prospetto delle tariffe (PDF)",
+      "checkPeriod": "Controlla se il Comune ha pubblicato modifiche per le date del viaggio. Bellagio, Cernobbio e gli altri Comuni del lago hanno regolamenti propri.",
+      "ends": "Fino al {{date}}",
+      "nav": "In questa guida",
+      "library": "Tutte le guide",
+      "estimate": "Vai al calcolatore",
+      "stay": "Cerca case a {{city}}",
+      "summary": "Tassa di soggiorno a {{city}} in breve",
+      "from": "Decorrenza della tariffa · {{date}}",
+      "example": "Un esempio per due ospiti a tariffa piena e tre notti",
+      "check": "Prima di pagare, controlla il tipo di struttura, il periodo e le eventuali esenzioni nel regolamento comunale.",
+      "source": "Consulta le tariffe su {{host}}",
+      "questions": "Prima di prenotare",
+      "placeQ": "Quale Comune devo cercare?",
+      "placeA": "Usa il Comune dell’indirizzo dell’alloggio. Anche due paesi sullo stesso lago possono applicare tariffe e limiti di notti diversi.",
+      "exemptQ": "Come verifico se un ospite è esente?",
+      "exemptA": "Controlla sul sito del Comune l’età richiesta alla data del soggiorno e le altre condizioni di esenzione. Chiedi al gestore prima dell’arrivo quali documenti servono.",
+      "receiptQ": "Come capisco se ho già pagato la tassa?",
+      "receiptA": "Cerca la voce “imposta di soggiorno” nel dettaglio della prenotazione e nella ricevuta. Se compare solo una stima, chiedi al gestore di confermare l’importo già riscosso e il saldo prima di pagare.",
+      "find": "Cerca un Comune o un argomento",
+      "none": "Nessuna guida trovata. Prova con il nome del Comune.",
+      "all": "Tutti gli articoli",
+      "rent": "Affitti brevi",
+      "tax": "Tassa di soggiorno",
+      "intro": "Scegli una località per conoscere gli adempimenti, stimare la tassa di soggiorno e cercare una casa per le tue date.",
+      "homes": "Cerca case vacanze",
+      "plan": "Organizza il soggiorno",
+      "planText": "Confronta il totale per le stesse date e lo stesso numero di ospiti. Prima di confermare con l’host, controlla i servizi inclusi, le spese aggiuntive e le condizioni di cancellazione.",
+      "destinations": "Scegli la destinazione, indica le date e il numero di ospiti. Confronta le case sulla mappa e verifica il prezzo del soggiorno prima di prenotare con l’host.",
+      "compare": "Confronta le case disponibili",
+      "more": "Mostra tutte le destinazioni",
+      "less": "Mostra meno destinazioni"
+    },
     "hub": {
       "title": "Guide per gli affitti brevi",
       "metaTitle": "Guide per gli affitti brevi per comune | CasaZen",
@@ -32330,7 +32368,7 @@
         "description": "Imprese di pulizie, manutenzione, lavanderia e servizi per affitti brevi: scegli categorie e comuni, ricevi le richieste degli host e gestiscile da un'unica pagina."
       },
       "about": {
-        "title": "Chi siamo e contatti | CasaZen",
+        "title": "CasaZen | Chi siamo e contatti del PMS per affitti",
         "description": "CasaZen è il gestionale per host e property manager di affitti brevi e lunghi in Italia, costruito sulle regole italiane. Come lavoriamo, dati societari e contatti."
       },
       "shortRent": {
@@ -33118,7 +33156,7 @@
     },
     "about": {
       "title": "Chi siamo",
-      "intro": "CasaZen è il software per host e property manager di affitti brevi e lunghi in Italia. L'abbiamo costruito intorno alle regole italiane: CIN, comunicazione degli ospiti, imposta di soggiorno e norme regionali, a partire dalla Lombardia.",
+      "intro": "CasaZen è un gestionale (PMS) per case vacanze, affitti brevi e locazioni a lungo termine in Italia. Host e property manager lo usano per organizzare prenotazioni, messaggi e pulizie e gestire gli adempimenti, dal CIN all’imposta di soggiorno. I viaggiatori possono cercare case e prenotare direttamente con l’host.",
       "approach": "Ogni informazione normativa che pubblichiamo cita le fonti ufficiali ed è rivista da una persona prima di essere pubblicata.",
       "contactsTitle": "Contatti",
       "emailLabel": "Email",

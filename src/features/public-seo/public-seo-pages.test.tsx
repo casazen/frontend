@@ -34,6 +34,7 @@ const { page } = vi.hoisted(() => {
 });
 
 vi.mock('@/queries/use-public-seo', () => ({
+  usePublishedSeoPages: () => ({ data: { pages: [] } }),
   useComplianceGuide: () => ({ data: page, isLoading: false, isError: false }),
   useTouristTaxPage: () => ({ data: page, isLoading: false, isError: false }),
   useFeaturedProperties: () => ({
@@ -184,4 +185,27 @@ describe('public SEO pages and the sign-up call to action', () => {
     expect(screen.queryByTestId('seo-cta-block')).not.toBeInTheDocument();
     expect(container.querySelector('a[href*="/signup"]')).toBeNull();
   });
+});
+
+it('links to local stays and shows the municipal example only while the matching rate is present', () => {
+  const rate = {
+    city: 'Como', accommodationCategory: null, calculationMethod: 'PerPersonPerNight' as const,
+    ratePerPersonPerNight: 3, maxNights: 4, minimumAge: 14, percentOfNightlyPrice: null,
+    capPerPersonPerNight: null, reducedRateMaxAge: null, reducedRatePerPersonPerNight: null,
+    seasonStart: null, seasonEnd: null, effectiveFrom: '2024-01-01T00:00:00Z', effectiveTo: null,
+    sourceUrl: 'https://www.comune.como.it/export/sites/comune-di-como/.galleries/Settore-14/TARIFFE-IMPOSTA-DI-SOGGIORNO.pdf',
+  };
+  const view = () => <MemoryRouter><TouristTaxCalculatorPage /></MemoryRouter>;
+  try {
+    page.touristTaxRates = [rate];
+    const { rerender } = render(view());
+    expect(document.querySelector('a[href="/search?where=Como"]')).toBeInTheDocument();
+    expect(document.querySelector('a[href="#calcolo"]')).toBeInTheDocument();
+    expect(screen.getByText(/387.*2023/)).toHaveAttribute('href', rate.sourceUrl);
+    expect(screen.getByText(/24[,.]00/)).toBeInTheDocument();
+    page.touristTaxRates = [{ ...rate, sourceUrl: 'javascript:alert(1)' }];
+    rerender(view());
+    expect(screen.queryByText(/387.*2023/)).not.toBeInTheDocument();
+    expect(document.querySelector('a[href^="javascript:"]')).toBeNull();
+  } finally { page.touristTaxRates = []; }
 });
