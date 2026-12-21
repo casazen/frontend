@@ -118,7 +118,8 @@ export type FeatureFlagKey =
   | 'propertyGeneralDetails'
   | 'marketplaceQuoteRequest'
   | 'interventionPayer'
-  | 'paymentReceivables';
+  | 'paymentReceivables'
+  | 'dashboardPlanner';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -563,6 +564,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   interventionPayer: false,
   // The list «Da incassare» of Incassi: one table per currency with its total, who pays, due date and state (backend `PaymentReceivables`).
   paymentReceivables: false,
+  // «Su cosa lavorare» with «Di cosa si tratta» and the week of the Planner on the Cruscotto, and the icons of the work on the Planner's bars
+  // (backend `DashboardPlanner`). Off, the Cruscotto and the Planner are the ones of before.
+  dashboardPlanner: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

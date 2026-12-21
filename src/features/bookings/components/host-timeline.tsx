@@ -233,6 +233,8 @@ interface HostTimelineProps {
   selection?: DaySelection | null;
   onPressDay?: (propertyId: string, day: string, shift: boolean, origin?: string) => void;
   onClearSelection?: () => void;
+  /** The property whose row is lit, as the Cruscotto does for the work chosen above its week. */
+  highlightPropertyId?: string;
 }
 
 /**
@@ -242,7 +244,7 @@ interface HostTimelineProps {
  * Its structure is a list of buttons per property, in the order of the days, so that Tab and a screen reader go through it
  * property by property.
  */
-export function HostTimeline({ planner, rows, photosByProperty, days, today, focusId, busy, onOpen, dayLayer, selection = null, onPressDay, onClearSelection }: HostTimelineProps) {
+export function HostTimeline({ planner, rows, photosByProperty, days, today, focusId, busy, onOpen, dayLayer, selection = null, onPressDay, onClearSelection, highlightPropertyId }: HostTimelineProps) {
   const { t, i18n } = useTranslation();
   const style = { '--n': days.length } as CSSProperties;
   const selectable = onPressDay !== undefined;
@@ -394,6 +396,7 @@ export function HostTimeline({ planner, rows, photosByProperty, days, today, foc
                 data-property-id={property.id}
                 data-paused={paused || undefined}
                 data-drop-target={dropRow === property.id || undefined}
+                data-highlight={highlightPropertyId === property.id || undefined}
                 {...dropHandlers(property.id)}
               >
                 <div className="host-timeline__label">

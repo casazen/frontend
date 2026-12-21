@@ -136,7 +136,7 @@ function Inventory({ report }: { report: SearchReport }) {
   </>;
 }
 
-function PageRow({ page, origin, clicks, impressions }: { page: SearchPage; origin: string | null; clicks: string; impressions: string }) {
+export function PageRow({ page, origin, clicks, impressions }: { page: SearchPage; origin: string | null; clicks: string; impressions: string }) {
   const { t, i18n } = useTranslation();
   const status = statusOf(page);
   const info = page.inspection;

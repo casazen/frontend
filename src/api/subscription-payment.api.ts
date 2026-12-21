@@ -27,6 +27,7 @@ export interface SubscriptionPayment {
   card: PaymentCard | null;
   automaticCharge: boolean;
   openInvoices: OpenSubscriptionInvoice[];
+  paidInvoices?: Array<{ number: string; amountPaid: number; currency: string; paidAt: string; pdfUrl: string | null }> | null;
   publishableKey: string;
 }
 

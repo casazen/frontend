@@ -11,3 +11,11 @@ describe('site entry server', () => {
     expect(page?.head).not.toContain('{{price}}');
   });
 });
+
+it('includes the bilingual, simulated early check-in in the initial rental HTML', () => {
+  const page = renderSitePages(2026).find(r => r.page.id === 'shortRent');
+  expect(page?.root).toContain('Can we check in at 1 pm?');
+  expect(page?.root).toContain('La casa sarà pronta alle 15');
+  expect(page?.root).toContain('The house will be ready at 3 pm.');
+  expect(page?.root).toContain('#demo');
+});

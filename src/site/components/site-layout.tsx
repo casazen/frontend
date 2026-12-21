@@ -1,3 +1,4 @@
+import { trackAction } from '@/lib/seo-actions';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CasaZenLogo } from '@/components/brand/casazen-mark';
@@ -35,7 +36,10 @@ export function SiteLayout({ current, legal, year, showLogin, children }: SiteLa
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream-50 text-ink-700">
+    <div className="flex min-h-screen flex-col bg-cream-50 text-ink-700" onClickCapture={event => {
+      const link = event.target instanceof Element ? event.target.closest('a') : null;
+      if (legal.email && link?.getAttribute('href')?.startsWith('mailto:' + legal.email + '?subject=')) trackAction('invite_click');
+    }}>
       <SiteHeader current={current} legal={legal} showLogin={showLogin} />
 
       <main className="flex-1">{children}</main>
