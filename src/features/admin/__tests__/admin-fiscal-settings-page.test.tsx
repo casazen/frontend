@@ -113,7 +113,7 @@ describe('AdminFiscalSettingsPage', () => {
     const live = { ...config, sandbox: false, channelReady: true };
     renderPage(live);
     vi.mocked(api.saveSettings).mockResolvedValue({ ...live, settings: { ...config.settings, preservation: 'external', enabled: true } });
-    const allow = await screen.findByRole('switch', { name: 'Abilita invii reali allo SdI' });
+    const allow = await screen.findByRole('switch', { name: 'Abilita invii reali allo SDI' });
     expect(allow).toBeDisabled();
     change('Conservazione a norma', 'external');
     expect(allow).toBeEnabled();
@@ -140,7 +140,7 @@ describe('AdminFiscalSettingsPage', () => {
   it('reports a server-wide pause and leaves drafts accessible', async () => {
     renderPage({ ...config, problems: ['channel_disabled'] });
     expect(await testConnection()).toBeDisabled();
-    expect(screen.getByText(/Gli invii SdI sono sospesi/)).toBeInTheDocument();
+    expect(screen.getByText(/Gli invii SDI sono sospesi/)).toBeInTheDocument();
     expect(screen.getByLabelText('Partita IVA')).toBeEnabled();
   });
 
@@ -221,7 +221,7 @@ describe('AdminFiscalSettingsPage', () => {
 
   it('displays the stored permission failure without offering a purchase or sending any request', async () => {
     renderPage({ ...storage, storageCheck: 'storage_forbidden' });
-    expect(await screen.findByText(/permessi per la conservazione nelle API SdI/)).toBeInTheDocument();
+    expect(await screen.findByText(/permessi per la conservazione nelle API SDI/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Attiva conservazione' })).not.toBeInTheDocument();
     change('Token Openapi', 'dummy-write-only-value');
     expect(screen.getByRole('button', { name: 'Verifica conservazione' })).toBeDisabled();
@@ -246,5 +246,14 @@ describe('AdminFiscalSettingsPage', () => {
     expect(await screen.findByRole('button', { name: 'Ricarica dati' })).toBeVisible();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(api.activateStorage).not.toHaveBeenCalled();
+  });
+
+  it('shows the day the token was saved, never the token, and «Sostituisci» opens the field', async () => {
+    renderPage({ ...config, tokenSetAt: '2026-12-02T09:00:00Z' });
+
+    expect(await screen.findByTestId('admin-fiscal-token-set')).toHaveTextContent('Impostato il 02/12/2026');
+    expect(screen.queryByLabelText('Token Openapi')).toBeNull();
+    fireEvent.click(screen.getByTestId('admin-fiscal-token-set-replace'));
+    expect(screen.getByLabelText('Token Openapi')).toHaveValue('');
   });
 });

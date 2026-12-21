@@ -53,6 +53,7 @@ export function AdminJobsTable({ jobs, isLoading, failedOnly, onFilter }: AdminJ
             {t('admin.staff.failedJobs')} · {failures.length}
           </Button>
         )}
+        <p className="text-sm text-muted-foreground">{t('admin.jobs.refreshInterval')}</p>
       </div>
       <div className="overflow-x-auto rounded-lg border">
       <table className="w-full text-sm max-md:block">

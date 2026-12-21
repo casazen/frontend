@@ -1,3 +1,4 @@
+import { trackAction } from '@/lib/seo-actions';
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, CircleCheck, Clock3 } from 'lucide-react';
@@ -78,6 +79,7 @@ export function PublicTour({ area, legal }: { area: TourArea; legal: SiteLegal }
         }).format(lease.monthlyRent) },
         { key: 'overdue', value: lease.overdueRentCount },
       ];
+  const started = useRef(false);
   const StateIcon = short ? Clock3 : CircleCheck;
   return (
     <section id="demo" aria-labelledby="tour-heading" className="min-w-0 scroll-mt-10 overflow-hidden rounded-2xl border border-ink-700/20 bg-white text-ink-800 shadow-sm sm:scroll-mt-0">
@@ -102,7 +104,11 @@ export function PublicTour({ area, legal }: { area: TourArea; legal: SiteLegal }
           </div>)}
         </dl>
       </div>
-      <details className="group" onToggle={event => { if (event.currentTarget.open) trackTour('demo_first_task', area); }}>
+      <details className="group" onToggle={event => { if (event.currentTarget.open && !started.current) {
+        started.current = true;
+        trackAction('demo_start');
+        trackTour('demo_first_task', area);
+      } }}>
         <summary className="mx-4 mb-3 flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md px-1 text-sm font-semibold text-ink-700 focus-visible:outline-2 focus-visible:outline-terra-700 sm:mx-6 [&::-webkit-details-marker]:hidden">
           {short ? t('site.tour.openStay', { guest: stay.guestName }) : t('site.tour.openProperty', { property: lease.property?.name })}
           <ChevronDown aria-hidden="true" className="size-5 shrink-0 group-open:rotate-180" />

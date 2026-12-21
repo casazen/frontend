@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import type { OwnerLedgerEntry } from '@/types';
-import { attachmentUrlOf, isInformational, paymentPathOf, shortId, shownAmount, sourcePathOf, stepsOf } from '../owner-accounting-model';
+import { attachmentUrlOf, isInformational, paymentPathOf, shortId, shownAmount, sourceLinkLabelOf, sourcePathOf, stepsOf } from '../owner-accounting-model';
 import { useOwnerFormat } from '../use-owner-format';
 import { DescriptionItem } from '@/components/shared/description-item';
 
@@ -43,7 +43,9 @@ function LineBody({ entry, propertyName, money, date, dateTime, percent, t }: Li
   const { hasPermission } = useWorkspace();
   const original = sourcePathOf(entry);
   const payment = hasPermission?.('short-rent', 'payment.read') ? paymentPathOf(entry) : null;
-  const booking = entry.source === 'WireBatch' || (hasPermission?.('short-rent', 'booking.read') && original !== paymentPathOf(entry)) ? original : null;
+  const opensBooking = hasPermission?.('short-rent', 'booking.read') && original !== paymentPathOf(entry);
+  const opensIntervention = entry.source === 'InterventionRequest' && hasPermission?.('short-rent', 'property.read');
+  const sourceLink = entry.source === 'WireBatch' || opensIntervention || (entry.source !== 'InterventionRequest' && opensBooking) ? original : null;
   const attachmentUrl = attachmentUrlOf(entry.attachmentReference);
   const informational = isInformational(entry);
   const shown = (amount: number) => shownAmount(entry, amount);
@@ -124,16 +126,16 @@ function LineBody({ entry, propertyName, money, date, dateTime, percent, t }: Li
           {entry.sourceDocumentId ? <p className="break-words text-sm text-foreground/70">{t('ownerAccounting.line.document')}</p> : null}
         </section>
 
-        {booking || payment || entry.attachmentReference ? (
+        {sourceLink || payment || entry.attachmentReference ? (
           <section aria-labelledby="line-open-title" className="space-y-2">
             <h3 id="line-open-title" className="text-sm font-semibold">
               {t('ownerAccounting.line.open.title')}
             </h3>
             <ul role="list" className="space-y-1 text-sm">
-              {booking ? (
+              {sourceLink ? (
                 <li>
-                  <Link to={booking} className="font-medium text-primary underline underline-offset-4" data-testid="line-open-source">
-                    {entry.source === 'WireBatch' ? t('ownerAccounting.line.open.wires') : t('ownerAccounting.line.open.booking')}
+                  <Link to={sourceLink} className="font-medium text-primary underline underline-offset-4" data-testid="line-open-source">
+                    {t(`ownerAccounting.line.open.${sourceLinkLabelOf(entry.source)}`)}
                   </Link>
                 </li>
               ) : null}

@@ -8,6 +8,8 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { OrgsApi } from '@/api/orgs.api';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import type { AppContextKey } from '@/config/route-manifest';
 import { useWorkspace } from '@/hooks/use-workspace';
 import * as userQueries from '@/queries/use-users';
@@ -73,17 +75,19 @@ function mockContexts(contextKeys: AppContextKey[], roleKey?: string) {
   } as unknown as WorkspaceResult);
 }
 
-function renderPage() {
+function renderPage({ publicSiteTokens = false }: { publicSiteTokens?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   render(
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={[PAGE_PATH]}>
-          <Routes>
-            <Route path={PAGE_PATH} element={<SiteAppearancePage />} />
-          </Routes>
-        </MemoryRouter>
-      </QueryClientProvider>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, publicSiteTokens }, isLoading: false }}>
+        <QueryClientProvider client={client}>
+          <MemoryRouter initialEntries={[PAGE_PATH]}>
+            <Routes>
+              <Route path={PAGE_PATH} element={<SiteAppearancePage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </FeatureFlagsContext.Provider>
     </I18nextProvider>,
   );
 }
@@ -244,6 +248,56 @@ describe('SiteAppearancePage', () => {
       }),
     );
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith(i18n.t('siteAppearance.saved')));
+  });
+
+  it('SiteAppearancePage_PublicSiteTokensOff_HidesTheColorSchemeAndDoesNotSendIt', async () => {
+    vi.mocked(OrgsApi.getBranding).mockResolvedValue(branding({ publicColorScheme: 'dark' }));
+    vi.mocked(OrgsApi.updateBranding).mockImplementation(async (payload) => branding(payload));
+    renderPage();
+
+    await screen.findByTestId('site-appearance-form');
+    expect(screen.queryByTestId('site-color-scheme')).not.toBeInTheDocument();
+    expect(screen.getByTestId('site-preview-root')).not.toHaveAttribute('data-public-scheme');
+    fireEvent.change(screen.getByTestId('site-tagline-input'), { target: { value: 'Sul lago' } });
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
+
+    await waitFor(() => expect(OrgsApi.updateBranding).toHaveBeenCalled());
+    expect(vi.mocked(OrgsApi.updateBranding).mock.calls[0][0]).not.toHaveProperty('publicColorScheme');
+  });
+
+  it('SiteAppearancePage_PublicSiteTokensOn_OffersLightAndDarkUnderTheme', async () => {
+    renderPage({ publicSiteTokens: true });
+
+    const select = await screen.findByLabelText<HTMLSelectElement>('Tema', { selector: 'select' });
+    expect(select).toHaveValue('light');
+    expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual(['Chiaro', 'Scuro']);
+  });
+
+  it('SiteAppearancePage_PublicSiteTokensOn_SavedDarkScheme_FillsTheSelectAndDarkensThePreview', async () => {
+    vi.mocked(OrgsApi.getBranding).mockResolvedValue(branding({ publicColorScheme: 'dark' }));
+    renderPage({ publicSiteTokens: true });
+
+    expect(await screen.findByTestId('site-color-scheme')).toHaveValue('dark');
+    expect(screen.getByTestId('site-preview-root')).toHaveAttribute('data-public-scheme', 'dark');
+  });
+
+  it('SiteAppearancePage_PublicSiteTokensOn_ChoosingDark_SendsTheScheme', async () => {
+    vi.mocked(OrgsApi.updateBranding).mockImplementation(async (payload) => branding(payload));
+    renderPage({ publicSiteTokens: true });
+
+    fireEvent.change(await screen.findByTestId('site-color-scheme'), { target: { value: 'dark' } });
+    expect(screen.getByTestId('site-preview-root')).toHaveAttribute('data-public-scheme', 'dark');
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
+
+    await waitFor(() =>
+      expect(OrgsApi.updateBranding).toHaveBeenCalledWith({
+        primaryColor: null,
+        publicThemeId: 'terra',
+        publicFontId: null,
+        publicColorScheme: 'dark',
+        tagline: null,
+      }),
+    );
   });
 
   it('SiteAppearancePage_FontChosen_IsSentAndTheFontOfTheThemeIsSentAsNull', async () => {

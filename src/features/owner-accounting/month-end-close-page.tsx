@@ -28,6 +28,7 @@ import { TaxFilingPanel } from './components/tax-filing-panel';
 import { deadlinesOf, isJourneyStep, journeyOf, stepOfOwner, taxFactsOf, type CloseJourney, type JourneyStepId } from './close-journey-model';
 import { defaultPeriod, isPeriodOver, messageOf, parsePeriod, periodParam, shiftPeriod, shortId, summarize, type Period } from './owner-accounting-model';
 import { useOwnerFormat } from './use-owner-format';
+import { useConfigureAction } from '@/features/settings-center/use-configure-action';
 
 /**
  * «Chiusura mensile» of the Amministrazione as a road of four steps (check, statements, pay and close, tax), one panel at a time, each with why it
@@ -53,6 +54,7 @@ type PageDialog = { kind: 'fx' } | { kind: 'correction'; ownerId: string } | nul
 
 function MonthEndCloseBody() {
   const { t } = useTranslation();
+  const configure = useConfigureAction('owners', 'close-configure');
   const { month } = useOwnerFormat();
   const { flags } = useFeatureFlags();
   const queryClient = useQueryClient();
@@ -186,7 +188,10 @@ function MonthEndCloseBody() {
         icon={CalendarCheck2}
         crumbs="auto"
         action={switcher}
-        secondary={summary && summary.owners > 0 ? [{ label: t('ownerAccounting.bulk.open'), icon: Users, onClick: () => openBulk(), testId: 'bulk-open' }] : undefined}
+        secondary={[
+          ...(summary && summary.owners > 0 ? [{ label: t('ownerAccounting.bulk.open'), icon: Users, onClick: () => openBulk(), testId: 'bulk-open' }] : []),
+          ...(configure ? [configure] : []),
+        ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-x-6">
         {readiness && !readinessQuery.isError ? <FinancePeriodLinks from="close" period={period} /> : null}

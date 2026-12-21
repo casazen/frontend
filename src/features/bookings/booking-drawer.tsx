@@ -1,4 +1,3 @@
-import type { TFunction } from 'i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, Phone } from 'lucide-react';
@@ -13,7 +12,6 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import { formatStayDate } from '@/lib/stay-dates';
 import { useBooking } from '@/queries/use-bookings';
 import { useProperties } from '@/queries/use-properties';
-import type { Booking } from '@/types';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { ChannelName } from './components/booking-facts';
 import { ChannelOriginBadge } from './components/booking-origin-badge';
@@ -21,16 +19,9 @@ import { bookingHasMessages } from './lib/booking-messages';
 import { bookingNights, stayDateOf } from './lib/booking-price';
 import { bookingSourceName, CHANNEL_ICONS, channelOf } from './lib/ota-stay';
 import { PlannerBookingDrawer } from './planner/planner-drawer';
+import { BookingDrawerNextStep } from './components/booking-drawer-next-step';
 
 const LINK = 'inline-flex min-h-11 min-w-0 items-center gap-2 break-all text-sm hover:underline';
-
-function nextStep(booking: Booking, canWrite: boolean, t: TFunction): { text: string; label: string; to: string } | null {
-  if (!canWrite) return null;
-  if (booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval') {
-    return { text: t('detailDrawer.booking.respond'), label: t('detailDrawer.booking.respondCta'), to: `/app/short-rent/bookings/${booking.id}` };
-  }
-  return null;
-}
 
 export function BookingDrawerContent({ id }: DetailContentProps) {
   const { t, i18n } = useTranslation();
@@ -46,7 +37,6 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
 
   const locale = i18n.language;
   const showMessages = bookingHasMessages(booking) && hasPermission('short-rent', 'booking.read');
-  const step = nextStep(booking, hasPermission('short-rent', 'booking.write'), t);
   const nights = bookingNights(booking);
   const guest = booking.guest;
   const guestName = `${guest.firstName} ${guest.lastName}`.trim();
@@ -71,15 +61,7 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
         </div>
       </div>
 
-      {step ? (
-        <div className="space-y-2 rounded-lg bg-primary-soft p-4 ring-1 ring-inset ring-primary/20" data-testid="booking-drawer-next">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary-text">{t('detailDrawer.booking.now')}</p>
-          <p className="text-sm">{step.text}</p>
-          <Button asChild className="h-auto min-h-11 whitespace-normal py-2">
-            <Link to={step.to}>{step.label}</Link>
-          </Button>
-        </div>
-      ) : null}
+      <BookingDrawerNextStep booking={booking} />
 
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
         <dt className="text-foreground/70">{t('booking.detail.checkIn')}</dt>

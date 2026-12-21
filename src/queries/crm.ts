@@ -63,6 +63,16 @@ export function useCrmOverview(): CrmOverview | undefined {
   });
 }
 
+/** The page of profiles the list shows now, read from the cache the list filled: the panel over the list moves through it without reading it again. */
+export function useShownCrmProfiles(params: CrmProfileListParams) {
+  return useQuery({
+    queryKey: [...CRM_GUESTS_KEY, params],
+    queryFn: () => CrmApi.getGuests(params),
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+  });
+}
+
 export function useGuestCrmProfile(id: string | undefined) {
   return useQuery({
     queryKey: crmGuestKey(id ?? ''),

@@ -70,7 +70,7 @@ Se hai un account Stripe abilitato agli incassi (vedi [[incassi]]), il conduttor
 - su ogni rata puoi premere «Invia link di pagamento» (poi «Invia di nuovo il link»): il nuovo link sostituisce quello di prima;
 - quando il conduttore paga, la rata diventa «Pagata online il [data] (confermato da Stripe)» e il denaro va **direttamente sul tuo account Stripe**; CasaZen non lo trattiene.
 
-Il link porta a una pagina pubblica «Pagamento del canone» dove il conduttore vede casa, periodo, scadenza e importo e preme «Paga [importo]». Se il link non è valido o è stato sostituito da uno più recente vede «Il link di pagamento non è valido o è stato sostituito da uno più recente».
+Il link porta a una pagina pubblica «Pagamento del canone» (in alto «CasaZen · pagamento sicuro») dove il conduttore vede casa, chi riceve il pagamento, periodo, scadenza, canone e spese, commissione, il totale da addebitare e la composizione della rata, e preme «Paga [importo]». Se il link non è valido o è stato sostituito da uno più recente vede «Il link di pagamento non è valido o è stato sostituito da uno più recente».
 
 Se non hai un indirizzo e-mail per nessun conduttore, il link non si può mandare: vedi «Nessun conduttore ha un indirizzo email». Puoi sempre registrare i pagamenti fuori da CasaZen.
 
@@ -99,7 +99,7 @@ Il bonifico deve avere lo **stesso importo** del canone e il canone non deve ess
 > **Attenzione:** CasaZen propone, tu decidi. Prima di «Conferma n incassi» controlla le righe già selezionate e, nel gruppo «Da controllare», scegli con cura il canone: un abbinamento sbagliato segna come pagato il canone sbagliato. Dopo i pochi secondi di «Annulla» non c'è un comando per correggere un incasso registrato.
 
 ### Le scadenze
-La pagina **Scadenze** (titolo «Scadenze») ordina per data tutto ciò che il tuo contratto ti chiede, con la finestra «Fino al [data]». Le scadenze «Da fare subito» (già passate) stanno in cima. I tipi sono:
+La pagina **Scadenze** (titolo «Scadenze») ordina per data tutto ciò che il tuo contratto ti chiede, con la finestra «Fino al [data]». Le scadenze «Da fare subito» (già passate) stanno in cima, in un riquadro rosso; le altre sono raggruppate per mese, con il numero di scadenze del mese. Sul computer ogni gruppo è una tabella con Data, Scadenza, Conduttore e immobile, Importo, Stato e l'azione «Apri il contratto»; sul telefono è un elenco per giorno. «Scarica CSV» sta accanto ai filtri. I tipi sono:
 - **Registrazione del contratto** (30 giorni dalla firma o dall'inizio);
 - **Ultimo giorno per la disdetta** (6 mesi prima della fine, per canone libero e concordato);
 - **Fine del contratto**;
@@ -117,6 +117,8 @@ I filtri sono «Tutte», «Firme e registrazioni», «Rinnovi e disdette», «Ca
 
 ### Gli inquilini
 La pagina **Inquilini** elenca le persone dei tuoi contratti. Una persona è riconosciuta dal **codice fiscale**: se è scritto in modo diverso in due contratti, risultano due persone. I filtri sono «Tutti», «Attuali» (chi ha almeno un contratto non ancora concluso) e «Ex inquilini» (chi ha solo contratti conclusi), con la ricerca «Cerca per nome o immobile». Le colonne sono Inquilino, Contratto, Fine contratto e **Puntualità** («9 su 10 canoni in orario»).
+
+Con il nuovo menu la scheda di un inquilino si apre in un pannello a lato dell'elenco, con la posizione («Inquilini · 3 di 12») e le frecce per passare all'inquilino precedente o successivo; la pagina intera resta raggiungibile dal suo indirizzo.
 
 La scheda di un inquilino mostra, in ordine:
 - **Adesso**: se un canone non è arrivato («Il canone di [mese] non è arrivato»), con il pulsante «Vedi i canoni in ritardo»;
@@ -194,7 +196,7 @@ Cosa vedi dopo: «n canoni segnati come incassati». Gli incassi già pagati o c
 1. Apri **Affitti lunghi › Panoramica › Scadenze › Vedi tutte** (o la voce **Scadenze** del menu, se la vedi).
 2. Guarda prima «Da fare subito».
 3. Filtra per tipo («Rinnovi e disdette», «Firme e registrazioni»…).
-4. Premi una scadenza per aprire il contratto interessato.
+4. Premi una scadenza (o «Apri il contratto» nella tabella) per aprire il contratto interessato.
 
 ### Scaricare le scadenze in CSV
 1. Nella pagina **Scadenze** premi «Scarica CSV».

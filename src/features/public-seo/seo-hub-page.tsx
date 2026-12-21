@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SeoProductLink } from './components/seo-product-link';
 import { useTranslation } from 'react-i18next';
 import { Calculator, Loader2, MapPin, type LucideIcon } from 'lucide-react';
 import { usePublishedSeoPages } from '@/queries/use-public-seo';
@@ -47,6 +48,7 @@ export function SeoHubPage() {
         </p>
       ) : (
         <>
+          <SeoProductLink />
           <HubSection heading={t('publicSeo.hub.guidesHeading')} pages={guides} testId="seo-hub-guides" icon={MapPin} />
           <HubSection
             heading={t('publicSeo.hub.calculatorsHeading')}

@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Plus, TrendingUp } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { StatStrip, StatTile } from '@/components/shared/calm';
@@ -8,14 +9,24 @@ import { ListView } from '@/components/shared/list-view/list-view';
 import { Segmented } from '@/components/ui/segmented';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { REPORTS_PATH } from '@/features/reports/reports-pills';
 import { usePayments } from '@/queries/use-payments';
+import { usePaymentReceivables } from '@/queries/use-payment-receivables';
+import { formatMoney } from '@/lib/money-format';
+import type { PaymentReceivableTotal } from '@/types/payment-receivables.types';
 import { useProperties } from '@/queries/use-properties';
 import { formatStayDate, startOfMonth, todayInRome } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
 import type { PaymentListItem } from '@/types';
 import { PaymentLedgerPeriod } from './components/payment-ledger-period';
-import { usePaymentsList } from './payments-list';
-import { PAYMENTS_PATH, monthRange, summarizeMonth, type PaymentsMonth } from './lib/payment-list';
+import { usePaymentsList, type PaymentPanelActions } from './payments-list';
+import { RecordPaymentPanel } from './components/record-payment-panel';
+import { ReceivablesSection } from './receivables/receivables-section';
+import { PAYMENT_DRAWER_KIND, RECORD_PAYMENT_TASK, withoutRecordPanel } from './lib/payment-panels';
+import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
+import { PAYMENT_CREATE_PATH, PAYMENTS_PATH, monthRange, summarizeMonth, type PaymentsMonth } from './lib/payment-list';
 
 const NO_PAYMENTS: readonly PaymentListItem[] = [];
 
@@ -23,8 +34,12 @@ const SUMMARY_TILE = 'max-sm:py-2 max-sm:[&>span:last-child]:mt-0 max-sm:[&>span
 
 type PaymentsView = 'payments' | 'ledger';
 
-function PaymentsSummary({ months, today }: { months: readonly PaymentsMonth[]; today: string }) {
+function PaymentsSummary({ months, today, overdue }: { months: readonly PaymentsMonth[]; today: string; overdue?: readonly PaymentReceivableTotal[] }) {
   const { t, i18n } = useTranslation();
+  const late = overdue?.filter((total) => total.overdueAmount > 0) ?? [];
+  const overdueLine = late.length
+    ? t('dashboard.kpi.ofWhichOverdue', { amount: late.map((total) => formatMoney(total.overdueAmount, total.currency, i18n.language, t)).join(' · ') })
+    : undefined;
   const monthName = formatStayDate(startOfMonth(today), i18n.language, { month: 'long' });
   const amounts = (cents: (month: PaymentsMonth) => number) => months.map((month) => formatCurrency(cents(month) / 100, month.currency)).join(' · ');
   const range = monthRange(today);
@@ -43,6 +58,7 @@ function PaymentsSummary({ months, today }: { months: readonly PaymentsMonth[]; 
         label={t('payment.list.summary.waiting')}
         value={amounts((month) => month.waitingCents)}
         href={`${PAYMENTS_PATH}?chip=toCollect`}
+        delta={overdueLine}
         data-testid="payments-summary-waiting"
       />
       <StatTile
@@ -90,21 +106,65 @@ export function PaymentsPage() {
     () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
     [properties.data],
   );
+  const { flags } = useFeatureFlags();
+  const drawer = useDetailDrawer();
+  const canWrite = hasPermission('short-rent', 'payment.write');
+  const openRecord = useCallback(
+    (bookingId?: string) =>
+      setParams((current) => {
+        const next = withoutRecordPanel(current);
+        next.set('task', RECORD_PAYMENT_TASK);
+        if (bookingId) next.set('booking', bookingId);
+        return next;
+      }),
+    [setParams],
+  );
+  const closeRecord = useCallback((recorded: boolean) =>
+    setParams((current) => {
+      const next = withoutRecordPanel(current);
+      if (recorded) next.set('chip', 'collected');
+      return next;
+    }), [setParams]);
+  const panels = useMemo<PaymentPanelActions | undefined>(
+    () => (flags.paymentDetailPanels ? { openDetail: (payment) => drawer.open(PAYMENT_DRAWER_KIND, payment.id), record: openRecord } : undefined),
+    [flags.paymentDetailPanels, drawer, openRecord],
+  );
   const list = usePaymentsList({
     canCreateBooking: hasPermission('short-rent', 'booking.write'),
-    canRecordPayment: hasPermission('short-rent', 'payment.write'),
+    canRecordPayment: canWrite,
     propertyPhotos,
+    panels,
   });
+  const recordOpen = Boolean(panels) && canWrite && params.get('task') === RECORD_PAYMENT_TASK;
+  const receivablesOn = flags.paymentReceivables === true;
+  const showReceivables = receivablesOn && params.get('chip') === 'toCollect';
+  const overdueTotals = usePaymentReceivables({ filter: 'overdue', page: 1, pageSize: 1 }, receivablesOn && view === 'payments').data?.totals;
 
   const payments = usePayments();
   const rows = Array.isArray(payments.data) ? payments.data : NO_PAYMENTS;
   const today = todayInRome();
   const months = useMemo(() => summarizeMonth(rows, today), [rows, today]);
+  const canOpenPath = useCommercialRouteAccess();
+  // Report is an entry of its own with the unified navigation: the payments keep the way to it.
+  const openReport = flags.unifiedNavigation && canOpenPath(REPORTS_PATH)
+    ? [{ label: t('dashboard.kpi.openReport'), icon: TrendingUp, to: REPORTS_PATH, testId: 'payments-open-report' }]
+    : undefined;
 
   return (
     <AppShell>
       <div className="space-y-4">
-        <PageHeader title={t('payment.list.title')} />
+        <PageHeader
+          title={t('nav.payments')}
+          description={t('payment.list.description')}
+          primary={
+            !canWrite
+              ? undefined
+              : panels
+                ? { label: t('payment.list.actions.record'), icon: Plus, onClick: () => openRecord(), testId: 'payments-record' }
+                : { label: t('payment.list.actions.record'), icon: Plus, to: PAYMENT_CREATE_PATH, testId: 'payments-record' }
+          }
+          secondary={openReport}
+        />
 
         <Segmented<PaymentsView>
           label={t('paymentLedger.switch.label')}
@@ -121,7 +181,7 @@ export function PaymentsPage() {
           <PaymentLedgerPeriod />
         ) : (
           <>
-            {rows.length > 0 && !payments.isError ? <PaymentsSummary months={months} today={today} /> : null}
+            {rows.length > 0 && !payments.isError ? <PaymentsSummary months={months} today={today} overdue={overdueTotals} /> : null}
 
             <ListView
               list={list}
@@ -134,9 +194,19 @@ export function PaymentsPage() {
               viewsScope={viewsScope}
               testId="payments-list"
             />
+
+            {showReceivables ? (
+              <ReceivablesSection
+                canRecord={canWrite}
+                canSendLinks={canWrite && hasPermission('short-rent', 'booking.write')}
+                onRecord={panels?.record}
+                recordHref={(bookingId) => `${PAYMENT_CREATE_PATH}?bookingId=${encodeURIComponent(bookingId)}`}
+              />
+            ) : null}
           </>
         )}
       </div>
+      {recordOpen ? <RecordPaymentPanel bookingId={params.get('booking')} canCreateBooking={hasPermission('short-rent', 'booking.write')} onClose={closeRecord} /> : null}
     </AppShell>
   );
 }

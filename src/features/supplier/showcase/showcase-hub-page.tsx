@@ -5,6 +5,9 @@ import { Store, AlertCircle, CheckCircle2, Copy, ExternalLink, PauseCircle, Shar
 import { toast } from 'sonner';
 import { FOCUS_COLUMN, PAGE_COLUMNS } from '@/components/layout/page-columns';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
+import { PageHeader } from '@/components/layout/page-header';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { SUPPLIER_SETTINGS_PATH } from '../settings/supplier-settings-sections';
 import { FocusBlock, PlainSection, StatStrip, StatTile, type CalmAction } from '@/components/shared/calm';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { ErrorState } from '@/components/shared/error-state';
@@ -86,6 +89,7 @@ function ShowcaseLogo({ url }: { url: string }) {
 
 export function SupplierShowcaseHubPage() {
   const { t, i18n } = useTranslation();
+  const layout = useFeatureFlags().flags.supplierPortalLayout;
   const [params] = useSearchParams();
   const content = useShowcaseContent();
   const stats = useShowcaseStats();
@@ -98,7 +102,14 @@ export function SupplierShowcaseHubPage() {
 
   const logo = content.data?.draft.logo;
   const logoUrl = logo?.mode === 'image' && isDisplayableMediaUrl(logo.url) ? logo.url : null;
-  const header = (
+  const header = layout ? (
+    <PageHeader
+      media={logoUrl ? <ShowcaseLogo url={logoUrl} /> : undefined}
+      title={t('nav.supplierShowcase')}
+      description={t('supplier.showcase.description')}
+      crumbs="auto"
+    />
+  ) : (
     <ServicePageHeader
       icon={Store}
       media={logoUrl ? <ShowcaseLogo url={logoUrl} /> : undefined}
@@ -325,7 +336,7 @@ export function SupplierShowcaseHubPage() {
           </PlainSection>
         ) : null}
 
-        {secondary.length > 0 ? (
+        {secondary.length > 0 || layout ? (
           <PlainSection title={t('supplier.showcase.settings.title')} data-testid="supplier-showcase-settings">
             <ul className="divide-y">
               {secondary.map((action) => (
@@ -337,6 +348,14 @@ export function SupplierShowcaseHubPage() {
                 </li>
               ))}
             </ul>
+            {layout ? (
+              <p className="pt-3 text-sm text-foreground/80" data-testid="supplier-showcase-site-settings">
+                {t('supplier.showcase.settings.siteLead')}{' '}
+                <Link to={`${SUPPLIER_SETTINGS_PATH}?tab=sito`} className="font-medium text-primary-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  {t('supplier.showcase.settings.siteLink')}
+                </Link>
+              </p>
+            ) : null}
           </PlainSection>
         ) : null}
       </div>

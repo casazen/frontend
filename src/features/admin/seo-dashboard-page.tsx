@@ -1,8 +1,11 @@
+import { SeoGrowth } from './components/seo-growth';
+import { SearchVisibility } from './components/search-visibility';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,6 +38,7 @@ type StatusFilter = '' | LegalReviewStatus;
 
 export function SeoDashboardPage() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<StatusFilter>('');
@@ -78,7 +82,10 @@ export function SeoDashboardPage() {
         }
       />
 
-      <Card>
+      <SearchVisibility />
+      <SeoGrowth onReview={setReviewPageId} />
+
+      <Card id="seo-editor" tabIndex={-1}>
         <CardContent className="space-y-4 pt-6">
           <label className="flex flex-wrap items-center gap-3 rounded-lg bg-surface-2 p-3 text-sm">
             <span>{t('admin.seo.filter.label')}</span>
@@ -237,6 +244,7 @@ export function SeoDashboardPage() {
         key={reviewPageId ?? 'none'}
         pageId={reviewPageId}
         onClose={() => setReviewPageId(null)}
+        asPanel={flags.staffConsole}
         onConfigureAi={() => {
           setReviewPageId(null);
           navigate('/app/admin/ai');

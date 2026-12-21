@@ -2,23 +2,22 @@ import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CircleDashed, IdCard, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { Monogram } from '@/components/shared/monogram';
-import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
 import { guestsApi } from '@/api/guests.api';
 import { asBookingPage, bookingsApi } from '@/api/bookings.api';
 import { getHttpStatus } from '@/lib/api-errors';
-import { cn } from '@/lib/utils';
 import { useProperties } from '@/queries/use-properties';
-import type { Guest } from '@/types';
 import { GdprTab } from './components/gdpr-tab';
 import { GuestDataTab } from './components/guest-data-tab';
+import { GuestDocumentStatus } from './components/guest-document-status';
+import { hasDocumentOnFile } from './lib/guest-document';
 import { GuestDocumentsTab } from './components/guest-documents-tab';
 import { GuestStaysTab } from './components/guest-stays-tab';
 
@@ -47,27 +46,6 @@ function GuestDetailSkeleton({ label }: { label: string }) {
     </div>
   );
 }
-
-function GuestDocumentStatus({ onFile }: { onFile: boolean }) {
-  const { t } = useTranslation();
-  const Icon = onFile ? IdCard : CircleDashed;
-
-  return (
-    <span
-      data-testid="guest-document-status"
-      data-on-file={onFile}
-      className={cn(
-        'inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset',
-        STATUS_TONE_CLASSES[onFile ? 'success' : 'neutral'],
-      )}
-    >
-      <Icon aria-hidden="true" className="size-4 shrink-0" />
-      <span className="min-w-0 break-words">{t(onFile ? 'guests.detailPage.documentOnFile' : 'guests.detailPage.documentMissing')}</span>
-    </span>
-  );
-}
-
-const hasDocumentOnFile = (guest: Guest) => Boolean(guest.documentNumberMasked) || guest.hasDocumentScan;
 
 export function GuestDetailPage() {
   const { id } = useParams<{ id: string }>();

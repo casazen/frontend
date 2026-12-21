@@ -7,7 +7,7 @@ riassunto: Come scegli il regime fiscale degli immobili, come imposti la fattura
 chi: [gestore, amministratore]
 dove: Affitti brevi › Incassi › Regime fiscale e Documenti fiscali
 parole_chiave: [regime fiscale, cedolare secca, partita IVA, forfettario, IRPEF, fattura, ricevuta, nota di credito, bozza, emettere, SDI, fattura elettronica, numerazione, bollo, ritenute, report fiscali, fatturazione, documento fiscale, imponibile, aliquota, soglia, XML]
-copre: [/app/short-rent/fiscal, /app/short-rent/fiscal/wizard, /app/short-rent/fiscal/setup, /app/short-rent/fiscal/issuer (non-utente), /app/short-rent/fiscal/documents, /app/short-rent/fiscal/documents/:documentId, /app/short-rent/fiscal/reports, /app/account/invoices]
+copre: [/app/short-rent/fiscal, /app/short-rent/fiscal/wizard, /app/short-rent/fiscal/setup, /app/short-rent/fiscal/issuer (non-utente), /app/short-rent/fiscal/documents, /app/short-rent/fiscal/documents/:documentId, /app/short-rent/fiscal/reports, /app/account/invoices, /app/short-rent/invoices]
 stato: disponibile
 fonte_codice: [frontend/src/features/fiscal/fiscal-dashboard-page.tsx, frontend/src/features/fiscal/fiscal-wizard-page.tsx, frontend/src/features/fiscal/fiscal-reports-page.tsx, frontend/src/features/fiscal/billing-wizard/billing-wizard-page.tsx, frontend/src/features/fiscal/billing-wizard/steps, frontend/src/features/fiscal/documents/fiscal-documents-page.tsx, frontend/src/features/fiscal/documents/fiscal-document-page.tsx, frontend/src/features/fiscal/documents/related-documents.tsx, frontend/src/features/bookings/components/booking-fiscal-document-card.tsx, frontend/src/features/fiscal/documents/document-actions.tsx, frontend/src/features/fiscal/documents/document-batch.tsx, frontend/src/features/fiscal/documents/document-sdi-panel.tsx, backend/Casazen.Core/Entities/Enums/DocumentIssuerMode.cs, backend/Casazen.Infrastructure/Services/FiscalDocumentService.Automation.cs, backend/Casazen.Infrastructure/Services/FiscalService.cs, backend/Casazen.Core/Services/IFiscalRegimeService.cs, backend/Casazen.Web/Controllers/FiscalDocumentsController.cs, backend/Casazen.Web/Controllers/FiscalDocumentSdiController.cs, backend/Casazen.Web/Controllers/OctorateDocumentsController.cs, backend/Casazen.Web/appsettings.json, frontend/src/features/account/account-invoices-page.tsx]
 ---
@@ -36,12 +36,12 @@ Il commercialista **non emette niente**: riceve soltanto i dati (vedi [[report-c
 | Invio allo SDI | Invia la fattura elettronica e ne segue l'esito | Dettaglio del documento › «Invio allo SDI» | gestore, amministratore | Su attivazione | Inviare una fattura allo SDI o dichiarare l'invio a mano |
 | Correzione di una fattura scartata | Rifà la fattura scartata con lo stesso numero | Dettaglio del documento › «Correggi» | gestore, amministratore | Su attivazione | Correggere una fattura scartata dallo SDI |
 | Scaricare PDF, XML ed elenco | PDF e XML di ogni documento; CSV ed Excel dell'elenco | Documenti fiscali | gestore, amministratore | Su attivazione | Scaricare PDF, XML e l'elenco |
-| Documenti dal channel manager | Mostra in sola lettura i documenti emessi dal tuo channel manager (Octorate) | Documenti fiscali, filtro «Emesso da» | gestore, amministratore | Su attivazione | Capire i documenti «Dal tuo channel manager» |
+| Documenti dal tuo channel manager | Mostra in sola lettura i documenti emessi da lui | Documenti fiscali, filtro «Emesso da» | gestore, amministratore | Su attivazione | Capire i documenti «Dal tuo channel manager» |
 
 ## Come funziona
 
 ### Le fatture emesse dall’organizzazione
-Se amministri la fatturazione dell’organizzazione e l’emissione è attiva, apri **Amministrazione › Fatture emesse**. L’elenco rispetta i tuoi permessi su pagamenti e immobili. Se è abilitato anche l’invio allo SdI, controlla qui lo stato della delega dell’emittente prima di inviare. Le fatture dell’abbonamento CasaZen si trovano invece nella sezione dedicata al piano.
+Se amministri la fatturazione dell’organizzazione e l’emissione è attiva, apri **Amministrazione › Fatture emesse** (con la nuova navigazione **Affitti brevi › Contabilità › Fatture emesse**; il vecchio indirizzo porta lì). L’elenco rispetta i tuoi permessi su pagamenti e immobili. Se è abilitato anche l’invio allo SDI, controlla qui lo stato della delega dell’emittente prima di inviare. Le fatture dell’abbonamento CasaZen si trovano invece nella sezione dedicata al piano.
 
 ### Chi emette i documenti
 **CasaZen emette ogni documento a nome della tua organizzazione**: per ogni prenotazione, qualunque sia il canale da cui arriva. Il commercialista riceve gli export (il «pacchetto»), non emette niente. Lo stesso vale per il tuo channel manager: i documenti che emette lui sono mostrati in sola lettura e non bloccano mai quelli di CasaZen.
@@ -134,9 +134,9 @@ Se non c'è nessun immobile in affitto breve, vedi «Nessun immobile con affitti
 1. Apri **Impostazioni › Profilo fiscale** (solo titolare e amministratori).
 2. Se hai la partita IVA, spunta «Ho una Partita IVA» e scrivila (11 cifre).
 3. Scrivi il «Codice fiscale» (16 caratteri; 11 cifre per una società).
-4. Premi «Salva». Vedi «Profilo fiscale salvato». Se non hai cambiato nulla vedi «Nessuna modifica da salvare».
+4. Nella barra in fondo alla pagina vedi «Modifiche non salvate» e i campi cambiati: premi «Salva» (o «Annulla» per tornare ai valori salvati). Vedi «Profilo fiscale salvato» e resti nella pagina.
 
-Con la partita IVA nel profilo diventano disponibili i regimi d'impresa.
+Con la partita IVA nel profilo diventano disponibili i regimi d'impresa: dalla pagina premi «Vai a Regime fiscale». Se apri il profilo da **Regime fiscale**, premi «Salva» sotto i campi: dopo il salvataggio torni a Regime fiscale.
 
 ### Scaricare un report fiscale
 **Ti serve:** poter vedere gli immobili; un regime assegnato, se vuoi l'imposta stimata.
@@ -359,4 +359,4 @@ No. CasaZen stima l'imposta solo per la cedolare secca e solo come dato per il c
 - [[imposta-soggiorno-documenti]]: l'imposta di soggiorno sul documento e i suoi versamenti.
 - [[prenotazioni]]: il fine soggiorno che fa partire la bozza.
 - [[agenzie-proprietari]] e [[chiusura-mensile]]: fatture ai proprietari, autofatture e rendiconti delle agenzie.
-- [[canali-octorate]]: il channel manager da cui arrivano i documenti in sola lettura.
+- [[canali-channel-manager]]: il tuo channel manager da cui arrivano i documenti in sola lettura.

@@ -1,8 +1,16 @@
+import type { BookingPaymentLink } from './booking.types';
+import type { AlloggiatiRecordField, StayGuestDataSource } from './alloggiati.types';
+import type { DocumentType } from './guest.types';
+import type { StayGuestType } from './public-checkin.types';
+
 export interface BookingMoneyLine {
   kind: 'Stay' | 'Cleaning' | 'TouristTax' | 'Extra';
   label: string;
   amount: number;
   payer: 'Guest' | 'Channel';
+  /** Absent on an older backend; null when the state cannot be told. */
+  fiscalDocument?: 'Issued' | 'ToIssue' | 'NotRequired' | null;
+  fiscalDocumentNumber?: string | null;
 }
 
 export interface BookingMoney {
@@ -38,13 +46,77 @@ export interface OwnerNetLine {
   label: string;
   amount: number;
   subtotal?: boolean;
+  /** The line holds costs an operator charged to the owner by hand: `adjustments` lists them. */
+  manual?: boolean;
+}
+
+/** A cost charged by hand to the owner for this stay; a pending one is listed with its amount but stays out of the net until approved. */
+export interface OwnerNetAdjustment {
+  chargeId: string;
+  description: string;
+  amount: number;
+  status: 'Pending' | 'Approved' | 'Cancelled';
+  counted: boolean;
+  authorName: string | null;
+  editedAt: string;
 }
 
 export interface BookingOwnerNet {
   status: OwnerNetStatus;
   currency: string;
   period: { year: number; month: number };
-  owners: { ownerId: string; ownerName: string; sharePercent: number; lines: OwnerNetLine[]; net: number }[];
+  owners: { ownerId: string; ownerName: string; sharePercent: number; lines: OwnerNetLine[]; net: number; adjustments?: OwnerNetAdjustment[] }[];
   net: number;
   issues: string[];
+}
+
+export type GuestSlotStatus = 'Empty' | 'ToComplete' | 'DocumentToVerify' | 'Complete';
+
+/** One expected guest of the stay (`GET /bookings/{id}/guest-slots`): an empty slot has only its position and status. */
+export interface BookingGuestSlot {
+  position: number;
+  status: GuestSlotStatus;
+  age: 'Unknown' | 'Adult' | 'Minor';
+  type: StayGuestType | null;
+  firstName: string | null;
+  lastName: string | null;
+  dateOfBirth: string | null;
+  citizenship: string | null;
+  documentType: DocumentType | null;
+  /** The number with only its last characters visible: the full number never travels in this read. */
+  documentNumberMasked: string | null;
+  documentExpiresOn: string | null;
+  dataSource: StayGuestDataSource | null;
+  missingFields: AlloggiatiRecordField[];
+}
+
+export interface BookingGuestSlots {
+  expected: number;
+  saved: number;
+  complete: number;
+  slots: BookingGuestSlot[];
+}
+
+/** `GET /bookings/{id}/move-targets`: the other units the stay could go to on the same dates, each with why it cannot when it cannot. */
+export interface BookingMoveOptions {
+  bookingId: string;
+  propertyId: string;
+  movable: boolean;
+  refusal: string | null;
+  targets: { propertyId: string; name: string; available: boolean; refusal: string | null }[];
+}
+
+export interface BookingMoved {
+  bookingId: string;
+  fromPropertyId: string;
+  toPropertyId: string;
+  movedAt: string;
+  openServiceRequests: number;
+}
+
+/** `POST /bookings/{id}/payment-link/remind`: the guest gets the link again, and not before `nextAllowedAt` a second time. */
+export interface BookingPaymentReminder {
+  remindedAt: string;
+  nextAllowedAt: string;
+  link: BookingPaymentLink;
 }

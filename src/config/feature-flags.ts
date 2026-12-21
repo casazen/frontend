@@ -13,6 +13,7 @@ export type FeatureFlagKey =
   | 'supplierShowcaseBooking'
   | 'concordatoFacile'
   | 'supplierRequestBackups'
+  | 'serviceRequestWithoutProperty'
   | 'supplierCoverageAreas'
   | 'agencyTier'
   | 'crmMarketing'
@@ -47,6 +48,8 @@ export type FeatureFlagKey =
   | 'ownerInvoicing'
   | 'accountantPackage'
   | 'platformFiscalAutomation'
+  | 'subscriptionInAppPayments'
+  | 'designPartnerProgram'
   | 'sdiSubmission'
   | 'sdiChannelChoice'
   | 'taxReportingExports'
@@ -99,7 +102,24 @@ export type FeatureFlagKey =
   | 'longRentInternal'
   | 'bookingDeposits'
   | 'bookingDueDates'
-  | 'plannerDragMove';
+  | 'plannerDragMove'
+  | 'bookingGuestSlots'
+  | 'inboxTwoColumns'
+  | 'dashboardQueues'
+  | 'ownerPortalLayout'
+  | 'supplierPortalLayout'
+  | 'planCatalogV38'
+  | 'paymentLedgerTotals'
+  | 'orgOverviewDetails'
+  | 'memberLastAccess'
+  | 'paymentDetailPanels'
+  | 'guestListInsights'
+  | 'publicSiteTokens'
+  | 'propertyGeneralDetails'
+  | 'marketplaceQuoteRequest'
+  | 'interventionPayer'
+  | 'paymentReceivables'
+  | 'dashboardPlanner';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -109,7 +129,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   /**
    * The channel manager connector (backend `OctorateConnector`, ADR-023, E02/F01), off until the sandbox is validated: on in the test
    * environment only once the callback page is registered with the channel manager, unset in production. While it is off the wizard
-   * «Collega i tuoi canali» (`/app/short-rent/integrations/octorate`) does not exist: its address leads to the home of the area, and the
+   * «Collega i tuoi canali» (`/app/short-rent/integrations/channel-manager`) does not exist: its address leads to the home of the area, and the
    * backend answers 404 to every endpoint it reads.
    */
   octorateConnector: false,
@@ -156,6 +176,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * flag says, because the server follows it to its end.
    */
   supplierRequestBackups: false,
+  /**
+   * A host's request for a service without a property, and so without a stay (backend `ServiceRequestWithoutProperty`): off until the
+   * product owner turns it on. While it is off the request asks for a property as before; a request without one that already exists is
+   * always shown, with «Senza immobile» and the place the host wrote.
+   */
+  serviceRequestWithoutProperty: false,
   /**
    * A supplier's work zone can also be whole regions or a radius around a comune (backend `SupplierCoverageAreas`): off until the product
    * owner turns it on. While it is off the profile offers the comuni only, as before, and the API ignores regions and radii when matching.
@@ -310,6 +336,17 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   sdiSubmission: false,
   platformFiscalAutomation: false,
+  /**
+   * Paying the open invoices of the CasaZen subscription and saving the card inside CasaZen (backend `SubscriptionInAppPayments`), off until the product owner turns it on in the test environment.
+   * The card is typed in the Stripe Payment Element, so its data never reaches CasaZen. While it is off every payment entry point keeps opening the Stripe portal and the backend answers 404 to
+   * `api/billing/payment` and `api/supplier/billing/payment`. The portal stays the place to cancel the subscription and to change the plan.
+   */
+  subscriptionInAppPayments: false,
+  /**
+   * The Design Partner code at signup (backend `DesignPartnerProgram`): in the payment step of the Base signup a valid code gives 30% off for 36 months and adds the partner packages
+   * (AI up to 10 million tokens, SDI up to 300 documents per VAT number) to the chosen modules. While it is off the field does not exist and the backend answers 404 to the check.
+   */
+  designPartnerProgram: false,
   /**
    * The channel of each organization's electronic invoices to the SDI (backend `SdiChannelChoice`, decision of the product owner of 2026-12-04), off until the product owner turns it on in the test environment.
    * CasaZen pays its intermediary for every file it sends, so it sends only for an organization that chose its channel (the cost is in the subscription); every other organization uploads the XML to its own
@@ -480,8 +517,56 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // Declared off: only the closed sections are drawn, there is no new way to collect money behind them yet.
   bookingDeposits: false,
   bookingDueDates: false,
-  // Moving a booking by dragging it in the planner stays off: today a booking moves with «Sposta», which asks for confirmation.
+  // Moving a stay to another unit on the same dates (backend `PlannerDragMove`): dragging its bar in the planner or «Sposta», always with a confirmation. Off, «Sposta» proposes new dates.
   plannerDragMove: false,
+  // One row per expected guest in the Ospiti tab of the booking workspace (backend `BookingGuestSlots`): off, the tab shows the count only.
+  bookingGuestSlots: false,
+  /**
+   * Messaggi on two columns (backend `InboxTwoColumns`): the list and the conversation side by side from the start, the views as pills with their
+   * counts, channel, property and booking in the filter menu, the status of the WhatsApp numbers with «Configura», and the context of the booking
+   * beside the conversation. Off, Messaggi is the page it always was. The counts are drawn only when the server sends them.
+   */
+  inboxTwoColumns: false,
+  // The Cruscotto of the mockup (title, blocked arrival, queue tiles, KPI cards always open); the amounts to collect and the revenue per
+  // currency come from the extended overview, and their cards stay hidden while the API does not send them.
+  dashboardQueues: false,
+  // The owner portal of the mockup (backend `OwnerPortalLayout`): user menu with language and «Profilo e contatti», agency line, bottom bar on the phone,
+  // dashboard blocks, cards and panels. Off, the portal is the one it always was; the blocks that need data the API does not send yet are not drawn.
+  ownerPortalLayout: false,
+  /**
+   * The supplier portal of the mockup (backend `SupplierPortalLayout`): «Oggi» and «Incassi e fatture» in the menu, the name and the plan in
+   * the header, the settings with their own grouped menu (profile and calendars inside), the availability with the hour grid and the hours on
+   * the side, and the actions on the rows of the home. Off, the portal is the one it always was. The tab Incassi still needs `supplierOnlinePayments`.
+   */
+  supplierPortalLayout: false,
+  // Plan names and offers of price list 3.8 (backend `PlanCatalogV38`): the labels come from the API displayName and baseOffer, never from the client.
+  planCatalogV38: false,
+  // The ledger of Incassi split by currency with the totals of the whole period (backend `PaymentLedgerTotals`), since EUR and CHF never add up.
+  paymentLedgerTotals: false,
+  // Renewal dates, properties to complete and codes without Alloggiati credentials on the Amministrazione home (backend `OrgOverviewDetails`).
+  orgOverviewDetails: false,
+  // «Ultimo accesso» in the panel of a team member (backend `MemberLastAccess`).
+  memberLastAccess: false,
+  // Incassi records and shows a payment in a panel over the list (backend `PaymentDetailPanels`): `?task=record-payment` and `?detail=payment:<id>`.
+  paymentDetailPanels: false,
+  // The guest list with status pills and their counts, country, language, property and order, and the columns of stays, spend and consent
+  // (backend `GuestListInsights`). Off, the list is the search of before; the fields the server does not send are not drawn.
+  guestListInsights: false,
+  // The booking site of a host, «Cerca casa», the embeddable widget and the supplier showcase on the CasaZen tokens (backend `PublicSiteTokens`).
+  // The host's color stays on the site; the widget takes it only for its button. Off, the public pages keep their themes.
+  publicSiteTokens: false,
+  // Regional code, standard and minimum occupancy, late arrival with its supplement in the sheet, and Duplica, Archivia and the archived
+  // properties (backend `PropertyGeneralDetails`). Off, the sheet and the list are the ones of before.
+  propertyGeneralDetails: false,
+  // «Richiedi un preventivo» on a Marketplace supplier: a request of kind Quote without a service (backend `MarketplaceQuoteRequest`).
+  marketplaceQuoteRequest: false,
+  // «Chi paga» and «Cambia» on the panel of an intervention, and the payer chosen with a new request (backend `InterventionPayer`).
+  interventionPayer: false,
+  // The list «Da incassare» of Incassi: one table per currency with its total, who pays, due date and state (backend `PaymentReceivables`).
+  paymentReceivables: false,
+  // «Su cosa lavorare» with «Di cosa si tratta» and the week of the Planner on the Cruscotto, and the icons of the work on the Planner's bars
+  // (backend `DashboardPlanner`). Off, the Cruscotto and the Planner are the ones of before.
+  dashboardPlanner: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {
@@ -497,10 +582,12 @@ export function isFeatureEnabled(flags: Partial<FeatureFlags> | undefined, key: 
   return flags?.[key] === true;
 }
 
-export type FeatureFlagRule = FeatureFlagKey | readonly FeatureFlagKey[];
+export type FeatureFlagRule = FeatureFlagKey | readonly FeatureFlagKey[] | { readonly all: readonly FeatureFlagRule[] };
 
-/** No rule is no limit; otherwise the rule is met when its flag, or any flag of its list, is on. */
+/** No rule is no limit; otherwise the rule is met when its flag, or any flag of its list, is on; `all` asks every rule of it. */
 export function isFeatureRuleEnabled(flags: Partial<FeatureFlags> | undefined, rule: FeatureFlagRule | undefined): boolean {
   if (rule === undefined) return true;
-  return typeof rule === 'string' ? isFeatureEnabled(flags, rule) : rule.some((key) => isFeatureEnabled(flags, key));
+  if (typeof rule === 'string') return isFeatureEnabled(flags, rule);
+  if ('all' in rule) return rule.all.every((part) => isFeatureRuleEnabled(flags, part));
+  return rule.some((key) => isFeatureEnabled(flags, key));
 }

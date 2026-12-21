@@ -8,6 +8,8 @@ import i18n from '@/i18n/config';
 import { listLedger } from '@/api/payment-ledger.api';
 import { paymentsApi } from '@/api/payments.api';
 import type { PaymentLedgerLine, PaymentLedgerPage } from '@/types';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { PaymentLedgerPeriod } from '../components/payment-ledger-period';
 import { PaymentsPage } from '../payments-page';
 
@@ -331,5 +333,45 @@ describe('PaymentLedgerPeriod, who may read it (permission rule)', () => {
     await act(async () => {});
     expect(listLedger).not.toHaveBeenCalled();
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('PaymentLedgerPeriod with the totals of the period', () => {
+  const renderPeriod = (totals: boolean) => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const flags = { flags: { ...DEFAULT_FEATURE_FLAGS, paymentLedgerTotals: totals }, isLoading: false };
+    return render(
+      createElement(FeatureFlagsContext.Provider, { value: flags },
+        createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(PaymentLedgerPeriod)))),
+    );
+  };
+  const page = (): PaymentLedgerPage => ({
+    ...answer([line(), line({ currency: 'CHF', providerCurrency: 'CHF', paymentId: 'p-2', gross: 80 })], 47),
+    totals: [
+      { currency: 'CHF', lines: 5, paid: 400, toCollect: 0, refunded: 0, partiallyRefunded: 0 },
+      { currency: 'EUR', lines: 40, paid: 3000, toCollect: 250, refunded: 30, partiallyRefunded: 0 },
+      { currency: 'USD', lines: 2, paid: 10, toCollect: 0, refunded: 0, partiallyRefunded: 0 },
+    ],
+  });
+
+  it('splits the page by currency under the totals of the whole period, never adding currencies', async () => {
+    vi.mocked(listLedger).mockResolvedValue(page());
+    renderPeriod(true);
+
+    const groups = await screen.findAllByTestId('payment-ledger-currency');
+    expect(groups.map((group) => group.getAttribute('data-currency'))).toEqual(['CHF', 'EUR', 'USD']);
+    const eur = within(groups[1]);
+    expect(within(eur.getByRole('table')).getAllByTestId('payment-ledger-row')).toHaveLength(1);
+    expect(eur.getByTestId('payment-ledger-currency-total').textContent?.replace(/\s/g, ' ')).toMatch(/40 righe · incassato 3\.?000,00 € · da incassare 250,00 € · rimborsato 30,00 €/);
+    expect(within(groups[2]).getByTestId('payment-ledger-currency-elsewhere')).toBeInTheDocument();
+    expect(screen.getByTestId('payment-ledger-count')).toHaveTextContent('47 righe nel periodo');
+  });
+
+  it('keeps one table without the flag', async () => {
+    vi.mocked(listLedger).mockResolvedValue(page());
+    renderPeriod(false);
+
+    await screen.findByRole('table', { name: 'Incassi del periodo' });
+    expect(screen.queryByTestId('payment-ledger-by-currency')).toBeNull();
   });
 });

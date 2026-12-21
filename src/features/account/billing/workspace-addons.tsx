@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CHECKOUT_CONFIRM_POLL_MS, CHECKOUT_CONFIRM_TIMEOUT_MS, getErrorCode, redirectToStripe } from '@/features/billing/billing-utils';
+import { MAX_VAT_COUNT } from '@/features/marketplace/addons/addon-model';
 import { addonsForTier, allowsExtras, applicableAddons, type CommercialAddon } from '@/features/onboarding/commercial-model';
 import { getProblemMessage } from '@/lib/api-errors';
 import { ME_QUERY_KEY } from '@/lib/onboarding-gate';
@@ -17,7 +18,6 @@ import { ADDON_USAGE_QUERY_KEY, BILLING_SUBSCRIPTION_QUERY_KEY, ORG_ADDONS_QUERY
 import type { BillingSubscription, RentalType } from '@/types';
 
 const BASE31_CATALOG = 4;
-const MAX_VAT_COUNT = 10_000;
 
 export function WorkspaceAddons({ subscription, rentalType, pricesIncludeVat }: {
   subscription: BillingSubscription;

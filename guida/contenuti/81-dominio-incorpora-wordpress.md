@@ -24,7 +24,7 @@ Tutto questo lo gestisce l'**amministratore** dell'organizzazione. Il dominio pr
 |---|---|---|---|---|---|
 | Indirizzo del sito: percorso, sottodominio o dominio proprio | Sceglie l'indirizzo con cui gli ospiti arrivano al sito | Impostazioni › Dominio pubblico | amministratore | Disponibile (dominio proprio con il piano Pro o Scale) | Scegliere l'indirizzo del sito |
 | Collegamento di un dominio proprio | Verifica il dominio con i record DNS e lo attiva | Impostazioni › Dominio pubblico | amministratore | Disponibile (piano Pro o Scale) | Collegare un dominio tuo |
-| Stato e controllo del dominio | Dice se il dominio è «Attivo», in attesa o non attivo; «Controlla ora» | Impostazioni › Dominio pubblico › «Configurazione attuale» | amministratore | Disponibile | Controllare lo stato del dominio |
+| Stato e controllo del dominio | Dice se il dominio è «Attivo», in attesa o non attivo; «Verifica ora» | Impostazioni › Dominio pubblico › «Configurazione attuale» | amministratore | Disponibile | Controllare lo stato del dominio |
 | Cosa passa dal tuo dominio | Area ospite, portale proprietari e link delle e-mail con il tuo indirizzo | Impostazioni › Dominio pubblico › «Cosa passa dal tuo dominio» | amministratore | Su attivazione | Far passare area ospite e link dal tuo dominio |
 | Widget da incollare | Prenotazione, un alloggio, area ospite, barra di ricerca | Impostazioni › Incorpora nel tuo sito | amministratore | Su attivazione | Incollare un widget nel tuo sito |
 | Plugin per WordPress | Blocchi, shortcode e pagine già pronte per un sito WordPress; con «Connetti a CasaZen» l'indirizzo si compila da solo e il dominio si gestisce da WordPress | Impostazioni › Incorpora nel tuo sito › «Plugin per WordPress» | amministratore | Su attivazione | Installare il plugin per WordPress |
@@ -57,15 +57,15 @@ Cambiare modalità o dominio ha effetto subito sui link che CasaZen ti dà da co
    - **Record A** (in alternativa al CNAME): per un dominio **senza** `www` (la radice del dominio non può avere un CNAME) crei un record A per ogni indirizzo indicato.
    - **Record TXT del fornitore del servizio**: compare **solo se** il dominio risulta già usato su un altro account dello stesso fornitore; serve a confermare che è tuo.
 3. Il DNS impiega un po' a propagarsi, **di solito alcune ore**. CasaZen ricontrolla da solo **ogni 30 minuti** e, appena i record sono a posto, attiva il dominio. Il certificato di sicurezza (SSL, il lucchetto «https») si crea da solo dopo l'attivazione.
-4. Se non vuoi aspettare, premi **«Controlla ora»**.
+4. Se non vuoi aspettare, premi **«Verifica ora»**.
 
-Se per 14 giorni dal salvataggio il dominio non si attiva, il controllo automatico si ferma («Il controllo automatico è sospeso…»): dopo aver sistemato i record premi «Controlla ora». Quando il dominio è attivo CasaZen continua a controllarlo **ogni giorno**: se i record vengono tolti, dopo due controlli andati male il dominio smette di risultare attivo.
+Se per 14 giorni dal salvataggio il dominio non si attiva, il controllo automatico si ferma («Il controllo automatico è sospeso…»): dopo aver sistemato i record premi «Verifica ora». Quando il dominio è attivo CasaZen continua a controllarlo **ogni giorno**: se i record vengono tolti, dopo due controlli andati male il dominio smette di risultare attivo.
 
 ### Gli stati del dominio
 | Stato | Cosa vedi | Cosa fai |
 |---|---|---|
 | **Attivo** | «Il tuo dominio è attivo»; l'ospite può prenotare da lì | Niente |
-| **In attesa del DNS** | «In attesa dei record DNS» | Crea o controlla i record e premi «Controlla ora» |
+| **In attesa del DNS** | «In attesa dei record DNS» | Crea o controlla i record e premi «Verifica ora» |
 | **In attivazione** | «Attivazione in corso»: i record non sono il problema, la piattaforma sta completando l'attivazione e riprova da sola | Aspetta; se il problema dura, scrivi all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza») |
 | **Non attivo** | «Il dominio non può essere attivato» | Controlla che il dominio sia scritto bene o scegline un altro |
 
@@ -133,7 +133,7 @@ Se il tuo sito è in WordPress (il programma con cui è fatto il sito di molti; 
 | `[casazen_guest_access]` | Accesso ospiti CasaZen | Il punto in cui l'ospite apre la sua prenotazione con codice e ultime 4 cifre del telefono (o e-mail) |
 | `[casazen_owner_login]` | Accesso proprietari CasaZen | Un collegamento all'accesso dei proprietari |
 
-Negli shortcode puoi aggiungere, tra l'altro, `lang`, `checkin`, `checkout`, `guests` (date e ospiti con cui il widget si apre), `primary` (colore), `radius`, `font`. Un valore non valido viene ignorato.
+Negli shortcode puoi aggiungere, tra l'altro, `lang`, `checkin`, `checkout`, `guests` (date e ospiti con cui il widget si apre), `primary` (colore), `radius`, `font`. Un valore non valido viene ignorato. Su attivazione dello stile di CasaZen per i siti pubblici il widget prende dal tuo sito solo il colore del pulsante: `radius` e `font` non cambiano il widget, che tiene angoli, testi e stati di CasaZen.
 
 **Procedura guidata.** In **Impostazioni › CasaZen**, scheda **«Procedura guidata»**, il plugin crea le pagine **«Prenota»**, **«Check-in online»** e **«Area proprietari»** (nella lingua del sito) e, se vuoi, le aggiunge a un menu. Si può eseguire due volte senza danni: non sovrascrive né duplica nulla, e non cancella mai una pagina.
 
@@ -169,7 +169,7 @@ Se il salvataggio dà un errore, la pagina ne dice il motivo: nome riservato, gi
 3. Premi **«Salva impostazioni dominio»**. Sotto al nome del dominio vedi lo stato e le istruzioni. La pagina apre per primo il record da correggere, quando il controllo lo identifica.
 4. Apri ciascun record e copia separatamente **Nome** e **Valore** con le icone accanto ai campi. Nel pannello DNS del tuo provider crea il **TXT** di proprietà e il **CNAME**. Per un dominio senza sottodominio usa i record **A** indicati al posto del CNAME.
 5. Se la pagina mostra anche il TXT del fornitore del servizio, creane uno anche per questo.
-6. Aspetta la propagazione (alcune ore) e premi **«Controlla ora»**. Quando vedi **«Il tuo dominio è attivo»** il dominio funziona.
+6. Aspetta la propagazione (alcune ore) e premi **«Verifica ora»**. Quando vedi **«Il tuo dominio è attivo»** il dominio funziona.
 
 Cosa succede dopo: gli ospiti che aprono il tuo dominio vedono il sito di prenotazione; i link da copiare nel tuo gestionale usano il tuo indirizzo. È **reversibile**: puoi tornare a «Percorso CasaZen» quando vuoi (i link già condivisi con il dominio smetteranno di funzionare).
 
@@ -178,7 +178,7 @@ Cosa succede dopo: gli ospiti che aprono il tuo dominio vedono il sito di prenot
 ### Controllare lo stato del dominio
 1. Apri **Impostazioni › Dominio pubblico**.
 2. Accanto al nome del dominio guarda il segno (**«Attivo»**, **«In attesa del DNS»**, **«In attivazione»**, **«Non attivo»**) e la frase sotto.
-3. Premi **«Controlla ora»** per un controllo subito.
+3. Premi **«Verifica ora»** per un controllo subito.
 
 ### Far passare area ospite e link dal tuo dominio
 **Ti serve:** un dominio proprio **attivo** e la funzione attiva sul tuo account (su attivazione: se non la vedi, scrivi all'assistenza di CasaZen).
@@ -241,7 +241,7 @@ Il test di connessione può dire cose diverse: «L'indirizzo non è raggiungibil
 - Dominio e widget li gestisce solo l'**amministratore**. Chi non lo è vede «Riservato all'amministratore dell'organizzazione» nella pagina «Incorpora nel tuo sito».
 - Il **dominio personalizzato** richiede il piano **Pro** o **Scale**. Senza il piano il sito torna sul percorso CasaZen.
 - Un dominio può servire **un solo sito CasaZen** alla volta.
-- Controllo automatico: ogni 30 minuti per 14 giorni; poi solo con «Controlla ora». A dominio attivo: una volta al giorno; dopo due controlli andati male il dominio non risulta più attivo.
+- Controllo automatico: ogni 30 minuti per 14 giorni; poi solo con «Verifica ora». A dominio attivo: una volta al giorno; dopo due controlli andati male il dominio non risulta più attivo.
 - Un sottodominio è lungo al massimo 63 caratteri e non può essere uno dei nomi riservati.
 - I widget funzionano solo su siti **https**.
 - Il campo del contenitore di Google Tag Manager accetta solo `GTM-` più 4-12 lettere o cifre.
@@ -258,10 +258,10 @@ No. Il sito funziona già con l'indirizzo di CasaZen. Il dominio ti serve solo s
 Non in CasaZen: lo compri presso un gestore di domini a tua scelta (il «registrar»). Poi lo colleghi qui ([[dominio-incorpora#collegare-un-dominio-tuo]]).
 
 ### Non so cosa sono i record DNS: come faccio?
-Apri la pagina del dominio, copia i valori dei record (TXT e CNAME o A) e mandali a chi gestisce il tuo dominio o al supporto di chi te l'ha venduto: sa cosa farne. Poi torna in CasaZen e premi «Controlla ora».
+Apri la pagina del dominio, copia i valori dei record (TXT e CNAME o A) e mandali a chi gestisce il tuo dominio o al supporto di chi te l'ha venduto: sa cosa farne. Poi torna in CasaZen e premi «Verifica ora».
 
 ### Ho creato i record DNS ma il dominio non diventa «Attivo». Cosa faccio?
-Aspetta la propagazione (può servire qualche ora) e premi «Controlla ora». Se dopo 14 giorni dal salvataggio il controllo automatico si è fermato, premi «Controlla ora» dopo aver verificato i record. Leggi la frase sotto lo stato: spiega se manca il TXT o se il CNAME non punta ancora a CasaZen.
+Aspetta la propagazione (può servire qualche ora) e premi «Verifica ora». Se dopo 14 giorni dal salvataggio il controllo automatico si è fermato, premi «Verifica ora» dopo aver verificato i record. Leggi la frase sotto lo stato: spiega se manca il TXT o se il CNAME non punta ancora a CasaZen.
 
 ### Posso usare il dominio senza `www`?
 Sì, ma il record CNAME non si può mettere sulla radice: usa i **record A** indicati nella pagina.

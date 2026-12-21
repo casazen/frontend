@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { AlertTriangle, CheckCircle2, Hourglass, Scale, Sparkles, Undo2, type LucideIcon } from 'lucide-react';
 import { ADMIN_SERVICE_DISPUTE_VIEWS, type AdminServiceDispute, type AdminServiceDisputeStatus, type AdminServiceDisputeView } from '@/api/admin-service-disputes.api';
 import { PageHeader } from '@/components/layout/page-header';
@@ -26,6 +27,7 @@ import { ServiceDisputeAiSettingsPanel } from './components/service-dispute-ai-s
 import { ConfidenceMeter, ServiceDisputeDetail } from './components/service-dispute-detail';
 import { aiProposalText, disputeReasonText, payerText } from './lib/service-dispute-text';
 import { isOpenServiceDispute } from '@/types/service-dispute';
+import { noPropertyLabel } from '@/features/service-requests/lib/place';
 
 const PAGE_SIZE = 20;
 
@@ -78,23 +80,28 @@ export function AdminServiceDisputesPage() {
   const setPage = (next: number) => setPages((current) => ({ ...current, [view]: next }));
   const columns = withAi ? 9 : 7;
 
+  const awaitingTab = {
+    value: 'awaiting_supplier' as const,
+    label: t('admin.serviceDisputes.tabs.awaiting_supplier'),
+    count: counts.data?.awaitingSupplier,
+    testId: 'service-disputes-tab-awaiting_supplier',
+  };
+  const aiTabs = withAi ? [{ value: 'ai' as const, label: t('admin.serviceDisputes.tabs.ai'), count: counts.data?.ai, testId: 'service-disputes-tab-ai' }] : [];
   const tabs = [
     { value: 'to_decide' as const, label: t('admin.serviceDisputes.tabs.to_decide'), count: counts.data?.toDecide, tone: 'warning' as const, testId: 'service-disputes-tab-to_decide' },
-    {
-      value: 'awaiting_supplier' as const,
-      label: t('admin.serviceDisputes.tabs.awaiting_supplier'),
-      count: counts.data?.awaitingSupplier,
-      testId: 'service-disputes-tab-awaiting_supplier',
-    },
-    ...(withAi ? [{ value: 'ai' as const, label: t('admin.serviceDisputes.tabs.ai'), count: counts.data?.ai, testId: 'service-disputes-tab-ai' }] : []),
+    ...(flags.staffConsole ? [...aiTabs, awaitingTab] : [awaitingTab, ...aiTabs]),
     { value: 'all' as const, label: t('admin.serviceDisputes.tabs.all'), testId: 'service-disputes-tab-all' },
   ];
+  // In the console of the mockup the disputes are a tab of «Fornitori»: the page keeps the head of the section and the AI settings follow the list.
+  const sectionHead = flags.staffConsole;
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('admin.serviceDisputes.title')} description={t('admin.serviceDisputes.description')} />
+      {sectionHead
+        ? <PageHeader title={t('admin.suppliers.title')} description={t('admin.suppliers.description')} />
+        : <PageHeader title={t('admin.serviceDisputes.title')} description={t('admin.serviceDisputes.description')} />}
 
-      {withAi ? <ServiceDisputeAiSettingsPanel /> : null}
+      {withAi && !sectionHead ? <ServiceDisputeAiSettingsPanel /> : null}
 
       <Tabs<AdminServiceDisputeView> label={t('admin.serviceDisputes.filter.label')} items={tabs} param="view" defaultValue="to_decide" value={view} panelTestId="service-disputes-panel">
         <Card>
@@ -149,7 +156,7 @@ export function AdminServiceDisputesPage() {
                             </span>
                           </td>
                           <td className="py-3 pr-4 max-lg:col-span-2 max-lg:py-1" data-testid="service-disputes-request">
-                            <span className="block break-words">{dispute.propertyName?.trim() || '—'}</span>
+                            <span className="block break-words">{disputePlace(dispute, t) || '—'}</span>
                             <span className="block text-xs text-muted-foreground">{payerText(dispute, t)}</span>
                           </td>
                           <td className="py-3 pr-4 max-lg:col-span-2 max-lg:py-1">{disputeReasonText(dispute, t)}</td>
@@ -214,6 +221,8 @@ export function AdminServiceDisputesPage() {
         </Card>
       </Tabs>
 
+      {withAi && sectionHead ? <ServiceDisputeAiSettingsPanel /> : null}
+
       {selected ? <DisputeDialog id={selected} withAi={withAi} threshold={threshold} onClose={() => setSelected(null)} /> : null}
     </div>
   );
@@ -261,7 +270,7 @@ function DisputeDialog({ id, withAi, threshold, onClose }: { id: string; withAi:
           </DialogTitle>
           <DialogDescription>
             {detail.data
-              ? [t('admin.serviceDisputes.detail.supplierLine', { supplier: detail.data.supplierName }), detail.data.propertyName?.trim(), payerText(detail.data, t)].filter(Boolean).join(' · ')
+              ? [t('admin.serviceDisputes.detail.supplierLine', { supplier: detail.data.supplierName }), disputePlace(detail.data, t), payerText(detail.data, t)].filter(Boolean).join(' · ')
               : ''}
           </DialogDescription>
         </DialogHeader>
@@ -284,4 +293,11 @@ function DisputeDialog({ id, withAi, threshold, onClose }: { id: string; withAi:
       </DialogContent>
     </Dialog>
   );
+}
+
+// A host's request without a property has no name to show: «Senza immobile» and the place the host wrote say where the job was.
+function disputePlace(dispute: Pick<AdminServiceDispute, 'propertyName' | 'location' | 'payerKind'>, t: TFunction): string | null {
+  const name = dispute.propertyName?.trim();
+  if (name) return name;
+  return dispute.payerKind === 'host' ? noPropertyLabel(dispute, t) : dispute.location?.trim() || null;
 }

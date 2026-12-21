@@ -15,7 +15,6 @@ export const SETTINGS_SECTION_IDS = [
   'operations',
   'communication',
   'website',
-  'subscription',
 ] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number];
@@ -32,7 +31,6 @@ export const SETTINGS_SECTION_ICONS: Record<SettingsSectionId, string> = {
   operations: 'Wrench',
   communication: 'Sparkles',
   website: 'Globe',
-  subscription: 'CreditCard',
 };
 
 type Loader = () => Promise<{ default: ComponentType }>;
@@ -52,8 +50,8 @@ export interface SettingsPageDef {
   module?: string;
   permission?: { context: AppContextKey; name: string };
   billingAdmin?: boolean;
-  /** Pages that only list where to go: the sheets of the properties. */
-  href?: string;
+  /** A work page of its area (the booking site of Affitti brevi): Impostazioni lists it and opens it at its own address, never a copy. */
+  workPage?: boolean;
 }
 
 const page = (section: SettingsSectionId, slug: string, rest: Omit<SettingsPageDef, 'id' | 'section' | 'slug'>): SettingsPageDef => ({
@@ -70,10 +68,6 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
     billingAdmin: true,
     render: async () => ({ default: (await import('./pages/agency-details-page')).AgencyDetailsPage }),
   }),
-  page('agency', 'people', { source: '/app/account/people' }),
-  page('agency', 'roles', { source: '/app/account/people/roles' }),
-  page('agency', 'property-access', { source: '/app/account/properties' }),
-  page('agency', 'activity', { source: '/app/account/people/activities' }),
   page('agency', 'mandates', {
     billingAdmin: true,
     flag: 'ownerMandateRepresentation',
@@ -84,19 +78,33 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
     render: async () => ({ default: (await import('@/features/account/account-privacy-section')).AccountPrivacySection }),
   }),
 
-  page('properties', '', {
+  page('properties', 'groups', {
+    billingAdmin: true,
+    flag: 'plannerCompact',
     permission: shortRent('property.read'),
-    render: async () => ({ default: (await import('./pages/property-sheets-page')).PropertySheetsPage }),
+    render: async () => ({ default: (await import('./pages/property-groups-page')).PropertyGroupsPage }),
+  }),
+  page('properties', 'defaults', {
+    billingAdmin: true,
+    flag: 'propertyGeneralDetails',
+    render: async () => ({ default: (await import('./pages/property-defaults-page')).PropertyDefaultsPage }),
   }),
 
   page('channels', '', { source: '/app/short-rent/channels' }),
-  page('channels', 'channel-manager', { source: '/app/short-rent/integrations/octorate' }),
+  page('channels', 'channel-manager', { source: '/app/short-rent/integrations/channel-manager' }),
   page('channels', 'ota', { source: '/app/short-rent/ota' }),
   page('channels', 'commissions', { source: '/app/account/channel-commissions' }),
 
   page('bookings', 'flow', { source: '/app/short-rent/bookings/flow' }),
 
   page('guests', 'portal', { source: '/app/short-rent/settings/guest-portal' }),
+  page('guests', 'house-guide', { source: '/app/short-rent/settings/house-guide' }),
+  page('guests', 'extras', {
+    billingAdmin: true,
+    flag: 'guestPortal',
+    permission: shortRent('guestportal.manage'),
+    render: async () => ({ default: (await import('./pages/guest-extras-settings-page')).GuestExtrasSettingsPage }),
+  }),
   page('guests', 'journey', {
     billingAdmin: true,
     flag: 'stayJourney',
@@ -126,6 +134,12 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   page('payments', 'online', { source: '/app/short-rent/settings/payments' }),
   page('payments', 'tax-profile', { source: '/app/short-rent/fiscal/wizard' }),
   page('payments', 'invoicing', { source: '/app/short-rent/fiscal/setup' }),
+  page('payments', 'e-invoicing', {
+    billingAdmin: true,
+    module: 'sdi',
+    flag: { all: ['fiscalDocumentIssuance', 'sdiSubmission'] },
+    render: async () => ({ default: (await import('./pages/e-invoicing-settings-page')).EInvoicingSettingsPage }),
+  }),
 
   page('owners', 'settlement-rules', { source: '/app/account/owner-settlement' }),
   page('owners', 'companies', { source: '/app/account/settlement-companies' }),
@@ -143,17 +157,32 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   page('communication', 'assistant', { source: '/app/short-rent/settings/assistant' }),
   page('communication', 'marketing', { source: '/app/short-rent/settings/marketing' }),
 
-  page('website', '', { source: '/app/short-rent/vetrina' }),
+  page('website', '', { source: '/app/short-rent/vetrina', workPage: true }),
   page('website', 'appearance', { source: '/app/short-rent/settings/site-appearance' }),
   page('website', 'domain', { source: '/app/short-rent/settings/domain' }),
   page('website', 'embed', { source: '/app/short-rent/settings/embed' }),
   page('website', 'documents', { source: '/app/short-rent/settings/site-documents' }),
-
-  page('subscription', '', { source: '/app/account/billing' }),
-  page('subscription', 'referrals', { source: '/app/short-rent/settings/invitations' }),
 ];
 
-export function settingsPagePath(def: Pick<SettingsPageDef, 'section' | 'slug'>): string {
+/**
+ * Pages that show or manage records are pages of Amministrazione, not settings (the product owner, 2026-12-18): Impostazioni only
+ * links to them, in the strip «Pagine in Amministrazione» and, for `section`, in a line of that section.
+ */
+export interface AdministrationLinkDef {
+  id: 'people' | 'properties' | 'activity' | 'subscription';
+  path: string;
+  section?: SettingsSectionId;
+}
+
+export const ADMINISTRATION_LINKS: AdministrationLinkDef[] = [
+  { id: 'people', path: '/app/account/people', section: 'agency' },
+  { id: 'properties', path: '/app/account/properties', section: 'properties' },
+  { id: 'activity', path: '/app/account/people/activities' },
+  { id: 'subscription', path: '/app/account/billing' },
+];
+
+export function settingsPagePath(def: Pick<SettingsPageDef, 'section' | 'slug' | 'source' | 'workPage'>): string {
+  if (def.workPage && def.source) return def.source;
   return def.slug ? `${SETTINGS_ROOT}/${def.section}/${def.slug}` : `${SETTINGS_ROOT}/${def.section}`;
 }
 

@@ -17,7 +17,7 @@ export function getNavTabLabel(entry: RouteManifestEntry, t: TFunction): string 
 }
 
 export function getNavBarLabel(entry: RouteManifestEntry, t: TFunction): string | null {
-  return entry.navBarKey && !entry.navCount ? t(entry.navBarKey) : null;
+  return entry.navBarKey ? t(entry.navBarKey) : null;
 }
 
 // The keys are written out (`*Key:` properties) so that the i18n test finds a missing translation.
@@ -35,8 +35,12 @@ const NAV_GROUP_LABELS: Record<NavGroup, { labelKey: string }> = {
   content: { labelKey: 'nav.group.content' },
   system: { labelKey: 'nav.group.system' },
   stays: { labelKey: 'nav.group.stays' },
-  propertiesServices: { labelKey: 'nav.group.propertiesServices' },
+  properties: { labelKey: 'nav.group.properties' },
+  services: { labelKey: 'nav.group.services' },
   administration: { labelKey: 'nav.group.administration' },
+  contracts: { labelKey: 'nav.group.contracts' },
+  estate: { labelKey: 'nav.group.estate' },
+  fiscal: { labelKey: 'nav.group.fiscal' },
 };
 
 export function getNavGroupLabel(group: NavGroup, t: TFunction): string {
@@ -53,6 +57,17 @@ const NAV_COUNT_LABELS: Record<NavCountKey, { labelKey: string }> = {
   messages: { labelKey: 'nav.count.messages' },
   paymentsToCollect: { labelKey: 'nav.count.paymentsToCollect' },
   guestRequests: { labelKey: 'nav.count.guestRequests' },
+  supplierSetup: { labelKey: 'nav.count.supplierSetup' },
+  settingsTodo: { labelKey: 'nav.count.supplierSetup' },
+  staffInvoices: { labelKey: 'nav.count.staffInvoices' },
+  staffDisputes: { labelKey: 'nav.count.staffDisputes' },
+  staffAssist: { labelKey: 'nav.count.staffAssist' },
+  staffJobs: { labelKey: 'nav.count.staffJobs' },
+  staffWorkspaces: { labelKey: 'nav.count.staffWorkspaces' },
+  longRentDeadlines: { labelKey: 'nav.count.longRentDeadlines' },
+  longRentRents: { labelKey: 'nav.count.longRentRents' },
+  longRentLeases: { labelKey: 'nav.count.longRentLeases' },
+  longRentRequests: { labelKey: 'nav.count.longRentRequests' },
 };
 
 export function getNavCountLabel(key: NavCountKey, count: number, t: TFunction): string {

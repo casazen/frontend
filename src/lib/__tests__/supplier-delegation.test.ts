@@ -21,11 +21,15 @@ describe('supplier delegation header', () => {
     'supplier/availability/hours',
     '/supplier/inbox/accept',
     '/service-requests/abc/take',
+    '/service-requests/abc/start',
+    '/service-requests/abc/checklist',
+    '/service-requests/abc/photos?phase=Before',
+    '/service-requests/abc/complete',
   ])('treats %s as a supplier route the agency may open on the supplier’s behalf', (url) => {
     expect(isDelegableUrl(url)).toBe(true);
   });
 
-  it.each(['/trusted-suppliers', '/suppliers/marketplace', '/service-requests/abc', '/service-requests/abc/take-over', '/me'])(
+  it.each(['/trusted-suppliers', '/suppliers/marketplace', '/service-requests/abc', '/service-requests/abc/take-over', '/service-requests/abc/photos/private', '/service-requests/abc/pay', '/me'])(
     'leaves %s to the agency itself',
     (url) => {
       expect(isDelegableUrl(url)).toBe(false);

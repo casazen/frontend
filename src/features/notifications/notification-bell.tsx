@@ -12,6 +12,7 @@ import { isGuidedDemo } from '@/lib/guided-demo/session';
 import { getDemoProfileKey, isDemoMode } from '@/config/demo.config';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useAuth } from '@/hooks/use-auth';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { cn } from '@/lib/utils';
 import {
   useMarkAllNotificationsRead,
@@ -21,9 +22,12 @@ import {
 } from '@/queries/use-notifications';
 import { useGuestRequestNotificationDetail } from '@/features/guest-requests/components/guest-request-notification-detail';
 import { GUEST_REQUESTS_PATH } from '@/features/guest-requests/guest-request-model';
-import { badgeText, guestExtraTone, isGuestExtraType, notificationKind, notificationRoute, type GuestExtraTone } from './notification-model';
+import { badgeText, guestExtraTone, isCheckinQueueType, isGuestExtraType, notificationKind, notificationRoute, type GuestExtraTone } from './notification-model';
 import type { NotificationsChange } from './realtime-client';
+
+const CHECK_INS_PATH = '/app/short-rent/check-ins';
 import { useNotificationsRealtime } from './use-notifications-realtime';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 const NEW_NOTIFICATION_TOAST_MS = 8_000;
 
@@ -105,11 +109,13 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
   const navigate = useNavigate();
   const shell = useAppShell();
   const hasPermission = useContext(WorkspaceContext)?.hasPermission;
+  const { pathOf } = useMovedPagePath();
   const [open, setOpen] = useState(false);
 
   const announceNew = (change: NotificationsChange) => {
     if (change.type === null || open) return;
-    const route = notificationRoute({ type: change.type, entityId: change.entityId }, shell?.contextKey ?? null, hasPermission);
+    const found = notificationRoute({ type: change.type, entityId: change.entityId }, shell?.contextKey ?? null, hasPermission);
+    const route = found && pathOf(found);
     toast(t(notificationKind(change.type).textKey), {
       id: `notification:${change.type}:${change.entityId ?? ''}`,
       duration: NEW_NOTIFICATION_TOAST_MS,
@@ -132,6 +138,7 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
     else if (unread === 0) setAnnouncement('');
   }
 
+  const checkinQueue = useFeatureFlags().flags.checkinQueue;
   const items = useMemo(() => list.data?.pages.flatMap((page) => (Array.isArray(page?.items) ? page.items : [])) ?? [], [list.data]);
 
   const days = useMemo(() => {
@@ -151,7 +158,7 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
     if (!readOnly && notification.readAt === null) markRead.mutate(notification.id);
     setOpen(false);
     const route = notificationRoute(notification, shell?.contextKey ?? null, hasPermission);
-    if (route) void navigate(route);
+    if (route) void navigate(pathOf(route));
   };
 
   const label = unread > 0 ? t('notifications.bellWithCount', { count: unread }) : t('notifications.bell');
@@ -243,8 +250,9 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
               </div>
             ) : null}
           </div>
-          {items.some((item) => isGuestExtraType(item.type)) ? (
-            <div className="border-t p-2">
+          {items.some((item) => isGuestExtraType(item.type)) || (checkinQueue && items.some((item) => isCheckinQueueType(item.type))) ? (
+            <div className="space-y-1 border-t p-2">
+              {items.some((item) => isGuestExtraType(item.type)) ? (
               <Button
                 type="button"
                 variant="ghost"
@@ -258,6 +266,22 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
               >
                 {t('notifications.allGuestRequests')}
               </Button>
+              ) : null}
+              {checkinQueue && items.some((item) => isCheckinQueueType(item.type)) ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="w-full font-semibold text-primary-text"
+                  data-testid="notifications-check-ins"
+                  onClick={() => {
+                    setOpen(false);
+                    void navigate(CHECK_INS_PATH);
+                  }}
+                >
+                  {t('notifications.allCheckIns')}
+                </Button>
+              ) : null}
             </div>
           ) : null}
         </PopoverContent>

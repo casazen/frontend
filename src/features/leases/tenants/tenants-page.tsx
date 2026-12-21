@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useTenants } from '@/queries/use-long-rent-tenants';
 import type { TenantRow } from '@/types';
+import { TENANTS_PAGE_SIZE } from './paths';
 import { tenantViewOfChip, useTenantsList } from './tenants-list';
 
 const LEASE_CREATE_PATH = '/app/long-rent/leases/new';
-const PAGE_SIZE = 25;
 const NO_ROWS: readonly TenantRow[] = [];
 
 /**
@@ -23,7 +24,8 @@ export function TenantsPage() {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const canCreateLease = hasPermission('long-rent', 'lease.create');
-  const list = useTenantsList(canCreateLease);
+  const { flags } = useFeatureFlags();
+  const list = useTenantsList(canCreateLease, flags.unifiedNavigation === true);
   const { state } = useListState(list);
 
   const search = state.q.trim();
@@ -31,7 +33,7 @@ export function TenantsPage() {
     view: tenantViewOfChip(state.chip),
     q: search || undefined,
     page: state.page,
-    pageSize: PAGE_SIZE,
+    pageSize: TENANTS_PAGE_SIZE,
   });
 
   return (
@@ -49,7 +51,7 @@ export function TenantsPage() {
         mode="server"
         rows={data?.items ?? NO_ROWS}
         totalCount={data?.total}
-        pageSize={PAGE_SIZE}
+        pageSize={TENANTS_PAGE_SIZE}
         isLoading={isLoading}
         isRefreshing={isPlaceholderData}
         isError={isError && !isLoading}

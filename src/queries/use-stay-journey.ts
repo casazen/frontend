@@ -53,6 +53,7 @@ export function useSaveStayJourneySettings() {
     onSuccess: (saved) => {
       client.setQueryData(STAY_SETTINGS_KEY, saved);
       void client.invalidateQueries({ queryKey: [STAY_JOURNEY_KEY] });
+      void client.invalidateQueries({ queryKey: [STAY_TASKS_KEY] });
     },
   });
 }

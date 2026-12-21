@@ -26,6 +26,11 @@ import { SupplierPlanSummary } from '@/site/components/supplier-plans';
 import { EXTRA_HOME, MODULES, SITE_PLANS } from '@/site/site-pricing';
 import { quote } from '@/site/site-estimate';
 import { BaseOffer } from './base-offer';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { SubscriptionPaymentPanel } from '@/features/billing/payments/subscription-payment-panel';
+import { DesignPartnerField } from './components/design-partner-field';
+import { partnerQuote, PARTNER_AI_TOKENS, PARTNER_SDI_DOCUMENTS } from './design-partner';
+import type { DesignPartnerCode } from '@/api/design-partner.api';
 
 const PROFILES = [
   { id: 'agency', icon: Building2 }, { id: 'owner', icon: Home },
@@ -66,6 +71,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const agencyNameInput = useRef<HTMLInputElement>(null);
   const [selection, setSelection] = useState<CommercialSelection | null>(existing ?? restored?.values.selection ?? null);
   const [edits, setEdits] = useState<CheckoutEdits>({});
+  const [partner, setPartner] = useState<DesignPartnerCode | null>(null);
   const [roomEstimate, setRoomEstimate] = useState(restored?.values.roomEstimate ?? '1');
   const [step, setStep] = useState<Step>(existing ? 'payment' : restored?.step ?? 'profile');
   const [consenting, setConsenting] = useState(false);
@@ -78,6 +84,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const plans = useBillingPlans(!base31 && step !== 'profile');
   const checkout = useStartCheckout();
   const portal = useOpenBillingPortal('/onboarding');
+  const { flags } = useFeatureFlags();
   const subscription = useBillingSubscription({
     enabled: provisioned,
     pollInterval: data => step === 'payment' && params.get('checkout') === 'success' && data?.status !== 'active' && data?.status !== 'trialing' ? 2500 : false,
@@ -144,11 +151,15 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const withSdi = checkoutAddons.includes('sdi');
   const validRooms = /^\d+$/.test(roomText) && Number(roomText) >= minimumRooms && Number(roomText) <= MAX_CHECKOUT_QUANTITY;
   const validVats = !withSdi || (/^\d+$/.test(vatText) && Number(vatText) >= 1 && Number(vatText) <= MAX_CHECKOUT_QUANTITY);
+  const partnerCode = flags.designPartnerProgram ? partner?.code : undefined;
   const checkoutBase = base31 ? {
     ...selection, rooms: Number(roomText), addons: checkoutAddons, vatCount: withSdi ? Number(vatText) : 0,
+    ...(partnerCode ? { partnerCode } : {}),
   } : null;
   const baseQuote = checkoutBase && validRooms && validVats
     ? quote(isAgency ? 'agency' : 'host', checkoutBase.rooms, checkoutAddons.includes('ai'), checkoutBase.vatCount) : null;
+  const partnerTotals = baseQuote && checkoutBase && partner && partnerCode
+    ? partnerQuote(baseQuote.base, checkoutAddons.includes('ai'), checkoutBase.vatCount, partner.percentOff) : null;
   const canPay = checkoutBase
     ? canEditBase && !!baseQuote && availableForCheckout(checkoutBase, profile?.base31Purchasable)
     : !overLimit && (!estimatingHost || validEstimate) && !pricingError && !loadingPrices && (!isAgency || !!plan?.agencyTariff) && unitTotal !== null && agencyValid && !!plan?.purchasable && selection?.addons.every(code => addons.some(a => a.code === code && a.purchasable)) === true;
@@ -467,6 +478,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
                     value={vatText} aria-invalid={!validVats} onChange={event => editCheckout({ vatCount: event.target.value })} />
                 </label>}
                 {(!validRooms || !validVats) && <p role="alert" className="text-sm text-destructive">{t('commercial.checkoutQuantities')}</p>}
+                {flags.designPartnerProgram && <DesignPartnerField value={partner} onChange={code => { setError(null); setPartner(code); }} />}
               </fieldset>}
               {baseQuote && checkoutBase && <div className="space-y-2 rounded-xl bg-muted/40 p-4" aria-live="polite" data-testid="base-checkout-summary">
                 <h2 className="font-semibold">{t(isAgency ? 'site.pricing.agency' : 'site.pricing.host')} · {t('site.pricing.units', { count: checkoutBase.rooms })}</h2>
@@ -474,8 +486,14 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
                 <p>{t(RENTAL_AREA_LABEL[rentalArea])}</p>
                 <p>{t('site.pricing.base')} · {money(baseQuote.base)}</p>
                 {baseQuote.ai > 0 && <p>{t('site.pricing.ai')} · {money(baseQuote.ai)}</p>}
+                {partnerTotals && partnerTotals.aiPackage > 0 && <p>{t('commercial.designPartner.aiPackage', { tokens: PARTNER_AI_TOKENS })} · {money(partnerTotals.aiPackage)}</p>}
                 {baseQuote.sdi > 0 && <p>{t('site.pricing.sdi')} × {checkoutBase.vatCount} · {money(baseQuote.sdi)}</p>}
-                <p className="font-semibold">{t('commercial.total')} · {money(baseQuote.total)}</p>
+                {partnerTotals && partnerTotals.sdiPackage > 0 && <p>{t('commercial.designPartner.sdiPackage', { documents: PARTNER_SDI_DOCUMENTS })} × {checkoutBase.vatCount} · {money(partnerTotals.sdiPackage)}</p>}
+                {partnerTotals && partner ? <>
+                  <p>{t('commercial.designPartner.listPrice')} · {money(partnerTotals.list)}</p>
+                  <p>{t('commercial.designPartner.discount', { percent: partner.percentOff, months: partner.durationMonths })} · {money(-partnerTotals.discount)}</p>
+                  <p className="font-semibold">{t('commercial.total')} · {money(partnerTotals.total)}</p>
+                </> : <p className="font-semibold">{t('commercial.total')} · {money(baseQuote.total)}</p>}
                 <p className="text-sm">{t('commercial.baseCheckout')}</p>
               </div>}
               {agencyRates}
@@ -485,7 +503,9 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
                   if (base31 && (!canPay || checkout.isPending || checkout.isSuccess)) return;
                   checkout.mutate({ planTier: selection.planTier, commercialSignup: checkoutBase ?? selection, returnPath: '/onboarding', ...toBillingProfileRequest(values) }, { onError: err => setError(getProblemMessage(err, t) ?? t('commercial.failed')) });
                 }} />
-                {hasSubscription && <Button variant="outline" loading={portal.isPending} onClick={() => portal.mutate()}>{t('commercial.resumePayment')}</Button>}
+                {hasSubscription && (flags.subscriptionInAppPayments
+                  ? <SubscriptionPaymentPanel scope="workspace" />
+                  : <Button variant="outline" loading={portal.isPending} onClick={() => portal.mutate()}>{t('commercial.resumePayment')}</Button>)}
                 {!canPay && !pricingError && !loadingPrices && (!base31 || (canEditBase && baseQuote)) && <p role="status" className="text-sm text-muted-foreground">{t('commercial.notPurchasable')}</p>}
                 <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground"><LockKeyhole className="size-4 shrink-0" aria-hidden="true" />{t(isAgency && !base31 ? 'commercial.agency.setupDescription' : 'commercial.stripeNotice')}</p>
               </>}

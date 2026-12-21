@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { ManualHint } from '@/components/shared/manual-hint';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
+import { ChannelManagerFunctionsSection } from '@/features/marketplace/functions/channel-manager-functions-section';
 import { PROPERTIES_PATH } from '@/features/properties/properties-paths';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -89,7 +90,7 @@ export function ChannelsPage() {
               <p className="font-medium">{t('channels.reviewCount', { count: issues })}</p>
               <div className="flex items-center gap-1">
                 <span>{t('channels.crossTitle')}</span>
-                <ManualHint page="canali-octorate" anchor="evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical" title={t('channels.crossTitle')}>
+                <ManualHint page="canali-channel-manager" anchor="evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical" title={t('channels.crossTitle')}>
                   <span className="block">{t('channels.help.ical')}</span>
                   {!loadingFlags && !flagsError && !flags.otaPartnerApi && (
                     <span className="block">{t('channels.help.noDirect')}</span>
@@ -138,6 +139,7 @@ export function ChannelsPage() {
             </div>
           </>
         )}
+        <ChannelManagerFunctionsSection />
       </div>
     </AppShell>
   );

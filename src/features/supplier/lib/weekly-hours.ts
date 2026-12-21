@@ -85,3 +85,12 @@ export function toPayload(draft: WeekDraft): { days: SupplierAgendaHoursDay[]; p
   }
   return { days, problems };
 }
+
+function dayKey(day: DayDraft): string {
+  return day.open ? JSON.stringify(day.bands.map(({ start, end, capacity }) => [start, end, capacity ?? 1])) : 'rest';
+}
+
+/** How many days (and the daily maximum) differ from the saved hours: the count of the save bar of the hours panel. */
+export function countHoursChanges(saved: WeekDraft, draft: WeekDraft, savedDaily: number, daily: number): number {
+  return WEEKDAYS.filter((weekday) => dayKey(saved[weekday]) !== dayKey(draft[weekday])).length + (savedDaily === daily ? 0 : 1);
+}

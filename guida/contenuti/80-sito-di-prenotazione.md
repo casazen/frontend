@@ -5,7 +5,7 @@ sezione: Sito e portali
 ordine: 80
 riassunto: Il sito pubblico dove i tuoi ospiti vedono le case, scelgono le date, pagano con la carta e prenotano senza commissioni. Cosa serve prima di condividerlo (Stripe, documenti privacy e termini), come lo controlli e lo personalizzi, e cosa vede e riceve l'ospite.
 chi: [gestore, amministratore, ospite]
-dove: Affitti brevi › Sito di prenotazione · Impostazioni › Aspetto sito · Impostazioni › Documenti sito
+dove: Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto sito · Impostazioni › Documenti sito
 parole_chiave: [sito di prenotazione, prenotazione diretta, link del mio sito, condividere il link, non vedo la casa sul sito, pagamenti con carta, Stripe, QR, aspetto sito, tema, caratteri, colore, logo, copertina, informativa privacy, termini di prenotazione, checkout, paga ora, paga alla scadenza, paga in struttura, Le mie prenotazioni, codice prenotazione, cancellazione, prenotare come ospite]
 copre: [/app/short-rent/vetrina, /app/short-rent/settings/site-appearance, /app/short-rent/settings/site-documents, /book/:orgSlug, /book/:orgSlug/search, /book/:orgSlug/property/:propertySlugOrId, /book/:orgSlug/property/:propertySlugOrId/checkout, /book/:orgSlug/booking/:bookingId, /book/:orgSlug/requests/:bookingId/confirm, /book/:orgSlug/my-bookings, /book/:orgSlug/bookings/:bookingId/cancel, /book/:orgSlug/privacy, /book/:orgSlug/termini, /book/:orgSlug/terms, /book/:orgSlug/:propertySlugOrId (non-utente)]
 stato: disponibile
@@ -13,6 +13,8 @@ fonte_codice: [frontend/src/features/settings/vetrina-page.tsx, frontend/src/fea
 ---
 
 ## In breve
+> **Con la nuova navigazione** la voce e il titolo della pagina si chiamano **Booking engine**, nel gruppo «Servizi»: è la stessa pagina.
+
 Il **sito di prenotazione** è la pagina pubblica dove i tuoi ospiti vedono le tue case, scelgono le date, pagano con la carta e prenotano direttamente da te, senza passare da un portale. Lo apri da **Affitti brevi › Sito di prenotazione** (il titolo in cima alla pagina è lo stesso): vedi l'anteprima, l'elenco delle case pubblicate e i link da copiare e condividere.
 
 Tu scegli come appare (logo, copertina, tema, caratteri, colore), quali documenti legali pubblicare e dove mettere il link. L'ospite non crea nessun account: bastano nome, e-mail e un pagamento sicuro con Stripe.
@@ -78,6 +80,8 @@ In alto, nella pagina «Sito di prenotazione», può comparire l'avviso **«Gli 
    - **Il soggiorno**. Con «Modifica» l’ospite cambia le date. Subito sotto può variare il numero di adulti e bambini e indicare se porta animali. Inserisce l’età dei bambini quando serve. «Il tuo preventivo» elenca le voci del prezzo anche sul telefono e indica quando l’imposta di soggiorno è esclusa. L’ospite sceglie «Prenotazione immediata» oppure «Paga in struttura» e può scriverti un messaggio.
    - **I tuoi dati**: nome, cognome, e-mail, telefono (facoltativo, ma serve per le offerte su WhatsApp), paese di residenza, orario di arrivo previsto e gli eventuali extra. I documenti dei viaggiatori non si chiedono qui: arrivano dopo, con il check-in online.
    - **Pagamento o invio della richiesta**. L’ospite verifica le condizioni, accetta termini e privacy e procede con il pagamento online, la verifica della carta o l’invio della richiesta, secondo l’opzione scelta.
+
+   Su attivazione la barra in alto mostra quattro passi con nome, «Soggiorno», «Ospiti», «Pagamento» e «Conferma»: i passi fatti sono in verde inchiostro, quello attuale in terracotta. «Conferma» resta da fare finché non si apre la pagina della conferma.
 5. **Conferma.** Solo dopo la conferma della prenotazione appare «Prenotazione confermata!» con un biglietto: codice prenotazione, arrivo, partenza e totale. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file `.ics`), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
 6. **Le mie prenotazioni.** Vedi più sotto.
 
@@ -93,7 +97,7 @@ Dopo aver confermato i dati, le **date restano riservate all'ospite per 30 minut
 Importi, commissioni di Stripe, rimborsi e stati dei pagamenti sono spiegati in [[incassi]]: CasaZen non trattiene i tuoi incassi.
 
 ### Cosa succede dopo una prenotazione dal sito
-- La prenotazione compare in **Prenotazioni** con origine **«Sito diretto»** (se l'ospite è arrivato da un link creato per il sito della tua agenzia, **«Sito dell'agenzia»**). Le date risultano subito occupate sul sito e nel calendario che esporti ai canali ([[canali-octorate]]).
+- La prenotazione compare in **Prenotazioni** con origine **«Sito diretto»** (se l'ospite è arrivato da un link creato per il sito della tua agenzia, **«Sito dell'agenzia»**). Le date risultano subito occupate sul sito e nel calendario che esporti ai canali ([[canali-channel-manager]]).
 - L'ospite riceve l'e-mail di conferma con il codice. Se vuoi, puoi poi mandargli il portale con il suo soggiorno: [[portale-ospite]].
 - A fine soggiorno l'ospite può scrivere una **recensione verificata**, pubblicata subito sul sito: puoi rispondere ma non toglierla. Vedi [[messaggi-recensioni#le-recensioni]].
 
@@ -171,6 +175,8 @@ Serve essere **amministratore**.
 6. Scrivi uno **Slogan** (massimo 160 caratteri), per esempio «Case vacanza a due passi dal mare».
 7. Premi **«Salva»**. CasaZen applica le modifiche in ordine, prima il logo, poi la copertina, infine lo stile. In caso di salvataggio parziale le modifiche già confermate restano pubblicate. Premi nuovamente «Salva» per riprovare le altre.
 8. Per vedere il risultato vero premi «Apri il sito» sopra l'anteprima.
+
+> **Su attivazione** il sito, la ricerca e il widget usano lo stile di CasaZen: fondo chiaro, primario terracotta e gli stessi angoli e pulsanti dell'app. In quel caso il tema non cambia più colori e angoli; restano il colore principale (se lo scegli), i caratteri, il logo, la copertina e lo slogan. In «Stile» compare anche **Tema** con «Chiaro» o «Scuro»: con «Scuro» il sito delle tue case usa fondi scuri e testi chiari, l'anteprima lo mostra subito e del tuo colore principale resta il colore dei pulsanti. Il widget incorporato nel tuo sito resta chiaro.
 
 > **Nota:** nome e indirizzo del sito non si cambiano qui: il link «Vai a Organizzazione» sotto l'anteprima ti porta nel posto giusto.
 

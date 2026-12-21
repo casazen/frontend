@@ -1,7 +1,8 @@
-import { createElement } from 'react';
+import { createElement, type KeyboardEvent, type MouseEvent } from 'react';
 import { Clock3, Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Face } from '@/components/shared/face';
+import { Button } from '@/components/ui/button';
 import { AlignedCard } from '@/components/ui/card';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { CARD_LIFT } from '@/lib/motion';
@@ -16,6 +17,8 @@ interface SupplierCardProps {
   supplier: SupplierPicker;
   rows: SupplierCardRows;
   onOpen: (supplier: SupplierPicker, opener: HTMLElement) => void;
+  /** With it the card has its own buttons, «Vedi la scheda» and «Richiedi un preventivo», instead of being one big button. */
+  onRequestQuote?: (supplier: SupplierPicker) => void;
 }
 
 const CHIP_ICON = 'size-3.5 shrink-0';
@@ -25,25 +28,30 @@ export function SupplierFace({ supplier, className }: { supplier: Pick<SupplierP
   return <Face name={supplier.legalName} photoUrls={supplier.photoUrls} className={className} testId="supplier-photo" />;
 }
 
-export function SupplierCard({ supplier, rows, onOpen }: SupplierCardProps) {
+export function SupplierCard({ supplier, rows, onOpen, onRequestQuote }: SupplierCardProps) {
   const { t, i18n } = useTranslation();
   const price = supplierPriceLabel(supplier, t, i18n.language);
   const response = responseShortLabel(supplier, t);
 
+  const withActions = onRequestQuote !== undefined;
+  const asButton = withActions ? {} : {
+    role: 'button',
+    tabIndex: 0,
+    onClick: (event: MouseEvent<HTMLDivElement>) => onOpen(supplier, event.currentTarget),
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      onOpen(supplier, event.currentTarget);
+    },
+  };
+
   return (
     <AlignedCard
-      rows={supplierCardRowCount(rows)}
+      rows={(supplierCardRowCount(rows) + (withActions ? 1 : 0)) as 2 | 3 | 4 | 5}
       from="md"
-      role="button"
-      tabIndex={0}
-      onClick={(event) => onOpen(supplier, event.currentTarget)}
-      onKeyDown={(event) => {
-        if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
-        event.preventDefault();
-        onOpen(supplier, event.currentTarget);
-      }}
+      {...asButton}
       data-testid={`marketplace-supplier-${supplier.orgId}`}
-      className={cn('min-w-0 cursor-pointer py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring', CARD_LIFT)}
+      className={cn('min-w-0 py-4', !withActions && 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring', CARD_LIFT)}
     >
       <div className="flex items-start gap-3">
         <SupplierFace supplier={supplier} />
@@ -91,6 +99,16 @@ export function SupplierCard({ supplier, rows, onOpen }: SupplierCardProps) {
         ) : (
           <div />
         )
+      ) : null}
+      {withActions ? (
+        <div className="mt-3 flex flex-wrap items-end gap-2" data-testid="marketplace-supplier-actions">
+          <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={(event) => onOpen(supplier, event.currentTarget)}>
+            {t('marketplace.card.viewSheet')}
+          </Button>
+          <Button type="button" size="sm" className="min-h-11" onClick={() => onRequestQuote(supplier)} data-testid="marketplace-request-quote">
+            {t('marketplace.card.requestQuote')}
+          </Button>
+        </div>
       ) : null}
     </AlignedCard>
   );

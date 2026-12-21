@@ -1,5 +1,5 @@
 import { isFeatureEnabled, isFeatureRuleEnabled, type FeatureFlagRule, type FeatureFlags } from './feature-flags';
-import { unifiedNavEntry, SETTINGS_ROOT } from './unified-navigation';
+import { movedToShortRent, unifiedNavEntry, SETTINGS_ROOT } from './unified-navigation';
 import { ONBOARDING_ROUTES } from './onboarding-routes';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { profilePathForContext } from '@/lib/profile-path';
@@ -25,8 +25,12 @@ export type NavGroup =
   | 'content'
   | 'system'
   | 'stays'
-  | 'propertiesServices'
-  | 'administration';
+  | 'properties'
+  | 'services'
+  | 'administration'
+  | 'contracts'
+  | 'estate'
+  | 'fiscal';
 
 export type NavPlacement = 'primary' | 'secondary' | 'footer';
 
@@ -65,10 +69,36 @@ export function isSettingsHubPath(path: string): boolean {
  * `activities` is the number of the urgent items of the "To do" list (`GET api/me/activities/count`, ADR-026-R12), in red too.
  * `messages` is the number of the guests' messages the host has not read, in all the conversations (`GET api/messages/unread?includeOta=true`).
  * `guestRequests` is the number of the extras the guests asked from the portal that wait for the host's decision (`GET api/guest-extra-requests/count`), in red.
+ * `supplierSetup` is the number of the required steps of the supplier's activation still open: a dot «Da completare», not a number.
+ * `settingsTodo` is the number of the items «Da completare» of the settings hub: an amber dot on Impostazioni, not a number.
+ * The `staff…` keys come from one read of the staff console (`GET api/admin/nav-counts`, with `staffConsole` on only).
+ * The `longRent…` keys come from the overview of Affitti lunghi (rents overdue, leases with a step of the landlord), its agenda (dates
+ * past and still open) and the maintenance requests that wait for the landlord.
  */
-export type NavCountKey = 'bookingRequests' | 'supplierRequests' | 'compliance' | 'activities' | 'messages' | 'approvals' | 'verifications' | 'paymentsToCollect' | 'guestRequests';
+export type NavCountKey =
+  | 'bookingRequests'
+  | 'supplierRequests'
+  | 'compliance'
+  | 'activities'
+  | 'messages'
+  | 'approvals'
+  | 'verifications'
+  | 'paymentsToCollect'
+  | 'guestRequests'
+  | 'staffInvoices'
+  | 'staffDisputes'
+  | 'staffAssist'
+  | 'staffJobs'
+  | 'staffWorkspaces'
+  | 'supplierSetup'
+  | 'settingsTodo'
+  | 'longRentDeadlines'
+  | 'longRentRents'
+  | 'longRentLeases'
+  | 'longRentRequests';
 
-export const MAX_PRIMARY_NAV_ENTRIES = 11;
+// Sixteen since the owners, the reports, the issued invoices and the month-end close are entries of Affitti brevi (the product owner, 2026-12-19): five groups hold them.
+export const MAX_PRIMARY_NAV_ENTRIES = 16;
 
 export const MAX_BOTTOM_NAV_ENTRIES = 4;
 
@@ -76,6 +106,8 @@ export interface RouteManifestEntry {
   path: string;
   context: AppContextKey;
   requiredPermissions: string[];
+  /** The area whose permissions `requiredPermissions` are, when it is not `context`: a page that moved from Amministrazione keeps its rule. */
+  permissionContext?: AppContextKey;
   permissionMode?: 'any';
   navKey?: string;
   navTabKey?: string;
@@ -119,7 +151,7 @@ export interface RouteManifestEntry {
   navOnly?: boolean;
 }
 
-export const ROUTE_MANIFEST: RouteManifestEntry[] = [
+const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
   {
     path: '/app/short-rent',
     context: 'short-rent',
@@ -309,7 +341,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     featureFlag: ['fiscalDocumentIssuance', 'octorateDocumentImport'],
     navKey: 'nav.fiscalDocuments',
     navParent: '/app/short-rent/payments',
-    navOrder: 3.5,
+    navOrder: 2,
     icon: 'FileText',
     component: async () => ({
       default: (await import('@/features/fiscal/documents/fiscal-documents-page')).FiscalDocumentsPage,
@@ -333,7 +365,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: ['payment.read'],
     navKey: 'nav.reports',
     navParent: '/app/short-rent/payments',
-    navOrder: 2,
+    navOrder: 1,
     icon: 'TrendingUp',
     component: async () => ({ default: (await import('@/features/reports/reports-page')).ReportsPage }),
   },
@@ -344,7 +376,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     featureFlag: 'accountantPackage',
     navKey: 'nav.accountant',
     navParent: '/app/short-rent/payments',
-    navOrder: 2.25,
+    navOrder: 4,
     icon: 'FileCheck',
     component: async () => ({ default: (await import('@/features/accountant/accountant-package-page')).AccountantPackagePage }),
   },
@@ -354,7 +386,8 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: ['property.read'],
     navKey: 'nav.documents',
     navParent: '/app/short-rent/payments',
-    navOrder: 2.5,
+    navOrder: 5,
+    navTabKey: 'nav.documentArchive',
     icon: 'FolderOpen',
     component: async () => ({ default: (await import('@/features/document-archive/documents-page')).DocumentsPage }),
   },
@@ -370,6 +403,20 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: ['payment.read'],
     featureFlag: 'taxReportingExports',
     component: async () => ({ default: (await import('@/features/reports/tourist-tax/tourist-tax-year-end-page')).TouristTaxYearEndPage }),
+  },
+  {
+    // The view «Ricavi» of Report, after «Il mese», with the unified navigation only.
+    path: '/app/short-rent/reports/revenue',
+    context: 'short-rent',
+    requiredPermissions: ['payment.read'],
+    featureFlag: 'unifiedNavigation',
+    component: async () => ({ default: (await import('@/features/reports/reports-page')).ReportRevenuePage }),
+  },
+  {
+    path: '/app/short-rent/reports/downloads',
+    context: 'short-rent',
+    requiredPermissions: ['payment.read'],
+    component: async () => ({ default: (await import('@/features/reports/reports-page')).ReportDownloadsPage }),
   },
   {
     path: '/app/short-rent/reports/collections',
@@ -488,21 +535,21 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     icon: 'Gift',
     component: async () => ({ default: (await import('@/features/guest-requests/guest-requests-page')).GuestRequestsPage }),
   },
-  ...([
-    { context: 'short-rent', requiredPermissions: [], orgBillingAdmin: true, adminOnly: true },
-    { context: 'account', requiredPermissions: ['org.settings.manage'] },
-  ] as const).map((access): RouteManifestEntry => ({
-    ...access,
-    requiredPermissions: [...access.requiredPermissions],
+  {
+    // Only in the administration: the short-rent sidebar has no Impostazioni (the product owner, 2026-12-18); the agency admin
+    // still reaches the settings from the profile menu (Organizzazione), as before.
+    context: 'account',
+    requiredPermissions: ['org.settings.manage'],
     path: SETTINGS_ROOT,
     featureFlag: 'unifiedNavigation',
     navOnly: true,
     navKey: 'nav.settings',
     navPlacement: 'footer',
     navOrder: 50,
+    navCount: 'settingsTodo',
     icon: 'Settings',
     component: async () => ({ default: (await import('@/features/settings-center/settings-hub-page')).SettingsHubPage }),
-  })),
+  },
   {
     path: '/app/short-rent/activities',
     context: 'short-rent',
@@ -1051,6 +1098,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     context: 'short-rent',
     requiredPermissions: ['payment.read'],
     navKey: 'nav.payments',
+    navTabKey: 'nav.paymentsTab',
     navCount: 'paymentsToCollect',
     navGroup: 'management',
     navPlacement: 'primary',
@@ -1072,7 +1120,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: ['payment.read'],
     navKey: 'nav.revenue',
     navParent: '/app/short-rent/payments',
-    navOrder: 1,
+    navOrder: 1.5,
     icon: 'ChartColumn',
     component: async () => ({ default: (await import('@/features/payments/revenue-page')).RevenuePage }),
     legacyPaths: ['/payments/revenue'],
@@ -1110,7 +1158,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     featureFlag: 'otaPartnerApi',
   },
   {
-    path: '/app/short-rent/integrations/octorate',
+    path: '/app/short-rent/integrations/channel-manager',
     context: 'short-rent',
     requiredPermissions: ['ota.write'],
     orgBillingAdmin: true,
@@ -1123,6 +1171,8 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({
       default: (await import('@/features/integrations/octorate/connect-wizard')).OctorateConnectWizardPage,
     }),
+    // The old address is also the callback page registered with the channel manager (`OCTORATE_CALLBACK_PATH`): it must keep working.
+    legacyPaths: ['/app/short-rent/integrations/octorate'],
     featureFlag: 'octorateConnector',
   },
   {
@@ -1182,7 +1232,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: ['lease.read'],
     navKey: 'nav.leases',
     icon: 'FileText',
-    component: async () => ({ default: (await import('@/features/leases/legacy-leases-redirect')).LegacyLeasesRedirect }),
+    component: async () => ({ default: (await import('@/features/leases/long-rent-leases-route')).LongRentLeasesRoute }),
     legacyPaths: ['/leases'],
   },
   {
@@ -1365,6 +1415,18 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/profile/profile-content-page')).ProfileContentPage }),
     legacyPaths: ['/profile'],
   },
+  {
+    path: '/app/long-rent/profile/notifications',
+    context: 'long-rent',
+    requiredPermissions: [],
+    navKey: 'nav.notificationPreferences',
+    navParent: '/app/long-rent/profile',
+    navOrder: 1,
+    icon: 'Bell',
+    component: async () => ({
+      default: (await import('@/features/profile/notification-preferences-page')).NotificationPreferencesPage,
+    }),
+  },
   // Plan and billing of the org for a landlord with only long-term leases (PL-16, A1-36): same pages as in short-rent,
   // inside the long-rent shell; also the Stripe return pages of a checkout or portal started here. In no menu since
   // UI-04a (the org badge of the header leads to the plan page, which links to the billing one).
@@ -1498,7 +1560,8 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navGroup: 'account',
     navPlacement: 'primary',
     navOrder: 3,
-    navBottom: 3,
+    // On the bar only while the owners and the month-end close are not: then it is in «Altro».
+    navBottom: 5,
     icon: 'Building2',
     component: async () => ({ default: (await import('@/features/account/properties/account-properties-page')).AccountPropertiesPage }),
   },
@@ -1513,6 +1576,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navGroup: 'owners',
     navPlacement: 'primary',
     navOrder: 4,
+    navBottom: 3,
     icon: 'UserRound',
     component: async () => ({ default: (await import('@/features/owners/owners-list-page')).OwnersListPage }),
   },
@@ -1644,6 +1708,8 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navGroup: 'owners',
     navPlacement: 'primary',
     navOrder: 5,
+    navBottom: 4,
+    navBarKey: 'nav.ownerCloseBar',
     icon: 'CalendarCheck',
     component: async () => ({ default: (await import('@/features/owner-accounting/month-end-close-page')).MonthEndClosePage }),
   },
@@ -1688,10 +1754,51 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: [],
     orgBillingAdmin: true,
     navKey: 'nav.billing',
+    navTabKey: 'nav.billingSummary',
     navPlacement: 'footer',
     navOrder: 40,
     icon: 'CreditCard',
     component: async () => ({ default: (await import('@/features/account/billing/account-billing-page')).AccountBillingPage }),
+  },
+  {
+    // «Piano e moduli» and «Dati di fatturazione», tabs of «Abbonamento CasaZen» that show one part of the summary each (board 126).
+    // The summary keeps every part, so nothing is lost without the unified navigation.
+    path: '/app/account/billing/plan',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: 'unifiedNavigation',
+    navKey: 'nav.billingPlan',
+    navParent: '/app/account/billing',
+    navOrder: 0.5,
+    icon: 'CreditCard',
+    component: async () => ({ default: (await import('@/features/account/billing/account-billing-page')).AccountBillingPlanPage }),
+  },
+  {
+    path: '/app/account/billing/details',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: 'unifiedNavigation',
+    navKey: 'nav.billingDetails',
+    navParent: '/app/account/billing',
+    navOrder: 0.75,
+    icon: 'Receipt',
+    component: async () => ({ default: (await import('@/features/account/billing/account-billing-page')).AccountBillingDetailsPage }),
+  },
+  {
+    // «Consiglia CasaZen», a tab of «Abbonamento CasaZen»: the subscription is a page of Amministrazione, not a setting (the product
+    // owner, 2026-12-18). With the unified navigation only: without it the page stays among the settings of short rent.
+    path: '/app/account/billing/referrals',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: 'unifiedNavigation',
+    navKey: 'nav.hostInvites',
+    navParent: '/app/account/billing',
+    navOrder: 1,
+    icon: 'Gift',
+    component: async () => ({ default: (await import('@/features/invites/host-invites-page')).HostInvitesPage }),
   },
   {
     path: '/app/account/profile',
@@ -1743,6 +1850,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
   },
   {
     path: '/app/admin/workspaces',
+    navCount: 'staffWorkspaces',
     context: 'admin',
     requiredPermissions: ['admin.users.manage'],
     navKey: 'nav.adminWorkspaces',
@@ -1755,9 +1863,11 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
   },
   {
     path: '/app/admin/billing',
+    navCount: 'staffInvoices',
     context: 'admin',
     requiredPermissions: ['admin.jobs.read'],
     navKey: 'nav.adminBilling',
+    navTabKey: 'nav.adminInvoices',
     navBarKey: 'nav.adminInvoices',
     navGroup: 'platform',
     navPlacement: 'primary',
@@ -1776,6 +1886,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
   },
   {
     path: '/app/admin/suppliers',
+    navCount: 'staffDisputes',
     context: 'admin',
     requiredPermissions: ['admin.users.manage'],
     navKey: 'nav.suppliers',
@@ -1810,6 +1921,17 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/admin/admin-service-disputes-page')).AdminServiceDisputesPage }),
   },
   {
+    path: '/app/admin/crm',
+    context: 'admin',
+    requiredPermissions: ['admin.users.manage'],
+    navKey: 'nav.staffCrm',
+    navGroup: 'support',
+    navPlacement: 'primary',
+    navOrder: 5.5,
+    icon: 'Users',
+    component: async () => ({ default: (await import('@/features/admin/staff-crm/page')).StaffCrmPage }),
+  },
+  {
     path: '/app/admin/invite-qr',
     context: 'admin',
     requiredPermissions: ['admin.users.manage'],
@@ -1818,6 +1940,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
   },
   {
     path: '/app/admin/jobs',
+    navCount: 'staffJobs',
     context: 'admin',
     requiredPermissions: ['admin.jobs.read'],
     navKey: 'nav.jobs',
@@ -2009,8 +2132,20 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     icon: 'Users',
     component: async () => ({ default: (await import('@/features/crm/merge/merge-page')).MergePage }),
   },
+  // «Consensi» of the guests (board 26): who may get news and offers, and on which basis, from the CRM profiles.
+  {
+    path: '/app/short-rent/crm/consents',
+    context: 'short-rent',
+    requiredPermissions: ['guest.read'],
+    featureFlag: 'crmMarketing',
+    navKey: 'nav.crmConsents',
+    navParent: '/app/short-rent/crm/guests',
+    navOrder: 5,
+    icon: 'ShieldCheck',
+    component: async () => ({ default: (await import('@/features/crm/consents/consents-page')).ConsentsPage }),
+  },
   // Admin CIN audit (A1-16): platform-wide CIN compliance report, unreachable until this route existed. The menu entry
-  // is "Conformità" (UI-04a), in the group «Sistema»: the tax rates and the LTR reference data are its tabs.
+  // is "Conformità" (UI-04a), in the group «Sistema»: the regulatory tables are in the settings.
   {
     path: '/app/admin/cin',
     context: 'admin',
@@ -2308,6 +2443,17 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/supplier/invoicing/supplier-invoices-page')).SupplierInvoicesPage }),
   },
   {
+    path: '/app/supplier/marketplace',
+    context: 'supplier',
+    requiredPermissions: [],
+    navKey: 'nav.supplierMarketplace',
+    navGroup: 'activity',
+    navPlacement: 'primary',
+    navOrder: 8,
+    icon: 'PackagePlus',
+    component: async () => ({ default: (await import('@/features/supplier/marketplace/supplier-marketplace-page')).SupplierMarketplacePage }),
+  },
+  {
     path: '/app/supplier/help/ical',
     context: 'supplier',
     requiredPermissions: [],
@@ -2332,19 +2478,30 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
   ...ONBOARDING_ROUTES,
 ];
 
+export const ROUTE_MANIFEST: RouteManifestEntry[] = [
+  ...BASE_ROUTE_MANIFEST,
+  ...BASE_ROUTE_MANIFEST.map(movedToShortRent).filter((entry): entry is RouteManifestEntry => entry !== null),
+];
+
 export type PermissionPredicate = (contextKey: AppContextKey, permission: string) => boolean;
 
 const UNIFIED_MANIFESTS = new Map<string, RouteManifestEntry[]>();
 
-/** The manifest as the menu sees it: `unifiedNavigation` regroups and renames the entries, `checkinQueue` renames the verifications. */
+/**
+ * The manifest as the menu sees it: `unifiedNavigation` regroups and renames the entries, `checkinQueue` renames the verifications,
+ * `dashboardQueues` with `stayJourney` gives the Cruscotto the counter of Da fare.
+ */
 export function navManifest(features?: Partial<FeatureFlags>): RouteManifestEntry[] {
   const unified = isFeatureEnabled(features, 'unifiedNavigation');
   const checkinQueue = isFeatureEnabled(features, 'checkinQueue');
-  if (!unified && !checkinQueue) return ROUTE_MANIFEST;
-  const key = `${unified}:${checkinQueue}`;
+  const dashboardCount = isFeatureEnabled(features, 'dashboardQueues') && isFeatureEnabled(features, 'stayJourney');
+  const crm = isFeatureEnabled(features, 'crmMarketing');
+  const supplierPortal = isFeatureEnabled(features, 'supplierPortalLayout');
+  if (!unified && !checkinQueue && !dashboardCount && !supplierPortal) return ROUTE_MANIFEST;
+  const key = `${unified}:${checkinQueue}:${dashboardCount}:${crm}:${supplierPortal}`;
   let manifest = UNIFIED_MANIFESTS.get(key);
   if (!manifest) {
-    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, unified, checkinQueue));
+    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, { unified, checkinQueue, dashboardCount, crm, supplierPortal }));
     UNIFIED_MANIFESTS.set(key, manifest);
   }
   return manifest;
@@ -2359,10 +2516,11 @@ export function hasEntryPermission(
   hasPermission?: PermissionPredicate,
 ): boolean {
   if (!hasPermission) return true;
-  if (entry.orgBillingAdmin && !hasPermission(entry.context, ORG_BILLING_ADMIN_PERMISSION)) return false;
-  if (entry.permissionMode === 'any') return entry.requiredPermissions.some(permission => hasPermission(entry.context, permission));
+  const context = entry.permissionContext ?? entry.context;
+  if (entry.orgBillingAdmin && !hasPermission(context, ORG_BILLING_ADMIN_PERMISSION)) return false;
+  if (entry.permissionMode === 'any') return entry.requiredPermissions.some(permission => hasPermission(context, permission));
   return entry.requiredPermissions.every((permission) =>
-    hasPermission(entry.context, permission),
+    hasPermission(context, permission),
   );
 }
 
@@ -2477,9 +2635,15 @@ export function getBottomNavEntries(
   features?: Partial<FeatureFlags>,
   canOpenPath?: PathAccess,
 ): RouteManifestEntry[] {
-  return getVisibleNavEntries(contextKey, hasPermission, features, canOpenPath)
+  return bottomOf(getVisibleNavEntries(contextKey, hasPermission, features, canOpenPath));
+}
+
+// A place past the fourth is a fallback: the entry takes the bar only when one before it is not there for the user.
+function bottomOf(visible: RouteManifestEntry[]): RouteManifestEntry[] {
+  return visible
     .filter((entry) => entry.navBottom !== undefined)
-    .sort((a, b) => (a.navBottom ?? 0) - (b.navBottom ?? 0));
+    .sort((a, b) => (a.navBottom ?? 0) - (b.navBottom ?? 0))
+    .slice(0, MAX_BOTTOM_NAV_ENTRIES);
 }
 
 /**
@@ -2508,11 +2672,17 @@ export function getNavSection(
   const page = manifest.find((entry) => entry.path === place);
   if (!page) return [];
 
-  const head = page.navParent === undefined ? page : manifest.find((entry) => entry.path === page.navParent);
+  let head = page.navParent === undefined ? page : manifest.find((entry) => entry.path === page.navParent);
+  let shown = page;
+  // A tab of a tab (the duplicate cards of the guests, in CRM e marketing): the tabs on top are those of the section, with its tab chosen.
+  if (head && head !== page && head.navParent !== undefined && head.navPlacement === undefined && !isSettingsHubPath(head.path) && !isSettingsHubPath(head.navParent)) {
+    shown = head;
+    head = manifest.find((entry) => entry.path === shown.navParent);
+  }
   if (!head || !isEntryAvailable(head, hasPermission, features, canOpenPath)) return [];
 
   const section = [head, ...getNavChildren(head.path, hasPermission, features, canOpenPath)];
-  return section.length > 1 && section.includes(page) ? section : [];
+  return section.length > 1 && section.includes(shown) ? section : [];
 }
 
 export function getNavMatchEntries(
@@ -2545,8 +2715,10 @@ export function getContextNav(
   const sections: NavSection[] = [];
   const more: RouteManifestEntry[] = [];
   const footer: RouteManifestEntry[] = [];
-  for (const entry of getVisibleNavEntries(contextKey, hasPermission, features, options.canOpenPath)) {
-    if (options.withoutBottom && entry.navBottom !== undefined) continue;
+  const visible = getVisibleNavEntries(contextKey, hasPermission, features, options.canOpenPath);
+  const bar = new Set(options.withoutBottom ? bottomOf(visible) : []);
+  for (const entry of visible) {
+    if (bar.has(entry)) continue;
     if (entry.navPlacement === 'footer') {
       footer.push(entry);
       continue;
@@ -2573,11 +2745,11 @@ export function getManifestEntry(path: string): RouteManifestEntry | undefined {
  * Stripe return page) is sent. Empty for any other entry.
  */
 export function getOrgBillingPageAlternates(entry: RouteManifestEntry): Partial<Record<AppContextKey, string>> {
-  if (!entry.orgBillingAdmin) return {};
+  if (!entry.orgBillingAdmin || entry.permissionContext) return {};
   const suffix = entry.path.slice(`/app/${entry.context}`.length);
   const alternates: Partial<Record<AppContextKey, string>> = {};
   for (const other of ROUTE_MANIFEST) {
-    if (other.orgBillingAdmin && other.context !== entry.context && other.path === `/app/${other.context}${suffix}`) {
+    if (other.orgBillingAdmin && !other.permissionContext && other.context !== entry.context && other.path === `/app/${other.context}${suffix}`) {
       alternates[other.context] = other.path;
     }
   }

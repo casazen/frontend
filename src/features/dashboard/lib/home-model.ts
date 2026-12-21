@@ -1,4 +1,5 @@
 import type { Routine } from '@/types/routine.types';
+import type { StayTaskType } from '@/types/stay-journey.types';
 import { activeStayRoutines } from '@/features/bookings/lib/booking-routines';
 import { parseActions } from '@/lib/routine-model';
 import type { TFunction } from 'i18next';
@@ -13,6 +14,7 @@ import { addDays, formatRomeDateTime, formatStayDate, romeDateOf, romeWallClock,
 import { COMPLIANCE_COCKPIT_ACTIONS, type ComplianceCockpitAction } from '@/types/compliance.types';
 import type { HostThreadSummary } from '@/types/guest-message.types';
 import type { MessageHubChannel, MessageHubThread } from '@/types/message-hub.types';
+import { noPropertyLabel } from '@/features/service-requests/lib/place';
 import type {
   DashboardIcalFeed,
   DashboardToday,
@@ -31,7 +33,8 @@ export interface RowNote {
 
 export type RowAction =
   | { kind: 'link'; label: string; to: string }
-  | { kind: 'respond'; label: string; bookingId: string };
+  | { kind: 'respond'; label: string; bookingId: string }
+  | { kind: 'task'; label: string; type: StayTaskType; bookingId: string };
 
 export type TodayKind = 'arrivals' | 'departures' | 'cleaning' | 'jobs';
 
@@ -51,12 +54,20 @@ export interface HomeRow {
   property?: { id: string | null; name: string };
   sub?: string;
   note?: RowNote;
+  stayCleaning?: RowNote;
   to: string;
   bookingId?: string;
   checkInArrival?: string;
   unread?: number;
   channel?: MessageHubChannel;
   action?: RowAction;
+  /** When the work is due and how the server ranks it (lower first), for «Su cosa lavorare». */
+  dueAt?: string | null;
+  priority?: number;
+  /** The day the work belongs to when it has no deadline: the arrival or the departure of the stay. */
+  day?: string;
+  stayTask?: StayTaskType;
+  arrivalBlocked?: boolean;
 }
 
 interface Context {
@@ -79,7 +90,7 @@ function stayRange(from: string, to: string, locale: string): string {
 
 const SERVICE_TONES: Record<string, NoteTone> = { Richiesto: 'neutral', PresoInCarico: 'info', InCorso: 'info', Completato: 'success', Pagato: 'success', Rifiutato: 'danger' };
 
-function arrivalNote(stay: DashboardTodayStay, t: TFunction): RowNote {
+export function arrivalNote(stay: DashboardTodayStay, t: TFunction): RowNote {
   if (stay.status === 'CheckedIn' || stay.status === 'CheckedOut') return { text: t('dashboard.today.note.arrived'), tone: 'success' };
   if (stay.checkIn?.dataComplete) return { text: t('dashboard.today.note.docsOk'), tone: 'success' };
   switch (stay.checkIn?.state) {
@@ -92,8 +103,9 @@ function arrivalNote(stay: DashboardTodayStay, t: TFunction): RowNote {
   }
 }
 
-function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context): HomeRow {
+function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context, cleaning?: DashboardTodayService): HomeRow {
   return {
+    ...(cleaning ? { stayCleaning: stayCleaningNote(cleaning, t) } : {}),
     id: `arrival-${stay.bookingId}`,
     kind: 'arrivals',
     bookingId: stay.bookingId,
@@ -108,11 +120,37 @@ function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context): HomeRow {
   };
 }
 
-function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = []): HomeRow {
+export interface PaymentAccess {
+  /** The Cruscotto shows the balance only in its new look; `payment` itself comes only to a caller who may read payments. */
+  show: boolean;
+  record: boolean;
+}
+
+function serviceTime(service: DashboardTodayService): string {
+  return service.scheduledStart ? `${clock(service.scheduledStart)}${service.scheduledEnd ? `–${clock(service.scheduledEnd)}` : ''}` : '';
+}
+
+function stayCleaningNote(service: DashboardTodayService, t: TFunction): RowNote {
+  return {
+    text: [t('dashboard.today.note.cleaning', { status: getServiceRequestStatusLabel(service.status, t) }), service.supplierName, serviceTime(service)]
+      .filter(Boolean).join(' · '),
+    tone: SERVICE_TONES[service.status] ?? 'neutral',
+  };
+}
+
+function departureRow(
+  stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = [], payment: PaymentAccess = { show: false, record: false },
+  stayCleaning?: DashboardTodayService,
+): HomeRow {
   const departed = stay.status === 'CheckedOut';
   const cleaning = stay.cleaning;
-  const note: RowNote | undefined = departed
+  const balanceDue = payment.show && !departed && (stay.payment?.toCollect ?? 0) > 0;
+  const note: RowNote | undefined = balanceDue
+    ? { text: t('dashboard.today.note.balanceDue'), tone: stay.payment?.overdue ? 'danger' : 'warning' }
+    : departed
     ? { text: t('dashboard.today.note.departed'), tone: 'success' }
+    : stayCleaning
+      ? undefined
     : cleaning
       ? { text: t('dashboard.today.note.cleaning', { status: getServiceRequestStatusLabel(cleaning.status, t) }), tone: SERVICE_TONES[cleaning.status] ?? 'neutral' }
       : activeStayRoutines(routines, stay).some(routine => routine.eventType !== 'BookingCanceled' &&
@@ -127,33 +165,64 @@ function departureRow(stay: DashboardTodayStay, { t }: Context, routines: readon
     property: { id: stay.propertyId, name: stay.propertyName },
     sub: t('dashboard.today.guests', { count: stay.numberOfGuests }),
     note,
+    ...(stayCleaning ? { stayCleaning: stayCleaningNote(stayCleaning, t) } : {}),
     to: bookingPath(stay.bookingId),
     bookingId: stay.bookingId,
+    ...(balanceDue && payment.record ? { action: { kind: 'link' as const, label: t('dashboard.today.action.recordPayment'), to: `${bookingPath(stay.bookingId)}?tab=payment` } } : {}),
   };
 }
 
 function serviceRow(service: DashboardTodayService, { t }: Context): HomeRow {
-  const time = service.scheduledStart ? `${clock(service.scheduledStart)}${service.scheduledEnd ? `–${clock(service.scheduledEnd)}` : ''}` : '';
+  const time = serviceTime(service);
   return {
     id: `service-${service.id}`,
     startTime: service.scheduledStart || undefined,
     kind: service.category === 'cleaning' ? 'cleaning' : 'jobs',
     done: service.status === 'Completato' || service.status === 'Pagato',
     title: service.serviceName?.trim() || getServiceCategoryLabel(service.category, t),
-    property: service.propertyName ? { id: service.propertyId, name: service.propertyName } : undefined,
-    sub: [service.supplierName, time].filter(Boolean).join(' · ') || undefined,
+    property: service.propertyId && service.propertyName ? { id: service.propertyId, name: service.propertyName } : undefined,
+    sub: [service.propertyId ? null : noPropertyLabel(service, t), service.supplierName, time].filter(Boolean).join(' · ') || undefined,
     note: { text: getServiceRequestStatusLabel(service.status, t), tone: SERVICE_TONES[service.status] ?? 'neutral' },
     to: service.bookingId ? bookingPath(service.bookingId) : SERVICES_PATH,
   };
 }
 
-export function buildTodayRows(today: DashboardToday, options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[] }, context: Context): HomeRow[] {
-  const inScope = (item: { propertyId: string }) => !options.propertyId || item.propertyId === options.propertyId;
+export function buildTodayRows(
+  today: DashboardToday,
+  options: { propertyId: string; canWrite: boolean; routines?: readonly Routine[]; payment?: PaymentAccess; mergeStayCleaning?: boolean },
+  context: Context,
+): HomeRow[] {
+  const inScope = (item: { propertyId: string | null }) => !options.propertyId || item.propertyId === options.propertyId;
+  const arrivals = today.arrivals.items.filter(inScope);
+  const departures = today.departures.items.filter(inScope);
+  const services = today.services.items.filter(inScope);
+  const stayIds = new Set([...arrivals, ...departures].map(stay => stay.bookingId));
+  const ofStay = (service: DashboardTodayService) =>
+    options.mergeStayCleaning === true && service.category === 'cleaning' && service.bookingId !== null && stayIds.has(service.bookingId);
+  const cleanings = new Map<string, DashboardTodayService>();
+  for (const service of services) if (ofStay(service) && !cleanings.has(service.bookingId!)) cleanings.set(service.bookingId!, service);
+  // A stay is one row: its cleaning goes on the departure (else the arrival); a cleaning whose stay is not listed keeps its own row.
+  const departing = new Set(departures.map(stay => stay.bookingId));
   return [
-    ...today.arrivals.items.filter(inScope).map((stay) => arrivalRow(stay, context)),
-    ...today.departures.items.filter(inScope).map((stay) => departureRow(stay, context, options.routines)),
-    ...today.services.items.filter(inScope).map((service) => serviceRow(service, context)),
+    ...arrivals.map((stay) => arrivalRow(stay, context, departing.has(stay.bookingId) ? undefined : cleanings.get(stay.bookingId))),
+    ...departures.map((stay) => departureRow(stay, context, options.routines, options.payment, cleanings.get(stay.bookingId))),
+    ...services.filter(service => !ofStay(service)).map((service) => serviceRow(service, context)),
   ];
+}
+
+export function matchesTodayKind(row: HomeRow, kind: TodayKind | 'all'): boolean {
+  return kind === 'all' || row.kind === kind || (kind === 'cleaning' && row.stayCleaning !== undefined);
+}
+
+/** «3 arrivi, 2 partenze e 1 pulizia»: the counts of the whole day, whatever the filter of the list. */
+export function daySummary(today: DashboardToday, { t, locale }: Context): string {
+  const cleanings = today.services.items.filter((service) => service.category === 'cleaning').length;
+  const parts = [
+    today.arrivals.count > 0 ? t('dashboard.queues.summary.arrivals', { count: today.arrivals.count }) : null,
+    today.departures.count > 0 ? t('dashboard.queues.summary.departures', { count: today.departures.count }) : null,
+    cleanings > 0 ? t('dashboard.queues.summary.cleanings', { count: cleanings }) : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length ? new Intl.ListFormat(locale, { type: 'conjunction' }).format(parts) : t('dashboard.queues.summary.none');
 }
 
 /** How pressing a deadline is, in words: red within a day, amber within three, otherwise a plain date. */
@@ -336,6 +405,8 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
         note: conflict ? conflictNote(item, context, now) : urgencyOf(item.dueAt, context, now),
         to,
         bookingId: conflict ? undefined : (item.bookingId ?? undefined),
+        dueAt: approval?.respondBy ?? item.dueAt,
+        priority: item.priority,
         action: respond ? { kind: 'respond', label: cta, bookingId: item.bookingId! } : { kind: 'link', label: linkLabel, to },
       };
     });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OCTORATE_CONNECT_PATH } from '@/features/integrations/octorate/octorate-callback';
+import { OCTORATE_CALLBACK_PATH, OCTORATE_CONNECT_PATH } from '@/features/integrations/octorate/octorate-callback';
 import { DEFAULT_FEATURE_FLAGS, isFeatureEnabled, parseFeatureFlags } from '../feature-flags';
 import {
   ROUTE_MANIFEST,
@@ -14,7 +14,9 @@ const entry = ROUTE_MANIFEST.find((candidate) => candidate.path === OCTORATE_CON
 describe('route manifest: the connect wizard of the channel manager (E02/F01/US01/T04)', () => {
   it('RouteManifest_ConnectWizard_IsOnItsOwnRouteOfShortRentAndTheCallbackAddress', () => {
     expect(entry).toBeDefined();
-    expect(entry?.path).toBe('/app/short-rent/integrations/octorate');
+    expect(entry?.path).toBe('/app/short-rent/integrations/channel-manager');
+    expect(entry?.legacyPaths).toEqual([OCTORATE_CALLBACK_PATH]);
+    expect(OCTORATE_CALLBACK_PATH).toBe('/app/short-rent/integrations/octorate');
     expect(entry?.context).toBe('short-rent');
     expect(entry?.featureFlag).toBe('octorateConnector');
   });

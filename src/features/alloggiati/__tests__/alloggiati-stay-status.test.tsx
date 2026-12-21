@@ -114,7 +114,7 @@ describe('AlloggiatiBookingPanel: a stay entrusted to the channel manager', () =
     renderPanel(statusOf('EntrustedToChannelManager', block()));
 
     const label = await badge();
-    expect(label).toHaveTextContent('Affidato al channel manager, in attesa della ricevuta');
+    expect(label).toHaveTextContent('Affidato al tuo channel manager, in attesa della ricevuta');
     expect(label.className).not.toMatch(/green|success/);
     expect(label.className).toMatch(/yellow|warning/);
     expect(screen.getByTestId('alloggiati-entrusted-notice')).toHaveTextContent('solo quando la ricevuta è archiviata');
@@ -278,7 +278,7 @@ describe('AlloggiatiBookingPanel: a guest the channel manager did not take', () 
     // What the retry did is told, and the status is the one the server answered: entrusted (yellow), never green.
     await waitFor(() => expect(screen.getByTestId('alloggiati-retry-result')).toHaveAttribute('data-outcome', 'sent'), WAIT);
     expect(screen.getByTestId('alloggiati-retry-result')).toHaveTextContent('sono passati al tuo channel manager');
-    expect(await badge()).toHaveTextContent('Affidato al channel manager, in attesa della ricevuta');
+    expect(await badge()).toHaveTextContent('Affidato al tuo channel manager, in attesa della ricevuta');
     expect((await badge()).className).not.toMatch(/green|success/);
   });
 

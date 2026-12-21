@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commercialPartAllowed, commercialRouteAllowed } from '../commercial-access';
+import { commercialModuleForPath, commercialPartAllowed, commercialRouteAllowed } from '../commercial-access';
 
 const base = { workspaceSubscriptionActive: true, commercialEnabledAddons: [] };
 
@@ -9,6 +9,13 @@ describe('workspace subscription access', () => {
     expect(commercialRouteAllowed(base, path)).toBe(false);
     expect(commercialRouteAllowed({ ...base, commercialEnabledAddons: ['ai'] }, path)).toBe(true);
   });
+
+  it.each(['/app/short-rent/integrations/channel-manager', '/app/short-rent/integrations/octorate'])(
+    'puts the channel manager wizard and its callback address %s in the channels module',
+    (path) => {
+      expect(commercialModuleForPath(path)).toBe('channels');
+    },
+  );
 
   it('limits direct publishing to the social page and Meta callback and keeps CRM plans working', () => {
     const profile = { ...base, commercialEnabledAddons: ['social'] };
@@ -71,11 +78,21 @@ describe('workspace subscription access', () => {
     ['fiscal', '/app/short-rent/fiscal/reports'],
     ['fiscal', '/app/short-rent/fiscal'],
     ['revenue', '/app/short-rent/properties/42/pricing?from=sheet'],
+    ['revenue', '/app/short-rent/reports/revenue'],
+    ['revenue', '/app/short-rent/reports/downloads'],
+    ['revenue', '/app/short-rent/reports/collections'],
+    ['revenue', '/app/short-rent/reports/channel-costs'],
+    ['compliance', '/app/short-rent/reports/tourist-tax'],
     ['crm', '/app/short-rent/crm/guests'],
     ['crm', '/app/short-rent/settings/marketing'],
   ])('opens %s only when the backend grants it', (code, path) => {
     expect(commercialRouteAllowed(base, path)).toBe(false);
     expect(commercialRouteAllowed({ ...base, commercialEnabledAddons: [code] }, path)).toBe(true);
+  });
+
+  it.each(['/app/short-rent/reports', '/app/short-rent/reports/'])('opens the month report %s with the subscription alone', (path) => {
+    expect(commercialRouteAllowed(base, path)).toBe(true);
+    expect(commercialRouteAllowed({ ...base, workspaceSubscriptionActive: false }, path)).toBe(false);
   });
 
   it.each(['setup', 'issuer', 'documents', 'documents/123'])('opens the manual fiscal route %s only for an active workspace', (suffix) => {

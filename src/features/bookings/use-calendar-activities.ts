@@ -9,12 +9,14 @@ import { interventionPath } from '@/features/service-requests/interventions/path
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getServiceCategoryLabel, getServiceRequestStatusLabel } from '@/lib/i18n-labels';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
-import { addDays } from '@/lib/stay-dates';
+import { addDays, romeDateOf } from '@/lib/stay-dates';
+import { useDashboardToday } from '@/queries/use-dashboard';
+import type { DashboardToday } from '@/types/dashboard.types';
 import type { ServiceRequest, ServiceRequestListResponse } from '@/types/service-request';
 
 export interface CalendarActivity {
   id: string;
-  kind: 'cleaning' | 'maintenance' | 'guest';
+  kind: 'cleaning' | 'maintenance' | 'guest' | 'identity' | 'payment' | 'alloggiati' | 'approval';
   propertyId: string;
   propertyName: string;
   date: string;
@@ -25,6 +27,8 @@ export interface CalendarActivity {
   href: string;
   bookingId?: string | null;
   supplierName?: string | null;
+  /** The code of the work of the Cruscotto («Su cosa lavorare») the activity stands for. */
+  workAction?: string;
 }
 
 interface CalendarRange {
@@ -85,7 +89,8 @@ export function calendarActivities(
   }
 
   for (const request of requests) {
-    if (!request.scheduledStart || request.status === 'Annullato' || request.status === 'Rifiutato') continue;
+    // A request without a property has no place in a property's calendar.
+    if (!request.scheduledStart || !request.propertyId || request.status === 'Annullato' || request.status === 'Rifiutato') continue;
     if (request.category !== 'cleaning' && !maintenance.has(request.category)) continue;
     add({
       id: request.id, kind: request.category === 'cleaning' ? 'cleaning' : 'maintenance',
@@ -109,6 +114,39 @@ export function calendarActivities(
   return events.sort((a, b) => a.date.localeCompare(b.date) || (a.startTime ?? '').localeCompare(b.startTime ?? '') || a.id.localeCompare(b.id));
 }
 
+const WORK_KINDS: Readonly<Record<string, CalendarActivity['kind']>> = {
+  CompleteGuestCheckIn: 'identity',
+  ReviewFailedPayment: 'payment',
+  SendAlloggiati: 'alloggiati',
+  ResolveAlloggiatiFailure: 'alloggiati',
+  RespondToRequest: 'approval',
+};
+
+/**
+ * The work of the Cruscotto that belongs to a booking, on the day it is due (what is overdue on the first day shown): the same list
+ * «Su cosa lavorare» reads, so the Planner and the week of the Cruscotto show the same icons. Interventions already come as their own activities.
+ */
+export function workActivities(range: CalendarRange, today: DashboardToday, t: TFunction): CalendarActivity[] {
+  const homes = new Map(range.properties?.map(home => [home.id, home]));
+  const ids = new Set(range.propertyIds);
+  const approvals = new Map(today.approvals.items.map(approval => [approval.bookingId, approval]));
+  return today.todo.items.flatMap((item): CalendarActivity[] => {
+    const kind = WORK_KINDS[item.action];
+    if (!kind || !item.bookingId || !item.propertyId) return [];
+    if ((ids.size && !ids.has(item.propertyId)) || (range.properties && !homes.has(item.propertyId))) return [];
+    const due = item.action === 'RespondToRequest' ? approvals.get(item.bookingId)?.respondBy ?? item.dueAt : item.dueAt;
+    const day = romeDateOf(due) || today.today;
+    const date = day < range.from ? range.from : day;
+    if (date > range.to) return [];
+    return [{
+      id: `work-${item.action}-${item.bookingId}`, kind, workAction: item.action, propertyId: item.propertyId,
+      propertyName: homes.get(item.propertyId)?.name || item.propertyName || '', date, startTime: null, endTime: null,
+      title: t(`dashboard.todo.${item.action}.title`, { label: item.label }), status: t(`calendarAgenda.${kind}`),
+      href: `/app/short-rent/bookings/${item.bookingId}`, bookingId: item.bookingId,
+    }];
+  });
+}
+
 export function useCalendarActivities({ from, to, propertyIds, properties }: CalendarRange) {
   const { t, i18n } = useTranslation();
   const workspace = useContext(WorkspaceContext);
@@ -118,6 +156,8 @@ export function useCalendarActivities({ from, to, propertyIds, properties }: Cal
   const enabled = !!(range.from && range.to && from <= to && workspace?.hasPermission('short-rent', 'property.read'));
   const guestEnabled = enabled && flags.guestPortal && flags.guestPortalSupplierServices &&
     ['guestportal.manage', 'property.write', ORG_BILLING_ADMIN_PERMISSION].every(key => workspace?.hasPermission('short-rent', key));
+  const workEnabled = enabled && flags.dashboardPlanner && !!workspace?.hasPermission('short-rent', 'booking.read');
+  const work = useDashboardToday(workEnabled);
   const requests = useQuery({
     queryKey: ['service-requests', 'calendar', range],
     queryFn: ({ signal }) => loadCalendarRequests(range, signal),
@@ -128,9 +168,11 @@ export function useCalendarActivities({ from, to, propertyIds, properties }: Cal
     queryFn: ({ signal }) => ApiClient.get<GuestOrder[]>('/guest-supplier-orders/calendar', range, { signal }),
     enabled: guestEnabled, retry: false, refetchInterval: 60_000,
   });
-  const activities = useMemo(() => calendarActivities(
-    { from, to, propertyIds, properties }, enabled ? requests.data ?? [] : [], guestEnabled ? guests.data ?? [] : [], t, i18n.language,
-  ), [from, to, propertyIds, properties, enabled, requests.data, guestEnabled, guests.data, t, i18n.language]);
+  const activities = useMemo(() => {
+    const range = { from, to, propertyIds, properties };
+    const listed = calendarActivities(range, enabled ? requests.data ?? [] : [], guestEnabled ? guests.data ?? [] : [], t, i18n.language);
+    return workEnabled && work.data ? [...listed, ...workActivities(range, work.data, t)] : listed;
+  }, [from, to, propertyIds, properties, enabled, requests.data, guestEnabled, guests.data, workEnabled, work.data, t, i18n.language]);
   return {
     activities,
     isLoading: (enabled && requests.isLoading) || (guestEnabled && guests.isLoading),

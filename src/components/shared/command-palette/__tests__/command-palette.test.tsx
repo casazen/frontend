@@ -675,7 +675,7 @@ describe('CommandPalette (UI-06)', () => {
 
       type('2026/12');
 
-      await waitFor(() => expect(within(group('Documenti fiscali')).getAllByRole('option')[0]).toHaveTextContent('2026/12'));
+      await waitFor(() => expect(within(group('Fatture')).getAllByRole('option')[0]).toHaveTextContent('2026/12'));
       press('Enter');
       expect(shell.location()).toBe('/app/short-rent/fiscal/documents?document=d-1');
     });

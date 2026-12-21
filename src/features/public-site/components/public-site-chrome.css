@@ -107,3 +107,8 @@
     animation: none;
   }
 }
+
+html[data-public-tokens='casazen'] .public-lang button[aria-pressed='true'] {
+  background: var(--cz-public-selected);
+  color: var(--cz-public-on-selected);
+}

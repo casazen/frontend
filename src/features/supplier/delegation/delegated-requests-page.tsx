@@ -1,3 +1,9 @@
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { startServiceRequest } from '@/api/service-requests.api';
+import { refreshSupplierRequests } from '@/queries/refresh-supplier-requests';
+import { useCompleteServiceRequest } from '@/queries/use-service-requests';
+import { CompleteDialog } from '../requests/complete-dialog';
 import { useTranslation } from 'react-i18next';
 import { Check, Inbox } from 'lucide-react';
 import { toast } from 'sonner';
@@ -10,13 +16,22 @@ import { SkeletonList } from '@/components/ui/skeleton';
 import { getProblemMessage } from '@/lib/api-errors';
 import { useAcceptSupplierRequests, useSupplierInbox } from '@/queries/supplier/use-inbox';
 import type { SupplierServiceRequest } from '@/types/service-request';
-import { canBulkAccept, requestTitle, requestWhen } from '../requests/request-model';
+import { actionsOf, canBulkAccept, requestTitle, requestWhen } from '../requests/request-model';
+import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
 const T = 'supplier.delegation.requests';
 const NOT_AGENCY_REQUEST = 'supplier_delegation_not_agency_request';
 
 function RequestRow({ request, busy, onAccept }: { request: SupplierServiceRequest; busy: boolean; onAccept: () => void }) {
   const { t, i18n } = useTranslation();
+  const client = useQueryClient();
+  const [draft, setDraft] = useState<SupplierServiceRequest | null>(null);
+  const complete = useCompleteServiceRequest();
+  const start = useMutation({
+    mutationFn: startServiceRequest,
+    onSettled: () => refreshSupplierRequests(client),
+    onError: (error) => toast.error(getProblemMessage(error, t) ?? t(`${T}.startError`)),
+  });
   const when = requestWhen(request, i18n.language);
   const title = requestTitle(request, t);
   return (
@@ -24,7 +39,7 @@ function RequestRow({ request, busy, onAccept }: { request: SupplierServiceReque
       <div className="min-w-0 flex-1 space-y-1">
         <p className="break-words font-medium first-letter:uppercase">{title}</p>
         <p className="break-words text-sm text-foreground/70">
-          {[request.propertyName, when.day, when.time].filter(Boolean).join(' · ')}
+          {[request.propertyName || (request.propertyId ? null : supplierPlaceLabel(request, t)), when.day, when.time].filter(Boolean).join(' · ')}
         </p>
         <StatusBadge kind="request" status={request.status} perspective="supplier" />
       </div>
@@ -33,7 +48,20 @@ function RequestRow({ request, busy, onAccept }: { request: SupplierServiceReque
           <Check aria-hidden="true" className="size-4" />
           {t(`${T}.accept`)}
         </Button>
+      ) : actionsOf(request).primary === 'complete' ? (
+        <div className="flex flex-wrap gap-2">
+          {request.status === 'PresoInCarico' && (
+            <Button size="sm" variant="outline" disabled={busy || start.isPending || !!draft}
+              onClick={() => start.mutate(request.id)}>{t(`${T}.start`)}</Button>
+          )}
+          <Button size="sm" disabled={busy || start.isPending || !!draft} onClick={() => setDraft(request)}
+            data-testid={`delegated-complete-${request.id}`}>{t('supplier.requests.action.complete')}</Button>
+        </div>
       ) : null}
+      {draft && (
+        <CompleteDialog request={draft} isPending={complete.isPending} onCancel={() => setDraft(null)}
+          onConfirm={(notes) => complete.mutate({ id: draft.id, notes }, { onSuccess: () => setDraft(null) })} />
+      )}
     </li>
   );
 }

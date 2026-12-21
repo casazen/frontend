@@ -10,9 +10,14 @@ import { Suspense, lazy, type ComponentType, type LazyExoticComponent } from 're
 import { ROUTE_MANIFEST, type RouteManifestEntry } from '@/config/route-manifest';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { canonicalSettingsPath } from '@/features/settings-center/legacy-settings-redirects';
+import { canManageSettings } from '@/features/settings-center/settings-access';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 const AgencySettingsDetail = lazy(async () => ({ default: (await import('@/features/account/agency-settings-detail')).AgencySettingsDetail }));
+
+const SupplierSettingsFrame = lazy(async () => ({ default: (await import('@/features/supplier/settings/supplier-settings-frame')).SupplierSettingsFrame }));
+
+const StaffSettingsFrame = lazy(async () => ({ default: (await import('@/features/admin/staff-settings-frame')).StaffSettingsFrame }));
 
 const LAZY_ROUTE_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> = Object.fromEntries(
   ROUTE_MANIFEST.map((entry) => [entry.path, lazy(entry.component)]),
@@ -24,9 +29,12 @@ export function ManifestRoute({ entry }: { entry: RouteManifestEntry }) {
   const agencyDetail = params.get('from') === 'agency-settings' || (entry.path === '/app/account/settings' && ['category', 'section', 'option'].some(key => params.has(key)));
   const user = useCommercialProfile();
   const { t } = useTranslation();
-  const { contexts } = useWorkspace();
+  const { contexts, hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
-  const canonical = flags.unifiedNavigation ? canonicalSettingsPath(pathname, search) : null;
+  // Impostazioni is for the agency admin only: anyone else keeps the page at its own address, as before the move.
+  const canonical = flags.unifiedNavigation && canManageSettings(hasPermission)
+    ? canonicalSettingsPath(pathname, search, contexts.map((context) => context.contextKey))
+    : null;
   if (canonical) return <Navigate to={canonical} replace />;
   if (!commercialRouteAllowed(user, pathname)) {
     const billingPath = !hasAccountBillingPage(contexts) && isBillingContext(entry.context)
@@ -44,7 +52,10 @@ export function ManifestRoute({ entry }: { entry: RouteManifestEntry }) {
   const Component = LAZY_ROUTE_COMPONENTS[entry.path];
   return (
     <Suspense fallback={<LoadingScreen className="h-auto flex-1" />}>
-      {agencyDetail ? <AgencySettingsDetail><Component /></AgencySettingsDetail> : <Component />}
+      {agencyDetail ? <AgencySettingsDetail><Component /></AgencySettingsDetail>
+        : entry.context === 'admin' && flags.staffConsole ? <StaffSettingsFrame><Component /></StaffSettingsFrame>
+        : entry.context === 'supplier' && flags.supplierPortalLayout ? <SupplierSettingsFrame><Component /></SupplierSettingsFrame>
+        : <Component />}
     </Suspense>
   );
 }

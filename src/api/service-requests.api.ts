@@ -13,6 +13,7 @@ import type {
   ServiceRequestHostView,
   SendServiceRequestQuoteDto,
   ServiceRequestListResponse,
+  ServiceRequestPayer,
   SupplierListResponse,
   SupplierPicker,
   SupplierPickerSort,
@@ -123,6 +124,11 @@ export async function markServiceRequestChecklistItem(id: string, itemId: string
   return data;
 }
 
+export async function startServiceRequest(id: string): Promise<ServiceRequest> {
+  const { data } = await axios.post<ServiceRequest>(`/service-requests/${id}/start`);
+  return data;
+}
+
 export async function completeServiceRequest(id: string, notes?: string): Promise<ServiceRequest> {
   const { data } = await axios.post<ServiceRequest>(`/service-requests/${id}/complete`, { notes });
   return data;
@@ -163,6 +169,11 @@ export async function recordOfflineServiceRequestPayment(id: string, reason?: st
 
 export async function fetchSuppliersByProperty(propertyId: string, category?: string): Promise<SupplierListResponse> {
   return ApiClient.get<SupplierListResponse>('/suppliers', { propertyId, category, includeTrusted: true });
+}
+
+/** The suppliers a request without a property can go to: the host's own and the marketplace's, for the whole organization. */
+export async function fetchSuppliersForOrganization(category?: string): Promise<SupplierListResponse> {
+  return ApiClient.get<SupplierListResponse>('/suppliers', { accountScope: true, category, includeTrusted: true });
 }
 
 export async function fetchMarketplaceSuppliers(params: {
@@ -257,4 +268,18 @@ export async function answerServiceRequestQuote(id: string, quoteSentAt: string,
   const path = (longRent ? '/long-rent' : '') + '/service-requests/' + encodeURIComponent(id);
   const response = await axios.post<ServiceRequest>(path + '/quote/' + choice, { quoteSentAt });
   return response.data;
+}
+
+function hostRequestPath(id: string, longRent: boolean): string {
+  return `${longRent ? '/long-rent' : ''}/service-requests/${encodeURIComponent(id)}`;
+}
+
+export async function setServiceRequestPayer(id: string, payer: ServiceRequestPayer, longRent = false): Promise<ServiceRequest> {
+  const { data } = await axios.patch<ServiceRequest>(`${hostRequestPath(id, longRent)}/payer`, { payer });
+  return data;
+}
+
+export async function reassignServiceRequest(id: string, supplierOrgId: string, longRent = false): Promise<ServiceRequest> {
+  const { data } = await axios.post<ServiceRequest>(`${hostRequestPath(id, longRent)}/reassign`, { supplierOrgId });
+  return data;
 }

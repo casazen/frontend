@@ -134,7 +134,7 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
 
     const cost = within(await screen.findByRole('dialog')).getByTestId('marketplace-detail-cost');
     expect(cost).toHaveTextContent('10 EUR al mese');
-    expect(cost).toHaveTextContent('Fatturato dal partner');
+    expect(cost).toHaveTextContent('Fatturato dal servizio esterno');
   });
 
   it('MarketplaceEntryDrawer_LastStepOnThePanel_SaysSoWithoutAnyBrandName', async () => {
@@ -207,7 +207,7 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
 
     const action = within(await screen.findByRole('dialog')).getByTestId('marketplace-entry-action');
     if (kind === 'Tool') {
-      expect(screen.getByTestId('marketplace-detail-what')).toHaveTextContent('tramite il channel manager');
+      expect(screen.getByTestId('marketplace-detail-what')).toHaveTextContent('tramite il tuo channel manager');
       expect(screen.getByTestId('marketplace-detail-what')).toHaveTextContent('scollegare il servizio');
     }
     expect(action).toHaveTextContent(label);

@@ -458,6 +458,11 @@ export interface DoorCheckInResponse {
   token: string;
 }
 
+export interface CheckInAccessCode {
+  code: string | null;
+  held: string | null;
+}
+
 export interface DoorQr {
   url: string;
 }

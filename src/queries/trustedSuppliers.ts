@@ -6,10 +6,11 @@ import { getProblemMessage } from '@/lib/api-errors';
 
 const TRUSTED_SUPPLIERS_KEY = 'trusted-suppliers';
 
-export function useTrustedSuppliers() {
+export function useTrustedSuppliers(enabled = true) {
   return useQuery({
     queryKey: [TRUSTED_SUPPLIERS_KEY],
     queryFn: () => trustedSuppliersApi.getAll(),
+    enabled,
   });
 }
 

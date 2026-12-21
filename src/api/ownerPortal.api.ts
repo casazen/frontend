@@ -26,6 +26,7 @@ import type {
   OwnerPortalReportQuery,
   OwnerPortalStatement,
   OwnerPortalStatementDetail,
+  OwnerPortalSummary,
   OwnerPortalTrend,
   OwnerPortalWithholding,
   OwnerPortalWithholdingDetail,
@@ -225,6 +226,9 @@ export const ownerPortalApi = {
     return list as OwnerBookingList;
   },
 
+  getSummary: async (year: number, month: number) =>
+    asReport<OwnerPortalSummary>(`${BASE}/summary`, await ApiClient.get<unknown>(`${BASE}/summary`, { year: String(year), month: String(month) })),
+
   getBookingNet: (bookingRef: string) => ApiClient.get<OwnerBookingNet>(`${BASE}/bookings/${encodeURIComponent(bookingRef)}/net`),
 
   listStays: async () => asList<OwnerStay>(`${BASE}/stays`, await ApiClient.get<unknown>(`${BASE}/stays`)),
@@ -237,6 +241,8 @@ export const ownerPortalApi = {
   cancelStay: (stayId: string) => ApiClient.post<OwnerStay>(`${BASE}/stays/${encodeURIComponent(stayId)}/cancel`),
 
   listDocuments: async () => asDocuments(`${BASE}/documents`, await ApiClient.get<unknown>(`${BASE}/documents`)),
+
+  markDocumentRead: (documentId: string) => ApiClient.post<void>(`${BASE}/documents/${encodeURIComponent(documentId)}/read`),
 
   downloadDocument: (documentId: string, versionId?: string) =>
     getFile(`${BASE}/documents/${encodeURIComponent(documentId)}/file${versionId ? `?versionId=${encodeURIComponent(versionId)}` : ''}`),

@@ -115,14 +115,14 @@ describe('staff invoicing service', () => {
     renderPage();
     await screen.findByRole('switch');
     change('Documenti inclusi al mese', '0');
-    change('ID prezzo Stripe del canone', 'price_monthly');
-    change('ID prezzo Stripe della ricarica', 'price_monthly');
+    change('Stripe price ID canone', 'price_monthly');
+    change('Stripe price ID ricarica', 'price_monthly');
     save();
     expect(await screen.findByText(/numero intero da 1/)).toBeVisible();
     expect(screen.getByText(/prezzo Stripe diverso/)).toBeVisible();
     expect(api.saveSettings).not.toHaveBeenCalled();
     change('Documenti inclusi al mese', '25');
-    change('ID prezzo Stripe della ricarica', 'price_extra');
+    change('Stripe price ID ricarica', 'price_extra');
     vi.mocked(api.saveSettings).mockRejectedValue({ isAxiosError: true, response: { status: 409 } });
     save();
     const reload = await screen.findByRole('button', { name: 'Ricarica dati' });

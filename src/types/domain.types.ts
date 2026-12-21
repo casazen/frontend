@@ -1,3 +1,5 @@
+import type { PublicColorScheme } from './org.types';
+
 export type PublicHostMode = 'CasazenPath' | 'CasazenSubdomain' | 'CustomDomain';
 
 export type DomainVerificationStatus = 'Pending' | 'Verified' | 'Failed';
@@ -109,6 +111,7 @@ export interface ResolveHostResponse {
     primaryColor?: string | null;
     publicThemeId?: string | null;
     publicFontId?: string | null;
+    publicColorScheme?: PublicColorScheme | null;
     heroImageUrl?: string | null;
     tagline?: string | null;
     displayName: string;

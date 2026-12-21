@@ -13,6 +13,8 @@ export type ServiceRequestStatus =
 
 export type ServiceRequestUrgency = 'Normal' | 'High' | 'Emergency';
 
+export type ServiceRequestPayer = 'Agency' | 'Owner';
+
 type ServiceRequestRentalContext = 'ShortRent' | 'LongRent';
 
 export type ServiceRequestContextKey = 'short-rent' | 'long-rent';
@@ -25,8 +27,12 @@ export interface ServiceRequest {
   orgId: string;
   bookingId?: string | null;
   rentalContext?: ServiceRequestRentalContext;
-  propertyId: string;
+  /** `Quote`: a price asked of the supplier without a chosen service (`marketplaceQuoteRequest`). */
+  kind?: ServiceRequestKind;
+  /** `null` for a request without a property: the host asked it for the organization, and `location` says where the supplier goes. */
+  propertyId: string | null;
   propertyName?: string | null;
+  location?: string | null;
   leaseId?: string | null;
   supplierOrgId: string;
   supplierName?: string | null;
@@ -78,6 +84,9 @@ export interface ServiceRequest {
    * its own: the group is inside the request it made, or inside the backup that took the job.
    */
   group?: ServiceRequestGroup | null;
+  /** Who pays the work (backend `InterventionPayer`): `null`/absent while the flag is off, and always for a supplier. */
+  payer?: ServiceRequestPayer | null;
+  reassignedAt?: string | null;
 }
 
 type ServiceRequestGroupPhase = 'PrimaryWindow' | 'BackupWindow' | 'Closed';
@@ -326,6 +335,8 @@ export interface SupplierServiceRequest {
   paidAt?: string | null;
   propertyId?: string | null;
   propertyName?: string | null;
+  /** The address or meeting point of a request without a property (its `city` and `postalCode` are empty then). */
+  location?: string | null;
   city: string;
   postalCode?: string | null;
   address?: string | null;
@@ -408,7 +419,9 @@ export interface InterventionCounts {
  * (`bookingId` is optional since SR-08a: a request for the house alone is allowed, and without a time it gets the default one).
  */
 export interface CreateServiceRequestDto {
-  propertyId: string;
+  /** Absent for a request without a property: then `location` says where, and no stay can be linked. */
+  propertyId?: string;
+  location?: string;
   bookingId?: string;
   supplierOrgId: string;
   category: string;
@@ -423,7 +436,12 @@ export interface CreateServiceRequestDto {
   durationMinutes?: number;
   useBackupSuppliers?: boolean;
   checklistExtras?: string[];
+  /** `Quote` asks the supplier for a price, with no `serviceListingId`; only with `marketplaceQuoteRequest` on. */
+  kind?: 'Standard' | 'Quote';
+  payer?: ServiceRequestPayer;
 }
+
+export type ServiceRequestKind = 'Standard' | 'Custom' | 'Quote';
 
 export interface CreateLongRentServiceRequestDto {
   propertyId: string;
@@ -435,6 +453,7 @@ export interface CreateLongRentServiceRequestDto {
   scheduledStartUtc?: string;
   durationMinutes?: number;
   checklistExtras?: string[];
+  payer?: ServiceRequestPayer;
 }
 
 export interface SupplierPickerService {

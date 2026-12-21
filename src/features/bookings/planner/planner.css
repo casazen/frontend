@@ -121,6 +121,15 @@
   border-inline-start: 0.3rem solid currentColor;
 }
 
+.planner-legend__clipped {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0;
+  height: 0;
+  border-block: 0.3rem solid transparent;
+  border-inline-start: 0.3rem solid currentColor;
+}
+
 .host-timeline__bars > li[data-dimmed] {
   opacity: 0.35;
 }
@@ -129,4 +138,25 @@
   .planner-group__chevron {
     transition: none;
   }
+}
+
+.planner-bar[data-draggable] {
+  cursor: grab;
+}
+
+.planner-bar[data-drag-origin] {
+  opacity: 0.55;
+  outline: 2px dashed currentColor;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.host-timeline__row[data-drop-target] .host-timeline__track {
+  background: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.host-timeline__row[data-highlight] .host-timeline__label {
+  background: var(--color-primary-soft);
+  box-shadow: inset 4px 0 var(--color-primary);
 }

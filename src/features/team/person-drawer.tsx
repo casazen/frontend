@@ -21,7 +21,7 @@ import { PersonActions } from './person-actions';
 import { PersonAvatar } from './person-avatar';
 import { RoleName } from './team-names';
 import { personPreviewPath } from './team-paths';
-import { dayOf } from './team-dates';
+import { dayOf, lastAccessOf } from './team-dates';
 
 export const PERSON_DRAWER_KIND = 'org-person';
 
@@ -92,6 +92,9 @@ function PersonDetails({ row, callerRole, close }: { row: PersonRow; callerRole:
       : [
           { label: t('team.drawer.since'), value: dayOf(row.since, language) },
           { label: t('team.drawer.deactivatedOn'), value: row.deactivatedAt ? dayOf(row.deactivatedAt, language) : '' },
+          ...(flags.memberLastAccess && row.lastAccessAt !== undefined
+            ? [{ label: t('team.drawer.lastAccess'), value: row.lastAccessAt ? lastAccessOf(row.lastAccessAt, language, new Date(), t) : t('team.drawer.lastAccessNone') }]
+            : []),
         ];
 
   return (

@@ -3,6 +3,8 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import i18n from '@/i18n/config';
 import type { ShowcaseContent } from '@/types/supplier-showcase';
 import { renderRouted } from '../../services/__tests__/service-test-kit';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { SupplierShowcaseHubPage } from '../showcase-hub-page';
 
 const api = vi.hoisted(() => ({
@@ -167,5 +169,41 @@ describe('SupplierShowcaseHubPage: "Il mio sito vetrina" (SP-13c)', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Annulla le modifiche' }));
 
     await waitFor(() => expect(api.discard).toHaveBeenCalledWith(3));
+  });
+});
+
+describe('SupplierShowcaseHubPage with the portal layout (board 64)', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    for (const fn of Object.values(api)) fn.mockReset();
+    await i18n.changeLanguage('it');
+  });
+  afterEach(cleanup);
+
+  it('ShowcaseHub_Layout_TakesTheTitleOfTheMenuAndLeadsToTheSiteSettings', async () => {
+    api.getContent.mockResolvedValue(content());
+    api.getStats.mockResolvedValue({ days: 30, requests: 4, pending: 1 });
+    renderRouted({
+      at: PATH,
+      routes: [{
+        path: PATH,
+        element: (
+          <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, supplierPortalLayout: true }, isLoading: false }}>
+            <SupplierShowcaseHubPage />
+          </FeatureFlagsContext.Provider>
+        ),
+      }],
+    });
+
+    expect(await screen.findByRole('heading', { level: 1, name: i18n.t('nav.supplierShowcase') })).toBeInTheDocument();
+    const link = within(await screen.findByTestId('supplier-showcase-site-settings')).getByRole('link', { name: i18n.t('supplier.showcase.settings.siteLink') });
+    expect(link).toHaveAttribute('href', '/app/supplier/settings?tab=sito');
+  });
+
+  it('ShowcaseHub_LayoutOff_KeepsTheTitleOfToday', async () => {
+    renderPage(content());
+
+    expect(await screen.findByRole('heading', { level: 1, name: i18n.t('supplier.showcase.title') })).toBeInTheDocument();
+    expect(screen.queryByTestId('supplier-showcase-site-settings')).not.toBeInTheDocument();
   });
 });

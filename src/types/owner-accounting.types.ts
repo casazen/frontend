@@ -25,7 +25,21 @@ export type OwnerLedgerEntryType =
   | 'AgencyVat'
   | 'ChannelFeeBorneByAgency';
 
-type OwnerLedgerSourceType = 'Payment' | 'Booking' | 'OwnerCharge' | 'WireBatch' | 'Manual' | 'OwnerPayout' | 'MandateFlatFee' | 'OwnerInvoice';
+export const OWNER_LEDGER_SOURCE_TYPES = [
+  'Payment',
+  'Booking',
+  'OwnerCharge',
+  'WireBatch',
+  'Manual',
+  'OwnerPayout',
+  'MandateFlatFee',
+  'OwnerInvoice',
+  'CleaningRequest',
+  'PercentCharge',
+  'InterventionRequest',
+] as const;
+
+export type OwnerLedgerSourceType = (typeof OWNER_LEDGER_SOURCE_TYPES)[number];
 
 export type OwnerStatementVersionStatus = 'Draft' | 'Flagged' | 'Approved' | 'Published' | 'Superseded';
 
@@ -494,6 +508,14 @@ export interface PropertyOwnerSummary {
   entityKind?: OwnerEntityKind | null;
   settlementCurrency?: string | null;
   mandateInForce?: OwnerMandateInForce | null;
+  properties?: OwnerPropertyShare[];
+}
+
+export interface OwnerPropertyShare {
+  propertyId: string;
+  shortCode?: string | null;
+  propertyName: string;
+  sharePercent: number;
 }
 
 export interface OwnerOnboardingReason {

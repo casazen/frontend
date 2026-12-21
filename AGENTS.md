@@ -38,6 +38,7 @@ Convenzioni: richieste solo tramite i moduli API (niente `fetch('/api/...')` nel
 - **Impostazioni è l'unico punto da cui l'organizzazione configura tutto**: agenzia e team, immobili e annunci, canali, prezzi, ospiti e check-in, adempimenti, pagamenti, proprietari e rendicontazione, operatività, comunicazione e AI, sito, integrazioni. È una voce fissa della navigazione principale, raggiungibile da ogni area, non solo dal menu dell'avatar.
 - Ogni impostazione ha **un solo indirizzo canonico** dentro Impostazioni. Le pagine operative (planner, prenotazioni, code, adempimenti, immobili) mostrano lo stato e un collegamento «Configura» a quell'indirizzo, senza una seconda copia del modulo. Le route storiche reindirizzano all'indirizzo canonico, così i link in email e notifiche continuano a funzionare.
 - **Si configura solo ciò che è attivo** per l'organizzazione: piano e moduli commerciali (`useCommercialModule`), feature flag, contesti e permessi dell'utente. Una sezione non attiva non compare, oppure compare come non inclusa nel piano con il collegamento al piano, senza moduli modificabili. Le API applicano gli stessi controlli: il client orienta, non protegge.
+- Le pagine che mostrano o gestiscono record (Persone, Ruoli, Accesso agli immobili, Immobili, Registro attività, Abbonamento CasaZen) stanno in **Amministrazione** (`/app/account`), non in Impostazioni. Proprietari, Fatture emesse e Chiusura mensile stanno negli affitti brevi (sezioni Immobili e Contabilità, `/app/short-rent/...`) con gli stessi permessi; i vecchi indirizzi `/app/account/...` reindirizzano lì. Impostazioni contiene solo configurazioni e rimanda a quelle pagine con un collegamento, senza duplicarle; i vecchi indirizzi `/app/settings/...` di queste pagine reindirizzano ad Amministrazione.
 - Gli **affitti lunghi** (`long-rent`) sono per ora solo per uso interno: le loro impostazioni non compaiono alle organizzazioni clienti.
 - Separa le **preferenze personali** (profilo, lingua, notifiche personali) dalle impostazioni dell'organizzazione, e l'**abbonamento CasaZen** dalla fatturazione verso i clienti dell'organizzazione.
 - La ricerca nelle impostazioni trova anche i sinonimi usati dai gestionali di provenienza (per esempio «Campi aggiuntivi», «Invio schedine», «Distinte»).
@@ -79,6 +80,22 @@ Ci sono due guide e **la stessa PR che cambia un flusso aggiorna entrambe**:
 2. **Guida HTML** (sorgenti `guida/**`, pagine generate `public/guida/**`, comando `npm run guida:build`): creata nel ramo `docs/guida-utente-html`; se non è ancora in `develop` citala comunque nella PR.
 
 Regole editoriali: (1) descrivi azioni e risultati disponibili nell'app, con i nomi delle schermate; (2) aggiorna entrambe le lingue mantenendo gli stessi id; (3) verifica i limiti contro codice e runbook (es.: iCal non è un channel manager completo; scaricare un contratto non è firmarlo o registrarlo; una prenotazione non è un pagamento riuscito; controlla lo stato attuale di Alloggiati e dei flag prima di scrivere «automatico»); (4) non presentare obiettivi del pilota o decisioni commerciali come funzioni consegnate e non pubblicare dati commerciali, volumi, credenziali o appunti di intervista; (5) non duplicare normative e istruzioni di infrastruttura: i dettagli operativi restano nei runbook; (6) non nominare mai il fornitore ConcordatoFacile né «partner» nei testi per gli utenti. La guida è contenuto statico del bundle: il login non la rende riservata, quindi **nessuna informazione confidenziale**.
+
+## Design: il mockup è la fonte di verità
+
+Il mockup CasaZen è la **Bibbia del design**, obbligatoria per tutti gli agenti. Copre stile, navigazione e menu, pagine, testi, stati ed errori di ogni area, su desktop (1440 px) e telefono (390 px). È diviso in tre canvas Claude privati, che si leggono dall'account del titolare con gli strumenti degli artefatti:
+
+| Canvas | Aree | Indirizzo |
+|---|---|---|
+| Mockup principale | affitti brevi, Amministrazione, affitti lunghi, portale fornitori, portale proprietari, portale ospiti, componenti | <https://claude.ai/artifact/EYahAEEgz7hC3pobX9h4vr> (slug `6daf9f85-52f4-4954-8d87-a280cdb5c19f`) |
+| Pannello staff | console della piattaforma | <https://claude.ai/artifact/Py4nZTWEX8NtnyQBx1N49K> (slug `b9fd08d7-d675-44f4-b8c5-8314545a91f6`) |
+| Mockup (seguito) | tavole aggiunte quando il mockup principale ha raggiunto il limite di file: report e chiusura mensile, consensi, viste salvate, riga «Intervento» della distinta | <https://claude.ai/artifact/HvgMtDH53Gm2jFpiuC8stH> (slug `8910e515-bfc8-464b-b7f2-5d4afa4cbbae`) |
+
+1. **Prima il mockup, poi il codice.** Ogni domanda o modifica di design, UX o UI parte dal mockup, per esempio una pagina, un menu, un testo, un colore o uno stato. Leggi la tavola, aggiornala o aggiungine una (desktop e 390 px), e solo dopo cambia il codice.
+2. **Il codice si allinea al mockup, mai il contrario.** Una differenza tra app e mockup è un difetto dell'app. Fanno eccezione gli elementi segnati «Proposta» o «Serve backend», che sono approvati ma ancora da sviluppare.
+3. **Nessuna funzione persa.** Un cambiamento al mockup non nasconde né toglie funzioni che l'app ha oggi. Se l'app mostra qualcosa che il mockup non ha, prima aggiungilo al mockup.
+4. **Senza accesso al mockup non inventare il design.** Dichiaralo nella PR e chiedi all'utente.
+5. **Solo dati di prova nel mockup**: nomi `@example.com`, CIN con `TEST`, «DOCUMENTO DI TEST». Niente dati reali, credenziali o schermate di altri prodotti.
 
 ## Flusso di consegna
 

@@ -139,3 +139,33 @@ describe('OwnerBookings', () => {
     expect(api.listBookings).not.toHaveBeenCalled();
   });
 });
+
+describe('OwnerBookings with ownerPortalLayout', () => {
+  const layoutFlags = { agencyTier: true, ownerBookingNet: true, ownerPortalLayout: true };
+  const NET = { status: 'Estimate' as const, currency: 'EUR', net: 510, lines: [{ kind: 'Net', label: 'Netto proprietario', amount: 510, subtotal: true }] };
+
+  it('draws the table of the mockup and the phone cards, with no guest column', async () => {
+    renderPage('?from=2026-12-01&to=2026-12-31', layoutFlags);
+    const table = (await screen.findAllByTestId('owner-bookings-layout-table'))[0];
+    const headers = within(table).getAllByRole('columnheader').map((cell) => cell.textContent ?? '');
+    expect(headers.join(' ')).not.toMatch(/ospite|guest|nome|email|telefono/i);
+    expect(screen.getAllByTestId('owner-booking-card').length).toBe(3);
+  });
+
+  it('opens the net on the phone full screen and moves to the next booking', async () => {
+    const shared = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query === '(width < 48rem)', media: query, onchange: null, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false })) as typeof window.matchMedia;
+    try {
+      api.getBookingNet.mockResolvedValue(NET);
+      renderPage('?from=2026-12-01&to=2026-12-31', layoutFlags);
+      const [first] = await screen.findAllByTestId('owner-booking-card-detail');
+      fireEvent.click(first);
+      const sheet = await screen.findByTestId('owner-booking-net-sheet');
+      expect(within(sheet).getByTestId('owner-booking-net-position')).toHaveTextContent('1');
+      fireEvent.click(within(sheet).getByTestId('owner-booking-net-next'));
+      await waitFor(() => expect(api.getBookingNet).toHaveBeenCalledWith('REF-B'));
+    } finally {
+      window.matchMedia = shared;
+    }
+  });
+});

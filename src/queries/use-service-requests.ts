@@ -26,16 +26,19 @@ import {
   fetchServiceRequestPhoto,
   fetchServiceRequests,
   fetchSuppliersByProperty,
+  fetchSuppliersForOrganization,
   fetchWorkProofTemplate,
   markLongRentServiceRequestPaid,
   markServiceRequestPaid,
   recordOfflineServiceRequestPayment,
   rejectLongRentProposal,
   rejectServiceRequest,
+  reassignServiceRequest,
   rejectServiceRequestProposal,
   remindLongRentServiceRequest,
   requestServiceRequestPayment,
   sendServiceRequestQuote,
+  setServiceRequestPayer,
   remindServiceRequest,
   takeServiceRequest,
   withdrawServiceRequestQuote,
@@ -49,6 +52,7 @@ import type {
   ServiceRequest,
   ServiceRequestContextKey,
   ServiceRequestHostView,
+  ServiceRequestPayer,
   SupplierPickerSort,
 } from '@/types/service-request';
 import { toast } from 'sonner';
@@ -96,11 +100,21 @@ export function useLongRentServiceRequests(propertyId?: string) {
 
 const PAYMENT_POLL_MS = 4000;
 
-export function useAllLongRentServiceRequests(view?: ServiceRequestHostView) {
+export function useAllLongRentServiceRequests(view?: ServiceRequestHostView, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: [SERVICE_REQUESTS_KEY, 'long-rent', 'all', view ?? 'all'],
     queryFn: () => fetchAllLongRentServiceRequests(view),
     refetchOnMount: 'always',
+    enabled: options.enabled,
+  });
+}
+
+/** The requests of a tab from the cache the list filled: the panel over the list moves through them without reading them again. */
+export function useShownLongRentServiceRequests(view?: ServiceRequestHostView) {
+  return useQuery({
+    queryKey: [SERVICE_REQUESTS_KEY, 'long-rent', 'all', view ?? 'all'],
+    queryFn: () => fetchAllLongRentServiceRequests(view),
+    staleTime: Infinity,
   });
 }
 
@@ -197,9 +211,11 @@ export function useLatestInterventions() {
   });
 }
 
+export const interventionDetailKey = (id: string) => [SERVICE_REQUESTS_KEY, 'host', 'detail', id] as const;
+
 export function useIntervention(id: string, options: { poll?: boolean } = {}) {
   return useQuery({
-    queryKey: [SERVICE_REQUESTS_KEY, 'host', 'detail', id],
+    queryKey: interventionDetailKey(id),
     queryFn: () => fetchIntervention(id),
     enabled: id !== '',
     refetchOnMount: 'always',
@@ -207,9 +223,12 @@ export function useIntervention(id: string, options: { poll?: boolean } = {}) {
   });
 }
 
+export const workProofTemplateKey = (category: string, context: ServiceRequestContextKey = 'short-rent') =>
+  [SERVICE_REQUESTS_KEY, 'work-proof-template', context, category] as const;
+
 export function useWorkProofTemplate(category: string, context: ServiceRequestContextKey = 'short-rent') {
   return useQuery({
-    queryKey: [SERVICE_REQUESTS_KEY, 'work-proof-template', context, category],
+    queryKey: workProofTemplateKey(category, context),
     queryFn: () => fetchWorkProofTemplate(category, context),
     enabled: category !== '',
     staleTime: Infinity,
@@ -296,6 +315,18 @@ export function useSuppliersByProperty(propertyId?: string, category?: string, o
     queryFn: () => fetchSuppliersByProperty(propertyId!, category),
     enabled: !!propertyId,
     ...(options.fresh ? { refetchOnMount: 'always' as const, staleTime: 0 } : {}),
+  });
+}
+
+/**
+ * The suppliers a short-rent request can go to: those of the property, or, with `null`, those of the whole organization for a request
+ * without a property. `''` is a property not chosen yet: nothing is read. The key of a property is the one of `useSuppliersByProperty`.
+ */
+export function useRequestSuppliers(propertyId: string | null, category?: string) {
+  return useQuery({
+    queryKey: propertyId === null ? ['suppliers', 'organization', category] : ['suppliers', 'property', propertyId, category],
+    queryFn: () => (propertyId === null ? fetchSuppliersForOrganization(category) : fetchSuppliersByProperty(propertyId, category)),
+    enabled: propertyId !== '',
   });
 }
 
@@ -523,4 +554,25 @@ export function useMarkLongRentServiceRequestPaid() {
       toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('serviceRequest.actionFailed'));
     },
   });
+}
+
+function useRequestUpdate<Variables>(run: (variables: Variables) => Promise<ServiceRequest>, longRent: boolean) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSuccess: (request) => {
+      queryClient.setQueryData(longRent ? [SERVICE_REQUESTS_KEY, 'long-rent', 'detail', request.id] : interventionDetailKey(request.id), request);
+      refreshSupplierRequests(queryClient);
+      void queryClient.invalidateQueries({ queryKey: ['latest-interventions'] });
+    },
+    onError: () => refreshSupplierRequests(queryClient),
+  });
+}
+
+export function useSetInterventionPayer(longRent = false) {
+  return useRequestUpdate(({ id, payer }: { id: string; payer: ServiceRequestPayer }) => setServiceRequestPayer(id, payer, longRent), longRent);
+}
+
+export function useReassignIntervention(longRent = false) {
+  return useRequestUpdate(({ id, supplierOrgId }: { id: string; supplierOrgId: string }) => reassignServiceRequest(id, supplierOrgId, longRent), longRent);
 }

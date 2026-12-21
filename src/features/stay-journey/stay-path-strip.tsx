@@ -28,6 +28,8 @@ export function StayPathStripView({ journey, selected, onOpenStep }: { journey: 
   const next = journey.nextAction;
   const nextStep = next ? journey.steps.find((step) => step.key === next.step) : undefined;
   const decisionStep = journey.steps.find((step) => step.state === 'YourTurn' && step.task) ?? nextStep;
+  // What comes after the host's turn, so the host knows the stay does not end with its own step (board CzStayPath).
+  const guestThen = next?.actor === 'Host' ? journey.steps.find((step) => step.state === 'GuestTurn' && step.key !== next.step) : undefined;
   const due = next?.dueAt ? formatRomeDateTime(next.dueAt, i18n.language, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null;
 
   return (
@@ -56,6 +58,11 @@ export function StayPathStripView({ journey, selected, onOpenStep }: { journey: 
           ) : (
             <span className="text-muted-foreground">{t('stayJourney.strip.nothingToDo')}</span>
           )}
+          {guestThen && (
+            <span className="block text-muted-foreground" data-testid="stay-path-then">
+              {t('stayJourney.strip.guestThen', { text: guestThen.text })}
+            </span>
+          )}
         </p>
         {journey.pendingDecisions > 0 && decisionStep && (
           <button
@@ -74,14 +81,14 @@ export function StayPathStripView({ journey, selected, onOpenStep }: { journey: 
           </Button>
         )}
       </div>
-      <ol className="flex min-w-0 flex-wrap gap-1.5" aria-label={t('stayJourney.strip.steps')}>
+      <ol className="-mx-1 flex min-w-0 gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:thin] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" aria-label={t('stayJourney.strip.steps')}>
         {journey.steps.map((step) => {
           const look = STATE_LOOK[step.state];
           const Icon = STEP_ICONS[step.key];
           const StateIcon = look.icon;
           const current = selected === step.key;
           return (
-            <li key={step.key} className="min-w-0">
+            <li key={step.key} className="shrink-0 sm:min-w-0 sm:shrink">
               <button
                 type="button"
                 onClick={() => onOpenStep(step.key)}
@@ -89,7 +96,7 @@ export function StayPathStripView({ journey, selected, onOpenStep }: { journey: 
                 aria-label={t('stayJourney.strip.stepLabel', { step: step.label, state: t(`stayJourney.state.${step.state}`), text: step.text })}
                 title={step.text}
                 className={cn(
-                  'inline-flex min-h-11 items-center gap-1 rounded-full px-2.5 text-xs font-medium ring-1 ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8',
+                  'inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-xs font-medium ring-1 ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8',
                   TONE_CLASSES[look.tone],
                   current && 'ring-2 ring-primary',
                 )}
@@ -97,7 +104,10 @@ export function StayPathStripView({ journey, selected, onOpenStep }: { journey: 
                 data-state={step.state}
               >
                 <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-                <span className="max-sm:sr-only">{step.label}</span>
+                <span className="flex flex-col text-start leading-tight">
+                  <span>{step.label}</span>
+                  {step.text && <span className="max-w-[11rem] truncate text-[0.75rem] font-normal opacity-80" aria-hidden="true">{step.text}</span>}
+                </span>
                 <StateIcon aria-hidden="true" className="size-3 shrink-0 opacity-80" />
               </button>
             </li>

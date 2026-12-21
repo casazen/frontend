@@ -61,6 +61,7 @@
       "destination": "/api/seo?kind=tourist-tax&comune=:comune"
     },
     { "source": "/guida", "destination": "/guida/index.html" },
+    { "source": "/guida/canali-octorate.html", "destination": "/guida/canali-channel-manager.html" },
     { "source": "/((?!robots\\.txt$|sitemap\\.xml$).*)", "destination": "/index.html" }
   ],
   "headers": [

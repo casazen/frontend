@@ -7,13 +7,15 @@ ordine: 3
 riassunto: Cosa vedi ogni giorno nel Cruscotto, come lavorare con «Da fare» e «Da approvare», dove trovi le «Verifiche» dell'identità, come funzionano campanella e avvisi, cosa sa fare davvero «Chiedi a CasaZen» e cosa si attiva nelle impostazioni AI.
 chi: [gestore, amministratore]
 dove: Affitti brevi › Cruscotto (schede Da fare, Da approvare) · Adempimenti › Verifiche · campanella e «Chiedi a CasaZen» in alto · Impostazioni › AI
-parole_chiave: [cruscotto, oggi, arrivi, partenze, da fare, attività, approvazione, verifiche, notifiche, campanella, avvisi, assistente, chiedi a CasaZen, AI, routine]
+parole_chiave: [cruscotto, su cosa lavorare, di cosa si tratta, settimana nel planner, oggi, arrivi, partenze, da fare, attività, approvazione, verifiche, notifiche, campanella, avvisi, assistente, chiedi a CasaZen, AI, routine]
 copre: [/app/short-rent, /app/short-rent/activities, /app/short-rent/approval-queue, /app/short-rent/settings/ai, /app/short-rent/settings/assistant]
 stato: disponibile
-fonte_codice: [frontend/src/features/dashboard/dashboard-page.tsx, frontend/src/features/dashboard/lib/home-model.ts, frontend/src/features/todo/todo-list.tsx, frontend/src/features/todo/lib/todo-model.ts, frontend/src/pages/ApprovalQueuePage.tsx, frontend/src/features/approvals/lib/approval-model.ts, frontend/src/pages/VerificationQueuePage.tsx, frontend/src/features/notifications/notification-bell.tsx, frontend/src/features/notifications/use-notifications-realtime.ts, frontend/src/components/shared/alert-popup.tsx, frontend/src/features/assistant/ask/navigation.ts, frontend/src/features/assistant/ask/ask-panel.tsx, frontend/src/features/assistant/assistant-settings-page.tsx, frontend/src/features/settings/ai-settings-page.tsx, backend/Casazen.Web/Controllers/AskNavigationController.cs]
+fonte_codice: [frontend/src/features/dashboard/dashboard-page.tsx, frontend/src/features/dashboard/lib/home-model.ts, frontend/src/features/dashboard/lib/work-model.ts, frontend/src/features/dashboard/components/home-work.tsx, frontend/src/features/dashboard/components/home-week.tsx, frontend/src/features/todo/todo-list.tsx, frontend/src/features/todo/lib/todo-model.ts, frontend/src/pages/ApprovalQueuePage.tsx, frontend/src/features/approvals/lib/approval-model.ts, frontend/src/pages/VerificationQueuePage.tsx, frontend/src/features/notifications/notification-bell.tsx, frontend/src/features/notifications/use-notifications-realtime.ts, frontend/src/components/shared/alert-popup.tsx, frontend/src/features/assistant/ask/navigation.ts, frontend/src/features/assistant/ask/ask-panel.tsx, frontend/src/features/assistant/assistant-settings-page.tsx, frontend/src/features/settings/ai-settings-page.tsx, backend/Casazen.Web/Controllers/AskNavigationController.cs]
 ---
 
 ## In breve
+> **Con la nuova navigazione** il Cruscotto è solo per il lavoro del giorno: Oggi, Da fare, Da approvare e Richieste ospiti (anche voce di Soggiorni). Le card del mese, «Ricavi per settimana» e «I numeri essenziali» sono in **Contabilità › Report › Il mese** ([[report-commercialista]]); «Apri Report» nel menu della testata porta lì. «Il mese» è incluso in ogni piano: lo apre chi può leggere gli incassi. Se il tuo ruolo non apre Report, li ritrovi qui come prima.
+
 Il **Cruscotto** è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede **Da fare** e **Da approvare** raccolgono ciò che aspetta una tua decisione; le identità degli ospiti da verificare sono in **Adempimenti › Verifiche**. La **campanella** e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. **Chiedi a CasaZen** ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell'annuncio, extra per gli ospiti) può prepararli lui, ma li salva solo se li approvi.
 
 > **Suggerimento:** **in pratica, ogni giorno** fai tre cose, in quest'ordine. 1) Apri il **Cruscotto** e guarda «Oggi» (arrivi, partenze, pulizie) e «Da fare». 2) Guarda la **campanella**: ti dice cosa è successo e porta alla pagina giusta. 3) Se usi l'assistente o le campagne, apri **Da approvare**: ciò che prepara CasaZen non parte senza il tuo sì. Il pulsante **Guida** serve finché non hai finito la configurazione. «Home» e «Cruscotto» sono la stessa pagina: la pagina iniziale di Affitti brevi. Il primo giorno è normale che sia quasi vuoto: si riempie quando hai una casa attiva. Dal telefono la campanella e il Cruscotto si usano dal browser; le notifiche sul telefono arrivano con l'app «CasaZen», che non è ancora negli store ([[app-mobile]]).
@@ -23,6 +25,9 @@ Il **Cruscotto** è la pagina da cui parti ogni mattina: cosa succede oggi, cosa
 |---|---|---|---|---|---|
 | Cruscotto | Mostra oggi, cose da fare e numeri | Affitti brevi › Cruscotto | gestore, amministratore | Disponibile | Leggere il Cruscotto ogni giorno |
 | Oggi | Arrivi, partenze, pulizie e interventi del giorno | Cruscotto › «Oggi» | gestore, amministratore | Disponibile | Leggere il Cruscotto ogni giorno |
+| Su cosa lavorare | Un solo elenco di ciò che aspetta te, diviso in Adesso, Oggi e Prossimi giorni, con perché e scadenza | Cruscotto › «Su cosa lavorare» | gestore, amministratore | Su attivazione | Scegliere su cosa lavorare |
+| Di cosa si tratta | Immobile, prenotazione, ospite, date, cosa viene dopo e stato della voce scelta | Accanto a «Su cosa lavorare» (sul telefono in un foglio dal basso) | gestore, amministratore | Su attivazione | Scegliere su cosa lavorare |
+| La settimana nel planner | Le barre del Planner di oggi e dei sei giorni dopo, solo da leggere, con le icone delle attività | Cruscotto, sotto «Su cosa lavorare» | gestore, amministratore | Su attivazione | Scegliere su cosa lavorare |
 | I numeri essenziali | Ricavi, occupazione, prenotazioni in arrivo | Cruscotto › «I numeri essenziali» | gestore, amministratore | Disponibile | Cambiare periodo e immobile |
 | Da fare | Elenco delle attività, dalla più urgente | Cruscotto › scheda «Da fare» | gestore, amministratore | Disponibile | Lavorare con «Da fare» |
 | Da approvare | Bozze e azioni che aspettano la tua approvazione | Cruscotto › scheda «Da approvare» | amministratore, gestore | Disponibile | Approvare, modificare o rifiutare un elemento |
@@ -56,7 +61,15 @@ In alto trovi i pulsanti, a seconda dei tuoi permessi:
 - «Dati del check-in completi»;
 - «Link di check-in scaduto».
 
-Se devi completare i dati, «Apri check-in» porta alle azioni di arrivo. Negli altri casi «Vedi check-in» apre i dati della prenotazione. Per le partenze trovi «Registra partenza». Se esiste una richiesta di pulizie, vedi il suo stato. «Routine pulizie attiva» indica che esiste un’automazione applicabile all’immobile. La presa in carico richiede conferma del fornitore. Se chi legge non può modificare le prenotazioni, può solo consultare lo stato. La data degli arrivi segue l'ora di Roma. Se la lista è lunga vedi «Altro N oggi» e «Vedi le prenotazioni». Se non c'è niente: «Giornata libera» con «Apri il calendario». Se la Home mostra solo una parte delle attività lo dice: «La Home mostra solo una parte delle attività di oggi».
+Se devi completare i dati, «Apri check-in» porta alle azioni di arrivo. Negli altri casi «Vedi check-in» apre i dati della prenotazione. Per le partenze trovi «Registra partenza». Se esiste una richiesta di pulizie, vedi il suo stato. «Routine pulizie attiva» indica che esiste un’automazione applicabile all’immobile. Con il cruscotto delle code attivo un soggiorno è una riga sola: la pulizia legata al soggiorno non ha una riga sua, ma ora, fornitore e stato compaiono sotto la partenza (o sotto l’arrivo, se la partenza non è oggi). Il filtro «Pulizie» mostra anche queste partenze; le pulizie senza soggiorno restano righe proprie. La presa in carico richiede conferma del fornitore. Se chi legge non può modificare le prenotazioni, può solo consultare lo stato. La data degli arrivi segue l'ora di Roma. Se la lista è lunga vedi «Altro N oggi» e «Vedi le prenotazioni». Se non c'è niente: «Giornata libera» con «Apri il calendario». Se la Home mostra solo una parte delle attività lo dice: «La Home mostra solo una parte delle attività di oggi».
+
+**Il Cruscotto delle code (su attivazione).** Il titolo diventa «Cruscotto», con il riassunto della giornata sotto; le tessere aprono le code già filtrate e i numeri del mese restano aperti in card, una per valuta, con «Apri Report». Se puoi leggere i pagamenti vedi anche «Da incassare»: l'importo, quante prenotazioni aspettano il saldo e quante sono scadute, e «di cui scaduto …» con l'importo degli ospiti già arrivati. Ogni card dei ricavi dice «di cui … da incassare» e, se c'è, «di cui scaduto …» nella sua valuta: euro e franchi non si sommano mai. In «Oggi» una partenza con un saldo aperto mostra «Saldo da incassare» e, se puoi registrare gli incassi, il pulsante «Registra incasso», che apre la scheda «Pagamento» della prenotazione. Sul telefono le card stanno in due colonne sotto «Il mese».
+
+**Su cosa lavorare (su attivazione).** Sotto le tessere il Cruscotto mostra un solo elenco di ciò che aspetta te, al posto di «Da fare oggi», diviso in **Adesso** (scaduto, oppure un arrivo o una partenza di oggi che lo attende), **Oggi** e **Prossimi giorni**, dal più urgente. Ogni voce dice su cosa lavori (codice e nome dell'immobile, ospite, codice della prenotazione, «arriva oggi» o «parte domani»), perché va fatta, con la scadenza («Servono i dati dell'ospite per la schedina Alloggiati. Entro oggi alle 17:30»; se non c'è una regola da spiegare vedi solo la scadenza) e il suo pulsante. «Apri Da fare» porta all'elenco completo. Nell'elenco trovi anche i **saldi da incassare** di chi arriva o parte oggi, con «Registra incasso» se puoi registrare gli incassi, e, con il percorso del soggiorno, le **attività del soggiorno** che prima stavano in «Da fare oggi»: il loro pulsante apre lo stesso pannello di prima, e per le pulizie «Assegna» apre la pagina Interventi sulla prenotazione. Se la prenotazione ha l'orario d'arrivo previsto, la voce lo dice («arriva oggi alle 15:30»); altrimenti solo il giorno. «Vedi check-in e identità da verificare» in «Oggi» lascia nell'elenco solo i check-in, con l'etichetta «Solo i check-in da completare»: la sua × torna a tutto il lavoro.
+
+**Di cosa si tratta.** Scegli una voce: accanto all'elenco (sul telefono in un foglio dal basso) vedi l'attività, «Perché adesso», l'immobile, la prenotazione con il canale, l'ospite con il numero di ospiti, le date del soggiorno, chi arriva dopo nello stesso immobile e lo stato di saldo, check-in e pulizia, quando CasaZen li conosce. Da lì fai l'azione, apri la prenotazione o premi «Apri nel planner», che apre il Planner su quel giorno con la prenotazione aperta nel pannello.
+
+**La settimana nel planner.** Sotto trovi oggi e i sei giorni dopo con le barre e i colori del Planner, solo da leggere: qui non sposti soggiorni, non scegli notti e non crei prenotazioni. Compaiono gli immobili con un soggiorno, un arrivo, una partenza o un'attività; «Mostra tutti gli immobili» aggiunge gli altri. Un soggiorno iniziato prima di oggi ha il segno ‹ sul bordo. La voce scelta accende la riga dell'immobile e la barra della prenotazione. Scegliendo una barra, «Su cosa lavorare» mostra solo le attività di quella prenotazione, con «Selezionata: …»: la × toglie la selezione. Le icone sotto le barre sono le attività che chiedono il tuo intervento (check-in e identità, incasso, Alloggiati, da approvare) e gli interventi; le stesse icone compaiono anche nel Planner. «Oggi» resta sotto, come prima.
 
 **Le priorità del Cruscotto** compaiono quando rimangono attività da svolgere. In genere vedi le prime quattro; «Vedi tutte (N)» le apre tutte e «Mostra meno» le richiude. Ogni riga ha un pulsante: «Completa», «Rispondi», «Accetta», «Conferma», «Paga», «Controlla», «Registra partenza», «Completa i dati» e così via. Hanno una scadenza: «Scaduto», «Entro oggi alle 18:00», «Entro domani alle 09:00» o «Quando puoi». Per le richieste di prenotazione puoi **accettare** o **rifiutare**; rifiutando, l'ospite riceve un'email e le date tornano disponibili. Se hai attivato «Mostra prima le attività nel cruscotto» (menu del profilo › «Personalizza area di lavoro»), «Da fare» viene prima di «Oggi».
 
@@ -72,11 +85,13 @@ La scheda **Da fare** elenca tutte le attività «dalla più urgente alla meno u
 Le attività che puoi incontrare, per gruppi:
 - **Ospiti e soggiorni**: check-in da completare, link di check-in da consegnare, check-out da completare, richiesta speciale dell'ospite, messaggio a cui rispondere, identità dell'ospite da verificare.
 - **Adempimenti**: Alloggiati Web e ISTAT in scadenza, ricevuta da recuperare, imposta di soggiorno da inserire o in scadenza, credenziali da rinnovare, rimborso della tassa di soggiorno.
-- **Calendari e canali**: date già occupate, prenotazione cambiata anche sul gestionale dei canali, annuncio modificato sul canale, collegamento da sistemare, immobile importato da controllare.
+- **Calendari e canali**: date già occupate, prenotazione cambiata anche sul tuo channel manager, annuncio modificato sul canale, collegamento da sistemare, immobile importato da controllare.
 - **Pulizie e interventi**: pulizia da richiedere, pulizia da rivedere dopo un cambio di date.
 - **Soldi e documenti**: documento fiscale da sistemare, autofatture da controllare, rendiconto del proprietario.
 - **Messaggi automatici e AI**: messaggio da approvare, messaggio programmato da sistemare, promemoria manuale di una routine.
 - **Altre**: procedura da riprendere, privacy dell'ospite (copia o cancellazione dei dati).
+
+Nel percorso del soggiorno «Da fare oggi» mostra solo ciò che richiede il tuo intervento. Non compaiono la pulizia di fine soggiorno che una routine attiva creerà per l'immobile, la pulizia già affidata a un fornitore (tocca a lui), il link di check-in che CasaZen invia da solo prima dell'arrivo, il codice di accesso che parte in automatico e i messaggi a cui l'assistente ha già risposto da solo. Il check-in e la verifica dell'identità compaiono quando devi sbloccarli o sollecitare l'ospite. Se l'automazione non riesce più a farlo in tempo, l'attività torna a te.
 
 Cosa puoi fare su una voce:
 - **«Fallo ora»** apre la pagina giusta per risolverla.
@@ -101,7 +116,7 @@ Ogni elemento mostra il contenuto, se è «Generato da AI», una **affidabilità
 - **Rifiutare**, scrivendo il **motivo**: viene registrato.
 
 Cosa succede dopo:
-- **Messaggio**: parte verso l'ospite («Messaggio inviato all'ospite»). Se il canale lo gestisce il channel manager: «Messaggio preso in carico dal tuo channel manager: sarà lui a inviarlo all'ospite». Se non siamo sicuri della consegna lo diciamo: controlla la conversazione prima di scriverlo di nuovo.
+- **Messaggio**: parte verso l'ospite («Messaggio inviato all'ospite»). Se il canale lo gestisce il tuo channel manager: «Messaggio preso in carico dal tuo channel manager: sarà lui a inviarlo all'ospite». Se non siamo sicuri della consegna lo diciamo: controlla la conversazione prima di scriverlo di nuovo.
 - **Risposta a una recensione**: viene pubblicata ed è **pubblica e non si può più ritirare**.
 - **Campagna**: viene approvata e, se ha una data di invio, programmata; altrimenti la programmi dalle campagne.
 - Un elemento già approvato non viene inviato due volte («Era già approvato»).
@@ -213,6 +228,13 @@ Una bozza può non arrivare perché: l'assistente è spento, il messaggio è tro
 4. In «Da fare» premi il pulsante della prima riga, oppure «Vedi tutte».
 5. Se serve, apri «I numeri essenziali».
 
+### Scegliere su cosa lavorare
+Vale quando «Su cosa lavorare» è attivo.
+1. Apri **Affitti brevi › Cruscotto** e leggi «Su cosa lavorare» sotto le tessere: comincia da **Adesso**.
+2. Premi su una voce: accanto (sul telefono in un foglio dal basso) si apre «Di cosa si tratta» con immobile, prenotazione, ospite, date, chi arriva dopo e stato.
+3. Fai l'azione con il suo pulsante (per un'attività del soggiorno si apre il suo pannello; per le pulizie «Assegna» apre Interventi), oppure premi «Apri la prenotazione» o «Apri nel planner».
+4. Nella «La settimana nel planner» controlla la riga e la barra accese. Per vedere solo il lavoro di un soggiorno premi la sua barra; la × di «Selezionata: …» torna all'elenco completo.
+
 ### Cambiare periodo e immobile
 1. Per l'immobile usa «Filtri della Home › Immobile» (compare se ne hai più di uno).
 2. Per il periodo apri «I numeri essenziali» e scegli in «Periodo dei numeri».
@@ -232,7 +254,7 @@ Se non c'è niente, vedi «Non c'è niente da fare». Se le attività non si car
 3. Per cambiare il testo premi «Modifica», correggi e premi «Salva e approva» (o «Salva»). Per una campagna preparata nello studio dei contenuti, con lo studio attivo, premi «Modifica nello studio», correggi e premi «Salva»: poi la approvi dalla coda.
 4. Per approvare premi «Approva» (o «Approva e invia» / «Approva e pubblica»).
 5. Per rifiutare premi «Rifiuta», scrivi il motivo e conferma («Rifiuta elemento»).
-6. Controlla il messaggio di esito: dice se il testo è partito, è in carico al channel manager o se serve riprovare.
+6. Controlla il messaggio di esito: dice se il testo è partito, è in carico al tuo channel manager o se serve riprovare.
 
 > **Attenzione:** una risposta a una recensione, una volta pubblicata, non si può ritirare. Rileggila prima.
 
@@ -292,7 +314,7 @@ Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il 
 2. **CasaZen** ti avvisa (campanella e, se l'hai chiesto, email o telefono: [[account-team-piano#impostare-le-preferenze-di-notifica]]).
 3. **L'assistente** (se attivo) prepara una bozza o crea un'attività in **Da fare**.
 4. **Tu** apri **Da approvare**, controlli, modifichi se serve e premi «Approva e invia».
-5. **CasaZen** manda il messaggio e lo segna come inviato, oppure lo passa al channel manager.
+5. **CasaZen** manda il messaggio e lo segna come inviato, oppure lo passa al tuo channel manager.
 6. La conversazione resta in [[messaggi-recensioni]].
 
 ### Flusso: una scadenza di legge

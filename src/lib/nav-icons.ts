@@ -1,5 +1,7 @@
 import {
   BedDouble,
+  BookOpen,
+  Megaphone,
   Building2,
   Workflow,
   ContactRound,
@@ -35,6 +37,7 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
+  PackagePlus,
   Store,
   Sun,
   Tag,
@@ -103,6 +106,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   Shield,
   Sparkles,
   Star,
+  PackagePlus,
   Store,
   Tag,
   TrendingUp,
@@ -123,6 +127,8 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   ScanFace,
   Clock,
   Tags,
+  Megaphone,
+  BookOpen,
 };
 
 export function getNavIcon(iconName?: string): LucideIcon {

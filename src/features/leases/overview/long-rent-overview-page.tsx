@@ -57,8 +57,12 @@ export function LongRentOverviewPage() {
   return (
     <div className="min-w-0 space-y-6 md:space-y-8" data-testid="long-rent-overview">
       <PageHeader
-        title={firstName ? t('longRentOverview.title', { name: firstName }) : t('longRentOverview.titleNoName')}
-        description={t('longRentOverview.description', { date: day.charAt(0).toLocaleUpperCase(i18n.language) + day.slice(1) })}
+        title={t('longRentOverview.title')}
+        description={
+          firstName
+            ? t('longRentOverview.greeting', { name: firstName, date: day })
+            : t('longRentOverview.description', { date: day.charAt(0).toLocaleUpperCase(i18n.language) + day.slice(1) })
+        }
         primary={
           canCreate ? { label: t('longRentOverview.actions.createLease'), icon: Plus, to: LEASE_CREATE_PATH, testId: 'long-rent-overview-new-lease' } : undefined
         }
@@ -68,7 +72,7 @@ export function LongRentOverviewPage() {
             ...(canAddProperty ? [{ label: t('longRentOverview.actions.addProperty'), icon: Building2, to: LONG_RENT_PROPERTY_CREATE_PATH }] : []),
           ]
         }
-        mobilePrimary="none"
+        mobilePrimary="plus"
       />
 
       {data ? (

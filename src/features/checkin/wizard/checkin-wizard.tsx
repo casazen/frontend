@@ -338,7 +338,7 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
       id={`checkin-${bookingId}`}
       steps={steps}
       defaultValues={initialValues}
-      initialStepId={initialStepOf(state)}
+      initialStepId={initialStepOf(state, params.get('resume') === '1' && !params.has(FOCUS_PARAM))}
       finishLabel={t('checkin.wizard.confirmAndSend')}
       finishFailedMessage={t('checkin.wizard.confirmFailed')}
       onFinish={onFinish}
@@ -379,6 +379,10 @@ export function CheckInWizardPage() {
   const returnPath = `${BOOKINGS_PATH}/${bookingId}${params.get('return') === 'documents' ? '?tab=guest' : ''}`;
   const stateQuery = useCheckInWizardState(bookingId);
   const state = stateQuery.data;
+  // Old links from the submitted check-in card are not requests to edit or send.
+  if (params.get('resume') === '1' && !params.has(FOCUS_PARAM) && state?.alloggiati.dataComplete) {
+    return <Navigate to={returnPath} replace />;
+  }
 
   if (stateQuery.isLoading) return <LoadingScreen message={t('checkin.wizard.loading')} />;
 

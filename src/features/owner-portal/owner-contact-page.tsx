@@ -23,6 +23,7 @@ import { InviteAcceptCard } from '@/pages/invite-accept-card';
 import { useAcceptOwnerContact } from '@/queries/ownerPortal';
 import type { OwnerContactAccepted } from '@/types';
 import { useNoReferrer } from '@/hooks/use-no-referrer';
+import { useOwnerPortalLayout } from './owner-portal-layout-model';
 
 /** At least 44 px high on every device, and a long label wraps instead of pushing the page sideways. */
 const TOUCH_TARGET = 'h-auto min-h-11 w-full whitespace-normal py-2 text-center leading-tight';
@@ -64,6 +65,7 @@ function SupportLink() {
 function SignedOutCard({ token }: { token: string }) {
   const { t } = useTranslation();
   const { login } = useAuth();
+  const layout = useOwnerPortalLayout();
   const enter = (signup: boolean) =>
     login({
       returnTo: OWNER_CONTACT_INVITATION_PATH,
@@ -72,7 +74,7 @@ function SignedOutCard({ token }: { token: string }) {
     });
 
   return (
-    <InviteAcceptCard title={t('ownerContactInvitation.invite.title')} description={t('ownerContactInvitation.invite.description')}>
+    <InviteAcceptCard title={t('ownerContactInvitation.invite.title')} description={layout ? t('ownerContactInvitation.layout.inviteDescription') : t('ownerContactInvitation.invite.description')}>
       <p className="text-sm text-muted-foreground">{t('ownerContactInvitation.invite.sameEmail')}</p>
       <Button className={TOUCH_TARGET} size="lg" onClick={() => enter(true)} data-testid="owner-contact-signup">
         {t('ownerContactInvitation.invite.signup')}
@@ -98,6 +100,7 @@ type Stage = 'opening' | 'claimsPending' | 'tokenPending';
  */
 export function OwnerContactPage() {
   const { t } = useTranslation();
+  const layout = useOwnerPortalLayout();
   const navigate = useNavigate();
   const { isLoading: authLoading, isAuthenticated, login, refreshAccessToken } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -188,7 +191,7 @@ export function OwnerContactPage() {
   };
 
   if (authLoading) return <WaitingCard title={t('ownerContactInvitation.loading')} />;
-  if (stage === 'opening') return <WaitingCard title={t('ownerContactInvitation.opening')} />;
+  if (stage === 'opening') return <WaitingCard title={layout ? t('ownerContactInvitation.layout.opening') : t('ownerContactInvitation.opening')} />;
 
   if (stage === 'claimsPending') {
     return (

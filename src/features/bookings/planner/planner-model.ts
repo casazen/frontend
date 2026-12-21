@@ -36,6 +36,15 @@ export function plannerSections(rows: readonly TimelineRow[], groups: readonly H
     .map((section) => ({ ...section, currencies: [...new Set(section.rows.map((row) => row.property.currency).filter((value): value is string => !!value))] }));
 }
 
+/** The bookings as the planner draws them: by section, then by unit, then by arrival; a collapsed group shows none. */
+export function plannerBookingOrder(rows: readonly TimelineRow[], groups: readonly HostCalendarGroup[], collapsed: ReadonlySet<string>): string[] {
+  return plannerSections(rows, groups)
+    .filter((section) => !section.group || !collapsed.has(section.group.id))
+    .flatMap((section) => section.rows)
+    .flatMap((row) => row.bars.filter((bar) => bar.item.type === 'Booking').sort((a, b) => a.item.from.localeCompare(b.item.from) || a.lane - b.lane))
+    .map((bar) => bar.item.id);
+}
+
 export function plannerNameOf(property: HostCalendarProperty): string {
   return property.plannerName?.trim() || property.name;
 }
@@ -61,4 +70,11 @@ export interface PlannerView {
   onToggleGroup: (groupId: string) => void;
   quick: PlannerQuick | null;
   today: string;
+  /** Present with `plannerDragMove` on a wide screen: a bar it accepts can be dropped on another unit, which asks for confirmation. */
+  move?: PlannerMove;
+}
+
+export interface PlannerMove {
+  canDrag: (item: HostCalendarItem) => boolean;
+  onDrop: (item: HostCalendarItem, propertyId: string) => void;
 }

@@ -33,6 +33,7 @@ import {
   useUpdateOrgSettings,
 } from './use-org-settings';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { SheetSaveBar } from '@/features/settings-center/property-sheet/sheet-save-bar';
 
 type OrgSettingsForm = Pick<OrgSettings, 'name' | 'slug' | 'contactEmail' | 'contactEmailPublic'> & {
   legalName: string;
@@ -52,6 +53,31 @@ const REGISTERED_OFFICE_MAX_LENGTH = 300;
 const CONTACT_PHONE_MAX_LENGTH = 40;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
+
+const FIELD_LABELS: Record<keyof OrgSettingsForm, string> = {
+  name: 'orgSettings.nameLabel',
+  slug: 'orgSettings.slugLabel',
+  contactEmail: 'orgSettings.contactEmailLabel',
+  contactEmailPublic: 'orgSettings.contactEmailPublicLabel',
+  contactPhone: 'orgSettings.contactPhoneLabel',
+  legalName: 'orgSettings.legalNameLabel',
+  registeredOffice: 'orgSettings.registeredOfficeLabel',
+  defaultLanguage: 'orgSettings.languageLabel',
+};
+
+function formOf(settings: OrgSettings): OrgSettingsForm {
+  const { name, slug, contactEmail, contactEmailPublic, legalName, registeredOffice, contactPhone, defaultLanguage } = settings;
+  return {
+    name,
+    slug,
+    contactEmail,
+    contactEmailPublic,
+    legalName: legalName ?? '',
+    registeredOffice: registeredOffice ?? '',
+    contactPhone: contactPhone ?? '',
+    defaultLanguage: defaultLanguage ?? 'it',
+  };
+}
 
 function validate(form: OrgSettingsForm): FieldErrors {
   const errors: FieldErrors = {};
@@ -129,7 +155,7 @@ export function OrganizationSettingsContent({
   );
 }
 
-export function OrganizationSettings({ showSiteAppearanceLink = false }: { showSiteAppearanceLink?: boolean }) {
+export function OrganizationSettings({ showSiteAppearanceLink = false, saveBar = false }: { showSiteAppearanceLink?: boolean; saveBar?: boolean }) {
   const { t } = useTranslation();
   const { contexts, activeContext, hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -153,17 +179,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
   if (settingsQuery.data !== synced) {
     setSynced(settingsQuery.data);
     if (settingsQuery.data) {
-      const { name, slug, contactEmail, contactEmailPublic, legalName, registeredOffice, contactPhone, defaultLanguage } = settingsQuery.data;
-      setForm({
-        name,
-        slug,
-        contactEmail,
-        contactEmailPublic,
-        legalName: legalName ?? '',
-        registeredOffice: registeredOffice ?? '',
-        contactPhone: contactPhone ?? '',
-        defaultLanguage: defaultLanguage ?? 'it',
-      });
+      setForm(formOf(settingsQuery.data));
       setSubmitted(false);
     }
   }
@@ -227,8 +243,18 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
     setForm(change);
   };
 
-  const handleSave = (event: FormEvent) => {
-    event.preventDefault();
+  const saved = formOf(settingsQuery.data);
+  const changes = (Object.keys(FIELD_LABELS) as (keyof OrgSettingsForm)[])
+    .filter((key) => form[key] !== saved[key])
+    .map((key) => t(FIELD_LABELS[key]));
+
+  const resetForm = () => {
+    updateSettings.reset();
+    setForm(saved);
+    setSubmitted(false);
+  };
+
+  const submit = () => {
     setSubmitted(true);
     if (Object.keys(validate(form)).length > 0) return;
     updateSettings.mutate({
@@ -241,6 +267,11 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
       contactPhone: form.contactPhone.trim(),
       defaultLanguage: form.defaultLanguage,
     });
+  };
+
+  const handleSave = (event: FormEvent) => {
+    event.preventDefault();
+    submit();
   };
 
   return (
@@ -395,17 +426,29 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
           </div>
         </fieldset>
 
-        <div className="flex flex-wrap items-center gap-3 border-t pt-4">
-          {updateSettings.isError && (
-            <p role="alert" className="w-full text-sm text-destructive" data-testid="org-save-error">
-              {getProblemMessage(updateSettings.error, t) ?? t('orgSettings.saveFailed')}
-            </p>
-          )}
-          <Button type="submit" loading={updateSettings.isPending} disabled={slugUnavailable} className="w-full sm:w-auto" data-testid="save-org-settings">
-            {t('orgSettings.save')}
-          </Button>
-          {updateSettings.isSuccess && <p role="status" className="text-sm" data-testid="org-save-success">{t('orgSettings.saved')}</p>}
-        </div>
+        {saveBar ? (
+          <SheetSaveBar
+            changes={changes}
+            saving={updateSettings.isPending}
+            onCancel={resetForm}
+            onSave={submit}
+            error={updateSettings.isError ? getProblemMessage(updateSettings.error, t) ?? t('orgSettings.saveFailed') : null}
+            lastChange={settingsQuery.data}
+            saveBlocked={slugUnavailable}
+          />
+        ) : (
+          <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+            {updateSettings.isError && (
+              <p role="alert" className="w-full text-sm text-destructive" data-testid="org-save-error">
+                {getProblemMessage(updateSettings.error, t) ?? t('orgSettings.saveFailed')}
+              </p>
+            )}
+            <Button type="submit" loading={updateSettings.isPending} disabled={slugUnavailable} className="w-full sm:w-auto" data-testid="save-org-settings">
+              {t('orgSettings.save')}
+            </Button>
+            {updateSettings.isSuccess && <p role="status" className="text-sm" data-testid="org-save-success">{t('orgSettings.saved')}</p>}
+          </div>
+        )}
 
         {showSiteAppearanceLink ? (
           <p className="text-sm text-foreground/70" data-testid="org-settings-site-appearance-hint">

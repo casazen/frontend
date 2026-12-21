@@ -14,6 +14,16 @@ export function useTenants(params: TenantListParams) {
   });
 }
 
+/** The page of Inquilini the list shows now, from the cache the list filled: the panel over the list moves through it without reading it again. */
+export function useShownTenants(params: TenantListParams) {
+  return useQuery({
+    queryKey: [LONG_RENT_TENANTS_KEY, 'list', params],
+    queryFn: () => longRentTenantsApi.getAll(params),
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+  });
+}
+
 export function useTenant(id: string) {
   return useQuery({
     queryKey: [LONG_RENT_TENANTS_KEY, 'detail', id],

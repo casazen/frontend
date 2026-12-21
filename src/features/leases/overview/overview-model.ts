@@ -7,14 +7,15 @@ export interface ContractGroup {
   chip: 'active' | 'preparing' | 'expiring' | 'ended';
   count: number;
   labelKey: string;
+  hintKey: string;
 }
 
 export function contractGroups(leases: LongRentLeaseCounters): ContractGroup[] {
   return [
-    { chip: 'active', count: leases.active, labelKey: 'leaseList.chips.active' },
-    { chip: 'preparing', count: leases.inPreparation, labelKey: 'leaseList.chips.preparing' },
-    { chip: 'expiring', count: leases.expiring, labelKey: 'leaseList.chips.expiring' },
-    { chip: 'ended', count: leases.ended, labelKey: 'leaseList.chips.ended' },
+    { chip: 'preparing', count: leases.inPreparation, labelKey: 'longRentOverview.contracts.groups.preparing', hintKey: 'longRentOverview.contracts.groups.preparingHint' },
+    { chip: 'active', count: leases.active, labelKey: 'longRentOverview.contracts.groups.active', hintKey: 'longRentOverview.contracts.groups.activeHint' },
+    { chip: 'expiring', count: leases.expiring, labelKey: 'longRentOverview.contracts.groups.expiring', hintKey: 'longRentOverview.contracts.groups.expiringHint' },
+    { chip: 'ended', count: leases.ended, labelKey: 'longRentOverview.contracts.groups.ended', hintKey: 'longRentOverview.contracts.groups.endedHint' },
   ];
 }
 

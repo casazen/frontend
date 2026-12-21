@@ -9,13 +9,15 @@ import { BookingSiteNav } from '../components/booking-site-nav';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { Hero } from '@/features/public-site/components/Hero';
+import { resolvePublicColorScheme, usePublicSiteTokens } from '@/features/public-site/public-site-tokens';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { needsOrgSetup } from '@/lib/onboarding';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
-import { analyzePrimaryColor, publicSiteColorStyle } from '@/lib/public-site-colors';
+import { analyzePrimaryColor, buttonColorVars, publicSiteColorStyle } from '@/lib/public-site-colors';
 import {
   PUBLIC_SITE_FONTS,
   PUBLIC_SITE_THEMES,
@@ -29,7 +31,7 @@ import {
 } from '@/lib/public-site-themes';
 import { cn } from '@/lib/utils';
 import { useCurrentUser } from '@/queries/use-users';
-import type { BrandingImageKind, OrgBranding } from '@/types';
+import type { BrandingImageKind, OrgBranding, PublicColorScheme } from '@/types';
 import '@/styles/public-tokens.css';
 import { BRANDING_IMAGE_ACCEPT, TAGLINE_MAX_LENGTH, checkBrandingImageFile, imageLimitParams } from './branding-rules';
 import { useOrgBranding, useRemoveBrandingImage, useUpdateOrgBranding, useUploadBrandingImage } from './use-org-branding';
@@ -40,6 +42,8 @@ const PUBLIC_PATH_PREFIX = '/book/';
 
 const FONT_SAMPLE = 'Aa';
 
+const COLOR_SCHEMES: readonly PublicColorScheme[] = ['light', 'dark'];
+
 function formatRatio(ratio: number, language: string): string {
   return (Math.floor(ratio * 10) / 10).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
@@ -47,6 +51,7 @@ function formatRatio(ratio: number, language: string): string {
 interface BrandingForm {
   themeId: PublicSiteThemeId;
   fontId: PublicSiteFontId | null;
+  colorScheme: PublicColorScheme;
   primaryColor: string;
   tagline: string;
 }
@@ -55,6 +60,7 @@ function toForm(branding: OrgBranding): BrandingForm {
   return {
     themeId: resolvePublicSiteTheme(branding.publicThemeId),
     fontId: resolvePublicSiteFont(branding.publicFontId),
+    colorScheme: resolvePublicColorScheme(branding.publicColorScheme),
     primaryColor: branding.primaryColor ?? '',
     tagline: branding.tagline ?? '',
   };
@@ -86,6 +92,7 @@ export function SiteAppearanceContent() {
   const { user } = useCurrentUser();
   const brandingQuery = useOrgBranding(isAdmin);
   const updateBranding = useUpdateOrgBranding();
+  const casazenTokens = usePublicSiteTokens();
 
   const logo = useImageDraft('logo');
   const hero = useImageDraft('hero');
@@ -121,6 +128,7 @@ export function SiteAppearanceContent() {
           primaryColor: normalizeHexColor(form.primaryColor),
           publicThemeId: form.themeId,
           publicFontId: form.fontId,
+          ...(casazenTokens ? { publicColorScheme: form.colorScheme } : {}),
           tagline: form.tagline.trim().replace(/\s+/g, ' ') || null,
         });
       }
@@ -275,6 +283,25 @@ export function SiteAppearanceContent() {
               ) : null}
             </div>
 
+            {casazenTokens ? (
+              <div className="space-y-2" data-testid="site-color-scheme-section">
+                <Label htmlFor="site-color-scheme">{t('siteAppearance.colorScheme.label')}</Label>
+                <Select
+                  id="site-color-scheme"
+                  wrapperClassName="w-48"
+                  value={form.colorScheme}
+                  onChange={(e) => setForm((f) => ({ ...f, colorScheme: resolvePublicColorScheme(e.target.value) }))}
+                  data-testid="site-color-scheme"
+                >
+                  {COLOR_SCHEMES.map((scheme) => (
+                    <option key={scheme} value={scheme}>
+                      {t(`siteAppearance.colorScheme.options.${scheme}`)}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            ) : null}
+
             <details className="group min-w-0 rounded-md border bg-card px-3">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-2 text-sm">
                 <span>
@@ -379,6 +406,7 @@ export function SiteAppearanceContent() {
           branding={branding}
           themeId={form.themeId}
           fontId={form.fontId}
+          colorScheme={casazenTokens ? form.colorScheme : 'light'}
           colorStyle={colorStyle}
           tagline={form.tagline.trim() || null}
         />
@@ -584,13 +612,17 @@ interface SitePreviewProps {
   branding: OrgBranding;
   themeId: PublicSiteThemeId;
   fontId: PublicSiteFontId | null;
+  colorScheme: PublicColorScheme;
   colorStyle: CSSProperties | undefined;
   tagline: string | null;
 }
 
-function SitePreview({ branding, themeId, fontId, colorStyle, tagline }: SitePreviewProps) {
+function SitePreview({ branding, themeId, fontId, colorScheme, colorStyle, tagline }: SitePreviewProps) {
   const { t } = useTranslation();
   const publicPath = `${PUBLIC_PATH_PREFIX}${encodeURIComponent(branding.slug)}`;
+  // On the dark scheme the public site keeps only the fill of the host's color (see PublicSiteShell); the preview shows the same.
+  const previewStyle =
+    colorScheme === 'dark' ? ((buttonColorVars((colorStyle as Record<string, string> | undefined) ?? null) as CSSProperties | null) ?? undefined) : colorStyle;
 
   return (
     <section
@@ -617,7 +649,8 @@ function SitePreview({ branding, themeId, fontId, colorStyle, tagline }: SitePre
           inert
           data-theme={themeId}
           data-font={fontId ?? undefined}
-          style={colorStyle}
+          data-public-scheme={colorScheme === 'dark' ? 'dark' : undefined}
+          style={previewStyle}
           data-testid="site-preview-root"
         >
           <div className="flex items-center justify-between gap-2 border-b border-[var(--cz-public-border)] bg-[var(--cz-public-surface)] px-4 py-3">

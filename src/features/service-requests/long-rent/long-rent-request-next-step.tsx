@@ -82,7 +82,7 @@ export function RequestNextStep({ request, canManage, onPay, paying, onMarkPaid,
   const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, language, request.price?.currency));
   const amount = money(hostAmountCents(request));
 
-  const allRequests: CalmAction = { label: t('longRentRequests.next.allRequests'), href: `${longRentPropertyPath(request.propertyId)}?tab=requests` };
+  const allRequests: CalmAction = { label: t('longRentRequests.next.allRequests'), href: `${longRentPropertyPath(request.propertyId ?? '')}?tab=requests` };
   const ifAllowed = (action: CalmAction): CalmAction => (canManage ? action : allRequests);
 
   const block = ({ tone, title, body, primary, secondary, then }: BlockProps) => (

@@ -23,7 +23,7 @@ export function commercialModuleForPath(path: string): string | null {
   const part = path.match(/\/onboarding\/parts\/([^/]+)/)?.[1];
   if (part) return PART_MODULES[part] ?? null;
 
-  if (/\/(?:integrations\/octorate|settings\/integration|channels|ota|marketplace\/(?:activate|request)|onboarding\/panel\/channel-access)(?:\/|$)/.test(path)) return 'channels';
+  if (/\/(?:integrations\/(?:channel-manager|octorate)|settings\/integration|channels|ota|marketplace\/(?:activate|request)|onboarding\/panel\/channel-access)(?:\/|$)/.test(path)) return 'channels';
   if (/\/(?:settings\/(?:domain|embed|site-appearance|site-documents|payments)|vetrina|reviews)(?:\/|$)/.test(path)) return 'direct-booking';
   if (/\/(?:compliance\/identification|verifications|properties\/[^/]+\/qr|bookings\/[^/]+\/check-in)(?:\/|$)/.test(path)) return 'identification';
   if (/\/(?:compliance|alloggiati|reports\/tourist-tax|onboarding\/(?:bulk|panel\/(?:police|istat)))(?:\/|$)/.test(path)) return 'compliance';
@@ -32,7 +32,8 @@ export function commercialModuleForPath(path: string): string | null {
   if (/\/(?:interventions|service-requests|trusted-suppliers|marketplace\/(?:suppliers|partners)|leases\/[^/]+\/manutenzione)(?:\/|$)/.test(path)) return 'operations';
   if (/^\/app\/short-rent\/fiscal\/(?:setup|issuer|documents)(?:\/|$|[?#])/.test(path)) return null;
   if (/\/(?:fiscal|accountant|owner-invoices|owners\/[^/]+\/financial|self-billing|withholding)(?:\/|$)/.test(path)) return 'fiscal';
-  if (/\/(?:properties\/[^/]+\/pricing|payments\/revenue|reports)(?:\/|$)/.test(path)) return 'revenue';
+  // «Il mese» reads the dashboard overview every host has: only the other report views belong to the revenue module.
+  if (/\/(?:properties\/[^/]+\/pricing|payments\/revenue|reports\/(?:revenue|downloads|collections|channel-costs))(?:\/|$)/.test(path)) return 'revenue';
   if (/^\/app\/short-rent\/crm\/social(?:\/meta-callback)?\/?$/.test(path)) return 'social';
   if (/\/(?:crm|settings\/marketing)(?:\/|$)/.test(path)) return 'crm';
   return null;

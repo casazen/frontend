@@ -16,7 +16,7 @@ const PROPERTY = '9d4f6a0e-2c1b-4c5d-8e7f-3a2b1c0d9e8f';
 const ISSUANCE_ON = { ...DEFAULT_FEATURE_FLAGS, fiscalDocumentIssuance: true };
 
 const EXISTING = [
-  '/app/short-rent/integrations/octorate',
+  '/app/short-rent/integrations/channel-manager',
   '/app/short-rent/channels',
   '/app/short-rent/properties',
   '/app/short-rent/properties/create',
@@ -62,8 +62,8 @@ describe('the launch registry of the plan «Inizia con CasaZen» (E10/F03/US02/T
   });
 
   it('resolveLaunchTarget_PagesThatExist_ResolveToTheirAddressWithTheStepOfTheWizard', () => {
-    expect(resolveLaunchTarget('connect')?.to).toBe('/app/short-rent/integrations/octorate?step=consent');
-    expect(resolveLaunchTarget('mapping')?.to).toBe('/app/short-rent/integrations/octorate?step=mapping');
+    expect(resolveLaunchTarget('connect')?.to).toBe('/app/short-rent/integrations/channel-manager?step=consent');
+    expect(resolveLaunchTarget('mapping')?.to).toBe('/app/short-rent/integrations/channel-manager?step=mapping');
     expect(resolveLaunchTarget('channels')?.to).toBe('/app/short-rent/channels');
     expect(resolveLaunchTarget('identification')?.to).toBe('/app/short-rent/compliance/identification');
     expect(resolveLaunchTarget('fiscal', null, null, undefined, null, ISSUANCE_ON)?.to).toBe('/app/short-rent/fiscal/setup');
@@ -85,7 +85,7 @@ describe('the launch registry of the plan «Inizia con CasaZen» (E10/F03/US02/T
   it('resolveLaunchTarget_AnotherTargetIgnoresTheFlags_OnlyTheOnesThatDeclareTheirPageBehindAFlagAreChecked', () => {
     for (const features of [undefined, DEFAULT_FEATURE_FLAGS, ISSUANCE_ON]) {
       expect(resolveLaunchTarget('messages', null, null, undefined, null, features)?.to, JSON.stringify(features)).toBe('/app/short-rent/messages');
-      expect(resolveLaunchTarget('connect', null, null, undefined, null, features)?.to, JSON.stringify(features)).toBe('/app/short-rent/integrations/octorate?step=consent');
+      expect(resolveLaunchTarget('connect', null, null, undefined, null, features)?.to, JSON.stringify(features)).toBe('/app/short-rent/integrations/channel-manager?step=consent');
     }
   });
 

@@ -8,6 +8,8 @@ import { SkeletonLine } from '@/components/ui/skeleton';
 import { Tabs } from '@/components/ui/tabs';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { useFiscalDelegation } from '@/queries/use-fiscal-delegation';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { SupplierMoneyTabs } from '@/features/supplier/components/supplier-money-tabs';
 import { SupplierDeadlines } from './supplier-deadlines';
 import { SupplierDocuments, SupplierXmlArchive } from './supplier-documents';
 import { SupplierDraftDialog, type SupplierDraftTarget } from './supplier-draft-dialog';
@@ -15,13 +17,26 @@ import { useInvoiceAccess } from './use-invoice-access';
 
 const settings = '/app/supplier/settings?tab=fatturazione';
 
+function useInvoicesTitle() {
+  const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  return flags.supplierPortalLayout ? t('nav.supplierMoney') : t('nav.supplierInvoices');
+}
+
+function MoneyTabs() {
+  const { flags } = useFeatureFlags();
+  return flags.supplierPortalLayout ? <SupplierMoneyTabs /> : null;
+}
+
 export function SupplierInvoicesPage() {
   const { t } = useTranslation();
+  const title = useInvoicesTitle();
   const delegation = useFiscalDelegation(true);
   if (delegation.isPending || !delegation.isFetchedAfterMount) return <SkeletonLine lines={5} label={t('eInvoice.tab')} />;
   if (delegation.isError || !delegation.data.addonActive) return (
     <div className="space-y-6">
-      <ServicePageHeader icon={Receipt} title={t('nav.supplierInvoices')} crumbs="auto" />
+      <ServicePageHeader icon={Receipt} title={title} crumbs="auto" />
+      <MoneyTabs />
       {delegation.isError && <Alert variant="warning" action={
         <Button asChild variant="outline"><Link to={settings}>{t('supplierInvoices.settings')}</Link></Button>
       }>{t('eInvoice.loadError')}</Alert>}
@@ -33,6 +48,7 @@ export function SupplierInvoicesPage() {
 
 function Invoices({ canSubmit }: { canSubmit: boolean }) {
   const { t } = useTranslation();
+  const title = useInvoicesTitle();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const free = params.get('tab') === 'libere';
@@ -40,13 +56,14 @@ function Invoices({ canSubmit }: { canSubmit: boolean }) {
   const { channel, profile, issuer, regime, enabled } = useInvoiceAccess(canSubmit);
   return (
     <div className="w-full min-w-0 space-y-6">
-      <ServicePageHeader icon={Receipt} title={t('nav.supplierInvoices')} description={t('supplierInvoices.description')}
+      <ServicePageHeader icon={Receipt} title={title} description={t('supplierInvoices.description')}
         crumbs="auto" action={
           <div className="flex min-w-0 flex-wrap gap-2 [&_a]:h-auto [&_a]:min-h-11 [&_a]:whitespace-normal">
             <Button asChild variant="outline"><Link to={settings}><Settings2 aria-hidden="true" />{t('supplierInvoices.settings')}</Link></Button>
             {enabled && <Button onClick={() => setTarget({})}><Plus aria-hidden="true" />{t('admin.draft.new')}</Button>}
           </div>
         } />
+      <MoneyTabs />
       {channel.isPending || profile.isPending ? <SkeletonLine lines={2} label={t('eInvoice.title')} />
         : !enabled ? <Alert variant="warning">
           {t(channel.isError || profile.isError ? 'eInvoice.loadError'

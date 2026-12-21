@@ -21,6 +21,7 @@ import { useIntervention } from '@/queries/use-service-requests';
 import type { ServiceRequest } from '@/types/service-request';
 import { HostGuaranteePanel } from '../guarantee/host-guarantee-panel';
 import { whenText } from '../long-rent/long-rent-request-model';
+import { requestPlaceName } from '../lib/place';
 import { InterventionCards } from './intervention-cards';
 import { canDo, phoneHref, stepCaptions } from './intervention-model';
 import { InterventionNow } from './intervention-now';
@@ -67,7 +68,7 @@ function InterventionDetail({ request, returned, actions }: InterventionDetailPr
   const mayCancel = permissions.canManage && canDo(request, 'cancel');
 
   const menu: PageHeaderMenuItem[] = [
-    { label: t('longRentRequests.detail.openProperty'), icon: Building2, to: propertyPath(request.propertyId), testId: 'intervention-open-property' },
+    ...(request.propertyId ? [{ label: t('longRentRequests.detail.openProperty'), icon: Building2, to: propertyPath(request.propertyId), testId: 'intervention-open-property' }] : []),
     ...(request.stay ? [{ label: t('interventions.action.openStay'), icon: CalendarDays, to: `/app/short-rent/bookings/${request.stay.bookingId}`, testId: 'intervention-open-stay' }] : []),
     ...(phone ? [{ label: t('interventions.action.call'), icon: Phone, to: phoneHref(phone), testId: 'intervention-call' }] : []),
     ...(mayCancel
@@ -84,7 +85,7 @@ function InterventionDetail({ request, returned, actions }: InterventionDetailPr
         icon={categoryIcon(request.category)}
         crumbs="auto"
         title={title}
-        description={[request.propertyName, request.propertyCity, when.day].filter(Boolean).join(' · ') || undefined}
+        description={[requestPlaceName(request, t), request.propertyCity, when.day].filter(Boolean).join(' · ') || undefined}
         status={<StatusBadge kind="request" status={request.status} data-testid="intervention-status" />}
         secondary={menu}
       />
@@ -107,7 +108,7 @@ function InterventionDetail({ request, returned, actions }: InterventionDetailPr
 
       <HostGuaranteePanel context="short-rent" request={request} canAct={permissions.canRequest} />
 
-      <InterventionCards request={request} />
+      <InterventionCards request={request} canEdit={permissions.canRequest} />
 
       {actions.dialogs}
     </div>

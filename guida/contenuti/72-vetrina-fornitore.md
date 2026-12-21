@@ -37,7 +37,7 @@ Dove la prenotazione online è attiva, chi visita la vetrina può **prenotare un
 | Condividi | Copia il link o prepara un messaggio WhatsApp o e-mail | Vetrina › «Condividi» | fornitore | Disponibile | Condividere il link della vetrina |
 | Pagina pubblica | Home, Servizi, scheda di un servizio, Chi siamo | Indirizzo pubblico del fornitore | clienti | Disponibile | Visitare la vetrina |
 | Prenota un servizio | Prenotazione online in cinque passi | Pagina pubblica › «Prenota ora» | clienti | Su attivazione | Prenotare un servizio dalla vetrina |
-| La mia richiesta | Il cliente ritrova, segue e chiude la sua richiesta | Link ricevuto per e-mail | clienti | Su attivazione | Ritrovare la propria richiesta |
+| La mia richiesta | Il cliente ritrova, segue e chiude la sua richiesta | Link ricevuto per e-mail; con la grafica CasaZen del sito anche «La mia richiesta» in alto nella vetrina | clienti | Su attivazione | Ritrovare la propria richiesta |
 | Prova del lavoro e segnalazione | Il cliente vede la lista con gli orari e le foto di prima e dopo, conferma «Tutto a posto» o segnala un problema, risponde al fornitore e chiede una revisione | «La mia richiesta» › riquadro del pagamento | clienti | Su attivazione | Segnalare un problema dalla propria richiesta |
 | Richiesta su misura | Il cliente scrive cosa gli serve e parla con il fornitore dentro CasaZen | Pagina pubblica › «Richiesta su misura» | clienti | Su attivazione | Mandare una richiesta su misura |
 | Rispondere a una richiesta su misura | Il fornitore scrive, manda un'offerta o dice che non può | Richieste › «Rispondi» | fornitore | Su attivazione | Rispondere a una richiesta su misura |
@@ -79,7 +79,7 @@ Alcune righe dei testi lasciate a metà (una domanda senza risposta, un lavoro s
 La vetrina ha un indirizzo suo (`/fornitori/…`), assegnato quando **attivi il profilo** (vedi [[area-fornitore]]): prima, l'anteprima non c'è. Il titolo della pagina è «[nome]: fornitore su CasaZen». Le pagine di prenotazione, conferma e richiesta **non sono indicizzate** dai motori di ricerca.
 
 ### Stile e marchio
-Scegli uno **stile** tra quelli proposti: «Pronto intervento» (blu deciso, per idraulici e caldaisti), «Casa pulita» (verde acqua, per pulizie e lavanderia), «Verde e giardino» (verde bosco, per giardinieri) e «Impianti» (grafite e giallo, per elettricisti e tecnici). CasaZen segnala quello «Consigliato per il tuo mestiere». Poi i **caratteri dei titoli** («Classico», «Editoriale», «Moderno») e il **marchio**: «Sigla e nome» (un quadrato con le iniziali) o «Solo il nome»; in alternativa **carichi il tuo logo** (PNG, JPG o WebP fino a 200 KB). Il **colore dei pulsanti** si può lasciare quello dello stile, oppure scrivere un colore esadecimale (come `#0B5FA5`): il testo bianco deve leggersi bene, con un contrasto di almeno 4,5.
+Scegli uno **stile** tra quelli proposti: «Pronto intervento» (blu deciso, per idraulici e caldaisti), «Casa pulita» (verde acqua, per pulizie e lavanderia), «Verde e giardino» (verde bosco, per giardinieri) e «Impianti» (grafite e giallo, per elettricisti e tecnici). CasaZen segnala quello «Consigliato per il tuo mestiere». Poi i **caratteri dei titoli** («Classico», «Editoriale», «Moderno») e il **marchio**: «Sigla e nome» (un quadrato con le iniziali) o «Solo il nome»; in alternativa **carichi il tuo logo** (PNG, JPG o WebP fino a 200 KB). Il **colore dei pulsanti** si può lasciare quello dello stile, oppure scrivere un colore esadecimale (come `#0B5FA5`): il testo bianco deve leggersi bene, con un contrasto di almeno 4,5. Su attivazione la vetrina prende la testata, le schede dei servizi e gli angoli dei siti di prenotazione di CasaZen, ma i **colori restano quelli dello stile** che hai scelto (fondo, testi, pulsanti, link e la pagina attiva nel menu), insieme al colore dei pulsanti che scegli, ai caratteri e al marchio.
 
 ### I testi
 Nel passo **«Testi»** scrivi: la frase in grande, l'introduzione, il «Chi siamo», fino a sei **punti di forza**, la **garanzia** (titolo e testo), le **certificazioni**, le **persone** del team (nome e ruolo), le **domande frequenti** e i consigli «Prima che arriviamo». **Scrivi solo ciò che è vero**: CasaZen non aggiunge né controlla certificazioni e garanzie. Se non sai cosa scrivere, «Usa il testo di partenza» riempie **solo i campi vuoti** con un testo adatto al tuo mestiere: lo cambi come vuoi e nessuno lo vede finché non pubblichi.
@@ -206,7 +206,7 @@ Indirizzo e telefono arrivano al professionista **solo dopo che accetta**.
 4. Apri il link che ti arriva per e-mail. Poi parli con il professionista nella pagina «La mia richiesta».
 
 ### Ritrovare la propria richiesta
-1. Apri il link dell'e-mail o la pagina «La mia richiesta» e usa l'e-mail e il codice.
+1. Apri il link dell'e-mail o la pagina «La mia richiesta» e usa l'e-mail e il codice. Con la grafica CasaZen del sito il collegamento «La mia richiesta» è anche in alto nella vetrina (sul telefono nel menu).
 2. Leggi lo stato e, per una richiesta su misura, la conversazione.
 3. Per chiudere premi «Chiudi la richiesta» e conferma «Sì, chiudi la richiesta»: non costa nulla e il professionista è avvisato. Una prenotazione si annulla senza costi fino all'orario del lavoro.
 

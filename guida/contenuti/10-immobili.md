@@ -6,10 +6,10 @@ ordine: 10
 riassunto: Come aggiungere e gestire le case che affitti a notte. L'elenco, la procedura guidata «Aggiungi immobile», la scheda, l'attivazione (con il CIN), la pausa, l'eliminazione, il passaggio tra affitto breve e lungo e il codice QR.
 chi: [gestore, amministratore]
 dove: Affitti brevi › Immobili
-parole_chiave: [immobile, appartamento, aggiungere appartamento, inserire casa, aggiungere immobile, procedura guidata, attivazione, non riesco ad attivare, Da completare, mostra sul sito, pausa, eliminare immobile, foto, dotazioni, regole della casa, capienza, CIN, chi invia, cambio modalità, affitto lungo, QR]
+parole_chiave: [immobile, duplica, duplicare un immobile, archivia, archiviati, ripristina, codice regionale, occupazione standard, occupazione minima, arrivo tardi, valori predefiniti, predefinito dell'agenzia, esporta, esportare immobili, csv, supplemento per arrivo tardi, appartamento, aggiungere appartamento, inserire casa, aggiungere immobile, procedura guidata, attivazione, non riesco ad attivare, Da completare, mostra sul sito, pausa, eliminare immobile, foto, dotazioni, regole della casa, capienza, CIN, chi invia, cambio modalità, affitto lungo, QR]
 copre: [/app/short-rent/properties, /app/short-rent/properties/create, /app/short-rent/properties/:id, /app/short-rent/properties/:id/edit, /app/short-rent/properties/:id/mode, /app/short-rent/properties/:propertyId/qr, /app/short-rent/activation, /app/long-rent/properties/:id/mode]
 stato: disponibile
-fonte_codice: [frontend/src/features/properties/properties-page.tsx, frontend/src/features/properties/properties-list.tsx, frontend/src/features/properties/property-create-page.tsx, frontend/src/features/properties/components/quick-property-form.tsx, frontend/src/features/properties/wizard/property-wizard.tsx, frontend/src/features/properties/wizard/property-wizard-model.ts, frontend/src/features/properties/property-detail-page.tsx, frontend/src/features/properties/property-edit-page.tsx, frontend/src/features/properties/property-activation-page.tsx, frontend/src/features/properties/mode/property-mode-wizard-page.tsx, frontend/src/pages/PropertyQrCode.tsx, frontend/src/i18n/locales/it.json, frontend/src/i18n/locales/property-setup.it.json, backend/Casazen.Web/Controllers/PropertiesController.cs, backend/Casazen.Core/Entities/Property.cs, backend/docs/runbooks/property-rental-mode.md]
+fonte_codice: [frontend/src/features/properties/properties-page.tsx, frontend/src/features/settings-center/property-sheet/sheet-general-section.tsx, frontend/src/features/settings-center/property-sheet/property-sheet-actions.tsx, frontend/src/features/properties/properties-list.tsx, frontend/src/features/properties/property-create-page.tsx, frontend/src/features/properties/components/quick-property-form.tsx, frontend/src/features/properties/wizard/property-wizard.tsx, frontend/src/features/properties/wizard/property-wizard-model.ts, frontend/src/features/properties/property-detail-page.tsx, frontend/src/features/properties/property-edit-page.tsx, frontend/src/features/properties/property-activation-page.tsx, frontend/src/features/properties/mode/property-mode-wizard-page.tsx, frontend/src/pages/PropertyQrCode.tsx, frontend/src/i18n/locales/it.json, frontend/src/i18n/locales/property-setup.it.json, backend/Casazen.Web/Controllers/PropertiesController.cs, backend/Casazen.Core/Entities/Property.cs, backend/docs/runbooks/property-rental-mode.md]
 ---
 
 ## In breve
@@ -21,7 +21,7 @@ Una casa nuova nasce «Da completare» e non riceve prenotazioni finché non la 
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
-| Elenco immobili | Mostra le tue case con stato, camere e ospiti, prezzo base e (se collegato un channel manager) lo stato sui canali | Affitti brevi › Immobili | gestore, amministratore | Disponibile | Leggere l'elenco degli immobili |
+| Elenco immobili | Mostra le tue case con stato, camere e ospiti, prezzo base e (se hai collegato il tuo channel manager) lo stato sui canali | Affitti brevi › Immobili | gestore, amministratore | Disponibile | Leggere l'elenco degli immobili |
 | Aggiungi immobile | Procedura guidata a passi che crea la casa e la porta fino all'attivazione | Immobili › «Aggiungi immobile» | gestore, amministratore (permesso di modifica degli immobili) | Disponibile | Aggiungere un immobile con la procedura guidata |
 | Primo immobile (modulo breve) | Dopo la registrazione chiede solo i dati essenziali | Si apre da solo al primo accesso | gestore, amministratore | Disponibile | Aggiungere il primo immobile |
 | Riprendi configurazione | Riapre la procedura dall'ultimo passo aperto | Immobili (riquadro in alto) o «Completa» sulla riga | gestore, amministratore | Disponibile | Riprendere una configurazione lasciata a metà |
@@ -31,6 +31,9 @@ Una casa nuova nasce «Da completare» e non riceve prenotazioni finché non la 
 | Pausa e riattivazione | Toglie la casa dalla vendita senza cancellarla | Riga › «⋯» › «Metti in pausa» / «Riattiva» | gestore, amministratore (permesso di modifica) | Disponibile | Mettere in pausa e riattivare un immobile |
 | Elimina immobile | Nasconde la casa dall'elenco | Riga o scheda › «⋯» › «Elimina immobile» | gestore, amministratore (permesso di modifica) | Disponibile | Eliminare un immobile |
 | Cambia modalità | Programma il passaggio da affitto breve a lungo (e viceversa) | Scheda › «⋯» › «Cambia modalità» | gestore, amministratore (permesso di modifica) | Disponibile | Passare un immobile all'affitto lungo (o breve) |
+| Duplica immobile | Crea un nuovo immobile con i dati di uno esistente, da completare | Impostazioni › Immobili e annunci › immobile › «…» › «Duplica» | amministratore (permesso di modifica) | Su attivazione | Duplicare un immobile |
+| Archivia e ripristina | Toglie la casa dagli elenchi e dal sito tenendo lo storico; la riporta con «Ripristina» | Scheda in Impostazioni › «…» › «Archivia»; Immobili › «Archiviati» | amministratore (permesso di modifica) | Su attivazione | Archiviare e ripristinare un immobile |
+| Esporta gli immobili | Scarica in un file CSV i dati di tutti gli immobili che puoi vedere, archiviati compresi | Immobili › «⋯» in alto › «Esporta» | gestore, amministratore | Su attivazione | Esportare gli immobili |
 | Codice QR | Foglio stampabile con il codice QR per gli ospiti | Pagina del codice QR dell'immobile | gestore, amministratore | Disponibile | Stampare il codice QR |
 | QR di benvenuto | Cartello da mettere in casa: chi lo inquadra lascia un contatto e sceglie se ricevere le tue offerte | Scheda › Panoramica › «QR di benvenuto» | gestore, amministratore (permesso di modifica) | Su attivazione | Stampare il QR di benvenuto |
 | Chi invia Polizia e ISTAT, fatturazione | Due passi della procedura, presenti solo dove le funzioni sono attive | Procedura «Aggiungi immobile» | gestore, amministratore | Su attivazione | Vedi [[alloggiati-istat]] e [[fisco-documenti]] |
@@ -58,10 +61,10 @@ La **scheda di sicurezza** (estintori e rilevatori) è un tuo obbligo di legge, 
 | Proprietario | Chi è il proprietario (solo per le agenzie) | Sì, per le agenzie |
 | Foto | Le foto della casa, con didascalie | No, consigliato |
 | Dotazioni | Cosa trovano gli ospiti; scheda di sicurezza | No |
-| Testi | Titolo e descrizione in italiano e inglese | Sì dove è collegato un channel manager, altrimenti no |
+| Testi | Titolo e descrizione in italiano e inglese | Sì dove è collegato il tuo channel manager, altrimenti no |
 | Regole | Orari, fumo, animali, feste, bambini, silenzio, cancellazione | No |
 | Prezzi | Prezzo base, weekend, pulizia, soggiorno minimo, sconti | Il prezzo serve per attivare |
-| Canali | Dove pubblicare l'annuncio | No; compare solo con un channel manager collegato |
+| Canali | Dove pubblicare l'annuncio | No; compare solo con il tuo channel manager collegato |
 | Adempimenti | Chi invia i dati degli ospiti a Polizia e ISTAT | Solo case in Italia, dove la funzione è attiva |
 | Fatturazione | Chi emette i documenti del soggiorno | Solo dove la funzione è attiva |
 | Attivazione | Calendari, CIN, documenti, riepilogo, Termini | Sì, per attivare |
@@ -73,11 +76,13 @@ La **scheda di sicurezza** (estintori e rilevatori) è un tuo obbligo di legge, 
 ## Come fare
 
 ### Leggere l'elenco degli immobili
+Con la nuova navigazione, se apri anche Amministrazione, sopra l'elenco trovi due viste: «Elenco» (questa pagina) e «Responsabili e accessi», che apre Amministrazione › Immobili con responsabile e accesso di ogni immobile.
+
 
 Nell’elenco la foto compare solo da 768 px in su, quando è disponibile. Su telefono lo spazio è dedicato al nome e all’indirizzo. Altrimenti il nome e l’indirizzo occupano lo spazio libero. La scheda mostra il prossimo passo sopra il riepilogo. Se mancano requisiti di attivazione, usa l’azione proposta per riprendere la procedura.
 1. Apri **Affitti brevi › Immobili**.
 2. Ogni riga mostra la foto, il nome e dove si trova la casa; poi lo stato, «Camere e ospiti» (per esempio «2 camere · 4 ospiti»; un monolocale è «Monolocale») e il «Prezzo base» a notte. Se non hai ancora messo un prezzo leggi «Non impostato».
-3. Con un channel manager collegato compare anche la colonna «Canali». Se non c'è ancora una pubblicazione leggi «Non pubblicato».
+3. Con il tuo channel manager collegato compare anche la colonna «Canali». Se non c'è ancora una pubblicazione leggi «Non pubblicato».
 4. Per filtrare usa i riquadri «Tutti», «Attivi», «Da completare» (con l'indicazione «Non possono ancora ricevere prenotazioni») e «In pausa». Puoi anche scrivere in «Cerca per nome, città o indirizzo» e scegliere una «Città».
 5. Premi il nome della casa: si apre un pannello con i dati chiave (indirizzo, CIN, prezzo base, spazi, prenotazioni) e il pulsante «Completa l'attivazione» se serve.
 6. Il pulsante di ogni riga dipende dallo stato: «Completa» per una casa da completare o sospesa, «Riattiva» per una casa in pausa, «Apri calendario» per una casa attiva. Gli altri comandi sono nel menu «⋯»: «Scheda completa», «Modifica», «Richiedi intervento», «Metti in pausa», «Elimina immobile».
@@ -109,8 +114,8 @@ Errori frequenti: «Scegli il comune dall'elenco» (il comune va scelto dall'ele
 11. **Testi.** Scrivi «Titolo (Italiano)» (fino a 60 caratteri) e «Descrizione (Italiano)» (fino a 10.000), poi gli stessi in inglese. Le altre lingue sono facoltative. Con «Suggerisci con l'AI» l'AI scrive una bozza guardando fino a 6 foto, il comune (non l'indirizzo) e gli annunci simili della zona; «Rigenera» ne chiede un'altra, «Annulla» torna al testo di prima. Rileggi sempre il testo. Se l'AI non è disponibile CasaZen compone il testo con i dati inseriti.
 12. **Regole.** Scegli «Check-in dalle» e «Check-out entro le» (già impostati alle 15:00 e alle 10:00), le regole su «Fumare», «Animali», «Feste ed eventi» e «Bambini», gli «Orari di silenzio» (vanno indicati tutti e due o nessuno), il «Supplemento per ospite in più (€ a notte)» (lascia vuoto se non accetti ospiti in più), la politica «Se l'ospite cancella» (vedi [[prezzi-tariffe#impostare-la-politica-di-cancellazione]]; se non ne scegli una, un ospite che cancella da solo riceve indietro soltanto l'imposta di soggiorno già pagata e il sito non promette nessuna cancellazione gratuita) e «Altre regole» (fino a 1000 caratteri).
 13. **Prezzi.** Scrivi il «Prezzo base per notte (€)». Senza prezzo la casa resta «Da completare». Il resto (weekend, pulizia, soggiorno minimo, sconti, calcolo con l'AI) è spiegato in [[prezzi-tariffe]].
-14. **Canali, Adempimenti, Fatturazione.** Compaiono solo dove la funzione è attiva. In «Adempimenti» devi confermare **chi invia i dati degli ospiti a Polizia e ISTAT**: per legge ogni ospite va comunicato alla Polizia con il portale Alloggiati Web, e i dati statistici vanno ai portali regionali. Alla domanda «Chi invia i dati alla Polizia?» le scelte sono tre: **«Lo faccio io, con il file»** (scarichi tu da CasaZen i file dei soggiorni e li carichi sul portale della Polizia; CasaZen ti ricorda le scadenze), **«Il tuo channel manager»** (Octorate: invia lui, dopo il collegamento e la verifica di ogni immobile) e **«CasaZen»**, che compare nell'elenco ma non si sceglie da qui: la scheda dice «Non si sceglie da qui: dove è disponibile, l'invio diretto si attiva dalla scheda dell'immobile». La scelta di partenza è il channel manager se la casa è collegata a Octorate (annuncio abbinato e confermato), altrimenti «Lo faccio io»: una scelta di partenza non vale come conferma, quindi devi confermarla tu. **Attenzione:** anche con Octorate collegato l'invio automatico degli ospiti è spento di partenza, quindi non dare per scontato che Octorate comunichi gli ospiti alla Polizia: controlla «Chi invia» e lo stato dell'invio. Puoi cambiare scelta quando vuoi. Scadenze, cosa fa CasaZen e cosa resta a te: [[alloggiati-istat#comunicare-gli-ospiti-alla-questura-alloggiati-web]].
-15. **Attivazione.** Nell'ultimo passo trovi: «Collega i calendari» (consigliato: le date prenotate su Airbnb o Booking.com risultano occupate anche da te, vedi [[canali-octorate#collegare-un-calendario-ical]]), «Codice CIN» con «Salva il CIN», i «Documenti richiesti», il «Riepilogo» (ogni sezione ha «Modifica») e «Cosa manca».
+14. **Canali, Adempimenti, Fatturazione.** Compaiono solo dove la funzione è attiva. In «Adempimenti» devi confermare **chi invia i dati degli ospiti a Polizia e ISTAT**: per legge ogni ospite va comunicato alla Polizia con il portale Alloggiati Web, e i dati statistici vanno ai portali regionali. Alla domanda «Chi invia i dati alla Polizia?» le scelte sono tre: **«Lo faccio io, con il file»** (scarichi tu da CasaZen i file dei soggiorni e li carichi sul portale della Polizia; CasaZen ti ricorda le scadenze), **«Il tuo channel manager»** (invia lui, dopo il collegamento e la verifica di ogni immobile) e **«CasaZen»**, che compare nell'elenco ma non si sceglie da qui: la scheda dice «Non si sceglie da qui: dove è disponibile, l'invio diretto si attiva dalla scheda dell'immobile». La scelta di partenza è «Il tuo channel manager» se la casa è collegata (annuncio abbinato e confermato), altrimenti «Lo faccio io»: una scelta di partenza non vale come conferma, quindi devi confermarla tu. **Attenzione:** anche con il tuo channel manager collegato l'invio automatico degli ospiti è spento di partenza, quindi non dare per scontato che il tuo channel manager comunichi gli ospiti alla Polizia: controlla «Chi invia» e lo stato dell'invio. Puoi cambiare scelta quando vuoi. Scadenze, cosa fa CasaZen e cosa resta a te: [[alloggiati-istat#comunicare-gli-ospiti-alla-questura-alloggiati-web]].
+15. **Attivazione.** Nell'ultimo passo trovi: «Collega i calendari» (consigliato: le date prenotate su Airbnb o Booking.com risultano occupate anche da te, vedi [[canali-channel-manager#collegare-un-calendario-ical]]), «Codice CIN» con «Salva il CIN», i «Documenti richiesti», il «Riepilogo» (ogni sezione ha «Modifica») e «Cosa manca».
 16. Decidi «Mostra la casa sul sito»: di partenza è **acceso**. Acceso, gli ospiti possono prenotare dal tuo sito; spento, la casa sarà attiva ma non comparirà.
 17. Se non c'è nessun blocco, accetta i Termini (e conferma di sapere che documenti e scheda di sicurezza ancora aperti sono tuoi obblighi) e premi «Attiva l'immobile».
 18. Se manca ancora qualcosa premi «Finisci dopo»: l'immobile resta «Da completare» e lo attivi appena è tutto a posto. Alla fine vedi «È salvato» o «È pronto», con i pulsanti «Apri il calendario», «Completa l'attivazione», «Aggiungi un altro immobile» o «Vai agli immobili».
@@ -127,15 +132,40 @@ Errori frequenti: «Scegli il comune dall'elenco» (il comune va scelto dall'ele
 1. Dall'elenco premi il nome e poi «Scheda completa», oppure apri il menu «⋯» della riga.
 2. In alto vedi il nome, lo stato e l'indirizzo. Sotto, una striscia con la foto di copertina e i numeri della casa, ognuno con la sua icona colorata: camere, bagni, ospiti al massimo, tariffa a notte e prossimo arrivo. La striscia resta uguale in tutte le schede.
 3. «Cosa fare ora», in cima a **Panoramica** su uno sfondo del suo colore, è il riquadro che ti dice il prossimo passo: «Completa l'attivazione» (con «Mancano:» e l'elenco), «Manca il codice CIN», «Il CIN non è nel formato ufficiale», «Aggiungi le foto», «L'immobile è in pausa», «L'immobile è sospeso» oppure «Tutto in ordine» con il prossimo arrivo.
-4. Le schede sono in fila sotto la striscia e il loro contenuto occupa tutta la larghezza: **Panoramica** (a sinistra la galleria delle foto, con la foto grande e le successive accanto, poi «Descrizione» con le regole della casa e «Servizi»; a destra «Dati dell'immobile», «Prezzi», «Canali», «Invio a Polizia e ISTAT» e «QR di benvenuto»), **Foto**, **Prenotazioni e interventi** (i numeri delle prenotazioni, «Prossimi soggiorni» con chi arriva, le date, le notti e il canale, «Richieste fornitore» e «Pulizie al check-out»), **Calendari iCal** (si chiama «Canali OTA» dove è attiva l'integrazione diretta; vedi [[canali-octorate]]) e **Documenti e adempimenti** (CIN o, per le case in Svizzera, la notifica degli ospiti; i documenti; per le case in Italia anche i portali di Alloggiati Web, ISTAT e imposta di soggiorno).
+4. Le schede sono in fila sotto la striscia e il loro contenuto occupa tutta la larghezza: **Panoramica** (a sinistra la galleria delle foto, con la foto grande e le successive accanto, poi «Descrizione» con le regole della casa e «Servizi»; a destra «Dati dell'immobile», «Prezzi», «Canali», «Invio a Polizia e ISTAT» e «QR di benvenuto»), **Foto**, **Prenotazioni e interventi** (i numeri delle prenotazioni, «Prossimi soggiorni» con chi arriva, le date, le notti e il canale, «Richieste fornitore» e «Pulizie al check-out»), **Calendari iCal** (si chiama «Canali OTA» dove è attiva l'integrazione diretta; vedi [[canali-channel-manager]]) e **Documenti e adempimenti** (CIN o, per le case in Svizzera, la notifica degli ospiti; i documenti; per le case in Italia anche i portali di Alloggiati Web, ISTAT e imposta di soggiorno).
 5. Ogni riquadro ha un'icona, un titolo e i dati che contano: niente paragrafi. Il «?» accanto al titolo apre una frase di spiegazione e il link «Apri nel manuale», che porta alla sezione di questa guida che racconta tutto.
 6. Se la casa è pubblicata, «Vedi sul sito pubblico» apre la sua pagina sul tuo sito di prenotazione.
+7. Con il nuovo menu, chi amministra l'agenzia trova in alto «Configura l'immobile» e in **Panoramica** la card «Stato della scheda»: ogni sezione della scheda con il suo stato e «Configura», che apre quella sezione in **Impostazioni**. Qui non si modifica nulla: la configurazione resta nella scheda. Nella sezione «Generale» della scheda scegli anche la «Tipologia»; «Stato» è mostrato in sola lettura. Gli orari «Arrivo dalle», «Check-in fino alle» e «Partenza entro le» mostrano la provenienza («Valore dell'agenzia» o «Personalizzato»): con «Personalizza» scegli l'orario di questo immobile, con «Torna al valore dell'agenzia» lo togli. «Check-in fino alle» deve essere dopo «Arrivo dalle»: altrimenti la scheda lo segnala sotto il campo e non salva.
+8. Quando la funzione è attiva, in «Generale» trovi anche «Codice regionale (facoltativo)» (il CIN non si ricava mai da qui), «Occupazione standard» (gli ospiti inclusi nel prezzo base), «Minima» e «Massima», «Arrivo tardi fino alle» e «Supplemento per arrivo tardi». L'occupazione minima non supera la standard e nessuna supera la massima. «Arrivo tardi fino alle» deve essere dopo «Check-in fino alle». Se l'immobile non ha un arrivo tardi suo, la scheda mostra quello dell'agenzia con «(predefinito dell'agenzia)»: l'agenzia lo imposta in **Impostazioni › Immobili e annunci › Valori predefiniti** e lo salva con la barra in basso; «Personalizza» lo cambia solo per questo immobile. Il supplemento si sceglie tra i supplementi dell'agenzia attivi su questo immobile: si creano e si modificano in **Impostazioni › Ospiti › Supplementi** («Configura in Impostazioni»). Se un valore non va bene, la scheda lo dice sotto il campo e non salva.
+
+### Duplicare un immobile
+**Ti serve:** il permesso di modifica degli immobili e la funzione attiva per la tua organizzazione.
+1. Apri la scheda dell'immobile in **Impostazioni › Immobili e annunci** e premi «…» in alto, poi **«Duplica»**.
+2. Il nome è già «[nome] (copia)»: cambialo se vuoi.
+3. In «Interno o unità» scrivi un interno diverso da quello dell'originale: due immobili attivi non possono avere lo stesso indirizzo e lo stesso interno.
+4. Premi «Duplica». Si apre la scheda del nuovo immobile, che resta da completare: CIN, codice regionale, foto, dati catastali e fiscali, guida della casa, codici di accesso, canali, calendari iCal, prenotazioni e proprietari non si copiano.
+
+Errori comuni:
+- «Esiste già un immobile con questo indirizzo e questo interno»: scrivi un interno diverso.
+- «Hai raggiunto il numero di immobili incluso nel tuo piano»: «Vedi il piano» apre il tuo abbonamento.
+
+### Archiviare e ripristinare un immobile
+**Ti serve:** il permesso di modifica degli immobili e la funzione attiva per la tua organizzazione.
+1. Nella scheda dell'immobile in **Impostazioni** premi «…» e poi **«Archivia»**, e conferma. L'immobile esce dagli elenchi e dal sito di prenotazione; lo storico resta e la scheda mostra «Archiviato».
+2. Non si archivia un immobile con una prenotazione il cui check-out non è ancora passato o con un contratto di locazione non ancora scaduto: la finestra ti dice quale dei due blocca.
+3. Per vedere gli immobili archiviati apri **Immobili** e premi **«Archiviati»**. «Ripristina» sulla riga, o «…» › «Ripristina» nella scheda, lo riporta negli elenchi.
 
 #### Gestire le foto dalla scheda
 1. Apri la scheda **Foto**.
 2. Premi «Carica foto» (o «Carica la prima foto»). Valgono gli stessi limiti della procedura: 20 foto, JPEG, PNG o WebP, 10 MB.
 3. «Imposta come copertina» sceglie la foto che gli ospiti vedono per prima nel sito di prenotazione e nei risultati di ricerca. Usa «Sposta la foto … prima / dopo» per cambiare l'ordine.
 4. «Elimina la foto» chiede conferma: la foto sparisce dalla galleria e dal sito e **non si può annullare**.
+
+### Esportare gli immobili
+**Ti serve:** la funzione attiva per la tua organizzazione.
+1. Apri **Immobili** e premi «⋯» in alto (sul telefono «+»), poi **«Esporta»**.
+2. Si scarica il file `immobili-AAAA-MM-GG.csv` (separatore punto e virgola), da aprire con un foglio di calcolo. Contiene gli immobili che puoi vedere, archiviati compresi: nome, codice breve, gruppo, tipologia, stato, indirizzo, CIN e il suo stato, codice regionale, capienze, camere, orari, arrivo tardi (con l'indicazione se è dell'immobile o dell'agenzia), valuta e fuso orario.
+3. Se lo scaricamento non riesce compare un avviso: riprova.
 
 ### Modificare i dati di un immobile in affitto breve
 Serve il permesso di modifica degli immobili.
@@ -152,7 +182,7 @@ Serve il permesso di modifica degli immobili.
 4. Se il servizio rifiuta l'attivazione leggi «Non si può ancora attivare: il servizio segnala questi punti» e correggi quelli.
 5. Dopo l'attivazione la casa è «Attivo». Se hai spento «Mostra la casa sul sito» gli ospiti non possono prenotarla dal tuo sito finché non lo accendi.
 
-La pagina **Immobili › Attivazione** raccoglie tutte le case da seguire in un unico punto. Scegli una casa dall'elenco «Immobili da seguire» (con «Cerca per nome o città»): vedi «Controllo dei dati e pubblicazione» con il pulsante «Rivedi la scheda» o «Apri la scheda», lo stato del «Collegamento della struttura a Octorate» (il collegamento è completo quando la casa è sincronizzata con Octorate: «Collegamento completato»), i «Canali OTA» con «Collega» o «Riprendi», che compaiono a collegamento completato (porta alle procedure di [[canali-octorate]]) e gli «Adempimenti» (Alloggiati e ISTAT), dove puoi chiedere allo staff CasaZen di configurarli. Per un annuncio importato da un channel manager la pagina elenca i campi da rivedere («Da compilare», «Da confermare», «Da mappare»).
+La pagina **Immobili › Attivazione** raccoglie tutte le case da seguire in un unico punto. Scegli una casa dall'elenco «Immobili da seguire» (con «Cerca per nome o città»): vedi «Controllo dei dati e pubblicazione» con il pulsante «Rivedi la scheda» o «Apri la scheda», lo stato del «Collegamento della struttura al tuo channel manager» (il collegamento è completo quando la casa è sincronizzata con il tuo channel manager: «Collegamento completato»), i «Canali OTA» con «Collega» o «Riprendi», che compaiono a collegamento completato (porta alle procedure di [[canali-channel-manager]]) e gli «Adempimenti» (Alloggiati e ISTAT), dove puoi chiedere allo staff CasaZen di configurarli. Per un annuncio importato da un channel manager la pagina elenca i campi da rivedere («Da compilare», «Da confermare», «Da mappare»).
 
 > **Nota:** la procedura guidata degli adempimenti di un immobile («Chi invia a Polizia e ISTAT?», credenziali, deleghe) è spiegata in [[alloggiati-istat]].
 
@@ -204,7 +234,7 @@ Su attivazione ([[per-iniziare#cosa-significa-su-attivazione]]). **Ti serve:** i
 ### Flusso: dalla prima casa alla prima prenotazione possibile
 1. Dopo la registrazione compili il modulo breve «Aggiungi il tuo primo immobile» ([[immobili#aggiungere-il-primo-immobile]]). Se non hai ancora il CIN, chiedilo subito sul portale del Ministero del Turismo ([[cin-identificazione-ticino]]).
 2. Completi la procedura: foto, dotazioni, testi, regole, prezzo ([[immobili#aggiungere-un-immobile-con-la-procedura-guidata]], [[prezzi-tariffe]]).
-3. Colleghi i calendari di Airbnb e Booking.com o il tuo channel manager ([[canali-octorate]]).
+3. Colleghi i calendari di Airbnb e Booking.com o il tuo channel manager ([[canali-channel-manager]]).
 4. Inserisci il CIN e carichi i documenti richiesti ([[cin-identificazione-ticino]]), scegli chi invia i dati degli ospiti ([[alloggiati-istat]]).
 5. Accetti i Termini e premi «Attiva l'immobile»: la casa è «Attivo» ([[immobili#completare-l-attivazione-di-un-immobile]]).
 6. Accendi «Mostra la casa sul sito» (di partenza è già acceso) e condividi il tuo sito di prenotazione ([[sito-prenotazione]]). Le prenotazioni si gestiscono in [[prenotazioni]].
@@ -271,7 +301,7 @@ Sì, fino al giorno prima, con «Annulla il passaggio».
 
 ## Vedi anche
 - [[prezzi-tariffe]]: prezzo base, weekend, pulizia, sconti e prezzi per data.
-- [[canali-octorate]]: calendari iCal, channel manager e canali.
+- [[canali-channel-manager]]: calendari iCal, il tuo channel manager e i canali.
 - [[alloggiati-istat]]: chi invia i dati degli ospiti e la procedura di attivazione degli adempimenti.
 - [[cin-identificazione-ticino]]: CIN e regole per il Ticino.
 - [[prenotazioni]]: calendario e prenotazioni della casa.

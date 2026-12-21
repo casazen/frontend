@@ -1,4 +1,4 @@
-import { MESSAGE_HUB_CHANNELS, type MessageHubChannel, type MessageHubFilters } from '@/types';
+import { MESSAGE_HUB_CHANNELS, type MessageHubChannel, type MessageHubFilters, type MessageHubPage, type MessageHubViewCounts } from '@/types';
 
 /**
  * The state of the list of the messages lives in the address, and only there: a refresh, the Back button, a link and the way back from a
@@ -10,9 +10,9 @@ import { MESSAGE_HUB_CHANNELS, type MessageHubChannel, type MessageHubFilters } 
  * does not exist, an id that is not an id) is ignored, so a stale link or a typed address never breaks the page.
  */
 
-export type InboxView = 'toRespond' | 'all' | 'unread' | 'reviews' | 'suppliers';
+export type InboxView = 'toRespond' | 'all' | 'unread' | 'guests' | 'reviews' | 'suppliers';
 
-export const INBOX_VIEWS: readonly InboxView[] = ['toRespond', 'all', 'unread', 'reviews', 'suppliers'];
+export const INBOX_VIEWS: readonly InboxView[] = ['toRespond', 'all', 'unread', 'guests', 'reviews', 'suppliers'];
 
 export const DEFAULT_INBOX_VIEW: InboxView = 'all';
 
@@ -80,6 +80,7 @@ export function inboxFilters(state: InboxState): MessageHubFilters {
     ...(state.view === 'unread' ? { unread: true } : {}),
     ...(state.view === 'reviews' ? { kind: 'Review' as const } : {}),
     ...(state.view === 'suppliers' ? { suppliers: true } : {}),
+    ...(state.view === 'guests' ? { suppliers: false } : {}),
     ...(state.channel ? { channel: state.channel } : {}),
     ...(state.propertyId ? { propertyId: state.propertyId } : {}),
     ...(state.bookingId ? { bookingId: state.bookingId } : {}),
@@ -87,6 +88,20 @@ export function inboxFilters(state: InboxState): MessageHubFilters {
     page: state.page,
     pageSize: INBOX_PAGE_SIZE,
   };
+}
+
+const COUNTED_VIEWS = ['unread', 'toRespond', 'reviews', 'suppliers'] as const satisfies readonly (keyof MessageHubViewCounts & InboxView)[];
+
+/** The counts of the views when the server sent all of them, else `null`: a pill never shows a number it was not given. */
+export function viewCountsOf(page: MessageHubPage | undefined): MessageHubViewCounts | null {
+  const counts = page?.counts;
+  if (!counts) return null;
+  return COUNTED_VIEWS.every((view) => Number.isInteger(counts[view]) && counts[view] >= 0) ? counts : null;
+}
+
+export function viewCount(counts: MessageHubViewCounts | null, view: InboxView): number | null {
+  if (!counts) return null;
+  return (COUNTED_VIEWS as readonly InboxView[]).includes(view) ? counts[view as keyof MessageHubViewCounts] : null;
 }
 
 export function hasInboxFilters(state: InboxState): boolean {

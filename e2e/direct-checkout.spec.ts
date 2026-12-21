@@ -102,6 +102,19 @@ test.describe('Direct checkout (#226, DB-05)', () => {
     await expect(page.getByTestId('checkout-outcome-booking-code')).toBeVisible();
   });
 
+  test('Board 40: with the CasaZen tokens the checkout has four named steps on the Pietra page', async ({ page }) => {
+    await page.route('**/api/public/features', (route) => route.fulfill({ json: { publicSiteTokens: true } }));
+    await page.goto(checkoutUrl);
+
+    await expect(page.locator('html')).toHaveAttribute('data-public-tokens', 'casazen', { timeout: 15_000 });
+    await passTheStay(page);
+
+    const steps = page.getByTestId('checkout-steps');
+    await expect(steps.locator('.co-steps__label')).toHaveText(['Soggiorno', 'Ospiti', 'Pagamento', 'Conferma']);
+    await expect(page.getByTestId('checkout-step-2')).toHaveAttribute('aria-current', 'step');
+    await expect(page.getByTestId('public-site-shell')).toHaveCSS('background-color', 'rgb(251, 250, 248)');
+  });
+
   test('A3-34: past dates are reported, a wrong email is explained and blocks the next step', async ({ page }) => {
     const past = futureStay(-3, 2);
     await page.goto(

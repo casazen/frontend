@@ -10,10 +10,11 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { isStayDate, todayInRome } from '@/lib/stay-dates';
 import { usePeriodLedger } from '@/queries/use-payment-ledger';
-import type { PaymentLedgerLine } from '@/types';
+import type { PaymentLedgerCurrencyTotal, PaymentLedgerLine } from '@/types';
 import {
   defaultPeriod,
   documentLinkOf,
+  formatLedgerAmount,
   LEDGER_DAY_LIMITS,
   LEDGER_PAGE_SIZE,
   ledgerReadOf,
@@ -31,7 +32,7 @@ const NO_LINES: readonly PaymentLedgerLine[] = [];
  * earlier choice. The days are in the screen and nowhere else: not in the address, not in the browser's storage.
  *
  * It is for who may read payments (`payment.read`): without it nothing is asked. The server narrows the lines to the properties the caller reaches. The table adds
- * no total of money (the server gives none, and the amounts of a period are in more than one currency); a read that failed is a failed read, with a retry, and is never
+ * no total of money across currencies; with `paymentLedgerTotals` it splits the page by currency under the totals of the whole period the server counts. A read that failed is a failed read, with a retry, and is never
  * an empty period; a refusal of the server (403) is told as a refusal and not as a failure.
  */
 export function PaymentLedgerPeriod() {
@@ -110,6 +111,23 @@ export function PaymentLedgerPeriod() {
         <p className="text-sm text-foreground/70" data-testid="payment-ledger-forbidden">
           {t('paymentLedger.period.forbidden')}
         </p>
+      ) : flags.paymentLedgerTotals && data && data.items.length > 0 ? (
+        <div className="space-y-6" data-testid="payment-ledger-by-currency">
+          {groupsOf(data.items, data.totals).map((group) => (
+            <LedgerCurrencyGroup
+              key={group.currency}
+              group={group}
+              documentHref={documentLinkOf(hasPermission, flags)}
+              isRefreshing={ledger.isPlaceholderData || ledger.isFetching}
+            />
+          ))}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-foreground/70" data-testid="payment-ledger-count">
+              {t('paymentLedger.period.count', { count: data.totalCount })}
+            </p>
+            <ListPagination page={page} pageSize={LEDGER_PAGE_SIZE} totalCount={data.totalCount} onPageChange={setPage} />
+          </div>
+        </div>
       ) : (
         <PaymentLedgerTable
           lines={data?.items ?? NO_LINES}
@@ -137,5 +155,74 @@ export function PaymentLedgerPeriod() {
         />
       )}
     </div>
+  );
+}
+
+interface LedgerCurrencyGroupData {
+  currency: string;
+  lines: PaymentLedgerLine[];
+  total?: PaymentLedgerCurrencyTotal;
+}
+
+/** EUR and CHF never add up: one group per currency, in the order of the server's totals, then any currency of the page they leave out. */
+function groupsOf(items: readonly PaymentLedgerLine[], totals: readonly PaymentLedgerCurrencyTotal[] | undefined): LedgerCurrencyGroupData[] {
+  const groups = new Map<string, LedgerCurrencyGroupData>();
+  for (const total of totals ?? []) groups.set(total.currency, { currency: total.currency, lines: [], total });
+  for (const line of items) {
+    const group = groups.get(line.currency) ?? { currency: line.currency, lines: [] };
+    group.lines.push(line);
+    groups.set(line.currency, group);
+  }
+  return [...groups.values()];
+}
+
+function currencyName(currency: string, language: string): string {
+  try {
+    const name = new Intl.DisplayNames([language], { type: 'currency' }).of(currency) ?? currency;
+    return name.charAt(0).toLocaleUpperCase(language) + name.slice(1);
+  } catch {
+    return currency;
+  }
+}
+
+function LedgerCurrencyGroup({ group, documentHref, isRefreshing }: { group: LedgerCurrencyGroupData; documentHref: string | null; isRefreshing: boolean }) {
+  const { t, i18n } = useTranslation();
+  const name = currencyName(group.currency, i18n.language);
+  const money = (amount: number) => formatLedgerAmount(amount, group.currency, i18n.language);
+  const total = group.total;
+  const parts = total
+    ? [
+        t('paymentLedger.period.totals.lines', { count: total.lines }),
+        t('paymentLedger.period.totals.paid', { amount: money(total.paid) }),
+        t('paymentLedger.period.totals.toCollect', { amount: money(total.toCollect) }),
+        ...(total.refunded ? [t('paymentLedger.period.totals.refunded', { amount: money(total.refunded) })] : []),
+        ...(total.partiallyRefunded ? [t('paymentLedger.period.totals.partiallyRefunded', { amount: money(total.partiallyRefunded) })] : []),
+      ]
+    : [];
+  return (
+    <section aria-label={name} className="space-y-2" data-testid="payment-ledger-currency" data-currency={group.currency}>
+      <div>
+        <h3 className="text-base font-semibold">{name}</h3>
+        {total ? (
+          <p className="text-sm text-foreground/70" data-testid="payment-ledger-currency-total">
+            {t('paymentLedger.period.totals.title')} {parts.join(' · ')}
+          </p>
+        ) : null}
+      </div>
+      {group.lines.length > 0 ? (
+        <PaymentLedgerTable
+          lines={group.lines}
+          label={t('paymentLedger.period.currencyTableLabel', { currency: name })}
+          showBooking
+          documentHref={documentHref}
+          isRefreshing={isRefreshing}
+          testId="payment-ledger-period-table"
+        />
+      ) : (
+        <p className="text-sm text-foreground/70" data-testid="payment-ledger-currency-elsewhere">
+          {t('paymentLedger.period.otherPages')}
+        </p>
+      )}
+    </section>
   );
 }

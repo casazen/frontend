@@ -27,6 +27,9 @@ const serviceRequestRoute = (id: string, context: AppContextKey | null) =>
 
 const serviceRequest = (textKey: string): NotificationKind => ({ icon: Wrench, textKey, route: serviceRequestRoute });
 
+// The request now belongs to another supplier, so its detail answers 404 to the one who lost it: the inbox is the only page left to open.
+const SUPPLIER_INBOX_ROUTE = '/app/supplier/inbox';
+
 /**
  * The notification of the guests of an arrival day to the cantonal authority (Ticino: E30/F02/US03/T01, NF-127; the other cantons: E31/F02/US02/T02, NF-131): the entity of the bell entry
  * is the PROPERTY (`QueuedInAppNotification.From`), never the day, so the click opens the layer of that property over the cockpit, which opens on its first day still to notify
@@ -71,6 +74,10 @@ export const GUEST_EXTRA_NOTIFICATION_TYPES: readonly string[] = [
   'guest-extra-expired',
 ];
 
+export function isCheckinQueueType(type: string | null): boolean {
+  return type === 'checkin.identity_to_verify' || type === 'checkin.incomplete_48h';
+}
+
 export function isGuestExtraType(type: string | null): boolean {
   return type !== null && GUEST_EXTRA_NOTIFICATION_TYPES.includes(type);
 }
@@ -104,8 +111,8 @@ const KINDS: Record<string, NotificationKind> = {
   'guest-data-missing': { icon: ClipboardCheck, textKey: 'notifications.types.guestDataMissing', route: arrivalActionsPath },
   'checkin-link-failed': { icon: AlertTriangle, textKey: 'notifications.types.checkinLinkFailed', route: bookingTab('guest') },
   'scheduled-message-issue': { icon: AlertTriangle, textKey: 'notifications.types.scheduledMessageIssue', route: bookingRoute },
-  // The check-in queue alerts (flag CheckinQueue): the task opens in the panel above the queue, never a page of its own.
-  'checkin.identity_to_verify': { icon: ShieldCheck, textKey: 'notifications.types.checkinIdentityToVerify', route: (id) => `/app/short-rent/check-ins?task=identity&booking=${encodeURIComponent(id)}` },
+  // The check-in queue alerts (flag CheckinQueue): the identity opens the booking on its step Identità, the check-in the card in the queue.
+  'checkin.identity_to_verify': { icon: ShieldCheck, textKey: 'notifications.types.checkinIdentityToVerify', route: (id) => `/app/short-rent/bookings/${encodeURIComponent(id)}?step=identity` },
   'checkin.incomplete_48h': { icon: ClipboardCheck, textKey: 'notifications.types.checkinIncomplete48h', route: (id) => `/app/short-rent/check-ins?filter=awaitingGuest&task=checkin&booking=${encodeURIComponent(id)}` },
   'verification-required': { icon: ShieldCheck, textKey: 'notifications.types.verificationRequired', route: (id, _, can) => can && !can('short-rent', 'verification.decision') ? arrivalActionsPath(id) : verificationPath(id) },
   'assist-requested': { icon: LifeBuoy, textKey: 'notifications.types.assistRequested', route: () => ASSIST_QUEUE_ROUTE },
@@ -150,6 +157,7 @@ const KINDS: Record<string, NotificationKind> = {
   'service-request-backup-active': serviceRequest('notifications.types.serviceRequestBackupActive'),
   'service-request-backup-won': serviceRequest('notifications.types.serviceRequestBackupWon'),
   'service-request-backup-closed': serviceRequest('notifications.types.serviceRequestBackupClosed'),
+  'service-request-reassigned-away': { icon: Wrench, textKey: 'notifications.types.serviceRequestReassignedAway', route: () => SUPPLIER_INBOX_ROUTE },
   'service-payment-received': serviceRequest('notifications.types.servicePaymentReceived'),
   'ticino-notification-due': { icon: CalendarClock, textKey: 'notifications.types.ticinoNotificationDue', route: ticinoRoute },
   'ticino-notification-overdue': { icon: ShieldAlert, textKey: 'notifications.types.ticinoNotificationOverdue', route: ticinoRoute },

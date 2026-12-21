@@ -22,6 +22,14 @@ export function bookingCanEdit(booking: Pick<Booking, 'canEdit' | 'changeOptions
   return (booking.changeOptions?.canEdit ?? booking.canEdit?.allowed) === true;
 }
 
+/**
+ * Moving to another unit (`plannerDragMove`) is offered on every confirmed stay, also the ones the server will refuse: the dialog then says why (a channel or the
+ * police record holds them). Without the flag «Sposta» opens the edit of the dates, so it follows the edit.
+ */
+export function bookingCanOfferMove(booking: Pick<Booking, 'status' | 'canEdit' | 'changeOptions'>, toUnit: boolean): boolean {
+  return toUnit ? booking.status === 'Confirmed' : bookingCanEdit(booking);
+}
+
 export function bookingCanCancel(booking: Pick<Booking, 'status' | 'changeOptions'>): boolean {
   return booking.changeOptions?.canCancel ?? CANCELLABLE_STATUSES.includes(booking.status);
 }

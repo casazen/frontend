@@ -1,8 +1,8 @@
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useState } from 'react';
-import { Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Activity, Building2, Cable, FileText, Images, Pause, Pencil, Plus, Power, Trash2, Wrench } from 'lucide-react';
+import { Activity, Building2, Cable, FileText, Images, Pause, Pencil, Plus, Power, Settings2, Trash2, Wrench } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
@@ -16,6 +16,8 @@ import { ConnectionHealthPanel } from '@/features/compliance/components/connecti
 import { CONNECTION_HEALTH_SECTION } from '@/features/compliance/lib/connection-health-model';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { propertySheetPath } from '@/features/settings-center/property-sheet/property-sheet-model';
+import { canManageSettings } from '@/features/settings-center/settings-access';
 import { getHttpStatus } from '@/lib/api-errors';
 import { buildPropertyBookingPath, isPropertyPublishable } from '@/lib/booking-url';
 import { propertyStatus } from '@/lib/status-dictionary';
@@ -37,6 +39,7 @@ import { PropertyNextStep } from './components/property-next-step';
 import { PropertyOtaSummary } from './components/property-ota-summary';
 import { PropertyOverviewTab } from './components/property-overview-tab';
 import { PropertyPhotoManager } from './components/property-photo-manager';
+import { PropertySheetStatusCard } from './components/property-sheet-status-card';
 import { WelcomeQrCard } from './components/welcome-qr-card';
 import { PRICING_SECTION_ID, propertyPanelOf, type PropertyPanel } from './lib/property-sheet';
 import { longRentPropertyPath } from './long-rent/paths';
@@ -94,8 +97,10 @@ export function PropertyDetailPage() {
   const pauseProperty = usePauseProperty();
   const activateProperty = useActivateProperty();
   const deleteProperty = useDeleteProperty();
-  const { otaPartnerApi: otaEnabled, crmMarketing: crmEnabled } = useFeatureFlags().flags;
+  const { otaPartnerApi: otaEnabled, crmMarketing: crmEnabled, unifiedNavigation } = useFeatureFlags().flags;
   const { hasPermission } = useWorkspace();
+  // The configuration of the property is its sheet in Impostazioni, which only the agency admin opens: here only the way there.
+  const canConfigure = unifiedNavigation === true && canManageSettings(hasPermission);
   const modeChangeItems = useModeChangeMenuItems('short-rent', id);
 
   const property = detail.data;
@@ -210,6 +215,15 @@ export function PropertyDetailPage() {
           status={<StatusBadge kind="property" status={status} data-testid="property-status" />}
           description={formatPropertyLocation(property)}
           secondary={menu}
+          action={canConfigure ? (
+            <Link
+              to={propertySheetPath(property.id)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-muted"
+              data-testid="property-configure"
+            >
+              <Settings2 aria-hidden="true" className="size-4" />{t('property.detail.configure')}
+            </Link>
+          ) : undefined}
         />
 
         <ScheduledChangeNotice area="short-rent" propertyId={property.id} />
@@ -233,6 +247,7 @@ export function PropertyDetailPage() {
                 {compliance && <ConnectionHealthPanel propertyId={property.id} timeZone={property.timezone} />}
                 {crmEnabled && canWrite ? <WelcomeQrCard propertyId={property.id} propertyName={property.name} /> : null}
               </PropertyOverviewTab>
+              {canConfigure ? <PropertySheetStatusCard propertyId={property.id} /> : null}
             </div>
           )}
           {panel === 'photos' && <PropertyPhotoManager propertyId={property.id} propertyName={property.name} canEdit={canWrite} />}

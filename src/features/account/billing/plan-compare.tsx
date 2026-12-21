@@ -3,17 +3,20 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { CheckoutDialog } from '@/features/billing/components/checkout-dialog';
 import { isLiveSubscription, needsPaymentAction } from '@/features/billing/billing-utils';
 import type { BillingPlan, BillingSubscription, PlanTier } from '@/types';
 import {
   arePricesPending,
+  baseOfferPrice,
   formatPlanPrice,
   monthlyBaseDifference,
   pickPlanAction,
   planPrice,
   propertiesOverAllowance,
+  propertyAllowance,
   type PlanAction,
   type PlanUsage,
   type PortalHandle,
@@ -36,12 +39,18 @@ interface PlanRowProps {
 
 function PlanRow({ plan, current, action, properties, showUnavailableHint, portal, onChoose }: PlanRowProps) {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
   const price = planPrice(plan);
   const delta = monthlyBaseDifference(current, plan, properties);
   const over = action === 'current' ? null : propertiesOverAllowance(plan, properties);
+  const allowance = propertyAllowance(plan);
 
-  const priceText =
-    price !== null
+  const offer = flags.planCatalogV38 ? baseOfferPrice(plan, i18n.language) : null;
+  const priceText = offer
+    ? offer.kind === 'host'
+      ? t('accountBilling.compare.baseOffer.host', offer)
+      : t('accountBilling.compare.baseOffer.agency', offer)
+    : price !== null
       ? t('accountBilling.compare.price', { price: formatPlanPrice(price, plan.currency, i18n.language) })
       : plan.purchasable
         ? t('billing.plans.priceAtCheckout')
@@ -64,13 +73,15 @@ function PlanRow({ plan, current, action, properties, showUnavailableHint, porta
           ) : null}
         </h3>
         <p data-testid={`plan-price-${plan.tier}`} className="break-words text-base font-semibold tabular-nums">
-          {priceText}{plan.billingUnit === 'room' ? t('commercial.roomUnit') : null}
+          {priceText}{!offer && plan.billingUnit === 'room' ? t('commercial.roomUnit') : null}
         </p>
-        <p className="break-words text-sm text-foreground/70">
-          {plan.unitAllowance < 0
-            ? t('accountBilling.compare.propertiesUnlimited')
-            : t('accountBilling.compare.properties', { count: plan.unitAllowance })}
-        </p>
+        {allowance ? (
+          <p className="break-words text-sm text-foreground/70" data-testid={`plan-properties-${plan.tier}`}>
+            {allowance.kind === 'unlimited'
+              ? t('accountBilling.compare.propertiesUnlimited')
+              : t('accountBilling.compare.properties', { count: allowance.count })}
+          </p>
+        ) : null}
         {delta !== null && action !== 'current' && (
           <p className="text-sm font-medium tabular-nums">{t('planView.change', { amount: (delta > 0 ? '+' : '') + formatPlanPrice(delta, plan.currency, i18n.language) })}</p>
         )}

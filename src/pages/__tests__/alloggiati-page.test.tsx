@@ -569,7 +569,7 @@ describe('the summary of the period', () => {
     expect(screen.getByTestId('coverage-headline')).toHaveAttribute('data-tone', 'warning');
     expect(screen.getByTestId('coverage-headline')).toHaveTextContent('1 esito da verificare nel Cassetto Compliance');
     expect(within(external).getByRole('button', { name: 'Verifica nel tuo Cassetto Compliance: Soggiorno AB123-CD456 · arrivo 15 agosto 2026' })).toBeInTheDocument();
-    expect(screen.getByTestId('coverage-consulted')).toHaveTextContent('Dati consultati su Octorate');
+    expect(screen.getByTestId('coverage-consulted')).toHaveTextContent('Dati consultati sul tuo channel manager');
     expect(screen.getByTestId('coverage-row').textContent).not.toMatch(/inviato correttamente|esito positivo|prova archiviata il|è in regola/i);
   });
 

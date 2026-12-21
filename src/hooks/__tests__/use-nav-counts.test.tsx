@@ -9,6 +9,12 @@ import { internalActivitiesApi } from '@/api/internal-activities.api';
 import { messageHubApi } from '@/api/message-hub.api';
 import { fetchSupplierInboxCounts } from '@/services/supplier-api';
 import { ROUTE_MANIFEST, type RouteManifestEntry } from '@/config/route-manifest';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { AdminConsoleApi } from '@/api/admin-console.api';
+import { longRentAgendaApi } from '@/api/long-rent-agenda.api';
+import { fetchAllLongRentServiceRequests } from '@/api/service-requests.api';
+import type { LongRentOverview, ServiceRequest } from '@/types';
 import { useNavCounts } from '../use-nav-counts';
 
 vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
@@ -18,6 +24,19 @@ vi.mock('@/api/compliance.api', () => ({ fetchComplianceSummary: vi.fn() }));
 vi.mock('@/api/internal-activities.api', () => ({ internalActivitiesApi: { getUrgentCount: vi.fn() } }));
 vi.mock('@/api/message-hub.api', () => ({ messageHubApi: { unread: vi.fn() } }));
 vi.mock('@/services/supplier-api', () => ({ fetchSupplierInboxCounts: vi.fn() }));
+const settingsTodo = vi.hoisted(() => ({ items: [] as { id: string }[], enabled: [] as boolean[] }));
+vi.mock('@/features/settings-center/use-settings-todo', () => ({
+  useSettingsTodo: (enabled: boolean) => {
+    settingsTodo.enabled.push(enabled);
+    return { items: enabled ? settingsTodo.items : [] };
+  },
+}));
+vi.mock('@/api/long-rent-agenda.api', () => ({ longRentAgendaApi: { getOverview: vi.fn(), getDeadlines: vi.fn() } }));
+vi.mock('@/api/service-requests.api', async (original) => ({
+  ...(await original<typeof import('@/api/service-requests.api')>()),
+  fetchAllLongRentServiceRequests: vi.fn(),
+}));
+vi.mock('@/api/admin-console.api', () => ({ AdminConsoleApi: { getNavCounts: vi.fn(), getDashboard: vi.fn() } }));
 
 const entry = (path: string) => ROUTE_MANIFEST.find((candidate) => candidate.path === path) as RouteManifestEntry;
 const bookings = entry('/app/short-rent/bookings');
@@ -51,6 +70,42 @@ describe('useNavCounts (UI-04a)', () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it('NavCounts_SettingsEntry_PutsTheDotOfWhatIsStillToComplete', () => {
+    settingsTodo.items = [{ id: 'cin' }, { id: 'agency' }];
+    settingsTodo.enabled = [];
+    const settings = { ...dashboard, path: '/app/settings', navCount: 'settingsTodo' as const };
+
+    expect(render([settings]).result.current).toEqual({ settingsTodo: 2 });
+    expect(render([dashboard]).result.current).toEqual({});
+    expect(settingsTodo.enabled).toContain(false);
+  });
+
+  it('NavCounts_LongRentMenu_CountsOverdueRentsLeasesWithAStepPastDatesAndRequestsThatWait', async () => {
+    vi.mocked(longRentAgendaApi.getOverview).mockResolvedValue({
+      leases: { active: 2, expiring: 1, inPreparation: 2, toSign: 1, toRegister: 2, ended: 0 },
+      rents: { overdue: { count: 3 } },
+    } as unknown as LongRentOverview);
+    vi.mocked(longRentAgendaApi.getDeadlines).mockResolvedValue({
+      from: '2026-12-01', to: '2027-04-01', truncated: false,
+      items: [{ isOverdue: true }, { isOverdue: false }, { isOverdue: true }],
+    } as never);
+    vi.mocked(fetchAllLongRentServiceRequests).mockResolvedValue([
+      { status: 'Richiesto', proposal: { id: 'p' } },
+      { status: 'Richiesto', proposal: null },
+    ] as unknown as ServiceRequest[]);
+    const withCount = (path: string, navCount: RouteManifestEntry['navCount']) => ({ ...entry(path), navCount });
+
+    const { result } = render([
+      withCount('/app/long-rent/rents', 'longRentRents'),
+      withCount('/app/long-rent/leases', 'longRentLeases'),
+      withCount('/app/long-rent/deadlines', 'longRentDeadlines'),
+      withCount('/app/long-rent/service-requests', 'longRentRequests'),
+    ]);
+
+    await waitFor(() => expect(result.current).toEqual({ longRentRents: 3, longRentLeases: 3, longRentDeadlines: 2, longRentRequests: 1 }));
+    expect(fetchAllLongRentServiceRequests).toHaveBeenCalledWith('open');
   });
 
   it('NavCounts_MenuWithoutCounters_AsksNothing', () => {
@@ -229,5 +284,31 @@ describe('useNavCounts (UI-04a)', () => {
     expect(bookingsApi.counts).not.toHaveBeenCalled();
     expect(fetchSupplierInboxCounts).not.toHaveBeenCalled();
     expect(fetchComplianceSummary).not.toHaveBeenCalled();
+  });
+
+  describe('the counters of the staff console', () => {
+    const staffEntries = ['/app/admin/billing', '/app/admin/suppliers', '/app/admin/jobs', '/app/admin/workspaces'].map(entry);
+    const renderStaff = (staffConsole: boolean) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const flags = { flags: { ...DEFAULT_FEATURE_FLAGS, staffConsole }, isLoading: false };
+      const wrapper = ({ children }: { children: ReactNode }) => (
+        <FeatureFlagsContext.Provider value={flags}><QueryClientProvider client={client}>{children}</QueryClientProvider></FeatureFlagsContext.Provider>
+      );
+      return renderHook(() => useNavCounts(staffEntries), { wrapper });
+    };
+
+    it('reads them once from the staff console with staffConsole on', async () => {
+      vi.mocked(AdminConsoleApi.getNavCounts).mockResolvedValue({ invoicesToCheck: 2, supplierDisputes: 2, failedJobs: 1, workspacesAttention: 3 });
+      const { result } = renderStaff(true);
+
+      await waitFor(() => expect(result.current).toEqual({ staffInvoices: 2, staffDisputes: 2, staffJobs: 1, staffWorkspaces: 3 }));
+      expect(AdminConsoleApi.getNavCounts).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks nothing without the flag', () => {
+      const { result } = renderStaff(false);
+      expect(result.current).toEqual({});
+      expect(AdminConsoleApi.getNavCounts).not.toHaveBeenCalled();
+    });
   });
 });

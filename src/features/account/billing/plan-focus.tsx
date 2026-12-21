@@ -5,7 +5,7 @@ import { FocusBlock, type CalmAction, type CalmTone } from '@/components/shared/
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { HelpTip } from '@/components/ui/help-tip';
 import { formatBillingDate, needsPaymentAction } from '@/features/billing/billing-utils';
-import { getPlanTierLabel } from '@/lib/i18n-labels';
+import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import type { BillingSubscription, BillingSubscriptionStatus, PlanTier } from '@/types';
 import {
   nextChargeAt,
@@ -77,6 +77,7 @@ interface PlanFocusProps {
  */
 export function PlanFocus({ subscription, tier, usage, openAccess, pricesPending, plansLabel, onOpenPlans, portal }: PlanFocusProps) {
   const { t, i18n } = useTranslation();
+  const planLabel = usePlanTierLabel();
   const { status } = subscription;
 
   const tone: CalmTone = !needsPaymentAction(status) ? 'neutral' : status === 'unpaid' ? 'danger' : 'warning';
@@ -108,7 +109,7 @@ export function PlanFocus({ subscription, tier, usage, openAccess, pricesPending
       data-testid="account-billing-plan"
       tone={tone}
       kicker={t('accountBilling.plan.kicker')}
-      title={t('accountBilling.plan.title', { plan: getPlanTierLabel(tier, t) })}
+      title={t('accountBilling.plan.title', { plan: planLabel(tier) })}
       primary={primary}
       body={
         <div className="space-y-4">

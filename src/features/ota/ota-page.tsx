@@ -1,4 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Plus } from 'lucide-react';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { OtaSetupPage } from './ota-setup-page';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { AlignedCard, CardTitle } from '@/components/ui/card';
@@ -120,8 +124,18 @@ function OtaCard({ integration, t, showSyncStatus, showError }: OtaCardProps) {
   );
 }
 
+export const NEW_OTA_CONNECTION_PARAM = 'new';
+
+/** With the unified navigation «Nuovo collegamento» opens the form at the address of the list (`?new=1`), the one Impostazioni gives it. */
 export function OtaPage() {
+  const [params] = useSearchParams();
+  if (params.has(NEW_OTA_CONNECTION_PARAM)) return <OtaSetupPage />;
+  return <OtaConnections />;
+}
+
+function OtaConnections() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const { data: integrations, isLoading, isError, error, refetch } = useOtaIntegrations();
   const syncAll = useSyncAllOta();
 
@@ -136,18 +150,28 @@ export function OtaPage() {
           title={t('ota.page.title')}
           description={t('ota.page.description')}
           action={
-            <Button
-              variant="outline"
-              onClick={handleSyncAll}
-              disabled={syncAll.isPending || isLoading}
-            >
-              {syncAll.isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <RefreshCw className="mr-2 h-4 w-4" />
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                onClick={handleSyncAll}
+                disabled={syncAll.isPending || isLoading}
+              >
+                {syncAll.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                )}
+                {t('ota.page.syncAll')}
+              </Button>
+              {flags.unifiedNavigation && (
+                <Button asChild>
+                  <Link to={{ search: `?${NEW_OTA_CONNECTION_PARAM}=1` }} data-testid="ota-new-connection">
+                    <Plus aria-hidden="true" className="mr-2 h-4 w-4" />
+                    {t('ota.page.newConnection')}
+                  </Link>
+                </Button>
               )}
-              {t('ota.page.syncAll')}
-            </Button>
+            </div>
           }
         />
 

@@ -9,10 +9,10 @@ import { SETTINGS_ROOT } from '@/config/unified-navigation';
 import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-context';
 import { usePageTitle } from '@/hooks/use-page-title';
 import { cn } from '@/lib/utils';
-import { NotIncludedPill } from './settings-hub-page';
+import { AdministrationLine, NotIncludedPill } from './settings-hub-page';
 import { NotIncludedPage } from './not-included-page';
 import { SETTINGS_PAGES, findSettingsPage, isSettingsSection, type SettingsPageDef } from './settings-catalog';
-import { useSettingsCenter, type SettingsPageView } from './use-settings-center';
+import { useSettingsCenter, type AdministrationLinkView, type SettingsPageView } from './use-settings-center';
 
 const LAZY_PAGES: Record<string, LazyExoticComponent<ComponentType>> = Object.fromEntries(
   SETTINGS_PAGES.flatMap((def) => {
@@ -23,6 +23,14 @@ const LAZY_PAGES: Record<string, LazyExoticComponent<ComponentType>> = Object.fr
 
 export function SettingsSectionPage() {
   const { section, page } = useParams<{ section: string; page?: string }>();
+  return <SettingsSection section={section} page={page} />;
+}
+
+export function PropertyGroupsSettingsPage() {
+  return <SettingsSection section="properties" page="groups" />;
+}
+
+function SettingsSection({ section, page }: { section?: string; page?: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const center = useSettingsCenter();
@@ -34,6 +42,7 @@ export function SettingsSectionPage() {
   }, [center, sectionId]);
   const def = findSettingsPage(section, page);
   const current = def ? pages.find((item) => item.def.id === def.id) : undefined;
+  const administration = center.sections.find((item) => item.id === sectionId)?.administration;
 
   if (!sectionId) return <Navigate to={SETTINGS_ROOT} replace />;
   // A page of the section that has no root page opens its first page; a page the user cannot see is not there.
@@ -41,10 +50,12 @@ export function SettingsSectionPage() {
     return pages.length ? <Navigate to={pages[0].path} replace /> : <Navigate to={SETTINGS_ROOT} replace />;
   }
   if (!def || !current) return <Navigate to={`${SETTINGS_ROOT}/${sectionId}`} replace />;
+  // A work page keeps its own address: its old address in Impostazioni opens it there.
+  if (def.workPage) return <Navigate to={current.path} replace />;
 
   const sectionTitle = t(`settingsCenter.sections.${sectionId}.title`);
   return (
-    <SettingsFrame sectionTitle={sectionTitle} pages={pages} current={current} onChoose={(path) => navigate(path)}>
+    <SettingsFrame sectionTitle={sectionTitle} pages={pages} current={current} administration={administration} onChoose={(path) => navigate(path)}>
       {current.state === 'notIncluded' ? <NotIncludedPage page={current} /> : <SettingsPageBody def={def} />}
     </SettingsFrame>
   );
@@ -77,12 +88,13 @@ interface SettingsFrameProps {
   sectionTitle: string;
   pages: SettingsPageView[];
   current?: SettingsPageView;
+  administration?: AdministrationLinkView;
   onChoose: (path: string) => void;
   children: ReactNode;
 }
 
 /** The common frame of Impostazioni: the way back to the hub, the menu of the section (a select under 1280 px) and the page. */
-export function SettingsFrame({ sectionTitle, pages, current, onChoose, children }: SettingsFrameProps) {
+export function SettingsFrame({ sectionTitle, pages, current, administration, onChoose, children }: SettingsFrameProps) {
   const { t } = useTranslation();
   usePageTitle(current ? `${current.title} · ${sectionTitle}` : sectionTitle);
   return (
@@ -118,6 +130,7 @@ export function SettingsFrame({ sectionTitle, pages, current, onChoose, children
               </li>
             ))}
           </ul>
+          {administration && <div className="mt-1 border-t px-2 pt-2 text-sm"><AdministrationLine sectionId={administration.def.section ?? administration.def.id} link={administration} /></div>}
         </nav>
         <label className="grid gap-1 text-sm font-medium xl:hidden">
           {sectionTitle}
@@ -130,6 +143,7 @@ export function SettingsFrame({ sectionTitle, pages, current, onChoose, children
             {pages.map((item) => <option key={item.def.id} value={item.path}>{item.title}</option>)}
           </select>
         </label>
+        {administration && <div className="text-sm xl:hidden"><AdministrationLine sectionId={administration.def.section ?? administration.def.id} link={administration} /></div>}
         <AgencySettingsLayoutContext.Provider value>
           <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4 md:p-5" aria-label={current?.title ?? sectionTitle}>
             {children}

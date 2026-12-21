@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useApproveBookingRequest, useBookingCounts, useBookingList } from '@/queries/use-bookings';
@@ -37,6 +38,7 @@ function BookingsListPage() {
   const { hasPermission } = useWorkspace();
   const canWrite = hasPermission('short-rent', 'booking.write');
   const viewsScope = useListViewsScope();
+  const workspace = useFeatureFlags().flags.bookingWorkspace;
 
   const canReadProperties = hasPermission('short-rent', 'property.read');
   const properties = useProperties({ mode: 'short' }, { enabled: canReadProperties });
@@ -62,6 +64,7 @@ function BookingsListPage() {
     canWrite, handlers,
     properties: canReadProperties && Array.isArray(properties.data) ? properties.data : NO_PROPERTIES,
     flow: flow.isSuccess ? flow.data : undefined,
+    workspace,
   });
   const { state } = useListState(list);
   const ready = !properties.isLoading;

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarRange, ClipboardCheck, HandCoins, KeyRound, Sparkles } from 'lucide-react';
+import { CalendarRange, ClipboardCheck, Copy, HandCoins, KeyRound, MoreHorizontal, Sparkles } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { AlloggiatiBookingPanel } from '@/features/alloggiati/components/alloggiati-booking-panel';
 import { BookingIdentityStatus } from '@/features/bookings/components/booking-identity-status';
@@ -18,16 +20,19 @@ import { RecordPaymentDialog } from '@/features/payments/components/record-payme
 import { CasePanel } from '@/features/verification/workbench/case-panel';
 import { AccessCodeDialog } from '@/features/verification/workbench/access-code-dialog';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemCode } from '@/lib/api-errors';
-import { formatCurrency } from '@/lib/utils';
+import { copyTextToClipboard, formatCurrency } from '@/lib/utils';
 import { useBookingMoney } from '@/queries/use-booking-workspace';
 import { useBooking } from '@/queries/use-bookings';
+import { useCreateCheckInLink } from '@/queries/use-checkin';
 import { useGuestExtraRequest } from '@/queries/use-guest-extra-requests';
 import { useRemindCheckIn } from '@/queries/use-stay-journey';
 import type { GuestExtraRequest } from '@/types/guest-extra-request.types';
 import type { StayTaskType } from '@/types/stay-journey.types';
 import { plannerPathOf } from '../stay-journey-model';
+import { PaymentReminder } from './payment-reminder';
 
 export interface TaskBodyProps {
   type: StayTaskType;
@@ -99,7 +104,11 @@ function ExtraRequestBody({ refId, text, onDone }: TaskBodyProps) {
 function CheckInBody({ bookingId, text }: TaskBodyProps) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
+  const phone = useMediaQuery(PHONE_QUERY);
   const remind = useRemindCheckIn(bookingId);
+  const create = useCreateCheckInLink(bookingId);
+  // Kept only in memory: the link opens the guest page. Shown when the browser refuses to copy after the request.
+  const [uncopied, setUncopied] = useState<string | null>(null);
   const canWrite = hasPermission('short-rent', 'booking.write');
   const send = async () => {
     try {
@@ -111,6 +120,18 @@ function CheckInBody({ bookingId, text }: TaskBodyProps) {
         : code === 'checkin_already_completed' ? 'stayJourney.panel.checkin.completed' : 'stayJourney.panel.checkin.failed'));
     }
   };
+  const copyLink = async () => {
+    const issued = await create.mutateAsync().catch(() => null);
+    if (!issued) return;
+    try {
+      await copyTextToClipboard(issued.checkInLink);
+      setUncopied(null);
+      toast.success(t('checkin.linkCopied'));
+    } catch {
+      setUncopied(issued.checkInLink);
+    }
+  };
+  const byHand = `${BOOKINGS_PATH}/${bookingId}/check-in`;
   return (
     <div className="space-y-3">
       <TaskText text={text} />
@@ -120,10 +141,31 @@ function CheckInBody({ bookingId, text }: TaskBodyProps) {
           <Button type="button" className="min-h-11" onClick={() => void send()} loading={remind.isPending} data-testid="task-checkin-remind">
             {t('stayJourney.taskAction.checkin')}
           </Button>
-          <Button asChild variant="outline" className="min-h-11">
-            <Link to={`${BOOKINGS_PATH}/${bookingId}/check-in`} data-testid="task-checkin-by-hand"><ClipboardCheck aria-hidden="true" />{t('stayJourney.panel.checkin.byHand')}</Link>
+          <Button type="button" variant="outline" className="min-h-11" onClick={() => void copyLink()} loading={create.isPending} data-testid="task-checkin-copy-link">
+            <Copy aria-hidden="true" />{t('checkin.copyLink')}
           </Button>
+          {phone ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" variant="outline" size="icon" className="size-11" aria-label={t('stayJourney.panel.moreActions')} data-testid="task-checkin-more">
+                  <MoreHorizontal aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Link to={byHand} data-testid="task-checkin-by-hand"><ClipboardCheck aria-hidden="true" />{t('stayJourney.panel.checkin.byHand')}</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button asChild variant="outline" className="min-h-11">
+              <Link to={byHand} data-testid="task-checkin-by-hand"><ClipboardCheck aria-hidden="true" />{t('stayJourney.panel.checkin.byHand')}</Link>
+            </Button>
+          )}
         </div>
+      )}
+      {uncopied && (
+        <Input value={uncopied} readOnly className="font-mono text-xs" aria-label={t('checkin.link.copyTitle')} onFocus={(event) => event.currentTarget.select()} data-testid="task-checkin-link" />
       )}
     </div>
   );
@@ -147,6 +189,10 @@ function PaymentBody({ bookingId, text }: TaskBodyProps) {
   const [recording, setRecording] = useState(false);
   if (!canRead || !money.data || !booking.data) return <TaskText text={text} />;
   const amount = (value: number) => formatCurrency(value, money.data.currency);
+  // The link is the one of a stay entered in CasaZen: a channel collects its own bookings, and the server refuses a reminder for them.
+  const channelBooking = Boolean(booking.data.changeOptions?.channel) || money.data.collector === 'Channel';
+  const canRemind = hasPermission('short-rent', 'payment.write') && hasPermission('short-rent', 'booking.write') && !channelBooking
+    && booking.data.status !== 'Cancelled' && money.data.toCollectFromGuest > 0;
   return (
     <div className="space-y-3">
       <TaskText text={text} />
@@ -160,6 +206,7 @@ function PaymentBody({ bookingId, text }: TaskBodyProps) {
           <HandCoins aria-hidden="true" />{t('bookingWorkspace.recordPayment')}
         </Button>
       )}
+      {canRemind && <PaymentReminder bookingId={bookingId} />}
       <PaymentLinkPanel booking={booking.data} money={money.data} />
       <RecordPaymentDialog bookingId={bookingId} balance={money.data.toCollectFromGuest} currency={money.data.currency} open={recording} onOpenChange={setRecording} />
     </div>
