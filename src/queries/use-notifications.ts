@@ -2,7 +2,8 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { NOTIFICATIONS_PAGE_SIZE, notificationsApi, type NotificationPage } from '@/api/notifications.api';
 import { retryTransientErrors } from '@/lib/query-client';
 
-export const NOTIFICATIONS_QUERY = 'notifications';
+import { NOTIFICATIONS_QUERY } from '@/lib/work-queries';
+export { NOTIFICATIONS_QUERY } from '@/lib/work-queries';
 export const UNREAD_COUNT_KEY = [NOTIFICATIONS_QUERY, 'unread-count'] as const;
 const LIST_KEY = [NOTIFICATIONS_QUERY, 'list'] as const;
 
@@ -14,6 +15,7 @@ export function useUnreadNotificationCount({ enabled = true, pollWhileDisconnect
     queryFn: async () => (await notificationsApi.unreadCount()).count,
     enabled,
     staleTime: 30_000,
+    refetchOnMount: true,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
     refetchInterval: pollWhileDisconnected ? DISCONNECTED_POLL_MS : false,

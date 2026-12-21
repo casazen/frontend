@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { awaitingStripe } from '../prepayment';
 import { useTranslation } from 'react-i18next';
 import { XCircle } from 'lucide-react';
 import type { DetailContentProps, DetailTitleProps } from '@/components/shared/detail-drawer/detail-registry';
@@ -14,7 +15,10 @@ import { useIntervention } from '@/queries/use-service-requests';
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { InterventionGroup } from './intervention-group';
 import { canDo } from './intervention-model';
+import { noPropertyLabel } from '../lib/place';
 import { InterventionNow } from './intervention-now';
+import { InterventionPayerSection } from './intervention-payer';
+import { ChangeSupplierButton } from './reassign-supplier';
 import { InterventionFacts, InterventionHistory, InterventionPhotos, InterventionSupplier } from './intervention-parts';
 import { INTERVENTIONS_PATH } from './paths';
 import { useHostPermissions } from './use-host-permissions';
@@ -63,16 +67,18 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
             <p className="min-w-0 break-words text-lg font-semibold">{requestTitle(request, t)}</p>
             <StatusBadge kind="request" status={request.status} />
           </div>
-          {request.propertyName ? (
+          {request.propertyId && request.propertyName ? (
             <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
               <PropertyNameWithThumb name={request.propertyName} photoUrls={propertyPhotos.get(request.propertyId)} className="max-w-full" />
               {request.propertyCity ? <span className="break-words">· {request.propertyCity}</span> : null}
             </p>
+          ) : !request.propertyId ? (
+            <p className="break-words text-sm text-foreground/70" data-testid="intervention-drawer-no-property">{noPropertyLabel(request, t)}</p>
           ) : null}
         </div>
       </div>
 
-      <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={actions.paymentSent} />
+      <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={actions.paymentSent && awaitingStripe(request)} />
 
       {request.group ? (
         <section aria-labelledby="intervention-drawer-group" className="space-y-3" data-testid="intervention-drawer-group">
@@ -86,11 +92,16 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
       <InterventionFacts request={request} compact />
 
       <section aria-labelledby="intervention-drawer-supplier" className="space-y-3">
-        <h3 id="intervention-drawer-supplier" className="text-sm font-semibold">
-          {t('interventions.detail.supplierTitle')}
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="intervention-drawer-supplier" className="text-sm font-semibold">
+            {t('interventions.detail.supplierTitle')}
+          </h3>
+          <ChangeSupplierButton request={request} canEdit={permissions.canRequest} />
+        </div>
         <InterventionSupplier request={request} />
       </section>
+
+      <InterventionPayerSection request={request} canEdit={permissions.canRequest} />
 
       {photos.length > 0 ? (
         <section aria-labelledby="intervention-drawer-photos" className="space-y-3">

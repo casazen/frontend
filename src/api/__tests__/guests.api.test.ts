@@ -32,6 +32,21 @@ describe('guestsApi.getAll: the search never goes in a URL', () => {
     expect(ApiClient.post).toHaveBeenCalledWith('/guests/search', { page: 3 }, { read: true });
   });
 
+  it('sends the filters and the order of the list, never the status «All»', async () => {
+    vi.mocked(ApiClient.post).mockResolvedValueOnce({ items: [], totalCount: 0, page: 1, pageSize: 20 });
+
+    await guestsApi.getAll({ page: 1, status: 'InHouse', country: 'DE', language: 'de', propertyId: 'p1', sort: 'TotalSpent' });
+    await guestsApi.getAll({ page: 1, status: 'All' });
+
+    expect(ApiClient.post).toHaveBeenNthCalledWith(
+      1,
+      '/guests/search',
+      { page: 1, status: 'InHouse', country: 'DE', language: 'de', propertyId: 'p1', sort: 'TotalSpent' },
+      { read: true },
+    );
+    expect(ApiClient.post).toHaveBeenNthCalledWith(2, '/guests/search', { page: 1 }, { read: true });
+  });
+
   it('has no lookup by e-mail address', () => {
     expect(Object.keys(guestsApi)).not.toContain('getByEmail');
   });

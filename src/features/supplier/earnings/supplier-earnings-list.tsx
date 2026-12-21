@@ -9,7 +9,9 @@ import { formatRomeDateTime } from '@/lib/stay-dates';
 import { getStatusDefinition, type StatusOf } from '@/lib/status-dictionary';
 import type { SupplierEarning } from '@/types/supplier-earnings';
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
-import { requestPath } from '../requests/request-model';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { REQUEST_DRAWER_KIND, requestPath } from '../requests/request-model';
+import '../requests/supplier-request-drawer';
 import { formatMoney } from '../services/lib/service-money';
 import { daysLate, EARNINGS_PERIODS } from './earnings-model';
 
@@ -57,6 +59,7 @@ function stateBadge(earning: SupplierEarning, t: Translate) {
 export function useSupplierEarningsList() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
+  const drawer = useFeatureFlags().flags.supplierPortalLayout;
 
   return useMemo(
     () =>
@@ -136,6 +139,8 @@ export function useSupplierEarningsList() {
           },
         ],
         rowHref: (earning) => requestPath(earning.requestId),
+        // Board 66: the job behind a payment opens beside the list; the page stays the fallback and the target of the address.
+        ...(drawer ? { detail: { drawerKind: REQUEST_DRAWER_KIND } } : {}),
         rowTone: (earning) => (earning.state === 'late' ? 'urgent' : undefined),
         csv: false,
         cardsUntil: 'xl',
@@ -147,6 +152,6 @@ export function useSupplierEarningsList() {
         noResults: { title: t('supplier.earnings.noResults.title'), description: t('supplier.earnings.noResults.description') },
         countLabel: (count) => t('supplier.earnings.count', { count }),
       }),
-    [t, locale],
+    [t, locale, drawer],
   );
 }

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +37,8 @@ const SHORT_DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short',
 export function TouristTaxSummaryPage() {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
+  const showYearEnd = flags.taxReportingExports && hasPermission('short-rent', 'payment.read');
   const canWrite = hasPermission('short-rent', 'payment.write');
   const today = todayInRome();
 
@@ -68,10 +72,9 @@ export function TouristTaxSummaryPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6" data-testid="tourist-tax-summary-page">
+      <div className="space-y-4" data-testid="tourist-tax-summary-page">
         <PageHeader
           title={t('reports.touristTax.title')}
-          description={t('reports.touristTax.description')}
           crumbs="auto"
           action={
             <Button
@@ -88,7 +91,7 @@ export function TouristTaxSummaryPage() {
           }
         />
 
-        <div role="group" aria-label={t('reports.dialog.period')} className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-4" data-testid="tourist-tax-filters">
+        <div role="group" aria-label={t('reports.dialog.period')} className="flex flex-wrap items-end gap-x-5 gap-y-1 border-y py-2" data-testid="tourist-tax-filters">
           <Field label={t('reports.dialog.period')} className="w-full sm:w-56">
             <Select value={preset} onChange={(event) => choosePreset(event.target.value as PeriodPresetId)} data-testid="tourist-tax-period">
               {PERIOD_PRESETS.map((id) => (
@@ -129,6 +132,11 @@ export function TouristTaxSummaryPage() {
                 to: formatStayDate(period.to, i18n.language, SHORT_DATE),
               })}
             </p>
+          )}
+          {showYearEnd && (
+            <Link className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text hover:underline sm:ml-auto" to="/app/short-rent/reports/tourist-tax/year-end">
+              {t('workQueue.yearEnd')}
+            </Link>
           )}
         </div>
 

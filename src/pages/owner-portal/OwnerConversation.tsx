@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { MessageList, ReplyForm } from '@/features/owner-portal/conversation-thread';
 import { PortalLoading, PortalNotice, PortalPageHeading, PortalReadProblem, TOUCH } from '@/features/owner-portal/portal-parts';
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
+import { ConversationList } from '@/features/owner-portal/conversation-list';
+import { useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 import { useOwnerConversations, useOwnerMessages } from '@/queries/ownerPortal';
 
 /**
@@ -18,6 +20,7 @@ export function OwnerConversation() {
   const messages = useOwnerMessages(conversationId);
   const conversations = useOwnerConversations();
   const conversation = conversations.data?.find((item) => item.id === conversationId);
+  const layout = useOwnerPortalLayout();
 
   const back = (
     <Button asChild variant="ghost" className={`${TOUCH} -ml-3`}>
@@ -30,8 +33,8 @@ export function OwnerConversation() {
 
   if (!conversationId) return <PortalNotice state="unavailable" testId="owner-conversation-missing" />;
 
-  return (
-    <div className="space-y-6">
+  const thread = (
+    <div className="min-w-0 space-y-6">
       <div className="space-y-2">
         {back}
         <PortalPageHeading
@@ -68,6 +71,16 @@ export function OwnerConversation() {
           <ReplyForm conversationId={conversationId} />
         </>
       ) : null}
+    </div>
+  );
+
+  if (!layout) return thread;
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]" data-testid="owner-messages-split">
+      <aside aria-label={t('ownerPortal.inbox.listTitle')} className="hidden lg:block">
+        <ConversationList selectedId={conversationId} compact />
+      </aside>
+      {thread}
     </div>
   );
 }

@@ -168,6 +168,26 @@ describe('ThreadList (NF-61)', () => {
     expect(screen.queryByText('Da rispondere')).not.toBeInTheDocument();
   });
 
+  it('ThreadList_LastMessageOfTheAssistantOrAutomatic_SaysHowItWasSent_InsteadOfToRespond', () => {
+    const page: MessageHubPage = {
+      ...PAGE,
+      items: [
+        thread({ threadKey: OTA_KEY, lastMessageOrigin: 'Assistant', preview: 'Il check-out è alle 10.', needsReply: false, unreadCount: 0 }),
+        thread({ threadKey: DIRECT_KEY, source: 'Direct', channel: 'Direct', lastMessageOrigin: 'Automation', preview: 'Ecco il codice di ingresso.', needsReply: false, unreadCount: 0 }),
+        thread({ threadKey: 'ota:3333', lastMessageOrigin: 'Person', preview: 'Ti aspettiamo.', needsReply: false, unreadCount: 0 }),
+      ],
+      totalCount: 3,
+    };
+
+    renderList({ page, state: { ...TO_RESPOND, view: 'all' } });
+
+    const rows = screen.getAllByTestId('message-thread-row');
+    expect(within(rows[0]).getByTestId('thread-sent-by')).toHaveTextContent('Inviato con AI');
+    expect(within(rows[1]).getByTestId('thread-sent-by')).toHaveTextContent('Inviato in automatico');
+    expect(within(rows[2]).queryByTestId('thread-sent-by')).not.toBeInTheDocument();
+    expect(screen.queryByText('Da rispondere')).not.toBeInTheDocument();
+  });
+
   it('ThreadList_OpenConversation_MarksItsRow', () => {
     renderList({ selectedKey: DIRECT_KEY });
 

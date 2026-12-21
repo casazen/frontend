@@ -15,6 +15,8 @@ import type {
   ApeIdentification,
   PropertyPauseStatus,
   PlanUsage,
+  DuplicatePropertyDto,
+  PropertyArchiveStatus,
 } from '@/types';
 
 export const propertiesApi = {
@@ -24,6 +26,14 @@ export const propertiesApi = {
   getById: (id: string) => ApiClient.get<Property>(`/properties/${id}`),
 
   getPlanUsage: () => ApiClient.get<PlanUsage>('/properties/plan-usage'),
+
+  exportCsv: async (): Promise<Blob> => {
+    try {
+      return await ApiClient.getBlob('/properties/export');
+    } catch (error) {
+      throw await withJsonErrorBody(error);
+    }
+  },
 
   getCancellationPolicies: () =>
     ApiClient.get<CancellationPolicyOption[]>('/properties/cancellation-policies'),
@@ -46,6 +56,10 @@ export const propertiesApi = {
    */
   pause: (id: string) => ApiClient.post<PropertyPauseStatus>(`/properties/${id}/pause`),
   activate: (id: string) => ApiClient.post<PropertyPauseStatus>(`/properties/${id}/activate`),
+
+  duplicate: (id: string, data: DuplicatePropertyDto) => ApiClient.post<Property>(`/properties/${encodeURIComponent(id)}/duplicate`, data),
+  archive: (id: string) => ApiClient.post<PropertyArchiveStatus>(`/properties/${encodeURIComponent(id)}/archive`),
+  unarchive: (id: string) => ApiClient.post<PropertyArchiveStatus>(`/properties/${encodeURIComponent(id)}/unarchive`),
 
   search: (params: PropertySearchParams) => {
     const apiParams: Record<string, string | number | undefined> = {};

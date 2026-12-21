@@ -9,6 +9,11 @@ import { propertiesApi } from '@/api/properties.api';
 import type { Property, PropertyDocumentDto } from '@/types';
 import { LongRentPropertyWizard } from '../long-rent-property-wizard';
 
+const media = vi.hoisted(() => ({ wide: false }));
+vi.mock('@/hooks/use-media-query', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/hooks/use-media-query')>();
+  return { ...original, useMediaQuery: (query: string) => (query === original.FROM_WIDE_QUERY ? media.wide : original.useMediaQuery(query)) };
+});
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), dismiss: vi.fn() } }));
 vi.mock('@/queries/use-users', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/queries/use-users')>()),
@@ -101,6 +106,7 @@ async function fillEverything() {
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  media.wide = false;
   sessionStorage.clear();
   await i18n.changeLanguage('it');
   vi.mocked(propertiesApi.create).mockResolvedValue(PROPERTY);
@@ -166,5 +172,15 @@ describe('LongRentPropertyWizard: "Aggiungi immobile" (LR-07c)', { timeout: 3000
     expect(screen.getByTestId('long-rent-property-wizard')).toHaveAttribute('data-step', 'review');
     expect(propertiesApi.updateCadastral).not.toHaveBeenCalled();
     expect(propertiesApi.uploadDocument).not.toHaveBeenCalled();
+  });
+
+  it('LongRentPropertyWizard_AWideScreen_KeepsTheAnswersOnTheRightUntilTheSummaryStep', async () => {
+    media.wide = true;
+    renderWizard();
+    const aside = await screen.findByTestId('long-rent-wizard-aside', undefined, WAIT);
+    expect(aside).toHaveTextContent('Da completare');
+    fireEvent.change(screen.getByTestId('long-rent-wizard-name'), { target: { value: 'Bilocale Monza' } });
+    await waitFor(() => expect(screen.getByTestId('long-rent-wizard-aside')).toHaveTextContent('Bilocale Monza'));
+    expect(screen.getByTestId('long-rent-wizard-aside')).toHaveTextContent('Da aggiungere');
   });
 });

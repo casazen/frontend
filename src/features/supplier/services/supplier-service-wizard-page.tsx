@@ -38,7 +38,7 @@ import {
   type ServiceFormValues,
 } from './lib/service-form';
 import { SERVICE_LIMITS } from './lib/service-limits';
-import { NEW_SERVICE_PATH, SERVICES_PATH, draftPath, servicePath } from './lib/service-paths';
+import { useSupplierPortal } from '../delegation/supplier-portal-context';
 
 const T = 'supplier.services.wizard';
 
@@ -85,8 +85,9 @@ function PhotosStep({ service, publishNow, onPublishNow }: { service: SupplierSe
 }
 
 function Done({ result }: { result: WizardResult | undefined }) {
+  const { paths } = useSupplierPortal();
   const { t } = useTranslation();
-  if (!result) return <Navigate to={SERVICES_PATH} replace />;
+  if (!result) return <Navigate to={paths.services} replace />;
   const { service, published } = result;
   return (
     <WizardDone
@@ -103,8 +104,8 @@ function Done({ result }: { result: WizardResult | undefined }) {
               { text: t(`${T}.done.draftPublish`), icon: Send },
             ]
       }
-      primary={{ label: t(`${T}.done.open`), to: servicePath(service.id) }}
-      secondary={{ label: t(`${T}.done.back`), to: SERVICES_PATH }}
+      primary={{ label: t(`${T}.done.open`), to: paths.service(service.id) }}
+      secondary={{ label: t(`${T}.done.back`), to: paths.services }}
     />
   );
 }
@@ -116,6 +117,7 @@ function Done({ result }: { result: WizardResult | undefined }) {
  * last button saves the form and, unless the supplier chose to keep a draft, publishes.
  */
 function WizardBody({ initial, onStarted }: { initial?: SupplierService; onStarted?: () => void }) {
+  const { paths } = useSupplierPortal();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const client = useQueryClient();
@@ -264,7 +266,7 @@ function WizardBody({ initial, onStarted }: { initial?: SupplierService; onStart
       finishFailedMessage={problem ?? t(`${T}.failed`)}
       onFinish={finish}
       draft={false}
-      onExit={() => navigate(SERVICES_PATH)}
+      onExit={() => navigate(paths.services)}
       renderDone={({ result }) => <Done result={result} />}
       aboveFooter={
         service ? (
@@ -284,12 +286,14 @@ function WizardBody({ initial, onStarted }: { initial?: SupplierService; onStart
  * confirmation is shown.
  */
 function OpenedDraft({ initial }: { initial: SupplierService }) {
+  const { paths } = useSupplierPortal();
   const [opened] = useState(initial);
-  if (opened.status !== 'Draft') return <Navigate to={servicePath(opened.id)} replace />;
+  if (opened.status !== 'Draft') return <Navigate to={paths.service(opened.id)} replace />;
   return <WizardBody initial={opened} />;
 }
 
 function DraftLoader({ id, onStartNew }: { id: string; onStartNew: () => void }) {
+  const { paths } = useSupplierPortal();
   const { t } = useTranslation();
   const { data, isLoading, isError, error } = useSupplierService(id);
 
@@ -302,8 +306,8 @@ function DraftLoader({ id, onStartNew }: { id: string; onStartNew: () => void })
           icon={Pencil}
           title={t(`${T}.draftErrorTitle`)}
           description={found.kind === 'notFound' ? found.message : t(`${T}.draftErrorDescription`)}
-          action={{ label: t(`${T}.startNew`), href: NEW_SERVICE_PATH, onClick: onStartNew }}
-          secondaryAction={{ label: t(`${T}.done.back`), href: SERVICES_PATH }}
+          action={{ label: t(`${T}.startNew`), href: paths.newService, onClick: onStartNew }}
+          secondaryAction={{ label: t(`${T}.done.back`), href: paths.services }}
         />
       </div>
     );
@@ -312,6 +316,7 @@ function DraftLoader({ id, onStartNew }: { id: string; onStartNew: () => void })
 }
 
 function DuplicateStarter({ sourceId }: { sourceId: string }) {
+  const { paths } = useSupplierPortal();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { mutateAsync } = useDuplicateSupplierService();
@@ -322,17 +327,17 @@ function DuplicateStarter({ sourceId }: { sourceId: string }) {
     if (started.current) return;
     started.current = true;
     mutateAsync(sourceId).then(
-      (copy) => navigate(draftPath(copy.id), { replace: true }),
+      (copy) => navigate(paths.draft(copy.id), { replace: true }),
       (error: unknown) => setFailed({ error }),
     );
-  }, [sourceId, mutateAsync, navigate]);
+  }, [sourceId, mutateAsync, navigate, paths]);
 
   if (!failed) return <LoadingScreen message={t(`${T}.duplicating`)} className="h-auto flex-1" />;
   return (
     <div className="w-full space-y-4" data-testid="service-wizard-duplicate-error">
       <Alert variant="danger">{describeServiceError(failed.error, t).message}</Alert>
       <Button asChild variant="outline">
-        <Link to={SERVICES_PATH}>{t(`${T}.done.back`)}</Link>
+        <Link to={paths.services}>{t(`${T}.done.back`)}</Link>
       </Button>
     </div>
   );
@@ -344,6 +349,7 @@ function DuplicateStarter({ sourceId }: { sourceId: string }) {
  * draft it creates is one more service): neither may take the wizard away while it is being filled.
  */
 function WizardEntry() {
+  const { paths } = useSupplierPortal();
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const [draftId, setDraftId] = useState(() => params.get('bozza'));
@@ -356,7 +362,7 @@ function WizardEntry() {
   const list = useSupplierServices();
   const atLimit = !draftId && !started && list.data !== undefined && list.data.total >= (list.data.limit || SERVICE_LIMITS.maxServices);
 
-  if (lost) return <Navigate to={NEW_SERVICE_PATH} replace />;
+  if (lost) return <Navigate to={paths.newService} replace />;
   if (draftId) return <DraftLoader id={draftId} onStartNew={() => setDraftId(null)} />;
   if (atLimit) {
     return (
@@ -365,7 +371,7 @@ function WizardEntry() {
           icon={Pencil}
           title={t(`${T}.limitTitle`)}
           description={t('supplier.services.errors.limit', { max: list.data?.limit || SERVICE_LIMITS.maxServices })}
-          action={{ label: t(`${T}.done.back`), href: SERVICES_PATH }}
+          action={{ label: t(`${T}.done.back`), href: paths.services }}
         />
       </div>
     );

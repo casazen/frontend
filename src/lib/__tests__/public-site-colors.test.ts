@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AA_TEXT_CONTRAST,
   analyzePrimaryColor,
+  buttonColorVars,
   contrastRatio,
   publicSiteColorStyle,
   publicSiteColorVars,
@@ -155,5 +156,18 @@ describe('publicSiteColorVars', () => {
       '--cz-public-ink': expect.stringMatching(/^#[0-9a-f]{6}$/),
       '--cz-public-soft': expect.stringMatching(/^#[0-9a-f]{6}$/),
     });
+  });
+});
+
+describe('buttonColorVars', () => {
+  it('buttonColorVars_HostColor_KeepsOnlyTheFillOfTheButton', () => {
+    const vars = buttonColorVars(publicSiteColorVars('#1d4ed8', 'terra'));
+
+    expect(Object.keys(vars ?? {}).sort()).toEqual(['--cz-public-hover', '--cz-public-on-primary', '--cz-public-primary']);
+    expect(vars?.['--cz-public-primary']).toBe('#1d4ed8');
+  });
+
+  it('buttonColorVars_NoColor_IsNull', () => {
+    expect(buttonColorVars(null)).toBeNull();
   });
 });

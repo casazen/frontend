@@ -9,6 +9,7 @@ import { lightsOf, useComplianceLights } from '@/features/compliance/use-complia
 import { IdentityReviewAction } from '@/features/verification/components/identity-review-dialog';
 import { reviewPhotosOn } from '@/features/verification/lib/review-photos';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { isFeatureEnabled } from '@/config/feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useBookingCheckInSession } from '@/queries/use-checkin';
 import { useIdentityEvidence, useRequestNewPhoto } from '@/queries/verification';
@@ -31,6 +32,7 @@ export function BookingIdentityStatus({ bookingId, guestName }: { bookingId: str
   const awaitsDecision = reasonCode === OPERATOR_DECISION && mayDecide;
   const evidence = useIdentityEvidence(bookingId, awaitsDecision && reviewPhotosOn(flags));
   const requestPhoto = useRequestNewPhoto();
+  const workbench = isFeatureEnabled(flags, 'identityOperatorWorkbench');
 
   if (!state) return null;
 
@@ -46,6 +48,8 @@ export function BookingIdentityStatus({ bookingId, guestName }: { bookingId: str
       : null;
   const photos = evidence.isSuccess && evidence.data.length > 0;
   const name = t('compliance.item.VerifyIdentity');
+  // The guest may never manage the online check-in: whoever decides can always verify the identity by hand, whatever stage the guest is at.
+  const byHand = workbench && mayDecide && state !== 'green' && !awaitsDecision;
 
   return (
     <section
@@ -76,6 +80,16 @@ export function BookingIdentityStatus({ bookingId, guestName }: { bookingId: str
         >
           {t(session?.identityAction === 'guest' ? 'checkInFollowUp.remindIdentity' : 'verification.action.request_photo')}
         </Button>
+      ) : null}
+      {byHand ? (
+        <div className="space-y-2" data-testid="booking-identity-by-hand">
+          <p className="text-sm text-muted-foreground">{t('checkin.link.identity.verifyByHandHint')}</p>
+          <Button asChild variant="outline" size="sm" className="min-h-11 md:min-h-0">
+            <Link to={verificationPath(bookingId)} data-testid="booking-identity-verify-by-hand">
+              {t('checkin.link.identity.verifyByHand')}
+            </Link>
+          </Button>
+        </div>
       ) : null}
       {awaitsDecision && photos ? <IdentityReviewAction bookingId={bookingId} guestName={guestName} /> : null}
       {awaitsDecision && !photos && !evidence.isLoading ? (

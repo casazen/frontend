@@ -13,6 +13,8 @@ import { format, getDay, startOfWeek, type Locale } from 'date-fns';
 import { enGB, it } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import './host-calendar.css';
+import { CalendarActivityContext } from '../lib/calendar-activity-context';
+import { ActivityMarker } from './calendar-activities';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -137,6 +139,7 @@ function DayCellWrapper({ value, children }: DateCellWrapperProps) {
     cell,
     { className: cn(cell.props.className, past && 'host-calendar-past', selected && 'is-selected') },
     cell.props.children,
+    <ActivityMarker key="activities" date={day} propertyId={context.propertyId} />,
     context.layer && showsPrice(info, day, context.today) ? <DayCellContent key="content" info={info} currency={context.layer.currency} zoom={1} /> : null,
     onPressDay ? (
       <button
@@ -194,13 +197,14 @@ export function BookingCalendar({
   const shownDate = useMemo(() => stayDateToLocalDate(date) ?? new Date(), [date]);
 
   const today = todayInRome();
+  const hasActivities = Boolean(useContext(CalendarActivityContext)?.day);
   const dayCells = useMemo<DayCellContextValue | null>(() => {
-    if (!property || (!dayLayer && !onPressDay)) return null;
+    if (!property || (!dayLayer && !onPressDay && !hasActivities)) return null;
     const range = hostCalendarRange(view, date);
     const inRange = (day: string) => day >= range.startDate && day <= range.endDate;
     const tabbableDay = selection && selection.propertyId === property.id && inRange(selection.to) ? selection.to : inRange(today) ? today : range.startDate;
     return { propertyId: property.id, propertyName: property.name, layer: dayLayer, today, selection, tabbableDay, onPressDay, onClearSelection };
-  }, [property, dayLayer, today, selection, onPressDay, onClearSelection, view, date]);
+  }, [property, dayLayer, hasActivities, today, selection, onPressDay, onClearSelection, view, date]);
 
   const messages = useMemo<Messages<HostCalendarEvent>>(
     () => ({
@@ -258,7 +262,6 @@ export function BookingCalendar({
   return (
     <DayCellContext.Provider value={dayCells}>
     <div className="flex flex-1 flex-col gap-3">
-      <CalendarLegend />
       <div className={`host-calendar host-calendar--${view}`} aria-busy={loading}>
         <Calendar<HostCalendarEvent>
           localizer={localizer}
@@ -291,12 +294,13 @@ export function BookingCalendar({
             {t('booking.calendar.loading')}
           </div>
         )}
-        {!loading && events.length === 0 && (
+        {!loading && !hasActivities && events.length === 0 && (
           <p className="pointer-events-none absolute inset-x-0 bottom-4 z-10 mx-auto w-fit max-w-[calc(100%-2rem)] rounded-full border bg-card px-4 py-1.5 text-center text-sm text-foreground/70">
             {t('booking.calendar.toolbar.noEventsInRange')}
           </p>
         )}
       </div>
+      <CalendarLegend />
     </div>
     </DayCellContext.Provider>
   );

@@ -219,7 +219,7 @@ export async function mockAlloggiatiApi(page: Page): Promise<void> {
   });
 }
 
-export async function mockBookingDetailApi(page: Page, source?: 'Direct'): Promise<void> {
+export async function mockBookingDetailApi(page: Page, source?: 'Direct', awaitingApproval = false): Promise<void> {
   await page.route(`**/api/bookings/${DEMO_BOOKING_ID}`, async (route) => {
     if (route.request().method() !== 'GET') {
       await route.fallback();
@@ -232,7 +232,8 @@ export async function mockBookingDetailApi(page: Page, source?: 'Direct'): Promi
         id: DEMO_BOOKING_ID,
         source,
         propertyId: 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
-        status: 'Confirmed',
+        status: awaitingApproval ? 'Pending' : 'Confirmed',
+        onSiteRequestState: awaitingApproval ? 'AwaitingHostApproval' : null,
         checkInDate: '2026-07-01T14:00:00Z',
         checkOutDate: '2026-07-04T10:00:00Z',
         numberOfGuests: 2,

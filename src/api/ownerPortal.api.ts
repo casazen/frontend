@@ -7,6 +7,9 @@ import { ApiClient } from './client';
 import type { DownloadedFile } from './file.api';
 import type {
   InviteOwnerContactBody,
+  OwnerBookingList,
+  OwnerBookingNet,
+  OwnerBookingQuery,
   OwnerCalendar,
   OwnerContact,
   OwnerContactAccepted,
@@ -23,6 +26,7 @@ import type {
   OwnerPortalReportQuery,
   OwnerPortalStatement,
   OwnerPortalStatementDetail,
+  OwnerPortalSummary,
   OwnerPortalTrend,
   OwnerPortalWithholding,
   OwnerPortalWithholdingDetail,
@@ -214,6 +218,19 @@ export const ownerPortalApi = {
       await ApiClient.get<unknown>(`${BASE}/calendar`, { propertyId, ...(from ? { from } : {}), ...(to ? { to } : {}) }),
     ),
 
+  listBookings: async (query: OwnerBookingQuery): Promise<OwnerBookingList> => {
+    const params: Record<string, string> = { from: query.from, to: query.to, countBy: query.countBy };
+    if (query.propertyId) params.propertyId = query.propertyId;
+    const list = asReport<Partial<OwnerBookingList>>(`${BASE}/bookings`, await ApiClient.get<unknown>(`${BASE}/bookings`, params));
+    if (!Array.isArray(list.currencies) || !list.currencies.every((group) => Array.isArray(group?.rows))) throw new UnexpectedApiResponseError(`${BASE}/bookings`);
+    return list as OwnerBookingList;
+  },
+
+  getSummary: async (year: number, month: number) =>
+    asReport<OwnerPortalSummary>(`${BASE}/summary`, await ApiClient.get<unknown>(`${BASE}/summary`, { year: String(year), month: String(month) })),
+
+  getBookingNet: (bookingRef: string) => ApiClient.get<OwnerBookingNet>(`${BASE}/bookings/${encodeURIComponent(bookingRef)}/net`),
+
   listStays: async () => asList<OwnerStay>(`${BASE}/stays`, await ApiClient.get<unknown>(`${BASE}/stays`)),
 
   getStayRule: async (propertyId: string) =>
@@ -224,6 +241,8 @@ export const ownerPortalApi = {
   cancelStay: (stayId: string) => ApiClient.post<OwnerStay>(`${BASE}/stays/${encodeURIComponent(stayId)}/cancel`),
 
   listDocuments: async () => asDocuments(`${BASE}/documents`, await ApiClient.get<unknown>(`${BASE}/documents`)),
+
+  markDocumentRead: (documentId: string) => ApiClient.post<void>(`${BASE}/documents/${encodeURIComponent(documentId)}/read`),
 
   downloadDocument: (documentId: string, versionId?: string) =>
     getFile(`${BASE}/documents/${encodeURIComponent(documentId)}/file${versionId ? `?versionId=${encodeURIComponent(versionId)}` : ''}`),

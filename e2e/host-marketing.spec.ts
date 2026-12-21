@@ -31,7 +31,9 @@ test('the host can write a campaign with the guided layer and send it for approv
   });
 
   await page.goto(demoUrl('/app/short-rent/crm/campaigns', 'short-stay'), { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'New campaign' }).first().click();
+  await expect(page.getByTestId('campaigns-empty')).toBeVisible();
+  await expect(page.getByTestId('campaigns-create-email')).toHaveCount(1);
+  await page.getByTestId('campaigns-create-email').click();
   await page.getByRole('button', { name: /I choose what to talk about/ }).click();
   await page.getByRole('radio', { name: /Returning guests/ }).check({ force: true });
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -43,6 +45,11 @@ test('the host can write a campaign with the guided layer and send it for approv
 
   await expect(page.getByText('Campaign sent for approval')).toBeVisible();
   expect(submitted).toBe(true);
+  const quickActions = page.getByTestId('campaign-quick-actions');
+  await expect(quickActions.getByTestId('campaigns-create-email')).toBeVisible();
+  await expect(quickActions.getByTestId('campaigns-create-social')).toBeVisible();
+  await expect(page.getByTestId('campaigns-create-email')).toHaveCount(1);
+  await expect(page.getByTestId('campaigns-create-template')).toHaveCount(0);
   await expect(page.getByRole('link', { name: /To approve/ })).toHaveAttribute('href', '/app/short-rent/approval-queue');
 });
 

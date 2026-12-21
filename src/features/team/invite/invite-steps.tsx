@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Users } from 'lucide-react';
+import { ExternalLink, Users } from 'lucide-react';
 import { PlainSection } from '@/components/shared/calm';
 import { FormFieldError } from '@/components/shared/form-field-error';
 import { useOptionalWizard } from '@/components/shared/wizard/wizard-context';
@@ -48,13 +48,17 @@ function SeatsNote({ seats }: { seats: OrgSeats | undefined }) {
         title={t('team.invite.seats.noneTitle')}
         action={
           <Button asChild size="sm" variant="outline" className="min-h-11">
-            <Link to={ACCOUNT_BILLING_PATH} data-testid="invite-seats-plan">
+            <Link to={ACCOUNT_BILLING_PATH} target="_blank" rel="noopener" data-testid="invite-seats-plan">
               {t('team.invite.seats.plan')}
             </Link>
           </Button>
         }
       >
         {t('team.invite.seats.noneText')}
+        {seats.pendingInvitations > 0 && <span className="block">
+          <Link className="inline-flex min-h-11 items-center font-medium underline" target="_blank" rel="noopener" to={ACCOUNT_PEOPLE_PATH + '?chip=invited'}>{t('teamView.manage')} ({seats.pendingInvitations}) <ExternalLink aria-hidden="true" className="ml-1 size-4" /></Link>
+        </span>}
+        <span className="block">{t('teamView.review')}</span>
       </Alert>
     );
   }

@@ -126,7 +126,8 @@ export function hasPropertyExceptions(settings: PropertyAssistantSettings): bool
     settings.hoursFrom !== null ||
     settings.hoursTo !== null ||
     settings.confidenceThreshold !== null ||
-    settings.forbiddenTopics !== null
+    settings.forbiddenTopics !== null ||
+    (settings.autoSend ?? null) !== null
   );
 }
 
@@ -142,6 +143,25 @@ export function relaxedTopics(organization: readonly string[], property: readonl
 
 export function relaxedThreshold(property: number | null, organization: number | undefined): boolean {
   return property !== null && organization !== undefined && property < organization;
+}
+
+/** A property that sends alone while the organization does not: an exception that loosens, said before it is saved. */
+export function relaxedAutoSend(property: boolean | null, organization: boolean | undefined): boolean {
+  return property === true && organization === false;
+}
+
+export const THRESHOLD_MIN_PERCENT = 50;
+export const THRESHOLD_MAX_PERCENT = 99;
+
+/** The threshold as the server holds it (0.50–0.99) in the whole percent a person types. */
+export function thresholdPercent(value: number): string {
+  return String(Math.round(value * 100));
+}
+
+export function thresholdValue(percent: string): number | null {
+  if (!/^\d{1,3}$/.test(percent.trim())) return null;
+  const whole = Number(percent.trim());
+  return whole >= THRESHOLD_MIN_PERCENT && whole <= THRESHOLD_MAX_PERCENT ? whole / 100 : null;
 }
 
 function sameList(first: readonly string[], second: readonly string[]): boolean {
@@ -161,6 +181,7 @@ export function sameRules(base: AssistantRules, current: AssistantRules): boolea
     base.hoursFrom === current.hoursFrom &&
     base.hoursTo === current.hoursTo &&
     base.confidenceThreshold === current.confidenceThreshold &&
+    (base.autoSend ?? false) === (current.autoSend ?? false) &&
     sameList(base.languages, current.languages) &&
     sameList(base.allowedTopics, current.allowedTopics) &&
     sameList(base.forbiddenTopics, current.forbiddenTopics)
@@ -175,6 +196,7 @@ export function sameExceptions(base: PropertyAssistantSettings, current: Propert
     base.hoursFrom === current.hoursFrom &&
     base.hoursTo === current.hoursTo &&
     base.confidenceThreshold === current.confidenceThreshold &&
+    (base.autoSend ?? null) === (current.autoSend ?? null) &&
     (base.forbiddenTopics === null || current.forbiddenTopics === null ? base.forbiddenTopics === current.forbiddenTopics : sameList(base.forbiddenTopics, current.forbiddenTopics))
   );
 }
@@ -269,6 +291,8 @@ const ERROR_KEYS: Readonly<Record<string, string>> = {
   assistant_situation_invalid: 'assistant.error.situationInvalid',
   assistant_situation_not_found: 'assistant.error.situationNotFound',
   property_not_found: 'assistant.error.propertyNotFound',
+  assistant_conflict_not_found: 'assistant.error.conflictNotFound',
+  assistant_conflict_not_resolvable: 'assistant.error.conflictNotResolvable',
 };
 
 /** The stable code of an error of the API, if it has one (a save refused before it was sent, because the settings changed meanwhile, carries the code of the 409). */

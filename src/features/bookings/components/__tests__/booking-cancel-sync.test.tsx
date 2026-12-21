@@ -120,7 +120,7 @@ describe('BookingCancelSync (the channel manager line of a cancellation, NF-76)'
     const failed = screen.getByTestId('booking-cancel-sync-failed');
     expect(failed).toHaveAttribute('role', 'alert');
     expect(failed).toHaveTextContent('Annullata in CasaZen, non ancora nel tuo channel manager');
-    expect(failed).toHaveTextContent('Il channel manager non ha risposto.');
+    expect(failed).toHaveTextContent('Il tuo channel manager non ha risposto.');
     expect(failed).toHaveTextContent('Riproviamo in automatico.');
     fireEvent.click(screen.getByRole('button', { name: 'Riprova ora' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
@@ -130,7 +130,7 @@ describe('BookingCancelSync (the channel manager line of a cancellation, NF-76)'
     renderSync(booking(sync({ state: 'Failed', errorCode: 'octorate_not_mirrored', canRetry: true })));
 
     const failed = screen.getByTestId('booking-cancel-sync-failed');
-    expect(failed).toHaveTextContent("L'immobile non è collegato al channel manager");
+    expect(failed).toHaveTextContent("L'immobile non è collegato al tuo channel manager");
     expect(failed).not.toHaveTextContent('Riproviamo in automatico');
     expect(failed).toHaveTextContent('riprova tu');
   });
@@ -154,7 +154,7 @@ describe('BookingCancelSync (the channel manager line of a cancellation, NF-76)'
   it('render_NotAllowedByTheChannel_SaysNothingWasSent', () => {
     renderSync(booking(sync({ state: 'NotAllowedByChannel' })));
 
-    expect(screen.getByTestId('booking-cancel-sync-not-allowed')).toHaveTextContent('al channel manager non è stato inviato nulla');
+    expect(screen.getByTestId('booking-cancel-sync-not-allowed')).toHaveTextContent('al tuo channel manager non è stato inviato nulla');
   });
 
   it.each(["Synced", "Pending", "Failed", "Conflict", "NotAllowedByChannel"] as const)('render_%s_HasNoAccessibilityViolation', async (state) => {

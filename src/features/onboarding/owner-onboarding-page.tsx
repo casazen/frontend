@@ -1,6 +1,6 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, type ReactNode } from 'react';
 import { CheckCircle2, CircleDashed, type LucideIcon } from 'lucide-react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { SectionJumps } from './components/section-jumps';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
@@ -183,15 +183,23 @@ export function OwnerOnboardingPage() {
   const readiness = useOwnerReadiness(allowed);
   const plan = useOnboardingPlan({ enabled: allowed });
 
-  if (!flags.agencyTier || (!orgLoading && !isAgency)) return <Navigate to={ONBOARDING_PLAN_PATH} replace />;
-
   // An error of a read comes before the data it leaves in memory when it is a 404: «not found», whatever an older answer was (the module is off). Any other failure of the
   // first read is told with a retry, and a failure of a later read (the refresh every thirty seconds, the return to the tab) keeps the page, with the last answer and a notice
   // that it could not be updated: a page that went away would take with it the file the person chose, the check of it and the row being typed. None reads as «all in order».
   const notFound = readiness.isError && getHttpStatus(readiness.error) === 404;
   const report = notFound ? null : (readiness.data ?? null);
+  const { hash } = useLocation();
+  const ready = Boolean(report && allowed);
+  useEffect(() => {
+    if (!ready || !OWNER_PHASES.some(phase => hash === '#phase-' + phase)) return;
+    const target = document.getElementById(hash.slice(1));
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView?.({ block: 'start' });
+  }, [hash, ready]);
   const updateFailed = readiness.isError && !notFound && report !== null;
   const activated = plan.isError || plan.data === undefined ? null : plan.data.activated;
+
+  if (!flags.agencyTier || (!orgLoading && !isAgency)) return <Navigate to={ONBOARDING_PLAN_PATH} replace />;
 
   let content: ReactNode;
   if (orgLoading) {

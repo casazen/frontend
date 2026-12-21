@@ -745,3 +745,23 @@
   }
   .sr-body:not(.sr-body--map) .hcard--row .hcard__body { padding: 1rem; }
 }
+
+/* Board 39, notes 2 and 3 (`publicSiteTokens`): filters as in the app, a white pill with a line that shows and the selected one in ink. */
+html[data-public-tokens='casazen'] .sr-head h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+html[data-public-tokens='casazen'] .sr-sort {
+  border-radius: var(--cz-public-btn-radius);
+}
+
+html[data-public-tokens='casazen'] :is(.sr-chip, .sr-chipf) svg {
+  color: currentColor;
+}
+
+html[data-public-tokens='casazen'] .sr-chip[aria-pressed='true'],
+html[data-public-tokens='casazen'] .sr-chipf:has(input:checked) {
+  border-color: var(--cz-public-selected);
+  background: var(--cz-public-selected);
+  color: var(--cz-public-on-selected);
+}

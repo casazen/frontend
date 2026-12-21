@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRightLeft, Building2, CircleCheck, Expand, Home, Sun, Trash2, UserCheck, Users } from 'lucide-react';
+import { ArrowRightLeft, BookOpen, Building2, CircleCheck, Expand, Home, Settings2, Sun, Trash2, UserCheck, Users } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListEmpty, ListMenuEntry, ListRowAction, ListSwipeAction } from '@/components/shared/list-view/list-types';
 import { StatusBadge } from '@/components/shared/status/status-badge';
@@ -25,6 +25,12 @@ export interface AccountPropertiesListOptions {
   onDelete: (row: AccountPropertyRow) => void;
   onWho: (row: AccountPropertyRow) => void;
   onAdd: (() => void) | undefined;
+  configure?: AccountPropertyConfigure | null;
+}
+
+export interface AccountPropertyConfigure {
+  sheet: (propertyId: string) => string;
+  houseGuide: ((propertyId: string) => string) | null;
 }
 
 const STATE_RANK: Record<AccountPropertyState['kind'], Record<string, number>> = {
@@ -58,6 +64,7 @@ export function useAccountPropertiesList({
   onDelete,
   onWho,
   onAdd,
+  configure = null,
 }: AccountPropertiesListOptions) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -70,7 +77,9 @@ export function useAccountPropertiesList({
     const primaryAction = (row: AccountPropertyRow): ListRowAction | null =>
       row.needsCompleting && shortWrite
         ? { id: 'complete', label: t('accountProperties.list.actions.complete'), icon: CircleCheck, href: propertyActivationPath(row.property.id), variant: 'default', testId: 'account-property-complete' }
-        : null;
+        : canRead(row)
+          ? { id: 'page', label: t('accountProperties.list.actions.page'), icon: Expand, href: propertyDetailPath(areaKeyOf(row.mode), row.property.id) }
+          : null;
 
     const toSwipe = (action: ListRowAction | null, tone: ListSwipeAction['tone']): ListSwipeAction | null =>
       action ? { id: action.id, label: action.label, icon: action.icon, tone, href: action.href, onSelect: action.onSelect } : null;
@@ -99,10 +108,11 @@ export function useAccountPropertiesList({
           sort: (row) => row.property.name,
           render: (row, cell) => (
             <div className="flex min-w-0 items-center gap-3">
-              <PropertyThumb photoUrls={row.property.photoUrls} />
+              <PropertyThumb hideFallback photoUrls={row.property.photoUrls} />
               <div className="min-w-0">
                 {cell.open(row.property.name)}
                 <span className="block break-words text-sm font-normal text-foreground/70">{formatPropertyLocation(row.property)}</span>
+                {!canRead(row) && <span className="block text-sm">{t('teamView.denied')}</span>}
               </div>
             </div>
           ),
@@ -193,10 +203,16 @@ export function useAccountPropertiesList({
       menu: (row): ListMenuEntry[] => {
         const area = areaKeyOf(row.mode);
         const entries: (ListMenuEntry | null)[] = [
-          canRead(row)
+          canRead(row) && primaryAction(row)?.id !== 'page'
             ? { id: 'page', label: t('accountProperties.list.actions.page'), icon: Expand, href: propertyDetailPath(area, row.property.id), testId: 'account-property-page' }
             : null,
           { id: 'who', label: t('accountProperties.list.actions.who'), icon: Users, onSelect: () => onWho(row), testId: 'account-property-who' },
+          configure && row.mode === 'Short'
+            ? { id: 'configure', label: t('accountProperties.list.actions.configure'), icon: Settings2, href: configure.sheet(row.property.id), testId: 'account-property-configure' }
+            : null,
+          configure?.houseGuide && row.mode === 'Short'
+            ? { id: 'house-guide', label: t('accountProperties.list.actions.houseGuide'), icon: BookOpen, href: configure.houseGuide(row.property.id), testId: 'account-property-house-guide' }
+            : null,
           canWrite(row) && row.mode === 'Long'
             ? {
                 id: 'mode',
@@ -231,9 +247,10 @@ export function useAccountPropertiesList({
           : undefined,
       swipe: (row) => ({ left: toSwipe(primaryAction(row), 'accent') }),
       card: (row): ListCardContent => ({
-        lead: <PropertyThumb photoUrls={row.property.photoUrls} className="size-14" />,
+        hideLeadOnPhone: true,
+        lead: <PropertyThumb hideFallback photoUrls={row.property.photoUrls} className="size-14" />,
         title: row.property.name,
-        sub: `${t(row.mode === 'Long' ? 'accountProperties.mode.long' : 'accountProperties.mode.short')} · ${row.property.city || formatPropertyLocation(row.property)}`,
+        sub: `${t(row.mode === 'Long' ? 'accountProperties.mode.long' : 'accountProperties.mode.short')} · ${formatPropertyLocation(row.property)}`,
         status:
           row.state?.kind === 'property' ? (
             <StatusBadge kind="property" status={row.state.status} />
@@ -245,8 +262,9 @@ export function useAccountPropertiesList({
           ...(peopleKnown && row.people !== null ? [{ icon: Users, text: t('accountProperties.list.people', { count: row.people }), label: t('accountProperties.list.columns.people') }] : []),
         ],
         foot:
-          row.missing.length > 0 || row.property.scheduledModeChange ? (
+          !canRead(row) || row.missing.length > 0 || row.property.scheduledModeChange ? (
             <div className="space-y-0.5">
+              {!canRead(row) && <p className="text-sm">{t('teamView.denied')}</p>}
               {row.missing.length > 0 ? <p className="text-sm text-foreground/70">{missingText(row.missing, t)}</p> : null}
               <ScheduledChange row={row} className="block break-words text-sm text-foreground/70" />
             </div>
@@ -260,5 +278,5 @@ export function useAccountPropertiesList({
       noResults: { title: t('accountProperties.list.noResults.title'), description: t('accountProperties.list.noResults.description') },
       countLabel: (count) => t('accountProperties.list.count', { count }),
     });
-  }, [t, i18n, language, shortRead, shortWrite, longRead, longWrite, membersKnown, peopleKnown, onAssignOne, onAssignMany, onRestore, onDelete, onWho, onAdd]);
+  }, [t, i18n, language, shortRead, shortWrite, longRead, longWrite, membersKnown, peopleKnown, onAssignOne, onAssignMany, onRestore, onDelete, onWho, onAdd, configure]);
 }

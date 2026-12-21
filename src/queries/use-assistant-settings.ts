@@ -7,6 +7,7 @@ import i18n from '@/i18n/config';
 import { retryTransientErrors } from '@/lib/query-client';
 import type {
   AssistantRules,
+  KnowledgeSide,
   PropertyAssistantSettings,
   SaveAssistantRulesRequest,
   SaveAssistantSituationRequest,
@@ -125,6 +126,23 @@ export function useOrganizationEntries(enabled: boolean) {
     enabled,
     gcTime: 0,
     ...LIVE,
+  });
+}
+
+export function useResolveKnowledgeConflict() {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshAssistant();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: ({ propertyId, code, keep }: { propertyId: string; code: string; keep: KnowledgeSide }) =>
+      withoutRequestOnFailure(() => assistantSettingsApi.resolveConflict(propertyId, code, keep)),
+    onSuccess: (_left, { propertyId }) => {
+      toast.success(i18n.t('assistant.conflicts.resolved'));
+      void queryClient.invalidateQueries({ queryKey: ['guest-house-guide', propertyId] });
+      void queryClient.invalidateQueries({ queryKey: ['guest-portal-setup', propertyId] });
+      void queryClient.invalidateQueries({ queryKey: ['properties'] });
+    },
+    onSettled: refresh,
   });
 }
 

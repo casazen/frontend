@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useMarketingSettings } from '@/queries/marketing-settings';
+import { useDirectPublishingOnly } from '../social/use-direct-publishing';
 
 export const ALL_HOMES = 'all';
 // A content about an event or the host's brand: the server gives it neither the photos nor the facts of any home.
@@ -36,8 +37,9 @@ export function scopeLabel(campaign: { propertyId: string | null; propertyName?:
 
 function useOrgWideMarketing(): boolean {
   const { flags } = useFeatureFlags();
-  const settings = useMarketingSettings();
-  return flags.marketingAllHomes && settings.data !== undefined && settings.data.canEdit !== false;
+  const direct = useDirectPublishingOnly();
+  const settings = useMarketingSettings(!direct);
+  return !direct && flags.marketingAllHomes && settings.data !== undefined && settings.data.canEdit !== false;
 }
 
 // A content of all the homes reaches every guest of the org, so the server accepts it only from who manages the whole org: the

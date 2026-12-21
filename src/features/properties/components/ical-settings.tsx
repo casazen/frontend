@@ -74,7 +74,7 @@ export function IcalSettings({ propertyId }: IcalSettingsProps) {
           icon={CalendarSync}
           title={t('ical.title')}
           hint={
-            <ManualHint page="canali-octorate" anchor="collegare-un-calendario-ical" title={t('ical.title')}>
+            <ManualHint page="canali-channel-manager" anchor="collegare-un-calendario-ical" title={t('ical.title')}>
               {t('ical.description')}
             </ManualHint>
           }
@@ -132,7 +132,8 @@ export function IcalSettings({ propertyId }: IcalSettingsProps) {
           <DialogHeader>
             <DialogTitle>{t('ical.removeTitle')}</DialogTitle>
             <DialogDescription>
-              {feedToRemove && t('ical.removeDescription', { name: feedName(feedToRemove, t) })}
+              {feedToRemove && t('ical.removeDescription', { name: feedName(feedToRemove, t) })}{' '}
+              {feedToRemove && t('channels.blockCount', { count: feedToRemove.blockCount })}
             </DialogDescription>
           </DialogHeader>
           {removeFeed.isError && (
@@ -193,6 +194,7 @@ function FeedRow({ propertyId, feed, onRemove, removing }: FeedRowProps) {
           <div className="min-w-0 space-y-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
               {feedName(feed, t)}
+              {feed.deprecated && <span className="text-xs text-muted-foreground">{t('channels.paused')}</span>}
               {feed.label?.trim() && <ChannelPill name={t(`ical.channels.${feed.channel}`)} icon={CHANNEL_ICONS[channelOf(feed.channel)]} channel={feed.channel} />}
             </p>
             {feed.maskedImportUrl && (
@@ -295,7 +297,7 @@ function AddFeedForm({ propertyId }: { propertyId: string }) {
       <div className="space-y-2">
         <div className="flex items-center gap-1">
           <Label htmlFor="property-ical-import">{t('ical.importUrlLabel')}</Label>
-          <ManualHint page="canali-octorate" anchor="collegare-un-calendario-ical" title={t('ical.importUrlLabel')}>
+          <ManualHint page="canali-channel-manager" anchor="collegare-un-calendario-ical" title={t('ical.importUrlLabel')}>
             {t('ical.importHint')}
           </ManualHint>
         </div>

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { isAxiosError } from 'axios';
 import { useAuth } from '@/hooks/use-auth';
-import { useCompleteOnboarding, useMe } from '@/queries/use-users';
+import { useCompleteOnboarding, useMe, useRenewConsents } from '@/queries/use-users';
 import type { OnboardingResponse, RentalType, UserDetail } from '@/types';
 import type { OnboardingConsentsPayload } from '@/types/onboarding.types';
 import { ROLES_CLAIM } from '@/lib/auth-roles';
@@ -24,7 +24,6 @@ import {
   isLinkedSupplier,
   isProfileLoadFailure,
   lacksCurrentConsents,
-  needsConsentRenewal,
   needsOrgSetup,
   SUPPLIER_HOME_ROUTE,
 } from '@/lib/onboarding';
@@ -67,12 +66,11 @@ function OnboardingRoute({ profile }: { profile: UserDetail | undefined }) {
   const [params] = useSearchParams();
   const roles = useUserRoles();
   const [startedInPayment] = useState(profile?.commercialSetupRequired === true);
-  const returningFromCheckout =
-    (params.get('checkout') === 'success' || params.get('mode') === 'reactivate') && !!profile?.commercialSignup && !needsConsentRenewal(profile);
-  const commercial =
+  const returningFromCheckout = params.get('checkout') === 'success' || params.get('mode') === 'reactivate';
+  const commercial = !lacksCurrentConsents(profile) && (
     profile?.commercialSetupRequired === true ||
-    returningFromCheckout ||
-    (startedInPayment && !!profile?.commercialSignup && !needsConsentRenewal(profile));
+    ((returningFromCheckout || startedInPayment) && !!profile?.commercialSignup)
+  );
   const legacy = params.get('mode') === 'edit' || (!commercial &&
     (isExemptFromHostOnboarding(roles) || isLinkedSupplier(profile) || !!profile?.orgId));
   if (legacy) return <ExistingOnboardingPage />;
@@ -99,9 +97,12 @@ export function ExistingOnboardingPage() {
     isFetching: profileFetching,
   } = useMe();
   const completeOnboarding = useCompleteOnboarding();
+  const renewConsents = useRenewConsents();
   const reloadLegalDocuments = useReloadLegalDocuments();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [step, setStep] = useState<WizardStep>('role');
+  const [wizardStep, setStep] = useState<WizardStep>('role');
+  const renewsConsents = lacksCurrentConsents(profile);
+  const step = renewsConsents ? 'consents' : wizardStep;
   const [selectedType, setSelectedType] = useState<RentalType | null>(null);
   const [consents, setConsents] = useState<OnboardingConsentsPayload | null>(null);
   const [consentsAttempt, setConsentsAttempt] = useState(0);
@@ -125,8 +126,7 @@ export function ExistingOnboardingPage() {
   const setUpHostRentalType = !hasRoles && rolesResolved ? getRentalTypeOfHostSetUpByServer(profile) : null;
   const finishedRoute = hasRoles || linkedSupplier ? homeRoute : setUpHostRentalType ? getHomeRouteForRentalType(setUpHostRentalType) : null;
   const hostAccessWithheld = profile?.onboardingRequired === true;
-  const renewsConsents = needsConsentRenewal(profile) && !isEditMode;
-  const isUpdate = canEditOnboarding(profile) && !consentsForced && !lacksCurrentConsents(profile);
+  const isUpdate = canEditOnboarding(profile) && !consentsForced && !renewsConsents;
   const needsConsentsStep = !isUpdate;
   const canSkip = !isEditMode && isExemptFromHostOnboarding(roles) && (!hasOrg || hostAccessWithheld);
 
@@ -140,6 +140,7 @@ export function ExistingOnboardingPage() {
 
     if (
       !isEditMode &&
+      !renewsConsents &&
       !completingChecklistStep &&
       hasOrg &&
       finishedRoute &&
@@ -156,9 +157,6 @@ export function ExistingOnboardingPage() {
       setSelectedType((current) => current ?? profile.rentalType ?? null);
     }
 
-    if (renewsConsents) {
-      setStep((current) => (current === 'role' ? 'consents' : current));
-    }
   }, [
     navigate,
     profile,
@@ -189,13 +187,13 @@ export function ExistingOnboardingPage() {
   };
 
   const finishOnboarding = async (
-    rentalType: RentalType,
+    rentalType: RentalType | null,
     acceptedConsents: OnboardingConsentsPayload | null = consents,
   ) => {
     setSelectedType(rentalType);
     setFailedType(null);
 
-    if (isDemoMode) {
+    if (isDemoMode && rentalType) {
       applyDemoOnboardingProfile(rentalType);
       setIsLeaving(true);
       window.location.assign(getPostOnboardingRoute(rentalType, from, { firstRun: true, guidedSetup: flags.octorateOnboarding }));
@@ -210,12 +208,23 @@ export function ExistingOnboardingPage() {
 
     let result: OnboardingResponse;
     try {
+      if (renewsConsents && acceptedConsents) {
+        setIsLeaving(true);
+        await renewConsents.mutateAsync(acceptedConsents);
+        // The workspace router resolves the permitted areas for an invited member.
+        const target = from && /^\/app\/(?:short-rent|long-rent|account)(?:\/|$)/.test(from)
+          ? from : rentalType ? getHomeRouteForRentalType(rentalType) : '/';
+        navigate(target, { replace: true });
+        return;
+      }
+      if (!rentalType) return;
       result = await completeOnboarding.mutateAsync({
         rentalType,
         isUpdate,
         consents: needsConsentsStep ? acceptedConsents ?? undefined : undefined,
       });
     } catch (error) {
+      setIsLeaving(false);
       if (isAxiosError(error) && getProblemCode(error.response?.data) === CONSENTS_REQUIRED_CODE) {
         setConsentsForced(true);
         setStep('consents');
@@ -414,12 +423,12 @@ export function ExistingOnboardingPage() {
         {step === 'consents' ? (
           <ConsentsStep
             key={consentsAttempt}
-            onBack={() => setStep('role')}
+            onBack={renewsConsents ? undefined : () => setStep('role')}
             onContinue={(payload) => {
               setConsents(payload);
-              if (selectedType) void finishOnboarding(selectedType, payload);
+              void finishOnboarding(selectedType, payload);
             }}
-            isLoading={completeOnboarding.isPending}
+            isLoading={completeOnboarding.isPending || renewConsents.isPending}
           />
         ) : null}
 

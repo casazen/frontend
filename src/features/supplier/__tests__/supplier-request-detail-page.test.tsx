@@ -6,6 +6,7 @@ import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import type { LucideIcon } from 'lucide-react';
+import { fiscalDelegationApi } from '@/api/fiscal-delegation.api';
 import i18n from '@/i18n/config';
 import { withBrowserTimeZone } from '@/test/clock';
 import type { SupplierServiceRequestDetail } from '@/types/service-request';
@@ -128,6 +129,28 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     await i18n.changeLanguage('it');
   });
 
+  it('only offers the linked XML for a paid request without delegated submission', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, status: 'Pagato' });
+    vi.spyOn(fiscalDelegationApi, 'read').mockResolvedValue({ addonActive: false, delegated: false, canSubmit: false });
+    const doc = { id: 'one', requestId: ID, number: 'TEST-01', kind: 'invoice', status: 'manual', amountCents: 22000,
+      issuedAt: '2026-12-01T10:00:00Z', canCorrectCustomer: false } as const;
+    const documents = vi.spyOn(fiscalDelegationApi, 'documents').mockResolvedValue({
+      items: [doc, { ...doc, id: 'two', requestId: 'other', number: 'TEST-02' }], hasNext: false,
+    });
+    const download = vi.spyOn(fiscalDelegationApi, 'downloadXml').mockResolvedValue(undefined);
+    renderPage();
+    const xml = await screen.findByRole('button', { name: 'Scarica XML' });
+    expect(documents).toHaveBeenCalledWith(1, ID);
+    expect(screen.queryByText(/TEST-02/)).toBeNull();
+    expect(screen.getByText(/TEST-01/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Impostazioni fatturazione' })).toHaveAttribute('href', '/app/supplier/settings?tab=fatturazione');
+    expect(screen.queryByText('Non devi fare altro.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Nuova fattura' })).toBeNull();
+    fireEvent.click(xml);
+    await waitFor(() => expect(download).toHaveBeenCalledWith('one'));
+    vi.restoreAllMocks();
+  });
+
   it('SupplierRequestDetailPage_BeforeTake_ShowsComuneZoneAndDayButNotAddressNorHostContact', async () => {
     renderPage();
 
@@ -150,6 +173,41 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     expect(screen.getByTestId('supplier-request-take')).toBeEnabled();
     expect(screen.getByTestId('supplier-request-reject')).toBeEnabled();
     expect(screen.queryByTestId('supplier-request-complete')).not.toBeInTheDocument();
+  });
+
+  it('SupplierRequestDetailPage_BeforeTake_ShowsTheListToDoWithTheClientsPointsAndThePhotosToSend', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({
+      ...NEW_REQUEST,
+      proofKind: 'OnSite',
+      requiredBeforePhotos: 1,
+      requiredAfterPhotos: 2,
+      checklist: [
+        { id: 'cleaning.rooms', done: false },
+        { id: 'cleaning.bathrooms', done: false },
+        { id: 'extra-1', label: 'Bagna le piante del terrazzo', done: false },
+      ],
+    });
+    renderPage();
+
+    const preview = await screen.findByTestId('supplier-request-checklist-preview');
+    expect(within(preview).getByTestId('supplier-request-checklist-preview-close')).toHaveTextContent(
+      'Per chiudere il lavoro spunterai questa lista e manderai 1 foto all’arrivo e 2 foto del lavoro finito.',
+    );
+    const items = within(preview).getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+    expect(items[0]).toHaveTextContent(i18n.t('workProof.items.cleaning.rooms'));
+    expect(items[0]).toHaveAttribute('data-from-client', 'false');
+    expect(items[2]).toHaveTextContent('Bagna le piante del terrazzo');
+    expect(items[2]).toHaveTextContent(i18n.t('supplier.requests.preview.fromClient'));
+    expect(screen.getByTestId('supplier-request-contact-hidden')).toBeInTheDocument();
+  });
+
+  it('SupplierRequestDetailPage_AfterTake_ShowsNoPreviewOfTheList', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, checklist: [{ id: 'cleaning.rooms', done: false }] });
+    renderPage();
+
+    await screen.findByTestId('supplier-request-detail');
+    expect(screen.queryByTestId('supplier-request-checklist-preview')).not.toBeInTheDocument();
   });
 
   it('SupplierRequestDetailPage_AfterTake_ShowsAddressAndHostContactWithCompleteAction', async () => {

@@ -13,6 +13,7 @@ import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
 import { useInvoiceMoney } from '@/features/owner-invoices/use-invoice-money';
 import { useOwnerPayouts } from '@/queries/use-owner-accounting';
 import { OwnerPdfPreview } from './pdf-preview';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 interface Props {
   ownerId?: string;
@@ -22,6 +23,7 @@ interface Props {
 
 export function AgencyPayoutRegister({ ownerId, period, owners }: Props) {
   const { t, i18n } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const payouts = useOwnerPayouts(ownerId ?? null);
   const { date } = useOwnerFormat();
   const money = useInvoiceMoney();
@@ -71,7 +73,7 @@ export function AgencyPayoutRegister({ ownerId, period, owners }: Props) {
                 />
                 <PayoutSlip payout={payout} showNumber={false} />
                 <Button asChild size="sm" variant="ghost" className="min-h-11">
-                  <Link to={statementPath(payout.statementVersionId)}>{t('ownerInvoice.page.row.statement')}</Link>
+                  <Link to={pathOf(statementPath(payout.statementVersionId))}>{t('ownerInvoice.page.row.statement')}</Link>
                 </Button>
               </div>
             </li>

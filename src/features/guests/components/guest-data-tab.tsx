@@ -10,13 +10,15 @@ import type { Guest } from '@/types';
 
 interface GuestDataTabProps {
   guest: Guest;
+  /** One column, for the panel over the list, where two would be too narrow. */
+  stacked?: boolean;
 }
 
-export function GuestDataTab({ guest }: GuestDataTabProps) {
+export function GuestDataTab({ guest, stacked = false }: GuestDataTabProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
+    <div className={stacked ? 'grid gap-4' : 'grid gap-4 xl:grid-cols-2 xl:items-start'}>
       <PlainSection className="rounded-xl border bg-card p-4 sm:p-5" title={t('guests.anagrafica')}>
         <Facts>
           <Fact label={t('guests.email')}>

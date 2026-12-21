@@ -44,6 +44,16 @@ function AccessForm({ row, onClose }: { row: PersonRow; onClose: () => void }) {
   const propertiesChanged = scopeSupported && (scope !== row.propertyScope || (scope === 'Selected' && !sameSet(toSend, grantedIds)));
   const loading = scopeSupported && own.isPending;
 
+  const areaSummary = (values: string[]) => values.map(area => areaName(area, t)).join(', ') || t('teamView.none');
+  const scopeSummary = (value: OrgPropertyScope, ids: string[], selectedAreas: string[]) => {
+    if (value !== 'Selected') return t('teamView.all');
+    const names = (properties ?? []).filter(p => ids.includes(p.id) && selectedAreas.includes(p.area))
+      .map(p => [p.name, p.city].filter(Boolean).join(' · '));
+    const unknown = ids.filter(id => !properties?.some(p => p.id === id)).length;
+    if (unknown) names.push(t('teamView.hidden', { count: unknown }));
+    return names.join(', ') || t('teamView.none');
+  };
+
   const save = async () => {
     before.current ??= { areas: row.areas, scope: row.propertyScope, propertyIds: grantedIds };
     const original = before.current;
@@ -112,6 +122,13 @@ function AccessForm({ row, onClose }: { row: PersonRow; onClose: () => void }) {
         />
       )}
 
+      {!loading && (!scopeSupported || !own.isError) && (areasChanged || propertiesChanged) && (
+        <section aria-live="polite" className="space-y-2 border-y py-3 text-sm [overflow-wrap:anywhere]">
+          <strong>{t('teamView.changes')}</strong>
+          {areasChanged && <p>{t('team.list.filters.area')} · {areaSummary(row.areas)} → <b>{areaSummary(areas)}</b></p>}
+          {propertiesChanged && <p>{t('nav.properties')} · {scopeSummary(row.propertyScope, grantedIds, row.areas)} → <b>{scopeSummary(scope, toSend, areas)}</b></p>}
+        </section>
+      )}
       {areas.length === 0 ? <p className="text-sm text-destructive">{t('team.invite.errors.areaRequired')}</p> : null}
       {error ? <Alert variant="danger">{error}</Alert> : null}
 
@@ -123,7 +140,7 @@ function AccessForm({ row, onClose }: { row: PersonRow; onClose: () => void }) {
           type="button"
           onClick={() => void save()}
           loading={busy}
-          disabled={loading || areas.length === 0 || (!areasChanged && !propertiesChanged)}
+          disabled={loading || (scopeSupported && own.isError) || areas.length === 0 || (!areasChanged && !propertiesChanged)}
           data-testid="member-access-save"
         >
           {t('team.actions.access.save')}

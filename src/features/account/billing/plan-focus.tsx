@@ -5,7 +5,7 @@ import { FocusBlock, type CalmAction, type CalmTone } from '@/components/shared/
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { HelpTip } from '@/components/ui/help-tip';
 import { formatBillingDate, needsPaymentAction } from '@/features/billing/billing-utils';
-import { getPlanTierLabel } from '@/lib/i18n-labels';
+import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import type { BillingSubscription, BillingSubscriptionStatus, PlanTier } from '@/types';
 import {
   nextChargeAt,
@@ -64,6 +64,7 @@ interface PlanFocusProps {
   usage: PlanUsage;
   openAccess: boolean;
   pricesPending: boolean;
+  plansLabel?: string;
   onOpenPlans: () => void;
   portal: PortalHandle;
 }
@@ -74,8 +75,9 @@ interface PlanFocusProps {
  * while a payment is not settled (and then the button leads to the payment, not to the plans). The open access and the prices that
  * are not defined yet are a sentence in it, one at a time, never a second colored box.
  */
-export function PlanFocus({ subscription, tier, usage, openAccess, pricesPending, onOpenPlans, portal }: PlanFocusProps) {
+export function PlanFocus({ subscription, tier, usage, openAccess, pricesPending, plansLabel, onOpenPlans, portal }: PlanFocusProps) {
   const { t, i18n } = useTranslation();
+  const planLabel = usePlanTierLabel();
   const { status } = subscription;
 
   const tone: CalmTone = !needsPaymentAction(status) ? 'neutral' : status === 'unpaid' ? 'danger' : 'warning';
@@ -93,7 +95,7 @@ export function PlanFocus({ subscription, tier, usage, openAccess, pricesPending
   const primary: CalmAction =
     primaryKind === 'fixPayment'
       ? { label: t('billing.portal.completePayment'), onClick: portal.open, loading: portal.pending, testId: 'account-billing-primary' }
-      : { label: t(PRIMARY_LABEL[primaryKind]), onClick: onOpenPlans, testId: 'account-billing-primary' };
+      : { label: plansLabel ?? t(PRIMARY_LABEL[primaryKind]), onClick: onOpenPlans, testId: 'account-billing-primary' };
 
   const charge = nextChargeAt(subscription);
   const chargeText = charge
@@ -107,7 +109,7 @@ export function PlanFocus({ subscription, tier, usage, openAccess, pricesPending
       data-testid="account-billing-plan"
       tone={tone}
       kicker={t('accountBilling.plan.kicker')}
-      title={t('accountBilling.plan.title', { plan: getPlanTierLabel(tier, t) })}
+      title={t('accountBilling.plan.title', { plan: planLabel(tier) })}
       primary={primary}
       body={
         <div className="space-y-4">

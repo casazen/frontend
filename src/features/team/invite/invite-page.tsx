@@ -1,6 +1,5 @@
 import { UserRoundPlus } from 'lucide-react';
-import { useMe } from '@/queries/use-users';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
@@ -39,7 +38,7 @@ function SeatLimitWay() {
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="invite-seat-limit">
       <Button asChild size="sm" variant="outline" className="min-h-11">
-        <Link to={ACCOUNT_BILLING_PATH}>{t('team.invite.seats.plan')}</Link>
+        <Link target="_blank" rel="noopener" to={ACCOUNT_BILLING_PATH}>{t('team.invite.seats.plan')}</Link>
       </Button>
     </div>
   );
@@ -47,7 +46,6 @@ function SeatLimitWay() {
 
 function InviteWizard() {
   const { t, i18n } = useTranslation();
-  const { data: profile } = useMe();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const assistantInvite = (useLocation().state as { invite?: { name?: unknown; email?: unknown } } | null)?.invite;
@@ -89,12 +87,24 @@ function InviteWizard() {
     },
     [searchParams, accountLanguage, i18n.language, properties, availableAreas, assistantInvite],
   );
-  if (profile?.org?.isAgency === false) {
-    return <Alert action={<BackToPeople />}>{t('admin.staffInvite.privateTeam')}</Alert>;
-  }
+  const noSeats = members.data?.seats?.canInvite === false;
+  const refreshMembers = members.refetch;
+  const refreshInvites = invitations.refetch;
+  useEffect(() => {
+    if (!noSeats && !seatLimitHit) return;
+    const refresh = () => {
+      void refreshInvites();
+      void refreshMembers().then(result => {
+        if (result.isSuccess && result.data.seats?.canInvite) setSeatLimitHit(false);
+      });
+    };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [noSeats, seatLimitHit, refreshMembers, refreshInvites]);
+
   if (members.isPending || waitingForProperties || waitingForSettings) return <LoadingScreen message={t('team.invite.loading')} className="h-auto flex-1" />;
 
-  if (members.isError) {
+  if (members.isError && !members.data) {
     return (
       <Alert variant="danger" action={<>
         <Button type="button" size="sm" className="min-h-11" onClick={() => void members.refetch()}>{t('team.retry')}</Button>
@@ -115,6 +125,7 @@ function InviteWizard() {
       title: t('team.invite.steps.who.title'),
       purpose: t('team.invite.steps.who.purpose'),
       schema: schemas.who,
+      nextDisabled: noSeats,
       render: () => <WhoStep />,
     },
     {
@@ -139,6 +150,7 @@ function InviteWizard() {
       label: t('team.invite.steps.review.label'),
       title: t('team.invite.steps.review.title'),
       purpose: t('team.invite.steps.review.purpose'),
+      nextDisabled: noSeats,
       render: () => <ReviewStep availableAreas={availableAreas} />,
     },
   ];

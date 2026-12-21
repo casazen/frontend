@@ -1,3 +1,4 @@
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Pencil, PenLine, Sparkles, Trash2 } from 'lucide-react';
@@ -104,6 +105,7 @@ interface TemplateGalleryProps {
 }
 
 export function TemplateGallery({ language, onLanguageChange, onUse, suggested = [], selectedKey, manage }: TemplateGalleryProps) {
+  const { aiAccess } = useFeatureFlags();
   const { t } = useTranslation();
   const list = useMarketingTemplates(language);
   const [tab, setTab] = useState<Tab>('preset');
@@ -158,10 +160,10 @@ export function TemplateGallery({ language, onLanguageChange, onUse, suggested =
 
       {tab === 'mine' && canManage ? (
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={() => manage.onCreate(shown, 'ai')} data-testid="template-create-ai">
+          {aiAccess !== false && <Button type="button" onClick={() => manage.onCreate(shown, 'ai')} data-testid="template-create-ai">
             <Sparkles aria-hidden="true" className="size-4" />
             {t('marketingTemplates.gallery.createAi')}
-          </Button>
+          </Button>}
           <Button type="button" variant="outline" onClick={() => manage.onCreate(shown, 'manual')} data-testid="template-create-manual">
             <PenLine aria-hidden="true" className="size-4" />
             {t('marketingTemplates.gallery.createManual')}

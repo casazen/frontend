@@ -168,3 +168,33 @@ export function ReviewStep() {
     </div>
   );
 }
+
+/** The answers so far, on the right of the steps on a wide screen; the last step has the full summary, so it is not repeated there. */
+export function SummaryAside({ stepId }: { stepId: string }) {
+  const { t } = useTranslation();
+  const { control } = useFormContext<LongRentPropertyWizardValues>();
+  const values = useWatch({ control }) as LongRentPropertyWizardValues;
+  if (stepId === 'review') return null;
+
+  const street = values.unit.trim() ? `${values.address.trim()}, ${values.unit.trim()}` : values.address.trim();
+  const rows: Array<[string, string]> = [
+    [t('longRentProperties.wizard.review.name'), values.name.trim()],
+    [t('longRentProperties.wizard.review.address'), [street, values.city.trim()].filter(Boolean).join(', ')],
+    [t('longRentProperties.wizard.review.cadastral'), t(isCadastralComplete(values) ? 'longRentProperties.wizard.aside.complete' : 'longRentProperties.wizard.aside.toComplete')],
+    [t('longRentProperties.wizard.review.ape'), t(hasApeSelection(values) ? 'longRentProperties.wizard.aside.added' : 'longRentProperties.wizard.aside.toAdd')],
+  ];
+
+  return (
+    <section aria-labelledby="long-rent-wizard-aside-title" className="mt-5 border-t pt-4" data-testid="long-rent-wizard-aside">
+      <h3 id="long-rent-wizard-aside-title" className="text-sm font-semibold">{t('longRentProperties.wizard.aside.title')}</h3>
+      <dl className="mt-2 space-y-2 text-sm">
+        {rows.map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="break-words font-medium">{value || '—'}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

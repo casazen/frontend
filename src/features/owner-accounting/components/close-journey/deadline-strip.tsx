@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { closePath } from '../../owner-accounting-model';
 import { deadlineIcs, deadlineUid, type Deadline, type DeadlineKind, type DeadlineTone } from '../../close-journey-model';
 import { useOwnerFormat } from '../../use-owner-format';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 interface DeadlineStripProps {
   deadlines: readonly Deadline[];
@@ -51,6 +52,7 @@ export function DeadlineStrip({ deadlines, bell, onOpen }: DeadlineStripProps) {
 
 function DeadlineCard({ deadline, onOpen }: { deadline: Deadline; onOpen: () => void }) {
   const { t } = useTranslation();
+  const { pathOf } = useMovedPagePath();
   const { date, month } = useOwnerFormat();
   const KindIcon = KIND_ICON[deadline.kind];
   const tone = TONE[deadline.tone];
@@ -72,7 +74,7 @@ function DeadlineCard({ deadline, onOpen }: { deadline: Deadline; onOpen: () => 
         day: deadline.due,
         title: t(`ownerAccounting.journey.deadlines.${deadline.kind}.event`, { month: deadline.month ? month(deadline.year, deadline.month) : '', year: deadline.year }),
         description: t(`ownerAccounting.journey.deadlines.${deadline.kind}.eventBody`),
-        url: `${window.location.origin}${closePath(deadline.year, deadline.month ?? 12)}&step=tax`,
+        url: `${window.location.origin}${pathOf(closePath(deadline.year, deadline.month ?? 12))}&step=tax`,
       },
       new Date(),
     );

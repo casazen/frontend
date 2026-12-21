@@ -21,8 +21,8 @@ fonte_codice: [frontend/src/features/bookings/bookings-page.tsx, frontend/src/fe
 | Elenco prenotazioni | Tutte le prenotazioni con ricerca, schede di stato, filtri e viste salvate; esporta in CSV | Prenotazioni | gestore, amministratore | Disponibile | Trovare una prenotazione |
 | Nuova prenotazione | Registra un soggiorno preso per telefono o di persona, in 5 passi | Prenotazioni › «Nuova prenotazione» | gestore, amministratore | Disponibile | Creare una prenotazione manuale |
 | Richieste «Da confermare» | Accetti o rifiuti le richieste con pagamento in struttura (hai 24 ore) | Prenotazioni › scheda «Da confermare» | gestore, amministratore | Disponibile | Rispondere a una richiesta di prenotazione |
-| Scheda prenotazione | Soggiorno, messaggi, check-in online, pagamento, cronologia | Prenotazioni › nome dell'ospite | gestore, amministratore | Disponibile | Leggere la scheda di una prenotazione |
-| Registra arrivo | Segna che l'ospite è arrivato (stato «Check-in effettuato») | Riga della prenotazione o scheda | gestore, amministratore | Disponibile | Registrare l'arrivo di un ospite |
+| Scheda prenotazione | Soggiorno con storico, messaggi, check-in online, pagamento | Prenotazioni › nome dell'ospite | gestore, amministratore | Disponibile | Leggere la scheda di una prenotazione |
+| Registra arrivo | Segna che l'ospite è arrivato (stato «Check-in effettuato») | Riga o menu della scheda con arrivo manuale | gestore, amministratore | Disponibile | Registrare l'arrivo di un ospite |
 | Chiusura del soggiorno | La partenza si registra da sola oppure con il check-out guidato (imposta, pulizie, casa pronta) | Scheda prenotazione · Adempimenti | gestore, amministratore | Disponibile | Chiudere il soggiorno alla partenza |
 | Modifica prenotazione | Cambia date, ospiti e note, con ricalcolo di prezzo e pagamenti | Scheda › menu | gestore, amministratore | Disponibile | Modificare una prenotazione |
 | Annulla prenotazione | Annulla e, dove serve, rimborsa | Riga o scheda › «Annulla prenotazione» | gestore, amministratore | Disponibile | Annullare una prenotazione |
@@ -33,6 +33,9 @@ fonte_codice: [frontend/src/features/bookings/bookings-page.tsx, frontend/src/fe
 | Flusso | Scegli quali passaggi fa CasaZen e quali fai tu | Prenotazioni › scheda «Flusso» | amministratore (gli altri la leggono) | Disponibile | Scegliere cosa fa CasaZen da solo |
 | Portale ospiti della prenotazione | Gestisci l'area dell'ospite per quel soggiorno | Scheda › menu «Portale ospiti» | gestore, amministratore | Su attivazione | Vedi [[portale-ospite]] |
 | Messaggi programmati | Mostra i messaggi che le routine manderanno all'ospite | Scheda › «Soggiorno» | gestore, amministratore | Su attivazione | Vedi [[routine-ai-crm]] |
+| Spazio di lavoro della prenotazione | Testata su due righe, percorso del soggiorno e tab Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note, Storico | Scheda prenotazione | gestore, amministratore | Su attivazione | Lavorare una prenotazione dallo spazio di lavoro |
+| Da fare e avvisi con pannello | Le attività di oggi e dei prossimi giorni; ognuna si apre in un pannello laterale | Da fare · Cruscotto › «Da fare oggi» | gestore, amministratore | Su attivazione | Sbrigare le attività dal pannello laterale |
+| Planner | Il calendario di tutti gli immobili con gruppi, codici brevi, ricerca, filtri rapidi e schermo intero | Calendario | gestore, amministratore | Su attivazione | Usare il Planner |
 
 ## Come funziona
 
@@ -44,15 +47,15 @@ Ogni prenotazione ha uno di questi cinque stati.
 | Stato | Cosa significa | Cosa puoi fare |
 |---|---|---|
 | In attesa | Il soggiorno non è ancora valido: è una richiesta con «Paga in struttura» che aspetta te o l'email dell'ospite, oppure un pagamento online non ancora completato. Le date sono tenute da parte. | Accettare o rifiutare la richiesta; altrimenti aspettare. Se nessuno risponde, la richiesta scade e le date tornano libere. |
-| Confermata | Il soggiorno è valido e le notti sono occupate sul calendario, sul sito e sui canali collegati. | Mandare il link per il check-in online, registrare l'arrivo, modificare (dove consentito), annullare. |
-| Check-in effettuato | L'arrivo è registrato: l'ospite è nell'immobile. | Registrare la partenza, annullare se serve. |
+| Confermata | Il soggiorno è valido e le notti sono occupate sul calendario, sul sito e sui canali collegati. | Mandare il link per il check-in online, verificare l'orario di arrivo, modificare (dove consentito), annullare. |
+| Check-in effettuato | L'arrivo è registrato: l'ospite è nell'immobile. | Verificare la partenza, annullare se serve. |
 | Check-out effettuato | Il soggiorno è concluso. | Leggere i messaggi (per 7 giorni), chiedere una recensione, vedere incassi e documenti. |
-| Annullata | Le date sono di nuovo libere. | Leggere il motivo nella scheda «Cronologia». Non si riapre: se serve, ne crei una nuova. |
+| Annullata | Le date sono di nuovo libere. | Leggere il motivo nello «Storico del soggiorno». Non si riapre: se serve, ne crei una nuova. |
 
 > **Attenzione:** «Check-in online» (i dati e i documenti che l'ospite compila) e «Check-in effettuato» (l'arrivo registrato) sono due cose diverse. Il primo si prepara prima dell'arrivo, il secondo è il momento in cui l'ospite entra. Lo spiega [[ospiti-checkin]].
 
 ### Da dove arriva una prenotazione e cosa cambia
-L'elenco mostra il **canale** (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali): per i portali vedi il loro logo, per gli altri il nome con un'icona. Sotto compare l'**origine** (Portale, Sito dell'agenzia, Sito CasaZen, Manuale) solo quando aggiunge qualcosa al canale: per esempio il portale dietro un channel manager, o il sito dell'agenzia finché non ne hai caricato il logo.
+L'elenco mostra il **canale** (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali): per i portali vedi il loro logo, per gli altri il nome con un'icona. Sotto compare l'**origine** (Portale, Sito dell'agenzia, Sito CasaZen, Manuale) solo quando aggiunge qualcosa al canale: per esempio il portale dietro il tuo channel manager, o il sito dell'agenzia finché non ne hai caricato il logo.
 
 Per un «Sito diretto» al posto della scritta vedi il **logo del sito da cui ha prenotato l'ospite**: il logo della tua agenzia se è arrivato dal sito dell'agenzia, il logo di CasaZen se è arrivato dal sito CasaZen. Il logo basta: nell'elenco, nel riquadro laterale e nel dettaglio della prenotazione sotto non compare anche «Sito dell'agenzia» o «Sito CasaZen»; quelle parole restano nel filtro «Origine» dell'elenco. Il logo dell'agenzia è quello caricato in **Aspetto sito** ([[sito-prenotazione]]): finché non ne carichi uno resta la scritta «Sito diretto». Lo stesso logo compare nel dettaglio della prenotazione, nel calendario, nei prossimi soggiorni dell'immobile, nei soggiorni dell'ospite e nella scheda della prenotazione dentro i messaggi.
 
@@ -61,19 +64,19 @@ Per un «Sito diretto» al posto della scritta vedi il **logo del sito da cui ha
 | Sito, pagamento online con carta | Appena l'ospite paga (ha 30 minuti per completare, poi scade) | CasaZen, sul tuo conto di pagamento | Sì, prima dell'arrivo; i pagamenti si adeguano | Da te, con rimborso |
 | Sito, «Paga in struttura» | Quando la accetti | Tu, in struttura | Non finché è una richiesta | Da te, o il rifiuto |
 | Inserita a mano | Subito | Tu (link di pagamento, bonifico o in struttura) | Sì, prima dell'arrivo | Da te |
-| Portale (Airbnb, Booking.com…) tramite channel manager | Quando arriva, già confermata | Il portale | Sul portale: lo chiede l'ospite | Dal portale, oppure con «Chiedi l'annullamento» dove il portale lo permette |
+| Portale (Airbnb, Booking.com…) tramite il tuo channel manager | Quando arriva, già confermata | Il portale | Sul portale: lo chiede l'ospite | Dal portale, oppure con «Chiedi l'annullamento» dove il portale lo permette |
 | Blocco di un calendario iCal | Non è una prenotazione: sono solo date occupate, senza il nome dell'ospite | Il portale | — | — |
 
 Per una prenotazione di un portale CasaZen non calcola i prezzi: mostra gli importi che comunica il canale, in «Importi del canale» nella scheda «Pagamento». Non registrare l'incasso anche in CasaZen: lo conteresti due volte nei ricavi.
 
-**Le richieste «Da confermare» non sono quelle dei portali.** Il passaggio «Da confermare» esiste solo per le richieste del tuo sito con «Paga in struttura». Le prenotazioni di Airbnb, Booking.com e degli altri portali non passano da lì: arrivano dal channel manager già confermate (se un portale ti chiede di approvare una richiesta, lo fai sul portale). Se i portali sono collegati solo con un calendario iCal, in CasaZen arrivano come date occupate senza il nome dell'ospite: per mandargli il check-in online e comunicarlo alla Questura trasformale in soggiorno ([[prenotazioni#creare-un-soggiorno-da-un-blocco-di-un-altro-canale]]).
+**Le richieste «Da confermare» non sono quelle dei portali.** Il passaggio «Da confermare» esiste solo per le richieste del tuo sito con «Paga in struttura». Le prenotazioni di Airbnb, Booking.com e degli altri portali non passano da lì: arrivano dal tuo channel manager già confermate (se un portale ti chiede di approvare una richiesta, lo fai sul portale). Se i portali sono collegati solo con un calendario iCal, in CasaZen arrivano come date occupate senza il nome dell'ospite: per mandargli il check-in online e comunicarlo alla Questura trasformale in soggiorno ([[prenotazioni#creare-un-soggiorno-da-un-blocco-di-un-altro-canale]]).
 
 ### Cosa fa CasaZen da solo e cosa devi fare tu
 Con le impostazioni iniziali CasaZen fa da solo questi passaggi, e ti avvisa quando li ha fatti:
 - conferma le prenotazioni dei portali e quelle pagate sul tuo sito;
 - manda all'ospite il link per il check-in online 3 giorni prima dell'arrivo;
-- registra l'arrivo alla fine del giorno di arrivo;
-- registra la partenza all'orario di check-out dell'immobile (alle 10:00 se non ne hai indicato uno), **senza chiederti nulla** (vedi «Due modi di chiudere un soggiorno»);
+- registra l’arrivo all’orario concordato, se la gestione degli orari è attiva, altrimenti a fine giornata,
+- registra la partenza all’orario di check-out concordato o previsto per l’immobile,
 - dichiara la casa pronta quando la pulizia è fatta;
 - fa scadere le richieste senza risposta e i pagamenti non completati, e libera le date.
 
@@ -82,13 +85,23 @@ Restano **a te**: rispondere alle richieste «Da confermare»; la comunicazione 
 ### Due modi di chiudere un soggiorno
 La partenza dell'ospite si può registrare in due modi. Non sono la stessa cosa.
 
-- **Partenza registrata da CasaZen.** Con le impostazioni iniziali, all'orario di check-out la prenotazione passa a «Check-out effettuato» da sola. CasaZen non ti chiede nulla: non registra come hai riscosso l'imposta di soggiorno (nella chiusura resta «riscossione non indicata»), non chiede le pulizie a un fornitore e dichiara la casa pronta solo come hai scelto nel «Flusso» («Al check-out» o «Quando la pulizia è fatta»).
+- **Partenza registrata da CasaZen.** Con le impostazioni iniziali, all'orario di check-out la prenotazione passa a «Check-out effettuato» da sola. CasaZen non ti chiede nulla: non registra come hai riscosso l'imposta di soggiorno (nella chiusura resta «riscossione non indicata»), lascia le richieste di pulizia alle eventuali routine attive e dichiara la casa pronta solo come hai scelto nel «Flusso» («Al check-out» o «Quando la pulizia è fatta»).
 - **Check-out guidato.** Lo fai tu, dal giorno di arrivo, su una prenotazione «Confermata» o «Check-in effettuato». Ti accompagna in cinque passi (Soggiorno, Alloggiati, Pulizie, Imposta, Proprietà; per un immobile in Svizzera il secondo passo è «Notifica ospiti», vedi [[cin-identificazione-ticino]]) e si chiude con «Chiudi soggiorno». È qui che confermi che l'ospite è partito, chiedi le pulizie a un fornitore, indichi come è stata riscossa l'imposta di soggiorno e dichiari la casa pronta. Se la partenza automatica è attiva, CasaZen chiude il soggiorno al primo controllo utile dopo l’orario di check-out anche con la procedura aperta. I dati già salvati restano disponibili.
 
 Il check-out guidato **non è obbligatorio** e non è bloccato da Alloggiati o dalla casa non pronta. Se lo salti non perdi nulla del soggiorno, ma queste cose restano da fare a mano: dichiarare la casa pronta (finché non lo fai resta in **Adempimenti › Da chiudere**), dire come hai riscosso l'imposta di soggiorno e chiedere le pulizie. I passi del check-out guidato e la pagina dell'imposta sono in [[imposta-soggiorno-documenti#chiudere-un-soggiorno-con-il-check-out]].
 
 ### Il calendario: cosa vedi
-Il calendario ha quattro viste: **Timeline** (tutti gli immobili, un giorno per colonna), **Mese**, **Settimana** e **Giorno** (un immobile alla volta). Su uno schermo largo si apre la Timeline: accanto al nome di ogni immobile c'è la sua foto di copertina, e le prenotazioni e le date bloccate dei portali mostrano il logo del portale quando la barra è abbastanza larga; aprendo la barra leggi sempre il nome del canale. I colori della legenda sono:
+
+Sul calendario le icone indicano pulizie, manutenzioni ed esperienze con una data. Un’attività da sola apre il dettaglio, più attività nello stesso giorno portano all’agenda sotto la griglia. Le frecce accanto alla data passano ai giorni con attività. Un intervento da solo non blocca la vendita di una notte.
+
+Quando puoi modificare prenotazioni e immobili, scegli una notte dalla griglia e apri **Disponibilità**. Puoi controllare anche la prima notte ancora utile dal dettaglio di un blocco. Se più vincoli coincidono, rivedili tutti. Per iCal e il tuo channel manager intervieni alla fonte e poi ricontrolla. Lo stato degli invii recenti per il periodo riguarda le modifiche al calendario. Un invio fallito da solo non dimostra che la notte sia chiusa.
+
+La vista attiva è sottolineata. Il periodo e i comandi di navigazione sono sopra le date. La legenda è sotto il calendario. Nelle celle strette il nome dell’ospite ha precedenza sul canale, consultabile aprendo il soggiorno.
+
+Nell’elenco prenotazioni, leggi le date in blu da sinistra a destra, dall’arrivo alla partenza. Sulla scheda del soggiorno trovi il riepilogo del pagamento prima dei riferimenti della prenotazione.
+
+Quando la Timeline mostra un solo immobile, il nome passa sopra le date e la griglia usa tutta la larghezza. Scorri orizzontalmente sui telefoni. Con più immobili, i nomi rimangono a sinistra.
+Il calendario ha quattro viste: **Timeline** (tutti gli immobili, un giorno per colonna), **Mese**, **Settimana** e **Giorno** (un immobile alla volta). Su uno schermo largo si apre la Timeline: accanto al nome di ogni immobile c'è la sua foto di copertina, e le prenotazioni e le date bloccate dei portali mostrano il logo del portale quando la barra è abbastanza larga; aprendo la barra leggi sempre il nome del canale. Apri **Legenda** per vedere il significato dei colori e dei simboli.
 - Prenotazione confermata;
 - Richiesta in attesa di conferma;
 - Ospite arrivato;
@@ -103,19 +116,34 @@ Il calendario ha quattro viste: **Timeline** (tutti gli immobili, un giorno per 
 I prezzi e le restrizioni per notte (soggiorno minimo, arrivi e partenze chiusi) si leggono e si cambiano dallo stesso calendario: li spiega [[prezzi-tariffe]].
 
 ### La cronologia di una prenotazione
-Nella prenotazione apri la scheda «Cronologia», accanto a «Pagamento». Qui trovi gli eventi registrati (richiesta ricevuta, prenotazione confermata, pagamento ricevuto, link inviato, documenti ricevuti, arrivo, avvio del check-out guidato, partenza, rimborsi). Se la prenotazione è annullata trovi il motivo: l'ospite ha annullato, hai rifiutato la richiesta, la richiesta è scaduta, l'ospite non ha confermato l'email in tempo, il pagamento non è arrivato in tempo, le date non erano più libere quando l'ospite ha pagato.
+Nella scheda «Soggiorno» trovi lo «Storico del soggiorno» nel riepilogo. Qui trovi gli eventi registrati (richiesta ricevuta, prenotazione confermata, pagamento ricevuto, link inviato, documenti ricevuti, arrivo, avvio del check-out guidato, partenza, rimborsi). Se la prenotazione è annullata trovi il motivo: l'ospite ha annullato, hai rifiutato la richiesta, la richiesta è scaduta, l'ospite non ha confermato l'email in tempo, il pagamento non è arrivato in tempo, le date non erano più libere quando l'ospite ha pagato.
+
+Nello storico operativo puoi aprire le richieste ai fornitori e distinguere «Intervento richiesto» da «Intervento accettato». Il completamento della pulizia e «Immobile pronto per una nuova prenotazione» sono passaggi distinti. Se lo storico operativo non è disponibile, trovi ancora le richieste in «Interventi». Le «Routine AI attive» indicano le automazioni abilitate. Il comando «Aggiungi o modifica routine» richiede il modulo AI e i permessi di amministrazione.
+
+### Concordare un arrivo anticipato o una partenza posticipata
+Se la gestione degli orari è attiva, apri gli extra della prenotazione e inserisci «Orario concordato» prima di approvare il check-in anticipato o il check-out posticipato. Per un extra già pagato senza orario puoi inserire un orario futuro e premere «Salva». Dopo aver fornito il servizio scegli «Segna erogato», anche se manca un orario. Una volta pagato l’extra, l’ospite trova l’orario accanto alla data nel portale. L’ora di arrivo indicativa comunicata dall’ospite resta separata.
+
+Perché un extra sposti l’orario della prenotazione, in **Extra della casa** imposta «Cambia l’orario del soggiorno» su «Early check-in» o «Late check-out»: il nome dell’extra da solo non basta. Con la gestione degli orari attiva puoi indicare anche un «Orario predefinito», per esempio le 13:00 per un late check-out. Quando l’ospite paga, la prenotazione prende quell’orario; se l’extra richiede la tua approvazione, lo trovi già compilato e puoi cambiarlo. L’orario predefinito vale solo se anticipa l’arrivo o posticipa la partenza standard della casa.
+
+Se l’extra è pagato e l’orario è confermato, lo vedi in «Soggiorno» accanto alla data. L’orario concordato non è modificabile e resta valido anche se disattivi i nuovi accordi. Se CasaZen ti chiede di indicare l’orario, verifica la richiesta aggiornata e inseriscilo prima di approvarla.
+
+Con la registrazione automatica e la gestione degli orari attive, CasaZen aggiorna lo stato al primo controllo utile. Senza un accordo valgono gli orari dell’immobile. Se anche questi mancano, CasaZen usa le 15:00 per l’arrivo e le 10:00 per la partenza. Con la gestione degli orari disattivata, in assenza di accordi già validi, l’arrivo viene registrato a fine giornata e la partenza all’orario dell’immobile o alle 10:00.
+
+Se hai attivato l’invio programmato del codice di accesso, la disponibilità tiene conto dell’anticipo concordato e pagato. L’ospite deve comunque soddisfare i requisiti di accesso.
+
+Se l’ospite non arriva, apri **Check-in online › Apri il check-in guidato** il giorno di arrivo. Anche dopo un arrivo automatico puoi correggere lo stato se CasaZen mostra «L’ospite non è arrivato». Leggi le condizioni in [[ospiti-checkin#segnare-che-l-ospite-non-e-arrivato]].
 
 ## Come fare
 
 ### Trovare una prenotazione
-1. Apri **Affitti brevi › Prenotazioni**. La lista si apre sulla scheda «In arrivo». In alto quattro riquadri contano le prenotazioni «Da confermare», «In arrivo», «In corso» e «Concluse»: premine uno per vedere quelle prenotazioni (fa lo stesso della scheda con lo stesso nome, e i numeri seguono la ricerca e i filtri).
+1. Apri **Affitti brevi › Prenotazioni**. La lista si apre sulla scheda «In arrivo». Ogni scheda mostra il conteggio per quello stato, aggiornato in base alla ricerca e ai filtri.
 2. Scegli una scheda: «Tutte», «Da confermare», «In arrivo», «In corso», «Concluse» o «Cancellate». «Da confermare» mostra anche il numero delle richieste che aspettano te.
 3. Scrivi nel campo «Cerca ospite, codice o immobile». La ricerca guarda in tutte le prenotazioni, non solo nella pagina che vedi.
 4. Restringi con i filtri: «Immobile», «Canale», «Origine», «Arrivo tra le date», «Check-in online» (Tutti, Documenti ricevuti, Link da inviare, In attesa dell'ospite: che cosa vuol dire ciascuno lo spiega la tabella in [[ospiti-checkin#capire-a-che-punto-e-il-check-in-online]]).
 5. Per un filtro che usi spesso scegli una vista: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
-6. Premi sul nome dell'ospite: si apre una scheda di riepilogo. Da lì «Apri la scheda completa» porta alla pagina intera.
+6. Premi sulle date blu per aprire la scheda completa. Il nome dell’ospite apre il riepilogo rapido.
 
-Ogni riga mostra ospite (con le iniziali) e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Se lo spazio di lavoro della prenotazione è attivo, sotto l'ospite trovi il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e puoi aggiungere anche le colonne Check-in, Check-out e Ospiti. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
 
 ### Creare una prenotazione manuale
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario»; l'immobile e le date; nome ed e-mail dell'ospite (l'e-mail serve per mandargli il check-in online); sapere come pagherà (link di pagamento, bonifico o in struttura). Dopo la creazione il soggiorno è subito **Confermato**.
@@ -128,7 +156,7 @@ Ogni riga mostra ospite (con le iniziali) e immobile, il giorno di arrivo in evi
 7. Passo **Riepilogo**: leggi «Cosa succede quando crei la prenotazione» e premi «Crea la prenotazione».
 8. Nella schermata finale vedi che cosa è andato a buon fine e cosa resta da fare. Con «Crea e invia il link» mandi il link di pagamento. Con «Apri la prenotazione» passi alla scheda.
 
-Cosa succede dopo: le notti risultano occupate sul calendario, sul sito di prenotazione e nel calendario iCal che i portali leggono. Pochi giorni prima dell'arrivo l'ospite riceve per email il link per il check-in online. Se l'immobile è collegato al channel manager, la prenotazione viene creata anche lì e chiude le date sugli altri canali: se questo non riesce, la schermata finale lo dice e ti offre «Riprova l'invio».
+Cosa succede dopo: le notti risultano occupate sul calendario, sul sito di prenotazione e nel calendario iCal che i portali leggono. Pochi giorni prima dell'arrivo l'ospite riceve per email il link per il check-in online. Se l'immobile è collegato al tuo channel manager, la prenotazione viene creata anche lì e chiude le date sugli altri canali: se questo non riesce, la schermata finale lo dice e ti offre «Riprova l'invio».
 > **Attenzione:** se il pagamento lo incassa il portale, non registrare l'incasso anche in CasaZen: lo conteremmo due volte nei tuoi ricavi.
 > **Nota:** la bozza si salva da sola: se esci, ritrovi quello che avevi scritto.
 
@@ -146,28 +174,27 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 
 ### Leggere la scheda di una prenotazione
 1. Apri la prenotazione dall'elenco o dal calendario.
-2. In alto trovi il nome dell'ospite, lo stato e il blocco «Cosa succede ora» con il pulsante giusto (per esempio «Registra l'arrivo di …»). Il blocco dice anche se «Tocca a te» o «Tocca all'ospite». Nelle parti diverse da «Soggiorno», sotto il nome c'è una fascia con la foto dell'immobile, l'arrivo, la partenza, le notti, gli ospiti e il totale.
+2. Sotto le date del soggiorno trovi il prossimo passo e, quando disponibile, l’azione da eseguire. In «Soggiorno» vedi le richieste ai fornitori. «Richiesta inviata dalla routine AI» indica una pulizia creata automaticamente per quella prenotazione. Controlla lo stato per sapere se il fornitore ha accettato e scegli «Apri intervento» per i dettagli. Se vedi solo la routine attiva, la richiesta potrebbe ancora mancare. Lo storico completo segue gli interventi. Per i documenti apri «Check-in online». Nelle parti diverse da «Soggiorno», sotto il nome c'è una fascia con la foto dell'immobile, l'arrivo, la partenza, le notti, gli ospiti e il totale.
 3. Sotto trovi le parti della scheda, qui descritte una per una.
 
 - **Soggiorno**: a sinistra l'immobile con la sua foto e l'indirizzo, il check-in e il check-out (con gli orari dell'immobile, se li hai indicati), gli ospiti e le richieste speciali; sotto, le richieste ai fornitori (per esempio «Richiedi le pulizie»), le recensioni di quel soggiorno e, su attivazione ([[per-iniziare#cosa-significa-su-attivazione]]), i messaggi programmati. A destra l'ospite con i contatti e, se c'è il suo numero, «Scrivi su WhatsApp» ([[messaggi-recensioni#scrivere-a-un-ospite-su-whatsapp]]), i «Riferimenti della prenotazione» (codice, origine, data di creazione e ultimo aggiornamento) e il riquadro «Pagamento» con il totale e quanto è già incassato; «Dettagli» apre la parte Pagamento.
 - **Messaggi**: la conversazione con l'ospite (solo per le prenotazioni del tuo sito, confermate; si chiude 7 giorni dopo la partenza). Vedi [[messaggi-recensioni]].
 - **Check-in online**: a sinistra lo stato del link e i dati e documenti dell'ospite, a destra Alloggiati Web. Vedi [[ospiti-checkin]].
 - **Pagamento**: nel «Riepilogo pagamento» il prezzo diviso in soggiorno, pulizia e tassa di soggiorno, con il totale; accanto lo «Stato del pagamento» con una barra di quanto è incassato, l'«Importo incassato», «Resta da incassare» e il pulsante «Registra incasso». Sotto, su attivazione, i «Documenti fiscali» della prenotazione: per ognuno il totale, cosa contiene (per esempio «Soggiorno · Imposta di soggiorno») e a chi è intestato; il nome apre la pagina del documento ([[fisco-documenti#aprire-un-documento-dalla-prenotazione]]). Accanto ci sono i «Dati di fatturazione», poi l'elenco degli incassi. Vedi [[incassi]].
-- **Cronologia** mostra gli eventi della prenotazione in ordine di data.
-- Dal menu della scheda: «Portale ospiti» (su attivazione), «Cronologia», «Modifica prenotazione», «Apri l'immobile», «Apri il calendario», «Annulla prenotazione».
+- Dal menu della scheda: «Portale ospiti» (su attivazione), «Modifica prenotazione», «Apri l'immobile», «Apri il calendario», «Annulla prenotazione».
 
 ### Registrare l'arrivo di un ospite
-**Ti serve:** il permesso di modificare «Prenotazioni e calendario» e una prenotazione «Confermata», dal giorno di arrivo al giorno di partenza. Con le impostazioni iniziali lo fa CasaZen alla fine del giorno di arrivo. Se vuoi farlo tu:
-1. Apri la prenotazione (stato «Confermata»).
-2. Se hai scelto «In automatico», la scheda mostra quando CasaZen registrerà l’arrivo. Non devi confermare nulla. Se hai scelto «Lo fai tu», premi «Registra arrivo» e conferma.
+**Ti serve:** il permesso di modificare «Prenotazioni e calendario» e una prenotazione «Confermata», dal giorno di arrivo al giorno di partenza.
+1. Trova la prenotazione «Confermata» in **Prenotazioni** e verifica i dati.
+2. Se hai scelto «Lo fai tu», scegli «Registra arrivo» nella riga o nel menu con i tre punti della scheda. Se CasaZen non riesce a verificare la modalità, premi «Riprova». In modalità automatica non devi confermare nulla. Accanto alla data, «Registrazione automatica» indica come verrà registrato l’arrivo.
 3. CasaZen ti dice se i dati degli ospiti per Alloggiati Web sono completi (per un immobile in Svizzera, quelli per la notifica alla polizia del cantone). Se mancano puoi registrare l'arrivo lo stesso e completarli subito dopo con «Completa i dati degli ospiti» (per modificare i dati degli ospiti serve il permesso di inviare i dati degli ospiti, lo stesso di Alloggiati Web).
 
-La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il giorno previsto, il termine per Alloggiati Web resta calcolato dal giorno di check-in; in Svizzera resta da fare la notifica degli ospiti del giorno di check-in. **Se l'ospite non arriva**, segnalalo il giorno stesso dal check-in guidato con «L'ospite non è arrivato» ([[ospiti-checkin#segnare-che-l-ospite-non-e-arrivato]]): una volta registrato l'arrivo (da te o da CasaZen a fine giornata) non si può più segnare, e il soggiorno prosegue come uno normale anche per i documenti fiscali ([[fisco-documenti]]).
+La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il giorno previsto, il termine per Alloggiati Web resta calcolato dal giorno di check-in; in Svizzera resta da fare la notifica degli ospiti del giorno di check-in. **Se l'ospite non arriva**, segnalalo il giorno stesso dal check-in guidato con «L'ospite non è arrivato» ([[ospiti-checkin#segnare-che-l-ospite-non-e-arrivato]]): una volta registrato l'arrivo (da te o da CasaZen) non si può più segnare, e il soggiorno prosegue come uno normale anche per i documenti fiscali ([[fisco-documenti]]).
 
 ### Chiudere il soggiorno alla partenza
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario»; una prenotazione «Confermata» o «Check-in effettuato», dal giorno di arrivo; per il check-out guidato, sapere come hai riscosso l'imposta di soggiorno.
 1. Se non fai nulla, con le impostazioni iniziali CasaZen registra la partenza da sola all'orario di check-out: la prenotazione passa a «Check-out effettuato».
-2. Se vuoi dichiarare l'imposta di soggiorno, chiedere le pulizie a un fornitore o dichiarare la casa pronta, avvia il check-out guidato dalla prenotazione, oppure da **Adempimenti** con «Registra partenza», e vai fino a «Chiudi soggiorno». I passi sono in [[imposta-soggiorno-documenti#chiudere-un-soggiorno-con-il-check-out]].
+2. Con la partenza manuale puoi dichiarare l’imposta, chiedere le pulizie o dichiarare la casa pronta. Seleziona «Registra partenza» dal menu della prenotazione o da **Adempimenti**. Dal giorno di partenza trovi il comando anche nella riga di **Prenotazioni**. Completa la procedura fino a «Chiudi soggiorno». I passi sono in [[imposta-soggiorno-documenti#chiudere-un-soggiorno-con-il-check-out]].
 3. Se preferisci che CasaZen non chiuda mai da sola, in **Impostazioni › Flusso delle prenotazioni** metti «Partenza» su «Lo fai tu» ([[prenotazioni#scegliere-cosa-fa-casazen-da-solo]]).
 
 Dopo «Chiudi soggiorno» la prenotazione risulta conclusa. La partenza registrata non si disfa da qui.
@@ -177,7 +204,7 @@ Dopo «Chiudi soggiorno» la prenotazione risulta conclusa. La partenza registra
 1. Apri la prenotazione e scegli «Modifica prenotazione» dal menu. Se la voce non c'è, la prenotazione non si può modificare da CasaZen (vedi «Regole e limiti»).
 2. Cambia date, numero di ospiti e minori, oppure le note. Il prezzo viene ricalcolato, tassa di soggiorno compresa.
 3. Per una prenotazione del tuo sito già pagata si apre «Controlla prima di salvare»: ti dice il nuovo totale e che cosa succede ai soldi (rimborso sulla carta, addebito sulla carta salvata, link di pagamento per la differenza, oppure niente). Finché non premi «Conferma e salva» non è salvato nulla.
-4. Se l'immobile è collegato al channel manager, la modifica parte anche lì. La pagina ti dice a che punto è; se non è arrivata premi «Riprova ora». Se nel channel manager la prenotazione è stata cambiata, scegli «Tieni la versione di CasaZen» oppure «Usa la versione del channel manager».
+4. Se l'immobile è collegato al tuo channel manager, la modifica parte anche lì. La pagina ti dice a che punto è; se non è arrivata premi «Riprova ora». Se lì la prenotazione è stata cambiata, scegli «Tieni la versione di CasaZen» oppure «Usa la versione del tuo channel manager».
 
 Se i soldi si muovono serve anche il permesso di gestire i pagamenti; per cambiare solo le note basta quello delle prenotazioni. Se nuove date si sovrappongono a un altro soggiorno o a un blocco, il salvataggio è rifiutato.
 
@@ -191,7 +218,7 @@ Se i soldi si muovono serve anche il permesso di gestire i pagamenti; per cambia
 > **Attenzione:** se annulli tu una prenotazione pagata online, CasaZen rimborsa all'ospite **tutto** ciò che ha pagato con carta, qualunque siano le condizioni di cancellazione dell'immobile: la finestra non ti lascia rimborsare meno. L'annullamento e il rimborso non si possono annullare né ritirare. Se non vuoi rimborsare tutto, non annullare da qui.
 
 Quando annulli tu una prenotazione pagata online, CasaZen rimborsa all'ospite tutto ciò che ha pagato con carta. Un rimborso risulta fatto solo quando lo conferma il servizio di pagamento: fino ad allora lo vedi «in attesa». Gli importi pagati fuori da CasaZen (contanti, bonifico) non vengono restituiti da CasaZen: ti dice quanto resta da rimborsare e lo gestisci tu.
-Per una prenotazione di un portale la finestra è diversa: «Chiedi al tuo channel manager di annullare questa prenotazione». Premi «Chiedi l'annullamento»: la prenotazione risulta annullata in CasaZen solo quando il channel manager conferma. Da CasaZen non si muove nessun pagamento. Se il portale non lo permette, trovi la frase che dice come fare (di solito: l'ospite annulla sul portale).
+Per una prenotazione di un portale la finestra è diversa: «Chiedi al tuo channel manager di annullare questa prenotazione». Premi «Chiedi l'annullamento»: la prenotazione risulta annullata in CasaZen solo quando il tuo channel manager conferma. Da CasaZen non si muove nessun pagamento. Se il portale non lo permette, trovi la frase che dice come fare (di solito: l'ospite annulla sul portale).
 
 ### Controllare un soggiorno da verificare
 Quando il calendario del portale collegato non mostra più la prenotazione, o mostra date diverse, il soggiorno compare con «Da verificare» (elenco) e con il riquadro «Soggiorno da verificare» (nella scheda «Soggiorno» della prenotazione). CasaZen non modifica né cancella nulla: le date restano occupate.
@@ -199,12 +226,40 @@ Quando il calendario del portale collegato non mostra più la prenotazione, o mo
 2. Controlla sul portale. Se la prenotazione è stata cancellata, annulla il soggiorno in CasaZen.
 3. Se il portale ha date nuove giuste, premi «Applica le date del canale». Altrimenti premi «Segna come verificato».
 
+### Lavorare una prenotazione dallo spazio di lavoro
+**Ti serve:** lo spazio di lavoro della prenotazione attivo per la tua organizzazione.
+1. Apri la prenotazione. La prima riga mostra nome dell'ospite, stato, «Da incassare» con il totale, «Messaggio», «Registra incasso» e il menu «Altro», dove trovi anche «Sposta» e, per ultimo, l'annullamento.
+2. La seconda riga legge la prenotazione come una frase: codice, codice breve e immobile, date e notti, ospiti, canale. Il pulsante accanto al codice del canale lo copia.
+3. Sotto la testata il percorso del soggiorno mostra le tappe come punti: Pagamento, Check-in online, Identità, Alloggiati (in Ticino «Notifica cantonale»), Codice d'accesso, Arrivo, Pulizie, Partenza. Ogni tappa dice il suo stato a parole; una tappa di un modulo non attivo non compare.
+4. Premi una tappa o il pulsante della frase «chi deve agire» per aprire l'attività nel pannello laterale. «n da decidere» apre le decisioni che aspettano te.
+5. Passa da un tab all'altro: Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti (note per lo staff, per il proprietario o per le pulizie) e Storico.
+6. In Dettagli, se il server li indica, trovi la riga «Cancellazione» (per esempio «Non più rimborsabile (dal 11 dic)», oppure fino a quando il rimborso è intero o parziale) e, sotto il paese dell'ospite, la lingua che parla: quella scelta nel check-in online o, se manca, quella probabile del suo paese.
+7. Se gli ospiti per posto sono attivi, il tab Ospiti mostra una riga per ogni ospite previsto, anche senza dati: tipo, nascita, cittadinanza, documento con il numero mascherato e lo stato (Completo, Da completare, Documento da verificare), con i dati che mancano. «Completa» o «Apri» aprono i dati degli ospiti senza cambiare pagina; «Aggiungi ospite» aggiunge una persona.
+8. In Addebiti e pagamenti, quando il server lo indica, ogni addebito dice se il documento fiscale è Emesso (con il numero), Da emettere o Non previsto. Nel netto al proprietario la riga dei costi addebitati a mano è evidenziata con «Modificato a mano», e sotto trovi ogni costo con chi l'ha inserito e quando; un costo in attesa di approvazione non entra nel netto.
+
+### Sbrigare le attività dal pannello laterale
+**Ti serve:** il percorso del soggiorno attivo per la tua organizzazione.
+1. Apri **Da fare** dalla barra laterale, oppure «Da fare oggi» nel Cruscotto. Le attività sono divise in Oggi, Domani e Prossimi giorni; puoi vedere solo le tue, quelle dell'ospite o tutte.
+2. Premi una riga: si apre il pannello dell'attività, non la prenotazione. Nel pannello decidi una verifica d'identità, rispondi a una richiesta, sollecita il check-in, registri un incasso o mandi il codice d'accesso. Nel pannello di un pagamento di una prenotazione inserita in CasaZen, «Sollecita» manda di nuovo all'ospite il link di pagamento: sotto vedi quando l'hai sollecitato e da quando puoi farlo di nuovo.
+3. Dopo una decisione il pannello passa da solo all'attività successiva. Per muoverti usa «Precedente» e «Successiva» oppure i tasti J e K.
+4. «Apri la prenotazione» porta alla scheda già sulla tappa giusta. I conflitti di date aprono invece il Planner sui giorni interessati.
+
+### Usare il Planner
+**Ti serve:** il Planner attivo per la tua organizzazione.
+1. Apri **Calendario**: la pagina si chiama «Planner». Le barre cominciano a metà del giorno d'arrivo e finiscono a metà di quello di partenza, così vedi il tempo per le pulizie tra due soggiorni.
+2. Ogni barra mostra, nell'ordine, stato, canale, ospiti, pagamento e nome. Un lucchetto rosso con la scritta «Arrivo bloccato» indica che check-in o identità non sono completi alla soglia scelta.
+3. Le unità sono raggruppate: premi il nome di un gruppo per chiuderlo o riaprirlo, oppure scegli un solo gruppo dal filtro. I soggiorni del proprietario hanno l'icona della casa. Le viste sono Per unità, Mese, Settimana e Giorno; «Vista elenco», accanto alle viste, apre Prenotazioni.
+4. Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni. «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare, e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo.
+5. Con il mouse puoi scegliere la densità «Compatta»; sugli schermi touch resta «Comoda». «Schermo intero», o il tasto F, allarga il Planner.
+6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale, il percorso del soggiorno e i pulsanti «Apri la prenotazione», «Messaggio», «Registra incasso» e «Sposta». Lo spostamento chiede conferma e ricorda di aggiornare il canale; le barre non si trascinano. Sul telefono il riepilogo si apre dal basso e le frecce «Precedente» e «Successiva» passano alle prenotazioni vicine senza chiuderlo.
+7. Se lo spostamento tra unità è attivo, «Sposta» elenca le altre unità libere nelle stesse date (quelle occupate o non adatte dicono perché) e chiede «Spostare la prenotazione?» con «Sposta in» e il codice dell'unità: date, prezzo e ospiti restano gli stessi. Sullo schermo largo puoi anche trascinare la barra di una prenotazione inserita in CasaZen sulla riga di un'altra unità: la barra resta tratteggiata al suo posto finché non confermi. Sul telefono «Sposta» è nel menu «…» del riepilogo. Le prenotazioni dei canali e quelle già inviate ad Alloggiati non si spostano da CasaZen: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager. Gli interventi già richiesti restano sull'unità di prima: un avviso ti dice quanti sono.
+
 ### Aprire e leggere il calendario
 1. Apri **Affitti brevi › Calendario**. Da **Prenotazioni** ci arrivi anche dal menu «⋯» in alto, con «Vista calendario».
 2. Scegli la vista (Timeline, Mese, Settimana, Giorno), il periodo e, se vuoi, un solo immobile. Con una sola scelta nell'indirizzo puoi condividere o salvare la vista.
 3. Premi su un soggiorno per vederne il riepilogo e aprire la scheda. Premi su un blocco per leggerne il motivo.
 4. Se nella Timeline compare «date occupate due volte», due soggiorni si sovrappongono: aprili e decidi quale tenere.
-5. Sopra il calendario trovi «Ultime modifiche»: le variazioni di prezzo, restrizioni e blocchi mandate al channel manager, con il loro stato («Salvata in CasaZen», «In invio», «Accettata dal tuo channel manager», «Non inviata»). Dove non sono partite premi «Riprova».
+5. Sopra il calendario trovi «Ultime modifiche»: le variazioni di prezzo, restrizioni e blocchi mandate al tuo channel manager, con il loro stato («Salvata in CasaZen», «In invio», «Accettata dal tuo channel manager», «Non inviata»). Dove non sono partite premi «Riprova».
 
 Se non hai immobili, il calendario ti porta a «Vai alle proprietà» per crearne uno.
 
@@ -242,13 +297,13 @@ I passaggi che lasci in automatico non finiscono più nella tua lista «Da fare�
 2. Per una richiesta: l'ospite conferma l'email, tu rispondi entro 24 ore ([[prenotazioni#rispondere-a-una-richiesta-di-prenotazione]]).
 3. Pochi giorni prima dell'arrivo CasaZen manda il link per il check-in online; l'ospite compila i dati ([[ospiti-checkin#il-check-in-online-dal-lato-del-gestore]]).
 4. Controlli i dati degli ospiti e prepari la comunicazione ad Alloggiati Web ([[alloggiati-istat]]).
-5. Il giorno di arrivo, se l'ospite non arriva, lo segni «non arrivato»; altrimenti alla fine del giorno CasaZen registra l'arrivo (o lo registri tu).
+5. Il giorno di arrivo, se l'ospite non arriva, lo segni «non arrivato»; altrimenti CasaZen registra l’arrivo secondo il flusso impostato (o lo registri tu).
 6. Durante il soggiorno rispondi ai messaggi ([[messaggi-recensioni]]).
 7. Alla partenza CasaZen registra il check-out da sola, oppure lo chiudi tu con il check-out guidato; la casa viene dichiarata pronta dopo la pulizia. Tassa di soggiorno e documenti: [[imposta-soggiorno-documenti]].
 8. Dopo la partenza chiedi la recensione all'ospite ([[messaggi-recensioni#chiedere-una-recensione-a-un-ospite]]) e controlli gli incassi ([[incassi]]).
 
 ### Flusso: prenotazione da un portale
-1. La prenotazione arriva dal channel manager già confermata, con l'icona del canale e il segno «OTA» ([[canali-octorate]]).
+1. La prenotazione arriva dal tuo channel manager già confermata, con l'icona del canale e il segno «OTA» ([[canali-channel-manager]]).
 2. L'incasso lo fa il portale: tu controlli gli «Importi del canale».
 3. CasaZen manda il link per il check-in online (per email o nella chat del portale, se il canale lo permette). Se non riesce, la scheda dice perché e ti offre «Copia link» per mandarlo tu.
 4. Se l'ospite cambia o cancella sul portale, il soggiorno compare «Da verificare»: lo controlli come descritto sopra.
@@ -263,7 +318,7 @@ I passaggi che lasci in automatico non finiscono più nella tua lista «Da fare�
 - **Pagamento online**: l'ospite ha 30 minuti per completare; poi la prenotazione scade e le date tornano libere.
 - **Nuova prenotazione manuale**: l'arrivo non può essere già passato; la partenza è dopo l'arrivo; massimo 366 notti; gli ospiti non possono superare la capienza dell'immobile. Sotto il soggiorno minimo dell'immobile puoi procedere: la prenotazione la inserisci tu.
 - **Link per il check-in online**: parte 3 giorni prima dell'arrivo (da 0 a 7, lo scegli in «Flusso») e vale 7 giorni. Un nuovo link sostituisce quello di prima, che smette di funzionare.
-- **Registrazione automatica di arrivo e partenza**: CasaZen controlla ogni ora gli arrivi e le partenze degli ultimi 3 giorni. Se la partenza automatica è attiva e il check-out guidato è ancora aperto, CasaZen registra la partenza anche dopo questi tre giorni, purché l’arrivo sia registrato. I soggiorni segnati «non arrivato» sono esclusi.
+- **Registrazione automatica di arrivo e partenza**: CasaZen controlla ogni minuto con gli orari concordati attivi, altrimenti ogni ora, gli arrivi e le partenze degli ultimi 3 giorni. Se la partenza automatica è attiva e il check-out guidato è ancora aperto, CasaZen registra la partenza anche dopo questi tre giorni, purché l’arrivo sia registrato. I soggiorni segnati «non arrivato» sono esclusi.
 - **Registra arrivo**: possibile dal giorno di check-in al giorno di partenza (ora italiana).
 - **«L'ospite non è arrivato»**: si segna solo dal giorno di arrivo, solo finché la prenotazione è «Confermata» (cioè prima che l'arrivo sia registrato) e solo se la comunicazione ad Alloggiati Web non risulta già inviata.
 - **Check-out guidato**: dal giorno di arrivo, su una prenotazione «Confermata» o «Check-in effettuato». Non è obbligatorio.
@@ -291,7 +346,7 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 Se accetti riceve l'e-mail di conferma della prenotazione. Se rifiuti riceve un'e-mail con il tuo messaggio (se lo hai scritto) e le date tornano libere. Se non rispondi entro 24 ore riceve un'e-mail che dice che non hai risposto in tempo.
 
 ### Le richieste di Airbnb o Booking.com si accettano in CasaZen?
-No. «Da confermare» riguarda solo le richieste del tuo sito con «Paga in struttura». Le prenotazioni dei portali arrivano dal channel manager già confermate; se un portale ti chiede di approvare qualcosa, lo fai sul portale.
+No. «Da confermare» riguarda solo le richieste del tuo sito con «Paga in struttura». Le prenotazioni dei portali arrivano dal tuo channel manager già confermate; se un portale ti chiede di approvare qualcosa, lo fai sul portale.
 
 ### Devo fare il check-out guidato per ogni ospite?
 No. La partenza si registra anche da sola. Il check-out guidato serve per dichiarare come hai riscosso l'imposta di soggiorno, chiedere le pulizie a un fornitore e dichiarare la casa pronta: se lo salti, queste cose restano da fare a mano (la casa non dichiarata pronta resta in **Adempimenti › Da chiudere**). Vedi «Due modi di chiudere un soggiorno».
@@ -312,11 +367,11 @@ Nell'elenco usa il filtro «Check-in online» (per esempio «Documenti ricevuti�
 Solo dove il portale lo permette, tramite il tuo channel manager («Chiedi l'annullamento»). Altrimenti la cancella l'ospite sul portale.
 
 ### Posso importare le prenotazioni da un file Excel?
-No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o da Octorate, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare in CSV.
+No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o dal tuo channel manager, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare in CSV.
 
 ## Glossario
 - **Canale**: da dove arriva la prenotazione (il tuo sito, un portale, tu).
-- **Channel manager**: il programma che collega CasaZen ai portali (Octorate). Vedi [[canali-octorate]].
+- **Channel manager**: il programma che collega CasaZen ai portali. Vedi [[canali-channel-manager]].
 - **Check-in online**: il modulo con i dati e i documenti che l'ospite compila prima di arrivare.
 - **Check-in effettuato**: stato della prenotazione quando l'arrivo è registrato.
 - **Check-out guidato**: la procedura in cinque passi con cui chiudi il soggiorno dichiarando imposta di soggiorno, pulizie e casa pronta.
@@ -331,6 +386,6 @@ No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni a
 - [[messaggi-recensioni]]: scrivere agli ospiti e rispondere alle recensioni.
 - [[incassi]]: registrare incassi e rimborsi.
 - [[prezzi-tariffe]]: prezzi e restrizioni per notte dal calendario.
-- [[canali-octorate]]: collegare i portali.
+- [[canali-channel-manager]]: collegare i portali.
 - [[alloggiati-istat]]: comunicazione degli ospiti alla Questura.
 - [[imposta-soggiorno-documenti]]: tassa di soggiorno, check-out guidato e documenti.

@@ -345,7 +345,8 @@ describe('mapping: which CasaZen property each listing is (NF-28, NF-04)', () =>
     await screen.findByTestId('octorate-mapping-row-acc-1', undefined, WAIT);
 
     // The question comes with the answer that needs it: a property is one unit.
-    expect(screen.queryByTestId('octorate-mapping-room-acc-1')).not.toBeInTheDocument();
+    expect(screen.getByTestId('octorate-mapping-room-acc-1')).toHaveValue('');
+    expect(radio('later')).toBeChecked();
     fireEvent.click(radio('confirm'));
     const rooms = await screen.findByTestId('octorate-mapping-room-acc-1', undefined, WAIT);
     expect(screen.getByText(i18n.t('octorate.connect.mapping.room.question'))).toBeInTheDocument();

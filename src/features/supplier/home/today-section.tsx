@@ -8,16 +8,18 @@ import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
+import { supplierDisputeLabel } from '@/features/service-requests/guarantee/supplier-dispute-label';
 import { formatRomeDateTime, romeDateOf, romeWallClock } from '@/lib/stay-dates';
 import { useSupplierChecklist, useSupplierInboxCounts, useSupplierToday } from '@/queries/supplier/use-inbox';
 import type { SupplierServiceRequest } from '@/types/service-request';
 import { isInquiry } from '../inquiry/inquiry-model';
-import { INBOX_PATH, phaseOf, REQUEST_DRAWER_KIND, requestPath, requestTitle, requestWhen, respondByText } from '../requests/request-model';
+import { actionsOf, INBOX_PATH, phaseOf, REQUEST_DRAWER_KIND, requestPath, requestTitle, requestWhen, respondByText } from '../requests/request-model';
 import '../requests/supplier-request-drawer';
 import type { RequestActions } from '../requests/use-request-actions';
 import { formatMoney } from '../services/lib/service-money';
 import { NEW_SERVICE_PATH } from '../services/lib/service-paths';
 import { AVAILABILITY_PATH, HOME_DAYS, hasNotBegun, todayRows } from './home-model';
+import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
 const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
 const NO_DAY = '—';
@@ -51,7 +53,11 @@ function MoreLink({ to, children }: { to: string; children: string }) {
   );
 }
 
-export function TodaySection({ actions }: { actions: RequestActions }) {
+/**
+ * `layout` is the home of the mockup (board 35, `supplierPortalLayout`): a new request offers «Rispondi» (its drawer) beside «Accetta», a job
+ * in progress offers «Completa» and a job not begun says «Programmata».
+ */
+export function TodaySection({ actions, layout = false }: { actions: RequestActions; layout?: boolean }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const drawer = useDetailDrawer();
@@ -87,8 +93,8 @@ export function TodaySection({ actions }: { actions: RequestActions }) {
   }
 
   const rows = [
-    ...requests.map((request) => ({ kind: 'requests' as const, item: requestRow(request, { t, locale, today: today.date, actions, open }) })),
-    ...jobs.map((job) => ({ kind: 'jobs' as const, item: jobRow(job, { t, locale, today: today.date, open }) })),
+    ...requests.map((request) => ({ kind: 'requests' as const, item: requestRow(request, { t, locale, today: today.date, actions, open, layout }) })),
+    ...jobs.map((job) => ({ kind: 'jobs' as const, item: jobRow(job, { t, locale, today: today.date, open, actions, layout }) })),
   ];
   const counts: Record<Kind, number> = { requests: requests.length, jobs: jobs.length };
   const asked = (Object.keys(KIND_PARAMS) as Kind[]).find((kind) => KIND_PARAMS[kind] === params.get(FILTER_PARAM));
@@ -161,6 +167,8 @@ interface RowContext {
   locale: string;
   today: string;
   open: (id: string) => boolean;
+  actions: RequestActions;
+  layout: boolean;
 }
 
 /**
@@ -168,7 +176,7 @@ interface RowContext {
  * says «Accetta come riserva» while the primary supplier has its hour, shows no button once the supplier said yes, and has the usual
  * «Accetta» when the job is free; the line under it is not a warning for a backup that waits (it is no deadline of its own).
  */
-function requestRow(request: SupplierServiceRequest, { t, locale, today, actions, open }: RowContext & { actions: RequestActions }): DayListItem {
+function requestRow(request: SupplierServiceRequest, { t, locale, today, actions, open, layout }: RowContext): DayListItem {
   const name = requestTitle(request, t);
   const price = request.price?.amountCents;
   const respond = respondByText(request, locale, t);
@@ -196,24 +204,30 @@ function requestRow(request: SupplierServiceRequest, { t, locale, today, actions
             disabled: actions.suspended || (actions.busy && actions.takingId !== request.id),
             testId: `take-${request.id}`,
           };
+  const answer: DayListItem['secondaryAction'] = layout && phase === 'toAnswer' && !isInquiry(request) && action
+    ? { label: t('supplier.inquiry.action.answer'), ariaLabel: t('supplier.inquiry.action.answerAria', { name }), onClick: () => void open(request.id), testId: `respond-${request.id}` }
+    : undefined;
   return {
     id: request.id,
     ...whenOf(request, today, locale),
     title: name,
     icon: categoryIcon(request.category),
-    subtitle: [requestWhen(request, locale).time, request.clientName, request.city, price === null || price === undefined ? null : formatMoney(price, locale, request.price?.currency)]
+    subtitle: [requestWhen(request, locale).time, request.clientName, supplierPlaceLabel({ location: request.location, city: request.city }, t), price === null || price === undefined ? null : formatMoney(price, locale, request.price?.currency)]
       .filter(Boolean)
       .join(' · '),
     meta: respond ?? undefined,
     tone: respond && !waitsForPrimary ? 'warning' : undefined,
     onOpen: () => void open(request.id),
     action,
+    ...(answer ? { secondaryAction: answer } : {}),
   };
 }
 
-function jobRow(job: SupplierServiceRequest, { t, locale, today, open }: RowContext): DayListItem {
+function jobRow(job: SupplierServiceRequest, { t, locale, today, open, actions, layout }: RowContext): DayListItem {
   const name = requestTitle(job, t);
   const phase = phaseOf(job);
+  const time = requestWhen(job, locale).time;
+  const scheduled = layout && phase === 'scheduled';
   const note: Pick<DayListItem, 'meta' | 'tone'> =
     phase === 'inProgress'
       ? {
@@ -224,14 +238,28 @@ function jobRow(job: SupplierServiceRequest, { t, locale, today, open }: RowCont
         ? job.payment?.late
           ? { meta: t('supplier.home.today.paymentLate'), tone: 'warning' }
           : { meta: t('supplier.home.today.completed'), tone: 'success' }
-        : { meta: requestWhen(job, locale).time ?? undefined };
+        : scheduled
+          ? { meta: t('supplier.home.today.scheduled') }
+          : { meta: time ?? undefined };
+  const dispute = supplierDisputeLabel(job.dispute, t, locale);
+  const complete: DayListItem['action'] = layout && phase === 'inProgress' && actionsOf(job).primary === 'complete'
+    ? {
+        label: t('supplier.home.today.complete'),
+        ariaLabel: t('supplier.home.today.completeAria', { name }),
+        onClick: () => actions.complete(job),
+        loading: actions.completingId === job.id,
+        disabled: actions.suspended || (actions.busy && actions.completingId !== job.id),
+        testId: `complete-${job.id}`,
+      }
+    : undefined;
   return {
     id: job.id,
     ...whenOf(job, today, locale),
     title: job.propertyName || name,
     icon: categoryIcon(job.category),
-    subtitle: [job.propertyName ? name : job.clientName, job.city].filter(Boolean).join(' · '),
-    ...note,
+    subtitle: [scheduled ? time : null, job.propertyName ? name : job.clientName, supplierPlaceLabel({ location: job.location, city: job.city }, t)].filter(Boolean).join(' · '),
+    ...(dispute ? { meta: dispute.text, tone: dispute.tone } : note),
     onOpen: () => void open(job.id),
+    ...(complete ? { action: complete } : {}),
   };
 }

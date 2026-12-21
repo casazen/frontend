@@ -8,6 +8,8 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { OrgsApi } from '@/api/orgs.api';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import type { AppContextKey } from '@/config/route-manifest';
 import { useWorkspace } from '@/hooks/use-workspace';
 import * as userQueries from '@/queries/use-users';
@@ -33,7 +35,7 @@ vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
+  PageHeader: ({ title, action }: { title: string; action?: ReactNode }) => <><h1>{title}</h1>{action}</>,
 }));
 
 type CurrentUserResult = ReturnType<typeof userQueries.useCurrentUser>;
@@ -73,17 +75,19 @@ function mockContexts(contextKeys: AppContextKey[], roleKey?: string) {
   } as unknown as WorkspaceResult);
 }
 
-function renderPage() {
+function renderPage({ publicSiteTokens = false }: { publicSiteTokens?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   render(
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={[PAGE_PATH]}>
-          <Routes>
-            <Route path={PAGE_PATH} element={<SiteAppearancePage />} />
-          </Routes>
-        </MemoryRouter>
-      </QueryClientProvider>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, publicSiteTokens }, isLoading: false }}>
+        <QueryClientProvider client={client}>
+          <MemoryRouter initialEntries={[PAGE_PATH]}>
+            <Routes>
+              <Route path={PAGE_PATH} element={<SiteAppearancePage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </FeatureFlagsContext.Provider>
     </I18nextProvider>,
   );
 }
@@ -94,6 +98,10 @@ function pickFile(kind: 'logo' | 'hero', file: File) {
 
 describe('SiteAppearancePage', () => {
   beforeEach(async () => {
+    vi.stubGlobal('URL', class extends URL {
+      static createObjectURL = vi.fn(() => 'blob:preview');
+      static revokeObjectURL = vi.fn();
+    });
     await i18n.changeLanguage('it');
     mockContexts(['short-rent']);
     vi.mocked(userQueries.useCurrentUser).mockReturnValue({
@@ -106,6 +114,7 @@ describe('SiteAppearancePage', () => {
 
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
     vi.clearAllMocks();
   });
 
@@ -241,8 +250,58 @@ describe('SiteAppearancePage', () => {
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith(i18n.t('siteAppearance.saved')));
   });
 
+  it('SiteAppearancePage_PublicSiteTokensOff_HidesTheColorSchemeAndDoesNotSendIt', async () => {
+    vi.mocked(OrgsApi.getBranding).mockResolvedValue(branding({ publicColorScheme: 'dark' }));
+    vi.mocked(OrgsApi.updateBranding).mockImplementation(async (payload) => branding(payload));
+    renderPage();
+
+    await screen.findByTestId('site-appearance-form');
+    expect(screen.queryByTestId('site-color-scheme')).not.toBeInTheDocument();
+    expect(screen.getByTestId('site-preview-root')).not.toHaveAttribute('data-public-scheme');
+    fireEvent.change(screen.getByTestId('site-tagline-input'), { target: { value: 'Sul lago' } });
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
+
+    await waitFor(() => expect(OrgsApi.updateBranding).toHaveBeenCalled());
+    expect(vi.mocked(OrgsApi.updateBranding).mock.calls[0][0]).not.toHaveProperty('publicColorScheme');
+  });
+
+  it('SiteAppearancePage_PublicSiteTokensOn_OffersLightAndDarkUnderTheme', async () => {
+    renderPage({ publicSiteTokens: true });
+
+    const select = await screen.findByLabelText<HTMLSelectElement>('Tema', { selector: 'select' });
+    expect(select).toHaveValue('light');
+    expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual(['Chiaro', 'Scuro']);
+  });
+
+  it('SiteAppearancePage_PublicSiteTokensOn_SavedDarkScheme_FillsTheSelectAndDarkensThePreview', async () => {
+    vi.mocked(OrgsApi.getBranding).mockResolvedValue(branding({ publicColorScheme: 'dark' }));
+    renderPage({ publicSiteTokens: true });
+
+    expect(await screen.findByTestId('site-color-scheme')).toHaveValue('dark');
+    expect(screen.getByTestId('site-preview-root')).toHaveAttribute('data-public-scheme', 'dark');
+  });
+
+  it('SiteAppearancePage_PublicSiteTokensOn_ChoosingDark_SendsTheScheme', async () => {
+    vi.mocked(OrgsApi.updateBranding).mockImplementation(async (payload) => branding(payload));
+    renderPage({ publicSiteTokens: true });
+
+    fireEvent.change(await screen.findByTestId('site-color-scheme'), { target: { value: 'dark' } });
+    expect(screen.getByTestId('site-preview-root')).toHaveAttribute('data-public-scheme', 'dark');
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
+
+    await waitFor(() =>
+      expect(OrgsApi.updateBranding).toHaveBeenCalledWith({
+        primaryColor: null,
+        publicThemeId: 'terra',
+        publicFontId: null,
+        publicColorScheme: 'dark',
+        tagline: null,
+      }),
+    );
+  });
+
   it('SiteAppearancePage_FontChosen_IsSentAndTheFontOfTheThemeIsSentAsNull', async () => {
-    vi.mocked(OrgsApi.updateBranding).mockResolvedValue(branding());
+    vi.mocked(OrgsApi.updateBranding).mockImplementation(async payload => branding(payload));
     renderPage();
 
     await screen.findByTestId('site-appearance-form');
@@ -323,9 +382,40 @@ describe('SiteAppearancePage', () => {
     renderPage();
 
     await screen.findByTestId('site-appearance-form');
+    fireEvent.change(screen.getByTestId('site-tagline-input'), { target: { value: 'Test' } });
     fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(i18n.t('siteAppearance.errors.themeInvalid')));
+  });
+
+  it('discards local image previews without a request and releases the blob URL', async () => {
+    renderPage();
+    const save = await screen.findByTestId('save-site-appearance');
+    expect(save).toBeDisabled();
+    pickFile('logo', new File(['draft'], 'draft.png', { type: 'image/png' }));
+    expect(save).toBeEnabled();
+    fireEvent.click(screen.getByTestId('branding-image-logo-undo'));
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview');
+    expect(save).toBeDisabled();
+    expect(OrgsApi.uploadBrandingImage).not.toHaveBeenCalled();
+  });
+
+  it('retries just the remaining changes after a partial save', async () => {
+    vi.mocked(OrgsApi.uploadBrandingImage)
+      .mockResolvedValueOnce(branding({ logoUrl: 'https://cdn.test/logo.png' }))
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(branding({ logoUrl: 'https://cdn.test/logo.png', heroImageUrl: 'https://cdn.test/cover.png' }));
+    renderPage();
+    const save = await screen.findByTestId('save-site-appearance');
+    pickFile('logo', new File(['logo'], 'logo.png', { type: 'image/png' }));
+    pickFile('hero', new File(['cover'], 'cover.png', { type: 'image/png' }));
+    fireEvent.click(save);
+    expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('siteAppearance.partial'));
+    expect(screen.getByTestId('site-preview-logo')).toHaveAttribute('src', 'https://cdn.test/logo.png');
+    fireEvent.click(save);
+    await waitFor(() => expect(vi.mocked(OrgsApi.uploadBrandingImage).mock.calls.map(([kind]) => kind)).toEqual(['logo', 'hero', 'hero']));
+    await waitFor(() => expect(screen.queryByTestId('branding-image-hero-undo')).toBeNull());
+    expect(save).toBeDisabled();
   });
 
   it('SiteAppearancePage_UploadLogo_SendsFileAndShowsNewLogo', async () => {
@@ -335,9 +425,12 @@ describe('SiteAppearancePage', () => {
     await screen.findByTestId('site-appearance-images');
     const file = new File([new Uint8Array(1024)], 'logo.png', { type: 'image/png' });
     pickFile('logo', file);
+    expect(OrgsApi.uploadBrandingImage).not.toHaveBeenCalled();
+    expect(screen.getByTestId('site-preview-logo')).toHaveAttribute('src', 'blob:preview');
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() => expect(OrgsApi.uploadBrandingImage).toHaveBeenCalledWith('logo', file));
-    expect(await screen.findByTestId('branding-image-logo-current')).toHaveAttribute('src', 'https://cdn.test/new-logo.png');
+    await waitFor(() => expect(screen.getByTestId('branding-image-logo-current')).toHaveAttribute('src', 'https://cdn.test/new-logo.png'));
     expect(screen.getByTestId('branding-image-logo-remove')).toBeInTheDocument();
   });
 
@@ -371,6 +464,7 @@ describe('SiteAppearancePage', () => {
 
     await screen.findByTestId('site-appearance-images');
     pickFile('hero', new File([new Uint8Array(2048)], 'hero.jpg', { type: 'image/jpeg' }));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
@@ -385,6 +479,8 @@ describe('SiteAppearancePage', () => {
     renderPage();
 
     fireEvent.click(await screen.findByTestId('branding-image-hero-remove'));
+    expect(OrgsApi.removeBrandingImage).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() => expect(OrgsApi.removeBrandingImage).toHaveBeenCalledWith('hero'));
     await waitFor(() => expect(screen.queryByTestId('branding-image-hero-current')).not.toBeInTheDocument());

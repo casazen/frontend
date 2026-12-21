@@ -73,9 +73,9 @@ const reconciliation = (f24: number | null): TaxReconciliation => ({
   })),
 });
 
-function renderPage() {
+function renderPage(search = '') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
-  render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(WithholdingPage))));
+  render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/app/account/withholding' + search] }, createElement(WithholdingPage))));
   return client;
 }
 
@@ -104,6 +104,16 @@ beforeEach(async () => {
 afterEach(() => cleanup());
 
 describe('the withholding page asks the role before it reads anything (agency.withholding.manage: owner and administrators)', () => {
+  it.each([
+    ['?period=2025-02', 2, 2025],
+    ['?period=2026-15', 11, 2026],
+    ['?period=1999-02', 11, 2026],
+  ] as const)('opens a supported month from the close and safely handles %s', async (search, month, year) => {
+    renderPage(search);
+    await screen.findByTestId('withholding-summary');
+    expect(api.getSummary).toHaveBeenCalledWith(month, year);
+  });
+
   it.each(['org_manager', 'org_accountant'])('WithholdingPage_MemberOfTheOrgThatIsNotOwnerOrAdministrator_%s_NoQueryAndTheWayToTheAdministrator', (roleKey) => {
     workspace.contexts = [{ contextKey: 'account', roleKey }];
 

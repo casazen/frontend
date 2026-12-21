@@ -8,11 +8,25 @@ export const SDI_STATUSES = [
 ] as const;
 export type SdiStatus = (typeof SDI_STATUSES)[number];
 
+export const PLATFORM_INVOICE_ORIGINS = [
+  'subscription', 'ai_credit', 'sdi_credit', 'sdi_module', 'concordato', 'lease_registration', 'commission', 'manual', 'credit', 'charge',
+] as const;
+export type PlatformInvoiceOrigin = (typeof PLATFORM_INVOICE_ORIGINS)[number];
+
 export interface PlatformInvoice {
   id: string;
   orgId: string;
   orgName: string;
   automationKind: string | null;
+  origin?: PlatformInvoiceOrigin;
+  hasDraft?: boolean;
+  creditForId?: string | null;
+  dispatchState?: string | null;
+  approvedSandbox?: boolean | null;
+  hasReceipt?: boolean;
+  sdiPreservationReceipt?: string | null;
+  sdiPreservedAt?: string | null;
+  events?: { action: string; at: string }[];
   fiscalNumber: string | null;
   fiscalDate: string | null;
   commissionAmount: number | null;
@@ -48,6 +62,7 @@ export interface PlatformInvoiceQuery {
   search?: string;
   sdiStatus?: SdiStatus;
   taxReview?: boolean;
+  origin?: PlatformInvoiceOrigin;
 }
 
 export const AdminBillingApi = {

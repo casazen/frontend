@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useContext } from 'react';
 import { WorkspaceContext } from '@/contexts/workspace-context';
-import { ACCOUNT_INVOICES_PATH } from '@/features/fiscal/documents/document-paths';
-import { billingPagePath } from '@/lib/billing-routes';
+import { ACCOUNT_BILLING_PATH, billingPagePath } from '@/lib/billing-routes';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Hourglass, Upload } from 'lucide-react';
@@ -36,19 +35,11 @@ function RegistrationBadge({ state }: { state: string }) {
   );
 }
 
-/**
- * Step «Invio allo SDI» (E17/F03/US01/T02, NF-116, D13, only for an Italian issuer while the sending to the SDI is on): how the electronic invoices reach the SDI. It reads and sets nothing: the state of the
- * connection is the server's, in one of three ways: CONNECTED (a channel is connected: the invoices go by themselves and the answers come back), WAITING FOR THE CREDENTIALS (the sending is on and the channel
- * has no credentials yet: the invoices wait «da inviare», and the issuer uploads the XML by hand to the portal of the tax agency and declares it), and, for each issuer with a VAT number (the organization, and every
- * owner who issues), where its registration at the channel stands (registered, waiting for the channel to enable its VAT number, or not asked yet): a registration that waits is nothing the person has to do. A read
- * that failed is told as such, with a retry, and never as «connected». The texts never name the channel. With `sdiChannelChoice` on the organization also chooses the channel (decision of 2026-12-04): CasaZen's,
- * whose cost is in the subscription, or its own service; with its own, CasaZen sends nothing, so the step says how to upload and declare and shows no registration.
- */
 export function SdiStep({ agency, channelChoice = false }: SdiStepProps) {
   const { t } = useTranslation();
   const workspace = useContext(WorkspaceContext);
   const managementPath = workspace?.hasPermission('account', 'org.billing.manage')
-    ? ACCOUNT_INVOICES_PATH : billingPagePath('short-rent');
+    ? ACCOUNT_BILLING_PATH : billingPagePath('short-rent');
   const issuers = useSdiIssuers(true);
   const channel = useSdiChannel(channelChoice);
   const owners = useOwnerNames(agency);
@@ -71,7 +62,7 @@ export function SdiStep({ agency, channelChoice = false }: SdiStepProps) {
 
   return (
     <>
-      <Link to={managementPath} className="text-sm font-medium underline underline-offset-4">
+      <Link to={managementPath + '?section=sdi'} className="text-sm font-medium underline underline-offset-4">
         {t('eInvoice.manage')}
       </Link>
       <p className="text-sm text-foreground/80">{t(channelChoice ? 'billingWizard.sdi.introChoice' : 'billingWizard.sdi.intro')}</p>

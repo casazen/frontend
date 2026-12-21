@@ -30,7 +30,7 @@ export function QuoteSummary({ quote, showcase, currency }: { quote: ServiceRequ
         </li>
       </ul>
 
-      <SupplierPriceBreakdown currency={currency} net={quote.totalCents} />
+      <SupplierPriceBreakdown direct={showcase} currency={currency} net={quote.totalCents} />
       <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[8rem_1fr]">
         <dt className="text-foreground/70">{t(`${T}.when`)}</dt>
         <dd className="min-w-0 break-words font-medium" data-testid="supplier-request-quote-when">

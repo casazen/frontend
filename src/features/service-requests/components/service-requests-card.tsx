@@ -18,6 +18,7 @@ interface ServiceRequestsCardProps {
     refetch: () => unknown;
   };
   emptyText: string;
+  heading?: string;
   context?: ServiceRequestContextKey;
   action?: ReactNode;
   showStay?: boolean;
@@ -35,6 +36,7 @@ interface ServiceRequestsCardProps {
 export function ServiceRequestsCard({
   query,
   emptyText,
+  heading,
   context = 'short-rent',
   action,
   showStay = false,
@@ -71,7 +73,7 @@ export function ServiceRequestsCard({
 
   if (icon) {
     return (
-      <InfoCard icon={icon} title={t('serviceRequest.timelineTitle')} aside={action} data-testid={testId}>
+      <InfoCard icon={icon} title={heading ?? t('serviceRequest.timelineTitle')} aside={action} data-testid={testId}>
         {content}
       </InfoCard>
     );

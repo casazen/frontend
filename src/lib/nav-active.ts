@@ -26,7 +26,8 @@ export function resolveActiveNavEntry(
       best = entry;
     }
   }
-  while (best?.navParent) {
+  // An entry of the menu stands for itself even when it is a tab of another one too (Richieste ospiti, of the Cruscotto).
+  while (best?.navParent && best.navPlacement === undefined) {
     const parentPath: string = best.navParent;
     const parent = navEntries.find(entry => entry.path === parentPath);
     if (!parent) break;

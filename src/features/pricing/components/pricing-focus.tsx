@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { propertyWizardPath } from '@/features/properties/properties-paths';
 import { useTranslation } from 'react-i18next';
 import { FocusBlock, type CalmAction } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
@@ -19,9 +21,8 @@ interface PricingFocusProps {
   currency: string | null | undefined;
   config: PricingAdapterConfig;
   suggestions: SuggestionsState;
-  isApplying: boolean;
+  canWrite: boolean;
   isRecalculating: boolean;
-  onApplyAll: () => void;
   onRecalculate: () => void;
 }
 
@@ -30,15 +31,14 @@ export function PricingFocus({
   currency,
   config,
   suggestions,
-  isApplying,
+  canWrite,
   isRecalculating,
-  onApplyAll,
   onRecalculate,
 }: PricingFocusProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const data = suggestions.data;
   const basePrice = data?.currentBasePrice ?? 0;
-  const money = (amount: number) => formatMoney(amount, currency, 'it-IT', t);
+  const money = (amount: number) => formatMoney(amount, currency, i18n.language, t);
 
   const recalculate: CalmAction = {
     label: isRecalculating ? t('pricing.config.recalculating') : t('pricing.config.recalculateNow'),
@@ -46,13 +46,6 @@ export function PricingFocus({
     loading: isRecalculating,
     testId: 'recalculate-btn',
   };
-  const applyAll: CalmAction = {
-    label: t('pricing.suggestions.applyAll'),
-    onClick: onApplyAll,
-    loading: isApplying,
-    testId: 'apply-all-suggestions',
-  };
-
   if (!config.isEnabled) {
     return (
       <div className="space-y-2 text-sm text-muted-foreground" data-testid="pricing-focus" data-state="off">
@@ -82,6 +75,10 @@ export function PricingFocus({
     );
   }
 
+  if (!canWrite) {
+    return <p className="text-muted-foreground">{basePrice > 0 ? t('pricing.focus.price', { price: money(basePrice) }) : t('pricing.dashboard.basePriceMissingTitle')}</p>;
+  }
+
   if (basePrice <= 0) {
     return (
       <FocusBlock
@@ -109,7 +106,7 @@ export function PricingFocus({
     );
   }
 
-  const computedBase = data.items[0]?.basePrice;
+  const computedBase = data.items.find((item) => item.basePrice !== basePrice)?.basePrice;
   if (computedBase !== undefined && computedBase !== basePrice) {
     return (
       <FocusBlock
@@ -124,7 +121,6 @@ export function PricingFocus({
           </span>
         }
         primary={recalculate}
-        secondary={applyAll}
       />
     );
   }
@@ -134,10 +130,10 @@ export function PricingFocus({
       <div className="space-y-1">
         <p className="text-sm text-muted-foreground">{t('pricing.focus.kicker')}</p>
         <p className="text-xl font-semibold tabular-nums">{t('pricing.focus.price', { price: money(basePrice) })}</p>
-        <p className="text-sm text-muted-foreground" data-testid="apply-notice">{t('pricing.suggestions.applyNotice')}</p>
+        <p className="text-sm text-muted-foreground">{t('priceReview.separate')}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={onApplyAll} loading={isApplying} data-testid={applyAll.testId}>{applyAll.label}</Button>
+        <Button asChild variant="link"><Link to={propertyWizardPath(propertyId, 'prices')}>{t('priceReview.estimate')}</Link></Button>
         <Button variant="outline" onClick={onRecalculate} loading={isRecalculating} data-testid={recalculate.testId}>{recalculate.label}</Button>
       </div>
     </div>

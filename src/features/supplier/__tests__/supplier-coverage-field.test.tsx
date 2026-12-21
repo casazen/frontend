@@ -151,6 +151,15 @@ describe('SupplierCoverageField', () => {
 });
 
 describe('SupplierProfilePage coverage', () => {
+  it('enables cleaning in both currencies without changing catalogue prices', async () => {
+    withProviders(<SupplierProfilePage />);
+    fireEvent.click(await screen.findByRole('checkbox', { name: /EUR e CHF/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Salva i dati/ }));
+    await waitFor(() => expect(state.updateProfile).toHaveBeenCalledTimes(1));
+    expect(state.updateProfile.mock.calls[0][0]).toMatchObject({ acceptsEurAndChfCleaning: true });
+    expect(state.updateProfile.mock.calls[0][0]).not.toHaveProperty('currency');
+  });
+
   it('with the flag on shows the regions and radii of the profile and saves them', async () => {
     withProviders(<SupplierProfilePage />);
 

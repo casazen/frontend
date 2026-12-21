@@ -7,8 +7,8 @@ import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
 import { retryTransientErrors } from '@/lib/query-client';
 import type { PendingAlert } from '@/types/alert';
 
-const ALERTS_QUERY = 'alerts';
-export const PENDING_ALERTS_KEY = [ALERTS_QUERY, 'pending'] as const;
+import { PENDING_ALERTS_KEY } from '@/lib/work-queries';
+export { PENDING_ALERTS_KEY } from '@/lib/work-queries';
 
 const ALERT_POLL_MS = 30_000;
 
@@ -17,6 +17,7 @@ export function usePendingAlerts({ pollWhileDisconnected }: { pollWhileDisconnec
     queryKey: PENDING_ALERTS_KEY,
     queryFn: async () => (await alertsApi.getPendingAlerts()).flatMap((item) => parseAlert(item) ?? []),
     staleTime: 30_000,
+    refetchOnMount: true,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
     refetchInterval: pollWhileDisconnected ? ALERT_POLL_MS : false,

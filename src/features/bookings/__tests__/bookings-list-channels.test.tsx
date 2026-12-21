@@ -1,6 +1,8 @@
+import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { todayInRome } from '@/lib/stay-dates';
 import i18n from '@/i18n/config';
 import it_ from '@/i18n/locales/it.json';
 import en from '@/i18n/locales/en.json';
@@ -50,6 +52,58 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
+});
+
+describe('booking list: stay actions and cover', () => {
+  const arrive = item({ checkInDate: todayInRome(), checkOutDate: '2099-01-02' });
+  const depart = item({ status: 'CheckedIn', checkInDate: '2020-01-01', checkOutDate: todayInRome() });
+  const manual = { arrivalMode: 'Manual', departureMode: 'Manual' } as const;
+
+  it('only offers a manual action to writers when that step is due', () => {
+    const list = renderHook(() => useBookingsList({ canWrite: true, properties: [], handlers, flow: manual })).result.current;
+    list.primaryAction?.(arrive)?.onSelect?.();
+    expect(handlers.arrival).toHaveBeenCalledWith(arrive);
+    expect(list.primaryAction?.(depart)?.href).toBe(`/app/short-rent/bookings/${depart.id}/checkout`);
+    expect(list.primaryAction?.({ ...arrive, checkInDate: '2099-01-01' })).toBeNull();
+    expect(list.primaryAction?.({ ...depart, checkOutDate: '2099-01-01' })).toBeNull();
+    expect(list.swipe?.(depart)?.left?.href).toBe(list.primaryAction?.(depart)?.href);
+  });
+
+  it('never guesses the mode and respects independent modes and read-only access', () => {
+    const readOnly = renderHook(() => useBookingsList({ canWrite: false, properties: [], handlers, flow: manual })).result.current;
+    const mixed = renderHook(() => useBookingsList({ canWrite: true, properties: [], handlers, flow: { ...manual, arrivalMode: 'Automatic' } })).result.current;
+    const auto = renderHook(() => useBookingsList({ canWrite: true, properties: [], handlers, flow: { arrivalMode: 'Automatic', departureMode: 'Automatic' } })).result.current;
+    for (const list of [readOnly, listDefinition(), auto]) {
+      expect(list.primaryAction?.(arrive)).toBeNull();
+      expect(list.swipe?.(depart)).toBeUndefined();
+    }
+    expect(mixed.primaryAction?.(arrive)).toBeNull();
+    expect(mixed.primaryAction?.(depart)?.id).toBe('departure');
+  });
+
+  it('allows a late arrival only for a no-show still within the stay and never sends it a check-in link', () => {
+    const marked = { ...arrive, noShowAt: '2027-10-04T14:00:00Z' };
+    const list = renderHook(() => useBookingsList({ canWrite: true, properties: [], handlers, flow: { arrivalMode: 'Automatic', departureMode: 'Manual' } })).result.current;
+    expect(list.primaryAction?.(marked)?.id).toBe('arrival');
+    expect(list.menu?.(marked)).not.toContainEqual(expect.objectContaining({ id: 'sendLink' }));
+    expect(list.primaryAction?.({ ...marked, checkOutDate: '2000-01-02' })).toBeNull();
+    expect(list.primaryAction?.({ ...marked, status: 'Cancelled' })).toBeNull();
+    const readOnly = renderHook(() => useBookingsList({ canWrite: false, properties: [], handlers })).result.current;
+    expect(readOnly.primaryAction?.(marked)).toBeNull();
+  });
+
+  it('shows only an actual property cover in the table and hides it on phones', () => {
+    const url = 'https://example.test/cover.jpg';
+    const properties = [{ id: arrive.propertyId, name: 'Casa Mare', photoUrls: [url] }];
+    const list = renderHook(() => useBookingsList({ canWrite: true, properties, handlers })).result.current;
+    const guest = list.columns.find((c) => c.id === 'guest')!;
+    const { container } = render(<>{guest.render(arrive, { open: (content) => content })}</>);
+    const image = container.querySelector('img')!;
+    expect(image).toHaveAttribute('src', url);
+    expect(list.card?.(arrive).hideLeadOnPhone).toBe(true);
+    fireEvent.error(image);
+    expect(container.querySelector('.cz-media-frame')).toBeNull();
+  });
 });
 
 describe('booking list: channels', () => {
@@ -150,18 +204,20 @@ describe('booking list: channels', () => {
     expect(cell.querySelector('svg')).not.toBeNull();
   });
 
-  it('BookingsList_GuestCellAndCard_ShowTheInitialsOfTheGuest', () => {
+  it('BookingsList_GuestCellAndCard_KeepNameAndPropertyWithoutInitials', () => {
     const list = listDefinition();
     const column = list.columns.find((candidate) => candidate.id === 'guest');
     if (!column) throw new Error('the list has no guest column');
     const { container } = render(<>{column.render(item(), { open: (content: ReactNode) => <a href="#guest">{content}</a> } as never)}</>);
 
-    expect(container.querySelector('[data-monogram]')).toHaveTextContent('MR');
+    expect(container.querySelector('[data-monogram]')).toBeNull();
     expect(screen.getByRole('link', { name: 'Mario Rossi' })).toBeInTheDocument();
     cleanup();
 
-    const card = render(<>{list.card?.(item()).lead}</>);
-    expect(card.container.querySelector('[data-monogram]')).toHaveTextContent('MR');
+    const card = list.card?.(item());
+    expect(card?.lead).toBeUndefined();
+    expect(card?.title).toBe('Mario Rossi');
+    expect(card?.sub).toBe('Casa Mare');
   });
 
   it('BookingsList_ChannelFilter_OffersEveryChannelWithItsIconAndName', () => {
@@ -283,7 +339,7 @@ describe('booking facts: channel and source of a figure', () => {
   });
 
   it.each([
-    ['ChannelManager', 'Channel manager'],
+    ['ChannelManager', 'Dal tuo channel manager'],
     ['Manual', 'Inserito da te'],
   ])('AmountSourceTag_%s_ShowsAnIconAndTheNameOfTheSource', (source, label) => {
     render(<AmountSourceTag source={source} />);
@@ -318,5 +374,75 @@ describe('booking facts: channel and source of a figure', () => {
     const { container } = render(<AmountSourceTag source={source} />);
 
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+it('links both dates to the full booking without opening the drawer', () => {
+  const dates = listDefinition().columns.find(column => column.id === 'dates')!;
+  render(<MemoryRouter>{dates.render(item(), {} as never)}</MemoryRouter>);
+  const link = screen.getByRole('link', { name: /Mario Rossi/ });
+  expect(link).toHaveAttribute('href', '/app/short-rent/bookings/' + item().id);
+  expect(link.querySelectorAll('time')).toHaveLength(2);
+});
+
+describe('booking list with the booking workspace', () => {
+  const columnsOf = (workspace: boolean) => renderHook(() => useBookingsList({ canWrite: true, properties: [], handlers, workspace })).result.current.columns;
+  const cell = (workspace: boolean, id: string, row: BookingListItem) => {
+    const column = columnsOf(workspace).find((candidate) => candidate.id === id);
+    if (!column) throw new Error(`no column ${id}`);
+    return render(<MemoryRouter>{column.render(row, { open: (node: ReactNode) => node } as never)}</MemoryRouter>);
+  };
+
+  it('shows the payment as a sixth column by default, before the total, and offers check-in, check-out and guests', () => {
+    const columns = columnsOf(true);
+    const ids = columns.map((column) => column.id);
+    expect(columns.filter((column) => column.default || column.always).map((column) => column.id)).toEqual(['guest', 'dates', 'channel', 'status', 'payment', 'total']);
+    expect(columns.find((column) => column.id === 'payment')?.always).toBeFalsy();
+    expect(ids).toEqual(expect.arrayContaining(['checkIn', 'checkOut', 'guests']));
+    expect(columns.filter((column) => ['checkIn', 'checkOut', 'guests'].includes(column.id)).every((column) => !column.default)).toBe(true);
+  });
+
+  it('puts the short code and the booking code under the guest, and nights with guests under the dates', () => {
+    const row = item({ propertyShortCode: 'TST', paymentState: 'Partial' });
+    cell(true, 'guest', row);
+    expect(screen.getByTestId('booking-row-codes')).toHaveTextContent('TSTCasa Mare· ABCDE-12345');
+    cleanup();
+    cell(true, 'dates', row);
+    expect(screen.getByTestId('booking-row-stay')).toHaveTextContent('4 notti · 2 ospiti');
+    cleanup();
+    cell(true, 'checkIn', row);
+    expect(screen.getByText('1 ott 2027')).toBeInTheDocument();
+    cleanup();
+    cell(true, 'payment', row);
+    expect(screen.getByTestId('booking-row-payment')).toHaveTextContent('Incassato in parte');
+    cleanup();
+    cell(true, 'total', row);
+    expect(screen.queryByText('Incassato in parte')).not.toBeInTheDocument();
+  });
+
+  it('keeps the phone cards as they are: they do not follow the columns', () => {
+    const definitionOf = (workspace: boolean) => renderHook(() => useBookingsList({ canWrite: true, properties: [], handlers, workspace })).result.current;
+    const row = item({ propertyShortCode: 'TST' });
+    const cardOf = (workspace: boolean) => {
+      const content = definitionOf(workspace).card?.(row, []);
+      return { title: content?.title, sub: content?.sub, meta: content?.meta?.map((entry) => entry.label) };
+    };
+    expect(cardOf(true)).toEqual(cardOf(false));
+    expect(definitionOf(true).cardsUntil).toBe('xl');
+  });
+
+  it('keeps the list as today without the flag', () => {
+    const columns = columnsOf(false);
+    const ids = columns.map((column) => column.id);
+    expect(ids).not.toContain('checkIn');
+    expect(columns.filter((column) => column.default || column.always)).toHaveLength(5);
+    expect(columns.find((column) => column.id === 'payment')?.default).toBe(false);
+    const row = item({ paymentState: 'Partial' });
+    cell(false, 'guest', row);
+    expect(screen.queryByTestId('booking-row-codes')).not.toBeInTheDocument();
+    expect(screen.getByText(/2 ospiti/)).toBeInTheDocument();
+    cleanup();
+    cell(false, 'total', row);
+    expect(screen.getByText('Incassato in parte')).toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UserPlus } from 'lucide-react';
 import { useLoginHandoff } from '@/hooks/use-login-handoff';
@@ -58,7 +58,7 @@ export function SignupPage() {
     >
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <div className="mx-auto mb-2 flex size-10 items-center justify-center text-muted-foreground">
             <UserPlus aria-hidden="true" className="h-8 w-8" />
           </div>
           <CardTitle className="text-2xl">{t('signup.title')}</CardTitle>
@@ -77,6 +77,7 @@ export function SignupPage() {
               {t('signup.continue')}
             </Button>
           )}
+          {!isLoading && !busy && <Link to="/login" className="inline-flex min-h-11 items-center text-sm font-medium underline">{t('startFlow.signIn')}</Link>}
         </CardContent>
       </Card>
     </div>

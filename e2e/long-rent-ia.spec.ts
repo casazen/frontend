@@ -164,9 +164,11 @@ test.describe('Long-rent information architecture', () => {
     await page.getByTestId('long-rent-property-tab-contracts').click();
 
     const tabs = page.getByRole('tab');
-    await expect(tabs.nth(0)).toHaveText('Contratti');
-    await expect(tabs.nth(1)).toHaveText('Spese condominiali');
-    await expect(tabs.nth(2)).toHaveText('Manutenzione');
+    await expect(tabs.nth(0)).toHaveText('Dati');
+    await expect(tabs.nth(1)).toHaveText('Contratti');
+    await expect(tabs.nth(2)).toHaveText('Documenti');
+    await expect(tabs.nth(3)).toHaveText('Spese condominiali');
+    await expect(tabs.nth(4)).toHaveText('Manutenzione');
     await expect(page.getByRole('tab', { name: 'Canoni' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Canoni', exact: true })).toHaveCount(0);
     await expect(page.getByTestId('condominium-bank-link')).toHaveCount(0);

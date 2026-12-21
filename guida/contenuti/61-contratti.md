@@ -13,6 +13,8 @@ fonte_codice: [frontend/src/features/leases/lease-create-page.tsx, frontend/src/
 ---
 
 ## In breve
+
+Nella scheda **Dati**, chi gestisce il contratto vede il prossimo passo anche senza aprire la guida. Per un contratto attivo, in scadenza o concluso trovi qui anche il collegamento alle richieste di manutenzione. A seconda dello stato puoi aprire direttamente rinnovo, disdetta, recesso, riconsegna e cauzione. Controlla i dati nella finestra prima di confermare.
 In CasaZen un contratto di locazione nasce da una **bozza** che si salva da sola passo dopo passo: casa, parti, condizioni, date, revisione, firma. Se il contratto è già firmato lo carichi e CasaZen legge il file e compila i dati. Dopo la firma ti seguono la **registrazione** (scadenza di 30 giorni), l'eventuale comunicazione alla Questura, i canoni e le lettere per disdetta, rinnovo, recesso e cauzione.
 
 **CasaZen non registra il contratto, non comunica nulla all'Agenzia delle Entrate né alla Questura e non invia lettere al conduttore (l'inquilino)**: prepara i moduli e le bozze, calcola le date e ti avvisa per e-mail di alcune scadenze. Registrare, comunicare, firmare e spedire resta a te.

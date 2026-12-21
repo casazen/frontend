@@ -15,8 +15,8 @@ interface IconStatTileProps {
 export function IconStatTile({ icon: Icon, label, tone = 'neutral', className, children }: IconStatTileProps) {
   const style = TONE_STYLES[tone];
   return (
-    <li className={cn('flex min-w-0 items-center gap-3 rounded-xl bg-background px-3 py-3', className)}>
-      <span aria-hidden="true" className={cn('cz-icon-tile rounded-full forced-colors:outline-1 [--cz-icon-size:1.125rem] [--cz-icon-tile-size:2.5rem]', style.badge, style.accent)}>
+    <li className={cn('flex min-w-0 items-center gap-2 px-3 py-3', className)}>
+      <span aria-hidden="true" className={cn('cz-icon-tile [--cz-icon-size:1.125rem] [--cz-icon-tile-size:1.5rem]', style.accent)}>
         <Icon strokeWidth={1.75} />
       </span>
       <p className="min-w-0">

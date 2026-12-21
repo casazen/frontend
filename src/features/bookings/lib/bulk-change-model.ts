@@ -80,3 +80,10 @@ export function changedDaysOf(preview: Pick<CalendarChangePreview, 'properties'>
 export function changedFields(values: DayRulesValues): DayRuleField[] {
   return DAY_RULE_FIELDS.filter((field) => values[field].action !== 'Keep');
 }
+
+/** Only an exact server preview can authorize the pending selection. */
+export function completePreview(preview: CalendarChangePreview, propertyIds: readonly string[]): boolean {
+  const ids = new Set(preview.properties.map((p) => p.propertyId));
+  return ids.size === propertyIds.length && ids.size === preview.properties.length && propertyIds.every((id) => ids.has(id))
+    && preview.properties.every((p) => Number.isInteger(p.changedDays) && p.changedDays >= 0);
+}

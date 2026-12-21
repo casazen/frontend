@@ -1,8 +1,11 @@
+import { useWorkspace } from '@/hooks/use-workspace';
+import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
+import { leaseSheetPath } from '@/features/leases/lib/lease-next-step';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, CheckCheck, CircleCheck, CircleX, Clock3, SlidersHorizontal, TriangleAlert, Wrench, type LucideIcon } from 'lucide-react';
+import { Camera, CheckCheck, CircleCheck, CircleX, Clock3, SlidersHorizontal, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Select } from '@/components/ui/select';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/shared/error-state';
@@ -42,12 +45,16 @@ export function LandlordMaintenanceList({ leaseId, heading = false }: { leaseId:
   }
 
   const items = list.data ?? [];
-  const visible = status === 'all' ? items : items.filter(item => item.status === status);
+  const priorities = { pending: 0, approved: 1, rejected: 2, paid: 2 };
+  const urgencies = { urgente: 0, normale: 1, bassa: 2 };
+  const visible = items.filter(item => status === 'all' || item.status === status).sort((a, b) =>
+    priorities[a.status] - priorities[b.status] || urgencies[a.urgency] - urgencies[b.urgency],
+  );
   return (
     <div className="min-w-0 max-w-full space-y-4" data-testid="maintenance-landlord">
       {heading ? (
         <header className="min-w-0 space-y-2 border-b border-border pb-4">
-          <Wrench aria-hidden="true" className="size-8 rounded-lg bg-primary-soft p-1.5 text-primary-text" />
+          <Link to={leaseSheetPath(leaseId)} className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text hover:underline">← {t('longRentRents.actions.openLease')}</Link>
           <h1 className="break-words text-2xl font-semibold tracking-tight">{t('maintenanceRequest.landlord.title')}</h1>
           <p className="text-sm leading-6 text-foreground/70">{t('maintenanceRequest.landlord.hint')}</p>
         </header>
@@ -150,8 +157,9 @@ function RequestCard({
 
   const statusView = STATUS_VIEW[request.status];
   const StatusIcon = statusView.icon;
-  const pending = canDecideMaintenance('landlord', request.status);
-  const payable = canPayMaintenance('landlord', request.status);
+  const { hasPermission, contexts } = useWorkspace();
+  const pending = hasPermission('long-rent', 'lease.create') && canDecideMaintenance('landlord', request.status);
+  const payable = isOrgBillingAdmin(contexts) && canPayMaintenance('landlord', request.status);
 
   return (
     <article className="min-w-0 h-full max-w-full rounded-2xl border border-border bg-card p-4 sm:p-5" data-testid={`maintenance-request-${request.id}`}>
@@ -175,7 +183,7 @@ function RequestCard({
           {t('maintenanceRequest.landlord.rejectedNote', { reason: request.reason })}
         </p>
       ) : null}
-      {request.status === 'pending' ? <p className="mt-3 text-sm text-foreground/70">{t('maintenanceRequest.landlord.pendingNote')}</p> : null}
+      {pending ? <p className="mt-3 text-sm text-foreground/70">{t('maintenanceRequest.landlord.pendingNote')}</p> : null}
       {request.status === 'approved' ? <p className="mt-3 text-sm">{t('maintenanceRequest.landlord.approvedNote')}</p> : null}
       {request.status === 'paid' ? <p className="mt-3 text-sm">{t('maintenanceRequest.landlord.paidNote')}</p> : null}
       {pending && !rejecting ? (

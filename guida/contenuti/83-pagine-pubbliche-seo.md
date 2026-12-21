@@ -120,8 +120,9 @@ Il risultato è una **stima**: non è un conteggio ufficiale.
 Puoi cercare dal telefono o dal computer, senza creare un account.
 1. Scegli **Cerca casa** (`/search`) in alto. Sul telefono tocca la barra di ricerca per aprire le opzioni.
 2. In **Dove** scegli la destinazione, in **Quando** indica arrivo e partenza e in **Chi** indica il numero di ospiti.
-3. Premi **Cerca** sul computer o **Cerca disponibilità** sul telefono. Usa i filtri per restringere i risultati e confronta il prezzo dell’intero soggiorno.
-4. Apri la scheda della casa e completa la prenotazione sul sito dell’host ([[sito-prenotazione#come-prenota-un-ospite-dal-tuo-sito]]).
+3. Premi **Cerca** sul computer o **Cerca disponibilità** sul telefono. Usa **Filtri** e l’ordinamento per restringere i risultati. Confronta i totali per le date scelte e controlla se l’imposta di soggiorno è compresa o stimata. Se la casa ha servizi o caratteristiche in evidenza, premi **Servizi** o **Dettagli** sotto la foto per confrontarli senza uscire dall’elenco. **Mappa** mostra la zona delle case. **Elenco** chiude la mappa.
+4. **Vedi casa** apre il sito dell’host con le date e il numero di ospiti scelti. **Torna ai risultati** ritrova la ricerca quando hai aperto la scheda nella stessa finestra.
+5. Controlla il preventivo, poi scegli **Vai alla prenotazione** ([[sito-prenotazione#come-prenota-un-ospite-dal-tuo-sito]]). Se è richiesto un soggiorno di più notti, trovi il minimo accanto alle date nel primo passaggio.
 
 Se non trovi un alloggio, prova altre date, cambia destinazione o rimuovi un filtro.
 

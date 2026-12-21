@@ -112,7 +112,7 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
   it('render_NotAllowedByTheChannel_SaysNothingWasSent', () => {
     renderSync(booking(sync({ state: 'NotAllowedByChannel' })));
 
-    expect(screen.getByTestId('booking-sync-not-allowed')).toHaveTextContent('al channel manager non è stato inviato nulla');
+    expect(screen.getByTestId('booking-sync-not-allowed')).toHaveTextContent('al tuo channel manager non è stato inviato nulla');
   });
 
   it('render_FailedThatTheServerRetries_SaysWhyAndThatItTriesAgainAndOffersRetryNow', () => {
@@ -122,7 +122,7 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
     const failed = screen.getByTestId('booking-sync-failed');
     expect(failed).toHaveAttribute('role', 'alert');
     expect(failed).toHaveTextContent('Salvata in CasaZen, non ancora nel tuo channel manager');
-    expect(failed).toHaveTextContent('Il channel manager non ha risposto.');
+    expect(failed).toHaveTextContent('Il tuo channel manager non ha risposto.');
     expect(failed).toHaveTextContent('Riproviamo in automatico.');
     fireEvent.click(screen.getByRole('button', { name: 'Riprova ora' }));
     expect(onRetry).toHaveBeenCalledWith(false);
@@ -132,7 +132,7 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
     renderSync(booking(sync({ state: 'Failed', errorCode: 'octorate_rejected', canRetry: true })));
 
     const failed = screen.getByTestId('booking-sync-failed');
-    expect(failed).toHaveTextContent('Il channel manager ha rifiutato la richiesta');
+    expect(failed).toHaveTextContent('Il tuo channel manager ha rifiutato la richiesta');
     expect(failed).not.toHaveTextContent('Riproviamo in automatico');
     expect(failed).toHaveTextContent('riprova tu');
   });
@@ -142,7 +142,7 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
     renderSync(booking(sync({ state: 'Failed', lastOperation: 'Payment', errorCode: 'octorate_payments_not_recorded', canRetry: true })), { onRetry });
 
     const failed = screen.getByTestId('booking-sync-failed');
-    expect(failed).toHaveTextContent('Nel channel manager non sono stati registrati tutti gli incassi');
+    expect(failed).toHaveTextContent('Nel tuo channel manager non sono stati registrati tutti gli incassi');
     expect(failed).not.toHaveTextContent('Riproviamo in automatico');
     expect(failed).toHaveTextContent('riprova tu');
     fireEvent.click(screen.getByRole('button', { name: 'Riprova ora' }));
@@ -159,7 +159,7 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
   it('render_FailedWithACodeNobodyKnows_StillSaysItWasNotConfirmed', () => {
     renderSync(booking(sync({ state: 'Failed', errorCode: 'something_new', canRetry: true })));
 
-    expect(screen.getByTestId('booking-sync-failed')).toHaveTextContent("Il channel manager non l'ha confermata.");
+    expect(screen.getByTestId('booking-sync-failed')).toHaveTextContent("Il tuo channel manager non l'ha confermata.");
   });
 
   it('render_RetryBusy_DisablesTheButton', () => {
@@ -210,7 +210,7 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
       const onUseChannelVersion = vi.fn();
       renderSync(booking(conflict), { onRetry, onUseChannelVersion });
 
-      fireEvent.click(screen.getByRole('button', { name: 'Usa la versione del channel manager' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Usa la versione del tuo channel manager' }));
 
       expect(onUseChannelVersion).toHaveBeenCalledTimes(1);
       expect(onRetry).not.toHaveBeenCalled();
@@ -221,7 +221,7 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
 
       const theirs = within(screen.getByTestId('booking-conflict-channel'));
       expect(theirs.getAllByText(/non disponibile/).length).toBeGreaterThan(0);
-      expect(screen.queryByRole('button', { name: 'Usa la versione del channel manager' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Usa la versione del tuo channel manager' })).not.toBeInTheDocument();
     });
 
     it.each(['Create', 'Payment', 'Cancel'] as const)('render_ConflictOf%s_IsAFailureThatSaysWhyAndOffersRetryNowOnly', (lastOperation) => {
@@ -233,12 +233,12 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
       expect(failed).toHaveAttribute('role', 'alert');
       expect(failed).toHaveAttribute('data-state', 'Conflict');
       expect(failed).toHaveTextContent('Salvata in CasaZen, non ancora nel tuo channel manager');
-      expect(failed).toHaveTextContent('Le date risultano già occupate nel channel manager');
+      expect(failed).toHaveTextContent('Le date risultano già occupate nel tuo channel manager');
       expect(screen.queryByTestId('booking-sync-conflict')).not.toBeInTheDocument();
       expect(screen.queryByText('La prenotazione è stata modificata nel tuo channel manager')).not.toBeInTheDocument();
       expect(screen.queryByTestId('booking-conflict-channel')).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Tieni la versione di CasaZen' })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Usa la versione del channel manager' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Usa la versione del tuo channel manager' })).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Riprova ora' }));
       expect(onRetry).toHaveBeenCalledWith(false);
     });
@@ -260,7 +260,7 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
       renderSync(booking(conflict), { busy: true, onUseChannelVersion: vi.fn() });
 
       expect(screen.getByRole('button', { name: 'Tieni la versione di CasaZen' })).toBeDisabled();
-      expect(screen.getByRole('button', { name: 'Usa la versione del channel manager' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Usa la versione del tuo channel manager' })).toBeDisabled();
     });
   });
 });

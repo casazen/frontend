@@ -80,6 +80,7 @@ describe('public SEO pages render the body through the allowlist sanitizer', () 
     );
 
     expectSanitizedBody(screen.getByTestId('compliance-guide-body'));
+    expect(screen.getByRole('link', { name: /PMS/i })).toHaveAttribute('href', '/affitti-brevi');
   });
 
   it('TouristTaxCalculatorPage_MaliciousBodyHtml_RendersOnlyAllowlistedMarkup', () => {

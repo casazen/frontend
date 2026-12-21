@@ -1,60 +1,42 @@
-import { useState } from 'react';
-import type { TFunction } from 'i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, Phone } from 'lucide-react';
 import type { DetailContentProps } from '@/components/shared/detail-drawer/detail-registry';
 import { ErrorState } from '@/components/shared/error-state';
 import { Monogram } from '@/components/shared/monogram';
-import { Badge } from '@/components/ui/badge';
+import { BookingAttendanceBadge } from './components/booking-attendance-badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { formatStayDate } from '@/lib/stay-dates';
 import { useBooking } from '@/queries/use-bookings';
-import { useRefreshDashboard } from '@/queries/use-dashboard';
 import { useProperties } from '@/queries/use-properties';
-import type { Booking } from '@/types';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { ChannelName } from './components/booking-facts';
 import { ChannelOriginBadge } from './components/booking-origin-badge';
-import { CheckInDialog } from './components/check-in-dialog';
 import { bookingHasMessages } from './lib/booking-messages';
 import { bookingNights, stayDateOf } from './lib/booking-price';
 import { bookingSourceName, CHANNEL_ICONS, channelOf } from './lib/ota-stay';
-import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
-import { BOOKING_STATUS_VARIANTS } from './schemas/booking.schema';
+import { PlannerBookingDrawer } from './planner/planner-drawer';
+import { BookingDrawerNextStep } from './components/booking-drawer-next-step';
 
 const LINK = 'inline-flex min-h-11 min-w-0 items-center gap-2 break-all text-sm hover:underline';
-
-function nextStep(booking: Booking, canWrite: boolean, t: TFunction): { text: string; label: string; to?: string; arrival?: true } | null {
-  if (!canWrite) return null;
-  if (booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval') {
-    return { text: t('detailDrawer.booking.respond'), label: t('detailDrawer.booking.respondCta'), to: `/app/short-rent/bookings/${booking.id}` };
-  }
-  if (canRegisterArrival(booking)) return { text: t('detailDrawer.booking.arrival'), label: t('booking.arrival.action'), arrival: true };
-  if (canOpenCheckOut(booking)) {
-    return { text: t('detailDrawer.booking.departure'), label: t('booking.card.checkOutAction'), to: `/app/short-rent/bookings/${booking.id}/checkout` };
-  }
-  return null;
-}
 
 export function BookingDrawerContent({ id }: DetailContentProps) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { data: booking, isLoading, isError, error, refetch } = useBooking(id);
   const { data: properties } = useProperties({ mode: 'short' });
-  const refresh = useRefreshDashboard();
-  const [arrivalOpen, setArrivalOpen] = useState(false);
   const [params] = useSearchParams();
+  const plannerOn = useFeatureFlags().flags.plannerCompact;
 
   if (isLoading) return <SkeletonLine lines={5} />;
   if (isError || !booking) return <ErrorState title={t('detailDrawer.booking.loadError')} error={error} onRetry={() => void refetch()} />;
+  if (plannerOn) return <PlannerBookingDrawer booking={booking} />;
 
   const locale = i18n.language;
   const showMessages = bookingHasMessages(booking) && hasPermission('short-rent', 'booking.read');
-  const step = nextStep(booking, hasPermission('short-rent', 'booking.write'), t);
   const nights = bookingNights(booking);
   const guest = booking.guest;
   const guestName = `${guest.firstName} ${guest.lastName}`.trim();
@@ -68,7 +50,7 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="min-w-0 break-words text-lg font-semibold">{guestName}</p>
-            <Badge variant={BOOKING_STATUS_VARIANTS[booking.status] ?? 'secondary'}>{getBookingStatusLabel(booking.status, t)}</Badge>
+            <BookingAttendanceBadge booking={booking} />
           </div>
           {booking.propertyName ? (
             <p className="flex min-w-0 items-center gap-1.5 text-sm text-foreground/70">
@@ -79,21 +61,7 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
         </div>
       </div>
 
-      {step ? (
-        <div className="space-y-2 rounded-lg bg-primary-soft p-4 ring-1 ring-inset ring-primary/20" data-testid="booking-drawer-next">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary-text">{t('detailDrawer.booking.now')}</p>
-          <p className="text-sm">{step.text}</p>
-          {step.arrival ? (
-            <Button type="button" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => setArrivalOpen(true)}>
-              {step.label}
-            </Button>
-          ) : (
-            <Button asChild className="h-auto min-h-11 whitespace-normal py-2">
-              <Link to={step.to ?? '#'}>{step.label}</Link>
-            </Button>
-          )}
-        </div>
-      ) : null}
+      <BookingDrawerNextStep booking={booking} />
 
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
         <dt className="text-foreground/70">{t('booking.detail.checkIn')}</dt>
@@ -139,15 +107,6 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
       {showMessages && params.get('focus') === 'messages' && (
         <Button asChild variant="outline"><Link to={`/app/short-rent/bookings/${booking.id}?tab=messages`}>{t('booking.messages.title')}</Link></Button>
       )}
-
-      <CheckInDialog
-        booking={arrivalOpen ? booking : null}
-        open={arrivalOpen}
-        onOpenChange={(open) => {
-          setArrivalOpen(open);
-          if (!open) refresh();
-        }}
-      />
     </div>
   );
 }

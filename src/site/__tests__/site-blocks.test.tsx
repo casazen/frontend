@@ -103,8 +103,18 @@ describe('cards that line up (the subgrid cards of the public site)', () => {
     if (count !== undefined) expect(grid.getAttribute('class')).not.toContain('sm:grid-cols-2');
   });
 
-  // The home and the "PMS AI" page are made of their own bands (prism, deck, catalogue, Italy journey), with no subgrid cards.
-  it.each(SITE_PAGES.filter((page) => page.id !== 'aiPms' && page.id !== 'home').map((page) => page.id))('render_%s_theCardsOfAGridHaveTheSameRowsAndOneChildForEach', (page) => {
+  it('renders the channel comparison as two ordered lists with a path to the PMS demo', () => {
+    const root = dom(renderToString(
+      <SiteApp page="channels" i18n={createSiteI18n('it')} legal={{ name: null, vatId: null, address: null, email: null }} year={2026} />,
+    ));
+    const lists = root.querySelectorAll('main section ol');
+    expect(Array.from(lists, list => list.children.length)).toEqual([3, 3]);
+    expect(root.querySelector('main a[href="/affitti-brevi#demo"]')).not.toBeNull();
+    expect(root.querySelector('main a[href="/guida/canali-channel-manager.html"]')).not.toBeNull();
+  });
+
+  // These three pages use bespoke sections instead of subgrid cards.
+  it.each(SITE_PAGES.filter((page) => !['aiPms', 'home', 'channels'].includes(page.id)).map((page) => page.id))('render_%s_theCardsOfAGridHaveTheSameRowsAndOneChildForEach', (page) => {
     const html = renderToString(
       <SiteApp page={page} i18n={createSiteI18n('it')} legal={{ name: null, vatId: null, address: null, email: 'info@example.com' }} year={2026} />,
     );

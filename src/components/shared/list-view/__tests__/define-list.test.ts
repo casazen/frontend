@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defineList } from '../define-list';
-import { LIST_MAX_DEFAULT_COLUMNS, type ListColumn, type ListDefinition } from '../list-types';
+import { LIST_MAX_DEFAULT_COLUMNS, LIST_MAX_WIDE_DEFAULT_COLUMNS, type ListColumn, type ListDefinition } from '../list-types';
 import { stayList, type Stay } from './list-fixtures';
 
 type Row = { id: string };
@@ -36,6 +36,17 @@ describe('defineList', () => {
     expect(() => defineList(definition([...ids, 'f'].map((id) => column(id, { default: true }))))).toThrow(
       /6 columns are shown by default.*at most 5/,
     );
+  });
+
+  it('accepts six columns by default only for a list that asks for the wide layout, never seven', () => {
+    const six = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => column(id, { default: true }));
+
+    expect(LIST_MAX_WIDE_DEFAULT_COLUMNS).toBe(6);
+    expect(() => defineList({ ...definition(six), wideDefaultColumns: true })).not.toThrow();
+    expect(() => defineList({ ...definition([...six, column('g', { default: true })]), wideDefaultColumns: true })).toThrow(
+      /7 columns are shown by default.*at most 6/,
+    );
+    expect(() => defineList(definition(six))).toThrow(/at most 5/);
   });
 
   it('does not count the optional columns, however many there are', () => {

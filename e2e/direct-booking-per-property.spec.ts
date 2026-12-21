@@ -71,7 +71,7 @@ test.describe('AC12: Vetrina master-detail layout (#341)', () => {
     await page.goto(demoUrl('/app/short-rent/vetrina', 'short-stay'));
 
     await expect(page.getByTestId('vetrina-property-list')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText('Trastevere Suite')).toBeVisible();
+    await expect(page.getByTestId('vetrina-property-list').getByTestId('vetrina-property-row').filter({ hasText: 'Trastevere Suite' })).toBeVisible();
   });
 
   test('selecting a property shows the preview iframe for that property', async ({ page }) => {
@@ -96,6 +96,33 @@ test.describe('AC12: Vetrina master-detail layout (#341)', () => {
     const badge = page.getByTestId('property-publish-badge').first();
     await expect(badge).toBeVisible();
     await expect(badge).toContainText(/Pubblicata/i);
+  });
+
+  test('a paused property can prepare the QR and the phone preview fits a narrow screen', async ({ page }) => {
+    await mockPropertiesApi(page, [buildVetrinaProperty({ isPaused: true })]);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(demoUrl('/app/short-rent/vetrina', 'short-stay'));
+
+    const list = page.getByTestId('vetrina-property-list');
+    await expect(list.getByTestId('property-publish-badge')).toHaveText('In pausa');
+    const more = list.getByRole('button', { name: /Altre azioni.*Trastevere/ });
+    await more.press('Enter');
+    await page.getByRole('menuitem', { name: 'Link e QR' }).press('Enter');
+    await expect(page.getByTestId('booking-link-not-published')).toBeVisible();
+    await expect(page.getByTestId('booking-link-print')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(more).toBeFocused();
+    await expect(list.getByTestId('property-publish-badge')).toHaveText('In pausa');
+
+    const preview = page.getByTestId('vetrina-preview-panel');
+    await preview.getByRole('button', { name: 'Anteprima mobile' }).click();
+    const frame = page.getByTestId('vetrina-mobile-frame');
+    await expect(frame).toBeVisible();
+    await expect(frame.locator('iframe')).toHaveAttribute('width', '390');
+    await expect.poll(() => frame.evaluate(el => el.querySelector("iframe")!.getBoundingClientRect().width <= el.clientWidth + 1)).toBe(true);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await preview.getByRole('button', { name: 'Anteprima desktop' }).click();
+    await expect(frame).toHaveCount(0);
   });
 
   test('copy URL button copies property booking URL to clipboard', async ({ page, context }) => {

@@ -1,11 +1,13 @@
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Eye, Minus, type LucideIcon } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { cn } from '@/lib/utils';
 import type { OrgCapabilityLevel, OrgRoleInfo } from '@/types/org-team.types';
-import { buildRoleMatrix, capabilitiesByLevel } from './roles-matrix-model';
+import { buildRoleMatrix } from './roles-matrix-model';
 import { areaName, capabilityLabel } from './team-labels';
 import { RoleName } from './team-names';
+import { orgRoleLabel } from '../account/account-roles';
 
 // The keys are written out (`*Key:` properties) so that the i18n test finds a missing translation. Each level has an icon and a word:
 // the color alone never says it.
@@ -98,27 +100,42 @@ function MatrixTable({ roles }: { roles: readonly OrgRoleInfo[] }) {
   );
 }
 
-function MatrixCards({ roles }: { roles: readonly OrgRoleInfo[] }) {
+function MatrixByRole({ roles }: { roles: readonly OrgRoleInfo[] }) {
   const { t } = useTranslation();
   const groups = buildRoleMatrix(roles);
+  const selectId = useId();
+  const [chosen, setChosen] = useState<string | undefined>(undefined);
+  const info = roles.find((role) => role.role === chosen) ?? roles[0];
+  if (!info) return null;
 
   return (
-    <ul role="list" className="min-w-0 space-y-5 md:hidden" data-testid="role-matrix-cards">
-      {roles.map((info) => {
-        const byLevel = capabilitiesByLevel(groups, info.role);
-        return (
-          <li key={info.role} className="min-w-0 space-y-3 rounded-xl border bg-card p-4" data-testid={`role-matrix-card-${info.role}`}>
-            <h3 className="break-words font-semibold"><RoleName role={info.role} /></h3>
-            {LEVELS.filter((level) => byLevel[level].length > 0).map((level) => (
-              <p key={level} className="break-words text-sm text-foreground/80">
-                <LevelMark level={level} />
-                <span>{`: ${byLevel[level].map((id) => capabilityLabel(id, t) ?? id).join(', ')}`}</span>
-              </p>
-            ))}
-          </li>
-        );
-      })}
-    </ul>
+    <div className="min-w-0 space-y-3 md:hidden" data-testid="role-matrix-by-role">
+      <label htmlFor={selectId} className="block text-sm font-medium">
+        {t('team.roles.compareRole')}
+      </label>
+      <select
+        id={selectId}
+        className="min-h-11 w-full rounded-lg border bg-background px-3"
+        value={info.role}
+        onChange={(event) => setChosen(event.target.value)}
+      >
+        {roles.map((role) => (
+          <option key={role.role} value={role.role}>
+            {orgRoleLabel(role.role, t)}
+          </option>
+        ))}
+      </select>
+      <dl className="divide-y rounded-xl border bg-card text-sm">
+        {groups.flatMap((group) => group.rows).map((row) => (
+          <div key={row.id} className="flex min-h-11 items-center justify-between gap-3 px-4 py-2" data-testid={`role-matrix-line-${row.id}`}>
+            <dt className="min-w-0 break-words">{capabilityLabel(row.id, t) ?? row.id}</dt>
+            <dd>
+              <LevelMark level={row.levels[info.role] ?? 'No'} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
@@ -127,7 +144,7 @@ export function RoleMatrix({ roles }: { roles: readonly OrgRoleInfo[] }) {
     <div className="min-w-0 space-y-4" data-testid="role-matrix">
       <Legend />
       <MatrixTable roles={roles} />
-      <MatrixCards roles={roles} />
+      <MatrixByRole roles={roles} />
     </div>
   );
 }

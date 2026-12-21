@@ -1,5 +1,6 @@
 import { ApiClient } from '@/api/client';
 import { normalizeUserSummary } from '@/lib/api-normalize';
+import type { OnboardingConsentsPayload } from '@/types/onboarding.types';
 import type {
   UserDetail,
   UserSummary,
@@ -67,6 +68,9 @@ export const UsersApi = {
 
   postOnboarding: (body: OnboardingRequest): Promise<OnboardingResponse> =>
     ApiClient.post<OnboardingResponse>('/users/onboarding', body),
+
+  renewConsents: (body: OnboardingConsentsPayload): Promise<void> =>
+    ApiClient.post<void>('/users/onboarding/consents', body),
 
   putOnboarding: (body: OnboardingRequest): Promise<OnboardingResponse> =>
     ApiClient.put<OnboardingResponse>('/users/onboarding', body),

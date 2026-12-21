@@ -12,16 +12,20 @@ import { formatUserDisplayName } from '@/lib/user-display';
 import { ChangeRoleDialog } from './change-role-dialog';
 import { DeactivateUserDialog } from './deactivate-user-dialog';
 import { DeleteUserDialog } from './delete-user-dialog';
+import { Badge } from '@/components/ui/badge';
+import { DIRECTORY_ROLES } from '@/types/users.types';
 import type { UserRole, UserSummary } from '@/types';
 import { getRoleLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useReactivateUser, useUsers } from '@/queries/use-users';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 const PAGE_SIZE = 20;
-const ROLES: UserRole[] = ['Admin', 'PropertyOwner', 'PropertyManager', 'Guest', 'Staff', 'LongTermLandlord', 'Supplier', 'None'];
+const ROLES: UserRole[] = ['PropertyManager', 'Guest', 'Staff', 'LongTermLandlord'];
 
-export function UserManagementTable({ viewerId }: { viewerId?: string }) {
+export function UserManagementTable({ viewerId, canManage = true }: { viewerId?: string; canManage?: boolean }) {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
   const [params, setParams] = useSearchParams();
   const orgId = params.get('orgId') || undefined;
   const [roleTarget, setRoleTarget] = useState<UserSummary | null>(null);
@@ -40,7 +44,10 @@ export function UserManagementTable({ viewerId }: { viewerId?: string }) {
     filters: [
       {
         type: 'select', id: 'role', label: t('admin.users.table.role'), allLabel: t('admin.users.filter.allRoles'),
-        options: ROLES.map((value) => ({ value, label: getRoleLabel(value, t) })),
+        options: [
+          ...DIRECTORY_ROLES.map((value) => ({ value: value === 'SuperAdmin' ? 'Admin' : value, label: t(`admin.users.directory.${value}`) })),
+          ...ROLES.map((value) => ({ value, label: getRoleLabel(value, t) })),
+        ],
       },
       {
         type: 'select', id: 'isActive', label: t('admin.users.table.status'), allLabel: t('admin.users.filter.allStatuses'),
@@ -69,11 +76,19 @@ export function UserManagementTable({ viewerId }: { viewerId?: string }) {
       },
       {
         id: 'role', label: t('admin.users.table.role'), default: true, priority: 2,
-        render: (user) => getRoleLabel(user.role, t),
+        render: (user) => {
+          const labels = (user.directoryRoles ?? []).map((role) => t(`admin.users.directory.${role}`));
+          if (ROLES.includes(user.role) || !labels.length) {
+            labels.push(user.role === 'Admin' ? t('admin.users.directory.SuperAdmin') : getRoleLabel(user.role, t));
+          }
+          return <span className="flex flex-wrap gap-1">
+            {labels.map((label) => <Badge key={label} variant="outline">{label}</Badge>)}
+          </span>;
+        },
       },
       {
         id: 'workspace', label: t('admin.users.primaryWorkspace'), default: true, priority: 3,
-        render: (user) => user.orgId ? (
+        render: (user) => user.orgId ? !canManage ? user.orgName || user.orgId : (
           <Link className="inline-flex min-h-11 items-center text-primary underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:ring-2"
             to={`/app/admin/workspaces?q=${encodeURIComponent(user.orgId)}`}>
             {user.orgName || user.orgId}
@@ -89,12 +104,12 @@ export function UserManagementTable({ viewerId }: { viewerId?: string }) {
         render: (user) => formatRomeDateTime(user.createdAt, i18n.language, { dateStyle: 'medium' }),
       },
     ],
-    primaryAction: (user) => user.isActive ? {
+    primaryAction: !canManage ? undefined : (user) => user.isActive ? {
       label: t('admin.users.table.roleAction'), icon: ShieldCheck, variant: 'soft', onSelect: () => setRoleTarget(user),
     } : {
       label: t('admin.users.table.reactivateAction'), icon: UserCheck, disabled: isReactivating, onSelect: () => reactivate(user.id),
     },
-    menu: (user) => user.id === viewerId ? [] : [
+    menu: (user) => !canManage || user.id === viewerId ? [] : [
       ...(user.isActive ? [
         { label: t('admin.users.table.deactivateAction'), icon: Ban, onSelect: () => setDeactivateTarget(user) },
         'separator' as const,
@@ -102,7 +117,7 @@ export function UserManagementTable({ viewerId }: { viewerId?: string }) {
       { label: t('admin.users.table.removeAction'), icon: Trash2, danger: true, onSelect: () => setDeleteTarget(user) },
     ],
     empty: { icon: Users, title: t('admin.users.table.empty'), description: t('admin.users.emptyDescription') },
-  }), [t, i18n.language, viewerId, isReactivating, reactivate]);
+  }), [t, i18n.language, viewerId, canManage, isReactivating, reactivate]);
   const { state } = useListState(list);
   const query = useUsers({
     orgId,
@@ -147,17 +162,24 @@ export function UserManagementTable({ viewerId }: { viewerId?: string }) {
       />
       <ChangeRoleDialog
         user={roleTarget}
-        open={roleTarget !== null}
+        open={canManage && roleTarget !== null}
         onOpenChange={(open) => { if (!open) setRoleTarget(null); }}
+        panel={flags.staffConsole && roleTarget ? {
+          workspaceHref: roleTarget.orgId ? `/app/admin/workspaces?q=${encodeURIComponent(roleTarget.orgId)}` : undefined,
+          ...(roleTarget.id === viewerId ? {} : {
+            ...(roleTarget.isActive ? { onDeactivate: () => { setDeactivateTarget(roleTarget); setRoleTarget(null); } } : {}),
+            onRemove: () => { setDeleteTarget(roleTarget); setRoleTarget(null); },
+          }),
+        } : undefined}
       />
       <DeactivateUserDialog
         user={deactivateTarget}
-        open={deactivateTarget !== null}
+        open={canManage && deactivateTarget !== null}
         onOpenChange={(open) => { if (!open) setDeactivateTarget(null); }}
       />
       <DeleteUserDialog
         user={deleteTarget}
-        open={deleteTarget !== null}
+        open={canManage && deleteTarget !== null}
         onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
       />
     </>

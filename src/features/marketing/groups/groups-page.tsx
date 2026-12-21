@@ -21,7 +21,7 @@ interface WizardRequest {
   copyOf?: Segment;
 }
 
-const GRID = 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3';
+const GRID = 'min-w-0 border-t';
 
 export function GroupsPage() {
   const { t, i18n } = useTranslation();

@@ -1,26 +1,31 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck } from 'lucide-react';
-import { COMPLAINT_REASONS } from '@/api/public-supplier-booking.api';
-import type { HostServicePayment, HostServiceProblem, ServiceRentalContext } from '@/api/service-guarantee.api';
+import type { HostServicePayment, ServiceRentalContext } from '@/api/service-guarantee.api';
 import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
+import { isFeatureEnabled } from '@/config/feature-flags';
 import { Fact, Facts } from '@/features/bookings/components/booking-facts';
 import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useNow } from '@/hooks/use-now';
 import { formatRomeDateTime } from '@/lib/stay-dates';
+import { useServicePaymentTerms, type ServicePaymentTermTexts } from '@/queries/use-service-payment-terms';
 import {
+  useAddHostServiceProblemPhoto,
+  useAnswerHostServiceRedo,
   useConfirmHostServiceOk,
   useHostServicePayment,
   useHostServiceProblem,
   useReportHostServiceProblem,
+  useRequestHostServiceProblemReview,
   useWithdrawHostServiceProblem,
 } from '@/queries/use-service-guarantee';
 import type { ServiceRequest } from '@/types/service-request';
-
-const TEXT_MAX = 1000;
-const OPEN_PROBLEM: ReadonlySet<HostServiceProblem['status']> = new Set(['AwaitingSupplier', 'AwaitingDecision']);
+import { uploadFailureText, type PhotoFailure } from './dispute-photo-upload';
+import { HostProblemCard } from './host-problem-card';
+import { ReportProblemDialog, type ProblemReport } from './report-problem-dialog';
 
 interface HostGuaranteePanelProps {
   context: ServiceRentalContext;
@@ -28,22 +33,69 @@ interface HostGuaranteePanelProps {
   canAct: boolean;
 }
 
+const UNDER_WAY = new Set(['PresoInCarico', 'InCorso']);
+
+// A job taken but never closed may have a no-show dispute that CasaZen opened once its end passed: the host has to see it to act on it.
+function guaranteeMayExist(request: ServiceRequest, now: number): boolean {
+  if (request.status === 'Completato' || request.status === 'Pagato' || request.dispute) return true;
+  const end = request.scheduledEnd ? Date.parse(request.scheduledEnd) : Number.NaN;
+  return UNDER_WAY.has(request.status) && !Number.isNaN(end) && end <= now;
+}
+
 export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePanelProps) {
   const { t, i18n } = useTranslation();
-  const settled = request.status === 'Completato' || request.status === 'Pagato';
+  const { flags } = useFeatureFlags();
+  const now = useNow();
+  const terms = useServicePaymentTerms();
+  const withEvidence = isFeatureEnabled(flags, 'serviceDisputeEvidence');
+  const withAi = isFeatureEnabled(flags, 'serviceDisputeAiTriage');
+  const settled = guaranteeMayExist(request, now);
   const payment = useHostServicePayment(context, request.id, settled).data ?? null;
   const problem = useHostServiceProblem(context, request.id, settled && payment !== null).data ?? null;
   const confirm = useConfirmHostServiceOk(context, request.id);
   const report = useReportHostServiceProblem(context, request.id);
   const withdraw = useWithdrawHostServiceProblem(context, request.id);
+  const review = useRequestHostServiceProblemReview(context, request.id);
+  const redo = useAnswerHostServiceRedo(context, request.id);
+  const addPhoto = useAddHostServiceProblemPhoto(context, request.id);
   const [dialog, setDialog] = useState<'confirm' | 'report' | null>(null);
+  const [sending, setSending] = useState(false);
+  const [photoFailures, setPhotoFailures] = useState<PhotoFailure[] | null>(null);
 
   if (!payment || (!payment.guaranteed && !problem && !payment.canReportProblem)) return null;
 
-  const money = (cents: number) => formatMoney(cents, i18n.language, request.price?.currency);
+  const money = (cents: number) => formatMoney(cents, i18n.language, payment.currency ?? problem?.currency ?? request.price?.currency);
   const until = payment.releaseAt ? formatRomeDateTime(payment.releaseAt, i18n.language) : null;
   const mayAct = canAct && (payment.canConfirmOk || payment.canReportProblem);
-  const busy = confirm.isPending || report.isPending || withdraw.isPending;
+  const busy = confirm.isPending || report.isPending || withdraw.isPending || review.isPending || redo.isPending || sending;
+
+  // The photos can only follow the report: they belong to the dispute it opens. Each one goes on its own, so one that fails does not
+  // stop the others, and the dialog stays open to say which did not go.
+  const sendReport = async ({ photos, ...body }: ProblemReport) => {
+    setSending(true);
+    try {
+      await report.mutateAsync(body);
+    } catch {
+      setSending(false);
+      return;
+    }
+    const failed: PhotoFailure[] = [];
+    for (const [index, file] of photos.entries()) {
+      try {
+        await addPhoto.mutateAsync(file);
+      } catch (error) {
+        failed.push({ key: `report-photo-${index}`, message: uploadFailureText(file, error, t) });
+      }
+    }
+    setSending(false);
+    if (failed.length > 0) setPhotoFailures(failed);
+    else setDialog(null);
+  };
+
+  const closeReport = () => {
+    setPhotoFailures(null);
+    setDialog(null);
+  };
 
   return (
     <PlainSection
@@ -58,8 +110,24 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
           {payment.guaranteed ? <Fact label={t('serviceGuarantee.guarantee')}>{money(payment.guaranteeCents)}</Fact> : null}
           {payment.refundedCents > 0 ? <Fact label={t('serviceGuarantee.refunded')}>{money(payment.refundedCents)}</Fact> : null}
         </Facts>
-        <PaymentText payment={payment} until={until} />
-        {problem ? <ProblemNote problem={problem} money={money} canWithdraw={canAct && OPEN_PROBLEM.has(problem.status)} busy={busy} onWithdraw={() => withdraw.mutate(undefined)} /> : null}
+        <PaymentText payment={payment} until={until} terms={terms} />
+        {problem ? (
+          <HostProblemCard
+            problem={problem}
+            request={request}
+            money={money}
+            canAct={canAct}
+            withEvidence={withEvidence}
+            withAi={withAi}
+            busy={busy}
+            reviewBusy={review.isPending}
+            redoBusy={redo.isPending}
+            onWithdraw={() => withdraw.mutate(undefined)}
+            onRequestReview={() => review.mutate(undefined)}
+            onAddPhoto={(file) => addPhoto.mutateAsync(file)}
+            onAnswerRedo={(accept) => redo.mutate(accept)}
+          />
+        ) : null}
         {mayAct ? (
           <div className="flex flex-wrap gap-2">
             {payment.canConfirmOk ? (
@@ -86,21 +154,25 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
       ) : null}
       {dialog === 'report' ? (
         <ReportProblemDialog
+          request={request}
           deadline={until}
-          busy={report.isPending}
-          onCancel={() => setDialog(null)}
-          onConfirm={(reason, text) => report.mutate({ reason, text }, { onSuccess: () => setDialog(null) })}
+          terms={terms}
+          withEvidence={withEvidence}
+          busy={sending}
+          sentWithFailures={photoFailures}
+          onCancel={closeReport}
+          onConfirm={(value) => void sendReport(value)}
         />
       ) : null}
     </PlainSection>
   );
 }
 
-function PaymentText({ payment, until }: { payment: HostServicePayment; until: string | null }) {
+function PaymentText({ payment, until, terms }: { payment: HostServicePayment; until: string | null; terms: ServicePaymentTermTexts }) {
   const { t } = useTranslation();
   const lines: string[] = [];
   if (payment.status === 'Requested' || payment.status === 'Processing') {
-    if (payment.guaranteed) lines.push(t('serviceGuarantee.beforePayment'));
+    if (payment.guaranteed) lines.push(t('serviceGuarantee.beforePayment', { window: terms.guarantee }));
   } else if (until && (payment.canConfirmOk || payment.canReportProblem)) {
     lines.push(t('serviceGuarantee.heldUntil', { when: until }));
     if (payment.guaranteed) lines.push(t('serviceGuarantee.refundRule'));
@@ -113,34 +185,6 @@ function PaymentText({ payment, until }: { payment: HostServicePayment; until: s
       {lines.map((line) => (
         <p key={line}>{line}</p>
       ))}
-    </div>
-  );
-}
-
-interface ProblemNoteProps {
-  problem: HostServiceProblem;
-  money: (cents: number) => string;
-  canWithdraw: boolean;
-  busy: boolean;
-  onWithdraw: () => void;
-}
-
-function ProblemNote({ problem, money, canWithdraw, busy, onWithdraw }: ProblemNoteProps) {
-  const { t, i18n } = useTranslation();
-  const refund = problem.status === 'ResolvedForCustomer' && problem.refundCents ? money(problem.refundCents) : null;
-  return (
-    <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3 text-sm" data-testid="host-guarantee-problem" data-status={problem.status}>
-      <p className="font-medium">{t('serviceGuarantee.problem.title')}</p>
-      <p>{problem.openedBy === 'system' ? t('serviceGuarantee.problem.openedByCasaZen') : t(`supplierSite.request.dispute.reasons.${problem.reason}`)}</p>
-      <p className="text-muted-foreground">
-        {t(`serviceGuarantee.problem.status.${problem.status}`, { when: formatRomeDateTime(problem.supplierReplyDueAt, i18n.language) })}
-      </p>
-      {refund ? <p>{t(problem.settled ? 'serviceGuarantee.problem.refundDone' : 'serviceGuarantee.problem.refundPending', { amount: refund })}</p> : null}
-      {canWithdraw ? (
-        <Button variant="outline" size="sm" onClick={onWithdraw} disabled={busy} data-testid="host-guarantee-withdraw">
-          {t('serviceGuarantee.problem.withdraw')}
-        </Button>
-      ) : null}
     </div>
   );
 }
@@ -160,76 +204,6 @@ function ConfirmOkDialog({ busy, onCancel, onConfirm }: { busy: boolean; onCance
           </Button>
           <Button onClick={onConfirm} disabled={busy} data-testid="host-guarantee-confirm-send">
             {t('serviceGuarantee.confirmOk.confirm')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-interface ReportProblemDialogProps {
-  deadline: string | null;
-  busy: boolean;
-  onCancel: () => void;
-  onConfirm: (reason: string, text: string) => void;
-}
-
-function ReportProblemDialog({ deadline, busy, onCancel, onConfirm }: ReportProblemDialogProps) {
-  const { t } = useTranslation();
-  const textId = useId();
-  const [reason, setReason] = useState<string | null>(null);
-  const [text, setText] = useState('');
-  const [tried, setTried] = useState(false);
-  const trimmed = text.trim();
-  const textMissing = reason === 'other' && trimmed.length === 0;
-  const textTooLong = trimmed.length > TEXT_MAX;
-
-  const submit = () => {
-    setTried(true);
-    if (reason === null || textMissing || textTooLong) return;
-    onConfirm(reason, trimmed);
-  };
-
-  return (
-    <Dialog open onOpenChange={(open) => !open && !busy && onCancel()}>
-      <DialogContent data-testid="host-guarantee-report-dialog">
-        <DialogHeader>
-          <DialogTitle>{t('serviceGuarantee.report.title')}</DialogTitle>
-          <DialogDescription>{t('serviceGuarantee.report.text')}</DialogDescription>
-        </DialogHeader>
-        {deadline ? <p className="text-sm text-muted-foreground">{t('serviceGuarantee.report.deadline', { when: deadline })}</p> : null}
-        <fieldset className="space-y-2">
-          <legend className="mb-1 text-sm font-medium">{t('serviceGuarantee.report.reasonLegend')}</legend>
-          {COMPLAINT_REASONS.map((code) => (
-            <label key={code} className="flex items-center gap-2 text-sm">
-              <input type="radio" name="host-problem-reason" value={code} checked={reason === code} onChange={() => setReason(code)} />
-              <span>{t(`supplierSite.request.dispute.reasons.${code}`)}</span>
-            </label>
-          ))}
-          {tried && reason === null ? (
-            <p role="alert" className="text-sm text-destructive">
-              {t('serviceGuarantee.report.reasonRequired')}
-            </p>
-          ) : null}
-        </fieldset>
-        <div className="space-y-1">
-          <label htmlFor={textId} className="text-sm font-medium">
-            {t('serviceGuarantee.report.textLabel')}
-          </label>
-          <Textarea id={textId} rows={4} maxLength={TEXT_MAX + 200} value={text} onChange={(event) => setText(event.target.value)} data-testid="host-guarantee-report-text" />
-          <p className="text-xs text-muted-foreground">{t('serviceGuarantee.report.textHint')}</p>
-          {tried && (textMissing || textTooLong) ? (
-            <p role="alert" className="text-sm text-destructive">
-              {t(textTooLong ? 'serviceGuarantee.report.textTooLong' : 'serviceGuarantee.report.textRequired')}
-            </p>
-          ) : null}
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onCancel} disabled={busy}>
-            {t('serviceGuarantee.report.back')}
-          </Button>
-          <Button onClick={submit} disabled={busy} data-testid="host-guarantee-report-send">
-            {t('serviceGuarantee.report.send')}
           </Button>
         </DialogFooter>
       </DialogContent>

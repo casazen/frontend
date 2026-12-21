@@ -1,6 +1,15 @@
 {
   "checkin": {
-    "guestActions": {"documentTitle": "Corrigez le numéro du document", "documentText": "À l’étape Document, saisissez le numéro figurant sur le document original.", "identityTitle": "Terminez la vérification d’identité", "identityText": "À l’étape Vérification d’identité, suivez les instructions à l’écran."},
+    "identityRequested": {
+      "title": "Confirmez à nouveau votre identité",
+      "text": "Le logement demande une nouvelle vérification : photographiez votre pièce d’identité et prenez un selfie. Les données des voyageurs sont déjà enregistrées."
+    },
+    "guestActions": {
+      "documentTitle": "Corrigez le numéro du document",
+      "documentText": "À l’étape Document, saisissez le numéro figurant sur le document original.",
+      "identityTitle": "Terminez la vérification d’identité",
+      "identityText": "À l’étape Vérification d’identité, suivez les instructions à l’écran."
+    },
     "documentType": {
       "Passport": "Passeport",
       "IdentityCard": "Carte d'identité",
@@ -414,8 +423,7 @@
         "title": "Comment voulez-vous faire vérifier votre identité ?"
       },
       "document": {
-        "unavailableForSelfie": "La photo du document nécessaire à la comparaison est indisponible. Revenez à l’étape Document pour la compléter.",
-        "backToDocument": "Revenir au document",
+        "unavailableForSelfie": "Pour la comparaison avec votre visage, il nous faut une nouvelle photo du document. Prenez-la ci-dessous : les informations déjà saisies restent enregistrées.",
         "back": {
           "fileLabel": "Photo du verso de la pièce d'identité",
           "illustration": "Le verso d'une carte d'identité : les lignes de lettres et de chiffres sont en bas, dans le cadre.",
@@ -527,7 +535,7 @@
         "example": "Exemple",
         "centreFace": "Placez votre visage au centre de l’ovale",
         "guidedInstructions": "Suivez une flèche à la fois. Gardez la position jusqu’à la prochaine indication.",
-        "instructions": "Placez-vous dans un endroit bien éclairé et gardez votre visage dans l'ovale. Appuyez sur « Commencer » et suivez les indications à l'écran : vous allez tourner la tête et lever ou baisser les yeux. Cela ne dure que quelques secondes.",
+        "instructions": "Placez-vous dans un endroit bien éclairé et gardez votre visage dans l'ovale. L'enregistrement démarre tout seul : suivez les indications à l'écran : vous allez tourner la tête et lever ou baisser les yeux. Cela ne dure que quelques secondes.",
         "kept": {
           "offline": "Pas de connexion. Nous n'avons pas pu envoyer votre enregistrement, mais il est toujours là : quand la connexion revient, appuyez sur « Envoyer de nouveau ».",
           "sendAgain": "Envoyer de nouveau",
@@ -773,6 +781,30 @@
     "vehiclePlate": {
       "hint": "Une seule plaque pour tout le séjour, si vous venez en voiture. Lettres, chiffres et tirets.",
       "label": "Plaque de votre voiture (facultatif)"
+    },
+    "doorCode": {
+      "pending": "Le code de la porte n’est pas encore disponible. Il s’affichera ici dès que votre hôte le rendra disponible, par exemple après la vérification de votre identité ou à l’heure d’arrivée.",
+      "heldTouristTax": "Le code de la porte s’affichera ici une fois la taxe de séjour payée.",
+      "pendingLink": "Le code de la porte n’est pas encore disponible. Il s’affichera ici après la vérification de votre identité ; si votre hôte l’envoie le jour de l’arrivée, vous le recevrez par e-mail ou dans le chat.",
+      "error": "Nous n’avons pas pu charger le code de la porte.",
+      "retry": "Réessayer"
+    },
+    "redesign": {
+      "eyebrow": "Check-in · {{property}}",
+      "back": "Retour au séjour",
+      "title_one": "Une étape et le logement est prêt",
+      "title_other": "{{count}} étapes et le logement est prêt",
+      "done": "Fait",
+      "current": "Maintenant",
+      "next": "Ensuite",
+      "privacy": "Vos données vont uniquement à {{host}}, qui les transmet aux autorités comme l’exige la loi.",
+      "count": "{{step}} sur {{total}}",
+      "unlock": "Une fois le check-in terminé, le code de la porte et le Wi-Fi apparaissent ici.",
+      "doneTitle": "Check-in terminé. À bientôt !",
+      "doneText": "Nous avons envoyé vos données à {{host}}.",
+      "wifi": "Wi-Fi",
+      "copy": "Copier",
+      "copied": "Copié"
     }
   }
 }

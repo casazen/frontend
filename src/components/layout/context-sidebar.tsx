@@ -78,6 +78,7 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
       role="complementary"
       aria-label={t('shell.mainNavigation')}
       data-collapsed={collapsed}
+      data-nav={flags.unifiedNavigation ? 'unified' : undefined}
       className={cn(
         'workspace-rail',
         'sticky top-0 hidden h-dvh shrink-0 flex-col self-start border-r bg-card transition-[width] duration-200 motion-reduce:transition-none md:flex',

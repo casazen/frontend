@@ -18,12 +18,14 @@ vi.mock('@/queries/use-properties', () => ({
   usePauseProperty: () => ({ mutate: vi.fn(), isPending: false }),
   useActivateProperty: () => ({ mutate: vi.fn(), isPending: false }),
   useDeleteProperty: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useArchiveProperty: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock('@/queries/use-users', () => ({ useCurrentUser: () => ({ user: null, org: null }), useEntitlement: () => ({ data: undefined }) }));
 vi.mock('@/queries/use-listing-status', () => ({ useListingStatusSummary: () => ({ data: [], isSuccess: false }) }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
 vi.mock('@/hooks/use-list-views-scope', () => ({ useListViewsScope: () => null }));
 vi.mock('@/hooks/use-billing-context', () => ({ usePlanPagePath: () => null }));
+vi.mock('@/hooks/use-plan-tier-label', () => ({ usePlanTierLabel: () => (tier: string) => tier }));
 vi.mock('../properties-list', () => ({ usePropertiesList: () => ({}) }));
 vi.mock('@/components/shared/list-view/list-view', () => ({ ListView: () => createElement('div', { 'data-testid': 'properties-list' }) }));
 

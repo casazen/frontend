@@ -10,13 +10,14 @@ import type { PublicPropertyDetailDto } from '@/types';
 import '@/features/public-booking/property-page.css';
 
 interface PropertyOverviewProps {
+  showFacts?: boolean;
   property: PublicPropertyDetailDto;
   description: string;
   hostLabel: string | null;
   hasHostCard: boolean;
 }
 
-export function PropertyOverview({ property, description, hostLabel, hasHostCard }: PropertyOverviewProps) {
+export function PropertyOverview({ property, description, hostLabel, hasHostCard, showFacts = true }: PropertyOverviewProps) {
   const { t, i18n } = useTranslation();
   const outdoor = pickText(property.outdoorNote, i18n.language);
   const renovated = typeof property.renovatedYear === 'number' && property.renovatedYear > 1800 ? property.renovatedYear : null;
@@ -27,7 +28,7 @@ export function PropertyOverview({ property, description, hostLabel, hasHostCard
 
   return (
     <section id="panoramica" aria-label={t('publicProperty.sections.overview')} className="scroll-mt-20 space-y-8" data-testid="property-overview">
-      <PropertyFacts property={property} />
+      {showFacts && <PropertyFacts property={property} />}
 
       {hostLabel ? (
         hasHostCard ? (

@@ -1,5 +1,5 @@
 import { isValidDetailKind } from '@/lib/detail-address';
-import { isDrawerDetail, LIST_MAX_DEFAULT_COLUMNS, type ListDefinition } from './list-types';
+import { isDrawerDetail, LIST_MAX_DEFAULT_COLUMNS, LIST_MAX_WIDE_DEFAULT_COLUMNS, type ListDefinition } from './list-types';
 
 const PLAIN_ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
@@ -33,11 +33,12 @@ export function defineList<Row>(definition: ListDefinition<Row>): ListDefinition
   checkUnique(key, 'column', columns.map((column) => column.id));
   const shownByDefault = columns.filter((column) => column.default || column.always);
   if (shownByDefault.length === 0) fail(key, 'at least one column must be `default`');
-  if (shownByDefault.length > LIST_MAX_DEFAULT_COLUMNS) {
+  const maxDefault = definition.wideDefaultColumns ? LIST_MAX_WIDE_DEFAULT_COLUMNS : LIST_MAX_DEFAULT_COLUMNS;
+  if (shownByDefault.length > maxDefault) {
     fail(
       key,
       `${shownByDefault.length} columns are shown by default (${shownByDefault.map((column) => column.id).join(', ')}): ` +
-        `at most ${LIST_MAX_DEFAULT_COLUMNS}; the others must not be \`default\`, the person adds them.`,
+        `at most ${maxDefault}; the others must not be \`default\`, the person adds them.`,
     );
   }
   if (columns.filter((column) => column.rowHeader).length > 1) fail(key, 'only one column can be the `rowHeader`');

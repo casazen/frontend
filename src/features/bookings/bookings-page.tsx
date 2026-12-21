@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useApproveBookingRequest, useBookingCounts, useBookingList } from '@/queries/use-bookings';
@@ -14,9 +15,11 @@ import { useSendCheckInLink } from '@/queries/use-checkin';
 import { useProperties } from '@/queries/use-properties';
 import type { BookingListItem, Property } from '@/types';
 import { useBookingsList, type BookingRowHandlers } from './bookings-list';
-import { BookingsOverview } from './components/bookings-overview';
-import { CancelBookingDialog } from './components/cancel-booking-dialog';
+import { useBookingFlowSettings } from './use-booking-flow-settings';
+import { BookingFlowError } from './components/booking-flow-error';
+import { canOpenCheckOut, canRegisterArrival, isNoShow } from './lib/stay-actions';
 import { CheckInDialog } from './components/check-in-dialog';
+import { CancelBookingDialog } from './components/cancel-booking-dialog';
 import { DeclineBookingDialog } from './components/decline-booking-dialog';
 import { BOOKINGS_PAGE_SIZE, BOOKINGS_PATH, bookingFilterParams, bookingListParams, currentBookingsSearch } from './lib/booking-list-query';
 
@@ -25,7 +28,7 @@ const CALENDAR_PATH = `${BOOKINGS_PATH}/calendar`;
 
 /**
  * The bookings of the host (SR-04): the unified list in `server` mode, with the chips, the filters, the views, the order and the
- * actions of a row (accept, register the arrival or the departure, send the check-in link, decline, cancel). The server does the
+ * actions of a row (accept, register a manual arrival or departure, send the check-in link, decline, cancel). The server does the
  * searching, filtering, ordering and paging, so the state and the search reach every booking and not only the ten of a page. All
  * of it is in the address (`?chip=toConfirm&q=rossi&f_channel=Airbnb&page=2`): Back, a refresh and the way back from a booking
  * give the list as it was left.
@@ -35,11 +38,14 @@ function BookingsListPage() {
   const { hasPermission } = useWorkspace();
   const canWrite = hasPermission('short-rent', 'booking.write');
   const viewsScope = useListViewsScope();
+  const workspace = useFeatureFlags().flags.bookingWorkspace;
 
-  const properties = useProperties({ mode: 'short' });
+  const canReadProperties = hasPermission('short-rent', 'property.read');
+  const properties = useProperties({ mode: 'short' }, { enabled: canReadProperties });
+  const flow = useBookingFlowSettings(canWrite);
+  const [arriving, setArriving] = useState<BookingListItem | null>(null);
   const { mutate: acceptBooking } = useApproveBookingRequest();
   const { mutate: sendCheckInLink } = useSendCheckInLink();
-  const [arriving, setArriving] = useState<BookingListItem | null>(null);
   const [declining, setDeclining] = useState<BookingListItem | null>(null);
   const [cancelling, setCancelling] = useState<BookingListItem | null>(null);
 
@@ -54,8 +60,13 @@ function BookingsListPage() {
     [acceptBooking, sendCheckInLink],
   );
 
-  const list = useBookingsList({ canWrite, properties: Array.isArray(properties.data) ? properties.data : NO_PROPERTIES, handlers });
-  const { state, setChip } = useListState(list);
+  const list = useBookingsList({
+    canWrite, handlers,
+    properties: canReadProperties && Array.isArray(properties.data) ? properties.data : NO_PROPERTIES,
+    flow: flow.isSuccess ? flow.data : undefined,
+    workspace,
+  });
+  const { state } = useListState(list);
   const ready = !properties.isLoading;
   const rows = useBookingList(bookingListParams(state), { enabled: ready });
   const counts = useBookingCounts(bookingFilterParams(state), { enabled: ready });
@@ -77,40 +88,37 @@ function BookingsListPage() {
           mobilePrimary="fab"
         />
 
+        {canWrite && flow.isError && rows.data?.items.some((row) => !isNoShow(row) && (canRegisterArrival(row) || canOpenCheckOut(row))) && (
+          <BookingFlowError retry={() => void flow.refetch()} />
+        )}
+
         {nothingAtAll ? (
           <div data-testid="bookings-empty">
             <EmptyState icon={emptyIcon ?? CalendarDays} {...empty} />
           </div>
         ) : (
-          <>
-            <BookingsOverview counts={counts.data} chip={state.chip} onChip={setChip} />
-            <ListView
-              list={list}
-              mode="server"
-              rows={rows.data?.items ?? []}
-              totalCount={rows.data?.totalCount}
-              pageSize={BOOKINGS_PAGE_SIZE}
-              chipCounts={{ toConfirm: counts.data?.toConfirm }}
-              isLoading={!ready || rows.isLoading}
-              isRefreshing={rows.isPlaceholderData}
-              isError={rows.isError && !rows.isLoading}
-              error={rows.error}
-              errorTitle={t('booking.list.loadError')}
-              onRetry={() => void rows.refetch()}
-              viewsScope={viewsScope}
-              testId="bookings-list"
-            />
-          </>
+          <ListView
+            list={list}
+            mode="server"
+            rows={rows.data?.items ?? []}
+            totalCount={rows.data?.totalCount}
+            pageSize={BOOKINGS_PAGE_SIZE}
+            chipCounts={counts.data && !counts.isPlaceholderData ? { ...counts.data } : undefined}
+            isLoading={!ready || rows.isLoading}
+            isRefreshing={rows.isPlaceholderData}
+            isError={rows.isError && !rows.isLoading}
+            error={rows.error}
+            errorTitle={t('booking.list.loadError')}
+            onRetry={() => void rows.refetch()}
+            viewsScope={viewsScope}
+            testId="bookings-list"
+          />
         )}
       </div>
 
-      <CheckInDialog
-        booking={arriving}
-        open={arriving !== null}
-        onOpenChange={(open) => {
-          if (!open) setArriving(null);
-        }}
-      />
+      {arriving && canWrite && (isNoShow(arriving) || (flow.isSuccess && flow.data?.arrivalMode === 'Manual')) && (
+        <CheckInDialog booking={arriving} open onOpenChange={(open) => { if (!open) setArriving(null); }} />
+      )}
       <DeclineBookingDialog
         booking={declining}
         open={declining !== null}

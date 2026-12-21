@@ -25,9 +25,11 @@ interface GuestStaysTabProps {
   isError: boolean;
   error: unknown;
   onRetry: () => void;
+  /** The code of each booking first, as in the panel over the list. */
+  withCode?: boolean;
 }
 
-export function GuestStaysTab({ stays, propertyPhotos, isLoading, isError, error, onRetry }: GuestStaysTabProps) {
+export function GuestStaysTab({ stays, propertyPhotos, isLoading, isError, error, onRetry, withCode = false }: GuestStaysTabProps) {
   const { t, i18n } = useTranslation();
   const today = todayInRome();
   const focus = focusStayOf(stays, today);
@@ -63,6 +65,9 @@ export function GuestStaysTab({ stays, propertyPhotos, isLoading, isError, error
                 <Link to={`${BOOKINGS_PATH}/${booking.id}`} className={ROW} data-testid={`guest-stay-${booking.id}`}>
                   <span className="min-w-0 flex-1 basis-56">
                     {phase && <span className="block text-xs font-semibold text-primary-text">{t(`guests.detailPage.focus.${phase}`)}</span>}
+                    {withCode && booking.bookingCode ? (
+                      <span className="block font-mono text-sm text-primary-text group-hover/open:underline" data-testid={`guest-stay-${booking.id}-code`}>{booking.bookingCode}</span>
+                    ) : null}
                     {booking.propertyName ? (
                       <span className="flex font-semibold group-hover/open:underline">
                         <PropertyNameWithThumb name={booking.propertyName} photoUrls={propertyPhotos?.get(booking.propertyId)} />

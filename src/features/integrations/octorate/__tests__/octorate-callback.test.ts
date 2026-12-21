@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CONSENT_STEP_ID,
+  OCTORATE_CALLBACK_PATH,
   OCTORATE_CONNECT_PATH,
   isOctorateCallbackPath,
   readOctorateCallback,
@@ -100,9 +101,12 @@ describe('searchWithoutOctorateCallback (the secrets do not go into an address t
 
 describe('isOctorateCallbackPath (the page the Auth0 SDK must leave alone)', () => {
   it.each([
+    OCTORATE_CALLBACK_PATH,
     OCTORATE_CONNECT_PATH,
+    `${OCTORATE_CALLBACK_PATH}/`,
     `${OCTORATE_CONNECT_PATH}/`,
     '/App/Short-Rent/Integrations/Octorate',
+    '/App/Short-Rent/Integrations/Channel-Manager',
   ])('isOctorateCallbackPath_%s_IsTheCallbackPage', (pathname) => {
     expect(isOctorateCallbackPath(pathname)).toBe(true);
   });
@@ -112,6 +116,7 @@ describe('isOctorateCallbackPath (the page the Auth0 SDK must leave alone)', () 
     '/app/short-rent',
     '/app/short-rent/integrations',
     `${OCTORATE_CONNECT_PATH}/more`,
+    `${OCTORATE_CALLBACK_PATH}/more`,
     '/app/long-rent/integrations/octorate',
   ])('isOctorateCallbackPath_%s_IsAnotherPage', (pathname) => {
     expect(isOctorateCallbackPath(pathname)).toBe(false);

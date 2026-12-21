@@ -20,10 +20,23 @@ export interface BillingPlan {
   unitAllowance: number;
   features: string[];
   purchasable: boolean;
+  /** Price list 3.8 offer (backend `PlanCatalogV38`): the prices are the server's, the client never writes one. */
+  baseOffer?: BasePlanOffer | null;
+}
+
+export interface BasePlanOffer {
+  audience: 'host' | 'agency';
+  legacy: boolean;
+  firstPropertyPriceMonthly?: number | null;
+  extraPropertyPriceMonthly?: number | null;
+  activeApartmentPriceMonthly?: number | null;
+  currency: string;
+  pricesIncludeVat: boolean;
 }
 
 export interface BillingSubscription {
   roomQuantity?: number;
+  vatCount?: number;
   usesMeteredAgencyBilling?: boolean;
   commercialCatalog?: number;
   billablePropertyCount?: number;
@@ -74,6 +87,7 @@ export interface AiCreditUsage {
   remainingTokens: number;
   topUpSize: number;
   topUpAvailable: boolean;
+  topUpEurCents?: number | null;
 }
 
 export interface SdiSendsUsage {
@@ -83,9 +97,23 @@ export interface SdiSendsUsage {
   excess: number;
 }
 
+export interface SdiQuotaUsage {
+  vatNumber: string;
+  period: string;
+  sent: number;
+  received: number;
+  included: number;
+  topUpDocuments: number;
+  remaining: number;
+  topUpAvailable: boolean;
+  topUpSize: number;
+  topUpEurCents: number;
+}
+
 export interface AddonUsage {
   ai: AiCreditUsage | null;
   sdi: SdiSendsUsage | null;
+  sdiQuotas?: SdiQuotaUsage[] | null;
 }
 
 export type OrgAddonState = 'active' | 'available' | 'unavailable';

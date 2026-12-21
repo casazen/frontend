@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
@@ -9,6 +9,9 @@ import { GuestsPage } from '../guests-page';
 import { guestsApi } from '@/api/guests.api';
 import { saveBlobAs } from '@/lib/file-download';
 import type { GuestSummary, PagedResult } from '@/types';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 
 vi.mock('@/api/guests.api', () => ({
   guestsApi: { getAll: vi.fn() },
@@ -19,7 +22,7 @@ vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title }: { title: string }) => createElement('h1', null, title),
+  PageHeader: ({ title, action }: { title: string; action?: React.ReactNode }) => createElement('div', null, createElement('h1', null, title), action ?? null),
 }));
 
 const guest = (id: string, firstName: string, extra: Partial<GuestSummary> = {}): GuestSummary => ({
@@ -68,6 +71,74 @@ beforeEach(async () => {
   await i18n.changeLanguage('en');
 });
 
+function renderWithMenu(unifiedNavigation: boolean, marketing: boolean) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(['me'], { workspaceSubscriptionActive: true, commercialEnabledAddons: ['crm'] });
+  const workspace: WorkspaceContextValue = {
+    contexts: [{ contextKey: 'short-rent', roleKey: 'property_owner', displayName: 'short-rent', permissions: [], defaultRoute: '/app/short-rent' }],
+    activeContext: 'short-rent',
+    isReady: true,
+    setActiveContext: () => undefined,
+    hasPermission: (_context, permission) => marketing || permission !== 'marketing.manage',
+    getDefaultRoute: (key) => `/app/${key}`,
+  };
+  return render(
+    createElement(
+      I18nextProvider,
+      { i18n },
+      createElement(
+        WorkspaceContext.Provider,
+        { value: workspace },
+        createElement(
+          FeatureFlagsContext.Provider,
+          { value: { flags: { ...DEFAULT_FEATURE_FLAGS, unifiedNavigation, crmMarketing: true }, isLoading: false } },
+          createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/app/short-rent/guests'] }, createElement(GuestsPage))),
+        ),
+      ),
+    ),
+  );
+}
+
+describe('GuestsPage: the way to CRM e marketing', () => {
+  it('links the groups and the campaigns of CRM e marketing with the unified menu', async () => {
+    vi.mocked(guestsApi.getAll).mockResolvedValue(page([], 0));
+    renderWithMenu(true, true);
+    expect(await screen.findByTestId('guests-crm-link')).toHaveAttribute('href', '/app/short-rent/crm/segments');
+  });
+
+  it('has no link without the unified menu or without the marketing permission', async () => {
+    vi.mocked(guestsApi.getAll).mockResolvedValue(page([], 0));
+    renderWithMenu(false, true);
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByTestId('guests-crm-link')).not.toBeInTheDocument();
+    cleanup();
+    renderWithMenu(true, false);
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByTestId('guests-crm-link')).not.toBeInTheDocument();
+  });
+});
+
+describe('GuestsPage: the tabs of «Ospiti» in CRM e marketing', () => {
+  it('shows «Elenco» and the duplicate cards under the tabs of the section with the unified menu', async () => {
+    vi.mocked(guestsApi.getAll).mockResolvedValue(page([], 0));
+    renderWithMenu(true, true);
+    const tabs = await screen.findByRole('navigation', { name: i18n.t('guests.tabs.label') });
+    expect(within(tabs).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/app/short-rent/guests',
+      '/app/short-rent/crm/merge',
+      '/app/short-rent/crm/consents',
+    ]);
+    expect(within(tabs).getByRole('link', { name: i18n.t('guests.tabs.list') })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('has no such tabs without the unified menu', async () => {
+    vi.mocked(guestsApi.getAll).mockResolvedValue(page([], 0));
+    renderWithMenu(false, true);
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('navigation', { name: i18n.t('guests.tabs.label') })).not.toBeInTheDocument();
+  });
+});
+
 describe('GuestsPage', () => {
   it('renders the items of the paged response', async () => {
     vi.mocked(guestsApi.getAll).mockResolvedValue(page([guest('g1', 'Mario')], 1));
@@ -86,10 +157,35 @@ describe('GuestsPage', () => {
 
     const table = await findTable();
     expect(within(table).getByRole('rowheader', { name: 'Mario Rossi' })).toBeInTheDocument();
-    expect(within(table).getByRole('link', { name: i18n.t('guests.viewDetails') })).toHaveAttribute('href', '/app/short-rent/guests/g1');
+    expect(within(table).queryByRole('link', { name: i18n.t('guests.viewDetails') })).toBeNull();
     expect(within(table).getByRole('link', { name: 'Mario Rossi' })).toHaveAttribute('href', '/app/short-rent/guests/g1');
     const cards = screen.getByRole('list', { name: i18n.t('guests.title') });
     expect(within(cards).getByRole('link', { name: /Mario Rossi/ })).toHaveAttribute('href', '/app/short-rent/guests/g1');
+  });
+
+  it('respects column preferences on narrow screens and keeps the guest link', async () => {
+    vi.mocked(guestsApi.getAll).mockResolvedValue(page([guest('g1', 'Mario', { phoneNumber: '+39 333 1234567' })], 1));
+    renderPage();
+    const cards = within(await screen.findByRole('list', { name: i18n.t('guests.title') }));
+    expect(cards.getByText(i18n.t('guests.createdAt'))).toBeInTheDocument();
+    expect(cards.getByText('g1@example.com')).toBeInTheDocument();
+    expect(cards.getByText('Roma')).toBeInTheDocument();
+    expect(cards.queryByText('Italia')).toBeNull();
+
+    fireEvent.keyDown(screen.getByRole('button', { name: i18n.t('listView.more.button') }), { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: i18n.t('listView.more.columns') }));
+    const dialog = within(await screen.findByRole('dialog', { name: i18n.t('listView.columns.title') }));
+    for (const key of ['guests.email', 'guests.city', 'guests.createdAt', 'guests.phone', 'guests.country']) {
+      fireEvent.click(dialog.getByRole('checkbox', { name: i18n.t(key) }));
+    }
+    fireEvent.click(dialog.getByRole('button', { name: i18n.t('listView.columns.apply') }));
+
+    expect(await cards.findByText('Italia')).toBeInTheDocument();
+    expect(cards.getByText('+39 333 1234567')).toBeInTheDocument();
+    expect(cards.queryByText('g1@example.com')).toBeNull();
+    expect(cards.queryByText('Roma')).toBeNull();
+    expect(cards.queryByText(i18n.t('guests.createdAt'))).toBeNull();
+    expect(cards.getByRole('link', { name: /Mario Rossi/ })).toHaveAttribute('href', '/app/short-rent/guests/g1');
   });
 
   it('shows the columns it has the data for, and the others when the person asks', async () => {
@@ -173,13 +269,13 @@ describe('GuestsPage', () => {
     });
 
     it('says that nothing was found, and "Clear the filters" shows the guests again', async () => {
-      vi.mocked(guestsApi.getAll).mockImplementation(({ search }) => Promise.resolve(search ? page([], 0) : page([guest('g1', 'Mario')], 1)));
+      vi.mocked(guestsApi.getAll).mockImplementation(({ search } = {}) => Promise.resolve(search ? page([], 0) : page([guest('g1', 'Mario')], 1)));
       renderPage('/app/short-rent/guests?q=zzz');
 
-      expect(await screen.findByText(i18n.t('listView.noResults.title'))).toBeInTheDocument();
+      expect(await screen.findByText(i18n.t('guests.noResults'))).toBeInTheDocument();
       expect(screen.queryByText(i18n.t('guests.empty'))).not.toBeInTheDocument();
 
-      const empty = screen.getByText(i18n.t('listView.noResults.title')).parentElement!;
+      const empty = screen.getByText(i18n.t('guests.noResults')).parentElement!;
       fireEvent.click(within(empty).getByRole('button', { name: i18n.t('listView.clear') }));
 
       expect(await findInTable('Mario Rossi')).toBeInTheDocument();

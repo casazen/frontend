@@ -14,9 +14,11 @@
  * Text always uses the `-foreground` of its tone on the `-soft` of the same tone (the pairs that meet AA).
  * ---------------------------------------------------------------------------------------------------------------- */
 .host-calendar-event--Confirmed {
-  --hc-fg: var(--color-primary-text);
-  --hc-bg: var(--color-primary-soft);
-  --hc-line: var(--color-primary);
+  --hc-fg: var(--ink-800);
+  --hc-bg: color-mix(in oklab, var(--ink-700) 9%, var(--color-card));
+  --hc-line: var(--ink-700);
+  --hc-edge: transparent;
+  --hc-bar: 3px;
 }
 
 .host-calendar-event--Pending {
@@ -35,7 +37,7 @@
   --hc-fg: var(--color-success-foreground);
   --hc-bg: var(--color-success-soft);
   --hc-line: var(--color-success);
-  --hc-bar: 8px;
+  --hc-bar: 4px;
 }
 
 .host-calendar-event--CheckedOut {
@@ -208,7 +210,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg, 14px);
+  border-radius: 6px;
   background: var(--color-card);
   color: var(--color-card-foreground);
 }
@@ -228,7 +230,7 @@
 
 /* Days of the week (month) and days of the week with their number (week). */
 .host-calendar .rbc-header {
-  padding: 0.5rem 0.25rem;
+  padding: 0.75rem 0.25rem;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface-2);
   color: var(--color-muted-foreground);
@@ -265,7 +267,7 @@
 }
 
 .host-calendar .rbc-today {
-  background: var(--color-primary-soft);
+  background: color-mix(in oklab, var(--color-primary-soft) 35%, var(--color-card));
 }
 
 .host-calendar .rbc-selected-cell {
@@ -277,13 +279,14 @@
 }
 
 .host-calendar .rbc-date-cell {
-  padding: 0.25rem 0.375rem 0 0;
-  font-size: 0.8125rem;
+  padding: 0.375rem 0 0.125rem;
+  text-align: center;
+  font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
 }
 
 .host-calendar .rbc-date-cell .rbc-button-link {
-  padding: 0.0625rem 0.375rem;
+  padding: 0.125rem 0.375rem;
   border-radius: 999px;
   font-weight: 600;
 }
@@ -418,7 +421,7 @@
 }
 
 .host-calendar .rbc-day-bg.host-calendar-past {
-  background: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in oklab, var(--color-border) 55%, transparent) 7px 8px);
+  background: color-mix(in oklab, var(--color-muted) 45%, transparent);
 }
 
 /* The keyboard way to a day of the month, the week or the day: a button over the cell, named in words, that a pointer never meets (the library takes the clicks). */
@@ -443,4 +446,25 @@
 
 .host-calendar .rbc-day-bg.is-selected {
   box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.host-calendar .rbc-event {
+  container-type: inline-size;
+}
+
+@container (max-width: 10rem) {
+  .host-calendar-event__channel {
+    display: none;
+  }
+}
+
+@container (max-width: 7rem) {
+  .host-calendar-event--Confirmed .host-calendar-event__icon {
+    display: none;
+  }
+}
+
+.host-calendar .rbc-event.host-calendar-event--Confirmed {
+  padding-block: 0.125rem;
+  font-size: 0.8125rem;
 }

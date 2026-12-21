@@ -9,6 +9,7 @@ export interface TrustedSupplier {
   assignedPropertyIds: string[];
   priority: number;
   visibleInMarketplace: boolean;
+  delegatedAccessEnabled?: boolean;
   createdAt: string;
 }
 
@@ -18,6 +19,7 @@ export interface InviteSupplierDto {
   phone?: string;
   email: string;
   propertyIds: string[];
+  delegatedAccess?: boolean;
 }
 
 export const trustedSuppliersApi = {
@@ -27,6 +29,9 @@ export const trustedSuppliersApi = {
 
   updateAutoAccept: (id: string, enabled: boolean) =>
     ApiClient.put<void>(`/trusted-suppliers/${id}/auto-accept`, { enabled }),
+
+  updateDelegatedAccess: (id: string, enabled: boolean) =>
+    ApiClient.put<void>(`/trusted-suppliers/${id}/delegated-access`, { enabled }),
 
   remove: (id: string) => ApiClient.delete<void>(`/trusted-suppliers/${id}`),
 };

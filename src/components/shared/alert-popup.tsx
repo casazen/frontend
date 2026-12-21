@@ -1,4 +1,4 @@
-import { ArrowRight, Clock3 } from 'lucide-react';
+import { ArrowRight, Clock3, Gift } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +6,8 @@ import { AlertRemindDialog } from '@/components/shared/alert-remind-dialog';
 import { Alert, type AlertVariant } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { isDemoMode } from '@/config/demo.config';
-import { alertRoute, alertTypeKey } from '@/features/notifications/alert-model';
+import { GuestRequestAlertDetails } from '@/features/guest-requests/components/guest-request-alert-details';
+import { alertDoNowKey, alertRoute, alertTypeKey } from '@/features/notifications/alert-model';
 import { useAlertSignalr } from '@/hooks/use-alert-signalr';
 import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
@@ -45,12 +46,13 @@ function AlertCard({ alert, busy, primaryActionIsThere, onDismiss, onRemind }: A
       <Alert
         variant={VARIANT_OF[alert.urgency]}
         title={t(alertTypeKey(alert.alertType))}
+        icon={alert.alertType === 'GuestExtraRequest' ? Gift : undefined}
         className="shadow-lg"
         action={
           <>
             {route ? (
               <Button type="button" size="sm" disabled={busy} data-testid="alert-do-now" onClick={() => void navigate(route)}>
-                {t('alert.popup.doNow')}
+                {t(alertDoNowKey(alert.alertType))}
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Button>
             ) : null}
@@ -63,7 +65,9 @@ function AlertCard({ alert, busy, primaryActionIsThere, onDismiss, onRemind }: A
             </Button>
           </>
         }
-      />
+      >
+        {alert.alertType === 'GuestExtraRequest' ? <GuestRequestAlertDetails requestId={alert.entityId} /> : null}
+      </Alert>
       <AlertRemindDialog
         open={remindOpen}
         onClose={() => setRemindOpen(false)}

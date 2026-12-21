@@ -14,6 +14,10 @@ fonte_codice: [frontend/src/routes/tenantAreaRoutes.tsx, frontend/src/features/t
 ---
 
 ## In breve
+
+Dal riepilogo del contratto l’inquilino può aprire una nuova richiesta di manutenzione o andare alla rata più urgente. Per un pagamento in elaborazione o una dichiarazione in verifica, apri la scadenza per controllarne lo stato prima di pagare di nuovo. Dalla singola rata puoi tornare all’elenco.
+
+Nelle richieste del contratto, il gestore vede prima quelle in attesa di decisione, a partire dalle urgenti. Per decidere servono i permessi di gestione del contratto. Per pagare una richiesta approvata servono i permessi di amministrazione degli incassi.
 L'**area conduttore** è la pagina riservata dell'inquilino. Entra con un suo account CasaZen e vede solo i **suoi** contratti (non le bozze): le scadenze con gli importi da pagare, i documenti che il gestore condivide e le **richieste di manutenzione** che può mandare. Il proprietario (o l'agenzia) le riceve nel contratto e nella scheda della casa, le **approva o rifiuta** e, se approvate, le **paga**. L'inquilino non entra mai nell'organizzazione del proprietario e non vede altri contratti.
 
 **Nessun invito parte da solo**: l'area ha un indirizzo proprio e sei tu (o l'agenzia) a comunicarlo all'inquilino. Per entrare l'inquilino deve usare un account con la **stessa e-mail** scritta nel contratto.
@@ -53,9 +57,9 @@ Il link per pagare un singolo canone arriva invece per e-mail (richiesta di paga
 Da telefono: l'area si apre anche dal browser del telefono; per l'app di CasaZen vedi [[app-mobile]].
 
 ### Cosa vede l'inquilino
-L'area ha cinque sezioni nella barra: **Contratti** (l'elenco), **Contratto**, **Pagamenti**, **Documenti** e **Manutenzione**.
+L'area ha cinque sezioni nella barra: **Contratti** (l'elenco), **Contratto**, **Pagamenti**, **Documenti** e **Manutenzione**. Sul telefono, dentro un contratto, la barra sta in basso con Contratto, Pagamenti, Documenti, Manutenzione e «Altro», che apre Contratti ed Esci.
 - **Contratti**: una scheda per ogni contratto, con il nome e la casa e il pulsante «Apri il contratto».
-- **Contratto**: nome del contratto, casa e indirizzo, durata («Dal [data] al [data]»). Se c'è una scadenza da pagare vede «Prossima scadenza» con il pulsante «Paga la scadenza» (o «Vedi la scadenza»). Se non c'è nulla da pagare vede «Non c'è nulla da pagare».
+- **Contratto**: nome del contratto, casa e indirizzo, durata («Dal [data] al [data]»). Se c'è una scadenza da pagare vede «Prossima scadenza» con l'importo e la data («[importo] entro il [data]»), le voci che la compongono, il pulsante «Paga la scadenza» e, accanto, «Vedi la scadenza». Se non c'è nulla da pagare vede «Non c'è nulla da pagare» e l'etichetta «In pari». Sotto, il riquadro «Sezioni del contratto» porta a Pagamenti, Documenti e Manutenzione (con il numero di richieste aperte e «Nuova richiesta»).
 - **Pagamenti**: in alto la prossima scadenza da pagare, con il pulsante «Paga questa scadenza»; sotto l'elenco delle scadenze (canone, acconto condominiale e conguaglio sono già sommati) e, in fondo, l'addebito SEPA del canone («Autorizza mandato con Stripe»). Quando le scadenze da pagare sono più di una, in cima due riquadri riassumono «Ancora da pagare» e «Pagate». Aprendo una scadenza, il pulsante pieno è «Paga con SEPA» (se è attivo); «Ho effettuato il bonifico» è il pulsante principale solo quando il bonifico è l'unico modo per pagare. Ogni scadenza ha uno stato: **Da pagare**, **In verifica**, **Pagata**, **Addebito non riuscito**, **Annullata**; se è passata la data vede anche «In ritardo».
 - **Documenti**: «Preventivo», «Conguaglio», «Consuntivo», «Resoconto» o «Documento» che il gestore ha condiviso, con «Scarica».
 - **Manutenzione**: le richieste inviate e il pulsante «Nuova richiesta».

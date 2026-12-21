@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { ListPanel } from '@/components/shared/list-view/list-panels';
 import { useApproveSeoRevision, useGenerateSeoPages, useSaveSeoDraft, useSeoPageDetail } from '@/queries/use-admin-seo';
 import { AiContentNotice } from '@/components/shared/ai-content-notice';
 import { sanitizeHtml } from '@/lib/sanitize-html';
@@ -24,9 +25,10 @@ interface SeoReviewDialogProps {
   pageId: string | null;
   onClose: () => void;
   onConfigureAi?: () => void;
+  asPanel?: boolean;
 }
 
-export function SeoReviewDialog({ pageId, onClose, onConfigureAi }: SeoReviewDialogProps) {
+export function SeoReviewDialog({ pageId, onClose, onConfigureAi, asPanel = false }: SeoReviewDialogProps) {
   const { t } = useTranslation();
   const { data, isLoading, isError } = useSeoPageDetail(pageId);
   const approveMutation = useApproveSeoRevision();
@@ -98,6 +100,162 @@ export function SeoReviewDialog({ pageId, onClose, onConfigureAi }: SeoReviewDia
     );
   }
 
+  const content = (
+    <>
+      {isLoading ? (
+        <p className="py-6 text-center text-muted-foreground">{t('admin.seo.review.loading')}</p>
+      ) : isError || !data ? (
+        <p className="py-6 text-center text-destructive" data-testid="seo-review-error">
+          {t('admin.seo.review.loadError')}
+        </p>
+      ) : (
+        <div className="space-y-4">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <RevisionPanel
+              heading={t('admin.seo.review.pendingHeading')}
+              revision={pending}
+              published={false}
+              emptyText={t('admin.seo.review.noPending')}
+              testId="seo-review-pending"
+            />
+            <RevisionPanel
+              heading={t('admin.seo.review.publishedHeading')}
+              revision={data.publishedRevision}
+              published
+              emptyText={t('admin.seo.review.notPublished')}
+              testId="seo-review-published"
+            />
+          </div>
+
+          {pending && !pendingPublishable && (
+            <p className="text-sm text-destructive" data-testid="seo-review-not-publishable">
+              {t('admin.seo.review.notPublishable')}
+            </p>
+          )}
+
+          {editing && (
+            <div className="space-y-3 rounded-md border p-4" data-testid="seo-draft-editor">
+              <p className="text-sm text-muted-foreground">{t('admin.seo.review.draftHelp')}</p>
+              <div className="space-y-1">
+                <Label htmlFor="seo-draft-title">{t('admin.seo.review.draftTitle')}</Label>
+                <Input
+                  id="seo-draft-title"
+                  value={draftTitle}
+                  maxLength={300}
+                  onChange={(event) => setDraftTitle(event.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="seo-draft-meta">{t('admin.seo.review.draftMeta')}</Label>
+                <Input
+                  id="seo-draft-meta"
+                  value={draftMeta}
+                  maxLength={500}
+                  placeholder={t('admin.seo.review.draftMetaPlaceholder')}
+                  onChange={(event) => setDraftMeta(event.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="seo-draft-body">{t('admin.seo.review.draftBody')}</Label>
+                <Textarea
+                  id="seo-draft-body"
+                  value={draftBody}
+                  maxLength={100000}
+                  rows={12}
+                  onChange={(event) => setDraftBody(event.target.value)}
+                  data-testid="seo-draft-body"
+                />
+              </div>
+            </div>
+          )}
+
+          {pendingPublishable && (
+            <div className="space-y-3 rounded-md border p-4">
+              {data.page.counselRequired && (
+                <p className="text-sm text-muted-foreground">{t('admin.seo.review.counselHint')}</p>
+              )}
+              <div className="flex items-start gap-2">
+                <Checkbox
+                  id="seo-review-confirm"
+                  checked={confirmed}
+                  onCheckedChange={(value) => setConfirmed(value === true)}
+                  data-testid="seo-review-confirm"
+                />
+                <Label htmlFor="seo-review-confirm" className="text-sm font-normal leading-snug">
+                  {data.page.counselRequired
+                    ? t('admin.seo.review.confirmCounsel')
+                    : t('admin.seo.review.confirmReview')}
+                </Label>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="seo-review-note">{t('admin.seo.review.noteLabel')}</Label>
+                <Textarea
+                  id="seo-review-note"
+                  value={note}
+                  maxLength={SEO_REVIEW_NOTE_MAX_LENGTH}
+                  placeholder={t('admin.seo.review.notePlaceholder')}
+                  onChange={(event) => setNote(event.target.value)}
+                />
+              </div>
+            </div>
+          )}
+
+          <ReviewHistory events={data.reviewHistory} />
+        </div>
+      )}
+    </>
+  );
+  const actions = (
+    <>
+      <Button variant="outline" onClick={onClose}>
+        {t('admin.seo.review.close')}
+      </Button>
+      {data && !pendingPublishable && onConfigureAi && (
+        <Button variant="outline" onClick={onConfigureAi} data-testid="seo-review-configure-ai">
+          {t('admin.seo.review.configureAi')}
+        </Button>
+      )}
+      {data && (
+        <Button
+          variant="outline"
+          onClick={() => (editing ? setEditing(false) : openEditor())}
+          data-testid="seo-review-edit"
+        >
+          {editing ? t('admin.seo.review.draftCancel') : t('admin.seo.review.edit')}
+        </Button>
+      )}
+      {editing && (
+        <Button onClick={handleSaveDraft} disabled={saveDraft.isPending || draftBody.trim().length === 0} data-testid="seo-draft-save">
+          {t('admin.seo.review.draftSave')}
+        </Button>
+      )}
+      {data && !editing && (
+        <Button
+          variant={pendingPublishable ? 'outline' : 'default'}
+          onClick={handleRegenerate}
+          disabled={generateMutation.isPending}
+          data-testid="seo-review-regenerate"
+        >
+          {t('admin.seo.review.regenerate')}
+        </Button>
+      )}
+      {pendingPublishable && !editing && (
+        <Button onClick={handleApprove} disabled={!canApprove} data-testid="seo-review-approve">
+          {t('admin.seo.review.approve')}
+        </Button>
+      )}
+    </>
+  );
+
+  if (asPanel) {
+    return (
+      <ListPanel open={pageId !== null} onOpenChange={(open) => !open && onClose()} wide testId="seo-review-dialog"
+        title={data ? t('admin.seo.review.title', { title: data.page.title }) : t('admin.seo.review.loading')} description={t('admin.seo.review.description')} footer={actions}>
+        <div className="space-y-4">{content}</div>
+      </ListPanel>
+    );
+  }
+
   return (
     <Dialog open={pageId !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-5xl overflow-y-auto" data-testid="seo-review-dialog">
@@ -107,147 +265,9 @@ export function SeoReviewDialog({ pageId, onClose, onConfigureAi }: SeoReviewDia
           </DialogTitle>
           <DialogDescription>{t('admin.seo.review.description')}</DialogDescription>
         </DialogHeader>
-
-        {isLoading ? (
-          <p className="py-6 text-center text-muted-foreground">{t('admin.seo.review.loading')}</p>
-        ) : isError || !data ? (
-          <p className="py-6 text-center text-destructive" data-testid="seo-review-error">
-            {t('admin.seo.review.loadError')}
-          </p>
-        ) : (
-          <div className="space-y-4">
-            <div className="grid gap-4 lg:grid-cols-2">
-              <RevisionPanel
-                heading={t('admin.seo.review.pendingHeading')}
-                revision={pending}
-                published={false}
-                emptyText={t('admin.seo.review.noPending')}
-                testId="seo-review-pending"
-              />
-              <RevisionPanel
-                heading={t('admin.seo.review.publishedHeading')}
-                revision={data.publishedRevision}
-                published
-                emptyText={t('admin.seo.review.notPublished')}
-                testId="seo-review-published"
-              />
-            </div>
-
-            {pending && !pendingPublishable && (
-              <p className="text-sm text-destructive" data-testid="seo-review-not-publishable">
-                {t('admin.seo.review.notPublishable')}
-              </p>
-            )}
-
-            {editing && (
-              <div className="space-y-3 rounded-md border p-4" data-testid="seo-draft-editor">
-                <p className="text-sm text-muted-foreground">{t('admin.seo.review.draftHelp')}</p>
-                <div className="space-y-1">
-                  <Label htmlFor="seo-draft-title">{t('admin.seo.review.draftTitle')}</Label>
-                  <Input
-                    id="seo-draft-title"
-                    value={draftTitle}
-                    maxLength={300}
-                    onChange={(event) => setDraftTitle(event.target.value)}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="seo-draft-meta">{t('admin.seo.review.draftMeta')}</Label>
-                  <Input
-                    id="seo-draft-meta"
-                    value={draftMeta}
-                    maxLength={500}
-                    placeholder={t('admin.seo.review.draftMetaPlaceholder')}
-                    onChange={(event) => setDraftMeta(event.target.value)}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="seo-draft-body">{t('admin.seo.review.draftBody')}</Label>
-                  <Textarea
-                    id="seo-draft-body"
-                    value={draftBody}
-                    maxLength={100000}
-                    rows={12}
-                    onChange={(event) => setDraftBody(event.target.value)}
-                    data-testid="seo-draft-body"
-                  />
-                </div>
-              </div>
-            )}
-
-            {pendingPublishable && (
-              <div className="space-y-3 rounded-md border p-4">
-                {data.page.counselRequired && (
-                  <p className="text-sm text-muted-foreground">{t('admin.seo.review.counselHint')}</p>
-                )}
-                <div className="flex items-start gap-2">
-                  <Checkbox
-                    id="seo-review-confirm"
-                    checked={confirmed}
-                    onCheckedChange={(value) => setConfirmed(value === true)}
-                    data-testid="seo-review-confirm"
-                  />
-                  <Label htmlFor="seo-review-confirm" className="text-sm font-normal leading-snug">
-                    {data.page.counselRequired
-                      ? t('admin.seo.review.confirmCounsel')
-                      : t('admin.seo.review.confirmReview')}
-                  </Label>
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="seo-review-note">{t('admin.seo.review.noteLabel')}</Label>
-                  <Textarea
-                    id="seo-review-note"
-                    value={note}
-                    maxLength={SEO_REVIEW_NOTE_MAX_LENGTH}
-                    placeholder={t('admin.seo.review.notePlaceholder')}
-                    onChange={(event) => setNote(event.target.value)}
-                  />
-                </div>
-              </div>
-            )}
-
-            <ReviewHistory events={data.reviewHistory} />
-          </div>
-        )}
-
+        {content}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
-            {t('admin.seo.review.close')}
-          </Button>
-          {data && !pendingPublishable && onConfigureAi && (
-            <Button variant="outline" onClick={onConfigureAi} data-testid="seo-review-configure-ai">
-              {t('admin.seo.review.configureAi')}
-            </Button>
-          )}
-          {data && (
-            <Button
-              variant="outline"
-              onClick={() => (editing ? setEditing(false) : openEditor())}
-              data-testid="seo-review-edit"
-            >
-              {editing ? t('admin.seo.review.draftCancel') : t('admin.seo.review.edit')}
-            </Button>
-          )}
-          {editing && (
-            <Button onClick={handleSaveDraft} disabled={saveDraft.isPending || draftBody.trim().length === 0} data-testid="seo-draft-save">
-              {t('admin.seo.review.draftSave')}
-            </Button>
-          )}
-          {data && !editing && (
-            <Button
-              variant={pendingPublishable ? 'outline' : 'default'}
-              onClick={handleRegenerate}
-              disabled={generateMutation.isPending}
-              data-testid="seo-review-regenerate"
-            >
-              {t('admin.seo.review.regenerate')}
-            </Button>
-          )}
-          {pendingPublishable && !editing && (
-            <Button onClick={handleApprove} disabled={!canApprove} data-testid="seo-review-approve">
-              {t('admin.seo.review.approve')}
-            </Button>
-          )}
+          {actions}
         </DialogFooter>
       </DialogContent>
     </Dialog>

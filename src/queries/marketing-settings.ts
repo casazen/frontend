@@ -4,8 +4,8 @@ import { SEGMENTS_QUERY_KEY } from '@/queries/campaigns';
 
 const SETTINGS_KEY = ['marketing-settings'];
 
-export function useMarketingSettings() {
-  return useQuery({ queryKey: SETTINGS_KEY, queryFn: marketingStudioApi.settings });
+export function useMarketingSettings(enabled = true) {
+  return useQuery({ queryKey: SETTINGS_KEY, queryFn: marketingStudioApi.settings, enabled });
 }
 
 export function useSaveMarketingSettings() {

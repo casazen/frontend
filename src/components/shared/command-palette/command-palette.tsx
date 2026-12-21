@@ -23,6 +23,7 @@ import type { CommandItem, CommandKind, RemoteCommandSource } from './types';
 import { useAgencySettingsCommands } from '@/features/account/use-agency-settings-commands';
 import { useCommandContext } from './use-command-context';
 import { useRemoteCommands } from './use-remote-commands';
+import { searchPlaceholderKey } from './search-placeholder';
 
 // The keys are written out (`*Key:` properties) so that the i18n test finds a missing translation.
 const GROUP_LABELS: Record<CommandGroup['id'], { labelKey: string }> = {
@@ -58,6 +59,7 @@ const ANNOUNCE_DELAY_MS = 400;
 
 export interface CommandPaletteProps {
   open: boolean;
+  initialQuery?: string;
   onOpenChange: (open: boolean) => void;
   contextKey: AppContextKey;
   userId: string | null;
@@ -123,13 +125,14 @@ function OptionRow({ hit, domId, active, kindLabel, onChoose, onPoint }: OptionR
 
 interface PaletteBodyProps {
   inputId: string;
+  initialQuery?: string;
   contextKey: AppContextKey;
   userId: string | null;
   remoteSource?: RemoteCommandSource;
   onChosen: CommandPaletteProps['onChosen'];
 }
 
-function PaletteBody({ inputId, contextKey, userId, remoteSource, onChosen }: PaletteBodyProps) {
+function PaletteBody({ inputId, initialQuery, contextKey, userId, remoteSource, onChosen }: PaletteBodyProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -137,12 +140,12 @@ function PaletteBody({ inputId, contextKey, userId, remoteSource, onChosen }: Pa
   const listRef = useRef<HTMLDivElement>(null);
   const lastPointer = useRef({ x: -1, y: -1 });
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery ?? '');
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const context = useCommandContext(contextKey);
   const staff = contextKey === 'admin';
-  const placeholder = staff ? t('admin.dashboard.search') : t('commandPalette.placeholder');
+  const placeholder = t(searchPlaceholderKey(contextKey));
   const registered = useRegisteredCommandSources();
   const settings = useAgencySettingsCommands();
   const items = useMemo(() => {
@@ -348,6 +351,7 @@ function PaletteBody({ inputId, contextKey, userId, remoteSource, onChosen }: Pa
 
 export function CommandPalette({
   open,
+  initialQuery,
   onOpenChange,
   contextKey,
   userId,
@@ -374,7 +378,7 @@ export function CommandPalette({
       >
         <DialogTitle className="sr-only">{t('commandPalette.title')}</DialogTitle>
         <DialogDescription className="sr-only">{t('commandPalette.description')}</DialogDescription>
-        <PaletteBody inputId={inputId} contextKey={contextKey} userId={userId} remoteSource={remoteSource} onChosen={onChosen} />
+        <PaletteBody initialQuery={initialQuery} inputId={inputId} contextKey={contextKey} userId={userId} remoteSource={remoteSource} onChosen={onChosen} />
       </DialogContent>
     </Dialog>
   );

@@ -12,7 +12,7 @@ import { SkeletonLine } from '@/components/ui/skeleton';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useMarketplaceEntry } from '@/queries/use-marketplace';
 import type { MarketplaceEntryDetail } from '@/types';
-import { marketplaceAction, marketplaceReturnTarget, parseMarketplaceEntry } from '../lib/marketplace-entry';
+import { marketplaceAction, marketplaceActionLabel, marketplaceReturnTarget, parseMarketplaceEntry } from '../lib/marketplace-entry';
 import { MARKETPLACE_ENTRY_PARAM, MARKETPLACE_MINE_PATH, MARKETPLACE_PROPERTY_PARAM } from '../lib/marketplace-paths';
 import { MarketplaceStatusBadge } from './marketplace-status-badge';
 
@@ -148,7 +148,7 @@ function EntryFooter({ detail, propertyId }: { detail: MarketplaceEntryDetail; p
       {action ? (
         <Button asChild variant={action.kind === 'manage' ? 'outline' : 'default'}>
           <Link to={action.to} data-testid="marketplace-entry-action">
-            {t(`marketplace.card.${action.kind}`)}
+            {t(`marketplace.card.${marketplaceActionLabel(action, detail.kind, detail.activation.type)}`)}
           </Link>
         </Button>
       ) : (

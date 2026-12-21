@@ -7,7 +7,7 @@ import { FOCUS_COLUMN } from '@/components/layout/page-columns';
 import { PageHeader } from '@/components/layout/page-header';
 import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { commercialPartAllowed, commercialRouteAllowed } from './commercial-access';
+import { availableWorkspaceFlows, commercialPartAllowed, commercialRouteAllowed } from './commercial-access';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWizardDraft } from '@/hooks/use-wizard-draft';
@@ -119,7 +119,7 @@ export function OnboardingPartPage() {
 
         {missingItems.length > 0 ? <PartMissingList target={part.launchTarget} items={missingItems} totalMissing={Math.max(0, part.total - part.done)} /> : null}
 
-        {flow && !waiting ? <PartPropertyTable partKey={part.code} flow={flow} target={part.launchTarget} panelSteps={part.code === 'compliance' && hasPermission('short-rent', 'property.write')} assistFirst={assistFirst} /> : null}
+        {flow && !waiting && availableWorkspaceFlows(profile).includes(flow) ? <PartPropertyTable partKey={part.code} flow={flow} target={part.launchTarget} panelSteps={part.code === 'compliance' && hasPermission('short-rent', 'property.write')} assistFirst={assistFirst} /> : null}
       </>
     );
   }

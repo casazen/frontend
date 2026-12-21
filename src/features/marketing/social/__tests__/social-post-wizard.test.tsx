@@ -33,8 +33,9 @@ const generated = (channel: string): GeneratedContent => ({
   content: { headline: 'Ottobre tra le vigne', preheader: '', body: 'Vendemmia in villa', hashtags: ['Lucca'], callToAction: '', mediaUrls: [], html: null },
 });
 
-function view(flags: Partial<FeatureFlags> = {}) {
+function view(flags: Partial<FeatureFlags> = {}, direct = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  if (direct) client.setQueryData(['me'], { workspaceSubscriptionActive: true, commercialEnabledAddons: ['social'] });
   const onOpenChange = vi.fn();
   render(
     <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, crmMarketing: true, marketingSocialHub: true, ...flags }, isLoading: false }}>
@@ -72,7 +73,7 @@ beforeEach(async () => {
     return [];
   });
   vi.mocked(ApiClient.post).mockImplementation(async (url: string) => {
-    if (url === '/campaigns/studio/generate') return created;
+    if (url === '/campaigns/studio/generate' || url === '/campaigns/studio/social') return created;
     if (url.endsWith('/approve')) return { ...created, approvedAt: '2027-09-02T10:00:00Z' };
     if (url.endsWith('/publish')) return { outcome: 'publishing', post: null, authorizeUrl: null };
     return {};
@@ -93,6 +94,20 @@ async function writeThePost(channel: string) {
 }
 
 describe('social post wizard', () => {
+  it('lets a Base workspace write a Facebook post without CRM settings or AI generation', async () => {
+    view({ crmMarketing: false, marketingSocialPublishing: true, marketingContentStudio: true }, true);
+    expect(screen.queryByTestId('social-channel-linkedin')).toBeNull();
+    expect(screen.queryByTestId('social-channel-meta-ads')).toBeNull();
+    fireEvent.click(await screen.findByTestId('social-channel-facebook'));
+    fireEvent.click(screen.getByRole('button', { name: 'Continua' }));
+    fireEvent.change(await screen.findByTestId('social-wizard-brief'), { target: { value: 'Vendemmia in villa' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Vai all’anteprima' }));
+    await screen.findByTestId('social-wizard-preview');
+    expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/studio/social', expect.objectContaining({ channel: 'facebook', brief: 'Vendemmia in villa' }));
+    expect(vi.mocked(ApiClient.post).mock.calls.some(([path]) => path === '/campaigns/studio/generate')).toBe(false);
+    expect(vi.mocked(ApiClient.get).mock.calls.some(([path]) => path === '/campaigns/studio/settings')).toBe(false);
+  });
+
   it('writes the post for the chosen home, saves the photos picked and publishes through the studio panel', async () => {
     view({ marketingSocialPublishing: true, marketingContentStudio: true });
     await writeThePost('facebook');

@@ -505,6 +505,15 @@ describe('ListView, the rows come from a server', () => {
     expect(addressNow()).toBe('?chip=done');
   });
 
+  it('distinguishes a zero count from missing server data and keeps exact totals', () => {
+    const list = stayList();
+    renderList({ list: { ...list, chips: list.chips?.map(chip => ({ ...chip, counted: 'always' })) },
+      rows: page, props: { mode: 'server', totalCount: 120, pageSize: 20, chipCounts: { pending: 0, done: 120 } } });
+    expect(screen.getByTestId('list-chip-pending')).toHaveTextContent('To confirm0');
+    expect(screen.getByTestId('list-chip-done')).toHaveTextContent('120');
+    expect(screen.getByTestId('list-chip-all')).not.toHaveTextContent('0');
+  });
+
   it('shows the numbers of the quick filters that the page counted', () => {
     renderList({ rows: page, props: { mode: 'server', totalCount: 45, pageSize: 20, chipCounts: { pending: 12 } } });
 

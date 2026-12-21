@@ -8,11 +8,14 @@ import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { AdminSeoApi } from '@/api/admin-seo.api';
 import type { SeoPageAdmin, SeoPageAdminDetail, SeoPagesPagedResult } from '@/types/seo.types';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { SeoDashboardPage } from '../seo-dashboard-page';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/api/admin-seo.api', () => ({
   AdminSeoApi: {
+    getSearchConsole: vi.fn(),
     listPages: vi.fn(),
     getPage: vi.fn(),
     generatePages: vi.fn(),
@@ -139,6 +142,7 @@ describe('SeoDashboardPage', () => {
     vi.clearAllMocks();
     await i18n.changeLanguage('it');
     vi.mocked(AdminSeoApi.listPages).mockResolvedValue(pagesResult([como, roma]));
+    vi.mocked(AdminSeoApi.getSearchConsole).mockResolvedValue({ state: "disconnected", pages: [], windows: [], updatedAt: null, attemptedAt: null, origin: null });
     vi.mocked(AdminSeoApi.getAiSettings).mockResolvedValue({
       provider: 'Stub',
       externalActive: false,
@@ -380,5 +384,21 @@ describe('SeoDashboardPage', () => {
     fireEvent.click(dialog().getByTestId('seo-review-configure-ai'));
     await waitFor(() => expect(screen.queryByTestId('seo-review-dialog')).not.toBeInTheDocument());
     expect(screen.getByTestId('seo-ai-settings-card')).toBeInTheDocument();
+  });
+
+  it('review_StaffConsole_OpensTheReviewInASidePanel', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    render(
+      createElement(
+        FeatureFlagsContext.Provider,
+        { value: { flags: { ...DEFAULT_FEATURE_FLAGS, staffConsole: true }, isLoading: false } },
+        createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(SeoDashboardPage))),
+      ),
+    );
+    fireEvent.click(await screen.findByTestId('seo-review-page-como'));
+
+    const panel = await screen.findByTestId('seo-review-dialog');
+    expect(await within(panel).findByTestId('seo-review-pending-body')).toBeInTheDocument();
+    expect(within(panel).getByTestId('seo-review-approve')).toBeInTheDocument();
   });
 });

@@ -1,40 +1,40 @@
-import { useState } from 'react';
+import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ChevronDown, Mail, MessageSquare, Moon, Pencil, ShieldCheck, Zap } from 'lucide-react';
-import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
+import { ArrowRight, Plus } from 'lucide-react';
+import { StaySummary } from './stay-summary';
 import { Field } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
 import { ChildrenAgesFields } from '@/features/tourist-tax/components/children-ages-fields';
 import { GuestsPicker } from '@/features/public-site/stay/guests-picker';
 import { StaySheet } from '@/features/public-site/stay/stay-sheet';
-import { formatDayLong, formatDayMonth } from '@/features/public-site/stay/stay-format';
+import { formatStayWithYear, guestsSummary } from '@/features/public-site/stay/stay-format';
 import { useBooking } from '@/features/public-booking/booking/booking-context';
 import { StayProblem } from '@/features/public-booking/booking/stay-problem';
 import { SPECIAL_REQUESTS_MAX, type CheckoutDraft } from '@/features/public-booking/checkout/checkout-model';
 import { siteLocale } from '@/lib/site-language';
-import { cn } from '@/lib/utils';
 import '@/features/public-booking/checkout/checkout.css';
+
+const MODES = ['instant', 'request'] as const;
 
 interface StepStayProps {
   draft: CheckoutDraft;
   onDraft: (patch: Partial<CheckoutDraft>) => void;
   ages: (number | null)[];
   onNext: () => void;
+  titleRef: RefObject<HTMLHeadingElement | null>;
 }
 
-export function StepStay({ draft, onDraft, ages, onNext }: StepStayProps) {
+export function StepStay({ draft, onDraft, ages, onNext, titleRef }: StepStayProps) {
   const { t, i18n } = useTranslation();
   const model = useBooking();
   const { stay, setStay, calendar, property, petsAllowed, quote, nights, online, hostLabel } = model;
   const locale = siteLocale(i18n.language);
-  const [datesOpen, setDatesOpen] = useState(false);
 
   const taxNeedsAges = quote.status === 'ready' && quote.quote.touristTax.ageRulesApply;
   const priceNeedsAges = quote.status === 'ready' && quote.quote.childAgesMatter === true;
   const askAges = stay.children > 0 && (taxNeedsAges || priceNeedsAges || ages.some((age) => age !== null));
   const agesHint = priceNeedsAges ? t(taxNeedsAges ? 'publicCheckout.stay.agesHintPriceAndTax' : 'publicCheckout.stay.agesHintPrice') : undefined;
   const agesMissing = askAges && ages.some((age) => age === null);
-  const value = { checkIn: stay.checkIn, checkOut: stay.checkOut, adults: stay.adults, children: stay.children, pets: stay.pets };
 
   let waiting: string | null = null;
   if (!online) waiting = t('publicCheckout.offline');
@@ -45,137 +45,109 @@ export function StepStay({ draft, onDraft, ages, onNext }: StepStayProps) {
   else if (agesMissing) waiting = t('publicBooking.childrenAgesMissing');
   const ready = waiting === null;
 
+  const dateLabel = stay.checkIn && stay.checkOut
+    ? formatStayWithYear(stay.checkIn, stay.checkOut, locale, 'long')
+    : t('publicCheckout.stay.chooseDatesLabel');
+  const times = [
+    property.checkInFrom && t('publicCheckout.stay.arrivalTime', { time: property.checkInFrom.slice(0, 5) }),
+    property.checkOutBy && t('publicCheckout.stay.departureTime', { time: property.checkOutBy.slice(0, 5) }),
+  ].filter(Boolean).join(' · ');
+  const requestCard = quote.status === 'ready' && quote.quote.paymentOptions?.onSiteCardRequired;
+
   return (
-    <div data-testid="checkout-step-stay">
-      <section className="co-section" aria-labelledby="co-dates-title">
-        <h2 id="co-dates-title">{t('publicCheckout.stay.datesTitle')}</h2>
+    <div className="co__grid co-stay" data-testid="checkout-step-stay">
+      <div className="min-w-0">
+        <header className="co-head">
+          <h1 ref={titleRef} tabIndex={-1} className="public-display" data-testid="checkout-title">
+            {[property.name, property.city?.trim()].filter(Boolean).join(', ')}
+          </h1>
+        </header>
         <StaySheet
           section="dates"
-          open={datesOpen}
-          onOpenChange={setDatesOpen}
           trigger={
-            <button
-              type="button"
-              className="co-dates"
-              aria-haspopup="dialog"
-              aria-label={
-                stay.checkIn && stay.checkOut
-                  ? t('publicCheckout.stay.editDatesLabel', { checkIn: formatDayLong(stay.checkIn, locale), checkOut: formatDayLong(stay.checkOut, locale) })
-                  : t('publicCheckout.stay.chooseDatesLabel')
-              }
-              data-testid="checkout-dates"
-            >
-              <span className="co-dates__part">
-                <span className="co-dates__k">{t('propertyBooking.fields.arrival')}</span>
-                <span className="co-dates__v">{stay.checkIn ? formatDayMonth(stay.checkIn, locale) : t('propertyBooking.fields.add')}</span>
-                {property.checkInFrom ? <span className="co-dates__s">{t('publicCheckout.stay.from', { time: property.checkInFrom.slice(0, 5) })}</span> : null}
+            <button type="button" className="co-dates" aria-haspopup="dialog" data-testid="checkout-dates">
+              <span className="co-dates__stay" data-testid="checkout-stay-summary">
+                <strong>{dateLabel}</strong>
+                <span>
+                  {guestsSummary(t, stay.adults, stay.children, stay.pets)}
+                  {nights > 0 ? ` · ${t('publicCheckout.summary.nights', { count: nights })}` : ''}
+                  {property.minNights && property.minNights > 1 ? ` · ${t('propertyBooking.availability.minNights', { count: property.minNights })}` : ''}
+                </span>
+                {times ? <small>{times}</small> : null}
               </span>
-              <span className="co-dates__arrow" aria-hidden="true">
-                <ArrowRight />
-              </span>
-              <span className="co-dates__part">
-                <span className="co-dates__k">{t('propertyBooking.fields.departure')}</span>
-                <span className="co-dates__v">{stay.checkOut ? formatDayMonth(stay.checkOut, locale) : t('propertyBooking.fields.add')}</span>
-                {property.checkOutBy ? <span className="co-dates__s">{t('publicCheckout.stay.by', { time: property.checkOutBy.slice(0, 5) })}</span> : null}
-              </span>
-              <span className="co-dates__edit" aria-hidden="true">
-                <Pencil />
-                <span>{t('publicCheckout.stay.edit')}</span>
-              </span>
+              <span className="co-dates__edit">{t('publicCheckout.stay.edit')}</span>
             </button>
           }
-          value={value}
+          value={stay}
           onChange={setStay}
           calendar={calendar}
+          title={t('publicCheckout.stay.datesTitle')}
+        />
+        <GuestsPicker
+          className="co-guests"
+          value={{ adults: stay.adults, children: stay.children, pets: stay.pets }}
+          onChange={setStay}
           maxGuests={property.maxGuests}
           petsAllowed={petsAllowed}
-          title={t('propertyBooking.fields.datesTitle')}
         />
-        {nights > 0 ? (
-          <p className="co-note">
-            <Moon aria-hidden />
-            <span>
-              {t('publicCheckout.summary.nights', { count: nights })}
-              {property.minNights && property.minNights > 1 ? ` · ${t('propertyBooking.availability.minNights', { count: property.minNights })}` : ''}
-            </span>
-          </p>
-        ) : null}
-        <div role="status" aria-live="polite" className="mt-3.5">
-          {quote.status === 'problem' ? <StayProblem problem={quote} /> : null}
-        </div>
-      </section>
-
-      <section className="co-section" aria-labelledby="co-guests-title">
-        <h2 id="co-guests-title">{t('publicCheckout.stay.guestsTitle')}</h2>
-        <GuestsPicker value={stay} onChange={setStay} maxGuests={property.maxGuests} petsAllowed={petsAllowed} />
+        {quote.status === 'problem' ? <div role="status"><StayProblem problem={quote} /></div> : null}
         {askAges ? (
           <div className="mt-3">
             <ChildrenAgesFields ages={ages} onChange={(next) => onDraft({ childrenAges: next })} idPrefix="checkout" showMissing hint={agesHint} />
           </div>
         ) : null}
-      </section>
 
-      <section className="co-section" aria-labelledby="co-mode-title">
-        <h2 id="co-mode-title">{t('publicCheckout.stay.modeTitle')}</h2>
-        <ChoiceGroup legend={t('publicCheckout.stay.modeTitle')} minCardWidth={14}>
-          <ChoiceCard
-            name="checkout-mode"
-            value="instant"
-            checked={draft.mode === 'instant'}
-            onChange={() => onDraft({ mode: 'instant' })}
-            icon={Zap}
-            title={t('publicCheckout.stay.instant.title')}
-            description={t('publicCheckout.stay.instant.text')}
-          />
-          <ChoiceCard
-            name="checkout-mode"
-            value="request"
-            checked={draft.mode === 'request'}
-            onChange={() => onDraft({ mode: 'request' })}
-            icon={Mail}
-            title={t('publicCheckout.stay.request.title')}
-            description={quote.status === 'ready' && quote.quote.paymentOptions?.onSiteCardRequired
-              ? t('publicCheckout.pay.requestCard', { host: hostLabel })
-              : t('publicCheckout.stay.request.text', { host: hostLabel })}
-          />
-        </ChoiceGroup>
-      </section>
-
-      <section className="co-section">
-        <details open={draft.requests !== ''} className="group">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 font-bold [&::-webkit-details-marker]:hidden">
-            <MessageSquare className="h-5 w-5 shrink-0 text-[var(--cz-public-ink)]" aria-hidden />
-            <span>
-              {t('publicCheckout.stay.requestsTitle', { host: hostLabel })}{' '}
-              <span className="font-medium text-[var(--cz-public-muted)]">{t('publicCheckout.optional')}</span>
-            </span>
-            <ChevronDown className="ml-auto h-[18px] w-[18px] shrink-0 text-[var(--cz-public-muted)] transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
-          </summary>
-          <div className="pt-1">
-            <Field
-              label={t('publicCheckout.stay.requestsLabel')}
-              hint={t('publicCheckout.stay.requestsHint', { host: hostLabel })}
-              counter={`${draft.requests.length}/${SPECIAL_REQUESTS_MAX}`}
-            >
-              <Textarea
-                rows={3}
-                maxLength={SPECIAL_REQUESTS_MAX}
-                value={draft.requests}
-                onChange={(event) => onDraft({ requests: event.target.value })}
-                placeholder={t('publicCheckout.stay.requestsPlaceholder')}
-                data-testid="checkout-requests"
+        <fieldset className="co-modes">
+          <legend className="public-display">{t('publicCheckout.stay.modeTitle')}</legend>
+          {MODES.map((mode) => (
+            <label key={mode}>
+              <input
+                type="radio"
+                name="checkout-mode"
+                value={mode}
+                checked={draft.mode === mode}
+                onChange={() => onDraft({ mode })}
               />
-            </Field>
-          </div>
-        </details>
-      </section>
+              <span>
+                <strong>{t(`publicCheckout.stay.${mode}.title`)}</strong>
+                <small>
+                  {mode === 'instant'
+                    ? t('publicCheckout.stay.instant.text')
+                    : t(requestCard ? 'publicCheckout.pay.requestCard' : 'publicCheckout.stay.request.text', { host: hostLabel })}
+                </small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
 
-      <div className="co-submit">
+        <details open={draft.requests !== ''} className="group">
+          <summary className="co-message">
+            <Plus aria-hidden className="size-4 shrink-0 group-open:rotate-45" />
+            {t('publicCheckout.stay.requestsTitle')}
+          </summary>
+          <Field
+            label={t('publicCheckout.stay.requestsLabel')}
+            hint={t('publicCheckout.stay.requestsHint', { host: hostLabel })}
+            counter={`${draft.requests.length}/${SPECIAL_REQUESTS_MAX}`}
+          >
+            <Textarea
+              rows={3}
+              maxLength={SPECIAL_REQUESTS_MAX}
+              value={draft.requests}
+              onChange={(event) => onDraft({ requests: event.target.value })}
+              placeholder={t('publicCheckout.stay.requestsPlaceholder')}
+              data-testid="checkout-requests"
+            />
+          </Field>
+        </details>
+      </div>
+
+      <StaySummary mode={draft.mode} extras={draft.extras} variant="quote">
         <button
           type="button"
-          className={cn('public-site-cta co-cta border-0')}
+          className="public-site-cta co-cta border-0"
           aria-disabled={!ready || undefined}
-          aria-describedby={waiting ? 'co-next-reason' : undefined}
+          aria-describedby="co-next-reason"
           onClick={() => {
             if (ready) onNext();
           }}
@@ -185,10 +157,12 @@ export function StepStay({ draft, onDraft, ages, onNext }: StepStayProps) {
           <ArrowRight aria-hidden />
         </button>
         <p className="co-submit__after" id="co-next-reason" role="status">
-          <ShieldCheck aria-hidden />
-          <span>{waiting ?? t('publicCheckout.payNothingYet')}</span>
+          {waiting ?? t(draft.mode === 'request' ? 'publicCheckout.stay.noCharge' : 'publicCheckout.payNothingYet')}
         </p>
-      </div>
+        {quote.status === 'error' && online ? (
+          <button type="button" className="co-sum__edit" onClick={quote.retry}>{t('publicBooking.guestBookings.retry')}</button>
+        ) : null}
+      </StaySummary>
     </div>
   );
 }

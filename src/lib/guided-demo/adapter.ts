@@ -6,8 +6,13 @@ import { addDays, endOfMonth, nightsBetween, startOfMonth, todayInRome } from '@
 import type { AlloggiatiGuestSummaryDto } from '@/types/alloggiati.types';
 import type { CheckInSessionStatusDto } from '@/types/public-checkin.types';
 import type { LeaseDetail, LongRentPropertyAggregate } from '@/types';
+import type { BookingFlowSettings } from '@/types/booking-flow.types';
 import type { DashboardOverview } from '@/types/dashboard.types';
 import { sampleBooking, sampleDay, sampleFlat, sampleLease, sampleVilla } from './scenario';
+
+const cleaningId = 'cf000000-0000-4000-8000-000000000009';
+const routineId = 'demo-cleaning';
+const routineName = 'Pulizie alla partenza';
 
 function shortReads(path: string, day: string, params: Record<string, string>): unknown {
   const booking = sampleBooking(day);
@@ -40,6 +45,11 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
       },
     } satisfies ActivationServicesState;
     case `/properties/${sampleVilla.id}`: return sampleVilla;
+    case '/settings/booking-flow': return {
+      arrivalMode: 'Automatic', departureMode: 'Automatic', checkInLinkMode: 'Automatic',
+      checkInLinkDaysBefore: 0, maxCheckInLinkDaysBefore: 7, propertyReadyMode: 'Automatic',
+      propertyReadyTrigger: 'CleaningDone', isDefault: false,
+    } satisfies BookingFlowSettings;
     case '/bookings': return [booking];
     case `/bookings/${booking.id}`: return booking;
     case `/bookings/${booking.id}/checkin-session`: return {
@@ -63,11 +73,74 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
       }] },
       alloggiatiFailures: empty, alloggiatiManualRequired: empty, turnoversPending: empty,
     };
-    case '/dashboard/ical-feeds':
-    case '/me/activities': return [];
+    case '/dashboard/ical-feeds': return [];
+    case '/me/activities':
+    case '/me/activities/count': {
+      const activities = sampleDay(day).todo.items.filter(item => item.action === 'CompleteGuestCheckIn' && item.bookingId)
+        .map(item => ({
+          id: 'checkin-' + item.bookingId, activityType: 'CheckInPending', action: 'StartCheckIn',
+          entityType: 'Booking', entityId: item.bookingId, propertyId: item.propertyId,
+          dueAt: item.dueAt, urgency: 'High', reason: null, createdAt: booking.createdAt,
+        }));
+      return path.endsWith('/count') ? { count: activities.length } : activities;
+    }
+    case '/me/notifications':
+    case '/me/notifications/unread-count': {
+      const items = [{ id: 'demo-booking', type: 'new-booking', entityId: booking.id, createdAt: booking.createdAt, readAt: null }];
+      return path.endsWith('/unread-count') ? { count: items.length } : { items, totalCount: items.length, page: 1, pageSize: 20 };
+    }
+    case '/routines': return [{
+      id: routineId, orgId: 'demo', name: routineName, active: true, testMode: false,
+      eventType: 'CheckinOccurred', eventConfig: '{}', actionsJson: '[{"type":"CreateCleaningRequest"}]',
+      conditionJson: JSON.stringify({ version: '1', groups: [{ operator: 'AND',
+        rules: [{ fieldId: 'propertyId', operator: 'in', value: [booking.propertyId] }],
+      }] }),
+    }];
+    case '/routines/actions': return [{ type: 'CreateCleaningRequest', available: true, code: null }];
+    case `/routines/${routineId}/executions`: return [{
+      id: 'demo-cleaning-run', routineId, eventId: booking.id, orgId: 'demo',
+      startedAt: booking.createdAt, completedAt: booking.createdAt, outcome: 'Success',
+      resultJson: JSON.stringify({ actions: [{ index: 0, type: 'CreateCleaningRequest', outcome: 'done' }] }),
+    }];
+    case '/service-requests':
+    case `/service-requests/${cleaningId}`: {
+      const request = {
+        id: cleaningId, orgId: 'demo', bookingId: booking.id,
+        propertyId: booking.propertyId, propertyName: booking.propertyName, category: 'cleaning',
+        serviceName: 'Pulizie', supplierName: 'Pulizie Aurora', supplierOrgId: 'demo-supplier',
+        createdByCleaningRoutine: true, status: 'PresoInCarico', urgency: 'Normal', chargeToGuest: false,
+        scheduledStart: booking.checkOutDate + 'T10:00:00Z', scheduledEnd: booking.checkOutDate + 'T12:00:00Z',
+        createdAt: booking.createdAt, takenAt: day + 'T08:00:00Z', updatedAt: day + 'T08:00:00Z',
+        history: [
+          { status: 'Richiesto', actor: 'System', at: booking.createdAt },
+          { status: 'PresoInCarico', actor: 'Supplier', at: day + 'T08:00:00Z' },
+        ],
+        availableActions: [], paymentMode: 'Manual', rentalContext: 'ShortRent',
+      };
+      if (path !== '/service-requests') return request;
+      const items = params.bookingId === booking.id ? [request] : [];
+      return { items, total: items.length, page: 1, pageSize: 50 };
+    }
+    case `/bookings/${booking.id}/timeline`: {
+      const service = {
+        serviceRequestId: cleaningId, serviceName: 'Pulizie', supplierName: 'Pulizie Aurora',
+        scheduledStartUtc: booking.checkOutDate + 'T10:00:00Z', scheduledEndUtc: booking.checkOutDate + 'T12:00:00Z',
+      };
+      return {
+        bookingId: booking.id,
+        events: [
+          { kind: 'Created', at: booking.createdAt, state: 'Done', data: { source: booking.source, actor: 'Host' } },
+          { kind: 'Confirmed', at: booking.createdAt, state: 'Done', data: { actor: 'Host' } },
+          { kind: 'ServiceRequested', at: booking.createdAt, state: 'Done',
+            data: { ...service, actor: 'Routine', routineId, routineName } },
+          { kind: 'CheckInLinkSent', at: day + 'T07:00:00Z', state: 'Current',
+            data: { actor: 'System', linkState: 'InProgress' } },
+          { kind: 'ServiceAccepted', at: day + 'T08:00:00Z', state: 'Done', data: { ...service, actor: 'Supplier' } },
+        ],
+      };
+    }
     case '/messages': return { items: [], totalCount: 0, page: 1, pageSize: 20 };
     case '/messages/unread': return { total: 0, byBooking: {} };
-    case '/me/activities/count': return { count: 0 };
   }
 }
 
@@ -110,7 +183,7 @@ function preparationExamples(day: string): PreparationRow[] {
 }
 
 export function readGuidedFixture(path: string, persona: ExtendedDemoProfile, day: string, params: Record<string, string> = {}): unknown {
-  if (path === '/public/features') return {};
+  if (path === '/public/features') return persona === 'short-stay' || persona === 'dual' ? { routines: true, bookingFlowAgreedTimes: true } : {};
   if (path === '/users/me') return buildDemoProfile(persona);
   if (path === '/onboarding/status') return { activated: true, roleChosen: true, orgProvisioned: true, consentsAccepted: true,
     propertyCreated: true, sitePublished: true, firstBookingTaken: true, steps: [] };

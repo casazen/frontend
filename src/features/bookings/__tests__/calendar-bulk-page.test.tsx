@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError, AxiosHeaders } from 'axios';
 import i18n from '@/i18n/config';
@@ -75,23 +75,27 @@ function problemError(status: number, data: unknown): AxiosError {
   return new AxiosError('Request failed', 'ERR_BAD_REQUEST', config, null, { status, statusText: '', headers: {}, config, data });
 }
 
-function renderPage(permissions: string[] = ['property.read', 'property.write'], connector = true) {
+function renderPage(permissions: string[] = ['property.read', 'property.write'], connector = true, plannerCompact = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const workspace = { hasPermission: (context: string, permission: string) => context === 'short-rent' && permissions.includes(permission) } as unknown as WorkspaceContextValue;
   render(
     <QueryClientProvider client={client}>
-      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, octorateConnector: connector }, isLoading: false }}>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, octorateConnector: connector, plannerCompact }, isLoading: false }}>
         <WorkspaceContext.Provider value={workspace}>
           <MemoryRouter initialEntries={['/app/short-rent/bookings/calendar/bulk']}>
             <Routes>
               <Route path="/app/short-rent/bookings/calendar/bulk" element={<CalendarBulkPage />} />
-              <Route path="/app/short-rent/bookings/calendar" element={<p>calendar-page</p>} />
+              <Route path="/app/short-rent/bookings/calendar" element={<CalendarProbe />} />
             </Routes>
           </MemoryRouter>
         </WorkspaceContext.Provider>
       </FeatureFlagsContext.Provider>
     </QueryClientProvider>,
   );
+}
+
+function CalendarProbe() {
+  return <p>calendar-page{useLocation().search}</p>;
 }
 
 const next = () => fireEvent.click(screen.getByTestId('bulk-wizard-next'));
@@ -246,11 +250,13 @@ describe('CalendarBulkPage (E08/F05/US03/T03, NF-78, NF-05)', () => {
     });
     const words = screen.getByTestId('bulk-summary-words');
     expect(words).toHaveTextContent('Cambieremo il prezzo di 60 giorni in tutto su 2 immobili in CasaZen.');
-    expect(words).toHaveTextContent('Per Villa Mare la modifica viene inviata anche al tuo channel manager (circa 3 chiamate al channel manager).');
+    expect(words).toHaveTextContent('Per Villa Mare la modifica viene inviata anche al tuo channel manager (circa 3 chiamate).');
     expect(words).toHaveTextContent('Casa Lago non è collegato al tuo channel manager: la sua modifica resta in CasaZen.');
     expect(screen.getByTestId('bulk-summary-quota')).toHaveTextContent('è solo una stima');
     const cards = screen.getAllByTestId('bulk-summary-property');
     expect(cards[0]).toHaveTextContent('30 giorni cambiano');
+    expect(cards[0]).toHaveTextContent(/120,50.*a notte/);
+    expect(screen.getByTestId('bulk-wizard-apply')).toHaveTextContent('Conferma 60 notti');
     expect(within(cards[0]).getByTestId('bulk-summary-taken')).toHaveTextContent('1 notte occupata');
     expect((within(cards[0]).getByTestId('bulk-summary-sample').textContent ?? '').replace(/\s/g, ' ')).toContain('Prezzo: 100 € → 120,50 €');
     expect(calendarChangesApi.apply).not.toHaveBeenCalled();
@@ -291,6 +297,7 @@ describe('CalendarBulkPage (E08/F05/US03/T03, NF-78, NF-05)', () => {
 
     expect(screen.getByTestId('bulk-summary-nothing')).toHaveTextContent('Nessun giorno cambierebbe');
     expect(screen.queryByTestId('bulk-summary-headline')).not.toBeInTheDocument();
+    expect(screen.getByTestId('bulk-wizard-apply')).toBeDisabled();
   });
 
   it('CalendarBulkPage_Summary_TellsThePricesInTheCurrencyOfEachProperty_EvenWithoutTheDayLayer', { timeout: 30_000 }, async () => {
@@ -345,6 +352,20 @@ describe('CalendarBulkPage (E08/F05/US03/T03, NF-78, NF-05)', () => {
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(screen.getByTestId('wizard-done-primary')).toHaveTextContent('Salva ed esci');
     expect(document.body.textContent).not.toMatch(/pubblicat/i);
+  });
+
+  it('opens the panel above the planner from the old address when the planner is on', () => {
+    renderPage(undefined, true, true);
+    expect(screen.getByText('calendar-page?panel=bulk')).toBeInTheDocument();
+    expect(screen.queryByTestId('bulk-wizard')).not.toBeInTheDocument();
+  });
+
+  it('blocks confirmation if the preview omits a selected property', async () => {
+    vi.mocked(calendarChangesApi.preview).mockResolvedValue({ ...PREVIEW, properties: [PREVIEW.properties[0]] });
+    renderPage();
+    await toSummary();
+    expect(screen.getByTestId('bulk-wizard-apply')).toBeDisabled();
+    expect(calendarChangesApi.apply).not.toHaveBeenCalled();
   });
 
   it('CalendarBulkPage_ApplyThatTheApiRefuses_KeepsTheWizardOnTheSummaryWithTheReason', { timeout: 30_000 }, async () => {

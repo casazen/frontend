@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ShieldAlert } from 'lucide-react';
+import { Send, ShieldAlert } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -10,7 +10,22 @@ import { Label } from '@/components/ui/label';
 import { Segmented } from '@/components/ui/segmented';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { assistantProblemMessage, hoursApi, hoursInput, hoursProblem, languageOptions, languageText, SIGNATURE_MAX_LENGTH, topicOptions, topicText } from '@/features/assistant/lib/assistant-model';
+import {
+  assistantProblemMessage,
+  hoursApi,
+  hoursInput,
+  hoursProblem,
+  languageOptions,
+  languageText,
+  SIGNATURE_MAX_LENGTH,
+  THRESHOLD_MAX_PERCENT,
+  THRESHOLD_MIN_PERCENT,
+  thresholdPercent,
+  thresholdValue,
+  topicOptions,
+  topicText,
+} from '@/features/assistant/lib/assistant-model';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useAssistantRules, useSaveAssistantRules } from '@/queries/use-assistant-settings';
 import { ASSISTANT_TONES, type AssistantRules, type AssistantTone, type SaveAssistantRulesRequest } from '@/types/assistant-settings.types';
 import { SettingsError, SettingsLoading, SettingsNoAccess } from './settings-states';
@@ -25,6 +40,8 @@ interface RulesFields {
   hoursTo: string;
   allowedTopics: string[];
   forbiddenTopics: string[];
+  autoSend: boolean;
+  threshold: string;
 }
 
 function fieldsOf(rules: AssistantRules): RulesFields {
@@ -38,14 +55,16 @@ function fieldsOf(rules: AssistantRules): RulesFields {
     hoursTo: hoursInput(rules.hoursTo),
     allowedTopics: [...rules.allowedTopics],
     forbiddenTopics: [...rules.forbiddenTopics],
+    autoSend: rules.autoSend ?? false,
+    threshold: thresholdPercent(rules.confidenceThreshold),
   };
 }
 
 /**
- * The body of the save: the WHOLE set (the server takes what is not given as its default). The threshold of confidence is not on this screen (the assistant only
- * drafts in this release), but it is the server's and the rules were read with it: it is sent back as it was read, so that a save never resets it.
+ * The body of the save: the WHOLE set (the server takes what is not given as its default). Without the automatic send on offer the switch and the threshold are not on
+ * this screen, but they are the server's and the rules were read with them: they are sent back as they were read, so that a save never resets them.
  */
-function requestOf(fields: RulesFields, rules: AssistantRules): SaveAssistantRulesRequest {
+function requestOf(fields: RulesFields, rules: AssistantRules, autoSendOffered: boolean): SaveAssistantRulesRequest {
   return {
     enabled: fields.enabled,
     tone: fields.tone,
@@ -55,12 +74,16 @@ function requestOf(fields: RulesFields, rules: AssistantRules): SaveAssistantRul
     hoursTo: fields.anyTime ? null : hoursApi(fields.hoursTo),
     allowedTopics: fields.allowedTopics,
     forbiddenTopics: fields.forbiddenTopics,
-    confidenceThreshold: rules.confidenceThreshold,
+    confidenceThreshold: autoSendOffered ? (thresholdValue(fields.threshold) ?? rules.confidenceThreshold) : rules.confidenceThreshold,
+    autoSend: autoSendOffered ? fields.autoSend : (rules.autoSend ?? false),
   };
 }
 
-function problemsOf(fields: RulesFields): Partial<Record<'languages' | 'signature' | 'hours', string>> {
-  const problems: Partial<Record<'languages' | 'signature' | 'hours', string>> = {};
+type RulesProblem = 'languages' | 'signature' | 'hours' | 'threshold';
+
+function problemsOf(fields: RulesFields, autoSendOffered: boolean): Partial<Record<RulesProblem, string>> {
+  const problems: Partial<Record<RulesProblem, string>> = {};
+  if (autoSendOffered && thresholdValue(fields.threshold) === null) problems.threshold = 'assistant.autoSend.thresholdInvalid';
   if (fields.languages.length === 0) problems.languages = 'assistant.rules.error.languages';
   if (fields.signature.trim().length > SIGNATURE_MAX_LENGTH) problems.signature = 'assistant.rules.error.signatureTooLong';
   if (!fields.anyTime) {
@@ -107,15 +130,16 @@ interface RulesFieldsFormProps {
   rules: AssistantRules;
   canEdit: boolean;
   save: ReturnType<typeof useSaveAssistantRules>;
+  autoSendOffered: boolean;
 }
 
-function RulesFieldsForm({ rules, canEdit, save }: RulesFieldsFormProps) {
+function RulesFieldsForm({ rules, canEdit, save, autoSendOffered }: RulesFieldsFormProps) {
   const { t, i18n } = useTranslation();
   const initial = fieldsOf(rules);
   const [fields, setFields] = useState<RulesFields>(initial);
   const [attempted, setAttempted] = useState(false);
 
-  const problems = problemsOf(fields);
+  const problems = problemsOf(fields, autoSendOffered);
   const dirty = JSON.stringify(fields) !== JSON.stringify(initial);
   const shown = attempted ? problems : {};
   const update = (patch: Partial<RulesFields>) => setFields((current) => ({ ...current, ...patch }));
@@ -124,7 +148,7 @@ function RulesFieldsForm({ rules, canEdit, save }: RulesFieldsFormProps) {
     event.preventDefault();
     setAttempted(true);
     if (!canEdit || Object.keys(problems).length > 0) return;
-    save.mutate({ request: requestOf(fields, rules), base: rules });
+    save.mutate({ request: requestOf(fields, rules, autoSendOffered), base: rules });
   };
 
   const tones: Record<AssistantTone, string> = {
@@ -157,6 +181,45 @@ function RulesFieldsForm({ rules, canEdit, save }: RulesFieldsFormProps) {
             onCheckedChange={(enabled) => update({ enabled })}
           />
         </div>
+
+        {autoSendOffered ? (
+          <fieldset className="min-w-0 space-y-3 rounded-lg border p-4" data-testid="assistant-auto-send">
+            <legend className="px-1 text-sm font-medium leading-snug">{t('assistant.autoSend.title')}</legend>
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 space-y-1">
+                <Label htmlFor="assistant-auto-send">{t('assistant.autoSend.label')}</Label>
+                <p id="assistant-auto-send-help" className="break-words text-sm text-foreground/70">
+                  {t('assistant.autoSend.help')}
+                </p>
+              </div>
+              <Switch
+                id="assistant-auto-send"
+                aria-describedby="assistant-auto-send-help"
+                data-testid="assistant-auto-send-switch"
+                checked={fields.autoSend}
+                onCheckedChange={(autoSend) => update({ autoSend })}
+              />
+            </div>
+            <Field label={t('assistant.autoSend.threshold')} hint={t('assistant.autoSend.thresholdHelp')} error={shown.threshold ? t(shown.threshold, { min: THRESHOLD_MIN_PERCENT, max: THRESHOLD_MAX_PERCENT }) : undefined}>
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={THRESHOLD_MIN_PERCENT}
+                max={THRESHOLD_MAX_PERCENT}
+                step={1}
+                className="max-w-32"
+                value={fields.threshold}
+                onChange={(event) => update({ threshold: event.target.value })}
+                data-testid="assistant-threshold"
+              />
+            </Field>
+            {fields.autoSend ? (
+              <Alert variant="info" icon={Send} data-testid="assistant-auto-send-limits">
+                {t('assistant.autoSend.limits')}
+              </Alert>
+            ) : null}
+          </fieldset>
+        ) : null}
 
         <div className="space-y-1.5">
           <p className="text-sm font-medium leading-snug">{t('assistant.rules.tone.label')}</p>
@@ -274,10 +337,11 @@ export function RulesForm({ canRead, canEdit }: RulesFormProps) {
   const { t } = useTranslation();
   const rules = useAssistantRules(canRead);
   const save = useSaveAssistantRules();
+  const { flags } = useFeatureFlags();
 
   if (!canRead) return <SettingsNoAccess message={t('assistant.noAccess.rules')} testId="assistant-rules-no-access" />;
   if (rules.isPending) return <SettingsLoading testId="assistant-rules-loading" />;
   if (!rules.data) return <SettingsError message={t('assistant.rules.loadError')} onRetry={() => void rules.refetch()} testId="assistant-rules-error" />;
 
-  return <RulesFieldsForm key={JSON.stringify(rules.data)} rules={rules.data} canEdit={canEdit} save={save} />;
+  return <RulesFieldsForm key={JSON.stringify(rules.data)} rules={rules.data} canEdit={canEdit} save={save} autoSendOffered={flags.assistantAutoSend} />;
 }

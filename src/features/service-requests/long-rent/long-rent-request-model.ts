@@ -34,7 +34,7 @@ export type HostPhase =
   | 'cancelled'
   | 'unknown';
 
-export function hostPhaseOf(request: Pick<ServiceRequest, 'status' | 'proposal' | 'price' | 'paymentMode' | 'paymentStatus'>): HostPhase {
+export function hostPhaseOf(request: Pick<ServiceRequest, 'status' | 'proposal' | 'price' | 'paymentMode' | 'paymentStatus' | 'requiresPrepayment'>): HostPhase {
   switch (request.status) {
     case 'Richiesto':
       return request.proposal ? 'proposal' : 'waiting';
@@ -45,7 +45,7 @@ export function hostPhaseOf(request: Pick<ServiceRequest, 'status' | 'proposal' 
     case 'Completato':
       if (request.paymentStatus && !['Requested', 'Failed'].includes(request.paymentStatus)) return 'retained';
       if (request.price?.needsCustomerConfirmation) return 'confirmAmount';
-      return request.paymentMode === 'Online' ? 'payOnline' : request.paymentMode === 'Manual' ? 'payManual' : 'unknown';
+      return request.requiresPrepayment || request.paymentMode === 'Online' ? 'payOnline' : request.paymentMode === 'Manual' ? 'payManual' : 'unknown';
     case 'Pagato':
       return 'paid';
     case 'Rifiutato':
@@ -97,10 +97,11 @@ export function notesSnippet(notes: string | null | undefined, maxLength = 90): 
   return sentence.length > maxLength ? `${sentence.slice(0, maxLength - 1).trimEnd()}…` : sentence;
 }
 
-type HostPrice = Pick<ServiceRequest, 'price' | 'paymentAmountCents' | 'quote' | 'paymentMode' | 'supplierContact' | 'status'>;
+type HostPrice = Pick<ServiceRequest, 'price' | 'paymentAmountCents' | 'quote' | 'paymentMode' | 'requiresPrepayment' | 'supplierContact' | 'status'>;
 
 /** Prefer the actual Stripe total. Only supplier quotes and catalog amounts need the fee. */
 export function isTrustedPrice(request: HostPrice) {
+  if (request.requiresPrepayment) return false;
   return request.supplierContact?.hostOrigin ?? (request.status !== 'Richiesto' && request.paymentMode === 'Manual');
 }
 

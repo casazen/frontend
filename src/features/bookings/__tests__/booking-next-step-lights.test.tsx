@@ -81,7 +81,7 @@ function renderStep(booking = stay('CheckedOut'), canWrite = true, addons?: stri
     createElement(
       QueryClientProvider,
       { client },
-      createElement(MemoryRouter, null, createElement(BookingNextStep, { booking, canWrite, onConfirm: vi.fn(), onDecline: vi.fn(), onArrival: vi.fn() })),
+      createElement(MemoryRouter, null, createElement(BookingNextStep, { booking, canWrite, onConfirm: vi.fn(), onDecline: vi.fn() })),
     ),
   );
 }
@@ -162,25 +162,11 @@ describe('BookingNextStep of a stay in Switzerland', () => {
   const noStatusRead = () =>
     vi.mocked(useAlloggiatiStatus).mockReturnValue({ data: undefined, isLoading: false } as unknown as ReturnType<typeof useAlloggiatiStatus>);
 
-  it('BookingNextStep_SwissStayOnItsDepartureDay_DescribesTheCheckOutWithoutAlloggiati', async () => {
+  it.each(['CH', 'IT'])('does not prompt manual departure in %s', (country) => {
     noStatusRead();
-    vi.mocked(useProperty).mockReturnValue({ data: { id: SWISS_PROPERTY, country: 'CH' } } as unknown as ReturnType<typeof useProperty>);
+    vi.mocked(useProperty).mockReturnValue({ data: { id: SWISS_PROPERTY, country } } as unknown as ReturnType<typeof useProperty>);
     renderStep(swissStay('CheckedIn', '2026-09-24T00:00:00Z'));
-
-    fireEvent.click(await screen.findByTestId('booking-guidance-trigger'));
-    const block = await screen.findByTestId('booking-next-step');
-    expect(block).toHaveAttribute('data-next-step', 'registerDeparture');
-    expect(block).toHaveTextContent(i18n.t('booking.next.registerDeparture.bodySwiss'));
-    expect(block).not.toHaveTextContent(/alloggiati|questura/i);
-  });
-
-  it('BookingNextStep_ItalianStayOnItsDepartureDay_KeepsAlloggiatiInTheCheckOut', async () => {
-    noStatusRead();
-    vi.mocked(useProperty).mockReturnValue({ data: { id: SWISS_PROPERTY, country: 'IT' } } as unknown as ReturnType<typeof useProperty>);
-    renderStep(swissStay('CheckedIn', '2026-09-24T00:00:00Z'));
-
-    fireEvent.click(await screen.findByTestId('booking-guidance-trigger'));
-    expect(await screen.findByTestId('booking-next-step')).toHaveTextContent(i18n.t('booking.next.registerDeparture.body'));
+    expect(screen.queryByTestId('booking-guidance-trigger')).not.toBeInTheDocument();
   });
 });
 

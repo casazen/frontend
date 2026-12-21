@@ -229,15 +229,18 @@ describe('Button iconRight, block and asChild', () => {
 describe('Button touch targets', () => {
   it('Button_Sizes_ReachFortyFourPixelsOnTouchScreens', () => {
     const { rerender } = render(<Button>Predefinito</Button>);
-    expect(screen.getByRole('button')).toHaveClass('h-10', 'pointer-coarse:min-h-11');
+    expect(screen.getByRole('button')).toHaveClass('h-10', 'pointer-coarse:min-h-11', 'v2:h-11');
 
     rerender(<Button size="sm">Piccolo</Button>);
     expect(screen.getByRole('button')).toHaveClass('h-9', 'pointer-coarse:min-h-11');
+
+    rerender(<Button variant="outline">Secondario</Button>);
+    expect(screen.getByRole('button')).toHaveClass('v2:border-[color:var(--stone-400)]');
 
     rerender(<Button size="lg">Grande</Button>);
     expect(screen.getByRole('button')).toHaveClass('h-11');
 
     rerender(<Button size="icon" aria-label="Chiudi" />);
-    expect(screen.getByRole('button')).toHaveClass('h-10', 'w-10', 'pointer-coarse:min-h-11', 'pointer-coarse:min-w-11');
+    expect(screen.getByRole('button')).toHaveClass('h-10', 'w-10', 'pointer-coarse:min-h-11', 'pointer-coarse:min-w-11', 'v2:h-11', 'v2:w-11');
   });
 });

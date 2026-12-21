@@ -19,7 +19,7 @@ import { usePreviewCalendarChange } from '@/queries/use-calendar-changes';
 import { WEEKDAYS, type CalendarChangePreview, type CalendarChangeValues, type Weekday } from '@/types/calendar-changes.types';
 import { formatDayPrice } from '../lib/day-layer';
 import { KEEP, type DayRuleField, type DayRulesValues, type FieldAction, type NumberRuleField } from '../lib/day-rules-model';
-import { BULK_CHANGE_STEP, BULK_MAX_PROPERTIES, changedDaysOf, changedFields, firstInvalidStep, periodDays, toChangeRequest, type BulkChangeValues } from '../lib/bulk-change-model';
+import { BULK_CHANGE_STEP, BULK_MAX_PROPERTIES, changedDaysOf, changedFields, completePreview, firstInvalidStep, periodDays, toChangeRequest, type BulkChangeValues } from '../lib/bulk-change-model';
 import { useDayLayer } from '../lib/use-day-layer';
 
 const A_MONDAY = '2026-01-05';
@@ -289,7 +289,7 @@ function summaryItems(values: BulkChangeValues, names: (id: string) => string, t
   const period = `${formatStayDate(values.from, language)} - ${formatStayDate(values.to, language)} (${t('booking.calendar.bulk.period.days', { count: days })})`;
   const weekdays =
     values.weekdays.length === WEEKDAYS.length
-      ? ''
+      ? t('priceReview.allDays')
       : WEEKDAYS.filter((weekday) => values.weekdays.includes(weekday))
           .map((weekday) => formatStayDate(addDays(A_MONDAY, WEEKDAYS.indexOf(weekday)), language, { weekday: 'long' }))
           .join(', ');
@@ -342,7 +342,7 @@ export function SummaryStep({ preview }: SummaryStepProps) {
   }, [requestKey, mutate]);
 
   const items = summaryItems(values, names, t, i18n.language);
-  const data = requestKey && preview.isSuccess ? preview.data : undefined;
+  const data = requestKey && preview.isSuccess && JSON.stringify(preview.variables) === requestKey ? preview.data : undefined;
 
   return (
     <div className="min-w-0 space-y-4" data-testid="bulk-summary-step">
@@ -362,7 +362,14 @@ export function SummaryStep({ preview }: SummaryStepProps) {
           </Button>
         </div>
       ) : data ? (
-        <PreviewBody preview={data} values={values} names={names} currencyOf={currencyOf} connectorOn={connectorOn} />
+        <>
+          {!completePreview(data, values.propertyIds) && (
+            <Alert variant="warning" title={t('priceReview.incomplete')}>
+              <Button type="button" variant="outline" onClick={() => mutate(toChangeRequest(values))}>{t('booking.calendar.bulk.summary.retry')}</Button>
+            </Alert>
+          )}
+          <PreviewBody preview={data} values={values} names={names} currencyOf={currencyOf} connectorOn={connectorOn} />
+        </>
       ) : (
         <p role="status" aria-busy="true" className="text-sm text-foreground/70" data-testid="bulk-summary-loading">
           {t('booking.calendar.bulk.summary.loading')}
@@ -384,6 +391,8 @@ function PreviewBody({ preview, values, names, currencyOf, connectorOn }: Previe
   const { t, i18n } = useTranslation();
   const what = new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' }).format(changedFields(values.rules).map((field) => t(FIELD_KEYS[field].what)));
   const changedDays = changedDaysOf(preview);
+  const fields = changedFields(values.rules);
+  const request = toChangeRequest(values);
   const roomMissing = new Set(preview.warnings.filter((warning) => warning.code === 'room_not_chosen').map((warning) => warning.propertyId));
 
   const lines: ReactNode[] = connectorOn ? preview.properties.map((property) => {
@@ -398,7 +407,7 @@ function PreviewBody({ preview, values, names, currencyOf, connectorOn }: Previe
 
   return (
     <div className="space-y-4" data-testid="bulk-summary-preview">
-      <div className="space-y-2 rounded-md border bg-muted/40 p-4 text-sm" data-testid="bulk-summary-words">
+      <div className="space-y-2 text-sm" data-testid="bulk-summary-words">
         {changedDays > 0 ? (
           <p className="font-medium" data-testid="bulk-summary-headline">
             {t('booking.calendar.bulk.summary.headline', { what, days: t('booking.calendar.bulk.period.days', { count: changedDays }), count: preview.properties.length })}
@@ -407,15 +416,30 @@ function PreviewBody({ preview, values, names, currencyOf, connectorOn }: Previe
         {lines.length > 0 ? <ul className="list-disc space-y-1 pl-5">{lines}</ul> : null}
         {connectorOn && preview.estimatedQuotaUnits > 0 ? <p data-testid="bulk-summary-quota">{t('booking.calendar.bulk.summary.quota', { count: preview.estimatedQuotaUnits })}</p> : null}
         {changedDays === 0 ? <p data-testid="bulk-summary-nothing">{t('booking.calendar.bulk.summary.nothingChanges')}</p> : null}
-        <p className="text-foreground/70">{t('booking.calendar.bulk.summary.nothingSent')}</p>
+        <p className="text-muted-foreground">{t(fields.length < FIELD_ORDER.length ? 'priceReview.unchanged' : 'priceReview.existing')}</p>
+        {connectorOn && <p className="text-muted-foreground">{t('priceReview.notSent')}</p>}
       </div>
 
-      <ul className="space-y-3" role="list">
+      <ul className="divide-y border-y" role="list">
         {preview.properties.map((property) => {
           const currency = currencyOf(property.propertyId);
           return (
-            <li key={property.propertyId} className="space-y-2 rounded-md border p-4 text-sm" data-testid="bulk-summary-property">
-              <p className="break-words font-semibold">{property.name || names(property.propertyId)}</p>
+            <li key={property.propertyId} className="space-y-2 py-4 text-sm" data-testid="bulk-summary-property">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="break-words text-base font-semibold">{property.name || names(property.propertyId)}</p>
+                {property.changedDays > 0 && request.price.action === 'Set' && request.price.value !== undefined && (
+                  <strong className="text-base tabular-nums">{t('booking.calendar.day.price', { price: formatDayPrice(Math.round(request.price.value * 100), currency, i18n.language) })}</strong>
+                )}
+              </div>
+              {property.changedDays > 0 && (
+                <p className="text-muted-foreground">
+                  {fields.filter((field) => field !== 'price' || request.price.action === 'Clear').map((field) => {
+                    const rule = values.rules[field];
+                    const action = FLAG_FIELDS.includes(field) || rule.action === 'Clear' ? actionLabel(FLAG_FIELDS.includes(field), rule.action, t) : rule.text;
+                    return `${t(FIELD_KEYS[field].name)} · ${action}`;
+                  }).join(' · ')}
+                </p>
+              )}
               <ul className="list-none space-y-0.5" role="list">
                 <li>{t('booking.calendar.bulk.summary.changed', { count: property.changedDays })}</li>
                 {property.unchangedDays > 0 ? <li>{t('booking.calendar.bulk.summary.unchanged', { count: property.unchangedDays })}</li> : null}

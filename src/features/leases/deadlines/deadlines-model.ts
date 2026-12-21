@@ -6,7 +6,7 @@ import { formatCurrency } from '@/lib/utils';
 import type { LongRentDeadline, LongRentDeadlinesParams } from '@/types';
 import { leaseTenantName } from '../lib/lease-list-format';
 import { leaseSheetPath } from '../lib/lease-next-step';
-import { monthName, monthOfDate, rentRegisterPath, shiftMonth } from '../lib/rent-register';
+import { monthName, monthOfDate, rentInstallmentPath, rentRegisterPath, shiftMonth } from '../lib/rent-register';
 
 export interface DeadlineContext {
   t: TFunction;
@@ -93,6 +93,7 @@ function deadlineHref(item: LongRentDeadline, today: string): string {
     case 'Notice':
       return leaseSheetPath(item.leaseId, 'dati');
     case 'Rent':
+      if (item.installmentId) return rentInstallmentPath(item.leaseId, item.installmentId);
       return rentRegisterPath(monthOfDate(item.date), monthOfDate(today), item.isOverdue ? 'overdue' : undefined);
     default:
       return leaseSheetPath(item.leaseId);
@@ -111,6 +112,33 @@ export function deadlineRow(item: LongRentDeadline, { t, today }: DeadlineContex
     title: typeTitle(item, t),
     subtitle: `${tenantOf(item, t)} · ${item.propertyName}`,
     meta: when.text,
+    tone: when.tone,
+    href: deadlineHref(item, today),
+  };
+}
+
+export interface DeadlineTableRow {
+  id: string;
+  date: string;
+  title: string;
+  tenant: string;
+  propertyName: string;
+  amount: string | null;
+  when: string;
+  tone?: CalmTone;
+  href: string;
+}
+
+export function deadlineTableRow(item: LongRentDeadline, { t, today }: DeadlineContext): DeadlineTableRow {
+  const when = whenText(item, t);
+  return {
+    id: `${item.type}:${item.leaseId}:${item.installmentId ?? item.date}`,
+    date: item.date,
+    title: typeTitle(item, t),
+    tenant: tenantOf(item, t),
+    propertyName: item.propertyName,
+    amount: item.amount === null ? null : formatCurrency(item.amount),
+    when: when.text,
     tone: when.tone,
     href: deadlineHref(item, today),
   };

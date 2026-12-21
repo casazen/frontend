@@ -3,10 +3,14 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import i18n from '@/i18n/config';
+import { guestExtraRequestsApi } from '@/api/guest-extra-requests.api';
 import { notificationsApi, type InAppNotification } from '@/api/notifications.api';
 import { AppShellContext } from '@/components/layout/app-shell-context';
 import type { AppContextKey } from '@/config/route-manifest';
+import { guestRequest } from '@/features/guest-requests/__tests__/guest-request-fixtures';
 import { UNREAD_COUNT_KEY } from '@/queries/use-notifications';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { NotificationBell } from '../notification-bell';
 import type { NotificationsChange } from '../realtime-client';
 
@@ -40,16 +44,18 @@ function Where() {
   return <output data-testid="where">{`${location.pathname}${location.search}`}</output>;
 }
 
-function renderBell(context: AppContextKey = 'short-rent') {
+function renderBell(context: AppContextKey = 'short-rent', checkinQueue = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const view = render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={['/app/short-rent']}>
-        <AppShellContext.Provider value={{ contextKey: context }}>
-          <NotificationBell />
-          <Where />
-        </AppShellContext.Provider>
-      </MemoryRouter>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, checkinQueue }, isLoading: false }}>
+        <MemoryRouter initialEntries={['/app/short-rent']}>
+          <AppShellContext.Provider value={{ contextKey: context }}>
+            <NotificationBell />
+            <Where />
+          </AppShellContext.Provider>
+        </MemoryRouter>
+      </FeatureFlagsContext.Provider>
     </QueryClientProvider>,
   );
   return { client, ...view };
@@ -119,6 +125,23 @@ describe('NotificationBell (UI-12)', () => {
     expect(within(rows[1]).getByText('Un fornitore ha preso in carico la tua richiesta.')).toBeInTheDocument();
     expect(within(rows[2]).queryByText('Da leggere')).not.toBeInTheDocument();
     expect(within(rows[3]).getByText('Hai una nuova notifica.')).toBeInTheDocument();
+  });
+
+  it('NotificationBell_GuestExtra_ShowsTheExtraAndThePropertyOrTheAmountButNotTheGuest', async () => {
+    const get = vi.spyOn(guestExtraRequestsApi, 'get').mockImplementation(async (id) =>
+      id === 'req-paid' ? guestRequest({ id, name: 'Transfer da Malpensa', amount: 80, status: 'Paid', tab: 'done' }) : guestRequest({ id }));
+    vi.mocked(notificationsApi.list).mockResolvedValue({
+      items: [note('g1', 'guest-extra-requested', 'req-1'), note('g2', 'guest-extra-paid', 'req-paid')],
+      totalCount: 2, page: 1, pageSize: 20,
+    });
+    renderBell();
+    fireEvent.click(await screen.findByTestId('notification-bell'));
+
+    const rows = await screen.findAllByTestId('notification-row');
+    expect(await within(rows[0]).findByText(/^Early check-in · Casa Ortensia ·/)).toBeInTheDocument();
+    expect(await within(rows[1]).findByText(/^Transfer da Malpensa · 80\s€ ·/)).toBeInTheDocument();
+    expect(rows[0]).not.toHaveTextContent('Lukas');
+    get.mockRestore();
   });
 
   it('NotificationBell_English_ShowsTheSentencesInEnglish', async () => {
@@ -356,5 +379,21 @@ describe('NotificationBell (UI-12)', () => {
     expect(await screen.findByTestId('notification-panel')).toBeInTheDocument();
     fireEvent.keyDown(screen.getByTestId('notification-panel'), { key: 'Escape' });
     await waitFor(() => expect(screen.queryByTestId('notification-panel')).not.toBeInTheDocument());
+  });
+
+  it('NotificationBell_CheckinQueueAlerts_EndWithTheLinkToCheckInAndIdentity', async () => {
+    vi.mocked(notificationsApi.list).mockResolvedValue({ items: [note('c1', 'checkin.incomplete_48h', 'b-1')], totalCount: 1, page: 1, pageSize: 20 });
+    renderBell('short-rent', true);
+    fireEvent.click(await screen.findByTestId('notification-bell'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Vedi check-in e identità' }));
+    expect(screen.getByTestId('where')).toHaveTextContent('/app/short-rent/check-ins');
+  });
+
+  it('NotificationBell_CheckinQueueOff_HasNoLinkToTheQueue', async () => {
+    vi.mocked(notificationsApi.list).mockResolvedValue({ items: [note('c1', 'checkin.incomplete_48h', 'b-1')], totalCount: 1, page: 1, pageSize: 20 });
+    renderBell();
+    fireEvent.click(await screen.findByTestId('notification-bell'));
+    await screen.findAllByTestId('notification-row');
+    expect(screen.queryByTestId('notifications-check-ins')).not.toBeInTheDocument();
   });
 });

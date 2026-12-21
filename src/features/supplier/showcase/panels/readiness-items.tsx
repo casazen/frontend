@@ -8,7 +8,7 @@ export function ReadinessItems({ items }: { items: readonly ShowcaseReadinessIte
   const { t } = useTranslation();
   return (
     <>
-      {items.map((item) => {
+      {[...items].sort((a, b) => Number(b.level === 'todo') - Number(a.level === 'todo')).map((item) => {
         const path = fixPathOf(item);
         const Icon = item.level === 'ok' ? CheckCircle2 : item.level === 'todo' ? AlertCircle : Info;
         return (

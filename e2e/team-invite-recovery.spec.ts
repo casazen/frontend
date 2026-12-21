@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 test('an agency without active areas can return directly to People', async ({ page }) => {
   await page.route('**/api/orgs/me/members', route => route.fulfill({ json: { items: [{ ...owner, areas: [] }] } }));
   await openFromMenu(page);
-  await expect(page.getByText('Per inviare l’invito serve almeno un’area attiva dell’agenzia.')).toBeVisible();
+  await expect(page.getByText('Per inviare l’invito serve almeno un’area attiva nel workspace.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Riprova' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Torna a Persone' }).click();
   await expect(page.getByTestId('people-page')).toBeVisible();
@@ -35,21 +35,31 @@ test('a temporary error can be retried to open the invitation without leaving it
     ? route.fulfill({ json: activeTeam })
     : route.fulfill({ status: 503, json: { title: 'Unavailable' } }));
   await openFromMenu(page);
-  await expect(page.getByText('Non riusciamo a caricare le aree attive dell’agenzia.')).toBeVisible();
+  await expect(page.getByText('Non riusciamo a caricare le aree attive del workspace.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Torna a Persone' })).toBeVisible();
   available = true;
   await page.getByRole('button', { name: 'Riprova' }).click();
   await expect(page.getByTestId('invite-name')).toBeVisible();
 });
 
-test('a private account opening a saved invitation address can return to its team', async ({ page }) => {
-  await page.route('**/api/users/me', route => route.fulfill({ json: { id: 'private', org: { id: 'own', isAgency: false } } }));
-  await page.route('**/api/orgs/me/members', route => route.fulfill({ json: activeTeam }));
+test('a Host can open the wizard from People and sees the remaining seat', async ({ page }) => {
+  await page.route('**/api/users/me', route => route.fulfill({ json: { id: 'private', workspaceSubscriptionActive: true, org: { id: 'own', isAgency: false } } }));
+  await page.route('**/api/orgs/me/members', route => route.fulfill({ json: {
+    ...activeTeam, seats: { max: 2, used: 1, available: 1, canInvite: true, unlimited: false },
+  } }));
+  await openFromMenu(page);
+  await expect(page.getByTestId('invite-seats')).toContainText('1 posto libero su 2');
+  await expect(page.getByTestId('invite-next')).toBeEnabled();
+});
+
+test('a saved invite link shows the occupied seats and stops when the Host has no free seat', async ({ page }) => {
+  await page.route('**/api/orgs/me/members', route => route.fulfill({ json: {
+    ...activeTeam, seats: { max: 2, used: 2, available: 0, pendingInvitations: 1, canInvite: false, unlimited: false },
+  } }));
   await page.goto(fixture + '?invite', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('Solo gli amministratori di agenzia possono invitare collaboratori.')).toBeVisible();
-  await page.getByRole('link', { name: 'Torna a Persone' }).click();
-  await expect(page.getByTestId('people-page')).toBeVisible();
-  await expect(page.getByTestId('people-invite')).toHaveCount(0);
+  await expect(page.getByText('Hai usato tutti i posti del piano')).toBeVisible();
+  await expect(page.getByTestId('invite-seats-plan')).toHaveAttribute('href', '/app/account/billing');
+  await expect(page.getByTestId('invite-next')).toBeDisabled();
 });
 
 test('an empty role matrix offers an explanation and the operator can leave the wizard', async ({ page }) => {

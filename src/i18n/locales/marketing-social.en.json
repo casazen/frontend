@@ -1,5 +1,7 @@
 {
   "page": {
+    "directIntro": "Publish on Facebook and Instagram or schedule your posts.",
+    "directEmpty": "Write your first post, choose photos and preview it before publishing.",
     "intro": "Prepare posts for Instagram, Facebook and LinkedIn, see when they go out and fix the ones that did not.",
     "newPost": "New post",
     "newAd": "New advert",
@@ -48,6 +50,13 @@
     "callToAction": "Call to action",
     "keywords": "Keywords",
     "link": "Link"
+  },
+  "direct": {
+    "where": "Choose Facebook or Instagram and select the property to feature.",
+    "topic": "Write the text you want to publish. You can review it and add photos in the next step.",
+    "text": "Post text",
+    "placeholder": "Write your post here",
+    "preview": "Preview post"
   },
   "wizard": {
     "titlePost": "New post",

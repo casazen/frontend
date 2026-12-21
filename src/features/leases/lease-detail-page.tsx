@@ -1,6 +1,12 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
+import { WorkspaceContext } from '@/contexts/workspace-context';
+import { landlordMaintenancePath } from '@/features/maintenance-requests/paths';
+import { operationPath } from './lib/lease-next-step';
+import { useSheetOperations } from './operations/use-sheet-operations';
+import { availableOperations } from './operations/operations-model';
 import { LeaseDocumentsPanel } from './components/lease-documents-panel';
-import { useId, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useContext, useId, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { BookOpen, CalendarDays, ChevronDown, ClipboardList, FileText, FolderOpen, Users, Wallet } from 'lucide-react';
@@ -89,9 +95,29 @@ function StatusToggle({ status, open, controls, onToggle }: { status: LeaseStatu
   );
 }
 
+const termActions = {
+  rinnovo: 'renewal', disdetta: 'disdetta', recesso: 'withdrawal', riconsegna: 'handover', cauzione: 'deposit',
+} as const;
+
+function TermActions({ leaseId, current }: { leaseId: string; current?: string }) {
+  const { t } = useTranslation();
+  const { data } = useSheetOperations(leaseId);
+  if (!data) return null;
+  const available = availableOperations(data);
+  return (Object.keys(termActions) as Array<keyof typeof termActions>).map((id) =>
+    available[id] && operationPath(leaseId, id) !== current ? (
+      <Link key={id} className="inline-flex min-h-11 items-center text-primary-text hover:underline" to={operationPath(leaseId, id)}>
+        {t(`leaseOperations.${termActions[id]}.title`)}
+      </Link>
+    ) : null,
+  );
+}
+
 function LeaseSheet({ lease, nextStep, stage }: { lease: LeaseDetail; nextStep: LeaseNextStep | null; stage: LeaseStage | undefined }) {
   const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
+  const showMaintenance = useCommercialModule('operations');
+  const canManage = useContext(WorkspaceContext)?.hasPermission('long-rent', 'lease.create');
   const serviceDraft = isServiceDraft(lease);
   const cfContract = useCfDeliveredContract(lease);
   const completion = useCfCompletion(lease);
@@ -117,7 +143,8 @@ function LeaseSheet({ lease, nextStep, stage }: { lease: LeaseDetail; nextStep: 
   ];
 
   const title = leaseTitle(lease, i18n.language, t);
-  const actions = useLeaseActions(lease, { tenant: title, property: lease.property?.name ?? t('leaseList.property.unknown') });
+  const showSwitch = tab === 'dati' && stage === 'Expiring';
+  const actions = useLeaseActions(lease, { tenant: title, property: lease.property?.name ?? t('leaseList.property.unknown') }, showSwitch);
   const links = useLeaseSheetMenu(lease, { serviceDraft });
   const menu: PageHeaderMenuItem[] = actions.menu.length > 0 ? [...links, { separator: true }, ...actions.menu] : links;
 
@@ -135,7 +162,25 @@ function LeaseSheet({ lease, nextStep, stage }: { lease: LeaseDetail; nextStep: 
         secondary={menu}
       />
 
-      {tab === 'dati' && <LeaseFacts lease={lease} />}
+      {tab === 'dati' && (
+        <div className="space-y-3">
+          {canManage && now && <LeaseNowBlock step={now} />}
+          <LeaseFacts lease={lease} />
+          {(stage === 'Active' || stage === 'Expiring' || stage === 'Concluded') && (
+            <div className="flex flex-wrap gap-x-5 text-sm font-medium">
+              {showMaintenance && <Link className="inline-flex min-h-11 items-center text-primary-text hover:underline" to={landlordMaintenancePath(lease.id)}>
+                {t('maintenanceRequest.landlord.title')}
+              </Link>}
+              {canManage && <TermActions leaseId={lease.id} current={now?.to} />}
+              {actions.switchToShort && (
+                <button type="button" className="min-h-11 text-start text-primary-text hover:underline" onClick={actions.switchToShort} data-testid="lease-action-passa-a-breve">
+                  {t('leaseLifecycle.menu.switchToShort')}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       {explainOpen ? (
         <div id={explainId} data-testid="lease-status-explainer" className="border-s-2 border-border ps-4">
           <StatusExplainer kind="lease" status={lease.status} explain={serviceDraft ? t('leaseSheet.status.serviceDraft') : undefined} />

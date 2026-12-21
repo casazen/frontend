@@ -36,6 +36,8 @@ export interface AssistantRules {
   allowedTopics: string[];
   forbiddenTopics: string[];
   confidenceThreshold: number;
+  /** Whether a draft whose confidence reaches the threshold is sent without a person (only with the flag `assistantAutoSend`). */
+  autoSend: boolean;
   instructionVersion: number;
 }
 
@@ -53,6 +55,7 @@ export interface SaveAssistantRulesRequest {
   allowedTopics: string[];
   forbiddenTopics: string[];
   confidenceThreshold: number;
+  autoSend: boolean;
 }
 
 export interface PropertyAssistantSettings {
@@ -64,6 +67,7 @@ export interface PropertyAssistantSettings {
   hoursTo: string | null;
   confidenceThreshold: number | null;
   forbiddenTopics: string[] | null;
+  autoSend: boolean | null;
   updatedAt: string | null;
 }
 
@@ -75,9 +79,10 @@ export interface SavePropertyAssistantSettingsRequest {
   hoursTo: string | null;
   confidenceThreshold: number | null;
   forbiddenTopics: string[] | null;
+  autoSend: boolean | null;
 }
 
-interface ListingFact {
+export interface ListingFact {
   topic: KnowledgeTopic | string;
   text: string;
   sourceField: string;
@@ -105,6 +110,26 @@ export interface AssistantKnowledgeView {
   facts: ListingFact[];
   entries: KnowledgeEntry[];
   topicsWithoutData: Array<KnowledgeTopic | string>;
+  /** What the house guide says (with the flag `assistantHouseGuideKnowledge`): never the private sections (access, Wi-Fi). */
+  guideFacts?: ListingFact[];
+  conflicts?: KnowledgeConflict[];
+}
+
+export type KnowledgeSide = 'Listing' | 'Guide';
+
+/**
+ * A place where the listing and the house guide disagree. `guideProposal` is the text of the guide with the time of the listing (keep the listing); `listingProposal`
+ * is the time of the guide for the listing (keep the guide). A conflict with neither (the parking) is fixed by hand where the wrong value is.
+ */
+export interface KnowledgeConflict {
+  code: 'check_in_time' | 'check_out_time' | 'parking_cost' | string;
+  topic: KnowledgeTopic | string;
+  listingField: string;
+  listingValue: string;
+  guideField: string;
+  guideValue: string;
+  guideProposal: string | null;
+  listingProposal: string | null;
 }
 
 export interface SaveKnowledgeEntryRequest {

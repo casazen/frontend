@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import type { TFunction } from 'i18next';
 import type { WorkspaceContextValue } from '@/contexts/workspace-context';
-import type { FeatureFlags } from '@/config/feature-flags';
+import { isFeatureEnabled, type FeatureFlags } from '@/config/feature-flags';
 import { useTranslation } from 'react-i18next';
 import { getManifestEntry, getNavChildren, isEntryAvailable, type RouteManifestEntry, type SettingsGroup } from '@/config/route-manifest';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { propertySettingsOptions } from '@/features/settings/property-settings-options';
+import { canOpenHouseGuide, propertySettingsOptions } from '@/features/settings/property-settings-options';
 import { groupSettingsEntries } from '@/features/settings/settings-groups';
 import { PORTAL_SECTIONS } from './portal-sections';
 import { reachableEntry } from './account-home-model';
@@ -36,7 +36,7 @@ const topicOf: Record<string, SettingsGroup> = {
   'nav.billingSetup': 'money',
 };
 
-const sectionGroups: Record<string, SettingsGroup> = { company: 'workspace', payments: 'money', billing: 'money', privacy: 'workspace' } as const;
+const sectionGroups: Record<string, SettingsGroup> = { company: 'workspace', payments: 'money', mandates: 'money', billing: 'money', privacy: 'workspace' } as const;
 
 export function useAgencySettingsCatalog() {
   const { t } = useTranslation();
@@ -46,11 +46,18 @@ export function useAgencySettingsCatalog() {
   return useMemo(() => buildCatalog(t, { contexts, hasPermission }, flags, canOpen), [t, contexts, hasPermission, flags, canOpen]);
 }
 
+export function canOpenMandates({ contexts, hasPermission }: Pick<WorkspaceContextValue, 'contexts' | 'hasPermission'>, flags: FeatureFlags, canOpen: (path: string) => boolean) {
+  const financial = getManifestEntry('/app/account/owners/:ownerId/financial');
+  return !!financial && isOrgBillingAdmin(contexts) && isFeatureEnabled(flags, 'ownerMandateRepresentation')
+    && isEntryAvailable(financial, hasPermission, flags, canOpen);
+}
+
 function buildCatalog(t: TFunction, reach: Pick<WorkspaceContextValue, 'contexts' | 'hasPermission'>, flags: FeatureFlags, canOpen: (path: string) => boolean) {
   const { contexts, hasPermission } = reach;
   const showPayments = canOpen('/app/short-rent/settings/payments') && reachableEntry(['/app/short-rent/settings/payments'], reach);
   const sections = [
     { id: 'company', label: t('nav.organization') },
+    ...(canOpenMandates(reach, flags, canOpen) ? [{ id: 'mandates', label: t('ownerMandate.clause.settings') }] : []),
     ...(showPayments ? [{ id: 'payments', label: t('settings.connectPaymentsTitle') }] : []),
     ...(reachableEntry(['/app/account/billing'], reach) ? [{ id: 'billing', label: t('accountSettings.billing.title') }] : []),
     ...(isOrgBillingAdmin(contexts) ? [{ id: 'privacy', label: t('accountSettings.privacy.title') }] : []),
@@ -62,13 +69,13 @@ function buildCatalog(t: TFunction, reach: Pick<WorkspaceContextValue, 'contexts
   }
   for (const page of configurationPages) {
     const entry = getManifestEntry(page.path);
-    if (entry && contexts.some(context => context.contextKey === entry.context) && isEntryAvailable(entry, hasPermission, flags, canOpen)) {
+    if (entry && !(flags.longRentInternal && entry.context === 'long-rent') && contexts.some(context => context.contextKey === entry.context) && isEntryAvailable(entry, hasPermission, flags, canOpen)) {
       entries.set(entry.path, { ...entry, navKey: page.label ?? entry.navKey, settingsGroup: page.group });
     }
   }
   const children = (path: string) => getNavChildren(path, hasPermission, flags, canOpen);
   for (const { contextKey } of contexts) {
-    if (contextKey !== 'short-rent' && contextKey !== 'long-rent') continue;
+    if (contextKey !== 'short-rent' && (contextKey !== 'long-rent' || flags.longRentInternal)) continue;
     const root = '/app/' + contextKey + '/settings';
     for (const entry of children(root)) {
       // These editors already appear in the account sections. The two rental areas also share plan and invitation pages.
@@ -83,7 +90,7 @@ function buildCatalog(t: TFunction, reach: Pick<WorkspaceContextValue, 'contexts
   const shortProperties = contexts.some(({ contextKey }) => contextKey === 'short-rent') && hasPermission('short-rent', 'property.read') && canOpen('/app/short-rent/properties');
   if (shortProperties) {
     const canEdit = hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create');
-    for (const option of propertySettingsOptions(t, '', canEdit)) {
+    for (const option of propertySettingsOptions(t, '', canEdit, canOpenHouseGuide(hasPermission, flags, canOpen))) {
       entries.set('property-' + option.key, { ...hub, path: hub.path + '?option=' + option.key, navKey: undefined, navLabel: option.label,
         settingsGroup: option.key === 'ical' ? 'channels' : 'business', icon: option.key === 'ical' ? 'Calendar' : 'Building2' });
     }

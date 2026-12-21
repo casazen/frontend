@@ -195,6 +195,8 @@ export interface AiAdminSettings {
   baseUrl: string;
   source: 'environment' | 'admin';
   hasStoredKey: boolean;
+  /** When the staff stored the key in force (backend, with `StaffConsole` on); missing for a key of the environment. */
+  apiKeySetAt?: string | null;
 }
 
 export interface UpdateAiSettingsRequest {
@@ -268,4 +270,48 @@ export interface SeoTopComuniResponse {
   to: string;
   retentionDays: number;
   items: SeoTopComune[];
+}
+
+export interface SearchCounts {
+  clicks: number;
+  impressions: number;
+}
+
+export interface SearchWindow {
+  market: 'all' | 'ita';
+  start: string;
+  end: string;
+  total: SearchCounts | null;
+  byPath: Record<string, SearchCounts>;
+  byIntent: Record<string, SearchCounts>;
+  pagesTruncated: boolean;
+  queriesTruncated: boolean;
+}
+
+export interface SearchPage {
+  path: string;
+  group: string;
+  comune: string | null;
+  published: boolean | null;
+  inSitemap: boolean | null;
+  lostIndex: boolean;
+  error: string | null;
+  inspection: {
+    status: string;
+    reason: string | null;
+    checkedAt: string;
+    lastCrawl: string | null;
+    canonical: string | null;
+    declaredCanonical: string | null;
+    inspectionUrl: string | null;
+  } | null;
+}
+
+export interface SearchReport {
+  state: string;
+  attemptedAt: string | null;
+  updatedAt: string | null;
+  origin: string | null;
+  pages: SearchPage[];
+  windows: SearchWindow[];
 }

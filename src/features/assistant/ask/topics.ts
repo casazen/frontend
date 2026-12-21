@@ -1,5 +1,5 @@
 import { normalizeText } from '@/components/shared/command-palette/search';
-import { PROPERTIES_PATH, propertyTabPath, propertyWizardPath } from '@/features/properties/properties-paths';
+import { HOUSE_GUIDE_SETTINGS_PATH, houseGuidePath, PROPERTIES_PATH, propertyTabPath, propertyWizardPath } from '@/features/properties/properties-paths';
 import type { DraftKindId } from './draft-kinds';
 
 export const GUEST_PORTAL_PATH = '/app/short-rent/settings/guest-portal';
@@ -36,13 +36,7 @@ export interface AskTopic extends TopicTexts {
   perProperty: boolean;
 }
 
-const guideLink = (field?: string) => (propertyId: string | null) => {
-  const query = new URLSearchParams();
-  if (propertyId) query.set('propertyId', propertyId);
-  query.set('step', 'guide');
-  if (field) query.set('field', field);
-  return `${GUEST_PORTAL_PATH}?${query}`;
-};
+const guideLink = (field?: string) => (propertyId: string | null) => houseGuidePath(propertyId, field);
 
 const propertyTab = (tab: string) => (propertyId: string | null) =>
   propertyId ? propertyTabPath(encodeURIComponent(propertyId), tab) : PROPERTIES_PATH;
@@ -68,7 +62,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
       'indicazioni di arrivo', 'indicazioni per l arrivo', 'come arrivare', 'istruzioni di check in', 'istruzioni per il check in',
       'arrival instructions', 'arrival info', 'check in instructions', 'how to get there', 'directions for guests',
     ],
-    page: GUEST_PORTAL_PATH,
+    page: HOUSE_GUIDE_SETTINGS_PATH,
     link: guideLink('arrival'),
     draft: { kind: 'arrival', offerKey: 'ask.topics.arrival.offer' },
     perProperty: true,
@@ -84,7 +78,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
       'presentazione della casa', 'benvenuto agli ospiti', 'messaggio di benvenuto nella guida', 'testo di benvenuto', 'dotazioni della casa',
       'descrizione della casa per gli ospiti', 'welcome text', 'house description for guests', 'house welcome',
     ],
-    page: GUEST_PORTAL_PATH,
+    page: HOUSE_GUIDE_SETTINGS_PATH,
     link: guideLink('house'),
     draft: { kind: 'house', offerKey: 'ask.topics.house.offer' },
     perProperty: true,
@@ -100,7 +94,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
       'istruzioni di partenza', 'istruzioni per la partenza', 'istruzioni di check out', 'istruzioni per il check out', 'indicazioni di partenza',
       'departure instructions', 'check out instructions',
     ],
-    page: GUEST_PORTAL_PATH,
+    page: HOUSE_GUIDE_SETTINGS_PATH,
     link: guideLink('departure'),
     draft: { kind: 'departure', offerKey: 'ask.topics.departure.offer' },
     perProperty: true,
@@ -113,7 +107,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     id: 'parking-info',
     hint: 'Parking information for the guests of a property',
     terms: ['parcheggio', 'parcheggiare', 'dove parcheggiare', 'informazioni sul parcheggio', 'parking'],
-    page: GUEST_PORTAL_PATH,
+    page: HOUSE_GUIDE_SETTINGS_PATH,
     link: guideLink('parking'),
     draft: { kind: 'parking', offerKey: 'ask.topics.parking.offer' },
     perProperty: true,
@@ -129,7 +123,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
       'consigli sulla zona', 'consigli locali', 'cosa visitare', 'cosa fare in zona', 'cosa vedere', 'suggerimenti sulla zona',
       'local tips', 'things to do', 'what to visit',
     ],
-    page: GUEST_PORTAL_PATH,
+    page: HOUSE_GUIDE_SETTINGS_PATH,
     link: guideLink('localTips'),
     draft: { kind: 'localTips', offerKey: 'ask.topics.localTips.offer' },
     perProperty: true,
@@ -145,7 +139,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
       'codice della porta', 'codice della serratura', 'codice di accesso', 'codici di accesso', 'istruzioni di accesso', 'password wifi',
       'password del wifi', 'password wi fi', 'wifi', 'wi fi', 'keybox', 'cassetta delle chiavi', 'door code', 'access code', 'wifi password',
     ],
-    page: GUEST_PORTAL_PATH,
+    page: HOUSE_GUIDE_SETTINGS_PATH,
     link: guideLink('access'),
     perProperty: true,
     answerKey: 'ask.topics.access.answer',
@@ -157,7 +151,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     id: 'house-guide',
     hint: 'The whole guest house guide of a property, all its sections',
     terms: ['guida della casa', 'guida per gli ospiti', 'guida ospiti', 'house guide', 'guest guide'],
-    page: GUEST_PORTAL_PATH,
+    page: HOUSE_GUIDE_SETTINGS_PATH,
     link: guideLink(),
     perProperty: true,
     answerKey: 'ask.topics.guide.answer',

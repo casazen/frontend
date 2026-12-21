@@ -119,6 +119,20 @@ export function useCompleteOnboarding() {
   });
 }
 
+export function useRenewConsents() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (consents: OnboardingConsentsPayload) => UsersApi.renewConsents(consents),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: [ME_KEY] }),
+        queryClient.invalidateQueries({ queryKey: ENTITLEMENT_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: ['onboarding'] }),
+      ]);
+    },
+  });
+}
+
 export function useDeactivateUser() {
   const queryClient = useQueryClient();
 

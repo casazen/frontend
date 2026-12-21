@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import i18n from '@/i18n/config';
 import type { JobStatus } from '@/types';
@@ -26,4 +26,18 @@ describe('AdminJobsTable', () => {
     expect(badge?.querySelector('svg')).toHaveClass(iconClass);
     expect(badge?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
+});
+
+it('puts failed jobs first without changing the source order and keeps filtering reversible', () => {
+  const jobs = [job('mail', 'Succeeded'), job('billing', 'Failed')];
+  const onFilter = vi.fn();
+  const view = render(<AdminJobsTable jobs={jobs} isLoading={false} failedOnly={false} onFilter={onFilter} />);
+  expect(screen.getAllByRole('row')[1]).toHaveTextContent('billing');
+  expect(jobs[0].jobName).toBe('mail');
+  fireEvent.click(screen.getByRole('button', { pressed: false }));
+  expect(onFilter).toHaveBeenCalledWith(true);
+  view.rerender(<AdminJobsTable jobs={jobs} isLoading={false} failedOnly onFilter={onFilter} />);
+  expect(screen.queryByText('mail')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { pressed: true }));
+  expect(onFilter).toHaveBeenLastCalledWith(false);
 });

@@ -67,6 +67,7 @@ function tokensFor(email, clientId, nonce, scope) {
     azp: clientId,
     scope,
     [ROLES_CLAIM]: [...user.roles],
+    'https://casazen.app/previous_offer': true,
     'https://casazen.app/email': email,
     'https://casazen.app/email_verified': true,
     email,

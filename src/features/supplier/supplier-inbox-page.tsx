@@ -99,7 +99,7 @@ export function SupplierInboxPage() {
       : undefined;
 
   return (
-    <div className="min-w-0 space-y-6" data-testid="supplier-inbox-page">
+    <div className="min-w-0 space-y-4" data-testid="supplier-inbox-page">
       <ServicePageHeader icon={Inbox} title={t('supplier.requests.title')} description={t('supplier.requests.description')} crumbs="auto" primary={primary} />
       {flags.guestPortal && flags.guestPortalSupplierServices && <GuestSupplierOperations scope={{ role: 'supplier' }} />}
 

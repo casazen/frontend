@@ -8,6 +8,7 @@ interface VetrinaPropertyListProps {
   properties: Property[];
   isLoading: boolean;
   bookingSite: OrgBookingSite;
+  canReadProperty: boolean;
   selectedId: string | null;
   onSelect: (id: string) => void;
 }
@@ -16,6 +17,7 @@ export function VetrinaPropertyList({
   properties,
   isLoading,
   bookingSite,
+  canReadProperty,
   selectedId,
   onSelect,
 }: VetrinaPropertyListProps) {
@@ -39,11 +41,12 @@ export function VetrinaPropertyList({
   }
 
   return (
-    <div className="space-y-1" data-testid="vetrina-property-list">
+    <div className="divide-y rounded-md border bg-card" data-testid="vetrina-property-list">
       {properties.map((property) => (
         <VetrinaPropertyRow
           key={property.id}
           property={property}
+          canReadProperty={canReadProperty}
           bookingSite={bookingSite}
           isSelected={selectedId === property.id}
           onSelect={onSelect}

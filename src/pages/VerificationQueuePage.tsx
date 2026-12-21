@@ -12,9 +12,18 @@ import { useSearchParams } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import { Select } from '@/components/ui/select';
 import { todayInRome } from '@/lib/stay-dates';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { VerificationWorkbenchPage } from '@/features/verification/workbench/verification-workbench-page';
 
 export function VerificationQueuePage() {
+  const { flags } = useFeatureFlags();
+  return isFeatureEnabled(flags, 'identityOperatorWorkbench') ? <VerificationWorkbenchPage /> : <VerificationQueueList />;
+}
+
+function VerificationQueueList() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const { data: verifications, isLoading, error, refetch, isFetching } = usePendingVerifications();
 
   const [params, setParams] = useSearchParams();
@@ -62,7 +71,7 @@ export function VerificationQueuePage() {
 
   return (
     <div className="workspace-page space-y-6">
-      <PageHeader title={t('verification.queue.title')} description={t('verification.queue.description')} />
+      <PageHeader title={t(flags.checkinQueue ? 'nav.verificationLog' : 'verification.queue.title')} description={t('verification.queue.description')} />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-4">
