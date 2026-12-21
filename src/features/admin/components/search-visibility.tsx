@@ -18,7 +18,6 @@ const groups = ['product', 'manual', 'local', 'tax', 'stays'];
 const intents = ['brand', 'software', 'guides', 'stays', 'other'];
 const field = 'min-h-11 w-full rounded-md border bg-background px-3 text-sm text-foreground';
 const size = 8;
-const keyPrefix = 'admin.seo.visibility';
 const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 const statusOf = (p: SearchPage) => p.inspection?.status ?? 'unavailable';
 
@@ -39,7 +38,7 @@ function safeLink(value?: string | null, inspection = false) {
 }
 
 export function SearchVisibility() {
-  const { t, i18n } = useTranslation(undefined, { keyPrefix });
+  const { t, i18n } = useTranslation();
   const { data, isPending, isError, refetch, isFetching } = useSearchConsole();
   const [preview, setPreview] = useState(false);
   const example = isDemoMode || (preview && data?.state === 'disconnected');
@@ -49,18 +48,18 @@ export function SearchVisibility() {
       <CardContent className="space-y-4 p-4 text-sm sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="search-title" className="text-lg font-semibold">{t('title')}</h2>
-            {report?.updatedAt && <p className="text-muted-foreground">{t('updated')} {formatRomeDateTime(report.updatedAt, i18n.language, timestampStyle)}</p>}
+            <h2 id="search-title" className="text-lg font-semibold">{t('admin.seo.visibility.title')}</h2>
+            {report?.updatedAt && <p className="text-muted-foreground">{t('admin.seo.visibility.updated')} {formatRomeDateTime(report.updatedAt, i18n.language, timestampStyle)}</p>}
           </div>
-          <a className="text-primary underline underline-offset-4" href="#seo-editor">{t('editor')}</a>
+          <a className="text-primary underline underline-offset-4" href="#seo-editor">{t('admin.seo.visibility.editor')}</a>
         </div>
         {!example && <div role="status" className="flex flex-wrap items-center justify-between gap-2">
-          <span>{isPending ? t('loading') : isError ? t('network') : t('state.' + data?.state, { defaultValue: t('state.error') })}</span>
-          <Button size="sm" variant="outline" disabled={isFetching} onClick={() => void refetch()}>{t('refresh')}</Button>
+          <span>{isPending ? t('admin.seo.visibility.loading') : isError ? t('admin.seo.visibility.network') : t('admin.seo.visibility.state.' + data?.state, { defaultValue: t('admin.seo.visibility.state.error') })}</span>
+          <Button size="sm" variant="outline" disabled={isFetching} onClick={() => void refetch()}>{t('admin.seo.visibility.refresh')}</Button>
         </div>}
-        {!example && data?.stale && <p role="alert">{t('stale')}</p>}
-        {example && <p role="status" className="rounded-lg bg-surface-2 p-3 font-semibold">{t('sample')}</p>}
-        {!isDemoMode && data?.state === 'disconnected' && <Button variant="outline" onClick={() => setPreview(!preview)}>{t(example ? 'close' : 'preview')}</Button>}
+        {!example && data?.stale && <p role="alert">{t('admin.seo.visibility.stale')}</p>}
+        {example && <p role="status" className="rounded-lg bg-surface-2 p-3 font-semibold">{t('admin.seo.visibility.sample')}</p>}
+        {!isDemoMode && data?.state === 'disconnected' && <Button variant="outline" onClick={() => setPreview(!preview)}>{t(example ? 'admin.seo.visibility.close' : 'admin.seo.visibility.preview')}</Button>}
         {report && report.pages.length > 0 && <Inventory key={example ? 'demo' : 'live'} report={report} />}
       </CardContent>
     </Card>
@@ -68,7 +67,7 @@ export function SearchVisibility() {
 }
 
 function Inventory({ report }: { report: SearchReport }) {
-  const { t, i18n } = useTranslation(undefined, { keyPrefix });
+  const { t, i18n } = useTranslation();
   const [market, setMarket] = useState('ita');
   const [intent, setIntent] = useState('');
   const [filters, setFilters] = useState({ group: '', status: '', text: '', comune: '' });
@@ -98,51 +97,51 @@ function Inventory({ report }: { report: SearchReport }) {
   const truncated = [current, previous].some(w => w?.pagesTruncated || w?.queriesTruncated);
   return <>
     <div className="grid gap-3 sm:grid-cols-2">
-      <label>{t('market')}<select className={field} value={market} onChange={e => setMarket(e.target.value)}>
-        <option value="ita">{t('italy')}</option><option value="all">{t('world')}</option>
+      <label>{t('admin.seo.visibility.market')}<select className={field} value={market} onChange={e => setMarket(e.target.value)}>
+        <option value="ita">{t('admin.seo.visibility.italy')}</option><option value="all">{t('admin.seo.visibility.world')}</option>
       </select></label>
-      <label>{t('segment')}<select className={field} value={intent} onChange={e => setIntent(e.target.value)}>
-        <option value="">{t('total')}</option>{intents.map(k => <option key={k} value={k}>{t('intent.' + k)}</option>)}
+      <label>{t('admin.seo.visibility.segment')}<select className={field} value={intent} onChange={e => setIntent(e.target.value)}>
+        <option value="">{t('admin.seo.visibility.total')}</option>{intents.map(k => <option key={k} value={k}>{t('admin.seo.visibility.intent.' + k)}</option>)}
       </select></label>
     </div>
-    {current && <p>{date(current.start)} – {date(current.end)} {previous && <span className="text-muted-foreground"> · {t('vs')} {date(previous.start)} – {date(previous.end)}</span>}</p>}
+    {current && <p>{date(current.start)} – {date(current.end)} {previous && <span className="text-muted-foreground"> · {t('admin.seo.visibility.vs')} {date(previous.start)} – {date(previous.end)}</span>}</p>}
     <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-      <div className="rounded-lg bg-surface-2 p-3"><dt>{t('index')}</dt><dd className="text-xl font-semibold tabular-nums">{inspected ? indexed : '—'} / {report.pages.length}</dd><dd className="text-xs">{t('inventory', { n: inspected })}</dd></div>
+      <div className="rounded-lg bg-surface-2 p-3"><dt>{t('admin.seo.visibility.index')}</dt><dd className="text-xl font-semibold tabular-nums">{inspected ? indexed : '—'} / {report.pages.length}</dd><dd className="text-xs">{t('admin.seo.visibility.inventory', { n: inspected })}</dd></div>
       {metricNames.map((k,i) => <div key={k} className="rounded-lg bg-surface-2 p-3">
-        <dt>{t(k)}</dt><dd className="text-xl font-semibold tabular-nums">{values[i]}</dd><dd className="text-xs">{t('vs')} {prior[i]}</dd>
+        <dt>{t('admin.seo.visibility.' + k)}</dt><dd className="text-xl font-semibold tabular-nums">{values[i]}</dd><dd className="text-xs">{t('admin.seo.visibility.vs')} {prior[i]}</dd>
       </div>)}
     </dl>
-    <p className="text-xs text-muted-foreground">{t('privacy')}</p>
-    {truncated && <p role="alert">{t('truncated')}</p>}
-    <h3 className="border-t pt-4 font-semibold">{t('pages')}</h3>
+    <p className="text-xs text-muted-foreground">{t('admin.seo.visibility.privacy')}</p>
+    {truncated && <p role="alert">{t('admin.seo.visibility.truncated')}</p>}
+    <h3 className="border-t pt-4 font-semibold">{t('admin.seo.visibility.pages')}</h3>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <label>{t('text')}<input type="search" className={field} value={filters.text} onChange={e => change('text', e.target.value)} /></label>
-      {filterNames.map(name => <label key={name}>{t(name)}
+      <label>{t('admin.seo.visibility.text')}<input type="search" className={field} value={filters.text} onChange={e => change('text', e.target.value)} /></label>
+      {filterNames.map(name => <label key={name}>{t('admin.seo.visibility.' + name)}
         <select className={field} value={filters[name]} onChange={e => change(name, e.target.value)}>
-          <option value="">{t('all')}</option>
+          <option value="">{t('admin.seo.visibility.all')}</option>
           {(name === 'status' ? states : name === 'group' ? groups : comuni).map(v =>
-            <option key={v} value={v}>{name === 'comune' ? v : t(name + 'Labels.' + v)}</option>)}
+            <option key={v} value={v}>{name === 'comune' ? v : t('admin.seo.visibility.' + name + 'Labels.' + v)}</option>)}
         </select>
       </label>)}
     </div>
-    <p role="status">{t('found', { n: rows.length, total: report.pages.length })}</p>
+    <p role="status">{t('admin.seo.visibility.found', { n: rows.length, total: report.pages.length })}</p>
     <div className="divide-y border-y">{rows.slice(start, start+size).map(p =>
       <PageRow key={p.path} page={p} origin={report.origin} clicks={number(current?.byPath[p.path]?.clicks)} impressions={number(current?.byPath[p.path]?.impressions)} />)}
     </div>
     {rows.length > size && <div className="flex items-center justify-between gap-2">
-      <Button variant="outline" disabled={!start} onClick={() => setOffset(start-size)}>{t('prev')}</Button>
+      <Button variant="outline" disabled={!start} onClick={() => setOffset(start-size)}>{t('admin.seo.visibility.prev')}</Button>
       <span aria-live="polite">{start+1}–{Math.min(rows.length, start+size)} / {rows.length}</span>
-      <Button variant="outline" disabled={start+size >= rows.length} onClick={() => setOffset(start+size)}>{t('next')}</Button>
+      <Button variant="outline" disabled={start+size >= rows.length} onClick={() => setOffset(start+size)}>{t('admin.seo.visibility.next')}</Button>
     </div>}
   </>;
 }
 
 function PageRow({ page, origin, clicks, impressions }: { page: SearchPage; origin: string | null; clicks: string; impressions: string }) {
-  const { t, i18n } = useTranslation(undefined, { keyPrefix });
+  const { t, i18n } = useTranslation();
   const status = statusOf(page);
   const info = page.inspection;
   const stamp = (value?: string | null) => value ? formatRomeDateTime(value, i18n.language, timestampStyle) : '—';
-  const flag = (value?: boolean | null) => value == null ? '—' : t(value ? 'yes' : 'no');
+  const flag = (value?: boolean | null) => value == null ? '—' : t(value ? 'admin.seo.visibility.yes' : 'admin.seo.visibility.no');
   const url = origin && safeLink(origin + page.path);
   const inspection = safeLink(info?.inspectionUrl, true);
   const mismatch = info?.canonical && info.declaredCanonical && info.canonical !== info.declaredCanonical;
@@ -150,22 +149,22 @@ function PageRow({ page, origin, clicks, impressions }: { page: SearchPage; orig
   return <details className="group">
     <summary className="grid min-h-12 cursor-pointer items-center gap-2 py-3 md:grid-cols-[minmax(0,1fr)_auto_auto]">
       <span className="flex items-center gap-2 font-medium [overflow-wrap:anywhere]"><ChevronRight aria-hidden className="size-4 shrink-0 group-open:rotate-90" />{page.path}</span>
-      <span className="text-muted-foreground">{t('groupLabels.' + page.group)}</span>
+      <span className="text-muted-foreground">{t('admin.seo.visibility.groupLabels.' + page.group)}</span>
       <Badge className="w-fit whitespace-normal" variant={page.error || page.lostIndex ? 'destructive' :
-        status === 'indexed' ? 'success' : status === 'unavailable' ? 'secondary' : 'warning'}>{t('statusLabels.' + status)}{page.lostIndex && ' · ' + t('statusLabels.lost')}{page.error && ' · ' + t('statusLabels.failed')}</Badge>
+        status === 'indexed' ? 'success' : status === 'unavailable' ? 'secondary' : 'warning'}>{t('admin.seo.visibility.statusLabels.' + status)}{page.lostIndex && ' · ' + t('admin.seo.visibility.statusLabels.lost')}{page.error && ' · ' + t('admin.seo.visibility.statusLabels.failed')}</Badge>
     </summary>
     <div className="space-y-3 pb-4 [overflow-wrap:anywhere]">
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {Object.entries({ published: flag(page.published), sitemap: flag(page.inSitemap), checked: stamp(info?.checkedAt),
           crawl: stamp(info?.lastCrawl), canonical: info?.canonical ?? '—', declared: info?.declaredCanonical ?? '—',
           clicks, impressions, reason: info?.reason ?? '—' }).map(([key,value]) =>
-          <div key={key}><dt className="text-xs text-muted-foreground">{t(key)}</dt><dd>{value}</dd></div>)}
+          <div key={key}><dt className="text-xs text-muted-foreground">{t('admin.seo.visibility.' + key)}</dt><dd>{value}</dd></div>)}
       </dl>
-      {mismatch && <p>{t('mismatch')}</p>}
-      <p className="rounded-md bg-surface-2 p-3"><strong>{t('action')} </strong>{t('steps.' + action)}</p>
+      {mismatch && <p>{t('admin.seo.visibility.mismatch')}</p>}
+      <p className="rounded-md bg-surface-2 p-3"><strong>{t('admin.seo.visibility.action')} </strong>{t('admin.seo.visibility.steps.' + action)}</p>
       {url && <div className="flex flex-wrap gap-4 text-primary underline">
-        <a href={url} target="_blank" rel="noopener noreferrer">{t('open')} <ExternalLink aria-hidden className="inline size-4" /></a>
-        <a href={inspection ?? 'https://search.google.com/search-console'} target="_blank" rel="noopener noreferrer">{t(inspection ? 'inspect' : 'console')} <ExternalLink aria-hidden className="inline size-4" /></a>
+        <a href={url} target="_blank" rel="noopener noreferrer">{t('admin.seo.visibility.open')} <ExternalLink aria-hidden className="inline size-4" /></a>
+        <a href={inspection ?? 'https://search.google.com/search-console'} target="_blank" rel="noopener noreferrer">{t(inspection ? 'admin.seo.visibility.inspect' : 'admin.seo.visibility.console')} <ExternalLink aria-hidden className="inline size-4" /></a>
       </div>}
     </div>
   </details>;
