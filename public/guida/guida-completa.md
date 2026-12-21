@@ -6221,6 +6221,7 @@ Funzionalità: Portale del proprietario; Cosa fa: Rendiconti, calendario, docume
 Funzionalità: Commissioni dei canali; Cosa fa: Dice quanto trattiene un portale quando la prenotazione non riporta la commissione; Dove si trova: Amministrazione › Chiusura mensile › Commissioni dei canali; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Impostare le commissioni dei canali
 Funzionalità: Messaggi, documenti e richieste di soggiorno dei proprietari, lato agenzia; Cosa fa: Leggere e rispondere, caricare documenti, decidere le richieste; Dove si trova: Nell'app, solo come avviso in «Da fare»; Chi può usarla: amministratore; Disponibilità: In arrivo; Come si usa: Vedi «Come funziona»
 Funzionalità: Prenotazioni nel portale; Cosa fa: Il proprietario vede ogni soggiorno nei suoi immobili con il netto proprietario, Stima o Definitivo, senza dati degli ospiti; Dove si trova: Portale proprietari › Prenotazioni; Chi può usarla: proprietario; Disponibilità: Su attivazione; Come si usa: Leggere le prenotazioni e il netto nel portale (per il proprietario)
+Funzionalità: Estratto del mese nel portale; Cosa fa: Il proprietario legge l'estratto del mese con tutti i suoi immobili, il netto proprietario per valuta e, se l'agenzia gliene dà accesso, bonifici e saldo; senza dati degli ospiti; Dove si trova: Portale proprietari › Distinte e rendiconti › «Estratto del mese»; Chi può usarla: proprietario; Disponibilità: Su attivazione; Come si usa: Leggere l'estratto del mese nel portale (per il proprietario)
 
 ### Come funziona
 
@@ -6468,6 +6469,15 @@ Il portale si apre anche sull'indirizzo del sito dell'agenzia, se l'agenzia ha u
 5. Per fare una domanda su quel rendiconto premi «Chiedi informazioni su questo rendiconto».
 Se una versione più recente ha preso il posto di quella che guardi, vedi «Apri la versione più recente». Le fatture che il gestore ti ha emesso per i rendiconti stanno in «Fatture del gestore», ognuna con il suo PDF.
 
+#### Leggere l'estratto del mese nel portale (per il proprietario)
+
+Per chi: proprietario. Su attivazione.
+1. Nel portale apri Distinte e rendiconti e premi «Estratto del mese».
+2. Scegli il mese con «Mese precedente» e «Mese successivo».
+3. Per ogni immobile vedi i soggiorni (codice, canale, date, notti e importi, senza dati degli ospiti), le spese ed extra e il Netto proprietario. I tuoi soggiorni sono a parte e non contano come notti affittate.
+4. In fondo c'è un totale per valuta. Il Saldo e i bonifici compaiono solo se l'agenzia ti dà accesso a tutti gli immobili dell'estratto; altrimenti non sono mostrati.
+5. Per una domanda sull'estratto scrivi all'agenzia da Messaggi.
+
 #### Leggere le prenotazioni e il netto nel portale (per il proprietario)
 
 Per chi: proprietario.
@@ -6650,6 +6660,7 @@ Funzionalità: Rettifica; Cosa fa: Aggiunge una riga con il suo motivo, senza to
 Funzionalità: Cambio; Cosa fa: Aggiunge un cambio tra due valute per un giorno; Dove si trova: Anomalia «Manca un cambio» › «Aggiungi il cambio»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere un cambio
 Funzionalità: Rendiconto di un proprietario; Cosa fa: Mostra le righe, i totali, le versioni e i file; Dove si trova: Chiusura mensile › nome del proprietario; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Leggere il rendiconto di un proprietario
 Funzionalità: Rendiconti; Cosa fa: Elenca i rendiconti per immobile con approvazione, pubblicazione, PDF e CSV; Dove si trova: Chiusura mensile › Rendiconti; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Usare la scheda Rendiconti
+Funzionalità: Estratto del proprietario; Cosa fa: Un estratto per proprietario e mese con tutti i suoi immobili: soggiorni senza dati degli ospiti, spese ed extra, netto proprietario per immobile, un totale per valuta e, dopo il netto, ritenuta, bonifici e saldo; Dove si trova: Chiusura mensile › Estratto del proprietario; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Leggere l'estratto di un proprietario
 Funzionalità: Fatture ai proprietari; Cosa fa: Crea ed emette la fattura dell'agenzia al proprietario; Dove si trova: Chiusura mensile › Fatture ai proprietari; riquadro «Fattura del PM al proprietario» del rendiconto; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Creare ed emettere la fattura al proprietario
 Funzionalità: Fatture emesse fuori da CasaZen; Cosa fa: Collega al rendiconto una fattura emessa dal tuo sistema; Dove si trova: Rendiconto › «Fatture emesse fuori da CasaZen»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Collegare una fattura emessa fuori da CasaZen
 Funzionalità: Autofatture (TD17); Cosa fa: Prepara, controlla ed emette l'autofattura per le commissioni dei portali esteri; Dove si trova: Chiusura mensile › Autofatture (TD17); Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Preparare ed emettere le autofatture
@@ -6657,6 +6668,8 @@ Funzionalità: Ritenute d'acconto; Cosa fa: Mostra le ritenute del mese, l'F24 e
 Funzionalità: Ritenute e invii fiscali; Cosa fa: Genera l'F24 e i dati annuali e segue invio e ricevuta; Dove si trova: In fondo alla Chiusura mensile; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Versare la ritenuta con il modello F24
 Funzionalità: Dati per il commercialista; Cosa fa: Scarica in CSV o Excel F24, Certificazione Unica, 770 e comunicazione dei contratti; Dove si trova: In fondo alla Chiusura mensile; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Preparare i dati per il commercialista
 Funzionalità: Bonifici proprietari; Cosa fa: Crea il file per la banca che paga i proprietari; Dove si trova: Chiusura mensile › Bonifici proprietari; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Creare il file dei bonifici per la banca
+Funzionalità: Calendario dei bonifici; Cosa fa: I bonifici ai proprietari del mese con data prevista, stato e importo, una tabella per valuta; Dove si trova: Chiusura mensile › Calendario dei bonifici; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Seguire il calendario dei bonifici
+Funzionalità: Saldo per immobile; Cosa fa: Quanto l'agenzia deve a ogni proprietario, immobile per immobile, una tabella per valuta; «A debito» quando è il proprietario a dovere; Dove si trova: Chiusura mensile › Saldo per immobile; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Leggere il saldo per immobile
 Funzionalità: Conduttore società; Cosa fa: Decide se un soggiorno con una società come conduttore ha la ritenuta; Dove si trova: Finestra «Registra un pagamento» › «Conduttori società»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Decidere il regime di un soggiorno con conduttore società
 Funzionalità: Rendicontazione immobili; Cosa fa: Per ogni immobile e periodo: percentuale del PM, ricavi per prenotazione, addebiti mensili in percentuale, commissioni dei canali e ricavi fissi; Dove si trova: Chiusura mensile › Rendicontazione immobili; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Impostare la rendicontazione di un immobile
 Funzionalità: Società e numerazione; Cosa fa: Le società che emettono distinte e fatture, con logo, formato del numero e prossimi numeri per anno; Dove si trova: Chiusura mensile › Società e numerazione; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere una società e continuare la numerazione
@@ -6924,6 +6937,33 @@ Questa parte è su attivazione. Se il conduttore è una società e l'immobile è
 3. Scrivi «Perché hai deciso così» (una nota per chi controllerà: non scrivere dati del conduttore) e premi «Registra la decisione».
 Una nuova decisione prende il posto della precedente, che resta nello storico. La decisione vale per il soggiorno e per tutti i proprietari dell'immobile.
 
+#### Leggere l'estratto di un proprietario
+
+Su attivazione. La scheda «Estratto del proprietario» compare dove l'estratto mensile è attivo.
+1. Apri Chiusura mensile › Estratto del proprietario.
+2. Scegli il Proprietario e il Mese con «Mese precedente» e «Mese successivo».
+3. Leggi l'intestazione: mese, immobili, stato («Stima» finché il mese non è pubblicato o chiuso, poi «Definitivo») e notti affittate con l'occupazione. Le notti dei soggiorni del proprietario sono a parte e non contano come affittate.
+4. Per ogni immobile trovi i soggiorni (codice, canale, check-in, check-out, notti, lordo, commissione del canale, pulizie e costi, commissione dell'agenzia, netto), le spese ed extra e il Netto proprietario dell'immobile. Una riga «Intervento» è una spesa anticipata per conto del proprietario, fuori campo IVA (art. 15). Sul telefono ogni soggiorno è una scheda.
+5. In fondo c'è un totale per valuta: euro e franchi non si sommano mai. Il Netto proprietario è dopo commissioni, pulizie, provvigione, spese ed extra e prima della ritenuta. Sotto, «Dopo il netto», trovi ritenuta, bonifici del mese con il loro stato e il Saldo, cioè i bonifici al proprietario. Se nel mese non ci sono bonifici leggi «Nessun bonifico registrato per questo mese».
+6. «Apri nella chiusura mensile» porta al proprietario nella chiusura del mese.
+
+#### Seguire il calendario dei bonifici
+
+Su attivazione. La scheda «Calendario dei bonifici» compare dove l'estratto mensile è attivo.
+1. Apri Chiusura mensile › Calendario dei bonifici.
+2. Scegli il mese e, se vuoi, il proprietario e lo stato («Registrato», «Nel file per la banca», «File scaricato», «Pagato»). «Azzera filtri» li toglie.
+3. In alto, una scheda per valuta dice quanto c'è da pagare nel mese e una scheda il prossimo bonifico.
+4. Sotto trovi una tabella per valuta con proprietario, mese della distinta, data prevista, stato, ritenuta e importo, e il totale; i bonifici già passati sono in una sezione a parte. «Apri la chiusura» porta al proprietario nella chiusura mensile.
+5. Il file per la banca si crea sempre da Bonifici proprietari («Vai a Bonifici proprietari»), non da qui.
+
+#### Leggere il saldo per immobile
+
+Su attivazione. La scheda «Saldo per immobile» compare dove l'estratto mensile è attivo.
+1. Apri Chiusura mensile › Saldo per immobile e, se vuoi, scegli un proprietario.
+2. In alto una scheda per valuta dice quanto c'è da pagare ai proprietari e, se c'è, quanto è A debito.
+3. Sotto trovi una tabella per valuta con immobile, proprietario e saldo attuale, e il totale. Un saldo negativo ha «A debito»: il proprietario deve all'agenzia.
+4. La riga «Senza immobile · bonifici e ritenuta» raccoglie i movimenti del proprietario non legati a un immobile, soprattutto bonifici e ritenuta.
+
 #### Creare il file dei bonifici per la banca
 
 1. Apri Chiusura mensile › Bonifici proprietari.
@@ -7130,7 +7170,7 @@ Sezione: Fornitori e marketplace · Si trova in: Affitti brevi › Marketplace; 
 
 ### In breve
 
-Da Marketplace puoi aprire «Interventi» o iniziare una richiesta se hai il permesso. La dicitura «Routine AI · Pulizie» identifica le richieste create dalla routine. Lo stato accanto indica se il fornitore ha accettato. Se è disponibile un preventivo, «Valuta preventivo» apre la scheda prima di ogni decisione. La scadenza, quando presente, indica chi deve rispondere. Nel Marketplace trovi i fornitori CasaZen che lavorano nei comuni dei tuoi immobili: pulizie, idraulico, elettricista, manutenzione e altri lavori. Quando ti serve un lavoro apri Interventi e premi «Richiedi un intervento»: scegli la casa, il servizio, il fornitore e l'orario, e la richiesta parte solo quando premi «Invia la richiesta». Se hai già trovato il servizio nel Marketplace, «Richiedi» sulla sua scheda apre «Richiedi il servizio»: una sola pagina con quello che serve al fornitore. Un servizio a prezzo fisso pagato in app si prenota e si paga subito, con «Prenota e paga».
+Da Marketplace puoi aprire «Interventi» o iniziare una richiesta se hai il permesso. Negli affitti brevi, se un intervento è associato a una prenotazione, sotto l’immobile trovi il nome dell’ospite e le date del soggiorno. La dicitura «Routine AI · Pulizie» identifica le richieste create dalla routine. Lo stato accanto indica se il fornitore ha accettato. Se è disponibile un preventivo, «Valuta preventivo» apre la scheda prima di ogni decisione. La scadenza, quando presente, indica chi deve rispondere. Nel Marketplace trovi i fornitori CasaZen che lavorano nei comuni dei tuoi immobili: pulizie, idraulico, elettricista, manutenzione e altri lavori. Quando ti serve un lavoro apri Interventi e premi «Richiedi un intervento»: scegli la casa, il servizio, il fornitore e l'orario, e la richiesta parte solo quando premi «Invia la richiesta». Se hai già trovato il servizio nel Marketplace, «Richiedi» sulla sua scheda apre «Richiedi il servizio»: una sola pagina con quello che serve al fornitore. Un servizio a prezzo fisso pagato in app si prenota e si paga subito, con «Prenota e paga».
 Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, rifiuta o propone un altro orario; a lavoro finito paghi con la carta dentro CasaZen (quando è attivo) oppure segni tu che hai pagato. Annullare è sempre gratuito.
 Attenzione: CasaZen non è un servizio di pronto intervento. Se c'è un pericolo (acqua che allaga, odore di gas, scintille) chiama subito un tecnico o i soccorsi: leggi l'avviso in «Richiedere un intervento».
 

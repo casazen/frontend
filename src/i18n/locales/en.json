@@ -3908,7 +3908,8 @@
           "interventionPayer": "Jobs: «Who pays» (owner or agency, as set out in the mandate; never the guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. A job charged to the owner, completed and with the supplier's amount, goes on the month's statement as an «Intervention» line. Off: everything as before.",
           "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before.",
           "dashboardPlanner": "Dashboard: «What to work on» at the top, grouped into Now, Today and Next days, with the property, the guest, the booking, the reason and the deadline of each task; choosing one opens «What it is about» with the stay, what comes next and the status, and below «The week in the planner», read-only, highlights the row and the bar. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. The list also has the balances to collect of who arrives or leaves today (with «Record payment») and, with the stay journey, its tasks: the button opens the task's panel as before, and «Assign» takes the cleaning to the Interventions page. When the booking has an expected arrival time, the item says it («arrives today at 15:30»). Off: everything as before.",
-          "dashboardCleaningAssign": "Dashboard: in «What to work on», «Assign» on a cleaning to assign opens a box on the item with the property's cleaning suppliers, the default first and already chosen and your own suppliers marked; «Assign to …» creates the intervention with one click and says who got it, and the errors (cleaning already assigned, stay not due for cleaning yet, supplier not available) stay in the box. Without suppliers the box leads to the Interventions page. Off: «Assign» opens the Interventions page as before."
+          "dashboardCleaningAssign": "Dashboard: in «What to work on», «Assign» on a cleaning to assign opens a box on the item with the property's cleaning suppliers, the default first and already chosen and your own suppliers marked; «Assign to …» creates the intervention with one click and says who got it, and the errors (cleaning already assigned, stay not due for cleaning yet, supplier not available) stay in the box. Without suppliers the box leads to the Interventions page. Off: «Assign» opens the Interventions page as before.",
+          "ownerMonthlyStatement": "Month-end close: «Owner statement» (one statement per owner and month with all its properties, stays without guest data, expenses and extras, owner net per property and one total per currency, then withholding, transfers and balance), «Transfer calendar» (one table per currency with planned date and status) and «Balance per property» (one table per currency, «Owed to the agency» when the owner owes the agency). In the owner portal, «Monthly statement» in Statements and reports. Off: everything as before."
         }
       },
       "operations": {
@@ -4538,6 +4539,7 @@
       "ownerInvoiceVersionSuperseded": "This version of the statement was replaced: the invoice is made from the latest version.",
       "ownerInvoiceNothingToInvoice": "There is nothing to invoice in this statement: no commission, recharge or expense of the agency.",
       "ownerPeriodInvalid": "The month is not valid.",
+      "ownerPayoutScheduleInvalid": "The period of the transfers is not valid: the end must come after the start and the period cannot exceed one year.",
       "ownerAttachmentNotFound": "This attachment is not available.",
       "ownerCalendarRangeInvalid": "The chosen period is not valid.",
       "ownerContactAgencyRequired": "Your profile is linked to more than one agency: to invite a contact write to the agency concerned.",
@@ -6925,6 +6927,29 @@
     }
   },
   "booking": {
+    "taxLedger": {
+      "saved": "Tourist tax recorded as paid at the property for {{code}}.",
+      "refresh": "Refresh list",
+      "partial": "No balances in the bookings checked so far. More bookings are available.",
+      "assessment": "Calculated tax {{amount}}",
+      "channel": "Collection via {{channel}}",
+      "unverified": "Check payment status",
+      "included": "Included in the booking {{amount}}",
+      "online": "Paid online {{amount}}",
+      "refund": "Refund due {{amount}}",
+      "balance": "Balance {{amount}}",
+      "entry": "Tourist tax · {{status}}",
+      "date": "Payment recorded on {{date}}",
+      "undated": "Payment date unavailable",
+      "confirm": "Have you received {{amount}} at the property?",
+      "changed": "The balance has changed. Refresh the list before recording payment.",
+      "cancel": "Cancel",
+      "outstanding": "Tourist tax to collect",
+      "empty": "No outstanding tourist tax.",
+      "record": "Record payment",
+      "checking": "Checking bookings…",
+      "more": "Check more bookings"
+    },
     "taxReminder": {
       "verify": "Check who collects the tax before asking the guest to pay.",
       "calculated": "Calculated tax {{amount}}. Check payment status."
@@ -20841,7 +20866,10 @@
     "supplierMarketplace": "Marketplace",
     "supplierToday": "Today",
     "supplierMoney": "Earnings and invoices",
-    "crmConsents": "Consents"
+    "crmConsents": "Consents",
+    "ownerStatement": "Owner statement",
+    "payoutSchedule": "Transfer calendar",
+    "propertyBalances": "Balance per property"
   },
   "notFound": {
     "title": "Page not found",
@@ -27246,7 +27274,7 @@
         "keywords": "documents gdpr export anonymise phone qr computer tablet switzerland canton guest messages consents new guest export csv crm",
         "steps": [
           "In Guests, search by name, email or phone and open the guest from the row. Online check-in shows the link status and automatic arrival when configured. In the guest portal open Payments to check the balance and download issued documents. With the new navigation the record opens in a panel over the list: at the top you see its place in the list with the arrows for the previous and next guest, then contacts, stays with the booking code, documents and privacy. «Open the current booking» appears while the guest is staying. «Open full page», at the bottom of the panel, opens the guest page. CRM and marketing contacts also open in a panel, with the section index and the arrows.",
-          "Online check-in is complete once the guest submits all required details. No further confirmation is needed. The booking shows a separate reminder for outstanding tourist tax or an unknown collector. Guest reporting remains separate.",
+          "Online check-in is complete once the guest submits all required details. No further confirmation is needed. The booking shows a separate reminder for outstanding tourist tax or an unknown collector. Guest reporting remains separate. Open Tourist tax under Payments to find outstanding balances. If the channel already collected the tax, do not charge it again. Open Charges and payments on the booking to check the status and History for recorded collections.",
           "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. Without the AI module, CasaZen reads the document using OCR and a person verifies the guest’s identity. When AI and face matching are enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison; if it is not good enough, the guest retakes it within the verification step without going back. The face recording starts by itself as soon as the camera is ready. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
           "If the guest opens the check-in on a computer or a tablet, the Document step shows a QR code: scanning it with the phone camera opens the check-in on the phone from the first step, to photograph the document and, when asked, take the selfie. Details already typed on the other device do not move to the phone. The code opens the check-in just like the link, so the guest should not share it.",
           "In Settings › Guests and stay, open House guide and choose the property, or open the property sheet and choose House guide after Access and instructions. Without the new navigation it sits in Settings › Properties and units. Select Add section to create instructions, for example for recycling. Format the instructions and paste images, videos or their links at the cursor, including in built-in sections. A YouTube, Vimeo or video file link on its own line becomes a video. Select Save guide. The Guest portal links to the property’s guide until it is complete.",
@@ -27330,7 +27358,7 @@
       },
       "owner-settlement": {
         "title": "Owner settlement: rules, companies and numbering",
-        "keywords": "owner settlement property manager percent channel commissions revenue per booking percent charges fixed revenue companies numbering payment slip invoice withholding rounding",
+        "keywords": "owner settlement property manager percent channel commissions revenue per booking percent charges fixed revenue companies numbering payment slip invoice withholding rounding owner statement transfer calendar balance per property owner net",
         "steps": [
           "Open the Simulator tab, choose a template and edit its sample rules and bookings. Under Documents, download the PDF dossier or individual PDF and CSV worksheets. You can return to Property rules and resume the simulation while the page stays open.",
           "This part is available on activation, for the owner and the administrators of an organization on the Agency Base plan. Open Administration › Month-end close › Property settlement and choose the property. With the new navigation the rules are only in Settings › Owners, and Month-end close and Owners have «Configure» for the administrator.",
@@ -27349,7 +27377,8 @@
           "When the agency turns it on, the owner finds Bookings in the portal: each stay with the owner net, «Estimate» until the month's statement is issued and then «Final», one table per currency and no guest data. «Detail» shows the calculation read-only; the withholding stays in the statement.",
           "With the new portal layout (when turned on) the owner finds at the top the menu with name, language, «Profile and contacts» and «Sign out» and, on the phone, a bottom bar with Overview, Bookings, Statements and Messages (the other items are under «More»). The Overview shows the last statement with its transfers, the next 14 nights of the property and the upcoming stays. In Statements and reports (or Accounting) the owner filters with «From» and «To» and opens each statement in a side panel, with the previous and the next one. On the property page the owner sees the occupied nights of the month, their own stays and the recent bookings with only dates, channel and status; the calendar also has the month grid.",
           "With the new layout on, the Overview also shows, for each currency and never adding them up, the owner net of the last statement with the balance apart (paid on the transfer day or still to be paid), the next transfer as an estimate, the net of the year with its estimated part, the occupancy of the month (let nights only) and the nights let this year with the owner's own stays apart; the properties show occupancy and net of the month with «Estimate» or «Final». The Documents block says what is «To read», «Read» or «Downloaded»: opening or downloading a document marks it read, but does not mean signing it. In Bookings the owner's own stays appear as «Your stay» rows with no amounts, and the detail states the withholding of their tax regime. On a wide screen Messages shows the list and the conversation side by side.",
-          "In the Owners list, where CasaZen shows it, the «Properties and shares» column lists each owner's properties with their share, for example «VUL 100% · CAR 50%»."
+          "In the Owners list, where CasaZen shows it, the «Properties and shares» column lists each owner's properties with their share, for example «VUL 100% · CAR 50%».",
+          "With the monthly statement on, the month-end close has three more tabs. «Owner statement»: choose owner and month and read one statement with all their properties, stays (without guest data), expenses and extras, the Owner net per property and one total per currency; below, after the net, withholding, transfers and balance. «Transfer calendar»: the transfers of the month with planned date and status, one table per currency. «Balance per property»: what each owner is due, property by property; the «No property» row gathers the owner's transfers and withholding. The owner reads the same statement in the portal, in Statements and reports › «Monthly statement»."
         ]
       },
       "team": {
@@ -27388,7 +27417,7 @@
         "title": "Suppliers and service requests",
         "keywords": "cleaning maintenance availability marketplace add-ons top-ups quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by request the service book and pay retry the payment service booked without property no property where meeting point who pays owner statement agency guest charge change supplier",
         "steps": [
-          "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
+          "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed. For short stays, if a job is linked to a booking, the guest’s name and stay dates appear below the property.",
           "In the Marketplace, “Request” on a service card opens “Request the service”, a single page: at the top you see the chosen service with its photo, supplier, price and duration, and the CasaZen guarantee when the service is paid in the app. You fill in only what the supplier needs: for which property, the day and a free time, the notes and the to-do list; with a property you can also link a stay (optional). Then press “Send the request”. To choose the category and the supplier step by step, use “Request a job” in Jobs. With the new navigation, under the title of Interventions you find two sections, «Interventions» and «Find a supplier» (the Marketplace search); the admin also sees how many trusted suppliers there are and «Configure», which opens Settings › Operations › Trusted suppliers.",
           "If the service has a fixed price and you pay a marketplace supplier in the app, the button is “Book and pay”: the request is recorded and the card payment opens at once. The amount is only authorized: it is charged when the supplier accepts and, if the supplier declines, it is released on the card. Once authorized you see “Service booked” with the time by which the supplier confirms; “See the service” opens the request. If you close the payment or the card is not authorized, the request stays recorded: choose “Retry the payment”, which pays the same request without creating another. The supplier can confirm only after the authorization. Services on quote, without a fixed price or with your own supplier keep the usual request.",
           "If the feature is on you can also request a service without a property, for example an excursion, a delivery or an event: choose “No property” in the first step of the request or in the “For which property?” list and write the address or meeting point in “Where”. “Where” is required for on-site work, deliveries and rentals, optional for guest services (check-in, excursions) and events. Without a property you do not link a stay and the request does not go to backup suppliers. Only people with access to the whole organization can request and see these requests. In Jobs, on the Home page and for the supplier they show as “No property”, with the place given.",
@@ -30095,6 +30124,44 @@
     }
   },
   "publicSeo": {
+    "reader": {
+      "seeAlso": "More from this region",
+      "compareRates": "In Como the property category matters",
+      "decision": "The municipal schedule effective from 1 January 2024 distinguishes property types. It lists {{rate}} per person per night for holiday homes and short lets, for up to four consecutive nights per guest.",
+      "comparison": "For two full-rate guests staying six nights in a holiday home, four nights are taxable. The total is {{amount}}. Hotels and campsites may have different rates.",
+      "official": "Municipality of Como · Council resolution 387 of 10 November 2023, rate schedule (PDF)",
+      "checkPeriod": "Check for municipal changes covering your dates. Bellagio, Cernobbio and other towns on the lake have their own rules.",
+      "ends": "Through {{date}}",
+      "nav": "In this guide",
+      "library": "All guides",
+      "estimate": "Go to calculator",
+      "stay": "Find homes in {{city}}",
+      "summary": "Tourist tax in {{city}} at a glance",
+      "from": "Rate effective from {{date}}",
+      "example": "Example for two full-rate guests staying three nights",
+      "check": "Before paying, check the property category, dates and any exemptions in the municipal regulations.",
+      "source": "Check the rates on {{host}}",
+      "questions": "Before you book",
+      "placeQ": "Which municipality should I check?",
+      "placeA": "Use the municipality of the property address. Even two towns on the same lake can have different rates and caps on taxable nights.",
+      "exemptQ": "How can I check if a guest is exempt?",
+      "exemptA": "Check the local age threshold for your stay dates and other exemptions on the municipal website. Ask your host what documents to bring.",
+      "receiptQ": "How can I tell if I already paid the tax?",
+      "receiptA": "Look for tourist tax in your booking breakdown and receipt. If you see only an estimate, confirm the amount collected and the outstanding balance with your host before paying.",
+      "find": "Find a town or topic",
+      "none": "No guides found. Try the town name.",
+      "all": "All articles",
+      "rent": "Short stays",
+      "tax": "Tourist tax",
+      "intro": "Choose a place to explore local requirements, estimate tourist tax and find a home for your dates.",
+      "homes": "Find holiday homes",
+      "plan": "Plan your stay",
+      "planText": "Compare the total for the same dates and number of guests. Check the amenities, extra charges and cancellation terms before booking with the host.",
+      "destinations": "Choose a destination, dates and guests. Compare homes on the map and check the stay price before booking directly with the host.",
+      "compare": "Compare available homes",
+      "more": "Show all destinations",
+      "less": "Show fewer destinations"
+    },
     "hub": {
       "title": "Short-term rental guides",
       "metaTitle": "Short-term rental guides by municipality | CasaZen",
@@ -30144,6 +30211,27 @@
       "guests_other": "{{count}} guests",
       "fromPerNight": "{{price}} per night",
       "viewAndBook": "View and book"
+    },
+    "costs": {
+      "title": "Calculate your trip budget and split costs",
+      "hint": "Enter the nightly price of the entire home before tourist tax. Add cleaning and other charges once. The total includes the tax just calculated and is split equally.",
+      "price": "Nightly price (€)",
+      "extra": "Total extras (€)",
+      "people": "Number of shares",
+      "total": "Stay and tax · {{amount}}",
+      "average": "Average per night · {{amount}}",
+      "shares": "Shares of {{amount}} × {{people}}",
+      "invalid": "Enter prices in euros with up to two decimals and 1 to 200 whole shares.",
+      "exemptLabel": "Confirmed exemption · {{guest}}",
+      "adult": "Adult {{index}}",
+      "other": "Other confirmed exemptions",
+      "explain": "Age is applied automatically. Select only guests whose other exemption has been confirmed by the municipality or host for the entire stay. No documents or reasons are needed.",
+      "count": "Enter 1 to 100 adults and 0 to 100 children in whole numbers.",
+      "dates": "Departure must be between 1 and 366 nights after arrival.",
+      "age": "Age exemption",
+      "confirmed": "Exemption you selected",
+      "nights": "Taxable nights · {{nights}}",
+      "unavailable": "Total unavailable with these exemptions. Check with the host."
     },
     "quoteStatus": {
       "Calculated": "Tax calculated.",
@@ -32524,7 +32612,7 @@
         "description": "Cleaning, maintenance, laundry and service businesses for short-term rentals: choose your categories and comuni, receive hosts' requests and manage them from a single page."
       },
       "about": {
-        "title": "About us and contacts | CasaZen",
+        "title": "CasaZen | About our rental PMS and contact details",
         "description": "CasaZen is the management app for hosts and property managers of short- and long-term rentals in Italy, built on Italian rules. How we work, company details and contacts."
       },
       "shortRent": {
@@ -33312,7 +33400,7 @@
     },
     "about": {
       "title": "About us",
-      "intro": "CasaZen is the software for short- and long-term rental hosts and property managers in Italy. We built it around Italian rules: CIN, guest reporting, tourist tax and regional rules, starting with Lombardy.",
+      "intro": "CasaZen is a property management system (PMS) for holiday homes, short stays and long-term rentals in Italy. Hosts and property managers use it to organise bookings, messages and cleaning and to manage obligations such as CIN and tourist tax. Travellers can search for homes and book directly with the host.",
       "approach": "Every piece of regulatory information we publish cites the official sources and is reviewed by a person before it goes live.",
       "contactsTitle": "Contacts",
       "emailLabel": "Email",
@@ -43887,6 +43975,169 @@
       "description": "{{supplier}} receives the request and answers with a quote: you find it in the jobs.",
       "open": "See the job",
       "close": "Close"
+    }
+  },
+  "ownerMonthly": {
+    "balances": {
+      "columns": {
+        "balance": "Current balance",
+        "owner": "Owner",
+        "property": "Property"
+      },
+      "debit": "Owed to the agency",
+      "debitCard": "Owed to the agency · {{currency}}",
+      "description": "What each owner is due, property by property.",
+      "due": "To pay to the owners · {{currency}}",
+      "empty": "No open balance",
+      "hint": "A positive balance is what the agency owes the owner; a negative one («Owed to the agency») is what the owner owes the agency. Currencies are never added up.",
+      "loadError": "We cannot read the balances",
+      "loading": "Loading the balances…",
+      "noMatch": "No open balance for this owner",
+      "ownerLevel": "No property · transfers and withholding",
+      "ownerLevelHint": "Movements of the owner not tied to a property",
+      "rows_one": "{{count}} row",
+      "rows_other": "{{count}} rows",
+      "tableTitle": "{{name}} ({{currency}})",
+      "title": "Balance per property",
+      "total": "Total {{currency}}",
+      "totalLine": "Total {{currency}}: {{amount}}",
+      "unnamedProperty": "Unnamed property"
+    },
+    "columns": {
+      "agencyCommission": "Agency commission",
+      "arrival": "Check-in",
+      "channel": "Channel",
+      "channelCommission": "Channel commission",
+      "code": "Code",
+      "costs": "Cleaning and costs",
+      "departure": "Check-out",
+      "gross": "Gross",
+      "net": "Net",
+      "nights": "Nights"
+    },
+    "filters": {
+      "allOwners": "All owners",
+      "allStates": "All",
+      "chooseOwner": "Choose an owner",
+      "clear": "Clear filters",
+      "month": "Month",
+      "owner": "Owner",
+      "state": "Status"
+    },
+    "lineKind": {
+      "AgencyVat": "Agency VAT",
+      "Charge": "Recharge",
+      "Cleaning": "Cleaning",
+      "Correction": "Correction",
+      "Expense": "Expense",
+      "FlatFee": "Flat fee",
+      "Intervention": "Intervention",
+      "Other": "Other movement"
+    },
+    "payouts": {
+      "columns": {
+        "actions": "Actions",
+        "amount": "Amount",
+        "date": "Planned date",
+        "owner": "Owner",
+        "state": "Status",
+        "statement": "Statement month",
+        "withholding": "Withholding"
+      },
+      "count_one": "{{count}} transfer",
+      "count_other": "{{count}} transfers",
+      "description": "When each transfer to the owners leaves and how much it is.",
+      "empty": "No transfer scheduled in {{month}}",
+      "emptyHint": "Transfers appear when you record the payment to the owners in the month-end close.",
+      "loadError": "We cannot read the transfer calendar",
+      "loading": "Loading the transfer calendar…",
+      "next": "Next transfer",
+      "noMatch": "No transfer with these filters",
+      "noMatchHint": "Change the owner or the status, or clear the filters.",
+      "open": "Open the close",
+      "openFor": "Open the month-end close of {{name}}",
+      "pastAmount": "already paid {{amount}}",
+      "pastCurrency": "Already past · {{name}} ({{currency}})",
+      "pastTitle": "Already past · {{month}}",
+      "phoneNote": "Bank files are made from a computer, in Owner transfers.",
+      "slip": "Slip no. {{number}} · {{month}}",
+      "title": "Transfer calendar",
+      "toPay": "To pay in {{month}} · {{currency}}",
+      "toWires": "Go to Owner transfers",
+      "total": "Total {{currency}}",
+      "totalLine": "Total {{currency}}: {{amount}}",
+      "upcomingCount_one": "{{count}} upcoming transfer",
+      "upcomingCount_other": "{{count}} upcoming transfers",
+      "upcomingTitle": "{{name}} ({{currency}})"
+    },
+    "portal": {
+      "agency": "Agency: {{name}}",
+      "description": "One statement a month with all your properties. The figure that counts is the Owner net; the Balance is the transfer you receive.",
+      "empty": "No statement for {{month}}",
+      "emptyHint": "The statement appears when the agency records the movements of the month.",
+      "loadError": "We cannot read the statement",
+      "loading": "Loading the statement…",
+      "open": "Monthly statement",
+      "privacy": "To respect the guests' privacy the statement shows no names or contacts.",
+      "questions": "For questions about the statement write to the agency from Messages.",
+      "title": "Statement of {{month}}"
+    },
+    "statement": {
+      "afterNet": "After the net",
+      "chooseHint": "The statement brings together all the owner's properties in the chosen month.",
+      "chooseTitle": "Choose an owner",
+      "description": "One statement a month with all the owner's properties.",
+      "expensesTitle": "Expenses and extras",
+      "interventionNote": "Expense advanced on behalf of the owner, outside the scope of VAT (art. 15).",
+      "loadError": "We cannot read the statement",
+      "loading": "Loading the statement…",
+      "month": "Month",
+      "netHint": "The net is after channel commission, cleaning, agency commission, expenses and extras, before the withholding and the transfers.",
+      "netTotal": "Total owner net",
+      "neverSummed": "never added to the other currency",
+      "nights": "Nights",
+      "nightsBooked_one": "{{count}} night rented out of {{available}} · occupancy {{occupancy}}",
+      "nightsBooked_other": "{{count}} nights rented out of {{available}} · occupancy {{occupancy}}",
+      "nightsOwn_one": "plus {{count}} night of the owner's own stay, not counted",
+      "nightsOwn_other": "plus {{count}} nights of the owner's own stays, not counted",
+      "noProperties": "No property of the owner in this month.",
+      "noStays": "No stay in the month.",
+      "noTransfers": "No transfer recorded for this month.",
+      "openClose": "Open in the month-end close",
+      "ownStaysHint": "The owner's own stays do not count as rented nights and carry no amounts.",
+      "ownStaysTitle": "Owner's own stays",
+      "owner": "Owner",
+      "ownerLinesHint": "Movements of the month not tied to a property.",
+      "ownerLinesTitle": "Owner movements",
+      "ownerLinesTotal": "Movements without a property",
+      "properties": "Properties",
+      "propertyNet": "Owner net · {{code}}",
+      "propertyNetNamed": "Owner net · {{code}} {{name}}",
+      "propertySummary": "Stays: {{stays}} · rented nights: {{count}}",
+      "saldo": "Balance · transfers to the owner",
+      "status": "Status",
+      "stayBreakdown": "Gross {{gross}} · channel {{channel}} · cleaning and costs {{costs}} · agency {{agency}}",
+      "stayDates_one": "{{from}} → {{to}} · {{count}} night",
+      "stayDates_other": "{{from}} → {{to}} · {{count}} nights",
+      "staysTitle": "Stays of the month",
+      "staysTotal": "Total stays ({{currency}})",
+      "title": "Owner statement",
+      "totalIn": "Total in {{name}} ({{currency}})",
+      "totalProperties_one": "{{count}} property",
+      "totalProperties_other": "{{count}} properties",
+      "transfer": "Transfer of {{date}}",
+      "withholding": "Withholding",
+      "withholdingNone": "none"
+    },
+    "status": {
+      "Estimate": "Estimate",
+      "Final": "Final"
+    },
+    "transferState": {
+      "Paid": "Paid",
+      "Recorded": "Recorded",
+      "Scheduled": "In the bank file",
+      "Sent": "File downloaded"
     }
   }
 }

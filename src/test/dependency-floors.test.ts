@@ -27,7 +27,7 @@ const FLOORS: Readonly<Record<string, readonly string[]>> = {
   dompurify: ['3.5.0'],
   i18next: ['26.3.4', '27.0.0'],
   zod: ['4.6.6'],
-  '@vercel/functions': ['3.12.1'],
+  '@vercel/functions': ['3.12.1', '4.0.0'],
   'cross-spawn': ['7.1.1'],
   postcss: ['8.5.23'],
   nanoid: ['3.3.18'],

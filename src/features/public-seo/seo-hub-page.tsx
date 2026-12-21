@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SeoProductLink } from './components/seo-product-link';
 import { useTranslation } from 'react-i18next';
@@ -8,8 +9,12 @@ import { Button } from '@/components/ui/button';
 import { BrandHero } from '@/features/public-site/components/brand-hero';
 import type { SeoPublishedPage } from '@/types/seo.types';
 
+const topics = ['all', 'rent', 'tax'] as const;
+
 export function SeoHubPage() {
   const { t } = useTranslation();
+  const [query, setQuery] = useState('');
+  const [topic, setTopic] = useState<'all' | 'rent' | 'tax'>('all');
   const { data, isLoading, isError, refetch, isFetching } = usePublishedSeoPages();
 
   useSeoMeta({
@@ -28,12 +33,20 @@ export function SeoHubPage() {
   }
 
   const pages = (data?.pages ?? []).filter((page) => page.path.startsWith('/p/'));
-  const guides = pages.filter((page) => page.pageType === 'ComplianceGuide');
-  const calculators = pages.filter((page) => page.pageType === 'TouristTaxCalc');
+  const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const terms = normalize(query).trim().split(/\s+/);
+  const matches = pages.filter(page => terms.every(term =>
+    normalize([page.title, page.comuneName, page.regionSlug, page.pageType === 'TouristTaxCalc' ? t('publicSeo.reader.tax') : t('publicSeo.reader.rent')].join(' ')).includes(term)));
+  const guides = topic === 'tax' ? [] : matches.filter((page) => page.pageType === 'ComplianceGuide');
+  const calculators = topic === 'rent' ? [] : matches.filter((page) => page.pageType === 'TouristTaxCalc');
 
   return (
     <div className="mx-auto max-w-4xl space-y-8" data-testid="seo-hub-page">
-      <BrandHero title={t('publicSeo.hub.title')} />
+      <BrandHero title={t('publicSeo.hub.title')} description={t('publicSeo.reader.intro')}>
+        <Link className="mt-4 inline-flex items-center gap-1 font-semibold underline underline-offset-4" to="/search">
+          {t('publicSeo.reader.homes')}
+        </Link>
+      </BrandHero>
 
       {isError ? (
         <div className="mt-6 rounded-lg border border-destructive/40 p-4" role="alert" data-testid="seo-hub-error">
@@ -48,7 +61,20 @@ export function SeoHubPage() {
         </p>
       ) : (
         <>
-          <SeoProductLink />
+          <div className="space-y-4">
+            <label className="block font-semibold">
+              {t('publicSeo.reader.find')}
+              <input type="search" value={query} onChange={event => setQuery(event.target.value)}
+                className="mt-2 block w-full rounded-xl border border-[var(--cz-public-line-strong)] bg-white px-4 py-3 font-normal" />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {topics.map(key =>
+                <Button type="button" key={key} aria-pressed={key === topic} variant={topic === key ? 'default' : 'outline'} onClick={() => setTopic(key)}>
+                  {t('publicSeo.reader.' + key)}
+                </Button>)}
+            </div>
+            <div role="status">{!guides.length && !calculators.length && t('publicSeo.reader.none')}</div>
+          </div>
           <HubSection heading={t('publicSeo.hub.guidesHeading')} pages={guides} testId="seo-hub-guides" icon={MapPin} />
           <HubSection
             heading={t('publicSeo.hub.calculatorsHeading')}
@@ -56,6 +82,7 @@ export function SeoHubPage() {
             testId="seo-hub-calculators"
             icon={Calculator}
           />
+          <SeoProductLink />
         </>
       )}
     </div>

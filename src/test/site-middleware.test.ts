@@ -16,7 +16,14 @@ describe('site middleware (SEO-VETRINA)', () => {
   it('pathsAndFiles_areThePagesOfTheSite', () => {
     // middleware.ts is bundled on its own by Vercel: its copy of the pages must match src/site/site-pages.ts.
     expect(SITE_PAGE_FILES).toEqual(Object.fromEntries(SITE_PAGES.map((page) => [page.path, page.file])));
-    expect(config.matcher.filter(p => !p.endsWith('.txt')).sort()).toEqual(SITE_PAGES.map((page) => page.path).sort());
+    expect(config.matcher.filter(p => !p.endsWith('.txt')).sort()).toEqual([...SITE_PAGES.map((page) => page.path), '/search'].sort());
+  });
+
+  it('only serves the empty search on the platform host', () => {
+    expect(sitePagePath(request(PUBLIC_SITE + '/search'), PRODUCTION)).toBe('/_site/search.html');
+    expect(sitePagePath(request(PUBLIC_SITE + '/search?where=Como'), PRODUCTION)).toBeNull();
+    expect(sitePagePath(request('https://host.example.test/search'), PRODUCTION)).toBeNull();
+    expect(sitePagePath(request(PUBLIC_SITE + '/search'), { ...PRODUCTION, VITE_LEGAL_NAME: '' })).toBeNull();
   });
 
   it.each([

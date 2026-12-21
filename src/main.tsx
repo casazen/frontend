@@ -8,6 +8,11 @@ import { HostAwareRoot } from '@/features/public-site/host/host-aware-root'
 import { enableEntranceMotion } from '@/lib/motion'
 import { captureStaffOctorateCallback } from '@/features/admin/staff-octorate-callback'
 
+// React owns metadata after boot, including navigation away from the search entry.
+if (document.querySelector('[data-search-entry]')) {
+  document.querySelectorAll('[data-search-entry]').forEach(element => element.remove())
+  document.title = 'CasaZen'
+}
 captureStaffOctorateCallback()
 enableEntranceMotion()
 

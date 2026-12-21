@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { issuedDocumentsFileName } from '@/api/owner-issuer-profiles.api';
+import { ownerMonthlyStatementApi } from '@/api/owner-monthly-statement.api';
 import { ownerPortalApi } from '@/api/ownerPortal.api';
 import { withoutRequest } from '@/features/marketplace/activation/use-sequential-run';
 import { ownerReadStateOf } from '@/features/owner-portal/owner-portal-model';
@@ -365,5 +366,14 @@ export function useSetOwnerInboxPreferences() {
     onSuccess: (preferences: OwnerInboxPreferences) => {
       client.setQueryData([OWNER_PORTAL_KEY, 'inbox-preferences'], preferences);
     },
+  });
+}
+
+export function useOwnerMonthlyStatements(period: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [OWNER_PORTAL_KEY, 'monthly-statements', period],
+    queryFn: () => personal(() => ownerMonthlyStatementApi.getPortalStatements(period)),
+    enabled,
+    ...PERSONAL,
   });
 }
