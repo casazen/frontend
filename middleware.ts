@@ -35,7 +35,7 @@ export const SITE_PAGE_FILES: Readonly<Record<string, string>> = {
 };
 
 export const config = {
-  matcher: ['/robots.txt', '/indexnow-key.txt', '/', '/pms-ai', '/channel-manager-case-vacanze', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo'],
+  matcher: ['/search', '/robots.txt', '/indexnow-key.txt', '/', '/pms-ai', '/channel-manager-case-vacanze', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo'],
 };
 
 const SITE_ASSET_DIR = '_site';
@@ -83,6 +83,8 @@ export function isAuthRedirect(url: URL): boolean {
 export function sitePagePath(request: Request, env: Record<string, string | undefined>): string | null {
   if (!isSiteEnabled(env)) return null;
   const url = new URL(request.url);
+  if (url.pathname === '/search' && !url.search && isAppHost(url.host, env.VITE_PUBLIC_SITE_URL))
+    return '/_site/search.html';
   const file = SITE_PAGE_FILES[url.pathname];
   if (!file) return null;
   if (url.pathname === '/' && isAuthRedirect(url)) return null;
@@ -92,6 +94,37 @@ export function sitePagePath(request: Request, env: Record<string, string | unde
 
 type Availability = 'available' | 'empty' | 'retry';
 const recent = new Map<string, { until: number; active: boolean }>();
+
+/** Only the backend can resolve a verified host. An unresolved host can receive the platform guide feed,
+ * so a successful HTTP response alone is never evidence of a published booking site. */
+async function bookingHostRobots(url: URL, env: Record<string, string | undefined>): Promise<Response> {
+  const block = () => new Response('User-agent: *\nDisallow: /\n', { headers: { 'cache-control': 'no-store' } });
+  if (env.VERCEL_ENV !== 'production' || url.protocol !== 'https:' || url.port ||
+      isAppHost(url.host, env.VITE_PUBLIC_SITE_URL) || !env.VITE_API_BASE_URL) return block();
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 4500);
+  try {
+    const feed = new URL(env.VITE_API_BASE_URL.replace(/\/$/, '') + '/public/sitemap.xml');
+    if (feed.protocol !== 'https:') return block();
+    feed.searchParams.set('host', url.hostname);
+    const response = await fetch(feed, { redirect: 'error', signal: controller.signal, headers: { Accept: 'application/xml' } });
+    if (response.status === 404) return block();
+    if (!response.ok) throw new Error('Booking sitemap temporarily unavailable');
+    const xml = await response.text();
+    const locations = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
+    if (!xml.includes('<urlset') || locations.length < 2 ||
+      (locations[0] !== url.origin + '/' && locations[0] !== url.origin) ||
+      !locations.slice(1).every(location => location.startsWith(url.origin + '/property/') &&
+        /^[^/?#]+$/.test(location.slice((url.origin + '/property/').length)))) return block();
+    return new Response(buildRobotsTxt({
+      vercelEnv: 'production', publicSiteUrl: url.origin, publicSiteEnabled: false, booking: false, supplier: false,
+    }), { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=120' } });
+  } catch {
+    // A transient failure must not turn a published host into a cached prohibition.
+    return new Response('Temporarily unavailable', { status: 503, headers: { 'cache-control': 'no-store', 'retry-after': '120' } });
+  } finally { clearTimeout(timeout); }
+}
 
 export async function discoveryResponse(request: Request, env: Record<string, string | undefined>): Promise<Response> {
   const url = new URL(request.url);
@@ -104,7 +137,7 @@ export async function discoveryResponse(request: Request, env: Record<string, st
     const key = env.INDEXNOW_PUBLIC_KEY ?? '';
     return production && isSiteEnabled(env) && /^[A-Za-z0-9-]{8,128}$/.test(key) ? text(key, 120) : text('', 0, 404);
   }
-  if (!production) return text('User-agent: *\nDisallow: /\n', 0);
+  if (!production) return bookingHostRobots(url, env);
   let status: Partial<Record<'book' | 'supplier', Availability>> = {};
   try {
     const api = new URL((env.VITE_API_BASE_URL ?? '').replace(/\/$/, '') + '/public/sitemap-status');

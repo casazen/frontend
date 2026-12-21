@@ -119,7 +119,8 @@ export type FeatureFlagKey =
   | 'marketplaceQuoteRequest'
   | 'interventionPayer'
   | 'paymentReceivables'
-  | 'dashboardPlanner';
+  | 'dashboardPlanner'
+  | 'ownerMonthlyStatement';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -567,6 +568,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // «Su cosa lavorare» with «Di cosa si tratta» and the week of the Planner on the Cruscotto, and the icons of the work on the Planner's bars
   // (backend `DashboardPlanner`). Off, the Cruscotto and the Planner are the ones of before.
   dashboardPlanner: false,
+  // One statement per owner and month across its properties, the calendar of the transfers and the balance per property (backend `OwnerMonthlyStatement`).
+  ownerMonthlyStatement: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

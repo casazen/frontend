@@ -492,20 +492,26 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     ],
     '/app/account/owner-close': [
       '/app/account/statements',
+      '/app/account/owner-close/statement',
       '/app/account/owner-invoices',
       '/app/account/self-billing',
       '/app/account/withholding',
       '/app/account/wire-transfers',
+      '/app/account/owner-close/payouts',
+      '/app/account/owner-close/balances',
       '/app/account/channel-commissions',
       '/app/account/owner-settlement',
       '/app/account/settlement-companies',
     ],
     '/app/short-rent/monthly-close': [
       '/app/short-rent/statements',
+      '/app/short-rent/monthly-close/statement',
       '/app/short-rent/owner-invoices',
       '/app/short-rent/self-billing',
       '/app/short-rent/withholding',
       '/app/short-rent/wire-transfers',
+      '/app/short-rent/monthly-close/payouts',
+      '/app/short-rent/monthly-close/balances',
     ],
     '/app/account/people': ['/app/account/people/activities'],
     '/app/account/billing': ['/app/account/billing/plan', '/app/account/billing/details', '/app/account/billing/referrals'],
@@ -559,6 +565,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     octorateConnector: true,
     ownerSettlementRules: true,
     guestExtraRequestInbox: true,
+    ownerMonthlyStatement: true,
   };
 
   it('lists the pages of each section in tab order, and no other page hangs', () => {
@@ -754,6 +761,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       ownerSettlementRules: true,
       guestExtraRequestInbox: true,
       checkinQueue: true,
+      ownerMonthlyStatement: true,
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
       const tabs = paths(getNavSection(entry.path, allowAll, entry.featureFlag === 'unifiedNavigation' || entry.permissionContext ? { ...flags, unifiedNavigation: true } : flags));

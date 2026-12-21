@@ -1,3 +1,4 @@
+import { GuideReader, GuideQuestions, RelatedArticles } from './components/guide-reader';
 import { useParams } from 'react-router-dom';
 import { SeoProductLink } from './components/seo-product-link';
 import { useTranslation } from 'react-i18next';
@@ -62,22 +63,27 @@ export function ComplianceGuidePage() {
           title={page.title}
         />
       </div>
+      <GuideReader page={page} />
 
       <SeoContentLanguageNote contentLanguage={page.contentLanguage} />
 
       <article
         lang={page.contentLanguage}
-        className="prose prose-neutral max-w-none dark:prose-invert"
+        className="cz-guide-body"
         dangerouslySetInnerHTML={{ __html: sanitizeHtml(page.bodyHtml) }}
         data-testid="compliance-guide-body"
       />
 
+      <div id="calcolo" className="scroll-mt-24">
       <TouristTaxCalculatorWidget
         comuneSlug={page.comuneSlug}
         comuneName={page.comuneName}
         rates={page.touristTaxRates ?? []}
       />
 
+      </div>
+      <GuideQuestions />
+      <RelatedArticles page={page} />
       <SeoProductLink />
       {page.cta && <SeoCtaBlock cta={page.cta} comuneName={page.comuneName} comuneSlug={page.comuneSlug} />}
       <SeoDisclaimerFooter lastRefreshedAt={page.lastRefreshedAt} aiGenerated={page.aiGenerated} />

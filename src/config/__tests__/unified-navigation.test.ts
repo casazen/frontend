@@ -204,6 +204,17 @@ describe('unified navigation keeps who sees what', () => {
     expect(getNavSection('/app/short-rent/statements', () => true, unified).map((entry) => entry.path)).toEqual([
       '/app/short-rent/monthly-close',
       '/app/short-rent/statements',
+      '/app/short-rent/monthly-close/statement',
+      '/app/short-rent/owner-invoices',
+      '/app/short-rent/self-billing',
+      '/app/short-rent/withholding',
+      '/app/short-rent/wire-transfers',
+      '/app/short-rent/monthly-close/payouts',
+      '/app/short-rent/monthly-close/balances',
+    ]);
+    expect(getNavSection('/app/short-rent/statements', () => true, { ...unified, ownerMonthlyStatement: false }).map((entry) => entry.path)).toEqual([
+      '/app/short-rent/monthly-close',
+      '/app/short-rent/statements',
       '/app/short-rent/owner-invoices',
       '/app/short-rent/self-billing',
       '/app/short-rent/withholding',

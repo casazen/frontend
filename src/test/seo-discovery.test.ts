@@ -28,7 +28,8 @@ it('keeps availability separate and expires a transient fallback', async () => {
   expect(expired).toContain('Disallow: /app/');
 });
 
-it('blocks previews and host domains, including the IndexNow proof', async () => {
+it('blocks previews and unverified domains, including the IndexNow proof', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<urlset><url><loc>' + origin + '/p/affitti-brevi</loc></url></urlset>')));
   for (const host of ['https://host.example.test', 'https://preview.vercel.app']) {
     expect(await (await discoveryResponse(new Request(host + '/robots.txt'), env)).text()).toContain('Disallow: /');
     expect((await discoveryResponse(new Request(host + '/indexnow-key.txt'), env)).status).toBe(404);
@@ -43,4 +44,25 @@ it('redirects trailing slashes only on the site, preserving query parameters', a
   expect(response.status).toBe(308);
   expect(response.headers.get('location')).toBe(origin + '/pms-ai?a=b');
   expect((await middleware(new Request('https://host.example.test/pms-ai/'))).headers.get('location')).toBeNull();
+});
+
+it('advertises only the verified booking host sitemap with public properties', async () => {
+  const host = 'https://villa.example.test';
+  const fetcher = vi.fn().mockResolvedValue(new Response('<urlset><url><loc>' + host + '/</loc></url><url><loc>' + host + '/property/casa</loc></url></urlset>'));
+  vi.stubGlobal('fetch', fetcher);
+  const robots = await (await discoveryResponse(new Request(host + '/robots.txt'), env)).text();
+  expect(String(fetcher.mock.calls[0][0])).toBe(origin + '/api/public/sitemap.xml?host=villa.example.test');
+  expect(robots.split('\n').filter(line => line.startsWith('Sitemap:'))).toEqual(['Sitemap: ' + host + '/sitemap.xml']);
+  expect(robots).toContain('Disallow: /property/*/checkout');
+  expect(robots).not.toContain('Disallow: /\n');
+  expect((await discoveryResponse(new Request(host + '/indexnow-key.txt'), env)).status).toBe(404);
+});
+
+it('never promotes a foreign booking site or caches an outage', async () => {
+  const request = new Request('https://villa.example.test/robots.txt');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response('<urlset><loc>https://villa.example.test/</loc><loc>https://other.example.test/property/a</loc></urlset>'))
+    .mockResolvedValueOnce(new Response(null, { status: 503 })));
+  expect(await (await discoveryResponse(request, env)).text()).toContain('Disallow: /\n');
+  expect((await discoveryResponse(request, env)).status).toBe(503);
+  expect(await (await discoveryResponse(request, { ...env, VERCEL_ENV: 'preview' })).text()).toContain('Disallow: /\n');
 });
