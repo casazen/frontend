@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getManifestEntry, hasEntryPermission, isEntryFeatureEnabled } from '@/config/route-manifest';
 import { WorkspaceContext } from '@/contexts/workspace-context';
+import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { cn } from '@/lib/utils';
 
@@ -26,12 +27,14 @@ export function ReportsPills() {
   const { pathname } = useLocation();
   const { flags } = useFeatureFlags();
   const hasPermission = useContext(WorkspaceContext)?.hasPermission;
+  const canOpenPath = useCommercialRouteAccess();
   if (!flags.unifiedNavigation) return null;
 
   const here = pathname.replace(/\/+$/, '');
+  // As in the menu, a view the plan does not include is not offered: «Il mese» comes with every plan, the others with their module.
   const pills = PILLS.filter(({ path }) => {
     const entry = getManifestEntry(path);
-    return entry !== undefined && hasEntryPermission(entry, hasPermission) && isEntryFeatureEnabled(entry, flags);
+    return entry !== undefined && hasEntryPermission(entry, hasPermission) && isEntryFeatureEnabled(entry, flags) && canOpenPath(path);
   });
   if (pills.length < 2) return null;
 

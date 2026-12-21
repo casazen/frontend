@@ -155,3 +155,8 @@
   background: color-mix(in oklab, var(--color-primary) 10%, transparent);
   box-shadow: inset 0 0 0 2px var(--color-primary);
 }
+
+.host-timeline__row[data-highlight] .host-timeline__label {
+  background: var(--color-primary-soft);
+  box-shadow: inset 4px 0 var(--color-primary);
+}

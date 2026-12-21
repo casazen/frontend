@@ -33,6 +33,7 @@ import { HomeFilterBar } from './components/home-filter-bar';
 import { HomeKpis } from './components/home-kpis';
 import { HomeNumbersPanel } from './components/home-numbers-panel';
 import { HomeQueues } from './components/home-queues';
+import { HomeWork } from './components/home-work';
 import { OtaStatusCard } from './components/ota-status-card';
 import { TodayCard } from './components/today-card';
 import { TodoSection } from './components/todo-section';
@@ -138,16 +139,19 @@ export function DashboardPage() {
   const day = organizeDay(todayRows, todoRows, params.get('today'), flags.checkInFollowUp);
   const priorities = onlyCheckIn ? todoRows : day.tasks;
   const incomplete = threads.isError || (canReview && reviews.isError) || (canReadProperties && feeds.isError);
+  const noActivePropertyYet = canReadBookings && overview.data?.propertyCount === 0 && !propertyId && canWriteProperty;
+  // «Su cosa lavorare» takes the place of «Da fare oggi» and «Oggi» stays below it, full width.
+  const workHere = flags.dashboardPlanner && canReadBookings && !noActivePropertyYet && !analytics && today.data !== undefined && !today.isError;
   const loading = threads.isLoading || reviews.isLoading || (canReadProperties && feeds.isLoading);
   // The card of the stay tasks has its own «Tutto in ordine»: with the tiles it stays, so the blocked arrival can open its panel.
-  const sections = onlyCheckIn ? ['tasks'] : !priorities.length && !loading && !incomplete && !queueTiles
+  const sections = workHere ? ['today'] : onlyCheckIn ? ['tasks'] : !priorities.length && !loading && !incomplete && !queueTiles
     ? ['today'] : tasksFirst ? ['tasks', 'today'] : ['today', 'tasks'];
 
   const createBooking = canWrite
     ? { label: t(queuesLook ? 'dashboard.queues.createBooking' : 'dashboard.actions.createBooking'), icon: Plus, to: '/app/short-rent/bookings/create', testId: 'home-create-booking' }
     : undefined;
   const firstName = user?.firstName?.includes('@') ? undefined : user?.firstName?.trim();
-  const noActiveProperty = canReadBookings && overview.data?.propertyCount === 0 && !propertyId && canWriteProperty;
+  const noActiveProperty = noActivePropertyYet;
   const pendingActivation = today.data?.todo.items.find((item) => item.action === 'ActivateProperty');
   const dayLine = canReadBookings && today.data && !today.isError && !noActiveProperty
     ? t(firstName ? 'dashboard.queues.greeting' : 'dashboard.queues.greetingNoName', {
@@ -207,6 +211,21 @@ export function DashboardPage() {
         ) : null}
 
         {queueTiles && canReadBookings && !noActiveProperty && !analytics && today.data ? <HomeQueues today={today.data.today} /> : null}
+
+        {workHere && today.data ? (
+          <HomeWork
+            today={today.data}
+            rows={todoRows}
+            propertyId={propertyId}
+            phone={phone}
+            allHref={flags.stayJourney ? '/app/short-rent/activities' : undefined}
+            stayJourney={flags.stayJourney}
+            canRecordPayment={hasPermission('short-rent', 'payment.write')}
+            onlyCheckIn={onlyCheckIn}
+            onClearCheckIn={() => setQuery({ todo: null })}
+            canReadProperties={canReadProperties}
+          />
+        ) : null}
 
         {noActiveProperty ? (
           <FocusBlock

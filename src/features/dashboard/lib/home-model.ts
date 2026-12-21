@@ -1,4 +1,5 @@
 import type { Routine } from '@/types/routine.types';
+import type { StayTaskType } from '@/types/stay-journey.types';
 import { activeStayRoutines } from '@/features/bookings/lib/booking-routines';
 import { parseActions } from '@/lib/routine-model';
 import type { TFunction } from 'i18next';
@@ -32,7 +33,8 @@ export interface RowNote {
 
 export type RowAction =
   | { kind: 'link'; label: string; to: string }
-  | { kind: 'respond'; label: string; bookingId: string };
+  | { kind: 'respond'; label: string; bookingId: string }
+  | { kind: 'task'; label: string; type: StayTaskType; bookingId: string };
 
 export type TodayKind = 'arrivals' | 'departures' | 'cleaning' | 'jobs';
 
@@ -59,6 +61,13 @@ export interface HomeRow {
   unread?: number;
   channel?: MessageHubChannel;
   action?: RowAction;
+  /** When the work is due and how the server ranks it (lower first), for «Su cosa lavorare». */
+  dueAt?: string | null;
+  priority?: number;
+  /** The day the work belongs to when it has no deadline: the arrival or the departure of the stay. */
+  day?: string;
+  stayTask?: StayTaskType;
+  arrivalBlocked?: boolean;
 }
 
 interface Context {
@@ -81,7 +90,7 @@ function stayRange(from: string, to: string, locale: string): string {
 
 const SERVICE_TONES: Record<string, NoteTone> = { Richiesto: 'neutral', PresoInCarico: 'info', InCorso: 'info', Completato: 'success', Pagato: 'success', Rifiutato: 'danger' };
 
-function arrivalNote(stay: DashboardTodayStay, t: TFunction): RowNote {
+export function arrivalNote(stay: DashboardTodayStay, t: TFunction): RowNote {
   if (stay.status === 'CheckedIn' || stay.status === 'CheckedOut') return { text: t('dashboard.today.note.arrived'), tone: 'success' };
   if (stay.checkIn?.dataComplete) return { text: t('dashboard.today.note.docsOk'), tone: 'success' };
   switch (stay.checkIn?.state) {
@@ -396,6 +405,8 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
         note: conflict ? conflictNote(item, context, now) : urgencyOf(item.dueAt, context, now),
         to,
         bookingId: conflict ? undefined : (item.bookingId ?? undefined),
+        dueAt: approval?.respondBy ?? item.dueAt,
+        priority: item.priority,
         action: respond ? { kind: 'respond', label: cta, bookingId: item.bookingId! } : { kind: 'link', label: linkLabel, to },
       };
     });

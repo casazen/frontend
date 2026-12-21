@@ -1,5 +1,5 @@
 import { useContext, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Sparkles, Ticket, Wrench } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Coins, FileText, IdCard, Sparkles, Ticket, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -8,10 +8,10 @@ import { CalendarActivityContext } from '../lib/calendar-activity-context';
 import { useCalendarActivities, type CalendarActivity } from '../use-calendar-activities';
 import './calendar-activities.css';
 
-const icons = { cleaning: Sparkles, maintenance: Wrench, guest: Ticket };
+const icons = { cleaning: Sparkles, maintenance: Wrench, guest: Ticket, identity: IdCard, payment: Coins, alloggiati: FileText, approval: Check };
 type Kind = CalendarActivity['kind'];
 
-function ActivityIcon({ kind }: { kind: Kind }) {
+export function ActivityIcon({ kind }: { kind: Kind }) {
   const Icon = icons[kind];
   return <Icon className={`activity-icon activity-icon--${kind}`} aria-hidden="true" />;
 }
@@ -21,6 +21,25 @@ export function ActivityMarker({ date, propertyId }: { date: string; propertyId:
   const { t, i18n } = useTranslation();
   const items = agenda?.byDay.get(date)?.filter(item => item.propertyId === propertyId);
   if (!agenda || !items?.length) return null;
+  if (agenda.separate) {
+    return (
+      <span className="activity-markers">
+        {items.map(item => {
+          const label = [item.title, item.propertyName, formatStayDate(date, i18n.language), item.startTime].filter(Boolean).join(', ');
+          return (
+            <button key={item.id} type="button" className="activity-marker activity-marker--one" aria-label={label} title={label}
+              aria-pressed={agenda.pickedId === item.id} data-testid="calendar-activity-marker" data-activity-id={item.id}
+              onClick={event => {
+                event.stopPropagation();
+                agenda.show(item);
+              }}>
+              <ActivityIcon kind={item.kind} />
+            </button>
+          );
+        })}
+      </span>
+    );
+  }
   const kinds = [...new Set(items.map(item => item.kind))];
   const label = [formatStayDate(date, i18n.language), items[0].propertyName, ...items.map(item =>
     [item.startTime, t(`calendarAgenda.${item.kind}`), item.title].filter(Boolean).join(' '))].join(', ');
@@ -60,9 +79,12 @@ interface Props {
   query: { from: string; to: string; propertyId?: string };
   properties: readonly { id: string; timezone?: string | null }[];
   focusId?: string;
+  /** Where choosing an activity selects it on the page (the Cruscotto) instead of opening the list of the day and its card. */
+  onPick?: (activity: CalendarActivity) => void;
+  pickedId?: string;
 }
 
-export function CalendarActivities({ children, query, properties, focusId }: Props) {
+export function CalendarActivities({ children, query, properties, focusId, onPick, pickedId }: Props) {
   const { t, i18n } = useTranslation();
   const { activities, isError, refetch, isLoading } = useCalendarActivities({
     from: query.from,
@@ -106,13 +128,13 @@ export function CalendarActivities({ children, query, properties, focusId }: Pro
   const represented = new Set(ids);
   if (focusId) represented.delete(focusId);
   return (
-    <CalendarActivityContext.Provider value={{ byDay, ids: represented, day, select, show }}>
+    <CalendarActivityContext.Provider value={{ byDay, ids: represented, day, select, show: onPick ?? show, separate: onPick !== undefined, pickedId }}>
       {children}
       {isError && <div role="status" className="flex flex-wrap items-center gap-3 text-sm">
         {t('calendarAgenda.failed')}
         <button type="button" className="min-h-11 font-semibold underline" onClick={() => refetch()}>{t('calendarAgenda.retry')}</button>
       </div>}
-      {day && (
+      {day && !onPick && (
         <section aria-busy={isLoading} data-testid="calendar-agenda" className="calendar-agenda">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             {[...new Set(activities.filter(a => ids.has(a.id)).map(a => a.kind))].map(kind => (

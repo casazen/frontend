@@ -73,7 +73,11 @@
     "untimed": "Time pending",
     "open": "Open details",
     "count_one": "{{count}} activity",
-    "count_other": "{{count}} activities"
+    "count_other": "{{count}} activities",
+    "identity": "Check-in and identity",
+    "payment": "Payment",
+    "alloggiati": "Alloggiati",
+    "approval": "To approve"
   },
   "accessReview": {
     "reactivate": "{{name}} will regain the same access and take one team seat.",
@@ -3873,7 +3877,8 @@
           "propertyGeneralDetails": "Property sheet: optional regional code (never used for the CIN), standard and minimum occupancy, «Late arrival until» with the linked agency supplement; Duplicate, Archive and Restore in the «…» menu; «Archived» filter in the property list. Off: today's sheet and list.",
           "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service.",
           "interventionPayer": "Jobs: «Who pays» (owner or agency, as set out in the mandate; never the guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. A job charged to the owner, completed and with the supplier's amount, goes on the month's statement as an «Intervention» line. Off: everything as before.",
-          "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before."
+          "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before.",
+          "dashboardPlanner": "Dashboard: «What to work on» at the top, grouped into Now, Today and Next days, with the property, the guest, the booking, the reason and the deadline of each task; choosing one opens «What it is about» with the stay, what comes next and the status, and below «The week in the planner», read-only, highlights the row and the bar. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. The list also has the balances to collect of who arrives or leaves today (with «Record payment») and, with the stay journey, its tasks: the button opens the task's panel as before, and «Assign» takes the cleaning to the Interventions page. When the booking has an expected arrival time, the item says it («arrives today at 15:30»). Off: everything as before."
         }
       },
       "operations": {
@@ -12605,6 +12610,71 @@
       "perCurrency": "One card per currency: totals never mix euros and francs.",
       "openReport": "Open Reports",
       "ofWhichOverdue": "of which overdue {{amount}}"
+    },
+    "work": {
+      "title": "What to work on",
+      "openTodo": "Open To do",
+      "groups": {
+        "now": "Now",
+        "today": "Today",
+        "later": "Next days"
+      },
+      "empty": "Nothing to do: all in order.",
+      "emptyBooking": "No tasks to do for this booking.",
+      "arrives": "arrives {{when}}",
+      "leaves": "leaves {{when}}",
+      "day": {
+        "today": "today",
+        "tomorrow": "tomorrow"
+      },
+      "reason": {
+        "IdentityVerification": "The access code is sent only after the identity is verified.",
+        "CompleteGuestCheckIn": "The guest's details are needed for the Alloggiati record.",
+        "SendAlloggiati": "The record must be sent within 24 hours of arrival.",
+        "ResolveAlloggiatiFailure": "The record was not accepted and must be sent again.",
+        "RespondToRequest": "If you do not answer in time the request expires.",
+        "ReviewFailedPayment": "The guest's payment did not go through.",
+        "CheckOut": "The departure is not recorded yet.",
+        "RespondToServiceRequest": "The supplier is waiting for your answer.",
+        "ConfirmFinalAmount": "The supplier is waiting for you to confirm the final amount.",
+        "PayServiceRequest": "The supplier is waiting for the payment.",
+        "ResolveCalendarConflict": "The same night is taken twice.",
+        "CollectBalance": "The stay is not paid in full yet."
+      },
+      "status": {
+        "toCollect": "Balance to collect"
+      },
+      "context": {
+        "title": "What it is about",
+        "close": "Close the details",
+        "hint": "Choose a task to see what it is about: property, booking, guest, what comes next and the status.",
+        "activity": "Task",
+        "why": "Why now",
+        "property": "Property",
+        "booking": "Booking",
+        "guest": "Guest",
+        "stay": "Stay",
+        "when": "When",
+        "next": "Next",
+        "nothingNext": "No arrival this week",
+        "status": "Status",
+        "openBooking": "Open the booking",
+        "openPlanner": "Open in the planner"
+      },
+      "arrivesAt": "arrives {{when}} at {{time}}",
+      "balance": "Balance to collect",
+      "toCollect": "To collect: {{amount}}.",
+      "onlyCheckIn": "Only the check-ins to complete",
+      "showAllWork": "Show all the work",
+      "emptyCheckIn": "No check-ins to complete."
+    },
+    "week": {
+      "title": "The week in the planner",
+      "showAll": "Show all properties",
+      "selected": "Selected: {{label}}",
+      "clear": "Clear the selection",
+      "empty": "No property has stays or tasks this week.",
+      "legendNote": "The icons are only the tasks that need you; those already done do not appear."
     }
   },
   "dataView": {
@@ -27074,7 +27144,7 @@
       },
       "bookings": {
         "title": "Bookings and calendar",
-        "keywords": "arrivals departures check in checkout blocks extra requests guests approve planner workspace stay path task panel check-in queue identity owner net",
+        "keywords": "arrivals departures check in checkout blocks extra requests guests approve planner workspace stay path task panel check-in queue identity owner net what to work on what it is about week in the planner",
         "steps": [
           "With the check-out cleaning routine active and a supplier configured, CasaZen sends the request at check-in for the departure date. Stay history shows the request, followed by acceptance and completion as they are recorded. In Stay, choose “Request housekeeping”. Check the property and departure date, choose a supplier and time, then review the request. After reloading, confirm availability again and re-enter any notes. From the confirmation, track the request or return to the booking.",
           "Open Bookings and select a status in the count bar. Counts follow your search and filters. In Calendar, open the legend to check the symbols. Check the property, dates, party size, status and amounts before creating or editing a stay.",
@@ -27096,7 +27166,8 @@
           "If guest places are on, the Guests tab of the booking shows one row per expected guest, even without details, with type, birth, citizenship, masked document and status (Complete, To complete, Document to verify). «Complete» and «Add guest» open the guest details without leaving the page.",
           "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
           "In Details you find, when available, today's cancellation terms and the guest's language. In Charges and payments each charge can say whether its tax document is Issued, To issue or Not required, and in the owner's net the costs charged by hand show who entered them and when.",
-          "In the payment panel of To do, «Send reminder» sends the payment link to the guest again; the button stays off until you can remind again."
+          "In the payment panel of To do, «Send reminder» sends the payment link to the guest again; the button stays off until you can remind again.",
+          "When «What to work on» is on, the Dashboard shows under the tiles one list of what waits for you, split into Now (overdue, or an arrival or departure of today waiting for it), Today and Next days, most urgent first. Each item gives the property, the guest, the booking code and when the guest arrives or leaves, why it must be done and by when, with its button. Choose an item: beside it (on a phone in a sheet from the bottom) «What it is about» shows the stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner», which opens the Planner on that day with the booking open. Below, «The week in the planner» shows today and the next six days with the Planner's bars, read-only, for the properties with a stay or a task («Show all properties» for the others): it highlights the row and the bar of the chosen item, and choosing a bar narrows the list to the tasks of that booking until you clear the selection. The icons for check-in and identity, payment, Alloggiati and approval also appear on the booking's day in the Planner. «Today» stays below, and the full list is in To do. The list also has the balances to collect of who arrives or leaves today and, with the stay journey, its tasks with their panel; for the cleaning «Assign» opens the Interventions page. When the booking has an expected arrival time, the item shows it. «View outstanding check-ins and identity reviews» in «Today» keeps only the check-ins in the list, with «Only the check-ins to complete»: the × brings back all the work."
         ]
       },
       "ical": {
@@ -27169,7 +27240,7 @@
           "In Account, open CasaZen subscription to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SDI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
           "With the new navigation, CasaZen subscription has the tabs Summary, Plan and modules, Billing details and Recommend CasaZen.",
           "In Payments the tabs are Payments, Reports (with the new navigation Reports is an entry under Accounting and Payments has «Open Reports»), Fiscal documents, Fiscal regime, Accountant and Document archive (the active ones you can open). With the permission to record payments, «Record a payment» at the top opens the recording of a payment received outside CasaZen.",
-          "With the new navigation open Accounting › Reports and choose the report from the pills: The month (the cards of the month, «Revenue by week» and «The numbers that matter», no longer on the Dashboard), Revenue (analysis by period and trend), Collected and still to collect, Channel costs, Fiscal reports and Download reports.",
+          "With the new navigation open Accounting › Reports and choose the report from the pills: The month (the cards of the month, «Revenue by week» and «The numbers that matter», no longer on the Dashboard), Revenue (analysis by period and trend), Collected and still to collect, Channel costs, Fiscal reports and Download reports. With the new navigation «The month» comes with every plan and opens for whoever can read payments; the other pills appear only when the plan includes them.",
           "In Settings › Tax profile enter the VAT number (11 digits), if you have one, and the fiscal code (16 characters, or 11 digits for a company), then save from the bar at the foot of the page. With a VAT number, «Go to Fiscal regime» takes you to the business regimes.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",

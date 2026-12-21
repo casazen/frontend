@@ -6,6 +6,28 @@
 .activity-icon--cleaning { color: var(--color-success); }
 .activity-icon--maintenance { color: var(--color-warning-foreground); }
 .activity-icon--guest { color: var(--color-info); }
+.activity-icon--identity, .activity-icon--payment, .activity-icon--alloggiati, .activity-icon--approval { color: var(--color-primary-text); }
+.activity-markers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-card);
+}
+.activity-marker--one {
+  width: 1.75rem;
+  min-height: 1.75rem;
+  border: 1.5px solid var(--color-primary);
+  border-top-width: 1.5px;
+  border-radius: 999px;
+}
+.activity-marker--one[aria-pressed='true'] { background: var(--color-primary-soft); box-shadow: 0 0 0 2px var(--color-primary); }
+@media (pointer: coarse) {
+  .activity-marker--one { width: 2.75rem; min-height: 2.75rem; }
+}
 
 .timeline-activity-row {
   position: absolute;

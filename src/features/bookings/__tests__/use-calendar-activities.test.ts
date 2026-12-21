@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
 import i18n from '@/i18n/config';
 import type { ServiceRequest } from '@/types/service-request';
-import { calendarActivities, loadCalendarRequests } from '../use-calendar-activities';
+import type { DashboardToday } from '@/types/dashboard.types';
+import { calendarActivities, loadCalendarRequests, workActivities } from '../use-calendar-activities';
 
 const range = { from: '2026-10-09', to: '2026-10-09' };
 const scheduled = {
@@ -44,5 +45,41 @@ describe('calendar activities', () => {
     expect(await loadCalendarRequests(range, signal)).toHaveLength(2);
     expect(get).toHaveBeenCalledTimes(2);
     expect(get).toHaveBeenLastCalledWith('/service-requests', { ...range, page: 2, pageSize: 100 }, { signal });
+  });
+});
+
+describe('work of the Cruscotto in the calendar', () => {
+  const today: DashboardToday = {
+    today: '2026-12-18',
+    arrivals: { count: 0, items: [] },
+    departures: { count: 0, items: [] },
+    approvals: { count: 1, items: [{ bookingId: 'b3', propertyId: 'p', propertyName: 'Casa Test', numberOfGuests: 2, checkInDate: '2026-12-19', checkOutDate: '2026-12-22', respondBy: '2026-12-19T11:00:00Z' }] },
+    todo: {
+      count: 5,
+      items: [
+        { action: 'CompleteGuestCheckIn', priority: 2, dueAt: '2026-12-16T09:00:00Z', label: 'Greta Test', propertyId: 'p', propertyName: 'Casa Test', bookingId: 'b1', serviceRequestId: null, missing: [] },
+        { action: 'SendAlloggiati', priority: 3, dueAt: '2026-12-20T09:00:00Z', label: 'Moreau Test', propertyId: 'p', propertyName: 'Casa Test', bookingId: 'b2', serviceRequestId: null, missing: [] },
+        { action: 'RespondToRequest', priority: 1, dueAt: null, label: 'Ferri Test', propertyId: 'p', propertyName: 'Casa Test', bookingId: 'b3', serviceRequestId: null, missing: [] },
+        { action: 'SendAlloggiati', priority: 3, dueAt: '2027-01-20T09:00:00Z', label: 'Later Test', propertyId: 'p', propertyName: 'Casa Test', bookingId: 'b4', serviceRequestId: null, missing: [] },
+        { action: 'RespondToServiceRequest', priority: 4, dueAt: null, label: 'Idraulica', propertyId: 'p', propertyName: 'Casa Test', bookingId: null, serviceRequestId: 's1', missing: [] },
+      ],
+    },
+    services: { count: 0, items: [] },
+  };
+
+  it('workActivities_PutsTheWorkOfABookingOnItsDayAndTheOverdueOnTheFirstDay', () => {
+    const rows = workActivities({ from: '2026-12-18', to: '2026-12-24' }, today, i18n.getFixedT('it'));
+
+    expect(rows.map(({ id, kind, date }) => ({ id, kind, date }))).toEqual([
+      { id: 'work-CompleteGuestCheckIn-b1', kind: 'identity', date: '2026-12-18' },
+      { id: 'work-SendAlloggiati-b2', kind: 'alloggiati', date: '2026-12-20' },
+      { id: 'work-RespondToRequest-b3', kind: 'approval', date: '2026-12-19' },
+    ]);
+    expect(rows[0]).toMatchObject({ workAction: 'CompleteGuestCheckIn', bookingId: 'b1', href: '/app/short-rent/bookings/b1', title: "Completa i dati dell'ospite Greta Test" });
+  });
+
+  it('workActivities_KeepsOnlyTheShownProperties', () => {
+    expect(workActivities({ from: '2026-12-18', to: '2026-12-24', propertyIds: ['q'] }, today, i18n.getFixedT('it'))).toEqual([]);
+    expect(workActivities({ from: '2026-12-18', to: '2026-12-24', properties: [{ id: 'q' }] }, today, i18n.getFixedT('it'))).toEqual([]);
   });
 });
