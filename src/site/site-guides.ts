@@ -6,6 +6,10 @@ const GUIDES = [
   'imposta-soggiorno-documenti', 'sito-prenotazione',
 ] as const;
 
+export function isManualGuide(path: string) {
+  return GUIDES.some(slug => path === `/guida/${slug}.html`);
+}
+
 export function productionGuides(origin: string | null, env: string | undefined) {
   if (env !== 'production' || !origin) return [];
   return GUIDES.map(slug => {
@@ -28,5 +32,5 @@ export function prepareGuide(html: string, guide: ReturnType<typeof productionGu
   }
   return html
     .replace(robots, `<meta name="robots" content="index, follow">\n<link rel="canonical" href="${guide.canonical}">`)
-    .replace(footer, `${footer}\n  <p><a href="${guide.product}">${guide.label} · CasaZen</a></p>`);
+    .replace(footer, `${footer}\n  <p><a data-guide-product href="${guide.product}">${guide.label} · CasaZen</a></p>`);
 }

@@ -9,7 +9,7 @@
  *
  * A missing marker or an empty page fails the build: Vercel then keeps the previous deployment.
  */
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -49,9 +49,13 @@ for (const { page, head, root: pageRoot } of renderSitePages(year)) {
   console.log(`prerender-site: ${page.path} -> dist/${SITE_ASSET_DIR}/${page.file}`);
 }
 
-for (const guide of siteGuides(process.env.VERCEL_ENV)) {
+const guides = siteGuides(process.env.VERCEL_ENV);
+const tracking = (await readdir(resolve(dist, 'assets'))).find(file => /^guideTracking-[\w-]+\.js$/.test(file));
+if (guides.length && !tracking) throw new Error('Missing public guide tracking module');
+for (const guide of guides) {
   const path = resolve(dist, guide.path.slice(1));
-  await writeFile(path, prepareGuide(await readFile(path, 'utf8'), guide), 'utf8');
+  const html = prepareGuide(await readFile(path, 'utf8'), guide);
+  await writeFile(path, html.replace('</head>', `<script type="module" src="/assets/${tracking}"></script>\n</head>`), 'utf8');
 }
 
 const sitemap = renderSiteSitemap(process.env.VERCEL_ENV);
