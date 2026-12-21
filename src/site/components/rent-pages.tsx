@@ -52,6 +52,19 @@ export function ShortRentPage({ legal }: { legal: SiteLegal }) {
         <p className="w-full text-ink-600">{t('site.tour.shortIntro')}</p>
       </PageHeader>
       <ChannelsStrip />
+      <Section title={t('site.shortRent.example.title')} intro={t('site.shortRent.example.intro')} tone="cream">
+        <ol className="grid gap-5 md:grid-cols-3">
+          <li><h3 className="font-semibold">{t('site.shortRent.example.booking')}</h3>
+            <p className="mt-2">{t('site.shortRent.example.request')}</p></li>
+          <li><h3 className="font-semibold">{t('site.shortRent.example.approve')}</h3>
+            <p className="mt-2">{t('site.shortRent.example.replyIt')}</p>
+            <p className="mt-2" lang="en">{t('site.shortRent.example.replyEn')}</p></li>
+          <li><h3 className="font-semibold">{t('site.shortRent.example.arrival')}</h3>
+            <p className="mt-2">{t('site.shortRent.example.verify')}</p></li>
+        </ol>
+        <p className="my-5 text-sm text-ink-600">{t('site.shortRent.example.limits')}</p>
+        <TourEntry area="short" />
+      </Section>
       <Section title={t('site.shortRent.featuresTitle')} intro={t('site.shortRent.featuresIntro')}>
         <CardGrid>
           {SHORT_GROUPS.map((group) => (

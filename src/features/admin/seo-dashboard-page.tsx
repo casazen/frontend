@@ -1,3 +1,4 @@
+import { SeoGrowth } from './components/seo-growth';
 import { SearchVisibility } from './components/search-visibility';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -82,6 +83,7 @@ export function SeoDashboardPage() {
       />
 
       <SearchVisibility />
+      <SeoGrowth onReview={setReviewPageId} />
 
       <Card id="seo-editor" tabIndex={-1}>
         <CardContent className="space-y-4 pt-6">
