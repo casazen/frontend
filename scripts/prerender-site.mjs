@@ -26,7 +26,7 @@ for (const marker of [HEAD_MARKER, ROOT_MARKER]) {
   if (!template.includes(marker)) throw new Error(`prerender-site: ${marker} is missing from dist/site.html`);
 }
 
-const { isSiteServed, renderSitePages, renderSiteSitemap, SITE_ASSET_DIR } = await import(
+const { prepareGuide, siteGuides, isSiteServed, renderSitePages, renderSiteSitemap, SITE_ASSET_DIR } = await import(
   pathToFileURL(resolve(ssrDir, 'entry-server.js')).href
 );
 
@@ -47,6 +47,11 @@ for (const { page, head, root: pageRoot } of renderSitePages(year)) {
   const html = template.replace(HEAD_MARKER, head).replace(ROOT_MARKER, pageRoot);
   await writeFile(resolve(outDir, page.file), html, 'utf8');
   console.log(`prerender-site: ${page.path} -> dist/${SITE_ASSET_DIR}/${page.file}`);
+}
+
+for (const guide of siteGuides(process.env.VERCEL_ENV)) {
+  const path = resolve(dist, guide.path.slice(1));
+  await writeFile(path, prepareGuide(await readFile(path, 'utf8'), guide), 'utf8');
 }
 
 const sitemap = renderSiteSitemap(process.env.VERCEL_ENV);

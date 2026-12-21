@@ -142,7 +142,7 @@ export function buildSiteHead({ page, title, description, origin, legal, faq }: 
   if (page.id === 'home' || page.id === 'aiPms') {
     tags.push(`<script type="application/ld+json">${jsonForScript(buildSoftwareApplicationJsonLd(origin, description))}</script>`);
   }
-  if (origin && page.id === 'shortRent') {
+  if (origin && (page.id === 'shortRent' || page.id === 'channels')) {
     const webPage = {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
