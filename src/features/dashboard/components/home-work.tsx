@@ -11,10 +11,10 @@ import { useStayTasks } from '@/queries/use-stay-journey';
 import type { DashboardToday } from '@/types/dashboard.types';
 import type { HostCalendarItem } from '@/types/host-calendar.types';
 import type { HomeRow } from '../lib/home-model';
-import { balanceRows, buildWorkItems, propertyLabel, stayOf, stayTaskRows, workRows } from '../lib/work-model';
+import { balanceRows, buildWorkItems, isCheckInWork, propertyLabel, stayOf, stayTaskRows, workRows, type WorkItem } from '../lib/work-model';
 import { HomeWeek, WEEK_DAYS } from './home-week';
 import { WorkContext, type WorkSubject } from './work-context';
-import { WorkList } from './work-list';
+import { WorkList, type WorkFilter } from './work-list';
 
 export type WorkPick =
   | { kind: 'item'; id: string }
@@ -31,13 +31,16 @@ interface HomeWorkProps {
   /** The stay tasks of the agency, with their panel, as the «Da fare oggi» card of the stay journey had them. */
   stayJourney: boolean;
   canRecordPayment: boolean;
+  /** «Trova i check-in incompleti» of «Oggi» narrows the work to the check-ins until its chip is removed. */
+  onlyCheckIn: boolean;
+  onClearCheckIn: () => void;
 }
 
 /**
  * «Su cosa lavorare», «Di cosa si tratta» and the week of the Planner share one choice: what is picked in one is lit in the others, and
  * a bar of the week narrows the work to its booking.
  */
-export function HomeWork({ today, rows, propertyId, phone, allHref, canReadProperties, stayJourney, canRecordPayment }: HomeWorkProps) {
+export function HomeWork({ today, rows, propertyId, phone, allHref, canReadProperties, stayJourney, canRecordPayment, onlyCheckIn, onClearCheckIn }: HomeWorkProps) {
   const { t, i18n } = useTranslation();
   const [pick, setPick] = useState<WorkPick | null>(null);
   const query = useMemo(() => timelineQuery(today.today, WEEK_DAYS, propertyId), [today.today, propertyId]);
@@ -62,10 +65,20 @@ export function HomeWork({ today, rows, propertyId, phone, allHref, canReadPrope
     propertyId: picked?.propertyId ?? bar?.propertyId ?? activity?.propertyId,
     bookingId: picked?.bookingId ?? (bar?.type === 'Booking' ? bar.id : undefined) ?? activity?.bookingId,
   };
-  const filter = barStay ? { bookingId: barStay.bookingId, label: [barStay.guestName, barStay.bookingCode].filter(Boolean).join(' · ') } : null;
+  const barLabel = barStay ? [barStay.guestName, barStay.bookingCode].filter(Boolean).join(' · ') : '';
+  const filters: WorkFilter[] = [
+    ...(onlyCheckIn ? [{
+      id: 'checkin', text: t('dashboard.work.onlyCheckIn'), clearLabel: t('dashboard.work.showAllWork'), empty: t('dashboard.work.emptyCheckIn'),
+      matches: isCheckInWork, onClear: onClearCheckIn,
+    }] : []),
+    ...(barStay ? [{
+      id: 'booking', text: t('dashboard.week.selected', { label: barLabel }), clearLabel: t('dashboard.week.clear'), empty: t('dashboard.work.emptyBooking'),
+      matches: (item: WorkItem) => item.bookingId === barStay.bookingId, onClear: () => setPick(null),
+    }] : []),
+  ];
   const selectedLabel = picked
     ? [picked.row.title, propertyLabel(picked.propertyId, calendar.data?.properties)].filter(Boolean).join(' · ')
-    : bar ? filter?.label : activity?.title;
+    : bar ? barLabel : activity?.title;
   const pickedActivityId = picked?.row.taskType && picked.bookingId ? `work-${picked.row.taskType}-${picked.bookingId}` : activity?.id;
 
   const pickActivity = (chosen: CalendarActivity) => {
@@ -87,8 +100,7 @@ export function HomeWork({ today, rows, propertyId, phone, allHref, canReadPrope
           today={today.today}
           calendar={calendar.data}
           pickedId={picked?.row.id}
-          filter={filter}
-          onClearFilter={clear}
+          filters={filters}
           onPick={(item) => setPick({ kind: 'item', id: item.row.id })}
           allHref={allHref}
         />

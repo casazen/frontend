@@ -162,10 +162,10 @@ describe('Cruscotto with dashboardPlanner', () => {
     expect(within(week).getAllByTestId('timeline-row')).toHaveLength(3);
 
     fireEvent.click(within(week).getAllByTestId('timeline-bar').find((bar) => bar.dataset.itemId === 'tor')!);
-    expect(screen.getByTestId('home-work-filter')).toHaveTextContent('Selezionata: Moreau Test · TEST-tor');
+    expect(screen.getByTestId('home-work-filter-booking')).toHaveTextContent('Selezionata: Moreau Test · TEST-tor');
     expect(screen.getAllByTestId('home-work-item')).toHaveLength(1);
 
-    fireEvent.click(within(screen.getByTestId('home-work-filter')).getByRole('button', { name: 'Togli la selezione' }));
+    fireEvent.click(within(screen.getByTestId('home-work-filter-booking')).getByRole('button', { name: 'Togli la selezione' }));
     expect(screen.getAllByTestId('home-work-item')).toHaveLength(2);
   });
 
@@ -230,5 +230,20 @@ describe('Cruscotto with dashboardPlanner', () => {
     renderHome({ dashboardQueues: true, dashboardPlanner: true });
 
     expect(await screen.findByText('VTS Villa Test · Ospite arr · TEST-arr · arriva oggi alle 15:30')).toBeInTheDocument();
+  });
+
+  it('narrows «Su cosa lavorare» to the check-ins from «Oggi» until the chip is removed', async () => {
+    renderHome({ dashboardQueues: true, dashboardPlanner: true, checkInFollowUp: true });
+
+    fireEvent.click(await screen.findByRole('button', { name: i18n.t('checkInFollowUp.find') }));
+
+    const chip = await screen.findByTestId('home-work-filter-checkin');
+    expect(chip).toHaveTextContent('Solo i check-in da completare');
+    expect(screen.getAllByTestId('home-work-item')).toHaveLength(1);
+    expect(screen.getByTestId('home-work-item')).toHaveTextContent('Ospite arr');
+
+    fireEvent.click(within(chip).getByRole('button', { name: 'Mostra tutto il lavoro' }));
+    expect(screen.queryByTestId('home-work-filter-checkin')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('home-work-item')).toHaveLength(2);
   });
 });

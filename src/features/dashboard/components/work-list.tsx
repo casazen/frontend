@@ -32,39 +32,50 @@ function workIconOf(item: WorkItem): LucideIcon {
   return item.row.id.startsWith('ical-') ? RefreshCw : ListChecks;
 }
 
+export interface WorkFilter {
+  id: string;
+  text: string;
+  clearLabel: string;
+  empty: string;
+  matches: (item: WorkItem) => boolean;
+  onClear: () => void;
+}
+
 interface WorkListProps {
   items: readonly WorkItem[];
   today: string;
   calendar?: HostCalendarResponse;
   pickedId?: string;
-  filter?: { bookingId: string; label: string } | null;
-  onClearFilter: () => void;
+  filters?: readonly WorkFilter[];
   onPick: (item: WorkItem) => void;
   allHref?: string;
 }
 
-export function WorkList({ items, today, calendar, pickedId, filter, onClearFilter, onPick, allHref }: WorkListProps) {
+export function WorkList({ items, today, calendar, pickedId, filters = [], onPick, allHref }: WorkListProps) {
   const { t, i18n } = useTranslation();
-  const shown = filter ? items.filter((item) => item.bookingId === filter.bookingId) : items;
+  const shown = items.filter((item) => filters.every((filter) => filter.matches(item)));
   const action = allHref ? { href: allHref, actionLabel: t('dashboard.work.openTodo') } : {};
 
   return (
     <PlainSection title={t('dashboard.work.title')} count={items.length || undefined} data-testid="home-work" {...action}>
-      {filter ? (
-        <p className="flex">
-          <span className="inline-flex min-h-9 items-center gap-1 rounded-full border border-primary bg-primary-soft ps-3 text-xs font-semibold" data-testid="home-work-filter">
-            {t('dashboard.week.selected', { label: filter.label })}
-            <button type="button" className="grid size-9 place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
-              aria-label={t('dashboard.week.clear')} onClick={onClearFilter}>
-              <X aria-hidden="true" className="size-4" />
-            </button>
-          </span>
+      {filters.length > 0 ? (
+        <p className="flex flex-wrap gap-2">
+          {filters.map((filter) => (
+            <span key={filter.id} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-primary bg-primary-soft ps-3 text-xs font-semibold"
+              data-testid={`home-work-filter-${filter.id}`}>
+              {filter.text}
+              <button type="button" className="grid size-9 place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
+                aria-label={filter.clearLabel} onClick={filter.onClear}>
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            </span>
+          ))}
         </p>
       ) : null}
       {shown.length === 0 ? (
         <p role="status" className="flex items-center gap-2 py-2 text-sm text-foreground/75">
           <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-success" />
-          {t(filter ? 'dashboard.work.emptyBooking' : 'dashboard.work.empty')}
+          {filters[0]?.empty ?? t('dashboard.work.empty')}
         </p>
       ) : (
         <div className="overflow-hidden rounded-md border bg-card">

@@ -245,3 +245,9 @@ export function workRows(
   const kept = todo.filter((row) => !(row.taskType && SAME_AS_STAY[row.taskType] && tasks.has(`${SAME_AS_STAY[row.taskType]}:${row.bookingId}`)));
   return [...kept, ...stayTasks, ...balances.filter((row) => !paying.has(row.bookingId))];
 }
+
+const CHECK_IN_TODO = new Set(['CompleteGuestCheckIn', 'IdentityVerification']);
+
+export function isCheckInWork(item: Pick<WorkItem, 'row'>): boolean {
+  return CHECK_IN_TODO.has(item.row.taskType ?? '') || item.row.stayTask === 'checkin' || item.row.stayTask === 'identity';
+}

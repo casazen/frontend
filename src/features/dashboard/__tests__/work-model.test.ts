@@ -7,7 +7,7 @@ import type { HostCalendarResponse } from '@/types/host-calendar.types';
 import type { StayTask } from '@/types/stay-journey.types';
 import { buildTodoRows, type HomeRow } from '../lib/home-model';
 import {
-  balanceRows, buildWorkItems, groupWork, nextArrivalOf, plannerHrefOf, stayMoment, stayOf, stayTaskRows, workReason, workRows, workSubject,
+  balanceRows, buildWorkItems, isCheckInWork, groupWork, nextArrivalOf, plannerHrefOf, stayMoment, stayOf, stayTaskRows, workReason, workRows, workSubject,
 } from '../lib/work-model';
 
 const TODAY = '2026-12-18';
@@ -160,6 +160,14 @@ describe('everything the old cards listed', () => {
       { id: 'balance-arr', title: 'Saldo', to: '/', bookingId: 'arr' },
     ];
     expect(workRows(todo, tasks, balances).map((row) => row.id)).toEqual(['todo-2', 'todo-3', 'stay-checkin:arr', 'stay-payment:dep', 'balance-arr']);
+  });
+
+  it('knows the check-in work, from the server and from the stay journey', () => {
+    const row = (extra: Partial<HomeRow>): HomeRow => ({ id: 'x', title: 'x', to: '/', ...extra });
+    expect([
+      row({ taskType: 'CompleteGuestCheckIn' }), row({ taskType: 'IdentityVerification' }), row({ stayTask: 'checkin' }), row({ stayTask: 'identity' }),
+      row({ taskType: 'SendAlloggiati' }), row({ stayTask: 'cleaning' }),
+    ].map((candidate) => isCheckInWork({ row: candidate }))).toEqual([true, true, true, true, false, false]);
   });
 
   it('says the time of the arrival when the booking has one, and only the day otherwise', () => {
