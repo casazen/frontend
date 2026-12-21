@@ -2968,6 +2968,103 @@
       "comune": "Comune"
     },
     "seo": {
+      "visibility": {
+        "title": "Visibilità su Google",
+        "editor": "Gestisci contenuti",
+        "updated": "Ultimo aggiornamento",
+        "loading": "Caricamento dei dati Google…",
+        "network": "Report non disponibile. Controlla la connessione e i permessi.",
+        "refresh": "Rileggi report",
+        "stale": "Dati precedenti alle ultime 36 ore. Verifica la sincronizzazione giornaliera.",
+        "sample": "Dati di esempio · Nessuna connessione a Google",
+        "preview": "Mostra esempio",
+        "close": "Chiudi esempio",
+        "state": {
+          "disconnected": "Search Console scollegata. Configura sul server un account di servizio con accesso in lettura alla proprietà verificata.",
+          "configuration": "La proprietà configurata non corrisponde al sito pubblico. Controlla dominio e prefisso HTTPS.",
+          "pending": "In attesa della prima sincronizzazione giornaliera.",
+          "ready": "Ultima sincronizzazione completata.",
+          "partial": "Dati parziali. Verifica sitemap e ispezioni non riuscite.",
+          "quota": "Quota Google esaurita. Nuovo tentativo alla prossima sincronizzazione.",
+          "permission": "Google ha negato l’accesso. Verifica i permessi sulla proprietà e l’attivazione dell’API.",
+          "credentials": "Autenticazione Google fallita. Controlla l’account di servizio sul server.",
+          "error": "Sincronizzazione non riuscita. Se disponibili, sono mostrati gli ultimi dati validi."
+        },
+        "market": "Mercato",
+        "italy": "Italia",
+        "world": "Tutti i Paesi",
+        "segment": "Ricerche · solo indicatori",
+        "total": "Totale proprietà",
+        "intent": {
+          "brand": "Marchio CasaZen",
+          "software": "Software e PMS",
+          "guides": "Guide e adempimenti",
+          "stays": "Alloggi",
+          "other": "Altre ricerche"
+        },
+        "vs": "Periodo precedente",
+        "index": "Indicizzate",
+        "inventory": "{{n}} con esito Google",
+        "impressions": "Impressioni",
+        "clicks": "Clic",
+        "ctr": "CTR",
+        "privacy": "Confronto su 28 giorni. I segmenti stimano l’intento delle sole query visibili. Google oscura alcune ricerche e aggrega le pagine separatamente. I totali possono differire. Il trattino indica un dato assente o non applicabile.",
+        "truncated": "Limite di righe raggiunto. I dati per pagina o segmento possono essere incompleti.",
+        "pages": "Pagine e prossime azioni",
+        "text": "URL o comune",
+        "status": "Stato Google",
+        "group": "Gruppo",
+        "comune": "Comune",
+        "all": "Tutti",
+        "statusLabels": {
+          "unknown": "Sconosciuta a Google",
+          "lost": "Uscita dall’indice",
+          "crawled": "Scansionata, esclusa",
+          "discovered": "Rilevata, esclusa",
+          "redirect": "Reindirizzamento",
+          "excluded": "Esclusa",
+          "indexed": "Indicizzata",
+          "unavailable": "Nessun dato",
+          "failed": "Errore di ispezione"
+        },
+        "groupLabels": {
+          "product": "Prodotto",
+          "manual": "Manuale",
+          "local": "Guide locali",
+          "tax": "Tassa di soggiorno",
+          "stays": "Ricerca alloggi"
+        },
+        "found": "{{n}} pagine su {{total}} · Stato dell’indice, non una verifica in tempo reale.",
+        "prev": "Indietro",
+        "next": "Avanti",
+        "yes": "Sì",
+        "no": "No",
+        "published": "Pubblicata nel CMS",
+        "sitemap": "In sitemap",
+        "checked": "Ultima ispezione valida",
+        "crawl": "Ultima scansione",
+        "canonical": "Canonical di Google",
+        "declared": "Canonical dichiarato",
+        "reason": "Esito originale Google",
+        "mismatch": "Il canonical scelto da Google è diverso da quello dichiarato.",
+        "action": "Prossima azione",
+        "steps": {
+          "failed": "Controlla i permessi e la quota prima della prossima ispezione. L’esito visibile può essere precedente.",
+          "unpublished": "Verifica lo stato editoriale e rimuovi dalla sitemap gli URL ritirati.",
+          "missing": "Verifica che la pagina sia pubblica e indicizzabile prima di inserirla nella sitemap.",
+          "canonical": "Confronta le due pagine e allinea canonical, sitemap e link interni.",
+          "unknown": "Collega la pagina da una pagina già indicizzata e prova l’URL pubblicato in Search Console.",
+          "crawled": "Controlla contenuti duplicati e canonical. Aggiungi esempi originali utili al lettore.",
+          "discovered": "Verifica tempi di risposta e link interni verso questa pagina.",
+          "redirect": "Controlla la destinazione e usa l’URL finale nei link e nella sitemap.",
+          "excluded": "Leggi il motivo indicato da Google e verifica robots, noindex e canonical.",
+          "indexed": "Esamina impressioni e clic della pagina nel mercato selezionato.",
+          "unavailable": "Attendi il turno di ispezione o controlla manualmente l’URL in Search Console."
+        },
+        "open": "Apri pagina",
+        "inspect": "Controllo URL",
+        "console": "Apri Search Console e incolla l’URL"
+      },
       "title": "SEO e contenuti",
       "description": "Pagine pubbliche per comune: guide agli adempimenti, tassa di soggiorno e microsite dei fornitori.",
       "generateAll": "Genera tutti",
@@ -6676,6 +6773,10 @@
     }
   },
   "booking": {
+    "taxReminder": {
+      "verify": "Verifica chi incassa l’imposta prima di chiedere il pagamento all’ospite.",
+      "calculated": "Imposta calcolata {{amount}}. Incasso da verificare."
+    },
     "stayHistory": "Storico del soggiorno",
     "automaticCleaning": "Richiesta inviata dalla routine AI",
     "openCleaning": "Apri intervento",
@@ -20413,6 +20514,7 @@
     "approvalQueue": "Coda di approvazione",
     "assistant": "Assistente",
     "marketing": "Marketing",
+    "staffCrm": "CRM commerciale",
     "more": "Altro",
     "brandShort": "CASAZEN",
     "brandAdmin": "CASAZEN Admin",
@@ -26966,6 +27068,7 @@
         "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet svizzera cantone messaggi ospite consensi nuovo ospite esporta csv crm",
         "steps": [
           "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi. Con la nuova navigazione la scheda si apre in un pannello sopra l’elenco: in alto vedi la posizione nell’elenco con le frecce per l’ospite precedente e successivo, poi contatti, soggiorni con il codice della prenotazione, documenti e privacy. «Apri la prenotazione in corso» compare mentre l’ospite è in casa. «Apri la scheda completa», in fondo al pannello, apre la pagina dell’ospite. Anche i contatti di CRM e marketing si aprono in un pannello, con l’indice delle sezioni e le frecce.",
+          "Quando l’ospite invia tutti i dati richiesti, il check-in online è concluso. Non devi confermarlo di nuovo. La prenotazione mostra un promemoria separato se resta imposta da incassare o se devi verificare chi la riscuote. La notifica degli ospiti resta separata.",
           "Durante la lettura attendi il messaggio sullo schermo. Se la connessione si interrompe, usa «Invia di nuovo» per riprovare con la stessa foto. Senza il modulo AI, CasaZen legge il documento con OCR e un operatore verifica l’identità. Se il modulo AI e il confronto del volto sono attivi, dopo il consenso l’ospite guarda la fotocamera anteriore e segue una freccia alla volta. Se il viso esce dall’inquadratura, la guida aiuta a riposizionarlo. Nel modulo puoi raggiungere il primo campo da correggere e confermare i dati nello stesso passaggio. Per la patente fotografa fronte e retro. Per il passaporto basta la pagina con la foto. Durante il selfie un’illustrazione accompagna la freccia. CasaZen riusa la foto acquisita per il confronto con il selfie; se non basta, l’ospite la rifà nello stesso passo di verifica, senza tornare indietro. La ripresa del viso parte da sola appena la fotocamera è pronta. Le indicazioni compaiono sotto il video sul telefono e accanto al video quando c’è spazio. Nel check-in guidato, dopo i consensi e il confronto riuscito, il portale invia il check-in e mostra la conferma.",
           "Se l’ospite apre il check-in da un computer o da un tablet, il passo Documento mostra un codice QR: inquadrandolo con la fotocamera del telefono, il check-in si apre sul telefono dal primo passo, per fotografare il documento e, quando richiesto, scattare il selfie. I dati già scritti sull’altro dispositivo non passano sul telefono. Il codice apre il check-in come il link: l’ospite non deve condividerlo.",
           "In Impostazioni › Ospiti e soggiorno apri Guida della casa e scegli l’immobile, oppure apri la scheda dell’immobile e scegli Guida della casa dopo Accesso e istruzioni. Senza la nuova navigazione la voce è in Impostazioni › Immobili e unità. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Un link YouTube, Vimeo o a un file video su una riga a sé diventa un video. Premi Salva guida. Il Portale ospiti rimanda alla guida dell’alloggio finché non è completa.",
@@ -29839,6 +29942,7 @@
     "calculating": "Calcolo...",
     "calculationError": "Impossibile calcolare la tassa. Verifica i dati inseriti.",
     "tryCasaZen": "Prova CasaZen a {{comuneName}}",
+    "pmsLink": "Scopri il PMS per case vacanze e affitti brevi",
     "tryCasaZenDescription": "Crea il tuo account CasaZen e pubblica la tua casa.",
     "publishYourHome": "Pubblica la tua casa",
     "rateUnavailableTitle": "Tariffa non ancora disponibile per {{comuneName}}",
@@ -32062,7 +32166,7 @@
       },
       "title": "Il PMS per affitti",
       "accent": "con l’AI al centro.",
-      "intro": "Con CasaZen gestisci affitti brevi e lunghi in un solo calendario. L’AI prepara le risposte agli ospiti e organizza le pulizie al check-out.",
+      "intro": "CasaZen è il gestionale per host e property manager in Italia. Gestisci le prenotazioni in un calendario unico e usa l’AI per preparare le risposte agli ospiti e organizzare le pulizie.",
       "channels": "Collega i tuoi portali con il Channel Manager",
       "monthly": "{{price}} al mese",
       "vat": "+ IVA",
@@ -32230,7 +32334,7 @@
     },
     "meta": {
       "home": {
-        "title": "CasaZen | Gestionale per affitti brevi e lunghi con AI",
+        "title": "CasaZen | PMS con AI per affitti brevi e lunghi",
         "description": "Gestisci prenotazioni, ospiti, canali e pulizie con il PMS CasaZen. Scopri le automazioni AI, confronta i piani e calcola il prezzo per i tuoi appartamenti."
       },
       "features": {
@@ -32246,8 +32350,8 @@
         "description": "CasaZen è il gestionale per host e property manager di affitti brevi e lunghi in Italia, costruito sulle regole italiane. Come lavoriamo, dati societari e contatti."
       },
       "shortRent": {
-        "title": "Affitti brevi: adempimenti, calendario e prenotazioni dirette | CasaZen",
-        "description": "Per host e property manager di affitti brevi: CIN, Alloggiati Web, imposta di soggiorno, calendario, sito di prenotazione diretta e collegamento ai canali come Booking.com, Airbnb, Vrbo ed Expedia."
+        "title": "PMS per case vacanze e affitti brevi | CasaZen",
+        "description": "Con CasaZen gestisci calendario, prenotazioni dirette e check-in delle tue case vacanze. Prepara i dati per Alloggiati Web e calcola l’imposta di soggiorno."
       },
       "longRent": {
         "title": "Affitti lunghi: contratti, canoni e scadenze | CasaZen",
@@ -32256,6 +32360,10 @@
       "aiPms": {
         "title": "PMS AI: cos'è, come funziona e cosa automatizza | CasaZen",
         "description": "Cos'è un PMS AI e cosa automatizza: risposte agli ospiti, pulizie, prezzi, annunci e adempimenti, con l'autonomia che scegli tu. Cosa non fa, e piani da {{price}} al mese."
+      },
+      "channels": {
+        "title": "Channel manager per case vacanze e affitti brevi | CasaZen",
+        "description": "Come sincronizzare Airbnb e Booking.com con CasaZen. Confronta channel manager e calendari iCal per gestire disponibilità, tariffe e prenotazioni."
       }
     },
     "areas": {
@@ -32572,7 +32680,7 @@
         "title": "Domande frequenti",
         "intro": "Cosa fa CasaZen e cosa no, senza giri di parole.",
         "q1": "CasaZen fa anche da channel manager?",
-        "a1": "Sì. CasaZen ha un channel manager integrato: le prenotazioni di Airbnb, Booking.com, Vrbo, Expedia e degli altri portali collegati arrivano da sole, e prezzi, disponibilità, soggiorno minimo e chiusure che imposti in CasaZen vanno ai portali, insieme a testi e foto dell'annuncio. Messaggi e recensioni dei portali li gestisci da CasaZen.",
+        "a1": "Sì, su attivazione. Il channel manager collega gli annunci al calendario di CasaZen. Puoi ricevere le prenotazioni e inviare disponibilità, tariffe e restrizioni ai portali supportati. Le funzioni disponibili dipendono dal collegamento attivo per ciascun portale.",
         "q2": "CasaZen invia i dati degli ospiti ad Alloggiati Web?",
         "a2": "Sì. Quando i dati degli ospiti sono completi, CasaZen li invia ad Alloggiati Web per te, con il tuo account Alloggiati e la tua delega oppure tramite il channel manager integrato, e conserva le ricevute della Questura. Le scadenze di 6 e 24 ore restano sotto controllo.",
         "q3": "L'imposta di soggiorno viene calcolata per ogni comune?",
@@ -32761,7 +32869,7 @@
         "caption": "Schermata registrata dall'app con dati di esempio."
       },
       "links": {
-        "shortRent": "Affitti brevi in regola",
+        "shortRent": "PMS per case vacanze",
         "tax": "Tassa di soggiorno a {{comune}}"
       }
     },
@@ -33083,13 +33191,18 @@
       "subject": "Richiesta di invito a CasaZen"
     },
     "shortRent": {
-      "title": "Affitti brevi",
-      "intro": "Per host e property manager: regole italiane sotto controllo, un calendario solo e un sito di prenotazione diretta, insieme ai canali che già usi.",
+      "title": "PMS per case vacanze e affitti brevi",
+      "intro": "CasaZen è il gestionale per host e property manager che affittano case vacanze in Italia. In un unico calendario vedi le prenotazioni dai portali e quelle dal tuo sito.",
       "otherLink": "Vai agli affitti lunghi",
-      "featuresTitle": "Tutto quello che serve per affittare in regola",
-      "featuresIntro": "Dagli adempimenti alle prenotazioni, spiegato senza giri di parole.",
+      "reporting": "Alloggiati Web e ISTAT",
+      "featuresTitle": "Dalla prenotazione al check-in",
+      "featuresIntro": "Un ospite parte al mattino e il successivo arriva nel pomeriggio. Dal calendario controlli gli orari, organizzi le pulizie e raccogli i dati per il check-in online.",
       "siteTitle": "Il tuo sito di prenotazione",
-      "siteIntro": "Un sito pubblico con il tuo nome e i tuoi colori, dove gli ospiti prenotano e pagano direttamente."
+      "siteIntro": "Un sito pubblico con il tuo nome e i tuoi colori, dove gli ospiti prenotano e pagano direttamente.",
+      "guides": "Guide pratiche per chi gestisce case vacanze",
+      "checkin": "Check-in online",
+      "tax": "Imposta di soggiorno",
+      "website": "Prenotazioni dirette"
     },
     "longRent": {
       "title": "Affitti lunghi",
@@ -33224,6 +33337,33 @@
       "q10": "CasaZen fa anche da channel manager?",
       "a10": "Sì. CasaZen ha un channel manager integrato: le prenotazioni di Airbnb, Booking.com, Vrbo, Expedia e degli altri portali collegati arrivano da sole, e prezzi, disponibilità, soggiorno minimo e chiusure che imposti in CasaZen vanno ai portali, insieme a testi e foto dell'annuncio. Messaggi e recensioni dei portali li gestisci da CasaZen.",
       "moreTitle": "Approfondisci"
+    },
+    "channels": {
+      "title": "Channel manager per case vacanze",
+      "intro": "Il channel manager di CasaZen collega gli annunci dei portali al calendario della tua casa vacanze. Su attivazione, ricevi le prenotazioni e invii disponibilità, prezzi e restrizioni ai canali supportati.",
+      "example": "Una prenotazione su Airbnb, la stessa casa su Booking.com",
+      "scenario": "Un ospite prenota dal 12 al 15 agosto. Devi chiudere tre notti sul secondo portale e poter accettare un nuovo arrivo il 15. Il modo in cui si aggiornano le date dipende dal collegamento.",
+      "compare": "Channel manager o iCal?",
+      "ical": "Con i calendari iCal",
+      "manager": "Con il channel manager attivo",
+      "i1": "CasaZen legge le date occupate circa ogni 15 minuti. Il blocco importato non contiene il prezzo o il nome dell’ospite.",
+      "i2": "Il link iCal di CasaZen esporta prenotazioni dirette, inserimenti manuali e blocchi locali. Non ritrasmette a Booking.com le notti importate da Airbnb.",
+      "i3": "Collega anche i calendari dei due portali tra loro, in entrambe le direzioni. I tempi di aggiornamento di ciascun portale possono lasciare le stesse notti prenotabili per minuti o ore.",
+      "m1": "Abbina gli annunci dei due portali allo stesso alloggio e verifica che entrambi i collegamenti siano attivi.",
+      "m2": "La prenotazione entra nel PMS e il channel manager aggiorna le disponibilità sugli altri canali collegati. Controlla che il secondo portale mostri le tre notti occupate.",
+      "m3": "Per i portali che lo consentono puoi anche modificare tariffe, soggiorno minimo e chiusure da CasaZen.",
+      "check": "Cosa verificare prima di collegare gli annunci",
+      "lead": "Il supporto varia per portale. Prima di attivare il collegamento, indica i siti su cui pubblichi e le funzioni che ti servono.",
+      "q1": "Qual è la differenza tra un PMS e un channel manager?",
+      "a1": "Il PMS gestisce il soggiorno, dal calendario al check-in e alle pulizie. Il channel manager scambia i dati tra il PMS e i portali di prenotazione. In CasaZen puoi usare il PMS anche con i soli calendari iCal.",
+      "q2": "Quando mi basta iCal?",
+      "a2": "Se vuoi vedere quali date sono occupate e gestisci separatamente prezzi e dati degli ospiti, iCal può bastare. Se cambi spesso tariffe o soggiorno minimo su più portali, verifica quali di queste operazioni supporta il channel manager per i tuoi annunci.",
+      "q3": "Come controllo un annuncio dopo il collegamento?",
+      "a3": "Confronta le prenotazioni future del portale con il calendario di CasaZen. Per ogni alloggio controlla le date di arrivo e partenza, le chiusure manuali e lo stato della sincronizzazione. Se le date non coincidono, verifica l’abbinamento prima di riaprire le vendite.",
+      "guide": "Guida ai collegamenti iCal e ai portali",
+      "plans": "Confronta i piani",
+      "pms": "PMS per case vacanze",
+      "demo": "Prova la demo del PMS"
     }
   },
   "siteAppearance": {

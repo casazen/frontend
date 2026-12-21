@@ -74,4 +74,4 @@ Suggerimento di risposta: citare sempre `url`, dire «secondo la guida» solo pe
 
 ## Pubblicazione
 
-Le pagine sono pubbliche (stesso dominio dell'app, nessun login) e oggi **non indicizzabili** (`ROBOTS = 'noindex, follow'` in `scripts/build-guida.mjs`): cambiare quella costante e rigenerare per farle comparire nei motori di ricerca. Nessuna informazione riservata deve entrare nei sorgenti.
+Il manuale pubblico nasce con `noindex, follow`. Solo nella build Vercel di produzione con vetrina abilitata, `scripts/prerender-site.mjs` prepara nella cartella `dist` le guide selezionate in `src/site/site-guides.ts`. Aggiunge canonical, collegamento al prodotto e voce in `sitemap-site.xml`. Tutte le altre pagine, comprese ricerca e pagine aggregate, restano escluse. Prima di ampliare l’elenco, verificare contenuti, disponibilità delle funzioni e collegamenti. Nessuna informazione riservata deve entrare nei sorgenti.

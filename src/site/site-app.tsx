@@ -2,6 +2,7 @@ import type { i18n as I18n } from 'i18next';
 import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { AiPmsPage } from './components/ai-pms-page';
+import { ChannelManagerPage } from './components/channel-manager-page';
 import { SiteLayout } from './components/site-layout';
 import { LongRentPage, ShortRentPage } from './components/rent-pages';
 import { AboutPage, FeaturesPage, HomePage, SuppliersPage } from './components/site-pages-content';
@@ -23,6 +24,8 @@ function PageContent({ page, legal }: { page: SitePageId; legal: SiteLegal }) {
       return <HomePage legal={legal} />;
     case 'aiPms':
       return <AiPmsPage legal={legal} />;
+    case 'channels':
+      return <ChannelManagerPage legal={legal} />;
     case 'shortRent':
       return <ShortRentPage legal={legal} />;
     case 'longRent':

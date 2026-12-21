@@ -4,8 +4,10 @@ import { showLoginEntryPoints } from '@/config/login-entry';
 import { createSiteI18n } from './site-i18n';
 import { SiteApp } from './site-app';
 import { readSiteLegal, readSiteOrigin } from './site-config';
-import { aiPmsFaq } from './site-faq';
+import { aiPmsFaq, channelFaq, homeFaq } from './site-faq';
 import { isPublicSiteEnabled } from './site-gate';
+import { productionGuides } from './site-guides';
+export { prepareGuide } from './site-guides';
 import { buildSiteHead } from './site-head';
 import { buildSiteSitemap, SITE_ASSET_DIR, SITE_PAGES, type SitePage } from './site-pages';
 import { formatEuro, LOWEST_MONTHLY_PRICE } from './site-pricing';
@@ -27,13 +29,15 @@ export function renderSitePages(year: number): RenderedSitePage[] {
   return SITE_PAGES.map((page) => {
     const i18n = createSiteI18n('it');
     const html = renderToString(createElement(SiteApp, { page: page.id, i18n, legal, year, showLogin }));
+    const faqs = { aiPms: aiPmsFaq, channels: channelFaq, home: homeFaq };
+    const faq = page.id in faqs ? faqs[page.id as keyof typeof faqs](i18n.t, i18n.language) : undefined;
     const head = buildSiteHead({
       page,
       title: i18n.t(`site.meta.${page.id}.title`),
       description: i18n.t(`site.meta.${page.id}.description`, { price: formatEuro(LOWEST_MONTHLY_PRICE, i18n.language) }),
       origin,
       legal,
-      faq: page.id === 'aiPms' ? aiPmsFaq(i18n.t, i18n.language) : undefined,
+      faq,
     });
     const root = `<div id="root" data-site-page="${page.id}" data-site-year="${year}">${html}</div>`;
     return { page, head, root };
@@ -52,7 +56,12 @@ export function isSiteServed(vercelEnv: string | undefined): boolean {
   });
 }
 
+export function siteGuides(vercelEnv: string | undefined) {
+  const origin = readSiteOrigin(import.meta.env.VITE_PUBLIC_SITE_URL);
+  return productionGuides(isSiteServed(vercelEnv) ? origin : null, vercelEnv);
+}
+
 export function renderSiteSitemap(vercelEnv: string | undefined): string | null {
   const origin = readSiteOrigin((import.meta.env as Record<string, unknown>).VITE_PUBLIC_SITE_URL);
-  return origin && isSiteServed(vercelEnv) ? buildSiteSitemap(origin) : null;
+  return origin && isSiteServed(vercelEnv) ? buildSiteSitemap(origin, siteGuides(vercelEnv)) : null;
 }

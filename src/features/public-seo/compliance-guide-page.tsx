@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom';
+import { SeoProductLink } from './components/seo-product-link';
 import { useTranslation } from 'react-i18next';
 import { Loader2, MapPin } from 'lucide-react';
 import { useComplianceGuide } from '@/queries/use-public-seo';
@@ -77,6 +78,7 @@ export function ComplianceGuidePage() {
         rates={page.touristTaxRates ?? []}
       />
 
+      <SeoProductLink />
       {page.cta && <SeoCtaBlock cta={page.cta} comuneName={page.comuneName} comuneSlug={page.comuneSlug} />}
       <SeoDisclaimerFooter lastRefreshedAt={page.lastRefreshedAt} aiGenerated={page.aiGenerated} />
 
