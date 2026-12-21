@@ -1,9 +1,11 @@
+import { isManualGuide } from '@/site/site-guides';
 import { recordAction, type SiteAction } from '@/api/seo-actions.api';
 import { hasConsent } from './cookie-consent';
 import { SITE_PAGES } from '@/site/site-pages';
 
 const touch = 'casazen:seo-entry';
-const guide = /^\/p\/(?:affitti-brevi(?:\/[a-z0-9-]+\/[a-z0-9-]+)?|tassa-soggiorno\/[a-z0-9-]+)$/;
+const localGuide = /^\/p\/(?:affitti-brevi(?:\/[a-z0-9-]+\/[a-z0-9-]+)?|tassa-soggiorno\/[a-z0-9-]+)$/;
+const guide = (path: string) => localGuide.test(path) || isManualGuide(path);
 const sources = ['assistant', 'google', 'bing', 'unknown', 'other'];
 function source() {
   if (!document.referrer) return 'unknown';
@@ -18,14 +20,14 @@ export function trackAction(event: SiteAction) {
   if (!hasConsent('statistics')) return;
   try {
     let path = window.location.pathname;
-    if (!guide.test(path) && !SITE_PAGES.some(p => p.path === path)) return;
+    if (!guide(path) && !SITE_PAGES.some(p => p.path === path)) return;
     let channel = source();
     if (event === 'guide_to_pms') {
-      if (!guide.test(path)) return;
+      if (!guide(path)) return;
       sessionStorage.setItem(touch, JSON.stringify({ path, channel, until: Date.now() + 1800000 }));
     } else {
       const prior = JSON.parse(sessionStorage.getItem(touch) ?? 'null');
-      if (prior?.until > Date.now() && guide.test(prior.path) && sources.includes(prior.channel) &&
+      if (prior?.until > Date.now() && guide(prior.path) && sources.includes(prior.channel) &&
         document.referrer && new URL(document.referrer).origin === location.origin) {
         path = prior.path;
         channel = prior.channel;

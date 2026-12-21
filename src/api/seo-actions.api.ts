@@ -1,3 +1,5 @@
+let client: Promise<typeof import('./client')> | undefined;
+
 export type SiteAction = 'guide_to_pms' | 'demo_start' | 'invite_click';
 
 export function recordAction(event: SiteAction, path: string, source: string) {
@@ -9,5 +11,6 @@ export function recordAction(event: SiteAction, path: string, source: string) {
       if (navigator.sendBeacon(base + endpoint, new Blob([JSON.stringify(payload)], { type: 'application/json' }))) return;
     } catch { /* Retry through the public API with the same idempotency key. */ }
   }
-  void import('./client').then(({ ApiClient }) => ApiClient.post<void>(endpoint, payload, { public: true })).catch(() => undefined);
+  client ??= import('./client').catch(error => { client = undefined; throw error; });
+  void client.then(({ ApiClient }) => ApiClient.post<void>(endpoint, payload, { public: true })).catch(() => undefined);
 }
