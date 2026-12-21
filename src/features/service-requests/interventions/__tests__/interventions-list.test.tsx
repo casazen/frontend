@@ -124,6 +124,19 @@ describe('useInterventionsList (SR-08)', () => {
     expect(idsOf(listFor(COLLABORATOR).menu?.(cancellable) ?? [])).toEqual(['page', 'call', 'whatsapp']);
   });
 
+  it('shows the linked guest and stay dates in the main column and mobile card only for linked requests', () => {
+    const list = listFor(MANAGER);
+    const column = list.columns.find((candidate) => candidate.id === 'request');
+    const cell = { open: (children: ReactNode) => children };
+    const row = request({ stay: { bookingId: 'b1', guestName: 'Ada Verdi', checkIn: '2026-12-17', checkOut: '2026-12-19' } });
+    const view = render(<>{column?.render(row, cell)}</>);
+    expect(view.container).toHaveTextContent(/Soggiorno.*Ada Verdi.*17 dic.*19 dic/);
+    expect(list.card?.(row).meta).toContainEqual(expect.objectContaining({ label: 'Soggiorno', text: expect.stringMatching(/Ada Verdi.*17 dic.*19 dic/) }));
+    view.rerender(<>{column?.render(request({}), cell)}</>);
+    expect(view.container).not.toHaveTextContent('Soggiorno');
+    expect(list.card?.(request({})).meta).not.toContainEqual(expect.objectContaining({ label: 'Soggiorno' }));
+  });
+
   it('useInterventionsList_Rows_ShowThePictureOfTheWorkAndTheInitialsOfTheSupplier', () => {
     const list = listFor(MANAGER);
     const row = request({});

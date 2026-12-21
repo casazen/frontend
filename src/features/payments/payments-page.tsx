@@ -9,7 +9,7 @@ import { ListView } from '@/components/shared/list-view/list-view';
 import { Segmented } from '@/components/ui/segmented';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { useCommercialModule, useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { REPORTS_PATH } from '@/features/reports/reports-pills';
 import { usePayments } from '@/queries/use-payments';
@@ -23,6 +23,7 @@ import type { PaymentListItem } from '@/types';
 import { PaymentLedgerPeriod } from './components/payment-ledger-period';
 import { usePaymentsList, type PaymentPanelActions } from './payments-list';
 import { RecordPaymentPanel } from './components/record-payment-panel';
+import { TaxReceivables } from './receivables/tax-receivables';
 import { ReceivablesSection } from './receivables/receivables-section';
 import { PAYMENT_DRAWER_KIND, RECORD_PAYMENT_TASK, withoutRecordPanel } from './lib/payment-panels';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
@@ -32,7 +33,7 @@ const NO_PAYMENTS: readonly PaymentListItem[] = [];
 
 const SUMMARY_TILE = 'max-sm:py-2 max-sm:[&>span:last-child]:mt-0 max-sm:[&>span:last-child]:text-lg';
 
-type PaymentsView = 'payments' | 'ledger';
+type PaymentsView = 'payments' | 'ledger' | 'tax';
 
 function PaymentsSummary({ months, today, overdue }: { months: readonly PaymentsMonth[]; today: string; overdue?: readonly PaymentReceivableTotal[] }) {
   const { t, i18n } = useTranslation();
@@ -108,6 +109,7 @@ export function PaymentsPage() {
   );
   const { flags } = useFeatureFlags();
   const drawer = useDetailDrawer();
+  const taxOn = useCommercialModule('compliance') && flags.touristTaxOnlinePayment && hasPermission('short-rent', 'booking.read');
   const canWrite = hasPermission('short-rent', 'payment.write');
   const openRecord = useCallback(
     (bookingId?: string) =>
@@ -157,7 +159,7 @@ export function PaymentsPage() {
           title={t('nav.payments')}
           description={t('payment.list.description')}
           primary={
-            !canWrite
+            !canWrite || view === 'tax'
               ? undefined
               : panels
                 ? { label: t('payment.list.actions.record'), icon: Plus, onClick: () => openRecord(), testId: 'payments-record' }
@@ -172,12 +174,13 @@ export function PaymentsPage() {
           onValueChange={setView}
           options={[
             { value: 'payments', label: t('paymentLedger.switch.byPayment'), testId: 'payments-view-payments' },
+            ...(taxOn ? [{ value: 'tax' as const, label: t('checkin.wizard.steps.tax.label'), testId: 'payments-view-tax' }] : []),
             { value: 'ledger', label: t('paymentLedger.switch.byPeriod'), testId: 'payments-view-ledger' },
           ]}
           testId="payments-view-switch"
         />
 
-        {view === 'ledger' ? (
+        {view === 'tax' && taxOn ? <TaxReceivables canWrite={canWrite} /> : view === 'ledger' ? (
           <PaymentLedgerPeriod />
         ) : (
           <>
