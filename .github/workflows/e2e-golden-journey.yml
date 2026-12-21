@@ -23,6 +23,8 @@ concurrency:
 
 jobs:
   gj-l3:
+    permissions:
+      contents: read
     name: GJ L3 (UI, ephemeral stack)
     runs-on: ubuntu-24.04
     # The job takes 6-9 minutes; on 8 Nov every run hung for 32 minutes in the suite step and failed after 36: 15 minutes
@@ -50,7 +52,8 @@ jobs:
       E2E_BACKEND_DIR: ${{ github.workspace }}/backend
       E2E_BACKEND_NO_BUILD: '1'
       # Secrets are exposed as env and tested through env.*: the `secrets` context is not allowed in a step `if:`.
-      BACKEND_REPO_TOKEN: ${{ secrets.BACKEND_REPO_TOKEN }}
+      # Dependabot cannot use Actions secrets. Its read-only token can fetch the public backend.
+      BACKEND_REPO_TOKEN: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.token || secrets.BACKEND_REPO_TOKEN }}
       STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
       STRIPE_TEST_PUBLISHABLE_KEY: ${{ secrets.STRIPE_TEST_PUBLISHABLE_KEY }}
     steps:
@@ -93,7 +96,8 @@ jobs:
         with:
           repository: casazen/backend
           ref: ${{ steps.other.outputs.ref }}
-          token: ${{ secrets.BACKEND_REPO_TOKEN }}
+          token: ${{ env.BACKEND_REPO_TOKEN }}
+          persist-credentials: false
           path: backend
       - uses: actions/setup-node@v7
         with:
