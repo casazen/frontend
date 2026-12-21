@@ -143,10 +143,10 @@ describe('GuestList: the CRM profiles of the host', () => {
     expect(CrmApi.getGuests).toHaveBeenCalledWith(expect.objectContaining({ page: 1, pageSize: 20, sort: 'lastStay' }));
   });
 
-  it('GuestList_WithTheUnifiedMenu_IsCrmAndMarketingAndOpensTheSameGuestsInOspiti', async () => {
+  it('GuestList_WithTheUnifiedMenu_IsCrmAndOpensTheSameGuestsInOspiti', async () => {
     renderList('/app/short-rent/crm/guests', { unifiedNavigation: true });
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'CRM e marketing' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'CRM' })).toBeInTheDocument();
     expect(screen.getByTestId('crm-open-guests')).toHaveAttribute('href', '/app/short-rent/guests');
   });
 
