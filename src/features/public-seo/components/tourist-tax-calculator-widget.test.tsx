@@ -29,7 +29,7 @@ const firenze: PublicTouristTaxRateSummary = {
 
 function mockMutation(data?: PublicTouristTaxCalculateResponse) {
   vi.mocked(publicSeoQueries.useCalculateTouristTax).mockReturnValue({
-    mutateAsync,
+    mutate: (args: unknown) => mutateAsync(args),
     data,
     isPending: false,
     isError: false,
@@ -105,5 +105,33 @@ describe('TouristTaxCalculatorWidget', () => {
       'Tariffa non disponibile per queste date',
     );
     expect(screen.queryByTestId('tax-calculation-error')).not.toBeInTheDocument();
+  });
+
+  it('sends only confirmed positions and refuses an unverified legacy result', () => {
+    mockMutation(response({}));
+    render(<TouristTaxCalculatorWidget comuneSlug="firenze" comuneName="Firenze" rates={[firenze]} />);
+    fireEvent.click(screen.getByLabelText('Esenzione confermata · Adulto 1'));
+    fireEvent.click(screen.getByTestId('tax-calculate-button'));
+    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ confirmedExemptions: [1] }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Impossibile confermare');
+    fireEvent.change(screen.getByTestId('tax-children-input'), { target: { value: '101' } });
+    fireEvent.click(screen.getByTestId('tax-calculate-button'));
+    expect(mutateAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('explains age exemptions and allocates every cent of the stay', () => {
+    mockMutation(response({ guests: [
+      { position: 1, amount: 18, taxableNights: 3, ageExempt: false, confirmedExempt: false },
+      { position: 2, amount: 18, taxableNights: 3, ageExempt: false, confirmedExempt: false },
+      { position: 3, amount: 0, taxableNights: 0, ageExempt: true, confirmedExempt: false },
+    ] }));
+    render(<TouristTaxCalculatorWidget comuneSlug="firenze" comuneName="Firenze" rates={[firenze]} />);
+    expect(screen.getByText('Esenzione per età')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Prezzo per notte (€)'), { target: { value: '100,00' } });
+    fireEvent.change(screen.getByLabelText('Extra totali (€)'), { target: { value: '0,01' } });
+    const output = screen.getByTestId('tax-calculation-result');
+    expect(output).toHaveTextContent('336,01 €');
+    expect(output).toHaveTextContent('168,00 € × 1');
+    expect(output).toHaveTextContent('168,01 € × 1');
   });
 });
