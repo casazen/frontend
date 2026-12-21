@@ -79,6 +79,17 @@ afterEach(() => {
 });
 
 describe('SeoHubPage', () => {
+  it('filters published articles without creating crawlable search combinations', () => {
+    renderHub();
+    fireEvent.click(screen.getByRole('button', { name: 'Tassa di soggiorno' }));
+    expect(screen.queryByTestId('seo-hub-guides')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'CÒMO' } });
+    expect(screen.getByTestId('seo-hub-calculators')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Napoli' } });
+    expect(screen.getByRole('status')).toHaveTextContent('Nessuna guida');
+    expect(canonicalHref()).toBe(HUB.canonicalUrl);
+  });
+
   it('SeoHubPage_PublishedPages_LinksEveryPageBySection', () => {
     renderHub();
 

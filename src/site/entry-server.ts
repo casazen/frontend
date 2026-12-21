@@ -7,6 +7,7 @@ import { readSiteLegal, readSiteOrigin } from './site-config';
 import { aiPmsFaq, channelFaq, homeFaq } from './site-faq';
 import { isPublicSiteEnabled } from './site-gate';
 import { productionGuides } from './site-guides';
+export { renderSearchEntry } from './search-entry';
 export { prepareGuide } from './site-guides';
 import { buildSiteHead } from './site-head';
 import { buildSiteSitemap, SITE_ASSET_DIR, SITE_PAGES, type SitePage } from './site-pages';
