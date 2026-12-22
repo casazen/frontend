@@ -167,3 +167,17 @@ it('links the company profile to the existing software and website without claim
   expect(head).not.toContain('sameAs');
   expect(buildWebSiteJsonLd(origin).alternateName).toBe('example.test');
 });
+
+it.each(['destinations', 'lake'] as const)('connects the %s guide to the publisher and the correct place', id => {
+  const origin = 'https://site.example.test';
+  const input = { page: sitePageById(id), title: 'A < B', description: 'D', origin, legal: NO_LEGAL };
+  const head = buildSiteHead(input);
+  const guide = JSON.parse(head.split('application/ld+json">')[1].split('</script>')[0]);
+  expect(guide.publisher['@id']).toBe(origin + '/#organization');
+  expect(guide.about.name).toBe(id === 'lake' ? 'Lago di Como' : 'Italia');
+  expect(guide.breadcrumb.itemListElement.map((step: { item: string }) => step.item)).toEqual(
+    [origin + '/', origin + '/destinazioni', ...(id === 'lake' ? [origin + '/lago-di-como'] : [])],
+  );
+  expect(head).not.toContain('VacationRental');
+  expect(buildSiteHead({ ...input, origin: null })).not.toContain('application/ld+json');
+});

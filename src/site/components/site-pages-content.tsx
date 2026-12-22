@@ -55,6 +55,10 @@ function LocalGuides() {
       <div>
         <h2 id="guide-comuni-title">{t('site.home.guides.title')}</h2>
         <p>{t('site.home.guides.text')}</p>
+        <div className="flex flex-col items-start">
+          <a href={sitePageById('destinations').path} className="cz-guide-index">{t('site.destinations.label')} <ArrowRight size={17} aria-hidden="true" /></a>
+          <a href={sitePageById('lake').path} className="cz-guide-index">{t('site.lake.label')} <ArrowRight size={17} aria-hidden="true" /></a>
+        </div>
         <a href={SEO_HUB_PATH} className="cz-guide-index">{t('site.home.guides.cta')} <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
       <ul>

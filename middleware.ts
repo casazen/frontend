@@ -31,11 +31,13 @@ export const SITE_PAGE_FILES: Readonly<Record<string, string>> = {
   '/affitti-lunghi': 'affitti-lunghi.html',
   '/funzionalita': 'funzionalita.html',
   '/per-i-fornitori': 'per-i-fornitori.html',
+  '/destinazioni': 'destinazioni.html',
+  '/lago-di-como': 'lago-di-como.html',
   '/chi-siamo': 'chi-siamo.html',
 };
 
 export const config = {
-  matcher: ['/search', '/robots.txt', '/indexnow-key.txt', '/', '/pms-ai', '/channel-manager-case-vacanze', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo'],
+  matcher: ['/search', '/robots.txt', '/indexnow-key.txt', '/', '/pms-ai', '/channel-manager-case-vacanze', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo', '/destinazioni', '/lago-di-como'],
 };
 
 const SITE_ASSET_DIR = '_site';
