@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   CalendarX2, Check, CheckCircle2, Clock, Coins, FileText, IdCard, ListChecks, LogOut, MessageSquare, RefreshCw, Wrench, X, type LucideIcon,
@@ -51,13 +52,20 @@ interface WorkListProps {
   allHref?: string;
 }
 
+const PREVIEW_SIZE = 2;
+
 export function WorkList({ items, today, calendar, pickedId, filters = [], onPick, allHref }: WorkListProps) {
   const { t, i18n } = useTranslation();
-  const shown = items.filter((item) => filters.every((filter) => filter.matches(item)));
+  const [expanded, setExpanded] = useState(false);
+  const matching = items.filter((item) => filters.every((filter) => filter.matches(item)));
+  const preview = matching.slice(0, PREVIEW_SIZE);
+  const selected = pickedId ? matching.find(item => item.row.id === pickedId) : undefined;
+  if (selected && !preview.includes(selected)) preview[PREVIEW_SIZE - 1] = selected;
+  const groups = groupWork(matching);
   const action = allHref ? { href: allHref, actionLabel: t('dashboard.work.openTodo') } : {};
 
   return (
-    <PlainSection title={t('dashboard.work.title')} count={items.length || undefined} data-testid="home-work" {...action}>
+    <PlainSection title={t('dashboard.work.title')} count={matching.length || undefined} data-testid="home-work" {...action}>
       {filters.length > 0 ? (
         <p className="flex flex-wrap gap-2">
           {filters.map((filter) => (
@@ -72,52 +80,62 @@ export function WorkList({ items, today, calendar, pickedId, filters = [], onPic
           ))}
         </p>
       ) : null}
-      {shown.length === 0 ? (
+      {matching.length === 0 ? (
         <p role="status" className="flex items-center gap-2 py-2 text-sm text-foreground/75">
           <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-success" />
           {filters[0]?.empty ?? t('dashboard.work.empty')}
         </p>
       ) : (
         <div className="overflow-hidden rounded-md border bg-card">
-          {groupWork(shown).map(({ group, items: grouped }) => (
-            <section key={group} aria-labelledby={`home-work-${group}`} data-testid={`home-work-${group}`}>
-              <h3 id={`home-work-${group}`} className="px-3 pt-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase sm:px-4">
-                {t(`dashboard.work.groups.${group}`)} · {grouped.length}
-              </h3>
-              <ul role="list" className="divide-y border-b last:border-b-0">
-                {grouped.map((item) => {
-                  const Icon = workIconOf(item);
-                  const picked = pickedId === item.row.id;
-                  const reason = workReason(item.row, t);
-                  return (
-                    <li key={item.row.id} data-testid="home-work-item" data-selected={picked || undefined}
-                      className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 sm:flex-nowrap sm:px-4', picked && 'bg-primary-soft shadow-[inset_4px_0_var(--color-primary)]')}>
-                      <button type="button" aria-pressed={picked} onClick={() => onPick(item)}
-                        className="flex min-h-11 min-w-0 flex-1 basis-56 items-start gap-3 rounded-md py-1 text-left focus-visible:outline-2 focus-visible:outline-ring">
-                        <span aria-hidden="true" className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border-[1.5px] border-primary text-primary-text">
-                          <Icon className="size-3.5" />
-                        </span>
-                        <span className="min-w-0 space-y-0.5">
-                          <span className="block font-semibold wrap-anywhere">{item.row.title}</span>
-                          <span className="block text-sm wrap-anywhere">{workSubject(item, today, calendar, t, i18n.language)}</span>
-                          {reason ? (
-                            <span className="flex items-start gap-1.5 text-sm text-muted-foreground" data-testid="home-work-reason">
-                              <Clock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />{reason}
-                            </span>
-                          ) : null}
-                        </span>
-                      </button>
-                      {item.row.action ? (
-                        <div className="flex shrink-0 flex-wrap items-center gap-2 ps-10 sm:ps-0">
-                          <RowActionControl action={item.row.action} name={item.row.subject ?? item.row.title} />
-                        </div>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
+          {matching.length > PREVIEW_SIZE && (
+            <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
+              className="min-h-11 w-full border-b px-3 text-start text-sm font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-4">
+              {expanded ? t('dashboard.todo.showLess') : t('dashboard.todo.seeAll', { count: matching.length })}
+            </button>
+          )}
+          {groups.map(({ group, items: grouped }) => {
+            const visible = expanded ? grouped : grouped.filter(item => preview.includes(item));
+            if (!visible.length) return null;
+            return (
+              <section key={group} aria-labelledby={`home-work-${group}`} data-testid={`home-work-${group}`}>
+                <h3 id={`home-work-${group}`} className="px-3 pt-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase sm:px-4">
+                  {t(`dashboard.work.groups.${group}`)} · {grouped.length}
+                </h3>
+                <ul role="list" className="divide-y border-b last:border-b-0">
+                  {visible.map((item) => {
+                    const Icon = workIconOf(item);
+                    const picked = pickedId === item.row.id;
+                    const reason = workReason(item.row, t);
+                    return (
+                      <li key={item.row.id} data-testid="home-work-item" data-selected={picked || undefined}
+                        className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 sm:flex-nowrap sm:px-4', picked && 'bg-primary-soft shadow-[inset_4px_0_var(--color-primary)]')}>
+                        <button type="button" aria-pressed={picked} onClick={() => onPick(item)}
+                          className="flex min-h-11 min-w-0 flex-1 basis-56 items-start gap-3 rounded-md py-1 text-left focus-visible:outline-2 focus-visible:outline-ring">
+                          <span aria-hidden="true" className={cn('mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border', group === 'now' ? 'border-primary text-primary-text' : 'text-muted-foreground')}>
+                            <Icon className="size-3.5" />
+                          </span>
+                          <span className="min-w-0 space-y-0.5">
+                            <span className="block font-semibold wrap-anywhere">{item.row.title}</span>
+                            <span className="block text-sm wrap-anywhere">{workSubject(item, today, calendar, t, i18n.language)}</span>
+                            {reason ? (
+                              <span className="flex items-start gap-1.5 text-sm text-muted-foreground" data-testid="home-work-reason">
+                                <Clock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />{reason}
+                              </span>
+                            ) : null}
+                          </span>
+                        </button>
+                        {item.row.action ? (
+                          <div className="flex shrink-0 flex-wrap items-center gap-2 ps-10 sm:ps-0">
+                            <RowActionControl action={item.row.action} name={item.row.subject ?? item.row.title} />
+                          </div>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
         </div>
       )}
     </PlainSection>

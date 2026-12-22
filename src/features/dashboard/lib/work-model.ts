@@ -7,8 +7,8 @@ import type { HostCalendarItem, HostCalendarProperty, HostCalendarResponse } fro
 import type { StayTask, StayTaskType } from '@/types/stay-journey.types';
 import type { HomeRow, RowAction } from './home-model';
 
-export type WorkGroup = 'now' | 'today' | 'later';
-export const WORK_GROUPS: readonly WorkGroup[] = ['now', 'today', 'later'];
+export type WorkGroup = 'now' | 'today' | 'later' | 'undated';
+export const WORK_GROUPS: readonly WorkGroup[] = ['now', 'today', 'later', 'undated'];
 
 type CalendarBooking = Extract<HostCalendarItem, { type: 'Booking' }>;
 
@@ -92,17 +92,14 @@ function dayOf(row: HomeRow): string {
   return romeDateOf(row.dueAt) || row.day || row.checkInArrival || '';
 }
 
-/**
- * Adesso: overdue, or a stay that arrives or leaves today and waits for it. Oggi: due today (or with no date: a guest who wrote, a
- * calendar to fix). Prossimi giorni: the rest. Inside a group the nearest deadline first, then the server's priority, then its order.
- */
 export function groupOf(row: HomeRow, stay: WorkStay | undefined, today: string, now: Date): WorkGroup {
   const day = dayOf(row);
   const overdue = row.note?.overdue === true || (row.dueAt ? Date.parse(row.dueAt) < now.getTime() : false);
-  const touchesToday = stay !== undefined && (stay.checkIn === today || stay.checkOut === today);
+  const arrival = stay?.checkIn ?? row.checkInArrival ?? row.day;
   const blocking = row.identityPending === true || row.arrivalBlocked === true;
-  if (overdue || (touchesToday && (!day || day <= today)) || (blocking && (!day || day <= today))) return 'now';
-  if (!day || day <= today) return 'today';
+  if (overdue || (blocking && (!arrival || arrival <= today))) return 'now';
+  if (!day) return 'undated';
+  if (day <= today) return 'today';
   return 'later';
 }
 
@@ -121,6 +118,13 @@ export function buildWorkItems(rows: readonly HomeRow[], today: DashboardToday, 
         bookingId: row.bookingId ?? null,
         propertyId: stay?.propertyId ?? row.property?.id ?? null,
       };
+    })
+    .filter(({ row, stay }) => {
+      if (row.done) return false;
+      const checkIn = stay?.today?.checkIn;
+      const complete = checkIn?.state === 'Completed' && checkIn.dataComplete;
+      const collectData = row.taskType === 'CompleteGuestCheckIn' || row.stayTask === 'checkin';
+      return !complete || !collectData || row.identityPending === true || row.arrivalBlocked === true;
     })
     .sort((a, b) => WORK_GROUPS.indexOf(a.group) - WORK_GROUPS.indexOf(b.group)
       || dueTime(a.row) - dueTime(b.row)

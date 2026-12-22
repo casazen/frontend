@@ -367,6 +367,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
     const to = verificationPath(review.bookingId);
     return {
       id: `review-${review.bookingId}`,
+      bookingId: review.bookingId,
       taskType: 'IdentityVerification',
       title: t('checkInFollowUp.identityPending'),
       identityPending: true,
@@ -412,7 +413,9 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
       };
     });
 
-  const messages = (options.threads ?? []).filter((thread) => inScope(thread.propertyId ?? null)).map((thread) => messageRow(thread, context));
+  const messages = (options.threads ?? [])
+    .filter((thread) => inScope(thread.propertyId ?? null) && (!isHubThread(thread) || thread.needsReply !== false))
+    .map((thread) => messageRow(thread, context));
 
   const failing = feeds
     .filter((feed) => feed.lastImportStatus === 'Failure' || feed.lastImportStatus === 'PartialFailure')

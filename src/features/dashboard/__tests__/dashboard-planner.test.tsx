@@ -125,9 +125,9 @@ describe('Cruscotto with dashboardPlanner', () => {
   it('puts «Su cosa lavorare» first, grouped, with what each work is about and why now', async () => {
     renderHome({ dashboardQueues: true, dashboardPlanner: true });
 
-    const now = await screen.findByTestId('home-work-now');
-    expect(await within(now).findByText('VTS Villa Test · Ospite arr · TEST-arr · arriva oggi')).toBeInTheDocument();
-    expect(within(now).getByTestId('home-work-reason')).toHaveTextContent("Servono i dati dell'ospite per la schedina Alloggiati. Entro oggi alle 17:30");
+    const dueToday = await screen.findByTestId('home-work-today');
+    expect(await within(dueToday).findByText('VTS Villa Test · Ospite arr · TEST-arr · arriva oggi')).toBeInTheDocument();
+    expect(within(dueToday).getByTestId('home-work-reason')).toHaveTextContent("Servono i dati dell'ospite per la schedina Alloggiati. Entro oggi alle 17:30");
     expect(within(screen.getByTestId('home-work-later')).getByText(/Alloggiati Web da inviare: Moreau Test/)).toBeInTheDocument();
     expect(screen.getByTestId('home-today')).toBeInTheDocument();
     expect(screen.queryByTestId('stay-today-card')).not.toBeInTheDocument();
@@ -139,7 +139,7 @@ describe('Cruscotto with dashboardPlanner', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Completa i dati dell'ospite Ospite arr/ }));
 
     const panel = await screen.findByTestId('home-work-context');
-    expect(within(panel).getByTestId('home-work-why')).toHaveTextContent('Perché adesso');
+    expect(within(panel).getByTestId('home-work-why')).toHaveTextContent('Dettagli');
     expect(panel).toHaveTextContent('TEST-arr · Airbnb');
     expect(panel).toHaveTextContent('Ospite arr · 2 ospiti');
     expect(within(panel).getByTestId('home-work-status')).toHaveTextContent('Pagata');
@@ -198,6 +198,16 @@ describe('Cruscotto with dashboardPlanner', () => {
     renderHome({ dashboardQueues: true, dashboardPlanner: true });
 
     const now = await screen.findByTestId('home-work-now');
+    const list = screen.getByTestId('home-work');
+    expect(within(list).getAllByTestId('home-work-item')).toHaveLength(2);
+    expect(screen.queryByTestId('home-work-later')).not.toBeInTheDocument();
+    const toggle = within(list).getByRole('button', { name: 'Vedi tutte (3)' });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByTestId('home-work-later')).toBeInTheDocument();
+    fireEvent.click(within(list).getByRole('button', { name: 'Mostra meno' }));
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(within(list).getAllByTestId('home-work-item')).toHaveLength(2);
     const balance = within(now).getAllByTestId('home-work-item').find((item) => item.textContent?.includes('Saldo da incassare'))!;
     expect(within(balance).getByTestId('home-work-reason')).toHaveTextContent(/Il soggiorno non è ancora saldato\. Da incassare: 120,00\s€/);
     expect(within(balance).getByRole('link', { name: /Registra incasso/ })).toHaveAttribute('href', '/app/short-rent/bookings/dep?tab=payment');
@@ -207,17 +217,17 @@ describe('Cruscotto with dashboardPlanner', () => {
     vi.mocked(stayJourneyApi.tasks).mockResolvedValue(stayTasks);
     renderHome({ dashboardQueues: true, dashboardPlanner: true, stayJourney: true });
 
-    const now = await screen.findByTestId('home-work-now');
-    await within(now).findByText('Check-in online');
+    const dueToday = await screen.findByTestId('home-work-today');
+    await within(dueToday).findByText('Check-in online');
     expect(screen.queryByRole('button', { name: /Completa i dati dell'ospite Ospite arr/ })).not.toBeInTheDocument();
     expect(screen.queryByTestId('stay-today-card')).not.toBeInTheDocument();
 
-    fireEvent.click(within(now).getByRole('button', { name: /Pulizie/ }));
+    fireEvent.click(within(dueToday).getByRole('button', { name: /Pulizie/ }));
     const context = await screen.findByTestId('home-work-context');
     expect(within(context).getByTestId('home-work-why')).toHaveTextContent('Nessuno pulisce dopo la partenza');
     expect(within(context).getByRole('link', { name: /Assegna/ })).toHaveAttribute('href', '/app/short-rent/interventions?bookingId=arr');
 
-    fireEvent.click(within(now).getByRole('button', { name: /Sollecita/ }));
+    fireEvent.click(within(dueToday).getByRole('button', { name: /Sollecita/ }));
     const panel = await screen.findByTestId('stay-task-panel');
     expect(within(panel).getByTestId('task-body')).toHaveTextContent('body checkin');
   });
