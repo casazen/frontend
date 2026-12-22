@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
+import type { PublicOrgDto } from '@/types';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, CalendarCheck, Check, ChevronDown, Info, Lock, Mail, Receipt, WifiOff, Zap } from 'lucide-react';
 import { EmbedCheckoutLink } from '@/features/embed/embed-checkout-link';
@@ -63,9 +64,10 @@ function PriceHead() {
 }
 
 function ModeLine() {
+  const demo = useOutletContext<{ org?: PublicOrgDto } | null>()?.org?.demoCheckout;
   const { t } = useTranslation();
   const { acceptsBookings } = useBooking();
-  if (!acceptsBookings) return null;
+  if (!acceptsBookings || demo) return null;
   return (
     <p className="pp-mode">
       <Zap aria-hidden />
@@ -325,6 +327,7 @@ export function BookingCta({ onChoose }: { onChoose: (what: Exclude<OpenSheet, n
 }
 
 function Trust() {
+  const demo = useOutletContext<{ org?: PublicOrgDto } | null>()?.org?.demoCheckout;
   const { t, i18n } = useTranslation();
   const { quote, property, acceptsBookings } = useBooking();
   const locale = siteLocale(i18n.language);
@@ -351,7 +354,7 @@ function Trust() {
       {acceptsBookings ? (
         <li>
           <Lock aria-hidden />
-          <span>{t('propertyBooking.trust.stripe')}</span>
+          <span>{t(demo ? 'siteHome.demo.title' : 'propertyBooking.trust.stripe')}</span>
         </li>
       ) : null}
       {showFees ? (

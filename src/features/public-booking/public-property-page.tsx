@@ -1,8 +1,10 @@
+import { coastalSite } from '@/features/public-site/coastal-theme';
 import { lazy, Suspense } from 'react';
 import { useOutletContext, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { Mail, MessageCircle } from 'lucide-react';
+import { CoastalCover } from './coastal-cover';
 import { useOrgProperties, useOrgPublicProperty } from '@/queries/use-public-org';
 import { useTrackViewItem } from '@/features/host-tracking/use-track-ecommerce';
 import { ReviewsSection } from '@/features/reviews/components/reviews-section';
@@ -146,9 +148,10 @@ function PropertyPageBody({ property, org, orgSlug, basePath, hostLabel }: Prope
   return (
     <div className="pp-stay" data-testid="public-property-page">
       <PropertyStructuredData property={property} org={org} />
-      <PropertyUtilBar basePath={basePath} hasOtherHomes={(homes.data?.length ?? 0) > 1} shareTitle={property.name} shareUrl={shareUrl} />
-
-      <PropertyHeader property={property} />
+      <CoastalCover enabled={coastalSite(org)} photo={property.photoUrls[0]}>
+        <PropertyUtilBar basePath={basePath} hasOtherHomes={(homes.data?.length ?? 0) > 1} shareTitle={property.name} shareUrl={shareUrl} />
+        <PropertyHeader property={property} />
+      </CoastalCover>
       <PropertyFacts property={property} />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-x-8">
         <div className="min-w-0">

@@ -1,3 +1,4 @@
+import { coastalPalette } from '@/features/public-site/coastal-theme';
 import { CheckInWaitOverlay } from '../checkin/components/checkin-wait-overlay';
 import { ArrowLeft, BookOpen, CalendarDays, CalendarX2, ShieldCheck, UserRound, ChevronRight, Ellipsis, Globe2, House, MapPin, UsersRound, ClipboardCheck, CreditCard, FileText, Leaf, MessageCircle, ShoppingBag } from 'lucide-react';
 import { GuestSupplierOrders } from './guest-supplier-orders';
@@ -157,7 +158,7 @@ const copy = {
 } satisfies Record<string, readonly [string, string, string, string, string]>;
 
 interface StayOverview {
-  branding: { name: string; logoUrl: string | null; primaryColor: string | null; phone?: string | null; colorScheme?: PublicColorScheme | null };
+  branding: { themeId?: string; fontId?: string | null; name: string; logoUrl: string | null; primaryColor: string | null; phone?: string | null; colorScheme?: PublicColorScheme | null };
   stay: {
     propertyName: string;
     city: string;
@@ -515,7 +516,8 @@ function GuestPortalPage({ token }: { token: string }) {
       ...(stay.status === 'cancelled' ? [] : [{ key: 'chat' as const, href: href('chat'), label: say('tabMessages'), shortLabel: say('tabMessages'), current: chat }]),
     ];
     return (
-      <div className="guest-portal sz-portal" data-stay-layout="redesign" data-home={home || undefined} lang={language} style={{
+      <div className="guest-portal sz-portal" data-stay-layout="redesign"
+        data-coastal={coastalPalette(overview.branding.themeId, overview.branding.fontId, accent) || undefined} lang={language} style={{
         '--stay-accent': accent,
         '--stay-on-accent': readableTextOn(accent).color,
       } as CSSProperties}>

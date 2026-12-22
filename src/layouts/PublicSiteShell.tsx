@@ -1,3 +1,5 @@
+import { coastalSite } from '@/features/public-site/coastal-theme';
+import '@/features/public-booking/coastal-stay.css';
 import { useEffect, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -146,7 +148,7 @@ export function PublicSiteShell({ mode = 'org' }: PublicSiteShellProps) {
     <SiteAppearanceProvider value={appearance}>
       <div
         className="public-site-root flex min-h-screen flex-col"
-        data-demo-site={org?.demoCheckout || undefined}
+        data-demo-site={coastalSite(org) || undefined}
         data-theme={themeId}
         data-font={fontId ?? undefined}
         data-brand={isOrgMode ? undefined : 'casazen'}

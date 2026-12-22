@@ -1,3 +1,4 @@
+import { coastalSite } from '@/features/public-site/coastal-theme';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { TFunction } from 'i18next';
@@ -45,7 +46,7 @@ export function HomeHero({ org, slug, cards, destinations, searchPath, loading =
   const tagline = org.tagline?.trim() ?? '';
   const subtitle = (org as HomeOrg).subtitle?.trim() || homesLine(cards, locale, t);
   const rating = siteRating(cards);
-  const accent = org.demoCheckout ? tagline.lastIndexOf(' ') : -1;
+  const accent = coastalSite(org) ? tagline.lastIndexOf(' ') : -1;
 
   const search = () => navigate(searchHref(searchPath, searchParams));
 
