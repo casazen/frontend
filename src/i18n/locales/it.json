@@ -32478,11 +32478,11 @@
       "lugano": {
         "label": "Lugano",
         "title": "Dove dormire a Lugano senza auto",
-        "intro": "La stazione di Lugano è in salita rispetto a Piazza della Riforma. Se arrivi con valigie o passeggino, prima di scegliere la casa controlla il percorso reale tra la fermata e l’ingresso.",
+        "intro": "La stazione di Lugano è più in alto del centro. Con una valigia o un passeggino, la scelta tra dormire vicino ai binari e dormire sul lago dipende anche da come farai il tragitto di ritorno.",
         "section": "Tre punti di partenza sul Ceresio",
         "a": {
           "title": "Vicino alla stazione",
-          "text": "Per chi parte presto conta il tragitto fino al binario. Controlla l’orario della funicolare tra la stazione e il centro e prevedi un’alternativa per gli arrivi serali."
+          "text": "Se il treno parte presto, cerca un ingresso sul lato della stazione e controlla quanto impieghi a piedi fino al binario. Dal centro il ritorno è in salita."
         },
         "b": {
           "title": "Centro e Parco Ciani",
@@ -32492,7 +32492,27 @@
           "title": "Paradiso e San Salvatore",
           "text": "Paradiso è un comune distinto da Lugano. Se vuoi salire al Monte San Salvatore, confronta la distanza dalla funicolare e dalla fermata ferroviaria di Lugano-Paradiso."
         },
-        "example": "Un giorno a piedi? Scendi in centro dalla stazione, raggiungi il Parco Ciani lungo il lago e torna verso il LAC. Per il rientro calcola anche il dislivello. In appartamento due ospiti imponibili per due notti pagano in totale CHF 8 di tassa ordinaria."
+        "example": "Un giorno a piedi? Scendi in centro dalla stazione, raggiungi il Parco Ciani lungo il lago e torna verso il LAC. Per il rientro calcola anche il dislivello. In appartamento due ospiti imponibili per due notti pagano in totale CHF 8 di tassa ordinaria.",
+        "arrival": {
+          "jump": "Dalla stazione al centro",
+          "title": "Come scendere dalla stazione di Lugano al centro",
+          "intro": "Dalla stazione FFS a Piazza Cioccaro sono circa dieci minuti a piedi in discesa. Se hai bagagli pesanti, la funicolare ti porta direttamente in piazza.",
+          "a": {
+            "title": "In funicolare, 92 secondi",
+            "text": "La funicolare collega la stazione FFS e Piazza Cioccaro in entrambe le direzioni. Le corse sono continue, tutti i giorni dalle 05:00 alle 00:15. I 92 secondi sono il tempo a bordo."
+          },
+          "b": {
+            "title": "A piedi con il passeggino",
+            "text": "Per evitare la scalinata accanto alla cattedrale di San Lorenzo, usa il passaggio pedonale di fronte alla stazione. Segui il percorso nel verde, poi scendi lungo via Bertaccio fino a Piazza Cioccaro."
+          },
+          "c": {
+            "title": "In autobus o in taxi",
+            "text": "Alla stazione FFS prendi la linea 2 in direzione Castagnola e scendi a Lugano Centro. Se arrivi tardi, verifica prima le ultime corse. Trovi anche una postazione taxi vicino alla stazione."
+          },
+          "credit": "Percorso a piedi suggerito dal servizio informazioni di Lugano Region. Prima di partire, controlla gli orari e gli avvisi di servizio di TPL.",
+          "rail": "TPL · Funicolare e orari",
+          "bus": "TPL · Linea 2 verso il centro"
+        }
       },
       "locarno": {
         "label": "Locarno e Ascona",
