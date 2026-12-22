@@ -1,6 +1,7 @@
 import type { i18n as I18n } from 'i18next';
 import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
+import { DestinationGuide } from './components/destination-guide';
 import { AiPmsPage } from './components/ai-pms-page';
 import { ChannelManagerPage } from './components/channel-manager-page';
 import { SiteLayout } from './components/site-layout';
@@ -34,6 +35,9 @@ function PageContent({ page, legal }: { page: SitePageId; legal: SiteLegal }) {
       return <FeaturesPage legal={legal} />;
     case 'suppliers':
       return <SuppliersPage legal={legal} />;
+    case 'destinations':
+    case 'lake':
+      return <DestinationGuide lake={page === 'lake'} />;
     case 'about':
       return <AboutPage legal={legal} />;
   }

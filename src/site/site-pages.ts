@@ -8,7 +8,7 @@
  * the paths; `src/test/site-middleware.test.ts` checks that both lists are the same.
  */
 
-export type SitePageId = 'home' | 'aiPms' | 'channels' | 'shortRent' | 'longRent' | 'features' | 'suppliers' | 'about';
+export type SitePageId = 'home' | 'aiPms' | 'channels' | 'shortRent' | 'longRent' | 'features' | 'suppliers' | 'about' | 'destinations' | 'lake';
 
 export interface SitePage {
   id: SitePageId;
@@ -29,6 +29,8 @@ export const SITE_PAGES: readonly SitePage[] = [
   { id: 'features', path: '/funzionalita', file: 'funzionalita.html' },
   { id: 'suppliers', path: '/per-i-fornitori', file: 'per-i-fornitori.html' },
   { id: 'about', path: '/chi-siamo', file: 'chi-siamo.html' },
+  { id: 'destinations', path: '/destinazioni', file: 'destinazioni.html' },
+  { id: 'lake', path: '/lago-di-como', file: 'lago-di-como.html' },
 ];
 
 export function sitePageById(id: SitePageId): SitePage {

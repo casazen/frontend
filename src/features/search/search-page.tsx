@@ -87,6 +87,10 @@ export function SearchPage() {
       {!searched && <aside className="public-site-card mx-auto my-10 max-w-3xl space-y-3 p-6">
         <h2 className="public-display text-2xl">{t('publicSeo.reader.compare')}</h2>
         <p>{t('publicSeo.reader.destinations')}</p>
+        <nav className="flex flex-wrap gap-x-6">
+          <a className="py-3 font-semibold underline" href="/destinazioni">{t('site.destinations.label')}</a>
+          <a className="py-3 font-semibold underline" href="/lago-di-como">{t('site.lake.label')}</a>
+        </nav>
         <h2 className="public-display text-2xl">{t('publicSeo.reader.plan')}</h2>
         <p>{t('publicSeo.reader.planText')}</p>
 

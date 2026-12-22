@@ -77,6 +77,12 @@ export function SiteLayout({ current, legal, year, showLogin, children }: SiteLa
             <p className="font-semibold text-white">{t('site.footer.resourcesTitle')}</p>
             <ul className="mt-3 space-y-2">
               <li>
+                <a href={sitePageById('destinations').path} className={FOOTER_LINK}>{t('site.destinations.label')}</a>
+              </li>
+              <li>
+                <a href={sitePageById('lake').path} className={FOOTER_LINK}>{t('site.lake.label')}</a>
+              </li>
+              <li>
                 <a href={SEO_HUB_PATH} className={FOOTER_LINK}>
                   {t('site.footer.guides')}
                 </a>
