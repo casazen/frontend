@@ -8774,6 +8774,10 @@ Prima di condividere il link controlla tre cose:
 2. Almeno una casa è «Pubblicata» (attiva, non in pausa e con «Mostra la casa sul sito» acceso: vedi Quando una casa compare sul sito).
 3. Hai pubblicato informativa privacy e termini di prenotazione in Impostazioni › Documenti sito. Sono tuoi: CasaZen non li scrive. Se non li hai, chiedili al tuo consulente. Passi: Pubblicare l'informativa privacy e i termini del sito.
 
+### Prenotazione di prova
+
+Nella vetrina dimostrativa abilitata in test, scegli le date e gli ospiti, apri una casa e controlla il preventivo. Il riepilogo indica Prenotazione di prova. Dopo aver letto le condizioni puoi selezionare Conferma in test. CasaZen registra il soggiorno per Ospite Demo e occupa le date in calendario. Non vengono richiesti dati di pagamento né inviate email di conferma. Per ripetere la prova scegli altre date o annulla il soggiorno di prova dal gestionale.
+
 ### Funzionalità
 
 Funzionalità: Anteprima e link del sito; Cosa fa: Mostra il sito com'è per gli ospiti e permette di copiare il link del sito e delle singole case; Dove si trova: Sito di prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Controllare il tuo sito e copiare il link

@@ -52,6 +52,7 @@ export interface PublicOperator {
 }
 
 export interface PublicOrgDto {
+  demoCheckout?: boolean;
   slug: string;
   displayName: string;
   logoUrl: string | null;

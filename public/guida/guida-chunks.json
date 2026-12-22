@@ -13434,6 +13434,23 @@
    "testo": "Sito di prenotazione (Sito e portali; si trova in: Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto sito · Impostazioni › Documenti sito; per: Gestore, Amministratore, Ospite) — in breve\n\nCon la nuova navigazione la voce e il titolo della pagina si chiamano Booking engine, nel gruppo «Servizi»: è la stessa pagina.\nIl sito di prenotazione è la pagina pubblica dove i tuoi ospiti vedono le tue case, scelgono le date, pagano con la carta e prenotano direttamente da te, senza passare da un portale. Lo apri da Affitti brevi › Sito di prenotazione (il titolo in cima alla pagina è lo stesso): vedi l'anteprima, l'elenco delle case pubblicate e i link da copiare e condividere.\nTu scegli come appare (logo, copertina, tema, caratteri, colore), quali documenti legali pubblicare e dove mettere il link. L'ospite non crea nessun account: bastano nome, e-mail e un pagamento sicuro con Stripe.\nPrima di condividere il link controlla tre cose:\n1. Stripe è «Attivo». Senza Stripe attivo il sito non prende prenotazioni: l'ospite vede «Le prenotazioni online sono in pausa». Prima di collegarlo (Impostazioni › Stripe Connect, solo l'amministratore) tieni pronti i dati che Stripe chiede per verificarti: di solito un documento d'identità e il conto bancario su cui ricevere i soldi (cosa serve davvero lo decide Stripe). Lo stato passa da «Non collegato» a «In verifica» e poi «Attivo»; finché non è «Attivo» il sito non prende prenotazioni. Passi: Collegare Stripe per ricevere i pagamenti online.\n2. Almeno una casa è «Pubblicata» (attiva, non in pausa e con «Mostra la casa sul sito» acceso: vedi Quando una casa compare sul sito).\n3. Hai pubblicato informativa privacy e termini di prenotazione in Impostazioni › Documenti sito. Sono tuoi: CasaZen non li scrive. Se non li hai, chiedili al tuo consulente. Passi: Pubblicare l'informativa privacy e i termini del sito."
   },
   {
+   "id": "sito-prenotazione#prenotazione-di-prova",
+   "tipo": "concetto",
+   "pagina": "sito-prenotazione",
+   "titolo_pagina": "Sito di prenotazione",
+   "sezione": "Sito e portali",
+   "chi": [
+    "gestore",
+    "amministratore",
+    "ospite"
+   ],
+   "dove": "Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto sito · Impostazioni › Documenti sito",
+   "titolo": "Prenotazione di prova: Sito di prenotazione",
+   "url": "/guida/sito-prenotazione.html#prenotazione-di-prova",
+   "stato": "disponibile",
+   "testo": "Sito di prenotazione (Sito e portali; si trova in: Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto sito · Impostazioni › Documenti sito; per: Gestore, Amministratore, Ospite) — prenotazione di prova\n\nNella vetrina dimostrativa abilitata in test, scegli le date e gli ospiti, apri una casa e controlla il preventivo. Il riepilogo indica Prenotazione di prova. Dopo aver letto le condizioni puoi selezionare Conferma in test. CasaZen registra il soggiorno per Ospite Demo e occupa le date in calendario. Non vengono richiesti dati di pagamento né inviate email di conferma. Per ripetere la prova scegli altre date o annulla il soggiorno di prova dal gestionale."
+  },
+  {
    "id": "sito-prenotazione#funzionalita",
    "tipo": "funzionalita",
    "pagina": "sito-prenotazione",

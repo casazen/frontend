@@ -11,6 +11,7 @@ import type { PublicStaysResult } from '@/types/public-stays.types';
 const HOME_MAX_HOUSES = 12;
 
 export function HousesSection({
+  demo,
   orgSlug,
   result,
   stay,
@@ -18,6 +19,7 @@ export function HousesSection({
 }: {
   orgSlug: string;
   result: PublicStaysResult;
+  demo?: boolean;
   stay: StayState;
   searchPath: string;
 }) {
@@ -38,7 +40,7 @@ export function HousesSection({
     >
       <header className="hm-head">
         <div className="hm-head__text">
-          <h2 id="home-houses-title">{t('siteHome.houses.title')}</h2>
+          <h2 id="home-houses-title">{t(demo ? 'siteHome.demo.choose' : 'siteHome.houses.title')}</h2>
           <p className="hm-head__lead">
             {answered
               ? t('siteHome.houses.leadDates', {

@@ -6,6 +6,7 @@ import { useOrgPublicProperty } from '@/queries/use-public-org';
 import { Button } from '@/components/ui/button';
 import { PublicSiteState } from '@/features/public-site/components/public-site-state';
 import { BookingProvider } from '@/features/public-booking/booking/booking-provider';
+import { DemoCheckout } from '@/features/public-booking/checkout/demo-checkout';
 import { CheckoutFlow } from '@/features/public-booking/checkout/checkout-flow';
 import { EMPTY_DRAFT, type CheckoutDraft } from '@/features/public-booking/checkout/checkout-model';
 import { buildOrgBookingPath } from '@/lib/booking-url';
@@ -76,7 +77,9 @@ export function CheckoutPage() {
       contactEmail={org.contactEmail}
       childrenAges={draft.childrenAges}
     >
-      <CheckoutFlow org={org} orgSlug={orgSlug} draft={draft} onDraft={setDraft} />
+      {org.demoCheckout
+        ? <DemoCheckout org={org} draft={draft} onDraft={setDraft} />
+        : <CheckoutFlow org={org} orgSlug={orgSlug} draft={draft} onDraft={setDraft} />}
     </BookingProvider>
   );
 }
