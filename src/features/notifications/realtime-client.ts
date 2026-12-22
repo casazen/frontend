@@ -1,3 +1,4 @@
+import { currentDemoWorkspace } from '@/lib/demo-workspace';
 import { apiConfig } from '@/config/api.config';
 import { ALERT_URGENCIES, type AlertUrgency, type PendingAlert } from '@/types/alert';
 
@@ -87,8 +88,10 @@ export function parseAlert(payload: unknown): PendingAlert | null {
 export function createSignalrFactory(getAccessToken: () => Promise<string | undefined>, url: string = hubUrl()): HubConnectionFactory {
   return async () => {
     const { HubConnectionBuilder, LogLevel } = await import('@microsoft/signalr');
+    const workspace = currentDemoWorkspace();
+    const endpoint = workspace ? `${url}${url.includes("?") ? "&" : "?"}demoWorkspace=${encodeURIComponent(workspace)}` : url;
     return new HubConnectionBuilder()
-      .withUrl(url, { accessTokenFactory: async () => (await getAccessToken()) ?? '' })
+      .withUrl(endpoint, { accessTokenFactory: async () => (await getAccessToken()) ?? '' })
       .withAutomaticReconnect({ nextRetryDelayInMilliseconds: (context) => reconnectDelay(context.previousRetryCount + 1) })
       .configureLogging(LogLevel.None)
       .build();

@@ -3908,6 +3908,7 @@
           "interventionPayer": "Interventi: «Chi paga» (proprietario o agenzia, come previsto dal mandato; mai l'ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese come riga «Intervento». Spento: tutto come prima.",
           "paymentReceivables": "Incassi: con il filtro «Da incassare» compare la lista da incassare, una tabella per valuta con il suo totale, chi paga, scadenza, stato (In scadenza, Scaduto, Link inviato, Dal canale) e le azioni Invia link, Registra e Sollecita; filtri Link di pagamento, Scaduti, Entro 7 giorni, Dall'ospite, Dal canale. «In attesa di incasso» dice anche quanto è scaduto. Spento: tutto come prima.",
           "dashboardPlanner": "Cruscotto: «Su cosa lavorare» in cima, raggruppato in Adesso, Oggi e Prossimi giorni, con l'immobile, l'ospite, la prenotazione, il perché e la scadenza di ogni attività; scegliendone una si apre «Di cosa si tratta» con il soggiorno, cosa viene dopo e lo stato, e sotto «La settimana nel planner», in sola lettura, evidenzia la riga e la barra. Planner: le icone delle attività da fare (check-in e identità, incasso, Alloggiati, approvazione) sul giorno della prenotazione. Nell'elenco ci sono anche i saldi da incassare di chi arriva o parte oggi (con «Registra incasso») e, con il percorso del soggiorno, le sue attività: il pulsante apre il pannello dell'attività come prima, e «Assegna» porta l'intervento di pulizia nella pagina Interventi. Quando la prenotazione ha l'orario d'arrivo previsto, la voce lo dice («arriva oggi alle 15:30»). Spento: tutto come prima.",
+          "demoWorkspaces": "Al login i titolari con profili demo collegati possono scegliere il workspace da aprire. La scelta vale per la scheda corrente.",
           "dashboardCleaningAssign": "Cruscotto: in «Su cosa lavorare», «Assegna» su una pulizia da assegnare apre un riquadro sulla voce con i fornitori di pulizia dell'immobile, il predefinito per primo e già scelto e i tuoi fornitori segnati; «Assegna a …» crea l'intervento con un clic e dice a chi è andato, e gli errori (pulizia già assegnata, soggiorno non ancora da pulire, fornitore non disponibile) restano nel riquadro. Senza fornitori il riquadro porta alla pagina Interventi. Spento: «Assegna» apre la pagina Interventi come prima.",
           "ownerMonthlyStatement": "Chiusura mensile: «Estratto del proprietario» (un estratto per proprietario e mese con tutti i suoi immobili, soggiorni senza dati degli ospiti, spese ed extra, netto proprietario per immobile e un totale per valuta, poi ritenuta, bonifici e saldo), «Calendario dei bonifici» (una tabella per valuta con data prevista e stato) e «Saldo per immobile» (una tabella per valuta, «A debito» quando il proprietario deve all'agenzia). Nel portale proprietari, «Estratto del mese» in Distinte e rendiconti. Spento: tutto come prima."
         }
@@ -32345,6 +32346,13 @@
       "apeReadRegistry": "Dall’APE abbiamo letto la classe energetica {{energyClass}}. Il codice non si leggeva nel documento: l’abbiamo trovato nel Catasto Energetico di Regione Lombardia (CENED), {{code}}. Controllali; se serve, correggili.",
       "apeDone": "Fatto",
       "apeDataReadDescription": "Il contratto riporta il codice identificativo e la classe energetica dell’attestato."
+    },
+    "workspaceChoice": {
+      "title": "Scegli il workspace",
+      "description": "Con quale organizzazione vuoi lavorare?",
+      "error": "Impossibile caricare i workspace.",
+      "retry": "Riprova",
+      "logout": "Esci"
     },
     "contextPicker": {
       "loading": "Caricamento...",

@@ -3908,6 +3908,7 @@
           "interventionPayer": "Jobs: «Who pays» (owner or agency, as set out in the mandate; never the guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. A job charged to the owner, completed and with the supplier's amount, goes on the month's statement as an «Intervention» line. Off: everything as before.",
           "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before.",
           "dashboardPlanner": "Dashboard: «What to work on» at the top, grouped into Now, Today and Next days, with the property, the guest, the booking, the reason and the deadline of each task; choosing one opens «What it is about» with the stay, what comes next and the status, and below «The week in the planner», read-only, highlights the row and the bar. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. The list also has the balances to collect of who arrives or leaves today (with «Record payment») and, with the stay journey, its tasks: the button opens the task's panel as before, and «Assign» takes the cleaning to the Interventions page. When the booking has an expected arrival time, the item says it («arrives today at 15:30»). Off: everything as before.",
+          "demoWorkspaces": "At login, owners with linked demo profiles can choose a workspace for the current browser tab.",
           "dashboardCleaningAssign": "Dashboard: in «What to work on», «Assign» on a cleaning to assign opens a box on the item with the property's cleaning suppliers, the default first and already chosen and your own suppliers marked; «Assign to …» creates the intervention with one click and says who got it, and the errors (cleaning already assigned, stay not due for cleaning yet, supplier not available) stay in the box. Without suppliers the box leads to the Interventions page. Off: «Assign» opens the Interventions page as before.",
           "ownerMonthlyStatement": "Month-end close: «Owner statement» (one statement per owner and month with all its properties, stays without guest data, expenses and extras, owner net per property and one total per currency, then withholding, transfers and balance), «Transfer calendar» (one table per currency with planned date and status) and «Balance per property» (one table per currency, «Owed to the agency» when the owner owes the agency). In the owner portal, «Monthly statement» in Statements and reports. Off: everything as before."
         }
@@ -32345,6 +32346,13 @@
       "apeReadRegistry": "From the APE we read the energy class {{energyClass}}. The code could not be read on the document: we found it in the energy register of Regione Lombardia (CENED), {{code}}. Check them; correct them if needed.",
       "apeDone": "Done",
       "apeDataReadDescription": "The contract states the identification code and the energy class of the certificate."
+    },
+    "workspaceChoice": {
+      "title": "Choose a workspace",
+      "description": "Which organization would you like to work with?",
+      "error": "Unable to load workspaces.",
+      "retry": "Try again",
+      "logout": "Sign out"
     },
     "contextPicker": {
       "loading": "Loading...",
