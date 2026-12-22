@@ -1,11 +1,11 @@
-import { isManualGuide } from '@/site/site-guides';
+import { isTrackedManualGuide } from '@/site/site-guides';
 import { recordAction, type SiteAction } from '@/api/seo-actions.api';
 import { hasConsent } from './cookie-consent';
 import { SITE_PAGES } from '@/site/site-pages';
 
 const touch = 'casazen:seo-entry';
 const localGuide = /^\/p\/(?:affitti-brevi(?:\/[a-z0-9-]+\/[a-z0-9-]+)?|tassa-soggiorno\/[a-z0-9-]+)$/;
-const guide = (path: string) => localGuide.test(path) || isManualGuide(path);
+const guide = (path: string) => localGuide.test(path) || isTrackedManualGuide(path);
 const sources = ['assistant', 'google', 'bing', 'unknown', 'other'];
 function source() {
   if (!document.referrer) return 'unknown';

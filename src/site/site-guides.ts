@@ -1,25 +1,50 @@
 import { sitePageById } from './site-pages';
 
-// Only these public how-to articles are promoted when the production site is enabled.
-const GUIDES = [
+// Keep the action allowlist aligned with SeoActions.IsManual. Indexing a guide does not enable tracking.
+const TRACKED = [
   'canali-channel-manager', 'ospiti-checkin', 'alloggiati-istat',
   'imposta-soggiorno-documenti', 'sito-prenotazione',
 ] as const;
 
-export function isManualGuide(path: string) {
-  return GUIDES.some(slug => path === `/guida/${slug}.html`);
+export function isTrackedManualGuide(path: string) {
+  return TRACKED.some(slug => path === `/guida/${slug}.html`);
 }
+
+const PRODUCTS = {
+  channels: 'Channel manager per case vacanze',
+  shortRent: 'PMS per case vacanze e affitti brevi',
+  longRent: 'Gestione degli affitti lunghi',
+  suppliers: 'Servizi e vetrine per fornitori',
+  features: 'Funzionalità del gestionale',
+  hostTools: 'Calcolo del rendimento degli affitti brevi',
+} as const;
+
+const PUBLIC_GUIDES: ReadonlyArray<readonly [string, keyof typeof PRODUCTS]> = [
+  ...TRACKED.map(slug => [slug, slug === 'canali-channel-manager' ? 'channels' : 'shortRent'] as const),
+  ['cin-identificazione-ticino', 'shortRent'],
+  ['dominio-incorpora', 'shortRent'],
+  ['prenotazioni', 'shortRent'],
+  ['prezzi-tariffe', 'hostTools'],
+  ['portale-ospite', 'shortRent'],
+  ['messaggi-recensioni', 'shortRent'],
+  ['affitti-lunghi', 'longRent'],
+  ['contratti', 'longRent'],
+  ['canoni-scadenze', 'longRent'],
+  ['report-commercialista', 'features'],
+  ['agenzie-proprietari', 'features'],
+  ['vetrina-fornitore', 'suppliers'],
+];
 
 export function productionGuides(origin: string | null, env: string | undefined) {
   if (env !== 'production' || !origin) return [];
-  return GUIDES.map(slug => {
+  return PUBLIC_GUIDES.map(([slug, product]) => {
     const path = `/guida/${slug}.html`;
-    const channels = slug === 'canali-channel-manager';
     return {
       path,
       canonical: origin + path,
-      product: sitePageById(channels ? 'channels' : 'shortRent').path,
-      label: channels ? 'Channel manager per case vacanze' : 'PMS per case vacanze e affitti brevi',
+      product: sitePageById(product).path,
+      label: PRODUCTS[product],
+      tracked: isTrackedManualGuide(path),
     };
   });
 }
