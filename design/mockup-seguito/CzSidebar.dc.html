@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Componente: sidebar CasaZen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Inter:wght@400..700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.45;color:#1c1a17;-webkit-font-smoothing:antialiased} *{box-sizing:border-box} button,input,select,textarea{font-family:inherit} a{color:#9a3412} a:hover{color:#7c2d12}
+.disp{font-family:Fraunces,Georgia,serif;font-weight:520;letter-spacing:-0.03em;color:#172c2e;margin:0;line-height:1.12}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #a39c91;border-radius:6px;background:#fff;color:#1c1a17;font:600 14px/1.2 Inter,sans-serif;cursor:pointer;white-space:nowrap;text-decoration:none} .btn:hover{background:#f6f4f0;color:#1c1a17} .btn.pri{background:#c2410c;border-color:#c2410c;color:#fff} .btn.pri:hover{background:#a8380a} .btn.sm{min-height:36px;padding:0 12px;font-size:13px} .btn.ghost{border-color:transparent;background:transparent} .btn.dng{color:#b4232a;border-color:#f4b8bb} .btn.ic{padding:0;width:44px} .btn.sm.ic{width:36px} .btn.ink{background:#1f3a3d;border-color:#1f3a3d;color:#fff}
+.card{background:#fff;border:1px solid #e4e0d9;border-radius:8px} .ch{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #efece7} .ch h3{margin:0;font-size:16px;font-weight:600;flex:1;min-width:0} .cb{padding:16px 20px;display:flex;flex-direction:column;gap:14px} .tile{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;background:#fff1ea;color:#9a3412;flex:none}
+.pill{display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid} .pill svg.i{width:12px;height:12px}
+.ok{background:#eaf7ee;color:#166534;border-color:#b7e2c3} .warn{background:#fef4e2;color:#8a4b05;border-color:#f5d49a} .bad{background:#fdedee;color:#b4232a;border-color:#f4b8bb} .inf{background:#ecf2fd;color:#1f4fa8;border-color:#b9cdf3} .neu{background:#f6f4f0;color:#3a362f;border-color:#cfc9bf}
+.mk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;background:#5b33b0;color:#fff;font:700 12px/1 Inter,sans-serif;flex:none;box-shadow:0 0 0 2px #fff;vertical-align:middle}
+.lbl{font-size:12px;font-weight:600;color:#6f685e;letter-spacing:.04em;text-transform:uppercase} .mut{color:#6f685e} .sm{font-size:13px} .xs{font-size:12px} .b{font-weight:600} .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;letter-spacing:.02em}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#1c1a17;min-width:0} .fld input,.fld select,.fld textarea{min-height:44px;width:100%;border:1px solid #8c857a;border-radius:6px;padding:0 12px;font:400 15px Inter,sans-serif;color:#1c1a17;background:#fff} .fld textarea{padding:10px 12px;min-height:96px;line-height:1.5;resize:vertical} .fld input:disabled{background:#f6f4f0;color:#5c564d;border-color:#cfc9bf} .hint{font-size:12px;font-weight:400;color:#6f685e;line-height:1.4}
+.tg{display:inline-flex;align-items:center;min-height:22px;padding:1px 7px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid} .tg-hab{background:#ecf2fd;color:#1f4fa8;border-color:#b9cdf3} .tg-cz{background:#e9f1f0;color:#1f3a3d;border-color:#a9c4c3} .tg-imp{background:#eaf7ee;color:#166534;border-color:#b7e2c3} .tg-ui{background:#fff;color:#3a362f;border-color:#a39c91} .tg-be{background:#fef4e2;color:#8a4b05;border-color:#f5d49a} .tg-flag{background:#f3eeff;color:#52309c;border-color:#c6b2f2}
+.band{padding:32px 40px 28px;background:#efece7;border-bottom:1px solid #cfc9bf} .band h1{font-family:Fraunces,Georgia,serif;font-weight:540;font-size:34px;letter-spacing:-0.03em;margin:0;color:#172c2e} .band .sub{margin:6px 0 0;max-width:110ch;color:#3a362f;font-size:15px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px 28px;margin-top:20px} .nt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:13px;line-height:1.5} .nt p{margin:0} .nt .tgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #e4e0d9;overflow-x:auto} .tab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:#5c564d;font:500 14px Inter,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer} .tab:hover{color:#1c1a17} .tab.on{color:#9a3412;border-bottom-color:#c2410c;font-weight:600}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#c2410c;color:#fff;font-size:11px;font-weight:700;line-height:1}
+table.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px} .t th{font-size:12px;font-weight:600;color:#5c564d;text-align:left;padding:10px 12px;border-bottom:1px solid #e4e0d9;background:#f6f4f0} .t td{padding:10px 12px;border-bottom:1px solid #efece7;vertical-align:middle} .t tfoot td,.t tfoot th{font-weight:700;border-top:1px solid #cfc9bf;border-bottom:0;background:#fbfaf8;color:#1c1a17;font-size:14px}
+.app{background:#fbfaf8;display:flex;flex-wrap:wrap;align-items:stretch} .side{flex:1 1 256px;max-width:256px;background:#1f3a3d} .side.rail{flex-basis:72px;max-width:72px} .mainc{flex:999 1 640px;min-width:0;display:flex;flex-direction:column} .cont{padding:24px 32px 48px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:#6f685e} .crumb b{color:#1c1a17;font-weight:500}
+.kv{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:8px 16px;font-size:14px;margin:0} .kv dt{color:#6f685e} .kv dd{margin:0;font-weight:500}
+.sw{display:inline-flex;align-items:center;width:40px;height:24px;border-radius:999px;background:#8c857a;padding:2px;border:0;cursor:pointer;flex:none} .sw span{width:20px;height:20px;border-radius:999px;background:#fff} .sw.on{background:#1e8a47;justify-content:flex-end}
+.u{display:inline-grid;place-items:center;min-width:34px;height:20px;padding:0 5px;border-radius:4px;background:#efece7;color:#3a362f;border:1px solid #cfc9bf;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.chl{display:inline-grid;place-items:center;width:22px;height:18px;border-radius:4px;background:#fff;border:1px solid #a39c91;color:#3a362f;font:700 11px/1 Inter,sans-serif;flex:none}
+.sn{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:6px;color:#e9f1f0;text-decoration:none;font-size:15px;font-weight:500;position:relative}
+.sn:hover{background:#2b4f53;color:#fff} .sn.on{background:#2b4f53;color:#fff;font-weight:600} .sn.on::before{content:'';position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:2px;background:#ff9b6b}
+.sg{display:flex;align-items:center;justify-content:space-between;padding:16px 12px 6px;font-size:13px;color:#a9c4c3}
+</style>
+</helmet>
+<nav aria-label="Menu principale" style="display: flex; flex-direction: column; width: 100%; min-height: 900px; background: #1f3a3d; color: #e9f1f0; font-family: Inter, sans-serif">
+<div style="display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 20px; border-bottom: 1px solid #2b4f53">
+<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#ff9b6b" stroke-width="3" stroke-dasharray="62 20"></circle><path d="M10 19l6-6 6 6v4H10z" fill="#ff9b6b"></path></svg>
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><span style="font-size: 21px; font-weight: 600; letter-spacing: -0.02em; color: #fff">casazen</span></sc-if>
+</div>
+<sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 14px 12px 0; display: flex; flex-direction: column; gap: 12px">
+<button type="button" aria-label="{{ areaAria }}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: #fff; text-align: left; cursor: default">
+<span style="display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: {{ areaTile }}; color: #fff"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ areaIcon }}"></path></svg></span>
+<span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span style="font-weight: 600; font-size: 15px">{{ areaName }}</span><span style="font-size: 12px; color: #cde0df">{{ areaSub }}</span></span>
+<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px; color: #cde0df"><path d="{{ i.updown }}"></path></svg>
+</button>
+<label style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid #4a6d71; border-radius: 6px; color: #cde0df; font-size: 15px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.search }}"></path></svg><input type="search" placeholder="Cerca nel menu" aria-label="Cerca nel menu" style="border: 0; background: transparent; color: #fff; font: inherit; width: 100%; outline-offset: 4px"></label>
+</div>
+</sc-if>
+<div style="flex: 1; padding: 0 12px; display: flex; flex-direction: column">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<div>
+<sc-if value="{{ g.wide }}" hint-placeholder-val="{{ true }}"><div class="sg"><span>{{ g.label }}</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{ g.chev }}"></path></svg></div></sc-if>
+<sc-if value="{{ g.narrow }}"><div style="height: 14px"></div></sc-if>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="4">
+<a href="#" class="{{ it.cls }}" aria-label="{{ it.label }}" title="{{ it.label }}" style="{{ it.pad }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="{{ it.icon }}"></path></svg><sc-if value="{{ it.wide }}" hint-placeholder-val="{{ true }}"><span style="flex: 1">{{ it.label }}</span></sc-if><sc-if value="{{ it.badge }}"><span class="cnt" style="{{ it.badgePos }}">{{ it.badge }}</span></sc-if></a>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="padding: 8px 12px 12px; border-top: 1px solid #2b4f53; display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{ footer }}" as="f" hint-placeholder-count="1">
+<a href="#" class="{{ f.cls }}" aria-label="{{ f.label }}" title="{{ f.label }}" style="{{ footPad }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="{{ f.icon }}"></path></svg><sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><span style="flex: 1">{{ f.label }}</span></sc-if><sc-if value="{{ f.dot }}"><span role="img" aria-label="Da completare" title="Da completare" style="width: 10px; height: 10px; border-radius: 999px; background: #f5a524; box-shadow: 0 0 0 2px #1f3a3d"></span></sc-if><sc-if value="{{ f.mark }}"><span class="mk" aria-label="Nota {{ f.mark }}">{{ f.mark }}</span></sc-if></a>
+</sc-for>
+<a href="#" class="sn" aria-label="Comprimi menu" title="Comprimi menu" style="{{ footPad }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="{{ i.panel }}"></path></svg><sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><span>{{ collapseLabel }}</span></sc-if></a>
+</div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"area":{"editor":"enum","options":["auto","short-rent","account"],"default":"auto"},"active":{"editor":"enum","options":["dash","calendar","bookings","messages","checkin","compliance","marketing","properties","site","marketplace","payments","settings","home","people","aproperties","invoices","owners","close","billing","requests","guests","interventions","reports"],"default":"calendar"},"admin":{"editor":"boolean","default":true},"collapsed":{"editor":"boolean","default":false},"mark":{"editor":"text","default":""},"$preview":{"width":256,"height":1000}}'>
+const I = {"megaphone":"M3 11l18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6","coins":"M8 14a6 6 0 1 0 0-12a6 6 0 1 0 0 12M18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4M16.7 13.9l.7.7-2.8 2.8","bars":"M3 3v18h18M8 17v-5M13 17V8M18 17v-9","gift":"M3 8h18v4H3zM12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5","idcard":"M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM7 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5.5 16c.5-1.5 1.8-2.5 3.5-2.5s3 1 3.5 2.5M15 10h4M15 14h3","search":"M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M21 21l-4.3-4.3","cal":"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z","chevD":"M6 9l6 6 6-6","users":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8","msg":"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z","wallet":"M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5M16 14h.01","bed":"M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9","gear":"M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z","dash":"M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z","building":"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18zM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4","sun":"M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4","panel":"M3 3h18v18H3zM9 3v18","shield":"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4","wrench":"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z","globe":"M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20","store":"M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6","receipt":"M4 2v20l3-2 3 2 3-2 3 2 3-2 3 2V2l-3 2-3-2-3 2-3-2-3 2zM8 8h8M8 12h8M8 16h5","card":"M2 5h20v14H2zM2 10h20M6 15h4","calcheck":"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4","updown":"M7 15l5 5 5-5M7 9l5-5 5 5","inbox":"M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"};
+// Navigation is data: every artboard that imports CzSidebar follows. It mirrors the app with the flag UnifiedNavigation on (src/config/unified-navigation.ts):
+// the flag regroups and renames, it never changes who sees what. Two areas, each with its own menu:
+// "short-rent" (Affitti brevi, the daily work, owners, issued invoices and monthly close) and "account" (Amministrazione: people, properties, the agency's plan and settings).
+// Impostazioni is only in the Amministrazione menu and only for the agency admin (owner and administrators): admin=false hides it. The Affitti brevi menu has no Impostazioni, not even for the admin, who opens it from the avatar menu (Profilo › Organizzazione). Settings pages are never menu entries: they live in Impostazioni.
+// Pages that are tabs of an entry light up their entry: Ospiti (CRM e marketing), Interventi (Immobili). Richieste ospiti has its own entry and stays also as a tab of Cruscotto; Report has its own entry in Contabilità (Incassi keeps a link to it).
+// User decision of 2026-12-19: Affitti brevi = Ogni giorno (Cruscotto, Planner, Prenotazioni) · Soggiorni (Messaggi, Check-in e identità, Adempimenti, Richieste ospiti) · Immobili (Immobili, Proprietari) · Servizi (CRM e marketing, Booking engine, Marketplace) · Contabilità (Incassi, Report, Fatture emesse, Chiusura mensile). Cruscotto is only operational: the month KPI cards and the weekly revenue chart open the Report page («Andamento»).
+// «Ospiti» is merged back into «CRM e marketing» (guest list, guest card, data and privacy, columns, duplicates, import are a tab of it). «Sito di prenotazione» is renamed «Booking engine».
+// Proprietari, Fatture emesse and Chiusura mensile moved from Amministrazione to Affitti brevi with the same permissions and flags; their configuration stays in Impostazioni.
+// Long-term rentals are internal only: never add them here for customer workspaces.
+const AREAS = {
+  "short-rent": {
+    name: "Affitti brevi", tile: "#c2410c", icon: "sun",
+    nav: [
+      { group: "Ogni giorno", items: [["dash", "Cruscotto", "dash", "3"], ["calendar", "Planner", "cal"], ["bookings", "Prenotazioni", "bed", "2"]] },
+      { group: "Soggiorni", items: [["messages", "Messaggi", "msg", "3"], ["checkin", "Check-in e identità", "idcard", "3"], ["compliance", "Adempimenti", "shield", "1"], ["requests", "Richieste ospiti", "inbox"]] },
+      { group: "Immobili", items: [["properties", "Immobili", "building"], ["owners", "Proprietari", "coins"]] },
+      { group: "Servizi", items: [["marketing", "CRM e marketing", "megaphone"], ["site", "Booking engine", "globe"], ["marketplace", "Marketplace", "store"]] },
+      { group: "Contabilità", items: [["payments", "Incassi", "wallet", "5"], ["reports", "Report", "bars"], ["invoices", "Fatture emesse", "receipt"], ["close", "Chiusura mensile", "calcheck", "2"]] },
+    ],
+    footer: [],
+  },
+  account: {
+    name: "Amministrazione", tile: "#3f6b70", icon: "shield",
+    nav: [
+      { group: "Il tuo account", items: [["home", "Home", "dash"], ["people", "Persone", "users"], ["aproperties", "Immobili", "building"]] },
+    ],
+    footer: [["billing", "Fatturazione", "card", false], ["settings", "Impostazioni", "gear", true]],
+  },
+};
+const TAB_OF = { guests: "marketing", interventions: "properties" };
+const ACCOUNT_KEYS = ["home", "people", "aproperties", "billing", "settings"];
+class Component extends DCLogic {
+  renderVals() {
+    const raw = this.props.active ?? 'calendar';
+    const active = TAB_OF[raw] ?? raw;
+    const areaKey = this.props.area && this.props.area !== 'auto' ? this.props.area : ACCOUNT_KEYS.includes(active) ? 'account' : 'short-rent';
+    const area = AREAS[areaKey];
+    const admin = this.props.admin ?? true;
+    const collapsed = this.props.collapsed ?? false;
+    const mark = this.props.mark || '';
+    const pad = collapsed ? 'justify-content: center; padding: 0' : '';
+    const item = (key, label, icon, badge) => ({ wide: !collapsed, label, icon, badge: badge || '', cls: key === active ? 'sn on' : 'sn', pad, badgePos: collapsed ? 'position: absolute; top: 2px; right: 6px; min-width: 18px; height: 18px' : '' });
+    const role = admin ? 'Amministratore' : 'Collaboratore';
+    return {
+      i: { search: I.search, panel: I.panel, updown: I.updown },
+      wide: !collapsed,
+      narrow: collapsed,
+      footPad: pad,
+      collapseLabel: 'Comprimi menu',
+      areaName: area.name,
+      areaSub: 'Agenzia Demo · ' + role,
+      areaTile: area.tile,
+      areaIcon: I[area.icon],
+      areaAria: 'Spazio di lavoro: ' + area.name + ', Agenzia Demo, ' + role + '. Cambia area',
+      groups: area.nav.map((g) => ({ wide: !collapsed, narrow: collapsed, label: g.group, chev: I.chevD, items: g.items.map(([k, label, icon, badge]) => item(k, label, I[icon], badge)) })),
+      footer: area.footer.filter(([k, , , adminOnly]) => admin || !adminOnly).map(([k, label, icon]) => ({ label, icon: I[icon], cls: k === active ? 'sn on' : 'sn', dot: k === 'settings', mark: k === 'settings' ? mark : '' })),
+    };
+  }
+}
+</script>
+</body>
+</html>
