@@ -91,9 +91,9 @@ function WorkContextBody({ subject, today, calendar }: Omit<WorkContextProps, 'o
         </p>
       </div>
       {reason ? (
-        <p className="flex items-start gap-2 rounded-md border border-warning-border bg-warning-soft px-3 py-2 text-sm" data-testid="home-work-why">
+        <p className={`flex items-start gap-2 rounded-md border px-3 py-2 text-sm ${item?.group === 'now' ? 'border-warning-border bg-warning-soft' : 'bg-muted'}`} data-testid="home-work-why">
           <Clock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span><strong>{t('dashboard.work.context.why')}</strong>: {reason}</span>
+          <span><strong>{t(item?.group === 'now' ? 'dashboard.work.context.why' : 'dashboard.work.context.detail')}</strong>: {reason}</span>
         </p>
       ) : null}
       <dl className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">

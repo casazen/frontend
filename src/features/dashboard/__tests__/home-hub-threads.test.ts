@@ -39,6 +39,10 @@ describe('the rows of the Home for the conversations of the hub (NF-61)', () => 
     await i18n.changeLanguage('it');
   });
 
+  it('omits conversations that no longer need a reply', () => {
+    expect(rows([thread({ threadKey: OTA_KEY, needsReply: false })])).toEqual([]);
+  });
+
   it('buildTodoRows_ConversationOfAChannel_IsAnsweredInThePageOfTheMessages', () => {
     const [row] = rows([thread({ threadKey: OTA_KEY })]);
 

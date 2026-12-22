@@ -63,10 +63,32 @@ describe('«Su cosa lavorare»', () => {
     const groups = groupWork(buildWorkItems(rows, today, calendar, NOW));
 
     expect(groups.map(({ group, items }) => [group, items.map((item) => item.bookingId ?? item.row.taskType)])).toEqual([
-      ['now', ['old', 'arr']],
-      ['today', ['ActivateProperty']],
+      ['now', ['old']],
+      ['today', ['arr', 'ActivateProperty']],
       ['later', ['req', 'later']],
     ]);
+  });
+
+  it('keeps undated messages and supplier payments separate even on arrival day', () => {
+    const undated = [
+      { id: 'message-arr', bookingId: 'arr', title: 'Rispondi', to: '/' },
+      { id: 'pay', taskType: 'PayServiceRequest', title: 'Paga', to: '/' },
+    ];
+    expect(buildWorkItems(undated, today, calendar, NOW).map(item => item.group)).toEqual(['undated', 'undated']);
+  });
+
+  it('skips completed data collection without hiding pending identity checks or Alloggiati', () => {
+    const arrival = stay('arr', { checkIn: { state: 'Completed', dataComplete: true } });
+    const complete = { ...today, arrivals: { count: 1, items: [arrival] } };
+    const base = { bookingId: 'arr', title: 'Test', to: '/' };
+    const items = buildWorkItems([
+      { ...base, id: 'data', taskType: 'CompleteGuestCheckIn' },
+      { ...base, id: 'identity', identityPending: true, taskType: 'IdentityVerification' },
+      { ...base, id: 'send', taskType: 'SendAlloggiati' },
+      { ...base, id: 'done', done: true },
+    ], complete, calendar, NOW);
+    expect(items.map(item => item.row.id)).toEqual(['identity', 'send']);
+    expect(items[0].group).toBe('now');
   });
 
   it('buildWorkItems_JoinsTheStayOfTodayAndTheBookingsOfTheWeek', () => {
@@ -134,6 +156,7 @@ describe('everything the old cards listed', () => {
 
     const [item] = buildWorkItems(rows.slice(0, 1), owing, undefined, NOW);
     expect(item.group).toBe('now');
+    expect(buildWorkItems(rows.slice(1), owing, undefined, NOW)[0].group).toBe('today');
   });
 
   it('gives the stay tasks the action of «Da fare oggi»: their panel, and the assignment flow for the cleaning', () => {
