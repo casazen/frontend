@@ -337,3 +337,14 @@ it.each(['it', 'en'] as const)('links the destination guides and municipal calcu
     if (id === 'home') expect(main.querySelector('h1')?.textContent).toContain('CasaZen');
   }
 });
+
+it.each(['it', 'en'] as const)('renders Lugano arrival guidance in %s with public transport sources', lng => {
+  const doc = new DOMParser().parseFromString(render('lugano', LEGAL, lng), 'text/html');
+  expect(doc.querySelector('a[href="#arrivo"]')).not.toBeNull();
+  const section = doc.querySelector('#arrivo');
+  for (const value of ['05:00', '00:15', '92', 'Bertaccio', 'Castagnola', 'Lugano Region', 'Piazza Cioccaro']) {
+    expect(section?.textContent).toContain(value);
+  }
+  expect(section?.querySelectorAll('a[href^="https://www.tplsa.ch/"]')).toHaveLength(2);
+  expect(render('bellinzona', LEGAL, lng)).not.toContain('Bertaccio');
+});
