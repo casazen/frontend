@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { sitePageById } from '../site-pages';
-import { PageHeader, Section } from './site-blocks';
+import { CardGrid, FeatureCard, PageHeader, Section } from './site-blocks';
 
 // Published municipal guides only. A travel guide does not imply bookable inventory.
 const tips = ['one', 'two', 'three'] as const;
@@ -31,14 +31,11 @@ export function DestinationGuide({ lake }: { lake: boolean }) {
         <a className={link} href={sitePageById(other).path}>{t(`site.${other}.label`)}</a>
       </PageHeader>
       <Section title={t(`site.${page}.choose`)}>
-        <div className="grid gap-5 md:grid-cols-3">
+        <CardGrid count={3}>
           {tips.map(key => (
-            <article key={key} className="rounded-3xl border border-ink-700/10 bg-white p-6 shadow-soft">
-              <h3 className="font-display text-2xl font-semibold text-ink-800">{t(`site.${page}.${key}.title`)}</h3>
-              <p className="mt-3 leading-relaxed text-ink-600">{t(`site.${page}.${key}.text`)}</p>
-            </article>
+            <FeatureCard key={key} title={t(`site.${page}.${key}.title`)} text={t(`site.${page}.${key}.text`)} />
           ))}
-        </div>
+        </CardGrid>
         {lake && <nav aria-label={t('site.lake.travel')} className="mt-6 flex flex-wrap gap-x-6">
           {timetables.map(([name, href]) => <a className={link} key={href} href={href}>{name}</a>)}
         </nav>}
