@@ -8,7 +8,7 @@
  * the paths; `src/test/site-middleware.test.ts` checks that both lists are the same.
  */
 
-export type SitePageId = 'home' | 'aiPms' | 'channels' | 'shortRent' | 'longRent' | 'features' | 'suppliers' | 'about' | 'destinations' | 'lake';
+export type SitePageId = 'home' | 'aiPms' | 'channels' | 'shortRent' | 'longRent' | 'features' | 'suppliers' | 'about' | 'destinations' | 'lake' | 'ticino' | 'lugano' | 'locarno' | 'bellinzona' | 'ticinoTax' | 'hostTools';
 
 export interface SitePage {
   id: SitePageId;
@@ -31,6 +31,12 @@ export const SITE_PAGES: readonly SitePage[] = [
   { id: 'about', path: '/chi-siamo', file: 'chi-siamo.html' },
   { id: 'destinations', path: '/destinazioni', file: 'destinazioni.html' },
   { id: 'lake', path: '/lago-di-como', file: 'lago-di-como.html' },
+  { id: 'ticino', path: '/canton-ticino', file: 'canton-ticino.html' },
+  { id: 'lugano', path: '/lugano', file: 'lugano.html' },
+  { id: 'locarno', path: '/locarno-ascona', file: 'locarno-ascona.html' },
+  { id: 'bellinzona', path: '/bellinzona', file: 'bellinzona.html' },
+  { id: 'ticinoTax', path: '/tassa-soggiorno-ticino', file: 'tassa-soggiorno-ticino.html' },
+  { id: 'hostTools', path: '/calcolo-rendimento-affitti-brevi', file: 'calcolo-rendimento-affitti-brevi.html' },
 ];
 
 export function sitePageById(id: SitePageId): SitePage {

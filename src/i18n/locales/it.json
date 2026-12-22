@@ -32222,6 +32222,166 @@
       "inviteError": "Usa il link completo dell’invito host ricevuto per questo sito.",
       "openInvite": "Apri il tuo invito"
     },
+    "travel": {
+      "ticino": {
+        "label": "Canton Ticino",
+        "title": "Dove soggiornare in Canton Ticino",
+        "intro": "Per un fine settimana senza auto, scegli prima su quale lago passare la sera. Lugano si affaccia sul Ceresio, Locarno e Ascona sul Lago Maggiore. Bellinzona è una base ferroviaria per alternare città e valli.",
+        "section": "Quale base scegliere per due notti?",
+        "a": {
+          "title": "Lugano, tra treno e lago",
+          "text": "Per arrivare da Milano o Como controlla i treni per Lugano. La stazione è sopra il centro. Se porti bagagli, confronta la distanza dalla funicolare con quella dal lungolago."
+        },
+        "b": {
+          "title": "Locarno o Ascona?",
+          "text": "Locarno è pratica per ripartire presto in treno. Se preferisci cenare sul lungolago di Ascona, confronta il prezzo della camera con il costo e gli orari dell’ultimo trasferimento."
+        },
+        "c": {
+          "title": "Bellinzona, tra i castelli",
+          "text": "Parti dal centro per Castelgrande e pianifica separatamente Montebello e Sasso Corbaro. Per un’escursione in valle verifica la coincidenza del ritorno prima di partire."
+        },
+        "example": "Il Ticino Ticket è disponibile nelle strutture partner. Prima di includerlo nel budget chiedi conferma al gestore e verifica le linee comprese. Per una casa vacanze non darlo per scontato."
+      },
+      "lugano": {
+        "label": "Lugano",
+        "title": "Dove dormire a Lugano senza auto",
+        "intro": "La stazione di Lugano è in salita rispetto a Piazza della Riforma. Se arrivi con valigie o passeggino, prima di scegliere la casa controlla il percorso reale tra la fermata e l’ingresso.",
+        "section": "Tre punti di partenza sul Ceresio",
+        "a": {
+          "title": "Vicino alla stazione",
+          "text": "Per chi parte presto conta il tragitto fino al binario. Controlla l’orario della funicolare tra la stazione e il centro e prevedi un’alternativa per gli arrivi serali."
+        },
+        "b": {
+          "title": "Centro e Parco Ciani",
+          "text": "Per muoverti a piedi traccia un percorso da Piazza della Riforma al lungolago e al parco. Se la casa è in zona pedonale chiedi dove può fermarsi il taxi."
+        },
+        "c": {
+          "title": "Paradiso e San Salvatore",
+          "text": "Paradiso è un comune distinto da Lugano. Se vuoi salire al Monte San Salvatore, confronta la distanza dalla funicolare e dalla fermata ferroviaria di Lugano-Paradiso."
+        },
+        "example": "Un giorno a piedi? Scendi in centro dalla stazione, raggiungi il Parco Ciani lungo il lago e torna verso il LAC. Per il rientro calcola anche il dislivello. In appartamento due ospiti imponibili per due notti pagano in totale CHF 8 di tassa ordinaria."
+      },
+      "locarno": {
+        "label": "Locarno e Ascona",
+        "title": "Locarno o Ascona per un weekend sul lago?",
+        "intro": "Scegli Locarno se vuoi spostarti in treno e raggiungere Piazza Grande a piedi. Ascona è adatta se preferisci restare sul lungolago la sera e organizzare il trasferimento dalla stazione.",
+        "section": "Come confrontare due alloggi",
+        "a": {
+          "title": "Piazza Grande e centro storico",
+          "text": "Controlla il calendario degli eventi prima di scegliere una casa sulla piazza. Una posizione comoda per un concerto può essere rumorosa per chi viaggia con bambini."
+        },
+        "b": {
+          "title": "Dal treno ad Ascona",
+          "text": "Cerca la fermata del bus più vicina all’alloggio e verifica il servizio festivo. Per la partenza aggiungi al tempo del bus il tragitto a piedi con i bagagli."
+        },
+        "c": {
+          "title": "Le Isole di Brissago",
+          "text": "Per una giornata alle isole controlla apertura stagionale e battelli di ritorno. Non dare per incluso il costo della navigazione nel trasporto terrestre."
+        },
+        "example": "Per una notte sul Lago Maggiore e una in Italia calcola separatamente i due soggiorni. Le aliquote del Ticino non si applicano sulla sponda italiana."
+      },
+      "bellinzona": {
+        "label": "Bellinzona",
+        "title": "Bellinzona, una base per castelli e valli",
+        "intro": "Per una sola notte cerca lungo il percorso tra la stazione e il centro storico. Se prosegui verso le valli il mattino seguente, scegli in base alla fermata del primo collegamento utile.",
+        "section": "Come organizzare una giornata",
+        "a": {
+          "title": "Dalla stazione a Castelgrande",
+          "text": "Segui Viale Stazione verso il centro. Prima di salire verifica gli accessi da Piazza del Sole, soprattutto se hai un passeggino o mobilità ridotta."
+        },
+        "b": {
+          "title": "Da Montebello a Sasso Corbaro",
+          "text": "I castelli si trovano a quote diverse. Se vuoi visitarli entrambi, controlla i collegamenti in salita e decidi quale tratto fare a piedi in discesa."
+        },
+        "c": {
+          "title": "Il sabato in centro",
+          "text": "Se visiti il mercato, chiedi al gestore dove lasciare i bagagli dopo il check-out. Verifica le eventuali limitazioni di accesso prima di entrare in auto."
+        },
+        "example": "Un itinerario breve può unire Castelgrande e il centro storico. Se hai un treno nel pomeriggio, aggiungi un secondo castello solo dopo aver verificato il rientro in stazione."
+      },
+      "ticinoTax": {
+        "label": "Tassa di soggiorno in Ticino",
+        "title": "Quanto costa la tassa di soggiorno in Ticino?",
+        "intro": "In una casa vacanze in Ticino la tassa ordinaria è di CHF 2 per persona imponibile a notte. Per esempio, due adulti e un bambino di 10 anni in appartamento per tre notti pagano CHF 12 in totale, se entrambi gli adulti sono soggetti alla tassa.",
+        "section": "Chi paga e quando si applica l’esenzione?",
+        "a": {
+          "title": "Età e domicilio",
+          "text": "Nel regime ordinario sono esenti gli ospiti sotto i 14 anni. A 14 anni compiuti l’esenzione per età termina. È escluso chi soggiorna nel proprio comune di domicilio. Per proprietari e familiari soggetti al forfait annuale questo calcolo non vale."
+        },
+        "b": {
+          "title": "Altre esenzioni",
+          "text": "L’articolo 22 disciplina anche allievi e studenti di istituti riconosciuti, ospiti di strutture ospedaliere e assistenziali riconosciute e persone in servizio comandato. Verifica il diritto con l’organizzazione turistica regionale prima di inserirlo."
+        },
+        "c": {
+          "title": "Prenotazioni online",
+          "text": "Per i portali a incasso diretto cui si applica l’art. 1 lett. g la tariffa è CHF 2. Controlla il dettaglio della prenotazione e sottrai solo la tassa già riscossa. La tassa di promozione a carico del gestore è esclusa."
+        },
+        "heading": "Calcola il totale in franchi",
+        "hint": "Sostituisci i dati di esempio. Conta ogni ospite in una sola categoria di esenzione. La stima riguarda soggiorni ordinari, con le aliquote dal 1° gennaio 2025 verificate il 22 dicembre 2026. Verifica eventuali variazioni per le tue date.",
+        "example": "Per notte e persona imponibile, gli hotel a quattro o cinque stelle applicano CHF 4,50, quelli fino a tre stelle o non classificati CHF 4,20. Campeggi e ostelli applicano CHF 3,10, capanne e alloggi collettivi CHF 0,50. Fonti cantonali e turistiche qui sotto."
+      },
+      "hostTools": {
+        "label": "Calcolo margine e commissioni",
+        "title": "Quanto resta di un affitto breve?",
+        "intro": "Confronta il margine operativo mensile della stessa casa su due canali. Inserisci le commissioni effettive a carico dell’host e le notti che pensi di vendere. Il calcolo è gratuito e rimane nel browser.",
+        "section": "Come leggere il risultato",
+        "a": {
+          "title": "Dal prezzo agli incassi",
+          "text": "Moltiplichiamo il prezzo medio dell’alloggio per le notti vendute. Escludi le tasse di soggiorno riscosse per conto degli enti. Inserisci solo il prezzo su cui calcoli le commissioni."
+        },
+        "b": {
+          "title": "Quali costi inserire",
+          "text": "Inserisci i costi fissi del mese e il costo medio di una notte occupata. Per esempio, una pulizia da 60 ogni tre notti aggiunge 20 per notte se il costo resta a tuo carico."
+        },
+        "c": {
+          "title": "Quando raggiungi il pareggio",
+          "text": "Mostriamo la prima notte intera in cui i ricavi coprono commissioni e costi. Confrontala con i giorni realmente vendibili del mese. Il margine non è il reddito fiscale né la resa percentuale dell’investimento."
+        },
+        "heading": "Confronta due canali",
+        "hint": "Le percentuali iniziali sono esempi. Per confrontare Airbnb, Booking.com o il sito diretto usa le condizioni del tuo contratto, incluso il costo del pagamento se pertinente. La valuta scelta vale per tutti gli importi.",
+        "example": "Esempio in euro. Quindici notti a 120 generano 1.800 di ricavi. Con 500 di costi fissi e 20 a notte, il margine è 730 con commissione al 15% e 946 con commissione al 3%, prima di imposte ed eventuali costi non inseriti."
+      }
+    },
+    "tools": {
+      "category": "Tipo di alloggio",
+      "apartment": "Camera, appartamento o casa vacanze",
+      "hotelHigh": "Hotel 4–5 stelle o equivalente",
+      "hotel": "Hotel 1–3 stelle o non classificato",
+      "camp": "Campeggio o camper",
+      "hostel": "Ostello della gioventù",
+      "hut": "Capanna o alloggio collettivo",
+      "portal": "Portale a incasso diretto, se applicabile",
+      "nights": "Notti per ospite",
+      "people": "Ospiti totali, minori inclusi",
+      "young": "Ospiti sotto i 14 anni",
+      "local": "Domiciliati nel comune, dai 14 anni",
+      "other": "Altri esenti già confermati",
+      "paid": "Tassa già pagata (CHF)",
+      "reset": "Ripristina esempio",
+      "total": "Tassa di soggiorno stimata",
+      "basis": "{{guests}} ospiti imponibili × {{nights}} notti × CHF {{rate}}",
+      "overpaid": "L’importo già versato supera la stima. Verifica il dettaglio con il gestore prima di pagare.",
+      "due": "Ancora da pagare",
+      "check": "Per soggiorni di durata diversa o variazioni delle esenzioni, calcola ogni gruppo o periodo separatamente.",
+      "invalidTax": "Indica da 1 a 366 notti e da 1 a 500 ospiti interi. Conta ogni esente una volta sola e verifica la tassa già pagata.",
+      "nightly": "Prezzo medio per notte",
+      "sold": "Notti vendute nel mese",
+      "fixed": "Costi fissi mensili",
+      "variable": "Costo per notte venduta",
+      "first": "Commissione A (%)",
+      "second": "Commissione B (%)",
+      "unit": "Valuta, senza conversione",
+      "gross": "Ricavi lordi",
+      "costs": "Costi esclusi i canali",
+      "fee": "Costo del canale",
+      "margin": "Margine operativo stimato",
+      "even": "Notti di pareggio",
+      "unreachable": "Oltre 31 o non raggiungibile",
+      "invalidHost": "Servono un prezzo positivo, da 0 a 31 notti intere, costi non negativi e commissioni tra 0 e 100. Usa al massimo due decimali.",
+      "next": "Altre guide e strumenti",
+      "sources": "Fonti ufficiali",
+      "start": "Prova il calcolatore"
+    },
     "destinations": {
       "label": "Destinazioni in Italia",
       "title": "Dove soggiornare in Italia",
@@ -32437,6 +32597,30 @@
       }
     },
     "meta": {
+      "ticino": {
+        "title": "Canton Ticino, dove dormire e come spostarsi | CasaZen",
+        "description": "Confronta Lugano, Locarno, Ascona e Bellinzona. Scegli una base in treno, verifica il Ticino Ticket e stima la tassa di soggiorno in franchi."
+      },
+      "lugano": {
+        "title": "Dove dormire a Lugano senza auto | CasaZen",
+        "description": "Centro, stazione o Paradiso? Confronta i percorsi a piedi, organizza una giornata sul lago e stima la tassa di soggiorno a Lugano."
+      },
+      "locarno": {
+        "title": "Locarno o Ascona, dove dormire sul Lago Maggiore | CasaZen",
+        "description": "Confronta Piazza Grande, il lungolago di Ascona e gli accessi ai trasporti per un weekend sul Lago Maggiore in Svizzera."
+      },
+      "bellinzona": {
+        "title": "Bellinzona, dove dormire e come visitare i castelli | CasaZen",
+        "description": "Dalla stazione al centro di Bellinzona, organizza la visita a Castelgrande, Montebello e Sasso Corbaro e calcola la tassa in CHF."
+      },
+      "ticinoTax": {
+        "title": "Tassa di soggiorno in Ticino, calcolatore ed esenzioni | CasaZen",
+        "description": "Calcola la tassa di soggiorno per hotel, appartamenti e campeggi in Ticino. Verifica le esenzioni sotto i 14 anni e il residuo da versare in CHF."
+      },
+      "hostTools": {
+        "title": "Affitti brevi, calcolo del margine e delle commissioni | CasaZen",
+        "description": "Simula ricavi, costi, commissioni e notti di pareggio di una casa vacanze. Confronta due canali o la prenotazione diretta in euro o franchi."
+      },
       "destinations": {
         "title": "Destinazioni in Italia e tassa di soggiorno | CasaZen",
         "description": "Un fine settimana in città, una vacanza sul lago o una tappa in treno? Con le guide CasaZen puoi scegliere la zona e stimare l’imposta di soggiorno prima di confrontare i preventivi."

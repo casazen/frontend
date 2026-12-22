@@ -83,6 +83,15 @@ export function SiteLayout({ current, legal, year, showLogin, children }: SiteLa
                 <a href={sitePageById('lake').path} className={FOOTER_LINK}>{t('site.lake.label')}</a>
               </li>
               <li>
+                <a href={sitePageById('ticino').path} className={FOOTER_LINK}>{t('site.travel.ticino.label')}</a>
+              </li>
+              <li>
+                <a href={sitePageById('ticinoTax').path} className={FOOTER_LINK}>{t('site.travel.ticinoTax.label')}</a>
+              </li>
+              <li>
+                <a href={sitePageById('hostTools').path} className={FOOTER_LINK}>{t('site.travel.hostTools.label')}</a>
+              </li>
+              <li>
                 <a href={SEO_HUB_PATH} className={FOOTER_LINK}>
                   {t('site.footer.guides')}
                 </a>

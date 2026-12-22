@@ -56,7 +56,8 @@ export function buildWebSiteJsonLd(origin: string): Record<string, unknown> {
     '@type': 'WebSite',
     '@id': `${origin}/#website`,
     inLanguage: 'it',
-    hasPart: [SEARCH_PATH, sitePageById('destinations').path, sitePageById('lake').path, sitePageById('about').path]
+    hasPart: [SEARCH_PATH, sitePageById('destinations').path, sitePageById('lake').path, sitePageById('about').path,
+      sitePageById('ticino').path, sitePageById('hostTools').path]
       .map(path => ({ '@id': origin + path + '#page', url: origin + path })),
     alternateName: new URL(origin).hostname.replace(/^www\./, ''),
     name: 'CasaZen',
@@ -166,6 +167,29 @@ export function buildSiteHead({ page, title, description, origin, legal, faq }: 
       },
     };
     tags.push(`<script type="application/ld+json">${jsonForScript(guide)}</script>`);
+  }
+  const regions = { ticino: 'Canton Ticino', lugano: 'Lugano', locarno: 'Locarno e Ascona', bellinzona: 'Bellinzona', ticinoTax: 'Tassa di soggiorno in Ticino', hostTools: 'Margine degli affitti brevi' };
+  if (origin && page.id in regions) {
+    const id = page.id as keyof typeof regions;
+    const url = sitePageUrl(origin, page);
+    const host = id === 'hostTools';
+    const canton = { '@type': 'AdministrativeArea', name: 'Canton Ticino', containedInPlace: { '@type': 'Country', name: 'Svizzera' } };
+    const towns = id === 'locarno' ? ['Locarno', 'Ascona'] : [regions[id]];
+    const trail = [
+      { name: 'CasaZen', item: origin + '/' },
+      ...(!host && id !== 'ticino' ? [{ name: regions.ticino, item: sitePageUrl(origin, sitePageById('ticino')) }] : []),
+      { name: regions[id], item: url },
+    ];
+    const content = {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage', '@id': url + '#page', name: title, url, description, inLanguage: 'it',
+      isPartOf: { '@id': origin + '/#website' },
+      publisher: { '@type': 'Organization', '@id': origin + '/#organization', name: 'CasaZen', url: origin + '/' },
+      ...(!host ? { spatialCoverage: id === 'ticino' || id === 'ticinoTax' ? canton
+        : towns.map(name => ({ '@type': 'City', name, containedInPlace: canton })) } : {}),
+      breadcrumb: { '@type': 'BreadcrumbList', itemListElement: trail.map((step, index) => ({ '@type': 'ListItem', position: index + 1, ...step })) },
+    };
+    tags.push(`<script type="application/ld+json">${jsonForScript(content)}</script>`);
   }
   if (origin && page.id === 'about') {
     const about = {

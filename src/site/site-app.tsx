@@ -1,6 +1,7 @@
 import type { i18n as I18n } from 'i18next';
 import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
+import { TravelPage } from './components/travel-page';
 import { DestinationGuide } from './components/destination-guide';
 import { AiPmsPage } from './components/ai-pms-page';
 import { ChannelManagerPage } from './components/channel-manager-page';
@@ -38,6 +39,13 @@ function PageContent({ page, legal }: { page: SitePageId; legal: SiteLegal }) {
     case 'destinations':
     case 'lake':
       return <DestinationGuide lake={page === 'lake'} />;
+    case 'ticino':
+    case 'lugano':
+    case 'locarno':
+    case 'bellinzona':
+    case 'ticinoTax':
+    case 'hostTools':
+      return <TravelPage page={page} />;
     case 'about':
       return <AboutPage legal={legal} />;
   }

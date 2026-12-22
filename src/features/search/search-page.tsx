@@ -90,6 +90,7 @@ export function SearchPage() {
         <nav className="flex flex-wrap gap-x-6">
           <a className="py-3 font-semibold underline" href="/destinazioni">{t('site.destinations.label')}</a>
           <a className="py-3 font-semibold underline" href="/lago-di-como">{t('site.lake.label')}</a>
+          <a className="py-3 font-semibold underline" href="/canton-ticino">{t('site.travel.ticino.label')}</a>
         </nav>
         <h2 className="public-display text-2xl">{t('publicSeo.reader.plan')}</h2>
         <p>{t('publicSeo.reader.planText')}</p>
