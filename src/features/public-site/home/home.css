@@ -1008,53 +1008,6 @@ html[data-public-tokens='casazen'] .hm-hero__title {
   font-size: clamp(2rem, 4vw, 3rem);
 }
 
-/* The demo cover and the normal calendar share the same search controls. */
-.public-site-root[data-demo-site] [data-testid="public-site-header"] img {
-  padding: 4px 10px;
-  background: var(--cz-public-primary);
-  border-radius: 10px;
-}
-.public-site-root[data-demo-site]:has(.hm-hero) {
-  background: #faf9f4;
-  color: #123e43;
-}
-.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-site-header"] {
-  position: absolute;
-  width: 100%;
-  color: white;
-  background: transparent;
-  backdrop-filter: none;
-  border: 0;
-}
-.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-site-header"] > div {
-  width: min(86%, 1500px);
-  min-height: 88px;
-  padding-inline: 0;
-  border-bottom: 1px solid #fff6;
-}
-.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-site-header"] img {
-  padding: 0;
-  height: 46px;
-  background: transparent;
-}
-.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-site-nav"] a {
-  color: white;
-  white-space: nowrap;
-}
-.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-nav-my-bookings"] {
-  background: #082e3e66;
-  color: white;
-  border: 1px solid #fffa;
-  border-radius: 50px;
-}
-.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="header-booking-cta"] {
-  display: none;
-}
-.public-site-root[data-demo-site]:has(.hm-hero) main {
-  max-width: min(86%, 1500px);
-  padding-inline: 0;
-  padding-top: 0;
-}
 [data-demo-site] .hm-hero {
   width: 100vw;
   margin: 0 0 7rem calc(50% - 50vw);

@@ -1,3 +1,5 @@
+import { CoastalCover } from './coastal-cover';
+import { coastalSite } from '@/features/public-site/coastal-theme';
 import { useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -79,7 +81,12 @@ export function CheckoutPage() {
     >
       {org.demoCheckout
         ? <DemoCheckout org={org} draft={draft} onDraft={setDraft} />
-        : <CheckoutFlow org={org} orgSlug={orgSlug} draft={draft} onDraft={setDraft} />}
+        : (<>
+          {coastalSite(org) && <CoastalCover enabled photo={property.photoUrls[0]}>
+            <p>{property.city}</p><div className="coast-title">{property.name}</div>
+          </CoastalCover>}
+          <CheckoutFlow org={org} orgSlug={orgSlug} draft={draft} onDraft={setDraft} />
+        </>)}
     </BookingProvider>
   );
 }

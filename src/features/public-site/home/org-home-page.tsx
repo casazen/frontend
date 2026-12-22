@@ -1,3 +1,4 @@
+import { coastalSite } from '@/features/public-site/coastal-theme';
 import { useEffect } from 'react';
 import { Navigate, useLocation, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { buildOrgBookingPath, buildPropertyBookingPath } from '@/lib/booking-url';
@@ -102,9 +103,9 @@ export function OrgHomePage() {
   return (
     <div className="hm">
       <HomeHero org={org} slug={slug} cards={cards} destinations={destinations.data} searchPath={searchPath} />
-      {!org.demoCheckout && <CategoryChips cards={cards} searchPath={searchPath} />}
-      <HousesSection demo={org.demoCheckout} orgSlug={slug} result={result} stay={stay} searchPath={searchPath} />
-      {org.demoCheckout && <CategoryChips cards={cards} searchPath={searchPath} />}
+      {!coastalSite(org) && <CategoryChips cards={cards} searchPath={searchPath} />}
+      <HousesSection demo={coastalSite(org)} orgSlug={slug} result={result} stay={stay} searchPath={searchPath} />
+      {coastalSite(org) && <CategoryChips cards={cards} searchPath={searchPath} />}
       <WhyDirect org={org} slug={slug} cards={cards} searchPath={searchPath} />
       {rating ? <HomeReviews slug={slug} cards={cards} rating={rating} /> : null}
       {hasZones ? <ZonesSection zones={zones} searchPath={searchPath} /> : null}

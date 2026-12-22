@@ -10,6 +10,9 @@ import { completeChildrenAges, resizeChildrenAges } from '@/lib/tourist-tax';
 import { useCreateDirectBooking } from '@/queries/use-public-booking';
 import type { PublicOrgDto } from '@/types';
 import { buildBookingPayload, EMPTY_DETAILS, type CheckoutDraft } from './checkout-model';
+import { CoastalCover } from '../coastal-cover';
+import { formatStayWithYear, guestsSummary } from '@/features/public-site/stay/stay-format';
+import { siteLocale } from '@/lib/site-language';
 import { StepStay } from './step-stay';
 
 export function DemoCheckout({ org, draft, onDraft }: {
@@ -17,7 +20,7 @@ export function DemoCheckout({ org, draft, onDraft }: {
   draft: CheckoutDraft;
   onDraft: Dispatch<SetStateAction<CheckoutDraft>>;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const title = useRef<HTMLHeadingElement>(null);
   const lock = useRef(false);
   const { property, stay, quote, orgSlug } = useBooking();
@@ -46,28 +49,42 @@ export function DemoCheckout({ org, draft, onDraft }: {
     });
   };
 
+  const photo = property.photoUrls?.[0];
   if (create.isSuccess) {
     return (
-      <section role="status" className="mx-auto max-w-xl space-y-5 py-12 text-center">
-        <CheckCircle2 aria-hidden className="mx-auto size-14 text-[var(--cz-public-primary)]" />
-        <h1 className="public-display text-4xl">{t('siteHome.demo.success')}</h1>
-        <strong>{property.name} · {stay.checkIn} – {stay.checkOut}</strong>
-        <p>{t('siteHome.demo.saved')}</p>
-        <Link className="public-site-cta inline-flex px-6 py-3" to={buildOrgBookingPath(orgSlug)}>
-          {t('publicBooking.backToOrg', { orgName: org.displayName })}
-        </Link>
+      <section role="status" className="coast-success">
+        <CoastalCover enabled photo={photo}>
+          <p>{property.city}</p>
+          <h1>{property.name}</h1>
+        </CoastalCover>
+        <div className="coast-receipt">
+          <CheckCircle2 aria-hidden className="mx-auto size-14 text-[var(--cz-public-primary)]" />
+          <h2>{t('siteHome.demo.success')}</h2>
+          <strong>{formatStayWithYear(stay.checkIn, stay.checkOut, siteLocale(i18n.language), 'long')}</strong>
+          <span>{guestsSummary(t, stay.adults, stay.children, stay.pets)}</span>
+          <p>{t('siteHome.demo.saved')}</p>
+          <Link className="public-site-cta inline-flex px-6 py-3" to={buildOrgBookingPath(orgSlug)}>
+            {t('publicBooking.backToOrg', { orgName: org.displayName })}
+          </Link>
+        </div>
       </section>
     );
   }
 
   return (
-    <div className="co mx-auto max-w-6xl" data-checkout="" data-step="1">
-      <StepStay titleRef={title} ages={ages} draft={draft} onDraft={patch} onNext={submit}
-        demo={{
-          consent: draft.consent, busy: create.isPending, onConsent: consent => patch({ consent }),
-          error: create.isError ? getProblemMessage(create.error, t) ?? t('publicBooking.checkoutError') : undefined,
-        }}
-      />
-    </div>
+    <>
+      <CoastalCover enabled photo={photo}>
+        <p>{t('siteHome.demo.title')}</p>
+        <div className="coast-title">{property.name}</div>
+      </CoastalCover>
+      <div className="co mx-auto max-w-6xl" data-checkout="" data-step="1">
+        <StepStay titleRef={title} ages={ages} draft={draft} onDraft={patch} onNext={submit}
+          demo={{
+            consent: draft.consent, busy: create.isPending, onConsent: consent => patch({ consent }),
+            error: create.isError ? getProblemMessage(create.error, t) ?? t('publicBooking.checkoutError') : undefined,
+          }}
+        />
+      </div>
+    </>
   );
 }
