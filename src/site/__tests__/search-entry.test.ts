@@ -11,6 +11,8 @@ describe('search entry', () => {
     expect(doc.querySelectorAll('h1')).toHaveLength(1);
     expect(doc.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe('https://example.test/search');
     expect(doc.body.textContent).toContain(copy.publicSeo.reader.planText);
+    expect(doc.querySelector('a[href="/lago-di-como"]')).toBeTruthy();
+    expect(doc.querySelector('a[href="/destinazioni"]')).toBeTruthy();
     expect(doc.querySelector('script')?.getAttribute('src')).toBe('/app.js');
   });
 });

@@ -32222,14 +32222,55 @@
       "inviteError": "Use the full host invitation link you received for this site.",
       "openInvite": "Open your invitation"
     },
+    "destinations": {
+      "label": "Destinations in Italy",
+      "title": "Where to stay in Italy",
+      "intro": "A city break, a lakeside holiday or a stop on a rail trip? Use CasaZen guides to choose a base and estimate local visitor tax before comparing quotes.",
+      "choose": "Three ways to choose a neighbourhood",
+      "one": {
+        "title": "On Lake Como",
+        "text": "Without a car, check the walking route from the station or pier. A short distance on the map can hide a steep staircase or a ferry crossing."
+      },
+      "two": {
+        "title": "By rail to Bologna, Florence or Turin",
+        "text": "Use the arrival station on your ticket. In Florence, for example, the route from Campo di Marte differs from the one from Santa Maria Novella."
+      },
+      "three": {
+        "title": "Venice, Rome and Naples",
+        "text": "In Venice, check whether the home is in Mestre or the historic centre and count the bridges on your luggage route. In Rome and Naples, check how to get back in the evening."
+      },
+      "costs": "Estimate visitor tax",
+      "tax": "How much is the local visitor tax?",
+      "note": "Choose the municipality of the accommodation, even when visiting another town. Enter dates, accommodation type and children’s ages. If the quote already includes the tax, avoid adding it again.",
+      "calculate": "Visitor tax in {{name}}"
+    },
+    "lake": {
+      "label": "Lake Como",
+      "title": "Where to stay on Lake Como",
+      "intro": "For rail travellers, Como and Varenna are bases on opposite shores. To visit several villages by boat, compare Bellagio and Menaggio with Varenna, starting with the last return sailing.",
+      "choose": "Where to stay without a car",
+      "travel": "Official transport timetables",
+      "one": {
+        "title": "Como and Cernobbio",
+        "text": "For a city stay, compare Como Lago and Como San Giovanni stations. For Cernobbio, include the bus or boat journey from the station to your accommodation."
+      },
+      "two": {
+        "title": "Varenna, Bellagio and Menaggio",
+        "text": "Walk downhill from Varenna-Esino station to the pier. Check central lake crossings to Bellagio and Menaggio on your dates. Allow time for the uphill walk back to the train."
+      },
+      "three": {
+        "title": "Colico and the northern lake",
+        "text": "Colico has a railway station on the eastern shore. For Gravedona ed Uniti on the opposite shore, check the overland route and holiday services before booking."
+      }
+    },
     "overview": {
       "nodes": {
         "inbox": "Messages",
         "revenue": "Revenue"
       },
-      "title": "One rental PMS,",
-      "accent": "powered by AI.",
-      "intro": "CasaZen is property management software for hosts and property managers in Italy. Keep bookings in one calendar and use AI to draft guest replies and plan cleaning.",
+      "title": "CasaZen, the PMS",
+      "accent": "for holiday homes.",
+      "intro": "CasaZen is AI property management software for hosts and property managers in Italy. Manage short and long-term rentals, bookings, guest messages and cleaning in one place.",
       "channels": "Connect your booking sites with the Channel Manager",
       "monthly": "{{price}} a month",
       "vat": "+ VAT",
@@ -32396,9 +32437,17 @@
       }
     },
     "meta": {
+      "destinations": {
+        "title": "Italy destinations and visitor tax | CasaZen",
+        "description": "A city break, a lakeside holiday or a stop on a rail trip? Use CasaZen guides to choose a base and estimate local visitor tax before comparing quotes."
+      },
+      "lake": {
+        "title": "Lake Como | Where to stay and how to get around | CasaZen",
+        "description": "Compare Como, Varenna, Bellagio and Menaggio for a car-free stay. Find official timetables and estimate local visitor tax."
+      },
       "home": {
-        "title": "CasaZen | AI PMS for short and long-term rentals",
-        "description": "Manage reservations, guests, channels and cleaning with the CasaZen PMS. Explore AI automation, compare plans and calculate the price for your properties."
+        "title": "CasaZen | AI property management software for holiday rentals",
+        "description": "CasaZen is software for holiday homes and short and long-term rentals. Manage bookings and guests with AI or explore travel guides and estimate visitor tax."
       },
       "features": {
         "title": "Features: compliance, calendar and direct bookings | CasaZen",

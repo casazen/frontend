@@ -1,6 +1,7 @@
 import { readSiteOrigin } from './site-config';
 
 interface SearchCopy {
+  site: { destinations: { label: string }; lake: { label: string } };
   platformSearch: { seo: { title: string; description: string }; portal: { title: string; direct: string } };
   publicSeo: { reader: { destinations: string; plan: string; planText: string; library: string; compare: string } };
 }
@@ -18,7 +19,8 @@ export function renderSearchEntry(template: string, copy: SearchCopy, site = imp
   ].join('\n');
   const body = '<div id="root"><main class="mx-auto max-w-3xl space-y-5 px-6 py-10"><h1 class="text-4xl font-semibold">' +
     escape(portal.title) + '</h1><p>' + escape(portal.direct) + '</p><h2 class="text-2xl">' + escape(compare) +
-    '</h2><p>' + escape(destinations) + '</p><h2 class="text-2xl">' + escape(plan) + '</h2><p>' + escape(planText) + '</p></main></div>';
+    '</h2><p>' + escape(destinations) + '</p><nav><a href="/destinazioni">' + escape(copy.site.destinations.label) +
+    '</a> · <a href="/lago-di-como">' + escape(copy.site.lake.label) + '</a></nav><h2 class="text-2xl">' + escape(plan) + '</h2><p>' + escape(planText) + '</p></main></div>';
   if (!template.includes('<title>CasaZen</title>') || !template.includes('<div id="root"></div>'))
     throw new Error('Missing SPA search entry markers');
   return template.replace('<title>CasaZen</title>', () => head).replace('<div id="root"></div>', () => body);

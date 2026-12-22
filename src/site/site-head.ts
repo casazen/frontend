@@ -55,6 +55,9 @@ export function buildWebSiteJsonLd(origin: string): Record<string, unknown> {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${origin}/#website`,
+    inLanguage: 'it',
+    hasPart: [SEARCH_PATH, sitePageById('destinations').path, sitePageById('lake').path, sitePageById('about').path]
+      .map(path => ({ '@id': origin + path + '#page', url: origin + path })),
     alternateName: new URL(origin).hostname.replace(/^www\./, ''),
     name: 'CasaZen',
     url: `${origin}/`,
@@ -137,6 +140,33 @@ export function buildSiteHead({ page, title, description, origin, legal, faq }: 
     );
   }
 
+  if (origin && (page.id === 'destinations' || page.id === 'lake')) {
+    const lake = page.id === 'lake';
+    const url = sitePageUrl(origin, page);
+    const italy = sitePageUrl(origin, sitePageById('destinations'));
+    const trail = [
+      { name: 'CasaZen', item: origin + '/' },
+      { name: 'Destinazioni in Italia', item: italy },
+      ...(lake ? [{ name: 'Lago di Como', item: url }] : []),
+    ];
+    const guide = {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      '@id': url + '#page',
+      url, name: title, description, inLanguage: 'it',
+      isPartOf: { '@id': origin + '/#website' },
+      publisher: { '@id': origin + '/#organization', '@type': 'Organization', name: 'CasaZen', url: origin + '/' },
+      about: lake
+        ? { '@type': 'LakeBodyOfWater', name: 'Lago di Como', containedInPlace: { '@type': 'Country', name: 'Italia' } }
+        : { '@type': 'Country', name: 'Italia' },
+      ...(lake ? { image: origin + '/site/lago-di-como.webp' } : {}),
+      breadcrumb: {
+        '@type': 'BreadcrumbList',
+        itemListElement: trail.map((step, index) => ({ '@type': 'ListItem', position: index + 1, ...step })),
+      },
+    };
+    tags.push(`<script type="application/ld+json">${jsonForScript(guide)}</script>`);
+  }
   if (origin && page.id === 'about') {
     const about = {
       '@context': 'https://schema.org',
@@ -154,6 +184,7 @@ export function buildSiteHead({ page, title, description, origin, legal, faq }: 
   if (page.id === 'home') {
     tags.push(`<script type="application/ld+json">${jsonForScript({
       ...buildOrganizationJsonLd(origin, legal),
+      knowsAbout: ['Gestione di case vacanze', 'Affitti brevi e lunghi', 'Imposta di soggiorno'],
       description,
       ...(origin ? { mainEntityOfPage: { '@id': sitePageUrl(origin, sitePageById('about')) + '#page' } } : {}),
     })}</script>`);

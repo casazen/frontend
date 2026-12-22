@@ -32222,14 +32222,55 @@
       "inviteError": "Usa il link completo dell’invito host ricevuto per questo sito.",
       "openInvite": "Apri il tuo invito"
     },
+    "destinations": {
+      "label": "Destinazioni in Italia",
+      "title": "Dove soggiornare in Italia",
+      "intro": "Un fine settimana in città, una vacanza sul lago o una tappa in treno? Con le guide CasaZen puoi scegliere la zona e stimare l’imposta di soggiorno prima di confrontare i preventivi.",
+      "choose": "Tre modi di scegliere la zona",
+      "one": {
+        "title": "Sul Lago di Como",
+        "text": "Se viaggi senza auto, confronta il percorso a piedi dalla stazione o dal pontile. La distanza in linea d’aria può nascondere scalinate o una traversata."
+      },
+      "two": {
+        "title": "In treno a Bologna, Firenze o Torino",
+        "text": "Scegli come riferimento la stazione di arrivo indicata sul biglietto. A Firenze, per esempio, il tragitto da Campo di Marte è diverso da quello da Santa Maria Novella."
+      },
+      "three": {
+        "title": "Tra Venezia, Roma e Napoli",
+        "text": "A Venezia verifica se la casa è a Mestre o in centro storico e conta i ponti da attraversare con i bagagli. A Roma e Napoli controlla il rientro serale dai luoghi che visiterai."
+      },
+      "costs": "Calcola la tassa di soggiorno",
+      "tax": "Quanto costa la tassa di soggiorno?",
+      "note": "Scegli il comune in cui si trova la casa, anche se visiterai una città vicina. Inserisci date, tipo di struttura ed età dei minori. Se l’imposta è già inclusa nel preventivo, evita di sommarla due volte.",
+      "calculate": "Tassa di soggiorno a {{name}}"
+    },
+    "lake": {
+      "label": "Lago di Como",
+      "title": "Dove soggiornare sul Lago di Como",
+      "intro": "Per chi arriva in treno, Como e Varenna sono due basi su sponde diverse. Se vuoi visitare più borghi in battello, confronta Bellagio e Menaggio con Varenna partendo dall’ultimo collegamento utile per il rientro.",
+      "choose": "Quale zona scegliere senza auto?",
+      "travel": "Orari ufficiali dei trasporti",
+      "one": {
+        "title": "Como e Cernobbio",
+        "text": "Per un soggiorno in città, confronta le fermate Como Lago e Como San Giovanni. Se dormi a Cernobbio, aggiungi il tragitto dalla stazione al tuo alloggio in autobus o battello."
+      },
+      "two": {
+        "title": "Varenna, Bellagio e Menaggio",
+        "text": "Da Varenna-Esino puoi scendere al pontile a piedi. Per Bellagio e Menaggio controlla le corse del centro lago nelle date del viaggio. Lascia tempo per la salita al treno al ritorno."
+      },
+      "three": {
+        "title": "Colico e l’alto lago",
+        "text": "Colico ha una stazione ferroviaria sulla sponda orientale. Se scegli Gravedona ed Uniti sulla sponda opposta, verifica il percorso via terra e le corse festive prima di prenotare."
+      }
+    },
     "overview": {
       "nodes": {
         "inbox": "Messaggi",
         "revenue": "Revenue"
       },
-      "title": "Il PMS per affitti",
-      "accent": "con l’AI al centro.",
-      "intro": "CasaZen è il gestionale per host e property manager in Italia. Gestisci le prenotazioni in un calendario unico e usa l’AI per preparare le risposte agli ospiti e organizzare le pulizie.",
+      "title": "CasaZen, il PMS",
+      "accent": "per case vacanze.",
+      "intro": "CasaZen è il gestionale con intelligenza artificiale per host e property manager in Italia. Riunisce affitti brevi e lunghi, prenotazioni, messaggi agli ospiti e pulizie.",
       "channels": "Collega i tuoi portali con il Channel Manager",
       "monthly": "{{price}} al mese",
       "vat": "+ IVA",
@@ -32396,9 +32437,17 @@
       }
     },
     "meta": {
+      "destinations": {
+        "title": "Destinazioni in Italia e tassa di soggiorno | CasaZen",
+        "description": "Un fine settimana in città, una vacanza sul lago o una tappa in treno? Con le guide CasaZen puoi scegliere la zona e stimare l’imposta di soggiorno prima di confrontare i preventivi."
+      },
+      "lake": {
+        "title": "Lago di Como | Dove soggiornare e come muoversi | CasaZen",
+        "description": "Confronta Como, Varenna, Bellagio e Menaggio per un soggiorno senza auto. Consulta gli orari ufficiali e calcola la tassa di soggiorno per comune."
+      },
       "home": {
-        "title": "CasaZen | PMS con AI per affitti brevi e lunghi",
-        "description": "Gestisci prenotazioni, ospiti, canali e pulizie con il PMS CasaZen. Scopri le automazioni AI, confronta i piani e calcola il prezzo per i tuoi appartamenti."
+        "title": "CasaZen | PMS per case vacanze e gestione affitti con AI",
+        "description": "CasaZen è il gestionale per case vacanze, affitti brevi e lunghi. Gestisci prenotazioni e ospiti con l’AI o consulta le guide e calcola la tassa di soggiorno."
       },
       "features": {
         "title": "Funzionalità: adempimenti, calendario e prenotazioni dirette | CasaZen",
