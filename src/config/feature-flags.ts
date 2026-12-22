@@ -1,5 +1,6 @@
 export type FeatureFlagKey =
   | 'demoWorkspaces'
+  | 'demoBookingSite'
   | 'otaPartnerApi'
   | 'octorateConnector'
   | 'octorateOnboarding'
@@ -130,6 +131,7 @@ export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   otaPartnerApi: false,
   demoWorkspaces: false,
+  demoBookingSite: false,
   /**
    * The channel manager connector (backend `OctorateConnector`, ADR-023, E02/F01), off until the sandbox is validated: on in the test
    * environment only once the callback page is registered with the channel manager, unset in production. While it is off the wizard

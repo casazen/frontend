@@ -146,6 +146,7 @@ export function PublicSiteShell({ mode = 'org' }: PublicSiteShellProps) {
     <SiteAppearanceProvider value={appearance}>
       <div
         className="public-site-root flex min-h-screen flex-col"
+        data-demo-site={org?.demoCheckout || undefined}
         data-theme={themeId}
         data-font={fontId ?? undefined}
         data-brand={isOrgMode ? undefined : 'casazen'}

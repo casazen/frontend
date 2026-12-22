@@ -102,8 +102,9 @@ export function OrgHomePage() {
   return (
     <div className="hm">
       <HomeHero org={org} slug={slug} cards={cards} destinations={destinations.data} searchPath={searchPath} />
-      <CategoryChips cards={cards} searchPath={searchPath} />
-      <HousesSection orgSlug={slug} result={result} stay={stay} searchPath={searchPath} />
+      {!org.demoCheckout && <CategoryChips cards={cards} searchPath={searchPath} />}
+      <HousesSection demo={org.demoCheckout} orgSlug={slug} result={result} stay={stay} searchPath={searchPath} />
+      {org.demoCheckout && <CategoryChips cards={cards} searchPath={searchPath} />}
       <WhyDirect org={org} slug={slug} cards={cards} searchPath={searchPath} />
       {rating ? <HomeReviews slug={slug} cards={cards} rating={rating} /> : null}
       {hasZones ? <ZonesSection zones={zones} searchPath={searchPath} /> : null}

@@ -1007,3 +1007,125 @@
 html[data-public-tokens='casazen'] .hm-hero__title {
   font-size: clamp(2rem, 4vw, 3rem);
 }
+
+/* The demo cover and the normal calendar share the same search controls. */
+.public-site-root[data-demo-site] [data-testid="public-site-header"] img {
+  padding: 4px 10px;
+  background: var(--cz-public-primary);
+  border-radius: 10px;
+}
+.public-site-root[data-demo-site]:has(.hm-hero) {
+  background: #faf9f4;
+  color: #123e43;
+}
+.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-site-header"] {
+  position: absolute;
+  width: 100%;
+  color: white;
+  background: transparent;
+  backdrop-filter: none;
+  border: 0;
+}
+.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-site-header"] > div {
+  width: min(86%, 1500px);
+  min-height: 88px;
+  padding-inline: 0;
+  border-bottom: 1px solid #fff6;
+}
+.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-site-header"] img {
+  padding: 0;
+  height: 46px;
+  background: transparent;
+}
+.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-site-nav"] a {
+  color: white;
+  white-space: nowrap;
+}
+.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-nav-my-bookings"] {
+  background: #082e3e66;
+  color: white;
+  border: 1px solid #fffa;
+  border-radius: 50px;
+}
+.public-site-root[data-demo-site]:has(.hm-hero) [data-testid="header-booking-cta"] {
+  display: none;
+}
+.public-site-root[data-demo-site]:has(.hm-hero) main {
+  max-width: min(86%, 1500px);
+  padding-inline: 0;
+  padding-top: 0;
+}
+[data-demo-site] .hm-hero {
+  width: 100vw;
+  margin: 0 0 7rem calc(50% - 50vw);
+  min-height: clamp(520px, 61svh, 760px);
+  padding: 9rem 0 7rem;
+  justify-content: flex-end;
+  border-radius: 0;
+  background: #103844;
+  color: #fff;
+}
+[data-demo-site] .hm-hero__media {
+  width: 100%;
+  inset: 0;
+  border-radius: 0;
+  object-position: center 53%;
+}
+[data-demo-site] .hm-hero__scrim {
+  display: block;
+  background: linear-gradient(90deg, #032c3ac9, #032c3a66 46%, transparent 86%),
+    linear-gradient(#072d42a8, transparent 40%, #072d4233);
+}
+[data-demo-site] .hm-hero__in,
+[data-demo-site] .hm-hero__search > * {
+  width: min(86vw, 1500px);
+}
+[data-demo-site] .hm-hero__copy { max-width: 100%; gap: 18px; }
+[data-demo-site] .hm-hero__eyebrow { color: white; letter-spacing: .18em; }
+[data-demo-site] .hm-hero__eyebrow::before { display: none; }
+html [data-demo-site] .hm .hm-hero__title {
+  margin: 0;
+  color: white;
+  font: 400 clamp(50px, 6.4vw, 106px)/1.02 Georgia, serif;
+  letter-spacing: -.048em;
+  text-shadow: 0 2px 20px #0a303344;
+}
+[data-demo-site] .hm-hero__title em { display: block; }
+[data-demo-site] .hm-hero__lead { color: white; max-width: 55ch; font-size: 1.125rem; }
+[data-demo-site] .hm-hero .stay-search {
+  max-width: none;
+  min-height: 106px;
+  border: 0;
+  border-radius: 24px;
+  padding: 18px 24px;
+  box-shadow: 0 14px 45px #173d451c;
+  background: white;
+}
+[data-demo-site] .hm-hero .stay-search__go {
+  min-height: 56px;
+  border-radius: 32px;
+  padding-inline: 30px;
+  background: #006966;
+  color: white;
+}
+[data-demo-site] .hm-houses .hm-head h2 {
+  font: 400 clamp(2.1rem, 3.6vw, 3.8rem)/1.1 Georgia, serif;
+  color: #123e43;
+  letter-spacing: -.045em;
+}
+[data-demo-site] .hm-houses .hm-grid { gap: 26px; }
+[data-demo-site] .hm-houses .hcard__media { border-radius: 20px; }
+[data-demo-site] .hm-houses .hcard__title { font: 400 1.85rem/1.2 Georgia, serif; }
+@media (max-width: 1199px) {
+  .public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-site-header"] > div,
+  .public-site-root[data-demo-site]:has(.hm-hero) main,
+  [data-demo-site] .hm-hero__in,
+  [data-demo-site] .hm-hero__search > * { width: 92vw; max-width: 92vw; }
+}
+@media (max-width: 767px) {
+  [data-demo-site] .hm-hero { min-height: 445px; padding: 8rem 0 5.5rem; margin-bottom: 4.75rem; }
+  [data-demo-site] .hm-hero__lead { font-size: 1rem; }
+  [data-demo-site] .hm-hero__search { padding-inline: 0; }
+  html [data-demo-site] .hm .hm-hero__title { font-size: clamp(2.55rem, 11.9vw, 4rem); }
+  .public-site-root[data-demo-site]:has(.hm-hero) [data-testid="public-site-header"] img { height: 34px; }
+}
