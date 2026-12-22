@@ -298,7 +298,7 @@ describe('public site render (SEO-VETRINA)', () => {
 
     expect(recoverable).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
-    expect(container.querySelector('h1')?.textContent).toContain(page === 'home' ? 'powered by AI.' : 'AI PMS for short and long-term rentals');
+    expect(container.querySelector('h1')?.textContent).toContain(page === 'home' ? 'CasaZen, the PMS for holiday homes.' : 'AI PMS for short and long-term rentals');
   });
 
   it.each(SITE_PAGES.map((page) => page.id))('hydrate_%s_matchesTheStaticHtml', async (page) => {
