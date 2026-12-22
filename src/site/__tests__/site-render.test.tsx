@@ -326,3 +326,14 @@ describe('public site render (SEO-VETRINA)', () => {
     expect(errors).not.toHaveBeenCalled();
   });
 });
+
+it.each(['it', 'en'] as const)('links the destination guides and municipal calculators in %s', lng => {
+  for (const id of ['home', 'lake', 'destinations'] as const) {
+    const doc = new DOMParser().parseFromString(render(id, LEGAL, lng), 'text/html');
+    const main = doc.querySelector('main')!;
+    if (id !== 'lake') expect(main.querySelector('a[href="/lago-di-como"]')).toBeTruthy();
+    if (id !== 'destinations') expect(main.querySelector('a[href="/destinazioni"]')).toBeTruthy();
+    expect(main.querySelector('a[href="/p/tassa-soggiorno/como"]')).toBeTruthy();
+    if (id === 'home') expect(main.querySelector('h1')?.textContent).toContain('CasaZen');
+  }
+});
