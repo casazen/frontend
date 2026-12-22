@@ -32346,6 +32346,13 @@
       "apeDone": "Done",
       "apeDataReadDescription": "The contract states the identification code and the energy class of the certificate."
     },
+    "workspaceChoice": {
+      "title": "Choose a workspace",
+      "description": "Which organization would you like to work with?",
+      "error": "Unable to load workspaces.",
+      "retry": "Try again",
+      "logout": "Sign out"
+    },
     "contextPicker": {
       "loading": "Loading...",
       "title": "Select workspace",

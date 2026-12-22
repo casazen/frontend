@@ -36,6 +36,8 @@ Funzionalità: «Personalizza area di lavoro»; Cosa fa: Tabelle compatte, voci 
 
 ### Come funziona
 
+Se hai accesso a più workspace demo, dopo il login scegli l’organizzazione. La scelta vale nella scheda corrente. Per cambiare organizzazione, esci e accedi di nuovo.
+
 #### Registrazione e accesso
 
 Nella scelta del profilo puoi espandere «Prezzi e limiti per i fornitori» prima di registrarti.

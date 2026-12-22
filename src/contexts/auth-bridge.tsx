@@ -1,3 +1,4 @@
+import { selectWorkspace } from '@/lib/demo-workspace';
 import { Auth0Provider, useAuth0, type AppState } from '@auth0/auth0-react';
 import {
   createContext,
@@ -167,6 +168,7 @@ function Auth0AuthBridge({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     clearAllWizardDrafts();
+    selectWorkspace();
     auth0Logout({
       logoutParams: { returnTo: window.location.origin },
     });
@@ -180,6 +182,7 @@ function Auth0AuthBridge({ children }: { children: ReactNode }) {
 
   const logoutToLogin = useCallback(() => {
     clearAllWizardDrafts();
+    selectWorkspace();
     auth0Logout({
       logoutParams: { returnTo: window.location.origin },
     });

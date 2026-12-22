@@ -32346,6 +32346,13 @@
       "apeDone": "Fatto",
       "apeDataReadDescription": "Il contratto riporta il codice identificativo e la classe energetica dell’attestato."
     },
+    "workspaceChoice": {
+      "title": "Scegli il workspace",
+      "description": "Con quale organizzazione vuoi lavorare?",
+      "error": "Impossibile caricare i workspace.",
+      "retry": "Riprova",
+      "logout": "Esci"
+    },
     "contextPicker": {
       "loading": "Caricamento...",
       "title": "Seleziona workspace",

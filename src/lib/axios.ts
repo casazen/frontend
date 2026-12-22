@@ -1,3 +1,4 @@
+import { currentDemoWorkspace } from '@/lib/demo-workspace';
 import axios, { isAxiosError } from 'axios';
 import type { AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { isGuidedDemo } from '@/lib/guided-demo/session';
@@ -136,6 +137,8 @@ async function attachAccessToken(config: InternalAxiosRequestConfig): Promise<In
 
   if (!token) throw new AuthTokenUnavailableError('empty_token');
   config.headers.Authorization = `Bearer ${token}`;
+  const workspace = currentDemoWorkspace();
+  if (workspace && config.url !== '/users/me/workspaces') config.headers['X-Demo-Workspace'] = workspace;
   return config;
 }
 
