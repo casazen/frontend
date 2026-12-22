@@ -66,9 +66,9 @@ function Picker({ children }: { children: ReactNode }) {
               <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
             </Button>
           ))}
+          <Button variant="ghost" onClick={logout}>{t('shared.workspaceChoice.logout')}</Button>
         </CardContent>
       </Card>
-      <Button variant="ghost" onClick={logout}>{t('shared.workspaceChoice.logout')}</Button>
     </div>
   );
 }
