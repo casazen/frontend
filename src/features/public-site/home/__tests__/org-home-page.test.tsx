@@ -213,7 +213,7 @@ it('renders the demo cover with a live search and the listings before the filter
 
 it('keeps the coastal cover when the host enables payments', async () => {
   await i18n.changeLanguage('it');
-  mockStays({ data: result([card()]) });
+  mockStays({ data: result([card(), card({ id: 'p-2', name: 'Casa Blu' })]) });
   renderHome({ demoCheckout: false, publicThemeId: 'mare', publicFontId: 'editoriale', primaryColor: '#006C73', tagline: 'Casa sul mare' });
   expect(screen.getByTestId('home-hero').querySelector('em')).toHaveTextContent('mare');
 });
