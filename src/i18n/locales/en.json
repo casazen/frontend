@@ -32478,11 +32478,11 @@
       "lugano": {
         "label": "Lugano",
         "title": "Where to stay in Lugano without a car",
-        "intro": "Lugano station sits uphill from Piazza della Riforma. With bags or a stroller, check the route from the stop to the front door before choosing a home.",
+        "intro": "Lugano station sits above the city centre. If you have luggage or a stroller, think about the uphill trip back to the train before choosing between the station and the lake.",
         "section": "Three starting points on Lake Lugano",
         "a": {
           "title": "Near the station",
-          "text": "For early departures, check the walk to the platform. Look up the station funicular timetable and plan a fallback for late arrivals."
+          "text": "For an early train, look for a place with an entrance on the station side and check how long it takes to walk to the platform. The walk back from the centre is uphill."
         },
         "b": {
           "title": "Centre and Parco Ciani",
@@ -32492,7 +32492,27 @@
           "title": "Paradiso and San Salvatore",
           "text": "Paradiso is a separate municipality. For Monte San Salvatore, compare the walk to the funicular and Lugano-Paradiso railway station."
         },
-        "example": "For a day on foot, go down to the centre, follow the lake to Parco Ciani and walk back towards LAC. Allow for the climb back. Ordinary apartment tax for two taxable guests for two nights is CHF 8 in total."
+        "example": "For a day on foot, go down to the centre, follow the lake to Parco Ciani and walk back towards LAC. Allow for the climb back. Ordinary apartment tax for two taxable guests for two nights is CHF 8 in total.",
+        "arrival": {
+          "jump": "From the station to the centre",
+          "title": "How to get from Lugano station to the city centre",
+          "intro": "It takes about ten minutes to walk downhill from Lugano station to Piazza Cioccaro. With heavy bags, the funicular takes you straight to the square.",
+          "a": {
+            "title": "A 92-second funicular ride",
+            "text": "The funicular runs both ways between the railway station and Piazza Cioccaro. It operates continuously every day from 05:00 to 00:15. The 92 seconds cover the ride itself."
+          },
+          "b": {
+            "title": "Walking with a stroller",
+            "text": "To avoid the steps beside San Lorenzo Cathedral, take the pedestrian crossing in front of the station. Follow the leafy path downhill, then continue along Via Bertaccio to Piazza Cioccaro."
+          },
+          "c": {
+            "title": "By bus or taxi",
+            "text": "At Lugano FFS, take bus 2 towards Castagnola and get off at Lugano Centro. Check the last departures if you arrive late. There is also a taxi rank near the station."
+          },
+          "credit": "Walking directions provided by the Lugano Region information service. Check TPL timetables and service updates before you travel.",
+          "rail": "TPL · Funicular timetable",
+          "bus": "TPL · Bus 2 to the centre"
+        }
       },
       "locarno": {
         "label": "Locarno and Ascona",

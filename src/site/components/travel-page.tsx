@@ -31,8 +31,19 @@ export function TravelPage({ page }: { page: Page }) {
     <>
       <PageHeader title={t(`site.travel.${page}.title`)} intro={t(`site.travel.${page}.intro`)}>
         {tool ? <a href="#calcolo" className={links}>{t('site.tools.start')}</a> : taxLink}
+        {page === 'lugano' && <a className={links} href="#arrivo">{t('site.travel.lugano.arrival.jump')}</a>}
         {areaLink}
       </PageHeader>
+      {page === 'lugano' && <Section id="arrivo" title={t('site.travel.lugano.arrival.title')} intro={t('site.travel.lugano.arrival.intro')} tone="cream">
+        <CardGrid count={3}>
+          {tips.map(key => <FeatureCard key={key} title={t(`site.travel.lugano.arrival.${key}.title`)} text={t(`site.travel.lugano.arrival.${key}.text`)} />)}
+        </CardGrid>
+        <p className="mt-7 max-w-3xl leading-relaxed text-ink-700">{t('site.travel.lugano.arrival.credit')}</p>
+        <div className="mt-4 flex flex-wrap gap-x-6">
+          <a className={links} href="https://www.tplsa.ch/8/51/newlinee-e-orari-funicolare---la-linea.html">{t('site.travel.lugano.arrival.rail')}</a>
+          <a className={links} href="https://www.tplsa.ch/15/2/newa-linee-orari-linea-2.html">{t('site.travel.lugano.arrival.bus')}</a>
+        </div>
+      </Section>}
       {tool && <Section id="calcolo" title={t(`site.travel.${page}.heading`)} intro={t(`site.travel.${page}.hint`)}>
         {page === 'ticinoTax' ? <TicinoTax /> : <HostComparison />}
       </Section>}
