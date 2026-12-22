@@ -181,3 +181,16 @@ it.each(['destinations', 'lake'] as const)('connects the %s guide to the publish
   expect(head).not.toContain('VacationRental');
   expect(buildSiteHead({ ...input, origin: null })).not.toContain('application/ld+json');
 });
+
+it.each(['ticino', 'lugano', 'locarno', 'bellinzona', 'ticinoTax', 'hostTools'] as const)('marks %s as an editorial page without invented inventory', id => {
+  const origin = 'https://site.example.test';
+  const page = sitePageById(id);
+  const args = { page, title: 'Test', description: 'D', origin, legal: NO_LEGAL };
+  const head = buildSiteHead(args);
+  const data = JSON.parse(head.split('application/ld+json">')[1].split('</script>')[0]);
+  expect(data.breadcrumb.itemListElement.at(-1).item).toBe(origin + page.path);
+  expect(data.publisher['@id']).toBe(origin + '/#organization');
+  if (id !== 'hostTools') expect(JSON.stringify(data.spatialCoverage)).toContain('Svizzera');
+  expect(head).not.toContain('VacationRental');
+  expect(buildSiteHead({ ...args, origin: null })).not.toContain('application/ld+json');
+});

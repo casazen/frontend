@@ -32447,6 +32447,166 @@
       "inviteError": "Use the full host invitation link you received for this site.",
       "openInvite": "Open your invitation"
     },
+    "travel": {
+      "ticino": {
+        "label": "Canton Ticino",
+        "title": "Where to stay in Canton Ticino",
+        "intro": "For a car-free weekend, decide which lake you want to spend your evenings by. Lugano sits on Lake Lugano, Locarno and Ascona on Lake Maggiore. Bellinzona is a rail base for towns and valleys.",
+        "section": "Which base works for two nights?",
+        "a": {
+          "title": "Lugano by rail and lake",
+          "text": "From Milan or Como, check trains to Lugano. The station is above the centre. With luggage, compare the walk from the funicular with the distance to the lake."
+        },
+        "b": {
+          "title": "Locarno or Ascona?",
+          "text": "Locarno suits an early rail departure. For dinner on the Ascona waterfront, weigh the room rate against the cost and timing of your last transfer."
+        },
+        "c": {
+          "title": "Bellinzona and its castles",
+          "text": "Start in the centre for Castelgrande and plan Montebello and Sasso Corbaro separately. Check your return connection before a day in the valleys."
+        },
+        "example": "The Ticino Ticket is available at participating properties. Ask the host and check the included routes before budgeting for it. Do not assume it comes with a holiday rental."
+      },
+      "lugano": {
+        "label": "Lugano",
+        "title": "Where to stay in Lugano without a car",
+        "intro": "Lugano station sits uphill from Piazza della Riforma. With bags or a stroller, check the route from the stop to the front door before choosing a home.",
+        "section": "Three starting points on Lake Lugano",
+        "a": {
+          "title": "Near the station",
+          "text": "For early departures, check the walk to the platform. Look up the station funicular timetable and plan a fallback for late arrivals."
+        },
+        "b": {
+          "title": "Centre and Parco Ciani",
+          "text": "For a walkable stay, trace a route from Piazza della Riforma to the waterfront and park. Ask for a taxi drop-off point in pedestrian areas."
+        },
+        "c": {
+          "title": "Paradiso and San Salvatore",
+          "text": "Paradiso is a separate municipality. For Monte San Salvatore, compare the walk to the funicular and Lugano-Paradiso railway station."
+        },
+        "example": "For a day on foot, go down to the centre, follow the lake to Parco Ciani and walk back towards LAC. Allow for the climb back. Ordinary apartment tax for two taxable guests for two nights is CHF 8 in total."
+      },
+      "locarno": {
+        "label": "Locarno and Ascona",
+        "title": "Locarno or Ascona for a lakeside weekend?",
+        "intro": "Choose Locarno for train connections and walks to Piazza Grande. Choose Ascona if you prefer evenings by the lake and can plan a transfer from the station.",
+        "section": "How to compare two stays",
+        "a": {
+          "title": "Piazza Grande and the old town",
+          "text": "Check the events calendar before choosing a home on the square. A convenient spot for a concert can be noisy for families."
+        },
+        "b": {
+          "title": "From the train to Ascona",
+          "text": "Find the closest bus stop and check holiday services. Add the walk with luggage to your morning bus journey."
+        },
+        "c": {
+          "title": "Brissago Islands",
+          "text": "Check seasonal opening dates and return boats before a day on the islands. Do not assume land transport tickets cover boats."
+        },
+        "example": "For one night in Ticino and another in Italy, calculate each stay separately. Ticino rates do not apply on the Italian shore."
+      },
+      "bellinzona": {
+        "label": "Bellinzona",
+        "title": "Bellinzona, a base for castles and valleys",
+        "intro": "For one night, look along the route from the station to the old town. For a morning trip to the valleys, choose a base near your first connection.",
+        "section": "How to plan a day",
+        "a": {
+          "title": "From the station to Castelgrande",
+          "text": "Follow Viale Stazione towards the centre. Check access from Piazza del Sole before heading up, especially with a stroller or limited mobility."
+        },
+        "b": {
+          "title": "From Montebello to Sasso Corbaro",
+          "text": "The castles sit at different elevations. Check uphill transport and decide which sections you want to walk downhill."
+        },
+        "c": {
+          "title": "Saturday in town",
+          "text": "For a market visit, ask your host about luggage storage after checkout. Check access restrictions before driving into the centre."
+        },
+        "example": "A short itinerary can combine Castelgrande and the old town. With an afternoon train, add a second castle only after checking your route back to the station."
+      },
+      "ticinoTax": {
+        "label": "Ticino visitor tax",
+        "title": "How much is visitor tax in Ticino?",
+        "intro": "In a Ticino holiday home the ordinary tax is CHF 2 per taxable person per night. Two taxable adults and a 10-year-old staying three nights in an apartment pay CHF 12 in total.",
+        "section": "Who pays and when do exemptions apply?",
+        "a": {
+          "title": "Age and residence",
+          "text": "Guests under 14 are exempt under the ordinary scheme. The age exemption ends on the 14th birthday. Residents staying in their own municipality are excluded. This calculator does not apply to owners or family members subject to an annual flat rate."
+        },
+        "b": {
+          "title": "Other exemptions",
+          "text": "Article 22 also covers students attending recognised institutions, guests of recognised hospitals and care facilities, and people on qualifying official duties. Verify eligibility with the regional tourism organisation first."
+        },
+        "c": {
+          "title": "Online bookings",
+          "text": "For direct collection platforms covered by article 1(g), the rate is CHF 2. Check the booking breakdown and subtract only tax already collected. The host’s promotion levy is excluded."
+        },
+        "heading": "Calculate your total in francs",
+        "hint": "Replace the example values. Count each guest in only one exemption group. For ordinary stays, using rates effective 1 January 2025 checked on 22 December 2026. Check for changes on your travel dates.",
+        "example": "Per taxable guest per night, four and five-star hotels charge CHF 4.50, hotels up to three stars and unclassified hotels CHF 4.20, campsites and youth hostels CHF 3.10, huts and group accommodation CHF 0.50. See the official sources below."
+      },
+      "hostTools": {
+        "label": "Rental margin and fees",
+        "title": "How much do you keep from a holiday rental?",
+        "intro": "Compare monthly operating margins for the same home across two channels. Enter the actual fees you pay and expected nights sold. This free calculation stays in your browser.",
+        "section": "How to read your result",
+        "a": {
+          "title": "From rates to revenue",
+          "text": "We multiply the average rate by nights sold. Exclude visitor taxes collected on behalf of authorities. Use only the rate on which the commission is charged."
+        },
+        "b": {
+          "title": "Which costs to include",
+          "text": "Enter monthly fixed costs and average cost per occupied night. A cleaning fee of 60 every three nights adds 20 per night if you bear the expense."
+        },
+        "c": {
+          "title": "When you break even",
+          "text": "We show the first whole number of nights at which revenue covers costs and fees. Compare this to actual bookable nights. Operating margin is neither taxable income nor a percentage return on investment."
+        },
+        "heading": "Compare two channels",
+        "hint": "Initial rates are examples. For Airbnb, Booking.com or your direct website, use your contract terms and include payment fees where relevant. Your selected currency applies to all amounts.",
+        "example": "Example in euros. Fifteen nights at 120 generate 1,800 in revenue. With 500 in fixed costs and 20 per night, the margin is 730 at a 15% fee and 946 at 3%, before taxes and unentered costs."
+      }
+    },
+    "tools": {
+      "category": "Accommodation type",
+      "apartment": "Room, apartment or holiday home",
+      "hotelHigh": "4–5 star hotel or equivalent",
+      "hotel": "1–3 star or unclassified hotel",
+      "camp": "Campsite or motorhome",
+      "hostel": "Youth hostel",
+      "hut": "Hut or group accommodation",
+      "portal": "Direct collection platform, if applicable",
+      "nights": "Nights per guest",
+      "people": "All guests, including children",
+      "young": "Guests under 14",
+      "local": "Local residents aged 14 or over",
+      "other": "Other confirmed exemptions",
+      "paid": "Visitor tax already paid (CHF)",
+      "reset": "Reset example",
+      "total": "Estimated visitor tax",
+      "basis": "{{guests}} taxable guests × {{nights}} nights × CHF {{rate}}",
+      "overpaid": "The amount already paid exceeds this estimate. Check with your host before paying.",
+      "due": "Balance due",
+      "check": "Calculate groups separately if their dates or exemptions differ.",
+      "invalidTax": "Enter 1 to 366 nights and 1 to 500 guests as whole numbers. Count each exemption only once and check the amount already paid.",
+      "nightly": "Average nightly rate",
+      "sold": "Nights sold in the month",
+      "fixed": "Monthly fixed costs",
+      "variable": "Cost per occupied night",
+      "first": "Fee A (%)",
+      "second": "Fee B (%)",
+      "unit": "Currency, no conversion",
+      "gross": "Gross revenue",
+      "costs": "Costs before channel fees",
+      "fee": "Channel cost",
+      "margin": "Estimated operating margin",
+      "even": "Break-even nights",
+      "unreachable": "Over 31 or unreachable",
+      "invalidHost": "Use a positive price, 0 to 31 whole nights, non-negative costs and fees from 0 to 100. Enter at most two decimal places.",
+      "next": "More guides and tools",
+      "sources": "Official sources",
+      "start": "Try the calculator"
+    },
     "destinations": {
       "label": "Destinations in Italy",
       "title": "Where to stay in Italy",
@@ -32662,6 +32822,30 @@
       }
     },
     "meta": {
+      "ticino": {
+        "title": "Where to stay in Ticino and how to get around | CasaZen",
+        "description": "Compare Lugano, Locarno, Ascona and Bellinzona. Choose a rail base, check Ticino Ticket eligibility and estimate visitor tax in francs."
+      },
+      "lugano": {
+        "title": "Where to stay in Lugano without a car | CasaZen",
+        "description": "City centre, station or Paradiso? Compare walks, plan a day on the lake and estimate visitor tax in Lugano."
+      },
+      "locarno": {
+        "title": "Locarno or Ascona on Lake Maggiore | CasaZen",
+        "description": "Compare Piazza Grande, the Ascona waterfront and transport links for a weekend on the Swiss side of Lake Maggiore."
+      },
+      "bellinzona": {
+        "title": "Where to stay in Bellinzona for the castles | CasaZen",
+        "description": "Plan your walk from Bellinzona station to the centre, visit Castelgrande, Montebello and Sasso Corbaro, and calculate tax in CHF."
+      },
+      "ticinoTax": {
+        "title": "Ticino visitor tax calculator and exemptions | CasaZen",
+        "description": "Calculate visitor tax for hotels, rentals and campsites in Ticino. Account for guests under 14 and see the balance in CHF."
+      },
+      "hostTools": {
+        "title": "Short-term rental margin and fee calculator | CasaZen",
+        "description": "Estimate holiday rental revenue, costs, fees and break-even nights. Compare two channels or direct bookings in euros or francs."
+      },
       "destinations": {
         "title": "Italy destinations and visitor tax | CasaZen",
         "description": "A city break, a lakeside holiday or a stop on a rail trip? Use CasaZen guides to choose a base and estimate local visitor tax before comparing quotes."
