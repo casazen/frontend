@@ -29,6 +29,7 @@ export function DestinationGuide({ lake }: { lake: boolean }) {
         preview={lake ? <img src="/site/lago-di-como.webp" alt="" className="aspect-[16/9] w-full rounded-3xl object-cover" /> : undefined}>
         <a className={link} href="#comuni">{t('site.destinations.costs')}</a>
         <a className={link} href={sitePageById(other).path}>{t(`site.${other}.label`)}</a>
+        <a className={link} href={sitePageById('ticino').path}>{t('site.travel.ticino.label')}</a>
       </PageHeader>
       <Section title={t(`site.${page}.choose`)}>
         <CardGrid count={3}>

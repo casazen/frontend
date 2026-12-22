@@ -32,12 +32,18 @@ export const SITE_PAGE_FILES: Readonly<Record<string, string>> = {
   '/funzionalita': 'funzionalita.html',
   '/per-i-fornitori': 'per-i-fornitori.html',
   '/destinazioni': 'destinazioni.html',
+  '/canton-ticino': 'canton-ticino.html',
+  '/lugano': 'lugano.html',
+  '/locarno-ascona': 'locarno-ascona.html',
+  '/bellinzona': 'bellinzona.html',
+  '/tassa-soggiorno-ticino': 'tassa-soggiorno-ticino.html',
+  '/calcolo-rendimento-affitti-brevi': 'calcolo-rendimento-affitti-brevi.html',
   '/lago-di-como': 'lago-di-como.html',
   '/chi-siamo': 'chi-siamo.html',
 };
 
 export const config = {
-  matcher: ['/search', '/robots.txt', '/indexnow-key.txt', '/', '/pms-ai', '/channel-manager-case-vacanze', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo', '/destinazioni', '/lago-di-como'],
+  matcher: ['/search', '/robots.txt', '/indexnow-key.txt', '/', '/pms-ai', '/channel-manager-case-vacanze', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo', '/destinazioni', '/lago-di-como', '/canton-ticino', '/lugano', '/locarno-ascona', '/bellinzona', '/tassa-soggiorno-ticino', '/calcolo-rendimento-affitti-brevi'],
 };
 
 const SITE_ASSET_DIR = '_site';

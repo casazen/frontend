@@ -57,6 +57,8 @@ function LocalGuides() {
         <p>{t('site.home.guides.text')}</p>
         <div className="flex flex-col items-start">
           <a href={sitePageById('destinations').path} className="cz-guide-index">{t('site.destinations.label')} <ArrowRight size={17} aria-hidden="true" /></a>
+          <a href={sitePageById('ticino').path} className="cz-guide-index">{t('site.travel.ticino.label')} <ArrowRight size={17} aria-hidden="true" /></a>
+          <a href={sitePageById('hostTools').path} className="cz-guide-index">{t('site.travel.hostTools.label')} <ArrowRight size={17} aria-hidden="true" /></a>
           <a href={sitePageById('lake').path} className="cz-guide-index">{t('site.lake.label')} <ArrowRight size={17} aria-hidden="true" /></a>
         </div>
         <a href={SEO_HUB_PATH} className="cz-guide-index">{t('site.home.guides.cta')} <ArrowRight size={17} aria-hidden="true" /></a>
