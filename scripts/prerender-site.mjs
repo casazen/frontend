@@ -61,7 +61,7 @@ if (guides.length && !tracking) throw new Error('Missing public guide tracking m
 for (const guide of guides) {
   const path = resolve(dist, guide.path.slice(1));
   const html = prepareGuide(await readFile(path, 'utf8'), guide);
-  await writeFile(path, html.replace('</head>', `<script type="module" src="/assets/${tracking}"></script>\n</head>`), 'utf8');
+  await writeFile(path, guide.tracked ? html.replace('</head>', `<script type="module" src="/assets/${tracking}"></script>\n</head>`) : html, 'utf8');
 }
 
 const sitemap = renderSiteSitemap(process.env.VERCEL_ENV);
