@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Copy, Home, Mail, MoreHorizontal, Send, Trash2, UsersRound } from 'lucide-react';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Segmented } from '@/components/ui/segmented';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useCampaignCommand, usePreviewCount } from '@/queries/campaigns';
@@ -194,15 +194,18 @@ export function CampaignList({ campaigns }: { campaigns: readonly Campaign[] }) 
   const months = useMemo(() => groupByMonth(campaigns.filter((campaign) => matchesFilter(campaign, filter))), [campaigns, filter]);
   const monthLabel = (key: string) =>
     new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}-15T12:00:00Z`));
-  const options = CAMPAIGN_FILTERS.map((value) => ({
-    value,
-    label: `${t(`marketingViewer.filters.${value}`)} (${campaigns.filter((campaign) => matchesFilter(campaign, value)).length})`,
-    testId: `campaign-filter-${value}`,
-  }));
 
   return (
     <div className="space-y-4" data-testid="campaign-list">
-      <Segmented label={t('marketingViewer.filters.label')} value={filter} onValueChange={setFilter} options={options} />
+      <FilterRow
+        label={t('listView.filters.title')}
+        pillsLabel={t('marketingViewer.filters.label')}
+        pills={CAMPAIGN_FILTERS.map((value) => (
+          <FilterPill key={value} aria-pressed={filter === value} count={campaigns.filter((campaign) => matchesFilter(campaign, value)).length} onClick={() => setFilter(value)} data-testid={`campaign-filter-${value}`}>
+            {t(`marketingViewer.filters.${value}`)}
+          </FilterPill>
+        ))}
+      />
       {months.length === 0 ? (
         <p className="rounded-2xl bg-muted/50 p-4 text-sm text-foreground/75" data-testid="campaign-list-empty">
           {t('marketingViewer.filters.empty')}

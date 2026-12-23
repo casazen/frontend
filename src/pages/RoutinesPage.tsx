@@ -5,6 +5,7 @@ import { BookOpen, Clock, FlaskConical, Pencil, Plus, Repeat, Trash2 } from 'luc
 import { PageHeader } from '@/components/layout/page-header';
 import { ListRowActions } from '@/components/shared/list-view/list-row-actions';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { Alert } from '@/components/ui/alert';
@@ -12,7 +13,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { RoutineEditor } from '@/components/routines/RoutineEditor';
@@ -247,16 +247,19 @@ export function RoutinesPage() {
 
       {list && list.length > 0 && (
         <div className="space-y-4">
-          <Segmented<RoutineFilter>
-            label={t('routines.filterLabel')}
-            value={filter}
-            onValueChange={setFilter}
-            options={[
-              { value: 'all', label: `${t('routines.flow.all')} (${list.length})`, testId: 'all-tab' },
-              { value: 'active', label: `${t('routines.activeTab')} (${activeRoutines.length})`, testId: 'active-tab' },
-              { value: 'test', label: `${t('routines.testTab')} (${testRoutines.length})`, testId: 'test-tab' },
-              { value: 'inactive', label: `${t('routines.inactiveTab')} (${inactiveRoutines.length})`, testId: 'inactive-tab' },
-            ]}
+          <FilterRow
+            label={t('listView.filters.title')}
+            pillsLabel={t('routines.filterLabel')}
+            pills={([
+              ['all', t('routines.flow.all'), list.length],
+              ['active', t('routines.activeTab'), activeRoutines.length],
+              ['test', t('routines.testTab'), testRoutines.length],
+              ['inactive', t('routines.inactiveTab'), inactiveRoutines.length],
+            ] as const).map(([value, label, count]) => (
+              <FilterPill key={value} aria-pressed={filter === value} count={count} onClick={() => setFilter(value)} data-testid={`${value}-tab`}>
+                {label}
+              </FilterPill>
+            ))}
           />
 
           {shown.length === 0 ? (

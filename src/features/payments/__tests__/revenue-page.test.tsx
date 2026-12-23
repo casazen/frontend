@@ -20,6 +20,11 @@ function renderPage() {
       <RevenuePage />
     </MemoryRouter>,
   );
+  openFilters();
+}
+
+function openFilters() {
+  fireEvent.click(screen.getByTestId('revenue-filters-button'));
 }
 
 function dateInput(labelKey: string): HTMLInputElement {
@@ -83,6 +88,7 @@ describe('RevenuePage default period (QA-CLOCK-FE)', () => {
     fireEvent.change(dateInput('revenue.endDate'), { target: { value: '2026-01-31' } });
 
     fireEvent.click(screen.getByRole('button', { name: i18n.t('revenue.resetFilters') }));
+    openFilters();
 
     expect(dateInput('revenue.startDate')).toHaveValue('2026-09-01');
     expect(dateInput('revenue.endDate')).toHaveValue('2026-09-25');

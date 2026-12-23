@@ -14,6 +14,7 @@ export interface CalendarDayInfo {
   maxNights?: number;
   closedToArrival: boolean;
   closedToDeparture: boolean;
+  closedToSale?: boolean;
   minAdvanceDays?: number;
   maxAdvanceDays?: number;
   hasRule: boolean;

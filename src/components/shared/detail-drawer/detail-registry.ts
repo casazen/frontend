@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { FeatureFlags } from '@/config/feature-flags';
 import { isValidDetailKind } from '@/lib/detail-address';
 
 export interface DetailContentProps {
@@ -12,6 +13,15 @@ export interface DetailTitleProps {
 
 export type DetailWidth = 'default' | 'wide';
 
+/** The panel of the planner: a named bar with the way to the page, a note at the foot and, on a phone, the actions in reach of the thumb. */
+export interface DetailPanelLook {
+  flag: keyof FeatureFlags;
+  Name?: ComponentType<DetailTitleProps>;
+  Steps?: ComponentType<DetailTitleProps>;
+  Note?: ComponentType;
+  PhoneActions?: ComponentType<DetailTitleProps>;
+}
+
 export interface DetailDef {
   /**
    * What names the drawer. A string is a key of the locale files (the drawer translates it); a component draws the text
@@ -24,6 +34,7 @@ export interface DetailDef {
   /** `desk`: the content draws the whole panel (`DeskPanel`), with its own title, close button and foot. */
   look?: 'desk';
   pageHref?: (id: string) => string | undefined;
+  panel?: DetailPanelLook;
 }
 
 const definitions = new Map<string, DetailDef>();

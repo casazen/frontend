@@ -81,6 +81,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+function chooseSort(value: string) {
+  fireEvent.click(screen.getByTestId('search-filters-open'));
+  fireEvent.change(screen.getByTestId('search-sort'), { target: { value } });
+  fireEvent.click(screen.getByTestId('search-filters-apply'));
+}
+
 describe('200 homes in one frame (AC4)', () => {
   it('embedBookingLargeSite_TwoHundredHomes_ShowsTwentyFourCards_TheMapKeepsEveryPin_AndTheTitleTheRealCount', async () => {
     open();
@@ -141,7 +147,7 @@ describe('200 homes in one frame (AC4)', () => {
     fireEvent.click(showMore());
     expect(cards()).toHaveLength(48);
 
-    fireEvent.change(screen.getByTestId('search-sort'), { target: { value: 'priceAsc' } });
+    chooseSort('priceAsc');
 
     await waitFor(() => expect(screen.getAllByTestId('house-card-link')[0]).toHaveTextContent('Casa 200'));
     expect(cards()).toHaveLength(24);

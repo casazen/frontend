@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarOff, CircleDollarSign, SlidersHorizontal } from 'lucide-react';
+import { Ban, CalendarOff, CircleDollarSign, Clock, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { cn } from '@/lib/utils';
 import { addDays } from '@/lib/stay-dates';
 import type { CalendarChange } from '@/types/calendar-changes.types';
 import type { CalendarDayInfo } from '@/types/calendar-days.types';
@@ -13,6 +15,7 @@ import type { DayLayerProperty } from '../lib/day-layer';
 import { selectedDays, selectionDatesText, type DaySelection } from '../lib/day-selection';
 import { CalendarChangeLines } from './calendar-change-lines';
 import type { Property } from '@/types/property.types';
+import { PlannerPropertySelect, type PlannerPropertyChoice } from '../planner/planner-period';
 import { NightReview } from './night-review';
 import { DayRulesForm } from './day-rules-form';
 import { NightAvailability } from './night-availability';
@@ -32,6 +35,8 @@ interface DayPanelProps {
   onClose: () => void;
   /** The focus goes into the panel when it opens. Not when the days are selected from the keyboard on the calendar: the focus stays on the day, so that Shift plus arrow goes on extending the selection. */
   moveFocus?: boolean;
+  /** Present when the panel opens from «Blocca date», where no day of a unit has been pressed yet. */
+  choice?: PlannerPropertyChoice;
 }
 
 /**
@@ -43,7 +48,8 @@ interface DayPanelProps {
  * It sits beside the calendar and does not cover it, so the selection can still be extended with the next click, Shift plus click or Shift plus arrow; the buttons stay off while
  * a request of the panel is on its way.
  */
-export function DayPanel({ showAvailability = false, selection, propertyName, layer, rates, readOnly = false, initialPrice = false, today, onClose, moveFocus = true }: DayPanelProps) {
+export function DayPanel({ showAvailability = false, selection, propertyName, layer, rates, readOnly = false, initialPrice = false, today, onClose, moveFocus = true, choice }: DayPanelProps) {
+  const planner = useFeatureFlags().flags.plannerCompact;
   const { t, i18n } = useTranslation();
   const phone = useMediaQuery(PHONE_QUERY);
   const [action, setAction] = useState<PanelAction>(initialPrice ? 'price' : 'block');
@@ -95,15 +101,15 @@ export function DayPanel({ showAvailability = false, selection, propertyName, la
             cell.focus();
           }
         }}
-        className="w-full overflow-y-auto max-sm:h-dvh max-sm:max-h-dvh max-sm:rounded-none sm:max-w-md"
+        className={cn('w-full overflow-y-auto', planner ? 'planner-panel gap-0 md:max-w-md' : 'max-sm:h-dvh max-sm:max-h-dvh max-sm:rounded-none sm:max-w-md')}
         data-testid="day-panel"
       >
-        <SheetHeader>
+        <SheetHeader className={planner ? 'planner-panel__head' : undefined}>
           <SheetTitle data-testid="day-panel-title">{title}</SheetTitle>
-          <SheetDescription>{t(readOnly ? 'priceReview.readOnly' : 'booking.calendar.panel.description')}</SheetDescription>
+          <SheetDescription className={planner ? 'sr-only' : undefined}>{t(readOnly ? 'priceReview.readOnly' : 'booking.calendar.panel.description')}</SheetDescription>
         </SheetHeader>
 
-        <div className="space-y-4 px-6 pb-6">
+        <div className={planner ? 'flex flex-col gap-4 px-5 pt-4' : 'space-y-4 px-6 pb-6'}>
           {result ? (
             <div className="space-y-4" data-testid="day-panel-result">
               <CalendarChangeLines change={result} propertyName={() => propertyName} />
@@ -116,14 +122,20 @@ export function DayPanel({ showAvailability = false, selection, propertyName, la
               {night && layer ? (
                 <NightReview key={key} day={night} selection={selection} currency={layer.currency} rates={rates} canEdit={!readOnly && !allPast} />
               ) : readOnly ? <p role="status">{t('priceReview.missing')}</p> : null}
+              {planner && !readOnly ? (
+                <div className="flex flex-col gap-2">
+                  <p className="planner-label" aria-hidden="true">{t('booking.calendar.panel.actions')}</p>
+                  <p className="text-[0.8125rem]">{t('booking.calendar.panel.description')}</p>
+                </div>
+              ) : null}
               {!readOnly && <Segmented<PanelAction>
                 label={t('booking.calendar.panel.actions')}
                 value={activeAction}
                 onValueChange={setAction}
                 options={[
-                  { value: 'block', label: t('booking.calendar.panel.block'), icon: CalendarOff, disabled: allPast || busy, testId: 'day-panel-block' },
-                  { value: 'price', label: t('booking.calendar.panel.price'), icon: CircleDollarSign, disabled: allPast || busy, testId: 'day-panel-price' },
-                  { value: 'restrictions', label: t('booking.calendar.panel.restrictions'), icon: SlidersHorizontal, disabled: allPast || busy, testId: 'day-panel-restrictions' },
+                  { value: 'block', label: t('booking.calendar.panel.block'), icon: planner ? undefined : CalendarOff, disabled: allPast || busy, testId: 'day-panel-block' },
+                  { value: 'price', label: t('booking.calendar.panel.price'), icon: planner ? undefined : CircleDollarSign, disabled: allPast || busy, testId: 'day-panel-price' },
+                  { value: 'restrictions', label: t('booking.calendar.panel.restrictions'), icon: planner ? undefined : SlidersHorizontal, disabled: allPast || busy, testId: 'day-panel-restrictions' },
                 ]}
               />}
 
@@ -131,11 +143,13 @@ export function DayPanel({ showAvailability = false, selection, propertyName, la
                 <NightAvailability propertyId={selection.propertyId} date={selection.from} info={layerDays?.[0]} mirrored={layer?.mirrored} />
               )}
               {!readOnly && (allPast ? (
-                <p role="status" className="rounded-md border bg-muted px-3 py-2 text-sm" data-testid="day-panel-past">
+                <p role="status" className={planner ? 'planner-notice' : 'rounded-md border bg-muted px-3 py-2 text-sm'} data-testid="day-panel-past">
+                  {planner ? <TriangleAlert aria-hidden="true" /> : null}
                   {t('booking.calendar.panel.allPast')}
                 </p>
               ) : pastCount > 0 ? (
-                <p role="status" className="text-sm text-muted-foreground" data-testid="day-panel-some-past">
+                <p role="status" className={planner ? 'planner-notice' : 'text-sm text-muted-foreground'} data-tone="warning" data-testid="day-panel-some-past">
+                  {planner ? <Clock aria-hidden="true" /> : null}
                   {t('booking.calendar.panel.somePast', { count: pastCount })}
                 </p>
               ) : null)}
@@ -143,10 +157,12 @@ export function DayPanel({ showAvailability = false, selection, propertyName, la
               {readOnly ? null : activeAction === 'block' ? (
                 <div className="space-y-3">
                   {takenCount > 0 ? (
-                    <p role="status" className="rounded-md border border-[color:var(--color-warning)] bg-[color:var(--color-warning-soft)] px-3 py-2 text-sm text-[color:var(--color-warning-foreground)]" data-testid="day-panel-taken">
+                    <p role="status" className={planner ? 'planner-notice' : 'rounded-md border border-[color:var(--color-warning)] bg-[color:var(--color-warning-soft)] px-3 py-2 text-sm text-[color:var(--color-warning-foreground)]'} data-tone="danger" data-testid="day-panel-taken">
+                      {planner ? <Ban aria-hidden="true" /> : null}
                       {t('booking.calendar.panel.taken', { count: takenCount })}
                     </p>
                   ) : null}
+                  {choice && !allPast ? <PlannerPropertySelect choice={choice} required /> : null}
                   {allPast ? null : (
                     <ManualBlockForm
                       key={key}
@@ -170,6 +186,7 @@ export function DayPanel({ showAvailability = false, selection, propertyName, la
                   pending={apply.isPending}
                   error={apply.isError ? apply.error : null}
                   onSubmit={submit}
+                  onCancel={planner ? onClose : undefined}
                 />
               )}
             </>

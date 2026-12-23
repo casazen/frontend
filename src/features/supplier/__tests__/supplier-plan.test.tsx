@@ -48,11 +48,14 @@ it('opens subscription management and gates reminders on the server decision', a
   fireEvent.click(await screen.findByRole('button', { name: /Gestisci abbonamento/ }));
   await waitFor(() => expect(redirectToStripe).toHaveBeenCalledWith('https://billing.stripe.com/p/session/xyz'));
   expect(screen.queryByRole('checkbox')).toBeNull();
+  fireEvent.click(await screen.findByTestId('supplier-deadlines-filters-button'));
   fireEvent.change(await screen.findByLabelText('Mese di riferimento'), { target: { value: '2027-01' } });
+  fireEvent.click(screen.getByTestId('supplier-deadlines-filters-button'));
   fireEvent.click(await screen.findByRole('button', { name: 'Invia sollecito' }));
   expect(supplierPlanApi.remind).not.toHaveBeenCalled();
   fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Invia sollecito' }));
   await waitFor(() => expect(supplierPlanApi.remind).toHaveBeenCalledWith('one', expect.anything()));
-  fireEvent.click(screen.getByRole('button', { name: 'Scarica CSV per il commercialista' }));
+  fireEvent.click(screen.getByTestId('supplier-deadlines-filters-button'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Scarica CSV per il commercialista' }));
   await waitFor(() => expect(supplierPlanApi.report).toHaveBeenCalledWith('2027-01', expect.anything()));
 });

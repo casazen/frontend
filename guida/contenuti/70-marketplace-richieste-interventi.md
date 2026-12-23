@@ -214,7 +214,7 @@ Per gli affitti lunghi esiste la stessa gestione degli interventi (**Affitti lun
 1. Apri **Affitti brevi › Marketplace**: si apre la scheda «Scopri».
 2. Premi «Servizi per la casa» tra i pulsanti in alto, oppure scorri fino al gruppo.
 3. Premi la categoria che ti serve (per esempio «Pulizie»). Sotto il nome leggi quanti fornitori ci sono («3 fornitori») oppure «Ancora nessun fornitore».
-4. Nell'elenco usa «Ordina per» (**Consigliati**, **Nome**, **Prezzo**, **Risposta più rapida**) e, se vuoi, «Solo verificati».
+4. Nell'elenco apri «Filtri» e usa «Ordina per» (**Consigliati**, **Nome**, **Prezzo**, **Risposta più rapida**); se vuoi, premi «Solo verificati» sopra l'elenco.
 5. Premi un fornitore per vedere la sua scheda.
 
 Se non vedi nessun fornitore, controlla che i tuoi immobili abbiano il comune: senza comune CasaZen non sa quale zona cercare.

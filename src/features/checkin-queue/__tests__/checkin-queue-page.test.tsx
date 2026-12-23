@@ -72,7 +72,7 @@ describe('CheckinQueuePage', { timeout: 20000 }, () => {
 
     const card = await screen.findByTestId('checkin-queue-card');
     expect(within(card).getByTestId('checkin-queue-reason')).toHaveTextContent('Motivo: Documento poco leggibile');
-    expect(screen.getByTestId('checkin-queue-filter-toVerify')).toHaveTextContent('Da verificare · 1');
+    expect(screen.getByTestId('checkin-queue-filter-toVerify')).toHaveAccessibleName(/^Da verificare.*1 elemento$/);
     expect(screen.getByTestId('checkin-queue-filter-toVerify')).toHaveAttribute('aria-pressed', 'true');
     expect(card).toHaveTextContent('Verifica dell\'identità');
     expect(card).toHaveTextContent('Arrivo bloccato');

@@ -141,7 +141,7 @@ export function ManualBlockForm({ propertyId, initialStart, initialEnd, onCreate
         </div>
       </div>
       {nights > 0 && (
-        <p className="text-sm" data-testid="manual-block-nights">
+        <p className="text-sm font-medium" data-testid="manual-block-nights">
           {t('booking.calendar.manualBlock.nights', { count: nights })}
         </p>
       )}
@@ -183,7 +183,7 @@ export function ManualBlockForm({ propertyId, initialStart, initialEnd, onCreate
         </p>
       )}
 
-      <div className="flex justify-end gap-2">
+      <div className="planner-panel__foot flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel} disabled={createBlock.isPending}>
           {t('booking.calendar.manualBlock.cancel')}
         </Button>

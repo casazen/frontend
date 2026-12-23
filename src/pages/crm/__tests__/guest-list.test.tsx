@@ -174,6 +174,7 @@ describe('GuestList: the CRM profiles of the host', () => {
     renderList('/app/short-rent/crm/guests?country=IT');
 
     await findTable();
+    fireEvent.click(screen.getByTestId('crm-filters-toggle'));
     expect(screen.getByTestId('crm-filters-panel')).toBeInTheDocument();
     const text = document.body.textContent ?? '';
     expect(text).not.toMatch(/document|nascita|birth|passaporto|passport/i);
@@ -313,6 +314,7 @@ describe('GuestList: the CRM profiles of the host', () => {
     fireEvent.change(box, { target: { value: 'mario.rossi@example.it' } });
     await waitFor(() => expect(lastAsked()).toMatchObject({ search: 'mario.rossi@example.it' }));
 
+    fireEvent.click(screen.getByTestId('crm-filters-toggle'));
     fireEvent.click(await screen.findByTestId('crm-filters-clear'));
 
     await waitFor(() => expect(box).toHaveValue(''));
@@ -332,6 +334,7 @@ describe('GuestList: the CRM profiles of the host', () => {
     renderList('/app/short-rent/crm/guests?country=IT');
     await findTable();
 
+    fireEvent.click(screen.getByTestId('crm-filters-toggle'));
     const hint = i18n.t('crm.filters.country.hint');
     expect(hint).toMatch(/ISO/);
     expect(screen.getByLabelText(i18n.t('crm.filters.country.label'))).toHaveAccessibleDescription(hint);
@@ -355,6 +358,7 @@ describe('GuestList: the CRM profiles of the host', () => {
     renderList('/app/short-rent/crm/guests?q=rossi&country=IT&channel=BookingCom&minStays=2&email=unreachable&sort=name');
 
     await findTable();
+    expect(screen.getByRole('searchbox', { name: i18n.t('crm.filters.search.label') })).toHaveValue('rossi');
     expect(lastAsked()).toMatchObject({
       search: 'rossi',
       country: 'IT',
@@ -364,15 +368,17 @@ describe('GuestList: the CRM profiles of the host', () => {
       sort: 'name',
       page: 1,
     });
+    fireEvent.click(screen.getByTestId('crm-filters-toggle'));
     expect(screen.getByLabelText(i18n.t('crm.filters.channel.label'))).toHaveValue('BookingCom');
     expect(screen.getByLabelText(i18n.t('crm.filters.country.label'))).toHaveValue('IT');
-    expect(screen.getByRole('searchbox', { name: i18n.t('crm.filters.search.label') })).toHaveValue('rossi');
+    expect(screen.getByTestId('crm-filters-panel')).toBeInTheDocument();
   });
 
   it('GuestList_ClearTheFilters_PutsTheListBackAsItWas', async () => {
     renderList('/app/short-rent/crm/guests?q=rossi&channel=Airbnb&sort=spend&page=2');
     await findTable();
 
+    fireEvent.click(screen.getByTestId('crm-filters-toggle'));
     fireEvent.click(screen.getByTestId('crm-filters-clear'));
 
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/app\/short-rent\/crm\/guests\?sort=spend$/));

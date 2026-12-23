@@ -4,7 +4,7 @@ import i18n from '@/i18n/config';
 import { expectNoAxeViolations } from '@/test/axe';
 import { savedViewsKey } from '../saved-views';
 import { STAYS, stayList } from './list-fixtures';
-import { SCOPE, openMenu, pretendToBeAPhone, renderList, stayTable } from './list-harness';
+import { SCOPE, openMenu, pretendToBeAPhone, renderList, stayTable, openFilterMenu } from './list-harness';
 
 vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn(), dismiss: vi.fn() }),
@@ -45,8 +45,8 @@ describe('ListView, accessibility', () => {
 
   it('has none when the person is selecting from the cards of a phone', async () => {
     const { container } = renderList({ initial: '/app/short-rent/bookings?chip=all' });
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Select more rows' }));
+    await openFilterMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Select more rows' }));
 
     await expectNoAxeViolations(container);
   });
@@ -100,7 +100,7 @@ describe('ListView, accessibility', () => {
   it('has none with the menu of the views open, with the views of the list and the person\'s own', async () => {
     window.localStorage.setItem(savedViewsKey('stays', SCOPE), JSON.stringify({ version: 1, views: [{ id: 'a', name: 'Mine', query: 'chip=done' }] }));
     renderList();
-    await openMenu(screen.getByTestId('list-views-button'));
+    await openFilterMenu();
 
     await expectNoAxeViolations(document.body);
   });
@@ -128,24 +128,24 @@ describe('ListView, accessibility', () => {
       window.localStorage.setItem(savedViewsKey('stays', SCOPE), JSON.stringify({ version: 1, views: [{ id: 'a', name: 'Mine', query: 'chip=done' }] }));
       renderList();
 
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-      fireEvent.click(await screen.findByRole('menuitem', { name: 'Choose the columns…' }));
+      await openFilterMenu();
+      fireEvent.click(await screen.findByRole('button', { name: 'Choose the columns…' }));
       await screen.findByRole('dialog', { name: 'Columns of the list' });
       await expectNoAxeViolations(document.body);
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
 
-      fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-      fireEvent.click(await screen.findByRole('menuitem', { name: 'Sort by…' }));
+      await openFilterMenu();
+      fireEvent.click(await screen.findByRole('button', { name: 'Sort by…' }));
       await screen.findByRole('dialog', { name: 'Sort by' });
       await expectNoAxeViolations(document.body);
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
 
-      fireEvent.click(within(await openMenu(screen.getByTestId('list-views-button'))).getByRole('menuitem', { name: 'Save this view…' }));
+      fireEvent.click(within(await openFilterMenu()).getByRole('button', { name: 'Save this view…' }));
       await screen.findByRole('dialog', { name: 'Save this view' });
       await expectNoAxeViolations(document.body);
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
 
-      fireEvent.click(within(await openMenu(screen.getByTestId('list-views-button'))).getByRole('menuitem', { name: 'Delete a saved view…' }));
+      fireEvent.click(within(await openFilterMenu()).getByRole('button', { name: 'Delete a saved view…' }));
       await screen.findByRole('dialog', { name: 'Delete a view' });
       await expectNoAxeViolations(document.body);
     });
