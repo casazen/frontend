@@ -3,9 +3,9 @@ import { isAxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import type { ServiceDisputeAiSettings } from '@/api/admin-service-disputes.api';
+import { StaffCard } from '@/components/shared/staff-card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -17,16 +17,9 @@ import { useSaveServiceDisputeAiSettings, useServiceDisputeAiSettings } from '@/
 export function ServiceDisputeAiSettingsPanel() {
   const { t } = useTranslation();
   const settings = useServiceDisputeAiSettings(true);
-  const titleId = useId();
 
   return (
-    <Card>
-      <CardContent className="space-y-4 pt-6">
-        <section aria-labelledby={titleId} className="space-y-4" data-testid="service-dispute-ai-settings">
-          <h2 id={titleId} className="flex items-center gap-2 text-lg font-semibold">
-            <Sparkles aria-hidden="true" className="size-5 shrink-0 text-[color:var(--color-info-foreground,#1f4fa8)]" />
-            {t('admin.serviceDisputes.ai.settings.title')}
-          </h2>
+    <StaffCard icon={Sparkles} title={t('admin.serviceDisputes.ai.settings.title')} testId="service-dispute-ai-settings">
           {settings.isPending ? (
             <Skeleton className="h-32 w-full" />
           ) : settings.isError || !settings.data ? (
@@ -41,9 +34,7 @@ export function ServiceDisputeAiSettingsPanel() {
           ) : (
             <SettingsForm settings={settings.data} />
           )}
-        </section>
-      </CardContent>
-    </Card>
+    </StaffCard>
   );
 }
 
@@ -100,7 +91,7 @@ function SettingsForm({ settings }: { settings: ServiceDisputeAiSettings }) {
             </Alert>
           )}
         </div>
-        <div className="space-y-4 rounded-xl border border-border p-4">
+        <div className="space-y-4">
           <div className="flex min-h-11 items-center justify-between gap-3">
             <label htmlFor={autoId} className="font-medium">
               {t('admin.serviceDisputes.ai.settings.autoDecide')}
@@ -161,7 +152,7 @@ function SettingsForm({ settings }: { settings: ServiceDisputeAiSettings }) {
           </div>
           <p className="text-muted-foreground">{t('admin.serviceDisputes.ai.settings.never')}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" loading={save.isPending} disabled={save.isPending} data-testid="service-dispute-ai-save">
+            <Button type="submit" variant="ink" loading={save.isPending} disabled={save.isPending} data-testid="service-dispute-ai-save">
               {t('admin.serviceDisputes.ai.settings.save')}
             </Button>
             <span aria-live="polite" className="text-muted-foreground" data-testid="service-dispute-ai-saved">

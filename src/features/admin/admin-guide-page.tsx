@@ -1,12 +1,15 @@
-import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/page-header';
+import { PanelSection } from '@/components/shared/panel-section';
 import { STAFF_PATHS, staffSteps, type StaffPath } from '@/config/staff-paths';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
+import { cn } from '@/lib/utils';
 import { useStaffAccess } from './use-staff-access';
 
 export function AdminGuidePage() {
   const { t } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const allowed = useStaffAccess();
   const topics = [
     { title: t('nav.users'), description: t('admin.guide.users'), path: '/app/admin/users' },
@@ -18,40 +21,52 @@ export function AdminGuidePage() {
     { title: t('nav.jobs'), description: t('admin.guide.jobs'), path: '/app/admin/jobs' },
   ].filter(topic => allowed(topic.path));
 
+  const link = 'rounded-sm text-[13px] text-primary-text underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center';
+  const groups = (Object.keys(STAFF_PATHS) as StaffPath[]).map(group => ({ group, links: staffSteps(group, allowed) })).filter(({ links }) => links.length > 0);
+
   return (
-    <div className="space-y-6">
-      <PageHeader title={t('admin.guide.title')} />
-      <div className="divide-y border-y">
-        {(Object.keys(STAFF_PATHS) as StaffPath[]).map(group => {
-          const links = staffSteps(group, allowed);
-          if (!links.length) return null;
+    <div className="space-y-5 max-md:space-y-2.5">
+      <PageHeader title={t(isPhone ? 'admin.guide.short' : 'admin.guide.title')} description={t('admin.guide.description')} />
+      <div className="grid gap-3.5 max-md:gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+        {groups.map(({ group, links }) => {
+          const content = <>
+            <p className="text-[13px] leading-snug">{t(`admin.staff.guide.${group}`)}</p>
+            <div className="flex flex-wrap gap-x-3 gap-y-1.5">
+              {links.map(({ href, label }) => <Link key={href} to={href} className={link}>{t(label)} ›</Link>)}
+            </div>
+          </>;
           return (
-            <section key={group} className="grid gap-x-6 gap-y-1 py-4 lg:grid-cols-[14rem_1fr]">
-              <h2 className="font-semibold">{t(`admin.staff.groups.${group}`)}</h2>
-              <div>
-                <p className="max-w-prose text-sm leading-6 text-foreground/80">{t(`admin.staff.guide.${group}`)}</p>
-                <div className="flex flex-wrap gap-x-5">
-                  {links.map(({ href, label }) => (
-                    <Link key={href} to={href} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary-text hover:underline">
-                      {t(label)} <ArrowRight className="size-4 shrink-0" aria-hidden />
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </section>
+            <PanelSection key={group} level={2} title={t(`admin.staff.groups.${group}`)}>
+              {isPhone ? <>
+                <p className="text-[13px]">{t(`admin.guide.shortGroups.${group}`)}</p>
+                <details>
+                  <summary className={cn(link, 'flex w-fit cursor-pointer list-none')} aria-label={`${t('admin.guide.open')} ${t(`admin.staff.groups.${group}`)}`}>{t('admin.guide.open')} ›</summary>
+                  <div className="space-y-2 pt-1">{content}</div>
+                </details>
+              </> : content}
+            </PanelSection>
           );
         })}
       </div>
       {topics.length > 0 && (
-        <details>
-          <summary className="min-h-11 cursor-pointer font-semibold">{t('admin.staff.details')}</summary>
-          {topics.map(({ title, path, description }) => (
-            <section key={path} className="border-t py-2">
-              <Link to={path} className="inline-flex min-h-11 items-center font-medium text-primary-text hover:underline">{title}</Link>
-              <p className="max-w-prose text-sm leading-6 text-foreground/80">{description}</p>
-            </section>
-          ))}
-        </details>
+        <PanelSection level={2} title={t('admin.guide.topics')} className="max-md:space-y-0">
+          {isPhone ? topics.map(({ title, path, description }) => (
+            <details key={path}>
+              <summary className={cn(link, 'flex w-fit cursor-pointer list-none')}>{title} ›</summary>
+              <p className="pb-1 text-[13px] leading-snug">{description}</p>
+              <Link to={path} className={link}>{t('admin.guide.openPage')} ›<span className="sr-only"> {title}</span></Link>
+            </details>
+          )) : (
+            <ul className="divide-y border-t">
+              {topics.map(({ title, path, description }) => (
+                <li key={path} className="py-2.5 last:pb-0">
+                  <Link to={path} className={cn(link, 'text-sm font-semibold')}>{title}</Link>
+                  <p className="text-[13px] leading-snug">{description}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </PanelSection>
       )}
     </div>
   );

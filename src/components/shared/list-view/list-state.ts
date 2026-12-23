@@ -29,6 +29,10 @@ export const LIST_PARAM = {
 } as const;
 
 const FILTER_PREFIX = 'f_';
+
+const chipParam = (def: { chipParam?: string }) => def.chipParam ?? LIST_PARAM.chip;
+
+const filterParam = (filter: { id: string; param?: string }) => filter.param ?? `${FILTER_PREFIX}${filter.id}`;
 const MAX_SEARCH_LENGTH = 200;
 const MAX_PAGE = 100_000;
 
@@ -124,14 +128,14 @@ export function normalizeColumnIds<Row>(def: ListDefinition<Row>, ids: readonly 
 export function readListState<Row>(def: ListDefinition<Row>, params: URLSearchParams): ListState {
   const layout: ListLayout = def.board && params.get(LIST_PARAM.layout) === 'board' ? 'board' : 'list';
 
-  const requestedChip = params.get(LIST_PARAM.chip);
+  const requestedChip = params.get(chipParam(def));
   const chip = (def.chips ?? []).some((candidate) => candidate.id === requestedChip)
     ? (requestedChip as string)
     : defaultChipId(def, layout);
 
   const filters: Record<string, string> = {};
   for (const filter of def.filters ?? []) {
-    const raw = params.get(`${FILTER_PREFIX}${filter.id}`);
+    const raw = params.get(filterParam(filter));
     if (raw === null) continue;
     const value = normalizeFilterValue(filter, raw);
     if (value !== null) filters[filter.id] = value;
@@ -158,10 +162,10 @@ export function readListState<Row>(def: ListDefinition<Row>, params: URLSearchPa
 export function listStateToParams<Row>(def: ListDefinition<Row>, state: ListState): URLSearchParams {
   const params = new URLSearchParams();
   if (state.q) params.set(LIST_PARAM.q, state.q);
-  if (state.chip && state.chip !== defaultChipId(def, state.layout)) params.set(LIST_PARAM.chip, state.chip);
+  if (state.chip && state.chip !== defaultChipId(def, state.layout)) params.set(chipParam(def), state.chip);
   for (const filter of def.filters ?? []) {
     const value = state.filters[filter.id];
-    if (value) params.set(`${FILTER_PREFIX}${filter.id}`, value);
+    if (value) params.set(filterParam(filter), value);
   }
   const defaultSort = parseSortValue(def, def.defaultSort);
   if (state.sort && (state.sort.id !== defaultSort?.id || state.sort.direction !== defaultSort.direction)) {
@@ -176,7 +180,7 @@ export function listStateToParams<Row>(def: ListDefinition<Row>, state: ListStat
 }
 
 function ownParamNames<Row>(def: ListDefinition<Row>): string[] {
-  return [...Object.values(LIST_PARAM), ...(def.filters ?? []).map((filter) => `${FILTER_PREFIX}${filter.id}`)];
+  return [...Object.values(LIST_PARAM), chipParam(def), ...(def.filters ?? []).map(filterParam)];
 }
 
 export function applyListState<Row>(def: ListDefinition<Row>, current: URLSearchParams, state: ListState): URLSearchParams {
@@ -189,8 +193,11 @@ export function applyListState<Row>(def: ListDefinition<Row>, current: URLSearch
 export function presetToState<Row>(def: ListDefinition<Row>, preset: ListPresetState): ListState {
   const params = new URLSearchParams();
   if (preset.q) params.set(LIST_PARAM.q, preset.q);
-  if (preset.chip) params.set(LIST_PARAM.chip, preset.chip);
-  for (const [id, value] of Object.entries(preset.filters ?? {})) params.set(`${FILTER_PREFIX}${id}`, value);
+  if (preset.chip) params.set(chipParam(def), preset.chip);
+  for (const filter of def.filters ?? []) {
+    const value = preset.filters?.[filter.id];
+    if (value) params.set(filterParam(filter), value);
+  }
   if (preset.sort) params.set(LIST_PARAM.sort, preset.sort);
   if (preset.columns && preset.columns.length > 0) params.set(LIST_PARAM.columns, preset.columns.join(','));
   if (preset.layout === 'board') params.set(LIST_PARAM.layout, 'board');

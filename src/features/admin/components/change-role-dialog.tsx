@@ -19,6 +19,9 @@ import { ADMIN_MANAGEABLE_ROLES } from '@/types';
 import type { UserSummary, UserRole } from '@/types';
 import { getRoleLabel } from '@/lib/i18n-labels';
 import { Link } from 'react-router-dom';
+import { Ban, X } from 'lucide-react';
+import { PanelFacts, PanelSection } from '@/components/shared/panel-section';
+import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { ListPanel } from '@/components/shared/list-view/list-panels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
@@ -27,6 +30,8 @@ export interface RolePanelOptions {
   workspaceHref?: string;
   onDeactivate?: () => void;
   onRemove?: () => void;
+  onPrevious?: () => void;
+  onNext?: () => void;
 }
 
 interface ChangeRoleDialogProps {
@@ -94,8 +99,8 @@ export function ChangeRoleDialog({ user, open, onOpenChange, panel }: ChangeRole
     </div>
   ) : (
     <div className="space-y-3">
-      <Label>{t('admin.users.roleDialog.label')}</Label>
-      <div className="space-y-2">
+      {!panel && <Label>{t('admin.users.roleDialog.label')}</Label>}
+      <div className={panel ? 'space-y-0' : 'space-y-2'} role="group" aria-label={t('admin.users.roleDialog.label')}>
         {ADMIN_MANAGEABLE_ROLES.map((role) => (
           <div key={role} className="flex items-center gap-2">
             <Checkbox
@@ -104,9 +109,9 @@ export function ChangeRoleDialog({ user, open, onOpenChange, panel }: ChangeRole
               checked={selected.has(role)}
               onCheckedChange={() => toggleRole(role)}
             />
-            <Label htmlFor={`role-${role}`} className="flex min-h-11 flex-1 items-center font-normal">
+            <Label htmlFor={`role-${role}`} className={panel ? 'flex min-h-9 flex-1 items-center font-semibold pointer-coarse:min-h-11' : 'flex min-h-11 flex-1 items-center font-normal'}>
               {role === 'Admin' ? t('admin.users.directory.SuperAdmin') : getRoleLabel(role, t)}
-              {panel && role === 'LongTermLandlord' && <Badge variant="outline" className="ms-2 font-normal">{t('ltrReferenceData.internalOnly')}</Badge>}
+              {panel && role === 'LongTermLandlord' && <Badge variant="outline" className="ms-2 border-info-border bg-info-soft font-semibold text-info-foreground">{t('ltrReferenceData.internalOnly')}</Badge>}
             </Label>
           </div>
         ))}
@@ -117,7 +122,7 @@ export function ChangeRoleDialog({ user, open, onOpenChange, panel }: ChangeRole
         </Alert>
       )}
       {selected.size === 0 && (
-        <Alert variant="warning">{t('admin.users.roleDialog.noRolesWarning')}</Alert>
+        <Alert variant={panel ? 'danger' : 'warning'}>{t('admin.users.roleDialog.noRolesWarning')}</Alert>
       )}
     </div>
   );
@@ -126,7 +131,7 @@ export function ChangeRoleDialog({ user, open, onOpenChange, panel }: ChangeRole
       <Button variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
         {t('admin.users.roleDialog.cancel')}
       </Button>
-      <Button onClick={handleConfirm} disabled={!ready || isPending}>
+      <Button variant={panel ? 'ink' : 'default'} onClick={handleConfirm} disabled={!ready || isPending}>
         {isPending ? t('admin.users.roleDialog.saving') : t('admin.users.roleDialog.save')}
       </Button>
     </>
@@ -134,38 +139,41 @@ export function ChangeRoleDialog({ user, open, onOpenChange, panel }: ChangeRole
 
   if (panel && user) {
     const kind = (user.directoryRoles ?? []).map((role) => t(`admin.users.directory.${role}`)).join(', ');
-    const registered = formatRomeDateTime(user.createdAt, i18n.language, { dateStyle: 'short' });
+    const registered = formatRomeDateTime(user.createdAt, i18n.language, { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const changed = Boolean(ready && data && (selected.size !== data.roles.length || data.roles.some((role) => !selected.has(role))));
     return (
       <ListPanel
         open={open}
         onOpenChange={(next) => { if (!isPending) onOpenChange(next); }}
+        eyebrow={`${t('admin.users.title')} · ${t('admin.users.roleDialog.title')}`}
         title={displayName}
+        status={<StatusBadge kind="member" status={user.isActive ? 'Active' : 'Deactivated'} />}
         description={[user.email, user.orgName, t('admin.users.rolePanel.registered', { date: registered })].filter(Boolean).join(' · ')}
         testId="admin-role-panel"
+        nav
+        onPrevious={changed || isPending ? undefined : panel.onPrevious}
+        onNext={changed || isPending ? undefined : panel.onNext}
         footer={<>
-          {panel.onDeactivate && <Button variant="outline" disabled={isPending} onClick={panel.onDeactivate}>{t('admin.users.rolePanel.deactivate')}</Button>}
-          {panel.onRemove && <Button variant="danger-outline" disabled={isPending} onClick={panel.onRemove}>{t('admin.users.rolePanel.remove')}</Button>}
+          {panel.onDeactivate && <Button variant="danger-outline" size="sm" disabled={isPending} onClick={panel.onDeactivate}><Ban className="size-4" aria-hidden="true" />{t('admin.users.rolePanel.deactivate')}</Button>}
+          {panel.onRemove && <Button variant="danger-outline" size="sm" disabled={isPending} onClick={panel.onRemove}><X className="size-4" aria-hidden="true" />{t('admin.users.rolePanel.remove')}</Button>}
+          <span className="flex-1 max-md:hidden" />
           {buttons}
         </>}
       >
-        <div className="space-y-6">
-          <section className="space-y-3" aria-label={t('admin.users.rolePanel.roles')}>
+        <div className="space-y-4">
+          <PanelSection title={t('admin.users.rolePanel.roles')}>
             <p className="text-sm text-muted-foreground">{t('admin.users.roleDialog.description', { name: displayName })}</p>
             {content}
-          </section>
-          <section className="space-y-2">
-            <h3 className="font-semibold">{t('admin.users.rolePanel.workspace')}</h3>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-              <dt className="text-muted-foreground">{t('admin.users.rolePanel.kind')}</dt>
-              <dd>{kind || '—'}</dd>
-              <dt className="text-muted-foreground">{t('admin.users.primaryWorkspace')}</dt>
-              <dd className="[overflow-wrap:anywhere]">{user.orgId
-                ? panel.workspaceHref ? <Link className="text-primary underline-offset-4 hover:underline" to={panel.workspaceHref}>{user.orgName || user.orgId}</Link> : user.orgName || user.orgId
-                : t('admin.users.noWorkspace')}</dd>
-              <dt className="text-muted-foreground">{t('admin.users.table.createdAt')}</dt>
-              <dd>{registered}</dd>
-            </dl>
-          </section>
+          </PanelSection>
+          <PanelSection title={t('admin.users.rolePanel.workspace')}>
+            <PanelFacts items={[
+              [t('admin.users.rolePanel.kind'), kind || '—'],
+              [t('admin.users.primaryWorkspace'), user.orgId
+                ? panel.workspaceHref ? <Link key="workspace" className="text-primary-text underline underline-offset-4" to={panel.workspaceHref}>{user.orgName || user.orgId}</Link> : user.orgName || user.orgId
+                : t('admin.users.noWorkspace')],
+              [t('admin.users.table.createdAt'), registered],
+            ]} />
+          </PanelSection>
         </div>
       </ListPanel>
     );

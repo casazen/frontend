@@ -1,16 +1,12 @@
 import { Search } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 
 export function RegisterSearch({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
-  const { t } = useTranslation();
   return (
-    <label className="grid w-full max-w-md gap-1.5 text-sm font-medium">
-      {label}
-      <span className="relative">
-        <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input className="pl-9" type="search" placeholder={t('commandPalette.title')} value={value} onChange={event => onChange(event.target.value)} />
-      </span>
+    <label className="relative block w-full md:max-w-75">
+      <span className="sr-only">{label}</span>
+      <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input className="min-h-10 ps-9 pointer-coarse:min-h-11" type="search" placeholder={label} value={value} onChange={event => onChange(event.target.value)} />
     </label>
   );
 }

@@ -39,7 +39,7 @@ export function ConfirmAdminActionDialog({
             {t('admin.suppliers.cancel')}
           </Button>
           <Button
-            variant={destructive ? 'destructive' : 'default'}
+            variant={destructive ? 'danger-outline' : 'ink'}
             onClick={onConfirm}
             disabled={isPending}
             data-testid="admin-confirm-submit"

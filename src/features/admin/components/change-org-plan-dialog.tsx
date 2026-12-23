@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Users } from 'lucide-react';
+import { PanelFacts, PanelSection } from '@/components/shared/panel-section';
 import { SUBSCRIPTION_CODES, type AdminWorkspace } from '@/types/admin.types';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Alert } from '@/components/ui/alert';
@@ -29,9 +31,11 @@ interface ChangeOrgPlanDialogProps {
   workspace: AdminWorkspace;
   onClose: () => void;
   asPanel?: boolean;
+  onPrevious?: () => void;
+  onNext?: () => void;
 }
 
-export function ChangeOrgPlanDialog({ workspace, onClose, asPanel = false }: ChangeOrgPlanDialogProps) {
+export function ChangeOrgPlanDialog({ workspace, onClose, asPanel = false, onPrevious, onNext }: ChangeOrgPlanDialogProps) {
   const { t, i18n } = useTranslation();
   const update = useAdminUpdateOrgPlan();
   const [selection, setSelection] = useState('');
@@ -57,17 +61,6 @@ export function ChangeOrgPlanDialog({ workspace, onClose, asPanel = false }: Cha
 
   const workspaceDetails = details.filter((_, index) => [0, 1, 2, 3, 9].includes(index));
   const planDetails = details.filter((_, index) => [4, 5, 6, 7, 8].includes(index));
-  const list = (items: readonly (readonly [string, React.ReactNode])[]) => (
-    <dl className="grid grid-cols-2 gap-3 text-sm">
-      {items.map(([label, value]) => (
-        <div key={label} className="min-w-0">
-          <dt className="text-xs text-foreground/70">{label}</dt>
-          <dd className="mt-1 font-medium">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-
   const save = () => {
     if (!target || update.isPending) return;
     update.mutate({ orgId: workspace.id, planTier: target }, { onSuccess: onClose });
@@ -79,13 +72,17 @@ export function ChangeOrgPlanDialog({ workspace, onClose, asPanel = false }: Cha
         open
         onOpenChange={(open) => { if (!open && !update.isPending) onClose(); }}
         title={workspace.name}
-        description={`${t(`admin.workspaces.type.${workspace.orgType}`)} · ${workspace.slug} · ${workspace.isActive ? t('admin.workspaces.active') : t('admin.workspaces.inactive')}`}
+        eyebrow={`${t('admin.workspaces.title')} · ${t('admin.workspaces.manage')}`}
+        status={<StatusBadge kind="member" status={workspace.isActive ? 'Active' : 'Deactivated'} />}
+        description={`${t(`admin.users.directory.${workspace.orgType === 'Supplier' ? 'Supplier' : workspace.isAgency ? 'Agency' : 'Host'}`)} · ${workspace.slug}`}
         testId="admin-workspace-panel"
-        wide
+        nav
+        onPrevious={target || update.isPending ? undefined : onPrevious}
+        onNext={target || update.isPending ? undefined : onNext}
         footer={<>
           {canOpenUsers && !update.isPending && (
-            <Button asChild variant="soft" className="sm:mr-auto">
-              <Link to={`/app/admin/users?orgId=${encodeURIComponent(workspace.id)}`}>{t('admin.workspaces.users')}</Link>
+            <Button asChild variant="outline" className="sm:mr-auto">
+              <Link to={`/app/admin/users?orgId=${encodeURIComponent(workspace.id)}`}><Users className="size-4" aria-hidden="true" />{t('admin.workspaces.users')}</Link>
             </Button>
           )}
           <Button variant="outline" onClick={onClose} disabled={update.isPending}>{t('admin.workspaces.close')}</Button>
@@ -96,14 +93,12 @@ export function ChangeOrgPlanDialog({ workspace, onClose, asPanel = false }: Cha
           )}
         </>}
       >
-        <div className="space-y-6 [overflow-wrap:anywhere]">
-          <section className="space-y-3">
-            <h3 className="font-semibold">{t('admin.workspaces.panel.data')}</h3>
-            {list(workspaceDetails)}
-          </section>
-          <section className="space-y-3">
-            <h3 className="font-semibold">{t('admin.workspaces.panel.plan')}</h3>
-            {list(planDetails)}
+        <div className="space-y-4 [overflow-wrap:anywhere]">
+          <PanelSection title={t('admin.workspaces.panel.data')}>
+            <PanelFacts items={workspaceDetails} />
+          </PanelSection>
+          <PanelSection title={t('admin.workspaces.panel.plan')}>
+            <PanelFacts items={planDetails} />
             {workspace.effectiveTier !== workspace.paidTier && (
               <p className="text-sm text-foreground/70">{t('admin.workspaces.openAccess')}</p>
             )}
@@ -123,7 +118,7 @@ export function ChangeOrgPlanDialog({ workspace, onClose, asPanel = false }: Cha
               </p>
             )}
             {update.isError && <Alert variant="danger">{getProblemMessage(update.error, t) ?? t('toast.orgPlanUpdateFailed')}</Alert>}
-          </section>
+          </PanelSection>
           {flags.longRentInternal && workspace.longRentInternal !== undefined && workspace.orgType === 'Host' ? (
             <LongRentInternalSection workspace={workspace} />
           ) : null}
@@ -194,8 +189,7 @@ function LongRentInternalSection({ workspace }: { workspace: AdminWorkspace }) {
   const enabled = workspace.longRentInternal === true;
   const switchId = `long-rent-internal-${workspace.id}`;
   return (
-    <section className="space-y-3" data-testid="admin-workspace-long-rent">
-      <h3 className="font-semibold">{t('admin.workspaces.longRent.title')}</h3>
+    <PanelSection title={t('admin.workspaces.longRent.title')} testId="admin-workspace-long-rent">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <label htmlFor={switchId} className="block font-medium">{t('admin.workspaces.longRent.label')}</label>
@@ -221,6 +215,6 @@ function LongRentInternalSection({ workspace }: { workspace: AdminWorkspace }) {
           onConfirm={() => change.mutate({ orgId: workspace.id, enabled: asked }, { onSettled: () => setAsked(null) })}
         />
       ) : null}
-    </section>
+    </PanelSection>
   );
 }

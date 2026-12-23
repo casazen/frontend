@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { AdminServiceDispute } from '@/api/admin-service-disputes.api';
+import { noPropertyLabel } from '@/features/service-requests/lib/place';
 import { SERVICE_DISPUTE_AI_HOLDS, type ServiceDisputeAi } from '@/types/service-dispute';
 
 const KNOWN_REASONS = new Set(['not_done', 'incomplete', 'poor_quality', 'not_as_described', 'other']);
@@ -39,4 +40,11 @@ export function holdText(ai: ServiceDisputeAi, threshold: number | null, t: TFun
   const known = (SERVICE_DISPUTE_AI_HOLDS as readonly string[]).includes(hold) ? hold : 'unavailable';
   // i18next would read the `_other` ending of this code as a plural form.
   return t(`admin.serviceDisputes.ai.hold.${known === 'reason_other' ? 'reasonOther' : known}`);
+}
+
+// A host's request without a property has no name to show: «Senza immobile» and the place the host wrote say where the job was.
+export function disputePlace(dispute: Pick<AdminServiceDispute, 'propertyName' | 'location' | 'payerKind'>, t: TFunction): string | null {
+  const name = dispute.propertyName?.trim();
+  if (name) return name;
+  return dispute.payerKind === 'host' ? noPropertyLabel(dispute, t) : dispute.location?.trim() || null;
 }

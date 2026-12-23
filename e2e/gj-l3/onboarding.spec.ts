@@ -72,14 +72,14 @@ async function readPrintedEntryAddresses(browser: Browser): Promise<{ host: stri
   const { page, context } = await newActor(browser, { width: 1280, height: 900 });
   try {
     await loginAs(page, stack, `gj-admin-${unique()}@example.test`);
-    await page.goto('/app/admin/invite-qr');
+    await page.goto('/app/admin/suppliers/invite');
     await expect(page.getByTestId('host-invite-email')).toBeVisible({ timeout: 20_000 });
     await page.getByTestId('host-invite-email').fill(`agency-${unique()}@example.test`);
     await page.getByTestId('host-invite-submit').click();
     await expect(page.getByTestId('qr-agency-image')).toBeVisible({ timeout: 20_000 });
     const agency = await decodeQr(page, 'qr-agency');
     await expect(page.getByTestId('qr-agency-url')).toHaveText(agency);
-    await shot(page, 'admin-invite-qr');
+    await shot(page, 'admin-agency-invite');
     const origin = new URL(stack.feUrl).origin;
     return { host: `${origin}/signup?role=host`, supplier: `${origin}/register`, agency };
   } finally {
