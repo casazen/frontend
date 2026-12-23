@@ -73,6 +73,7 @@ export interface ListToolbarProps<Row> {
   rows: readonly Row[];
   chipRows: readonly Row[];
   filterStart?: ReactNode;
+  filterPills?: ReactNode;
   chipCounts?: Readonly<Record<string, number | undefined>>;
   mode: ListMode;
   savedViews: UseSavedViews;
@@ -89,6 +90,7 @@ export function ListToolbar<Row>({
   rows,
   chipRows,
   filterStart,
+  filterPills,
   chipCounts,
   mode,
   savedViews,
@@ -138,7 +140,7 @@ export function ListToolbar<Row>({
         pillsLabel={t('listView.chips.label')}
         pillsTestId="list-chips"
         pills={
-          chips.length > 0
+          filterPills ? filterPills : chips.length > 0
             ? chips.map((chip) => {
                 const count = mode === 'server' ? chipCounts?.[chip.id] : chipCount(chip, chipRows);
                 return (

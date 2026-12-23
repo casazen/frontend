@@ -19022,7 +19022,6 @@
       "tabs": {
         "all": "All",
         "closed": "Closed",
-        "label": "Filter the jobs",
         "open": "Open"
       }
     },

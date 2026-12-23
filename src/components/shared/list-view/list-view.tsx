@@ -53,6 +53,7 @@ export interface ListViewProps<Row> {
   totalCount?: number;
   pageSize?: number;
   filterStart?: ReactNode;
+  filterPills?: ReactNode;
   chipCounts?: Readonly<Record<string, number | undefined>>;
   viewsScope?: ListViewsScope | null;
   testId?: string;
@@ -100,6 +101,7 @@ export function ListView<Row>({
   totalCount,
   pageSize,
   filterStart,
+  filterPills,
   chipCounts,
   viewsScope,
   testId,
@@ -432,6 +434,7 @@ export function ListView<Row>({
           rows={rows}
           chipRows={chipRows}
           filterStart={filterStart}
+          filterPills={filterPills}
           chipCounts={chipCounts}
           mode={mode}
           savedViews={savedViews}

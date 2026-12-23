@@ -107,7 +107,7 @@ of the definition.
 ## One row of filters
 
 `list-toolbar.tsx` lays the filters out with `components/shared/filter-row.tsx` (`FilterRow`, `FilterPill`, `FilterSearchInput`,
-`FiltersMenu`), the same row of the pages that are not a `ListView`: search | states | «Filtri». The `filterStart` prop of `<ListView>` puts a page control, such as the month, at the start of the row. Everything else (filters, views,
+`FiltersMenu`), the same row of the pages that are not a `ListView`: search | states | «Filtri». The `filterStart` prop of `<ListView>` puts a page control, such as the month, at the start of the row; `filterPills` replaces the pills of `chips` when each state is a different read. Everything else (filters, views,
 columns, order, export, "Azzera i filtri", the selection of rows on a phone) is inside the panel that «Filtri» opens: a popover,
 or a sheet on a phone. The number on «Filtri» says how many filters are on. On a phone the pills go to a second line, which
 scrolls. Do not add a second row, labelled selects or tags above a list.
