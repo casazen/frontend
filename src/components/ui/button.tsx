@@ -5,7 +5,7 @@ import { PRESS_FEEDBACK } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | "soft" | "danger-outline";
+  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | "soft" | "ink" | "danger-outline";
   size?: "default" | "sm" | "lg" | "icon";
   asChild?: boolean;
   loading?: boolean;
@@ -27,6 +27,7 @@ const variantStyles = {
   ghost: "hover:bg-accent hover:text-accent-foreground",
   link: "text-primary underline-offset-4 hover:underline",
   soft: cn(SOFT_BG, SOFT_TEXT, SOFT_HOVER_BG),
+  ink: "bg-[var(--ink-700)] text-white hover:bg-[var(--ink-600)]",
   "danger-outline": cn("border border-destructive/40 bg-background hover:bg-destructive/10", DANGER_TEXT),
 };
 

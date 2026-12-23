@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
-import { Archive, ArrowDown, ChartColumn, CheckCircle2, CircleHelp, Globe, Hand, History, RefreshCw, ShieldCheck, XCircle, type LucideIcon } from 'lucide-react';
+import { Archive, ArrowDown, CheckCircle2, CircleHelp, Globe, Hand, History, RefreshCw, XCircle, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { IconFact, IconFacts, InfoCard } from '@/components/shared/calm';
+import { IconFact, IconFacts } from '@/components/shared/calm';
 import { ManualHint } from '@/components/shared/manual-hint';
+import { OverviewCard } from '@/components/shared/overview-card';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/shared/error-state';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
+import type { StatusTone } from '@/lib/status-dictionary';
 import { cn } from '@/lib/utils';
 import { useConnectionHealth } from '@/queries/compliance-health';
 import type { ConnectionHealthLine, ConnectionHealthState } from '@/types';
@@ -19,39 +21,21 @@ import { CONNECTION_HEALTH_SECTION, describeHealthLine, formatRunTime, healthIns
 import { useIstatClaim } from '../lib/use-istat-claim';
 import { IstatCoverageNotice } from './istat-coverage-notice';
 
-const STATE_LOOK: Record<ConnectionHealthState, { Icon: LucideIcon; tone: string }> = {
-  Active: {
-    Icon: CheckCircle2,
-    tone: 'bg-[color:var(--color-success-soft,#eaf7ee)] text-[color:var(--color-success-foreground,#166534)] ring-[color:var(--color-success-border,#b7e2c3)]',
-  },
-  Inactive: {
-    Icon: XCircle,
-    tone: 'bg-[color:var(--color-danger-soft,#fdedee)] text-[color:var(--color-danger-foreground,#b4232a)] ring-[color:var(--color-danger-border,#f4b8bb)]',
-  },
-  Unknown: {
-    Icon: CircleHelp,
-    tone: 'bg-[color:var(--color-warning-soft,#fef4e2)] text-[color:var(--color-warning-foreground,#8a4b05)] ring-[color:var(--color-warning-border,#f5d49a)]',
-  },
-  Manual: {
-    Icon: Hand,
-    tone: 'bg-muted text-foreground ring-border',
-  },
+const STATE_LOOK: Record<ConnectionHealthState, { icon: LucideIcon; tone: StatusTone }> = {
+  Active: { icon: CheckCircle2, tone: 'success' },
+  Inactive: { icon: XCircle, tone: 'danger' },
+  Unknown: { icon: CircleHelp, tone: 'warning' },
+  Manual: { icon: Hand, tone: 'neutral' },
 };
-
-const TOPIC_ICONS: Record<ComplianceHandoffTopic, LucideIcon> = { Alloggiati: ShieldCheck, Istat: ChartColumn };
 
 function StatePill({ topic, state }: { topic: ComplianceHandoffTopic; state: ConnectionHealthState }) {
   const { t } = useTranslation();
-  const { Icon, tone } = STATE_LOOK[state];
+  const { icon, tone } = STATE_LOOK[state];
 
   return (
-    <span
-      className={cn('inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset', tone)}
-      data-testid={`connection-health-${topic}-state`}
-    >
-      <Icon className="size-4" aria-hidden="true" />
+    <StatusPill tone={tone} icon={icon} data-testid={`connection-health-${topic}-state`}>
       {t(`connectionHealth.state.${state}`)}
-    </span>
+    </StatusPill>
   );
 }
 
@@ -62,27 +46,24 @@ interface HealthRowProps {
   propertyId: string;
   timeZone: string | undefined;
   wizardPath: string | null;
+  children?: ReactNode;
 }
 
-function HealthRow({ topic, line, applies, propertyId, timeZone, wizardPath }: HealthRowProps) {
+function HealthRow({ topic, line, applies, propertyId, timeZone, wizardPath, children }: HealthRowProps) {
   const { t, i18n } = useTranslation();
   const view = describeHealthLine(line, applies);
-  const TopicIcon = TOPIC_ICONS[topic];
   const lastRun = view.lastRunAt ? formatRunTime(view.lastRunAt, i18n.language, timeZone) : '';
   const instructions = healthInstructionsKey(view);
 
   return (
-    <li className="space-y-2 py-3 first:pt-0 last:pb-0" data-testid={`connection-health-${topic}`} data-state={view.state}>
+    <li className="space-y-1.5" data-testid={`connection-health-${topic}`} data-state={view.state}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <TopicIcon aria-hidden="true" className="size-4 shrink-0 text-foreground/70" />
-          <h3 className="min-w-0 break-words text-sm font-medium">{t(`connectionHealth.topic.${topic}`)}</h3>
-        </div>
+        <h3 className="min-w-0 break-words text-sm font-semibold">{t(`connectionHealth.topic.${topic}`)}</h3>
         <StatePill topic={topic} state={view.state} />
       </div>
 
       {view.state !== 'Manual' ? (
-        <p className="text-sm text-foreground/70" data-testid={`connection-health-${topic}-sender`}>
+        <p className="text-[0.8125rem] text-foreground/70" data-testid={`connection-health-${topic}-sender`}>
           {view.sender ? t(`connectionHealth.sender.${view.sender}`) : t('connectionHealth.sender.unknown')}
         </p>
       ) : null}
@@ -98,7 +79,7 @@ function HealthRow({ topic, line, applies, propertyId, timeZone, wizardPath }: H
       {view.needsAction ? (
         <div className="flex flex-wrap items-start gap-2" data-testid={`connection-health-${topic}-actions`}>
           {wizardPath ? (
-            <Button asChild size="sm" className="min-h-11">
+            <Button asChild size="sm" variant="outline">
               <Link to={wizardPath} data-testid={`connection-health-${topic}-activate`}>
                 {t('connectionHealth.activate')}
               </Link>
@@ -113,6 +94,7 @@ function HealthRow({ topic, line, applies, propertyId, timeZone, wizardPath }: H
           ) : null}
         </div>
       ) : null}
+      {children}
     </li>
   );
 }
@@ -121,11 +103,8 @@ function IstatSeeNoticeRow() {
   const { t } = useTranslation();
 
   return (
-    <li className="space-y-1 py-3 first:pt-0 last:pb-0" data-testid="connection-health-Istat" data-state="Unknown">
-      <div className="flex min-w-0 items-center gap-2">
-        <ChartColumn aria-hidden="true" className="size-4 shrink-0 text-foreground/70" />
-        <h3 className="min-w-0 break-words text-sm font-medium">{t('connectionHealth.topic.Istat')}</h3>
-      </div>
+    <li className="space-y-1" data-testid="connection-health-Istat" data-state="Unknown">
+      <h3 className="min-w-0 break-words text-sm font-semibold">{t('connectionHealth.topic.Istat')}</h3>
       <p className="flex items-center gap-1.5 text-sm text-foreground/70" data-testid="connection-health-Istat-detail">
         <ArrowDown aria-hidden="true" className="size-4 shrink-0" />
         {t('connectionHealth.istatSeeNotice')}
@@ -153,9 +132,12 @@ function CredentialsLine({ usable, archivePath }: { usable: boolean; archivePath
 interface ConnectionHealthPanelProps {
   propertyId: string;
   timeZone?: string;
+  policeDetail?: ReactNode;
+  extraRow?: ReactNode;
+  children?: ReactNode;
 }
 
-export function ConnectionHealthPanel({ propertyId, timeZone }: ConnectionHealthPanelProps) {
+export function ConnectionHealthPanel({ propertyId, timeZone, policeDetail, extraRow, children }: ConnectionHealthPanelProps) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const canRead = hasPermission('short-rent', 'property.read');
@@ -197,8 +179,11 @@ export function ConnectionHealthPanel({ propertyId, timeZone }: ConnectionHealth
     const istatRow = istatClaim !== 'seeNotice';
     body = (
       <>
-        <ul className="divide-y divide-border">
-          <HealthRow topic="Alloggiati" line={data.alloggiati} applies={data.applies} propertyId={propertyId} timeZone={timeZone} wizardPath={wizardPath} />
+        <p className="text-sm">{t('connectionHealth.intro')}</p>
+        <ul className="space-y-3.5">
+          <HealthRow topic="Alloggiati" line={data.alloggiati} applies={data.applies} propertyId={propertyId} timeZone={timeZone} wizardPath={wizardPath}>
+            {policeDetail}
+          </HealthRow>
           {istatRow ? (
             <HealthRow topic="Istat" line={data.istat} applies={data.applies} propertyId={propertyId} timeZone={timeZone} wizardPath={wizardPath} />
           ) : (
@@ -207,17 +192,17 @@ export function ConnectionHealthPanel({ propertyId, timeZone }: ConnectionHealth
         </ul>
         {/* What the region table says of the ISTAT of this property (E21/F01/US02/T01): whether the channel manager sends it, the deadline, the one thing to do next and the upload of the proof of the month. Behind the flag of the activation. */}
         <IstatCoverageNotice propertyId={propertyId} showProof compact />
+        {extraRow}
         <CredentialsLine usable={data.credentialsUsable} archivePath={archivePath} />
       </>
     );
   }
 
   return (
-    <InfoCard
+    <OverviewCard
       id={CONNECTION_HEALTH_SECTION}
       tabIndex={-1}
       className="scroll-mt-6 outline-none"
-      icon={ShieldCheck}
       title={t('connectionHealth.title')}
       hint={
         <ManualHint page="alloggiati-istat" anchor="chi-invia-i-dati-degli-ospiti" title={t('connectionHealth.title')}>
@@ -244,6 +229,7 @@ export function ConnectionHealthPanel({ propertyId, timeZone }: ConnectionHealth
       data-testid="connection-health-panel"
     >
       {body}
-    </InfoCard>
+      {children}
+    </OverviewCard>
   );
 }

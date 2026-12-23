@@ -21,6 +21,8 @@ export const SHEET_SECTIONS = [
 
 export type SheetSectionSlug = (typeof SHEET_SECTIONS)[number]['slug'];
 
+export const sheetSectionLabelKey = (slug: SheetSectionSlug) => `propertySheet.sections.${slug.replace(/-/g, '_')}`;
+
 export function isSheetSection(value: string | undefined): value is SheetSectionSlug {
   return SHEET_SECTIONS.some((section) => section.slug === value);
 }

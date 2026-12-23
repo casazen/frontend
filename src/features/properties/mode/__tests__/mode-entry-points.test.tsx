@@ -132,6 +132,7 @@ describe('the pages of a property (PM-03)', () => {
     vi.mocked(propertyQueries.usePropertyDetail).mockReturnValue({ data: detail, isLoading: false, isError: false } as ReturnType<typeof propertyQueries.usePropertyDetail>);
     vi.mocked(propertyQueries.usePauseProperty).mockReturnValue({ mutate: vi.fn(), isPending: false } as unknown as ReturnType<typeof propertyQueries.usePauseProperty>);
     vi.mocked(propertyQueries.useActivateProperty).mockReturnValue({ mutate: vi.fn(), isPending: false } as unknown as ReturnType<typeof propertyQueries.useActivateProperty>);
+    vi.mocked(propertyQueries.useArchiveProperty).mockReturnValue({ mutate: vi.fn(), isPending: false } as unknown as ReturnType<typeof propertyQueries.useArchiveProperty>);
     vi.mocked(propertyQueries.useDeleteProperty).mockReturnValue({ mutateAsync: vi.fn(), isPending: false, isSuccess: false } as unknown as ReturnType<typeof propertyQueries.useDeleteProperty>);
     vi.mocked(propertyQueries.useProperty).mockReturnValue({
       data: { id: PROPERTY_ID, name: 'Bilocale Monza', city: 'Monza', rentalMode: 'Long', address: 'Via Italia 1', postalCode: '20900', bedrooms: 2, bathrooms: 1 } as unknown as Property,

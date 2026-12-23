@@ -95,7 +95,7 @@ describe('ConnectionHealthPanel', () => {
     renderPanel(false, 'Europe/Rome');
 
     await screen.findByTestId('connection-health-Alloggiati');
-    expect(screen.getByTestId('connection-health-panel')).toHaveTextContent('Invio a Polizia e ISTAT');
+    expect(screen.getByTestId('connection-health-panel')).toHaveTextContent('Polizia di Stato, ISTAT e imposta');
     expect(screen.getByTestId('connection-health-Alloggiati-sender')).toHaveTextContent('Il tuo channel manager invia i dati');
     expect(state('Alloggiati')).toHaveTextContent('Attivo');
     expect(state('Istat')).toHaveTextContent('Attivo');
@@ -195,7 +195,7 @@ describe('ConnectionHealthPanel', () => {
     vi.mocked(complianceHealthApi.getConnectionHealth).mockResolvedValue(health());
     renderPanel(false);
 
-    fireEvent.click(screen.getByRole('button', { name: "Cos'è: Invio a Polizia e ISTAT" }));
+    fireEvent.click(screen.getByRole('button', { name: "Cos'è: Polizia di Stato, ISTAT e imposta" }));
 
     expect(screen.getByText("Chi invia i dati degli ospiti a Polizia e ISTAT e se l'invio funziona.")).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Apri nel manuale' })).toHaveAttribute('href', '/guida/alloggiati-istat.html#chi-invia-i-dati-degli-ospiti');
@@ -206,7 +206,7 @@ describe('ConnectionHealthPanel', () => {
     renderPanel(false);
     await screen.findByTestId('connection-health-outside');
 
-    fireEvent.click(screen.getByRole('button', { name: "Cos'è: Invio a Polizia e ISTAT" }));
+    fireEvent.click(screen.getByRole('button', { name: "Cos'è: Polizia di Stato, ISTAT e imposta" }));
 
     expect(screen.getByText("Fuori dall'Italia i dati degli ospiti non si inviano a Polizia e ISTAT da qui.")).toBeInTheDocument();
   });

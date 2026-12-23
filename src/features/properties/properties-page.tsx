@@ -1,15 +1,17 @@
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useCallback, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Archive, ArrowLeft, ArrowRight, Download, Plus, Sparkles } from 'lucide-react';
+import { ArrowRight, Download, Plus, Sparkles } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { PropertyViewSwitch } from '@/features/account/properties/property-view-switch';
 import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
+import { LIST_PARAM } from '@/components/shared/list-view/list-state';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { CinDeadlineBanner } from '@/features/cin';
 import { usePlanPagePath } from '@/hooks/use-billing-context';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -23,12 +25,14 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { saveBlobAs } from '@/lib/file-download';
 import { todayInRome } from '@/lib/stay-dates';
 import { toast } from 'sonner';
+import { useInterventionCounts } from '@/queries/use-service-requests';
+import { INTERVENTIONS_PATH } from '@/features/service-requests/interventions/paths';
 import { useCurrentUser, useEntitlement } from '@/queries/use-users';
 import type { Property } from '@/types';
 import { BulkCleaningDialog } from './components/bulk-cleaning-dialog';
-import { usePropertiesList } from './properties-list';
+import { ARCHIVED_CHIP, usePropertiesList } from './properties-list';
 import { propertyStepLabel, readPropertyStep } from './wizard/property-setup-progress';
-import { propertyWizardPath, PROPERTY_CREATE_PATH } from './properties-paths';
+import { propertyWizardPath, PROPERTIES_PATH, PROPERTY_CREATE_PATH } from './properties-paths';
 
 const UNLIMITED_PROPERTIES = 1_000_000;
 const ARCHIVED_PARAM = 'archived';
@@ -73,17 +77,15 @@ function PlanUsageNote() {
   );
 }
 
-/**
- * Immobili (SR-07): the properties of Affitti brevi in the unified list, one state each (`propertyStatus`), the one thing to do
- * about it and the rest in "⋯". The name opens the drawer of the property (UI-15); the page of the property, its form and the
- * creation of a new one are the pages they always were. At most 50 properties, so it is one request and the list filters it itself.
- */
 export function PropertiesPage() {
   const { t } = useTranslation();
   const [search] = useSearchParams();
   const archiveOn = useFeatureFlags().flags.propertyGeneralDetails;
-  const showArchived = archiveOn && search.get(ARCHIVED_PARAM) === 'true';
-  const { data: properties, isLoading, isError, error, refetch } = useProperties(showArchived ? ARCHIVED_OVERVIEW : SHORT_PROPERTIES_OVERVIEW, { fresh: true });
+  const showArchived = archiveOn && search.get(LIST_PARAM.chip) === ARCHIVED_CHIP;
+  const inUse = useProperties(SHORT_PROPERTIES_OVERVIEW, { fresh: true });
+  const inArchive = useProperties(ARCHIVED_OVERVIEW, { fresh: true, enabled: archiveOn });
+  const { data: properties, isLoading, isError, error, refetch } = showArchived ? inArchive : inUse;
+  const rows = useMemo(() => [...(inUse.data ?? []), ...(archiveOn ? inArchive.data ?? [] : [])], [archiveOn, inUse.data, inArchive.data]);
   const restore = useArchiveProperty();
   const { data: cinCompliance } = useCinCompliance();
   const { mutate: pause, isPending: pausing } = usePauseProperty();
@@ -101,6 +103,8 @@ export function PropertiesPage() {
   const canSetCleaners = canWrite && routinesOn;
   // The state of each property on the channels (E02/F03/US01/T04): only where the channel manager is connected, the endpoint answers 404 otherwise.
   const channels = useCommercialModule('channels');
+  const operations = useCommercialModule('operations');
+  const phone = useMediaQuery(PHONE_QUERY);
   const connectorOn = useFeatureFlags().flags.octorateConnector && channels;
   const summaries = useListingStatusSummary(connectorOn);
   const channelSummaries = useMemo(
@@ -128,6 +132,7 @@ export function PropertiesPage() {
     channelSummaries,
     channelsKnown: summaries.isSuccess,
     archived,
+    withArchive: archiveOn,
   });
 
   const [exporting, setExporting] = useState(false);
@@ -141,13 +146,31 @@ export function PropertiesPage() {
       setExporting(false);
     }
   };
-  const exportAction = archiveOn
-    ? [{ label: t('property.list.export.action'), icon: Download, onClick: () => void exportCsv(), disabled: exporting, testId: 'properties-export' }]
-    : [];
-  const secondary = [
-    ...(canSetCleaners ? [{ label: t('propertyCleaning.bulk.open'), icon: Sparkles, onClick: () => setCleanersOpen(true), testId: 'property-cleaning-bulk-open' }] : []),
-    ...exportAction,
-  ];
+  const extras = canSetCleaners || archiveOn ? (
+    <>
+      {canSetCleaners ? (
+        <Button type="button" variant="outline" onClick={() => setCleanersOpen(true)} data-testid="property-cleaning-bulk-open">
+          <Sparkles aria-hidden="true" className="size-4" />
+          {t('propertyCleaning.bulk.open')}
+        </Button>
+      ) : null}
+      {archiveOn ? (
+        <Button type="button" variant="outline" onClick={() => void exportCsv()} disabled={exporting} data-testid="properties-export">
+          <Download aria-hidden="true" className="size-4" />
+          {t(phone ? 'property.list.export.phone' : 'property.list.export.action')}
+        </Button>
+      ) : null}
+    </>
+  ) : null;
+
+  const canSeeInterventions = operations && hasPermission('short-rent', 'booking.read');
+  const interventions = useInterventionCounts({}, { enabled: canSeeInterventions }).data;
+  const sectionCounts = {
+    [PROPERTIES_PATH]: inUse.data?.length,
+    [INTERVENTIONS_PATH]: interventions ? interventions.pending + interventions.active + interventions.toPay : undefined,
+  };
+
+  if (archiveOn && search.get(ARCHIVED_PARAM) === 'true') return <Navigate to={`?${LIST_PARAM.chip}=${ARCHIVED_CHIP}`} replace />;
 
   const confirmDelete = async () => {
     if (!propertyToDelete) return;
@@ -163,28 +186,12 @@ export function PropertiesPage() {
       <PageHeader
         title={t('property.page.title')}
         crumbs="auto"
+        sectionCounts={sectionCounts}
+        action={!phone && extras ? extras : undefined}
         primary={canWrite ? { label: t('property.page.addButton'), icon: Plus, to: PROPERTY_CREATE_PATH, testId: 'property-add' } : undefined}
-        secondary={secondary.length ? secondary : undefined}
       />
 
       <PropertyViewSwitch current="list" />
-
-      {archiveOn ? (
-        showArchived ? (
-          <div className="flex flex-wrap items-center gap-3" data-testid="properties-archived-view">
-            <h2 className="text-lg font-semibold">{t('property.list.archived.title')}</h2>
-            <Button asChild variant="outline" size="sm" className="min-h-11">
-              <Link to="?"><ArrowLeft aria-hidden="true" />{t('property.list.archived.back')}</Link>
-            </Button>
-          </div>
-        ) : (
-          <div>
-            <Button asChild variant="outline" size="sm" className="min-h-11">
-              <Link to={`?${ARCHIVED_PARAM}=true`} data-testid="properties-show-archived"><Archive aria-hidden="true" />{t('property.list.archived.show')}</Link>
-            </Button>
-          </div>
-        )
-      ) : null}
 
       {cinCompliance?.summary ? <CinDeadlineBanner summary={cinCompliance.summary} /> : null}
 
@@ -202,7 +209,7 @@ export function PropertiesPage() {
 
       <ListView
         list={list}
-        rows={properties ?? []}
+        rows={rows}
         isLoading={isLoading}
         isError={isError && !properties}
         error={error}
@@ -211,6 +218,8 @@ export function PropertiesPage() {
         viewsScope={viewsScope}
         testId="properties-list"
       />
+
+      {phone && extras ? <div className="grid gap-2">{extras}</div> : null}
 
       <PlanUsageNote />
 
