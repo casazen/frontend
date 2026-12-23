@@ -164,9 +164,11 @@ export function BookingDetailPage() {
   useEffect(() => {
     if (scrollToAlloggiati) alloggiatiRef.current?.scrollIntoView?.({ block: 'start' });
   }, [scrollToAlloggiati]);
+  const guided = guideOf(searchParams.get(GUIDE_PARAM)) !== null;
   useEffect(() => {
-    if (arrivalActionsReady) arrivalRef.current?.focus();
-  }, [arrivalActionsReady]);
+    // The guided path puts the cursor on the control to use: the whole section must not take it back.
+    if (arrivalActionsReady && !guided) arrivalRef.current?.focus();
+  }, [arrivalActionsReady, guided]);
 
   if (isLoading) {
     return <BookingDetailSkeleton label={t('booking.detailPage.loading')} />;
