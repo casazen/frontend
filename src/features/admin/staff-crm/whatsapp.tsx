@@ -1,41 +1,57 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { Textarea } from '@/components/ui/textarea';
-import { exclusion, type Prospect } from './model';
+import { type Prospect } from './model';
+
+import { splitDraft, canOpenChat } from './chat-draft';
 
 function introduction(p: Prospect) {
-  const partner = p.priority.startsWith('1 • Pilota');
-  if (p.supplier)
-    return `Buongiorno, vi scrivo da CasaZen. Stiamo cercando fornitori per le case vacanza nella zona di ${p.area}. Vi interessa una breve demo per vedere come ricevere e gestire le richieste di intervento?`;
-  if (partner)
-    return `Buongiorno, vi scrivo da CasaZen. Vorremmo invitare ${p.name} a diventare Design Partner e aiutarci a decidere come migliorare il coordinamento tra gestori e fornitori. Vi va di partire da una demo di 15 minuti su un cambio ospite?`;
+  const name = p.name.split(' • ')[0];
   if (p.language === 'FR')
-    return `Bonjour, je vous contacte de la part de CasaZen. Est-ce que votre équipe chez ${p.name} aurait 15 minutes pour une démonstration ? Je vous montrerai comment suivre le ménage et les interventions avant l’arrivée des voyageurs.`;
+    return `Bonjour, nous sommes l’équipe de CasaZen, une plateforme de gestion de locations de vacances. Nous aimerions inviter ${name} à devenir Design Partner pour améliorer la coordination des prestations. Une courte démonstration vous intéresserait-elle ?`;
   if (p.language === 'DE')
-    return `Guten Tag, ich melde mich von CasaZen. Hätte Ihr Team bei ${p.name} Interesse an einer 15-minütigen Demo? Ich zeige Ihnen, wie Sie vor der Anreise sehen, ob Reinigung und Reparaturen abgeschlossen sind.`;
-  if (p.language === 'Verificare' && p.country === 'CH')
-    return `Hello, I’m reaching out from CasaZen. Would the team at ${p.name} be interested in a 15-minute demo of how to track cleaning and repairs before guests arrive?`;
-  return `Buongiorno, vi scrivo da CasaZen. Al team di ${p.name} interesserebbe una demo di 15 minuti? Vi mostrerei come verificare in un’unica schermata se pulizie e interventi sono conclusi prima del check-in.`;
+    return `Guten Tag, wir sind das Team von CasaZen, einer Plattform für die Verwaltung von Ferienwohnungen. Wir möchten ${name} als Design Partner einladen. Wäre eine kurze Demo für Sie interessant?`;
+  if (p.language === 'EN' || p.draft.startsWith('Hello,'))
+    return `Hello, we’re the team behind CasaZen, a platform for managing holiday rentals. We’d love to invite ${name} to be a Design Partner. Would a short demo be of interest?`;
+  const topic = p.supplier ? 'le richieste dei gestori ai fornitori' : 'i cambi ospite';
+  return `Buongiorno, siamo il team di CasaZen, una piattaforma per la gestione delle case vacanza. Ci piacerebbe coinvolgere ${name} come Design Partner per capire come semplificare ${topic}. Se l’idea vi incuriosisce, vi farebbe piacere vedere una breve demo?`;
 }
 
-export function WhatsAppChat({ record }: { record: Prospect }) {
+// Opening an editable chat never submits a campaign or grants channel permission.
+export function WhatsAppLink({ record, message }: { record: Prospect; message?: string }) {
   const { t } = useTranslation();
-  const [message, change] = useState(() => introduction(record));
-  if (exclusion(record, 'whatsapp') || !/^\+[1-9]\d{6,14}$/.test(record.whatsapp)) return null;
-  const url = `https://wa.me/${record.whatsapp.slice(1)}?text=${encodeURIComponent(message.trim())}`;
+  if (!canOpenChat(record)) return null;
+  const text = (message ?? (splitDraft(record.notes).draft || introduction(record))).trim();
+  if (!text) return null;
   return (
-    <details className="rounded-lg border p-3">
-      <summary className="cursor-pointer font-semibold">WhatsApp · {record.whatsapp}</summary>
-      <label className="my-3 block">
-        {t('supplierCrm.chatHint')}
-        <Textarea rows={5} maxLength={1000} value={message} onChange={(e) => change(e.target.value)} />
-      </label>
-      {message.trim() && (
-        <Button asChild variant="outline">
-          <a href={url} target="_blank" rel="noopener noreferrer">{t('supplierCrm.chat')}</a>
-        </Button>
+    <div className="flex max-w-64 flex-col items-start gap-1">
+      <WhatsAppButton phone={record.whatsapp} message={text} size="sm" testId="staff-crm-whatsapp" />
+      {!record.whatsappProof.trim() && (
+        <span className="whitespace-normal text-xs text-muted-foreground">{t('supplierCrm.needProof')}</span>
       )}
-    </details>
+    </div>
+  );
+}
+
+export function WhatsAppChat({ record, onEdit, disabled }: {
+  record: Prospect; onEdit?: (text: string) => void; disabled?: boolean;
+}) {
+  const { t } = useTranslation();
+  const [message, change] = useState(() => splitDraft(record.notes).draft || introduction(record));
+  if (record.blocked || record.stage === 'Non pertinente') return null;
+  return (
+    <section className="space-y-2 rounded-lg border p-3">
+      <label className="block font-semibold">
+        WhatsApp · {record.whatsapp || t('supplierCrm.noNumber')}
+        <Textarea className="mt-2 font-normal" rows={6} maxLength={1000} value={message}
+          onChange={(e) => { change(e.target.value); onEdit?.(e.target.value); }} />
+      </label>
+      <p className="text-sm text-muted-foreground">
+        {disabled ? t('supplierCrm.saveFirst') : !record.whatsapp ? t('supplierCrm.needNumber')
+          : t('supplierCrm.chatHint')}
+      </p>
+      {!disabled && <WhatsAppLink record={record} message={message} />}
+    </section>
   );
 }

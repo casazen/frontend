@@ -1,3 +1,5 @@
+import { canOpenChat } from './chat-draft';
+import { WhatsAppLink } from './whatsapp';
 import { supplierStages } from './model';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
@@ -138,7 +140,9 @@ function Directory({ supplier }: { supplier: boolean }) {
     switch (filter.channel) {
       case 'Email':
         return !exclusion(p, 'email');
-      case 'WhatsApp':
+      case 'Chat WhatsApp disponibile':
+        return canOpenChat(p);
+      case 'WhatsApp autorizzato':
         return !exclusion(p, 'whatsapp');
       case 'Telefono':
         return !exclusion(p, 'call');
@@ -301,7 +305,7 @@ function Directory({ supplier }: { supplier: boolean }) {
               ])}
             {picker('stage', 'Stato', supplier ? supplierStages : stages)}
             {picker('language', 'Lingua', options('language'))}
-            {picker('channel', 'Canale verificato', ['Email', 'WhatsApp', 'Telefono', 'Non contattare'])}
+            {picker('channel', 'Canale', ['Email', 'Chat WhatsApp disponibile', 'WhatsApp autorizzato', 'Telefono', 'Non contattare'])}
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span>{filtered.length} risultati</span>
@@ -342,6 +346,7 @@ function Directory({ supplier }: { supplier: boolean }) {
                     'Stato',
                     'Prossima attività',
                     'Canali verificati',
+                    'WhatsApp',
                   ].map((label) => (
                     <th key={label} className="whitespace-nowrap p-3 font-medium">
                       {label}
@@ -398,6 +403,9 @@ function Directory({ supplier }: { supplier: boolean }) {
                       ]
                         .filter(Boolean)
                         .join(' · ') || '—'}
+                    </td>
+                    <td className="p-3">
+                      <WhatsAppLink record={p} />
                     </td>
                   </tr>
                 ))}
