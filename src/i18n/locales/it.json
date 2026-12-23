@@ -18666,6 +18666,11 @@
       "saveDescription": "La ritrovi in «Filtri», sotto «Viste», con la ricerca, i filtri, le colonne e l’ordine di adesso. Resta su questo computer.",
       "saveItem": "Salva questa vista…",
       "saveTitle": "Salva questa vista"
+    },
+    "tags": {
+      "label": "Filtri attivi",
+      "remove": "Rimuovi il filtro: {{text}}",
+      "search": "Cerca: «{{q}}»"
     }
   },
   "login": {

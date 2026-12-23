@@ -18666,6 +18666,11 @@
       "saveDescription": "You find it in “Filters”, under “Views”, with the search, the filters, the columns and the order of now. It stays on this computer.",
       "saveItem": "Save this view…",
       "saveTitle": "Save this view"
+    },
+    "tags": {
+      "label": "Active filters",
+      "remove": "Remove the filter: {{text}}",
+      "search": "Search: “{{q}}”"
     }
   },
   "login": {
