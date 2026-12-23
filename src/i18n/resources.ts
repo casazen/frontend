@@ -22,6 +22,11 @@ import marketingSocialIt from './locales/marketing-social.it.json';
 import marketingSocialEn from './locales/marketing-social.en.json';
 import { askMessages } from './ask-messages';
 import { todayMessages } from './today-messages';
+import { panelMessages } from './panel-messages';
+import { panelGuestMessages } from './panel-guest-messages';
+import { panelLawMessages } from './panel-law-messages';
+import { panelReplyMessages } from './panel-reply-messages';
+import { panelBusinessMessages } from './panel-business-messages';
 import { ownerMandateWizardMessages } from './owner-mandate-messages';
 import onboardingAccessIt from './locales/it-onboarding-access.json';
 import onboardingAccessEn from './locales/en-onboarding-access.json';
@@ -46,6 +51,7 @@ export const APP_RESOURCES = {
     supplierPlan: supplierPlanMessages.it,
     ask: askMessages.it,
     ...todayMessages.it,
+    panels: { ...panelMessages.it, ...panelGuestMessages.it, ...panelLawMessages.it, ...panelReplyMessages.it, ...panelBusinessMessages.it },
     ...it,
     marketingStudio: marketingIt,
     marketingHub: marketingHubIt,
@@ -75,6 +81,7 @@ export const APP_RESOURCES = {
     supplierPlan: supplierPlanMessages.en,
     ask: askMessages.en,
     ...todayMessages.en,
+    panels: { ...panelMessages.en, ...panelGuestMessages.en, ...panelLawMessages.en, ...panelReplyMessages.en, ...panelBusinessMessages.en },
     ...en,
     marketingStudio: marketingEn,
     marketingHub: marketingHubEn,

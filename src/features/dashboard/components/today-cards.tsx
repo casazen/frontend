@@ -2,7 +2,7 @@ import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowUpDown, CheckCircle2, ChevronDown, ChevronRight, Coins, HeartHandshake, House, Landmark, MessageSquare, RefreshCw, Sparkles, Store, TriangleAlert, UserRound, type LucideIcon,
+  ArrowUpDown, CheckCircle2, ChevronDown, ChevronRight, RefreshCw, Sparkles, TriangleAlert,
 } from 'lucide-react';
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { Button } from '@/components/ui/button';
@@ -13,24 +13,17 @@ import { isOffered, useAutomationOffers, type AutomationOffers } from '@/feature
 import { channelLabel } from '@/features/bookings/lib/host-timeline';
 import { useSender } from '@/queries/use-property-sender';
 import { cn } from '@/lib/utils';
+import { useTodayPanel, type TodayPanelControl } from '@/features/today-panels/use-today-panel';
 import { useUiStore } from '@/store/ui-store';
 import type { HostCalendarResponse } from '@/types/host-calendar.types';
-import { automationOf, cardSpans, familyOf, inOrder, levelOrder, type WorkFamily, type WorkLevel } from '../lib/card-model';
+import { automationOf, cardSpans, familyOf, inOrder, levelOrder, type WorkLevel } from '../lib/card-model';
 import { isDueToday, propertyLabel, stayDates, stayMoment, workTitle, workWhy, type WorkItem } from '../lib/work-model';
+import { FamilyTile } from './family-tile';
 import { RowActionControl } from './home-row';
 import { OrderPanel } from './order-panel';
 import { useCardMoves } from './use-card-moves';
 import type { WorkLink } from './work-list';
 
-const FAMILIES: Readonly<Record<WorkFamily, { icon: LucideIcon; tone: string }>> = {
-  guests: { icon: UserRound, tone: 'bg-[#fdf0d8] text-[#8a4b05]' },
-  law: { icon: Landmark, tone: 'bg-[#e4edfd] text-[#1f4fa8]' },
-  messages: { icon: MessageSquare, tone: 'bg-[#fce8ee] text-[#9b2c4e]' },
-  homes: { icon: House, tone: 'bg-[#dceff2] text-[#1c5f6e]' },
-  money: { icon: Coins, tone: 'bg-[#dff3e6] text-[#166534]' },
-  listings: { icon: Store, tone: 'bg-[#ffeadf] text-[#9a3412]' },
-  owners: { icon: HeartHandshake, tone: 'bg-[#efe9dc] text-[#66501c]' },
-};
 const SPAN: Readonly<Record<number, string>> = { 3: 'xl:col-span-3', 4: 'xl:col-span-4', 6: 'xl:col-span-6', 12: 'md:col-span-12' };
 const FOOTER_LINK = 'inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-ring';
 const MAX_FACTS = 3;
@@ -65,7 +58,7 @@ function StripButton({ kind, item, big }: { kind: AutomationKind; item: WorkItem
   return (
     <button type="button" data-testid="card-automate" data-kind={kind} aria-haspopup="dialog" aria-label={t('automation.forWork', { action: label, title: workTitle(item, t) })}
       onClick={() => open({ kind, propertyId: item.propertyId ?? undefined })}
-      className={cn('flex min-h-11 items-center gap-2 px-4 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring',
+      className={cn('relative z-1 flex min-h-11 items-center gap-2 px-4 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring',
         big ? 'rounded-md border' : '-mx-4 -mb-4 mt-1 rounded-b-[7px] border-t',
         withoutAi ? 'border-(--ink-200) bg-(--ink-50) text-(--ink-700) hover:bg-(--ink-100)' : 'border-(--ametista-200) bg-(--ametista-50) text-(--ametista-700) hover:bg-(--ametista-100)')}>
       <Icon aria-hidden="true" className="size-4 shrink-0" />{label}<ChevronRight aria-hidden="true" className="ms-auto size-4 shrink-0" />
@@ -94,14 +87,15 @@ interface CardProps extends Pick<TodayCardsProps, 'today' | 'calendar' | 'onPick
   index: number;
   picked: boolean;
   offers: AutomationOffers;
+  panel: TodayPanelControl;
 }
 
-function WorkCard({ item, big, span, index, picked, offers, today, calendar, onPick }: CardProps) {
+function WorkCard({ item, big, span, index, picked, offers, panel, today, calendar, onPick }: CardProps) {
   const { t, i18n } = useTranslation();
   const { row, stay } = item;
+  const opens = panel.of(item);
   const title = workTitle(item, t);
   const why = workWhy(row, t);
-  const { icon: Icon, tone } = FAMILIES[familyOf(item)];
   const guest = stay?.guestName ?? row.subject;
   const about = stay || row.detail ? '' : row.sub;
   const facts = [
@@ -115,12 +109,12 @@ function WorkCard({ item, big, span, index, picked, offers, today, calendar, onP
   return (
     <li data-card={row.id} data-testid="home-work-item" data-group={item.group} data-first={big || undefined} data-selected={picked || undefined}
       style={{ '--card-index': index } as CSSProperties}
-      className={cn('cz-card-in flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4 md:col-span-6', SPAN[span], picked && 'ring-2 ring-ring',
+      className={cn('cz-card-in relative flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4 md:col-span-6', SPAN[span], picked && 'ring-2 ring-ring',
         big && 'border-(--terra-300) bg-[linear-gradient(100deg,#fff4ec,#fff_62%)] md:p-6')}>
       <div className={cn('flex min-w-0 flex-1 flex-col gap-3', big && 'lg:flex-row lg:gap-10')}>
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="mb-2.5 flex items-center gap-2.5">
-            <span aria-hidden="true" className={cn('grid size-8 shrink-0 place-items-center rounded-md', tone)}><Icon className="size-4.5" /></span>
+            <FamilyTile family={familyOf(item)} />
             {row.note ? (
               <span data-testid="home-work-note" className={cn('text-sm leading-tight font-semibold wrap-anywhere', item.group === 'now' ? 'text-(--terra-800)' : 'text-muted-foreground')}>{row.note.text}</span>
             ) : null}
@@ -139,10 +133,20 @@ function WorkCard({ item, big, span, index, picked, offers, today, calendar, onP
       </div>
       <div className={cn('flex flex-wrap items-center gap-2', big && 'lg:justify-end')}>
         {big ? <div className="me-auto max-lg:order-last max-lg:w-full"><AutomateStrip item={item} big offers={offers} /></div> : null}
-        {row.action ? <RowActionControl action={row.action} name={row.subject ?? title} variant={big ? 'default' : 'outline'} panel /> : null}
-        <Button type="button" variant={row.action ? 'ghost' : 'outline'} size="sm" className="min-h-11" aria-haspopup="dialog" aria-label={t('todayCards.detailsOf', { title })} onClick={() => onPick(item)} data-testid="home-work-details">
-          {t('todayCards.details')}
-        </Button>
+        {opens ? (
+          <Button type="button" variant={big ? 'default' : 'outline'} size="sm" aria-haspopup="dialog" aria-label={t('dashboard.row.actionFor', { action: opens.cta ? t(opens.cta) : row.action?.label ?? t('panels.frame.open'), name: title })}
+            className="min-h-11 after:absolute after:inset-0 after:rounded-lg motion-safe:active:scale-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
+            onClick={() => panel.open(item)} data-panel-open="" data-testid="home-work-open">
+            {opens.cta ? t(opens.cta) : row.action?.label ?? t('panels.frame.open')}
+          </Button>
+        ) : (
+          <>
+            {row.action ? <RowActionControl action={row.action} name={row.subject ?? title} variant={big ? 'default' : 'outline'} panel /> : null}
+            <Button type="button" variant={row.action ? 'ghost' : 'outline'} size="sm" className="min-h-11" aria-haspopup="dialog" aria-label={t('todayCards.detailsOf', { title })} onClick={() => onPick(item)} data-testid="home-work-details">
+              {t('todayCards.details')}
+            </Button>
+          </>
+        )}
       </div>
       {big ? null : <AutomateStrip item={item} big={false} offers={offers} />}
     </li>
@@ -165,7 +169,8 @@ export function TodayCards({ items, today, calendar, phone, pickedId, onPick, lo
   useCardMoves(list, due.map((item) => item.row.id).join());
   const spans = cardSpans(due.length);
   const settled = !loading && !incomplete;
-  const card = { today, calendar, onPick, offers };
+  const panel = useTodayPanel({ items: [...due, ...later], today, calendar, phone, onDetails: onPick });
+  const card = { today, calendar, onPick, offers, panel };
   const saveOrder = (next: WorkLevel[] | undefined) => {
     if (viewKey) updateView(viewKey, (view) => ({ ...view, workOrder: next }));
   };
@@ -192,7 +197,7 @@ export function TodayCards({ items, today, calendar, phone, pickedId, onPick, lo
       })}
       {due.length > 0 ? (
         <ul ref={list} role="list" aria-label={t('todayCards.list')} className="grid grid-cols-1 gap-3 md:grid-cols-12">
-          {due.map((item, index) => <WorkCard key={item.row.id} item={item} index={index} big={index === 0} span={spans[index]} picked={pickedId === item.row.id} {...card} />)}
+          {due.map((item, index) => <WorkCard key={item.row.id} item={item} index={index} big={index === 0} span={spans[index]} picked={(panel.openId ?? pickedId) === item.row.id} {...card} />)}
         </ul>
       ) : loading ? <SkeletonCard lines={4} /> : null}
       {incomplete ? (
@@ -223,7 +228,7 @@ export function TodayCards({ items, today, calendar, phone, pickedId, onPick, lo
       ) : null}
       {showLater && later.length > 0 ? (
         <ul role="list" aria-label={t('todayCards.later', { count: later.length })} className="grid grid-cols-1 gap-3 md:grid-cols-12" data-testid="home-work-later">
-          {later.map((item, index) => <WorkCard key={item.row.id} item={item} index={index} big={false} span={4} picked={pickedId === item.row.id} {...card} />)}
+          {later.map((item, index) => <WorkCard key={item.row.id} item={item} index={index} big={false} span={4} picked={(panel.openId ?? pickedId) === item.row.id} {...card} />)}
         </ul>
       ) : null}
       {links.length > 0 ? (
@@ -232,6 +237,7 @@ export function TodayCards({ items, today, calendar, phone, pickedId, onPick, lo
           {links.map((link) => <Link key={link.to} to={link.to} className={FOOTER_LINK}>{link.label}<ChevronRight aria-hidden="true" className="size-4" /></Link>)}
         </nav>
       ) : null}
+      {panel.element}
       <OrderPanel open={ordering} order={order} phone={phone} onChange={saveOrder} onClose={() => setOrdering(false)} />
     </div>
   );
