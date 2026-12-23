@@ -149,6 +149,7 @@ export function supplierRef(request: Pick<ServiceRequest, 'supplierName'>, t: TF
 export function cancellationReasonText(reason: string | null | undefined, t: TFunction): string | null {
   const text = reason?.trim();
   if (!text) return null;
+  if (text === 'DisputeResolved') return t('serviceDispute.refundExplanation');
   return text === 'NoResponse' ? t('longRentRequests.reason.noResponse') : text;
 }
 

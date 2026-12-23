@@ -1,3 +1,4 @@
+import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { createElement, type ReactNode } from 'react';
 import { ChevronDown, Lock, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -54,6 +55,7 @@ const URGENCY_KEYS: Record<ServiceRequestUrgency, string> = {
 export function RequestStateBadge({ request, size }: { request: SupplierServiceRequest; size?: 'default' | 'lg' }) {
   const { t } = useTranslation();
   const phase = phaseOf(request);
+  if (closedWithRefund(request)) return <StatusBadge kind="request" status={request.status} label={t('serviceDispute.closedWithRefund')} size={size} />;
   const status = PHASE_STATUS[phase];
   if (!status) return <StatusBadge kind="request" status={request.status} perspective="supplier" size={size} />;
 
@@ -88,8 +90,18 @@ type RunAction = Extract<CalmAction, { onClick: () => void }>;
  * (`InquiryNow`): it is never taken as it is, nor answered with a quote. `inDrawer` is for the drawer of the list, which only links to the page.
  */
 export function RequestNow({ request, actions, inDrawer = false }: { request: SupplierServiceRequest; actions: RequestActions; inDrawer?: boolean }) {
+  if (closedWithRefund(request)) return <RefundClosure />;
   if (isOpenInquiry(request)) return <InquiryNow request={request} actions={actions} inDrawer={inDrawer} />;
   return <StandardRequestNow request={request} actions={actions} />;
+}
+
+function RefundClosure() {
+  const { t } = useTranslation();
+  return (
+    <PlainSection title={t('serviceDispute.closedWithRefund')} data-testid="supplier-request-now">
+      <p>{t('supplier.requests.reason.DisputeResolved')}</p>
+    </PlainSection>
+  );
 }
 
 function StandardRequestNow({ request, actions }: { request: SupplierServiceRequest; actions: RequestActions }) {
@@ -287,8 +299,9 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
   const over = phase === 'rejected' || phase === 'cancelled';
   const quote = phase === 'quotePending' ? (request.quote ?? null) : null;
   const supplierPrice = quote ? quote.totalCents : (request.price?.amountCents ?? null);
-  const net = request.payment?.netCents ?? supplierPrice;
-  const price = request.payment?.hostDocuments?.grossCents ?? request.payment?.amountCents ?? (net == null || request.source === 'showcase' || allowsManualPayment(request) ? net : grossCents(net));
+  const originalNet = request.payment?.netCents ?? supplierPrice;
+  const net = closedWithRefund(request) ? 0 : originalNet;
+  const price = request.payment?.hostDocuments?.grossCents ?? request.payment?.amountCents ?? (originalNet == null || request.source === 'showcase' || allowsManualPayment(request) ? originalNet : grossCents(originalNet));
   const place = supplierPlaceLabel(request, t);
   const showcase = request.source === 'showcase';
 
@@ -470,6 +483,7 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
   if (!payment) return null;
   const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, i18n.language, request.price?.currency));
   const status = payment.status ? (PAYMENT_STATUSES.has(payment.status) ? payment.status : 'unknown') : null;
+  const netAmount = money(closedWithRefund(request) ? 0 : payment.netCents);
   const plan = payment.hostDocuments;
   const gross = money(plan?.grossCents ?? payment.amountCents);
   const commission = plan && plan.commissionCents === 0 ? null : money(plan?.commissionCents ?? payment.commissionCents);
@@ -481,7 +495,7 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
     <MoreGroup
       testId="supplier-request-payment"
       title={t('supplier.requests.payment.title')}
-      sub={money(payment.netCents) ? t('supplier.requests.payment.subNet', { amount: money(payment.netCents) }) : undefined}
+      sub={netAmount ? t('supplier.requests.payment.subNet', { amount: netAmount }) : undefined}
       open={Boolean(payment.late || payment.needsAmountConfirmation)}
     >
       {priceLines.length > 0 ? (
@@ -519,7 +533,7 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
           </Row>
         ) : null}
         {plan && plan.commissionRefundedCents > 0 && <Row label={t('supplier.requests.payment.hostSaleFeeRefund')}>{money(plan.commissionRefundedCents)}</Row>}
-        {money(payment.netCents) ? <Row label={t('supplier.requests.payment.net')} testId="supplier-request-payment-net">{money(payment.netCents)}</Row> : null}
+        {netAmount ? <Row label={t('supplier.requests.payment.net')} testId="supplier-request-payment-net">{netAmount}</Row> : null}
         {status ? <Row label={t('supplier.requests.payment.state')} testId="supplier-request-payment-state">{t(`supplier.requests.payment.status.${status}`)}</Row> : null}
         {payment.paidAt ? <Row label={t('supplier.requests.payment.paidAt')}>{formatRomeDateTime(payment.paidAt, i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })}</Row> : null}
         {how ? (

@@ -285,6 +285,15 @@ describe('The guarantee of CasaZen on a marketplace job, as the host sees it (de
     expect(screen.queryByTestId('dispute-redo-accept')).not.toBeInTheDocument();
   });
 
+  it.each([true, false])('shows the actual refund state after closure (settled %s)', async (settled) => {
+    vi.mocked(fetchHostServicePayment).mockResolvedValue({ ...held, status: settled ? 'Refunded' : 'Disputed', refundedCents: settled ? 22000 : 0, amountCents: 22000, canConfirmOk: false, canReportProblem: false });
+    vi.mocked(fetchHostServiceProblem).mockResolvedValue({ ...problem, status: 'ResolvedForCustomer', settled, refundCents: 22000, noShow: true, openedBy: 'system' });
+    renderPanel({ ...request, status: 'Annullato', cancelledBy: 'System', cancellationReason: 'DisputeResolved' });
+    const refund = await screen.findByTestId('host-guarantee-problem-refund');
+    expect(refund).toHaveTextContent(i18n.t(settled ? 'serviceGuarantee.problem.refundDone' : 'serviceGuarantee.problem.refundPending', { amount: '220 €' }));
+    expect(fetchHostServicePayment).toHaveBeenCalledWith('short-rent', 'sr-1');
+  });
+
   it('Panel_NoShow_TakenJobPastItsEnd_ReadsTheGuarantee', async () => {
     renderPanel({ ...request, status: 'PresoInCarico', scheduledEnd: '2020-01-01T10:00:00Z' });
 

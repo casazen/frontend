@@ -1,3 +1,4 @@
+import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { requestPlaceName } from '../lib/place';
 import { responseDeadline } from './response-deadline';
 import { needsAuthorization } from '../prepayment';
@@ -135,7 +136,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
       const note = stateNote(request, t, language);
       return (
         <div className="flex min-w-0 flex-col items-start gap-1">
-          <StatusBadge kind="request" status={request.status} />
+          <StatusBadge kind="request" status={request.status} label={closedWithRefund(request) ? t('serviceDispute.closedWithRefund') : undefined} />
           <DisputeListBadge dispute={request.dispute} perspective="payer" />
           {note ? (
             <span className="text-xs font-medium text-warning-foreground" data-testid="intervention-state-note">
@@ -294,7 +295,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
           sub: subLine(request, t) || undefined,
           status: (
             <span className="flex flex-wrap items-center gap-1">
-              <StatusBadge kind="request" status={request.status} />
+              <StatusBadge kind="request" status={request.status} label={closedWithRefund(request) ? t('serviceDispute.closedWithRefund') : undefined} />
               <DisputeListBadge dispute={request.dispute} perspective="payer" />
             </span>
           ),

@@ -80,7 +80,7 @@ export function movedToShortRent(entry: RouteManifestEntry): RouteManifestEntry 
  * The unified navigation changes how the menus look, never who sees what: every entry keeps its permissions, so the sidebar groups and
  * names the same pages the user had. Affitti brevi (the product owner, 2026-12-19): «Ogni giorno» (Cruscotto, Planner, Prenotazioni),
  * «Soggiorni» (Messaggi, Check-in e identità, Adempimenti, Richieste ospiti, which stays a tab of the Cruscotto too), «Immobili»
- * (Immobili, Proprietari), «Servizi» (CRM, Marketing, Booking engine, Marketplace) and «Contabilità» (Incassi, Report, Fatture emesse,
+ * (Immobili, Proprietari), «Servizi» (CRM, Marketing, Booking engine, Marketplace, Richieste ai fornitori) and «Contabilità» (Incassi, Report, Fatture emesse,
  * Chiusura mensile). «CRM e marketing» became two entries on 2026-12-21: «CRM» is the targeting (the guests, the contacts, the groups),
  * «Marketing» the outreach (the e-mail and WhatsApp campaigns, the e-mail templates, the social posts); the WhatsApp configuration stays in Impostazioni. Each
  * of the two shows while one of its tabs is open to the user and leads to the first of them (`navStandIn`), so that the Social of a plan
@@ -108,6 +108,7 @@ const PATCHES: Record<string, NavPatch> = {
   '/app/short-rent/crm/social': { navParent: '/app/short-rent/crm/campaigns' },
   '/app/short-rent/vetrina': primary('services', 13, { navKey: 'nav.bookingEngine' }),
   '/app/short-rent/marketplace': primary('services', 14),
+  '/app/short-rent/interventions': primary('services', 14.5, { navKey: 'nav.supplierRequests', navTabKey: 'nav.interventions' }),
 
   '/app/short-rent/payments': primary('administration', 15),
   '/app/short-rent/reports': primary('administration', 16, { navParent: undefined }),

@@ -214,6 +214,7 @@ export function respondByText(
 }
 
 const REASON_KEYS: Record<string, string> = {
+  DisputeResolved: 'supplier.requests.reason.DisputeResolved',
   NoResponse: 'supplier.requests.reason.NoResponse',
   ProposalNotAnswered: 'supplier.requests.reason.ProposalNotAnswered',
   QuoteNotAnswered: 'supplier.requests.reason.QuoteNotAnswered',

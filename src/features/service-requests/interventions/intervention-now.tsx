@@ -1,3 +1,4 @@
+import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { needsAuthorization } from '../prepayment';
 import { HostAuthorization } from '../host-authorization';
 import { HostQuote } from '../host-quote';
@@ -37,6 +38,17 @@ interface BlockProps {
 export function InterventionNow({ request, steps, busy, permissions, paymentSent = false }: InterventionNowProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
+  if (closedWithRefund(request)) {
+    return (
+      <FocusBlock
+        tone="neutral"
+        title={t('serviceDispute.closedWithRefund')}
+        body={t('serviceDispute.refundExplanation')}
+        primary={{ label: t('longRentRequests.next.allRequests'), href: INTERVENTIONS_PATH }}
+        data-testid="intervention-refund"
+      />
+    );
+  }
   const kind = hostActionKind(request);
   if (request.status === 'Richiesto' && request.quote) {
     return <HostQuote onPay={() => steps.pay(request)} paying={busy || paymentSent} key={request.quote.sentAt} request={request} quote={request.quote} canManage={permissions.canManage} />;

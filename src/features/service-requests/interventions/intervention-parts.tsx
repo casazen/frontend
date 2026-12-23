@@ -1,3 +1,4 @@
+import { closedWithRefund } from '../refund-closure';
 import { responseDeadline } from './response-deadline';
 import { HostPriceBreakdown } from '../host-price-breakdown';
 import { Link } from 'react-router-dom';
@@ -27,7 +28,7 @@ export function InterventionFacts({ request, compact = false }: { request: Servi
   const language = i18n.language;
   const when = whenText(request, language, t, true);
   const price = priceText(request, language);
-  const basisKey = priceBasisKey(request);
+  const basisKey = closedWithRefund(request) ? 'serviceDispute.originalAmount' : priceBasisKey(request);
   const paymentKey = paymentModeKey(request);
   const urgency = URGENCY_KEYS[request.urgency];
   const deadline = !request.quote && responseDeadline(request, language, t);
