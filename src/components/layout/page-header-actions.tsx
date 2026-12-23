@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { Ellipsis, Plus, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -52,6 +52,38 @@ const FAB_STYLES = {
   button: 'max-md:pointer-events-auto max-md:h-14 max-md:rounded-full max-md:px-6 max-md:text-base max-md:shadow-lg',
 };
 
+export function PageHeaderBar({ mode, className, children }: { mode: MobilePrimaryMode; className?: string; children: ReactNode }) {
+  const barIsThere = useUiStore((state) => state.bottomBarVisible);
+  const setMobilePrimaryVisible = useUiStore((state) => state.setMobilePrimaryVisible);
+  const fixed = mode !== 'none';
+  const styles = mode === 'fab' ? FAB_STYLES : BAR_STYLES;
+
+  useEffect(() => {
+    if (!fixed) return undefined;
+    setMobilePrimaryVisible(true);
+    return () => setMobilePrimaryVisible(false);
+  }, [fixed, setMobilePrimaryVisible]);
+
+  return (
+    <div
+      data-testid="page-header-primary"
+      data-mobile-primary={mode}
+      className={cn(fixed && styles.wrapper, className)}
+      style={
+        fixed
+          ? ({
+              '--primary-bottom': barIsThere
+                ? 'calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))'
+                : 'env(safe-area-inset-bottom, 0px)',
+            } as CSSProperties)
+          : undefined
+      }
+    >
+      {children}
+    </div>
+  );
+}
+
 interface PageHeaderPrimaryProps {
   action: PageHeaderAction;
   mode: MobilePrimaryMode;
@@ -64,34 +96,12 @@ interface PageHeaderPrimaryProps {
  * and tests.
  */
 export function PageHeaderPrimary({ action, mode }: PageHeaderPrimaryProps) {
-  const barIsThere = useUiStore((state) => state.bottomBarVisible);
-  const setMobilePrimaryVisible = useUiStore((state) => state.setMobilePrimaryVisible);
   const fixed = mode !== 'none';
   const styles = mode === 'fab' ? FAB_STYLES : BAR_STYLES;
-
-  useEffect(() => {
-    if (!fixed) return undefined;
-    setMobilePrimaryVisible(true);
-    return () => setMobilePrimaryVisible(false);
-  }, [fixed, setMobilePrimaryVisible]);
-
   const buttonClass = cn('max-md:min-h-11', fixed && styles.button);
 
   return (
-    <div
-      data-testid="page-header-primary"
-      data-mobile-primary={mode}
-      className={cn(fixed && styles.wrapper)}
-      style={
-        fixed
-          ? ({
-              '--primary-bottom': barIsThere
-                ? 'calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))'
-                : 'env(safe-area-inset-bottom, 0px)',
-            } as CSSProperties)
-          : undefined
-      }
-    >
+    <PageHeaderBar mode={mode}>
       {action.to ? (
         <Button asChild variant={action.variant} className={buttonClass}>
           <Link to={action.to} data-testid={action.testId}>
@@ -103,7 +113,7 @@ export function PageHeaderPrimary({ action, mode }: PageHeaderPrimaryProps) {
           <ActionContent action={action} />
         </Button>
       )}
-    </div>
+    </PageHeaderBar>
   );
 }
 

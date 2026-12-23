@@ -1,26 +1,29 @@
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Activity, Building2, Cable, FileText, Images, Pause, Pencil, Plus, Power, Settings2, Trash2, Wrench } from 'lucide-react';
+import { Archive, Building2, Copy, Pause, Pencil, Plus, Power, Trash2, Wrench } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
-import { StatusBadge } from '@/components/shared/status/status-badge';
+import { OverviewCard } from '@/components/shared/overview-card';
+import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
-import { ConnectionHealthPanel } from '@/features/compliance/components/connection-health-panel';
 import { CONNECTION_HEALTH_SECTION } from '@/features/compliance/lib/connection-health-model';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { propertySheetPath } from '@/features/settings-center/property-sheet/property-sheet-model';
+import { ArchivePropertyDialog, DuplicatePropertyDialog } from '@/features/settings-center/property-sheet/property-sheet-actions';
 import { canManageSettings } from '@/features/settings-center/settings-access';
 import { getHttpStatus } from '@/lib/api-errors';
 import { buildPropertyBookingPath, isPropertyPublishable } from '@/lib/booking-url';
+import { isValidCin, requiresItalianCin } from '@/lib/cin-format';
+import { displayableMediaUrls } from '@/lib/media-url';
 import { propertyStatus } from '@/lib/status-dictionary';
+import { formatDate } from '@/lib/utils';
 import { useUpdatePropertyCin } from '@/queries/use-cin';
 import {
   useActivateProperty,
@@ -35,19 +38,17 @@ import { PropertyActivityTab } from './components/property-activity-tab';
 import { PropertyCinDialog } from './components/property-cin-dialog';
 import { PropertyTaxRateDialog } from './components/property-tax-rate-dialog';
 import { PropertyDocumentsTab } from './components/property-documents-tab';
-import { PropertyHero } from './components/property-hero';
+import { MultiChannelStatus } from './components/multi-channel-status';
+import { PropertyHeaderActions, PropertyHeaderFacts, PropertyTitleAside } from './components/property-header';
 import { PropertyNextStep } from './components/property-next-step';
 import { PropertyOtaSummary } from './components/property-ota-summary';
 import { PropertyOverviewTab } from './components/property-overview-tab';
 import { PropertyPhotoManager } from './components/property-photo-manager';
-import { PropertySheetStatusCard } from './components/property-sheet-status-card';
-import { WelcomeQrCard } from './components/welcome-qr-card';
 import { PRICING_SECTION_ID, propertyPanelOf, type PropertyPanel } from './lib/property-sheet';
 import { longRentPropertyPath } from './long-rent/paths';
 import { ScheduledChangeNotice } from './mode/components/scheduled-change-notice';
 import { useModeChangeMenuItems } from './mode/use-mode-entry';
 import { PROPERTIES_PATH, propertyEditPath, propertyNewBookingPath, propertyServiceRequestPath } from './properties-paths';
-import { formatPropertyLocation } from './property-location';
 
 function PropertyDetailSkeleton({ label }: { label: string }) {
   return (
@@ -58,8 +59,7 @@ function PropertyDetailSkeleton({ label }: { label: string }) {
           <Skeleton className="h-8 w-2/3 max-w-sm motion-reduce:animate-none" />
           <Skeleton className="h-4 w-1/2 max-w-xs motion-reduce:animate-none" />
         </div>
-        <Skeleton className="h-28 w-full rounded-2xl motion-reduce:animate-none" />
-        <Skeleton className="h-11 w-full max-w-2xl rounded-xl motion-reduce:animate-none" />
+        <Skeleton className="h-11 w-full max-w-2xl rounded-lg motion-reduce:animate-none" />
         <div className="space-y-2">
           <Skeleton className="h-4 w-full motion-reduce:animate-none" />
           <Skeleton className="h-4 w-11/12 motion-reduce:animate-none" />
@@ -70,13 +70,6 @@ function PropertyDetailSkeleton({ label }: { label: string }) {
   );
 }
 
-/**
- * `/app/short-rent/properties/:id`: one property (SR-07d, a restyling: the same data, the same endpoints, the same permissions).
- * The header says which property it is and where, with its state and the "⋯" menu of the other actions; under it the strip
- * with the cover and the numbers of the property, then the tabs Panoramica, Foto, Prenotazioni e interventi, Calendari and
- * Documenti e adempimenti, across the whole width. Panoramica opens with the one highlighted block, "Cosa fare ora". The tab is in the address (`?tab=`): the six values of the old page
- * still open the right place (`pricing` is a section of Panoramica, `cin` one of Documenti e adempimenti).
- */
 export function PropertyDetailPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams<{ id: string }>();
@@ -87,18 +80,19 @@ export function PropertyDetailPage() {
   const scrollToHealth = searchParams.get('section') === CONNECTION_HEALTH_SECTION && panel === 'info';
   const [cinDialogOpen, setCinDialogOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [recordDialog, setRecordDialog] = useState<'duplicate' | 'archive' | null>(null);
   // Read again whenever the page opens: the activation, the CIN or the pause change on other pages, where these are not watched.
   const detail = usePropertyDetail(id, { fresh: true });
   const record = useProperty(id, { fresh: true });
   const { org } = useCurrentUser();
   const operations = useCommercialModule('operations');
   const directBooking = useCommercialModule('direct-booking');
-  const compliance = useCommercialModule('compliance');
+  const channels = useCommercialModule('channels');
   const updateCin = useUpdatePropertyCin();
   const pauseProperty = usePauseProperty();
   const activateProperty = useActivateProperty();
   const deleteProperty = useDeleteProperty();
-  const { otaPartnerApi: otaEnabled, crmMarketing: crmEnabled, unifiedNavigation } = useFeatureFlags().flags;
+  const { otaPartnerApi: otaEnabled, crmMarketing: crmEnabled, unifiedNavigation, propertyGeneralDetails, octorateConnector } = useFeatureFlags().flags;
   const { hasPermission } = useWorkspace();
   // The configuration of the property is its sheet in Impostazioni, which only the agency admin opens: here only the way there.
   const canConfigure = unifiedNavigation === true && canManageSettings(hasPermission);
@@ -162,41 +156,52 @@ export function PropertyDetailPage() {
   const canReadBookings = hasPermission('short-rent', 'booking.read');
   const canCreateBooking = hasPermission('short-rent', 'booking.write');
   const busy = pauseProperty.isPending || activateProperty.isPending || deleteProperty.isPending;
+  const archivedAt = propertyGeneralDetails === true ? record.data.archivedAt : null;
+  const archived = Boolean(archivedAt);
+  const canArchive = propertyGeneralDetails === true && canWrite;
+  const editCin = canWrite && !archived ? () => setCinDialogOpen(true) : undefined;
   const publicPath =
-    directBooking && org?.slug && isPropertyPublishable({ isActive: record.data.isActive, isPaused: property.isPaused, complianceStatus: record.data.complianceStatus ?? undefined })
+    !archived && directBooking && org?.slug && isPropertyPublishable({ isActive: record.data.isActive, isPaused: property.isPaused, complianceStatus: record.data.complianceStatus ?? undefined })
       ? buildPropertyBookingPath(org.slug, record.data)
       : null;
 
+  const remove: PageHeaderMenuItem[] = canWrite
+    ? [{ label: t('property.list.actions.delete'), icon: Trash2, danger: true, onClick: () => setDeleteOpen(true), disabled: busy, testId: 'property-delete' }]
+    : [];
+  const duplicate: PageHeaderMenuItem[] = canArchive
+    ? [{ label: t('propertySheet.actions.duplicate'), icon: Copy, onClick: () => setRecordDialog('duplicate'), testId: 'property-duplicate' }]
+    : [];
+  const menu: PageHeaderMenuItem[] = archived
+    ? [...duplicate, ...remove]
+    : [
+        ...(canWrite ? [{ label: t('property.list.actions.edit'), icon: Pencil, to: propertyEditPath(property.id), testId: 'property-edit' }] : []),
+        ...(canCreateBooking
+          ? [{ label: t('property.detail.newBooking'), icon: Plus, to: propertyNewBookingPath(property.id), testId: 'property-new-booking-menu' }]
+          : []),
+        ...(operations && canReadBookings
+          ? [{ label: t('property.list.actions.requestService'), icon: Wrench, to: propertyServiceRequestPath(property.id), testId: 'property-request-service' }]
+          : []),
+        ...duplicate,
+        ...modeChangeItems,
+        ...(canWrite && status === 'Active'
+          ? [{ label: t('property.list.actions.pause'), icon: Pause, onClick: () => pauseProperty.mutate(property.id), disabled: busy, testId: 'property-pause-toggle' }]
+          : []),
+        ...(canWrite && status === 'Paused'
+          ? [{ label: t('property.list.actions.reactivate'), icon: Power, onClick: () => activateProperty.mutate(property.id), disabled: busy, testId: 'property-pause-toggle' }]
+          : []),
+        ...(canArchive
+          ? [{ label: t('propertySheet.actions.archive'), icon: Archive, onClick: () => setRecordDialog('archive'), testId: 'property-archive' }]
+          : []),
+        ...(remove.length > 0 ? [{ separator: true as const }, ...remove] : []),
+      ];
 
-  const menu: PageHeaderMenuItem[] = [
-    ...(canWrite ? [{ label: t('property.list.actions.edit'), icon: Pencil, to: propertyEditPath(property.id), testId: 'property-edit' }] : []),
-    ...(canCreateBooking
-      ? [{ label: t('property.detail.newBooking'), icon: Plus, to: propertyNewBookingPath(property.id), testId: 'property-new-booking-menu' }]
-      : []),
-    ...(operations && canReadBookings
-      ? [{ label: t('property.list.actions.requestService'), icon: Wrench, to: propertyServiceRequestPath(property.id), testId: 'property-request-service' }]
-      : []),
-    ...modeChangeItems,
-    ...(canWrite && status === 'Active'
-      ? [{ label: t('property.list.actions.pause'), icon: Pause, onClick: () => pauseProperty.mutate(property.id), disabled: busy, testId: 'property-pause-toggle' }]
-      : []),
-    ...(canWrite && status === 'Paused'
-      ? [{ label: t('property.list.actions.reactivate'), icon: Power, onClick: () => activateProperty.mutate(property.id), disabled: busy, testId: 'property-pause-toggle' }]
-      : []),
-    ...(canWrite
-      ? [
-          { separator: true as const },
-          { label: t('property.list.actions.delete'), icon: Trash2, danger: true, onClick: () => setDeleteOpen(true), disabled: busy, testId: 'property-delete' },
-        ]
-      : []),
-  ];
-
+  const photoCount = displayableMediaUrls(property.photoUrls).length;
   const tabs: TabItem<PropertyPanel>[] = [
-    { value: 'info', icon: Building2, label: t('property.detail.tabs.info'), testId: 'property-tab-info' },
-    { value: 'photos', icon: Images, label: t('property.detail.tabs.photos'), testId: 'property-tab-photos' },
-    { value: 'activity', icon: Activity, label: t('property.detail.tabs.activity'), testId: 'property-tab-activity' },
-    { value: 'ical', icon: Cable, label: otaEnabled ? t('property.detail.tabs.ota') : t('property.detail.tabs.ical'), testId: 'property-tab-ical' },
-    { value: 'documents', icon: FileText, label: t('property.detail.tabs.documents'), testId: 'property-tab-documents' },
+    { value: 'info', label: t('property.detail.tabs.info'), testId: 'property-tab-info' },
+    { value: 'photos', label: t('property.detail.tabs.photos'), count: photoCount, countLabel: t('property.detail.tabs.photoCount', { count: photoCount }), tone: 'neutral', testId: 'property-tab-photos' },
+    { value: 'activity', label: t('property.detail.tabs.activity'), testId: 'property-tab-activity' },
+    { value: 'ical', label: otaEnabled ? t('property.detail.tabs.ota') : t('property.detail.tabs.ical'), testId: 'property-tab-ical' },
+    { value: 'documents', label: t('property.detail.tabs.documents'), testId: 'property-tab-documents' },
   ];
 
   const confirmDelete = async () => {
@@ -213,43 +218,49 @@ export function PropertyDetailPage() {
         <PageHeader
           crumbs="auto"
           title={property.name}
-          status={<StatusBadge kind="property" status={status} data-testid="property-status" />}
-          description={formatPropertyLocation(property)}
+          titleAside={<PropertyTitleAside property={property} record={record.data} status={status} archived={archived} published={publicPath !== null} onEditCin={editCin} />}
+          description={<PropertyHeaderFacts property={property} record={record.data} onEditCin={editCin} />}
           secondary={menu}
-          action={canConfigure ? (
-            <Link
-              to={propertySheetPath(property.id)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-muted"
-              data-testid="property-configure"
-            >
-              <Settings2 aria-hidden="true" className="size-4" />{t('property.detail.configure')}
-            </Link>
-          ) : undefined}
+          action={
+            <PropertyHeaderActions
+              propertyId={property.id}
+              publicPath={publicPath}
+              canOpenPlanner={canReadBookings}
+              canConfigure={canConfigure}
+              onRestore={archived && canArchive ? () => setRecordDialog('archive') : undefined}
+            />
+          }
         />
 
         <ScheduledChangeNotice area="short-rent" propertyId={property.id} />
-
-        {panel === 'info' && (
-          <PropertyNextStep
-            property={property}
-            status={status}
-            canWrite={canWrite}
-            canReadBookings={canReadBookings}
-            onReactivate={() => activateProperty.mutate(property.id)}
-            reactivating={activateProperty.isPending}
-          />
-        )}
-        <PropertyHero property={property} />
+        {archivedAt ? (
+          <Alert icon={Archive} data-testid="property-archived-notice">{t('property.detail.archivedNotice', { date: formatDate(archivedAt) })}</Alert>
+        ) : null}
 
         <Tabs label={t('property.detail.tabsLabel')} items={tabs} defaultValue="info" value={panel} selectTestId="property-tabs-select">
           {panel === 'info' && (
-            <div className="space-y-6">
-              <PropertyOverviewTab property={property} canWrite={canWrite} publicPath={publicPath}>
-                {compliance && <ConnectionHealthPanel propertyId={property.id} timeZone={property.timezone} />}
-                {crmEnabled && canWrite ? <WelcomeQrCard propertyId={property.id} propertyName={property.name} /> : null}
-              </PropertyOverviewTab>
-              {canConfigure ? <PropertySheetStatusCard propertyId={property.id} /> : null}
-            </div>
+            <PropertyOverviewTab
+              property={property}
+              canWrite={canWrite}
+              canReadBookings={canReadBookings}
+              canCreateBooking={canCreateBooking && !archived}
+              canConfigure={canConfigure}
+              welcomeQr={crmEnabled === true && canWrite}
+              openPricing={tabParam === 'pricing'}
+              nextStep={
+                archived ? null : (
+                  <PropertyNextStep
+                    property={property}
+                    status={status}
+                    canWrite={canWrite}
+                    canReadBookings={canReadBookings}
+                    onReactivate={() => activateProperty.mutate(property.id)}
+                    onEditCin={() => setCinDialogOpen(true)}
+                    reactivating={activateProperty.isPending}
+                  />
+                )
+              }
+            />
           )}
           {panel === 'photos' && <PropertyPhotoManager propertyId={property.id} propertyName={property.name} canEdit={canWrite} />}
           {panel === 'activity' && (
@@ -258,6 +269,11 @@ export function PropertyDetailPage() {
           {panel === 'ical' && (
             <div className="space-y-6">
               <IcalSettings propertyId={property.id} />
+              {channels && octorateConnector ? (
+                <OverviewCard title={t('property.detail.sections.channels')} data-testid="property-channels">
+                  <MultiChannelStatus propertyId={property.id} canWrite={canWrite} cinValid={!requiresItalianCin(property.country) || isValidCin(property.cinCode)} />
+                </OverviewCard>
+              ) : null}
               {otaEnabled && <PropertyOtaSummary integrations={property.otaIntegrations} />}
             </div>
           )}
@@ -278,6 +294,9 @@ export function PropertyDetailPage() {
           await updateCin.mutateAsync({ propertyId: property.id, cinCode });
         }}
       />
+
+      {recordDialog === 'duplicate' ? <DuplicatePropertyDialog property={record.data} onClose={() => setRecordDialog(null)} /> : null}
+      <ArchivePropertyDialog property={record.data} open={recordDialog === 'archive'} onClose={() => setRecordDialog(null)} />
 
       <ConfirmationDialog
         open={deleteOpen}

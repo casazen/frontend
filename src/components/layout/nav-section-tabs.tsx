@@ -24,6 +24,7 @@ const TAB_AREAS: readonly AppContextKey[] = ['short-rent', 'long-rent', 'account
 
 interface NavSectionTabsProps {
   className?: string;
+  pathCounts?: Readonly<Record<string, number | undefined>>;
 }
 
 /**
@@ -41,12 +42,12 @@ interface NavSectionTabsProps {
  * router there is nowhere to go (nothing is shown), without a workspace every page counts, and without a query client there is no
  * number to show.
  */
-export function NavSectionTabs({ className }: NavSectionTabsProps) {
+export function NavSectionTabs({ className, pathCounts }: NavSectionTabsProps) {
   const inRouter = useInRouterContext();
-  return inRouter ? <SectionTabs className={className} /> : null;
+  return inRouter ? <SectionTabs className={className} pathCounts={pathCounts} /> : null;
 }
 
-function SectionTabs({ className }: NavSectionTabsProps) {
+function SectionTabs({ className, pathCounts }: NavSectionTabsProps) {
   const { pathname } = useLocation();
   const agencyLayout = useContext(AgencySettingsLayoutContext);
   const { t } = useTranslation();
@@ -104,7 +105,7 @@ function SectionTabs({ className }: NavSectionTabsProps) {
   return hasQueryClient && head.path !== '/app/short-rent' && pages.some((page) => page.navCount) ? (
     <CountedSectionTabs section={section} className={className} current={standsFor} />
   ) : (
-    <SectionTabStrip section={section} counts={{}} className={className} current={standsFor} />
+    <SectionTabStrip section={section} counts={{}} className={className} current={standsFor} pathCounts={pathCounts} />
   );
 }
 
@@ -129,7 +130,7 @@ function DashboardSectionTabs({ section, className }: { section: RouteManifestEn
 // A tab with a negative order comes before the tab of the entry itself (Ospiti, before Contatti in CRM).
 const tabRank = (page: RouteManifestEntry, head: RouteManifestEntry) => (page === head ? 0 : page.navOrder ?? 99);
 
-function SectionTabStrip({ section, counts, className, current }: { section: RouteManifestEntry[]; counts: NavCounts; className?: string; current?: string }) {
+function SectionTabStrip({ section, counts, className, current, pathCounts }: { section: RouteManifestEntry[]; counts: NavCounts; className?: string; current?: string; pathCounts?: NavSectionTabsProps['pathCounts'] }) {
   const { t } = useTranslation();
   const [head] = section;
 
@@ -142,6 +143,7 @@ function SectionTabStrip({ section, counts, className, current }: { section: Rou
       href: page.path,
       testId: `nav-section-tab-${page.path.slice(`/app/${page.context}/`.length).replace(/\//g, '-')}`,
       ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t), solid: page.navCount === 'guestRequests' } : {}),
+      ...(pathCounts?.[page.path] !== undefined ? { count: pathCounts[page.path], tone: 'neutral' as const } : {}),
     };
   });
 

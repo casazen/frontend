@@ -5,7 +5,6 @@ import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { propertiesApi } from '@/api/properties.api';
-import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
 import { PropertiesPage } from '../properties-page';
 
 const flags = vi.hoisted(() => ({ value: {} as Record<string, boolean> }));
@@ -15,15 +14,12 @@ vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
 vi.mock('@/lib/file-download', async (original) => ({ ...(await original<typeof import('@/lib/file-download')>()), saveBlobAs }));
 vi.mock('@/lib/stay-dates', async (original) => ({ ...(await original<typeof import('@/lib/stay-dates')>()), todayInRome: () => '2026-12-21' }));
 vi.mock('@/api/properties.api', () => ({ propertiesApi: { exportCsv: vi.fn() } }));
-vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ secondary }: { secondary?: PageHeaderMenuItem[] }) =>
-    createElement('div', null, (secondary ?? []).map((item) => ('separator' in item ? null : createElement('button', { key: item.label, 'data-testid': item.testId, disabled: item.disabled, onClick: item.onClick }, item.label)))),
-}));
 vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: flags.value, isLoading: false }) }));
 vi.mock('@/hooks/use-commercial-profile', async (original) => ({
   ...(await original<typeof import('@/hooks/use-commercial-profile')>()),
   useCommercialModule: () => true,
 }));
+vi.mock('@/queries/use-service-requests', () => ({ useInterventionCounts: () => ({ data: undefined }) }));
 vi.mock('@/queries/use-cin', () => ({ useCinCompliance: () => ({ data: undefined }) }));
 vi.mock('@/queries/use-properties', () => ({
   SHORT_PROPERTIES_OVERVIEW: { mode: 'short', view: 'overview' },
