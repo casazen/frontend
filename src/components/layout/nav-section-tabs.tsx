@@ -113,11 +113,13 @@ function SectionTabs({ className }: NavSectionTabsProps) {
 const countsItself = (head: RouteManifestEntry) => head.context === 'admin';
 const countedPages = (head: RouteManifestEntry, pages: RouteManifestEntry[]) => (countsItself(head) ? [head, ...pages] : pages);
 
+const NO_GROUPS = {} as Record<'check', null>;
+
 function CountedSectionTabs({ section, className, current }: { section: RouteManifestEntry[]; className?: string; current?: string }) {
   const [head, ...pages] = section;
   const counts = useNavCounts(countedPages(head, pages));
   // Read here and not with the counts of the menu, which would ask for them on every page of the console.
-  const payments = useAdminServicePaymentCounts(pages.some(page => page.navCount === 'staffPayments') ? { check: PAYMENT_GROUPS.check } : {});
+  const payments = useAdminServicePaymentCounts<'check'>(pages.some(page => page.navCount === 'staffPayments') ? { check: PAYMENT_GROUPS.check } : NO_GROUPS);
   return <SectionTabStrip section={section} counts={payments.check === undefined ? counts : { ...counts, staffPayments: payments.check }} className={className} current={current} />;
 }
 
