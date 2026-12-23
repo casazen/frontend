@@ -47,7 +47,7 @@ describe('the rows of the Home for the conversations of the hub (NF-61)', () => 
     const [row] = rows([thread({ threadKey: OTA_KEY })]);
 
     expect(row.title).toBe('Rispondi a Sofia Marino');
-    expect(row.to).toBe(`/app/short-rent/messages/${encodeURIComponent(OTA_KEY)}`);
+    expect(row.to).toBe(`/app/short-rent/messages/${encodeURIComponent(OTA_KEY)}?guide=reply`);
     expect(row.action).toEqual(expect.objectContaining({ kind: 'link', to: row.to }));
     expect(row.property).toEqual(expect.objectContaining({ name: 'Casa Mare' }));
     expect(row.sub).toBe('«Che ore sono il check-in?»');
@@ -66,14 +66,14 @@ describe('the rows of the Home for the conversations of the hub (NF-61)', () => 
     const [row] = rows([thread({ threadKey: 'ota:2222', kind: 'Request', bookingId: null, bookingCode: null, guestName: null })]);
 
     expect(row.bookingId).toBeUndefined();
-    expect(row.to).toBe(`/app/short-rent/messages/${encodeURIComponent('ota:2222')}`);
+    expect(row.to).toBe(`/app/short-rent/messages/${encodeURIComponent('ota:2222')}?guide=reply`);
     expect(row.title).toBe('Rispondi a un ospite');
   });
 
   it('buildTodoRows_DirectConversation_StillGoesToTheTabMessaggiOfItsBooking', () => {
     const [row] = rows([thread({ threadKey: DIRECT_KEY, source: 'Direct', channel: 'Direct', bookingId: 'b-1' })]);
 
-    expect(row.to).toBe('/app/short-rent/bookings/b-1?tab=messages');
+    expect(row.to).toBe('/app/short-rent/messages/direct%3Ab-1?guide=reply');
     expect(row.id).toBe(`message-${DIRECT_KEY}`);
   });
 

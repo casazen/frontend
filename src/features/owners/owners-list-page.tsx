@@ -20,6 +20,7 @@ import { OwnerAccountingError } from '@/features/owner-accounting/components/own
 import { OWNER_ONBOARDING_PATH, mandateOfRow, ownerFinancialPath, shortId } from '@/features/owner-accounting/owner-accounting-model';
 import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
 import { StateChip } from './components/owner-ui';
+import { OwnerStayDecision } from './owner-stay-decision';
 import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 import { useConfigureAction } from '@/features/settings-center/use-configure-action';
 
@@ -32,6 +33,7 @@ export function OwnersListPage() {
   return (
     <AgencyFinanceGate testId="owners-page" title={t('owners.title')} description={t('owners.description')} loadingLabel={t('owners.loading')}>
       <OwnersBody />
+      <OwnerStayDecision />
     </AgencyFinanceGate>
   );
 }

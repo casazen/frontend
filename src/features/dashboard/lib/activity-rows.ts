@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import type { TodoActivity } from '@/api/internal-activities.api';
 import type { PermissionPredicate } from '@/config/route-manifest';
 import { todoActionLink } from '@/features/todo/activity-card';
+import { guideTitleKey, withGuide } from '@/features/guided-path/guides';
 import { describeTodo, todoMonth, TODO_LIST_PATH } from '@/features/todo/lib/todo-model';
 import type { HomeRow } from './home-model';
 
@@ -52,12 +53,13 @@ export function activityRows(activities: readonly TodoActivity[], known: readonl
     .map((activity): HomeRow => {
       const text = describeTodo(activity, ctx);
       const link = todoActionLink(activity, ctx.hasPermission);
-      const to = link ? ctx.pathOf(link.to) : TODO_LIST_PATH;
+      const to = link ? withGuide(ctx.pathOf(link.to), link.guide) : TODO_LIST_PATH;
       const name = activity.propertyId ? ctx.propertyNames.get(activity.propertyId) : undefined;
       return {
         id: `activity-${activity.id}`,
         activityType: activity.activityType,
-        title: text.title,
+        // What there is to do, in the words the page then opens with.
+        title: link?.guide ? ctx.t(guideTitleKey(link.guide)) : text.title,
         property: activity.propertyId && name ? { id: activity.propertyId, name } : undefined,
         sub: name ? todoMonth(activity.entityType, ctx.locale) ?? undefined : text.object,
         reason: text.why ?? undefined,

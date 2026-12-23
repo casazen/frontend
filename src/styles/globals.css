@@ -54,6 +54,29 @@
   --mobile-primary-height: 4.5rem;
 }
 
+/* A guided path (`?guide=`): the part of the page where the work is, and the field or the button to touch next. */
+[data-guide-active] {
+  border-radius: var(--radius);
+  outline: 2px solid color-mix(in oklab, var(--color-primary) 45%, transparent);
+  outline-offset: 6px;
+}
+
+[data-guide-next] {
+  border-radius: var(--radius);
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+  animation: guide-pulse 1.4s ease-out 3;
+}
+
+@keyframes guide-pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-primary) 45%, transparent); }
+  to { box-shadow: 0 0 0 16px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-guide-next] { animation: none; }
+}
+
 /* Keep the WhatsApp reply field above the phone navigation while the history scrolls.
    In a short landscape window the page can scroll as a whole. */
 @media (width < 64rem) and (min-height: 36rem) {

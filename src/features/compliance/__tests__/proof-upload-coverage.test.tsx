@@ -213,6 +213,22 @@ describe('the receipt covers the flats the host chose', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('dialog_AnotherReceipt_KeepsTheFlatsAndAsksOnlyDayAndFile', async () => {
+    vi.mocked(axios.post).mockResolvedValue({ data: saved([A, B], 3) });
+    renderDialog();
+    await total();
+    fireEvent.click(screen.getByTestId(`proof-upload-flat-${B}`));
+    await waitFor(() => expect(lastCoverage().getAll('propertyIds')).toEqual([A, B]));
+    chooseFile();
+    fireEvent.click(screen.getByTestId('proof-upload-submit'));
+
+    fireEvent.click(await screen.findByTestId('proof-upload-outcome-another'));
+
+    expect(await screen.findByTestId(`proof-upload-flat-${B}`)).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('proof-upload-submit')).toBeDisabled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('dialog_ReceiptForOneFlat_SendsNoListOfFlatsNeverEveryFlat', async () => {
     renderDialog();
     expect(await total()).toHaveTextContent('Diventano in regola: 2 soggiorni');

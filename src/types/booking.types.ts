@@ -16,6 +16,8 @@ interface BookingGuest {
 
 export interface Booking {
   id: string;
+  /** Only on the detail of a booking. */
+  guestId?: string;
   bookingCode?: string;
   propertyId: string;
   propertyName?: string;

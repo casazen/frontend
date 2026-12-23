@@ -183,7 +183,7 @@ export function GdprTab({ guest }: GdprTabProps) {
 
       {flags.guestPortal && <PortalPrivacyRequests guestId={guest.id} />}
 
-      <PlainSection title={t('guests.gdprTab.actionsTitle')}>
+      <PlainSection title={t('guests.gdprTab.actionsTitle')} data-guide="guest-privacy-actions">
         <div className="space-y-4">
           {blockedByOpenBookings && (
             <p className="text-sm text-warning-foreground" data-testid="gdpr-open-bookings">
@@ -391,7 +391,7 @@ function PortalPrivacyRequests({ guestId }: { guestId: string }) {
   if (requests.isError && getHttpStatus(requests.error) === 403) return null;
   if (!requests.isError && !requests.data?.length) return null;
   return (
-    <PlainSection title={t('guestPortal.host.privacyRequests')}>
+    <PlainSection title={t('guestPortal.host.privacyRequests')} data-guide="guest-privacy">
       {requests.isError && <p role="alert">{t('guests.gdprTab.loadError')}</p>}
       <ul className="space-y-2">
         {requests.data?.map((request) => (

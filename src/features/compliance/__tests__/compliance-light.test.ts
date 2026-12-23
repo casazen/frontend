@@ -42,7 +42,7 @@ describe('lightStateOf (the client never works a light out)', () => {
 
 describe('reasonText (plain words, never the raw code)', () => {
   it('reasonText_KnownCode_IsTranslated', () => {
-    expect(reasonText('awaiting_receipt', 'yellow', { t, exists })).toBe('È stato inviato: manca la ricevuta da archiviare.');
+    expect(reasonText('awaiting_receipt', 'yellow', { t, exists })).toBe('È stato inviato: aspettiamo la ricevuta.');
     expect(reasonText('entrusted_to_channel_manager', 'yellow', { t, exists })).toContain('channel manager');
   });
 

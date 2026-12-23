@@ -48,6 +48,7 @@ const KNOWN_REASONS: ReadonlySet<string> = new Set([
   'period_open',
   'receipt_archived',
   'receipt_missing',
+  'receipt_of_day_archived',
   'short_stay_at_risk',
 ]);
 

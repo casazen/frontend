@@ -188,17 +188,20 @@ export function BookingEditPage() {
     }
   };
 
+  const hasConflict = booking.octorateSync?.state === 'Conflict';
   const sync = (
-    <BookingEditSync
-      booking={booking}
-      busy={busy}
-      retryError={retryError}
-      onRetry={askAgain}
-      onUseChannelVersion={chooseChannelVersion}
-      waitOver={watch.waitOver}
-      onCheckAgain={checkAgain}
-      checking={query.isFetching}
-    />
+    <div data-guide={hasConflict ? 'sync-conflict' : undefined} className="rounded-xl">
+      <BookingEditSync
+        booking={booking}
+        busy={busy}
+        retryError={retryError}
+        onRetry={askAgain}
+        onUseChannelVersion={chooseChannelVersion}
+        waitOver={watch.waitOver}
+        onCheckAgain={checkAgain}
+        checking={query.isFetching}
+      />
+    </div>
   );
 
   return (

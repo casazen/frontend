@@ -32,6 +32,7 @@ import { useBookingThread } from '@/queries/use-booking-messages';
 import { useGuestExtraRequests } from '@/queries/use-guest-extra-requests';
 import { BookingGuestRequestsBanner } from '@/features/guest-requests/components/booking-guest-requests-banner';
 import { BookingComplianceSection } from './booking-compliance-section';
+import { GUIDE_PARAM, guideOf, withGuide } from '@/features/guided-path/guides';
 import { BookingGuestNotificationCard } from './components/booking-guest-notification-card';
 import { BookingGuestPortalPanel } from './components/booking-guest-portal-panel';
 import { BookingHero } from './components/booking-hero';
@@ -163,9 +164,11 @@ export function BookingDetailPage() {
   useEffect(() => {
     if (scrollToAlloggiati) alloggiatiRef.current?.scrollIntoView?.({ block: 'start' });
   }, [scrollToAlloggiati]);
+  const guided = guideOf(searchParams.get(GUIDE_PARAM)) !== null;
   useEffect(() => {
-    if (arrivalActionsReady) arrivalRef.current?.focus();
-  }, [arrivalActionsReady]);
+    // The guided path puts the cursor on the control to use: the whole section must not take it back.
+    if (arrivalActionsReady && !guided) arrivalRef.current?.focus();
+  }, [arrivalActionsReady, guided]);
 
   if (isLoading) {
     return <BookingDetailSkeleton label={t('booking.detailPage.loading')} />;
@@ -173,7 +176,7 @@ export function BookingDetailPage() {
 
   // A to-do about a scheduled message asks for `?tab=messages&focus=scheduled`: where the scheduled messages are not next to the conversation they are in Dettagli.
   if (booking && flags.scheduledMessages && hasMessages && !scheduledBeside && tabParam === 'messages' && searchParams.get('focus') === 'scheduled') {
-    return <Navigate to={`${BOOKINGS_PATH}/${booking.id}?section=scheduled`} replace />;
+    return <Navigate to={withGuide(`${BOOKINGS_PATH}/${booking.id}?section=scheduled`, guideOf(searchParams.get(GUIDE_PARAM)) ?? undefined)} replace />;
   }
 
   // An API error is never shown as "not found" (only a 404 is), and a 404 is "not found" whatever the cache still holds of the booking: the query keeps the old data
@@ -209,8 +212,13 @@ export function BookingDetailPage() {
     );
   }
 
+  // The privacy requests of a guest reach the host as work about a booking: they are handled on the page of the guest.
+  if (searchParams.get('focus') === 'privacy' && booking.guestId) {
+    return <Navigate to={withGuide(`/app/short-rent/guests/${booking.guestId}?tab=privacy`, guideOf(searchParams.get(GUIDE_PARAM)) ?? undefined)} replace />;
+  }
+
   if (arrivalActionsReady && session.data?.identityAction === 'operator' && hasPermission('short-rent', 'verification.decision')) {
-    return <Navigate to={verificationPath(booking.id)} replace />;
+    return <Navigate to={withGuide(verificationPath(booking.id), searchParams.has(GUIDE_PARAM) ? 'identity' : undefined)} replace />;
   }
 
   const pendingManual = booking.status === 'Pending' && booking.source === 'Manual';
@@ -433,6 +441,7 @@ export function BookingDetailPage() {
                 <div className="min-w-0 space-y-4">
                   {noShow && <p className="text-sm">{t('checkin.wizard.notExpected.NoShow.text')}</p>}
                   {!noShow && identification && <InfoCard
+                    data-guide="checkin"
                     icon={Smartphone}
                     tone="info"
                     title={t(arrivalActionsReady ? 'checkInFollowUp.arrivalActions' : 'booking.detailPage.checkInOnline')}
@@ -491,7 +500,7 @@ export function BookingDetailPage() {
                   {canReleaseCheckIn && <ManualCheckInRelease key={booking.id} bookingId={booking.id} />}
                   {compliance && <details open={!followUpTab || scrollToAlloggiati} key={String(followUpTab && !scrollToAlloggiati)}>
                     <summary className={followUpTab ? 'cursor-pointer py-3 text-sm text-muted-foreground' : 'hidden'}>{t('checkInFollowUp.details')}</summary>
-                    <div ref={alloggiatiRef} tabIndex={-1} className="scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card">
+                    <div ref={alloggiatiRef} tabIndex={-1} className="scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card" data-guide="alloggiati">
                       <BookingGuestNotificationCard booking={booking} />
                     </div>
                   </details>}

@@ -1,3 +1,4 @@
+import { guideOfTask, withGuide } from '@/features/guided-path/guides';
 import type { Routine } from '@/types/routine.types';
 import type { StayTaskType } from '@/types/stay-journey.types';
 import { activeStayRoutines } from '@/features/bookings/lib/booking-routines';
@@ -345,7 +346,7 @@ export interface TodoOptions {
 function messageRow(thread: HomeThread, { t, locale }: Context): HomeRow {
   const hub = isHubThread(thread);
   const bookingId = thread.bookingId ?? undefined;
-  const to = hub && (thread.source === 'Ota' || bookingId === undefined) ? messageThreadPath(thread.threadKey) : `${bookingPath(bookingId ?? '')}?tab=messages`;
+  const to = withGuide(messageThreadPath(hub ? thread.threadKey : `direct:${thread.bookingId}`), 'reply');
   const preview = (hub ? thread.preview : thread.lastGuestMessagePreview)?.trim();
   const guest = (thread.guestName ?? '').trim() || t('dashboard.todo.RespondToGuest.guestFallback');
   return {
@@ -383,7 +384,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
   const pending = (options.reviews ?? []).filter(review => inScope(review.propertyId));
   const reviewIds = new Set(pending.map(review => review.bookingId));
   const reviews = pending.map((review): HomeRow => {
-    const to = verificationPath(review.bookingId);
+    const to = withGuide(verificationPath(review.bookingId), 'identity');
     return {
       id: `review-${review.bookingId}`,
       bookingId: review.bookingId,
@@ -403,9 +404,9 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
     .filter(item => item.action !== 'CompleteGuestCheckIn' || !item.bookingId || !reviewIds.has(item.bookingId))
     .map((item, position): HomeRow => {
       const action = item.action as TodoAction;
-      const to = todoPath(item, options.hasPermission);
       const approval = action === 'RespondToRequest' && item.bookingId ? approvals.get(item.bookingId) : undefined;
       const cinMissing = action === 'ActivateProperty' && cinMissingOf(item);
+      const to = withGuide(todoPath(item, options.hasPermission), cinMissing ? 'cin' : guideOfTask(action));
       const conflict = action === 'ResolveCalendarConflict';
       const sub = approval
         ? `${stayRange(approval.checkInDate, approval.checkOutDate, locale)} · ${t('dashboard.today.guests', { count: approval.numberOfGuests })}`
@@ -441,6 +442,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
 
   const failing = feeds
     .filter((feed) => feed.lastImportStatus === 'Failure' || feed.lastImportStatus === 'PartialFailure')
+    .filter((feed) => !feed.retryingAutomatically)
     .filter((feed) => inScope(feed.propertyId))
     .map(
       (feed): HomeRow => ({
@@ -450,8 +452,8 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
         sub: translateErrorCode(feed.lastErrorCode, t) ?? feed.lastError ?? undefined,
         note: { text: t('dashboard.todo.ical.note'), tone: 'warning' },
         dueToday: true,
-        to: `/app/short-rent/properties/${feed.propertyId}?tab=ical`,
-        action: { kind: 'link', label: t('dashboard.todo.ical.cta'), to: `/app/short-rent/properties/${feed.propertyId}?tab=ical` },
+        to: withGuide(`/app/short-rent/properties/${feed.propertyId}?tab=ical`, 'ical'),
+        action: { kind: 'link', label: t('dashboard.todo.ical.cta'), to: withGuide(`/app/short-rent/properties/${feed.propertyId}?tab=ical`, 'ical') },
       }),
     );
 
