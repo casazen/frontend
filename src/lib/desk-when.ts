@@ -7,6 +7,9 @@ const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
 /** The day in Rome, `yyyy-mm-dd`. */
 export const deskIsoDay = (iso: string) => formatRomeDateTime(iso, 'sv', { year: 'numeric', month: '2-digit', day: '2-digit' });
 
+/** The middle of a day that has no hour, so that no time zone moves it to the one before or after. */
+export const noonOf = (day: string) => `${day.slice(0, 10)}T12:00:00Z`;
+
 export const deskDay = (iso: string, language: string) => formatRomeDateTime(iso, language, DAY);
 export const deskTime = (iso: string, language: string) => formatRomeDateTime(iso, language, TIME);
 export const deskMoment = (iso: string, language: string) => `${deskDay(iso, language)}, ${deskTime(iso, language)}`;

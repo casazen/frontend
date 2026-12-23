@@ -10,7 +10,7 @@ import { bookingsApi } from '@/api/bookings.api';
 import { fetchHostSupplierServices, fetchHostSupplierSlots } from '@/api/host-supplier-catalog.api';
 import { propertiesApi } from '@/api/properties.api';
 import { fetchServiceCategories } from '@/api/service-categories.api';
-import { createServiceRequest, fetchMarketplaceSuppliers, fetchSuppliersByProperty, fetchSuppliersForOrganization, fetchWorkProofTemplate } from '@/api/service-requests.api';
+import { addRequestPhoto, createServiceRequest, fetchMarketplaceSuppliers, fetchSuppliersByProperty, fetchSuppliersForOrganization, fetchWorkProofTemplate } from '@/api/service-requests.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { getServiceRequestStatusLabel } from '@/lib/i18n-labels';
 import { NOON_UTC, freezeClock } from '@/test/clock';
@@ -34,6 +34,7 @@ vi.mock('@/api/bookings.api', () => ({
 vi.mock('@/api/properties.api', () => ({ propertiesApi: { getAll: vi.fn() } }));
 vi.mock('@/api/service-categories.api', () => ({ fetchServiceCategories: vi.fn() }));
 vi.mock('@/api/service-requests.api', () => ({
+  addRequestPhoto: vi.fn(),
   createServiceRequest: vi.fn(),
   fetchSuppliersByProperty: vi.fn(),
   fetchSuppliersForOrganization: vi.fn(),
@@ -204,6 +205,27 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
     expect(await screen.findByTestId('wizard-done-primary', undefined, WAIT)).toHaveAttribute('href', '/app/short-rent/interventions/sr-1');
   });
 
+  it('RequestInterventionPage_PhotosWithTheFlag_FollowTheRequestOnceItIsSent', async () => {
+    flags.value = { ...DEFAULT_FEATURE_FLAGS, serviceRequestPhotos: true };
+    vi.mocked(createServiceRequest).mockResolvedValue({ id: 'sr-9', status: 'Richiesto' } as ServiceRequest);
+    vi.mocked(addRequestPhoto).mockResolvedValue(undefined);
+    renderPage();
+
+    await stepIs('proposals');
+    fireEvent.click(await screen.findByTestId(`request-supplier-${SUPPLIER_ID}`, undefined, WAIT));
+    next();
+    fireEvent.click(await screen.findByTestId('request-slot-10:00', undefined, WAIT));
+    const file = new File(['x'], 'macchia.jpg', { type: 'image/jpeg' });
+    fireEvent.change(screen.getByTestId('request-photos-input'), { target: { files: [file] } });
+    next();
+    expect(await screen.findByTestId('request-summary', undefined, WAIT)).toHaveTextContent('Foto1 foto');
+    expect(addRequestPhoto).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('request-finish'));
+
+    await waitFor(() => expect(addRequestPhoto).toHaveBeenCalledWith('sr-9', 'host', file, 'macchia'), WAIT);
+    expect(vi.mocked(createServiceRequest).mock.calls[0][0]).not.toHaveProperty('photos');
+  });
+
   it('RequestInterventionPage_ProofOfWorkOn_ShowsTheDefaultListAndSendsThePointsTheHostAdds', async () => {
     vi.mocked(fetchWorkProofTemplate).mockResolvedValue({
       proofKind: 'OnSite',
@@ -360,26 +382,25 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
     expect(await screen.findByTestId(`request-supplier-${SUPPLIER_ID}`, undefined, WAIT)).toBeInTheDocument();
   });
 
-  it('RequestInterventionPage_Properties_AreShownWithTheirCoverWhenTheyHaveOne', async () => {
-    const withCover = { ...otherProperty, photoUrls: ['https://cdn.example.com/monti.jpg'] } as Property;
-    vi.mocked(propertiesApi.getAll).mockResolvedValue([property, withCover]);
+  it('RequestInterventionPage_Properties_AreNamedWithTheirComuneAndAddress', async () => {
+    vi.mocked(propertiesApi.getAll).mockResolvedValue([property, otherProperty]);
     renderPage('');
 
-    const covered = (await screen.findByTestId(`request-property-${OTHER_PROPERTY_ID}`, undefined, WAIT)).closest('label');
-    expect(covered?.querySelector('img')).toHaveAttribute('src', 'https://cdn.example.com/monti.jpg');
-    expect(screen.getByTestId(`request-property-${PROPERTY_ID}`).closest('label')?.querySelector('img')).toBeNull();
+    const choice = (await screen.findByTestId(`request-property-${OTHER_PROPERTY_ID}`, undefined, WAIT)).closest('label');
+    expect(choice).toHaveTextContent('Casa MontiCortina · Via Alta 2');
   });
 
-  it('RequestInterventionPage_Suppliers_AreShownWithTheirPhotoOrTheirInitials', async () => {
-    const withPhoto = { ...supplier, orgId: 'b1b2c3d4-0000-4000-8000-000000000002', legalName: 'Pulizie Bianchi', photoUrls: ['https://cdn.example.com/bianchi.jpg'] } as SupplierPicker;
-    vi.mocked(fetchSuppliersByProperty).mockResolvedValue({ items: [supplier, withPhoto], totalCount: 2, page: 1, pageSize: 20 });
+  it('RequestInterventionPage_Suppliers_SayHowTheyCoverThePropertyAndWhichOneIsChosen', async () => {
+    const byRadius = { ...supplier, orgId: 'b1b2c3d4-0000-4000-8000-000000000002', legalName: 'Pulizie Bianchi', comuni: [], coverage: { regions: [], radiusAreas: [{ comuneIstatCode: '099014', radiusKm: 20 }] } } as SupplierPicker;
+    vi.mocked(fetchSuppliersByProperty).mockResolvedValue({ items: [supplier, byRadius], totalCount: 2, page: 1, pageSize: 20 });
     renderPage();
 
-    const first = (await screen.findByTestId(`request-supplier-${SUPPLIER_ID}`, undefined, WAIT)).closest('label');
-    expect(first?.querySelector('[data-monogram]')).toHaveTextContent('PR');
-    const second = screen.getByTestId('request-supplier-b1b2c3d4-0000-4000-8000-000000000002').closest('label');
-    expect(within(second as HTMLElement).getByTestId('supplier-photo')).toHaveAttribute('src', 'https://cdn.example.com/bianchi.jpg');
-    expect(screen.getByRole('radio', { name: /Pulizie Bianchi/ })).toBeInTheDocument();
+    const first = await screen.findByTestId(`request-supplier-${SUPPLIER_ID}`, undefined, WAIT);
+    expect(first.closest('label')).toHaveTextContent('Serve direttamente il comune');
+    expect(first.closest('label')).toHaveTextContent('Scegli');
+    expect(screen.getByRole('radio', { name: /Pulizie Bianchi/ }).closest('label')).toHaveTextContent('Copre il comune nel suo raggio');
+    fireEvent.click(first);
+    await waitFor(() => expect(first.closest('label')).toHaveTextContent('Scelto'));
   });
 
   it('RequestInterventionPage_OnePropertyAndNoAddress_StartsOnWho', async () => {

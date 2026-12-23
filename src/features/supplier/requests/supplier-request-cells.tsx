@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { DeskCard } from '@/components/shared/list-view/desk-list-view';
 import type { ListCell } from '@/components/shared/list-view/list-types';
-import { deskDay, deskTime, requestCode } from '@/lib/desk-when';
+import { deskDay, deskTime, requestCode, noonOf } from '@/lib/desk-when';
 import { exactMoney } from '@/lib/exact-money';
 import { isOpenServiceDispute } from '@/types/service-dispute';
 import type { SupplierServiceRequest } from '@/types/service-request';
@@ -23,7 +23,7 @@ export function requestCell(request: SupplierServiceRequest, cell: ListCell, t: 
 export function requestTimes(request: SupplierServiceRequest, t: TFunction, language: string): { day: string; note: string | null } {
   const start = request.scheduledStart;
   const respond = respondByText(request, language, t);
-  if (!start) return { day: t('supplier.requests.facts.whenTbd'), note: respond };
+  if (!start) return { day: request.scheduledFor ? deskDay(noonOf(request.scheduledFor), language) : t('supplier.requests.facts.whenTbd'), note: respond };
   return { day: deskDay(start, language), note: respond ?? [deskTime(start, language), request.scheduledEnd ? deskTime(request.scheduledEnd, language) : null].filter(Boolean).join('–') };
 }
 

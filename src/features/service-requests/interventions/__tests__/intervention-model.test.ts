@@ -8,9 +8,7 @@ import {
   interventionListParams,
   mayDo,
   noteBlocks,
-  paymentModeKey,
   placeLabel,
-  priceBasisKey,
   readBookingId,
   stayLabel,
   stepCaptions,
@@ -156,20 +154,5 @@ describe('what the cards of the page say', () => {
     const t = i18n.t.bind(i18n);
 
     expect(stayLabel({ bookingId: 'b-1', guestName: ' Luca La Malfa ', checkIn: '2026-11-29', checkOut: '2026-12-01' }, 'it', t)).toBe('Luca La Malfa · dal 29 nov al 1 dic');
-  });
-
-  it('paymentModeKey_OnlyOnceTheSupplierHasTakenTheJob', () => {
-    expect(paymentModeKey({ status: 'Richiesto', paymentMode: 'Online' })).toBeUndefined();
-    expect(paymentModeKey({ status: 'Completato', paymentMode: 'Online' })).toBe('longRentRequests.detail.paymentMode.Online');
-    expect(paymentModeKey({ status: 'Pagato', paymentMode: 'Manual' })).toBe('longRentRequests.detail.paymentMode.Manual');
-    expect(paymentModeKey({ status: 'Pagato', paymentMode: 'Other' })).toBeUndefined();
-    expect(paymentModeKey({ status: 'Pagato', paymentMode: 'toString' })).toBeUndefined();
-    expect(paymentModeKey({ status: 'Pagato' })).toBeUndefined();
-  });
-
-  it('priceBasisKey_OnlyABasisTheVersionKnows', () => {
-    expect(priceBasisKey({ price: { amountCents: 100, basis: 'quoted' } })).toBe('longRentRequests.detail.priceBasis.quoted');
-    expect(priceBasisKey({ price: { amountCents: 100, basis: 'toString' } })).toBeNull();
-    expect(priceBasisKey({})).toBeNull();
   });
 });

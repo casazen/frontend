@@ -38,15 +38,15 @@ describe('defineList', () => {
     );
   });
 
-  it('accepts six columns by default only for a list that asks for the wide layout, never seven', () => {
-    const six = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => column(id, { default: true }));
+  it('accepts seven columns by default only for a list that asks for the wide layout, never eight', () => {
+    const seven = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => column(id, { default: true }));
 
     expect(LIST_MAX_WIDE_DEFAULT_COLUMNS).toBe(7);
-    expect(() => defineList({ ...definition(six), wideDefaultColumns: true })).not.toThrow();
-    expect(() => defineList({ ...definition([...six, column('g', { default: true })]), wideDefaultColumns: true })).toThrow(
-      /7 columns are shown by default.*at most 6/,
+    expect(() => defineList({ ...definition(seven), wideDefaultColumns: true })).not.toThrow();
+    expect(() => defineList({ ...definition([...seven, column('h', { default: true })]), wideDefaultColumns: true })).toThrow(
+      /8 columns are shown by default.*at most 7/,
     );
-    expect(() => defineList(definition(six))).toThrow(/at most 5/);
+    expect(() => defineList(definition(seven))).toThrow(/at most 5/);
   });
 
   it('does not count the optional columns, however many there are', () => {

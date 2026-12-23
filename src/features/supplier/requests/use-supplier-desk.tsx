@@ -11,7 +11,7 @@ import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { RequestPhotosSection } from '@/features/service-requests/lib/request-photos';
 import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { deskDay, deskDeadline, deskMoment, deskTime, isDeskToday } from '@/lib/desk-when';
+import { deskDay, deskDeadline, deskMoment, deskTime, isDeskToday, noonOf } from '@/lib/desk-when';
 import { exactMoney } from '@/lib/exact-money';
 import { heldMoneyParts } from '@/lib/service-money-split';
 import { formatRomeDateTime } from '@/lib/stay-dates';
@@ -58,7 +58,7 @@ export interface SupplierDesk {
 
 function whenLine(request: SupplierServiceRequest, language: string): string | null {
   const start = request.scheduledStart;
-  if (!start) return null;
+  if (!start) return request.scheduledFor ? deskDay(noonOf(request.scheduledFor), language) : null;
   return `${deskDay(start, language)}, ${[deskTime(start, language), request.scheduledEnd ? deskTime(request.scheduledEnd, language) : null].filter(Boolean).join('–')}`;
 }
 
@@ -128,7 +128,8 @@ export function useSupplierDesk(request: SupplierServiceRequest, actions: Reques
       const by = respondByText(request, language, t);
       const quoteFirst = plan.primary === 'quote';
       const authorized = payment?.status === 'Authorized';
-      const hint = request.backup?.role === 'primary' ? t(`supplier.requests.backup.primaryHint.${request.backup.state}`, { time: groupDueText(request, language) }) : null;
+      const hintKey = `supplier.requests.backup.primaryHint.${request.backup?.state}`;
+      const hint = request.backup?.role === 'primary' && i18n.exists(hintKey) ? t(hintKey, { time: groupDueText(request, language) }) : null;
       return {
         tone: 'warning',
         title: request.respondBy && by ? t(`${key}.toAnswer.title`, { when: deskDeadline(request.respondBy, language, t) }) : t('supplier.requests.now.toAnswer.title'),
@@ -160,7 +161,7 @@ export function useSupplierDesk(request: SupplierServiceRequest, actions: Reques
         payment?.late ? t('supplier.requests.payment.late') : null,
         phase === 'completed' && (payment?.needsAmountConfirmation || request.price?.needsCustomerConfirmation) ? t('supplier.requests.now.amountToConfirm') : null,
       ].filter(Boolean).join(' '),
-      then: i18n.exists(`${base}.then`) ? t(`${base}.then`) : undefined,
+      then: plan.more.includes('remindPayment') ? t('supplier.requests.payment.remindHint') : i18n.exists(`${base}.then`) ? t(`${base}.then`) : undefined,
     };
   })();
 
@@ -269,7 +270,7 @@ export function useSupplierDesk(request: SupplierServiceRequest, actions: Reques
           {notice.body}
         </DeskNotice>
       )}
-      {actions.suspended ? <p className="text-sm text-muted-foreground" data-testid="supplier-request-actions-suspended">{t('supplier.requests.suspendedHint')}</p> : null}
+      {actions.suspended && (footer || inquiry) ? <p className="text-sm text-muted-foreground" data-testid="supplier-request-actions-suspended">{t('supplier.requests.suspendedHint')}</p> : null}
       {early ? complaintBlock : split}
       {state === 'toAnswer' ? whenWhere : null}
       <RequestChecklistPreview request={request} />

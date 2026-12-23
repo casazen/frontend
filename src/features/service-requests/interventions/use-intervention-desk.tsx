@@ -307,7 +307,8 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
   const phone = contact?.phone?.trim();
   const whatsApp = supplierWhatsAppHref(request, language, t);
   const where = request.propertyId ? [request.propertyName, request.propertyAddress, request.propertyCity].filter(Boolean).join(', ') : noPropertyLabel(request, t);
-  const place = [whenLine(request, language) ?? t('interventions.list.noTime'), where].filter(Boolean).join(' · ');
+  const urgency = request.urgency === 'High' ? t('serviceRequest.urgencyHigh') : request.urgency === 'Emergency' ? t('serviceRequest.urgencyEmergency') : null;
+  const place = [whenLine(request, language) ?? t('interventions.list.noTime'), where, urgency].filter(Boolean).join(' · ');
 
   const complaint = problem ? <HostComplaint request={request} guarantee={guarantee} money={money} canAct={canRequest && !over} /> : null;
   const proofSection = showProof ? (
