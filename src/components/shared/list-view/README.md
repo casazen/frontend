@@ -109,6 +109,7 @@ of the definition.
 views, the columns, the order and the CSV inside «Filtri»; on a phone the rows are compact and the main action goes in "⋯" (unless
 it has `onPhone`). `detail.eyebrow` puts the head of those boards on the panel, with the arrows (K and J) to the next row. A page that
 has no list takes the same row with `<FilterBar>`, the same panel with `<ListPanel eyebrow nav>` and its cards with `<PanelSection>`.
+`<ListView notice>` puts a note of the page between that row and the rows.
 A filter other pages already link to keeps its own name in the address with `param`.
 
 ## The state is in the address

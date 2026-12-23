@@ -106,7 +106,7 @@ export interface ListRowAction {
   href?: string;
   external?: boolean;
   onSelect?: () => void;
-  variant?: 'default' | 'secondary' | 'soft' | 'outline';
+  variant?: 'default' | 'secondary' | 'soft' | 'outline' | 'ink' | 'ghost';
   danger?: boolean;
   disabled?: boolean;
   testId?: string;

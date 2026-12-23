@@ -56,6 +56,8 @@ export interface ListViewProps<Row> {
   viewsScope?: ListViewsScope | null;
   testId?: string;
   className?: string;
+  /** What the page has to say about the whole list, between the filters and the rows. */
+  notice?: ReactNode;
 }
 
 const OPENER =
@@ -102,6 +104,7 @@ export function ListView<Row>({
   viewsScope,
   testId,
   className,
+  notice,
 }: ListViewProps<Row>) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -462,6 +465,8 @@ export function ListView<Row>({
           {countText}
         </p>
       ) : null}
+
+      {notice}
 
       {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
 
