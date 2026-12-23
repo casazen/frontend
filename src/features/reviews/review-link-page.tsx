@@ -123,16 +123,14 @@ export function ReviewLinkPage() {
     : undefined;
 
   return (
-    <div className="mx-auto max-w-xl space-y-6" data-testid="review-link-page">
+    <div className="public-site-card max-w-2xl space-y-6 p-5 sm:p-6" data-testid="review-link-page">
       <header className="space-y-1">
-        <h1 className="public-display text-balance text-3xl font-semibold leading-tight">{t('siteReviews.link.title')}</h1>
+        <h1 className="public-display text-balance text-2xl font-semibold leading-tight">{t('siteReviews.link.title')}</h1>
         <p className="break-words text-[var(--cz-public-muted)]" data-testid="review-link-stay">
           {stay}
         </p>
       </header>
-      <div className="public-site-card p-5 sm:p-6">
-        <ReviewForm onSubmit={onSubmit} isPending={submit.isPending} errorMessage={submitError} />
-      </div>
+      <ReviewForm onSubmit={onSubmit} isPending={submit.isPending} errorMessage={submitError} />
     </div>
   );
 }

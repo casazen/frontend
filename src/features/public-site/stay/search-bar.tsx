@@ -12,7 +12,7 @@ import { usePortalRootProps } from '../site-appearance-context';
 import { DestinationPicker, type Destination } from './destination-picker';
 import { GuestsPicker } from './guests-picker';
 import { StayCalendar } from './stay-calendar';
-import { formatStayRange, guestsSummary } from './stay-format';
+import { formatDayMonthShort, formatStayRange, guestsSummary } from './stay-format';
 import { StaySheet, type StayValue } from './stay-sheet';
 import type { StayCalendarData } from './use-public-calendar';
 import './stay-pickers.css';
@@ -79,9 +79,10 @@ function DesktopSearchBar({
   onSearch,
   stacked = false,
 }: SearchProps & { stacked?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = siteLocale(i18n.language);
   const portal = usePortalRootProps();
-  const { place, when, who } = useSearchSummary({ destination, destinations, stay });
+  const { place, who } = useSearchSummary({ destination, destinations, stay });
   const [open, setOpen] = useState<'where' | 'when' | 'who' | null>(null);
   const [message, setMessage] = useState('');
 
@@ -144,7 +145,11 @@ function DesktopSearchBar({
         title={t('stayPickers.search.datesTitle')}
         trigger={
           <button type="button" className="stay-search__field" data-field="when">
-            <FieldFace label={t('stayPickers.search.when')} value={when || t('stayPickers.search.addDates')} empty={!when} />
+            {([['arrival', stay.checkIn], ['departure', stay.checkOut]] as const).map(([part, date]) => (
+              <span key={part} className="stay-search__part">
+                <FieldFace label={t(`stayPickers.search.${part}`)} value={date ? formatDayMonthShort(date, locale) : t('stayPickers.search.addDate')} empty={!date} />
+              </span>
+            ))}
           </button>
         }
         value={stay}

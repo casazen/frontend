@@ -5,7 +5,7 @@ sezione: Sito e portali
 ordine: 80
 riassunto: Il sito pubblico dove i tuoi ospiti vedono le case, scelgono le date, pagano con la carta e prenotano senza commissioni. Cosa serve prima di condividerlo (Stripe, documenti privacy e termini), come lo controlli e lo personalizzi, e cosa vede e riceve l'ospite.
 chi: [gestore, amministratore, ospite]
-dove: Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto sito · Impostazioni › Documenti sito
+dove: Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto · Impostazioni › Documenti del sito
 parole_chiave: [sito di prenotazione, prenotazione diretta, link del mio sito, condividere il link, non vedo la casa sul sito, pagamenti con carta, Stripe, QR, aspetto sito, tema, caratteri, colore, logo, copertina, informativa privacy, termini di prenotazione, checkout, paga ora, paga alla scadenza, paga in struttura, Le mie prenotazioni, codice prenotazione, cancellazione, prenotare come ospite]
 copre: [/app/short-rent/vetrina, /app/short-rent/settings/site-appearance, /app/short-rent/settings/site-documents, /book/:orgSlug, /book/:orgSlug/search, /book/:orgSlug/property/:propertySlugOrId, /book/:orgSlug/property/:propertySlugOrId/checkout, /book/:orgSlug/booking/:bookingId, /book/:orgSlug/requests/:bookingId/confirm, /book/:orgSlug/my-bookings, /book/:orgSlug/bookings/:bookingId/cancel, /book/:orgSlug/privacy, /book/:orgSlug/termini, /book/:orgSlug/terms, /book/:orgSlug/:propertySlugOrId (non-utente)]
 stato: disponibile
@@ -22,7 +22,7 @@ Tu scegli come appare (logo, copertina, tema, caratteri, colore), quali document
 **Prima di condividere il link controlla tre cose:**
 1. **Stripe è «Attivo».** Senza Stripe attivo il sito non prende prenotazioni: l'ospite vede «Le prenotazioni online sono in pausa». Prima di collegarlo (**Impostazioni › Stripe Connect**, solo l'amministratore) tieni pronti i dati che Stripe chiede per verificarti: di solito un documento d'identità e il conto bancario su cui ricevere i soldi (cosa serve davvero lo decide Stripe). Lo stato passa da «Non collegato» a «In verifica» e poi «Attivo»; finché non è «Attivo» il sito non prende prenotazioni. Passi: [[incassi#collegare-stripe-per-ricevere-i-pagamenti-online]].
 2. **Almeno una casa è «Pubblicata»** (attiva, non in pausa e con «Mostra la casa sul sito» acceso: vedi [[sito-prenotazione#quando-una-casa-compare-sul-sito]]).
-3. **Hai pubblicato informativa privacy e termini di prenotazione** in **Impostazioni › Documenti sito**. Sono tuoi: CasaZen non li scrive. Se non li hai, chiedili al tuo consulente. Passi: [[sito-prenotazione#pubblicare-l-informativa-privacy-e-i-termini-del-sito]].
+3. **Hai pubblicato informativa privacy e termini di prenotazione** in **Impostazioni › Documenti del sito**. Sono tuoi: CasaZen non li scrive. Se non li hai, chiedili al tuo consulente. Passi: [[sito-prenotazione#pubblicare-l-informativa-privacy-e-i-termini-del-sito]].
 
 ## Prenotazione di prova
 
@@ -34,9 +34,9 @@ Nella vetrina dimostrativa abilitata in test, scegli le date e gli ospiti, apri 
 | Anteprima e link del sito | Mostra il sito com'è per gli ospiti e permette di copiare il link del sito e delle singole case | Sito di prenotazione | gestore, amministratore | Disponibile | Controllare il tuo sito e copiare il link |
 | Stato di pubblicazione di una casa | Dice per ogni casa se è «Pubblicata» o «Non pubblicata» | Sito di prenotazione › elenco «Proprietà» | gestore, amministratore | Disponibile | Capire se una casa è sul sito |
 | Avviso «Gli ospiti non possono ancora prenotare dal tuo sito» | Spiega perché il sito non può ancora prendere prenotazioni e porta alla pagina che risolve | Sito di prenotazione (in alto) | gestore, amministratore | Disponibile | Capire perché il sito non prende prenotazioni |
-| Link per il sito della tua agenzia | Crea il link di una casa con date, ospiti, lingua e nome della campagna, e il suo codice QR | Sito di prenotazione › icona del link accanto a una casa | gestore, amministratore | Disponibile | Creare un link con date e QR per il sito della tua agenzia |
-| Aspetto sito | Logo, immagine di copertina, tema, caratteri, colore principale e slogan | Impostazioni › Aspetto sito | amministratore | Disponibile | Personalizzare l'aspetto del sito |
-| Documenti del sito | Informativa privacy e termini di prenotazione che l'ospite legge e accetta prima di prenotare | Impostazioni › Documenti sito | amministratore | Disponibile | Pubblicare l'informativa privacy e i termini del sito |
+| Link per il sito della tua agenzia | Crea il link di una casa con date, ospiti, lingua e nome della campagna, e il suo codice QR | Sito di prenotazione › Vetrina › Link di prenotazione | gestore, amministratore | Disponibile | Creare un link con date e QR per il sito della tua agenzia |
+| Aspetto | Logo, immagine di copertina, tema, caratteri, colore principale e slogan | Impostazioni › Aspetto | amministratore | Disponibile | Personalizzare l'aspetto del sito |
+| Documenti del sito | Informativa privacy e termini di prenotazione che l'ospite legge e accetta prima di prenotare | Impostazioni › Documenti del sito | amministratore | Disponibile | Pubblicare l'informativa privacy e i termini del sito |
 | Prenotazione dal sito | L'ospite cerca, sceglie le date, paga o invia una richiesta | Sito pubblico | ospite | Disponibile | Come prenota un ospite dal tuo sito |
 | Richiesta «Paga in struttura» | L'ospite chiede di prenotare e di pagare all'arrivo; tu accetti o rifiuti | Sito pubblico › Il soggiorno, poi Prenotazioni per il gestore | ospite, gestore | Disponibile | Rispondere a una richiesta: [[prenotazioni#rispondere-a-una-richiesta-di-prenotazione]] |
 | Le mie prenotazioni | L'ospite ritrova la prenotazione con il codice e gestisce il soggiorno | Sito pubblico › «Le mie prenotazioni» | ospite | Disponibile | Come l'ospite ritrova la sua prenotazione |
@@ -51,16 +51,16 @@ L'indirizzo base del sito ha la forma `…/book/il-nome-del-tuo-sito`. Il nome d
 | Cosa | Dove lo decidi |
 |---|---|
 | Nome del sito, indirizzo, contatti, dati dell'operatore nel piè di pagina | Impostazioni › Organizzazione |
-| Logo, copertina, tema, caratteri, colore, slogan | Impostazioni › Aspetto sito |
-| Informativa privacy e termini di prenotazione | Impostazioni › Documenti sito |
+| Logo, copertina, tema, caratteri, colore, slogan | Impostazioni › Aspetto |
+| Informativa privacy e termini di prenotazione | Impostazioni › Documenti del sito |
 | Quali case compaiono | Immobili: casa attiva, non in pausa e con «Mostra la casa sul sito» acceso ([[immobili]]) |
 | Foto (la prima è la copertina), descrizione, servizi, regole della casa, politica di cancellazione | Scheda dell'immobile ([[immobili]]) |
 | Posizione della casa sulla mappa della sezione «Zona» | Scheda dell'immobile: Latitudine e Longitudine; se mancano, il centro del comune ([[immobili]]) |
 | Prezzi, notti minime, date libere | Prezzi e calendario ([[prezzi-tariffe]], [[prenotazioni]]) |
 | Pagamento con carta | Impostazioni › Stripe Connect ([[incassi]]) |
-| Indirizzo e dominio proprio | Impostazioni › Dominio pubblico ([[dominio-incorpora]]) |
+| Indirizzo e dominio proprio | Impostazioni › Dominio ([[dominio-incorpora]]) |
 
-Solo l'**amministratore** dell'organizzazione modifica «Aspetto sito» e «Documenti sito» e vede l'indirizzo vero del sito (anche con un dominio proprio). Gli altri ricevono un avviso che dice di rivolgersi all'amministratore, e dalla pagina «Sito di prenotazione» copiano soltanto l'indirizzo di CasaZen.
+Solo l'**amministratore** dell'organizzazione modifica «Aspetto» e «Documenti» e vede l'indirizzo vero del sito (anche con un dominio proprio). Gli altri ricevono un avviso che dice di rivolgersi all'amministratore, e dalla pagina «Sito di prenotazione» copiano soltanto l'indirizzo di CasaZen.
 
 ### Quando una casa compare sul sito
 Una casa è **pubblicata** solo se sono vere tutte queste cose insieme:
@@ -79,14 +79,14 @@ In alto, nella pagina «Sito di prenotazione», può comparire l'avviso **«Gli 
 ### Cosa vede l'ospite, pagina per pagina
 1. **Pagina iniziale del sito.** Copertina, nome, slogan e una barra di ricerca con **Dove**, **Arrivo**, **Partenza** e **Ospiti**. Sotto: le categorie («Mare», «Centro storico», «Con piscina»…), **«Le nostre case»**, «Perché prenotare direttamente» con un esempio di conto, le recensioni verificate, la mappa delle zone e le domande frequenti. Nel piè di pagina compaiono i contatti, i dati dell'operatore, i documenti del sito e «Powered by CasaZen».
 2. **Ricerca.** Con le date scelte ogni scheda mostra il **totale del soggiorno** (notti, pulizia e, dove il Comune la prevede, imposta di soggiorno); senza date mostra il prezzo della notte più bassa dei prossimi 30 giorni. L'ospite ordina («Consigliate», «Prezzo più basso»…), filtra (prezzo, camere, bagni, superficie, servizi, regole della casa), apre la mappa e salva i preferiti sul proprio telefono. Se non c'è nulla di libero propone date vicine.
-3. **Pagina della casa.** In alto trovi capienza, foto e date. **Modifica** permette di cambiare date e ospiti insieme. Quando le date sono disponibili, **Il tuo soggiorno** mostra le notti, gli eventuali supplementi per bambini e animali (vedi [[prezzi-tariffe#far-pagare-bambini-e-animali]]), la pulizia e il totale. Controlla se l'imposta di soggiorno è inclusa, stimata o esclusa e verifica le condizioni di cancellazione. Se il soggiorno non è disponibile, la pagina segnala il motivo e propone una correzione. Sotto la galleria trovi descrizione, servizi, calendario, zona, regole e contatti dell'host. **Vai alla prenotazione** apre il primo passo senza inviare richieste o pagamenti.
+3. **Pagina della casa.** In alto trovi nome, foto, **Condividi** e **Salva nei preferiti**. Nel riquadro del prezzo (a destra sul computer, sotto le foto sul telefono) l'ospite sceglie arrivo, partenza e ospiti. Quando le date sono disponibili il riquadro mostra le notti, gli eventuali supplementi per bambini e animali (vedi [[prezzi-tariffe#far-pagare-bambini-e-animali]]), la pulizia e il totale. Controlla se l'imposta di soggiorno è inclusa, stimata o esclusa e verifica le condizioni di cancellazione. Se il soggiorno non è disponibile, la pagina segnala il motivo e propone una correzione. Sotto le foto trovi Panoramica, Servizi, Disponibilità, Zona, Regole e «Chi ti ospita». **Prenota** apre il primo passo senza inviare richieste o pagamenti.
 4. **Prenotazione in tre passi:**
-   - **Il soggiorno**. Con «Modifica» l’ospite cambia le date. Subito sotto può variare il numero di adulti e bambini e indicare se porta animali. Inserisce l’età dei bambini quando serve. «Il tuo preventivo» elenca le voci del prezzo anche sul telefono e indica quando l’imposta di soggiorno è esclusa. L’ospite sceglie «Prenotazione immediata» oppure «Paga in struttura» e può scriverti un messaggio.
+   - **Il soggiorno**. In «Le date» l’ospite preme «Modifica» per cambiarle. In «Chi viaggia» può variare il numero di adulti e bambini e indicare se porta animali. Inserisce l’età dei bambini quando serve. «Il tuo preventivo» elenca le voci del prezzo anche sul telefono e indica quando l’imposta di soggiorno è esclusa. L’ospite sceglie «Prenotazione immediata» oppure «Paga in struttura» e può scriverti un messaggio.
    - **I tuoi dati**: nome, cognome, e-mail, telefono (facoltativo, ma serve per le offerte su WhatsApp), paese di residenza, orario di arrivo previsto e gli eventuali extra. I documenti dei viaggiatori non si chiedono qui: arrivano dopo, con il check-in online.
    - **Pagamento o invio della richiesta**. L’ospite verifica le condizioni, accetta termini e privacy e procede con il pagamento online, la verifica della carta o l’invio della richiesta, secondo l’opzione scelta.
 
-   Su attivazione la barra in alto mostra quattro passi con nome, «Soggiorno», «Ospiti», «Pagamento» e «Conferma»: i passi fatti sono in verde inchiostro, quello attuale in terracotta. «Conferma» resta da fare finché non si apre la pagina della conferma.
-5. **Conferma.** Solo dopo la conferma della prenotazione appare «Prenotazione confermata!» con un biglietto: codice prenotazione, arrivo, partenza e totale. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file `.ics`), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
+   Su attivazione la barra in alto mostra quattro passi con nome, «Soggiorno», «Ospiti», «Pagamento» e «Conferma»: i passi fatti sono in verde inchiostro, quello attuale nel colore principale del sito. «Conferma» resta da fare finché non si apre la pagina della conferma.
+5. **Conferma.** Solo dopo la conferma della prenotazione appare «Prenotazione confermata!» con il codice da copiare, arrivo, partenza e totale. Accanto, «I prossimi passi» dice cosa succede fino alla partenza. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file `.ics`), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
 6. **Le mie prenotazioni.** Vedi più sotto.
 
 ### Le tre opzioni di pagamento
@@ -137,9 +137,10 @@ La posizione viene da **Latitudine** e **Longitudine** della scheda dell'immobil
 ### Controllare il tuo sito e copiare il link
 **Ti serve:** almeno una casa «Pubblicata» e, per prendere prenotazioni, Stripe «Attivo».
 1. Apri **Affitti brevi › Sito di prenotazione**.
-2. In **Vetrina** leggi quante case sono pubblicate. Premi il nome di una casa pubblicata per vederla nella **Vista ospite**. Ripremilo per tornare al sito intero. In **Vista ospite** scegli **Anteprima mobile** per vedere la pagina nella cornice di un telefono. Con **Anteprima desktop** torni alla vista a tutta larghezza. Se la casa è in pausa o non è pubblicata, usa **Apri immobile** per verificarne lo stato, se hai il permesso.
-3. Per copiare il link di **una casa** premi «Copia link» sulla riga. Per aprire la pagina pubblica premi «Apri pagina struttura».
-4. Per il link dell'**intero sito** premi «Copia link» accanto all’indirizzo in alto.
+2. In **Vetrina** leggi quante case sono pubblicate. Premi il nome di una casa pubblicata per vederla in **Anteprima**. Ripremilo per tornare al sito intero. Nell'anteprima scegli tra telefono e computer. Se la casa è in pausa o non è pubblicata, usa **Apri immobile** per verificarne lo stato, se hai il permesso.
+   Con l'interruttore sulla riga mostri o nascondi una casa sul sito. Una casa «Da completare: non pubblicabile» va prima attivata.
+3. Per copiare il link di **una casa** premi l'icona di copia sulla riga. Per aprire la pagina pubblica premi l'icona accanto.
+4. Per il link dell'**intero sito** premi «Copia» accanto a «Indirizzo del sito».
 5. Incolla il link nei tuoi messaggi, sui social o sul tuo sito.
 
 > **Nota:** se sei amministratore il link copiato usa il tuo indirizzo vero (per esempio il tuo dominio). Se non lo sei, la pagina avvisa «Questo è l'indirizzo di CasaZen: quello del tuo sito lo vede solo chi amministra l'account»: il link funziona, ma è quello di CasaZen. Se vedi «Completa la configurazione dell'organizzazione per attivare il sito pubblico», prima completa i dati in **Impostazioni › Organizzazione**.
@@ -160,23 +161,23 @@ Per Stripe: [[incassi#finire-la-verifica-di-stripe]].
 ### Creare un link con date e QR per il sito della tua agenzia
 Serve se hai già un sito tuo e vuoi che il pulsante «Prenota» di una casa porti l'ospite alla prenotazione, con le date già scelte.
 1. Apri **Affitti brevi › Sito di prenotazione**.
-2. Sulla riga della casa pubblicata premi **Link e QR**. Se la casa è in pausa o non è pubblicata e hai accesso alla scheda dell’immobile, apri **Altre azioni › Link e QR**. Puoi preparare il link e stampare il QR senza pubblicare la casa. Il link funzionerà quando sarà pubblicata.
+2. Sulla riga della casa premi **Link di prenotazione** (sul telefono **Link**). Se la casa è in pausa o non è pubblicata puoi preparare il link e stampare il QR senza pubblicare la casa. Il link funzionerà quando sarà pubblicata.
 3. Se vuoi, scegli **Arrivo** e **Partenza**: vanno nel link solo insieme, l'arrivo non può essere nel passato e la partenza deve essere dopo l'arrivo.
 4. Scegli gli **Ospiti** (fino alla capienza della casa) e la **Lingua della pagina**.
 5. Se vuoi sapere da dove arrivano le prenotazioni, scrivi un **Nome della campagna** (per esempio «estate-2026»). Non scrivere nomi di persone, e-mail o numeri di telefono: il sito rifiuta il nome.
-6. Premi **«Copia link»**. Per un cartello stampato premi **«Stampa il QR»**: il foglio dice «Inquadra il codice per prenotare».
+6. Premi **«Copia link»**. Con **«Scarica PNG»** salvi il codice QR come immagine. Per un cartello stampato premi **«Stampa il QR»**: il foglio dice «Inquadra il codice per prenotare».
 7. Se la finestra dice «Questa casa non è ancora pubblicata sul sito», il link funzionerà solo quando lo sarà.
 
 Cosa succede dopo: chi prenota da quel link ha come origine **«Sito dell'agenzia»**. Il link non viene salvato: si ricostruisce ogni volta che apri la finestra.
 
 ### Personalizzare l'aspetto del sito
 Serve essere **amministratore**.
-1. Apri **Impostazioni › Aspetto sito** oppure **Sito di prenotazione › Aspetto**. L’anteprima si aggiorna mentre scegli. Sul telefono la vedi prima dei controlli.
-2. In **«Immagini»** premi «Carica» per il **Logo** e per l'**Immagine di copertina**. Formati PNG, JPEG o WebP. Il logo: massimo 2 MB, da 64×32 a 4000×4000 pixel (meglio PNG con sfondo trasparente). La copertina: massimo 10 MB, almeno 1200×400 pixel. Le immagini restano in anteprima fino a «Salva». Per tornare all’immagine pubblicata premi «Annulla modifica». Con «Sostituisci» o «Rimuovi» le cambi. Senza logo il sito mostra il nome; senza copertina usa la prima foto di una casa.
-3. In **«Stile»** apri **«Tema e caratteri»** e scegli il **Tema**: «Terra» (calda, terracotta su crema), «Mare» (fresca, blu petrolio su bianco) o «Città» (essenziale, inchiostro su pietra).
-4. Scegli i **Caratteri**: «Editoriale» (titoli con le grazie), «Moderno» (senza grazie) o «Classico» (eleganza da rivista). Con «Usa i caratteri del tema» torni a quelli del tema.
+1. Apri **Impostazioni › Aspetto** oppure **Sito di prenotazione › Aspetto**. L’anteprima si aggiorna mentre scegli. Sul telefono la vedi prima dei controlli.
+2. In **«Marchio»** premi «Carica» per il **Logo** e per l'**Immagine di copertina**. Formati PNG, JPEG o WebP. Il logo: massimo 2 MB, da 64×32 a 4000×4000 pixel (meglio PNG con sfondo trasparente). La copertina: massimo 10 MB, almeno 1200×400 pixel. Le immagini restano in anteprima fino a «Salva». Per tornare all’immagine pubblicata premi «Annulla modifica». Con «Sostituisci» o «Rimuovi» le cambi. Senza logo il sito mostra il nome; senza copertina usa la prima foto di una casa.
+3. In **«Stile»** scegli la **Tavolozza**: «Terra» (calda, terracotta su crema), «Mare» (fresca, blu petrolio su bianco) o «Città» (essenziale, inchiostro su pietra).
+4. Scegli il **Carattere**: «Editoriale» (titoli con le grazie), «Moderno» (senza grazie) o «Classico» (eleganza da rivista). Con «Del tema» usi quello della tavolozza.
 5. Se vuoi un **Colore principale** diverso da quello del tema, scegli un colore o scrivi il codice (per esempio `#1a6b8f`). Sotto, «Contrasto del colore» ti dice se il testo dei pulsanti sarà bianco o scuro e, se il colore è troppo chiaro, che link e contorni useranno una variante più scura. «Usa il colore del tema» cancella la scelta.
-6. Scrivi uno **Slogan** (massimo 160 caratteri), per esempio «Case vacanza a due passi dal mare».
+6. Scrivi la **Frase sotto il nome** (massimo 160 caratteri), per esempio «Case vacanza a due passi dal mare».
 7. Premi **«Salva»**. CasaZen applica le modifiche in ordine, prima il logo, poi la copertina, infine lo stile. In caso di salvataggio parziale le modifiche già confermate restano pubblicate. Premi nuovamente «Salva» per riprovare le altre.
 8. Per vedere il risultato vero premi «Apri il sito» sopra l'anteprima.
 
@@ -186,14 +187,14 @@ Serve essere **amministratore**.
 
 ### Pubblicare l'informativa privacy e i termini del sito
 **Ti serve:** essere **amministratore** e avere i due testi pronti. Falli **prima di condividere il link del sito**. Sono i **tuoi** documenti, non quelli di CasaZen: il titolare del trattamento dei dati degli ospiti sei tu. CasaZen non li scrive e non ne controlla il contenuto, quindi falli scrivere da te o dal tuo consulente.
-1. Apri **Impostazioni › Documenti sito**. Vedi due documenti: **«Informativa privacy»** e **«Termini di prenotazione»**, ognuno con il suo stato («Non ancora pubblicato», «Pubblicato: versione 2 dal…», «Ritirato il…»).
-2. Premi **Modifica** sul documento. Si apre un solo modulo alla volta. Le bozze restano in memoria finché sei nella pagina. Sotto **«Come vuoi fornirlo»** scegli **«Scrivo il testo qui»** oppure **«Ho già un documento online»**.
+1. Apri **Impostazioni › Documenti del sito**. Vedi due documenti: **«Informativa privacy»** e **«Termini e condizioni»**, ognuno con il suo stato («Non ancora pubblicato», «Pubblicato: versione 2 dal…», «Ritirato il…»).
+2. Le bozze restano in memoria finché sei nella pagina. Nel riquadro del documento scegli **«Testo scritto qui»** oppure **«Link a una pagina del tuo sito»**.
 3. Se scrivi il testo, usa il campo **Testo** (massimo 50.000 caratteri). Separa i paragrafi con una riga vuota; usa `#` per un titolo, `##` per un sottotitolo, `-` per un elenco, `**grassetto**`, `*corsivo*` e `[testo](https://indirizzo)` per un link. Il codice HTML non è ammesso.
-4. Se hai già il documento online, scrivi l'**Indirizzo del documento**: deve iniziare con `https://`. L'ospite vedrà un pulsante che lo apre in una nuova scheda.
-5. Premi **«Pubblica»** (la prima volta) o **«Pubblica nuova versione»**. Compare «Documento pubblicato (versione N)».
+4. Se hai già il documento online, scrivi l'**Indirizzo**: deve iniziare con `https://`. L'ospite vedrà un pulsante che lo apre in una nuova scheda.
+5. Premi **«Pubblica la versione»**. Compare «Documento pubblicato (versione N)».
 6. Controlla il risultato con **«Apri documento»**.
 
-Cosa succede dopo: ogni pubblicazione crea una **nuova versione**; le vecchie restano in **«Mostra storico delle versioni»**, e con **«Usa come base»** ne riparti. Per togliere il documento premi **«Ritira il documento»** e conferma con «Sì, ritira»: l'ospite vedrà un avviso che dice che il documento non è stato ancora pubblicato; le versioni restano nello storico.
+Cosa succede dopo: ogni pubblicazione crea una **nuova versione**; le vecchie restano nell'elenco delle versioni, e con **«Usa come base»** ne riparti. Per togliere il documento premi **«Ritira»** e conferma con «Sì, ritira»: l'ospite vedrà un avviso che dice che il documento non è stato ancora pubblicato; le versioni restano nello storico.
 
 > **Attenzione:** finché un documento non è pubblicato, l'ospite lo trova segnato come non ancora pubblicato. L'ospite deve comunque spuntare il consenso a termini e privacy per prenotare: il sito non si blocca, ma prenota senza aver letto i tuoi documenti.
 
@@ -266,7 +267,7 @@ Il flusso visto dal lato di prenotazioni e incassi è anche in [[prenotazioni#fl
 ## Domande frequenti
 
 ### Dove trovo il link del mio sito di prenotazione?
-In **Affitti brevi › Sito di prenotazione** premi «Copia link» accanto all’indirizzo in alto. Per una sola casa premi «Copia link» nella sua riga.
+In **Affitti brevi › Sito di prenotazione** premi «Copia» accanto a «Indirizzo del sito». Per una sola casa premi l'icona di copia nella sua riga.
 
 ### Come ricevo i pagamenti con la carta degli ospiti?
 Collega Stripe da **Impostazioni › Stripe Connect** (la pagina si chiama «Incassi online»). Quando lo stato è «Attivo» il sito prende pagamenti e i soldi vanno sul tuo conto Stripe. Vedi [[incassi#collegare-stripe-per-ricevere-i-pagamenti-online]].
@@ -275,7 +276,7 @@ Collega Stripe da **Impostazioni › Stripe Connect** (la pagina si chiama «Inc
 Stripe deve essere **«Attivo»**, non «In verifica». Apri **Impostazioni › Stripe Connect** e completa quello che Stripe chiede: [[incassi#finire-la-verifica-di-stripe]].
 
 ### Devo pubblicare informativa privacy e termini prima di condividere il link?
-Sì, è meglio. Il sito non si blocca senza, ma l'ospite deve spuntare il consenso a termini e privacy e, se i documenti non ci sono, trova scritto che non sono ancora pubblicati. Sono tuoi: li pubblichi tu in **Impostazioni › Documenti sito** ([[sito-prenotazione#pubblicare-l-informativa-privacy-e-i-termini-del-sito]]).
+Sì, è meglio. Il sito non si blocca senza, ma l'ospite deve spuntare il consenso a termini e privacy e, se i documenti non ci sono, trova scritto che non sono ancora pubblicati. Sono tuoi: li pubblichi tu in **Impostazioni › Documenti del sito** ([[sito-prenotazione#pubblicare-l-informativa-privacy-e-i-termini-del-sito]]).
 
 ### Non vedo la mia casa sul sito di prenotazione: perché?
 Controlla che la casa sia «Attivo» (non «Da completare» né «In pausa»), che sia in affitto breve e che «Mostra la casa sul sito» sia acceso. Se la casa è stata appena attivata, ricarica la pagina del sito. Vedi [[sito-prenotazione#quando-una-casa-compare-sul-sito]].
@@ -296,7 +297,7 @@ Cerca nella posta, anche tra la posta indesiderata, l'e-mail di conferma: il cod
 Sì. Colori, caratteri, slogan e immagini cambiano per gli ospiti dopo «Salva».
 
 ### CasaZen scrive l'informativa privacy del mio sito?
-No. L'informativa e i termini del sito sono tuoi e li pubblichi tu in **Documenti sito**. Quelli di CasaZen sono documenti separati: [[pagine-pubbliche#i-documenti-legali-di-casazen]].
+No. L'informativa e i termini del sito sono tuoi e li pubblichi tu in **Documenti**. Quelli di CasaZen sono documenti separati: [[pagine-pubbliche#i-documenti-legali-di-casazen]].
 
 ## Glossario
 - **Sito di prenotazione**: la pagina pubblica della tua organizzazione dove gli ospiti prenotano direttamente (si apre da Affitti brevi › Sito di prenotazione).

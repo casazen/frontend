@@ -46,6 +46,60 @@
   outline-offset: 2px;
 }
 
+.public-lang-menu {
+  position: relative;
+  gap: 8px;
+  height: 44px;
+  padding: 0 10px 0 12px;
+  border-radius: var(--cz-public-radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.public-lang-menu:hover {
+  background: color-mix(in srgb, var(--cz-public-text) 5%, transparent);
+}
+
+.public-lang-menu:focus-within {
+  outline: 2px solid var(--cz-public-primary-text);
+  outline-offset: 2px;
+}
+
+.public-lang-menu svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.public-lang-menu svg:last-child {
+  width: 14px;
+  height: 14px;
+  color: var(--cz-public-muted);
+}
+
+/* The select covers the whole control, so that the icons open it too. */
+.public-lang-menu select {
+  height: 100%;
+  margin: 0 -24px 0 -37px;
+  padding: 0 24px 0 37px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  appearance: none;
+  cursor: pointer;
+}
+
+.public-site-root .public-lang-menu select:focus-visible {
+  outline: none;
+}
+
+.public-lang-menu option {
+  background: var(--cz-public-surface);
+  color: var(--cz-public-text);
+}
+
 /* The heart of a home: a round button on the photo of a card or next to a title. No `display`/`position` here (utilities place it). */
 .public-heart {
   width: 44px;
@@ -80,7 +134,7 @@
   }
 }
 
-.public-heart.is-pop svg {
+:is(.public-heart, .public-heart-action).is-pop svg {
   animation: public-heart-pop 280ms ease;
 }
 
@@ -103,7 +157,7 @@
     transform: none;
   }
 
-  .public-heart.is-pop svg {
+  :is(.public-heart, .public-heart-action).is-pop svg {
     animation: none;
   }
 }

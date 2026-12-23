@@ -67,11 +67,11 @@ function GuestMessages({ session, booking }: GuestMessagesSectionProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className="space-y-3 rounded-lg border bg-card p-4 sm:p-5"
+      className="space-y-3 ga-card rounded-lg border bg-card p-4 sm:p-5"
       data-testid="guest-messages"
     >
       <div className="space-y-1">
-        <h3 id={headingId} className="text-lg font-semibold">
+        <h3 id={headingId} className="ga-card__title text-lg font-semibold">
           {t('publicBooking.guestMessages.title')}
         </h3>
         <p className="text-sm text-muted-foreground">{t('publicBooking.guestMessages.intro')}</p>

@@ -51,9 +51,9 @@ function GuestCancellation({ session, booking }: GuestCancellationSectionProps) 
   if (!cancelledNow && !refundToTell && (booking.status === 'Cancelled' || data?.reason === 'already_cancelled')) return null;
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3 rounded-lg border bg-card p-4 sm:p-5" data-testid="guest-cancellation">
+    <section aria-labelledby={headingId} className="space-y-3 ga-card rounded-lg border bg-card p-4 sm:p-5" data-testid="guest-cancellation">
       <div className="space-y-1">
-        <h3 id={headingId} className="text-lg font-semibold">
+        <h3 id={headingId} className="ga-card__title text-lg font-semibold">
           {t('guestCancellation.area.title')}
         </h3>
         {data?.cancellable && !cancelledNow && <p className="text-sm text-muted-foreground">{t('guestCancellation.area.intro')}</p>}
