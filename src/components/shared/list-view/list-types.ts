@@ -114,6 +114,8 @@ export interface ListRowAction {
   testId?: string;
   /** With `singleRow`, on a phone the main action goes in «⋯» unless it says to stay in sight. */
   onPhone?: boolean;
+  /** It opens what a tap on the row or on its title already opens: left out of the single rows of a phone. */
+  opensRow?: boolean;
 }
 
 export type ListMenuEntry = ListRowAction | 'separator';

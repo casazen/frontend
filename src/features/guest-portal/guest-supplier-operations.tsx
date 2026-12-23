@@ -230,14 +230,15 @@ function ActionForm({ amountLabel, textLabel, button, busy, maxCents, staff = fa
   staff?: boolean;
   send: (cents: number, text: string) => void;
 }) {
+  const field = staff ? 'grid content-start gap-1.5 text-sm font-medium' : undefined;
   return <form className={staff ? 'grid gap-2 md:grid-cols-2' : 'grid gap-2'} onSubmit={(event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     send(Math.round(Number(data.get('amount')) * 100), String(data.get('text') ?? '').trim());
   }}>
-    {amountLabel && <label>{amountLabel}<Input type="number" name="amount" required
+    {amountLabel && <label className={field}>{amountLabel}<Input type="number" name="amount" required
       min={maxCents === undefined ? 0.01 : 0} step={0.01} max={maxCents === undefined ? 100000 : maxCents / 100} /></label>}
-    {textLabel && <label>{textLabel}<Textarea name="text" required maxLength={2000} /></label>}
+    {textLabel && <label className={field}>{textLabel}<Textarea name="text" required maxLength={2000} /></label>}
     <Button className="justify-self-start" variant={staff ? 'ink' : 'default'} disabled={busy}>{button}</Button>
   </form>;
 }

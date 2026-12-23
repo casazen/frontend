@@ -151,7 +151,9 @@ function PageHeaderWithTrail({ title, description, icon: Icon, media, status, ac
   const area: PageCrumb | null = shell
     ? { label: t(getArea(shell.contextKey).nameKey), to: getDefaultRoute(shell.contextKey) }
     : null;
-  const items = agencyLayout || trail.length === 0 ? [] : area ? [area, ...trail] : trail;
+  // The staff boards start the trail from the page above, inside the settings too: the menu already says «Console staff».
+  const staffTrail = shell?.contextKey === 'admin' && Array.isArray(crumbs);
+  const items = staffTrail ? trail : agencyLayout || trail.length === 0 ? [] : area ? [area, ...trail] : trail;
   const back = items
     .slice(0, -1)
     .reverse()
@@ -183,7 +185,7 @@ function PageHeaderWithTrail({ title, description, icon: Icon, media, status, ac
     <div className="workspace-page-heading flex flex-col gap-2" data-testid="page-header">
       {items.length > 0 && (
         <div className="hidden items-center gap-2 md:flex">
-          {shell && !Icon && !media && (
+          {shell && !Icon && !media && !staffTrail && (
             <span className="cz-icon-tile workspace-page-icon" aria-hidden="true">
               <NavIcon name={getManifestEntry(pathname)?.icon ?? getArea(shell.contextKey).icon} className="size-4" />
             </span>

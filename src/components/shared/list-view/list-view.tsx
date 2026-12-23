@@ -397,13 +397,13 @@ export function ListView<Row>({
           const hasMenu = menu.some((entry) => entry !== 'separator');
           const actions = <ListRowActions primary={primary} menu={menu} name={list.rowLabel(row)} card />;
           if (singleRow) {
-            const inMenu = primary && !primary.onPhone ? [primary, ...(hasMenu ? ['separator' as const, ...menu] : [])] : menu;
+            const inMenu = primary && !primary.onPhone && !primary.opensRow ? [primary, ...(hasMenu ? ['separator' as const, ...menu] : [])] : menu;
             return (
               <SwipeSurface right={swipe?.right} left={swipe?.left} enabled={!selectMode}>
                 <ListRowBody
                   content={built.content}
                   title={built.title}
-                  actions={hasRowActions ? <ListRowActions primary={primary?.onPhone ? primary : null} menu={inMenu} name={list.rowLabel(row)} /> : null}
+                  actions={primary?.onPhone || inMenu.length > 0 ? <ListRowActions primary={primary?.onPhone ? primary : null} menu={inMenu} name={list.rowLabel(row)} /> : null}
                 />
               </SwipeSurface>
             );

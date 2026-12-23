@@ -117,7 +117,7 @@ export function AdminServicePaymentsPage() {
             : '—',
         },
       ],
-      primaryAction: (payment, openDetail) => ({ label: t('admin.servicePayments.open'), variant: 'outline', onSelect: openDetail, testId: `service-payment-open-${payment.id}` }),
+      primaryAction: (payment, openDetail) => ({ label: t('admin.servicePayments.open'), variant: 'outline', opensRow: true, onSelect: openDetail, testId: `service-payment-open-${payment.id}` }),
       card: (payment) => {
         const split = paymentSplit(payment);
         return {
@@ -158,7 +158,7 @@ export function AdminServicePaymentsPage() {
   return (
     <div className="space-y-6" data-testid="admin-service-payments-page">
       <PageHeader title={isPhone ? t('admin.servicePayments.title') : t('admin.suppliers.title')} description={t('admin.servicePayments.description')}
-        crumbs={[{ label: t('admin.suppliers.title'), to: '/app/admin/suppliers' }, { label: t('admin.servicePayments.title') }]} />
+        crumbs={[]} />
       <ListView
         list={list}
         mode="server"

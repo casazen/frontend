@@ -1,3 +1,5 @@
+import { useAdminServicePaymentCounts } from '@/queries/use-admin-service-payments';
+import { PAYMENT_GROUPS } from '@/features/admin/lib/service-payment';
 import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-context';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useContext } from 'react';
@@ -114,7 +116,9 @@ const countedPages = (head: RouteManifestEntry, pages: RouteManifestEntry[]) => 
 function CountedSectionTabs({ section, className, current }: { section: RouteManifestEntry[]; className?: string; current?: string }) {
   const [head, ...pages] = section;
   const counts = useNavCounts(countedPages(head, pages));
-  return <SectionTabStrip section={section} counts={counts} className={className} current={current} />;
+  // Read here and not with the counts of the menu, which would ask for them on every page of the console.
+  const payments = useAdminServicePaymentCounts(pages.some(page => page.navCount === 'staffPayments') ? { check: PAYMENT_GROUPS.check } : {});
+  return <SectionTabStrip section={section} counts={payments.check === undefined ? counts : { ...counts, staffPayments: payments.check }} className={className} current={current} />;
 }
 
 function DashboardSectionTabs({ section, className }: { section: RouteManifestEntry[]; className?: string }) {
@@ -145,7 +149,7 @@ function SectionTabStrip({ section, counts, className, current }: { section: Rou
       label: getNavTabLabel(page, t),
       href: page.path,
       testId: `nav-section-tab-${page.path.slice(`/app/${page.context}/`.length).replace(/\//g, '-')}`,
-      ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t), solid: page.navCount === 'guestRequests' || countsItself(head) } : {}),
+      ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t), solid: countsItself(head) ? 'staff' : page.navCount === 'guestRequests' } : {}),
     };
   });
 

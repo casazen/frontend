@@ -63,7 +63,6 @@ export function StaffSettingsFrame({ children }: { children: ReactNode }) {
         </label>
         <AgencySettingsLayoutContext.Provider value>
           <div className="min-w-0">
-            {nested && <Link to={current.link.path} className="mb-1.5 inline-flex items-center rounded-sm text-sm text-primary-text underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:hidden pointer-coarse:min-h-11">{current.link.label}</Link>}
             {children}
           </div>
         </AgencySettingsLayoutContext.Provider>

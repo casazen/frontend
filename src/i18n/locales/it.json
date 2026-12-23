@@ -3648,7 +3648,7 @@
       },
       "host": {
         "title": "Invito host",
-        "description": "Apre la registrazione host: sceglie gli affitti brevi e crea subito il primo immobile.",
+        "description": "Apre la registrazione host: sceglie affitti brevi o lunghi e crea subito il primo immobile.",
         "printSubtitle": "Affitti la tua casa? Inquadra e inizia a gestirla con CasaZen."
       },
       "qrAlt": "Codice QR: {{title}}",
@@ -21231,6 +21231,8 @@
       "staffInvoices_other": "{{count}} fatture da verificare",
       "staffDisputes_one": "{{count}} contestazione da decidere",
       "staffDisputes_other": "{{count}} contestazioni da decidere",
+      "staffPayments_one": "{{count}} pagamento da controllare",
+      "staffPayments_other": "{{count}} pagamenti da controllare",
       "staffAssist_one": "{{count}} richiesta di aiuto aperta",
       "staffAssist_other": "{{count}} richieste di aiuto aperte",
       "staffJobs_one": "{{count}} processo fallito",

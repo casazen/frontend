@@ -14,7 +14,7 @@ export interface RouteTabItem {
   countLabel?: string;
   /** How the number weighs: `warning` for what needs an answer, `danger` for what failed. Without it, the accent of the app. */
   tone?: TabTone;
-  solid?: boolean;
+  solid?: boolean | 'staff';
   /**
    * Says which tab the page is, instead of the address. By default it is the tab whose path the address is on (or under:
    * `/bookings/7` is in `/bookings`) and whose query the address has; the most specific one wins. When any tab says it, only

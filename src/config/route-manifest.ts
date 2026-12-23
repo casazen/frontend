@@ -87,6 +87,7 @@ export type NavCountKey =
   | 'guestRequests'
   | 'staffInvoices'
   | 'staffDisputes'
+  | 'staffPayments'
   | 'staffAssist'
   | 'staffJobs'
   | 'staffWorkspaces'
@@ -1944,6 +1945,7 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     navKey: 'nav.adminServicePayments',
     navParent: '/app/admin/suppliers',
     navOrder: 1,
+    navCount: 'staffPayments',
     icon: 'HandCoins',
     component: async () => ({ default: (await import('@/features/admin/admin-service-payments-page')).AdminServicePaymentsPage }),
   },

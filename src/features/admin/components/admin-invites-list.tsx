@@ -49,15 +49,15 @@ export function AdminInvitesList() {
         {
           id: 'email', label: t('hostInvites.list.email'), rowHeader: true, always: true, priority: 1,
           render: (invite) => (
-            <span className="block [overflow-wrap:anywhere] xl:min-w-44">
+            <span className="block [overflow-wrap:anywhere] xl:min-w-48">
               <span className="font-semibold">{invite.email}</span>
               <span className="block text-xs font-normal text-muted-foreground">{history(invite)}</span>
             </span>
           ),
         },
-        { id: 'inviter', label: t('hostInvites.list.invitedBy'), default: true, render: (invite) => <span className="[overflow-wrap:anywhere]" data-testid={`host-invite-inviter-${invite.id}`}>{inviter(invite)}</span> },
+        { id: 'inviter', label: t('hostInvites.list.invitedBy'), default: true, render: (invite) => <span className="block [overflow-wrap:anywhere] xl:min-w-20" data-testid={`host-invite-inviter-${invite.id}`}>{inviter(invite)}</span> },
         { id: 'state', label: t('admin.suppliers.table.status'), default: true, cardStatus: true, render: state },
-        { id: 'expiresAt', label: t('hostInvites.list.expiresAt'), default: true, render: (invite) => (invite.state === 'Used' ? '—' : date(invite.expiresAt)) },
+        { id: 'expiresAt', label: t('hostInvites.list.expiresAt'), default: true, render: (invite) => (invite.state === 'Used' ? '—' : <span className="block xl:min-w-14">{date(invite.expiresAt)}</span>) },
       ],
       primaryAction: (invite) => (invite.state === 'Pending' || invite.state === 'Expired'
         ? { label: t('hostInvites.list.resend'), variant: 'outline', disabled: busyId === invite.id, onSelect: () => setAsked({ action: 'resend', invite }), testId: `host-invite-resend-${invite.id}` }

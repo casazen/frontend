@@ -112,18 +112,17 @@ export function AdminServiceDisputesPage() {
       ],
       rowHref: address,
       primaryAction: (dispute) => ({
-        label: t(isOpenServiceDispute(dispute.status) ? 'admin.serviceDisputes.open' : 'admin.serviceDisputes.view'), variant: 'outline', testId: 'service-disputes-open',
+        label: t(isOpenServiceDispute(dispute.status) ? 'admin.serviceDisputes.open' : 'admin.serviceDisputes.view'), variant: 'outline', opensRow: true, testId: 'service-disputes-open',
         onSelect: () => select(dispute.id),
       }),
       card: (dispute) => ({
         title: place(dispute),
-        sub: [dispute.supplierName, payerText(dispute, t), disputeReasonText(dispute, t)].join(' · '),
-        status: <span className="font-semibold">{money(dispute, dispute.refundableCents)}</span>,
+        sub: <>{[dispute.supplierName, payerText(dispute, t), disputeReasonText(dispute, t)].join(' · ')} · {money(dispute, dispute.refundableCents)}</>,
+        status: <DisputeStatus dispute={dispute} withAi={withAi} short />,
         meta: [
           ...(dispute.status === 'AwaitingDecision' && dispute.decisionDueAt ? [{ text: t('admin.serviceDisputes.decideBy', { when: when(dispute.decisionDueAt) }) }] : []),
           ...(withAi && dispute.ai ? [{ text: `${t('admin.serviceDisputes.table.aiProposal')}: ${proposal(dispute)}` }] : []),
         ],
-        foot: <DisputeStatus dispute={dispute} withAi={withAi} />,
       }),
       countLabel: (count) => t('admin.serviceDisputes.count', { count }),
       empty: { icon: Scale, title: t('admin.serviceDisputes.empty'), description: t('admin.serviceDisputes.emptyDescription') },

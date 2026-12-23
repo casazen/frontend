@@ -376,6 +376,7 @@ describe('route-manifest main menu (UI-04a)', () => {
       // The staff work queues, from the light counts of the console.
       ['/app/admin/workspaces', 'staffWorkspaces'],
       ['/app/admin/billing', 'staffInvoices'],
+      ['/app/admin/suppliers/payments', 'staffPayments'],
       ['/app/admin/service-disputes', 'staffDisputes'],
       ['/app/admin/jobs', 'staffJobs'],
       ['/app/short-rent/messages', 'messages'],

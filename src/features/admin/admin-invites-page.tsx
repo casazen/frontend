@@ -22,7 +22,7 @@ export function AdminInvitesPage() {
         action={isPhone ? undefined : <Button asChild variant="outline"><Link to={QR_PATH}><QrCode className="size-4" aria-hidden="true" />{t('admin.invites.qrLink')}</Link></Button>}
       />
       <Alert variant="info" icon={ShieldCheck}>{t('admin.staffInvite.hint')}</Alert>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,7fr)]">
         <HostInviteForm scope="admin" />
         {isPhone ? <AdminInvitesList /> : <PanelSection title={t('admin.staffInvite.listTitle')}><AdminInvitesList /></PanelSection>}
       </div>

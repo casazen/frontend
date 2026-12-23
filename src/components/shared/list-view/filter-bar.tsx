@@ -36,7 +36,7 @@ const PILL =
 
 /**
  * The single row of filters of the staff boards: the search, the state as pills that scroll sideways when they do not fit, and
- * «Filtri» with everything else. On a phone the pills go under the search and «Filtri» is a sheet from the bottom.
+ * «Filtri» with everything else. On a phone the pills go under the search, when there is one, and «Filtri» is a sheet from the bottom.
  */
 export function FilterBar({ search, chips = [], chipsLabel, panel, filterCount = 0, note, open = false, onOpenChange, buttonRef, testId = 'list-toolbar' }: FilterBarProps) {
   const { t } = useTranslation();
@@ -88,7 +88,7 @@ export function FilterBar({ search, chips = [], chipsLabel, panel, filterCount =
       {search}
       {chips.length > 0 ? (
         <div ref={strip} role="group" aria-label={chipsLabel ?? t('listView.chips.label')} data-testid="list-chips"
-          className="-m-1 flex min-w-0 gap-2 overflow-x-auto p-1 [scrollbar-width:none] max-md:order-last max-md:w-full max-md:shrink-0">
+          className={cn('-m-1 flex min-w-0 gap-2 overflow-x-auto p-1 [scrollbar-width:none]', search ? 'max-md:order-last max-md:w-full max-md:shrink-0' : 'max-md:flex-1')}>
           {chips.map(({ id, label, icon: Icon, hint, count, active, onSelect, testId: chipTestId }) => (
             <button key={id} type="button" aria-pressed={active} title={hint} onClick={onSelect} data-testid={chipTestId ?? `list-chip-${id}`}
               className={cn(PILL, active && 'border-(--ink-700) bg-(--ink-700) text-white hover:bg-(--ink-700)')}>

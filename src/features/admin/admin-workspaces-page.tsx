@@ -118,7 +118,7 @@ export function AdminWorkspacesPage() {
       }] : []),
     ],
     primaryAction: (row) => ({
-      icon: Settings2, variant: 'outline', label: t('admin.workspaces.manage'), onSelect: () => setSelectedId(row.id),
+      icon: Settings2, variant: 'outline', opensRow: true, label: t('admin.workspaces.manage'), onSelect: () => setSelectedId(row.id),
     }),
     card: (row) => ({
       lead: <Monogram name={row.name} className="size-10 rounded-full bg-(--ink-600) text-xs text-white" />,

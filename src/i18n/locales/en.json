@@ -3648,7 +3648,7 @@
       },
       "host": {
         "title": "Host invite",
-        "description": "Opens the host signup: they choose short rentals and create their first property right away.",
+        "description": "Opens the host signup: they choose short or long rentals and create their first property right away.",
         "printSubtitle": "Do you rent out your home? Scan and start managing it with CasaZen."
       },
       "qrAlt": "QR code: {{title}}",
@@ -21231,6 +21231,8 @@
       "staffInvoices_other": "{{count}} invoices to check",
       "staffDisputes_one": "{{count}} dispute to decide",
       "staffDisputes_other": "{{count}} disputes to decide",
+      "staffPayments_one": "{{count}} payment to check",
+      "staffPayments_other": "{{count}} payments to check",
       "staffAssist_one": "{{count}} open help request",
       "staffAssist_other": "{{count}} open help requests",
       "staffJobs_one": "{{count}} failed job",

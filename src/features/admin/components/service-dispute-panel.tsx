@@ -26,11 +26,12 @@ const STATUS_ICON: Record<AdminServiceDisputeStatus, LucideIcon> = {
   Withdrawn: Undo2,
 };
 
-export function DisputeStatus({ dispute, withAi }: { dispute: AdminServiceDispute; withAi: boolean }) {
+export function DisputeStatus({ dispute, withAi, short = false }: { dispute: AdminServiceDispute; withAi: boolean; short?: boolean }) {
   const { t } = useTranslation();
   const decided = dispute.status === 'ResolvedForCustomer' || dispute.status === 'ResolvedForSupplier';
   const byAi = withAi && dispute.ai?.decidedByAi === true && decided;
   const refunding = dispute.status === 'ResolvedForCustomer' && !dispute.settled;
+  if (short && dispute.overdue) return <StatusPill tone="danger" icon={AlertTriangle}>{t('admin.serviceDisputes.overdue')}</StatusPill>;
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       <StatusPill tone={dispute.status === 'AwaitingDecision' ? 'warning' : refunding ? 'info' : decided ? 'success' : 'neutral'} icon={byAi ? Sparkles : (STATUS_ICON[dispute.status] ?? Hourglass)}>
