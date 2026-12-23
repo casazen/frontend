@@ -8,6 +8,7 @@ import { ListView } from '@/components/shared/list-view/list-view';
 import { Button } from '@/components/ui/button';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { houseGuidePath } from '@/features/properties/properties-paths';
@@ -99,6 +100,8 @@ export function AccountPropertiesPage() {
     [setResponsible],
   );
   const onAdd = useMemo(() => (rights.shortWrite || rights.longWrite ? () => setAdding(true) : undefined), [rights.shortWrite, rights.longWrite]);
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const viewSwitch = <PropertyViewSwitch current="access" />;
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const canOpen = useCommercialRouteAccess();
@@ -143,6 +146,7 @@ export function AccountPropertiesPage() {
         </div>
       ) : null}
 
+      {isPhone && viewSwitch}
       <ListView
         list={list}
         rows={data.rows ?? []}
@@ -153,7 +157,7 @@ export function AccountPropertiesPage() {
         onRetry={data.refetch}
         viewsScope={viewsScope}
         testId="account-properties-list"
-        filterStart={<PropertyViewSwitch current="access" />}
+        filterStart={isPhone ? undefined : viewSwitch}
       />
 
       <PlanFoot />

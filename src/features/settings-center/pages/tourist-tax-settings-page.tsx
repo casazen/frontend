@@ -48,9 +48,14 @@ function rateAmount(rate: TouristTaxRate, country: string, t: TFunction): string
   return formatCurrency(rate.ratePerPersonPerNight, country === 'CH' ? 'CHF' : 'EUR');
 }
 
-/** The rates of a comune often differ by season or category: each one is on its own line. */
-function RateLines({ rates, children }: { rates: TouristTaxRate[]; children: (rate: TouristTaxRate) => React.ReactNode }) {
-  return <span className="grid gap-1">{rates.map((rate) => <span key={rate.id}>{children(rate)}</span>)}</span>;
+interface RateRow {
+  comune: ComuneInUse;
+  rate: TouristTaxRate | null;
+}
+
+/** The rates of a comune often differ by season or category: each one is a row, with its own nights and exemptions. */
+function rateRows(comuni: ComuneInUse[]): RateRow[] {
+  return comuni.flatMap((comune) => comune.rates.length > 0 ? comune.rates.map((rate) => ({ comune, rate })) : [{ comune, rate: null }]);
 }
 
 function RatesCard({ comuni }: { comuni: ComuneInUse[] }) {
@@ -63,54 +68,36 @@ function RatesCard({ comuni }: { comuni: ComuneInUse[] }) {
       ) : (
         <SettingsTable
           label={t('settingsCenter.touristTax.ratesTitle')}
-          rows={comuni}
-          rowKey={(comune) => comune.istatCode ?? comune.city}
+          rows={rateRows(comuni)}
+          rowKey={({ comune, rate }) => rate?.id ?? comune.istatCode ?? comune.city}
           columns={[
-            { id: 'comune', label: t('settingsCenter.touristTax.columns.comune'), render: (comune) => comune.city },
-            { id: 'properties', label: t('settingsCenter.touristTax.columns.properties'), render: (comune) => comune.propertyCount },
+            { id: 'comune', label: t('settingsCenter.touristTax.columns.comune'), render: ({ comune }) => comune.city },
+            { id: 'properties', label: t('settingsCenter.touristTax.columns.properties'), render: ({ comune }) => comune.propertyCount },
             {
               id: 'rate',
               label: t('settingsCenter.touristTax.columns.rate'),
-              render: (comune) => comune.rates.length === 0
+              render: ({ comune, rate }) => rate === null
                 ? <StatusPill tone="warning" icon={TriangleAlert}>{t('settingsCenter.touristTax.rateMissing')}</StatusPill>
-                : (
-                  <RateLines rates={comune.rates}>
-                    {(rate) => <>{rateAmount(rate, comune.country, t)}{rate.accommodationCategory ? <span className="text-muted-foreground"> · {rate.accommodationCategory}</span> : null}</>}
-                  </RateLines>
-                ),
+                : <span>{rateAmount(rate, comune.country, t)}{rate.accommodationCategory ? <span className="text-muted-foreground"> · {rate.accommodationCategory}</span> : null}</span>,
             },
             {
               id: 'exemptions',
               label: t('settingsCenter.touristTax.columns.exemptions'),
-              render: (comune) => comune.rates.length === 0 ? missing : (
-                <RateLines rates={comune.rates}>
-                  {(rate) => rate.minimumAge > 0 ? t('settingsCenter.touristTax.under', { age: rate.minimumAge }) : missing}
-                </RateLines>
-              ),
+              render: ({ rate }) => rate && rate.minimumAge > 0 ? t('settingsCenter.touristTax.under', { age: rate.minimumAge }) : missing,
             },
             {
               id: 'max',
               label: t('settingsCenter.touristTax.columns.max'),
-              render: (comune) => comune.rates.length === 0 ? missing : (
-                <RateLines rates={comune.rates}>
-                  {(rate) => rate.maxNights ? t('settingsCenter.touristTax.nights', { count: rate.maxNights }) : missing}
-                </RateLines>
-              ),
+              render: ({ rate }) => rate?.maxNights ? t('settingsCenter.touristTax.nights', { count: rate.maxNights }) : missing,
             },
             {
               id: 'source',
               label: t('settingsCenter.touristTax.columns.source'),
-              render: (comune) => comune.rates.length === 0
-                ? supportConfig.email
-                  ? <a className="font-medium text-primary-text underline underline-offset-4" href={`mailto:${supportConfig.email}?subject=${encodeURIComponent(t('settingsCenter.touristTax.reportSubject', { comune: comune.city }))}`}>{t('settingsCenter.touristTax.report')}</a>
-                  : missing
-                : (
-                  <RateLines rates={comune.rates}>
-                    {(rate) => rate.sourceUrl
-                      ? <a className="font-medium text-primary-text underline underline-offset-4" href={rate.sourceUrl} target="_blank" rel="noreferrer">{t('settingsCenter.touristTax.openSource')}</a>
-                      : missing}
-                  </RateLines>
-                ),
+              render: ({ comune, rate }) => {
+                if (rate?.sourceUrl) return <a className="font-medium text-primary-text underline underline-offset-4" href={rate.sourceUrl} target="_blank" rel="noreferrer">{t('settingsCenter.touristTax.openSource')}</a>;
+                if (rate === null && supportConfig.email) return <a className="font-medium text-primary-text underline underline-offset-4" href={`mailto:${supportConfig.email}?subject=${encodeURIComponent(t('settingsCenter.touristTax.reportSubject', { comune: comune.city }))}`}>{t('settingsCenter.touristTax.report')}</a>;
+                return missing;
+              },
             },
           ]}
         />
