@@ -1,5 +1,7 @@
 {
   "supplierCrm": {
+    "chat": "Apri WhatsApp",
+    "chatHint": "Modifica la bozza e conferma l’invio in WhatsApp. La chat non aggiorna lo storico del CRM.",
     "send": "Invita o scrivi · {{count}}",
     "list": "Elenco CRM",
     "suppliers": "Fornitori",

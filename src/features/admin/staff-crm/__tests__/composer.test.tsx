@@ -1,3 +1,4 @@
+import { WhatsAppChat } from '../whatsapp';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Composer } from '../composer';
@@ -78,4 +79,17 @@ it('queues only eligible suppliers without a pending invitation', () => {
   fireEvent.click(screen.getByRole('checkbox'));
   fireEvent.click(screen.getByRole('button', { name: /Metti in coda/ }));
   expect(submit).toHaveBeenCalledWith(expect.objectContaining({ channel: 'invite', recipients: { one: 3 } }));
+});
+
+it('opens an editable personal chat only with WhatsApp permission', () => {
+  const record = { ...lead, priority: '1 • Pilota', whatsappProof: 'Opt-in' };
+  const { rerender } = render(<WhatsAppChat record={record} />);
+  const link = screen.getByRole('link', { hidden: true });
+  expect(new URL(link.getAttribute('href')!).searchParams.get('text')).toContain('Design Partner');
+  fireEvent.change(screen.getByRole('textbox', { hidden: true }), { target: { value: 'Ciao & demo?' } });
+  expect(link.getAttribute('href')).toBe('https://wa.me/393301234567?text=Ciao%20%26%20demo%3F');
+  rerender(<WhatsAppChat record={{ ...record, blocked: true }} />);
+  expect(screen.queryByRole('link', { hidden: true })).toBeNull();
+  rerender(<WhatsAppChat record={lead} />);
+  expect(screen.queryByRole('link', { hidden: true })).toBeNull();
 });
