@@ -129,9 +129,9 @@ export function ChangeSupplierButton({ request, longRent = false, canEdit }: Rea
     <>
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         size="sm"
-        className="min-h-11"
+        className="text-[13px]"
         onClick={() => setOpen(true)}
         aria-label={t('interventions.reassign.open', { supplier: request.supplierName?.trim() || t('longRentRequests.detail.supplierFallback') })}
         data-testid="intervention-change-supplier"

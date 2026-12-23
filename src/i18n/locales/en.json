@@ -14996,7 +14996,8 @@
       "remindInHours_other": "You can remind in {{count}} hours",
       "remindInMinutes_one": "You can remind in {{count}} minute",
       "remindInMinutes_other": "You can remind in {{count}} minutes",
-      "requestAgain": "Request again"
+      "requestAgain": "Request again",
+      "sendToAnother": "Send to another"
     },
     "cancel": {
       "back": "Go back",
@@ -15118,13 +15119,20 @@
       },
       "priceTbd": "To be agreed",
       "searchLabel": "Search the jobs",
-      "searchPlaceholder": "Search by type, property or supplier",
+      "searchPlaceholder": "Search type, property, supplier",
       "showAll": "Show all",
       "urgency": {
         "Emergency": "Emergency",
         "High": "Urgent"
       },
-      "refunded": "{{amount}} back"
+      "refunded": "{{amount}} back",
+      "todayBy": "today by {{time}}",
+      "beforeArrival": "before the arrival at {{time}}",
+      "answerBy": "answer by {{when}}",
+      "searchShort": "Search jobs",
+      "openTotal": "Total open · {{count}}",
+      "shown_one": "{{shown}} of {{total}} job",
+      "shown_other": "{{shown}} of {{total}} jobs"
     },
     "pay": {
       "description": "You pay {{amount}} to {{supplier}} by card, without leaving CasaZen.",
@@ -15211,6 +15219,27 @@
       "paid": "Completed and paid",
       "partlyRefunded": "Partly refunded",
       "refunded": "Refunded"
+    },
+    "state": {
+      "problemReported": "Problem reported",
+      "underReview": "Under review",
+      "refunding": "Refund in progress",
+      "refunded": "Refunded",
+      "partlyRefunded": "Partly refunded",
+      "paid": "Completed and paid",
+      "paidDisputeClosed": "Completed and paid · report closed",
+      "quote": "Quote to review",
+      "proposal": "New time proposed",
+      "authorize": "To authorize",
+      "waiting": "Waiting",
+      "taken": "Taken on",
+      "working": "In progress",
+      "amount": "Amount to confirm",
+      "toCheck": "Completed · to check",
+      "toPay": "To pay",
+      "completed": "Completed",
+      "rejected": "Declined",
+      "cancelled": "Canceled"
     }
   },
   "invitation": {
@@ -36151,10 +36180,10 @@
       "repliedToast": "Reply sent",
       "replyFailed": "We could not send the reply. Try again.",
       "replyHint": "Write the facts: what you did, when, and what happened.",
-      "replyLabel": "Your reply",
+      "replyLabel": "Your answer",
       "replyPlaceholder": "For example: I arrived at the agreed time and finished the work as described.",
       "said": "What {{name}} wrote",
-      "send": "Send the reply",
+      "send": "Send the answer",
       "status": {
         "AwaitingDecision": "Waiting for the decision of CasaZen",
         "AwaitingSupplier": "Waiting for your reply",
@@ -36180,7 +36209,7 @@
       },
       "quick": {
         "title": "Reply with one tap",
-        "redo": "I’ll come back to fix it",
+        "redo": "I will come back and fix it",
         "hint": "The customer and CasaZen see that you are coming back to fix it. If you write something below, we send it along."
       },
       "addPhoto": "Add a photo",
@@ -36377,7 +36406,7 @@
         "subShown": "Visible: you accepted",
         "title": "Address and contacts"
       },
-      "description": "Answer your customers and follow every job through to the end.",
+      "description": "Answer customers and follow each job until you are paid.",
       "empty": {
         "availability": "Set your availability",
         "description": "Your customers’ requests arrive here, with the time you have to answer. Services and availability are what make them arrive.",
@@ -36446,7 +36475,7 @@
       },
       "list": {
         "columns": {
-          "price": "Net amount",
+          "price": "You get",
           "request": "Request",
           "source": "Where from",
           "state": "State",
@@ -36458,7 +36487,9 @@
         "loadError": "Could not load the requests.",
         "nameSearch": "No service or comune matches “{{text}}”: here are the customers with that name among the requests loaded.",
         "search": "Search requests by service, comune or customer",
-        "searchPlaceholder": "Search service, comune or customer"
+        "searchPlaceholder": "Search service, comune or customer",
+        "export": "Export CSV",
+        "searchShort": "Search requests"
       },
       "loadError": "Could not load the request.",
       "loading": "Loading the request…",
@@ -38308,9 +38339,9 @@
     },
     "disputes": {
       "title": "Disputes",
-      "description": "The problems your customers reported. Answer by the deadline: then CasaZen decides.",
-      "reason": "Reason",
-      "money": "Your pay",
+      "description": "Problems reported by customers. Answer by the deadline: then CasaZen decides.",
+      "reason": "What they report",
+      "money": "You get",
       "held": "{{amount}} on hold",
       "insteadOf": "instead of {{amount}}",
       "reply": "Answer",
@@ -38334,6 +38365,29 @@
       "count_one": "{{count}} dispute",
       "count_other": "{{count}} disputes",
       "loadError": "The disputes could not be loaded"
+    },
+    "state": {
+      "replyToday": "Answer by {{time}}",
+      "replyBy": "Answer by {{when}}",
+      "replyDispute": "To answer",
+      "underReview": "Under review",
+      "refunding": "Refund in progress",
+      "partlyPaid": "Partly paid",
+      "notPaid": "Not paid",
+      "paid": "Paid",
+      "transferWaiting": "Payment waiting",
+      "paymentComing": "Payment on its way",
+      "toAnswer": "To answer",
+      "backupActive": "Backup: to accept",
+      "backupWaiting": "You are a backup",
+      "backupAccepted": "Backup accepted",
+      "waitingCustomer": "Waiting for the customer",
+      "scheduled": "Scheduled",
+      "inProgress": "In progress",
+      "toCollect": "To collect",
+      "late": "To collect · late",
+      "rejected": "Declined",
+      "cancelled": "Canceled"
     }
   },
   "supplierShowcase": {
@@ -42197,7 +42251,7 @@
     "history": {
       "title": "Stripe transactions",
       "payment": "Payment and documents",
-      "charge": "Customer → CasaZen",
+      "charge": "Charged to the card",
       "direct": "Customer → Supplier",
       "receipt": "Stripe receipt",
       "receiptError": "Receipt unavailable. Please try again later.",
@@ -42219,8 +42273,10 @@
       "action": "Refund requires action",
       "net": "Net customer spend",
       "unavailable": "PDF unavailable. Please try again later.",
-      "transfer": "CasaZen → Supplier",
-      "transferId": "Transfer ID"
+      "transfer": "Transfer to the supplier",
+      "transferId": "Transfer ID",
+      "authorized": "Amount blocked on the card",
+      "refund": "Refund to the customer"
     },
     "title": "CasaZen guarantee",
     "total": "Total",
@@ -44656,14 +44712,211 @@
       "blocked": "Blocked on the customer's card",
       "held": "Held by CasaZen",
       "refunded": "Back to the customer",
-      "supplier": "To you"
+      "supplier": "To you",
+      "guarantee": "CasaZen guarantee"
     },
     "staff": {
       "blocked": "Blocked on the customer's card",
       "held": "In CasaZen's Stripe account",
       "refunded": "Refunded to the customer",
-      "supplier": "To the supplier",
+      "supplier": "Transferred to the supplier",
       "guarantee": "Kept by CasaZen"
+    },
+    "totalOnly": "Total"
+  },
+  "desk": {
+    "copy": "Copy {{value}}",
+    "previous": "Previous",
+    "next": "Next",
+    "today": "today",
+    "at": "at",
+    "todayAt": "today at {{time}}",
+    "showAll": "Show all",
+    "action": "Action",
+    "nothingToDo": "Nothing to do",
+    "open": "Open",
+    "listOptions": "List",
+    "movements": "Movements",
+    "export": "Export",
+    "section": "Section",
+    "movement": {
+      "authorized": "Authorized",
+      "done": "Done",
+      "pending": "In progress",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "action": "To verify",
+      "planned": "Planned",
+      "waiting": "Waiting",
+      "toAnswer": "To answer"
+    }
+  },
+  "requestPhotos": {
+    "title": "Photos",
+    "count": "Photos · {{count}}",
+    "yours": "Yours",
+    "supplier": "Supplier",
+    "customer": "Customer"
+  },
+  "requestDesk": {
+    "listDone": "List complete: {{done}} of {{total}} items.",
+    "listPartly": "List: {{done}} of {{total}} items.",
+    "before": "Before",
+    "after": "After",
+    "photo": "Photo {{index}}",
+    "host": {
+      "position": "Job {{index}} of {{total}}",
+      "kicker": "Job {{code}}",
+      "quoteTitle": "Quote",
+      "quoteTotal": "Total, VAT included",
+      "guarantee": "CasaZen guarantee",
+      "supplierPrice": "Supplier's price",
+      "total": "Total",
+      "supplierNote": "Note from the supplier: “{{note}}”",
+      "arrival": "Arrival on {{day}}:",
+      "arrivalAt": "Arrival on {{day}} at {{time}}:",
+      "proof": "The supplier's proof",
+      "doneAt": "Done at {{time}}",
+      "trusted": "trusted supplier",
+      "reply": "The supplier's reply",
+      "yourReport": "Your report",
+      "asks": {
+        "redo": "You ask them to come back and fix it.",
+        "partial_refund": "You ask for a partial refund.",
+        "full_refund": "You ask for a full refund."
+      },
+      "history": {
+        "quote": "Quote received · {{amount}}",
+        "sent": "Request sent to {{supplier}}"
+      },
+      "problemReported": {
+        "title": "We are waiting for the supplier's reply",
+        "body": "They have until {{when}}. Meanwhile the payment is on hold.",
+        "bodyNoDate": "Meanwhile the payment is on hold.",
+        "then": "Then: CasaZen decides, by {{when}}."
+      },
+      "underReview": {
+        "title": "CasaZen is deciding",
+        "body": "The payment stays on hold. If we do not decide by {{when}}, you get {{amount}} back.",
+        "bodyNoDate": "The payment stays on hold until the decision."
+      },
+      "refunding": {
+        "title": "CasaZen agreed with you",
+        "body": "We asked Stripe to give you {{amount}} back. It goes to the card you paid with.",
+        "then": "Then: the supplier receives the rest."
+      },
+      "refunded": {
+        "title": "You got {{amount}} back",
+        "partly": "You paid {{amount}} in all. The supplier received the rest of their price.",
+        "full": "It is the supplier's whole price, and they are not paid. The CasaZen guarantee of {{amount}} is not refunded.",
+        "fullNoGuarantee": "It is the supplier's whole price, and they are not paid."
+      },
+      "supplierRight": {
+        "title": "CasaZen agreed with the supplier",
+        "withdrawn": "You withdrew your report",
+        "body": "The amount went to them and there is no refund."
+      },
+      "paid": {
+        "body": "The supplier received {{amount}}. There is nothing else to do."
+      },
+      "quote": {
+        "title": "Review the quote of {{amount}}",
+        "answered": "{{supplier}} answered {{when}}.",
+        "answerBy": "Answer by {{when}}.",
+        "then": "Then: you pay with Stripe and the supplier can start.",
+        "thenManual": "Then: you pay outside CasaZen, as agreed with the supplier."
+      },
+      "authorized": {
+        "title": "The supplier has to confirm",
+        "body": "The amount is blocked on the card, not charged. If they refuse or you cancel, it is released.",
+        "then": "Then: when they confirm, the amount is charged."
+      },
+      "waiting": {
+        "respondBy": "They have until {{when}} to answer."
+      },
+      "taken": {
+        "titleSupplier": "The supplier arrives {{day}} at {{time}}",
+        "title": "{{supplier}} arrives {{day}} at {{time}}",
+        "held": "The amount has been charged. CasaZen holds it; it is not the supplier’s yet.",
+        "then": "Then: the supplier does the job and uploads the proof."
+      },
+      "toCheck": {
+        "title": "Check the job by {{when}}",
+        "body": "If something is wrong, report a problem. Without a report the supplier is paid automatically.",
+        "then": "You do not have to confirm anything."
+      },
+      "toPay": {
+        "title": "Pay for the service with Stripe",
+        "then": "Follow the payment and any dispute here."
+      }
+    },
+    "sentAt": "Sent {{when}}",
+    "listTimes": "List with the times: {{done}} of {{total}} items.",
+    "supplier": {
+      "kicker": "Request {{code}}",
+      "cannot": "I cannot do it",
+      "openStripe": "Open Stripe",
+      "resumeStripe": "Resume the setup",
+      "callClient": "Call the customer",
+      "underReview": "We are weighing the report and your answer. Until then the payment stays on hold.",
+      "asks": {
+        "redo": "They ask you to come back and fix it.",
+        "partial_refund": "They ask for a partial refund.",
+        "full_refund": "They ask for a full refund."
+      },
+      "pay": {
+        "title": "Your pay",
+        "customerTotal": "Total paid by the customer"
+      },
+      "movement": {
+        "paid": "Paid by the customer to CasaZen",
+        "transfer": "Transfer to your Stripe account",
+        "retry": "When the account can receive it",
+        "from": "from {{when}}"
+      },
+      "reported": {
+        "title": "{{client}} reported a problem",
+        "body": "You have until {{when}}. If you do not answer, CasaZen decides anyway.",
+        "bodyToday": "You have until {{time}}. If you do not answer, CasaZen decides anyway."
+      },
+      "refunding": {
+        "title": "CasaZen agreed with the customer",
+        "body": "Stripe is giving {{amount}} back to the customer. The rest of your price follows right after."
+      },
+      "partlyPaid": {
+        "title": "You get {{amount}} instead of {{of}}",
+        "body": "CasaZen decided for the customer: they get {{amount}} back, taken from your pay."
+      },
+      "notPaid": {
+        "title": "You are not paid for this job",
+        "body": "CasaZen agreed with the customer: they get back the {{amount}} of your price.",
+        "then": "The decision stays in the history of the dispute."
+      },
+      "transferWaiting": {
+        "title": "Complete your Stripe account to receive {{amount}}",
+        "body": "The money is safe with CasaZen. We send it as soon as the account can receive it."
+      },
+      "paymentComing": {
+        "title": "You get {{amount}} after {{when}}",
+        "titleNoDate": "You get {{amount}} after the customer's check",
+        "body": "The customer has {{window}} to report a problem. If they do not, the payment leaves by itself."
+      },
+      "paid": {
+        "title": "You received {{amount}}",
+        "body": "The amount is in your Stripe account. The payout to your bank follows Stripe’s timing.",
+        "right": "CasaZen decided in your favour",
+        "withdrawn": "The customer withdrew the report",
+        "received": "You received {{amount}}. The amount is in your Stripe account."
+      },
+      "toAnswer": {
+        "title": "Answer by {{when}}",
+        "authorized": "The customer has already authorized the payment: if you accept, the money is safe."
+      },
+      "scheduled": {
+        "title": "The job is yours: {{day}} at {{time}}",
+        "held": "The customer has paid. CasaZen holds the amount until after the job.",
+        "then": "Then: complete the list and upload the photos."
+      }
     }
   }
 }

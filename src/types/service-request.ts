@@ -75,6 +75,11 @@ export interface ServiceRequest {
   requiredAfterPhotos?: number;
 
   propertyCity?: string | null;
+  propertyCode?: string | null;
+  propertyAddress?: string | null;
+  /** What the job is about, before it: from the host and from the supplier. */
+  photos?: ServiceRequestPhoto[];
+  canAddPhotos?: boolean;
   stay?: ServiceRequestStay | null;
   supplierContact?: ServiceRequestSupplierContact | null;
   hostAction?: ServiceRequestHostAction | null;
@@ -140,6 +145,14 @@ export interface OrgServiceRequestSettings {
   useBackupSuppliers: boolean;
 }
 
+export interface ServiceRequestPhoto {
+  id: string;
+  url: string;
+  caption?: string | null;
+  uploadedBy: 'Host' | 'Supplier' | (string & {});
+  uploadedAt: string;
+}
+
 export interface ServiceRequestWorkPhoto {
   id: string;
   url: string;
@@ -188,6 +201,7 @@ interface ServiceRequestStay {
   guestName: string;
   checkIn: string;
   checkOut: string;
+  arrivalTime?: string | null;
 }
 
 interface ServiceRequestSupplierContact {
@@ -288,6 +302,10 @@ export interface SendServiceRequestQuoteDto {
 }
 
 interface SupplierRequestPayment {
+  authorizedAt?: string | null;
+  capturedAt?: string | null;
+  /** What went back to the customer out of the price of the service. */
+  refunds?: { amountCents: number; status: string; at: string }[];
   transferId?: string | null;
   releaseAt?: string | null;
   releasedAt?: string | null;
@@ -318,6 +336,8 @@ interface SupplierRequestPayment {
 }
 
 export interface SupplierServiceRequest {
+  photos?: ServiceRequestPhoto[];
+  canAddPhotos?: boolean;
   dispute?: ServiceDisputeSummary | null;
   requiresPrepayment?: boolean;
   allowsPhotoInsteadOfReport?: boolean;
@@ -418,6 +438,8 @@ export interface InterventionCounts {
   toPay: number;
   done: number;
   needsAction: number;
+  openCount?: number;
+  openTotals?: { currency: string; amountCents: number }[];
 }
 
 /**

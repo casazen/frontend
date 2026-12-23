@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useTranslation } from 'react-i18next';
 
-export function CopyButton({ value, label }: { value: string; label: string }) {
+export function CopyButton({ value }: { value: string }) {
+  const { t } = useTranslation();
+  const label = t('desk.copy', { value });
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -15,8 +17,17 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
   };
   const Icon = copied ? Check : Copy;
   return (
-    <Button type="button" variant="ghost" size="icon" className="size-9 shrink-0" aria-label={label} title={label} onClick={() => void copy()}>
-      <Icon aria-hidden="true" className="size-4" />
-    </Button>
+    <button
+      type="button"
+      className="relative grid size-6 shrink-0 place-items-center rounded-sm text-muted-foreground after:absolute after:-inset-2 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={label}
+      title={label}
+      onClick={(event) => {
+        event.stopPropagation();
+        void copy();
+      }}
+    >
+      <Icon aria-hidden="true" className="size-3" />
+    </button>
   );
 }

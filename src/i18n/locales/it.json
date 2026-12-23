@@ -14996,7 +14996,8 @@
       "remindInHours_other": "Puoi sollecitare tra {{count}} ore",
       "remindInMinutes_one": "Puoi sollecitare tra {{count}} minuto",
       "remindInMinutes_other": "Puoi sollecitare tra {{count}} minuti",
-      "requestAgain": "Richiedi di nuovo"
+      "requestAgain": "Richiedi di nuovo",
+      "sendToAnother": "Invia a un altro"
     },
     "cancel": {
       "back": "Torna indietro",
@@ -15118,13 +15119,20 @@
       },
       "priceTbd": "Da definire",
       "searchLabel": "Cerca negli interventi",
-      "searchPlaceholder": "Cerca per tipo, immobile o fornitore",
+      "searchPlaceholder": "Cerca tipo, immobile, fornitore",
       "showAll": "Mostra tutti",
       "urgency": {
         "Emergency": "Emergenza",
         "High": "Urgente"
       },
-      "refunded": "tornati {{amount}}"
+      "refunded": "tornati {{amount}}",
+      "todayBy": "oggi entro {{time}}",
+      "beforeArrival": "prima dell'arrivo delle {{time}}",
+      "answerBy": "risposta entro le {{when}}",
+      "searchShort": "Cerca intervento",
+      "openTotal": "Totale aperti · {{count}}",
+      "shown_one": "{{shown}} di {{total}} intervento",
+      "shown_other": "{{shown}} di {{total}} interventi"
     },
     "pay": {
       "description": "Paghi {{amount}} a {{supplier}} con la carta, senza uscire da CasaZen.",
@@ -15211,6 +15219,27 @@
       "paid": "Completata e pagata",
       "partlyRefunded": "Rimborsata in parte",
       "refunded": "Rimborsata"
+    },
+    "state": {
+      "problemReported": "Problema segnalato",
+      "underReview": "In valutazione",
+      "refunding": "Rimborso in corso",
+      "refunded": "Rimborsata",
+      "partlyRefunded": "Rimborsata in parte",
+      "paid": "Completata e pagata",
+      "paidDisputeClosed": "Completata e pagata · segnalazione chiusa",
+      "quote": "Preventivo da valutare",
+      "proposal": "Nuovo orario proposto",
+      "authorize": "Da autorizzare",
+      "waiting": "In attesa",
+      "taken": "Preso in carico",
+      "working": "In corso",
+      "amount": "Importo da confermare",
+      "toCheck": "Completata · da controllare",
+      "toPay": "Da pagare",
+      "completed": "Completato",
+      "rejected": "Rifiutato",
+      "cancelled": "Annullato"
     }
   },
   "invitation": {
@@ -36377,7 +36406,7 @@
         "subShown": "Visibili: hai accettato",
         "title": "Indirizzo e contatti"
       },
-      "description": "Rispondi ai clienti e segui ogni lavoro fino alla fine.",
+      "description": "Rispondi ai clienti e segui ogni lavoro fino all'incasso.",
       "empty": {
         "availability": "Imposta la disponibilità",
         "description": "Le richieste dei clienti arrivano qui, con il tempo che hai per rispondere. Servizi e disponibilità sono ciò che le fa arrivare.",
@@ -36446,7 +36475,7 @@
       },
       "list": {
         "columns": {
-          "price": "Compenso netto",
+          "price": "Ricevi",
           "request": "Richiesta",
           "source": "Provenienza",
           "state": "Stato",
@@ -36458,7 +36487,9 @@
         "loadError": "Impossibile caricare le richieste.",
         "nameSearch": "Nessun servizio o comune con «{{text}}»: ecco i clienti con questo nome tra le richieste caricate.",
         "search": "Cerca richieste per servizio, comune o cliente",
-        "searchPlaceholder": "Cerca servizio, comune o cliente"
+        "searchPlaceholder": "Cerca servizio, comune o cliente",
+        "export": "Esporta CSV",
+        "searchShort": "Cerca richiesta"
       },
       "loadError": "Impossibile caricare la richiesta.",
       "loading": "Caricamento della richiesta…",
@@ -38309,8 +38340,8 @@
     "disputes": {
       "title": "Contestazioni",
       "description": "I problemi segnalati dai clienti. Rispondi entro la scadenza: poi decide CasaZen.",
-      "reason": "Motivo",
-      "money": "Compenso",
+      "reason": "Cosa segnala",
+      "money": "Ricevi",
       "held": "Fermi {{amount}}",
       "insteadOf": "invece di {{amount}}",
       "reply": "Rispondi",
@@ -38334,6 +38365,29 @@
       "count_one": "{{count}} contestazione",
       "count_other": "{{count}} contestazioni",
       "loadError": "Impossibile caricare le contestazioni"
+    },
+    "state": {
+      "replyToday": "Rispondi entro le {{time}}",
+      "replyBy": "Rispondi entro {{when}}",
+      "replyDispute": "Da rispondere",
+      "underReview": "In valutazione",
+      "refunding": "Rimborso in corso",
+      "partlyPaid": "Pagata in parte",
+      "notPaid": "Non pagata",
+      "paid": "Pagata",
+      "transferWaiting": "Pagamento in attesa",
+      "paymentComing": "Pagamento in arrivo",
+      "toAnswer": "Da rispondere",
+      "backupActive": "Riserva: da accettare",
+      "backupWaiting": "Sei una riserva",
+      "backupAccepted": "Riserva accettata",
+      "waitingCustomer": "In attesa del cliente",
+      "scheduled": "Programmata",
+      "inProgress": "In corso",
+      "toCollect": "Da incassare",
+      "late": "Da incassare · in ritardo",
+      "rejected": "Rifiutata",
+      "cancelled": "Annullata"
     }
   },
   "supplierShowcase": {
@@ -42197,7 +42251,7 @@
     "history": {
       "title": "Movimenti Stripe",
       "payment": "Pagamento e documenti",
-      "charge": "Cliente → CasaZen",
+      "charge": "Addebito sulla carta",
       "direct": "Cliente → Fornitore",
       "receipt": "Ricevuta Stripe",
       "receiptError": "Ricevuta non disponibile. Riprova tra poco.",
@@ -42219,8 +42273,10 @@
       "action": "Rimborso da verificare",
       "net": "Spesa netta del cliente",
       "unavailable": "PDF non disponibile. Riprova tra poco.",
-      "transfer": "CasaZen → Fornitore",
-      "transferId": "ID trasferimento"
+      "transfer": "Trasferimento al fornitore",
+      "transferId": "ID trasferimento",
+      "authorized": "Importo bloccato sulla carta",
+      "refund": "Rimborso al cliente"
     },
     "title": "Garanzia CasaZen",
     "total": "Totale",
@@ -44656,14 +44712,211 @@
       "blocked": "Bloccati sulla carta del cliente",
       "held": "Trattenuti da CasaZen",
       "refunded": "Tornati al cliente",
-      "supplier": "A te"
+      "supplier": "A te",
+      "guarantee": "Garanzia CasaZen"
     },
     "staff": {
       "blocked": "Bloccati sulla carta del cliente",
       "held": "Sul conto Stripe di CasaZen",
       "refunded": "Rimborsati al cliente",
-      "supplier": "Al fornitore",
+      "supplier": "Trasferiti al fornitore",
       "guarantee": "Restano a CasaZen"
+    },
+    "totalOnly": "Totale"
+  },
+  "desk": {
+    "copy": "Copia {{value}}",
+    "previous": "Precedente",
+    "next": "Successivo",
+    "today": "oggi",
+    "at": "alle",
+    "todayAt": "oggi alle {{time}}",
+    "showAll": "Mostra tutti",
+    "action": "Azione",
+    "nothingToDo": "Niente da fare",
+    "open": "Apri",
+    "listOptions": "Elenco",
+    "movements": "Movimenti",
+    "export": "Esporta",
+    "section": "Sezione",
+    "movement": {
+      "authorized": "Autorizzato",
+      "done": "Riuscito",
+      "pending": "In corso",
+      "failed": "Non riuscito",
+      "canceled": "Annullato",
+      "action": "Da verificare",
+      "planned": "Previsto",
+      "waiting": "In attesa",
+      "toAnswer": "Da rispondere"
+    }
+  },
+  "requestPhotos": {
+    "title": "Foto",
+    "count": "Foto · {{count}}",
+    "yours": "Tua",
+    "supplier": "Fornitore",
+    "customer": "Cliente"
+  },
+  "requestDesk": {
+    "listDone": "Lista completa: {{done}} voci su {{total}}.",
+    "listPartly": "Lista: {{done}} voci su {{total}}.",
+    "before": "Prima",
+    "after": "Dopo",
+    "photo": "Foto {{index}}",
+    "host": {
+      "position": "Intervento {{index}} di {{total}}",
+      "kicker": "Intervento {{code}}",
+      "quoteTitle": "Preventivo",
+      "quoteTotal": "Totale, IVA inclusa",
+      "guarantee": "Garanzia CasaZen",
+      "supplierPrice": "Prezzo del fornitore",
+      "total": "Totale",
+      "supplierNote": "Nota del fornitore: «{{note}}»",
+      "arrival": "Arrivo {{day}}:",
+      "arrivalAt": "Arrivo {{day}} alle {{time}}:",
+      "proof": "La prova del fornitore",
+      "doneAt": "Fatto alle {{time}}",
+      "trusted": "fornitore fidato",
+      "reply": "La risposta del fornitore",
+      "yourReport": "La tua segnalazione",
+      "asks": {
+        "redo": "Chiedi che torni a sistemare.",
+        "partial_refund": "Chiedi un rimborso parziale.",
+        "full_refund": "Chiedi un rimborso totale."
+      },
+      "history": {
+        "quote": "Preventivo ricevuto · {{amount}}",
+        "sent": "Richiesta inviata a {{supplier}}"
+      },
+      "problemReported": {
+        "title": "Aspettiamo la risposta del fornitore",
+        "body": "Ha tempo fino a {{when}}. Intanto il pagamento è fermo.",
+        "bodyNoDate": "Intanto il pagamento è fermo.",
+        "then": "Poi: decide CasaZen, entro {{when}}."
+      },
+      "underReview": {
+        "title": "CasaZen sta decidendo",
+        "body": "Il pagamento resta fermo. Se non decidiamo entro {{when}}, ti tornano {{amount}}.",
+        "bodyNoDate": "Il pagamento resta fermo fino alla decisione."
+      },
+      "refunding": {
+        "title": "CasaZen ti ha dato ragione",
+        "body": "Abbiamo chiesto a Stripe di restituirti {{amount}}. Torna sulla carta usata per pagare.",
+        "then": "Poi: il fornitore riceve il resto."
+      },
+      "refunded": {
+        "title": "Ti sono tornati {{amount}}",
+        "partly": "Hai pagato in tutto {{amount}}. Il fornitore ha ricevuto il resto del suo prezzo.",
+        "full": "È tutto il prezzo del fornitore, che non viene pagato. La garanzia CasaZen di {{amount}} non si rimborsa.",
+        "fullNoGuarantee": "È tutto il prezzo del fornitore, che non viene pagato."
+      },
+      "supplierRight": {
+        "title": "CasaZen ha dato ragione al fornitore",
+        "withdrawn": "Hai ritirato la segnalazione",
+        "body": "L'importo è andato a lui e non c'è un rimborso."
+      },
+      "paid": {
+        "body": "Il fornitore ha ricevuto {{amount}}. Non devi fare altro."
+      },
+      "quote": {
+        "title": "Valuta il preventivo di {{amount}}",
+        "answered": "{{supplier}} ha risposto {{when}}.",
+        "answerBy": "Rispondi entro {{when}}.",
+        "then": "Poi: paghi con Stripe e il fornitore può iniziare.",
+        "thenManual": "Poi: paghi fuori da CasaZen, come concordato con il fornitore."
+      },
+      "authorized": {
+        "title": "Il fornitore deve confermare",
+        "body": "L'importo è bloccato sulla carta, non addebitato. Se rifiuta o annulli, si sblocca.",
+        "then": "Poi: quando conferma, l'importo viene addebitato."
+      },
+      "waiting": {
+        "respondBy": "Ha tempo per rispondere fino a {{when}}."
+      },
+      "taken": {
+        "titleSupplier": "Il fornitore arriva {{day}} alle {{time}}",
+        "title": "{{supplier}} arriva {{day}} alle {{time}}",
+        "held": "L'importo è stato addebitato. Lo trattiene CasaZen, non è ancora del fornitore.",
+        "then": "Poi: il fornitore fa il lavoro e carica la prova."
+      },
+      "toCheck": {
+        "title": "Controlla il lavoro entro {{when}}",
+        "body": "Se qualcosa non va, segnala un problema. Senza segnalazioni il fornitore viene pagato da solo.",
+        "then": "Non devi confermare nulla."
+      },
+      "toPay": {
+        "title": "Paga il servizio con Stripe",
+        "then": "Segui qui il pagamento e le eventuali contestazioni."
+      }
+    },
+    "sentAt": "Inviata {{when}}",
+    "listTimes": "Lista con gli orari: {{done}} voci su {{total}}.",
+    "supplier": {
+      "kicker": "Richiesta {{code}}",
+      "cannot": "Non posso farlo",
+      "openStripe": "Apri Stripe",
+      "resumeStripe": "Riprendi la configurazione",
+      "callClient": "Chiama il cliente",
+      "underReview": "Valuta la segnalazione e la tua risposta. Fino ad allora il pagamento resta fermo.",
+      "asks": {
+        "redo": "Chiede che torni a sistemare.",
+        "partial_refund": "Chiede un rimborso parziale.",
+        "full_refund": "Chiede un rimborso totale."
+      },
+      "pay": {
+        "title": "Il tuo compenso",
+        "customerTotal": "Totale pagato dal cliente"
+      },
+      "movement": {
+        "paid": "Pagati dal cliente a CasaZen",
+        "transfer": "Trasferimento sul tuo conto Stripe",
+        "retry": "Quando il conto può riceverli",
+        "from": "dal {{when}}"
+      },
+      "reported": {
+        "title": "{{client}} ha segnalato un problema",
+        "body": "Hai tempo fino a {{when}}. Se non rispondi, decide comunque CasaZen.",
+        "bodyToday": "Hai tempo fino alle {{time}}. Se non rispondi, decide comunque CasaZen."
+      },
+      "refunding": {
+        "title": "CasaZen ha dato ragione al cliente",
+        "body": "Stripe sta restituendo {{amount}} al cliente. Il resto del tuo prezzo arriva subito dopo."
+      },
+      "partlyPaid": {
+        "title": "Ricevi {{amount}} invece di {{of}}",
+        "body": "CasaZen ha deciso a favore del cliente: a lui tornano {{amount}}, tolti dal tuo compenso."
+      },
+      "notPaid": {
+        "title": "Per questo lavoro non ricevi un pagamento",
+        "body": "CasaZen ha dato ragione al cliente: gli tornano i {{amount}} del tuo prezzo.",
+        "then": "La decisione resta nello storico della contestazione."
+      },
+      "transferWaiting": {
+        "title": "Completa il conto Stripe per ricevere {{amount}}",
+        "body": "I soldi sono al sicuro da CasaZen. Li inviamo appena il conto può riceverli."
+      },
+      "paymentComing": {
+        "title": "Ricevi {{amount}} dopo {{when}}",
+        "titleNoDate": "Ricevi {{amount}} dopo il controllo del cliente",
+        "body": "Il cliente ha {{window}} per segnalare un problema. Se non lo fa, il pagamento parte da solo."
+      },
+      "paid": {
+        "title": "Hai ricevuto {{amount}}",
+        "body": "L'importo è sul tuo conto Stripe. Il versamento in banca segue i tempi di Stripe.",
+        "right": "CasaZen ha deciso a tuo favore",
+        "withdrawn": "Il cliente ha ritirato la segnalazione",
+        "received": "Hai ricevuto {{amount}}. L'importo è sul tuo conto Stripe."
+      },
+      "toAnswer": {
+        "title": "Rispondi entro {{when}}",
+        "authorized": "Il cliente ha già autorizzato il pagamento: se accetti, i soldi sono al sicuro."
+      },
+      "scheduled": {
+        "title": "Il lavoro è tuo: {{day}} alle {{time}}",
+        "held": "Il cliente ha pagato. CasaZen trattiene l'importo fino a dopo il lavoro.",
+        "then": "Poi: completa la lista e carica le foto."
+      }
     }
   }
 }

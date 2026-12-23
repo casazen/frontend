@@ -5,6 +5,7 @@ import { UserMenu } from '@/components/auth/user-menu';
 import { OrgBadge } from '@/components/org/org-badge';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { useUiStore } from '@/store/ui-store';
 import { useAppShell } from './app-shell-context';
 
 interface HeaderProps {
@@ -23,6 +24,7 @@ export function Header({ search, notifications, help }: HeaderProps) {
   const { isReady } = useWorkspace();
   const shell = useAppShell();
   const isPhone = useMediaQuery(PHONE_QUERY);
+  const phoneTitle = useUiStore((state) => state.phoneTitle);
 
   const phoneArea = isPhone ? shell?.contextKey : undefined;
   const staff = shell?.contextKey === 'admin';
@@ -32,7 +34,11 @@ export function Header({ search, notifications, help }: HeaderProps) {
       data-testid={isReady ? 'app-ready' : undefined}
       className="safe-area-top sticky top-0 z-40 flex h-[var(--header-height)] items-center gap-1 border-b bg-card px-2 md:gap-3 md:px-6"
     >
-      {staff ? (
+      {isPhone && phoneTitle ? (
+        <span aria-hidden="true" className="min-w-0 flex-1 truncate pl-2 text-[17px] font-semibold" data-testid="header-phone-title">
+          {phoneTitle}
+        </span>
+      ) : staff ? (
         <span className="flex min-w-0 flex-1 items-center gap-2 pl-2 font-semibold md:hidden">
           <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden />
           <span className="truncate">{t('areas.admin.name')}</span>

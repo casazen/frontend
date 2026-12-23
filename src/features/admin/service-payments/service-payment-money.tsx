@@ -15,12 +15,11 @@ const REFUND_TONE: Record<string, StatusTone> = { Succeeded: 'success', Failed: 
 const TONE_ICON: Record<StatusTone, LucideIcon> = { success: CircleCheck, danger: CircleX, warning: Clock, info: Clock, neutral: Ban };
 
 function StripeId({ id }: { id: string | null | undefined }) {
-  const { t } = useTranslation();
   if (!id) return null;
   return (
     <span className="inline-flex min-w-0 items-center gap-1">
       <code className="break-all text-xs">{id}</code>
-      <CopyButton value={id} label={t('admin.servicePayments.copy', { id })} />
+      <CopyButton value={id} />
     </span>
   );
 }

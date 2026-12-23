@@ -1,22 +1,14 @@
 import { useTranslation } from 'react-i18next';
-import { StatusBadge } from '@/components/shared/status/status-badge';
+import { DeskPill } from '@/components/shared/desk/desk';
 import type { ServiceRequest } from '@/types/service-request';
-import { OUTCOME_TONE, paymentOutcomeOf } from '../payment-outcome';
-import { closedWithRefund } from '../refund-closure';
+import { INTERVENTION_STATES, interventionStateOf } from './intervention-state';
 
-export function InterventionStatusBadge({ request }: { request: ServiceRequest }) {
+export function InterventionStatusBadge({ request, ...props }: { request: ServiceRequest; 'data-testid'?: string }) {
   const { t } = useTranslation();
-  const outcome = paymentOutcomeOf(request);
-  if (outcome) {
-    return (
-      <StatusBadge
-        kind="request"
-        status={request.status}
-        tone={OUTCOME_TONE[outcome]}
-        label={t(`interventions.outcome.${outcome}`)}
-        data-outcome={outcome}
-      />
-    );
-  }
-  return <StatusBadge kind="request" status={request.status} label={closedWithRefund(request) ? t('serviceDispute.closedWithRefund') : undefined} />;
+  const state = interventionStateOf(request);
+  return (
+    <DeskPill tone={INTERVENTION_STATES[state]} data-state={state} data-status={request.status} {...props}>
+      {t(`interventions.state.${state}`)}
+    </DeskPill>
+  );
 }

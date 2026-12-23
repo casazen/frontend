@@ -1,71 +1,31 @@
 import { useMemo } from 'react';
-import { ExternalLink, MessageSquareWarning, Scale } from 'lucide-react';
+import { Scale } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { PageHeader } from '@/components/layout/page-header';
+import { DeskHeader } from '@/components/shared/desk/desk-header';
 import { defineList } from '@/components/shared/list-view/define-list';
-import { ListView } from '@/components/shared/list-view/list-view';
+import { DeskListView } from '@/components/shared/list-view/desk-list-view';
 import type { ListRowAction } from '@/components/shared/list-view/list-types';
 import { useListState } from '@/components/shared/list-view/use-list-state';
-import { StatusPill } from '@/components/shared/status/status-pill';
-import { CategoryMark } from '@/features/marketplace/components/category-mark';
-import { supplierDisputeLabel } from '@/features/service-requests/guarantee/supplier-dispute-label';
 import { useSupplierInbox, useSupplierInboxCounts } from '@/queries/supplier/use-inbox';
-import { isOpenServiceDispute } from '@/types/service-dispute';
 import type { SupplierServiceRequest } from '@/types/service-request';
 import type { SupplierInboxDispute } from '@/types/supplier';
-import { RequestWho, WhenCell } from '../requests/request-cells';
-import { requestPath, requestTitle } from '../requests/request-model';
-import { formatMoney } from '../services/lib/service-money';
+import { REQUEST_DRAWER_KIND, requestPath, requestTitle } from '../requests/request-model';
+import '../requests/supplier-request-drawer';
+import { ReceivedCell, requestCell, supplierRequestCard } from '../requests/supplier-request-cells';
+import { SupplierStatePill } from '../requests/supplier-state-pill';
 
 const PAGE_SIZE = 20;
 const CHIPS: readonly SupplierInboxDispute[] = ['tutte', 'da-rispondere', 'in-valutazione', 'chiuse'];
 const REASONS = new Set(['not_done', 'incomplete', 'poor_quality', 'not_as_described', 'other']);
 
-const disputePath = (id: string) => `${requestPath(id)}?section=dispute`;
-
 function reasonText(request: SupplierServiceRequest, t: TFunction) {
   const reason = request.dispute?.reason;
-  return reason ? t(`supplier.dispute.reason.${REASONS.has(reason) ? reason : 'other'}`) : '—';
-}
-
-function received(request: SupplierServiceRequest): { cents: number; of: number } | null {
-  const price = request.payment?.netCents;
-  if (price == null) return null;
-  const back = isOpenServiceDispute(request.dispute?.status) ? 0 : (request.payment?.serviceRefundedCents ?? 0);
-  return { cents: Math.max(0, price - back), of: price };
-}
-
-function DisputeState({ request }: { request: SupplierServiceRequest }) {
-  const { t, i18n } = useTranslation();
-  const open = supplierDisputeLabel(request.dispute, t, i18n.language);
-  const money = received(request);
-  const outcome = !money || money.cents === money.of ? 'paid' : money.cents === 0 ? 'notPaid' : 'partlyPaid';
-  return open ? (
-    <StatusPill tone={open.tone} icon={open.tone === 'danger' ? MessageSquareWarning : Scale}>{open.text}</StatusPill>
-  ) : (
-    <StatusPill tone={outcome === 'paid' ? 'success' : outcome === 'notPaid' ? 'danger' : 'info'} icon={Scale} data-outcome={outcome}>
-      {t(`supplier.disputes.outcome.${outcome}`)}
-    </StatusPill>
-  );
-}
-
-function DisputeMoney({ request }: { request: SupplierServiceRequest }) {
-  const { t, i18n } = useTranslation();
-  const money = received(request);
-  if (!money) return <span className="text-foreground/70">—</span>;
-  const text = (cents: number) => formatMoney(cents, i18n.language, request.price?.currency);
-  if (isOpenServiceDispute(request.dispute?.status)) return <span className="whitespace-nowrap font-medium">{t('supplier.disputes.held', { amount: text(money.cents) })}</span>;
-  return (
-    <>
-      <span className="block whitespace-nowrap font-medium">{text(money.cents)}</span>
-      {money.cents < money.of ? <span className="block whitespace-nowrap text-xs text-foreground/70">{t('supplier.disputes.insteadOf', { amount: text(money.of) })}</span> : null}
-    </>
-  );
+  return reason ? t(`supplier.dispute.reason.${REASONS.has(reason) ? reason : 'other'}`).replace(/\.$/, '') : '—';
 }
 
 export function SupplierDisputesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const list = useMemo(
     () =>
       defineList<SupplierServiceRequest>({
@@ -80,35 +40,27 @@ export function SupplierDisputesPage() {
             always: true,
             rowHeader: true,
             priority: 1,
-            render: (request, cell) => (
-              <div className="flex min-w-0 items-center gap-3">
-                <CategoryMark category={request.category} />
-                <div className="min-w-0">
-                  {cell.open(requestTitle(request, t))}
-                  <RequestWho request={request} />
-                </div>
-              </div>
-            ),
+            className: 'w-[27%]',
+            render: (request, cell) => requestCell(request, cell, t),
           },
-          { id: 'when', label: t('supplier.requests.list.columns.when'), default: true, priority: 3, render: (request) => <WhenCell request={request} /> },
           { id: 'reason', label: t('supplier.disputes.reason'), default: true, priority: 2, render: (request) => reasonText(request, t) },
-          { id: 'state', label: t('supplier.requests.list.columns.state'), default: true, cardStatus: true, render: (request) => <DisputeState request={request} /> },
-          { id: 'money', label: t('supplier.disputes.money'), default: true, align: 'end', priority: 4, render: (request) => <DisputeMoney request={request} /> },
+          { id: 'state', label: t('supplier.requests.list.columns.state'), default: true, cardStatus: true, render: (request) => <SupplierStatePill request={request} /> },
+          { id: 'money', label: t('supplier.disputes.money'), default: true, align: 'end', priority: 4, render: (request) => <ReceivedCell request={request} onHold /> },
         ],
         chips: CHIPS.map((id) => ({ id, label: t(`supplier.disputes.chips.${id}`), counted: true, urgent: id === 'da-rispondere' })),
         defaultChip: 'tutte',
-        primaryAction: (request): ListRowAction => {
+        primaryAction: (request, openDetail): ListRowAction => {
           const reply = request.dispute?.status === 'AwaitingSupplier';
           return {
             id: reply ? 'reply' : 'open',
             label: t(reply ? 'supplier.disputes.reply' : 'supplier.disputes.open'),
-            icon: reply ? MessageSquareWarning : ExternalLink,
-            href: disputePath(request.id),
+            onSelect: openDetail,
+            href: openDetail ? undefined : requestPath(request.id),
             testId: `dispute-${request.id}`,
           };
         },
-        rowHref: (request) => disputePath(request.id),
-        rowTone: (request) => (request.dispute?.status === 'AwaitingSupplier' ? 'urgent' : isOpenServiceDispute(request.dispute?.status) ? undefined : 'done'),
+        rowHref: (request) => requestPath(request.id),
+        detail: { drawerKind: REQUEST_DRAWER_KIND },
         cardsUntil: 'xl',
         csv: false,
         empty: { icon: Scale, title: t('supplier.disputes.empty.title'), description: t('supplier.disputes.empty.description') },
@@ -126,11 +78,13 @@ export function SupplierDisputesPage() {
   const closed = counts?.disputesClosed ?? 0;
 
   return (
-    <div className="min-w-0 space-y-4" data-testid="supplier-disputes-page">
-      <PageHeader title={t('supplier.disputes.title')} description={t('supplier.disputes.description')} />
-      <ListView<SupplierServiceRequest>
+    <div className="min-w-0 space-y-5 max-md:space-y-3 xl:px-2" data-testid="supplier-disputes-page">
+      <DeskHeader title={t('supplier.disputes.title')} description={t('supplier.disputes.description')} />
+      <DeskListView<SupplierServiceRequest>
         list={list}
-        mode="server"
+        card={(request) => supplierRequestCard(request, t, i18n.language, { onHold: true, note: reasonText(request, t) })}
+        phoneAction={false}
+        actionClassName="w-31"
         rows={rows.data?.items ?? []}
         totalCount={rows.data?.total}
         pageSize={PAGE_SIZE}

@@ -12,7 +12,8 @@ export interface HostServiceDocument {
 }
 
 export interface HostStripeHistory {
-  paidAt: string;
+  authorizedAt?: string | null;
+  paidAt: string | null;
   paymentIntentId?: string | null;
   chargeId?: string | null;
   invoice?: HostServiceDocument | null;
@@ -67,6 +68,8 @@ export interface HostServiceProblem {
   ask?: ServiceDisputeAsk | null;
   supplierOffer?: ServiceDisputeOffer | null;
   supplierReply?: string | null;
+  supplierRepliedAt?: string | null;
+  decideBy?: string | null;
   photos?: ServiceDisputePhoto[];
   canAddPhotos?: boolean;
   ai?: ServiceDisputeAi | null;

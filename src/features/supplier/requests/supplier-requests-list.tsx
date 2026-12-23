@@ -8,13 +8,12 @@ import { isFeatureEnabled } from '@/config/feature-flags';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import type { SupplierServiceRequest } from '@/types/service-request';
 import type { SupplierInboxCounts, SupplierInboxParams, SupplierInboxSource, SupplierInboxTab, SupplierInboxWhen } from '@/types/supplier';
-import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { isInquiry } from '../inquiry/inquiry-model';
-import { PriceCell, RequestWho, SourceCell, WhenCell, WhereCell } from './request-cells';
+import { SourceCell, WhereCell } from './request-cells';
 import { allowsManualPayment, awaitingAuthorization, hasNoPrice, isBackup, listedPrice, mapHref, phaseOf, REQUEST_DRAWER_KIND, requestPath, requestTitle, requestWhen, telHref } from './request-model';
-import { DisputeListBadge } from '@/features/service-requests/guarantee/dispute-list-badge';
-import { RequestStateBadge } from './request-parts';
 import { requestStateText } from './request-state';
+import { ReceivedCell, requestCell, RequestWhenCell } from './supplier-request-cells';
+import { SupplierStatePill } from './supplier-state-pill';
 import type { RequestActions } from './use-request-actions';
 import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
@@ -87,7 +86,10 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
 
   return useMemo(() => {
     const locale = i18n.language;
-    const primaryAction = (request: SupplierServiceRequest): ListRowAction | null => {
+    const primaryAction = (request: SupplierServiceRequest, openDetail?: () => void): ListRowAction | null => {
+      if (request.dispute?.status === 'AwaitingSupplier') {
+        return { id: 'reply', label: t('supplier.disputes.reply'), onSelect: openDetail, href: openDetail ? undefined : requestPath(request.id), testId: `reply-${request.id}` };
+      }
       const phase = phaseOf(request);
       if (isInquiry(request)) {
         return phase === 'toAnswer'
@@ -135,15 +137,7 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
           always: true,
           rowHeader: true,
           priority: 1,
-          render: (request, cell) => (
-            <div className="flex min-w-0 items-center gap-3">
-              <CategoryMark category={request.category} />
-              <div className="min-w-0">
-                {cell.open(requestTitle(request, t))}
-                <RequestWho request={request} />
-              </div>
-            </div>
-          ),
+          render: (request, cell) => requestCell(request, cell, t),
           csv: (request) => [requestTitle(request, t), request.clientName, request.propertyName].filter(Boolean).join(' · '),
         },
         {
@@ -151,7 +145,7 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
           label: t('supplier.requests.list.columns.when'),
           default: true,
           priority: 2,
-          render: (request) => <WhenCell request={request} />,
+          render: (request) => <RequestWhenCell request={request} />,
           csv: (request) => {
             const when = requestWhen(request, locale);
             return [when.day, when.time].filter(Boolean).join(' ');
@@ -160,7 +154,6 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
         {
           id: 'where',
           label: t('supplier.requests.list.columns.where'),
-          default: true,
           priority: 3,
           render: (request) => <WhereCell request={request} />,
           csv: (request) => supplierPlaceLabel(request, t),
@@ -170,12 +163,7 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
           label: t('supplier.requests.list.columns.state'),
           default: true,
           cardStatus: true,
-          render: (request) => (
-            <span className="flex min-w-0 flex-col items-start gap-1">
-              <RequestStateBadge request={request} />
-              <DisputeListBadge dispute={request.dispute} perspective="supplier" />
-            </span>
-          ),
+          render: (request) => <SupplierStatePill request={request} data-testid="supplier-request-state" />,
           csv: (request) => requestStateText(request, t, i18n),
         },
         {
@@ -184,7 +172,7 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
           default: true,
           align: 'end',
           priority: 4,
-          render: (request) => <PriceCell request={request} />,
+          render: (request) => <ReceivedCell request={request} />,
           csv: (request) => {
             const cents = listedPrice(request);
             return cents === null || cents === undefined ? '' : cents / 100;
@@ -199,12 +187,12 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
       ],
       search: { label: t('supplier.requests.list.search'), placeholder: t('supplier.requests.list.searchPlaceholder') },
       chips: [
+        { id: CHIP_ALL, label: t('supplier.requests.chips.all') },
         { id: CHIP_TO_ANSWER, label: t('supplier.requests.chips.toAnswer'), hint: t('supplier.requests.chips.toAnswerHint'), urgent: true },
         { id: 'in-attesa', label: t('supplier.requests.chips.awaiting'), hint: t('supplier.requests.chips.awaitingHint'), counted: true },
         { id: 'programmate', label: t('supplier.requests.chips.scheduled'), hint: t('supplier.requests.chips.scheduledHint'), counted: true },
         { id: 'da-incassare', label: t('supplier.requests.chips.toCollect'), hint: t('supplier.requests.chips.toCollectHint'), counted: true },
         { id: 'archivio', label: t('supplier.requests.chips.archive'), hint: t('supplier.requests.chips.archiveHint'), counted: true },
-        { id: CHIP_ALL, label: t('supplier.requests.chips.all') },
       ],
       defaultChip: startChip,
       allChip: CHIP_ALL,

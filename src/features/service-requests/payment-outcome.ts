@@ -1,5 +1,4 @@
 import type { ServiceRequest } from '@/types/service-request';
-import type { StatusTone } from '@/lib/status-dictionary';
 
 export type PaymentOutcome = 'paid' | 'partlyRefunded' | 'refunded';
 
@@ -18,4 +17,3 @@ export function paymentOutcomeOf(request: OutcomeRequest): PaymentOutcome | null
   return request.status === 'Pagato' ? 'paid' : null;
 }
 
-export const OUTCOME_TONE: Record<PaymentOutcome, StatusTone> = { paid: 'success', partlyRefunded: 'info', refunded: 'info' };
