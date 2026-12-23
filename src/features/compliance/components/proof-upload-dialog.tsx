@@ -215,6 +215,7 @@ function UploadForm({ onClose, properties: listed, kinds, prefill, alloggiatiPor
         className="bg-background py-5"
         data-testid="proof-upload-drop"
         inputTestId="proof-upload-file"
+        needed={!file}
       />
       {fileProblem ? (
         <p role="alert" className="break-words text-sm text-[color:var(--color-danger-foreground,#b4232a)]" data-testid="proof-upload-file-problem">
@@ -241,6 +242,7 @@ function UploadForm({ onClose, properties: listed, kinds, prefill, alloggiatiPor
             }}
             disabled={pending}
             data-testid="proof-upload-property"
+            aria-required
           >
             <option value="">{t('complianceArchive.upload.chooseProperty')}</option>
             {properties.map((property) => (
@@ -281,6 +283,7 @@ function UploadForm({ onClose, properties: listed, kinds, prefill, alloggiatiPor
               }}
               disabled={pending}
               data-testid="proof-upload-month"
+            aria-required
             >
               <option value="">{t('complianceArchive.upload.chooseMonth')}</option>
               {months.map((value) => (
@@ -303,6 +306,7 @@ function UploadForm({ onClose, properties: listed, kinds, prefill, alloggiatiPor
               }}
               disabled={pending}
               data-testid="proof-upload-day"
+            aria-required
             />
           </Field>
         )}

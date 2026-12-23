@@ -105,7 +105,9 @@ function InterventionDetail({ request, returned, actions }: InterventionDetailPr
       ) : null}
 
       {request.serviceInvoiceNumber ? <p>{t('supplier.requests.payment.saleInvoice')} · {request.serviceInvoiceNumber}</p> : null}
-      <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={awaitingStripe} />
+      <div data-guide="intervention" className="rounded-xl">
+        <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={awaitingStripe} />
+      </div>
 
       <HostGuaranteePanel context="short-rent" request={request} canAct={permissions.canRequest && !closedWithRefund(request)} />
 

@@ -81,7 +81,8 @@ function requestOf(values: RateFormValues, effectiveFrom: string): SaveMunicipal
 }
 
 interface TaxRateSubstepProps {
-  bookingId: string;
+  /** The stay whose check-in shows the tax: none when the rate is entered on the property. */
+  bookingId?: string;
   propertyId: string;
   checkIn: string;
   onClose: () => void;
@@ -136,12 +137,12 @@ export function TaxRateSubstep({ bookingId, propertyId, checkIn, onClose }: TaxR
     'aria-describedby': `${idOf(name)}-error`,
   });
   const a11y = {
-    rate: a11yOf('rate'),
-    minimumAge: a11yOf('minimumAge'),
+    rate: { ...a11yOf('rate'), 'aria-required': true as const },
+    minimumAge: { ...a11yOf('minimumAge'), 'aria-required': true as const },
     maxNights: a11yOf('maxNights'),
     seasonStart: a11yOf('seasonStart'),
     seasonEnd: a11yOf('seasonEnd'),
-    sourceNote: a11yOf('sourceNote'),
+    sourceNote: { ...a11yOf('sourceNote'), 'aria-required': true as const },
   };
 
   return (

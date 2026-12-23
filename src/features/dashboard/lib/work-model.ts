@@ -1,3 +1,4 @@
+import { withGuide } from '@/features/guided-path/guides';
 import type { TFunction } from 'i18next';
 import { clockOf } from '@/features/bookings/lib/clock-of';
 import { canRecordPayment } from '@/features/payments/lib/record-payment';
@@ -251,7 +252,7 @@ export function stayTaskRows(tasks: readonly StayTask[], propertyId: string, t: 
     action: task.type === 'cleaning'
       ? cleaningAction(task, options, t)
       : task.type === 'conflict'
-        ? { kind: 'link', label: t('stayJourney.taskAction.conflict'), to: plannerHrefOf(task.arrival.slice(0, 10), task.bookingId) }
+        ? { kind: 'link', label: t('stayJourney.taskAction.conflict'), to: withGuide(plannerHrefOf(task.arrival.slice(0, 10), task.bookingId), 'overlap') }
       : { kind: 'task', label: t(`stayJourney.taskAction.${task.type}`), type: task.type, bookingId: task.bookingId },
   }));
 }
@@ -264,8 +265,8 @@ function cleaningAction({ bookingId, propertyId }: Pick<StayTask, 'bookingId' | 
   if (!canRequest) return { kind: 'link', label: t('dashboard.todo.open'), to: cleaningAssignPath(bookingId) };
   const label = t('stayJourney.taskAction.cleaning');
   return assignCleaning
-    ? { kind: 'cleaning', label, to: cleaningAssignPath(bookingId), bookingId }
-    : { kind: 'link', label, to: requestInterventionPath(propertyId, { bookingId, type: 'cleaning' }) };
+    ? { kind: 'cleaning', label, to: withGuide(cleaningAssignPath(bookingId), 'cleaningAssign'), bookingId }
+    : { kind: 'link', label, to: withGuide(requestInterventionPath(propertyId, { bookingId, type: 'cleaning' }), 'cleaningAssign') };
 }
 
 /** The balance still to collect on a stay that arrives or leaves today. */
@@ -285,7 +286,7 @@ export function balanceRows(
     const booked = options.calendar?.items.find((item): item is CalendarBooking => item.type === 'Booking' && item.id === stay.bookingId);
     const source = booked?.channel as Booking['source'] | undefined;
     const records = options.canRecord && canRecordPayment({ status: stay.status as Booking['status'], source: source ?? 'Manual' });
-    const to = `${bookingPath(stay.bookingId)}?tab=payment${records ? '&record=1' : ''}`;
+    const to = withGuide(`${bookingPath(stay.bookingId)}?tab=payment${records ? '&record=1' : ''}`, records ? 'balance' : undefined);
     const leaves = departing.has(stay.bookingId);
     return [{
       id: `balance-${stay.bookingId}`,

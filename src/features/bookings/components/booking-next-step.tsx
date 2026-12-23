@@ -268,7 +268,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
   const requiresComplianceAction = step.kind === 'sendAlloggiati' || (step.kind === 'compliance' && step.line?.state === 'red');
   const directAction = view.primary === toBookings ? null : view.primary;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+    <div data-guide="booking-next" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
       <div className="min-w-0">
         {(view.who || view.when) && <p className="pt-1 text-xs font-medium text-muted-foreground">{[view.who, view.when].filter(Boolean).join(' · ')}</p>}
         <ContextualHint testId="booking-guidance-trigger" label={view.title} tone={step.tone}>

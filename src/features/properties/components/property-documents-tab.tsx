@@ -93,7 +93,7 @@ export function PropertyDocumentsTab({ property, canWrite, onEditCin }: Property
           ) : null}
 
           {property.country === 'IT' && (
-            <div ref={credentialsRef} tabIndex={-1} className="min-w-0 scroll-mt-20 space-y-4 outline-none">
+            <div ref={credentialsRef} data-guide="police-credentials" tabIndex={-1} className="min-w-0 scroll-mt-20 space-y-4 outline-none">
               <PropertyInstitutionalPortals key={property.id} property={property} canWrite={canWrite} />
             </div>
           )}

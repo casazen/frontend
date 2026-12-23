@@ -2060,7 +2060,7 @@
         "StartCheckIn": "Complete the check-in",
         "CompleteCheckOut": "Record the departure",
         "VerifyIdentity": "Verify",
-        "UploadAlloggiatiProof": "Upload the receipt",
+        "UploadAlloggiatiProof": "Report the guests",
         "UploadIstatProof": "Upload the proof",
         "FixListingError": "Fix the listing",
         "ReplyToMessage": "Reply",
@@ -2088,7 +2088,14 @@
         "TouristTaxRefundDue": "Refund",
         "CompanyTenantDecision": "Decide",
         "CheckInArrivalFollowUp": "Complete the check-in",
-        "GuestInvoiceCorrectionRequested": "Check the invoice"
+        "GuestInvoiceCorrectionRequested": "Check the invoice",
+        "ReceiptToRetrieve": "Upload the receipt",
+        "IntegrationError": "Check the stay",
+        "GuestDataCopyRequested": "Hand over the data",
+        "GuestDataErasureRequested": "Answer the request",
+        "RoutineTask": "Open the booking",
+        "ReviewOwnerStay": "Decide",
+        "EnterMunicipalityTaxRate": "Enter the tax"
       }
     },
     "staff": {
@@ -10667,7 +10674,7 @@
       "guest_data_missing": "Some guest details needed for Alloggiati Web are missing.",
       "identity_missing": "The arrival is near and the guest's identity is not verified yet.",
       "identity_verified": "The guest's identity is verified.",
-      "municipality_rate_missing": "We do not know the tourist tax rate of the municipality: enter it in the guided check-in of a stay, at the “Tourist tax” step (it is never taken as zero).",
+      "municipality_rate_missing": "We do not know the tourist tax rate of the municipality: enter it from the page of the property or in the guided check-in of a stay (it is never taken as zero).",
       "operator_decision_required": "An operator has to decide on the identity check.",
       "over_thirty_nights_not_sent": "Over 30 nights your channel manager does not send by itself: send Alloggiati Web yourself.",
       "period_open": "The period is still open: the deadline has not come.",
@@ -26652,6 +26659,29 @@
       "owner": "Owner",
       "shares": "Properties and shares",
       "mandate": "Mandate"
+    },
+    "stayDecision": {
+      "title": "Owner's stay",
+      "description": "The owner asked to use their property on these dates.",
+      "loading": "Loading the request",
+      "loadError": "The request could not be read.",
+      "retry": "Try again",
+      "notFound": "This request is no longer there.",
+      "owner": "Owner",
+      "property": "Property",
+      "dates": "Dates",
+      "state": "Status",
+      "nights_one": "{{count}} night",
+      "nights_other": "{{count}} nights",
+      "approve": "Approve",
+      "reject": "Decline",
+      "failed": "It did not work. Try again.",
+      "done": {
+        "approve": "Stay approved",
+        "reject": "Request declined",
+        "retry-sync": "Dates sent to be blocked again"
+      },
+      "retry-sync": "Send the block again"
     }
   },
   "pageHeader": {
@@ -27317,7 +27347,7 @@
           "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
           "In Details you find, when available, today's cancellation terms and the guest's language. In Charges and payments each charge can say whether its tax document is Issued, To issue or Not required, and in the owner's net the costs charged by hand show who entered them and when.",
           "In the payment panel of To do, «Send reminder» sends the payment link to the guest again; the button stays off until you can remind again.",
-          "When «To do today» is on for the Dashboard, the page is a single list: what you have to do today, most urgent first. It includes what is overdue, what blocks an arrival, what is due today and guests waiting for an answer, from every page: stays, Alloggiati, ISTAT, tourist tax, balances to collect, listings, channels, owners and invoices. Each item says what to do and for whom, then the property, guests, booking code and channel, stay dates, reason and deadline. Its button names the action and opens the exact place where it is done, for example the upload of the ISTAT proof with the property and month already chosen. When it says «Open» you can only look. If a part does not load choose «Try again». Beyond eight items choose «View all». «More tasks later on» opens what is due after today or has no deadline. «Waiting on the other pages» links the menu entries where something waits, with the number. Choose an item to see its detail (on a phone in a sheet from the bottom): stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner». The other actions and the planner are in the «⋯» menu. The icons for check-in and identity, payment, Alloggiati and approval appear on the booking's day in the Planner. For the cleaning «Assign» opens the request already filled in with the stay. When choosing the supplier on the spot is on, «Assign» instead opens a box on the item with the property's cleaning suppliers: the default first and already chosen, your own marked «Your supplier». «Assign to …» creates the intervention and says who got it; errors stay in the box and, without suppliers, the box leads to the Interventions page."
+          "When «To do today» is on for the Dashboard, the page is a single list: what you have to do today, most urgent first. It includes what is overdue, what blocks an arrival, what is due today and guests waiting for an answer, from every page: stays, Alloggiati, ISTAT, tourist tax, balances to collect, listings, channels, owners and invoices. Each item says what to do and for whom, then the property, guests, booking code and channel, stay dates, reason and deadline. Its button names the action and opens the exact place where it is done, for example the upload of the ISTAT proof with the property and month already chosen. On the page a strip says what to do, and the field or button to use now has an outline and a label, for example «Fill in here» or «Upload the file here», which moves on to the next one by itself. Where the decision is yours it says «Decide here». «Back to the dashboard» takes you to the list again. When it says «Open» you can only look. If a part does not load choose «Try again». Beyond eight items choose «View all». «More tasks later on» opens what is due after today or has no deadline. «Waiting on the other pages» links the menu entries where something waits, with the number. Choose an item to see its detail (on a phone in a sheet from the bottom): stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner». The other actions and the planner are in the «⋯» menu. The icons for check-in and identity, payment, Alloggiati and approval appear on the booking's day in the Planner. For the cleaning «Assign» opens the request already filled in with the stay. When choosing the supplier on the spot is on, «Assign» instead opens a box on the item with the property's cleaning suppliers: the default first and already chosen, your own marked «Your supplier». «Assign to …» creates the intervention and says who got it; errors stay in the box and, without suppliers, the box leads to the Interventions page."
         ]
       },
       "ical": {
@@ -44480,6 +44510,223 @@
       "Recorded": "Recorded",
       "Scheduled": "In the bank file",
       "Sent": "File downloaded"
+    }
+  },
+  "guidedPath": {
+    "label": "What to do here",
+    "close": "Close the guide",
+    "back": "Back to the dashboard",
+    "left": "What was to complete is no longer on this page: if you are done, go back to the dashboard.",
+    "missing": "There is nothing to complete here: it may already be done, or you may not have permission to do it.",
+    "other": {
+      "haveReceipt": "I already have the receipt"
+    },
+    "hint": {
+      "fill": "Fill in here",
+      "choose": "Choose here",
+      "file": "Upload the file here",
+      "tick": "Read and tick",
+      "press": "Now press here",
+      "decide": "Decide here",
+      "further": "Further down"
+    },
+    "step": {
+      "receipt": {
+        "title": "Upload the Alloggiati Web receipt",
+        "body": "Choose the file of the police receipt and upload it: the day and the property are already set."
+      },
+      "alloggiati": {
+        "title": "Report the guests to Alloggiati Web",
+        "body": "Nothing proves the report was made. Check the guest details below and send them."
+      },
+      "alloggiatiFix": {
+        "title": "Fix and resend to Alloggiati Web",
+        "body": "The report was not accepted. Read the reason below, fix it and send again."
+      },
+      "channelStay": {
+        "title": "Check the stay on your channel manager",
+        "body": "Your channel manager refused an update of this stay. Check the details and the report here."
+      },
+      "checkin": {
+        "title": "Complete the check-in",
+        "body": "See what is missing here: send the guest the link or enter the details yourself."
+      },
+      "checkinLink": {
+        "title": "Hand over the check-in link",
+        "body": "Copy or send the link from this box."
+      },
+      "checkout": {
+        "title": "Record the departure",
+        "body": "Follow the steps to the end to close the stay."
+      },
+      "propertyReady": {
+        "title": "Declare the property ready",
+        "body": "Confirm here that the property is ready for the next guest."
+      },
+      "cleaning": {
+        "title": "Request the cleaning",
+        "body": "Follow the steps: the cleaning is requested from here."
+      },
+      "cleaningAssign": {
+        "title": "Assign the cleaning",
+        "body": "Choose who cleans and when: the stay is already set."
+      },
+      "identity": {
+        "title": "Verify the guest's identity",
+        "body": "Compare the document with the person, then decide."
+      },
+      "istat": {
+        "title": "Upload the ISTAT proof",
+        "body": "Choose the file: the property and the month are already set."
+      },
+      "touristTax": {
+        "title": "Upload the tourist tax declaration",
+        "body": "Choose the file: the property and the month are already set."
+      },
+      "taxRate": {
+        "title": "Enter the municipal tourist tax",
+        "body": "Enter the amount per person per night, the age it applies from and where you read it, then save."
+      },
+      "taxRefund": {
+        "title": "Refund the tourist tax difference",
+        "body": "Follow the steps: the amount to give back is there."
+      },
+      "listingFix": {
+        "title": "Fix the listing",
+        "body": "Put right what the channel refused and publish again."
+      },
+      "listingCheck": {
+        "title": "Check the imported property",
+        "body": "Review the details step by step and confirm."
+      },
+      "importedProperty": {
+        "title": "Check the imported details",
+        "body": "Confirm or correct each item in the list."
+      },
+      "activation": {
+        "title": "Complete the property activation",
+        "body": "Fill in the open step and go on to the last."
+      },
+      "cin": {
+        "title": "Enter the CIN of the property",
+        "body": "Enter the CIN code and save."
+      },
+      "resume": {
+        "title": "Resume the setup",
+        "body": "Go on from the highlighted step."
+      },
+      "channelConsent": {
+        "title": "Reconnect your channel manager",
+        "body": "Give your consent again: without it bookings and prices do not update."
+      },
+      "channelMapping": {
+        "title": "Link the listing to the property",
+        "body": "Choose the right property for each listing and confirm."
+      },
+      "ical": {
+        "title": "Repair the iCal calendar",
+        "body": "The calendar does not update. Check the address below and try again."
+      },
+      "reply": {
+        "title": "Reply to the guest",
+        "body": "Write the reply and send it."
+      },
+      "approve": {
+        "title": "Read and approve the message",
+        "body": "Check the text: it is sent only if you approve it."
+      },
+      "scheduledMessage": {
+        "title": "Fix the scheduled message",
+        "body": "Correct here the message that was not sent."
+      },
+      "overlap": {
+        "title": "Resolve the overlapping dates",
+        "body": "Open the stays on the same nights and move or cancel the extra one."
+      },
+      "syncConflict": {
+        "title": "Choose the right version of the booking",
+        "body": "It also changed on your channel manager: decide which one to keep."
+      },
+      "cleaningDate": {
+        "title": "Review the cleaning date",
+        "body": "The dates of the stay changed: open the cleaning and update it."
+      },
+      "intervention": {
+        "title": "Handle the job",
+        "body": "Your next step is here."
+      },
+      "cleaningVat": {
+        "title": "State the VAT of the cleaning",
+        "body": "Answer the question: it is needed to recharge the owner."
+      },
+      "bookingRequest": {
+        "title": "Answer the booking request",
+        "body": "Accept or decline here."
+      },
+      "specialRequest": {
+        "title": "Read the guest's request",
+        "body": "The request is below: decide how to answer."
+      },
+      "routine": {
+        "title": "Check the booking",
+        "body": "Your next step is here."
+      },
+      "payment": {
+        "title": "Check the payment",
+        "body": "The payment failed. See the amount here and how to collect it."
+      },
+      "balance": {
+        "title": "Record the payment",
+        "body": "Check the amount and how it was paid, then record it."
+      },
+      "fiscalDocument": {
+        "title": "Fix the fiscal document",
+        "body": "Read what is wrong here and correct it."
+      },
+      "ownerIssuer": {
+        "title": "Complete the owner's tax details",
+        "body": "Fill in what is missing to issue in their name."
+      },
+      "selfBilling": {
+        "title": "Check the self-billed invoices",
+        "body": "Open those in the list, check them and issue them."
+      },
+      "invoiceCorrect": {
+        "title": "Correct the rejected invoice",
+        "body": "Correct the details shown and send again."
+      },
+      "authorityNotice": {
+        "title": "Notify the guests to the authority",
+        "body": "Check the guests who arrived, send the notice and mark it as done."
+      },
+      "policeSender": {
+        "title": "Turn on automatic police reports",
+        "body": "Follow the steps: guests are then reported by themselves."
+      },
+      "policeCredentials": {
+        "title": "Update the Alloggiati Web credentials",
+        "body": "Enter the new credentials and save."
+      },
+      "ownerStatement": {
+        "title": "Tell the owner about the statement",
+        "body": "The email was not sent: open the statement and tell the owner yourself."
+      },
+      "ownerStay": {
+        "title": "Decide the owner's stay",
+        "body": "Check the dates and answer."
+      },
+      "tenantDecision": {
+        "title": "Decide on the company tenant",
+        "body": "Answer the question and confirm."
+      },
+      "privacyCopy": {
+        "title": "Give the guest a copy of their data",
+        "body": "Download the data, send it to the guest and mark the request as done."
+      },
+      "privacyErasure": {
+        "title": "Answer the request to erase the data",
+        "body": "Check what can be erased and go on from here."
+      }
     }
   }
 }

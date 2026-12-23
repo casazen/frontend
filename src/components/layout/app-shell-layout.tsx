@@ -18,6 +18,7 @@ import { AppShellContext, workspaceViewKey } from './app-shell-context';
 import { BottomNav } from './bottom-nav';
 import { ContextSidebar } from './context-sidebar';
 import { FirstRunWizard } from '@/features/guide/first-run-wizard';
+import { GuideBanner } from '@/features/guided-path/guide-banner';
 import { GuideButton } from '@/features/guide/guide-panel';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { AskProvider } from '@/features/assistant/ask/ask-provider';
@@ -105,6 +106,7 @@ export function AppShellLayout({ contextKey, navigationContext: requestedNavigat
                 {!staff && <LegalConsentsNotice />}
                 {/* The way back from the Cassetto Compliance (CHK-15): puts the host back where they left and says «Bentornato». Nothing on the page otherwise. */}
                 {!staff && <ComplianceDrawerReturn />}
+                {!staff && <GuideBanner />}
                 {children}
               </main>
               <BottomNav contextKey={navigationContext} />

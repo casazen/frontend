@@ -2060,7 +2060,7 @@
         "StartCheckIn": "Completa il check-in",
         "CompleteCheckOut": "Registra la partenza",
         "VerifyIdentity": "Verifica",
-        "UploadAlloggiatiProof": "Carica la ricevuta",
+        "UploadAlloggiatiProof": "Comunica gli ospiti",
         "UploadIstatProof": "Carica la prova",
         "FixListingError": "Correggi l'annuncio",
         "ReplyToMessage": "Rispondi",
@@ -2088,7 +2088,14 @@
         "TouristTaxRefundDue": "Rimborsa",
         "CompanyTenantDecision": "Decidi",
         "CheckInArrivalFollowUp": "Completa il check-in",
-        "GuestInvoiceCorrectionRequested": "Controlla la fattura"
+        "GuestInvoiceCorrectionRequested": "Controlla la fattura",
+        "ReceiptToRetrieve": "Carica la ricevuta",
+        "IntegrationError": "Controlla il soggiorno",
+        "GuestDataCopyRequested": "Consegna i dati",
+        "GuestDataErasureRequested": "Rispondi alla richiesta",
+        "RoutineTask": "Apri la prenotazione",
+        "ReviewOwnerStay": "Decidi",
+        "EnterMunicipalityTaxRate": "Inserisci l'imposta"
       }
     },
     "staff": {
@@ -10667,7 +10674,7 @@
       "guest_data_missing": "Mancano dei dati degli ospiti per Alloggiati Web.",
       "identity_missing": "L'arrivo è vicino e l'identità dell'ospite non è ancora verificata.",
       "identity_verified": "L'identità dell'ospite è verificata.",
-      "municipality_rate_missing": "Non conosciamo l'imposta di soggiorno del comune: inseriscila nel check-in guidato di un soggiorno, al passo «Imposta di soggiorno» (non vale zero).",
+      "municipality_rate_missing": "Non conosciamo l'imposta di soggiorno del comune: inseriscila dalla pagina dell'immobile o nel check-in guidato di un soggiorno (non vale zero).",
       "operator_decision_required": "Un operatore deve decidere sulla verifica dell'identità.",
       "over_thirty_nights_not_sent": "Oltre 30 notti il tuo channel manager non invia da solo: invia tu Alloggiati Web.",
       "period_open": "Il periodo è ancora aperto: la scadenza non è arrivata.",
@@ -26652,6 +26659,29 @@
       "owner": "Proprietario",
       "shares": "Immobili e quote",
       "mandate": "Mandato"
+    },
+    "stayDecision": {
+      "title": "Soggiorno del proprietario",
+      "description": "Il proprietario ha chiesto di usare il suo immobile in queste date.",
+      "loading": "Carico la richiesta",
+      "loadError": "Non è stato possibile leggere la richiesta.",
+      "retry": "Riprova",
+      "notFound": "Questa richiesta non c'è più.",
+      "owner": "Proprietario",
+      "property": "Immobile",
+      "dates": "Date",
+      "state": "Stato",
+      "nights_one": "{{count}} notte",
+      "nights_other": "{{count}} notti",
+      "approve": "Approva",
+      "reject": "Rifiuta",
+      "failed": "Operazione non riuscita. Riprova.",
+      "done": {
+        "approve": "Soggiorno approvato",
+        "reject": "Richiesta rifiutata",
+        "retry-sync": "Blocco delle date inviato di nuovo"
+      },
+      "retry-sync": "Invia di nuovo il blocco"
     }
   },
   "pageHeader": {
@@ -27317,7 +27347,7 @@
           "Se lo spostamento tra unità è attivo, «Sposta» (nel menu «Altro» della prenotazione, nel riepilogo del Planner o, sul telefono, nel suo menu «…») sposta il soggiorno su un'altra unità libera nelle stesse date, dopo la conferma «Sposta in» e il codice dell'unità. Sullo schermo largo puoi trascinare la barra sulla riga dell'unità. Le prenotazioni dei canali e quelle già inviate ad Alloggiati si cambiano sul canale: la modifica arriva tramite il tuo channel manager. Gli interventi aperti restano sull'unità di prima.",
           "In Dettagli trovi, quando ci sono, le condizioni di cancellazione di oggi e la lingua dell'ospite. In Addebiti e pagamenti ogni addebito può dire se il documento fiscale è Emesso, Da emettere o Non previsto, e nel netto al proprietario i costi addebitati a mano sono segnati con chi li ha inseriti e quando.",
           "Nel pannello di un pagamento di Da fare, «Sollecita» rimanda all'ospite il link di pagamento; il pulsante resta spento finché non puoi sollecitare di nuovo.",
-          "Se «Da fare oggi» è attivo sul Cruscotto, la pagina è un solo elenco: ciò che devi fare oggi, dal più urgente. Comprende le scadenze superate, ciò che blocca un arrivo, ciò che scade oggi e gli ospiti che aspettano una risposta, da tutte le pagine: soggiorni, Alloggiati, ISTAT, imposta di soggiorno, saldi da incassare, annunci, canali, proprietari e fatture. Ogni voce dice cosa fare e per chi, poi immobile, ospiti, codice e canale della prenotazione, date del soggiorno, motivo e scadenza. Il pulsante porta il nome dell'azione e apre il punto esatto dove si fa, per esempio il caricamento della prova ISTAT con immobile e mese già scelti. Se dice «Apri» puoi solo consultare. Se una parte non si carica premi «Riprova». Oltre le otto voci premi «Vedi tutte». «Altre attività più avanti» apre ciò che scade dopo oggi o non ha scadenza. «In attesa nelle altre pagine» collega le voci di menu con qualcosa in attesa, con il numero. Tocca una voce per vedere il dettaglio (sul telefono in un foglio dal basso): soggiorno, canale, ospiti, chi arriva dopo e lo stato di saldo, check-in e pulizia, con «Apri la prenotazione» e «Apri nel planner». Le altre azioni e il planner sono nel menu «⋯». Le icone di check-in e identità, incasso, Alloggiati e approvazione compaiono sul giorno della prenotazione nel Planner. Per la pulizia «Assegna» apre la richiesta già compilata con il soggiorno. Se la scelta del fornitore sul posto è attiva, «Assegna» apre invece un riquadro sulla voce con i fornitori di pulizia dell'immobile: il predefinito per primo e già scelto, i tuoi segnati come «Tuo fornitore». «Assegna a …» crea l'intervento e dice a chi è andato; gli errori restano nel riquadro e, senza fornitori, il riquadro porta alla pagina Interventi."
+          "Se «Da fare oggi» è attivo sul Cruscotto, la pagina è un solo elenco: ciò che devi fare oggi, dal più urgente. Comprende le scadenze superate, ciò che blocca un arrivo, ciò che scade oggi e gli ospiti che aspettano una risposta, da tutte le pagine: soggiorni, Alloggiati, ISTAT, imposta di soggiorno, saldi da incassare, annunci, canali, proprietari e fatture. Ogni voce dice cosa fare e per chi, poi immobile, ospiti, codice e canale della prenotazione, date del soggiorno, motivo e scadenza. Il pulsante porta il nome dell'azione e apre il punto esatto dove si fa, per esempio il caricamento della prova ISTAT con immobile e mese già scelti. Nella pagina una striscia dice cosa fare e il campo o il pulsante da toccare adesso ha un contorno e un'etichetta, per esempio «Compila qui» o «Carica qui il file», che passa da sola a quello dopo. Dove devi decidere tu leggi «Decidi qui». «Torna al Cruscotto» ti riporta all'elenco. Se dice «Apri» puoi solo consultare. Se una parte non si carica premi «Riprova». Oltre le otto voci premi «Vedi tutte». «Altre attività più avanti» apre ciò che scade dopo oggi o non ha scadenza. «In attesa nelle altre pagine» collega le voci di menu con qualcosa in attesa, con il numero. Tocca una voce per vedere il dettaglio (sul telefono in un foglio dal basso): soggiorno, canale, ospiti, chi arriva dopo e lo stato di saldo, check-in e pulizia, con «Apri la prenotazione» e «Apri nel planner». Le altre azioni e il planner sono nel menu «⋯». Le icone di check-in e identità, incasso, Alloggiati e approvazione compaiono sul giorno della prenotazione nel Planner. Per la pulizia «Assegna» apre la richiesta già compilata con il soggiorno. Se la scelta del fornitore sul posto è attiva, «Assegna» apre invece un riquadro sulla voce con i fornitori di pulizia dell'immobile: il predefinito per primo e già scelto, i tuoi segnati come «Tuo fornitore». «Assegna a …» crea l'intervento e dice a chi è andato; gli errori restano nel riquadro e, senza fornitori, il riquadro porta alla pagina Interventi."
         ]
       },
       "ical": {
@@ -44480,6 +44510,223 @@
       "Recorded": "Registrato",
       "Scheduled": "Nel file per la banca",
       "Sent": "File scaricato"
+    }
+  },
+  "guidedPath": {
+    "label": "Che cosa fare qui",
+    "close": "Chiudi la guida",
+    "back": "Torna al Cruscotto",
+    "left": "Il punto da completare non è più in questa pagina: se hai finito, torna al Cruscotto.",
+    "missing": "Qui non c'è niente da completare: può essere già stato fatto, oppure non hai il permesso di farlo.",
+    "other": {
+      "haveReceipt": "Ho già la ricevuta"
+    },
+    "hint": {
+      "fill": "Compila qui",
+      "choose": "Scegli qui",
+      "file": "Carica qui il file",
+      "tick": "Leggi e spunta",
+      "press": "Ora premi qui",
+      "decide": "Decidi qui",
+      "further": "Continua più in basso"
+    },
+    "step": {
+      "receipt": {
+        "title": "Carica la ricevuta di Alloggiati Web",
+        "body": "Scegli il file della ricevuta della Questura e premi «Carica la prova»: il giorno e l'immobile sono già impostati."
+      },
+      "alloggiati": {
+        "title": "Comunica gli ospiti ad Alloggiati Web",
+        "body": "Nulla prova che la comunicazione sia stata fatta. Controlla i dati degli ospiti qui sotto e inviali."
+      },
+      "alloggiatiFix": {
+        "title": "Correggi e invia di nuovo ad Alloggiati Web",
+        "body": "L'invio non è stato accettato. Leggi qui sotto il motivo, correggi e invia di nuovo."
+      },
+      "channelStay": {
+        "title": "Controlla il soggiorno sul tuo channel manager",
+        "body": "Il tuo channel manager non ha accettato un aggiornamento di questo soggiorno. Controlla qui i dati e l'invio."
+      },
+      "checkin": {
+        "title": "Completa il check-in",
+        "body": "Qui vedi che cosa manca: invia il link all'ospite o inserisci tu i dati."
+      },
+      "checkinLink": {
+        "title": "Consegna il link del check-in",
+        "body": "Copia o invia il link da questo riquadro."
+      },
+      "checkout": {
+        "title": "Registra la partenza",
+        "body": "Segui i passi fino in fondo per chiudere il soggiorno."
+      },
+      "propertyReady": {
+        "title": "Dichiara pronto l'immobile",
+        "body": "Conferma qui che l'immobile è pronto per il prossimo ospite."
+      },
+      "cleaning": {
+        "title": "Richiedi la pulizia",
+        "body": "Segui i passi: la pulizia si chiede da qui."
+      },
+      "cleaningAssign": {
+        "title": "Assegna la pulizia",
+        "body": "Scegli chi pulisce e quando: il soggiorno è già impostato."
+      },
+      "identity": {
+        "title": "Verifica l'identità dell'ospite",
+        "body": "Confronta il documento con la persona, poi decidi."
+      },
+      "istat": {
+        "title": "Carica la prova ISTAT",
+        "body": "Scegli il file: l'immobile e il mese sono già impostati."
+      },
+      "touristTax": {
+        "title": "Carica la dichiarazione dell'imposta di soggiorno",
+        "body": "Scegli il file: l'immobile e il mese sono già impostati."
+      },
+      "taxRate": {
+        "title": "Inserisci l'imposta di soggiorno del comune",
+        "body": "Scrivi l'importo a persona e a notte, da che età si paga e dove l'hai letto, poi salva."
+      },
+      "taxRefund": {
+        "title": "Rimborsa la differenza dell'imposta di soggiorno",
+        "body": "Segui i passi: trovi l'importo da restituire."
+      },
+      "listingFix": {
+        "title": "Correggi l'annuncio",
+        "body": "Sistema quello che il canale non ha accettato e pubblica di nuovo."
+      },
+      "listingCheck": {
+        "title": "Controlla l'immobile importato",
+        "body": "Rivedi i dati passo per passo e conferma."
+      },
+      "importedProperty": {
+        "title": "Controlla i dati importati",
+        "body": "Conferma o correggi ogni dato dell'elenco."
+      },
+      "activation": {
+        "title": "Completa l'attivazione dell'immobile",
+        "body": "Compila il passo aperto e continua fino all'ultimo."
+      },
+      "cin": {
+        "title": "Inserisci il CIN dell'immobile",
+        "body": "Scrivi il codice CIN e salva."
+      },
+      "resume": {
+        "title": "Riprendi la configurazione",
+        "body": "Continua dal passo in evidenza."
+      },
+      "channelConsent": {
+        "title": "Riconnetti il tuo channel manager",
+        "body": "Dai di nuovo il consenso: senza, prenotazioni e prezzi non si aggiornano."
+      },
+      "channelMapping": {
+        "title": "Collega l'annuncio all'immobile",
+        "body": "Scegli l'immobile giusto per ogni annuncio e conferma."
+      },
+      "ical": {
+        "title": "Ripara il calendario iCal",
+        "body": "Il calendario non si aggiorna. Controlla l'indirizzo qui sotto e riprova."
+      },
+      "reply": {
+        "title": "Rispondi all'ospite",
+        "body": "Scrivi la risposta e inviala."
+      },
+      "approve": {
+        "title": "Leggi e approva il messaggio",
+        "body": "Controlla il testo: parte solo se lo approvi."
+      },
+      "scheduledMessage": {
+        "title": "Sistema il messaggio programmato",
+        "body": "Correggi qui il messaggio che non è partito."
+      },
+      "overlap": {
+        "title": "Risolvi le date sovrapposte",
+        "body": "Apri i soggiorni sulle stesse notti e sposta o annulla quello in più."
+      },
+      "syncConflict": {
+        "title": "Scegli la versione giusta della prenotazione",
+        "body": "È cambiata anche sul tuo channel manager: decidi quale tenere."
+      },
+      "cleaningDate": {
+        "title": "Rivedi la data della pulizia",
+        "body": "Le date del soggiorno sono cambiate: apri la pulizia e aggiornala."
+      },
+      "intervention": {
+        "title": "Gestisci l'intervento",
+        "body": "Qui trovi il prossimo passo da fare."
+      },
+      "cleaningVat": {
+        "title": "Indica l'IVA della pulizia",
+        "body": "Rispondi alla domanda: ci serve per il riaddebito al proprietario."
+      },
+      "bookingRequest": {
+        "title": "Rispondi alla richiesta di prenotazione",
+        "body": "Accetta o rifiuta qui."
+      },
+      "specialRequest": {
+        "title": "Leggi la richiesta dell'ospite",
+        "body": "La richiesta è qui sotto: decidi come rispondere."
+      },
+      "routine": {
+        "title": "Controlla la prenotazione",
+        "body": "Qui trovi il prossimo passo da fare."
+      },
+      "payment": {
+        "title": "Controlla il pagamento",
+        "body": "Il pagamento non è riuscito. Qui vedi l'importo e come incassarlo."
+      },
+      "balance": {
+        "title": "Registra l'incasso",
+        "body": "Controlla l'importo e come è stato pagato, poi registra."
+      },
+      "fiscalDocument": {
+        "title": "Sistema il documento fiscale",
+        "body": "Leggi qui che cosa non va e correggilo."
+      },
+      "ownerIssuer": {
+        "title": "Completa i dati fiscali del proprietario",
+        "body": "Compila i dati che mancano per emettere a suo nome."
+      },
+      "selfBilling": {
+        "title": "Controlla le autofatture",
+        "body": "Apri quelle in elenco, controllale ed emettile."
+      },
+      "invoiceCorrect": {
+        "title": "Correggi la fattura scartata",
+        "body": "Correggi i dati indicati e invia di nuovo."
+      },
+      "authorityNotice": {
+        "title": "Notifica gli ospiti all'autorità",
+        "body": "Controlla gli ospiti arrivati, invia la notifica e dichiarala fatta."
+      },
+      "policeSender": {
+        "title": "Attiva l'invio automatico alla Questura",
+        "body": "Segui i passi: poi gli ospiti partono da soli."
+      },
+      "policeCredentials": {
+        "title": "Aggiorna le credenziali di Alloggiati Web",
+        "body": "Scrivi le nuove credenziali e salva."
+      },
+      "ownerStatement": {
+        "title": "Avvisa il proprietario del rendiconto",
+        "body": "L'e-mail non è partita: apri il rendiconto e avvisa tu il proprietario."
+      },
+      "ownerStay": {
+        "title": "Decidi il soggiorno del proprietario",
+        "body": "Controlla le date e rispondi."
+      },
+      "tenantDecision": {
+        "title": "Decidi sul conduttore società",
+        "body": "Rispondi alla domanda e conferma."
+      },
+      "privacyCopy": {
+        "title": "Consegna all'ospite la copia dei suoi dati",
+        "body": "Scarica i dati, mandali all'ospite e segna la richiesta come fatta."
+      },
+      "privacyErasure": {
+        "title": "Rispondi alla richiesta di cancellare i dati",
+        "body": "Controlla che cosa si può cancellare e procedi da qui."
+      }
     }
   }
 }

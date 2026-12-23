@@ -35,11 +35,7 @@ const permissions =
   (contextKey: AppContextKey, permission: string): boolean =>
     contextKey === 'short-rent' && granted.includes(permission);
 
-const NO_PAGE_ACTIONS = ['EnterMunicipalityTaxRate'] as const;
-type NoPageAction = (typeof NO_PAGE_ACTIONS)[number];
-const ACTIONS_WITH_A_PAGE = COMPLIANCE_COCKPIT_ACTIONS.filter((action): action is Exclude<ComplianceCockpitAction, NoPageAction> => !(NO_PAGE_ACTIONS as readonly string[]).includes(action));
-
-const EXPECTED: Record<Exclude<ComplianceCockpitAction, NoPageAction>, string> = {
+const EXPECTED: Record<ComplianceCockpitAction, string> = {
   ActivateProperty: `/app/short-rent/properties/${PROPERTY_ID}/activation`,
   CompleteGuestCheckIn: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
   CheckOut: `/app/short-rent/bookings/${BOOKING_ID}/checkout`,
@@ -47,18 +43,19 @@ const EXPECTED: Record<Exclude<ComplianceCockpitAction, NoPageAction>, string> =
   ResolveAlloggiatiFailure: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
   ConfirmPropertyReady: `/app/short-rent/bookings/${BOOKING_ID}/checkout`,
   VerifyIdentity: `/app/short-rent/bookings/${BOOKING_ID}?tab=guest`,
-  UploadAlloggiatiReceipt: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
+  UploadAlloggiatiReceipt: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati&upload=1`,
   ActivateOctorateSend: `/app/short-rent/compliance/sender?property=${PROPERTY_ID}`,
   SendAlloggiatiManually: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
-  UploadIstatProof: `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}`,
-  DeclareTouristTax: `/app/short-rent/alloggiati/reports?kind=TouristTaxDeclaration&property=${PROPERTY_ID}`,
+  UploadIstatProof: `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&upload=1`,
+  DeclareTouristTax: `/app/short-rent/alloggiati/reports?kind=TouristTaxDeclaration&property=${PROPERTY_ID}&upload=1`,
+  EnterMunicipalityTaxRate: `/app/short-rent/properties/${PROPERTY_ID}?taxRate=1`,
   RenewPoliceCredentials: `/app/short-rent/properties/${PROPERTY_ID}?tab=documents&section=police-credentials`,
   NotifyTicinoPolice: `/app/short-rent/compliance?detail=ticino:${PROPERTY_ID}`,
   NotifyGuestsAuthority: `/app/short-rent/compliance?detail=swiss-notification:${PROPERTY_ID}`,
 };
 
 describe('complianceActionRoute (CO-04, A5-09)', () => {
-  it.each(ACTIONS_WITH_A_PAGE)('complianceActionRoute_%s_IsAShortRentRouteOfTheManifest', (action) => {
+  it.each(COMPLIANCE_COCKPIT_ACTIONS)('complianceActionRoute_%s_IsAShortRentRouteOfTheManifest', (action) => {
     const route = complianceActionRoute(itemFor(action));
 
     expect(route).not.toBeNull();
@@ -70,15 +67,8 @@ describe('complianceActionRoute (CO-04, A5-09)', () => {
     if (tab !== null) expect(entry!.path.startsWith('/app/short-rent/properties/') ? ['documents'] : BOOKING_TABS).toContain(tab);
   });
 
-  it.each(ACTIONS_WITH_A_PAGE)('complianceActionRoute_%s_OpensTheScreenOfTheAction', (action) => {
+  it.each(COMPLIANCE_COCKPIT_ACTIONS)('complianceActionRoute_%s_OpensTheScreenOfTheAction', (action) => {
     expect(complianceActionRoute(itemFor(action))).toBe(EXPECTED[action]);
-  });
-
-  it.each(NO_PAGE_ACTIONS)('complianceActionRoute_%s_HasNoPageAndOffersNoButtonToAnyone', (action) => {
-    expect(COMPLIANCE_ACTION_TARGETS[action].noPage).toBe(true);
-    expect(complianceActionRoute(itemFor(action))).toBeNull();
-    expect(complianceActionRoute(itemFor(action), permissions(['property.read', 'property.write', 'booking.read', 'booking.write']))).toBeNull();
-    expect(complianceActionRoute({ ...itemFor(action), period: '2026-09' })).toBeNull();
   });
 
   it.each(COMPLIANCE_COCKPIT_ACTIONS)('complianceActionTargets_%s_FallbackIsAManifestRoute', (action) => {
@@ -107,7 +97,7 @@ describe('complianceActionRoute (CO-04, A5-09)', () => {
   it('complianceActionRoute_WithTheWritePermissions_OpensTheScreenOfTheAction', () => {
     const writer = permissions(['property.read', 'property.write', 'booking.read', 'booking.write', 'org.billing.admin']);
 
-    for (const action of ACTIONS_WITH_A_PAGE) {
+    for (const action of COMPLIANCE_COCKPIT_ACTIONS) {
       expect(complianceActionRoute(itemFor(action), writer)).toBe(EXPECTED[action]);
     }
   });
@@ -163,7 +153,7 @@ describe('complianceActionRoute of the periods (E03/F03/US01/T01, AC-NF52-5)', (
   ] as const)('complianceActionRoute_%s_WithAMonth_OpensTheArchiveOnTheKindThePropertyAndTheMonth', (action, kind) => {
     const url = complianceActionRoute(periodItem(action, '2026-09'));
 
-    expect(url).toBe(`/app/short-rent/alloggiati/reports?kind=${kind}&property=${PROPERTY_ID}&period=2026-09`);
+    expect(url).toBe(`/app/short-rent/alloggiati/reports?kind=${kind}&property=${PROPERTY_ID}&period=2026-09&upload=1`);
     const { entry } = manifestEntryOf(url!);
     expect(entry?.path).toBe('/app/short-rent/alloggiati/reports');
     const query = new URL(url!, 'https://app.test').searchParams;
@@ -175,7 +165,7 @@ describe('complianceActionRoute of the periods (E03/F03/US01/T01, AC-NF52-5)', (
   it.each(['2026-13', '2026-9', '2026-09-01', '../x', '<script>', ''])('complianceActionRoute_PeriodThatIsNotAMonth_%s_IsLeftOutOfTheAddress', (period) => {
     const url = complianceActionRoute(periodItem('UploadIstatProof', period));
 
-    expect(url).toBe(`/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}`);
+    expect(url).toBe(`/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&upload=1`);
   });
 
   it('complianceActionRoute_NotifyTicinoPolice_OpensTheLayerOfTheCockpitOnThePropertyAndTheArrivalDay', () => {
@@ -233,7 +223,7 @@ describe('complianceActionRoute of the periods (E03/F03/US01/T01, AC-NF52-5)', (
     expect(complianceActionRoute(itemFor('RenewPoliceCredentials'), bookingOnly)).toBe('/app/short-rent/alloggiati');
     expect(complianceActionRoute(itemFor('ActivateOctorateSend'), bookingOnly)).toBeNull();
     expect(complianceActionRoute(periodItem('UploadIstatProof', '2026-09'), bookingOnly)).toBe(
-      `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-09`,
+      `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-09&upload=1`,
     );
     expect(complianceActionRoute(itemFor('ActivateOctorateSend'), propertyOnly)).toBe(EXPECTED.ActivateOctorateSend);
     expect(complianceActionRoute(itemFor('ActivateOctorateSend'), permissions(['property.read']))).toBe(`/app/short-rent/properties/${PROPERTY_ID}?section=connection-health`);
@@ -279,7 +269,7 @@ describe('isCurrentAddress', () => {
     const archive = '/app/short-rent/alloggiati/reports';
 
     expect(isCurrentAddress(address, { pathname: archive, search: '' })).toBe(false);
-    expect(isCurrentAddress(address, { pathname: archive, search: `?kind=IstatProof&property=${PROPERTY_ID}&period=2026-07` })).toBe(false);
-    expect(isCurrentAddress(address, { pathname: archive, search: `?kind=IstatProof&property=${PROPERTY_ID}&period=2026-08` })).toBe(true);
+    expect(isCurrentAddress(address, { pathname: archive, search: `?kind=IstatProof&property=${PROPERTY_ID}&period=2026-07&upload=1` })).toBe(false);
+    expect(isCurrentAddress(address, { pathname: archive, search: `?kind=IstatProof&property=${PROPERTY_ID}&period=2026-08&upload=1` })).toBe(true);
   });
 });

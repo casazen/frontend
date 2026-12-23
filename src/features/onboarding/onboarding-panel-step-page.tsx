@@ -27,6 +27,7 @@ import {
 import { ONBOARDING_PLAN_PATH, partPath } from '@/lib/onboarding-parts';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { cn } from '@/lib/utils';
+import { GUIDE_PARAM, guideOf, withGuide } from '@/features/guided-path/guides';
 import { useCompletePanelStepCallback, usePanelSteps } from '@/queries/use-onboarding-panel-step';
 import type { OnboardingPartKey, PanelStep } from '@/types/onboarding.types';
 import { OctoratePanelStep } from './components/octorate-panel-step';
@@ -90,7 +91,7 @@ function PanelPage({ children, title, description, backTo = ONBOARDING_PLAN_PATH
             </Button>
           }
         />
-        <div className="min-w-0 space-y-5 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">{children}</div>
+        <div className="min-w-0 space-y-5 rounded-2xl border bg-card p-4 shadow-sm sm:p-6" data-guide="resume">{children}</div>
       </div>
     </AppShell>
   );
@@ -185,6 +186,7 @@ export function OnboardingPanelResumePage() {
   const [searchParams] = useSearchParams();
   const { contexts } = useWorkspace();
   const isAdmin = isOrgBillingAdmin(contexts);
+  const guide = guideOf(searchParams.get(GUIDE_PARAM)) ?? undefined;
   const stepId = searchParams.get('step')?.trim() ?? null;
   const steps = usePanelSteps(undefined, { enabled: isAdmin && isStepId(stepId) });
 
@@ -197,7 +199,7 @@ export function OnboardingPanelResumePage() {
       </PanelPage>
     );
   }
-  if (!isStepId(stepId)) return <Navigate to={ONBOARDING_PLAN_PATH} replace />;
+  if (!isStepId(stepId)) return <Navigate to={withGuide(ONBOARDING_PLAN_PATH, guide)} replace />;
 
   if (steps.isPending) {
     return (
@@ -218,10 +220,10 @@ export function OnboardingPanelResumePage() {
   }
 
   const found = steps.data.find((candidate) => candidate.id.toLowerCase() === stepId.toLowerCase());
-  if (!found || !isPanelStepKind(found.kind)) return <Navigate to={ONBOARDING_PLAN_PATH} replace />;
+  if (!found || !isPanelStepKind(found.kind)) return <Navigate to={withGuide(ONBOARDING_PLAN_PATH, guide)} replace />;
 
   const target = panelStepPath({ kind: found.kind, propertyId: found.propertyId, channelCode: found.channelCode });
   const state = searchParams.get('state');
   const carried = state ? `${target}${target.includes('?') ? '&' : '?'}step=${encodeURIComponent(stepId)}&state=${encodeURIComponent(state)}` : target;
-  return <Navigate to={carried} replace />;
+  return <Navigate to={withGuide(carried, guide)} replace />;
 }

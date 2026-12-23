@@ -306,7 +306,7 @@ function ActivationWizardContent({
           onSelect={goTo}
         />
 
-        <Card>
+        <Card data-guide="activation resume">
           <CardHeader>
             <CardTitle>{texts.title(currentStepId)}</CardTitle>
             {currentStep && currentStep.id !== 'safety' && currentStep.id !== 'tourist-tax' && currentStep.id !== GUEST_REGISTRATION_STEP_ID && (

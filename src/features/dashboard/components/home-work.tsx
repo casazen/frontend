@@ -23,7 +23,7 @@ import { WorkList } from './work-list';
 
 const CONTEXT_DAYS = 7;
 // The bookings outside the week that are read to say whose the work is: a bound, so a long list never becomes a burst of requests.
-const BOOKINGS_READ = 12;
+const BOOKINGS_READ = 50;
 
 interface HomeWorkProps {
   today: DashboardToday;

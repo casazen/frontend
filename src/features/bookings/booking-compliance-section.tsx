@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Archive, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { InfoCard } from '@/components/shared/calm';
@@ -19,6 +20,7 @@ import { stayDateOf } from './lib/booking-price';
 /** The page of a stay files the receipt of the Alloggiati communication and nothing else: the tax and ISTAT proofs are filed from the archive. */
 const RECEIPT_ONLY: readonly ComplianceProofKind[] = ['AlloggiatiReceipt'];
 const NO_PROPERTIES: Property[] = [];
+const UPLOAD_PARAM = 'upload';
 
 interface BookingComplianceSectionProps {
   booking: Pick<Booking, 'id' | 'propertyId'> & Partial<Pick<Booking, 'checkInDate' | 'propertyName'>>;
@@ -42,10 +44,24 @@ export function BookingComplianceSection({ booking }: BookingComplianceSectionPr
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const available = useComplianceDrawerAvailable();
-  const { data: status, isLoading } = useAlloggiatiStatus(booking.id, available);
-  const [uploading, setUploading] = useState(false);
+  const [params, setParams] = useSearchParams();
+  // `?upload=1`, from a receipt to upload: the upload opens at once, also where the connected area is not on.
+  const asked = params.get(UPLOAD_PARAM) === '1';
+  const shown = available || asked;
+  const { data: status, isLoading } = useAlloggiatiStatus(booking.id, shown);
+  const [opened, setOpened] = useState(false);
   const owed = status === undefined || !isAlloggiatiNotDue(status.status);
-  if (!available || isLoading || !owed) return null;
+  if (!shown || isLoading || !owed) return null;
+
+  const closeUpload = () => {
+    setOpened(false);
+    if (!asked) return;
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete(UPLOAD_PARAM);
+      return next;
+    }, { replace: true });
+  };
 
   const arrivalDay = booking.checkInDate ? stayDateOf(booking.checkInDate) : undefined;
   const receiptArchived = status?.channelManager?.receiptCoverage?.archived === true;
@@ -53,11 +69,11 @@ export function BookingComplianceSection({ booking }: BookingComplianceSectionPr
 
   return (
     <InfoCard icon={Archive} title={t('compliance.drawer.section.title')} data-testid="booking-compliance-section">
-      <p className="text-sm text-foreground/70">{t('compliance.drawer.section.body')}</p>
+      {available ? <p className="text-sm text-foreground/70">{t('compliance.drawer.section.body')}</p> : null}
       <div className="flex flex-wrap items-center gap-2">
-        <ComplianceDrawerButton target={{ topic: 'Alloggiati', propertyId: booking.propertyId, bookingId: booking.id }} testId="booking-compliance-drawer-trigger" />
+        {available ? <ComplianceDrawerButton target={{ topic: 'Alloggiati', propertyId: booking.propertyId, bookingId: booking.id }} testId="booking-compliance-drawer-trigger" /> : null}
         {canUploadReceipt ? (
-          <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setUploading(true)} data-testid="booking-receipt-upload-open">
+          <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setOpened(true)} data-testid="booking-receipt-upload-open" data-guide="receipt">
             <Upload className="size-4" aria-hidden="true" />
             {t('compliance.drawer.section.uploadReceipt')}
           </Button>
@@ -66,8 +82,8 @@ export function BookingComplianceSection({ booking }: BookingComplianceSectionPr
       <div className="pt-1">
         <BookingComplianceRecords bookingId={booking.id} enabled={available && owed} />
       </div>
-      {uploading && arrivalDay !== undefined ? (
-        <BookingReceiptUpload propertyId={booking.propertyId} propertyName={booking.propertyName} day={arrivalDay} onClose={() => setUploading(false)} />
+      {(opened || asked) && canUploadReceipt ? (
+        <BookingReceiptUpload propertyId={booking.propertyId} propertyName={booking.propertyName} day={arrivalDay} onClose={closeUpload} />
       ) : null}
     </InfoCard>
   );
