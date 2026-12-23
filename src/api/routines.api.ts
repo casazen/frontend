@@ -6,11 +6,14 @@ import type {
   RoutineActionCatalogItem,
   RoutineExecution,
   RoutineSimulationResult,
+  RoutineDraft,
 } from '@/types';
 
 export const routinesApi = {
   suggestAction: (instruction: string) =>
     ApiClient.post<{ type: 'CreateCleaningRequest' | 'RequestReview' | null }>('/routines/suggest-action', { instruction }),
+
+  draft: (instruction: string) => ApiClient.post<RoutineDraft>('/routines/draft', { instruction }),
 
   getAll: () => ApiClient.get<Routine[]>('/routines'),
 

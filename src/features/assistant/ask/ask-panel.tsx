@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, CalendarCheck, MessageCircleQuestion, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarCheck, MessageCircleQuestion, PenLine, RefreshCw, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,9 @@ import type { AppContextKey } from '@/config/route-manifest';
 import { useCommandContext } from '@/components/shared/command-palette/use-command-context';
 import { useUiStore } from '@/store/ui-store';
 import { cn } from '@/lib/utils';
+import { automationIntent, automationTopics, isWithoutAi, type AutomationKind } from '@/features/automation/automation-model';
+import { useAutomationStore } from '@/features/automation/automation-store';
+import { isOffered, ROUTINES_PATH, useAutomationOffers } from '@/features/automation/use-automation-offers';
 import { asksForIncompleteArrivals } from './arrivals-capability';
 import type { AskRequest } from './ask-context';
 import type { DraftGates } from './draft-kinds';
@@ -36,6 +39,7 @@ type View =
   | { kind: 'idle' }
   | { kind: 'thinking' }
   | { kind: 'arrivals' }
+  | { kind: 'automations'; kinds: AutomationKind[]; text: string }
   | { kind: 'topic'; topic: AskTopic; propertyId: string | null; autoDraft: boolean }
   | { kind: 'answer'; answer: AskAnswer };
 
@@ -44,6 +48,22 @@ const EXAMPLES = [
   { topic: 'access-wifi', key: 'ask.examples.wifi' },
   { topic: 'local-tips', key: 'ask.examples.localTips' },
 ] as const;
+
+const PROPOSED: readonly AutomationKind[] = ['cleaning', 'replies', 'alloggiati'];
+
+function AutomationButton({ kind, hint, onClick }: { kind: AutomationKind; hint?: string; onClick: () => void }) {
+  const { t } = useTranslation();
+  const Icon = kind === 'custom' ? PenLine : isWithoutAi(kind) ? RefreshCw : Sparkles;
+  return (
+    <Button type="button" variant="outline" className="h-auto min-h-14 w-full justify-start whitespace-normal py-2 text-left" onClick={onClick} data-testid={`ask-automate-${kind}`}>
+      <Icon aria-hidden="true" className={cn('size-5 shrink-0', isWithoutAi(kind) ? 'text-(--ink-700)' : 'text-(--ametista-700)')} />
+      <span className="min-w-0">
+        <span className="block font-semibold">{t(`automation.kind.${kind}.title`)}</span>
+        <span className="block text-sm font-normal text-muted-foreground">{hint ?? t(`automation.kind.${kind}.hint`)}</span>
+      </span>
+    </Button>
+  );
+}
 
 function initialView(request: AskRequest, propertyId: string | null): View {
   if (request.intent === 'arrivals.incompleteToday') return { kind: 'arrivals' };
@@ -76,14 +96,33 @@ export default function AskPanel({
   const context = useCommandContext(area);
   const mobilePrimary = useUiStore((state) => state.mobilePrimaryVisible);
   const navigate = useNavigate();
+  const offers = useAutomationOffers(area === 'short-rent');
+  const automates = Object.keys(offers).length > 0;
+  const openAutomation = useAutomationStore((state) => state.open);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const sourceChosen = () => {
     navigated.current = true;
     onClose();
   };
+  const handOver = (kind: AutomationKind | undefined, text?: string) => {
+    sourceChosen();
+    openAutomation({ kind, text, propertyId: propertyId ?? undefined });
+  };
+  const chooseAutomation = (named: AutomationKind[], text: string) => {
+    const open = named.filter((kind) => offers[kind]);
+    if (named.length === 0) handOver(undefined);
+    else if (open.length === 0) setView({ kind: 'answer', answer: { links: [], message: t('ask.accessUnavailable') } });
+    else if (named.length === 1) handOver(open[0], text);
+    else setView({ kind: 'automations', kinds: open, text });
+  };
   const ask = async (value: string) => {
     pending.current?.abort();
+    const wanted = automates ? automationIntent(value) : null;
+    if (wanted) {
+      chooseAutomation(wanted, value.trim());
+      return;
+    }
     if (asksForIncompleteArrivals(value)) {
       setView(canReadArrivals ? { kind: 'arrivals' } : { kind: 'answer', answer: { links: [], message: t('ask.accessUnavailable') } });
       return;
@@ -99,6 +138,12 @@ export default function AskPanel({
         setView({ kind: 'topic', topic, propertyId, autoDraft: false });
       } else if (next.direct && next.links.length === 1) {
         const { to, state } = next.links[0];
+        // A routine to create is prepared here, in the same panel as everywhere else; the library stays a page.
+        if (automates && to.startsWith(`${ROUTINES_PATH}?`) && (to.includes('view=create') || to.includes('preset='))) {
+          const named = automationTopics(value);
+          chooseAutomation(named.length > 0 ? named : ['custom'], value.trim());
+          return;
+        }
         sourceChosen();
         navigate(to, { state });
       } else {
@@ -123,6 +168,7 @@ export default function AskPanel({
         : null;
   const queryLabel = [orgName, t(getArea(area).nameKey), detail].filter(Boolean).join(' · ');
   const topics = new Set(availableTopics(context).map((topic) => topic.id));
+  const proposals = PROPOSED.filter((kind) => isOffered(offers[kind]));
   const examples = EXAMPLES.filter((example) => topics.has(example.topic));
 
   return (
@@ -174,7 +220,7 @@ export default function AskPanel({
               maxLength={200}
               value={term}
               onChange={(event) => setTerm(event.target.value)}
-              placeholder={t('ask.placeholder')}
+              placeholder={t(automates ? 'automation.ask.placeholder' : 'ask.placeholder')}
               className="min-w-0 flex-1"
             />
             <Button type="submit" disabled={!term.trim()} aria-label={t('ask.submit')}>
@@ -184,6 +230,14 @@ export default function AskPanel({
         </form>
 
         {view.kind === 'arrivals' && <ArrivalsResult scope={scope} propertyId={propertyId} onNavigate={sourceChosen} />}
+
+        {view.kind === 'automations' && (
+          <div className="space-y-2" aria-live="polite" data-testid="ask-automations">
+            <p className="font-medium">{t('automation.ask.which')}</p>
+            {view.kinds.map((kind) => <AutomationButton key={kind} kind={kind} onClick={() => handOver(kind)} />)}
+            {offers.custom && <AutomationButton kind="custom" hint={t('automation.ask.yours')} onClick={() => handOver('custom', view.text)} />}
+          </div>
+        )}
 
         {view.kind === 'topic' && (
           <TopicAnswer
@@ -240,7 +294,7 @@ export default function AskPanel({
 
         {(view.kind === 'idle' || view.kind === 'answer') && (
           <div className="space-y-2">
-            {view.kind === 'idle' && <p className="text-sm text-muted-foreground">{t('ask.searchHint')}</p>}
+            {view.kind === 'idle' && <p className="text-sm text-muted-foreground">{t(automates ? 'automation.ask.hint' : 'ask.searchHint')}</p>}
             {canReadArrivals && (
               <Button
                 type="button"
@@ -254,6 +308,12 @@ export default function AskPanel({
                 <CalendarCheck aria-hidden="true" className="size-5 shrink-0" />
                 {t('ask.question')}
               </Button>
+            )}
+            {view.kind === 'idle' && automates && proposals.length > 0 && (
+              <section className="space-y-2 pt-2" data-testid="ask-hand-over">
+                <h3 className="text-sm font-semibold">{t('automation.ask.section')}</h3>
+                {proposals.map((kind) => <AutomationButton key={kind} kind={kind} onClick={() => handOver(kind)} />)}
+              </section>
             )}
             {examples.map((example) => (
               <Button

@@ -36,6 +36,54 @@ for (const width of [1440, 390]) {
   });
 }
 
+for (const width of [1440, 390]) {
+  test(`the Cruscotto shows the work of today as cards and hands it over, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    const shot = (name: string) => page.screenshot({ fullPage: name === 'schede', path: SHOTS ? `${SHOTS}/${name}-${width}.png` : test.info().outputPath(`${name}-${width}.png`) });
+    const today = todayInRome();
+    const activity = { entityType: 'PropertyPeriod:2026-11', entityId: property.id, propertyId: property.id, reason: null, createdAt: `${today}T06:00:00Z`, urgency: 'High', dueAt: `${today}T21:00:00Z` };
+    await mockArrivalJourney(page);
+    await mockNewScreens(page);
+    await mockPlanner(page);
+    await mockFeatureFlags(page, { ...NEW_SCREENS, dashboardQueues: true, dashboardPlanner: true, dashboardCleaningAssign: true, dashboardTodayCards: true, routines: true, messageAssistant: true, assistantAutoSend: true });
+    await page.route(/\/api\/me\/activities(\?|$)/, (route) => route.fulfill({ json: [
+      { ...activity, id: 'TEST-C1', activityType: 'IstatDeadline', action: 'UploadIstatProof' },
+      { ...activity, id: 'TEST-C2', activityType: 'CleaningDue', action: 'CompleteCheckOut', entityType: 'Booking', entityId: bookingId },
+      { ...activity, id: 'TEST-C3', activityType: 'FiscalDocument', action: 'ReviewFiscalDocument' },
+      { ...activity, id: 'TEST-C4', activityType: 'TouristTaxDeadline', action: 'OpenTouristTax', dueAt: `${addDays(today, 9)}T21:00:00Z`, urgency: 'Low' },
+    ] }));
+    await page.route(/\/api\/routines(\?|$)/, (route) => route.fulfill({ json: [] }));
+    await page.goto(demoUrl('/app/short-rent', 'short-stay'));
+
+    const cards = page.getByTestId('home-work-item');
+    await expect(cards.filter({ hasText: 'ISTAT' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /Oggi hai/ })).toBeVisible();
+    await expect(cards.first()).toHaveAttribute('data-first', 'true');
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.waitForTimeout(700);
+    await shot('schede');
+
+    await page.getByTestId('home-order').click();
+    await expect(page.getByTestId('work-order')).toBeVisible();
+    await page.waitForTimeout(400);
+    await shot('ordine');
+    await page.keyboard.press('Escape');
+
+    await page.getByTestId('card-automate').first().click();
+    await expect(page.getByTestId('automation-flow')).toBeVisible();
+    await page.waitForTimeout(400);
+    await shot('automatizza');
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: /Chiedi a CasaZen/ }).first().click();
+    await expect(page.getByTestId('ask-hand-over')).toBeVisible();
+    await page.waitForTimeout(400);
+    await shot('chiedi');
+    await page.getByTestId('ask-automate-cleaning').click();
+    await expect(page.getByTestId('automation-flow')).toBeVisible();
+  });
+}
+
 interface Path {
   name: string;
   activity: Record<string, unknown>;

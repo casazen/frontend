@@ -1,0 +1,239 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { Check, CircleAlert, Loader2, Minus } from 'lucide-react';
+import { bookingsApi } from '@/api/bookings.api';
+import { routinesApi } from '@/api/routines.api';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { BulkCleaningDialog } from '@/features/properties/components/bulk-cleaning-dialog';
+import { describeRoutineError } from '@/lib/routine-errors';
+import { simulationCodeKey } from '@/lib/routine-model';
+import { formatStayDate } from '@/lib/stay-dates';
+import { cn } from '@/lib/utils';
+import { useRoutines } from '@/queries/routines';
+import type { BookingListItem, RoutineSimulationResult } from '@/types';
+import { cleaningRoutine, cleaningRoutineOf, customRoutine, EMPTY_STEPS, stepsComplete, stepsOf, trialOutcome, type CustomSteps } from './automation-model';
+import { Actions, Flow, ModeChoice, ModuleNeeded, StepBar, type AutomationStepProps } from './automation-parts';
+import { CustomFlow } from './custom-steps';
+
+type Mode = 'live' | 'test';
+type Trial = { booking: BookingListItem; result: RoutineSimulationResult };
+
+const TRIAL_BOOKINGS = 3;
+const TEXT_LENGTH = 500;
+const NO_CLEANER = 'routine_cleaning_not_configured';
+const IDEAS = ['longStay', 'review', 'groups', 'arrival'] as const;
+
+export function RoutineAutomation({ kind, text: initialText = '', needsModule, onBack, onClose, onDone, onBusy }: AutomationStepProps & { kind: 'cleaning' | 'custom'; text?: string }) {
+  const { t, i18n } = useTranslation();
+  const id = useId();
+  const queryClient = useQueryClient();
+  const custom = kind === 'custom';
+  const routines = useRoutines(!custom && !needsModule);
+  const existing = custom ? undefined : cleaningRoutineOf(routines.data);
+  const [written, setWritten] = useState<string | null>(custom ? initialText : null);
+  const text = written ?? existing?.agentObjective ?? t('automation.cleaning.say');
+  const [steps, setSteps] = useState<CustomSteps | null>(null);
+  const [notice, setNotice] = useState<'ready' | 'partial' | 'byHand' | null>(null);
+  const [step, setStep] = useState(0);
+  const [mode, setMode] = useState<Mode>('live');
+  const [trials, setTrials] = useState<Trial[]>([]);
+  const [pending, setPending] = useState<'read' | 'try' | 'activate' | 'leave' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [cleanersOpen, setCleanersOpen] = useState(false);
+  // The routine made only to be tried: it goes away with the panel unless it is switched on.
+  const draftId = useRef<string | null>(null);
+  const reading = useRef(0);
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['routines'] });
+
+  useEffect(() => () => {
+    reading.current += 1;
+    const left = draftId.current;
+    draftId.current = null;
+    if (left) void routinesApi.delete(left).catch(() => undefined).then(() => queryClient.invalidateQueries({ queryKey: ['routines'] }));
+  }, [queryClient]);
+
+  const read = async (words: string) => {
+    const turn = ++reading.current;
+    setWritten(words);
+    setError(null);
+    setPending('read');
+    try {
+      const next = stepsOf(await routinesApi.draft(words.trim()), words);
+      if (turn !== reading.current) return;
+      setSteps(next);
+      setNotice(next.event && next.action ? 'ready' : 'partial');
+    } catch {
+      if (turn !== reading.current) return;
+      setSteps(EMPTY_STEPS);
+      setNotice('byHand');
+    }
+    setPending(null);
+  };
+
+  useEffect(() => {
+    // What was written in «Chiedi a CasaZen» is read once, when the panel opens.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (custom && initialText.trim() && !needsModule) void read(initialText);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const run = async (what: 'try' | 'activate', work: () => Promise<void>) => {
+    setPending(what);
+    setError(null);
+    onBusy(true);
+    try {
+      await work();
+    } catch (failure) {
+      setError(describeRoutineError(failure, t) ?? t(what === 'try' ? 'automation.trial.error' : 'automation.activate.error'));
+    } finally {
+      setPending(null);
+      onBusy(false);
+    }
+  };
+
+  const savedId = () => draftId.current ?? existing?.id ?? null;
+
+  const tryIt = () => run('try', async () => {
+    const dto = custom ? customRoutine(steps ?? EMPTY_STEPS, text) : cleaningRoutine(t('automation.kind.cleaning.title'), text);
+    const known = savedId();
+    if (!known) draftId.current = (await routinesApi.create(dto)).id;
+    else if (custom) await routinesApi.update(known, dto);
+    else if (existing?.agentObjective !== text.trim()) await routinesApi.update(known, { agentObjective: text.trim() });
+    const routineId = savedId();
+    if (!routineId) return;
+    const bookings = await bookingsApi.search({ page: 1, pageSize: TRIAL_BOOKINGS });
+    setTrials(await Promise.all(bookings.items.slice(0, TRIAL_BOOKINGS).map(async (booking) => ({ booking, result: await routinesApi.simulate(routineId, { bookingId: booking.id }) }))));
+    setStep(1);
+  });
+
+  const activate = () => run('activate', async () => {
+    const routineId = savedId();
+    if (!routineId) return;
+    await routinesApi.setTestMode(routineId, mode === 'test');
+    await routinesApi.setActive(routineId, true);
+    draftId.current = null;
+    void refresh();
+    onDone(mode === 'live'
+      ? { title: t('automation.done.ai'), body: t('automation.done.body') }
+      : { title: t('automation.done.test'), body: t('automation.done.testBody') });
+  });
+
+  const outcomeText = (result: RoutineSimulationResult): string => {
+    const outcome = trialOutcome(result);
+    if (outcome.would) {
+      return outcome.cleaner ? t('automation.trial.wouldAsk', { name: outcome.cleaner })
+        : t('automation.trial.would', { action: t(`automation.custom.does.${result.actions[0].type}`) });
+    }
+    if (!outcome.stopped) return t('automation.trial.unmatched');
+    const why = simulationCodeKey(outcome.code);
+    return why ? t(why) : t('automation.trial.stopped');
+  };
+  const noCleaner = trials.some(({ result }) => result.actions.some((action) => action.code === NO_CLEANER));
+  const ready = custom ? steps !== null && stepsComplete(steps) && text.trim() !== '' : text.trim() !== '' && routines.isSuccess;
+  const busy = pending !== null;
+
+  return (
+    <>
+      <StepBar steps={[t('automation.steps.what'), t('automation.steps.trial'), t('automation.steps.activate')]} current={step} />
+
+      {step === 0 ? (
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor={id} className="text-base font-semibold">{t(custom ? 'automation.custom.label' : 'automation.steps.what')}</Label>
+            <Textarea id={id} rows={3} maxLength={TEXT_LENGTH} value={text} disabled={needsModule} aria-describedby={custom ? `${id}-hint` : undefined} data-testid="automation-text"
+              onChange={(event) => {
+                reading.current += 1;
+                setPending(null);
+                setWritten(event.target.value);
+                if (custom) { setSteps(null); setNotice(null); }
+              }} />
+            {custom ? <p id={`${id}-hint`} className="text-sm text-muted-foreground">{t('automation.custom.hint')}</p> : null}
+          </div>
+          {custom && !steps && pending !== 'read' ? (
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">{t('automation.custom.ideas')}</p>
+              <div className="flex flex-wrap gap-2">
+                {IDEAS.map((idea) => (
+                  <Button key={idea} type="button" variant="outline" disabled={needsModule} className="h-auto min-h-11 whitespace-normal text-left" onClick={() => void read(t(`automation.custom.idea.${idea}.text`))}>
+                    {t(`automation.custom.idea.${idea}.name`)}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {pending === 'read' ? (
+            <p role="status" className="flex items-center gap-2 text-sm"><Loader2 aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />{t('automation.custom.reading')}</p>
+          ) : notice ? <p role="status" className="text-sm font-medium" data-testid="automation-notice">{t(`automation.custom.${notice}`)}</p> : null}
+          {custom ? (steps ? <CustomFlow steps={steps} onChange={setSteps} /> : null) : (
+            <Flow when={t('automation.cleaning.when')} does={t('automation.cleaning.does')} fail={t('automation.cleaning.fail')} />
+          )}
+          {needsModule ? <ModuleNeeded onClose={onClose} /> : null}
+        </div>
+      ) : step === 1 ? (
+        <div className="space-y-4" aria-live="polite" data-testid="automation-trial">
+          <p className="text-muted-foreground">{t(trials.length ? 'automation.trial.intro' : 'automation.trial.none')}</p>
+          <ul role="list" className="divide-y">
+            {trials.map(({ booking, result }) => {
+              const outcome = trialOutcome(result);
+              const Icon = outcome.would ? Check : outcome.stopped ? CircleAlert : Minus;
+              return (
+                <li key={booking.id} className="flex gap-3 py-3.5" data-testid="automation-trial-booking">
+                  <span aria-hidden="true" className={cn('grid size-7 shrink-0 place-items-center rounded-full', outcome.would ? 'bg-success-soft text-success-foreground' : outcome.stopped ? 'bg-warning-soft text-warning-foreground' : 'bg-muted text-muted-foreground')}>
+                    <Icon className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold wrap-anywhere">
+                      {[booking.propertyName, booking.bookingCode, formatStayDate(booking.checkInDate, i18n.language)].filter(Boolean).join(' · ')}
+                    </p>
+                    <p className="text-sm text-muted-foreground wrap-anywhere">{outcomeText(result)}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {noCleaner ? <Button type="button" variant="outline" className="min-h-11" onClick={() => setCleanersOpen(true)} data-testid="automation-cleaners">{t('automation.cleaning.choose')}</Button> : null}
+          <BulkCleaningDialog open={cleanersOpen} routineLink={false} onOpenChange={(open) => { setCleanersOpen(open); if (!open) void tryIt(); }} />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <ModeChoice<Mode>
+            legend={t('automation.activate.freedom')}
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'live', label: t('automation.activate.live'), hint: t('automation.activate.liveHint') },
+              { value: 'test', label: t('automation.activate.test'), hint: t('automation.activate.testHint') },
+            ]}
+          />
+          <p className="text-sm text-muted-foreground">{t('automation.activate.where')}</p>
+        </div>
+      )}
+
+      {error ? <Alert variant="danger" className="mt-4" data-testid="automation-error">{error}</Alert> : null}
+
+      <Actions>
+        {step === 0 ? (
+          <>
+            <Button type="button" variant="outline" disabled={pending === 'try'} onClick={onBack ?? onClose}>{t(onBack ? 'automation.back' : 'automation.cancel')}</Button>
+            {needsModule ? null : custom && !steps ? (
+              <Button type="button" disabled={!text.trim() || busy} onClick={() => void read(text)} data-testid="automation-read">{t('automation.custom.read')}</Button>
+            ) : (
+              <Button type="button" disabled={!ready || (busy && pending !== 'try')} loading={pending === 'try'} onClick={() => void tryIt()} data-testid="automation-next">{t('automation.try')}</Button>
+            )}
+          </>
+        ) : (
+          <>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => { setError(null); setStep(step - 1); }}>{t('automation.back')}</Button>
+            {step === 1
+              ? <Button type="button" disabled={busy} onClick={() => setStep(2)} data-testid="automation-next">{t('automation.next')}</Button>
+              : <Button type="button" loading={pending === 'activate'} onClick={() => void activate()} data-testid="automation-activate">{t('automation.activateAction')}</Button>}
+          </>
+        )}
+      </Actions>
+    </>
+  );
+}
