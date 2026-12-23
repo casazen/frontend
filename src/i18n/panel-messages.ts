@@ -1,6 +1,7 @@
 export const panelMessages = {
   it: {
     frame: {
+      quote: '«{{text}}»',
       open: 'Apri',
       done: 'Fatto',
       next: 'Avanti',
@@ -25,6 +26,7 @@ export const panelMessages = {
   },
   en: {
     frame: {
+      quote: '“{{text}}”',
       open: 'Open',
       done: 'Done',
       next: 'Next',

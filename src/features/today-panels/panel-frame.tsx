@@ -37,7 +37,7 @@ export interface PanelFrameProps {
   links?: ReactNode;
   loading?: boolean;
   /** The data of the panel could not be read. */
-  failed?: { error?: string; onRetry: () => void } | false;
+  failed?: { error?: string; onRetry: () => void } | false | null;
 }
 
 const LINK = 'inline-flex min-h-11 items-center text-sm font-semibold text-primary-text underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-ring';
