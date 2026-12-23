@@ -12,6 +12,7 @@ interface NavCountPillProps {
 const PILL_COLOR: Record<NavCountKey, string> = {
   bookingRequests: 'bg-primary text-primary-foreground',
   supplierRequests: 'bg-primary text-primary-foreground',
+  supplierDisputes: 'bg-primary text-primary-foreground',
   compliance: 'bg-destructive text-destructive-foreground',
   activities: 'bg-destructive text-destructive-foreground',
   approvals: 'bg-primary text-primary-foreground',

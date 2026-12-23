@@ -25,6 +25,8 @@ import {
 } from '@/queries/use-service-guarantee';
 import type { ServiceRequest } from '@/types/service-request';
 import { uploadFailureText, type PhotoFailure } from './dispute-photo-upload';
+import { MoneySplit } from '@/components/shared/money-split';
+import { heldMoneyParts } from '@/lib/service-money-split';
 import { StripeHistory } from './stripe-history';
 import { HostProblemCard } from './host-problem-card';
 import { ReportProblemDialog, type ProblemReport } from './report-problem-dialog';
@@ -39,7 +41,7 @@ const UNDER_WAY = new Set(['PresoInCarico', 'InCorso']);
 
 // A job taken but never closed may have a no-show dispute that CasaZen opened once its end passed: the host has to see it to act on it.
 function guaranteeMayExist(request: ServiceRequest, now: number): boolean {
-  if (request.serviceInvoiceNumber || ['Held', 'Refunded', 'PartiallyRefunded'].includes(request.paymentStatus ?? '')) return true;
+  if (request.serviceInvoiceNumber || ['Authorized', 'Held', 'Disputed', 'TransferFailed', 'Released', 'Refunded', 'PartiallyRefunded'].includes(request.paymentStatus ?? '')) return true;
   if (request.status === 'Completato' || request.status === 'Pagato' || request.dispute || closedWithRefund(request)) return true;
   const end = request.scheduledEnd ? Date.parse(request.scheduledEnd) : Number.NaN;
   return UNDER_WAY.has(request.status) && !Number.isNaN(end) && end <= now;
@@ -74,6 +76,7 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
   const recovered = correction?.status === 'paid' ? correction.amountCents : 0;
   const netRefund = payment.refundedCents - recovered;
   const servicePrice = payment.guaranteed ? payment.amountCents - payment.guaranteeCents : null;
+  const parts = payment.heldByCasaZen ? heldMoneyParts({ ...payment, refundedCents: netRefund }, 'host', t) : null;
   const until = payment.releaseAt ? formatRomeDateTime(payment.releaseAt, i18n.language) : null;
   const mayAct = canAct && (payment.canConfirmOk || payment.canReportProblem);
   const busy = confirm.isPending || report.isPending || withdraw.isPending || review.isPending || redo.isPending || sending;
@@ -120,6 +123,7 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
           {payment.guaranteed ? <Fact label={t('serviceGuarantee.guarantee')}>{money(payment.guaranteeCents)}</Fact> : null}
           {payment.refundedCents > 0 ? <Fact label={t('serviceGuarantee.netRefund')}>{money(netRefund)}</Fact> : null}
         </Facts>
+        {parts ? <MoneySplit title={t('moneySplit.title', { amount: money(payment.amountCents) })} totalLabel={t('moneySplit.total')} parts={parts} money={money} /> : null}
         {invoice}
         {payment.stripeHistory && (
           <StripeHistory history={payment.stripeHistory} payment={payment} requestId={request.id} context={context} money={money} />

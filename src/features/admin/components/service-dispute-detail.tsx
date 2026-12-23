@@ -14,8 +14,12 @@ import { centsToInput, formatMoney, parseEuros } from '@/features/supplier/servi
 import { getServiceRequestStatusLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
+import { MoneySplit } from '@/components/shared/money-split';
+import { heldMoneyParts } from '@/lib/service-money-split';
+import { useAdminServicePayment } from '@/queries/use-admin-service-payments';
 import type { ServiceDisputeAi } from '@/types/service-dispute';
 import { aiProposalText, disputeReasonText, holdText } from '../lib/service-dispute-text';
+import { ServicePaymentMoney } from '../service-payments/service-payment-money';
 import { SupplierAuditHistory } from './supplier-audit-dialog';
 
 const NOTE_MAX = 1000;
@@ -205,6 +209,7 @@ export function ServiceDisputeDetail({ dispute, busy, withEvidence, withAi, thre
   const money = (cents: number) => formatMoney(cents, i18n.language, dispute.currency);
   const redoAnswer = dispute.redoAnswer === 'accepted' || dispute.redoAnswer === 'declined' ? dispute.redoAnswer : null;
   const when = (instant: string) => formatRomeDateTime(instant, i18n.language);
+  const paymentDetail = useAdminServicePayment(dispute.paymentId).data;
   const [historyOpen, setHistoryOpen] = useState(false);
   const [preset, setPreset] = useState<ResolvePreset>({ outcome: null, refundCents: null, confirm: false, version: 0 });
   const form = useRef<HTMLDivElement>(null);
@@ -310,6 +315,8 @@ export function ServiceDisputeDetail({ dispute, busy, withEvidence, withAi, thre
         </div>
       )}
 
+      {paymentDetail ? <ServicePaymentMoney detail={paymentDetail} /> : null}
+
       {canDecide ? (
         <div ref={form}>
           <ResolveForm key={`${dispute.id}-${preset.version}`} dispute={dispute} preset={preset} busy={busy} onResolve={onResolve} />
@@ -363,6 +370,14 @@ function ResolveForm({ dispute, preset, busy, onResolve }: ResolveFormProps) {
   const noteTooLong = trimmedNote.length > NOTE_MAX;
   const valid = outcome !== null && !amountProblem && !noteTooLong;
   const max = formatMoney(dispute.refundableCents, i18n.language, dispute.currency);
+
+  const euros = (cents: number) => formatMoney(cents, i18n.language, dispute.currency);
+  const given = outcome === 'for_customer' ? (parsed.cents ?? 0) : 0;
+  const after = heldMoneyParts(
+    { status: 'Released', amountCents: dispute.amountCents, guaranteeCents: dispute.amountCents - dispute.netCents, refundedCents: dispute.refundedCents + given },
+    'staff',
+    t,
+  );
 
   const review = () => {
     setTried(true);
@@ -455,6 +470,7 @@ function ResolveForm({ dispute, preset, busy, onResolve }: ResolveFormProps) {
               ? t('admin.serviceDisputes.resolve.confirm.for_customer', { amount: formatMoney(parsed.cents, i18n.language, dispute.currency), supplier: dispute.supplierName })
               : t('admin.serviceDisputes.resolve.confirm.for_supplier', { supplier: dispute.supplierName })}
           </p>
+          {after ? <MoneySplit title={t('moneySplit.preview', { amount: euros(dispute.amountCents) })} totalLabel={t('moneySplit.total')} parts={after} money={euros} testId="service-dispute-preview" /> : null}
           <div className="flex flex-wrap gap-2">
             <Button onClick={send} loading={busy} disabled={busy} data-testid="service-dispute-send">
               {t('admin.serviceDisputes.resolve.confirm.yes')}

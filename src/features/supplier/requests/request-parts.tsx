@@ -4,6 +4,8 @@ import { ChevronDown, Lock, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { FocusBlock, PlainSection, type CalmAction } from '@/components/shared/calm';
+import { MoneySplit } from '@/components/shared/money-split';
+import { heldMoneyParts } from '@/lib/service-money-split';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Timeline, type TimelineEvent, type TimelineTone } from '@/components/shared/timeline/timeline';
@@ -493,6 +495,10 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
   const commission = service != null || plan?.commissionCents === 0 ? null : money(plan?.commissionCents ?? payment.commissionCents);
   const priceLines = (request.price?.lines ?? []).filter(line => service == null || line.kind !== 'platformFee');
   const agreed = money(request.price?.quotedAmountCents);
+  const parts =
+    payment.serviceRefundedCents != null && payment.status && payment.netCents
+      ? heldMoneyParts({ status: payment.status, amountCents: payment.netCents, guaranteeCents: 0, refundedCents: payment.serviceRefundedCents }, 'supplier', t)
+      : null;
   const how = payment.paidVia === 'Offline' ? 'paidOutside' : allowsManualPayment(request) ? 'outside' : (request.requiresPrepayment || request.paymentMode === 'Online') ? 'inside' : null;
 
   return (
@@ -515,6 +521,7 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
           </ul>
         </div>
       ) : null}
+      {parts ? <MoneySplit title={t('moneySplit.title', { amount: money(payment.netCents) })} totalLabel={t('serviceGuarantee.servicePrice')} parts={parts} money={(cents) => formatMoney(cents, i18n.language, request.price?.currency)} testId="supplier-money-split" /> : null}
       <dl className="space-y-2">
         {agreed && request.price?.finalAmountCents !== null && request.price?.finalAmountCents !== undefined ? (
           <Row label={t('supplier.requests.payment.agreed')}>{agreed}</Row>
@@ -540,6 +547,11 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
         {plan && plan.commissionRefundedCents > 0 && <Row label={t('supplier.requests.payment.hostSaleFeeRefund')}>{money(plan.commissionRefundedCents)}</Row>}
         {netAmount ? <Row label={t('supplier.requests.payment.net')} testId="supplier-request-payment-net">{netAmount}</Row> : null}
         {status ? <Row label={t('supplier.requests.payment.state')} testId="supplier-request-payment-state">{t(`supplier.requests.payment.status.${status}`)}</Row> : null}
+        {payment.transferId ? (
+          <Row label={t('serviceGuarantee.history.transferId')} testId="supplier-request-transfer">
+            <code className="break-all text-xs">{payment.transferId}</code>
+          </Row>
+        ) : null}
         {payment.paidAt ? <Row label={t('supplier.requests.payment.paidAt')}>{formatRomeDateTime(payment.paidAt, i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })}</Row> : null}
         {how ? (
           <Row label={t('supplier.requests.payment.how')} testId="supplier-request-payment-how">

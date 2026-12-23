@@ -1,4 +1,3 @@
-import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { requestPlaceName } from '../lib/place';
 import { responseDeadline } from './response-deadline';
 import { needsAuthorization } from '../prepayment';
@@ -9,10 +8,10 @@ import { BadgeCheck, BedDouble, BellRing, CalendarCheck, CalendarDays, CreditCar
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
 import { Monogram } from '@/components/shared/monogram';
-import { StatusBadge } from '@/components/shared/status/status-badge';
 import { DisputeListBadge } from '../guarantee/dispute-list-badge';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { requestTitle } from '@/features/supplier/requests/request-model';
+import { formatMoney } from '@/features/supplier/services/lib/service-money';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { displayableMediaUrls } from '@/lib/media-url';
 import { formatRomeDateTime } from '@/lib/stay-dates';
@@ -35,6 +34,7 @@ import {
   type HostPermissions,
 } from './intervention-model';
 import { INTERVENTION_DRAWER_KIND, interventionPath, requestInterventionPath } from './paths';
+import { InterventionStatusBadge } from './intervention-status-badge';
 import type { InterventionSteps } from './use-intervention-actions';
 
 export interface InterventionsListOptions {
@@ -66,6 +66,11 @@ function whenCell(request: ServiceRequest, t: TFunction, language: string): Reac
 function whenLine(request: ServiceRequest, t: TFunction, language: string): string {
   const when = whenText(request, language, t);
   return [when.day, when.time].filter(Boolean).join(' · ') || t('interventions.list.noTime');
+}
+
+function refundText(request: ServiceRequest, t: TFunction, language: string): string | null {
+  const cents = request.paymentRefundedCents ?? 0;
+  return cents > 0 ? t('interventions.list.refunded', { amount: formatMoney(cents, language, request.price?.currency) }) : null;
 }
 
 function stateNote(request: ServiceRequest, t: TFunction, language: string): string | null {
@@ -136,7 +141,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
       const note = stateNote(request, t, language);
       return (
         <div className="flex min-w-0 flex-col items-start gap-1">
-          <StatusBadge kind="request" status={request.status} label={closedWithRefund(request) ? t('serviceDispute.closedWithRefund') : undefined} />
+          <InterventionStatusBadge request={request} />
           <DisputeListBadge dispute={request.dispute} perspective="payer" />
           {note ? (
             <span className="text-xs font-medium text-warning-foreground" data-testid="intervention-state-note">
@@ -149,7 +154,14 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
 
     const priceCell = (request: ServiceRequest) => {
       const price = priceText(request, language);
-      return price ? <span className="whitespace-nowrap font-medium">{price}</span> : <span className="text-foreground/70">{t('interventions.list.priceTbd')}</span>;
+      if (!price) return <span className="text-foreground/70">{t('interventions.list.priceTbd')}</span>;
+      const back = refundText(request, t, language);
+      return (
+        <>
+          <span className="block whitespace-nowrap font-medium">{price}</span>
+          {back ? <span className="block whitespace-nowrap text-xs text-foreground/70" data-testid="intervention-refunded">{back}</span> : null}
+        </>
+      );
     };
 
     return defineList<ServiceRequest>({
@@ -295,7 +307,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
           sub: subLine(request, t) || undefined,
           status: (
             <span className="flex flex-wrap items-center gap-1">
-              <StatusBadge kind="request" status={request.status} label={closedWithRefund(request) ? t('serviceDispute.closedWithRefund') : undefined} />
+              <InterventionStatusBadge request={request} />
               <DisputeListBadge dispute={request.dispute} perspective="payer" />
             </span>
           ),
@@ -303,7 +315,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
             ...(request.stay ? [{ icon: BedDouble, label: t('interventions.detail.stay'), text: stayLabel(request.stay, language, t) }] : []),
             { icon: CalendarDays, label: t('interventions.list.columns.when'), text: whenLine(request, t, language) },
             { icon: UserRound, label: t('interventions.list.columns.supplier'), text: request.supplierName || '—' },
-            { icon: Euro, label: t('interventions.list.columns.price'), text: priceText(request, language) ?? t('interventions.list.priceTbd') },
+            { icon: Euro, label: t('interventions.list.columns.price'), text: [priceText(request, language) ?? t('interventions.list.priceTbd'), refundText(request, t, language)].filter(Boolean).join(' · ') },
             ...(note ? [{ text: note }] : []),
           ],
         };

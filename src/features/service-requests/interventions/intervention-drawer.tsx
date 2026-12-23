@@ -1,3 +1,4 @@
+import { paymentOutcomeOf } from '../payment-outcome';
 import { closedWithRefund } from '../refund-closure';
 import { HostGuaranteePanel } from '../guarantee/host-guarantee-panel';
 import { Link } from 'react-router-dom';
@@ -6,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { XCircle } from 'lucide-react';
 import type { DetailContentProps, DetailTitleProps } from '@/components/shared/detail-drawer/detail-registry';
 import { ErrorState } from '@/components/shared/error-state';
-import { StatusBadge } from '@/components/shared/status/status-badge';
+import { InterventionStatusBadge } from './intervention-status-badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { requestTitle } from '@/features/supplier/requests/request-model';
@@ -26,6 +27,7 @@ import { INTERVENTIONS_PATH } from './paths';
 import { useHostPermissions } from './use-host-permissions';
 import { useInterventionActions } from './use-intervention-actions';
 
+const HELD_BY_CASAZEN = new Set(['Authorized', 'Held', 'Disputed', 'TransferFailed']);
 const LINK = 'h-auto min-h-11 whitespace-normal py-2';
 
 export function InterventionDrawerTitle({ id }: DetailTitleProps) {
@@ -67,7 +69,7 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="min-w-0 break-words text-lg font-semibold">{requestTitle(request, t)}</p>
-            <StatusBadge kind="request" status={request.status} label={closedWithRefund(request) ? t('serviceDispute.closedWithRefund') : undefined} />
+            <InterventionStatusBadge request={request} />
           </div>
           {request.propertyId && request.propertyName ? (
             <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
@@ -82,7 +84,7 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
 
       <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={actions.paymentSent && awaitingStripe(request)} />
 
-      {request.dispute || closedWithRefund(request) ? (
+      {request.dispute || closedWithRefund(request) || paymentOutcomeOf(request) || HELD_BY_CASAZEN.has(request.paymentStatus ?? '') ? (
         <HostGuaranteePanel context="short-rent" request={request} canAct={permissions.canRequest && !closedWithRefund(request)} />
       ) : null}
 

@@ -57,6 +57,8 @@ export interface ServiceRequest {
   price?: ServiceRequestPrice;
   quote?: ServiceRequestQuote | null;
   paymentAmountCents?: number | null;
+  paymentRefundedCents?: number | null;
+  paymentGuaranteeCents?: number | null;
   cancelledAt?: string | null;
   cancelledBy?: string | null;
   cancellationReason?: string | null;
@@ -286,6 +288,9 @@ export interface SendServiceRequestQuoteDto {
 }
 
 interface SupplierRequestPayment {
+  transferId?: string | null;
+  releaseAt?: string | null;
+  releasedAt?: string | null;
   serviceRefundedCents?: number | null;
   hostDocuments?: {
     grossCents: number;

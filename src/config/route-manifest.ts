@@ -78,6 +78,7 @@ export function isSettingsHubPath(path: string): boolean {
 export type NavCountKey =
   | 'bookingRequests'
   | 'supplierRequests'
+  | 'supplierDisputes'
   | 'compliance'
   | 'activities'
   | 'messages'
@@ -1927,7 +1928,6 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
   },
   {
     path: '/app/admin/suppliers',
-    navCount: 'staffDisputes',
     context: 'admin',
     requiredPermissions: ['admin.users.manage'],
     navKey: 'nav.suppliers',
@@ -1949,17 +1949,28 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/admin/admin-invites-page')).AdminInvitesPage }),
     legacyPaths: ['/admin/suppliers/invite'],
   },
-  // «Contestazioni» (decision of the product owner of 2026-12-04): the disputes on the guaranteed services of the marketplace suppliers, which CasaZen decides. A tab of «Fornitori»;
-  // the endpoints are AdminOnly and no flag stands in front of it, because the guarantee is always on.
+  // The endpoints are AdminOnly and no flag stands in front of these two, because the guarantee is always on.
   {
     path: '/app/admin/service-disputes',
+    navCount: 'staffDisputes',
     context: 'admin',
     requiredPermissions: ['admin.users.manage'],
     navKey: 'nav.serviceDisputes',
+    navGroup: 'support',
+    navPlacement: 'primary',
+    navOrder: 5.2,
+    icon: 'Scale',
+    component: async () => ({ default: (await import('@/features/admin/admin-service-disputes-page')).AdminServiceDisputesPage }),
+  },
+  {
+    path: '/app/admin/suppliers/payments',
+    context: 'admin',
+    requiredPermissions: ['admin.users.manage'],
+    navKey: 'nav.supplierPayments',
     navParent: '/app/admin/suppliers',
     navOrder: 1,
-    icon: 'ShieldCheck',
-    component: async () => ({ default: (await import('@/features/admin/admin-service-disputes-page')).AdminServiceDisputesPage }),
+    icon: 'CreditCard',
+    component: async () => ({ default: (await import('@/features/admin/service-payments/admin-service-payments-page')).AdminServicePaymentsPage }),
   },
   {
     path: '/app/admin/crm',
@@ -2406,6 +2417,19 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     navCount: 'supplierRequests',
     icon: 'Inbox',
     component: async () => ({ default: (await import('@/features/supplier/supplier-inbox-page')).SupplierInboxPage }),
+  },
+  {
+    path: '/app/supplier/disputes',
+    context: 'supplier',
+    requiredPermissions: [],
+    featureFlag: 'supplierOnlinePayments',
+    navKey: 'nav.supplierDisputes',
+    navGroup: 'work',
+    navPlacement: 'primary',
+    navOrder: 2.5,
+    navCount: 'supplierDisputes',
+    icon: 'Scale',
+    component: async () => ({ default: (await import('@/features/supplier/disputes/supplier-disputes-page')).SupplierDisputesPage }),
   },
   {
     path: '/app/supplier/inbox/:id',

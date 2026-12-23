@@ -92,16 +92,13 @@ export function AdminServiceDisputesPage() {
     ...(flags.staffConsole ? [...aiTabs, awaitingTab] : [awaitingTab, ...aiTabs]),
     { value: 'all' as const, label: t('admin.serviceDisputes.tabs.all'), testId: 'service-disputes-tab-all' },
   ];
-  // In the console of the mockup the disputes are a tab of «Fornitori»: the page keeps the head of the section and the AI settings follow the list.
-  const sectionHead = flags.staffConsole;
+  const settingsLast = flags.staffConsole;
 
   return (
     <div className="space-y-6">
-      {sectionHead
-        ? <PageHeader title={t('admin.suppliers.title')} description={t('admin.suppliers.description')} />
-        : <PageHeader title={t('admin.serviceDisputes.title')} description={t('admin.serviceDisputes.description')} />}
+      <PageHeader title={t('admin.serviceDisputes.title')} description={t('admin.serviceDisputes.description')} />
 
-      {withAi && !sectionHead ? <ServiceDisputeAiSettingsPanel /> : null}
+      {withAi && !settingsLast ? <ServiceDisputeAiSettingsPanel /> : null}
 
       <Tabs<AdminServiceDisputeView> label={t('admin.serviceDisputes.filter.label')} items={tabs} param="view" defaultValue="to_decide" value={view} panelTestId="service-disputes-panel">
         <Card>
@@ -221,7 +218,7 @@ export function AdminServiceDisputesPage() {
         </Card>
       </Tabs>
 
-      {withAi && sectionHead ? <ServiceDisputeAiSettingsPanel /> : null}
+      {withAi && settingsLast ? <ServiceDisputeAiSettingsPanel /> : null}
 
       {selected ? <DisputeDialog id={selected} withAi={withAi} threshold={threshold} onClose={() => setSelected(null)} /> : null}
     </div>

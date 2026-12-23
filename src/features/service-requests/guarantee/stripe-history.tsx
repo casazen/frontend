@@ -95,6 +95,19 @@ export function StripeHistory({ history, payment, requestId, context, money }: P
             </li>
           );
         })}
+        {history.transfer && (
+          <li className="flex gap-3 p-4" data-testid="stripe-transfer">
+            <ArrowUpRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap justify-between gap-1 font-semibold">
+                <span>{t(`${key}.transfer`)}</span>
+                <span className="whitespace-nowrap tabular-nums">{money(history.transfer.amountCents)}</span>
+              </div>
+              <p className="text-muted-foreground">{when(history.transfer.at)}</p>
+              <p className="mt-1 break-all text-xs">{t(`${key}.transferId`)} · <code>{history.transfer.transferId}</code></p>
+            </div>
+          </li>
+        )}
         {correction && (
           <li className="flex gap-3 p-4">
             <FileText aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />

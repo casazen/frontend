@@ -81,11 +81,12 @@ export async function fetchSupplierInbox({
   from,
   to,
   clientId,
+  dispute,
   page = 1,
   pageSize = 20,
 }: SupplierInboxParams): Promise<SupplierInboxResponse> {
   return ApiClient.get<SupplierInboxResponse>('/supplier/inbox', {
-    ...(tab ? { tab } : { status: status ?? 'open' }),
+    ...(tab ? { tab } : dispute ? { dispute } : { status: status ?? 'open' }),
     page,
     pageSize,
     ...(q ? { q } : {}),

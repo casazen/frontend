@@ -15,7 +15,7 @@ fonte_codice: [frontend/src/features/marketplace/marketplace-page.tsx, frontend/
 
 ## In breve
 
-In **Affitti brevi › Servizi › Richieste ai fornitori** trovi gli stessi interventi di **Immobili › Interventi**. Apri la richiesta per leggere la contestazione in **Garanzia CasaZen**. Se il lavoro non risultava completato e CasaZen dispone il rimborso dell’intero servizio, la richiesta passa a **Chiusa con rimborso**. La garanzia indica se il rimborso è in corso o già eseguito.
+In **Affitti brevi › Servizi › Richieste ai fornitori** trovi gli stessi interventi di **Immobili › Interventi**. Apri la richiesta per leggere la contestazione in **Garanzia CasaZen**. Se il lavoro non risultava completato e CasaZen dispone il rimborso dell’intero servizio, la richiesta passa a **Chiusa con rimborso**. La garanzia indica se il rimborso è in corso o già eseguito. Nell’elenco lo stato dice com’è finita: «Completata e pagata», «Rimborsata in parte» o «Rimborsata», con la somma tornata. Nella richiesta una barra divide l’importo pagato tra quanto è tornato a te, quanto riceve il fornitore e la garanzia, che resta a CasaZen anche con un rimborso completo; tra i movimenti Stripe trovi anche il pagamento al fornitore.
 
 Prima di inviare la richiesta controlla **Inizio**, **Fine** e **Durata**. Se l’escursione dura quattro ore, scegli «Inizio 17:00» per partire alle 17 e terminare alle 21. La fascia «Inizio 13:00 · Fine 17:00» termina alle 17.
 

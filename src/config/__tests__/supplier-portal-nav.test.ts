@@ -32,6 +32,7 @@ describe('supplier portal menu (board 60)', () => {
     expect(nav.primary).toEqual([
       'nav.supplierToday',
       'nav.supplierInbox',
+      'nav.supplierDisputes',
       'nav.supplierAvailability',
       'nav.supplierServices',
       'nav.supplierShowcase',
