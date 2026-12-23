@@ -36746,16 +36746,16 @@
         "paidAt": "Paid on",
         "paidOutside": "Received outside CasaZen",
         "record": {
-          "confirm": "Record the payment",
+          "confirm": "Confirm",
           "customerTold": "The customer is told: the job shows as paid.",
           "description": "The job will show as paid to the customer too.",
           "descriptionOnline": "This job is paid through CasaZen. If the customer paid you another way, record it here and say why.",
           "noCommission": "CasaZen keeps no commission on this payment.",
           "noUndo": "It cannot be undone.",
-          "reason": "Reason",
+          "reason": "How did the customer pay you?",
           "reasonHint": "For example: bank transfer or cash.",
           "reasonHintOnline": "Required: say why the customer did not pay through CasaZen. It stays with the payment.",
-          "title": "Were you paid outside CasaZen?"
+          "title": "I was paid outside CasaZen"
         },
         "recordedToast": "Payment recorded",
         "remindedToast": "Reminder sent to the customer",
@@ -42843,7 +42843,7 @@
       "beforeHint": "At least {{required}} photo of the place on arrival is needed. You have {{count}}.",
       "addBefore": "Add arrival photos",
       "afterPhotosKind": {
-        "OnSite": "Photos of the finished work",
+        "OnSite": "Final photos",
         "Delivery": "Photos of the delivery",
         "Handover": "Photos of the vehicle at handover",
         "Event": "Photos of the set-up",
@@ -43216,7 +43216,9 @@
       "confirmSoon": "The supplier confirms shortly.",
       "charge": "The card is charged when the supplier accepts.",
       "release": "If the supplier declines, the amount is released on the card.",
-      "see": "See the service"
+      "see": "See the service",
+      "pill": "Payment authorised",
+      "processingPill": "Being confirmed"
     }
   },
   "settingsCenter": {
@@ -44642,29 +44644,31 @@
     }
   },
   "quoteRequest": {
-    "title": "Request a job",
-    "description": "Ask the supplier for a quote without choosing a service: they answer with a price and you decide whether to accept it.",
-    "supplier": "Supplier",
-    "kind": "Type of request",
-    "kindQuote": "Quote request",
+    "title": "Request a quote",
     "property": "Property",
     "chooseProperty": "Choose the property",
     "category": "Type of job",
     "chooseCategory": "Choose the type of job",
-    "notes": "What is needed",
-    "notesHint": "Describe the job: the supplier reads it to price it.",
-    "send": "Send the quote request",
+    "notes": "Describe the job",
+    "send": "Send the request",
     "errors": {
       "property": "Choose the property.",
       "category": "Choose the type of job.",
-      "notes": "Describe what is needed."
+      "notes": "Write what job is needed.",
+      "send": "The request could not be sent. Your answers stay in the form."
     },
     "sent": {
-      "title": "Quote request sent",
-      "description": "{{supplier}} receives the request and answers with a quote: you find it in the jobs.",
-      "open": "See the job",
+      "title": "Request sent to {{supplier}}.",
+      "description": "When they answer you find the quote in Jobs.",
+      "open": "Open Jobs",
       "close": "Close"
-    }
+    },
+    "section": "The request",
+    "from": "From",
+    "to": "To",
+    "datesHint": "Preferred dates: the supplier proposes the day and time in the quote.",
+    "preferred": "Preferred dates: from {{from}} to {{to}}.",
+    "preferredDay": "Preferred date: {{day}}."
   },
   "ownerMonthly": {
     "balances": {
@@ -44908,7 +44912,9 @@
     "notSent_one": "The request was sent, but {{count}} photo was not uploaded.",
     "notSent_other": "The request was sent, but {{count}} photos were not uploaded.",
     "quoteNotSent_one": "{{count}} photo was not uploaded. Try again or remove it, then send the quote.",
-    "quoteNotSent_other": "{{count}} photos were not uploaded. Try again or remove them, then send the quote."
+    "quoteNotSent_other": "{{count}} photos were not uploaded. Try again or remove them, then send the quote.",
+    "drop": "Drop them here or choose from your computer",
+    "dropPhone": "Take one or choose from the gallery"
   },
   "requestDesk": {
     "listDone": "List complete: {{done}} of {{total}} items.",

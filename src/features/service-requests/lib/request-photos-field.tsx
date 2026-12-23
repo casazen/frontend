@@ -1,5 +1,7 @@
+import { cn } from '@/lib/utils';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image as ImageIcon, Plus } from 'lucide-react';
+import { PhotoDropZone } from '@/components/shared/desk/photo-drop-zone';
 import { useTranslation } from 'react-i18next';
 import { REQUEST_PHOTO_MAX, REQUEST_PHOTO_TYPES, sortRequestPhotos, type PendingPhoto } from './pending-photos';
 
@@ -13,18 +15,24 @@ function PhotoPreview({ file }: { file: File }) {
 }
 
 /** The optional photos of a request or of a quote, chosen now and sent with it. */
-export function RequestPhotosField({ photos, onChange, hint, room = REQUEST_PHOTO_MAX, disabled = false }: { photos: readonly PendingPhoto[]; onChange: (photos: PendingPhoto[]) => void; hint: string; room?: number; disabled?: boolean }) {
+export function RequestPhotosField({ photos, onChange, hint, room = REQUEST_PHOTO_MAX, disabled = false, drop = false }: { photos: readonly PendingPhoto[]; onChange: (photos: PendingPhoto[]) => void; hint: string; room?: number; disabled?: boolean; /** A place to drop the photos, under their tiles, instead of a tile. */ drop?: boolean }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [problems, setProblems] = useState<string[]>([]);
   const nameOf = (photo: PendingPhoto, index: number) => photo.caption ?? t('requestDesk.photo', { index: index + 1 });
+
+  const pick = (files: File[]) => {
+    const picked = sortRequestPhotos(files, room - photos.length, t);
+    setProblems(picked.problems);
+    if (picked.accepted.length > 0) onChange([...photos, ...picked.accepted]);
+  };
 
   return (
     <div role="group" aria-label={t('requestPhotos.optionalLabel')} className="space-y-2" data-testid="request-photos-field">
       <p className="text-sm font-semibold">
         {t('requestPhotos.title')} <span className="font-normal text-muted-foreground">{t('requestPhotos.optional')}</span>
       </p>
-      <ul className="grid max-w-2xl grid-cols-3 gap-2">
+      <ul className={cn('max-w-2xl grid-cols-3 gap-2', drop && photos.length === 0 ? 'hidden' : 'grid')}>
         {photos.map((photo, index) => (
           <li key={photo.key} className="relative flex h-22 flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-border-strong bg-muted p-1.5 text-center text-[11px] font-semibold text-foreground/85">
             <PhotoPreview file={photo.file} />
@@ -40,7 +48,7 @@ export function RequestPhotosField({ photos, onChange, hint, room = REQUEST_PHOT
             </button>
           </li>
         ))}
-        {photos.length < room ? (
+        {photos.length < room && !drop ? (
           <li>
             <button
               type="button"
@@ -55,6 +63,9 @@ export function RequestPhotosField({ photos, onChange, hint, room = REQUEST_PHOT
           </li>
         ) : null}
       </ul>
+      {drop ? (
+        photos.length < room ? <PhotoDropZone label={t('requestPhotos.add')} hint={t('requestPhotos.drop')} phoneHint={t('requestPhotos.dropPhone')} accept={REQUEST_PHOTO_TYPES.join(',')} disabled={disabled} onFiles={pick} testId="request-photos-input" /> : null
+      ) : (
       <input
         ref={input}
         type="file"
@@ -66,12 +77,11 @@ export function RequestPhotosField({ photos, onChange, hint, room = REQUEST_PHOT
         disabled={disabled}
         data-testid="request-photos-input"
         onChange={(event) => {
-          const picked = sortRequestPhotos(Array.from(event.target.files ?? []), room - photos.length, t);
+          pick(Array.from(event.target.files ?? []));
           event.target.value = '';
-          setProblems(picked.problems);
-          if (picked.accepted.length > 0) onChange([...photos, ...picked.accepted]);
         }}
       />
+      )}
       {problems.length > 0 ? (
         <ul role="alert" className="space-y-1 text-sm text-danger-foreground">
           {problems.map((problem) => <li key={problem}>{problem}</li>)}

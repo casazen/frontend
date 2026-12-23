@@ -1,3 +1,5 @@
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
+import { cn } from '@/lib/utils';
 import { useId, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -39,7 +41,7 @@ export function ExportMonth() {
         {t(`${key}.open`)}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className={cn(DESK_DIALOG, 'sm:max-w-md')}>
           <DialogHeader>
             <DialogTitle>{t(`${key}.open`)}</DialogTitle>
             <DialogDescription>{t(`${key}.text`)}</DialogDescription>

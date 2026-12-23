@@ -258,10 +258,10 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
               'separator',
             );
           }
-          entries.push({ id: 'reject', label: t('supplier.requests.action.reject'), icon: XCircle, danger: true, onSelect: () => askReject(request.id), disabled: suspended || busy, testId: `reject-${request.id}` });
+          entries.push({ id: 'reject', label: t('supplier.requests.action.reject'), icon: XCircle, danger: true, onSelect: () => askReject(request.id, request), disabled: suspended || busy, testId: `reject-${request.id}` });
         }
         if (isBackup(request)) {
-          entries.push({ id: 'reject', label: t('supplier.requests.action.reject'), icon: XCircle, danger: true, onSelect: () => askReject(request.id), disabled: suspended || busy, testId: `reject-${request.id}` });
+          entries.push({ id: 'reject', label: t('supplier.requests.action.reject'), icon: XCircle, danger: true, onSelect: () => askReject(request.id, request), disabled: suspended || busy, testId: `reject-${request.id}` });
         }
         if (phase === 'quotePending' && !isInquiry(request)) {
           entries.push(

@@ -1,3 +1,5 @@
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
+import { cn } from '@/lib/utils';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -74,7 +76,7 @@ export function QuoteSheet({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="sm:max-w-xl" data-testid="quote-sheet">
+      <DialogContent className={cn(DESK_DIALOG, 'sm:max-w-xl')} data-testid="quote-sheet">
         <DialogHeader>
           <DialogTitle>{t(editing ? `${T}.titleEdit` : `${T}.title`)}</DialogTitle>
           <DialogDescription>{t(editing ? `${T}.introEdit` : `${T}.intro`)}</DialogDescription>

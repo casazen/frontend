@@ -1,3 +1,4 @@
+import { DeskCard } from '@/components/shared/desk/desk-card';
 import { cn } from '@/lib/utils';
 import { serviceEnd } from '../../components/service-end';
 import { ServiceSchedule } from '../../components/service-schedule';
@@ -564,6 +565,22 @@ export function PayerChoice() {
 }
 
 const PAYMENT_STEPS = ['authorize', 'accept', 'guarantee', 'problem'] as const;
+
+/** How a payment in the app works, in full: on a wide screen it stays beside the form. */
+export function PaymentCard() {
+  const { t } = useTranslation();
+  const terms = useServicePaymentTerms();
+  return (
+    <DeskCard title={t('requestWizard.review.payment.title')} testId="request-payment-notice">
+      <p className="text-[13px]">{t('requestWizard.review.payment.lead')}</p>
+      <ol className="list-decimal space-y-1.5 pl-4.5 text-[13px]">
+        {PAYMENT_STEPS.map((step) => (
+          <li key={step}>{t(`requestWizard.review.payment.steps.${step}`, { window: terms.guarantee, validity: terms.authorization })}</li>
+        ))}
+      </ol>
+    </DeskCard>
+  );
+}
 
 export function PaymentNotice() {
   const { t } = useTranslation();

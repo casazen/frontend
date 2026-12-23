@@ -36746,16 +36746,16 @@
         "paidAt": "Pagato il",
         "paidOutside": "Incassato fuori da CasaZen",
         "record": {
-          "confirm": "Registra l’incasso",
+          "confirm": "Conferma",
           "customerTold": "Il cliente riceve un avviso: il lavoro risulta pagato.",
           "description": "Il lavoro risulterà pagato anche al cliente.",
           "descriptionOnline": "Questo lavoro si paga in CasaZen. Se il cliente ti ha pagato in un altro modo, segnalalo qui e spiega il motivo.",
           "noCommission": "CasaZen non trattiene nessuna commissione su questo incasso.",
           "noUndo": "Non si può annullare.",
-          "reason": "Motivo",
+          "reason": "Come ti ha pagato il cliente?",
           "reasonHint": "Per esempio: bonifico o contanti.",
           "reasonHintOnline": "Obbligatorio: spiega perché il cliente non ha pagato in CasaZen. Resta nella pratica del pagamento.",
-          "title": "Hai incassato fuori da CasaZen?"
+          "title": "Ho incassato fuori da CasaZen"
         },
         "recordedToast": "Pagamento registrato",
         "remindedToast": "Promemoria inviato al cliente",
@@ -42843,7 +42843,7 @@
       "beforeHint": "Serve almeno {{required}} foto di com’era all’arrivo. Ne hai {{count}}.",
       "addBefore": "Aggiungi foto all’arrivo",
       "afterPhotosKind": {
-        "OnSite": "Foto del lavoro finito",
+        "OnSite": "Foto finali",
         "Delivery": "Foto della consegna",
         "Handover": "Foto del mezzo alla consegna",
         "Event": "Foto dell’allestimento",
@@ -43216,7 +43216,9 @@
       "confirmSoon": "Il fornitore conferma a breve.",
       "charge": "L'addebito avviene quando il fornitore accetta.",
       "release": "Se il fornitore rifiuta, l'importo si sblocca sulla carta.",
-      "see": "Vedi il servizio"
+      "see": "Vedi il servizio",
+      "pill": "Pagamento autorizzato",
+      "processingPill": "In conferma"
     }
   },
   "settingsCenter": {
@@ -44642,29 +44644,31 @@
     }
   },
   "quoteRequest": {
-    "title": "Richiedi un intervento",
-    "description": "Chiedi un preventivo al fornitore senza scegliere un servizio: risponde con il prezzo e tu decidi se accettarlo.",
-    "supplier": "Fornitore",
-    "kind": "Tipo di richiesta",
-    "kindQuote": "Richiesta di preventivo",
+    "title": "Richiedi un preventivo",
     "property": "Immobile",
     "chooseProperty": "Scegli l'immobile",
     "category": "Tipo di intervento",
     "chooseCategory": "Scegli il tipo di intervento",
-    "notes": "Cosa serve",
-    "notesHint": "Descrivi il lavoro: il fornitore lo legge per fare il prezzo.",
-    "send": "Invia la richiesta di preventivo",
+    "notes": "Descrivi il lavoro",
+    "send": "Invia la richiesta",
     "errors": {
       "property": "Scegli l'immobile.",
       "category": "Scegli il tipo di intervento.",
-      "notes": "Descrivi cosa serve."
+      "notes": "Scrivi che lavoro serve.",
+      "send": "Impossibile inviare la richiesta. I dati restano nel modulo."
     },
     "sent": {
-      "title": "Richiesta di preventivo inviata",
-      "description": "{{supplier}} riceve la richiesta e risponde con il preventivo: lo trovi negli interventi.",
-      "open": "Vedi l'intervento",
+      "title": "Richiesta inviata a {{supplier}}.",
+      "description": "Quando risponde trovi il preventivo in Interventi.",
+      "open": "Apri Interventi",
       "close": "Chiudi"
-    }
+    },
+    "section": "La richiesta",
+    "from": "Dal",
+    "to": "Al",
+    "datesHint": "Date preferite: il fornitore propone il giorno e l'ora nel preventivo.",
+    "preferred": "Date preferite: dal {{from}} al {{to}}.",
+    "preferredDay": "Data preferita: {{day}}."
   },
   "ownerMonthly": {
     "balances": {
@@ -44908,7 +44912,9 @@
     "notSent_one": "La richiesta è partita, ma {{count}} foto non è stata caricata.",
     "notSent_other": "La richiesta è partita, ma {{count}} foto non sono state caricate.",
     "quoteNotSent_one": "{{count}} foto non è stata caricata. Riprova o toglila, poi invia il preventivo.",
-    "quoteNotSent_other": "{{count}} foto non sono state caricate. Riprova o toglile, poi invia il preventivo."
+    "quoteNotSent_other": "{{count}} foto non sono state caricate. Riprova o toglile, poi invia il preventivo.",
+    "drop": "Trascinale qui o scegli dal computer",
+    "dropPhone": "Scatta o scegli dalla galleria"
   },
   "requestDesk": {
     "listDone": "Lista completa: {{done}} voci su {{total}}.",

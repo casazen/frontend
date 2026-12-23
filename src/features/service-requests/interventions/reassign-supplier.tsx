@@ -1,3 +1,5 @@
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
+import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -58,7 +60,7 @@ function ReassignSupplierDialog({ request, longRent = false, onClose }: Reassign
 
   return (
     <Dialog open onOpenChange={(open) => !open && !reassign.isPending && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl" data-testid="intervention-reassign-dialog">
+      <DialogContent className={cn(DESK_DIALOG, 'max-h-[90dvh] overflow-y-auto sm:max-w-2xl')} data-testid="intervention-reassign-dialog">
         <DialogHeader>
           <DialogTitle>{t('interventions.reassign.title')}</DialogTitle>
           <DialogDescription>{t('interventions.reassign.description', { supplier: current })}</DialogDescription>

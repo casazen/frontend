@@ -4,16 +4,17 @@ import { FormProvider, useForm, useFormContext, useWatch, type Resolver } from '
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { CreditCard, Send, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { CreditCard, Send, ShieldCheck, MapPin } from 'lucide-react';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
-import { PlainSection } from '@/components/shared/calm';
+import { DeskCard } from '@/components/shared/desk/desk-card';
+import { DeskHeader } from '@/components/shared/desk/desk-header';
+import { PageCrumbs } from '@/components/layout/page-crumbs';
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { SkeletonLine } from '@/components/ui/skeleton';
-import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { cn } from '@/lib/utils';
@@ -30,7 +31,7 @@ import { isCatalogService, propertyScopeOf, proposedSchedule, realPropertyId, wi
 import { useSendRequest } from './request-send';
 import { useRequestSchemas, useRequestStart, useServiceCrumbs, type RequestStart } from './request-start';
 import { paidInApp, priceLine } from './request-price';
-import { CatalogProblem, LocationField, NotesField, PayerChoice, PaymentNotice, PhotosField, StayField, WhenFields } from './request-steps';
+import { CatalogProblem, LocationField, NotesField, PayerChoice, PaymentCard, PhotosField, StayField, WhenFields } from './request-steps';
 
 export function DirectServiceRequestPage() {
   const { t } = useTranslation();
@@ -40,7 +41,10 @@ export function DirectServiceRequestPage() {
 
   return (
     <div className={cn(FOCUS_COLUMN, 'space-y-6')} data-testid="request-page">
-      <ServicePageHeader icon={ShoppingBag} title={t('requestService.title')} crumbs={crumbs} />
+      <div className="space-y-1">
+        <PageCrumbs items={crumbs} />
+        <DeskHeader title={t('requestService.title')} />
+      </div>
       {start ? <DirectRequestForm start={start} /> : gate}
     </div>
   );
@@ -100,15 +104,17 @@ function DirectRequestForm({ start }: { start: RequestStart }) {
 
   return (
     <FormProvider {...form}>
-      <form noValidate onSubmit={(event) => void submit(event)} className="space-y-8" data-testid="direct-request">
+      <form noValidate onSubmit={(event) => void submit(event)} className={cn('grid items-start gap-5', inApp && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]')} data-testid="direct-request">
+        <div className="min-w-0 space-y-5">
         <ChosenService supplierName={supplier?.legalName} trusted={supplier?.hostOrigin === true} guaranteed={inApp} />
         <PlaceFields start={start} />
         <WhenSection start={start} />
-        <NotesField />
-        <PhotosField />
+        <DeskCard title={t('requestWizard.review.notes')}>
+          <NotesField />
+          <PhotosField />
+        </DeskCard>
         <ChecklistSection />
         <PayerChoice />
-        {inApp ? <PaymentNotice /> : null}
 
         {failed ? (
           <Alert variant="danger" data-testid="direct-request-error">
@@ -125,6 +131,8 @@ function DirectRequestForm({ start }: { start: RequestStart }) {
           {prepaid ? <CreditCard aria-hidden="true" /> : <Send aria-hidden="true" />}
           {t(prepaid ? 'requestService.bookAndPay' : 'requestService.send')}
         </Button>
+        </div>
+        {inApp ? <PaymentCard /> : null}
       </form>
     </FormProvider>
   );
@@ -168,14 +176,14 @@ function ChosenService({ supplierName, trusted, guaranteed }: { supplierName?: s
   const values = getValues();
 
   return (
-    <section className="overflow-hidden rounded-xl border bg-card" aria-label={t('requestService.chosen')} data-testid="direct-request-service">
+    <section className="overflow-hidden rounded-lg border bg-card" aria-label={t('requestService.chosen')} data-testid="direct-request-service">
       <div className="grid gap-4 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
-        <ServiceCover name={name || getServiceCategoryLabel(category, t)} category={category} photo={offered?.photoUrl ?? listed?.photoUrl} className="h-full" />
-        <div className="min-w-0 space-y-1 p-4 sm:pl-0">
-          <p className="text-sm text-foreground/70">{getServiceCategoryLabel(category, t)}</p>
-          <h2 className="break-words text-lg font-semibold">{name || <SkeletonLine lines={1} label={t('requestWizard.who.loadingServices')} />}</h2>
-          {seller ? <p className="break-words text-sm">{t('requestService.by', { supplier: seller })}</p> : null}
-          <p className="text-sm" data-testid="direct-request-price">
+        <ServiceCover name={name || getServiceCategoryLabel(category, t)} category={category} photo={offered?.photoUrl ?? listed?.photoUrl} className="h-full max-md:hidden" />
+        <div className="min-w-0 space-y-1 p-4 sm:pl-0 max-md:pl-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('requestService.chosen')}</p>
+          <h2 className="wrap-break-word font-display text-xl font-semibold max-md:font-sans max-md:text-[15px]">{name || <SkeletonLine lines={1} label={t('requestWizard.who.loadingServices')} />}</h2>
+          {seller ? <p className="wrap-break-word text-[13px]">{t('requestService.by', { supplier: seller })}</p> : null}
+          <p className="text-[13px] font-semibold" data-testid="direct-request-price">
             {offered ? priceLine({ ...values, ...serviceFields(offered) }, t, i18n.language, trusted) : t('requestWizard.review.priceTbd')}
           </p>
           <p className="text-sm text-foreground/70">{minutes ? formatWorkDuration(minutes, t) : t('requestWizard.who.noDuration')}</p>
@@ -207,7 +215,7 @@ function PlaceFields({ start }: { start: RequestStart }) {
   const { stays } = useUpcomingStays(none ? '' : propertyId, start.stay);
 
   return (
-    <PlainSection title={t('requestService.where')}>
+    <DeskCard title={t('requestService.where')}>
       <div className="space-y-4">
         <Field label={t('requestService.property')} error={formState.errors.propertyId}>
           <Select
@@ -230,19 +238,19 @@ function PlaceFields({ start }: { start: RequestStart }) {
         </Field>
         {none ? (
           <>
-            <p className="text-sm text-foreground/70">{t('requestService.noPropertyText')}</p>
+            <Alert variant="info" icon={MapPin}>{t('requestService.noPropertyText')}</Alert>
             <LocationField />
           </>
         ) : propertyId !== '' ? (
-          <details className="rounded-md border p-3" open={!!start.stay} data-testid="direct-request-stay">
-            <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">{t('requestService.linkStay')}</summary>
+          <details className="max-md:rounded-lg max-md:border max-md:bg-card max-md:p-3" open={!!start.stay} data-testid="direct-request-stay">
+            <summary className="min-h-11 cursor-pointer content-center text-[13px] font-semibold">{t('requestService.linkStay')}</summary>
             <div className="pt-3">
               <StayField stays={stays} />
             </div>
           </details>
         ) : null}
       </div>
-    </PlainSection>
+    </DeskCard>
   );
 }
 
@@ -255,14 +263,14 @@ function WhenSection({ start }: { start: RequestStart }) {
   const window = useTurnoverWindow(stays);
 
   return (
-    <PlainSection title={t('requestWizard.details.when')}>
+    <DeskCard title={t('requestWizard.details.when')}>
       {propertyId === '' ? (
-        <p className="text-sm text-foreground/70" data-testid="direct-request-pick-property">{t('requestService.pickPropertyFirst')}</p>
+        <Alert variant="info" data-testid="direct-request-pick-property">{t('requestService.pickPropertyFirst')}</Alert>
       ) : services.isPending ? (
         <SkeletonLine lines={2} label={t('requestWizard.who.loadingServices')} />
       ) : serviceName === '' ? null : (
         <WhenFields window={window} stays={stays} />
       )}
-    </PlainSection>
+    </DeskCard>
   );
 }

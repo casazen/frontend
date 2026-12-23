@@ -169,9 +169,9 @@ export function useSupplierDesk(request: SupplierServiceRequest, actions: Reques
     const spec: Record<RequestAction, { label: string; run: () => void; loading?: boolean; danger?: boolean; testId: string }> = {
       take: { label: t(plan.primary === 'quote' ? 'supplier.requests.action.takeWithoutQuote' : 'supplier.requests.action.take'), run: () => actions.take(request.id), loading: actions.takingId === request.id, testId: 'supplier-request-take' },
       acceptBackup: { label: t('supplier.requests.action.acceptBackup'), run: () => actions.acceptBackup(request.id), loading: actions.acceptingBackupId === request.id, testId: 'supplier-request-accept-backup' },
-      reject: { label: t(`${key}.cannot`), run: () => actions.askReject(request.id), testId: 'supplier-request-reject' },
+      reject: { label: t(`${key}.cannot`), run: () => actions.askReject(request.id, request), testId: 'supplier-request-reject' },
       complete: { label: t('supplier.requests.action.completeShort'), run: () => actions.complete(request), loading: actions.completingId === request.id, testId: 'supplier-request-complete' },
-      cancel: { label: t('supplier.requests.action.cancel'), run: () => actions.askCancel(request.id), danger: true, testId: 'supplier-request-cancel' },
+      cancel: { label: t('supplier.requests.action.cancel'), run: () => actions.askCancel(request.id, request), danger: true, testId: 'supplier-request-cancel' },
       quote: { label: t('supplier.requests.action.quote'), run: () => actions.askQuote(request), testId: 'supplier-request-quote' },
       editQuote: { label: t('supplier.requests.action.editQuote'), run: () => actions.askQuote(request), testId: 'supplier-request-edit-quote' },
       withdrawQuote: { label: t('supplier.requests.action.withdrawQuote'), run: () => actions.askWithdrawQuote(request.id), testId: 'supplier-request-withdraw-quote' },
