@@ -4,6 +4,9 @@ export interface WorkspaceSdiSettings {
   version: string;
   sandbox: boolean;
   hasToken: boolean;
+  tokenSetAt?: string | null;
+  updatedAt?: string | null;
+  updatedByName?: string | null;
   enabled: boolean;
   preservationExternal: boolean;
   platformIssuerReady: boolean;

@@ -63,6 +63,10 @@ export interface AdminServicePayment {
   cardDisputeId: string | null;
   cardDisputeStatus: string | null;
   cardDisputeAt: string | null;
+  /** Until when the bank accepts an answer. Missing on the disputes received before it was kept. */
+  cardDisputeDueBy?: string | null;
+  /** The payment is in the test environment of Stripe. */
+  stripeTestMode?: boolean;
   /** The last refund was refused by Stripe and none took its place. */
   refundFailed: boolean;
 }

@@ -108,6 +108,8 @@ export interface SeoReviewEvent {
   actorUserId: string;
   occurredAt: string;
   counselApproved: boolean;
+  readConfirmed?: boolean;
+  actorName?: string | null;
   note: string | null;
 }
 
@@ -185,6 +187,7 @@ export interface PlatformAiBudget {
 export interface ApproveSeoRevisionRequest {
   revisionId: string;
   counselApproved: boolean;
+  readConfirmed: boolean;
   note?: string;
 }
 

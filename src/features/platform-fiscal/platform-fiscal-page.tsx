@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarCheck, FileText, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { PLATFORM_INVOICE_ORIGINS } from '@/api/admin-billing.api';
 import { platformFiscalApi as api, type PlatformBill } from '@/api/platform-fiscal.api';
 import { PageHeader } from '@/components/layout/page-header';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
@@ -18,7 +19,7 @@ import { Select } from '@/components/ui/select';
 import { PlatformBillingHeader } from '@/features/admin/components/platform-billing-header';
 import { PlatformInvoiceStatus } from '@/features/admin/components/platform-invoice-status';
 import { PlatformPanelFooter } from '@/features/admin/components/platform-panel-actions';
-import { invoiceKind } from '@/features/admin/lib/platform-invoice';
+import { invoiceKind, invoiceOrigin, STATE_FILTERS, stateQuery } from '@/features/admin/lib/platform-invoice';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { formatRomeDateTime, todayInRome, utcStayDate } from '@/lib/stay-dates';
 import { useSupplierProfile } from '@/queries/supplier/use-profile';
@@ -26,9 +27,7 @@ import { billMoney } from './bill-money';
 import { PilotPreview, PlatformFiscalDetail, SaveXml } from './platform-bill-detail';
 
 const PAGE_SIZE = 25;
-const KINDS = ['subscription', 'commission', 'manual', 'credit'];
-const STATUSES = ['rejected', 'manual_required', 'pending', 'failed', 'submitted', 'manual_issued', 'queued', 'ready', 'review', 'delivered'];
-const NO_FILTERS = { kind: '', status: '' };
+const NO_FILTERS = { origin: '', status: '' };
 
 function billAmount(bill: PlatformBill) {
   return bill.commissionAmount !== null && bill.status === 'review' && !bill.total ? bill.commissionAmount : bill.total;
@@ -95,15 +94,15 @@ function RegisterFilters({ value, onApply }: { value: typeof NO_FILTERS; onApply
   return (
     <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); onApply(next); }}>
       <Field label={t('platformFiscal.kind')}>
-        <Select value={next.kind} onChange={(event) => setNext({ ...next, kind: event.target.value })}>
+        <Select value={next.origin} onChange={(event) => setNext({ ...next, origin: event.target.value })}>
           <option value="">{t('platformFiscal.allKinds')}</option>
-          {KINDS.map((kind) => <option key={kind} value={kind}>{t('platformFiscal.' + invoiceKind(kind))}</option>)}
+          {PLATFORM_INVOICE_ORIGINS.map((origin) => <option key={origin} value={origin}>{t('platformFiscal.' + invoiceOrigin(origin))}</option>)}
         </Select>
       </Field>
       <Field label={t('platformFiscal.status')}>
         <Select value={next.status} onChange={(event) => setNext({ ...next, status: event.target.value })}>
           <option value="">{t('platformFiscal.allStatuses')}</option>
-          {STATUSES.map((status) => <option key={status} value={status}>{statusName(status, t)}</option>)}
+          {STATE_FILTERS.map((status) => <option key={status} value={status}>{statusName(status, t)}</option>)}
         </Select>
       </Field>
       <div className="flex justify-end gap-2">
@@ -125,9 +124,10 @@ function StaffRegister() {
   const [filtering, setFiltering] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [footerSlot, setFooterSlot] = useState<HTMLElement | null>(null);
+  const origin = PLATFORM_INVOICE_ORIGINS.find((value) => value === filters.origin);
   const result = useQuery({
-    queryKey: ['platform-fiscal', 'staff', page, filters.kind, filters.status],
-    queryFn: () => api.list('staff', page, filters.kind, filters.status),
+    queryKey: ['platform-fiscal', 'staff', page, filters.origin, filters.status],
+    queryFn: () => api.list('staff', page, { origin, ...stateQuery(filters.status) }),
     refetchInterval: 15000,
     gcTime: 0,
     refetchOnMount: 'always',
@@ -135,11 +135,11 @@ function StaffRegister() {
   const rows = result.data?.items ?? [];
   const at = rows.findIndex((row) => row.id === selected);
   const bill = rows[at];
-  const kindOf = (row: PlatformBill) => t('platformFiscal.' + invoiceKind(row.kind));
+  const kindOf = (row: PlatformBill) => t('platformFiscal.' + invoiceOrigin(row.source, row.kind));
   const nameOf = (row: PlatformBill) => row.number || row.origin || kindOf(row);
   const amountOf = (row: PlatformBill) => billMoney(billAmount(row), row.currency, i18n.language);
-  const onlyRejected = filters.status === 'rejected' && !filters.kind;
-  const filtered = Boolean(filters.kind || filters.status);
+  const onlyRejected = filters.status === 'rejected' && !filters.origin;
+  const filtered = Boolean(filters.origin || filters.status);
   const apply = (next: typeof NO_FILTERS) => {
     setFilters(next);
     setPage(1);
@@ -148,7 +148,7 @@ function StaffRegister() {
   };
   const rejections = (className: string) => (
     <Button size="sm" variant={onlyRejected ? 'ink' : 'outline'} aria-pressed={onlyRejected} className={className}
-      onClick={() => apply(onlyRejected ? NO_FILTERS : { kind: '', status: 'rejected' })}>
+      onClick={() => apply(onlyRejected ? NO_FILTERS : { origin: '', status: 'rejected' })}>
       <TriangleAlert className="size-4" aria-hidden="true" />{t('platformFiscal.rejections')}
     </Button>
   );
@@ -170,10 +170,10 @@ function StaffRegister() {
           testId="register-filters"
           search={(
             <p className="min-w-0 text-sm text-muted-foreground">
-              {filters.kind ? t('platformFiscal.' + invoiceKind(filters.kind)) : t('platformFiscal.allKinds')} · {filters.status ? statusName(filters.status, t) : t('platformFiscal.allStatuses').toLocaleLowerCase(i18n.language)}
+              {t('platformFiscal.' + (origin ? invoiceOrigin(origin) : 'allKinds'))} · {filters.status ? statusName(filters.status, t) : t('platformFiscal.allStatuses').toLocaleLowerCase(i18n.language)}
             </p>
           )}
-          filterCount={Number(Boolean(filters.kind)) + Number(Boolean(filters.status))}
+          filterCount={Number(Boolean(filters.origin)) + Number(Boolean(filters.status))}
           open={filtering}
           onOpenChange={setFiltering}
           panel={<RegisterFilters key={String(filtering)} value={filters} onApply={apply} />}
@@ -259,7 +259,7 @@ function Registry({ scope, orgKey }: { scope: 'customer' | 'supplier'; orgKey: s
   const [page, setPage] = useState(1);
   const result = useQuery({
     queryKey: ['platform-fiscal', scope, orgKey, page],
-    queryFn: () => api.list(scope, page, '', ''),
+    queryFn: () => api.list(scope, page),
     gcTime: 0,
     refetchOnMount: 'always',
   });
