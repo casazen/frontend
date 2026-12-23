@@ -13,6 +13,7 @@ const KNOWN_REASONS = new Set(['not_done', 'incomplete', 'poor_quality', 'not_as
 
 interface HostProblemCardProps {
   problem: HostServiceProblem;
+  netRefundCents?: number;
   request: ServiceRequest;
   money: (cents: number) => string;
   canAct: boolean;
@@ -29,6 +30,7 @@ interface HostProblemCardProps {
 
 export function HostProblemCard({
   problem,
+  netRefundCents,
   request,
   money,
   canAct,
@@ -45,7 +47,7 @@ export function HostProblemCard({
   const { t, i18n } = useTranslation();
   const open = isOpenServiceDispute(problem.status);
   const when = (instant: string) => formatRomeDateTime(instant, i18n.language, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  const refund = problem.status === 'ResolvedForCustomer' && problem.refundCents ? money(problem.refundCents) : null;
+  const refund = problem.status === 'ResolvedForCustomer' && problem.refundCents ? money(netRefundCents ?? problem.refundCents) : null;
   const reason = KNOWN_REASONS.has(problem.reason) ? problem.reason : 'other';
   const yours = photosOf(problem.photos, 'payer');
   const theirs = photosOf(problem.photos, 'supplier');
@@ -99,7 +101,7 @@ export function HostProblemCard({
         <DisputeReviewRequest busy={reviewBusy} onRequestReview={onRequestReview} />
       ) : null}
 
-      {refund ? <p className="font-medium" data-testid="host-guarantee-problem-refund">{t(problem.settled ? 'serviceGuarantee.problem.refundDone' : 'serviceGuarantee.problem.refundPending', { amount: refund })}</p> : null}
+      {refund ? <p className="font-medium" data-testid="host-guarantee-problem-refund">{t(netRefundCents != null ? 'serviceGuarantee.netRefundDone' : problem.settled ? 'serviceGuarantee.problem.refundDone' : 'serviceGuarantee.problem.refundPending', { amount: refund })}</p> : null}
 
       {canAct && open ? (
         <Button variant="outline" size="sm" className="min-h-11" onClick={onWithdraw} disabled={busy} data-testid="host-guarantee-withdraw">

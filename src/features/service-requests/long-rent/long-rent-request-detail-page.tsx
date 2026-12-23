@@ -153,7 +153,6 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent, panel =
         </Alert>
       ) : null}
 
-      {request.serviceInvoiceNumber ? <p>{t('supplier.requests.payment.saleInvoice')} · {request.serviceInvoiceNumber}</p> : null}
       <RequestNextStep
         request={request}
         canManage={canManage}

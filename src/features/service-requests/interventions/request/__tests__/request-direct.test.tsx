@@ -171,6 +171,29 @@ describe('«Richiedi il servizio» from a service card', { timeout: 30000 }, () 
     expect(createServiceRequestPaymentSession).not.toHaveBeenCalled();
   });
 
+  it('distinguishes a four-hour departure at 17:00 from the slot ending at 17:00', async () => {
+    freezeClock('2026-12-18T14:40:00Z');
+    const trip = { ...service, category: 'excursions', durationMinutes: 240, name: 'Gita in barca' };
+    vi.mocked(fetchHostSupplierServices).mockResolvedValue({ items: [trip] });
+    vi.mocked(fetchMarketplaceSupplier).mockResolvedValue({ ...supplier, services: [trip] });
+    vi.mocked(fetchHostSupplierSlots).mockResolvedValue({
+      serviceId: SERVICE_ID, durationMinutes: 240, from: '2026-12-21', to: '2026-12-21',
+      slots: [
+        { startUtc: '2026-12-21T12:00:00Z', endUtc: '2026-12-21T16:00:00Z' },
+        { startUtc: '2026-12-21T16:00:00Z', endUtc: '2026-12-21T20:00:00Z' },
+      ],
+    });
+    vi.mocked(createServiceRequest).mockResolvedValue(created);
+    renderPage(`propertyId=${PROPERTY_ID}&type=excursions&supplierOrgId=${SUPPLIER_ID}&serviceId=${SERVICE_ID}&date=2026-12-21`);
+    fireEvent.click(await screen.findByRole('button', { name: 'Inizio 13:00 · Fine 17:00' }, WAIT));
+    expect(screen.getByTestId('service-schedule')).toHaveTextContent('Inizio13:00Fine17:00Durata4 ore');
+    fireEvent.click(screen.getByRole('button', { name: 'Inizio 17:00 · Fine 21:00' }));
+    expect(screen.getByTestId('service-schedule')).toHaveTextContent('Inizio17:00Fine21:00Durata4 ore');
+    send();
+    await waitFor(() => expect(createServiceRequest).toHaveBeenCalledTimes(1), WAIT);
+    expect(vi.mocked(createServiceRequest).mock.calls[0][0].scheduledStartUtc).toBe('2026-12-21T16:00:00.000Z');
+  });
+
   it('DirectRequest_NoTime_SaysSoAndSendsNothing', async () => {
     renderPage(DEEP_LINK);
 

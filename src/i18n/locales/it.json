@@ -27487,6 +27487,7 @@
         "keywords": "pulizie manutenzione disponibilità marketplace add-on ricariche preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare colazione etichetta problema segnalato vetrina la mia richiesta torni pure revisione entro richiedi il servizio prenota e paga riprova il pagamento servizio prenotato senza immobile nessun immobile dove punto d’incontro chi paga proprietario distinta agenzia ospite addebito cambia fornitore",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato. Negli affitti brevi, se un intervento è associato a una prenotazione, sotto l’immobile trovi il nome dell’ospite e le date del soggiorno.",
+          "Quando prenoti un servizio, controlla Inizio, Fine e Durata prima di inviare la richiesta. In Servizi › Richieste ai fornitori apri la richiesta e cerca Movimenti Stripe. Per ogni pagamento e rimborso trovi data, importo e riferimenti. Apri il PDF della fattura o della nota di credito quando disponibile. La spesa netta considera solo i rimborsi riusciti. Il rimborso netto tiene conto della garanzia pagata separatamente. Il fornitore vede il prezzo del servizio, la quota rimborsata e il compenso finale.",
           "Nel Marketplace, «Richiedi» sulla scheda di un servizio apre «Richiedi il servizio», una sola pagina: in cima vedi il servizio scelto con foto, fornitore, prezzo e durata, e la garanzia CasaZen quando il servizio si paga in app. Compili solo quello che serve al fornitore: per quale immobile, il giorno e un orario libero, le note e la lista delle cose da fare; con un immobile puoi anche collegare un soggiorno (facoltativo). Poi premi «Invia la richiesta». Per scegliere categoria e fornitore passo per passo usa «Richiedi un intervento» in Interventi. Con la nuova navigazione, sotto il titolo di Interventi trovi due sezioni, «Interventi» e «Trova un fornitore» (la ricerca del Marketplace); l'amministratore vede anche quanti sono i fornitori fidati e «Configura», che apre Impostazioni › Operatività › Fornitori fidati.",
           "Se il servizio ha un prezzo fisso e lo paghi in app a un fornitore del marketplace, il pulsante è «Prenota e paga»: la richiesta viene registrata e si apre subito il pagamento con carta. L’importo viene solo autorizzato: si addebita quando il fornitore accetta e, se il fornitore rifiuta, si sblocca sulla carta. Dopo l’autorizzazione vedi «Servizio prenotato» con il termine entro cui il fornitore conferma; «Vedi il servizio» apre la richiesta. Se chiudi il pagamento o la carta non viene autorizzata, la richiesta resta registrata: scegli «Riprova il pagamento», che paga la stessa richiesta senza crearne un’altra. Il fornitore può confermare solo dopo l’autorizzazione. I servizi su preventivo, senza prezzo fisso o con un tuo fornitore seguono l’invio normale della richiesta.",
           "Se la funzione è attiva puoi chiedere un servizio anche senza immobile, per esempio un’escursione, una consegna o un evento: scegli «Nessun immobile» nel primo passo della richiesta o nell’elenco «Per quale immobile?» e scrivi in «Dove» l’indirizzo o il punto d’incontro. «Dove» è obbligatorio per i lavori sul posto, le consegne e i noleggi, facoltativo per i servizi agli ospiti (check-in, escursioni) e per gli eventi. Senza immobile non colleghi un soggiorno e la richiesta non va a fornitori di riserva. Solo chi ha accesso a tutta l’organizzazione può chiedere e vedere queste richieste. In Interventi, nella Home e per il fornitore compaiono come «Senza immobile», con il luogo indicato.",
@@ -31484,7 +31485,7 @@
       "priceOnRequest": "Prezzo su preventivo",
       "services": "Servizio",
       "showEvery": "Mostra tutti gli orari",
-      "slot": "Dalle {{from}} alle {{to}}",
+      "slot": "Inizio {{from}} · Fine {{to}}",
       "slotsCount_one": "Un orario libero {{day}}",
       "slotsCount_other": "{{count}} orari liberi {{day}}",
       "slotsError": "Non riesco a leggere gli orari liberi.",
@@ -31494,7 +31495,8 @@
       "supplierUnavailable": "Il fornitore indicato non è tra quelli disponibili per questo immobile e questo tipo di lavoro (non è attivo o non copre il comune). Scegline un altro.",
       "suppliers": "Fornitori per questo lavoro",
       "suppliersError": "Non riesco a caricare i fornitori.",
-      "until": "fino alle {{to}}"
+      "start": "Inizio",
+      "end": "Fine"
     },
     "checklist": {
       "title": "Cosa deve fare il fornitore",
@@ -42065,6 +42067,38 @@
     "effectLabel": "Cosa succede"
   },
   "serviceGuarantee": {
+    "servicePrice": "Prezzo del servizio",
+    "serviceRefund": "Rimborso del servizio",
+    "serviceRefundDone": "Servizio rimborsato al cliente per {{amount}}.",
+    "serviceRefundPending": "Rimborso del servizio in corso per {{amount}}.",
+    "netRefund": "Rimborso netto",
+    "netRefundDone": "Rimborso netto ricevuto di {{amount}}.",
+    "history": {
+      "title": "Movimenti Stripe",
+      "payment": "Pagamento e documenti",
+      "charge": "Cliente → CasaZen",
+      "direct": "Cliente → Fornitore",
+      "receipt": "Ricevuta Stripe",
+      "receiptError": "Ricevuta non disponibile. Riprova tra poco.",
+      "guaranteeInvoice": "Fattura Garanzia CasaZen",
+      "recovered": "Cliente → CasaZen · Garanzia pagata separatamente",
+      "outstanding": "Garanzia CasaZen · Fattura da pagare",
+      "verify": "Garanzia CasaZen · Verifica lo stato della fattura",
+      "retained": "Il fornitore non riceve alcun compenso. I {{amount}} di Garanzia CasaZen restano a CasaZen e sono fatturati al cliente nel riepilogo mensile.",
+      "separate": "Dopo il rimborso integrale hai pagato separatamente {{amount}} per la Garanzia CasaZen.",
+      "chargeId": "ID addebito",
+      "refundId": "ID rimborso",
+      "credit": "Nota di credito",
+      "noCredit": "Nota di credito non ancora disponibile.",
+      "succeeded": "CasaZen → Cliente · Rimborso eseguito",
+      "directRefund": "Fornitore → Cliente · Rimborso eseguito",
+      "pending": "Rimborso in corso",
+      "failed": "Rimborso non riuscito",
+      "canceled": "Rimborso annullato",
+      "action": "Rimborso da verificare",
+      "net": "Spesa netta del cliente",
+      "unavailable": "PDF non disponibile. Riprova tra poco."
+    },
     "title": "Garanzia CasaZen",
     "total": "Totale",
     "guarantee": "Garanzia CasaZen compresa",
@@ -42593,7 +42627,7 @@
   },
   "serviceDispute": {
     "closedWithRefund": "Chiusa con rimborso",
-    "refundExplanation": "CasaZen ha accolto la contestazione perché il lavoro non risultava completato. È stato disposto il rimborso totale. Non devi pagare altro.",
+    "refundExplanation": "CasaZen ha accolto la contestazione perché il lavoro non risultava completato. Trovi il rimborso e gli eventuali importi a tuo carico nei movimenti del pagamento.",
     "originalAmount": "Importo originario",
     "reasons": {
       "not_done": "Il lavoro non è stato fatto",

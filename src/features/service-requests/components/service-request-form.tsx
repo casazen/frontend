@@ -1,3 +1,4 @@
+import { ServiceSchedule } from './service-schedule';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -334,6 +335,7 @@ export function ServiceRequestForm({
               ))}
             </select>
             <p className="text-xs text-muted-foreground">{t('serviceRequest.durationHint')}</p>
+            {scheduleReady && <ServiceSchedule day={day} start={startTime} minutes={duration} />}
           </div>
 
           <div className="space-y-2">

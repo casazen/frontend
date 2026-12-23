@@ -27487,6 +27487,7 @@
         "keywords": "cleaning maintenance availability marketplace add-ons top-ups quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by request the service book and pay retry the payment service booked without property no property where meeting point who pays owner statement agency guest charge change supplier",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed. For short stays, if a job is linked to a booking, the guest’s name and stay dates appear below the property.",
+          "Check Start, End and Duration before sending a service request. In Services › Supplier requests, open the request and find Stripe transactions. Each payment and refund shows its date, amount and references. Open the invoice or credit note PDF when available. Net spend only deducts successful refunds. The net refund accounts for any guarantee fee paid separately. Suppliers see the service price, the amount refunded for the service and their final payout.",
           "In the Marketplace, “Request” on a service card opens “Request the service”, a single page: at the top you see the chosen service with its photo, supplier, price and duration, and the CasaZen guarantee when the service is paid in the app. You fill in only what the supplier needs: for which property, the day and a free time, the notes and the to-do list; with a property you can also link a stay (optional). Then press “Send the request”. To choose the category and the supplier step by step, use “Request a job” in Jobs. With the new navigation, under the title of Interventions you find two sections, «Interventions» and «Find a supplier» (the Marketplace search); the admin also sees how many trusted suppliers there are and «Configure», which opens Settings › Operations › Trusted suppliers.",
           "If the service has a fixed price and you pay a marketplace supplier in the app, the button is “Book and pay”: the request is recorded and the card payment opens at once. The amount is only authorized: it is charged when the supplier accepts and, if the supplier declines, it is released on the card. Once authorized you see “Service booked” with the time by which the supplier confirms; “See the service” opens the request. If you close the payment or the card is not authorized, the request stays recorded: choose “Retry the payment”, which pays the same request without creating another. The supplier can confirm only after the authorization. Services on quote, without a fixed price or with your own supplier keep the usual request.",
           "If the feature is on you can also request a service without a property, for example an excursion, a delivery or an event: choose “No property” in the first step of the request or in the “For which property?” list and write the address or meeting point in “Where”. “Where” is required for on-site work, deliveries and rentals, optional for guest services (check-in, excursions) and events. Without a property you do not link a stay and the request does not go to backup suppliers. Only people with access to the whole organization can request and see these requests. In Jobs, on the Home page and for the supplier they show as “No property”, with the place given.",
@@ -31484,7 +31485,7 @@
       "priceOnRequest": "Price on quote",
       "services": "Service",
       "showEvery": "Show all times",
-      "slot": "From {{from}} to {{to}}",
+      "slot": "Start {{from}} · End {{to}}",
       "slotsCount_one": "One free time {{day}}",
       "slotsCount_other": "{{count}} free times {{day}}",
       "slotsError": "I cannot read the free times.",
@@ -31494,7 +31495,8 @@
       "supplierUnavailable": "The supplier named is not among those available for this property and this kind of job (it is not active, or does not cover the comune). Choose another one.",
       "suppliers": "Suppliers for this job",
       "suppliersError": "I cannot load the suppliers.",
-      "until": "until {{to}}"
+      "start": "Start",
+      "end": "End"
     },
     "checklist": {
       "title": "What the supplier has to do",
@@ -42065,6 +42067,38 @@
     "effectLabel": "What happens next"
   },
   "serviceGuarantee": {
+    "servicePrice": "Service price",
+    "serviceRefund": "Service refund",
+    "serviceRefundDone": "Service refunded to the customer for {{amount}}.",
+    "serviceRefundPending": "Service refund of {{amount}} in progress.",
+    "netRefund": "Net refund",
+    "netRefundDone": "Net refund received of {{amount}}.",
+    "history": {
+      "title": "Stripe transactions",
+      "payment": "Payment and documents",
+      "charge": "Customer → CasaZen",
+      "direct": "Customer → Supplier",
+      "receipt": "Stripe receipt",
+      "receiptError": "Receipt unavailable. Please try again later.",
+      "guaranteeInvoice": "CasaZen Guarantee invoice",
+      "recovered": "Customer → CasaZen · Guarantee paid separately",
+      "outstanding": "CasaZen Guarantee · Invoice due",
+      "verify": "CasaZen Guarantee · Check invoice status",
+      "retained": "The supplier receives no payment. CasaZen keeps the {{amount}} guarantee fee and invoices the customer in the monthly statement.",
+      "separate": "After the full refund you paid {{amount}} separately for the CasaZen Guarantee.",
+      "chargeId": "Charge ID",
+      "refundId": "Refund ID",
+      "credit": "Credit note",
+      "noCredit": "Credit note not yet available.",
+      "succeeded": "CasaZen → Customer · Refund issued",
+      "directRefund": "Supplier → Customer · Refund issued",
+      "pending": "Refund pending",
+      "failed": "Refund failed",
+      "canceled": "Refund cancelled",
+      "action": "Refund requires action",
+      "net": "Net customer spend",
+      "unavailable": "PDF unavailable. Please try again later."
+    },
     "title": "CasaZen guarantee",
     "total": "Total",
     "guarantee": "CasaZen guarantee included",
@@ -42593,7 +42627,7 @@
   },
   "serviceDispute": {
     "closedWithRefund": "Closed with refund",
-    "refundExplanation": "CasaZen upheld the dispute because the job was never marked complete. A full refund was ordered. No further payment is due.",
+    "refundExplanation": "CasaZen upheld the dispute because the job was never marked complete. Check the payment history for your refund and any remaining charges.",
     "originalAmount": "Original amount",
     "reasons": {
       "not_done": "The job was not done",

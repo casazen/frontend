@@ -1,3 +1,5 @@
+import { serviceEnd } from '../../components/service-end';
+import { ServiceSchedule } from '../../components/service-schedule';
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import type { Booking } from '@/types';
 import { grossCents } from '@/lib/supplier-pricing';
@@ -260,13 +262,11 @@ function SlotChoices({ window, stay }: { window: TurnoverWindow | null; stay?: B
                   : 'min-h-11 rounded-md border bg-background px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
               }
             >
-              {slot.time}
+              <span className="block tabular-nums">{t('requestWizard.who.start')} {slot.time}</span>
+              <span className="block text-xs font-normal tabular-nums">{t('requestWizard.who.end')} {slot.endTime}</span>
               {slot.remainingCapacity != null && (
                 <span className="block text-xs">{t('supplier.agenda.hours.remaining', { count: slot.remainingCapacity })}</span>
               )}
-              <span className="block text-xs font-normal opacity-80" aria-hidden="true">
-                {t('requestWizard.who.until', { to: slot.endTime })}
-              </span>
             </button>
           ))}
         </div>
@@ -328,8 +328,16 @@ function CustomTime() {
 
 export function TimeChoices({ window, stay }: { window: TurnoverWindow | null; stay?: Booking }) {
   const { control } = useFormContext<RequestValues>();
-  const [serviceId, serviceMinutes] = useWatch({ control, name: ['serviceId', 'serviceMinutes'] });
-  return timedByHost({ serviceId, serviceMinutes }) ? <CustomTime /> : <SlotChoices window={window} stay={stay} />;
+  const [serviceId, serviceMinutes, day, startTime, durationChoice, durationOther] = useWatch({
+    control, name: ['serviceId', 'serviceMinutes', 'day', 'startTime', 'durationChoice', 'durationOther'],
+  });
+  const custom = timedByHost({ serviceId, serviceMinutes });
+  return (
+    <>
+      {custom ? <CustomTime /> : <SlotChoices window={window} stay={stay} />}
+      <ServiceSchedule day={day} start={startTime} minutes={custom ? typedDuration({ durationChoice, durationOther }) : serviceMinutes} />
+    </>
+  );
 }
 
 /** «Collega a un soggiorno»: only for a request with a property; a stay limits the days to its own. */
@@ -511,13 +519,6 @@ export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => vo
   );
 }
 
-function endTime(start: string, minutes: number): string {
-  const [hour, minute] = start.split(':').map(Number);
-  const total = hour * 60 + minute + minutes;
-  if (total >= 24 * 60) return '24:00';
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-}
-
 /**
  * SP-BKP: «Se il fornitore non risponde» — the request also goes to up to three backup suppliers of the zone, declared as such: the one
  * chosen keeps an hour to answer, then the first backup that accepts has the job. Offered while the server has the rule on; ticked unless
@@ -599,7 +600,9 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
   const stay = stays.find((candidate) => candidate.id === values.bookingId);
   const minutes = isCatalogService(values.serviceId) && values.serviceMinutes !== null ? values.serviceMinutes : typedDuration(values);
   const dayText = formatStayDate(values.day, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' });
-  const hours = minutes ? `${values.startTime}–${endTime(values.startTime, minutes)}` : values.startTime;
+  const hours = minutes ? t('requestWizard.who.slot', {
+    from: values.startTime, to: serviceEnd(values.day, values.startTime, minutes, i18n.language),
+  }) : values.startTime;
 
   const items: WizardSummaryItem[] = [
     {
@@ -623,7 +626,7 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
     {
       id: 'when',
       label: t('requestWizard.review.when'),
-      value: [dayText, hours, minutes ? formatWorkDuration(minutes, t) : ''].filter(Boolean).join(' · '),
+      value: [dayText, hours, minutes ? `${t('requestWizard.who.duration')} ${formatWorkDuration(minutes, t)}` : ''].filter(Boolean).join(' · '),
       stepId: 'details',
     },
     ...(template
