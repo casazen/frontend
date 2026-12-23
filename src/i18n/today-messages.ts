@@ -46,6 +46,7 @@ export const todayMessages = {
         casazen: 'Automatizza con CasaZen',
         toAi: 'All’AI',
         active: 'Attiva',
+        manage: 'Già attiva, apri: {{title}}',
         customTitle: 'Crea la tua routine',
         customHint: 'Scrivi che cosa ti serve, l’AI prepara i passi.',
         none: 'Non ci sono automazioni disponibili per il tuo profilo.',
@@ -65,6 +66,8 @@ export const todayMessages = {
         does: 'Chiede la pulizia a chi pulisce di solito, con l’orario e il prezzo già concordati',
         fail: 'Se manca chi pulisce o nessuno accetta, l’attività torna nel Cruscotto',
         choose: 'Scegli chi pulisce di solito',
+        already: 'L’AI chiede già la pulizia per te. La gestisci in Routine AI.',
+        loadError: 'Non riesco a leggere le tue routine.',
       },
       replies: {
         when: 'Un ospite scrive un messaggio',
@@ -218,6 +221,7 @@ export const todayMessages = {
         casazen: 'Automate with CasaZen',
         toAi: 'To AI',
         active: 'Active',
+        manage: 'Already on, open: {{title}}',
         customTitle: 'Create your own routine',
         customHint: 'Write what you need, AI prepares the steps.',
         none: 'No automation is available for your profile.',
@@ -237,6 +241,8 @@ export const todayMessages = {
         does: 'Asks the usual cleaner, with the time and price already agreed',
         fail: 'If there is no cleaner or nobody accepts, the task comes back to the dashboard',
         choose: 'Choose the usual cleaner',
+        already: 'AI already asks for the cleaning for you. Manage it in AI routines.',
+        loadError: 'I can’t read your routines.',
       },
       replies: {
         when: 'A guest writes a message',

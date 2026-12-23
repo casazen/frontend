@@ -1,5 +1,5 @@
 import { normalizeText } from '@/components/shared/command-palette/search';
-import { CONDITION_VERSION, parseActions } from '@/lib/routine-model';
+import { MAX_ACTIVITY_TEXT_LENGTH, CONDITION_VERSION, parseActions } from '@/lib/routine-model';
 import type {
   CreateRoutineDto, Routine, RoutineActionType, RoutineConditionRule, RoutineDraft, RoutineEventType, RoutineSimulationResult,
 } from '@/types';
@@ -32,7 +32,6 @@ export interface CustomSteps {
 
 export const EMPTY_STEPS: CustomSteps = { event: '', days: '1', minNights: '', minGuests: '', directOnly: false, action: '', templateId: '', task: '' };
 
-const TASK_LENGTH = 200;
 const NAME_LENGTH = 80;
 const MAX_DAYS = 60;
 
@@ -46,7 +45,7 @@ export function stepsOf(draft: RoutineDraft, text: string): CustomSteps {
     minGuests: draft.minGuests === null ? '' : String(draft.minGuests),
     directOnly: draft.directOnly,
     action,
-    task: action === 'CreateActivity' ? text.trim().slice(0, TASK_LENGTH) : '',
+    task: action === 'CreateActivity' ? text.trim().slice(0, MAX_ACTIVITY_TEXT_LENGTH) : '',
   };
 }
 
@@ -58,7 +57,8 @@ export function stepsComplete(steps: CustomSteps): boolean {
   if (isTimed(steps.event) && (whole(steps.days) ?? MAX_DAYS + 1) > MAX_DAYS) return false;
   if (!isOptionalMinimum(steps.minNights) || !isOptionalMinimum(steps.minGuests)) return false;
   if (steps.action === 'MessageToGuest') return steps.templateId !== '';
-  return steps.action !== 'CreateActivity' || steps.task.trim() !== '';
+  const task = steps.task.trim();
+  return steps.action !== 'CreateActivity' || (task !== '' && task.length <= MAX_ACTIVITY_TEXT_LENGTH);
 }
 
 /** Always a trial and switched off: nothing of a routine that is being tried may act. */
@@ -97,10 +97,15 @@ export function isLive(routine: Routine): boolean {
   return routine.active && !routine.testMode;
 }
 
-/** The cleaning routine the organization has, a working one first: the wizard goes on with it instead of making a second one. */
+export function hasLiveCleaning(routines: readonly Routine[] | undefined): boolean {
+  return Array.isArray(routines) && routines.some((routine) => isLive(routine) && orders(routine, 'CreateCleaningRequest'));
+}
+
+/** The routine the wizard can switch on instead of making a second one: only one that does exactly what the wizard says, and nothing more. */
 export function cleaningRoutineOf(routines: readonly Routine[] | undefined): Routine | undefined {
-  const cleaning = (Array.isArray(routines) ? routines : []).filter((routine) => orders(routine, 'CreateCleaningRequest'));
-  return cleaning.find(isLive) ?? cleaning[0];
+  return (Array.isArray(routines) ? routines : []).find((routine) => !isLive(routine) && routine.eventType === 'CheckinOccurred'
+    && orders(routine, 'CreateCleaningRequest') && parseActions(routine.actionsJson).length === 1
+    && ['', '{}'].includes((routine.conditionJson ?? '').trim()));
 }
 
 export type TrialOutcome = { would: true; cleaner?: string | null } | { would: false; stopped: boolean; code?: string | null };
@@ -114,24 +119,35 @@ export function trialOutcome(result: RoutineSimulationResult): TrialOutcome {
   return { would: true, cleaner: result.actions.find((action) => action.cleaning)?.cleaning?.name };
 }
 
-const AUTOMATE = /\b(automatizz\w*|automate|fai fare|falla fare|fallo fare|falle fare|fai da sol[ao]|delega\w*|let (?:the )?ai|let casazen)\b/;
+const AUTOMATE = /\b(automatizz(?:a|are|ami|ala|alo|ale|ali|iamo|o)|automate|fai fare|falla fare|fallo fare|falle fare|fai da sol[ao]|delega(?:re)?(?= .*\b(?:all ai|a casazen)\b)|let (?:the )?ai|let casazen)\b/;
+const SWITCHES_OFF = /\b(disattiv\w*|spegn\w*|ferma\w*|sospend\w*|pausa|turn off|disable|stop|pause)\b/;
+// A person answers for these: no routine is offered for them, and the sentence is read as any other question.
+const NEVER_HANDED_OVER = /\b(fattur\w*|invoic\w*|tass[ae]|impost[ae]|tax(?:es)?|f24|cedolare|istat|identita|identity|document\w*|privacy|gdpr|cancell\w*|elimin\w*|eras\w*|delet\w*)\b/;
+const HAS_A_CONDITION = /\b(\d+|prima|dopo|giorn[oi]|quando|se|solo|benvenuto|before|after|days?|when|if|only|welcome)\b/;
 const TOPICS: readonly (readonly [AutomationKind, RegExp])[] = [
   ['cleaning', /\b(puli\w*|clean\w*)\b/],
   ['replies', /\b(rispo\w*|messagg\w*|repl(?:y|ies)|answer\w*|messages?)\b/],
   ['alloggiati', /\b(questura|alloggiati|schedin[ae]|polizia|police)\b/],
 ];
 
+export function canBeHandedOver(text: string): boolean {
+  const value = normalizeText(text);
+  return !SWITCHES_OFF.test(value) && !NEVER_HANDED_OVER.test(value);
+}
+
 export function automationTopics(text: string): AutomationKind[] {
   const value = normalizeText(text);
+  if (!canBeHandedOver(text)) return [];
   return TOPICS.filter(([, words]) => words.test(value)).map(([kind]) => kind);
 }
 
 /** What a sentence asks to hand over: the ready-made automations it names, or `custom` for anything else. Null when it asks for something else. */
 export function automationIntent(text: string): AutomationKind[] | null {
   const value = normalizeText(text);
-  if (!AUTOMATE.test(value)) return null;
+  if (!AUTOMATE.test(value) || !canBeHandedOver(text)) return null;
   const topics = automationTopics(text);
-  if (topics.length > 0) return topics;
+  // «A welcome message 2 days before» is a routine of its own as much as the ready-made replies: the person says which.
+  if (topics.length > 0) return HAS_A_CONDITION.test(value) && !topics.includes('alloggiati') ? [...topics, 'custom'] : topics;
   const rest = value.replace(AUTOMATE, '').replace(/\b(all|alla|con|to|with|ai|casazen|qualcosa|something|un|una|lavoro|a|job)\b/g, '').trim();
   return rest.length > 2 ? ['custom'] : [];
 }

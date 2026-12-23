@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Check, CircleAlert, Loader2, Minus } from 'lucide-react';
@@ -15,9 +16,10 @@ import { formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useRoutines } from '@/queries/routines';
 import type { BookingListItem, RoutineSimulationResult } from '@/types';
-import { cleaningRoutine, cleaningRoutineOf, customRoutine, EMPTY_STEPS, stepsComplete, stepsOf, trialOutcome, type CustomSteps } from './automation-model';
+import { cleaningRoutine, cleaningRoutineOf, customRoutine, EMPTY_STEPS, hasLiveCleaning, stepsComplete, stepsOf, trialOutcome, type CustomSteps } from './automation-model';
 import { Actions, Flow, ModeChoice, ModuleNeeded, StepBar, type AutomationStepProps } from './automation-parts';
 import { CustomFlow } from './custom-steps';
+import { ROUTINES_PATH } from './use-automation-offers';
 
 type Mode = 'live' | 'test';
 type Trial = { booking: BookingListItem; result: RoutineSimulationResult };
@@ -33,6 +35,7 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
   const queryClient = useQueryClient();
   const custom = kind === 'custom';
   const routines = useRoutines(!custom && !needsModule);
+  const already = !custom && hasLiveCleaning(routines.data);
   const existing = custom ? undefined : cleaningRoutineOf(routines.data);
   const [written, setWritten] = useState<string | null>(custom ? initialText : null);
   const text = written ?? existing?.agentObjective ?? t('automation.cleaning.say');
@@ -46,15 +49,25 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
   const [cleanersOpen, setCleanersOpen] = useState(false);
   // The routine made only to be tried: it goes away with the panel unless it is switched on.
   const draftId = useRef<string | null>(null);
+  const gone = useRef(false);
+  const activating = useRef(false);
   const reading = useRef(0);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['routines'] });
 
-  useEffect(() => () => {
-    reading.current += 1;
+  const dropDraft = useCallback(() => {
     const left = draftId.current;
     draftId.current = null;
     if (left) void routinesApi.delete(left).catch(() => undefined).then(() => queryClient.invalidateQueries({ queryKey: ['routines'] }));
   }, [queryClient]);
+
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      reading.current += 1;
+      if (!activating.current) dropDraft();
+    };
+  }, [dropDraft]);
 
   const read = async (words: string) => {
     const turn = ++reading.current;
@@ -95,27 +108,42 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
     }
   };
 
-  const savedId = () => draftId.current ?? existing?.id ?? null;
-
   const tryIt = () => run('try', async () => {
     const dto = custom ? customRoutine(steps ?? EMPTY_STEPS, text) : cleaningRoutine(t('automation.kind.cleaning.title'), text);
-    const known = savedId();
-    if (!known) draftId.current = (await routinesApi.create(dto)).id;
-    else if (custom) await routinesApi.update(known, dto);
-    else if (existing?.agentObjective !== text.trim()) await routinesApi.update(known, { agentObjective: text.trim() });
-    const routineId = savedId();
-    if (!routineId) return;
+    // Always on a copy: a routine of the organization changes only with «Attiva».
+    if (draftId.current) await routinesApi.update(draftId.current, dto);
+    else draftId.current = (await routinesApi.create(dto)).id;
+    if (gone.current) {
+      dropDraft();
+      return;
+    }
+    const routineId = draftId.current;
     const bookings = await bookingsApi.search({ page: 1, pageSize: TRIAL_BOOKINGS });
     setTrials(await Promise.all(bookings.items.slice(0, TRIAL_BOOKINGS).map(async (booking) => ({ booking, result: await routinesApi.simulate(routineId, { bookingId: booking.id }) }))));
     setStep(1);
   });
 
   const activate = () => run('activate', async () => {
-    const routineId = savedId();
+    const routineId = existing?.id ?? draftId.current;
     if (!routineId) return;
-    await routinesApi.setTestMode(routineId, mode === 'test');
-    await routinesApi.setActive(routineId, true);
-    draftId.current = null;
+    activating.current = true;
+    try {
+      if (existing && existing.agentObjective !== text.trim()) await routinesApi.update(existing.id, { agentObjective: text.trim() });
+      await routinesApi.setTestMode(routineId, mode === 'test');
+      try {
+        await routinesApi.setActive(routineId, true);
+      } catch (failure) {
+        // The answer can be lost after the routine was switched on: only the list says it, and what is on is never thrown away.
+        const list = await routinesApi.getAll().catch(() => null);
+        if (!list) draftId.current = null;
+        if (!list?.some((routine) => routine.id === routineId && routine.active)) throw failure;
+      }
+      if (existing) dropDraft();
+      else draftId.current = null;
+    } finally {
+      activating.current = false;
+      if (gone.current) dropDraft();
+    }
     void refresh();
     onDone(mode === 'live'
       ? { title: t('automation.done.ai'), body: t('automation.done.body') }
@@ -133,7 +161,7 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
     return why ? t(why) : t('automation.trial.stopped');
   };
   const noCleaner = trials.some(({ result }) => result.actions.some((action) => action.code === NO_CLEANER));
-  const ready = custom ? steps !== null && stepsComplete(steps) && text.trim() !== '' : text.trim() !== '' && routines.isSuccess;
+  const ready = custom ? steps !== null && stepsComplete(steps) && text.trim() !== '' : text.trim() !== '' && routines.isSuccess && !already;
   const busy = pending !== null;
 
   return (
@@ -171,6 +199,12 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
           {custom ? (steps ? <CustomFlow steps={steps} onChange={setSteps} /> : null) : (
             <Flow when={t('automation.cleaning.when')} does={t('automation.cleaning.does')} fail={t('automation.cleaning.fail')} />
           )}
+          {already && !needsModule ? <Alert variant="info" data-testid="automation-already"><Link to={ROUTINES_PATH} className="font-semibold underline">{t('automation.cleaning.already')}</Link></Alert> : null}
+          {routines.isError ? (
+            <Alert variant="danger" data-testid="automation-load-error">
+              {t('automation.cleaning.loadError')} <button type="button" className="min-h-11 font-semibold underline" onClick={() => void routines.refetch()}>{t('automation.retry')}</button>
+            </Alert>
+          ) : null}
           {needsModule ? <ModuleNeeded onClose={onClose} /> : null}
         </div>
       ) : step === 1 ? (

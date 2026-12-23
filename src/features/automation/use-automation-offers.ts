@@ -5,7 +5,7 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useAssistantRules } from '@/queries/use-assistant-settings';
 import { useRoutines } from '@/queries/routines';
-import { cleaningRoutineOf, isLive, type AutomationKind } from './automation-model';
+import { hasLiveCleaning, type AutomationKind } from './automation-model';
 
 export const ROUTINES_PATH = '/app/short-rent/automations';
 export const ASSISTANT_PATH = '/app/short-rent/settings/assistant';
@@ -31,10 +31,9 @@ export function useAutomationOffers(wanted = true): AutomationOffers {
   const rules = useAssistantRules(repliesOpen && ai);
 
   return useMemo(() => {
-    const cleaning = cleaningRoutineOf(routines.data);
     return {
       ...(routinesOpen ? {
-        cleaning: !ai ? 'needsModule' : !routines.isSuccess ? 'unknown' : cleaning && isLive(cleaning) ? 'active' : 'available',
+        cleaning: !ai ? 'needsModule' : !routines.isSuccess ? 'unknown' : hasLiveCleaning(routines.data) ? 'active' : 'available',
         custom: ai ? 'available' : 'needsModule',
       } : {}),
       ...(repliesOpen ? { replies: !ai ? 'needsModule' : !rules.data ? 'unknown' : rules.data.enabled && rules.data.autoSend ? 'active' : 'available' } : {}),

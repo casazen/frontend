@@ -100,14 +100,56 @@ describe('AutomationPanel', () => {
     expect(routinesApi.delete).toHaveBeenCalledWith('new');
   });
 
-  it('goes on with the paused cleaning routine of the organization and never deletes it', async () => {
-    vi.mocked(routinesApi.getAll).mockResolvedValue([{ id: 'mine', agentObjective: 'Solo in estate', actionsJson: '[{"type":"CreateCleaningRequest"}]', active: false, testMode: false }] as never);
+  const mine = { id: 'mine', eventType: 'CheckinOccurred', conditionJson: '{}', agentObjective: 'Solo in estate', actionsJson: '[{"type":"CreateCleaningRequest"}]', active: false, testMode: false };
+
+  it('tries on a copy: the routine of the organization changes only with «Attiva»', async () => {
+    vi.mocked(routinesApi.getAll).mockResolvedValue([mine] as never);
     const view = open({ kind: 'cleaning' });
     await waitFor(() => expect(screen.getByTestId('automation-text')).toHaveValue('Solo in estate'));
+    fireEvent.change(screen.getByTestId('automation-text'), { target: { value: 'Sempre' } });
     next();
     await screen.findByTestId('automation-trial');
-    expect(routinesApi.create).not.toHaveBeenCalled();
+    expect(routinesApi.simulate).toHaveBeenCalledWith('new', { bookingId: 'b1' });
     expect(routinesApi.update).not.toHaveBeenCalled();
+    next();
+    fireEvent.click(screen.getByTestId('automation-activate'));
+    await screen.findByTestId('automation-done');
+    expect(routinesApi.update).toHaveBeenCalledWith('mine', { agentObjective: 'Sempre' });
+    expect(routinesApi.setActive).toHaveBeenCalledWith('mine', true);
+    expect(routinesApi.delete).toHaveBeenCalledExactlyOnceWith('new');
+    view.unmount();
+    expect(routinesApi.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it('says it is already on, and makes no second routine', async () => {
+    vi.mocked(routinesApi.getAll).mockResolvedValue([{ ...mine, active: true }] as never);
+    open({ kind: 'cleaning' });
+    expect(await screen.findByTestId('automation-already')).toBeInTheDocument();
+    expect(screen.getByTestId('automation-next')).toBeDisabled();
+  });
+
+  it('takes away a trial that was still being made when the person left', async () => {
+    let made: (routine: never) => void = () => undefined;
+    vi.mocked(routinesApi.create).mockReturnValue(new Promise((resolve) => { made = resolve; }));
+    const view = open({ kind: 'cleaning' });
+    await waitFor(() => expect(screen.getByTestId('automation-next')).toBeEnabled());
+    next();
+    view.unmount();
+    made({ id: 'late' } as never);
+    await waitFor(() => expect(routinesApi.delete).toHaveBeenCalledWith('late'));
+    expect(routinesApi.simulate).not.toHaveBeenCalled();
+  });
+
+  it('keeps a routine that was switched on even when the answer got lost', async () => {
+    const view = open({ kind: 'cleaning' });
+    await waitFor(() => expect(screen.getByTestId('automation-next')).toBeEnabled());
+    next();
+    await screen.findByTestId('automation-trial');
+    next();
+    vi.mocked(routinesApi.setActive).mockRejectedValueOnce(new Error('network'));
+    vi.mocked(routinesApi.getAll).mockResolvedValue([{ ...mine, id: 'new', active: true }] as never);
+    fireEvent.click(screen.getByTestId('automation-activate'));
+    await screen.findByTestId('automation-done');
     view.unmount();
     expect(routinesApi.delete).not.toHaveBeenCalled();
   });

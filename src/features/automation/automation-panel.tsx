@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronRight, PenLine, RefreshCw, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { AUTOMATION_KINDS, isWithoutAi, type AutomationKind } from './automation
 import type { AutomationRequest } from './automation-store';
 import { RepliesAutomation } from './replies-automation';
 import { RoutineAutomation } from './routine-automation';
-import { useAutomationOffers, type AutomationOffers } from './use-automation-offers';
+import { ASSISTANT_PATH, ROUTINES_PATH, useAutomationOffers, type AutomationOffers } from './use-automation-offers';
 
 export interface AutomationDone {
   title: string;
@@ -39,7 +39,10 @@ function Overview({ offers, onPick }: { offers: AutomationOffers; onPick: (kind:
                     <p className="text-sm text-muted-foreground wrap-anywhere">{t(`automation.kind.${kind}.hint`)}</p>
                   </div>
                   {offers[kind] === 'active' ? (
-                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-success-foreground"><Check aria-hidden="true" className="size-4" />{t('automation.overview.active')}</span>
+                    <Link to={kind === 'replies' ? ASSISTANT_PATH : ROUTINES_PATH} aria-label={t('automation.overview.manage', { title: t(`automation.kind.${kind}.short`) })}
+                      className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-success-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+                      <Check aria-hidden="true" className="size-4" />{t('automation.overview.active')}
+                    </Link>
                   ) : (
                     <Button type="button" variant="outline" className={cn('min-h-11 shrink-0', withoutAi ? 'text-(--ink-700)' : 'border-(--ametista-300) text-(--ametista-700)')}
                       aria-label={t('automation.forWork', { action: t(withoutAi ? 'automation.giveToCasaZen' : 'automation.giveToAi'), title: t(`automation.kind.${kind}.short`) })}

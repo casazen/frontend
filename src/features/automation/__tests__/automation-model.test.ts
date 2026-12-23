@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Routine, RoutineSimulationResult } from '@/types';
-import { automationIntent, cleaningRoutineOf, customRoutine, EMPTY_STEPS, stepsComplete, stepsOf, trialOutcome } from '../automation-model';
+import { automationIntent, cleaningRoutineOf, customRoutine, EMPTY_STEPS, hasLiveCleaning, stepsComplete, stepsOf, trialOutcome } from '../automation-model';
 
 const routine = (extra: Partial<Routine>): Routine => ({
   id: 'r', orgId: 'o', name: 'Test', eventType: 'CheckinOccurred', eventConfig: '{}', conditionJson: '{}',
@@ -18,6 +18,15 @@ describe('automationIntent', () => {
     ['automatizza pulizie e risposte', ['cleaning', 'replies']],
     ['automatizza un avviso al team per i gruppi numerosi', ['custom']],
     ['automatizza', []],
+    ['delega le pulizie all’AI', ['cleaning']],
+    ['automatizza un messaggio di benvenuto 2 giorni prima dell’arrivo', ['replies', 'custom']],
+    ['Dove trovo la delega Alloggiati?', null],
+    ['la questura ha un delegato?', null],
+    ['Come carico la delega del proprietario?', null],
+    ['delega fatturazione elettronica', null],
+    ['come faccio a disattivare la routine automatizzata delle pulizie?', null],
+    ['automatizza le fatture', null],
+    ['automatizza la verifica dell’identità', null],
     ['Come funziona la pulizia?', null],
     ['Apri la prenotazione di Mia Test', null],
   ])('%s', (text, kinds) => expect(automationIntent(text)).toEqual(kinds));
@@ -33,6 +42,12 @@ describe('customRoutine', () => {
     });
   });
 
+  it('keeps the text of a task within what a routine accepts', () => {
+    const steps = stepsOf({ eventType: 'BookingConfirmed', days: null, action: 'CreateActivity', minNights: null, minGuests: null, directOnly: false }, 'x'.repeat(200));
+    expect(steps.task).toHaveLength(140);
+    expect(stepsComplete({ ...steps, task: 'x'.repeat(141) })).toBe(false);
+  });
+
   it('waits for the message template, a day in range and whole minimums', () => {
     const ready = { ...EMPTY_STEPS, event: 'BeforeCheckin' as const, action: 'MessageToGuest' as const, templateId: 't1' };
     expect(stepsComplete(ready)).toBe(true);
@@ -43,10 +58,13 @@ describe('customRoutine', () => {
   });
 });
 
-it('goes on with the cleaning routine that works, else with the paused one', () => {
-  const paused = routine({ id: 'paused' });
-  expect(cleaningRoutineOf([paused, routine({ id: 'live', active: true })])?.id).toBe('live');
-  expect(cleaningRoutineOf([paused])?.id).toBe('paused');
+it('switches on again only a paused routine that asks for the cleaning and does nothing else', () => {
+  expect(cleaningRoutineOf([routine({ id: 'live', active: true }), routine({ id: 'paused' })])?.id).toBe('paused');
+  expect(cleaningRoutineOf([routine({ actionsJson: '[{"type":"CreateCleaningRequest"},{"type":"MessageToGuest"}]' })])).toBeUndefined();
+  expect(cleaningRoutineOf([routine({ conditionJson: '{"version":1,"groups":[{"operator":"AND","rules":[]}]}' })])).toBeUndefined();
+  expect(cleaningRoutineOf([routine({ eventType: 'CheckoutOccurred' })])).toBeUndefined();
+  expect(hasLiveCleaning([routine({ active: true, testMode: true })])).toBe(false);
+  expect(hasLiveCleaning([routine({ active: true })])).toBe(true);
   expect(cleaningRoutineOf([routine({ actionsJson: '[{"type":"NotifyTeam"}]' })])).toBeUndefined();
 });
 

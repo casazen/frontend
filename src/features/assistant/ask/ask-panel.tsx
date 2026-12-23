@@ -11,7 +11,7 @@ import type { AppContextKey } from '@/config/route-manifest';
 import { useCommandContext } from '@/components/shared/command-palette/use-command-context';
 import { useUiStore } from '@/store/ui-store';
 import { cn } from '@/lib/utils';
-import { automationIntent, automationTopics, isWithoutAi, type AutomationKind } from '@/features/automation/automation-model';
+import { automationIntent, canBeHandedOver, isWithoutAi, type AutomationKind } from '@/features/automation/automation-model';
 import { useAutomationStore } from '@/features/automation/automation-store';
 import { isOffered, ROUTINES_PATH, useAutomationOffers } from '@/features/automation/use-automation-offers';
 import { asksForIncompleteArrivals } from './arrivals-capability';
@@ -113,8 +113,8 @@ export default function AskPanel({
     const open = named.filter((kind) => offers[kind]);
     if (named.length === 0) handOver(undefined);
     else if (open.length === 0) setView({ kind: 'answer', answer: { links: [], message: t('ask.accessUnavailable') } });
-    else if (named.length === 1) handOver(open[0], text);
-    else setView({ kind: 'automations', kinds: open, text });
+    else if (named.length === 1) handOver(offers[open[0]] === 'active' ? undefined : open[0], text);
+    else setView({ kind: 'automations', kinds: open.filter((kind) => kind !== 'custom'), text });
   };
   const ask = async (value: string) => {
     pending.current?.abort();
@@ -139,8 +139,8 @@ export default function AskPanel({
       } else if (next.direct && next.links.length === 1) {
         const { to, state } = next.links[0];
         // A routine to create is prepared here, in the same panel as everywhere else; the library stays a page.
-        if (automates && to.startsWith(`${ROUTINES_PATH}?`) && (to.includes('view=create') || to.includes('preset='))) {
-          const named = automationTopics(value);
+        if (automates && canBeHandedOver(value) && to.startsWith(`${ROUTINES_PATH}?`) && (to.includes('view=create') || to.includes('preset='))) {
+          const named = automationIntent(`automatizza ${value}`) ?? [];
           chooseAutomation(named.length > 0 ? named : ['custom'], value.trim());
           return;
         }
@@ -234,7 +234,7 @@ export default function AskPanel({
         {view.kind === 'automations' && (
           <div className="space-y-2" aria-live="polite" data-testid="ask-automations">
             <p className="font-medium">{t('automation.ask.which')}</p>
-            {view.kinds.map((kind) => <AutomationButton key={kind} kind={kind} onClick={() => handOver(kind)} />)}
+            {view.kinds.map((kind) => <AutomationButton key={kind} kind={kind} onClick={() => handOver(offers[kind] === 'active' ? undefined : kind)} />)}
             {offers.custom && <AutomationButton kind="custom" hint={t('automation.ask.yours')} onClick={() => handOver('custom', view.text)} />}
           </div>
         )}

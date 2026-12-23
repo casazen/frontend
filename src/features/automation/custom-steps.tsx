@@ -4,7 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
-import { eventLabelKey } from '@/lib/routine-model';
+import { eventLabelKey, MAX_ACTIVITY_TEXT_LENGTH } from '@/lib/routine-model';
 import { useMessageTemplates } from '@/queries/use-message-thread';
 import type { RoutineEventType } from '@/types';
 import { CUSTOM_ACTIONS, CUSTOM_EVENTS, isTimed, type CustomSteps } from './automation-model';
@@ -68,7 +68,7 @@ export function CustomFlow({ steps, onChange }: { steps: CustomSteps; onChange: 
             )
           ) : null}
           {steps.action === 'CreateActivity' ? (
-            <Input aria-label={t('automation.custom.task')} maxLength={200} value={steps.task} onChange={(event) => set({ task: event.target.value })} />
+            <Input aria-label={t('automation.custom.task')} maxLength={MAX_ACTIVITY_TEXT_LENGTH} value={steps.task} onChange={(event) => set({ task: event.target.value })} />
           ) : null}
         </div>
       )}
