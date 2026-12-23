@@ -544,7 +544,7 @@ describe('who is offered the question (permission rule, with the real role keys:
       return;
     }
     const button = within(card).getByTestId('todo-do-now');
-    expect(button).toHaveAttribute('href', pageOfTheRequest(`?cleaningVat=${REQUEST_ID}`));
+    expect(button).toHaveAttribute('href', pageOfTheRequest(`?cleaningVat=${REQUEST_ID}&guide=cleaningVat`));
     fireEvent.click(button);
 
     expect(await screen.findByRole('dialog', { name: i18n.t('ownerAccounting.cleaningVat.title') })).toBeInTheDocument();

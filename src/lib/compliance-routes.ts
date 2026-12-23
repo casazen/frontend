@@ -159,6 +159,7 @@ function buildRoute(
   route: ComplianceActionRoute,
   id: string,
   item: Pick<ComplianceSummaryItem, 'propertyId' | 'period'>,
+  write: ComplianceActionTarget['write'],
   hasPermission?: PermissionPredicate,
 ): string | null {
   const entry = getManifestEntry(route.path);
@@ -176,8 +177,9 @@ function buildRoute(
   if (route.query?.property && item.propertyId) params.set('property', item.propertyId);
   if (route.query?.period && item.period && PERIOD.test(item.period)) params.set('period', item.period);
   if (route.query?.section) params.set('section', route.query.section);
-  if (route.query?.upload) params.set('upload', '1');
-  if (route.query?.taxRate) params.set(TAX_RATE_PARAM, '1');
+  const mayWrite = !hasPermission || hasPermission('short-rent', write);
+  if (route.query?.upload && mayWrite) params.set('upload', '1');
+  if (route.query?.taxRate && mayWrite) params.set(TAX_RATE_PARAM, '1');
   const query = params.toString();
   return query ? `${path}?${query}` : path;
 }
@@ -198,8 +200,8 @@ export function complianceActionRoute(
       && (!hasPermission || hasPermission('short-rent', 'booking.read'))) return arrivalActionsPath(id);
   }
   return (
-    buildRoute(target.route, id, item, hasPermission) ??
-    (target.fallback ? buildRoute(target.fallback, id, item, hasPermission) : null)
+    buildRoute(target.route, id, item, target.write, hasPermission) ??
+    (target.fallback ? buildRoute(target.fallback, id, item, target.write, hasPermission) : null)
   );
 }
 

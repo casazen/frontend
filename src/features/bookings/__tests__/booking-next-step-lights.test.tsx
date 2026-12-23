@@ -188,7 +188,7 @@ describe('BookingNextStep and the compliance lights of the stay', () => {
       summaryOf({ receiptsToUpload: section(item('UploadAlloggiatiReceipt', 'Red', 'receipt_missing')), identityPending: section(item('VerifyIdentity', 'Green', 'identity_verified')) }),
     );
     renderStep();
-    expect(await screen.findByTestId('booking-compliance-action')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`);
+    expect(await screen.findByTestId('booking-compliance-action')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati&upload=1`);
     fireEvent.click(await screen.findByTestId('booking-guidance-trigger'));
 
     const block = await screen.findByTestId('booking-next-step');
@@ -197,7 +197,7 @@ describe('BookingNextStep and the compliance lights of the stay', () => {
     expect(block).toHaveTextContent('È stato inviato, ma la ricevuta non è archiviata: caricala.');
     expect(block).toHaveTextContent('Tocca a te');
     expect(block).toHaveAttribute('data-tone', 'warning');
-    expect(screen.getByTestId('booking-next-compliance')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`);
+    expect(screen.getByTestId('booking-next-compliance')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati&upload=1`);
     expect(screen.getByTestId('booking-next-compliance')).toHaveTextContent('Carica la ricevuta');
     expect(screen.queryByTestId('compliance-lines')).not.toBeInTheDocument();
   });

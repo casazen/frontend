@@ -398,7 +398,7 @@ describe('buildCockpit and the traffic light (NF-52)', () => {
     );
 
     const [row] = model.fine.rows;
-    expect(row).toMatchObject({ light: 'yellow', to: '/app/short-rent/bookings/b1?tab=alloggiati' });
+    expect(row).toMatchObject({ light: 'yellow', to: '/app/short-rent/bookings/b1?tab=alloggiati&upload=1' });
     expect(row.quiet).toBeUndefined();
     expect(row.title).toBe('Carica la ricevuta di Alloggiati Web: Mario Rossi');
     expect(focusToneOf(row)).toBe('info');
@@ -434,8 +434,8 @@ describe('buildCockpit and the traffic light (NF-52)', () => {
       expect.arrayContaining(['Carica la prova ISTAT di agosto 2026: Casa Como', 'Carica la prova ISTAT di settembre 2026: Casa Como']),
     );
     expect(model.fine.rows.map((row) => row.to).sort()).toEqual([
-      '/app/short-rent/alloggiati/reports?kind=IstatProof&property=p1&period=2026-08',
-      '/app/short-rent/alloggiati/reports?kind=IstatProof&property=p1&period=2026-09',
+      '/app/short-rent/alloggiati/reports?kind=IstatProof&property=p1&period=2026-08&upload=1',
+      '/app/short-rent/alloggiati/reports?kind=IstatProof&property=p1&period=2026-09&upload=1',
     ]);
   });
 
