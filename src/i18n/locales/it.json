@@ -4119,6 +4119,7 @@
           "paymentReceivables": "Incassi: con il filtro «Da incassare» compare la lista da incassare, una tabella per valuta con il suo totale, chi paga, scadenza, stato (In scadenza, Scaduto, Link inviato, Dal canale) e le azioni Invia link, Registra e Sollecita; filtri Link di pagamento, Scaduti, Entro 7 giorni, Dall'ospite, Dal canale. «In attesa di incasso» dice anche quanto è scaduto. Spento: tutto come prima.",
           "dashboardPlanner": "Cruscotto: un solo elenco, «Da fare oggi», con ciò che la persona deve fare oggi: scaduto, bloccante, in scadenza oggi o un ospite che aspetta una risposta. Raccoglie il lavoro di tutte le pagine (soggiorni, Alloggiati, ISTAT, imposta di soggiorno, incassi, annunci, canali, proprietari, fatture) e ogni voce dice cosa fare, per chi, per quale soggiorno e perché; il pulsante porta il nome dell'azione e apre il punto esatto dove si fa. Sotto, le attività più avanti e «In attesa nelle altre pagine», con ogni voce di menu che ha qualcosa in attesa. Toccando una voce si apre il dettaglio con il soggiorno, cosa viene dopo e lo stato. Tessere, filtro immobile, numeri e planner non sono più nella pagina: le altre azioni sono nel menu «⋯». Planner: le icone delle attività da fare (check-in e identità, incasso, Alloggiati, approvazione) sul giorno della prenotazione. Spento: tutto come prima.",
           "dashboardTodayCards": "Cruscotto: «Da fare oggi» come schede a tutta pagina. Il titolo conta le cose da fare, la prima scheda è quella da cui partire e ogni scheda ha casa, ospite, soggiorno, il pulsante che apre il punto esatto e «Dettagli». «Ordine» sceglie quali gruppi vengono prima, su questo dispositivo; chi arriva oggi e le scadenze di legge restano in cima. «Falla fare all’AI» (pulizie, risposte, routine scritta a parole) e «Automatizza» (invio alla Questura, senza AI) aprono una procedura già compilata, anche da «Chiedi a CasaZen»: niente parte senza una prova e la conferma. Richiede «Da fare oggi» (dashboardPlanner). Spento: l'elenco di prima.",
+          "reportsSuite": "Report: un'unica sezione con dieci viste (Panoramica, Ricavi e prezzi, Occupazione, Canali, Costi e margini, Incassi, Ospiti, Operatività, Proprietari, Fisco e file) e gli stessi filtri, che restano passando da una vista all'altra. Notti e ricavi hanno un solo calcolo in tutte le viste. I vecchi indirizzi dei report portano alla vista giusta. Spento: i report di prima.",
           "demoBookingSite": "Sito di prova con ospite fittizio e conferma senza pagamento.",
           "demoWorkspaces": "Al login i titolari con profili demo collegati possono scegliere il workspace da aprire. La scelta vale per la scheda corrente.",
           "dashboardCleaningAssign": "Cruscotto: in «Da fare oggi», «Assegna» su una pulizia da assegnare apre un riquadro sulla voce con i fornitori di pulizia dell'immobile, il predefinito per primo e già scelto e i tuoi fornitori segnati; «Assegna a …» crea l'intervento con un clic e dice a chi è andato, e gli errori (pulizia già assegnata, soggiorno non ancora da pulire, fornitore non disponibile) restano nel riquadro. Senza fornitori il riquadro porta alla pagina Interventi. Spento: «Assegna» apre la richiesta di pulizia già compilata con il soggiorno.",
@@ -45648,6 +45649,82 @@
         "title": "Rispondi alla richiesta di cancellare i dati",
         "body": "Controlla che cosa si può cancellare e procedi da qui."
       }
+    }
+  },
+  "reportsSuite": {
+    "viewsLabel": "Viste dei report",
+    "estimate": "Stima",
+    "notKnown": "Non disponibile",
+    "views": {
+      "overview": "Panoramica",
+      "revenue": "Ricavi e prezzi",
+      "occupancy": "Occupazione",
+      "channels": "Canali",
+      "margins": "Costi e margini",
+      "collections": "Incassi",
+      "guests": "Ospiti",
+      "operations": "Operatività",
+      "owners": "Proprietari",
+      "files": "Fisco e file"
+    },
+    "filters": {
+      "period": "Periodo",
+      "periods": {
+        "thisYear": "Quest'anno",
+        "thisMonth": "Questo mese",
+        "last3Months": "Ultimi 3 mesi",
+        "last12Months": "Ultimi 12 mesi",
+        "custom": "Scegli le date"
+      },
+      "from": "Dal",
+      "to": "Al",
+      "problems": {
+        "invalidDates": "Scegli due date valide, la prima non dopo la seconda.",
+        "tooLong": "Il periodo può durare al massimo 24 mesi."
+      },
+      "compare": "Confronta con",
+      "compares": {
+        "year": "Stesso periodo, un anno fa",
+        "previous": "Periodo precedente",
+        "none": "Nessun confronto"
+      },
+      "compareNow": {
+        "year": "un anno fa",
+        "previous": "periodo precedente",
+        "none": "nessun confronto"
+      },
+      "properties": "Immobili",
+      "allProperties": "tutti gli immobili",
+      "someProperties_one": "{{count}} immobile",
+      "someProperties_other": "{{count}} immobili",
+      "allInCurrency_one": "Tutti, {{count}} in {{currency}}",
+      "allInCurrency_other": "Tutti, {{count}} in {{currency}}",
+      "currency": "Valuta",
+      "clear": "Azzera"
+    },
+    "delta": {
+      "same": "come prima",
+      "points_one": "{{value}} punto",
+      "points_other": "{{value}} punti",
+      "onYear": "sul {{year}}",
+      "onYearAgo": "su un anno fa",
+      "onPrevious": "sul periodo prima"
+    },
+    "watch": {
+      "title": "Da guardare"
+    },
+    "chart": {
+      "showTable": "Vedi i numeri",
+      "showChart": "Vedi il grafico",
+      "when": "Periodo",
+      "label": "{{title}}: grafico. I numeri sono nella tabella."
+    },
+    "states": {
+      "loading": "Caricamento del report",
+      "error": "Non siamo riusciti a caricare il report",
+      "choosePeriod": "Scegli le date nei filtri per vedere il report.",
+      "emptyTitle": "Nessun immobile da mostrare",
+      "emptyText": "I report partono dal primo immobile per affitti brevi che gestisci."
     }
   }
 }

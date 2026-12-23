@@ -170,17 +170,32 @@ const SUPPLIER_PORTAL_PATCHES: Record<string, NavPatch> = {
   [SUPPLIER_SETTINGS_PATH]: { navCount: 'supplierSetup' },
 };
 
+const REPORT_VIEWS_IN_MENU_ORDER = ['revenue', 'occupancy', 'channels', 'margins', 'collections', 'guests', 'operations', 'owners', 'files'];
+
+/**
+ * Report with its ten views: one entry of Contabilità, in the menu also for who may not read payments, whom it leads to the first view
+ * open to them (Occupazione).
+ */
+const REPORTS_SUITE_PATCHES: Record<string, NavPatch> = {
+  '/app/short-rent/reports': { navStandIn: true, navTabKey: 'reportsSuite.views.overview', icon: 'ChartColumn' },
+  ...Object.fromEntries(REPORT_VIEWS_IN_MENU_ORDER.map((view, index) => [
+    `/app/short-rent/reports/${view}`,
+    { navKey: `reportsSuite.views.${view}`, navParent: '/app/short-rent/reports', navOrder: index + 1, icon: 'ChartColumn' },
+  ])),
+};
+
 export interface UnifiedNavOptions {
   unified: boolean;
   checkinQueue: boolean;
   dashboardCount?: boolean;
   crm?: boolean;
   supplierPortal?: boolean;
+  reportsSuite?: boolean;
 }
 
 export function unifiedNavEntry(
   entry: RouteManifestEntry,
-  { unified, checkinQueue, dashboardCount = false, crm = false, supplierPortal = false }: UnifiedNavOptions,
+  { unified, checkinQueue, dashboardCount = false, crm = false, supplierPortal = false, reportsSuite = false }: UnifiedNavOptions,
 ): RouteManifestEntry {
   let patched = entry;
   if (supplierPortal && SUPPLIER_PORTAL_PATCHES[entry.path]) patched = { ...patched, ...SUPPLIER_PORTAL_PATCHES[entry.path] };
@@ -188,6 +203,7 @@ export function unifiedNavEntry(
   if (unified && PATCHES[entry.path]) patched = { ...patched, ...PATCHES[entry.path] };
   if (unified && LONG_RENT_PATCHES[entry.path]) patched = { ...patched, ...LONG_RENT_PATCHES[entry.path] };
   if (unified && crm && CRM_PATCHES[entry.path]) patched = { ...patched, ...CRM_PATCHES[entry.path] };
+  if (unified && reportsSuite && REPORTS_SUITE_PATCHES[entry.path]) patched = { ...patched, ...REPORTS_SUITE_PATCHES[entry.path] };
   if (checkinQueue && CHECKIN_QUEUE_PATCHES[entry.path]) patched = { ...patched, ...CHECKIN_QUEUE_PATCHES[entry.path] };
   if (dashboardCount && DASHBOARD_QUEUES_PATCHES[entry.path]) patched = { ...patched, ...DASHBOARD_QUEUES_PATCHES[entry.path] };
   return patched;

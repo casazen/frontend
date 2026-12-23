@@ -338,7 +338,7 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     context: 'short-rent',
     requiredPermissions: ['property.read'],
     component: async () => ({
-      default: (await import('@/features/fiscal/fiscal-reports-page')).FiscalReportsPage,
+      default: (await import('@/features/reports/suite/report-suite-routes')).movedToReportSuite('files', (await import('@/features/fiscal/fiscal-reports-page')).FiscalReportsPage),
     }),
   },
   {
@@ -374,7 +374,9 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     navParent: '/app/short-rent/payments',
     navOrder: 1,
     icon: 'TrendingUp',
-    component: async () => ({ default: (await import('@/features/reports/reports-page')).ReportsPage }),
+    component: async () => ({
+      default: (await import('@/features/reports/suite/report-suite-routes')).reportSuiteOr('overview', (await import('@/features/reports/reports-page')).ReportsPage),
+    }),
   },
   {
     path: '/app/short-rent/accountant',
@@ -416,26 +418,83 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     path: '/app/short-rent/reports/revenue',
     context: 'short-rent',
     requiredPermissions: ['payment.read'],
-    featureFlag: 'unifiedNavigation',
-    component: async () => ({ default: (await import('@/features/reports/reports-page')).ReportRevenuePage }),
+    featureFlag: ['unifiedNavigation', 'reportsSuite'],
+    component: async () => ({
+      default: (await import('@/features/reports/suite/report-suite-routes')).reportSuiteOr('revenue', (await import('@/features/reports/reports-page')).ReportRevenuePage),
+    }),
+  },
+  {
+    path: '/app/short-rent/reports/occupancy',
+    context: 'short-rent',
+    requiredPermissions: ['booking.read'],
+    featureFlag: 'reportsSuite',
+    component: async () => ({ default: (await import('@/features/reports/suite/occupancy-view')).OccupancyView }),
+  },
+  {
+    path: '/app/short-rent/reports/channels',
+    context: 'short-rent',
+    requiredPermissions: ['payment.read'],
+    featureFlag: 'reportsSuite',
+    component: async () => ({ default: (await import('@/features/reports/suite/channels-view')).ChannelsView }),
+  },
+  {
+    path: '/app/short-rent/reports/margins',
+    context: 'short-rent',
+    requiredPermissions: ['payment.read'],
+    featureFlag: 'reportsSuite',
+    component: async () => ({ default: (await import('@/features/reports/suite/margins-view')).MarginsView }),
+  },
+  {
+    path: '/app/short-rent/reports/guests',
+    context: 'short-rent',
+    requiredPermissions: ['booking.read'],
+    featureFlag: 'reportsSuite',
+    component: async () => ({ default: (await import('@/features/reports/suite/guests-view')).GuestsView }),
+  },
+  {
+    path: '/app/short-rent/reports/operations',
+    context: 'short-rent',
+    requiredPermissions: ['property.read'],
+    featureFlag: 'reportsSuite',
+    component: async () => ({ default: (await import('@/features/reports/suite/operations-view')).OperationsView }),
+  },
+  {
+    path: '/app/short-rent/reports/owners',
+    context: 'short-rent',
+    requiredPermissions: ['payment.read'],
+    featureFlag: 'reportsSuite',
+    component: async () => ({ default: (await import('@/features/reports/suite/owners-view')).OwnersView }),
+  },
+  {
+    path: '/app/short-rent/reports/files',
+    context: 'short-rent',
+    requiredPermissions: ['payment.read'],
+    featureFlag: 'reportsSuite',
+    component: async () => ({ default: (await import('@/features/reports/suite/files-view')).FilesView }),
   },
   {
     path: '/app/short-rent/reports/downloads',
     context: 'short-rent',
     requiredPermissions: ['payment.read'],
-    component: async () => ({ default: (await import('@/features/reports/reports-page')).ReportDownloadsPage }),
+    component: async () => ({
+      default: (await import('@/features/reports/suite/report-suite-routes')).movedToReportSuite('files', (await import('@/features/reports/reports-page')).ReportDownloadsPage),
+    }),
   },
   {
     path: '/app/short-rent/reports/collections',
     context: 'short-rent',
     requiredPermissions: ['payment.read'],
-    component: async () => ({ default: (await import('@/features/reports/collections/collections-report-page')).CollectionsReportPage }),
+    component: async () => ({
+      default: (await import('@/features/reports/suite/report-suite-routes')).reportSuiteOr('collections', (await import('@/features/reports/collections/collections-report-page')).CollectionsReportPage),
+    }),
   },
   {
     path: '/app/short-rent/reports/channel-costs',
     context: 'short-rent',
     requiredPermissions: ['payment.read'],
-    component: async () => ({ default: (await import('@/features/reports/channel-costs/channel-costs-page')).ChannelCostsPage }),
+    component: async () => ({
+      default: (await import('@/features/reports/suite/report-suite-routes')).movedToReportSuite('channels', (await import('@/features/reports/channel-costs/channel-costs-page')).ChannelCostsPage),
+    }),
   },
   {
     path: '/app/short-rent/reviews',
@@ -1129,7 +1188,9 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     navParent: '/app/short-rent/payments',
     navOrder: 1.5,
     icon: 'ChartColumn',
-    component: async () => ({ default: (await import('@/features/payments/revenue-page')).RevenuePage }),
+    component: async () => ({
+      default: (await import('@/features/reports/suite/report-suite-routes')).movedToReportSuite('revenue', (await import('@/features/payments/revenue-page')).RevenuePage),
+    }),
     legacyPaths: ['/payments/revenue'],
   },
   {
@@ -2579,11 +2640,12 @@ export function navManifest(features?: Partial<FeatureFlags>): RouteManifestEntr
   const dashboardCount = isFeatureEnabled(features, 'dashboardQueues') && isFeatureEnabled(features, 'stayJourney');
   const crm = isFeatureEnabled(features, 'crmMarketing');
   const supplierPortal = isFeatureEnabled(features, 'supplierPortalLayout');
+  const reportsSuite = isFeatureEnabled(features, 'reportsSuite');
   if (!unified && !checkinQueue && !dashboardCount && !supplierPortal) return ROUTE_MANIFEST;
-  const key = `${unified}:${checkinQueue}:${dashboardCount}:${crm}:${supplierPortal}`;
+  const key = `${unified}:${checkinQueue}:${dashboardCount}:${crm}:${supplierPortal}:${reportsSuite}`;
   let manifest = UNIFIED_MANIFESTS.get(key);
   if (!manifest) {
-    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, { unified, checkinQueue, dashboardCount, crm, supplierPortal }));
+    manifest = ROUTE_MANIFEST.map((entry) => unifiedNavEntry(entry, { unified, checkinQueue, dashboardCount, crm, supplierPortal, reportsSuite }));
     UNIFIED_MANIFESTS.set(key, manifest);
   }
   return manifest;

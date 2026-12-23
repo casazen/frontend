@@ -32,8 +32,8 @@ export function commercialModuleForPath(path: string): string | null {
   if (/\/(?:interventions|service-requests|trusted-suppliers|marketplace\/(?:suppliers|partners)|leases\/[^/]+\/manutenzione)(?:\/|$)/.test(path)) return 'operations';
   if (/^\/app\/short-rent\/fiscal\/(?:setup|issuer|documents)(?:\/|$|[?#])/.test(path)) return null;
   if (/\/(?:fiscal|accountant|owner-invoices|owners\/[^/]+\/financial|self-billing|withholding)(?:\/|$)/.test(path)) return 'fiscal';
-  // «Il mese» reads the dashboard overview every host has: only the other report views belong to the revenue module.
-  if (/\/(?:properties\/[^/]+\/pricing|payments\/revenue|reports\/(?:revenue|downloads|collections|channel-costs))(?:\/|$)/.test(path)) return 'revenue';
+  // «Il mese» and Panoramica are for every host: only the other views of the revenue belong to the revenue module.
+  if (/\/(?:properties\/[^/]+\/pricing|payments\/revenue|reports\/(?:revenue|occupancy|channels|downloads|collections|channel-costs))(?:\/|$)/.test(path)) return 'revenue';
   if (/^\/app\/short-rent\/crm\/social(?:\/meta-callback)?\/?$/.test(path)) return 'social';
   if (/\/(?:crm|settings\/marketing)(?:\/|$)/.test(path)) return 'crm';
   return null;

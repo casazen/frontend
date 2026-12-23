@@ -4119,6 +4119,7 @@
           "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before.",
           "dashboardPlanner": "Dashboard: a single list, «To do today», with what the person has to do today: overdue, blocking, due today or a guest waiting for an answer. It gathers the work of every page (stays, Alloggiati, ISTAT, tourist tax, payments, listings, channels, owners, invoices) and each item says what to do, for whom, for which stay and why; its button names the action and opens the exact place where it is done. Below, the later tasks and «Waiting on the other pages», with every menu entry where something waits. Choosing an item opens its detail with the stay, what comes next and the status. Tiles, property filter, numbers and planner are no longer on the page: the other actions are in the «⋯» menu. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. Off: everything as before.",
           "dashboardTodayCards": "Dashboard: «To do today» as full-page cards. The title counts the things to do, the first card is the one to start from and each card has the home, guest, stay, the button that opens the exact place and «Details». «Order» chooses which groups come first, on this device; today’s arrivals and legal deadlines stay on top. «Let AI do it» (cleaning, replies, a routine written in words) and «Automate» (reports to the police, without AI) open a wizard already filled in, also from «Ask CasaZen»: nothing starts without a trial and a confirmation. Needs «To do today» (dashboardPlanner). Off: the previous list.",
+          "reportsSuite": "Report: one section with ten views (Overview, Revenue and prices, Occupancy, Channels, Costs and margins, Payments received, Guests, Operations, Owners, Tax and files) and the same filters, which stay when you move between views. Nights and revenue have one calculation in every view. The old report addresses lead to the right view. Off: the previous reports.",
           "demoBookingSite": "Test site with a fictional guest and confirmation without payment.",
           "demoWorkspaces": "At login, owners with linked demo profiles can choose a workspace for the current browser tab.",
           "dashboardCleaningAssign": "Dashboard: in «To do today», «Assign» on a cleaning to assign opens a box on the item with the property's cleaning suppliers, the default first and already chosen and your own suppliers marked; «Assign to …» creates the intervention with one click and says who got it, and the errors (cleaning already assigned, stay not due for cleaning yet, supplier not available) stay in the box. Without suppliers the box leads to the Interventions page. Off: «Assign» opens the cleaning request already filled in with the stay.",
@@ -45648,6 +45649,82 @@
         "title": "Answer the request to erase the data",
         "body": "Check what can be erased and go on from here."
       }
+    }
+  },
+  "reportsSuite": {
+    "viewsLabel": "Report views",
+    "estimate": "Estimate",
+    "notKnown": "Not available",
+    "views": {
+      "overview": "Overview",
+      "revenue": "Revenue and prices",
+      "occupancy": "Occupancy",
+      "channels": "Channels",
+      "margins": "Costs and margins",
+      "collections": "Payments received",
+      "guests": "Guests",
+      "operations": "Operations",
+      "owners": "Owners",
+      "files": "Tax and files"
+    },
+    "filters": {
+      "period": "Period",
+      "periods": {
+        "thisYear": "This year",
+        "thisMonth": "This month",
+        "last3Months": "Last 3 months",
+        "last12Months": "Last 12 months",
+        "custom": "Choose the dates"
+      },
+      "from": "From",
+      "to": "To",
+      "problems": {
+        "invalidDates": "Choose two valid dates, the first not after the second.",
+        "tooLong": "The period can last 24 months at most."
+      },
+      "compare": "Compare with",
+      "compares": {
+        "year": "Same period, a year ago",
+        "previous": "Previous period",
+        "none": "No comparison"
+      },
+      "compareNow": {
+        "year": "a year ago",
+        "previous": "previous period",
+        "none": "no comparison"
+      },
+      "properties": "Properties",
+      "allProperties": "all properties",
+      "someProperties_one": "{{count}} property",
+      "someProperties_other": "{{count}} properties",
+      "allInCurrency_one": "All, {{count}} in {{currency}}",
+      "allInCurrency_other": "All, {{count}} in {{currency}}",
+      "currency": "Currency",
+      "clear": "Clear"
+    },
+    "delta": {
+      "same": "as before",
+      "points_one": "{{value}} point",
+      "points_other": "{{value}} points",
+      "onYear": "on {{year}}",
+      "onYearAgo": "on a year ago",
+      "onPrevious": "on the period before"
+    },
+    "watch": {
+      "title": "Worth a look"
+    },
+    "chart": {
+      "showTable": "See the numbers",
+      "showChart": "See the chart",
+      "when": "Period",
+      "label": "{{title}}: chart. The numbers are in the table."
+    },
+    "states": {
+      "loading": "Loading the report",
+      "error": "We could not load the report",
+      "choosePeriod": "Choose the dates in the filters to see the report.",
+      "emptyTitle": "No property to show",
+      "emptyText": "Reports start from the first short-term rental property you manage."
     }
   }
 }
