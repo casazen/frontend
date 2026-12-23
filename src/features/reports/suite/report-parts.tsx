@@ -118,7 +118,7 @@ export function ReportTable<Row>({ caption, columns, rows, rowKey }: {
   rowKey: (row: Row) => string;
 }) {
   return (
-    <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
+    <div className="relative overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>

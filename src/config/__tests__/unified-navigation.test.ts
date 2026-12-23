@@ -31,6 +31,12 @@ const SOCIAL = '/app/short-rent/crm/social';
 const TEMPLATES = '/app/short-rent/crm/templates';
 const REVENUE = '/app/short-rent/payments/revenue';
 const REPORTS = '/app/short-rent/reports';
+const REPORT_VIEWS = ['revenue', 'occupancy', 'channels', 'margins', 'collections', 'guests', 'operations', 'owners', 'files'].map((view) => `${REPORTS}/${view}`);
+const reportViewsFor = (hasPermission: PermissionPredicate) =>
+  REPORT_VIEWS.filter((path) => {
+    const entry = getManifestEntry(path);
+    return entry !== undefined && hasEntryPermission(entry, hasPermission);
+  });
 const REFERRALS = '/app/account/billing/referrals';
 const GUEST_REQUESTS = '/app/short-rent/guest-requests';
 // The menu of Affitti lunghi (board 130): pages that were reached only from the pages become entries, for the same people.
@@ -99,6 +105,10 @@ function expectedWithUnified(context: AppContextKey, hasPermission: PermissionPr
   }
   if (context === 'short-rent') {
     for (const path of [CHECK_INS, GUEST_REQUESTS, REPORTS, '/app/short-rent/interventions']) if (before.includes(path)) expected[path] = 'primary';
+    if (flags.reportsSuite) {
+      const views = reportViewsFor(hasPermission);
+      if (!before.includes(REPORTS) && views.length > 0) expected[views[0]] = 'primary';
+    }
     const crmStandIn = flags.crmMarketing && !before.includes(CRM) ? [GUESTS, SEGMENTS].find((path) => before.includes(path)) : undefined;
     if (crmStandIn) expected[crmStandIn] = 'primary';
     if (crmStandIn === GUESTS && before.includes(SEGMENTS)) delete expected[SEGMENTS];
@@ -163,9 +173,23 @@ describe('unified navigation keeps who sees what', () => {
             if (moved) before.add(moved);
           }
         }
+        // The views of Report are pages of their own, for who may read what they show.
+        if (context === 'short-rent' && flags.reportsSuite) for (const path of reportViewsFor(hasPermission)) before.add(path);
         expect([...after].sort(), `${context}, ${role}, ${flagLabel}`).toEqual([...before].sort());
       }
     }
+  });
+
+  it('gives Report one entry of the menu, on the first view open to the person', () => {
+    const suite = { ...DEFAULT_FEATURE_FLAGS, unifiedNavigation: true, reportsSuite: true };
+    const reportsOf = (hasPermission: PermissionPredicate, flags: FeatureFlags) =>
+      getPrimaryNavEntries('short-rent', hasPermission, flags).map((entry) => entry.path).filter((path) => path.startsWith(REPORTS));
+
+    expect(reportsOf(() => true, suite)).toEqual([REPORTS]);
+    expect(reportsOf(only('booking.read', 'property.read'), suite)).toEqual([`${REPORTS}/occupancy`]);
+    expect(reportsOf(only('property.read'), suite)).toEqual([`${REPORTS}/operations`]);
+    expect(reportsOf(() => false, suite)).toEqual([]);
+    expect(reportsOf(only('booking.read', 'property.read'), { ...suite, reportsSuite: false })).toEqual([]);
   });
 
   it('never puts a settings page in «Altro»', () => {

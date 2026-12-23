@@ -27915,7 +27915,8 @@
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
           "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi.",
           "Nel registro «Per prenotazione e periodo», dove CasaZen calcola i totali, gli incassi sono divisi per valuta con i totali di tutto il periodo. In Report › Costi dei canali puoi scegliere «Tutte le valute» per avere una tabella per valuta, senza somme tra valute.",
-          "Se la lista da incassare è attiva, in Incassi il filtro «Da incassare» mostra sotto l'elenco la «Lista da incassare»: una tabella per valuta con il suo totale e «di cui scaduto», con prenotazione, immobile, chi paga (Ospite o Canale), scadenza (il giorno di arrivo), importo, stato («In scadenza», «Scaduto», «Link inviato», «Dal canale») e un'azione: «Invia link», «Sollecita» o «Registra». I filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale» restringono la lista; le valute non si sommano mai. Accanto a ogni filtro compare il numero delle sue righe (per esempio «Scaduti 3»), quando il server lo invia. Anche «In attesa di incasso» dice «di cui scaduto»."
+          "Se la lista da incassare è attiva, in Incassi il filtro «Da incassare» mostra sotto l'elenco la «Lista da incassare»: una tabella per valuta con il suo totale e «di cui scaduto», con prenotazione, immobile, chi paga (Ospite o Canale), scadenza (il giorno di arrivo), importo, stato («In scadenza», «Scaduto», «Link inviato», «Dal canale») e un'azione: «Invia link», «Sollecita» o «Registra». I filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale» restringono la lista; le valute non si sommano mai. Accanto a ogni filtro compare il numero delle sue righe (per esempio «Scaduti 3»), quando il server lo invia. Anche «In attesa di incasso» dice «di cui scaduto».",
+          "Con il nuovo Report (se è attivo) Contabilità › Report ha più viste in una riga di schede: Panoramica, Ricavi e prezzi, Occupazione, Canali e le altre che puoi aprire. In «Filtri» scegli periodo, confronto, immobili e valuta: restano mentre cambi vista. Panoramica mostra i numeri del periodo, «Da guardare» (la casa in calo, le notti isolate del mese prossimo, gli importi scaduti da oltre 30 giorni) e le case a confronto. I soggiorni senza prezzo contano nell'occupazione, non nei ricavi né nella tariffa media. Le stime portano la scritta «Stima». Chi non può leggere gli incassi vede Occupazione, senza importi."
         ]
       },
       "owner-settlement": {
@@ -45711,7 +45712,28 @@
       "onPrevious": "sul periodo prima"
     },
     "watch": {
-      "title": "Da guardare"
+      "title": "Da guardare",
+      "below": {
+        "title": "{{name}} perde il {{percent}}",
+        "title_elided": "{{name}} perde l'{{percent}}",
+        "text_one": "È l'unica casa in calo nei giorni già passati, {{on}}.",
+        "text_other": "È la casa che scende di più nei giorni già passati, {{on}}: in calo sono {{count}}.",
+        "occupancy": "Occupazione al {{percent}}.",
+        "link": "Vedi prezzi e disponibilità"
+      },
+      "isolated": {
+        "title_one": "1 notte isolata {{inMonth}}",
+        "title_other": "{{count}} notti isolate {{inMonth}}",
+        "text_one": "Buchi di 1 notte che il soggiorno minimo rende invendibili.",
+        "text_other": "Buchi fino a {{count}} notti che il soggiorno minimo rende invendibili.",
+        "link": "Abbassa il minimo su quelle notti"
+      },
+      "overdue": {
+        "title": "{{amount}} scaduti da oltre {{days}} giorni",
+        "text_one": "1 prenotazione mai saldata.",
+        "text_other": "{{count}} prenotazioni mai saldate.",
+        "link": "Vai agli incassi"
+      }
     },
     "chart": {
       "showTable": "Vedi i numeri",
@@ -45724,7 +45746,181 @@
       "error": "Non siamo riusciti a caricare il report",
       "choosePeriod": "Scegli le date nei filtri per vedere il report.",
       "emptyTitle": "Nessun immobile da mostrare",
-      "emptyText": "I report partono dal primo immobile per affitti brevi che gestisci."
+      "emptyText": "I report partono dal primo immobile per affitti brevi che gestisci.",
+      "noRevenue": "Nessun ricavo in questo periodo.",
+      "noStays": "Nessun soggiorno in questo periodo."
+    },
+    "inMonth": "a {{month}}",
+    "inMonth_vowel": "ad {{month}}",
+    "openDays": {
+      "one_one": "{{period}} tratteggiato: 1 giorno deve ancora passare.",
+      "one_other": "{{period}} tratteggiato: {{count}} giorni devono ancora passare.",
+      "many": "Tratteggiati i periodi con giorni che devono ancora passare: contano i soggiorni già confermati."
+    },
+    "unpricedNote_one": "1 soggiorno è senza prezzo: conta nell'occupazione, non nei ricavi né nella tariffa media.",
+    "unpricedNote_other": "{{count}} soggiorni sono senza prezzo: contano nell'occupazione, non nei ricavi né nella tariffa media.",
+    "channelNames": {
+      "Airbnb": "Airbnb",
+      "BookingCom": "Booking.com",
+      "Direct": "Diretta",
+      "Other": "Altri canali"
+    },
+    "kpi": {
+      "revenue": "Ricavi",
+      "occupancy": "Occupazione",
+      "adr": "Tariffa media a notte",
+      "adrNote": "ADR",
+      "revPar": "Ricavo per notte disponibile",
+      "revParNote": "RevPAR",
+      "agency": "Resta all'agenzia",
+      "agencyNote": "commissioni di gestione"
+    },
+    "columns": {
+      "property": "Immobile",
+      "channel": "Canale",
+      "revenue": "Ricavi",
+      "occupancy": "Occupazione",
+      "stays": "Soggiorni",
+      "rating": "Voto",
+      "newNights": "Nuove notti",
+      "newRevenue": "Nuovi ricavi",
+      "lostNights": "Notti annullate",
+      "lostRevenue": "Ricavi annullati",
+      "balance": "Saldo",
+      "share": "Quota",
+      "commission": "Commissioni",
+      "net": "Netto",
+      "netPerNight": "Netto a notte",
+      "cancellations": "Cancellazioni"
+    },
+    "overview": {
+      "daysWithConfirmed": "{{days}}, con i soggiorni già confermati",
+      "nightsOf_one": "{{sold}} notte su {{available}}",
+      "nightsOf_other": "{{sold}} notti su {{available}}",
+      "booked": "Già prenotato, {{months}}",
+      "sameDay": "stesso giorno, un anno fa",
+      "revenueByMonth": "Ricavi mese per mese",
+      "revenueInPeriod": "Ricavi nel periodo",
+      "sources": "Da dove arrivano",
+      "sourcesNote": "Quota dei ricavi",
+      "directGrowth_one": "Le prenotazioni dirette crescono di 1 punto",
+      "directGrowth_other": "Le prenotazioni dirette crescono di {{count}} punti",
+      "commissionSaved": ": circa {{amount}} di commissioni in meno.",
+      "properties": "Le tue case a confronto",
+      "otherCurrencyNames_one": "{{names}} è in {{currencies}}: scegli la valuta nei filtri.",
+      "otherCurrencyNames_other": "{{names}} sono in {{currencies}}: scegli la valuta nei filtri.",
+      "otherCurrencyCount_one": "1 immobile è in {{currencies}}: scegli la valuta nei filtri.",
+      "otherCurrencyCount_other": "{{count}} immobili sono in {{currencies}}: scegli la valuta nei filtri."
+    },
+    "revenue": {
+      "revenueNote": "prezzo pagato dagli ospiti, senza imposta di soggiorno",
+      "stayValue": "Valore medio di un soggiorno",
+      "staysCount_one": "{{value}} soggiorno",
+      "staysCount_other": "{{value}} soggiorni",
+      "stayNights": "Durata media",
+      "nights_one": "{{value}} notte",
+      "nights_other": "{{value}} notti",
+      "was": "era {{value}}",
+      "lead": "Anticipo medio",
+      "leadNote": "solo prenotazioni dirette",
+      "days_one": "{{count}} giorno",
+      "days_other": "{{count}} giorni",
+      "lost": "Perso per cancellazioni",
+      "lostNote_one": "{{count}} soggiorno annullato",
+      "lostNote_other": "{{count}} soggiorni annullati",
+      "unpriced": "Soggiorni senza prezzo",
+      "unpricedNote": "importati da iCal: fuori dalla tariffa media",
+      "adrIn": "ADR in {{currency}}",
+      "byProperty": "Ricavi per casa",
+      "booked": "Già prenotato per i prossimi mesi",
+      "bookedNote": "Quanto hai in casa rispetto a un anno fa.",
+      "bookedNoteAlone": "Quanto hai in casa a oggi.",
+      "bookedNow": "A oggi",
+      "bookedBefore": "Un anno fa, nello stesso giorno",
+      "importedEstimate": "Stima: per le prenotazioni importate usiamo il giorno in cui sono arrivate in CasaZen.",
+      "week": "Fine settimana e feriali",
+      "weekend": "Venerdì e sabato",
+      "weekdays": "Domenica – giovedì",
+      "weekOccupancy": "occupazione {{percent}}",
+      "room": {
+        "weekend": "Il fine settimana ha più spazio: 1 punto di occupazione vale {{amount}} nel periodo.",
+        "weekdays": "Il feriale ha più spazio: 1 punto di occupazione vale {{amount}} nel periodo."
+      },
+      "pickup": "Prenotato e cancellato negli ultimi 7 giorni",
+      "pickupEmpty": "Nessuna prenotazione nuova o annullata negli ultimi 7 giorni."
+    },
+    "nights": {
+      "Sold": "Occupata",
+      "Held": "Occupata su un altro calendario",
+      "Free": "Libera",
+      "Isolated": "Isolata",
+      "Closed": "Chiusa",
+      "NotYet": "Non ancora in CasaZen"
+    },
+    "occupancy": {
+      "sold_one": "{{value}} notte venduta",
+      "sold_other": "{{value}} notti vendute",
+      "free": "Notti libere {{inMonth}}",
+      "freeOf": "su {{value}}",
+      "isolated": "Notti isolate {{inMonth}}",
+      "toUnlock": "Da sbloccare",
+      "gaps_one": "buchi di 1 notte",
+      "gaps_other": "buchi fino a {{count}} notti",
+      "noGaps": "nessun buco da sbloccare",
+      "closed": "Chiuse da te {{inMonth}}",
+      "closedNote": "manutenzione o uso del proprietario",
+      "fullest": "Casa più piena",
+      "emptiest": "Casa più vuota",
+      "space": "Dove hai spazio {{inMonth}}",
+      "spaceNote": "Una notte isolata è un buco più corto del soggiorno minimo.",
+      "noSpace": "Nessun immobile attivo da mostrare.",
+      "byMonth": "Occupazione mese per mese",
+      "inPeriod": "Occupazione nel periodo",
+      "lengths": "Durata dei soggiorni",
+      "length": "{{from}}–{{to}} notti",
+      "lengthMore": "{{from}} o più"
+    },
+    "channels": {
+      "direct": "Prenotazioni dirette",
+      "ofRevenue": "dei ricavi",
+      "commission": "Commissioni ai canali",
+      "rateOfRevenue": "{{percent}} dei ricavi",
+      "net": "Netto dopo i canali",
+      "netNote": "prima di pulizie e proprietari",
+      "cancellations": "Cancellazioni",
+      "best": "Canale che rende di più",
+      "netPerNightNote": "{{amount}} netti a notte",
+      "toCheck": "Canali da controllare",
+      "none": "Nessun canale collegato",
+      "worst": "{{name}} {{status}}",
+      "left": "Quanto ti resta da ogni canale",
+      "estimated_one": "Commissione stimata quando il canale non la comunica: 1 soggiorno.",
+      "estimated_other": "Commissione stimata quando il canale non la comunica: {{count}} soggiorni.",
+      "unknown_one": "Commissione non nota per 1 soggiorno: il netto non la toglie.",
+      "unknown_other": "Commissione non nota per {{count}} soggiorni: il netto non la toglie.",
+      "shares": "Quota dei ricavi a confronto",
+      "sharesAlone": "Quota dei ricavi",
+      "states": "Stato dei canali",
+      "noStates": "Non hai canali collegati.",
+      "status": {
+        "Active": "Attivo",
+        "Late": "In ritardo",
+        "Failed": "Da sistemare",
+        "Waiting": "In attesa"
+      },
+      "updated": {
+        "Calendar": "Calendario aggiornato {{when}}",
+        "Manager": "Prezzi e disponibilità aggiornati {{when}}"
+      },
+      "neverUpdated": "Ancora nessun aggiornamento",
+      "toCheckOf_one": "1 immobile da controllare",
+      "toCheckOf_other": "{{count}} immobili da controllare",
+      "site": "Sito di prenotazione",
+      "siteNote_one": "Diretto, 1 immobile prenotabile",
+      "siteNote_other": "Diretto, {{count}} immobili prenotabili",
+      "costs": "Commissioni comunicate dai canali",
+      "costsNote": "Il dettaglio di quanto trattiene ogni canale, da scaricare.",
+      "costsOneProperty": "Il dettaglio è per tutti gli immobili o per uno solo: scegline uno nei filtri."
     }
   }
 }
