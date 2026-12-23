@@ -8,7 +8,7 @@ riassunto: Come leggi e scarichi i report su ricavi, incassi e costi dei canali,
 chi: [gestore, amministratore, commercialista]
 dove: Affitti brevi › Incassi › Report e Commercialista (con la nuova navigazione: Affitti brevi › Contabilità › Report)
 parole_chiave: [report, ricavi, occupazione, ADR, RevPAR, incassato, da incassare, accrediti, costi dei canali, commissioni dei portali, commercialista, contabile, pacchetto, ZIP, fine mese, esportazione, CSV, Excel, chiusura, n.d.]
-copre: [/app/short-rent/reports, /app/short-rent/reports/revenue, /app/short-rent/reports/downloads, /app/short-rent/reports/collections, /app/short-rent/reports/channel-costs, /app/short-rent/accountant]
+copre: [/app/short-rent/reports, /app/short-rent/reports/revenue, /app/short-rent/reports/downloads, /app/short-rent/reports/collections, /app/short-rent/reports/channel-costs, /app/short-rent/reports/margins, /app/short-rent/reports/guests, /app/short-rent/reports/operations, /app/short-rent/reports/owners, /app/short-rent/reports/files, /app/short-rent/accountant]
 stato: disponibile
 fonte_codice: [frontend/src/features/reports/reports-page.tsx, frontend/src/features/reports/report-catalog.ts, frontend/src/features/reports/report-download-dialog.tsx, frontend/src/features/reports/overview/reports-overview.tsx, frontend/src/features/reports/collections/collections-report-page.tsx, frontend/src/features/reports/channel-costs/channel-costs-page.tsx, frontend/src/features/reports/money-reports/money-report-filters.tsx, frontend/src/features/accountant/accountant-package-page.tsx, frontend/src/features/accountant/summary-sections.tsx, frontend/src/features/fiscal/billing-wizard/steps/accountant-step.tsx, backend/Casazen.Web/Controllers/AccountantPackageController.cs, backend/Casazen.Web/Controllers/PublicAccountantPackageController.cs, backend/Casazen.Web/Controllers/ReportsController.cs, backend/Casazen.Infrastructure/Services/AccountantPackageDelivery.cs, backend/Casazen.Core/Services/AccountantPackage.cs, backend/Casazen.Core/Authorization/OrgRoleCatalog.cs, backend/Casazen.Web/appsettings.json]
 ---
@@ -55,6 +55,16 @@ I numeri della pagina **Report** e dell'area Incassi non hanno tutti la stessa b
   - le righe sull'imposta di soggiorno, che trovi spiegate in [[imposta-soggiorno-documenti]].
 - **Incassato e da incassare**: quanto è entrato nel periodo (per data, per canale o per metodo), i **saldi ancora da incassare** (con «Scaduto» sui soggiorni finiti con qualcosa da incassare) e gli **accrediti**: per i pagamenti con carta, giorno per giorno e al netto delle commissioni di incasso (non è un bonifico sul tuo conto); per i canali, gli importi netti indicati dal tuo channel manager, «Atteso» o «Accreditato».
 - **Costi dei canali**: per ogni canale il «Lordo», la «Commissione», il «Netto», il «Costo sul lordo» e «Come viene pagata» (trattenuta dal pagamento o fatturata a parte). Se un portale non ha comunicato la sua commissione la vedi come «n.d.»: **CasaZen non la conosce e non la inventa**, la prendi dagli estratti e dalle fatture del portale.
+
+### Costi, incassi, ospiti, operatività, proprietari e file nel nuovo Report (su attivazione)
+- **Costi e margini**: dove vanno 100 € di ricavi, gli interventi più costosi e il margine casa per casa. I mesi non ancora chiusi sono una previsione. I costi pagati fuori da CasaZen non ci sono finché non li registri come intervento.
+- **Incassi**: quanto è entrato, da quanto aspetti i saldi e come ti pagano. In «Da incassare adesso» usi «Sollecita», «Registra» o «Invia link»; se il saldo lo paga il canale leggi «Lo paga il canale». Sotto, «Incassi giorno per giorno e accrediti» apre il dettaglio.
+- **Ospiti**: voto medio, tempo di risposta ai messaggi, check-in online e provenienza. La provenienza è solo una percentuale e i paesi con poche persone stanno in «Altri paesi».
+- **Operatività**: puntualità delle pulizie, fornitori a confronto, comunicazioni inviate in tempo e attività svolte da CasaZen o dal tuo team.
+- **Proprietari**: quanto spetta a ciascuno, quanto resta da bonificare, le notti usate da loro e i contratti in scadenza. La vede chi può aprire i rendiconti.
+- **Fisco e file**: imposta di soggiorno, ritenute e tutti i file da scaricare, compreso «Margine per casa». Se una riga dice «Tutti gli immobili, anche con il filtro», quel file non segue la scelta degli immobili.
+
+Per ricevere i numeri via e-mail apri **Fisco e file › Ricevilo ogni mese**, scegli l'indirizzo, quando (il primo giorno del mese o ogni lunedì) e le parti, poi premi «Attiva l'invio». Arriva un PDF. L'indirizzo può essere il tuo o quello di una persona della tua organizzazione che può leggere gli incassi. Puoi spegnere l'invio in ogni momento.
 
 ### Il pacchetto per il commercialista
 È un **file ZIP** (si chiama «casazen-commercialista-AAAA-MM.zip») con sempre la stessa struttura, e un **indice** che elenca ogni file. Cosa contiene:
