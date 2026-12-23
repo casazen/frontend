@@ -1,3 +1,4 @@
+import { supplierServicePrice } from '../requests/request-model';
 import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -57,9 +58,10 @@ function MoneyLine({ dispute, currency, request }: { dispute: SupplierServiceDis
   const { t, i18n } = useTranslation();
   const state = KNOWN_STATES.has(dispute.status) ? dispute.status : 'AwaitingDecision';
   if (state === 'ResolvedForCustomer') {
-    const refund = dispute.refundCents;
+    const price = supplierServicePrice(request);
+    const refund = price != null && dispute.refundCents != null ? Math.min(price, dispute.refundCents) : dispute.refundCents;
     const refundKey = closedWithRefund(request) && request.payment?.status
-      ? request.payment.status === 'Refunded' ? 'serviceGuarantee.problem.refundDone' : 'serviceGuarantee.problem.refundPending'
+      ? ['Refunded', 'PartiallyRefunded'].includes(request.payment.status) ? 'serviceGuarantee.serviceRefundDone' : 'serviceGuarantee.serviceRefundPending'
       : `${T}.money.ResolvedForCustomerRefund`;
     return (
       <>

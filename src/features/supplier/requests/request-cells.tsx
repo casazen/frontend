@@ -4,7 +4,7 @@ import { CasaZenMark } from '@/components/brand/casazen-mark';
 import { Monogram } from '@/components/shared/monogram';
 import type { SupplierServiceRequest } from '@/types/service-request';
 import { formatMoney } from '../services/lib/service-money';
-import { phaseOf, requestWhen, respondByText } from './request-model';
+import { listedPrice, requestWhen, respondByText } from './request-model';
 import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
 export function RequestWho({ request }: { request: SupplierServiceRequest }) {
@@ -65,7 +65,7 @@ export function SourceCell({ request }: { request: SupplierServiceRequest }) {
 
 export function PriceCell({ request }: { request: SupplierServiceRequest }) {
   const { t, i18n } = useTranslation();
-  const price = phaseOf(request) === 'quotePending' && request.quote ? request.quote.totalCents : request.price?.amountCents;
+  const price = listedPrice(request);
   return price === null || price === undefined ? (
     <span className="text-foreground/70">{t('supplier.requests.facts.priceTbd')}</span>
   ) : (

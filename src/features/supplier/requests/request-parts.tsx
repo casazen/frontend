@@ -36,6 +36,7 @@ import {
   groupDueText,
   isBackup,
   phaseOf,
+  supplierServicePrice,
   reasonText,
   requestTitle,
   requestWhen,
@@ -300,8 +301,9 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
   const quote = phase === 'quotePending' ? (request.quote ?? null) : null;
   const supplierPrice = quote ? quote.totalCents : (request.price?.amountCents ?? null);
   const originalNet = request.payment?.netCents ?? supplierPrice;
-  const net = closedWithRefund(request) ? 0 : originalNet;
-  const price = request.payment?.hostDocuments?.grossCents ?? request.payment?.amountCents ?? (originalNet == null || request.source === 'showcase' || allowsManualPayment(request) ? originalNet : grossCents(originalNet));
+  const service = supplierServicePrice(request);
+  const net = closedWithRefund(request) ? 0 : originalNet == null ? null : Math.max(0, originalNet - (request.payment?.serviceRefundedCents ?? 0));
+  const price = service ?? request.payment?.hostDocuments?.grossCents ?? request.payment?.amountCents ?? (originalNet == null || request.source === 'showcase' || allowsManualPayment(request) ? originalNet : grossCents(originalNet));
   const place = supplierPlaceLabel(request, t);
   const showcase = request.source === 'showcase';
 
@@ -339,7 +341,7 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
       />
       <Fact
         testId="supplier-request-price"
-        label={t('supplier.requests.facts.price')}
+        label={t(service != null ? 'serviceGuarantee.servicePrice' : 'supplier.requests.facts.price')}
         value={price !== null ? formatMoney(price, i18n.language, request.price?.currency) : t('supplier.requests.facts.priceTbd')}
         note={net !== null ? t('supplier.requests.facts.net', { amount: formatMoney(net, i18n.language, request.price?.currency) }) : quote ? t('supplier.requests.facts.quoteWaiting') : undefined}
       />
@@ -482,12 +484,14 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
   const payment = request.payment;
   if (!payment) return null;
   const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, i18n.language, request.price?.currency));
-  const status = payment.status ? (PAYMENT_STATUSES.has(payment.status) ? payment.status : 'unknown') : null;
-  const netAmount = money(closedWithRefund(request) ? 0 : payment.netCents);
-  const plan = payment.hostDocuments;
-  const gross = money(plan?.grossCents ?? payment.amountCents);
-  const commission = plan && plan.commissionCents === 0 ? null : money(plan?.commissionCents ?? payment.commissionCents);
-  const priceLines = request.price?.lines ?? [];
+  const service = supplierServicePrice(request);
+  const refunded = payment.serviceRefundedCents ?? (closedWithRefund(request) && ['Refunded', 'PartiallyRefunded'].includes(payment.status ?? '') ? service : 0);
+  const status = service != null && service > 0 && refunded === service ? 'Refunded' : payment.status ? (PAYMENT_STATUSES.has(payment.status) ? payment.status : 'unknown') : null;
+  const netAmount = money(closedWithRefund(request) ? 0 : service == null ? payment.netCents : Math.max(0, service - (refunded ?? 0)));
+  const plan = service == null ? payment.hostDocuments : null;
+  const gross = money(service ?? plan?.grossCents ?? payment.amountCents);
+  const commission = service != null || plan?.commissionCents === 0 ? null : money(plan?.commissionCents ?? payment.commissionCents);
+  const priceLines = (request.price?.lines ?? []).filter(line => service == null || line.kind !== 'platformFee');
   const agreed = money(request.price?.quotedAmountCents);
   const how = payment.paidVia === 'Offline' ? 'paidOutside' : allowsManualPayment(request) ? 'outside' : (request.requiresPrepayment || request.paymentMode === 'Online') ? 'inside' : null;
 
@@ -515,7 +519,8 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
         {agreed && request.price?.finalAmountCents !== null && request.price?.finalAmountCents !== undefined ? (
           <Row label={t('supplier.requests.payment.agreed')}>{agreed}</Row>
         ) : null}
-        {gross && <Row label={t(plan ? 'supplier.requests.payment.hostSale' : 'supplier.requests.payment.amount')} testId="supplier-request-payment-amount">{gross}</Row>}
+        {gross && <Row label={t(service != null ? 'serviceGuarantee.servicePrice' : plan ? 'supplier.requests.payment.hostSale' : 'supplier.requests.payment.amount')} testId="supplier-request-payment-amount">{gross}</Row>}
+        {refunded != null && refunded > 0 && <Row label={t('serviceGuarantee.serviceRefund')}>{money(refunded)}</Row>}
         {plan && plan.refundedCents > 0 && <Row label={t('supplier.requests.payment.hostSaleRefund')}>{money(plan.refundedCents)}</Row>}
         {payment.billingRequiresAttention != null ? (
           <>

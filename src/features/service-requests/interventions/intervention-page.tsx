@@ -104,7 +104,6 @@ function InterventionDetail({ request, returned, actions }: InterventionDetailPr
         </Alert>
       ) : null}
 
-      {request.serviceInvoiceNumber ? <p>{t('supplier.requests.payment.saleInvoice')} · {request.serviceInvoiceNumber}</p> : null}
       <div data-guide="intervention" className="rounded-xl">
         <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={awaitingStripe} />
       </div>

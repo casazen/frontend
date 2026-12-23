@@ -25,6 +25,7 @@ import {
 } from '@/queries/use-service-guarantee';
 import type { ServiceRequest } from '@/types/service-request';
 import { uploadFailureText, type PhotoFailure } from './dispute-photo-upload';
+import { StripeHistory } from './stripe-history';
 import { HostProblemCard } from './host-problem-card';
 import { ReportProblemDialog, type ProblemReport } from './report-problem-dialog';
 
@@ -38,6 +39,7 @@ const UNDER_WAY = new Set(['PresoInCarico', 'InCorso']);
 
 // A job taken but never closed may have a no-show dispute that CasaZen opened once its end passed: the host has to see it to act on it.
 function guaranteeMayExist(request: ServiceRequest, now: number): boolean {
+  if (request.serviceInvoiceNumber || ['Held', 'Refunded', 'PartiallyRefunded'].includes(request.paymentStatus ?? '')) return true;
   if (request.status === 'Completato' || request.status === 'Pagato' || request.dispute || closedWithRefund(request)) return true;
   const end = request.scheduledEnd ? Date.parse(request.scheduledEnd) : Number.NaN;
   return UNDER_WAY.has(request.status) && !Number.isNaN(end) && end <= now;
@@ -63,9 +65,15 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
   const [sending, setSending] = useState(false);
   const [photoFailures, setPhotoFailures] = useState<PhotoFailure[] | null>(null);
 
-  if (!payment || (!payment.guaranteed && !problem && !payment.canReportProblem)) return null;
+  const invoice = request.serviceInvoiceNumber && !payment?.stripeHistory?.invoice
+    ? <p className="text-sm">{t('supplier.requests.payment.saleInvoice')} · {request.serviceInvoiceNumber}</p> : null;
+  if (!payment || (!payment.guaranteed && !problem && !payment.canReportProblem && !payment.stripeHistory)) return invoice;
 
   const money = (cents: number) => formatMoney(cents, i18n.language, payment.currency ?? problem?.currency ?? request.price?.currency);
+  const correction = payment.stripeHistory?.guaranteeCorrection;
+  const recovered = correction?.status === 'paid' ? correction.amountCents : 0;
+  const netRefund = payment.refundedCents - recovered;
+  const servicePrice = payment.guaranteed ? payment.amountCents - payment.guaranteeCents : null;
   const until = payment.releaseAt ? formatRomeDateTime(payment.releaseAt, i18n.language) : null;
   const mayAct = canAct && (payment.canConfirmOk || payment.canReportProblem);
   const busy = confirm.isPending || report.isPending || withdraw.isPending || review.isPending || redo.isPending || sending;
@@ -100,21 +108,27 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
 
   return (
     <PlainSection
-      title={t('serviceGuarantee.title')}
+      title={t(payment.guaranteed ? 'serviceGuarantee.title' : 'serviceGuarantee.history.payment')}
       className="rounded-2xl border border-border bg-card p-4 sm:p-5"
       data-testid="host-guarantee-panel"
       data-payment={payment.status}
     >
       <div className="space-y-4">
         <Facts>
+          {servicePrice != null && <Fact label={t('serviceGuarantee.servicePrice')}>{money(servicePrice)}</Fact>}
           <Fact label={t('serviceGuarantee.total')}>{money(payment.amountCents)}</Fact>
           {payment.guaranteed ? <Fact label={t('serviceGuarantee.guarantee')}>{money(payment.guaranteeCents)}</Fact> : null}
-          {payment.refundedCents > 0 ? <Fact label={t('serviceGuarantee.refunded')}>{money(payment.refundedCents)}</Fact> : null}
+          {payment.refundedCents > 0 ? <Fact label={t('serviceGuarantee.netRefund')}>{money(netRefund)}</Fact> : null}
         </Facts>
+        {invoice}
+        {payment.stripeHistory && (
+          <StripeHistory history={payment.stripeHistory} payment={payment} requestId={request.id} context={context} money={money} />
+        )}
         <PaymentText payment={payment} until={until} terms={terms} />
         {problem ? (
           <HostProblemCard
             problem={problem}
+            netRefundCents={recovered > 0 && problem.refundCents === payment.refundedCents ? netRefund : undefined}
             request={request}
             money={money}
             canAct={canAct}
