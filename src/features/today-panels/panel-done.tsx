@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SheetTitle } from '@/components/ui/sheet';
 import { workTitle, type WorkItem } from '@/features/dashboard/lib/work-model';
+import { PanelAutomation } from './panel-automation';
 import type { PanelOutcome } from './panel-context';
 
 interface PanelDoneProps {
@@ -25,6 +26,7 @@ export function PanelDone({ outcome, next, onNext, onClose }: PanelDoneProps) {
         <SheetTitle className="text-2xl font-semibold tracking-tight text-balance wrap-anywhere">{outcome.title}</SheetTitle>
         {outcome.body ? <p className="text-muted-foreground wrap-anywhere">{outcome.body}</p> : null}
       </div>
+      <PanelAutomation />
       <p className="text-sm text-muted-foreground wrap-anywhere">{next ? t('panels.frame.nextIs', { title: workTitle(next, t) }) : t('panels.frame.last')}</p>
       <div className="flex flex-wrap gap-2">
         {next ? <Button ref={main} type="button" className="min-h-11" onClick={onNext} data-testid="panel-next">{t('panels.frame.next')}<ArrowRight aria-hidden="true" className="size-4" /></Button> : null}

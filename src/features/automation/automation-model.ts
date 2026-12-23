@@ -3,12 +3,33 @@ import { MAX_ACTIVITY_TEXT_LENGTH, CONDITION_VERSION, parseActions } from '@/lib
 import type {
   CreateRoutineDto, Routine, RoutineActionType, RoutineConditionRule, RoutineDraft, RoutineEventType, RoutineSimulationResult,
 } from '@/types';
+import type { HostAutomationKind, WorkKind, WorkLogSummary } from '@/types/host-automation.types';
 
-export const AUTOMATION_KINDS = ['cleaning', 'replies', 'alloggiati', 'custom'] as const;
+export const AUTOMATION_KINDS = ['cleaning', 'replies', 'requests', 'balances', 'guestDocuments', 'ownerDocuments', 'alloggiati', 'custom'] as const;
 export type AutomationKind = (typeof AUTOMATION_KINDS)[number];
 
+const WITHOUT_AI: readonly AutomationKind[] = ['balances', 'guestDocuments', 'ownerDocuments', 'alloggiati'];
+
+/** The kinds the server carries out with a setting of its own, not with a routine. */
+export const HOST_KIND_OF = {
+  requests: 'BookingRequests', balances: 'Balances', guestDocuments: 'GuestDocuments', ownerDocuments: 'OwnerDocuments',
+} as const satisfies Partial<Record<AutomationKind, HostAutomationKind>>;
+export type HostKind = keyof typeof HOST_KIND_OF;
+export const isHostKind = (kind: AutomationKind): kind is HostKind => kind in HOST_KIND_OF;
+
+const WORK_OF: Readonly<Partial<Record<AutomationKind, WorkKind>>> = {
+  cleaning: 'Cleaning', replies: 'Reply', requests: 'BookingRequest', balances: 'Balance', guestDocuments: 'GuestDocuments', ownerDocuments: 'OwnerDocument',
+  alloggiati: 'PoliceReport',
+};
+
+/** How many times this work was done in the last month; undefined when the server does not say, and then nothing is shown. */
+export function timesLastMonth(kind: AutomationKind, log: WorkLogSummary | undefined): number | undefined {
+  const count = log?.lastMonth?.find((entry) => entry.kind === WORK_OF[kind])?.count;
+  return count && count > 0 ? count : undefined;
+}
+
 /** The kinds CasaZen carries out with fixed rules: no AI module, no credit. */
-export const isWithoutAi = (kind: AutomationKind): boolean => kind === 'alloggiati';
+export const isWithoutAi = (kind: AutomationKind): boolean => WITHOUT_AI.includes(kind);
 
 export const CUSTOM_EVENTS: readonly RoutineEventType[] = [
   'BeforeCheckin', 'AfterCheckin', 'BeforeCheckout', 'AfterCheckout', 'BookingConfirmed', 'BookingCanceled', 'CheckinOccurred', 'CheckoutOccurred',

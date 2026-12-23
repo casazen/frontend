@@ -78,7 +78,7 @@ export function PanelFrame({
   children, title, subtitle, action, submitLabel, onSubmit, submitVariant, submitDisabled, others = [], links, loading = false, failed = false,
 }: PanelFrameProps) {
   const { t } = useTranslation();
-  const { item, automation, setDirty } = usePanel();
+  const { setDirty } = usePanel();
   const form = useRef<HTMLFormElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const ready = !loading && !failed;
@@ -112,7 +112,7 @@ export function PanelFrame({
         ) : (
           <>
             {children}
-            {automation ? <PanelAutomation kind={automation} propertyId={item.propertyId} /> : null}
+            <PanelAutomation />
           </>
         )}
         <PanelLinks />

@@ -55,9 +55,13 @@ export function PanelSheet({ item, def, today, calendar, phone, next, onClose, o
     else onClose();
   }, [busy, dirty, onClose]);
 
+  const stepAside = useCallback(() => {
+    if (!busy && !dirty) onClose();
+  }, [busy, dirty, onClose]);
+
   const context = useMemo<PanelContextValue>(
-    () => ({ item, today, calendar, phone, automation: def.automation, done, close: askToClose, setDirty, setBusy }),
-    [item, today, calendar, phone, def.automation, done, askToClose],
+    () => ({ item, today, calendar, phone, automation: def.automation, done, close: askToClose, stepAside, setDirty, setBusy }),
+    [item, today, calendar, phone, def.automation, done, askToClose, stepAside],
   );
   const said = outcome?.id === id ? outcome.said : null;
 

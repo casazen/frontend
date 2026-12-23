@@ -20,6 +20,8 @@ export interface PanelContextValue {
   /** The server confirmed: the panel says so and offers the next activity. Never call it before the answer. */
   done: (outcome: PanelOutcome) => void;
   close: () => void;
+  /** Closes only when nothing was typed, for a window that opens over the panel. */
+  stepAside: () => void;
   /** For what is not typed in a field of the form, such as a dropped file: closing then asks first. */
   setDirty: (dirty: boolean) => void;
   setBusy: (busy: boolean) => void;
