@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Estratto del proprietario</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Inter:wght@400..700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.45;color:#1c1a17;-webkit-font-smoothing:antialiased} *{box-sizing:border-box} button,input,select,textarea{font-family:inherit} a{color:#9a3412} a:hover{color:#7c2d12}
+.disp{font-family:Fraunces,Georgia,serif;font-weight:520;letter-spacing:-0.03em;color:#172c2e;margin:0;line-height:1.12}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #a39c91;border-radius:6px;background:#fff;color:#1c1a17;font:600 14px/1.2 Inter,sans-serif;cursor:pointer;white-space:nowrap;text-decoration:none} .btn:hover{background:#f6f4f0;color:#1c1a17} .btn.pri{background:#c2410c;border-color:#c2410c;color:#fff} .btn.pri:hover{background:#a8380a} .btn.sm{min-height:36px;padding:0 12px;font-size:13px} .btn.ghost{border-color:transparent;background:transparent} .btn.dng{color:#b4232a;border-color:#f4b8bb} .btn.ic{padding:0;width:44px} .btn.sm.ic{width:36px} .btn.ink{background:#1f3a3d;border-color:#1f3a3d;color:#fff}
+.card{background:#fff;border:1px solid #e4e0d9;border-radius:8px} .ch{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #efece7} .ch h3{margin:0;font-size:16px;font-weight:600;flex:1;min-width:0} .cb{padding:16px 20px;display:flex;flex-direction:column;gap:14px} .tile{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;background:#fff1ea;color:#9a3412;flex:none}
+.pill{display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid} .pill svg.i{width:12px;height:12px}
+.ok{background:#eaf7ee;color:#166534;border-color:#b7e2c3} .warn{background:#fef4e2;color:#8a4b05;border-color:#f5d49a} .bad{background:#fdedee;color:#b4232a;border-color:#f4b8bb} .inf{background:#ecf2fd;color:#1f4fa8;border-color:#b9cdf3} .neu{background:#f6f4f0;color:#3a362f;border-color:#cfc9bf}
+.mk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;background:#5b33b0;color:#fff;font:700 12px/1 Inter,sans-serif;flex:none;box-shadow:0 0 0 2px #fff;vertical-align:middle}
+.lbl{font-size:12px;font-weight:600;color:#6f685e;letter-spacing:.04em;text-transform:uppercase} .mut{color:#6f685e} .sm{font-size:13px} .xs{font-size:12px} .b{font-weight:600} .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;letter-spacing:.02em}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#1c1a17;min-width:0} .fld input,.fld select,.fld textarea{min-height:44px;width:100%;border:1px solid #8c857a;border-radius:6px;padding:0 12px;font:400 15px Inter,sans-serif;color:#1c1a17;background:#fff} .fld textarea{padding:10px 12px;min-height:96px;line-height:1.5;resize:vertical} .fld input:disabled{background:#f6f4f0;color:#5c564d;border-color:#cfc9bf} .hint{font-size:12px;font-weight:400;color:#6f685e;line-height:1.4}
+.tg{display:inline-flex;align-items:center;min-height:22px;padding:1px 7px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid} .tg-hab{background:#ecf2fd;color:#1f4fa8;border-color:#b9cdf3} .tg-cz{background:#e9f1f0;color:#1f3a3d;border-color:#a9c4c3} .tg-imp{background:#eaf7ee;color:#166534;border-color:#b7e2c3} .tg-ui{background:#fff;color:#3a362f;border-color:#a39c91} .tg-be{background:#fef4e2;color:#8a4b05;border-color:#f5d49a} .tg-flag{background:#f3eeff;color:#52309c;border-color:#c6b2f2}
+.band{padding:32px 40px 28px;background:#efece7;border-bottom:1px solid #cfc9bf} .band h1{font-family:Fraunces,Georgia,serif;font-weight:540;font-size:34px;letter-spacing:-0.03em;margin:0;color:#172c2e} .band .sub{margin:6px 0 0;max-width:110ch;color:#3a362f;font-size:15px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px 28px;margin-top:20px} .nt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:13px;line-height:1.5} .nt p{margin:0} .nt .tgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #e4e0d9;overflow-x:auto} .tab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:#5c564d;font:500 14px Inter,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer} .tab:hover{color:#1c1a17} .tab.on{color:#9a3412;border-bottom-color:#c2410c;font-weight:600}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#c2410c;color:#fff;font-size:11px;font-weight:700;line-height:1}
+table.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px} .t th{font-size:12px;font-weight:600;color:#5c564d;text-align:left;padding:10px 12px;border-bottom:1px solid #e4e0d9;background:#f6f4f0} .t td{padding:10px 12px;border-bottom:1px solid #efece7;vertical-align:middle} .t tfoot td,.t tfoot th{font-weight:700;border-top:1px solid #cfc9bf;border-bottom:0;background:#fbfaf8;color:#1c1a17;font-size:14px}
+.app{background:#fbfaf8;display:flex;flex-wrap:wrap;align-items:stretch} .side{flex:1 1 256px;max-width:256px;background:#1f3a3d} .side.rail{flex-basis:72px;max-width:72px} .mainc{flex:999 1 640px;min-width:0;display:flex;flex-direction:column} .cont{padding:24px 32px 48px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:#6f685e} .crumb b{color:#1c1a17;font-weight:500}
+.kv{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:8px 16px;font-size:14px;margin:0} .kv dt{color:#6f685e} .kv dd{margin:0;font-weight:500}
+.sw{display:inline-flex;align-items:center;width:40px;height:24px;border-radius:999px;background:#8c857a;padding:2px;border:0;cursor:pointer;flex:none} .sw span{width:20px;height:20px;border-radius:999px;background:#fff} .sw.on{background:#1e8a47;justify-content:flex-end}
+.u{display:inline-grid;place-items:center;min-width:34px;height:20px;padding:0 5px;border-radius:4px;background:#efece7;color:#3a362f;border:1px solid #cfc9bf;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.chl{display:inline-grid;place-items:center;width:22px;height:18px;border-radius:4px;background:#fff;border:1px solid #a39c91;color:#3a362f;font:700 11px/1 Inter,sans-serif;flex:none}
+
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.ph .tt{flex:1;min-width:0}
+.ph .sub2{margin:6px 0 0;color:#5c564d;font-size:15px;max-width:90ch}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fp{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:999px;border:1px solid #a39c91;background:#fff;padding:0 14px;font:600 14px Inter,sans-serif;color:#1c1a17;cursor:pointer;white-space:nowrap}
+.fp[aria-pressed="true"]{background:#1f3a3d;border-color:#1f3a3d;color:#fff}
+.fp .n{font-variant-numeric:tabular-nums}
+.fp svg.i{width:14px;height:14px}
+.srch{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid #8c857a;border-radius:6px;background:#fff;color:#6f685e;font-size:14px;width:300px}
+.sel{min-height:40px;border:1px solid #8c857a;border-radius:6px;padding:0 10px;font:500 14px Inter,sans-serif;background:#fff;color:#1c1a17}
+.seg{display:inline-flex;border:1px solid #a39c91;border-radius:6px;overflow:hidden;background:#fff}
+.seg button{min-height:36px;padding:0 12px;border:0;background:#fff;font:500 13px Inter,sans-serif;color:#3a362f;cursor:pointer}
+.seg button+button{border-left:1px solid #cfc9bf}
+.seg button[aria-pressed="true"]{background:#1f3a3d;color:#fff;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid #e4e0d9;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi b{font-size:22px;font-weight:650;color:#172c2e;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi .xs{color:#6f685e}
+.qt4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.qtile{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e4e0d9;border-radius:12px;padding:14px 16px;text-decoration:none;color:#1c1a17;min-height:72px}
+.qtile b{font-size:20px;display:block;line-height:1.1}
+.qtile .tile{width:40px;height:40px}
+.ntc{display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px solid;border-radius:8px;font-size:14px}
+.ntc>span{flex:1}
+.cfg{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#9a3412;text-decoration:none;white-space:nowrap}
+.cfg svg.i{width:14px;height:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.t.cmp td{padding:8px 12px}
+.t tr.sel td{background:#fff8f3}
+.t tr.sel td:first-child{box-shadow:inset 3px 0 #c2410c}
+.t a.rl{color:#1c1a17;font-weight:600;text-decoration:none}
+.t .sub{display:block;font-size:12px;color:#6f685e;font-weight:400}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;white-space:nowrap}
+.who svg.i{width:14px;height:14px}
+.k-me{color:#9a3412}.k-gu{color:#1f4fa8}.k-bad{color:#b4232a}.k-ok{color:#166534}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:999px;background:#fff1ea;color:#9a3412;font:700 12px Inter,sans-serif;flex:none}
+.rel{position:relative}
+.scrim{position:absolute;inset:0;background:rgb(23 44 46 / .38)}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:620px;max-width:100%;background:#fff;box-shadow:-12px 0 32px rgb(23 44 46 / .22);display:flex;flex-direction:column}
+.shh{padding:18px 22px;border-bottom:1px solid #efece7;display:flex;flex-direction:column;gap:8px}
+.shb{padding:18px 22px;display:flex;flex-direction:column;gap:16px;flex:1}
+.shf{padding:14px 22px;border-top:1px solid #e4e0d9;background:#fbfaf8;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp{flex:1}
+.bar{height:8px;border-radius:999px;background:#efece7;overflow:hidden}
+.bar span{display:block;height:100%;background:#1f3a3d;border-radius:999px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;margin:0;font-size:14px}
+.dl dt{color:#5c564d}.dl dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.dl .tot{font-weight:700;color:#1c1a17;border-top:1px solid #e4e0d9;padding-top:6px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 20px;text-align:center;color:#5c564d}
+.empty .tile{width:40px;height:40px;background:#f6f4f0;color:#5c564d}
+.empty b{color:#1c1a17;font-size:15px}
+.av.tm{background:#2b4f53;color:#fff}
+.tg-sty{background:#fff1ea;color:#9a3412;border-color:#ffc9ad}
+.pnum{font-variant-numeric:tabular-nums}
+.li{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #efece7}
+.li:last-child{border-bottom:0}
+.li .mn{flex:1;min-width:0}
+.li .mn b{display:block;font-size:14px}
+.li .mn span{font-size:13px;color:#5c564d}
+
+
+.m{position:relative;width:390px;height:844px;overflow:hidden;background:#fbfaf8;display:flex;flex-direction:column;color:#1c1a17}
+.m-top{display:flex;align-items:center;gap:4px;height:56px;padding:0 6px;background:#fff;border-bottom:1px solid #e4e0d9;flex:none}
+.m-top h1{flex:1;min-width:0;margin:0;font-size:17px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-ib{position:relative;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:none;color:#1c1a17;cursor:pointer;flex:none}
+.m-ib svg.i{width:22px;height:22px}
+.m-dot{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#c2410c;color:#fff;font:700 11px/18px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+.m-body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:10px 16px 12px}
+.m-nav{display:flex;height:64px;border-top:1px solid #e4e0d9;background:#fff;flex:none}
+.m-nav a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;font-size:12px;font-weight:600;color:#5c564d;text-decoration:none}
+.m-nav a svg.i{width:24px;height:24px}
+.m-nav a[aria-current=page]{color:#9a3412}
+.m-nav a[aria-current=page]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:#c2410c}
+.m-nav .m-dot{top:4px;right:calc(50% - 24px)}
+.m-card{background:#fff;border:1px solid #e4e0d9;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.m-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.m-chips{display:flex;gap:8px;overflow:hidden;margin-right:-16px;flex:none}
+.m-chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid #a39c91;border-radius:999px;background:#fff;font:600 13px Inter,sans-serif;color:#1c1a17}
+.m-chip[aria-pressed=true]{background:#1f3a3d;border-color:#1f3a3d;color:#fff}
+.m-list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #e4e0d9;border-radius:10px;overflow:hidden}
+.m-list li+li{border-top:1px solid #efece7}
+.m-li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:60px;padding:8px 12px;text-decoration:none;color:#1c1a17}
+.m-li .nm{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;min-width:0}
+.m-li .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-li .ds{font-size:12px;color:#5c564d;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.m-grp{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#3a362f;margin-top:2px}
+.m-act{display:flex;gap:8px;padding:8px 16px;background:#fff;border-top:1px solid #e4e0d9;flex:none}
+.m-act .btn{min-height:48px;flex:1}
+.m-kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:14px}
+.m-kv dt{color:#5c564d} .m-kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.m-q{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m-qt{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e4e0d9;border-radius:12px;padding:10px 12px;min-height:60px;text-decoration:none;color:#1c1a17}
+.m-qt b{display:block;font-size:18px;line-height:1.1}
+.m-qt .tile{width:32px;height:32px}
+.m-mk{position:absolute;z-index:4}
+.m-srch{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid #8c857a;border-radius:8px;background:#fff;color:#6f685e;font-size:15px;flex:none}
+
+
+.sx-frame{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+.sx-menu{background:#fff;border:1px solid #e4e0d9;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.sx-menu .ttl{padding:8px 10px 6px;font-size:12px;font-weight:600;color:#6f685e;letter-spacing:.04em;text-transform:uppercase}
+.sx-menu a{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:6px;color:#1c1a17;text-decoration:none;font-size:14px}
+.sx-menu a small{display:block;color:#6f685e;font-size:12px}
+.sx-menu a[aria-current=page]{background:#fff1ea;color:#9a3412;font-weight:600;box-shadow:inset 3px 0 #c2410c}
+.sx-menu .out{margin-top:6px;border-top:1px solid #efece7;padding-top:6px}
+.sx-main{display:flex;flex-direction:column;gap:20px;min-width:0;max-width:960px}
+.sx-h p{margin:6px 0 0;color:#5c564d;max-width:80ch}
+.sx-save{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border:1px solid #e4e0d9;border-radius:10px}
+.sx-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sx-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sx-chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px}
+.sx-chk input{width:18px;height:18px;accent-color:#1f3a3d}
+.swr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid #efece7}
+.swr:first-child{border-top:0;padding-top:0}
+.swr b{font-size:14px}
+.swr .hint{grid-column:1/-1}
+.pgsep{display:flex;align-items:center;gap:12px;margin:28px 0 4px;padding:10px 14px;border:1px dashed #a39c91;border-radius:8px;background:#f6f4f0;font-size:13px;color:#3a362f}
+.pgsep b{font-size:15px;color:#172c2e}
+.pgsep .code{color:#5c564d}
+.pgsep:first-child{margin-top:0}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.steps span{display:inline-flex;align-items:center;gap:8px;color:#5c564d;white-space:nowrap}
+.steps b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;border:1px solid #a39c91;font-size:12px;background:#fff}
+.steps .done b{background:#1f3a3d;border-color:#1f3a3d;color:#fff}
+.steps .on{color:#9a3412;font-weight:600}
+.steps .on b{background:#c2410c;border-color:#c2410c;color:#fff}
+.steps i{width:24px;height:1px;background:#cfc9bf}
+.wz{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.wz-card{background:#fff;border:1px solid #e4e0d9;border-radius:8px;display:flex;flex-direction:column}
+.wz-h{padding:18px 22px 4px;display:flex;flex-direction:column;gap:4px}
+.wz-h h2{margin:0;font-size:20px;font-weight:600}
+.wz-h p{margin:0;color:#5c564d;font-size:14px}
+.wz-b{padding:16px 22px 20px;display:flex;flex-direction:column;gap:16px}
+.wz-f{padding:14px 22px;border-top:1px solid #e4e0d9;background:#fbfaf8;display:flex;gap:8px;align-items:center;border-radius:0 0 8px 8px}
+.req{font-size:12px;color:#6f685e}
+.fld.err input,.fld.err select{border-color:#b4232a}
+.emsg{font-size:12px;font-weight:600;color:#b4232a}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid #cfc9bf;border-radius:8px;background:#fff}
+.opt.on{border-color:#1f3a3d;box-shadow:inset 0 0 0 1px #1f3a3d;background:#fbfaf8}
+.opt input{margin-top:3px;width:18px;height:18px;accent-color:#1f3a3d;flex:none}
+.opt b{display:block;font-size:14px}
+.opt span{font-size:13px;color:#5c564d}
+.opt.dis{opacity:.6}
+.res{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #efece7}
+.res:first-child{border-top:0}
+.res .mn{flex:1;min-width:0}
+.res .mn b{display:block}
+.res .mn p{margin:2px 0 0;font-size:13px;color:#5c564d}
+.ph2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ph2 div{aspect-ratio:4/3;border-radius:10px;background:#efece7;display:grid;place-items:center;color:#8c857a;border:1px solid #e4e0d9}
+.stt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stbox{background:#fff;border:1px solid #e4e0d9;border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.stbox .lbl{margin-bottom:2px}
+.sk{height:14px;border-radius:4px;background:#efece7}
+.cap{font-size:12px;color:#6f685e;margin:6px 0 0}
+.modal{position:absolute;left:50%;top:80px;transform:translateX(-50%);width:560px;max-width:92%;background:#fff;border-radius:12px;box-shadow:0 16px 40px rgb(23 44 46 / .18);display:flex;flex-direction:column}
+.modal .mh{padding:18px 22px 6px}
+.modal .mh h2{margin:0;font-size:20px;font-weight:600}
+.modal .mb{padding:10px 22px 18px;display:flex;flex-direction:column;gap:14px}
+.modal .mf{padding:14px 22px;border-top:1px solid #e4e0d9;background:#fbfaf8;display:flex;gap:8px;justify-content:flex-end;border-radius:0 0 12px 12px}
+.secret{display:flex;gap:8px;align-items:center}
+.secret input{flex:1}
+.codebox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#f6f4f0;border:1px solid #e4e0d9;border-radius:8px;padding:12px 14px;white-space:pre-wrap;color:#1c1a17;line-height:1.5}
+.qrbox{width:200px;height:200px;border-radius:8px;border:1px solid #cfc9bf;background:repeating-linear-gradient(90deg,#1c1a17 0 8px,#fff 8px 16px),#fff;opacity:.9}
+.mini{display:flex;gap:12px;align-items:center}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.tm{font-weight:700;font-variant-numeric:tabular-nums}
+
+
+.ntc{flex-wrap:wrap}.ntc>span{flex:1 1 220px;min-width:0}.ntc[style*="column"]>span{flex:none}
+.dlg{background:#fff;border:1px solid #cfc9bf;border-radius:12px;box-shadow:0 12px 28px rgb(23 44 46 / .14);display:flex;flex-direction:column;min-width:0}
+.dlg .dh{padding:16px 20px 4px;display:flex;flex-direction:column;gap:4px}
+.dlg .dh .lbl{color:#5b33b0}
+.dlg .dh h3{margin:0;font-size:18px;font-weight:600}
+.dlg .dh p{margin:0;color:#5c564d;font-size:14px}
+.dlg .db{padding:12px 20px 16px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.dlg .df{padding:12px 20px;border-top:1px solid #e4e0d9;background:#fbfaf8;display:flex;gap:8px;justify-content:flex-end;align-items:center;border-radius:0 0 12px 12px;flex-wrap:wrap}
+.cons{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#3a362f}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:#1f3a3d;flex:none}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.vlab{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#3a362f;margin:0 0 -8px}
+.vlab .code{font-weight:400;color:#6f685e}
+.tl2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl2 li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid #efece7;align-items:start}
+.tl2 li:first-child{border-top:0}
+.tl2 .dot{display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:#f6f4f0;color:#3a362f}
+.tl2 .dot svg.i{width:14px;height:14px}
+.tl2 b{display:block;font-size:14px}
+.tl2 .sm{color:#5c564d}
+.menu2{list-style:none;margin:0;padding:6px;width:280px;background:#fff;border:1px solid #e4e0d9;border-radius:10px;box-shadow:0 12px 28px rgb(23 44 46 / .18)}
+.menu2 li button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;background:none;border-radius:6px;font:500 14px Inter,sans-serif;color:#1c1a17;text-align:left}
+.menu2 li button.dng{color:#b4232a}
+.menu2 .sepr{height:1px;background:#efece7;margin:4px 0}
+.bulk{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;background:#1f3a3d;color:#fff;font-size:14px}
+.bulk .btn{min-height:36px;font-size:13px}
+.ta{display:flex;flex-direction:column;gap:4px}
+.ta textarea{min-height:84px;border:1px solid #8c857a;border-radius:6px;padding:10px 12px;font:400 14px/1.5 Inter,sans-serif;resize:vertical}
+.ta .cntr{align-self:flex-end;font-size:12px;color:#6f685e}
+.seg2{align-self:flex-start;display:inline-flex;border:1px solid #a39c91;border-radius:6px;overflow:hidden;background:#fff}
+.seg2 button{min-height:36px;padding:0 12px;border:0;background:#fff;font:500 13px Inter,sans-serif;color:#3a362f}
+.seg2 button+button{border-left:1px solid #cfc9bf}
+.seg2 button[aria-pressed="true"]{background:#1f3a3d;color:#fff;font-weight:600}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px;border:1px dashed #a39c91;border-radius:8px;background:#fbfaf8;color:#5c564d;font-size:13px;text-align:center}
+.mini-t{width:100%;border-collapse:collapse;font-size:13px}
+.mini-t th{font-size:12px;font-weight:600;color:#5c564d;text-align:left;padding:6px 8px;border-bottom:1px solid #e4e0d9}
+.mini-t td{padding:8px;border-bottom:1px solid #efece7;vertical-align:top}
+.mini-t .num{text-align:right}
+.mini-t tfoot td{font-weight:700;border-top:1px solid #cfc9bf;border-bottom:0}
+.chart{display:flex;align-items:flex-end;gap:10px;height:180px;padding:8px 0 0;border-bottom:1px solid #cfc9bf}
+.chart .c{flex:1;display:flex;align-items:flex-end;gap:3px;height:100%}
+.chart .c span{flex:1;border-radius:3px 3px 0 0}
+.chart .c .cur{background:#1f3a3d}.chart .c .prev{background:#cfc9bf}.chart .c .fc{background:repeating-linear-gradient(45deg,#1f3a3d 0 3px,#fff 3px 6px);border:1px solid #1f3a3d}
+.chart-x{display:flex;gap:10px;font-size:12px;color:#6f685e}.chart-x span{flex:1;text-align:center}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#3a362f}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+
+.lv1{display:flex;flex-wrap:wrap;gap:6px;font-size:13px} .lv1 a{padding:6px 12px;border-radius:999px;color:#3a362f;text-decoration:none;font-weight:600;border:1px solid #cfc9bf;background:#fff} .lv1 a[aria-current=page]{background:#1f3a3d;border-color:#1f3a3d;color:#fff}
+.cur{display:inline-flex;align-items:center;gap:8px} .tfoot td{font-weight:700;border-top:1px solid #cfc9bf;background:#fbfaf8} .stage{min-height:760px;border:1px solid #e4e0d9;border-radius:8px;overflow:hidden;background:#f6f4f0}
+.ow{display:grid;grid-template-columns:280px minmax(0,1fr);background:#fbfaf8;min-height:1100px;color:#1f3a3d}
+.ow-rail{background:#fff;border-right:1px solid #cfdad8;padding:24px 16px;display:flex;flex-direction:column;gap:24px}
+.ow-title{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700;letter-spacing:-.02em;padding-bottom:20px;border-bottom:1px solid #cfdad8;margin:0;color:#1f3a3d}
+.ow-title span{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#1f3a3d;color:#fff}
+.ow-title svg.i{width:20px;height:20px}
+.ow-nav{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.ow-link{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:6px;font-size:14px;font-weight:550;color:#1f3a3d;text-decoration:none}
+.ow-link:hover{background:#e9f1f0;color:#1f3a3d}
+.ow-link[aria-current=page]{background:#e9f1f0;font-weight:750;box-shadow:inset 3px 0 #1f3a3d}
+.ow-link svg.i{width:18px;height:18px}
+.ow-new{margin-left:auto;font-size:11px;font-weight:700;color:#52309c;background:#f3eeff;border:1px solid #c6b2f2;border-radius:4px;padding:1px 5px}
+.ow-out{margin-top:4px;justify-content:flex-start}
+.ow-main{min-width:0;display:flex;flex-direction:column}
+.ow-top{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 32px;border-bottom:1px solid #e4e0d9;background:#fff;position:relative}
+.ow-user{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 10px 0 6px;border:1px solid #e4e0d9;border-radius:999px;background:#fff;font:600 14px Inter,sans-serif;color:#1c1a17;cursor:pointer}
+.ow-av{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:#1f3a3d;color:#fff;font-size:12px;font-weight:700}
+.ow-menu{position:absolute;right:32px;top:64px;width:280px;background:#fff;border:1px solid #e4e0d9;border-radius:12px;box-shadow:0 16px 40px rgb(23 44 46 / .18);padding:8px;z-index:3}
+.ow-menu .mi{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:6px;font-size:14px;color:#1c1a17;text-decoration:none}
+.ow-menu .mi:hover{background:#f6f4f0}
+.ow-menu hr{border:0;border-top:1px solid #efece7;margin:6px 0}
+.ow-seg{display:inline-flex;border:1px solid #a39c91;border-radius:6px;overflow:hidden}
+.ow-seg button{min-height:36px;padding:0 12px;border:0;background:#fff;font:500 13px Inter,sans-serif;color:#3a362f;cursor:pointer}
+.ow-seg button+button{border-left:1px solid #cfc9bf}
+.ow-seg button[aria-pressed=true]{background:#1f3a3d;color:#fff;font-weight:600}
+.ow-cont{padding:24px 32px 48px;display:flex;flex-direction:column;gap:20px}
+.ow-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ow-h p{margin:6px 0 0;color:#5c564d;max-width:80ch}
+.ow-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;padding:16px 20px}
+.ow-filters .fld{flex:none}
+.ow-filters .fld select{min-height:40px}
+.ow-per{display:flex;align-items:center;gap:6px}
+.ow-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ow-kpi .card{padding:14px 16px}
+.ow-kpi b{display:block;font-size:22px;font-weight:650;color:#172c2e;font-variant-numeric:tabular-nums;margin-top:4px}
+.ow-tt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ow-tt h3{margin:0;font-size:16px;font-weight:600}
+.ow-cur{font:700 12px Inter,sans-serif;color:#1f4fa8;background:#ecf2fd;border:1px solid #b9cdf3;border-radius:4px;padding:2px 6px}
+.ow-sel td{background:#fff8f3}
+.ow-sel td:first-child{box-shadow:inset 3px 0 #c2410c}
+.ow-own td{color:#5c564d}
+.ow-two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.ow-cas td{padding:8px 12px}
+.ow-cas .tot td{font-weight:700;border-top:1px solid #cfc9bf;background:#fbfaf8}
+.ow-note{display:flex;gap:10px;padding:12px 14px;border-radius:8px;background:#ecf2fd;border:1px solid #b9cdf3;color:#1c3f86;font-size:13px}
+.ow-note svg.i{margin-top:2px;color:#1f4fa8}
+.ow-ver{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.ow-ver li{display:flex;align-items:center;gap:10px;font-size:13px}
+
+.ow-fl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;padding:16px 20px}
+.ow-fl .fld{flex:none}
+.ow-fl input,.ow-fl select{min-height:40px}
+.ow-fl .btn{min-height:40px}
+.ow-pdf{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid #cfc9bf;border-radius:8px;color:#1f3a3d;background:#fff;text-decoration:none}
+.ow-pdf svg.i{width:18px;height:18px}
+.ow-dt tbody tr{cursor:pointer}
+.ow-dt tbody tr:hover td{background:#f6f4f0}
+.ow-dt td{vertical-align:middle}
+.ow-dt .sec{display:block;font-size:12px;color:#5c564d;font-weight:500;margin-top:2px}
+.ow-dt .go{display:inline-flex;align-items:center;gap:6px}
+.ow-dt .go svg.i{width:16px;height:16px;color:#5c564d}
+.ow-bk{font-size:13px}
+.ow-bk th,.ow-bk td{padding:8px 8px}
+.ow-bk .mut{color:#6f685e}
+.ow-big{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;background:#e9f1f0;border-top:1px solid #a9c4c3;border-bottom:1px solid #a9c4c3}
+.ow-big span{font-size:15px;font-weight:650}
+.ow-big b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:#172c2e}
+.ow-docs{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.ow-docs li{display:flex;align-items:center;gap:10px;min-height:48px;font-size:14px;border-top:1px solid #efece7}
+.ow-docs li:first-child{border-top:0}
+.ow-docs li>span{flex:1}
+.t th.num{text-align:right}
+.ow-bk td:first-child,.ow-bk td:nth-child(2){white-space:nowrap}
+.ow-dated{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 10px;border-radius:6px;background:#f3eeff;border:1px solid #c6b2f2;color:#52309c;font-size:13px;font-weight:650}
+
+
+.ow{min-height:0}.es-h{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:14px 20px;font-size:14px}.es-h b{font-weight:650}.es-sec{display:flex;flex-direction:column;gap:0}.es-sub{padding:10px 20px 4px;font-size:13px;font-weight:650;color:#3a362f}.es-tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.es-saldo{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;background:#1f3a3d;color:#fff;border-radius:0 0 8px 8px}.es-saldo span{font-size:15px;font-weight:650}.es-saldo b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.es-int{border:1px dashed #c6b2f2;background:#faf7ff}.es-st{display:inline-flex;gap:0;border:1px solid #a39c91;border-radius:6px;overflow:hidden;font-size:13px}.es-st span{padding:6px 12px;background:#fff}.es-st span+span{border-left:1px solid #cfc9bf}.es-st .on{background:#1f3a3d;color:#fff;font-weight:600}.es-sec .t td,.es-sec .t th{padding:8px 10px}
+</style>
+</helmet>
+<div style="background: #efece7">
+<div class="band">
+<h1>S7 · Chiusura mensile › Estratto del proprietario</h1>
+<p class="sub">Un solo estratto per proprietario e per mese, con tutti i suoi immobili insieme (decisione dell'utente, 2026-12-21). Oggi l'app emette una distinta al mese per immobile (tavole 13 e 87 del principale): l'estratto che le riunisce è una proposta e serve il backend. Sotto, lo stesso estratto nel portale proprietari.</p>
+<div class="notes">
+<div class="nt"><span class="mk">1</span><div><p><b>Un estratto per proprietario e mese</b>: tutti gli immobili del proprietario in un solo documento, con un numero e una versione. Nuova scheda «Estratto del proprietario» nella Chiusura mensile, accanto a «Rendiconti».</p><div class="tgs"><span class="tg tg-flag">Proposta</span><span class="tg tg-be">Serve backend</span></div></div></div>
+<div class="nt"><span class="mk">2</span><div><p><b>Intestazione</b>: proprietario e email, mese, stato «Bozza» o «Inviato» (con data e indirizzo dell'invio).</p><div class="tgs"><span class="tg tg-flag">Proposta</span><span class="tg tg-be">Serve backend</span></div></div></div>
+<div class="nt"><span class="mk">3</span><div><p><b>Una sezione per immobile</b>: soggiorni con codice, canale, date, notti, lordo, commissione del canale, pulizie, commissione dell'agenzia e netto. Nessun dato dell'ospite: il proprietario non vede nomi né contatti.</p><div class="tgs"><span class="tg tg-flag">Proposta</span><span class="tg tg-be">Serve backend</span></div></div></div>
+<div class="nt"><span class="mk">4</span><div><p><b>Spese ed extra</b> dell'immobile, compresa la riga «Intervento · Idraulica · 16/11/2026» come nella distinta (tavola S6).</p><div class="tgs"><span class="tg tg-cz">Già CasaZen</span><span class="tg tg-ui">Solo UI</span></div></div></div>
+<div class="nt"><span class="mk">5</span><div><p><b>Netto proprietario</b> per immobile e totale: il netto dopo commissione del canale, pulizie, commissione dell'agenzia, spese ed extra, <b>prima</b> di ritenuta e acconti. È la stessa cifra di Panoramica e Prenotazioni del portale.</p><div class="tgs"><span class="tg tg-flag">Proposta</span><span class="tg tg-be">Serve backend</span></div></div></div>
+<div class="nt"><span class="mk">6</span><div><p><b>Dopo il netto</b>, a parte: saldo precedente, ritenuta, acconti già pagati e il <b>Saldo</b>, cioè il bonifico che parte davvero.</p><div class="tgs"><span class="tg tg-sty">Allineamento allo stile</span><span class="tg tg-be">Serve backend</span></div></div></div>
+<div class="nt"><span class="mk">7</span><div><p><b>Un blocco di totali per valuta</b>: un proprietario con immobili in euro e in franchi ha due totali e due saldi, mai sommati.</p><div class="tgs"><span class="tg tg-sty">Allineamento allo stile</span><span class="tg tg-be">Serve backend</span></div></div></div>
+<div class="nt"><span class="mk">8</span><div><p><b>Azioni</b>: «Scarica PDF», «Invia al proprietario» (con conferma; l'estratto passa a Inviato e compare nel portale), «Apri la distinta» (tavola 87 del principale).</p><div class="tgs"><span class="tg tg-flag">Proposta</span><span class="tg tg-be">Serve backend</span></div></div></div>
+<div class="nt"><span class="mk">9</span><div><p><b>Solo per l'agenzia</b>: note interne e motivo delle correzioni tra versioni. Il portale e il PDF per il proprietario non li mostrano.</p><div class="tgs"><span class="tg tg-flag">Proposta</span><span class="tg tg-ui">Solo UI</span></div></div></div>
+<div class="nt"><span class="mk">10</span><div><p><b>Portale proprietari</b>: lo stesso estratto in «Distinte e rendiconti», con PDF e saldo; senza note interne né motivi delle correzioni.</p><div class="tgs"><span class="tg tg-flag">Proposta</span><span class="tg tg-be">Serve backend</span></div></div></div>
+</div>
+</div>
+<div class="app">
+<div class="side"><dc-import name="CzSidebar" active="close" area="short-rent" hint-size="100%,900px"></dc-import></div>
+<div class="mainc">
+<dc-import name="CzHeader" area="short-rent" hint-size="100%,64px"></dc-import>
+<div class="cont">
+<div class="ph"><div class="tt"><nav class="crumb" aria-label="Percorso"><a href="#" style="color:#6f685e">Affitti brevi</a><span aria-hidden="true">›</span><a href="#" style="color:#6f685e">Chiusura mensile</a><span aria-hidden="true">›</span><b>Estratto del proprietario</b></nav><h1 class="disp" style="font-size:34px">Estratto del proprietario · Paola Neri</h1><p class="sub2">Un estratto al mese con tutti gli immobili del proprietario. <span class="mk" aria-label="Nota 1">1</span></p></div><div class="row"><a href="#" class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.download }}"></path></svg>Scarica PDF</a><a href="#" class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.file }}"></path></svg>Apri la distinta</a><button type="button" class="btn pri"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.send }}"></path></svg>Invia al proprietario</button> <span class="mk" aria-label="Nota 8">8</span></div></div><nav class="tabs" aria-label="Sezioni della chiusura mensile"><a href="#" class="tab">Chiusura mensile</a><a href="#" class="tab">Rendiconti</a><a href="#" class="tab on" aria-current="page">Estratto del proprietario <span class="tg tg-flag">Proposta</span></a><a href="#" class="tab">Fatture ai proprietari</a><a href="#" class="tab">Autofatture (TD17)</a><a href="#" class="tab">Ritenute d'acconto</a><a href="#" class="tab">Bonifici proprietari</a><a href="#" class="tab">Commissioni dei canali</a><a href="#" class="tab">Rendicontazione immobili</a><a href="#" class="tab">Società e numerazione</a></nav><div class="tb" role="group" aria-label="Filtri"><label class="fld" style="flex-direction:row;align-items:center;gap:8px;font-weight:500"><span class="sm">Proprietario</span><select class="sel"><option>Paola Neri</option></select></label><label class="fld" style="flex-direction:row;align-items:center;gap:8px;font-weight:500"><span class="sm">Mese</span><select class="sel"><option>novembre 2026</option><option>ottobre 2026</option></select></label></div><section class="card"><div class="es-h"><span><span class="lbl">Proprietario</span><br><b>Paola Neri</b> · <span class="mut">paola.neri@example.com</span></span><span><span class="lbl">Mese</span><br><b>novembre 2026</b></span><span><span class="lbl">Numero</span><br><b class="code">E-2026-11-PN</b> <span class="pill neu">versione 1</span></span><span><span class="lbl">Immobili</span><br><b>VUL, CGL, CAR</b></span><span><span class="lbl">Stato <span class="mk" aria-label="Nota 2">2</span></span><br><span class="pill warn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.pencil }}"></path></svg>Bozza</span></span><span style="margin-left:auto" class="es-st" role="img" aria-label="Stati: Bozza, Inviato"><span class="on">Bozza</span><span>Inviato</span></span></div></section><div class="ow-note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.mail }}"></path></svg><span>Dopo l'invio: <span class="pill ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.check }}"></path></svg>Inviato</span> a paola.neri@example.com il 03/12/2026 alle 09:40 · versione 1. Una correzione crea la versione 2 e la rimanda.</span></div><section class="card"><div class="ch"><h3><span class="u">VUL</span> Villa Ulivo <span class="ow-cur">EUR</span> <span class="mk" aria-label="Nota 3">3</span></h3><span class="xs mut">3 soggiorni · 10 notti · importi in euro</span></div><div class="es-sec"><div class="es-sub">Soggiorni del mese</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Codice</th><th scope="col">Canale</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col" class="num">Notti</th><th scope="col" class="num">Lordo</th><th scope="col" class="num">Commissione del canale</th><th scope="col" class="num">Pulizie</th><th scope="col" class="num">Commissione dell'agenzia</th><th scope="col" class="num">Netto</th></tr></thead><tbody><tr><td>TEST-BK-0412</td><td>Booking.com</td><td>06/11</td><td>09/11</td><td class="num">3</td><td class="num">780,00</td><td class="num">−117,00</td><td class="num">−40,00</td><td class="num">−132,60</td><td class="num">490,40</td></tr><tr><td>TEST-BK-0427</td><td>Airbnb</td><td>14/11</td><td>18/11</td><td class="num">4</td><td class="num">920,00</td><td class="num">−138,00</td><td class="num">−40,00</td><td class="num">−156,40</td><td class="num">585,60</td></tr><tr><td>TEST-BK-0455</td><td>Sito diretto</td><td>27/11</td><td>30/11</td><td class="num">3</td><td class="num">690,00</td><td class="num">—</td><td class="num">−40,00</td><td class="num">−138,00</td><td class="num">512,00</td></tr><tr class="tfoot"><td>Totale soggiorni</td><td></td><td></td><td></td><td class="num">10</td><td class="num">2.390,00</td><td class="num">−255,00</td><td class="num">−120,00</td><td class="num">−427,00</td><td class="num">1.588,00</td></tr></tbody></table></div><div class="es-sub">Spese ed extra</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Voce</th><th scope="col" class="num">Importo</th></tr></thead><tbody><tr><td>− Intervento · Idraulica · 16/11/2026 <span class="mk" aria-label="Nota 4">4</span></td><td class="num">−60,00 €</td></tr><tr><td>− Spesa · Pulizie straordinarie del 28/11/2026 (ricevuta allegata)</td><td class="num">−19,50 €</td></tr><tr><td>+ Extra venduto all'ospite · Transfer dall'aeroporto (TEST-BK-0427)</td><td class="num">30,00 €</td></tr></tbody></table></div><div class="ow-big"><span>Netto proprietario · VUL <span class="mk" aria-label="Nota 5">5</span></span><b>1.538,50 €</b></div></div></section><section class="card"><div class="ch"><h3><span class="u">CGL</span> Casa Glicine <span class="ow-cur">EUR</span></h3><span class="xs mut">2 soggiorni · 5 notti · importi in euro</span></div><div class="es-sec"><div class="es-sub">Soggiorni del mese</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Codice</th><th scope="col">Canale</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col" class="num">Notti</th><th scope="col" class="num">Lordo</th><th scope="col" class="num">Commissione del canale</th><th scope="col" class="num">Pulizie</th><th scope="col" class="num">Commissione dell'agenzia</th><th scope="col" class="num">Netto</th></tr></thead><tbody><tr><td>TEST-BK-0431</td><td>Booking.com</td><td>07/11</td><td>10/11</td><td class="num">3</td><td class="num">540,00</td><td class="num">−81,00</td><td class="num">−35,00</td><td class="num">−91,80</td><td class="num">332,20</td></tr><tr><td>TEST-BK-0468</td><td>Sito diretto</td><td>20/11</td><td>22/11</td><td class="num">2</td><td class="num">300,00</td><td class="num">—</td><td class="num">−35,00</td><td class="num">−60,00</td><td class="num">205,00</td></tr><tr class="tfoot"><td>Totale soggiorni</td><td></td><td></td><td></td><td class="num">5</td><td class="num">840,00</td><td class="num">−81,00</td><td class="num">−70,00</td><td class="num">−151,80</td><td class="num">537,20</td></tr></tbody></table></div><div class="es-sub">Spese ed extra</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Voce</th><th scope="col" class="num">Importo</th></tr></thead><tbody><tr><td>− Spesa · Sostituzione lampadine (ricevuta allegata)</td><td class="num">−12,00 €</td></tr></tbody></table></div><div class="ow-big"><span>Netto proprietario · CGL</span><b>525,20 €</b></div></div></section><section class="card"><div class="ch"><h3><span class="u">CAR</span> Chalet Arolla <span class="ow-cur">CHF</span></h3><span class="xs mut">2 soggiorni · 5 notti · importi in franchi svizzeri</span></div><div class="es-sec"><div class="es-sub">Soggiorni del mese</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Codice</th><th scope="col">Canale</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col" class="num">Notti</th><th scope="col" class="num">Lordo</th><th scope="col" class="num">Commissione del canale</th><th scope="col" class="num">Pulizie</th><th scope="col" class="num">Commissione dell'agenzia</th><th scope="col" class="num">Netto</th></tr></thead><tbody><tr><td>TEST-BK-0440</td><td>Airbnb</td><td>12/11</td><td>15/11</td><td class="num">3</td><td class="num">690,00</td><td class="num">−103,50</td><td class="num">−60,00</td><td class="num">−117,30</td><td class="num">409,20</td></tr><tr><td>TEST-BK-0474</td><td>Booking.com</td><td>21/11</td><td>23/11</td><td class="num">2</td><td class="num">520,00</td><td class="num">−78,00</td><td class="num">−60,00</td><td class="num">−88,40</td><td class="num">293,60</td></tr><tr class="tfoot"><td>Totale soggiorni</td><td></td><td></td><td></td><td class="num">5</td><td class="num">1.210,00</td><td class="num">−181,50</td><td class="num">−120,00</td><td class="num">−205,70</td><td class="num">702,80</td></tr></tbody></table></div><div class="es-sub">Spese ed extra</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Voce</th><th scope="col" class="num">Importo</th></tr></thead><tbody><tr><td>+ Extra venduto all'ospite · Noleggio sci (TEST-BK-0440)</td><td class="num">40,00 CHF</td></tr></tbody></table></div><div class="ow-big"><span>Netto proprietario · CAR</span><b>742,80 CHF</b></div></div></section><div class="es-tot"><section class="card"><div class="ch"><h3>Totale in euro (EUR) <span class="mk" aria-label="Nota 7">7</span></h3><span class="xs mut">2 immobili · mai sommato all'altra valuta</span></div><div class="cb"><dl class="dl"><dt>Netto proprietario · VUL Villa Ulivo</dt><dd>1.538,50 €</dd><dt>Netto proprietario · CGL Casa Glicine</dt><dd>525,20 €</dd><dt class="tot">Netto proprietario totale</dt><dd class="tot">2.063,70 €</dd></dl><span class="lbl">Dopo il netto <span class="mk" aria-label="Nota 6">6</span></span><dl class="dl"><dt>Saldo precedente</dt><dd>0,00 €</dd><dt>− Ritenuta cedolare secca 21% sui soggiorni (3.230,00 €)</dt><dd>−678,30 €</dd><dt>− Acconto già pagato il 20/11/2026</dt><dd>−500,00 €</dd></dl></div><div class="es-saldo"><span>Saldo · bonifico al proprietario</span><b>885,40 €</b></div></section><section class="card"><div class="ch"><h3>Totale in franchi svizzeri (CHF) <span class="mk" aria-label="Nota 7">7</span></h3><span class="xs mut">1 immobile · mai sommato all'altra valuta</span></div><div class="cb"><dl class="dl"><dt>Netto proprietario · CAR Chalet Arolla</dt><dd>742,80 CHF</dd><dt class="tot">Netto proprietario totale</dt><dd class="tot">742,80 CHF</dd></dl><span class="lbl">Dopo il netto <span class="mk" aria-label="Nota 6">6</span></span><dl class="dl"><dt>Saldo precedente</dt><dd>0,00 CHF</dd><dt>Ritenuta</dt><dd>nessuna</dd><dt>Acconti</dt><dd>nessuno</dd></dl></div><div class="es-saldo"><span>Saldo · bonifico al proprietario</span><b>742,80 CHF</b></div></section></div><section class="card"><div class="ch"><h3>Solo per l'agenzia <span class="mk" aria-label="Nota 9">9</span></h3><span class="pill neu">non visibile al proprietario</span></div><div class="cb"><span class="lbl">Note interne</span><p class="sm" style="margin:0">Ricevuta dell'idraulico arrivata il 18/11, allegata all'intervento. TEST</p><span class="lbl">Versioni</span><ul class="ow-ver"><li><span class="pill neu">v1</span>Bozza del 01/12/2026 · in preparazione</li><li class="mut sm">Una correzione chiede il motivo: «Pulizie straordinarie riaddebitate» resta qui e non va al proprietario.</li></ul></div></section>
+</div>
+</div>
+</div><div class="band" style="border-top:1px solid #cfc9bf"><h1 style="font-size:24px">Portale proprietari › Distinte e rendiconti › Estratto di novembre 2026 <span class="mk" aria-label="Nota 10">10</span></h1><p class="sub">Quello che vede Paola Neri dopo l'invio: le stesse sezioni e gli stessi importi, senza note interne né motivi delle correzioni.</p></div><div class="ow"><header class="ow-rail"><p class="ow-title"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.building }}"></path></svg></span>Portale proprietari</p><nav aria-label="Portale proprietari"><ul class="ow-nav"><li><a class="ow-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.home }}"></path></svg>Panoramica</a></li><li><a class="ow-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.cal }}"></path></svg>Immobili e calendario</a></li><li><a class="ow-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.bed }}"></path></svg>Prenotazioni</a></li><li><a class="ow-link" href="#" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.receipt }}"></path></svg>Distinte e rendiconti</a></li><li><a class="ow-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.folder }}"></path></svg>Documenti</a></li><li><a class="ow-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.file }}"></path></svg>Documenti emessi</a></li><li><a class="ow-link" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.msg }}"></path></svg>Messaggi</a></li></ul></nav></header><div class="ow-main"><div class="ow-top"><span class="xs mut">Agenzia Demo · gestore dei tuoi immobili</span><button type="button" class="ow-user"><span class="ow-av" aria-hidden="true">PN</span>Paola Neri</button></div><main class="ow-cont"><div class="ow-h"><div><nav class="crumb" aria-label="Percorso"><a href="#" style="color:#6f685e">Distinte e rendiconti</a><span aria-hidden="true">›</span><b>novembre 2026</b></nav><h1 class="disp" style="font-size:32px">Estratto di novembre 2026</h1><p>Un estratto al mese con tutti i tuoi immobili. La cifra che conta è il Netto proprietario; il Saldo è il bonifico che ricevi.</p></div><div class="row"><a href="#" class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.download }}"></path></svg>Scarica PDF</a></div></div><section class="card"><div class="es-h"><span><span class="lbl">Numero</span><br><b class="code">E-2026-11-PN</b> <span class="pill neu">versione 1</span></span><span><span class="lbl">Ricevuto il</span><br><b>03/12/2026</b></span><span><span class="lbl">Immobili</span><br><b>VUL, CGL, CAR</b></span><span><span class="lbl">Stato</span><br><span class="pill inf"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.clock }}"></path></svg>Emesso · da pagare</span></span></div></section><section class="card"><div class="ch"><h3><span class="u">VUL</span> Villa Ulivo <span class="ow-cur">EUR</span></h3><span class="xs mut">3 soggiorni · 10 notti</span></div><div class="es-sec"><div class="es-sub">Soggiorni del mese</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Codice</th><th scope="col">Canale</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col" class="num">Notti</th><th scope="col" class="num">Lordo</th><th scope="col" class="num">Commissione del canale</th><th scope="col" class="num">Pulizie</th><th scope="col" class="num">Commissione dell'agenzia</th><th scope="col" class="num">Netto</th></tr></thead><tbody><tr><td>TEST-BK-0412</td><td>Booking.com</td><td>06/11</td><td>09/11</td><td class="num">3</td><td class="num">780,00</td><td class="num">−117,00</td><td class="num">−40,00</td><td class="num">−132,60</td><td class="num">490,40</td></tr><tr><td>TEST-BK-0427</td><td>Airbnb</td><td>14/11</td><td>18/11</td><td class="num">4</td><td class="num">920,00</td><td class="num">−138,00</td><td class="num">−40,00</td><td class="num">−156,40</td><td class="num">585,60</td></tr><tr><td>TEST-BK-0455</td><td>Sito diretto</td><td>27/11</td><td>30/11</td><td class="num">3</td><td class="num">690,00</td><td class="num">—</td><td class="num">−40,00</td><td class="num">−138,00</td><td class="num">512,00</td></tr><tr class="tfoot"><td>Totale soggiorni</td><td></td><td></td><td></td><td class="num">10</td><td class="num">2.390,00</td><td class="num">−255,00</td><td class="num">−120,00</td><td class="num">−427,00</td><td class="num">1.588,00</td></tr></tbody></table></div><div class="es-sub">Spese ed extra</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Voce</th><th scope="col" class="num">Importo</th></tr></thead><tbody><tr><td>− Intervento · Idraulica · 16/11/2026</td><td class="num">−60,00 €</td></tr><tr><td>− Spesa · Pulizie straordinarie del 28/11/2026 (ricevuta allegata)</td><td class="num">−19,50 €</td></tr><tr><td>+ Extra venduto all'ospite · Transfer dall'aeroporto (TEST-BK-0427)</td><td class="num">30,00 €</td></tr></tbody></table></div><div class="ow-big"><span>Netto proprietario · VUL</span><b>1.538,50 €</b></div></div></section><section class="card"><div class="ch"><h3><span class="u">CGL</span> Casa Glicine <span class="ow-cur">EUR</span></h3><span class="xs mut">2 soggiorni · 5 notti</span></div><div class="es-sec"><div class="es-sub">Soggiorni del mese</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Codice</th><th scope="col">Canale</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col" class="num">Notti</th><th scope="col" class="num">Lordo</th><th scope="col" class="num">Commissione del canale</th><th scope="col" class="num">Pulizie</th><th scope="col" class="num">Commissione dell'agenzia</th><th scope="col" class="num">Netto</th></tr></thead><tbody><tr><td>TEST-BK-0431</td><td>Booking.com</td><td>07/11</td><td>10/11</td><td class="num">3</td><td class="num">540,00</td><td class="num">−81,00</td><td class="num">−35,00</td><td class="num">−91,80</td><td class="num">332,20</td></tr><tr><td>TEST-BK-0468</td><td>Sito diretto</td><td>20/11</td><td>22/11</td><td class="num">2</td><td class="num">300,00</td><td class="num">—</td><td class="num">−35,00</td><td class="num">−60,00</td><td class="num">205,00</td></tr><tr class="tfoot"><td>Totale soggiorni</td><td></td><td></td><td></td><td class="num">5</td><td class="num">840,00</td><td class="num">−81,00</td><td class="num">−70,00</td><td class="num">−151,80</td><td class="num">537,20</td></tr></tbody></table></div><div class="es-sub">Spese ed extra</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Voce</th><th scope="col" class="num">Importo</th></tr></thead><tbody><tr><td>− Spesa · Sostituzione lampadine (ricevuta allegata)</td><td class="num">−12,00 €</td></tr></tbody></table></div><div class="ow-big"><span>Netto proprietario · CGL</span><b>525,20 €</b></div></div></section><section class="card"><div class="ch"><h3><span class="u">CAR</span> Chalet Arolla <span class="ow-cur">CHF</span></h3><span class="xs mut">2 soggiorni · 5 notti</span></div><div class="es-sec"><div class="es-sub">Soggiorni del mese</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Codice</th><th scope="col">Canale</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col" class="num">Notti</th><th scope="col" class="num">Lordo</th><th scope="col" class="num">Commissione del canale</th><th scope="col" class="num">Pulizie</th><th scope="col" class="num">Commissione dell'agenzia</th><th scope="col" class="num">Netto</th></tr></thead><tbody><tr><td>TEST-BK-0440</td><td>Airbnb</td><td>12/11</td><td>15/11</td><td class="num">3</td><td class="num">690,00</td><td class="num">−103,50</td><td class="num">−60,00</td><td class="num">−117,30</td><td class="num">409,20</td></tr><tr><td>TEST-BK-0474</td><td>Booking.com</td><td>21/11</td><td>23/11</td><td class="num">2</td><td class="num">520,00</td><td class="num">−78,00</td><td class="num">−60,00</td><td class="num">−88,40</td><td class="num">293,60</td></tr><tr class="tfoot"><td>Totale soggiorni</td><td></td><td></td><td></td><td class="num">5</td><td class="num">1.210,00</td><td class="num">−181,50</td><td class="num">−120,00</td><td class="num">−205,70</td><td class="num">702,80</td></tr></tbody></table></div><div class="es-sub">Spese ed extra</div><div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col">Voce</th><th scope="col" class="num">Importo</th></tr></thead><tbody><tr><td>+ Extra venduto all'ospite · Noleggio sci (TEST-BK-0440)</td><td class="num">40,00 CHF</td></tr></tbody></table></div><div class="ow-big"><span>Netto proprietario · CAR</span><b>742,80 CHF</b></div></div></section><div class="es-tot"><section class="card"><div class="ch"><h3>Totale in euro (EUR)</h3><span class="xs mut">2 immobili · mai sommato all'altra valuta</span></div><div class="cb"><dl class="dl"><dt>Netto proprietario · VUL Villa Ulivo</dt><dd>1.538,50 €</dd><dt>Netto proprietario · CGL Casa Glicine</dt><dd>525,20 €</dd><dt class="tot">Netto proprietario totale</dt><dd class="tot">2.063,70 €</dd></dl><span class="lbl">Dopo il netto</span><dl class="dl"><dt>Saldo precedente</dt><dd>0,00 €</dd><dt>− Ritenuta cedolare secca 21% sui soggiorni (3.230,00 €)</dt><dd>−678,30 €</dd><dt>− Acconto già pagato il 20/11/2026</dt><dd>−500,00 €</dd></dl></div><div class="es-saldo"><span>Saldo · bonifico al proprietario</span><b>885,40 €</b></div></section><section class="card"><div class="ch"><h3>Totale in franchi svizzeri (CHF)</h3><span class="xs mut">1 immobile · mai sommato all'altra valuta</span></div><div class="cb"><dl class="dl"><dt>Netto proprietario · CAR Chalet Arolla</dt><dd>742,80 CHF</dd><dt class="tot">Netto proprietario totale</dt><dd class="tot">742,80 CHF</dd></dl><span class="lbl">Dopo il netto</span><dl class="dl"><dt>Saldo precedente</dt><dd>0,00 CHF</dd><dt>Ritenuta</dt><dd>nessuna</dd><dt>Acconti</dt><dd>nessuno</dd></dl></div><div class="es-saldo"><span>Saldo · bonifico al proprietario</span><b>742,80 CHF</b></div></section></div><p class="sm mut" style="margin:0">Per domande sull'estratto scrivi all'agenzia da Messaggi. Le versioni precedenti restano consultabili.</p></main></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5460}}'>
+const I = {"bed": "M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9", "building": "M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18zM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4", "cal": "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "check": "M20 6L9 17l-5-5", "clock": "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 6v6l4 2", "download": "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3", "file": "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5", "folder": "M4 4h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "home": "M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10", "mail": "M2 4h20v16H2zM22 6l-10 7L2 6", "msg": "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", "pencil": "M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z", "receipt": "M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM8 8h8M8 12h8M8 16h5", "send": "M22 2L11 13M22 2l-7 20-4-9-9-4z"};
+class Component extends DCLogic {
+  renderVals() {
+    return { i: I };
+  }
+}
+</script>
+</body>
+</html>

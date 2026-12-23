@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Componente: intestazione CasaZen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Inter:wght@400..700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.45;color:#1c1a17;-webkit-font-smoothing:antialiased} *{box-sizing:border-box} button,input,select,textarea{font-family:inherit} a{color:#9a3412} a:hover{color:#7c2d12}
+.disp{font-family:Fraunces,Georgia,serif;font-weight:520;letter-spacing:-0.03em;color:#172c2e;margin:0;line-height:1.12}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #a39c91;border-radius:6px;background:#fff;color:#1c1a17;font:600 14px/1.2 Inter,sans-serif;cursor:pointer;white-space:nowrap;text-decoration:none} .btn:hover{background:#f6f4f0;color:#1c1a17} .btn.pri{background:#c2410c;border-color:#c2410c;color:#fff} .btn.pri:hover{background:#a8380a} .btn.sm{min-height:36px;padding:0 12px;font-size:13px} .btn.ghost{border-color:transparent;background:transparent} .btn.dng{color:#b4232a;border-color:#f4b8bb} .btn.ic{padding:0;width:44px} .btn.sm.ic{width:36px} .btn.ink{background:#1f3a3d;border-color:#1f3a3d;color:#fff}
+.card{background:#fff;border:1px solid #e4e0d9;border-radius:8px} .ch{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #efece7} .ch h3{margin:0;font-size:16px;font-weight:600;flex:1;min-width:0} .cb{padding:16px 20px;display:flex;flex-direction:column;gap:14px} .tile{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;background:#fff1ea;color:#9a3412;flex:none}
+.pill{display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid} .pill svg.i{width:12px;height:12px}
+.ok{background:#eaf7ee;color:#166534;border-color:#b7e2c3} .warn{background:#fef4e2;color:#8a4b05;border-color:#f5d49a} .bad{background:#fdedee;color:#b4232a;border-color:#f4b8bb} .inf{background:#ecf2fd;color:#1f4fa8;border-color:#b9cdf3} .neu{background:#f6f4f0;color:#3a362f;border-color:#cfc9bf}
+.mk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;background:#5b33b0;color:#fff;font:700 12px/1 Inter,sans-serif;flex:none;box-shadow:0 0 0 2px #fff;vertical-align:middle}
+.lbl{font-size:12px;font-weight:600;color:#6f685e;letter-spacing:.04em;text-transform:uppercase} .mut{color:#6f685e} .sm{font-size:13px} .xs{font-size:12px} .b{font-weight:600} .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;letter-spacing:.02em}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#1c1a17;min-width:0} .fld input,.fld select,.fld textarea{min-height:44px;width:100%;border:1px solid #8c857a;border-radius:6px;padding:0 12px;font:400 15px Inter,sans-serif;color:#1c1a17;background:#fff} .fld textarea{padding:10px 12px;min-height:96px;line-height:1.5;resize:vertical} .fld input:disabled{background:#f6f4f0;color:#5c564d;border-color:#cfc9bf} .hint{font-size:12px;font-weight:400;color:#6f685e;line-height:1.4}
+.tg{display:inline-flex;align-items:center;min-height:22px;padding:1px 7px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid} .tg-hab{background:#ecf2fd;color:#1f4fa8;border-color:#b9cdf3} .tg-cz{background:#e9f1f0;color:#1f3a3d;border-color:#a9c4c3} .tg-imp{background:#eaf7ee;color:#166534;border-color:#b7e2c3} .tg-ui{background:#fff;color:#3a362f;border-color:#a39c91} .tg-be{background:#fef4e2;color:#8a4b05;border-color:#f5d49a} .tg-flag{background:#f3eeff;color:#52309c;border-color:#c6b2f2}
+.band{padding:32px 40px 28px;background:#efece7;border-bottom:1px solid #cfc9bf} .band h1{font-family:Fraunces,Georgia,serif;font-weight:540;font-size:34px;letter-spacing:-0.03em;margin:0;color:#172c2e} .band .sub{margin:6px 0 0;max-width:110ch;color:#3a362f;font-size:15px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px 28px;margin-top:20px} .nt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:13px;line-height:1.5} .nt p{margin:0} .nt .tgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #e4e0d9;overflow-x:auto} .tab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:#5c564d;font:500 14px Inter,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer} .tab:hover{color:#1c1a17} .tab.on{color:#9a3412;border-bottom-color:#c2410c;font-weight:600}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#c2410c;color:#fff;font-size:11px;font-weight:700;line-height:1}
+table.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px} .t th{font-size:12px;font-weight:600;color:#5c564d;text-align:left;padding:10px 12px;border-bottom:1px solid #e4e0d9;background:#f6f4f0} .t td{padding:10px 12px;border-bottom:1px solid #efece7;vertical-align:middle} .t tfoot td,.t tfoot th{font-weight:700;border-top:1px solid #cfc9bf;border-bottom:0;background:#fbfaf8;color:#1c1a17;font-size:14px}
+.app{background:#fbfaf8;display:flex;flex-wrap:wrap;align-items:stretch} .side{flex:1 1 256px;max-width:256px;background:#1f3a3d} .side.rail{flex-basis:72px;max-width:72px} .mainc{flex:999 1 640px;min-width:0;display:flex;flex-direction:column} .cont{padding:24px 32px 48px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:#6f685e} .crumb b{color:#1c1a17;font-weight:500}
+.kv{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:8px 16px;font-size:14px;margin:0} .kv dt{color:#6f685e} .kv dd{margin:0;font-weight:500}
+.sw{display:inline-flex;align-items:center;width:40px;height:24px;border-radius:999px;background:#8c857a;padding:2px;border:0;cursor:pointer;flex:none} .sw span{width:20px;height:20px;border-radius:999px;background:#fff} .sw.on{background:#1e8a47;justify-content:flex-end}
+.u{display:inline-grid;place-items:center;min-width:34px;height:20px;padding:0 5px;border-radius:4px;background:#efece7;color:#3a362f;border:1px solid #cfc9bf;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.chl{display:inline-grid;place-items:center;width:22px;height:18px;border-radius:4px;background:#fff;border:1px solid #a39c91;color:#3a362f;font:700 11px/1 Inter,sans-serif;flex:none}
+</style>
+</helmet>
+<header style="display: flex; align-items: center; gap: 12px; width: 100%; height: 64px; padding: 0 24px; background: #fff; border-bottom: 1px solid #e4e0d9; font-family: Inter, sans-serif">
+<button type="button" style="display: flex; align-items: center; gap: 10px; flex: 6 1 auto; max-width: 520px; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #cfc9bf; border-radius: 8px; background: #f6f4f0; color: #6f685e; font-size: 15px; cursor: pointer; text-align: left">
+<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="{{ i.search }}"></path></svg>
+<span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ placeholder }}</span>
+<kbd style="font: 500 12px Inter, sans-serif; padding: 2px 6px; border: 1px solid #cfc9bf; border-radius: 4px; background: #fff; color: #5c564d">Ctrl K</kbd>
+</button>
+<sc-if value="{{ agency }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn ghost" style="font-weight: 500"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="{{ i.help }}"></path></svg>Chiedi a CasaZen</button></sc-if>
+<div style="flex: 1"></div>
+<button type="button" class="btn ghost ic" aria-label="Notifiche, {{ bell }} da leggere" style="position: relative"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px"><path d="{{ i.bell }}"></path></svg><span aria-hidden="true" style="position: absolute; top: 6px; right: 6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: #c2410c; color: #fff; font: 700 11px/18px Inter, sans-serif; box-shadow: 0 0 0 2px #fff">{{ bell }}</span></button>
+<button type="button" class="btn ghost" style="font-weight: 500"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="{{ i.compass }}"></path></svg>Guida</button>
+<sc-if value="{{ agency }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap">Agenzia Demo <span style="padding: 2px 6px; border-radius: 4px; background: #c2410c; color: #fff; font-size: 12px; font-weight: 600">Agency Base</span></span></sc-if>
+<sc-if value="{{ supplier }}"><span style="display: flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap">Pulizie Lario Test</span></sc-if>
+<sc-if value="{{ staff }}"><span style="display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 999px; background: #f3eeff; color: #52309c; border: 1px solid #c6b2f2; font-size: 13px; font-weight: 600; white-space: nowrap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{ i.shield }}"></path></svg>Super admin</span></sc-if>
+<button type="button" aria-label="Menu utente: {{ user }}" style="display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 0; background: #2b4f53; color: #fff; font-weight: 600; font-size: 15px; cursor: pointer">{{ initials }}</button>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"area":{"editor":"enum","options":["agency","account","supplier","staff"],"default":"agency"},"$preview":{"width":1184,"height":64}}'>
+const I = {"search":"M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M21 21l-4.3-4.3","help":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01","compass":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M16.2 7.8l-2.1 6.4-6.4 2.1 2.1-6.4z","shield":"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4","bell":"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"};
+class Component extends DCLogic {
+  renderVals() {
+    const raw = this.props.area ?? 'agency';
+    const area = raw === 'supplier' || raw === 'staff' ? raw : 'agency';
+    const P = { agency: 'Cerca ospiti, prenotazioni, codici OTA, immobili, pagine…', supplier: 'Cerca richieste, clienti, servizi, fatture…', staff: 'Cerca nella console staff: workspace, utenti, fatture…' };
+    const U = { agency: ['Marta R.', 'MR', '4'], supplier: ['Luca B.', 'LB', '2'], staff: ['Sara T.', 'ST', '3'] };
+    return { i: { search: I.search, help: I.help, compass: I.compass, bell: I.bell, shield: I.shield }, placeholder: P[area], agency: area === 'agency', supplier: area === 'supplier', staff: area === 'staff', user: U[area][0], initials: U[area][1], bell: U[area][2] };
+  }
+}
+</script>
+</body>
+</html>
