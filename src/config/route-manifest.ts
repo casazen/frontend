@@ -1983,7 +1983,7 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     navGroup: 'support',
     navPlacement: 'primary',
     navOrder: 5.5,
-    icon: 'Users',
+    icon: 'ContactRound',
     component: async () => ({ default: (await import('@/features/admin/staff-crm/page')).StaffCrmPage }),
   },
   {
