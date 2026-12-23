@@ -66,7 +66,7 @@ export function HomeHero({ org, slug, cards, destinations, searchPath, loading =
             {accent > 0 ? <>{tagline.slice(0, accent)} <em>{tagline.slice(accent + 1)}</em></> : tagline || org.displayName}
           </h1>
           {subtitle ? <p className="hm-hero__lead">{subtitle}</p> : null}
-          {rating || org.acceptsBookings ? (
+          {rating || (org.acceptsBookings && !org.demoCheckout) ? (
             <ul className="hm-hero__trust">
               {rating ? (
                 <li>
@@ -76,7 +76,7 @@ export function HomeHero({ org, slug, cards, destinations, searchPath, loading =
                   </span>
                 </li>
               ) : null}
-              {org.acceptsBookings ? (
+              {org.acceptsBookings && !org.demoCheckout ? (
                 <li>
                   <Lock aria-hidden="true" />
                   <span>{t('siteHome.hero.securePayment')}</span>
