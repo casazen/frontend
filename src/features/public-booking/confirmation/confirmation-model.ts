@@ -9,7 +9,7 @@ type StateOfPayment = Pick<CheckoutOutcome, 'paymentOption' | 'deferredChargeDat
 export function confirmationVariant(view: OutcomeView, outcome: StateOfPayment): ConfirmationVariant {
   switch (view) {
     case 'confirmed':
-      return outcome.paymentOption === 'OnCancellationDeadline' && outcome.deferredChargeDate ? 'later' : 'ok';
+      return outcome.deferredChargeDate && (outcome.paymentOption === 'OnCancellationDeadline' || outcome.paymentOption === 'Deposit') ? 'later' : 'ok';
     case 'awaitingEmail':
       return 'email';
     case 'awaitingHost':
@@ -54,15 +54,15 @@ export function chipOf(view: OutcomeView): { kind: ChipKind; tone: ChipTone } {
   return CHIPS[view];
 }
 
-export type TicketNote = 'paid' | 'onSite' | 'later' | 'request' | 'processing' | 'unpaid';
+export type TicketNote = 'paid' | 'onSite' | 'later' | 'deposit' | 'request' | 'processing' | 'unpaid';
 
 export function ticketNote(variant: ConfirmationVariant, outcome: StateOfPayment): TicketNote | null {
   switch (variant) {
     case 'ok':
-      if (outcome.paymentOption === 'Immediate') return 'paid';
+      if (outcome.paymentOption === 'Immediate' || outcome.paymentOption === 'Deposit') return 'paid';
       return outcome.paymentOption === 'OnSite' ? 'onSite' : null;
     case 'later':
-      return 'later';
+      return outcome.paymentOption === 'Deposit' ? 'deposit' : 'later';
     case 'email':
     case 'wait':
       return 'request';

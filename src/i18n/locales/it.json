@@ -13176,6 +13176,11 @@
       "loadError": "Non riusciamo a caricare l'indirizzo del tuo sito."
     },
     "surfaces": {
+      "bookingSite": {
+        "help": "Gli ospiti vedono le case e prenotano dal tuo indirizzo.",
+        "label": "Sito di prenotazione",
+        "off": "Chi apre il tuo dominio passa al sito sull'indirizzo di CasaZen: i link già condivisi continuano a funzionare."
+      },
       "description": "Scegli cosa passa dal tuo indirizzo. Quello che lasci spento resta sull'indirizzo di CasaZen.",
       "guestArea": {
         "help": "I tuoi ospiti gestiscono la prenotazione e fanno il check-in dal tuo indirizzo, con il tuo marchio.",
@@ -27360,7 +27365,7 @@
           "Per cambiare tra affitto breve e lungo usa l’azione dedicata dell’immobile e leggi l’anteprima: prenotazioni, contratti o bozze possono richiedere interventi prima del passaggio.",
           "Nella pagina pubblica dell’immobile la sezione «Dove si trova» mostra la posizione della casa su una mappa stradale (dati OpenStreetMap) che si carica da sola: l’ospite vede le singole vie, con «Vista 3D» inclina la mappa e accanto trova il collegamento a Google Maps. Se sul sito è attiva la posizione esatta, la mappa mette il segnaposto nel punto di Latitudine e Longitudine della scheda dell’immobile, visibile a chiunque già prima della prenotazione: controlla che sia giusto. Altrimenti, o se Latitudine e Longitudine mancano, l’ospite vede solo una zona di circa 1 km (o il centro del comune), mai l’indirizzo.",
           "Per un immobile in Svizzera scegli Svizzera come Paese e la località dall’elenco ufficiale: prezzi e importi sono in franchi. Il CIN è un obbligo italiano, quindi per una casa in Svizzera non viene chiesto né mostrato nelle pagine pubbliche, e tra i documenti dell’immobile non compaiono certificato CIN e APE. Se non hai immobili in Italia, il percorso di attivazione segna il passo CIN come non richiesto.",
-          "In Impostazioni › Dominio copia nome e valore del record DNS richiesto e premi Verifica ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli Plugin WordPress per il plugin oppure Codice HTML per configurare e copiare il widget.",
+          "In Impostazioni › Dominio copia nome e valore del record DNS richiesto e premi Verifica ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli Plugin WordPress per il plugin oppure Codice HTML per configurare e copiare il widget. In «Dove usarlo» scegli cosa passa dal tuo dominio: se spegni «Sito di prenotazione», chi apre il dominio passa al sito sull’indirizzo CasaZen.",
           "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
           "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia» accanto all’indirizzo per il sito o «Link di prenotazione» sulla riga di una casa: lì scegli le date e scarichi il codice QR in PNG o lo stampi, anche prima della pubblicazione. Con l’interruttore sulla riga mostri o nascondi la casa sul sito. In Anteprima passi dal computer al telefono. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlli lo stato e le versioni, poi premi «Pubblica la versione».",
           "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile.",
@@ -27473,7 +27478,7 @@
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se il recupero crediti è attivo, apri un pagamento da incassare. Puoi inviare un sollecito all’indirizzo mostrato oppure addebitare la carta in garanzia quando disponibile. Controlla importo e destinatario o ultime quattro cifre prima di confermare.",
           "Se CasaZen attiva i pannelli di Incassi, «Registra incasso» (in alto o dal menu della riga) apre il modulo in un pannello sopra l'elenco, che resta dietro con i suoi filtri; sul telefono il pannello occupa tutto lo schermo. Dopo la registrazione si apre «Incassati». Anche il dettaglio di un pagamento si apre in un pannello, con le frecce per il pagamento precedente e successivo dell'elenco filtrato e «Apri la scheda completa» per la pagina intera; i vecchi link aprono lo stesso pannello.",
-          "Sul sito di prenotazione l’ospite sceglie date e ospiti nel riquadro del prezzo e preme «Prenota»: non invia nulla e non paga ancora. «Il tuo preventivo» mostra le singole voci e indica se l’imposta di soggiorno è esclusa. Con «Paga in struttura» la conferma dell’email invia la richiesta all’host. L’ospite vede il termine di risposta quando disponibile e può aprire la richiesta con codice ed email. La prenotazione è valida solo dopo l’accettazione.",
+          "Sul sito di prenotazione l’ospite sceglie date e ospiti nel riquadro del prezzo e preme «Prenota»: non invia nulla e non paga ancora. «Il tuo preventivo» mostra le singole voci e indica se l’imposta di soggiorno è esclusa. Con «Paga in struttura» la conferma dell’email invia la richiesta all’host. L’ospite vede il termine di risposta quando disponibile e può aprire la richiesta con codice ed email. La prenotazione è valida solo dopo l’accettazione. Se il sito propone l’acconto, «Acconto 30% ora» addebita oggi il 30% e il saldo nel giorno indicato, sulla stessa carta.",
           "Con il recupero crediti attivo, chi sceglie «Paga in struttura» sul sito deve autorizzare e verificare una carta prima di confermare l’email. Non parte alcun addebito alla prenotazione. Dopo la conferma, registra prima gli importi ricevuti e usa «Incassa da carta» solo per il saldo scaduto, entro il limite autorizzato.",
           "Se la prenotazione consente di preparare le istruzioni di arrivo, controlla la bozza, modificala e copiala in Messaggi. Per inviarla usa il flusso di Messaggi e verifica destinatario, canale e testo.",
           "Le modalità disponibili dipendono dalla configurazione dell’organizzazione e del sito di prenotazione. Non considerare un pagamento ricevuto solo perché esiste una prenotazione o è stata inviata una richiesta.",
@@ -29772,7 +29777,8 @@
       "stayDates_one": "{{checkIn}} → {{checkOut}} ({{count}} notte)",
       "stayDates_other": "{{checkIn}} → {{checkOut}} ({{count}} notti)",
       "datesLabel": "Date",
-      "guestsLabel": "Ospiti"
+      "guestsLabel": "Ospiti",
+      "paymentBalanceOn": "Acconto pagato. Il saldo di {{amount}} viene addebitato il {{date}} sulla stessa carta."
     },
     "guestMarketing": {
       "addressHint": "L'indirizzo della prenotazione non si può usare per le offerte (per esempio è un indirizzo temporaneo del portale): scrivi qui quello che usi davvero.",
@@ -29952,7 +29958,14 @@
       "trustNoHidden": "Nessun costo nascosto: il totale è {{total}}",
       "trustRequest": "Nessun pagamento online: paghi in struttura, solo se {{host}} accetta.",
       "trustStripe": "Pagamento protetto da Stripe, con connessione cifrata",
-      "trustTitle": "Perché puoi fidarti"
+      "trustTitle": "Perché puoi fidarti",
+      "depositTitle": "Acconto {{percent}}% ora",
+      "allNowTitle": "Tutto ora",
+      "splitToday": "Oggi",
+      "splitLater": "Entro {{date}}",
+      "ctaDeposit": "Paga {{amount}} e prenota",
+      "afterDeposit": "Oggi addebitiamo {{amount}} e salviamo la carta in modo sicuro. Il {{date}} addebitiamo il saldo di {{balance}} sulla stessa carta.",
+      "depositPolicy": "Cancellazione gratuita fino a {{date}}. Dopo si applica la politica di cancellazione."
     },
     "payNothingYet": "Non paghi ancora nulla.",
     "paymentsOff": {
@@ -34269,7 +34282,8 @@
       "paid": "La conferma con il codice è nella tua email.",
       "paidEmail": "La conferma con il codice è nella tua email, {{email}}.",
       "stay_one": "{{home}} ti aspetta: {{range}}.",
-      "stay_other": "{{home}} vi aspetta: {{range}}."
+      "stay_other": "{{home}} vi aspetta: {{range}}.",
+      "deposit": "Hai pagato l'acconto di {{amount}}. Il {{date}} addebitiamo il saldo di {{balance}} sulla stessa carta."
     },
     "mail": {
       "subject": "La mia prenotazione {{code}}"
@@ -34280,7 +34294,8 @@
       "paid": "Pagato online",
       "processing": "Pagamento in elaborazione",
       "request": "Richiesta, non ancora una prenotazione",
-      "unpaid": "Ancora da pagare"
+      "unpaid": "Ancora da pagare",
+      "deposit": "Acconto pagato, saldo il {{date}}"
     },
     "offline": "Sei offline: lo stato si aggiorna di nuovo quando torni online.",
     "offlineAction": "Serve la connessione: riprova quando sei di nuovo online.",
@@ -34292,13 +34307,15 @@
       },
       "charge": {
         "text": "Sulla carta salvata: non devi fare nulla.",
-        "title": "Addebito di {{total}}"
+        "title": "Addebito di {{total}}",
+        "balanceTitle": "Saldo di {{total}}"
       },
       "confirmed": {
         "later": "Oggi non hai pagato nulla.",
         "onSite": "Pagherai in struttura, all'arrivo.",
         "paid": "La conferma con il codice è nella tua email.",
-        "title": "Prenotazione confermata"
+        "title": "Prenotazione confermata",
+        "deposit": "Hai pagato l'acconto di {{amount}}."
       },
       "departure": {
         "text": "{{day}}, entro le {{time}}",
@@ -34694,7 +34711,7 @@
       "chosen": "{{value}} su {{max}}",
       "counter": "{{length}}/{{max}}",
       "error": "Non siamo riusciti a pubblicare la recensione. Riprova tra poco.",
-      "howItWorks": "La recensione si pubblica subito sul sito di prenotazione e non si può modificare; l'host può rispondere. Sono recensioni verificate: solo di chi ha soggiornato dopo aver prenotato da questo sito, una per soggiorno (testo in bozza).",
+      "howItWorks": "La recensione si pubblica subito sul sito di prenotazione e non si può modificare; l'host può rispondere. Sono recensioni verificate: solo di chi ha soggiornato dopo aver prenotato da questo sito, una per soggiorno.",
       "ratingLegend": "Com'è andato il soggiorno?",
       "ratingRequired": "Scegli un voto da 1 a 5 stelle.",
       "sending": "Pubblico…",
@@ -34718,7 +34735,7 @@
       "pageTitle": "La tua recensione",
       "thanksText": "La recensione è pubblicata sul sito di prenotazione.",
       "thanksTitle": "Grazie: la recensione è pubblicata",
-      "title": "Com'è andato il tuo soggiorno?"
+      "title": "La tua recensione"
     },
     "listLabel": "Recensioni degli ospiti",
     "loadError": "Non riusciamo a caricare le recensioni.",
