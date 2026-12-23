@@ -1,12 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminApi } from '@/api/admin.api';
 import { AdminConsoleApi } from '@/api/admin-console.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
+import { stubViewportWidth } from '@/test/viewport';
 import { AdminDashboardPage } from '../admin-dashboard-page';
 
 vi.mock('@/api/admin.api', () => ({ AdminApi: { getOverview: vi.fn() } }));
@@ -36,6 +37,8 @@ describe('AdminDashboardPage', () => {
     vi.mocked(AdminApi.getOverview).mockReset().mockResolvedValue(overview);
   });
 
+  afterEach(() => vi.unstubAllGlobals());
+
   it('only shows platform figures and opens the corresponding filtered queues', async () => {
     setup();
     expect(await screen.findByText(/483,41/)).toBeVisible();
@@ -61,7 +64,7 @@ describe('AdminDashboardPage', () => {
   it('reads the new workspaces and the CasaZen invoicing only with the staff console', async () => {
     vi.mocked(AdminConsoleApi.getDashboard).mockReset().mockResolvedValue({
       newWorkspaces: [
-        { orgId: 'o1', name: 'Agenzia Lago Test', createdAt: '2026-12-18T09:00:00Z', properties: 2, activationState: 'channels_to_connect' },
+        { orgId: 'o1', name: 'Agenzia Lago Test', contactEmail: 'admin@example.com', createdAt: '2026-12-18T09:00:00Z', properties: 2, activationState: 'channels_to_connect' },
         { orgId: 'o2', name: 'Casa Monti Test', createdAt: '2026-12-17T09:00:00Z', properties: 1, activationState: 'active' },
       ],
       platformInvoicing: { sandbox: true, channelReady: true, sendingEnabled: true, toCheck: 0, rejected: 2, lastSentAt: null },
@@ -70,6 +73,7 @@ describe('AdminDashboardPage', () => {
     const workspaces = await screen.findByTestId('staff-new-workspaces');
     expect(workspaces).toHaveTextContent('Agenzia Lago Test');
     expect(workspaces).toHaveTextContent('Canali da collegare');
+    expect(workspaces).toHaveTextContent('admin@example.com');
     expect(workspaces).toHaveTextContent('18/12');
     expect(screen.getByRole('link', { name: /Tutti i workspace/ })).toHaveAttribute('href', '/app/admin/workspaces');
     const invoicing = screen.getByTestId('staff-platform-invoicing');
@@ -85,5 +89,31 @@ describe('AdminDashboardPage', () => {
     expect(await screen.findByText(/483,41/)).toBeVisible();
     expect(screen.queryByTestId('staff-new-workspaces')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('puts the figures first, then the queues from the most urgent, with the other statuses open', async () => {
+    vi.mocked(AdminApi.getOverview).mockResolvedValue({ ...overview, sdiRejected: 1, sdiReview: 4 });
+    setup();
+    await screen.findByText(/483,41/);
+    const links = screen.getAllByRole('link').map(link => link.getAttribute('href'));
+    expect(links.slice(0, 11)).toEqual([
+      '/app/admin/users', '/app/admin/workspaces', '/app/admin/workspaces?f_subscriptionStatus=Active', '/app/admin/billing',
+      '/app/admin/billing?chip=failed', '/app/admin/billing?chip=rejected',
+      '/app/admin/workspaces?f_subscriptionStatus=Unpaid', '/app/admin/workspaces?f_subscriptionStatus=PastDue',
+      '/app/admin/billing?f_taxReview=true', '/app/admin/billing?chip=manual_required', '/app/admin/billing?chip=review',
+    ]);
+    expect(screen.getByText('dal più urgente')).toBeVisible();
+    expect(screen.getByRole('link', { name: /In attesa 10/ })).toBeVisible();
+    expect(screen.getByRole('link', { name: /In prova 10/ })).toBeVisible();
+  });
+
+  it('names the page each queue opens on a phone', async () => {
+    stubViewportWidth(390);
+    setup();
+    expect(await screen.findByRole('link', { name: 'Invio non riuscito · 2 · Fatturazione e SDI' })).toHaveAttribute('href', '/app/admin/billing?chip=failed');
+    expect(screen.getByRole('link', { name: 'Insoluti · 2 · Workspace' })).toHaveAttribute('href', '/app/admin/workspaces?f_subscriptionStatus=Unpaid');
+    expect(screen.getByRole('link', { name: /Lordo del mese · 13 fatture/ })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Panoramica CasaZen' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Aggiorna' })).toBeVisible();
   });
 });
