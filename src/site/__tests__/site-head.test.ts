@@ -156,7 +156,7 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
   });
 });
 
-it('links the company profile to the existing software and website without claiming external profiles', () => {
+it('links the company profile to the existing software and website and verified social profiles', () => {
   const origin = 'https://www.example.test';
   const page = sitePageById('about');
   const head = buildSiteHead({ page, title: 'CasaZen', description: 'PMS', origin, legal: NO_LEGAL });
@@ -164,7 +164,11 @@ it('links the company profile to the existing software and website without claim
   expect(head).toContain('"@id":"https://www.example.test/#organization"');
   expect(head).toContain('"@id":"https://www.example.test/#software"');
   expect(head).toContain('"@id":"https://www.example.test/#website"');
-  expect(head).not.toContain('sameAs');
+  expect(head).toContain('"sameAs":' + JSON.stringify([
+    'https://www.instagram.com/casazenpms/',
+    'https://www.linkedin.com/company/casazenpms/',
+    'https://www.facebook.com/1571781939341242/',
+  ]));
   expect(buildWebSiteJsonLd(origin).alternateName).toBe('example.test');
 });
 
