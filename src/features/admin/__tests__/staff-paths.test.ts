@@ -7,7 +7,7 @@ describe('Staff navigation', () => {
     const groups = Object.keys(STAFF_PATHS) as StaffPath[];
     const links = groups.flatMap(group => staffSteps(group, () => true));
     expect(groups).toHaveLength(6);
-    expect(new Set(links.map(step => step.href)).size).toBe(25);
+    expect(new Set(links.map(step => step.href)).size).toBe(26);
     expect(links.some(step => step.href.endsWith('/playground'))).toBe(false);
   });
 
