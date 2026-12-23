@@ -125,7 +125,7 @@ function PaymentsPage() {
 
   return (
     <div className="min-w-0 space-y-5 max-md:space-y-3 xl:px-2" data-testid="admin-service-payments-page">
-      <PageHeader title={t('admin.suppliers.title')} description={t(`${key}.description`)} />
+      <PageHeader title={t('admin.suppliers.title')} description={t(`${key}.description`)} crumbs={[]} />
       <DeskListView<AdminServicePayment>
         list={list}
         rows={rows.data?.items ?? []}
