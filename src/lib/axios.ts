@@ -1,3 +1,4 @@
+import { currentDemoWorkspace } from '@/lib/demo-workspace';
 import axios, { isAxiosError } from 'axios';
 import type { AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { isGuidedDemo } from '@/lib/guided-demo/session';
@@ -115,12 +116,33 @@ function auth0ErrorCode(error: unknown): string {
   return 'token_error';
 }
 
+const WORKSPACE_HEADER = 'X-Demo-Workspace';
+
+function requestWorkspace(config: InternalAxiosRequestConfig) {
+  return config.url === '/users/me/workspaces' ? undefined : currentDemoWorkspace();
+}
+
+function checkWorkspace(config: InternalAxiosRequestConfig) {
+  if (config.headers.get(WORKSPACE_HEADER) !== requestWorkspace(config)) {
+    throw new axios.CanceledError('Workspace changed');
+  }
+}
+
 async function attachAccessToken(config: InternalAxiosRequestConfig): Promise<InternalAxiosRequestConfig> {
   if (isGuidedDemo()) {
     config.adapter = (await import('@/lib/guided-demo/adapter')).guidedDemoAdapter;
     return config;
   }
-  if (config.public) return config;
+  if (config.public) {
+    config.headers.delete(WORKSPACE_HEADER);
+    return config;
+  }
+
+  // A retry belongs to the original workspace even if the user switched during refresh.
+  if (config.authRetried) checkWorkspace(config);
+  const workspace = requestWorkspace(config);
+  if (workspace) config.headers.set(WORKSPACE_HEADER, workspace);
+  else config.headers.delete(WORKSPACE_HEADER);
 
   const getAccessToken = authHandlers?.getAccessToken;
   if (!getAccessToken) throw new AuthTokenUnavailableError('no_auth_provider');
@@ -136,6 +158,7 @@ async function attachAccessToken(config: InternalAxiosRequestConfig): Promise<In
 
   if (!token) throw new AuthTokenUnavailableError('empty_token');
   config.headers.Authorization = `Bearer ${token}`;
+  checkWorkspace(config);
   return config;
 }
 
@@ -187,6 +210,7 @@ async function handleResponseError(error: unknown): Promise<AxiosResponse> {
   }
 
   const { config } = error;
+  checkWorkspace(config);
   const { status, data } = error.response;
 
   if (status === 401) {
@@ -199,6 +223,7 @@ async function handleResponseError(error: unknown): Promise<AxiosResponse> {
       } catch {
         refreshed = undefined;
       }
+      checkWorkspace(config);
       if (refreshed) return axiosInstance.request(config);
     }
     requestRelogin();
@@ -211,6 +236,9 @@ async function handleResponseError(error: unknown): Promise<AxiosResponse> {
 
 axiosInstance.interceptors.request.use(attachAccessToken);
 axiosInstance.interceptors.request.use(attachSupplierDelegation);
-axiosInstance.interceptors.response.use((response) => response, handleResponseError);
+axiosInstance.interceptors.response.use((response) => {
+  if (!response.config.public && !isGuidedDemo()) checkWorkspace(response.config);
+  return response;
+}, handleResponseError);
 
 export default axiosInstance;

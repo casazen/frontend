@@ -14,6 +14,7 @@ export type CommissionAddress = Record<
 export interface PlatformBill {
   id: string;
   kind: string;
+  pilotListAmount?: number | null;
   party: string;
   origin: string | null;
   number: string | null;

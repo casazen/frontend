@@ -41,6 +41,21 @@ function money(value: number, currency: string | null, lang: string) {
   if (!currency || !/^[a-z]{3}$/i.test(currency)) return new Intl.NumberFormat(lang).format(value);
   return new Intl.NumberFormat(lang, { style: 'currency', currency }).format(value);
 }
+function PilotPreview({ bill }: { bill: PlatformBill }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <div className="space-y-1 text-sm">
+      <strong>{t('platformFiscal.pilotTitle')}</strong>
+      <p>{bill.party} · {formatRomeDateTime(bill.createdAt, i18n.language, dateOnly)}</p>
+      {bill.pilotListAmount != null && (
+        <p>{t('platformFiscal.pilotDiscount', { amount: money(bill.pilotListAmount, bill.currency, i18n.language) })}</p>
+      )}
+      <p className="font-semibold">{t('platformFiscal.pilotTotal', { amount: money(bill.total, bill.currency, i18n.language) })}</p>
+      <p className="text-muted-foreground">{t('platformFiscal.pilotNote')}</p>
+    </div>
+  );
+}
+
 function previousMonth() {
   const [year, month] = todayInRome(new Date()).split('-').map(Number);
   return utcStayDate(new Date(Date.UTC(year, month - 2, 1))).slice(0, 7);
@@ -89,6 +104,7 @@ export function PlatformFiscalDetail({ id }: { id: string }) {
     },
   });
   const doc = detail.data?.invoice;
+  if (doc?.status === 'pilot_preview') return <PilotPreview bill={doc} />;
   const issuing = flags.platformFiscalAutomation || doc?.hasDraft;
   return (
     <section className={section} aria-label={t('platformFiscal.detail')}>
@@ -337,6 +353,9 @@ function Registry({ scope, orgKey }: { scope: PlatformScope; orgKey?: string }) 
     setSelected(null);
   }
   function row(b: PlatformBill) {
+    if (b.status === 'pilot_preview') {
+      return <li key={b.id} className="border-b py-3"><PilotPreview bill={b} /></li>;
+    }
     return (
       <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-3">
         <div className="min-w-0">
