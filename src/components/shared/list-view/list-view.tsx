@@ -427,7 +427,7 @@ export function ListView<Row>({
       data-testid={testId}
       className={cn('min-w-0 text-card-foreground', flat && '[&_button]:min-h-11 [&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11', className)}
     >
-      {nothingAtAll ? null : (
+      {nothingAtAll && !filterStart && !filterPills ? null : (
         <ListToolbar
           list={list}
           listState={listState}
