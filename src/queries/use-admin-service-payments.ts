@@ -1,44 +1,51 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
-import { AdminServicePaymentsApi, type AdminServicePaymentView, type RefundAdminServicePayment } from '@/api/admin-service-payments.api';
-import i18n from '@/i18n/config';
-import { getProblemMessage } from '@/lib/api-errors';
+import { AdminServicePaymentsApi, type AdminServicePaymentQuery, type RefundServicePayment } from '@/api/admin-service-payments.api';
+import { saveBlobAs, withJsonErrorBody } from '@/lib/file-download';
 
-const KEY = ['admin', 'service-payments'] as const;
+const PAYMENTS_KEY = ['admin', 'service-payments'] as const;
 
-export function useAdminServicePayments(query: { view: AdminServicePaymentView; page: number; pageSize: number }) {
+export function useAdminServicePayments(query: AdminServicePaymentQuery) {
   return useQuery({
-    queryKey: [...KEY, 'list', query],
+    queryKey: [...PAYMENTS_KEY, 'list', query],
     queryFn: () => AdminServicePaymentsApi.list(query),
     placeholderData: keepPreviousData,
   });
 }
 
-export function useAdminServicePaymentCounts() {
-  return useQuery({ queryKey: [...KEY, 'counts'], queryFn: () => AdminServicePaymentsApi.counts() });
+export function useAdminServicePaymentCounts(enabled = true) {
+  return useQuery({ queryKey: [...PAYMENTS_KEY, 'counts'], queryFn: () => AdminServicePaymentsApi.counts(), enabled, staleTime: 60_000 });
 }
 
 export function useAdminServicePayment(id: string | null) {
   return useQuery({
-    queryKey: [...KEY, 'detail', id],
+    queryKey: [...PAYMENTS_KEY, 'detail', id],
     queryFn: () => AdminServicePaymentsApi.get(id ?? ''),
-    enabled: !!id,
+    enabled: id !== null,
     refetchOnMount: 'always',
   });
 }
 
-export function useRefundAdminServicePayment(id: string) {
+/** Whatever the answer, the payment is read again: after a lost answer only the server knows whether the refund went out. */
+export function useRefundServicePayment(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: RefundAdminServicePayment) => AdminServicePaymentsApi.refund(id, body),
-    onSuccess: (refund) => {
-      if (refund.status === 'Failed') toast.error(i18n.t('admin.servicePayments.retry.failed'));
-      else toast.success(i18n.t('admin.servicePayments.retry.done'));
-    },
-    onError: (error) => toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('admin.servicePayments.retry.error')),
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: KEY });
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'service-disputes'] });
+    mutationFn: (body: RefundServicePayment) => AdminServicePaymentsApi.refund(id, body),
+    retry: false,
+    onSettled: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: PAYMENTS_KEY }),
+      queryClient.invalidateQueries({ queryKey: ['admin', 'service-disputes'] }),
+    ]),
+  });
+}
+
+export function useExportServicePayments() {
+  return useMutation({
+    mutationFn: async (month: string) => {
+      try {
+        saveBlobAs(await AdminServicePaymentsApi.exportMonth(month), `casazen-pagamenti-fornitori-${month}.csv`);
+      } catch (error) {
+        throw await withJsonErrorBody(error);
+      }
     },
   });
 }

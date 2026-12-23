@@ -376,6 +376,7 @@ describe('route-manifest main menu (UI-04a)', () => {
       // The staff work queues, from the light counts of the console.
       ['/app/admin/workspaces', 'staffWorkspaces'],
       ['/app/admin/billing', 'staffInvoices'],
+      ['/app/admin/suppliers/payments', 'staffPayments'],
       ['/app/admin/service-disputes', 'staffDisputes'],
       ['/app/admin/jobs', 'staffJobs'],
       ['/app/short-rent/messages', 'messages'],
@@ -479,6 +480,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/settings/ai',
       '/app/short-rent/settings/marketing',
     ],
+    '/app/admin/suppliers': ['/app/admin/suppliers/payments'],
     '/app/admin/settings': [
       '/app/admin/integrations',
       '/app/admin/settings/invoicing',
@@ -598,7 +600,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       expect(entry.navPlacement, entry.path).toBeUndefined();
       expect(entry.navGroup, entry.path).toBeUndefined();
       expect(entry.navBottom, entry.path).toBeUndefined();
-      if (entry.navCount) expect(['/app/short-rent/activities', '/app/short-rent/verifications', '/app/short-rent/approval-queue', '/app/short-rent/check-ins', '/app/short-rent/guest-requests']).toContain(entry.path);
+      if (entry.navCount) expect(['/app/short-rent/activities', '/app/short-rent/verifications', '/app/short-rent/approval-queue', '/app/short-rent/check-ins', '/app/short-rent/guest-requests', '/app/admin/suppliers/payments']).toContain(entry.path);
     }
   });
 

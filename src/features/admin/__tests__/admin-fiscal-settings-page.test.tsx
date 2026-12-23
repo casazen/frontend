@@ -40,6 +40,7 @@ function renderPage(setup = config) {
 
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'Salva impostazioni' }));
 const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const choose = (name: string) => fireEvent.click(screen.getByRole('radio', { name }));
 const testConnection = () => screen.findByRole('button', { name: 'Verifica connessione' });
 
 describe('AdminFiscalSettingsPage', () => {
@@ -115,7 +116,7 @@ describe('AdminFiscalSettingsPage', () => {
     vi.mocked(api.saveSettings).mockResolvedValue({ ...live, settings: { ...config.settings, preservation: 'external', enabled: true } });
     const allow = await screen.findByRole('switch', { name: 'Abilita invii reali allo SDI' });
     expect(allow).toBeDisabled();
-    change('Conservazione a norma', 'external');
+    choose('Servizio esterno già attivo');
     expect(allow).toBeEnabled();
     fireEvent.click(allow);
     expect(api.saveSettings).not.toHaveBeenCalled();
@@ -127,14 +128,14 @@ describe('AdminFiscalSettingsPage', () => {
     renderPage();
     await testConnection();
     vi.mocked(api.saveSettings).mockRejectedValue({ isAxiosError: true, response: { status: 409 } });
-    fireEvent.click(screen.getByRole('checkbox', { name: /Rimuovi il token/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Rimuovi il token/ }));
     save();
     const reload = await screen.findByRole('button', { name: 'Ricarica dati' });
     expect(api.saveSettings).toHaveBeenCalledWith({ settings: config.settings, clearToken: true });
     expect(screen.getByLabelText('Partita IVA')).toBeDisabled();
     fireEvent.click(reload);
     await waitFor(() => expect(screen.getByLabelText('Partita IVA')).toBeEnabled());
-    expect(screen.getByRole('checkbox')).not.toBeChecked();
+    expect(screen.getByRole('button', { name: /Rimuovi il token/ })).toBeEnabled();
   });
 
   it('reports a server-wide pause and leaves drafts accessible', async () => {
@@ -148,7 +149,7 @@ describe('AdminFiscalSettingsPage', () => {
     renderPage({ ...storage, preservationReady: true, settings: { ...storage.settings, preservation: 'external', enabled: true } });
     const allow = await screen.findByRole('switch');
     expect(allow).toBeChecked();
-    change('Conservazione a norma', 'openapi');
+    choose('Openapi');
     const test = screen.getByRole('button', { name: 'Verifica conservazione' });
     expect(screen.getByText(/sospende gli invii reali/)).toBeInTheDocument();
     expect(test).toBeDisabled();
@@ -196,7 +197,7 @@ describe('AdminFiscalSettingsPage', () => {
     expect(screen.getByRole('switch')).toBeEnabled();
     expect(screen.getByRole('switch')).not.toBeChecked();
     expect(screen.queryByRole('button', { name: 'Attiva conservazione' })).not.toBeInTheDocument();
-    change('Conservazione a norma', 'external');
+    choose('Servizio esterno già attivo');
     expect(screen.getByText(/Cambiare questa impostazione non annulla il servizio/)).toBeInTheDocument();
   });
 

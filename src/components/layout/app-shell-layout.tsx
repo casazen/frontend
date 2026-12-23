@@ -11,7 +11,6 @@ import { serverSearchSource } from '@/components/shared/command-palette/sources/
 import { CommandPaletteTrigger } from '@/components/shared/command-palette/command-palette-trigger';
 import { AlertPopup } from '@/components/shared/alert-popup';
 import { DemoBanner } from '@/components/shared/demo-banner';
-import { STAFF_DRAWER_KINDS } from '@/features/admin/service-payments/paths';
 import { DetailDrawerHost } from '@/components/shared/detail-drawer/detail-drawer-host';
 import { ComplianceDrawerReturn } from '@/features/compliance/compliance-drawer/compliance-drawer-welcome';
 import { SupplierSuspendedBanner } from '@/features/supplier/components/supplier-suspended-banner';
@@ -23,6 +22,7 @@ import { GuideBanner } from '@/features/guided-path/guide-banner';
 import { GuideButton } from '@/features/guide/guide-panel';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { AskProvider } from '@/features/assistant/ask/ask-provider';
+import { AutomationHost } from '@/features/automation/automation-host';
 import { AskCasaZenButton } from '@/features/assistant/ask/ask-trigger';
 import { Header } from './header';
 import { LegalConsentsNotice } from './legal-consents-notice';
@@ -114,9 +114,10 @@ export function AppShellLayout({ contextKey, navigationContext: requestedNavigat
             </div>
           </div>
           <RouteFocus mainRef={mainRef} />
-          <DetailDrawerHost kinds={staff ? STAFF_DRAWER_KINDS : undefined} />
+          {!staff && <DetailDrawerHost />}
           {!staff && <AlertPopup />}
           {navigationContext === 'short-rent' ? <FirstRunWizard /> : null}
+          {navigationContext === 'short-rent' ? <AutomationHost /> : null}
         </CommandPaletteProvider>
       </AskProvider>
     </AppShellContext.Provider>

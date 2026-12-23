@@ -98,9 +98,10 @@ interface ListRowActionsProps {
   menu?: readonly ListMenuEntry[];
   name: string;
   card?: boolean;
+  inline?: boolean;
 }
 
-export function ListRowActions({ primary, menu = [], name, card = false }: ListRowActionsProps) {
+export function ListRowActions({ primary, menu = [], name, card = false, inline = false }: ListRowActionsProps) {
   const { t } = useTranslation();
   const hasMenu = menu.some((entry) => entry !== 'separator');
   if (!primary && !hasMenu) return null;
@@ -108,7 +109,7 @@ export function ListRowActions({ primary, menu = [], name, card = false }: ListR
   return (
     <div className={cn('flex items-center gap-2', card ? 'justify-end' : 'justify-end whitespace-nowrap')} data-no-swipe="">
       {primary ? <ListPrimaryAction action={primary} className={card ? 'min-h-11 flex-1 pointer-coarse:min-h-11' : undefined} /> : null}
-      {hasMenu ? (
+      {inline ? menu.map((entry) => entry === 'separator' ? null : <ListPrimaryAction key={entry.id ?? entry.label} action={{ ...entry, variant: entry.variant ?? 'ghost' }} />) : hasMenu ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button type="button" variant="ghost" size="icon" aria-label={t('listView.row.more', { name })} className="shrink-0">

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
@@ -6,9 +7,12 @@ import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags
 import { ROUTE_MANIFEST } from '@/config/route-manifest';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
+import type { NavCounts } from '@/hooks/use-nav-counts';
 import { NavSectionTabs } from '../nav-section-tabs';
 import { PageHeader } from '../page-header';
 
+const navCounts = vi.hoisted(() => ({ current: {} as NavCounts }));
+vi.mock('@/hooks/use-nav-counts', () => ({ useNavCounts: () => navCounts.current }));
 vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 interface Options {
   hasPermission?: WorkspaceContextValue['hasPermission'];
@@ -46,6 +50,7 @@ describe('NavSectionTabs (UI-04a)', () => {
 
   afterEach(() => {
     cleanup();
+    navCounts.current = {};
   });
 
   it('NavSectionTabs_EntryOfTheMenu_ShowsItsOwnPageAndThoseThatHangFromIt', () => {
@@ -170,6 +175,13 @@ describe('NavSectionTabs (UI-04a)', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('NavSectionTabs_StaffConsole_ShowsTheCountOfTheEntryToo', () => {
+    navCounts.current = { staffJobs: 1 };
+    renderAt('/app/admin/property-preparation', { flags: { staffConsole: true }, children: <QueryClientProvider client={new QueryClient()}><NavSectionTabs /></QueryClientProvider> });
+    expect(tabs('Sezioni di Processi')[0]).toHaveTextContent(/^Processi\s*1/);
+    expect(tabs('Sezioni di Processi')[1]).toHaveTextContent(/^Preparazione strutture$/);
+  });
+
   it('NavSectionTabs_NoWorkspace_ShowsEveryPageOfTheSection', () => {
     renderAt('/app/short-rent/bookings', { withWorkspace: false });
 
@@ -264,7 +276,7 @@ describe('every page of a section has the head that draws the tabs', () => {
     const files = componentSources(path);
 
     expect(files.length, `no component found for ${path}`).toBeGreaterThan(0);
-    expect(files.some((source) => /<(PageHeader|ServicePageHeader|InterventionsSections|StaffSupplierSections)\b/.test(source)),
+    expect(files.some((source) => /<(PageHeader|ServicePageHeader|InterventionsSections|PlatformBillingHeader)\b/.test(source)),
       `${path} has no page header that renders the section tabs`).toBe(true);
   });
 });

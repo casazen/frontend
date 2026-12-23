@@ -24,6 +24,7 @@ const PILL_COLOR: Record<NavCountKey, string> = {
   settingsTodo: 'bg-warning',
   staffInvoices: 'bg-[var(--terra-600)] text-white',
   staffDisputes: 'bg-[var(--terra-600)] text-white',
+  staffPayments: 'bg-[var(--terra-600)] text-white',
   staffAssist: 'bg-[var(--terra-600)] text-white',
   staffJobs: 'bg-[var(--terra-600)] text-white',
   staffWorkspaces: 'bg-[var(--terra-600)] text-white',

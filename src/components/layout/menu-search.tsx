@@ -15,11 +15,13 @@ interface MenuSearchProps {
   entries: RouteManifestEntry[];
   counts: NavCounts;
   onNavigate?: () => void;
+  label?: string;
   children: ReactNode;
 }
 
-export function MenuSearch({ entries, counts, children, onNavigate }: MenuSearchProps) {
+export function MenuSearch({ entries, counts, children, onNavigate, label: searchLabel }: MenuSearchProps) {
   const { t } = useTranslation();
+  const placeholder = searchLabel ?? t('nav.searchMenu');
   const palette = useContext(CommandPaletteContext);
   const { pathname } = useLocation();
   const input = useRef<HTMLInputElement>(null);
@@ -50,7 +52,7 @@ export function MenuSearch({ entries, counts, children, onNavigate }: MenuSearch
               clear();
             }
           }}
-          aria-label={t('nav.searchMenu')} placeholder={t('nav.searchMenu')}
+          aria-label={placeholder} placeholder={placeholder}
           className="h-11 pl-9 pr-11 [&::-webkit-search-cancel-button]:hidden" />
         {query && (
           <button type="button" onClick={clear} aria-label={t('nav.clearMenuSearch')}

@@ -175,18 +175,13 @@ describe('HostInvitesContent', () => {
     expect(screen.getByTestId('host-invite-state-h-used')).toHaveTextContent('Usato');
   });
 
-  it('HostInvitesTable_WithTheInviter_ShowsTheirInitialsAndEachStateWithAnIconAndItsWords', () => {
-    const fromAnna: HostInvite = { ...PENDING, invitedBy: { name: 'Anna Bianchi', orgName: 'TEST Agenzia' } };
+  it('HostInvitesTable_ShowsEachStateWithAnIconAndItsWords', () => {
     render(
       <I18nextProvider i18n={i18n}>
-        <HostInvitesTable invites={[fromAnna, USED]} showInviter onResend={vi.fn()} onRevoke={vi.fn()} />
+        <HostInvitesTable invites={[PENDING, USED]} onResend={vi.fn()} onRevoke={vi.fn()} />
       </I18nextProvider>,
     );
 
-    const inviter = screen.getByTestId('host-invite-inviter-h-pending');
-    expect(inviter.querySelector('[data-monogram]')).toHaveTextContent('AB');
-    expect(inviter).toHaveTextContent('Anna Bianchi');
-    expect(screen.getByTestId('host-invite-inviter-h-used').querySelector('[data-monogram]')).toBeNull();
     expect(screen.getByTestId('host-invite-state-h-pending')).toHaveTextContent('In attesa');
     expect(screen.getByTestId('host-invite-state-h-pending').querySelector('svg.lucide-hourglass')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByTestId('host-invite-state-h-used').querySelector('svg')).not.toBeNull();

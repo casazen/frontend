@@ -65,9 +65,10 @@ export function canPrepare(invoice: PlatformInvoice | PlatformBill) {
 export function invoiceStep(invoice: PlatformInvoice) {
   if (invoice.sdiStatus === 'rejected') return 'rejection';
   if (!canPrepare(invoice)) {
-    if (invoice.dispatchState === 'uncertain' || invoice.sdiStatus === 'submitted') return 'outcome';
-    if (invoice.sdiStatus === 'failed') return 'inspect';
-    if (invoice.hasReceipt || invoice.sdiStatus === 'delivered') return 'documents';
+    if (invoice.dispatchState === 'uncertain' || invoice.sdiStatus === 'failed') return 'inspect';
+    if (invoice.sdiStatus === 'submitted') return 'outcome';
+    if (invoice.sdiStatus === 'delivered') return invoice.approvedSandbox ? 'documents' : 'outcome';
+    if (invoice.hasReceipt) return 'documents';
     return 'details';
   }
   if (invoice.taxReviewReason) return 'tax';

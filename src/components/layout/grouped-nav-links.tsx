@@ -9,11 +9,12 @@ import type { ContextNav, RouteManifestEntry } from '@/config/route-manifest';
 import type { NavCounts } from '@/hooks/use-nav-counts';
 import { NavCountPill } from './nav-count-pill';
 import { NavIcon } from './nav-icon';
+import { NAV_GROUP_LABEL, NAV_LIST, NAV_LIST_ROW, NAV_LIST_TILE } from './nav-list-styles';
 import { useAppShell } from './app-shell-context';
 import { DEFAULT_WORKSPACE_VIEW, useUiStore } from '@/store/ui-store';
 import { useRailTooltip } from './rail-tooltip';
 
-type NavVariant = 'sidebar' | 'sheet';
+type NavVariant = 'sidebar' | 'sheet' | 'list';
 
 interface GroupedNavLinksProps {
   nav: ContextNav;
@@ -26,7 +27,7 @@ interface GroupedNavLinksProps {
 
 const ACCENT_TEXT = 'text-[color:var(--color-primary-text,var(--color-primary))]';
 
-const LINK_STYLES: Record<NavVariant, { row: string; active: string; inactive: string }> = {
+const LINK_STYLES: Record<'sidebar' | 'sheet', { row: string; active: string; inactive: string }> = {
   sidebar: {
     row: 'relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
     active: `bg-primary/10 font-semibold ${ACCENT_TEXT}`,
@@ -94,9 +95,31 @@ function NavTile({ entry, active, count, onNavigate }: Omit<NavLinkItemProps, 'c
   );
 }
 
+function NavListRow({ entry, active, count, onNavigate }: Omit<NavLinkItemProps, 'collapsed'>) {
+  const { t } = useTranslation();
+  return (
+    <Link to={entry.path} onClick={onNavigate} aria-current={active ? 'page' : undefined} className={NAV_LIST_ROW}>
+      <span className={NAV_LIST_TILE}><NavIcon name={entry.icon} className="size-4" /></span>
+      <span className="min-w-0 flex-1 break-words">{getNavLabel(entry, t)}</span>
+      <NavCountPill entry={entry} count={count} className="bg-danger-soft text-danger-foreground ring-1 ring-inset ring-danger-border" />
+    </Link>
+  );
+}
+
+/** Entries as the rows of a list that has rows of its own too. */
+export function NavListRows({ entries, matchEntries, counts = {}, onNavigate }: Omit<FooterNavLinksProps, 'collapsed'>) {
+  const activePath = resolveActiveNavEntry(useMenuLocation(matchEntries), matchEntries)?.path;
+  return entries.map((entry) => (
+    <li key={entry.path}>
+      <NavListRow entry={entry} active={entry.path === activePath} count={entry.navCount ? (counts[entry.navCount] ?? 0) : 0} onNavigate={onNavigate} />
+    </li>
+  ));
+}
+
 const GROUP_LABEL_STYLES: Record<NavVariant, string> = {
   sidebar: 'px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground',
   sheet: 'px-1 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground',
+  list: NAV_GROUP_LABEL,
 };
 
 /**
@@ -233,7 +256,7 @@ export function GroupedNavLinks({
   } : originalNav;
   const [folded, setFolded] = useState<Record<string, boolean>>({});
   const activePath = resolveActiveNavEntry(pathname, matchEntries)?.path;
-  const isSheet = variant === 'sheet';
+  const isSheet = variant !== 'sidebar';
   const groupCount =
     nav.sections.length + (isSheet && nav.more.length > 0 ? 1 : 0) + (isSheet && nav.footer.length > 0 ? 1 : 0);
   const showGroupLabels = groupCount > 1 && !collapsed;
@@ -242,7 +265,9 @@ export function GroupedNavLinks({
     const entryCount = entry.navCount ? (counts[entry.navCount] ?? 0) : 0;
     return (
       <li key={entry.path}>
-        {isSheet ? (
+        {variant === 'list' ? (
+          <NavListRow entry={entry} active={entry.path === activePath} count={entryCount} onNavigate={onNavigate} />
+        ) : isSheet ? (
           <NavTile entry={entry} active={entry.path === activePath} count={entryCount} onNavigate={onNavigate} />
         ) : (
           <NavLinkItem
@@ -257,7 +282,7 @@ export function GroupedNavLinks({
     );
   };
 
-  const listClass = isSheet ? 'grid grid-cols-1 gap-1.5 min-[23rem]:grid-cols-2' : 'flex flex-col gap-0.5';
+  const listClass = variant === 'list' ? NAV_LIST : isSheet ? 'grid grid-cols-1 gap-1.5 min-[23rem]:grid-cols-2' : 'flex flex-col gap-0.5';
 
   return (
     <div className={cn('flex flex-col', isSheet ? 'gap-5' : 'gap-4')}>
@@ -314,7 +339,7 @@ export function GroupedNavLinks({
           data-testid="nav-group-more"
         >
           {showGroupLabels ? (
-            <p id={`${baseId}-more`} className={GROUP_LABEL_STYLES.sheet}>
+            <p id={`${baseId}-more`} className={GROUP_LABEL_STYLES[variant]}>
               {t('nav.more')}
             </p>
           ) : null}
@@ -339,7 +364,7 @@ export function GroupedNavLinks({
           data-testid="nav-group-footer"
         >
           {showGroupLabels ? (
-            <p id={`${baseId}-footer`} className={GROUP_LABEL_STYLES.sheet}>
+            <p id={`${baseId}-footer`} className={GROUP_LABEL_STYLES[variant]}>
               {t('nav.group.footer')}
             </p>
           ) : null}

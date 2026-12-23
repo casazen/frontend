@@ -29,7 +29,7 @@ beforeEach(async () => {
 describe('super admin agency invitations', () => {
   it('offers only the founder of a new agency, without existing organization or supplier choices', async () => {
     renderPage();
-    expect(await screen.findByTestId('host-invites-empty')).toBeInTheDocument();
+    expect(await screen.findByText('Non ci sono ancora inviti.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Invita l’amministratore di una nuova agenzia' })).toBeInTheDocument();
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
     expect(screen.queryByTestId('invite-email-input')).not.toBeInTheDocument();

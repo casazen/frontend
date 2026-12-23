@@ -8,7 +8,7 @@ export interface HeldServicePayment {
   refundedCents: number;
 }
 
-export type MoneySplitViewer = 'host' | 'supplier' | 'staff';
+export type MoneySplitViewer = 'host' | 'supplier';
 
 const HELD = new Set(['Held', 'Disputed', 'TransferFailed']);
 const PAID_OUT = new Set(['Released', 'Paid']);

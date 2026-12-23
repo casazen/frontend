@@ -1,68 +1,128 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import '@/config/detail-kinds';
+import { toast } from 'sonner';
 import i18n from '@/i18n/config';
-import { AdminServicePaymentsApi, type AdminServicePayment, type AdminServicePaymentRefund } from '@/api/admin-service-payments.api';
-import { DetailDrawerHost } from '@/components/shared/detail-drawer/detail-drawer-host';
-import { STAFF_DRAWER_KINDS } from '../service-payments/paths';
-import { AdminServicePaymentsPage } from '../service-payments/admin-service-payments-page';
+import { ApiClient } from '@/api/client';
+import type { AdminServicePayment, AdminServicePaymentRefund } from '@/api/admin-service-payments.api';
+import { AdminServicePaymentsPage } from '../admin-service-payments-page';
 
-vi.mock('@/components/layout/page-header', () => ({ PageHeader: ({ title }: { title: string }) => createElement('h1', null, title) }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn(), getBlob: vi.fn() } }));
+vi.mock('@/components/layout/page-header', () => ({ PageHeader: ({ title }: { title: string }) => <h1>{title}</h1> }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
-const payment: AdminServicePayment = {
-  id: 'p1', serviceRequestId: 'r1', supplierName: 'Pulizie Lario Test', payerName: 'Agenzia Demo', serviceName: 'Pulizie dopo la partenza', category: 'cleaning',
-  status: 'Released', paidVia: 'Stripe', amountCents: 17600, currency: 'EUR', commissionCents: 1600, netCents: 16000, refundedCents: 6000,
-  paidAt: '2026-12-17T08:40:00Z', createdAt: '2026-12-17T08:12:00Z', fundsModel: 'PlatformHeld', capturedAt: '2026-12-17T08:40:00Z', releaseAt: null, releasedAt: '2026-12-19T17:35:00Z',
-  stripePaymentIntentId: 'pi_TEST_204', stripeChargeId: 'ch_TEST_204', stripeTransferId: 'tr_TEST_204', transferGroup: 'service-request-TEST204', connectedAccountId: 'acct_TEST_LARIO',
-  transferFailureCode: null, transferNextAttemptAt: null, cardDisputeId: null, cardDisputeStatus: null, cardDisputeAt: null, refundFailed: false,
+const base: AdminServicePayment = {
+  id: 'p1', serviceRequestId: '3f2a90b1-0001', supplierOrgId: 's1', supplierName: 'TEST Pulizie', payerOrgId: 'o1', payerName: 'TEST Agenzia', propertyName: 'TEST Baita', serviceName: 'Pulizie dopo la partenza', category: 'cleaning', status: 'Held', paidVia: 'Stripe',
+  amountCents: 11000, currency: 'EUR', commissionPercent: 10, commissionCents: 1000, netCents: 10000, refundedCents: 0, commissionRefundedCents: 0,
+  requestedAt: '2026-12-14T09:00:00Z', lateAt: null, paidAt: '2026-12-15T09:00:00Z', failureCode: null, stripePaymentIntentId: 'pi_TEST1', connectedAccountId: 'acct_TEST1',
+  createdAt: '2026-12-14T09:00:00Z', fundsModel: 'PlatformHeld', capturedAt: '2026-12-15T09:00:00Z', releaseAt: '2026-12-24T09:00:00Z', releasedAt: null, stripeTransferId: null,
+  transferAttempts: 0, transferFailureCode: null, transferNextAttemptAt: null, cardDisputeId: null, cardDisputeStatus: null, cardDisputeAt: null,
+  authorizedAt: '2026-12-14T09:12:00Z', stripeChargeId: 'ch_TEST1', transferGroup: 'service-request-TEST1', refundFailed: false,
 };
 const refund: AdminServicePaymentRefund = {
-  id: 'f1', sequence: 1, amountCents: 6000, status: 'Succeeded', stripeRefundId: 're_TEST_204_1', failureCode: null, createdAt: '2026-12-19T17:21:00Z', completedAt: '2026-12-19T17:21:00Z',
+  id: 'f1', sequence: 1, amountCents: 4000, status: 'Failed', origin: 'Admin', stripeRefundId: 're_TEST1', failureCode: 'expired_or_canceled_card', reason: null,
+  commissionRefundedCents: 0, createdAt: '2026-12-16T09:00:00Z', completedAt: null,
 };
+let refunds: AdminServicePaymentRefund[] = [];
+const COUNTS = { all: 20, review: 6, held: 7, paid: 4, refunded: 3 };
+let row: AdminServicePayment = base;
 
-function open(value: AdminServicePayment, refunds: AdminServicePaymentRefund[]) {
-  vi.spyOn(AdminServicePaymentsApi, 'list').mockResolvedValue({ items: [value], totalCount: 1, page: 1, pageSize: 20 });
-  vi.spyOn(AdminServicePaymentsApi, 'counts').mockResolvedValue({ all: 6, review: 2, held: 1, paid: 1, refunded: 2 });
-  vi.spyOn(AdminServicePaymentsApi, 'get').mockResolvedValue({ payment: value, refunds });
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/app/admin/suppliers/payments'] }, createElement(AdminServicePaymentsPage), createElement(DetailDrawerHost, { kinds: STAFF_DRAWER_KINDS }))));
+const listCalls = () => vi.mocked(ApiClient.get).mock.calls.filter(([url]) => url === '/admin/supplier-payments').map(([, params]) => params as Record<string, unknown>);
+
+function renderPage() {
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter><AdminServicePaymentsPage /></MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+async function openPayment() {
+  renderPage();
+  fireEvent.click((await screen.findAllByTestId('service-payment-open-p1'))[0]);
+  return screen.findByTestId('service-payment-panel');
 }
 
 beforeEach(async () => {
+  vi.resetAllMocks();
   await i18n.changeLanguage('it');
+  refunds = [];
+  row = base;
+  vi.mocked(ApiClient.get).mockImplementation(async (url) => {
+    if (url === '/admin/service-payments/p1') return { payment: row, refunds };
+    if (url === '/admin/supplier-payments/counts') return COUNTS;
+    return { items: [row], totalCount: 1, page: 1, pageSize: 20 };
+  });
 });
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
+afterEach(cleanup);
 
-describe('«Fornitori › Pagamenti» of the staff console', () => {
-  it('shows for each payment where the money is, and the ids of every movement', async () => {
-    open(payment, [refund]);
-    const row = await screen.findByRole('row', { name: /Pulizie Lario Test/ });
-    for (const text of ['176,00 €', '60,00 €', '100,00 €']) expect(row).toHaveTextContent(text);
-    expect(screen.getByTestId('list-chip-Review')).toHaveTextContent('2');
+describe('«Pagamenti» of the staff console', () => {
+  it('takes the groups and their counts from the server', async () => {
+    await openPayment();
+    await waitFor(() => expect(screen.getByTestId('list-chip-Review')).toHaveTextContent('6'));
+    expect(screen.getByTestId('list-chip-Held')).toHaveTextContent('7');
 
-    fireEvent.click(within(row).getByTestId('service-payments-open'));
-    const movements = await screen.findByTestId('service-payment-movements', undefined, { timeout: 5000 });
-    for (const id of ['pi_TEST_204', 'ch_TEST_204', 're_TEST_204_1', 'tr_TEST_204']) expect(movements).toHaveTextContent(id);
-    expect(screen.getByTestId('service-payment-split')).toHaveTextContent('100,00 €');
-    expect(screen.getByTestId('service-payment-split')).toHaveTextContent('16,00 €');
-    expect(screen.queryByTestId('service-payment-retry')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('list-chip-Held'));
+
+    await waitFor(() => expect(listCalls().map((params) => params.view)).toEqual(['All', 'Held']));
   });
 
-  it('sends a refused refund again only after a confirmation, and never the guarantee', async () => {
-    const send = vi.spyOn(AdminServicePaymentsApi, 'refund').mockResolvedValue({ ...refund, sequence: 2 });
-    open({ ...payment, status: 'Disputed', refundedCents: 0, releasedAt: null, stripeTransferId: null, refundFailed: true }, [{ ...refund, status: 'Failed', stripeRefundId: null, failureCode: 'insufficient_funds' }]);
-    fireEvent.click((await screen.findAllByTestId('service-payments-open'))[0]);
-    expect(await screen.findByTestId('service-payment-next', undefined, { timeout: 5000 })).toHaveTextContent('60,00 €');
-    fireEvent.click(screen.getByTestId('service-payment-retry'));
-    expect(send).not.toHaveBeenCalled();
-    fireEvent.click(await screen.findByRole('button', { name: 'Sì, invia il rimborso' }));
-    await waitFor(() => expect(send).toHaveBeenCalledWith('p1', { amountCents: 6000, reason: 'Nuovo invio dopo un rimborso non riuscito', keepCommission: true }));
+  it('names the job and the refund Stripe refused without opening the payment', async () => {
+    row = { ...base, status: 'Disputed', refundFailed: true };
+    renderPage();
+    const [line] = await screen.findAllByRole('row', { name: /Pulizie dopo la partenza/ });
+    for (const text of ['INT-3F2A90B1', 'TEST Pulizie', 'Rimborso non riuscito']) expect(line).toHaveTextContent(text);
+  });
+
+  it('says where the money is', async () => {
+    const panel = await openPayment();
+    expect(within(panel).getByTestId('service-payment-split')).toHaveTextContent(/Sul conto Stripe di CasaZen110,00\s?€Totale pagato110,00\s?€/);
+    const movements = within(panel).getByTestId('payment-movements');
+    expect(movements).toHaveTextContent(/Importo bloccato sulla carta.*pi_TEST1.*Addebito sulla carta.*pi_TEST1.*ch_TEST1/);
+    expect(panel).toHaveTextContent('service-request-TEST1');
+  });
+
+  it('refunds only after the amount is confirmed, and never says it is done while Stripe is working', async () => {
+    vi.mocked(ApiClient.post).mockResolvedValue({ ...refund, status: 'Pending' });
+    await openPayment();
+    fireEvent.click(await screen.findByTestId('service-payment-refund'));
+    expect(screen.getByTestId('service-refund-amount')).toHaveValue('100');
+    fireEvent.change(screen.getByTestId('service-refund-amount'), { target: { value: '100,01' } });
+    fireEvent.click(screen.getByTestId('service-refund-continue'));
+    expect(screen.queryByTestId('service-refund-send')).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('service-refund-amount'), { target: { value: '40' } });
+    fireEvent.click(screen.getByTestId('service-refund-continue'));
+    expect(ApiClient.post).not.toHaveBeenCalled();
+    expect(screen.getByTestId('service-refund-dialog')).toHaveTextContent(/TEST Agenzia riceve 40,00\s?€/);
+    fireEvent.click(screen.getByTestId('service-refund-send'));
+
+    await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith('/admin/service-payments/p1/refund', { amountCents: 4000, reason: null, keepCommission: true }));
+    await waitFor(() => expect(toast.info).toHaveBeenCalled());
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('does not offer to send again when the answer was lost', async () => {
+    vi.mocked(ApiClient.post).mockRejectedValue(new Error('network'));
+    await openPayment();
+    fireEvent.click(await screen.findByTestId('service-payment-refund'));
+    fireEvent.click(screen.getByTestId('service-refund-continue'));
+    fireEvent.click(screen.getByTestId('service-refund-send'));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(i18n.t('admin.servicePayments.refund.unknown')));
+    expect(screen.queryByTestId('service-refund-dialog')).not.toBeInTheDocument();
+  });
+
+  it('sends a refused refund again with the same amount', async () => {
+    refunds = [refund];
+    vi.mocked(ApiClient.post).mockResolvedValue({ ...refund, id: 'f2', status: 'Succeeded' });
+    const panel = await openPayment();
+    expect(within(panel).getByTestId('service-payment-notice')).toHaveAttribute('data-notice', 'refundFailed');
+    fireEvent.click(await screen.findByTestId('service-payment-refund-again'));
+    expect(screen.getByTestId('service-refund-send')).toHaveTextContent(/40,00\s?€/);
+    fireEvent.click(screen.getByTestId('service-refund-send'));
+    await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith('/admin/service-payments/p1/refund', { amountCents: 4000, reason: 'Nuovo invio dopo un rimborso non riuscito', keepCommission: true }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
   });
 });
