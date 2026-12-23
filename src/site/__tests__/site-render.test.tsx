@@ -47,6 +47,17 @@ describe('public site render (SEO-VETRINA)', () => {
     expect(html).toContain('© 2026 CasaZen');
   });
 
+  it.each(['it', 'en'] as const)('links the official profiles in the %s footer', lng => {
+    const doc = new DOMParser().parseFromString(render('home', LEGAL, lng), 'text/html');
+    const label = lng === 'it' ? 'CasaZen sui social' : 'CasaZen on social media';
+    const links = doc.querySelectorAll<HTMLAnchorElement>(`footer nav[aria-label="${label}"] a`);
+    expect(Array.from(links, link => [link.textContent, link.href])).toEqual([
+      ['Instagram', 'https://www.instagram.com/casazenpms/'],
+      ['LinkedIn', 'https://www.linkedin.com/company/casazenpms/'],
+      ['Facebook', 'https://www.facebook.com/1571781939341242/'],
+    ]);
+  });
+
   it.each(['it', 'en'] as const)('render_home_%s_keepsPropertySearchOnTheSeparatePortal', lng => {
     const doc = new DOMParser().parseFromString(render('home', LEGAL, lng), 'text/html');
     expect(doc.querySelector('main h1')?.closest('#gestionale')).not.toBeNull();
