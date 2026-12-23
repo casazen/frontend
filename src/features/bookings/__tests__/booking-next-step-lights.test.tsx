@@ -33,7 +33,7 @@ vi.mock('@/hooks/use-workspace', () => ({
 }));
 
 const BOOKING_ID = 'b0c1d2e3-0000-4000-8000-000000000001';
-const HOST = ['booking.read', 'booking.write', 'property.read'];
+const HOST = ['booking.read', 'booking.write', 'property.read', 'alloggiati.submit'];
 
 const stay = (status: Booking['status']): Booking =>
   ({

@@ -16,7 +16,7 @@ const FOLLOW_MS = 4_000;
 const GAP = 12;
 const ACTIVE = 'data-guide-active';
 const NEXT = 'data-guide-next';
-const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])';
+const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]):not([type="file"]), select:not([disabled]), textarea:not([disabled])';
 const MOVES = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
 
 const openDialog = () => [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"]')].filter(isShown).at(-1);

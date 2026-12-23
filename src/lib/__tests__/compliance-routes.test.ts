@@ -95,7 +95,7 @@ describe('complianceActionRoute (CO-04, A5-09)', () => {
   });
 
   it('complianceActionRoute_WithTheWritePermissions_OpensTheScreenOfTheAction', () => {
-    const writer = permissions(['property.read', 'property.write', 'booking.read', 'booking.write', 'org.billing.admin']);
+    const writer = permissions(['property.read', 'property.write', 'booking.read', 'booking.write', 'alloggiati.submit', 'payment.write', 'org.billing.admin']);
 
     for (const action of COMPLIANCE_COCKPIT_ACTIONS) {
       expect(complianceActionRoute(itemFor(action), writer)).toBe(EXPECTED[action]);
@@ -223,7 +223,7 @@ describe('complianceActionRoute of the periods (E03/F03/US01/T01, AC-NF52-5)', (
     expect(complianceActionRoute(itemFor('RenewPoliceCredentials'), bookingOnly)).toBe('/app/short-rent/alloggiati');
     expect(complianceActionRoute(itemFor('ActivateOctorateSend'), bookingOnly)).toBeNull();
     expect(complianceActionRoute(periodItem('UploadIstatProof', '2026-09'), bookingOnly)).toBe(
-      `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-09&upload=1`,
+      `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-09`,
     );
     expect(complianceActionRoute(itemFor('ActivateOctorateSend'), propertyOnly)).toBe(EXPECTED.ActivateOctorateSend);
     expect(complianceActionRoute(itemFor('ActivateOctorateSend'), permissions(['property.read']))).toBe(`/app/short-rent/properties/${PROPERTY_ID}?section=connection-health`);
