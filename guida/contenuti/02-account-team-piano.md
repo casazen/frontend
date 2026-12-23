@@ -201,11 +201,11 @@ In **Contestazioni**, voce del menu sotto **Fornitori**, le schede «Da decidere
 
 Il riquadro «Prima valutazione AI», in cima alla pagina, regola la «Decisione automatica», la «Soglia di fiducia» (dal 50 al 100%) e il «Rimborso massimo deciso dall’AI»: se lo lasci vuoto, l’AI non rimborsa mai da sola e propone soltanto. Non decide mai da sola quando il fornitore non ha risposto in tempo o non si è presentato, con il motivo «Altro», sopra il rimborso massimo o sotto la soglia. Se il servizio AI non è configurato, il riquadro lo dice e decide sempre lo staff.
 
-In **Processi** seleziona **Processi non riusciti** per isolare gli errori. **Aggiorna** rilegge gli esiti senza avviare i processi. In **Ambiente demo** verifica l’organizzazione prima di reimpostare la vetrina. Se annulli, alla riapertura serve una nuova conferma.
+In **Processi** seleziona **Processi non riusciti** per isolare gli errori. **Aggiorna** rilegge gli esiti senza avviare i processi. In **Ambiente demo** verifica l’organizzazione prima di reimpostare la vetrina. Se annulli o cambi organizzazione, serve una nuova conferma.
 
-In **Impostazioni › Integrazioni**, apri una voce di **Funzioni attive** per leggerne la descrizione. Selezionala di nuovo per richiuderla. Il pannello mostra lo stato dell’ambiente e non lo modifica.
+In **Impostazioni › Integrazioni**, leggi in **Funzioni attive** che cosa fa ogni funzione e se è attiva: le attive sono le prime e **Mostra tutte** apre l’elenco completo. Il pannello mostra lo stato dell’ambiente e non lo modifica.
 
-Se un servizio segnala **Da completare** o **Non funziona**, scegli **Come risolvere**. CasaZen ricontrolla il servizio e, se il problema persiste, chiede all’IA istruzioni mirate. Il controllo automatico della pagina non genera richieste IA. Valuta i passaggi suggeriti, applica le modifiche necessarie e scegli **Verifica di nuovo**. Se manca il servizio IA, puoi configurarlo in **Impostazioni**.
+Se un servizio segnala **Da completare** o **Non funziona**, scegli **Come risolvere**. CasaZen ricontrolla il servizio e, se il problema persiste, chiede all’IA istruzioni mirate. Il controllo automatico della pagina non genera richieste IA. Valuta i passaggi suggeriti, applica le modifiche necessarie e scegli **Verifica**. Se manca il servizio IA, puoi configurarlo in **Impostazioni**.
 
 Se amministri un’agenzia con il piano Agency Base e la funzione è attiva, trovi le attività interne in **Persone → Attività** nell’area di amministrazione del tuo workspace.
 

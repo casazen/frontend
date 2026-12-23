@@ -1,23 +1,15 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { ListPanel } from '@/components/shared/list-view/list-panels';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { todayInRome } from '@/lib/stay-dates';
 import type { MarkVerifiedInput } from '@/api/ltr-reference-data.api';
 
 interface Props {
   open: boolean;
+  comune: string;
   subject: string;
   isSubmitting: boolean;
   onOpenChange: (open: boolean) => void;
@@ -29,8 +21,9 @@ interface Props {
  * checked against. The backend stores both with the admin and keeps the previous values in the audit log. Mount it with
  * a `key` per target so the fields start empty for each one.
  */
-export function LtrVerifyDialog({ open, subject, isSubmitting, onOpenChange, onConfirm }: Props) {
+export function LtrVerifyDialog({ open, comune, subject, isSubmitting, onOpenChange, onConfirm }: Props) {
   const { t } = useTranslation();
+  const formId = useId();
   const [verifiedAt, setVerifiedAt] = useState(() => todayInRome());
   const [source, setSource] = useState('');
   const today = todayInRome();
@@ -43,51 +36,25 @@ export function LtrVerifyDialog({ open, subject, isSubmitting, onOpenChange, onC
       await onConfirm({ verifiedAt, source: source.trim() });
       onOpenChange(false);
     } catch {
-      // Shown by the caller (toast); the dialog stays open.
+      // Shown by the caller (toast); the panel stays open.
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>{t('ltrReferenceData.verify.title', { subject })}</DialogTitle>
-            <DialogDescription>{t('ltrReferenceData.verify.description')}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1">
-            <Label htmlFor="ltr-verified-at">{t('ltrReferenceData.verify.date')}</Label>
-            <Input
-              id="ltr-verified-at"
-              type="date"
-              max={today}
-              value={verifiedAt}
-              onChange={(e) => setVerifiedAt(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="ltr-verification-source">{t('ltrReferenceData.verify.source')}</Label>
-            <Textarea
-              id="ltr-verification-source"
-              value={source}
-              maxLength={500}
-              onChange={(e) => setSource(e.target.value)}
-              placeholder={t('ltrReferenceData.verify.sourcePlaceholder')}
-              required
-            />
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {t('ltrReferenceData.cancel')}
-            </Button>
-            <Button type="submit" disabled={!valid || isSubmitting}>
-              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t('ltrReferenceData.verify.confirm')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <ListPanel open={open} onOpenChange={onOpenChange} testId="ltr-verify-panel"
+      eyebrow={`${t('ltrReferenceData.markVerified')} · ${subject}`} title={comune} description={t('ltrReferenceData.verify.description')}
+      footer={<>
+        <Button type="button" size="sm" variant="outline" className="max-md:min-h-12 pointer-coarse:min-h-11" onClick={() => onOpenChange(false)}>{t('ltrReferenceData.cancel')}</Button>
+        <Button type="submit" form={formId} size="sm" variant="ink" className="max-md:min-h-12 pointer-coarse:min-h-11" disabled={!valid} loading={isSubmitting}>{t('ltrReferenceData.save')}</Button>
+      </>}>
+      <form id={formId} onSubmit={(e) => void handleSubmit(e)} className="space-y-3.5">
+        <Field label={t('ltrReferenceData.verify.date')}>
+          <Input id="ltr-verified-at" type="date" className="min-h-11" max={today} value={verifiedAt} onChange={(e) => setVerifiedAt(e.target.value)} required />
+        </Field>
+        <Field label={t('ltrReferenceData.verify.source')}>
+          <Input id="ltr-verification-source" className="min-h-11" value={source} maxLength={500} placeholder={t('ltrReferenceData.verify.sourcePlaceholder')} onChange={(e) => setSource(e.target.value)} required />
+        </Field>
+      </form>
+    </ListPanel>
   );
 }

@@ -158,7 +158,7 @@ function PageHeaderWithTrail({ title, description, icon: Icon, media, status, ac
     .find((item) => item.to);
 
   if (phoneBar) {
-    const parent = Array.isArray(crumbs) ? back?.to : agencyLayout ? STAFF_SETTINGS_PATH : STAFF_BACK_TO_HOME.has(pathname) ? '/app/admin' : undefined;
+    const parent = Array.isArray(crumbs) ? crumbs.slice(0, -1).reverse().find((item) => item.to)?.to : agencyLayout ? STAFF_SETTINGS_PATH : STAFF_BACK_TO_HOME.has(pathname) ? '/app/admin' : undefined;
     return (
       <>
         <StaffPhoneBar

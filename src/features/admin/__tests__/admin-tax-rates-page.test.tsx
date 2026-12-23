@@ -106,11 +106,11 @@ describe('AdminTaxRatesPage', () => {
     await screen.findByTestId('tax-rate-source-rate-milano');
 
     fireEvent.click(screen.getByRole('button', { name: 'Nuova aliquota' }));
-    fireEvent.change(dialog().getByLabelText('Città *'), { target: { value: 'Lecco' } });
-    fireEvent.change(dialog().getByLabelText('Regione *'), { target: { value: 'LOM' } });
-    fireEvent.change(dialog().getByLabelText('Tariffa per notte *'), { target: { value: '1.5' } });
-    fireEvent.change(dialog().getByLabelText('In vigore dal *'), { target: { value: '2027-01-01' } });
-    fireEvent.change(dialog().getByLabelText('Fonte'), { target: { value: 'https://www.comune.lecco.it/imposta' } });
+    fireEvent.change(dialog().getByLabelText('Città'), { target: { value: 'Lecco' } });
+    fireEvent.change(dialog().getByLabelText('Regione'), { target: { value: 'LOM' } });
+    fireEvent.change(dialog().getByLabelText('Tariffa per notte (€)'), { target: { value: '1.5' } });
+    fireEvent.change(dialog().getByLabelText('In vigore dal'), { target: { value: '2027-01-01' } });
+    fireEvent.change(dialog().getByLabelText('URL della fonte'), { target: { value: 'https://www.comune.lecco.it/imposta' } });
     fireEvent.change(dialog().getByLabelText('Verifica'), { target: { value: 'ThirdParty' } });
     fireEvent.click(dialog().getByRole('button', { name: 'Crea' }));
 
@@ -139,14 +139,14 @@ describe('AdminTaxRatesPage', () => {
     await screen.findByTestId('tax-rate-source-rate-milano');
 
     fireEvent.click(screen.getByRole('button', { name: 'Nuova aliquota' }));
-    fireEvent.change(dialog().getByLabelText('Città *'), { target: { value: 'Rimini' } });
-    fireEvent.change(dialog().getByLabelText('Regione *'), { target: { value: 'EMR' } });
-    fireEvent.change(dialog().getByLabelText('Tipo di tariffa *'), { target: { value: 'PercentOfNightlyPrice' } });
-    fireEvent.change(await dialog().findByLabelText('Percentuale del prezzo (%) *'), { target: { value: '5.5' } });
-    fireEvent.change(dialog().getByLabelText('Tetto per persona per notte (€)'), { target: { value: '3' } });
-    fireEvent.change(dialog().getByLabelText('Stagione dal (MM-GG)'), { target: { value: '06-01' } });
-    fireEvent.change(dialog().getByLabelText('Stagione al (MM-GG)'), { target: { value: '09-30' } });
-    fireEvent.change(dialog().getByLabelText('In vigore dal *'), { target: { value: '2027-01-01' } });
+    fireEvent.change(dialog().getByLabelText('Città'), { target: { value: 'Rimini' } });
+    fireEvent.change(dialog().getByLabelText('Regione'), { target: { value: 'EMR' } });
+    fireEvent.change(dialog().getByLabelText('Metodo di calcolo'), { target: { value: 'PercentOfNightlyPrice' } });
+    fireEvent.change(await dialog().findByLabelText('Percentuale del prezzo (%)'), { target: { value: '5.5' } });
+    fireEvent.change(dialog().getByLabelText('Tetto per notte (€)'), { target: { value: '3' } });
+    fireEvent.change(dialog().getByLabelText('Inizio stagione (MM-GG)'), { target: { value: '06-01' } });
+    fireEvent.change(dialog().getByLabelText('Fine stagione (MM-GG)'), { target: { value: '09-30' } });
+    fireEvent.change(dialog().getByLabelText('In vigore dal'), { target: { value: '2027-01-01' } });
     fireEvent.click(dialog().getByRole('button', { name: 'Crea' }));
 
     await waitFor(() => expect(touristTaxApi.create).toHaveBeenCalledTimes(1));
@@ -167,9 +167,9 @@ describe('AdminTaxRatesPage', () => {
     await screen.findByTestId('tax-rate-source-rate-milano');
 
     fireEvent.click(screen.getByRole('button', { name: 'Nuova aliquota' }));
-    fireEvent.change(dialog().getByLabelText('Città *'), { target: { value: 'Lecco' } });
-    fireEvent.change(dialog().getByLabelText('Regione *'), { target: { value: 'LOM' } });
-    fireEvent.change(dialog().getByLabelText('Stagione dal (MM-GG)'), { target: { value: '02-01' } });
+    fireEvent.change(dialog().getByLabelText('Città'), { target: { value: 'Lecco' } });
+    fireEvent.change(dialog().getByLabelText('Regione'), { target: { value: 'LOM' } });
+    fireEvent.change(dialog().getByLabelText('Inizio stagione (MM-GG)'), { target: { value: '02-01' } });
     fireEvent.click(dialog().getByRole('button', { name: 'Crea' }));
 
     expect(await dialog().findByText(/Indica inizio e fine stagione/)).toBeInTheDocument();
@@ -187,8 +187,8 @@ describe('AdminTaxRatesPage', () => {
     await screen.findByTestId('tax-rate-source-rate-milano');
 
     fireEvent.click(screen.getByRole('button', { name: 'Nuova aliquota' }));
-    fireEvent.change(dialog().getByLabelText('Città *'), { target: { value: 'Lecco' } });
-    fireEvent.change(dialog().getByLabelText('Regione *'), { target: { value: 'LOM' } });
+    fireEvent.change(dialog().getByLabelText('Città'), { target: { value: 'Lecco' } });
+    fireEvent.change(dialog().getByLabelText('Regione'), { target: { value: 'LOM' } });
     fireEvent.click(dialog().getByRole('button', { name: 'Crea' }));
 
     await waitFor(() =>
@@ -197,7 +197,7 @@ describe('AdminTaxRatesPage', () => {
       ),
     );
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(dialog().getByLabelText('Città *')).toHaveValue('Lecco');
+    expect(dialog().getByLabelText('Città')).toHaveValue('Lecco');
   });
 
   it('create_EndBeforeStartAndEmptyMaxNights_ShowsFieldErrorOnlyForTheEndDate', async () => {
@@ -205,9 +205,9 @@ describe('AdminTaxRatesPage', () => {
     await screen.findByTestId('tax-rate-source-rate-milano');
 
     fireEvent.click(screen.getByRole('button', { name: 'Nuova aliquota' }));
-    fireEvent.change(dialog().getByLabelText('Città *'), { target: { value: 'Lecco' } });
-    fireEvent.change(dialog().getByLabelText('Regione *'), { target: { value: 'LOM' } });
-    fireEvent.change(dialog().getByLabelText('In vigore dal *'), { target: { value: '2027-06-01' } });
+    fireEvent.change(dialog().getByLabelText('Città'), { target: { value: 'Lecco' } });
+    fireEvent.change(dialog().getByLabelText('Regione'), { target: { value: 'LOM' } });
+    fireEvent.change(dialog().getByLabelText('In vigore dal'), { target: { value: '2027-06-01' } });
     fireEvent.change(dialog().getByLabelText('Data fine validità'), { target: { value: '2027-01-01' } });
     fireEvent.click(dialog().getByRole('button', { name: 'Crea' }));
 
@@ -221,12 +221,12 @@ describe('AdminTaxRatesPage', () => {
     await screen.findByTestId('tax-rate-source-rate-milano');
 
     fireEvent.click(screen.getAllByTitle('Modifica')[0]);
-    expect(dialog().getByLabelText('Città *')).toHaveValue('Milano');
-    expect(dialog().getByLabelText('In vigore dal *')).toHaveValue('2026-01-01');
-    expect(dialog().getByLabelText('Fonte')).toHaveValue('https://www.comune.milano.it/tariffe-2026');
+    expect(dialog().getByLabelText('Città')).toHaveValue('Milano');
+    expect(dialog().getByLabelText('In vigore dal')).toHaveValue('2026-01-01');
+    expect(dialog().getByLabelText('URL della fonte')).toHaveValue('https://www.comune.milano.it/tariffe-2026');
     expect(dialog().getByLabelText('Verifica')).toHaveValue('Official');
 
-    fireEvent.change(dialog().getByLabelText('Tariffa per notte *'), { target: { value: '10' } });
+    fireEvent.change(dialog().getByLabelText('Tariffa per notte (€)'), { target: { value: '10' } });
     fireEvent.click(dialog().getByRole('button', { name: 'Aggiorna' }));
 
     await waitFor(() => expect(touristTaxApi.update).toHaveBeenCalledTimes(1));
@@ -241,6 +241,23 @@ describe('AdminTaxRatesPage', () => {
       sourceUrl: 'https://www.comune.milano.it/tariffe-2026',
       verificationLevel: 'Official',
     });
+  });
+
+  it('update_FixedRateWithReducedAgeBecomesPercentage_ClosesTheUnusedFieldsAndSendsThemEmpty', async () => {
+    vi.mocked(touristTaxApi.getAll).mockResolvedValue([{ ...milano, minimumAge: 14, reducedRateMaxAge: 17, reducedRatePerPersonPerNight: 2 }]);
+    vi.mocked(touristTaxApi.update).mockResolvedValue(milano);
+    renderPage();
+    await screen.findByTestId('tax-rate-source-rate-milano');
+
+    fireEvent.click(screen.getByTitle('Modifica'));
+    expect(dialog().getByLabelText('Percentuale del prezzo (%)')).toBeDisabled();
+    fireEvent.change(dialog().getByLabelText('Metodo di calcolo'), { target: { value: 'PercentOfNightlyPrice' } });
+    await waitFor(() => expect(dialog().getByLabelText('Importo ridotto (€)')).toBeDisabled());
+    fireEvent.change(dialog().getByLabelText('Percentuale del prezzo (%)'), { target: { value: '5' } });
+    fireEvent.click(dialog().getByRole('button', { name: 'Aggiorna' }));
+
+    await waitFor(() => expect(touristTaxApi.update).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(touristTaxApi.update).mock.calls[0][1]).toMatchObject({ ratePerPersonPerNight: 0, percentOfNightlyPrice: 5, reducedRateMaxAge: null, reducedRatePerPersonPerNight: null });
   });
 
   it('update_RateNoLongerExists_ShowsTranslatedNotFoundCode', async () => {

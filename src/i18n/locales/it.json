@@ -969,6 +969,11 @@
     "generating": "Generazione e confronto degli scenari in corso…",
     "exampleDetail": "{{channel}} · {{status}} · {{nights}} notti · {{guests}} ospiti",
     "usage": "{{tokens}} token · {{milliseconds}} ms",
+    "yes": "Sì",
+    "no": "No",
+    "scenarioNumber": "Scenario {{number}}",
+    "removeScenario": "Rimuovi lo scenario {{number}}",
+    "detail": "Dettaglio per scenario",
     "title": "Playground AI Agents",
     "description": "Affina gli agenti predefiniti con soggiorni inventati. Confronta le decisioni, i token e i tempi prima di pubblicare.",
     "forbidden": "Questo playground è riservato al super admin autorizzato.",
@@ -2143,6 +2148,10 @@
     "statusUpdateError": "Impossibile aggiornare lo stato dell'attività."
   },
   "admin": {
+    "register": {
+      "actions": "Azioni",
+      "actionsOn": "Azioni su {{name}}"
+    },
     "draft": {
       "retry": "Riprova",
       "new": "Nuova fattura",
@@ -2254,7 +2263,6 @@
     "sdiService": {
       "proQuota": "Pro deve includere più documenti di Business.",
       "proPrice": "Il canone Pro deve essere superiore al canone Business.",
-      "hostPlan": "Host e gestori immobiliari",
       "supplierPlans": "Piani per i fornitori",
       "supplierHint": "Business e Pro includono l’invio allo SDI per una partita IVA italiana. Configura per ciascun piano il prezzo mensile IVA esclusa, i documenti inclusi e un ID prezzo Stripe ricorrente. Free e Smart consentono l’esportazione XML.",
       "supplierBusinessPrice": "Business · canone (€)",
@@ -2286,7 +2294,7 @@
       "enableLive": "Abilita invii reali dei clienti",
       "enableHint": "Salva per applicare la scelta. Ogni emittente richiede un abbonamento e una delega. Con il servizio sospeso resta disponibile l’esportazione XML.",
       "retest": "La modifica del token sospende gli invii. Salva e verifica di nuovo la connessione.",
-      "pricing": "Prezzi e costi",
+      "pricing": "Prezzi per host e gestori",
       "pricingHint": "Definisci il canone mensile per partita IVA e le ricariche valide nel mese di acquisto. Inserisci importi in euro, IVA esclusa.",
       "monthlyPrice": "Canone mensile (€)",
       "monthlyDocuments": "Documenti inclusi al mese",
@@ -2307,7 +2315,14 @@
       "loadError": "Impossibile caricare gli emittenti.",
       "noIssuers": "Nessun emittente registrato.",
       "activated": "P. IVA ••••{{suffix}} · Attivazione del {{date}}",
-      "sent": "Invii del mese · {{used}}",
+      "disabledTitle": "Servizio disattivato",
+      "issuerMissingTitle": "Emittente CasaZen mancante",
+      "conflictTitle": "Salvataggio in conflitto",
+      "issuer": "Emittente",
+      "status": "Stato",
+      "sentShort_one": "{{count}} invio",
+      "sentShort_other": "{{count}} invii",
+      "revokeShort": "Revoca…",
       "revokeFor": "Revoca autorizzazione per {{name}}, partita IVA con finale {{suffix}}",
       "revoke": "Revoca autorizzazione",
       "revokeHint": "Blocchi gli invii di {{name}} per la partita IVA che termina con {{suffix}}. L’abbonamento rimane attivo e i documenti già inviati restano invariati."
@@ -2322,8 +2337,9 @@
       "sandboxHint": "Usa un token sandbox di Openapi e dati di prova. Le simulazioni non hanno valore fiscale.",
       "live": "Ambiente di produzione",
       "liveHint": "Le fatture confermate vengono trasmesse allo SDI tramite Openapi. Verifica la numerazione prima di abilitare gli invii.",
-      "savedStatus": "Stato della configurazione salvata",
-      "complete": "Completato",
+      "savedStatus": "Stato salvato",
+      "complete": "Completo",
+      "verified": "Verificata",
       "pending": "Da completare",
       "issuer": "Emittente",
       "connection": "Connessione Openapi",
@@ -2356,6 +2372,8 @@
       "hasToken": "Token salvato. Lascia il campo vuoto per mantenerlo o inserisci un nuovo token per sostituirlo.",
       "tokenHint": "Incolla il token del servizio SDI per questo ambiente. Dopo il salvataggio rimane nascosto.",
       "clearToken": "Rimuovi il token salvato e disabilita gli invii",
+      "clearTokenPending": "Quando salvi, il token viene rimosso e gli invii sono disabilitati.",
+      "keepToken": "Mantieni il token salvato",
       "environmentChanged": "L’ambiente è cambiato. Inserisci un nuovo token e ripeti il test.",
       "saveBeforeTest": "Salva le modifiche prima di eseguire il test.",
       "completeBeforeTest": "Completa i dati dell’emittente e salva il token per provare la connessione.",
@@ -2365,7 +2383,7 @@
       "email": "Email aziendale",
       "consent": "Autorizzo l’attivazione del servizio per questa partita IVA e accetto gli eventuali costi previsti dal contratto Openapi.",
       "confirmActivation": "Conferma attivazione",
-      "dispatch": "Conservazione e invio",
+      "dispatch": "Invii allo SDI",
       "preservation": "Conservazione a norma",
       "preservationHint": "Scegli il servizio per le fatture di CasaZen. Salvare la scelta non attiva servizi a pagamento.",
       "externalHint": "Confermi di avere già un conservatore esterno. Gestisci con lui il deposito di XML e ricevute.",
@@ -2459,6 +2477,19 @@
       }
     },
     "guide": {
+      "shortGroups": {
+        "support": "Membri, piano e richieste di aiuto.",
+        "suppliers": "Stato, storico e contestazioni.",
+        "fiscal": "Separate dal servizio SDI dei clienti.",
+        "rules": "CIN e regole territoriali.",
+        "operations": "Processi e integrazioni.",
+        "content": "Anteprima prima di pubblicare."
+      },
+      "openPage": "Vai alla pagina",
+      "open": "Apri",
+      "topics": "Argomenti",
+      "short": "Guida",
+      "description": "Come si lavora in ogni area della console.",
       "title": "Guida alla console staff",
       "users": "Host e Agency indicano il tipo di workspace. Proprietario e Admin si riferiscono al workspace. Super admin gestisce la piattaforma. Un utente può anche essere Fornitore.",
       "workspaces": "Cerca il workspace e apri Gestisci. Verifica il piano e lo stato dell’abbonamento. Per gli abbonamenti gestiti da Stripe si applicano i vincoli del contratto.",
@@ -2466,7 +2497,7 @@
       "failed": "Se l’esito è incerto, scegli Cerca invio su Openapi prima di riprovare. Per uno scarto verifica il motivo e correggi la bozza. In caso di mancata consegna avvisa il cliente.",
       "review": "Controlla il trattamento IVA e documenta l’esito nella bozza. Se hai già emesso la fattura fuori da CasaZen, apri la pratica e usa Registra emissione esterna prima di creare una bozza.",
       "jobs": "Controlla l’ultima esecuzione dei processi di sistema. In Impostazioni trovi le integrazioni, la configurazione IA e l’ambiente demo.",
-      "integrations": "In Impostazioni apri Integrazioni. Seleziona Come risolvere accanto a un avviso per ricevere istruzioni dall’IA. Dopo il tuo intervento scegli Verifica di nuovo. In Funzioni attive apri una voce per leggere cosa fa senza modificarne lo stato."
+      "integrations": "In Impostazioni apri Integrazioni. Seleziona Come risolvere accanto a un avviso per ricevere istruzioni dall’IA. Dopo il tuo intervento scegli Verifica. In Funzioni attive leggi cosa fa ogni funzione e se è attiva: da qui lo stato non si modifica."
     },
     "billing": {
       "title": "Fatturazione e SDI",
@@ -2995,7 +3026,8 @@
       "keyHelp": "La chiave non viene più mostrata dopo il salvataggio.",
       "deepSeekWarning": "DeepSeek tratta i prompt in Cina. Attivarlo lo aggiunge ai sub-responsabili. Fallo solo se la base del trasferimento è stata decisa.",
       "transferWarning": "I prompt escono da CasaZen verso il provider scelto, che entra nell'elenco dei sub-responsabili. Sede e base del trasferimento restano da completare finché non le configuri sul server.",
-      "clearKey": "Rimuovi la chiave salvata in questo pannello",
+      "keepKey": "Mantieni la chiave salvata",
+      "clearKeyPending": "Quando salvi, la chiave salvata in questo pannello viene rimossa.",
       "save": "Salva provider"
     },
     "jobs": {
@@ -3018,12 +3050,16 @@
       "description": "La vetrina e i dati di prova della piattaforma.",
       "unavailableTitle": "Non disponibile",
       "unavailable": "Questa installazione è di produzione: la modalità demo non esiste qui.",
-      "enabled": "Modalità demo attiva",
-      "disabled": "Modalità demo spenta",
-      "template": "Template {{version}}",
-      "lastReset": "Ultimo reset: {{when}}",
-      "neverReset": "La vetrina non è ancora stata creata.",
-      "showcaseCount": "{{count}} annunci demo in archivio",
+      "statusTitle": "Stato della demo",
+      "mode": "Modalità demo",
+      "on": "Attiva",
+      "off": "Spenta",
+      "templateLabel": "Template",
+      "lastResetLabel": "Ultimo ripristino",
+      "showcaseLabel": "Annunci della vetrina",
+      "orgHint": "Le azioni valgono solo per questa organizzazione.",
+      "verificationTitle": "Verifica con foto",
+      "neverReset": "Mai creata",
       "orgLabel": "Organizzazione",
       "orgPlaceholder": "Scegli un'organizzazione",
       "apply": "Completa conformità di test",
@@ -3037,7 +3073,6 @@
       "confirmPlaceholder": "RESET",
       "cancel": "Annulla",
       "loadError": "Impossibile caricare l'ambiente demo.",
-      "retry": "Riprova",
       "applyDone": "Pubblicati {{published}} annunci. Dati di test scritti su {{filled}}.",
       "resetDone": "Vetrina ricreata: {{created}} annunci, {{removed}} precedenti rimossi.",
       "actionError": "Operazione non riuscita.",
@@ -3431,6 +3466,9 @@
       }
     },
     "profile": {
+      "superAdmin": "Super admin",
+      "name": "Nome",
+      "account": "Account",
       "title": "Profilo",
       "description": "Informazioni account e strumenti per il test API."
     },
@@ -3821,26 +3859,28 @@
       },
       "checks": {
         "database": "Database",
-        "hangfire": "Code di lavoro (Hangfire)",
-        "dbConnections": "Connessioni al database",
-        "email": "Email (Resend)",
+        "hangfire": "Hangfire",
+        "dbConnections": "Connessioni DB",
+        "email": "Email Resend",
         "storage": "Archivio file",
-        "stripe": "Pagamenti (Stripe)",
-        "einvoicing": "Fatturazione elettronica (SDI)",
-        "biometrics": "Verifica dell’identità",
-        "auth0": "Accesso (Auth0)",
-        "vercel": "Domini (Vercel)",
-        "apiUrl": "Indirizzo pubblico dell’API",
+        "stripe": "Stripe",
+        "einvoicing": "SDI",
+        "biometrics": "Verifica identità",
+        "auth0": "Auth0",
+        "vercel": "Vercel",
+        "apiUrl": "Indirizzo API",
         "legal": "Documenti legali",
-        "comuni": "Elenco dei comuni ISTAT",
-        "social": "Pubblicazione sui social"
+        "comuni": "Comuni ISTAT",
+        "social": "Social"
       },
       "health": {
         "title": "Servizi esterni",
         "description": "Lo stato si aggiorna ogni minuto. Se compare un avviso, scegli Come risolvere per ricevere istruzioni dall’IA.",
         "interval": "Lo stato si aggiorna ogni minuto.",
         "details": "Dettagli tecnici",
-        "refresh": "Aggiorna",
+        "refresh": "Verifica di nuovo",
+        "more_one": "+ un altro servizio che funziona",
+        "more_other": "+ altri {{count}} servizi che funzionano",
         "loading": "Caricamento dello stato dei servizi",
         "loadError": "Non è stato possibile leggere lo stato dei servizi.",
         "overall": "Stato complessivo",
@@ -3848,9 +3888,10 @@
       },
       "flags": {
         "title": "Funzioni attive",
-        "description": "Seleziona una funzione per scoprire cosa fa. Lo stato dipende dalle variabili d’ambiente del backend con prefisso Features__.",
         "loading": "Caricamento delle funzioni",
         "summary": "{{enabled}} attive su {{total}}",
+        "showAll": "Mostra tutte le {{total}} funzioni",
+        "showLess": "Mostra meno funzioni",
         "on": "Attiva",
         "off": "Spenta",
         "loadError": "Impossibile leggere lo stato delle funzioni.",
@@ -3995,12 +4036,12 @@
         "note": "L’IA suggerisce i passaggi in base all’ultimo controllo. Verificali prima di intervenire. Nessuna impostazione viene modificata.",
         "loading": "Controllo il servizio e preparo le istruzioni…",
         "verify": "Come verificare il risultato",
-        "recheck": "Verifica di nuovo",
+        "recheck": "Verifica",
         "resolved": "Il servizio funziona. L’avviso è rientrato.",
         "changed": "L’avviso è cambiato. Richiedi le istruzioni per il nuovo problema.",
         "persists": "Il controllo segnala ancora lo stesso problema.",
         "unavailable": "L’IA non ha potuto preparare le istruzioni. Puoi riprovare o verificare di nuovo il servizio.",
-        "retry": "Richiedi di nuovo le istruzioni",
+        "retry": "Riprova",
         "notConfigured": "Per generare le istruzioni, configura il servizio IA della piattaforma in Impostazioni.",
         "configure": "Apri le impostazioni IA",
         "budgetExceeded": "Il budget IA della piattaforma è esaurito. Verifica il limite mensile prima di riprovare.",
@@ -4036,7 +4077,6 @@
       "change": "{{name}} · da {{from}} a {{to}}",
       "deadline": "Scadenza",
       "records": "Risultati",
-      "details": "Approfondimenti",
       "scope": "Ambiente condiviso",
       "target": "Organizzazione selezionata",
       "orgError": "Impossibile caricare le organizzazioni.",
@@ -4045,6 +4085,7 @@
     "staffSettings": {
       "menu": "Menu delle impostazioni",
       "search": "Cerca nelle impostazioni (anche «SDI», «Openapi», «aliquote»)",
+      "searchShort": "Cerca nelle impostazioni",
       "groups": {
         "personal": "Personali"
       },
@@ -4087,8 +4128,11 @@
       }
     },
     "secrets": {
+      "tokenSet": "Token salvato",
+      "keySet": "Chiave salvata",
       "tokenSetOn": "Impostato il {{date}}",
       "keySetOn": "Impostata il {{date}}",
+      "remove": "Rimuovi chiave",
       "replace": "Sostituisci"
     }
   },
@@ -15430,6 +15474,9 @@
     "writeOnlyHint": "Le credenziali vengono cifrate e non sono più visibili dopo il salvataggio: per cambiarle inseriscile di nuovo. Le apre solo il supporto di CasaZen, su una tua richiesta e con un motivo, per collegare l'ISTAT nel pannello del tuo channel manager: ogni apertura la trovi nel registro delle attività."
   },
   "istatRegions": {
+    "verifiedOn": "verificata il {{date}}",
+    "summary_other": "{{count}} regioni su {{total}} da verificare",
+    "summary_one": "{{count}} regione su {{total}} da verificare",
     "cancel": "Annulla",
     "columns": {
       "actions": "Azioni",
@@ -15455,10 +15502,9 @@
       "Monthly": "Una volta al mese",
       "Unknown": "Da verificare"
     },
-    "description": "Per ogni regione: il sistema del suo portale, la scadenza, i dati statistici richiesti agli ospiti e se il channel manager invia l'ISTAT. Gli host leggono questa tabella nel wizard dell'invio e nella pagina del loro immobile: quello che non hai verificato resta «da verificare».",
+    "description": "Per ogni regione: il sistema del suo portale, la scadenza, i dati statistici richiesti agli ospiti e se il channel manager invia l’ISTAT.",
     "dialog": {
-      "description": "Salvando dici di aver letto la riga sulla sua fonte: la data di verifica si aggiorna e resta una riga nel registro delle modifiche. Quello che scrivi è ciò che vedono gli host.",
-      "title": "Modifica {{region}}"
+      "description": "Salvando dici di aver letto la riga sulla sua fonte: la data di verifica si aggiorna e resta una riga nel registro delle modifiche. Quello che scrivi è ciò che vedono gli host."
     },
     "edit": "Modifica",
     "empty": "La tabella non ha righe.",
@@ -15493,7 +15539,7 @@
       "portalUrlHint": "Comincia con https://. Gli host lo aprono da qui.",
       "sourceUrl": "Fonte",
       "sourceUrlHint": "La pagina o l'atto ufficiale da cui hai letto questi valori (https://).",
-      "system": "Sistema del portale",
+      "system": "Sistema",
       "verifiedAt": "Verificata il",
       "verifiedAtHint": "Il giorno in cui hai controllato la riga sulla fonte."
     },
@@ -15514,7 +15560,6 @@
       "changed": "Questa riga è stata modificata da un'altra persona dopo che l'hai aperta: chiudi e riaprila per vedere i valori attuali. Non salviamo valori vecchi.",
       "unreadable": "Non riusciamo a rileggere la tabella: non salviamo valori che potrebbero essere vecchi. Chiudi e riprova tra un momento."
     },
-    "summary": "Da verificare: {{pending}} su {{total}}.",
     "title": "Regioni ISTAT",
     "toast": {
       "rereadFailed": "Non riusciamo a leggere la riga aggiornata: riprova.",
@@ -19294,6 +19339,8 @@
     }
   },
   "ltrReferenceData": {
+    "zoneCount_other": "{{count}} zone",
+    "zoneCount_one": "{{count}} zona",
     "title": "Dati normativi affitti lunghi",
     "description": "Accordi territoriali del canone concordato e canali IMU dei Comuni: nessun deploy per aggiornare una PEC o una fascia.",
     "onlyWithData": "Solo con dati",
@@ -19302,7 +19349,6 @@
     "imuTitle": "Canali IMU dei Comuni",
     "imuEmpty": "Nessun canale IMU.",
     "loadError": "Impossibile caricare i dati.",
-    "retry": "Riprova",
     "edit": "Modifica",
     "close": "Chiudi",
     "save": "Salva",
@@ -19370,13 +19416,13 @@
       "subFascia3QualifyingTypeDElements": "Elementi D qualificanti (es. D1,D2,D4,D6,D7,D9)"
     },
     "bands": {
+      "save": "Salva fascia",
       "title": "Fasce",
       "empty": "Nessuna fascia.",
       "edit": "Modifica fascia",
       "zone": "Zona",
       "sheets": "Fogli: {{sheets}}",
       "sheetsLabel": "Fogli catastali (separati da virgola)",
-      "surface": "Superficie",
       "minSqm": "Mq minimo (escluso)",
       "maxSqm": "Mq massimo (incluso)",
       "subFascia": "Sub-fascia {{n}}",
@@ -19384,7 +19430,7 @@
       "max": "Max {{n}}"
     },
     "imu": {
-      "editTitle": "Canale IMU — {{comune}}",
+      "editTitle": "Modifica canale IMU",
       "editDescription": "Destinatario, contatti e aliquota IMU della comunicazione al Comune.",
       "rateUnknown": "Aliquota non nota",
       "rate": {
@@ -19412,15 +19458,13 @@
       }
     },
     "verify": {
-      "title": "Segna verificato — {{subject}}",
       "description": "Registra la data del controllo rispetto a una fonte ufficiale e la fonte stessa.",
-      "date": "Data verifica",
+      "date": "Data della verifica",
       "source": "Fonte",
       "sourcePlaceholder": "Es. PDF dell'accordo, delibera comunale, telefonata con l'ufficio tributi",
-      "confirm": "Conferma",
       "subject": {
-        "agreement": "accordo territoriale di {{comune}}",
-        "imu": "canale IMU di {{comune}}"
+        "agreement": "accordo territoriale",
+        "imu": "canale IMU"
       }
     },
     "audit": {
@@ -19433,8 +19477,8 @@
       }
     },
     "agreement": {
-      "title": "Accordo territoriale — {{comune}}",
-      "loading": "Accordo territoriale",
+      "dataTitle": "Stato e scadenza",
+      "title": "Modifica accordo",
       "description": "Stato, scadenza, fonte e regole del calcolo del canone. La data di verifica si aggiorna solo con «Segna verificato»."
     },
     "toast": {
@@ -27595,6 +27639,7 @@
     }
   },
   "profile": {
+    "tokenHidden": "Il token non è mostrato",
     "title": "Il mio profilo",
     "description": "Visualizza e gestisci le informazioni del tuo account",
     "profileInformation": "Informazioni profilo",
@@ -27610,13 +27655,13 @@
     "loading": "Caricamento...",
     "notConfigured": "Non configurato",
     "apiToken": "Token API",
-    "apiTokenDescription": "Copia il Bearer token della sessione corrente per testare le API (es. Swagger locale). Non condividere il token: contiene i tuoi permessi di accesso.",
+    "apiTokenDescription": "Il token della tua sessione per provare l’API. Non condividerlo: contiene i tuoi permessi di accesso.",
     "tokenUnavailable": "Token non disponibile. Effettua di nuovo il login.",
     "tokenCopied": "Token copiato negli appunti",
     "tokenCopyError": "Impossibile copiare il token",
     "copying": "Copia in corso...",
-    "copyToken": "Copia il token",
-    "tokenPasteInstructions": "Incolla il token in Authorize (con o senza prefisso Bearer )."
+    "copyToken": "Copia token",
+    "tokenPasteInstructions": "Incollalo nell’intestazione Authorization dello strumento di test, con o senza il prefisso Bearer."
   },
   "property": {
     "country": "Paese",
@@ -39675,6 +39720,12 @@
     }
   },
   "taxRates": {
+    "deleteReversible": "Elimina (reversibile)…",
+    "from": "dal {{date}}",
+    "cityRegion": "Città · regione",
+    "season": "Stagione",
+    "sourceUrl": "URL della fonte",
+    "ratePerNightAmount": "Tariffa per notte (€)",
     "title": "Imposta di soggiorno",
     "listTitle": "Elenco aliquote",
     "city": "Città",
@@ -39688,7 +39739,6 @@
     "delete": "Elimina aliquota",
     "description": "Gestisci le aliquote dell'imposta di soggiorno per tutti i comuni.",
     "loadError": "Impossibile caricare le aliquote fiscali.",
-    "retry": "Riprova",
     "pageDescription": "Gestisci le aliquote dell’imposta di soggiorno per tutti i comuni.",
     "actions": "Azioni",
     "editAction": "Modifica",
@@ -39699,8 +39749,8 @@
     "notes": "Note",
     "minimumAge": "Età minima",
     "effectiveTo": "Data fine validità",
-    "createDescription": "Inserisci i dettagli per la nuova aliquota fiscale.",
-    "editDescription": "Modifica i dettagli dell'aliquota esistente.",
+    "createDescription": "Inserisci i dettagli per la nuova aliquota. Importi per persona per notte.",
+    "editDescription": "Modifica i dettagli dell’aliquota esistente. Importi per persona per notte.",
     "deleteDescription": "Confermi l'eliminazione dell'aliquota per {{city}}? Questa azione è reversibile (soft delete).",
     "validation": {
       "cityRequired": "La città è obbligatoria",
@@ -39745,19 +39795,19 @@
       "ThirdParty": "Da gestionali, blog o stampa: è un indizio, non una fonte. Da confermare prima dell'uso."
     },
     "istatCode": "Codice ISTAT",
-    "category": "Categoria di struttura",
+    "category": "Categoria della struttura",
     "categoryPlaceholder": "Vuoto = tutti gli alloggi del comune",
-    "calculationMethod": "Tipo di tariffa",
+    "calculationMethod": "Metodo di calcolo",
     "calculationMethods": {
-      "PerPersonPerNight": "Importo fisso per persona per notte",
-      "PercentOfNightlyPrice": "Percentuale del prezzo per persona per notte"
+      "PerPersonPerNight": "Importo fisso per notte",
+      "PercentOfNightlyPrice": "Percentuale"
     },
     "percentOfNightlyPrice": "Percentuale del prezzo (%)",
-    "capPerPersonPerNight": "Tetto per persona per notte (€)",
-    "reducedRateMaxAge": "Tariffa ridotta fino all'età di (inclusa)",
-    "reducedRatePerPersonPerNight": "Tariffa ridotta per persona per notte (€)",
-    "seasonStart": "Stagione dal (MM-GG)",
-    "seasonEnd": "Stagione al (MM-GG)",
+    "capPerPersonPerNight": "Tetto per notte (€)",
+    "reducedRateMaxAge": "Età ridotta fino a",
+    "reducedRatePerPersonPerNight": "Importo ridotto (€)",
+    "seasonStart": "Inizio stagione (MM-GG)",
+    "seasonEnd": "Fine stagione (MM-GG)",
     "seasonPlaceholder": "MM-GG"
   },
   "team": {
