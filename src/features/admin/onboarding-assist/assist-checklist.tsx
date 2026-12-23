@@ -1,8 +1,9 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, CircleAlert, CircleHelp, Hourglass, KeyRound, LifeBuoy, type LucideIcon } from 'lucide-react';
+import { CheckCircle2, CircleAlert, CircleHelp, Eye, Hourglass, LifeBuoy, type LucideIcon } from 'lucide-react';
 import { PanelStepInstructions } from '@/features/onboarding/components/panel-step-instructions';
 import { StatePill } from '@/features/onboarding/components/state-pill';
+import { PanelSection } from '@/components/shared/panel-section';
 import { Button } from '@/components/ui/button';
 import { isPanelStepKind, panelTextKind } from '@/lib/onboarding-panel';
 import type { StatusTone } from '@/lib/status-dictionary';
@@ -47,9 +48,9 @@ interface ItemProps {
 
 function Item({ label, testId, children }: ItemProps) {
   return (
-    <div className="min-w-0 space-y-1.5 rounded-md border bg-card p-3" data-testid={testId}>
-      <dt className="text-sm font-medium">{label}</dt>
-      <dd className="min-w-0 space-y-2 text-sm">{children}</dd>
+    <div className="grid min-w-0 gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" data-testid={testId}>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 space-y-2">{children}</dd>
     </div>
   );
 }
@@ -58,21 +59,19 @@ interface PresenceProps {
   presence: AssistPresence;
 }
 
-/** Whether a credential is there and since when: the date, never a value. A credential that is not there says so in words and in colour (UX-09). */
+/** Whether a credential is there and since when: the date, never a value. A credential that is not there says so in words (UX-09). */
 function Presence({ presence }: PresenceProps) {
   const { t, i18n } = useTranslation();
   const since = presence.updatedAt ? formatRomeDateTime(presence.updatedAt, i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
-  return presence.present ? (
-    <StatePill
-      tone="success"
-      icon={CheckCircle2}
-      label={since ? t('onboardingPlan.assist.checklist.presence.presentSince', { date: since }) : t('onboardingPlan.assist.checklist.presence.present')}
-      data-testid="assist-checklist-present"
-      data-state="present"
-    />
-  ) : (
-    <StatePill tone="warning" icon={CircleAlert} label={t('onboardingPlan.assist.checklist.presence.missing')} data-testid="assist-checklist-missing" data-state="missing" />
+  return (
+    <p className="font-medium" data-testid={presence.present ? 'assist-checklist-present' : 'assist-checklist-missing'} data-state={presence.present ? 'present' : 'missing'}>
+      {!presence.present
+        ? t('onboardingPlan.assist.checklist.presence.missing')
+        : since
+          ? t('onboardingPlan.assist.checklist.presence.presentSince', { date: since })
+          : t('onboardingPlan.assist.checklist.presence.present')}
+    </p>
   );
 }
 
@@ -137,9 +136,9 @@ function OpenButton({ kind, onOpen }: OpenButtonProps) {
       className={TOUCH_TARGET}
       onClick={() => onOpen(kind)}
       aria-label={t('onboardingPlan.assist.reveal.openFor', { what })}
-      iconRight={<KeyRound />}
       data-testid={`assist-reveal-open-${kind}`}
     >
+      <Eye className="size-4" aria-hidden="true" />
       {t('onboardingPlan.assist.reveal.open')}
     </Button>
   );
@@ -179,27 +178,10 @@ function Block({ request, block, onOpen }: BlockProps) {
 
   return (
     <li className="min-w-0 space-y-3" data-testid={`assist-checklist-block-${block.propertyId ?? 'org'}`}>
-      <h4 className="break-words text-base font-semibold" data-testid="assist-checklist-block-title">
+      <h4 className="break-words text-sm font-semibold" data-testid="assist-checklist-block-title">
         {title}
       </h4>
-      {foreign ? (
-        <div className="rounded-lg bg-muted p-4 text-sm space-y-2" data-testid="assist-checklist-local-requirements">
-          <p className="font-medium">{t('complianceJurisdiction.foreignTitle')}</p>
-          <p>{t('complianceJurisdiction.foreignDescription')}</p>
-          {block.country?.trim().toUpperCase() === 'CH' && block.swissCantonCode?.trim().toUpperCase() === 'TI' ? <a className="inline-flex min-h-11 items-center text-primary hover:underline" href="https://www4.ti.ch/di/pol-new/servizi-online/notifiche-degli-ospiti-alla-polizia-no-lear" target="_blank" rel="noopener noreferrer">{t('complianceJurisdiction.ticinoLink')}</a> : null}
-        </div>
-      ) : request.part === 'compliance' ? (
-        <section className="rounded-lg bg-muted p-4 space-y-3" data-testid="assist-checklist-task-guide">
-          <h5 className="font-semibold">{t('complianceJurisdiction.guideTitle')}</h5>
-          <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed">
-            <li>{t('complianceJurisdiction.guidePrepare')}</li>
-            <li>{t(request.context === 'panelPolice' ? 'complianceJurisdiction.guidePolice' : request.context === 'panelIstat' ? 'complianceJurisdiction.guideIstat' : 'complianceJurisdiction.guideBoth')}</li>
-            <li>{t('complianceJurisdiction.guideCheck')}</li>
-          </ol>
-          <p className="text-sm text-foreground/70">{t('complianceJurisdiction.guideMissing')}</p>
-        </section>
-      ) : null}
-      <dl className="space-y-2">
+      <dl className="space-y-3">
         <Item label={t('onboardingPlan.assist.checklist.items.panelUser')} testId="assist-checklist-panel-user">
           <Presence presence={block.panelUser} />
           <div className="flex flex-wrap items-start gap-2">
@@ -231,7 +213,7 @@ function Block({ request, block, onOpen }: BlockProps) {
           <Item label={t('onboardingPlan.assist.checklist.items.sender')} testId="assist-checklist-sender">
             {sender ? (
               <>
-                <p data-testid="assist-checklist-sender-value">
+                <p className="font-medium" data-testid="assist-checklist-sender-value">
                   {senderKnown
                     ? t('onboardingPlan.assist.checklist.sender.since', {
                         sender: t(`onboardingPlan.assist.checklist.sender.${sender.sender}`),
@@ -257,14 +239,36 @@ function Block({ request, block, onOpen }: BlockProps) {
               {t('onboardingPlan.assist.checklist.steps.empty')}
             </p>
           ) : (
-            <ul role="list" className="space-y-3">
+            <>
+              <p className="font-medium" data-testid="assist-checklist-steps-summary">
+                {t('onboardingPlan.assist.checklist.steps.summary', { done: steps.filter((step) => step.state === 'verified' || step.state === 'confirmed').length, total: steps.length })}
+              </p>
+              <ul role="list" className="space-y-3">
               {steps.map((step) => (
                 <StepLine key={`${step.kind}:${step.channelCode ?? ''}`} step={step} />
               ))}
-            </ul>
+              </ul>
+            </>
           )}
         </Item>
       </dl>
+      {foreign ? (
+        <div className="rounded-lg bg-muted p-4 text-sm space-y-2" data-testid="assist-checklist-local-requirements">
+          <p className="font-medium">{t('complianceJurisdiction.foreignTitle')}</p>
+          <p>{t('complianceJurisdiction.foreignDescription')}</p>
+          {block.country?.trim().toUpperCase() === 'CH' && block.swissCantonCode?.trim().toUpperCase() === 'TI' ? <a className="inline-flex min-h-11 items-center text-primary hover:underline" href="https://www4.ti.ch/di/pol-new/servizi-online/notifiche-degli-ospiti-alla-polizia-no-lear" target="_blank" rel="noopener noreferrer">{t('complianceJurisdiction.ticinoLink')}</a> : null}
+        </div>
+      ) : request.part === 'compliance' ? (
+        <section className="rounded-lg bg-muted p-4 space-y-3" data-testid="assist-checklist-task-guide">
+          <h5 className="font-semibold">{t('complianceJurisdiction.guideTitle')}</h5>
+          <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed">
+            <li>{t('complianceJurisdiction.guidePrepare')}</li>
+            <li>{t(request.context === 'panelPolice' ? 'complianceJurisdiction.guidePolice' : request.context === 'panelIstat' ? 'complianceJurisdiction.guideIstat' : 'complianceJurisdiction.guideBoth')}</li>
+            <li>{t('complianceJurisdiction.guideCheck')}</li>
+          </ol>
+          <p className="text-sm text-foreground/70">{t('complianceJurisdiction.guideMissing')}</p>
+        </section>
+      ) : null}
     </li>
   );
 }
@@ -272,6 +276,7 @@ function Block({ request, block, onOpen }: BlockProps) {
 interface AssistChecklistProps {
   request: AdminAssistRequest;
   checklist: AssistChecklistProperty[];
+  children?: ReactNode;
 }
 
 /**
@@ -279,19 +284,15 @@ interface AssistChecklistProps {
  * from here: open a credential of the support vault (a reason, a minute, an audit line the host reads) and store the user of the panel. Presence and dates only: nothing of
  * a value is on this page until a credential is opened, and what is opened is in its own dialog.
  */
-export function AssistChecklist({ request, checklist }: AssistChecklistProps) {
+export function AssistChecklist({ request, checklist, children }: AssistChecklistProps) {
   const { t } = useTranslation();
-  const headingId = useId();
   const [revealing, setRevealing] = useState<{ kind: SupportVaultCredentialKind; subject: string } | null>(null);
   const open = isOpenAssist(request);
 
   return (
-    <section className="min-w-0 space-y-4" aria-labelledby={headingId} data-testid="assist-checklist">
+    <PanelSection title={t('onboardingPlan.assist.checklist.title')} className="space-y-4" testId="assist-checklist">
       <div className="space-y-1">
-        <h3 id={headingId} className="text-lg font-semibold">
-          {t('onboardingPlan.assist.checklist.title')}
-        </h3>
-        <p className="text-sm text-foreground/70">{t('onboardingPlan.assist.checklist.description')}</p>
+        <p className="text-[13px] text-muted-foreground">{t('onboardingPlan.assist.checklist.description')}</p>
         {!open ? (
           <p className="text-sm text-foreground/70" data-testid="assist-checklist-closed">
             {t('onboardingPlan.assist.checklist.closed')}
@@ -309,7 +310,8 @@ export function AssistChecklist({ request, checklist }: AssistChecklistProps) {
           ))}
         </ul>
       )}
+      {children}
       {revealing ? <RevealSecretDialog requestId={request.id} kind={revealing.kind} subject={revealing.subject} onClose={() => setRevealing(null)} /> : null}
-    </section>
+    </PanelSection>
   );
 }

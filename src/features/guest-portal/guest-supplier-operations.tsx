@@ -1,4 +1,4 @@
-import { Plus, Store } from 'lucide-react';
+import { Package, Plus, Store } from 'lucide-react';
 import { PortalSetupDialog } from './portal-setup-dialog';
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { ServiceCatalog } from '@/components/shared/service-catalog/service-catalog';
@@ -13,6 +13,7 @@ import { readSupplierInviteIdentity } from '@/features/supplier/read-supplier-in
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiClient } from '@/api/client';
+import { StaffCard } from '@/components/shared/staff-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -106,9 +107,8 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
     else closed.push(order);
   }
 
-  return (
-    <section className="grid min-w-0 gap-3 border-y py-3">
-      <h2 className="font-semibold">{t('workQueue.guestOrders')} <span className="ml-1 tabular-nums text-muted-foreground">{orders.length}</span></h2>
+  const content = (
+    <>
       {scope.role === 'host' && <>
         <ConfigureOffer endpoint={endpoint} offers={query.data.offers}
           busy={change.isPending} save={(id, commissionBasisPoints, enabled) =>
@@ -186,7 +186,7 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
                 {disputable && !order.supplierReply && <ActionForm textLabel={t('workQueue.response')} button={t('workQueue.send')}
                   busy={change.isPending} send={(_, text) => transition('reply', { text })} />}
               </>}
-              {canResolve && !order.refundStatus && <ActionForm
+              {canResolve && !order.refundStatus && <ActionForm staff={scope.role === 'admin'}
                 amountLabel={t('supplier.adjustments.amount')} textLabel={t('workQueue.reason')}
                 button={t('supplier.adjustments.confirm')} maxCents={order.maxRefundCents ?? order.totalCents}
                 busy={change.isPending} send={(refundCents, text) => change.mutate({ suffix: `/${order.id}/resolve`, body: { refundCents, text } })} />}
@@ -208,19 +208,29 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
       {change.isSuccess && change.variables.suffix.endsWith('/resolve') && <p role="status">{t('supplier.adjustments.recorded')}</p>}
       {change.isSuccess && change.variables.method === 'put' && <p role="status">{t('supplier.trusted.serviceSaved')}</p>}
       {change.isError && <p role="alert">{t('workQueue.failed')}</p>}
+    </>
+  );
+  if (scope.role === 'admin') {
+    return <StaffCard icon={Package} title={`${t('workQueue.guestOrders')} ${orders.length}`} testId="guest-supplier-orders">{content}</StaffCard>;
+  }
+  return (
+    <section className="grid min-w-0 gap-3 border-y py-3">
+      <h2 className="font-semibold">{t('workQueue.guestOrders')} <span className="ml-1 tabular-nums text-muted-foreground">{orders.length}</span></h2>
+      {content}
     </section>
   );
 }
 
-function ActionForm({ amountLabel, textLabel, button, busy, maxCents, send }: {
+function ActionForm({ amountLabel, textLabel, button, busy, maxCents, staff = false, send }: {
   amountLabel?: string;
   textLabel?: string;
   button: string;
   busy: boolean;
   maxCents?: number;
+  staff?: boolean;
   send: (cents: number, text: string) => void;
 }) {
-  return <form className="grid gap-2" onSubmit={(event) => {
+  return <form className={staff ? 'grid gap-2 md:grid-cols-2' : 'grid gap-2'} onSubmit={(event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     send(Math.round(Number(data.get('amount')) * 100), String(data.get('text') ?? '').trim());
@@ -228,7 +238,7 @@ function ActionForm({ amountLabel, textLabel, button, busy, maxCents, send }: {
     {amountLabel && <label>{amountLabel}<Input type="number" name="amount" required
       min={maxCents === undefined ? 0.01 : 0} step={0.01} max={maxCents === undefined ? 100000 : maxCents / 100} /></label>}
     {textLabel && <label>{textLabel}<Textarea name="text" required maxLength={2000} /></label>}
-    <Button className="justify-self-start" disabled={busy}>{button}</Button>
+    <Button className="justify-self-start" variant={staff ? 'ink' : 'default'} disabled={busy}>{button}</Button>
   </form>;
 }
 
@@ -352,45 +362,6 @@ function InviteTrustedSupplier({ endpoint }: { endpoint: string }) {
       </>}
     </PortalSetupDialog>}
     {invite.isSuccess && <p role="status">{t('portalSetupDialog.inviteRecorded')}</p>}
-  </div>;
-}
-
-export function MarketplaceSettings() {
-  const { t } = useTranslation();
-  const endpoint = '/admin/suppliers/marketplace';
-  const [term, setTerm] = useState('');
-  const suppliers = useQuery({
-    queryKey: ['guest-supplier-marketplace', term],
-    queryFn: ({ signal }) => ApiClient.get<{ orgId: string; legalName: string; enabled: boolean }[]>(
-      endpoint, { search: term }, { signal },
-    ),
-    enabled: term.length >= 2,
-    retry: false,
-  });
-  const publish = useMutation({
-    mutationFn: ({ orgId, enabled }: { orgId: string; enabled: boolean }) =>
-      ApiClient.put<void>(`${endpoint}/${orgId}`, { enabled }),
-    onSuccess: () => { void suppliers.refetch(); },
-  });
-
-  return <div className="grid gap-2">
-    <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
-      event.preventDefault();
-      setTerm(String(new FormData(event.currentTarget).get('search')).trim());
-    }}>
-      <label>{t('admin.suppliers.marketplace.search')}<Input name="search" required minLength={2} maxLength={100} /></label>
-      <Button className="self-end" variant="outline">{t('admin.suppliers.marketplace.submit')}</Button>
-    </form>
-    {suppliers.isFetching && <p role="status">{t('admin.suppliers.marketplace.searching')}</p>}
-    {suppliers.data?.length === 0 && <p>{t('admin.suppliers.marketplace.empty')}</p>}
-    {suppliers.isError && <p role="alert">{t('admin.suppliers.marketplace.searchError')}</p>}
-    {suppliers.data?.map((supplier) => <div className="flex flex-wrap items-center gap-2" key={supplier.orgId}>
-      <span>{supplier.legalName}</span>
-      <Button variant="outline" disabled={publish.isPending} onClick={() => publish.mutate({
-        orgId: supplier.orgId, enabled: !supplier.enabled,
-      })}>{t(supplier.enabled ? 'admin.suppliers.marketplace.unpublish' : 'admin.suppliers.marketplace.publish')}</Button>
-    </div>)}
-    {publish.isError && <p role="alert">{t('admin.suppliers.marketplace.updateError')}</p>}
   </div>;
 }
 

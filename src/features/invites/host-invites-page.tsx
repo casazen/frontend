@@ -26,7 +26,7 @@ export function HostInvitesContent() {
             <Mail aria-hidden="true" className="size-5 text-primary-text" />
             {t('hostInvites.list.title')}
           </h2>
-          <HostInvitesList scope="host" />
+          <HostInvitesList />
         </section>
       </div>
     </div>
