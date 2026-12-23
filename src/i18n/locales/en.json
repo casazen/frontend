@@ -1,5 +1,7 @@
 {
   "supplierCrm": {
+    "chat": "Open WhatsApp",
+    "chatHint": "Edit the draft and confirm sending in WhatsApp. Chats are not logged automatically.",
     "send": "Invite or write · {{count}}",
     "list": "CRM directory",
     "suppliers": "Suppliers",

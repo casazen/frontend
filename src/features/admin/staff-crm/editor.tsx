@@ -1,3 +1,4 @@
+import { WhatsAppChat } from './whatsapp';
 import { supplierStages } from './model';
 import { useTranslation } from 'react-i18next';
 import { ComunePicker } from '@/components/shared/comune-picker';
@@ -67,6 +68,7 @@ export function Editor({
             save(p);
           }}
         >
+          {!dirty && record.revision > 0 && <WhatsAppChat record={record} />}
           {invitation && (
             <p className="rounded-lg bg-muted p-3">
               {t('supplierCrm.' + invitation.status)}{' '}
