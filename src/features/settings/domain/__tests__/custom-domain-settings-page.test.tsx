@@ -140,28 +140,27 @@ describe('CustomDomainSettingsPage (BK-17, A3-25)', () => {
     expect(screen.queryByText(i18n.t('domain.settings.customDomainUrl'), { exact: false })).not.toBeInTheDocument();
   });
 
-  it('copies the host and TXT independently, keeps the public link usable and offers the address editor', async () => {
+  it('copies the host and TXT independently, keeps the public link usable and shows the address in its field', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     vi.mocked(DomainApi.getDomain).mockResolvedValue(config());
     renderPage();
     const txt = await screen.findByTestId('dns-record-txt');
-    expect(txt).toHaveAttribute('open');
-    expect(screen.getByTestId('dns-record-cname')).not.toHaveAttribute('open');
+    expect(txt).toHaveAttribute('data-outstanding');
+    expect(screen.getByTestId('dns-record-cname')).not.toHaveAttribute('data-outstanding');
     fireEvent.click(within(txt).getByRole('button', { name: i18n.t('domain.dns.copyHost', { record: i18n.t('domain.dns.txt') }) }));
     fireEvent.click(screen.getByTestId('copy-txt-value'));
     fireEvent.click(screen.getByRole('button', { name: i18n.t('domain.settings.copy') }));
     expect(writeText.mock.calls).toEqual([['_casazen-challenge.www.tuavilla.it'], ['token-123'], [BASE.publicUrls.pathUrl]]);
-    expect(screen.getByTestId('custom-domain-input')).not.toBeVisible();
-    fireEvent.click(screen.getByText(i18n.t('domain.settings.edit')));
-    expect(screen.getByTestId('custom-domain-input')).toBeVisible();
+    expect(screen.getByTestId('custom-domain-input')).toHaveValue('www.tuavilla.it');
   });
 
-  it('opens the CNAME instructions when routing is the outstanding issue', async () => {
+  it('puts the CNAME first when routing is the outstanding issue', async () => {
     vi.mocked(DomainApi.getDomain).mockResolvedValue(config({}, { detail: 'dns_not_pointing' }));
     renderPage();
-    expect(await screen.findByTestId('dns-record-cname')).toHaveAttribute('open');
-    expect(screen.getByTestId('dns-record-txt')).not.toHaveAttribute('open');
+    const cname = await screen.findByTestId('dns-record-cname');
+    expect(cname).toHaveAttribute('data-outstanding');
+    expect(cname.compareDocumentPosition(screen.getByTestId('dns-record-txt')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('page_VercelAsksItsOwnTxt_ShowsThatRecordToo', async () => {
@@ -237,6 +236,37 @@ describe('CustomDomainSettingsPage (BK-17, A3-25)', () => {
     renderPage();
 
     expect(await screen.findByTestId('domain-plan-lapsed')).toHaveTextContent(i18n.t('domain.settings.planLapsed'));
+  });
+
+  it('page_AddressChanged_IsSavedOnlyOnceChangedAndCanBeDiscarded', async () => {
+    vi.mocked(DomainApi.getDomain).mockResolvedValue(config());
+    vi.mocked(DomainApi.setDomain).mockResolvedValue(config({ publicHostMode: 'CasazenSubdomain', customDomain: null, subdomain: 'casa-lago' }));
+    renderPage();
+
+    const save = await screen.findByTestId('save-domain-settings');
+    expect(save).toBeDisabled();
+    fireEvent.click(screen.getByTestId('host-mode-CasazenPath'));
+    expect(save).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('common.cancel') }));
+    expect(screen.getByTestId('host-mode-CustomDomain')).toBeChecked();
+    expect(save).toBeDisabled();
+
+    fireEvent.click(screen.getByTestId('host-mode-CasazenSubdomain'));
+    fireEvent.change(screen.getByTestId('subdomain-input'), { target: { value: 'casa-lago' } });
+    fireEvent.click(save);
+
+    await waitFor(() =>
+      expect(DomainApi.setDomain).toHaveBeenCalledWith('org-1', { hostMode: 'CasazenSubdomain', subdomain: 'casa-lago', customDomain: undefined }),
+    );
+  });
+
+  it('page_PlanWithoutCustomDomain_TheChoiceIsOffWithTheWayToThePlan', async () => {
+    entitlement.canUseCustomDomain = false;
+    vi.mocked(DomainApi.getDomain).mockResolvedValue(config({ publicHostMode: 'CasazenPath', customDomain: null, canUseCustomDomain: false }));
+    renderPage();
+
+    expect(await screen.findByTestId('host-mode-CustomDomain')).toBeDisabled();
+    expect(within(screen.getByTestId('upgrade-cta')).getByRole('link')).toHaveAttribute('href', '/app/short-rent/settings/plan');
   });
 
   it('page_PlanAllowsCustomDomain_NoPlanNote', async () => {
@@ -418,7 +448,7 @@ describe('CustomDomainSettingsPage: what runs on the agency domain (E40/F02/US02
     vi.mocked(DomainApi.getDomain).mockResolvedValue(verified({ surfaces: SURFACES }));
     renderPage(client);
 
-    expect(screen.getByTestId('host-mode-radio')).toHaveValue('CustomDomain');
+    expect(screen.getByTestId('host-mode-CustomDomain')).toBeChecked();
     expect(screen.getByTestId('custom-domain-input')).toHaveValue('www.tuavilla.it');
     expect(await screen.findByTestId('domain-surfaces-panel')).toBeInTheDocument();
     expect(DomainApi.getDomain).toHaveBeenCalledTimes(1);

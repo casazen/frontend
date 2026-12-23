@@ -95,6 +95,8 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE, compact = false }: {
   const showMap = items.length > 0 && ((desktop && !platform) || search.view === 'map');
   const showList = desktop || search.view !== 'map' || items.length === 0;
 
+  const titleFirst = !platform && !embed;
+
   const showExamples = platform && !embed && !compact && !address.toString() && !hasFilters &&
     !stays.isError && !stays.isPlaceholderData && result?.totalCount === 0 &&
     result.items.length === 0 && !result.alternatives.length && destinations?.length === 0;
@@ -164,8 +166,22 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE, compact = false }: {
     if (notes.length === 0) notes.push('included');
   }
 
+  const heading = (
+    <header className="sr-head" aria-live="polite">
+      <ResultsHeading id="page-title" tabIndex={-1}>
+        {showExamples ? t('platformSearch.examples.title') : title}
+      </ResultsHeading>
+      <p className="sr-head__sub">
+        {showExamples ? t('platformSearch.examples.intro') : sharedTax
+          ? t(taxStates.has('notIncluded') ? 'platformSearch.taxExcluded' : 'platformSearch.taxIncluded', { count: result?.nights })
+          : sub}
+      </p>
+    </header>
+  );
+
   return (
-    <div className={cn('sr', compact && 'sr--compact', embed && 'sr--embed')} data-testid={platform ? 'platform-search' : 'site-search'}>
+    <div className={cn('sr', compact && 'sr--compact', embed && 'sr--embed', titleFirst && 'sr--site')} data-testid={platform ? 'platform-search' : 'site-search'}>
+      {titleFirst ? heading : null}
       <SearchToolbar
         scope={scope}
         state={state}
@@ -180,16 +196,7 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE, compact = false }: {
         {!showList && compact && <h1 id="page-title" tabIndex={-1} className="sr-only">{title}</h1>}
         {showList ? (
           <div className="sr-main" aria-busy={stays.isPlaceholderData || undefined} data-stale={stays.isPlaceholderData || undefined}>
-            <header className="sr-head" aria-live="polite">
-              <ResultsHeading id="page-title" tabIndex={-1}>
-                {showExamples ? t('platformSearch.examples.title') : title}
-              </ResultsHeading>
-              <p className="sr-head__sub">
-                {showExamples ? t('platformSearch.examples.intro') : sharedTax
-                  ? t(taxStates.has('notIncluded') ? 'platformSearch.taxExcluded' : 'platformSearch.taxIncluded', { count: result?.nights })
-                  : sub}
-              </p>
-            </header>
+            {titleFirst ? null : heading}
             <ActiveFilterChips filters={search.filters} facets={facets} onChange={(filters) => setSearch({ filters })} />
 
             {stays.isPending ? (

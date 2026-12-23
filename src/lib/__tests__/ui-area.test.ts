@@ -10,6 +10,8 @@ describe('uiAreaFromPath', () => {
     ['/app/admin', 'admin'],
     ['/app/admin/users', 'admin'],
     ['/app/account/people', 'account'],
+    ['/app/settings', 'short-rent'],
+    ['/app/settings/website/domain', 'short-rent'],
   ])('uiAreaFromPath_%s_Is%s', (pathname, area) => {
     expect(uiAreaFromPath(pathname)).toBe(area);
   });

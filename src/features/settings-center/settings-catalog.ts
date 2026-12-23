@@ -52,6 +52,8 @@ export interface SettingsPageDef {
   billingAdmin?: boolean;
   /** A work page of its area (the booking site of Affitti brevi): Impostazioni lists it and opens it at its own address, never a copy. */
   workPage?: boolean;
+  /** The page draws its own cards, so the frame adds none around it. */
+  ownCards?: boolean;
 }
 
 const page = (section: SettingsSectionId, slug: string, rest: Omit<SettingsPageDef, 'id' | 'section' | 'slug'>): SettingsPageDef => ({
@@ -158,10 +160,10 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   page('communication', 'marketing', { source: '/app/short-rent/settings/marketing' }),
 
   page('website', '', { source: '/app/short-rent/vetrina', workPage: true }),
-  page('website', 'appearance', { source: '/app/short-rent/settings/site-appearance' }),
-  page('website', 'domain', { source: '/app/short-rent/settings/domain' }),
-  page('website', 'embed', { source: '/app/short-rent/settings/embed' }),
-  page('website', 'documents', { source: '/app/short-rent/settings/site-documents' }),
+  page('website', 'appearance', { source: '/app/short-rent/settings/site-appearance', ownCards: true }),
+  page('website', 'domain', { source: '/app/short-rent/settings/domain', ownCards: true }),
+  page('website', 'embed', { source: '/app/short-rent/settings/embed', ownCards: true }),
+  page('website', 'documents', { source: '/app/short-rent/settings/site-documents', ownCards: true }),
 ];
 
 /**

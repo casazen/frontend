@@ -59,123 +59,131 @@ export function StepStay({ demo, draft, onDraft, ages, onNext, titleRef }: StepS
   const requestCard = quote.status === 'ready' && quote.quote.paymentOptions?.onSiteCardRequired;
 
   return (
-    <div className="co__grid co-stay" data-testid="checkout-step-stay">
-      <div className="min-w-0">
-        <header className="co-head">
-          <h1 ref={titleRef} tabIndex={-1} className="public-display" data-testid="checkout-title">
-            {[property.name, property.city?.trim()].filter(Boolean).join(', ')}
-          </h1>
-        </header>
-        <StaySheet
-          section="dates"
-          trigger={
-            <button type="button" className="co-dates" aria-haspopup="dialog" data-testid="checkout-dates">
-              <span className="co-dates__stay" data-testid="checkout-stay-summary">
-                <strong>{dateLabel}</strong>
-                <span>
-                  {guestsSummary(t, stay.adults, stay.children, stay.pets)}
-                  {nights > 0 ? ` · ${t('publicCheckout.summary.nights', { count: nights })}` : ''}
-                  {property.minNights && property.minNights > 1 ? ` · ${t('propertyBooking.availability.minNights', { count: property.minNights })}` : ''}
-                </span>
-                {times ? <small>{times}</small> : null}
-              </span>
-              <span className="co-dates__edit">{t('publicCheckout.stay.edit')}</span>
-            </button>
-          }
-          value={stay}
-          onChange={setStay}
-          calendar={calendar}
-          title={t('publicCheckout.stay.datesTitle')}
-        />
-        <GuestsPicker
-          className="co-guests"
-          value={{ adults: stay.adults, children: stay.children, pets: stay.pets }}
-          onChange={setStay}
-          maxGuests={property.maxGuests}
-          petsAllowed={petsAllowed}
-        />
-        {quote.status === 'problem' ? <div role="status"><StayProblem problem={quote} /></div> : null}
-        {askAges ? (
-          <div className="mt-3">
-            <ChildrenAgesFields ages={ages} onChange={(next) => onDraft({ childrenAges: next })} idPrefix="checkout" showMissing hint={agesHint} />
-          </div>
-        ) : null}
+    <div data-testid="checkout-step-stay">
+      <header className="co-head">
+        <h1 ref={titleRef} tabIndex={-1} className="public-display" data-testid="checkout-title">
+          {[property.name, property.city?.trim()].filter(Boolean).join(', ')}
+        </h1>
+      </header>
+      <div className="co__grid co-stay">
+        <div className="co-cards">
+          <section className="co-section" aria-labelledby="co-dates-title">
+            <h2 id="co-dates-title">{t('publicCheckout.stay.datesTitle')}</h2>
+            <StaySheet
+              section="dates"
+              trigger={
+                <button type="button" className="co-dates" aria-haspopup="dialog" data-testid="checkout-dates">
+                  <span className="co-dates__stay" data-testid="checkout-stay-summary">
+                    <strong>{dateLabel}</strong>
+                    <span>
+                      {guestsSummary(t, stay.adults, stay.children, stay.pets)}
+                      {nights > 0 ? ` · ${t('publicCheckout.summary.nights', { count: nights })}` : ''}
+                      {property.minNights && property.minNights > 1 ? ` · ${t('propertyBooking.availability.minNights', { count: property.minNights })}` : ''}
+                    </span>
+                    {times ? <small>{times}</small> : null}
+                  </span>
+                  <span className="co-dates__edit">{t('publicCheckout.stay.edit')}</span>
+                </button>
+              }
+              value={stay}
+              onChange={setStay}
+              calendar={calendar}
+              title={t('publicCheckout.stay.datesTitle')}
+            />
+          </section>
+          <section className="co-section" aria-labelledby="co-guests-title">
+            <h2 id="co-guests-title">{t('publicCheckout.stay.guestsTitle')}</h2>
+            <GuestsPicker
+              className="co-guests"
+              value={{ adults: stay.adults, children: stay.children, pets: stay.pets }}
+              onChange={setStay}
+              maxGuests={property.maxGuests}
+              petsAllowed={petsAllowed}
+            />
+            {quote.status === 'problem' ? <div role="status"><StayProblem problem={quote} /></div> : null}
+            {askAges ? (
+              <div className="mt-3">
+                <ChildrenAgesFields ages={ages} onChange={(next) => onDraft({ childrenAges: next })} idPrefix="checkout" showMissing hint={agesHint} />
+              </div>
+            ) : null}
+          </section>
 
-        {demo ? (
-          <div className="mt-6 rounded-2xl border p-5">
-            <strong>{t('siteHome.demo.title')}</strong>
-            <p className="my-3">{t('siteHome.demo.hint')}</p>
-            <ConsentCheckbox checked={demo.consent} onCheckedChange={demo.onConsent} orgSlug={model.orgSlug} />
-            {demo.error && <p role="alert">{demo.error}</p>}
-          </div>
-        ) : <>
-          <fieldset className="co-modes">
-            <legend className="public-display">{t('publicCheckout.stay.modeTitle')}</legend>
-            {MODES.map((mode) => (
-              <label key={mode}>
-                <input
-                  type="radio"
-                  name="checkout-mode"
-                  value={mode}
-                  checked={draft.mode === mode}
-                  onChange={() => onDraft({ mode })}
+          {demo ? (
+            <div className="mt-6 rounded-2xl border p-5">
+              <strong>{t('siteHome.demo.title')}</strong>
+              <p className="my-3">{t('siteHome.demo.hint')}</p>
+              <ConsentCheckbox checked={demo.consent} onCheckedChange={demo.onConsent} orgSlug={model.orgSlug} />
+              {demo.error && <p role="alert">{demo.error}</p>}
+            </div>
+          ) : <section className="co-section">
+            <fieldset className="co-modes">
+              <legend className="public-display">{t('publicCheckout.stay.modeTitle')}</legend>
+              {MODES.map((mode) => (
+                <label key={mode}>
+                  <input
+                    type="radio"
+                    name="checkout-mode"
+                    value={mode}
+                    checked={draft.mode === mode}
+                    onChange={() => onDraft({ mode })}
+                  />
+                  <span>
+                    <strong>{t(`publicCheckout.stay.${mode}.title`)}</strong>
+                    <small>
+                      {mode === 'instant'
+                        ? t('publicCheckout.stay.instant.text')
+                        : t(requestCard ? 'publicCheckout.pay.requestCard' : 'publicCheckout.stay.request.text', { host: hostLabel })}
+                    </small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+
+            <details open={draft.requests !== ''} className="group">
+              <summary className="co-message">
+                <Plus aria-hidden className="size-4 shrink-0 group-open:rotate-45" />
+                {t('publicCheckout.stay.requestsTitle')}
+              </summary>
+              <Field
+                label={t('publicCheckout.stay.requestsLabel')}
+                hint={t('publicCheckout.stay.requestsHint', { host: hostLabel })}
+                counter={`${draft.requests.length}/${SPECIAL_REQUESTS_MAX}`}
+              >
+                <Textarea
+                  rows={3}
+                  maxLength={SPECIAL_REQUESTS_MAX}
+                  value={draft.requests}
+                  onChange={(event) => onDraft({ requests: event.target.value })}
+                  placeholder={t('publicCheckout.stay.requestsPlaceholder')}
+                  data-testid="checkout-requests"
                 />
-                <span>
-                  <strong>{t(`publicCheckout.stay.${mode}.title`)}</strong>
-                  <small>
-                    {mode === 'instant'
-                      ? t('publicCheckout.stay.instant.text')
-                      : t(requestCard ? 'publicCheckout.pay.requestCard' : 'publicCheckout.stay.request.text', { host: hostLabel })}
-                  </small>
-                </span>
-              </label>
-            ))}
-          </fieldset>
+              </Field>
+            </details>
+          </section>}
+        </div>
 
-          <details open={draft.requests !== ''} className="group">
-            <summary className="co-message">
-              <Plus aria-hidden className="size-4 shrink-0 group-open:rotate-45" />
-              {t('publicCheckout.stay.requestsTitle')}
-            </summary>
-            <Field
-              label={t('publicCheckout.stay.requestsLabel')}
-              hint={t('publicCheckout.stay.requestsHint', { host: hostLabel })}
-              counter={`${draft.requests.length}/${SPECIAL_REQUESTS_MAX}`}
-            >
-              <Textarea
-                rows={3}
-                maxLength={SPECIAL_REQUESTS_MAX}
-                value={draft.requests}
-                onChange={(event) => onDraft({ requests: event.target.value })}
-                placeholder={t('publicCheckout.stay.requestsPlaceholder')}
-                data-testid="checkout-requests"
-              />
-            </Field>
-          </details>
-        </>}
+        <StaySummary mode={draft.mode} extras={draft.extras} variant="quote">
+          <button
+            type="button"
+            className="public-site-cta co-cta border-0"
+            aria-disabled={!ready || undefined}
+            aria-describedby="co-next-reason"
+            onClick={() => {
+              if (ready) onNext();
+            }}
+            data-testid="checkout-next"
+          >
+            <span>{t(demo ? 'siteHome.demo.confirm' : 'publicCheckout.stay.next')}</span>
+            <ArrowRight aria-hidden />
+          </button>
+          <p className="co-submit__after" id="co-next-reason" role="status">
+            {waiting ?? t(draft.mode === 'request' ? 'publicCheckout.stay.noCharge' : 'publicCheckout.payNothingYet')}
+          </p>
+          {quote.status === 'error' && online ? (
+            <button type="button" className="co-sum__edit" onClick={quote.retry}>{t('publicBooking.guestBookings.retry')}</button>
+          ) : null}
+        </StaySummary>
       </div>
-
-      <StaySummary mode={draft.mode} extras={draft.extras} variant="quote">
-        <button
-          type="button"
-          className="public-site-cta co-cta border-0"
-          aria-disabled={!ready || undefined}
-          aria-describedby="co-next-reason"
-          onClick={() => {
-            if (ready) onNext();
-          }}
-          data-testid="checkout-next"
-        >
-          <span>{t(demo ? 'siteHome.demo.confirm' : 'publicCheckout.stay.next')}</span>
-          <ArrowRight aria-hidden />
-        </button>
-        <p className="co-submit__after" id="co-next-reason" role="status">
-          {waiting ?? t(draft.mode === 'request' ? 'publicCheckout.stay.noCharge' : 'publicCheckout.payNothingYet')}
-        </p>
-        {quote.status === 'error' && online ? (
-          <button type="button" className="co-sum__edit" onClick={quote.retry}>{t('publicBooking.guestBookings.retry')}</button>
-        ) : null}
-      </StaySummary>
     </div>
   );
 }

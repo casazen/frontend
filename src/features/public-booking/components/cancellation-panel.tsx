@@ -104,8 +104,6 @@ export function CancellationPanel({ preview, result, onCancel }: CancellationPan
             </p>
           )}
 
-          <RefundSummary preview={preview} />
-
           {!chargesNothing(preview) && (
             <div className="space-y-2" data-testid="guest-cancellation-policy">
               <p className="text-xs font-medium uppercase text-muted-foreground">{t('guestCancellation.policy.title')}</p>
@@ -119,6 +117,8 @@ export function CancellationPanel({ preview, result, onCancel }: CancellationPan
               />
             </div>
           )}
+
+          <RefundSummary preview={preview} />
 
           {problem && (
             <p className="text-sm text-destructive" role="alert" data-testid="guest-cancellation-problem">
